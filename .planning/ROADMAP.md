@@ -28,7 +28,15 @@ This milestone takes the existing brownfield monorepo (auth + upload-first home 
   2. On a real iPhone *and* a real Android phone, the user can tap on a PDF page and see a pin land exactly where their finger touched, and pinch-zoom or pan without accidentally dropping a pin.
   3. The user can start uploading a roughly 10-megabyte photo from the phone, force-kill the app mid-upload, reopen, and see the upload pick up where it left off rather than starting over.
   4. The user opens the existing legacy walkthrough detail page in a real browser and visually confirms the PDF preview renders (so the Phase 2 swap is replacing something that worked, not papering over an existing bug).
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+- [ ] 01-01-coords-contract-PLAN.md - FND-01: pure-TS rotation-aware px<->canonical helpers + Node x/y -> pageIndex/xPct/yPct swap
+- [ ] 01-02-outbox-contract-PLAN.md - FND-02: 32-variant typed outbox discriminated union with assertNever exhaustiveness
+- [ ] 01-03-expo-prebuild-PLAN.md - FND-03/04 prerequisite: install 6 mobile deps, register 3 config plugins, npx expo prebuild --clean (autonomous: false; iOS build path + Android device decision)
+- [ ] 01-04-conc-01-legacy-screenshot-PLAN.md - CONC-01: Chrome screenshot of legacy /walkthroughs/[id] PDF preview (autonomous: false)
+- [ ] 01-05-spike-fnd-03-gesture-overlay-PLAN.md - FND-03: hardware spike of transparent gesture overlay on react-native-pdf (autonomous: false)
+- [ ] 01-06-spike-fnd-04-tus-resumable-PLAN.md - FND-04: hardware spike of tus-js-client + custom SqliteUrlStorage resumable upload (autonomous: false)
 
 ### Phase 2: Web Viewer Shell + Format Support
 **Goal**: Replace the form-style walkthrough detail page with the real full-screen viewer the user actually demos: top bar, left rail of floors, floating toolbar, zoom controls, continuous-scroll page-by-page rendering, auto-save with a "saved Xm ago" indicator, and full upload-format support (PDF single + multi-page, PNG, JPG/JPEG, HEIC) with originals preserved and SVG cleanly rejected.
