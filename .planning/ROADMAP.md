@@ -1,0 +1,107 @@
+# Roadmap: Walkthrough
+
+## Overview
+
+This milestone takes the existing brownfield monorepo (auth + upload-first home + form-style detail page + placeholder mobile canvas) to a real, demoable, end-to-end walkthrough capture system: a full-screen web viewer that natively renders PDFs and images, a mobile capture screen with tap-to-place pins on the same coordinate model, continuous master audio tied to per-pin time ranges, an offline-first sync engine that no longer silently overwrites field captures, and a final hardening pass on background audio + RLS so the user can demo the product without it being embarrassing. Every phase is goal-backward: it lists what a non-technical user must be able to *see* or *do* before the phase is allowed to close.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3, 4, 5, 6): Planned milestone work
+- Decimal phases (e.g. 2.1): Reserved for urgent insertions — none planned at creation time
+
+- [ ] **Phase 1: Foundations & Spikes** - Lock the coordinate model, the typed outbox, and the two real-device spikes that gate everything downstream; visually confirm the legacy PDF preview still works before we replace it
+- [ ] **Phase 2: Web Viewer Shell + Format Support** - Replace the form-style detail page with a real full-screen viewer that natively renders multi-page PDFs and PNG/JPG/HEIC images, with auto-save and "saved Xm ago"
+- [ ] **Phase 3: Web Pin Layer, Popup, Sidebar & Notes Drawer** - Tap-to-place pins, drag, single/multi popup with shift+click, expand-to-sidebar, click-empty-closes, and a global notes drawer
+- [ ] **Phase 4: Mobile Canvas & Pin Parity** - Render the active floor on mobile, tap-to-place at real coordinates, pinch/pan, and the same pin/popup behavior as web
+- [ ] **Phase 5: Audio Lifecycle, Sync Engine & File Uploads** - audio_recordings created at start (not stop), version-aware sync with conflict records, two-phase metadata-then-file uploads via tus with separate queues, and a minimal conflict UI
+- [ ] **Phase 6: Concerns Triage & Demo-Ready Gate** - Real-device background-audio QA on iOS and a non-Pixel Android, RLS rewrite + composite index + advisor in CI, and a coordinate-convention backfill so legacy `(50,50)` placeholder pins don't render in the wrong spot
+
+## Phase Details
+
+### Phase 1: Foundations & Spikes
+**Goal**: Settle the load-bearing coordinate model, ship the typed outbox skeleton, and prove the two riskiest mobile bets (gesture overlay on react-native-pdf; tus + RN + Supabase end-to-end) on real hardware — before any pin or upload code is written on top of them. Also visually confirm the legacy PDF preview still works in a real browser before we delete that page in Phase 2.
+**Depends on**: Nothing (first phase)
+**Requirements**: FND-01, FND-02, FND-03, FND-04, CONC-01
+**Success Criteria** (what must be TRUE):
+  1. The user can place a pin on web, open the same walkthrough on mobile, and see the pin in the same spot on the page (within half a percent of page width) — proving the shared coordinate math works on both platforms.
+  2. On a real iPhone *and* a real Android phone, the user can tap on a PDF page and see a pin land exactly where their finger touched, and pinch-zoom or pan without accidentally dropping a pin.
+  3. The user can start uploading a roughly 10-megabyte photo from the phone, force-kill the app mid-upload, reopen, and see the upload pick up where it left off rather than starting over.
+  4. The user opens the existing legacy walkthrough detail page in a real browser and visually confirms the PDF preview renders (so the Phase 2 swap is replacing something that worked, not papering over an existing bug).
+**Plans**: TBD
+
+### Phase 2: Web Viewer Shell + Format Support
+**Goal**: Replace the form-style walkthrough detail page with the real full-screen viewer the user actually demos: top bar, left rail of floors, floating toolbar, zoom controls, continuous-scroll page-by-page rendering, auto-save with a "saved Xm ago" indicator, and full upload-format support (PDF single + multi-page, PNG, JPG/JPEG, HEIC) with originals preserved and SVG cleanly rejected.
+**Depends on**: Phase 1
+**Requirements**: VIEW-01, VIEW-02, VIEW-03, VIEW-04, VIEW-05, VIEW-06, VIEW-07, VIEW-08, VIEW-09, FMT-01, FMT-02, FMT-03, FMT-04, FMT-05, SAVE-01, SAVE-02
+**Success Criteria** (what must be TRUE):
+  1. The user opens a walkthrough and sees a full-screen viewer (top bar with title and recording dot, left rail of floors with thumbnails, floating toolbar, zoom controls) instead of the old form-style page.
+  2. The user can upload a multi-page PDF, a PNG, a JPG, or an iPhone HEIC photo and see it render correctly in the viewer; each PDF page shows up as its own "floor" in the left rail.
+  3. The user can scroll continuously through every page of a PDF, click any thumbnail in the left rail to jump to that floor, and use the zoom controls (plus, minus, fit-page, fit-width) without the page jumping or breaking.
+  4. The user uploads an SVG and gets a clear rejection message rather than a broken viewer; the original uploaded file (PDF, PNG, JPG, or HEIC) stays exactly as uploaded in storage.
+  5. The user makes a change in the viewer (e.g. renames the walkthrough), sees the "saved Xm ago" indicator update, refreshes the page, and the change is still there — without ever clicking a Save button.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Web Pin Layer, Popup, Sidebar & Notes Drawer
+**Goal**: Make the viewer interactive: tap-to-place pins at exact coordinates, drag them with the label and any open popup following, click to open a popup with editable title and conditional media/audio/notes sections, single-popup-by-default with shift+click for multi, click-empty-canvas to close all popups, an expand-to-sidebar / collapse-back flow, draft persistence so accidental closes never lose typed work, and a separate global notes drawer.
+**Depends on**: Phase 2
+**Requirements**: PIN-01, PIN-02, PIN-03, PIN-04, PIN-05, PIN-06, PIN-07, PIN-08, PIN-09, POP-01, POP-02, POP-03, POP-04, POP-05, POP-06, POP-07, POP-08, NOTE-01, NOTE-02
+**Success Criteria** (what must be TRUE):
+  1. With the place-node tool active, the user taps anywhere on a page and a pin appears exactly at the tap location with a label below it; tapping a different pin closes the previous popup; shift-clicking a pin opens its popup without closing others.
+  2. The user can drag a pin to a new spot, and the pin's label and any open popup follow the drag continuously without lag or jumping.
+  3. The user clicks a pin, sees a popup with an editable title plus only the sections that have content (media, audio, notes), edits the title, accidentally clicks empty canvas, reopens the pin, and the edit they were typing is still there as a draft.
+  4. The user clicks the expand button (⤢) on a popup and the same pin's data slides into a roomier right sidebar; clicking the collapse button (⇲) on the sidebar puts the popup back at the pin; clicking the sidebar's close button does *not* auto-reopen the popup.
+  5. The user clicks the notes tool in the toolbar and a global notes drawer slides in from the right (separate from the per-pin sidebar); they can type plain notes that save to the walkthrough without a Save button.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 4: Mobile Canvas & Pin Parity
+**Goal**: Replace the placeholder mobile canvas with the real one — render the active floor (PDF page or image) using native rendering, support pinch + pan + tap-to-place at exact page coordinates using the same shared coordinate math as web, and reach pin/popup behavior parity (drag, click-to-popup, multi-popup equivalent, click-empty-closes, conditional media/audio/notes sections sized for touch).
+**Depends on**: Phase 1 (gesture-overlay spike must be green); can run in parallel with Phase 3
+**Requirements**: MOB-01, MOB-02, MOB-03, MOB-04, MOB-05
+**Success Criteria** (what must be TRUE):
+  1. The user opens a PDF or image walkthrough on the phone and sees the actual floor plan rendered on the capture screen, not a gray placeholder.
+  2. The user taps anywhere on the floor and a pin lands exactly where they touched (no more drift to the bottom-right corner from the legacy `(50,50)` placeholder).
+  3. The user can pinch-zoom into a corner of the floor, pan around with one finger, and place a pin — without the pinch accidentally placing pins or the tap accidentally panning.
+  4. The user can drag a placed pin, tap it to open a popup with the same media/audio/notes sections seen on web (sized for touch), and use the equivalent of click-empty-closes to dismiss popups.
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 5: Audio Lifecycle, Sync Engine & File Uploads
+**Goal**: Wire continuous master audio into a real lifecycle (recordings row created at start with `ended_at = null`; updated at stop; per-node `audio_ranges` linking to the recording; SQLite heartbeat so a crashed mid-walk recording can be recovered on next launch), upgrade the offline outbox to version-aware upserts that create `sync_conflicts` rows instead of silently overwriting, ship a Postgres trigger as the safety net, and route photo / video / master-audio file uploads through tus-js-client on a *separate* queue from metadata so a 50 MB video never blocks cheap row syncs. Includes a minimal "pick local or remote" conflict UI and a small "Uploading X of Y" progress banner on mobile.
+**Depends on**: Phase 4 (mobile capture must be flowing real data); Phase 1 (typed outbox + tus spike)
+**Requirements**: AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-06, SYNC-01, SYNC-02, SYNC-03, SYNC-04, SYNC-05, SYNC-06, SYNC-07, SYNC-08, SYNC-09
+**Success Criteria** (what must be TRUE):
+  1. The user taps "Start walkthrough", places several pins during the walk, taps "Stop", and afterwards sees one master recording with the right start time and duration, plus one audio segment per pin pointing into that recording — including if the app is force-killed in the middle of the walk (the user is prompted to recover the interrupted session on next launch).
+  2. The user edits the same node on web and on offline mobile, the mobile device reconnects, and instead of one edit silently overwriting the other, the user sees a simple "two versions exist, pick one" prompt and can choose which one wins.
+  3. The user captures a photo or short video on the phone while offline; when the phone reconnects, a small "Uploading 3 of 12" banner appears, files upload in chunks, a force-kill mid-upload picks up where it left off (not back at zero), and the rest of the metadata syncs without waiting for the big video to finish.
+  4. AUD-05 / AUD-06 only: the user records continuously for 30 minutes on a real iPhone with the screen locked (including an interrupting phone call), and on a non-Pixel Android with the screen off, and the resulting audio file's duration matches wall-clock within roughly 10 seconds. (Real-device QA is fully owned by Phase 6 below; this phase plumbs the data path that Phase 6 then hardens.)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 6: Concerns Triage & Demo-Ready Gate
+**Goal**: Final hardening before the user demos: run the real-device background-audio tests on iOS and a non-Pixel Android (the tests called out in AUD-05 / AUD-06 are owned here, with `Info.plist` and `AndroidManifest.xml` snapshotted into git), rewrite the shared-walkthrough RLS policies to wrap `auth.uid()` / `auth.jwt()` in `(select ...)` plus add a covering composite index, run Supabase advisor in CI to prove zero security warnings, and ship the schema migration that backfills `version = 1` and zeroes out any legacy `(50,50)` pins so the new coordinate convention doesn't render them in misleading places.
+**Depends on**: Phase 5
+**Requirements**: CONC-02, CONC-03, CONC-04
+**Success Criteria** (what must be TRUE):
+  1. On a real iPhone, the user records continuously for at least 30 minutes with the screen locked, takes an interrupting phone call mid-recording, taps Stop, and the resulting audio file is intact and roughly the right duration.
+  2. On a real non-Pixel Android phone (Samsung or Xiaomi), the user records for at least 30 minutes with the screen off, returns, taps Stop, and the audio duration matches wall-clock within about 10 seconds.
+  3. The Supabase advisor runs as part of CI and reports zero security warnings on the rewritten shared-walkthrough policies; listing many walkthroughs is noticeably faster than before, with no sluggishness as the database grows.
+  4. After the milestone migration runs, no walkthrough in the database shows a stray pin floating at the bottom-right corner of a page from the old `(50,50)` placeholder behavior — and every existing row that gained a `version` column has `version = 1` so future edits sync cleanly.
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (web) and Phase 4 (mobile) can parallelize once Phase 1 locks; Phase 5 waits for Phase 4 because the sync engine and audio lifecycle become urgent only when real captures are flowing; Phase 6 is the final gate.
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundations & Spikes | 0/TBD | Not started | - |
+| 2. Web Viewer Shell + Format Support | 0/TBD | Not started | - |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 0/TBD | Not started | - |
+| 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
+| 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
+| 6. Concerns Triage & Demo-Ready Gate | 0/TBD | Not started | - |

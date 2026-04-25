@@ -224,79 +224,84 @@ Acknowledged for the next milestone but not in this roadmap.
 
 ## Traceability
 
-Updated during roadmap creation. Empty initially.
+Updated during roadmap creation 2026-04-25.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | TBD | Pending |
-| FND-02 | TBD | Pending |
-| FND-03 | TBD | Pending |
-| FND-04 | TBD | Pending |
-| VIEW-01 | TBD | Pending |
-| VIEW-02 | TBD | Pending |
-| VIEW-03 | TBD | Pending |
-| VIEW-04 | TBD | Pending |
-| VIEW-05 | TBD | Pending |
-| VIEW-06 | TBD | Pending |
-| VIEW-07 | TBD | Pending |
-| VIEW-08 | TBD | Pending |
-| VIEW-09 | TBD | Pending |
-| PIN-01 | TBD | Pending |
-| PIN-02 | TBD | Pending |
-| PIN-03 | TBD | Pending |
-| PIN-04 | TBD | Pending |
-| PIN-05 | TBD | Pending |
-| PIN-06 | TBD | Pending |
-| PIN-07 | TBD | Pending |
-| PIN-08 | TBD | Pending |
-| PIN-09 | TBD | Pending |
-| POP-01 | TBD | Pending |
-| POP-02 | TBD | Pending |
-| POP-03 | TBD | Pending |
-| POP-04 | TBD | Pending |
-| POP-05 | TBD | Pending |
-| POP-06 | TBD | Pending |
-| POP-07 | TBD | Pending |
-| POP-08 | TBD | Pending |
-| NOTE-01 | TBD | Pending |
-| NOTE-02 | TBD | Pending |
-| SAVE-01 | TBD | Pending |
-| SAVE-02 | TBD | Pending |
-| FMT-01 | TBD | Pending |
-| FMT-02 | TBD | Pending |
-| FMT-03 | TBD | Pending |
-| FMT-04 | TBD | Pending |
-| FMT-05 | TBD | Pending |
-| MOB-01 | TBD | Pending |
-| MOB-02 | TBD | Pending |
-| MOB-03 | TBD | Pending |
-| MOB-04 | TBD | Pending |
-| MOB-05 | TBD | Pending |
-| AUD-01 | TBD | Pending |
-| AUD-02 | TBD | Pending |
-| AUD-03 | TBD | Pending |
-| AUD-04 | TBD | Pending |
-| AUD-05 | TBD | Pending |
-| AUD-06 | TBD | Pending |
-| SYNC-01 | TBD | Pending |
-| SYNC-02 | TBD | Pending |
-| SYNC-03 | TBD | Pending |
-| SYNC-04 | TBD | Pending |
-| SYNC-05 | TBD | Pending |
-| SYNC-06 | TBD | Pending |
-| SYNC-07 | TBD | Pending |
-| SYNC-08 | TBD | Pending |
-| SYNC-09 | TBD | Pending |
-| CONC-01 | TBD | Pending |
-| CONC-02 | TBD | Pending |
-| CONC-03 | TBD | Pending |
-| CONC-04 | TBD | Pending |
+| FND-01 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Pending |
+| FND-04 | Phase 1 | Pending |
+| VIEW-01 | Phase 2 | Pending |
+| VIEW-02 | Phase 2 | Pending |
+| VIEW-03 | Phase 2 | Pending |
+| VIEW-04 | Phase 2 | Pending |
+| VIEW-05 | Phase 2 | Pending |
+| VIEW-06 | Phase 2 | Pending |
+| VIEW-07 | Phase 2 | Pending |
+| VIEW-08 | Phase 2 | Pending |
+| VIEW-09 | Phase 2 | Pending |
+| PIN-01 | Phase 3 | Pending |
+| PIN-02 | Phase 3 | Pending |
+| PIN-03 | Phase 3 | Pending |
+| PIN-04 | Phase 3 | Pending |
+| PIN-05 | Phase 3 | Pending |
+| PIN-06 | Phase 3 | Pending |
+| PIN-07 | Phase 3 | Pending |
+| PIN-08 | Phase 3 | Pending |
+| PIN-09 | Phase 3 | Pending |
+| POP-01 | Phase 3 | Pending |
+| POP-02 | Phase 3 | Pending |
+| POP-03 | Phase 3 | Pending |
+| POP-04 | Phase 3 | Pending |
+| POP-05 | Phase 3 | Pending |
+| POP-06 | Phase 3 | Pending |
+| POP-07 | Phase 3 | Pending |
+| POP-08 | Phase 3 | Pending |
+| NOTE-01 | Phase 3 | Pending |
+| NOTE-02 | Phase 3 | Pending |
+| SAVE-01 | Phase 2 | Pending |
+| SAVE-02 | Phase 2 | Pending |
+| FMT-01 | Phase 2 | Pending |
+| FMT-02 | Phase 2 | Pending |
+| FMT-03 | Phase 2 | Pending |
+| FMT-04 | Phase 2 | Pending |
+| FMT-05 | Phase 2 | Pending |
+| MOB-01 | Phase 4 | Pending |
+| MOB-02 | Phase 4 | Pending |
+| MOB-03 | Phase 4 | Pending |
+| MOB-04 | Phase 4 | Pending |
+| MOB-05 | Phase 4 | Pending |
+| AUD-01 | Phase 5 | Pending |
+| AUD-02 | Phase 5 | Pending |
+| AUD-03 | Phase 5 | Pending |
+| AUD-04 | Phase 5 | Pending |
+| AUD-05 | Phase 6 | Pending |
+| AUD-06 | Phase 6 | Pending |
+| SYNC-01 | Phase 5 | Pending |
+| SYNC-02 | Phase 5 | Pending |
+| SYNC-03 | Phase 5 | Pending |
+| SYNC-04 | Phase 5 | Pending |
+| SYNC-05 | Phase 5 | Pending |
+| SYNC-06 | Phase 5 | Pending |
+| SYNC-07 | Phase 5 | Pending |
+| SYNC-08 | Phase 5 | Pending |
+| SYNC-09 | Phase 5 | Pending |
+| CONC-01 | Phase 1 | Pending |
+| CONC-02 | Phase 6 | Pending |
+| CONC-03 | Phase 6 | Pending |
+| CONC-04 | Phase 6 | Pending |
 
 **Coverage:**
-- v1 requirements: 60 total
-- Mapped to phases: 0 (filled by roadmapper)
-- Unmapped: 60 ⚠️
+- v1 requirements: 63 total
+- Mapped to phases: 63 ✓
+- Unmapped: 0 ✓
+
+**Mapping notes:**
+- AUD-05 and AUD-06 are the *real-device* background-recording proofs; they live in Phase 6 (the demo-ready gate) because real-device QA is the load-bearing work. The audio data plumbing they exercise (recording lifecycle, heartbeat, audio_ranges) is built in Phase 5 (AUD-01..04). Phase 5's success criterion #4 acknowledges this hand-off so the dependency is explicit.
+- CONC-01 (visually confirm legacy PDF preview) lives in Phase 1 because it must happen *before* Phase 2 deletes the legacy detail page — once the page is gone, the verification target is gone too.
+- SAVE-01 / SAVE-02 (auto-save + "saved Xm ago") live in Phase 2 because the top-bar meta and the viewer-wide save semantics are part of the shell, not the per-pin popup work in Phase 3.
 
 ---
 *Requirements defined: 2026-04-25*
-*Last updated: 2026-04-25 after initial definition*
+*Last updated: 2026-04-25 — roadmap traceability filled in (63/63 mapped across 6 phases)*
