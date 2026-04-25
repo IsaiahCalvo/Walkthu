@@ -394,7 +394,7 @@ If either is NOT in `.gitignore`, add them — Phase 1 must NOT commit the gener
     - `grep "UIBackgroundModes" apps/mobile/ios/*/Info.plist` returns a match (the iOS folder name is whatever Expo derived from `expo.name` — likely `Walkthrough/`).
     - `grep "FOREGROUND_SERVICE_MICROPHONE" apps/mobile/android/app/src/main/AndroidManifest.xml` returns a match.
     - `grep -E "foregroundServiceType.*microphone" apps/mobile/android/app/src/main/AndroidManifest.xml` returns a match (proves enableBackgroundRecording: true took effect on Android).
-    - `apps/mobile/.gitignore` lists both `ios/` and `android/` (or equivalent patterns); generated folders are NOT staged for commit.
+    - `apps/mobile/.gitignore` lists both `ios/` and `android/` (or equivalent patterns); generated folders are NOT staged for commit. Explicit assertion: `grep -E "^/?ios/?$|^/?android/?$" apps/mobile/.gitignore` returns BOTH `ios/` AND `android/` matches (one each).
     - The verify command prints `OK`.
   </acceptance_criteria>
   <done>

@@ -1365,32 +1365,37 @@ Verifying `packages/shared/src/types.ts`: `MediaAsset` exists (line 63), `MediaK
 | A5 | The user's iPhone 17 Pro Max can install Expo dev clients via TestFlight or AltStore (Apple's signing requirements) | Risks #1 | If signing blocked, may need a paid Apple Developer account ($99/yr). For internal-use, TestFlight via free Apple ID + 7-day re-signing is acceptable. |
 | A6 | "Two-decimal" vs "four-decimal" rounding produces the visible accuracy CONTEXT.md requires (~0.0001 of a 1024 px page = 0.1 px) | coords helper | If field accuracy needs more, bump to 6 decimals. Trivial change, unlikely needed. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Android device model (Samsung / Xiaomi / OnePlus / specific model)**
    - What we know: AUD-06 prefers Samsung or Xiaomi; OnePlus also acceptable per CONTEXT.md.
    - What's unclear: which exact device the user has access to.
    - Recommendation: Plan includes a "WAIT" task at top: "User confirms Android device model + OS version. Spike Android scenarios cannot be scheduled without this."
+   - **RESOLVED:** Plan 03 (01-03-expo-prebuild) Task 1 — decision checkpoint captures Samsung/Xiaomi/OnePlus model + OS version before Wave 3 hardware spikes can run.
 
 2. **Mac access vs EAS Build for iOS spike**
    - What we know: User is on Windows 11. iOS prebuild needs Mac OR EAS Build.
    - What's unclear: Whether the user has Mac access or wants to set up EAS.
    - Recommendation: Plan includes an early sub-task: "Decide iOS build path: (a) borrow Mac, (b) set up EAS Build account + `eas.json`. Default to (b) if no answer."
+   - **RESOLVED:** Plan 03 Task 1 — same checkpoint captures the iOS build path; affects all Wave 3 plans (05, 06).
 
 3. **Bundled fixture PDF for the spike screen**
    - What we know: The spike screen needs a known PDF to render and test against.
    - What's unclear: Should it bundle a sample PDF in the repo (e.g. a 4-page test PDF), or pull from Supabase Storage on the user's account?
    - Recommendation: Bundle a small test PDF in `apps/mobile/assets/spike-fixture.pdf` for the spike duration; delete after spike closes. Avoids depending on user-uploaded content for spike repeatability.
+   - **RESOLVED:** Plan 05 Task 1 — bundles a small test PDF in apps/mobile/assets/spike-fixture.pdf; deletion handled by Phase 4 cleanup per D-13 production-bound code rule.
 
 4. **Whether to commit `ios/` and `android/` after prebuild**
    - What we know: Expo's default is to gitignore them; everyone re-prebuilds.
    - What's unclear: Whether the team wants a "prebuild-once-commit" flow for stability.
    - Recommendation: Follow Expo default — gitignore, re-prebuild as needed. Phase 6 will snapshot `Info.plist` and `AndroidManifest.xml` content into a separate doc for AUD-05/AUD-06 evidence, but the generated folders themselves stay out of git.
+   - **RESOLVED:** Plan 03 Task 4 acceptance criteria — verifies `apps/mobile/.gitignore` lists the prebuild output directories (`ios/` and `android/`) so generated native folders don't pollute git.
 
 5. **Should `coords.ts` export the round-trip helper as a public API (for Phase 4 / Phase 5 tests to reuse)?**
    - What we know: Round-trip is tested in Phase 1.
    - What's unclear: Whether downstream phase tests will want the same property test against their own PinCoord fixtures.
    - Recommendation: Don't export the helper — it's a test utility. If Phase 4 / Phase 5 want a property test, they can write their own four-line loop.
+   - **RESOLVED:** Plan 01 — answer: NO. Round-trip is a test-only property; not exported from coords.ts. Public surface is the two named helpers + supporting types.
 
 ## Environment Availability
 

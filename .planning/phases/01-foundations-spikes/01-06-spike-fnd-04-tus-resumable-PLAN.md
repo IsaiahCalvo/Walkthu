@@ -6,6 +6,7 @@ wave: 3
 depends_on: ["01-02-outbox-contract", "01-03-expo-prebuild"]
 files_modified:
   - apps/mobile/src/sync/resumableUpload.ts
+  - apps/mobile/src/sync/resumableUpload.test.ts
   - apps/mobile/src/features/sync/TusUploadSpikeScreen.tsx
   - .planning/phases/01-foundations-spikes/spike-results/tus-resumable/RESULTS.md
 autonomous: false
@@ -17,7 +18,8 @@ must_haves:
     - "Chunks on the wire are exactly 6 MiB (6,291,456 bytes); the last chunk may be smaller."
     - "After successful upload, the tus_url_storage SQLite table is empty (removeFingerprintOnSuccess: true works)."
     - "An auth failure (401/403) does NOT thrash retries (onShouldRetry rejects 401/403)."
-    - "All 7 scenarios PASS on the chosen non-Pixel Android device too."
+    - "Cross-user isolation: User A's in-flight upload state in tus_url_storage is NEVER served to User B on the same device (custom fingerprint + user_id column + user_id-filtered SELECTs; verified by Scenario 8)."
+    - "All 8 scenarios PASS on the chosen non-Pixel Android device too."
     - "If ANY scenario fails, Phase 1 stays open and a REDESIGN-FND-04.md is captured per D-12."
     - "apps/mobile/src/storage/localDatabase.ts and apps/mobile/src/sync/syncQueue.ts are UNCHANGED (DO NOT CHANGE list)."
   artifacts:
@@ -25,6 +27,10 @@ must_haves:
       provides: "Production-bound resumable upload helper + custom SqliteUrlStorage class implementing tus UrlStorage interface (4 methods)"
       exports: ["uploadToSupabaseStorageResumable", "SqliteUrlStorage", "initTusUrlStorageTable"]
       min_lines: 100
+    - path: "apps/mobile/src/sync/resumableUpload.test.ts"
+      provides: "Vitest verifying RN file-descriptor cast survives new tus.Upload(...) construction (WARNING #6 Option A)"
+      contains: "expect"
+      min_lines: 10
     - path: "apps/mobile/src/features/sync/TusUploadSpikeScreen.tsx"
       provides: "Standalone debug screen: pick photo, upload, observe progress, force-kill safely"
       contains: "uploadToSupabaseStorageResumable"
@@ -176,16 +182,20 @@ import type { MediaAssetOutbox } from '@walkthrough/shared';
     - .planning/phases/01-foundations-spikes/01-CONTEXT.md DO NOT CHANGE (localDatabase.ts and syncQueue.ts are OFF-LIMITS — Plan 06 only ADDS the new urlStorage table via the existing database() accessor)
   </read_first>
   <behavior>
-    - SqliteUrlStorage.findUploadsByFingerprint('tus-rn/photo.jpg/...') returns [] before any addUpload, returns 1 entry after addUpload with that fingerprint
-    - SqliteUrlStorage.addUpload(fp, entry) returns a non-empty string urlStorageKey
-    - SqliteUrlStorage.removeUpload(key) deletes the row; subsequent findUploadsByFingerprint returns []
-    - SqliteUrlStorage.findAllUploads returns all rows after multiple addUploads
-    - initTusUrlStorageTable() creates the tus_url_storage table idempotently (re-runnable)
+    - new SqliteUrlStorage('') THROWS TypeError (constructor enforces non-empty userId per T-06-02)
+    - SqliteUrlStorage('user-A').findUploadsByFingerprint('tus-rn/user-A/photo.jpg/...') returns [] before any addUpload, returns 1 entry after addUpload with that fingerprint
+    - Cross-user isolation: SqliteUrlStorage('user-A').addUpload(fp, entry) then SqliteUrlStorage('user-B').findUploadsByFingerprint(fp) returns [] (user_id filter blocks the row)
+    - SqliteUrlStorage('user-A').addUpload(fp, entry) returns a non-empty string urlStorageKey containing 'user-A' in the key prefix
+    - SqliteUrlStorage('user-A').removeUpload(key) deletes the row; subsequent findUploadsByFingerprint returns []
+    - SqliteUrlStorage('user-A').findAllUploads returns only user-A's rows even when user-B rows exist in the table
+    - initTusUrlStorageTable() creates the tus_url_storage table idempotently (re-runnable) including the user_id NOT NULL column
     - uploadToSupabaseStorageResumable uses chunkSize: 6 * 1024 * 1024 (6,291,456 bytes — exactly Supabase's required size)
     - uploadToSupabaseStorageResumable sets removeFingerprintOnSuccess: true (so successful uploads delete their tus_url_storage row)
     - uploadToSupabaseStorageResumable sets storeFingerprintForResuming: true (so resume works at all)
     - uploadToSupabaseStorageResumable's onShouldRetry returns false for HTTP 401 / 403 (don't burn retries on auth)
     - uploadToSupabaseStorageResumable calls findPreviousUploads().then(prev => { if (prev.length) resumeFromPreviousUpload(prev[0]); upload.start(); })
+    - uploadToSupabaseStorageResumable supplies a custom `fingerprint` callback that includes `input.userId` so two users on the same device cannot collide (T-06-02)
+    - uploadToSupabaseStorageResumable constructs `new SqliteUrlStorage(input.userId)` (passing the user identity into the storage class)
     - SQL queries use parameterized ? placeholders (no string concatenation — protects against fingerprint-based injection even though fingerprint is library-generated)
   </behavior>
   <action>
@@ -227,6 +237,7 @@ export async function initTusUrlStorageTable(): Promise<void> {
     create table if not exists tus_url_storage (
       url_storage_key text primary key,
       fingerprint text not null,
+      user_id text not null,
       size integer,
       metadata text not null,
       creation_time text not null,
@@ -234,7 +245,7 @@ export async function initTusUrlStorageTable(): Promise<void> {
       parallel_upload_urls text,
       created_at text not null default (datetime('now'))
     );
-    create index if not exists idx_tus_fingerprint on tus_url_storage(fingerprint);
+    create index if not exists idx_tus_fingerprint on tus_url_storage(fingerprint, user_id);
   `);
 }
 
@@ -243,11 +254,24 @@ export async function initTusUrlStorageTable(): Promise<void> {
 //  only findUploadsByFingerprint is invoked at runtime, but all 4 must exist to typecheck)
 
 export class SqliteUrlStorage {
+  // Per-user partitioning prevents cross-user resume contamination on shared devices
+  // (Threat T-06-02). Two distinct users uploading same-named/same-size/same-exif files
+  // would otherwise collide on tus's default RN fingerprint and inherit each other's
+  // PATCH sessions. The userId is also baked into the custom fingerprint by the helper
+  // below, so even findUploadsByFingerprint without the user_id filter would not match
+  // across users -- but we filter anyway as defense-in-depth.
+  constructor(private readonly userId: string) {
+    if (!userId) {
+      throw new TypeError("SqliteUrlStorage requires a non-empty userId");
+    }
+  }
+
   async findAllUploads(): Promise<ListEntry[]> {
     const db = await database();
     const rows = await db.getAllAsync<TusUrlStorageRow>(
-      `select url_storage_key, size, metadata, creation_time, upload_url, parallel_upload_urls
-       from tus_url_storage`
+      `select url_storage_key, fingerprint, user_id, size, metadata, creation_time, upload_url, parallel_upload_urls
+       from tus_url_storage where user_id = ?`,
+      [this.userId]
     );
     return rows.map(rowToListEntry);
   }
@@ -255,9 +279,9 @@ export class SqliteUrlStorage {
   async findUploadsByFingerprint(fingerprint: string): Promise<ListEntry[]> {
     const db = await database();
     const rows = await db.getAllAsync<TusUrlStorageRow>(
-      `select url_storage_key, size, metadata, creation_time, upload_url, parallel_upload_urls
-       from tus_url_storage where fingerprint = ?`,
-      [fingerprint]
+      `select url_storage_key, fingerprint, user_id, size, metadata, creation_time, upload_url, parallel_upload_urls
+       from tus_url_storage where fingerprint = ? and user_id = ?`,
+      [fingerprint, this.userId]
     );
     return rows.map(rowToListEntry);
   }
@@ -265,21 +289,22 @@ export class SqliteUrlStorage {
   async removeUpload(urlStorageKey: string): Promise<void> {
     const db = await database();
     await db.runAsync(
-      `delete from tus_url_storage where url_storage_key = ?`,
-      [urlStorageKey]
+      `delete from tus_url_storage where url_storage_key = ? and user_id = ?`,
+      [urlStorageKey, this.userId]
     );
   }
 
   async addUpload(fingerprint: string, upload: ListEntry): Promise<string> {
     const db = await database();
-    const urlStorageKey = `tus::${fingerprint}::${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+    const urlStorageKey = `tus::${this.userId}::${fingerprint}::${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
     await db.runAsync(
       `insert into tus_url_storage
-         (url_storage_key, fingerprint, size, metadata, creation_time, upload_url, parallel_upload_urls)
-       values (?, ?, ?, ?, ?, ?, ?)`,
+         (url_storage_key, fingerprint, user_id, size, metadata, creation_time, upload_url, parallel_upload_urls)
+       values (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         urlStorageKey,
         fingerprint,
+        this.userId,
         upload.size,
         JSON.stringify(upload.metadata),
         upload.creationTime,
@@ -293,6 +318,8 @@ export class SqliteUrlStorage {
 
 type TusUrlStorageRow = {
   url_storage_key: string;
+  fingerprint: string;
+  user_id: string;
   size: number | null;
   metadata: string;
   creation_time: string;
@@ -301,6 +328,8 @@ type TusUrlStorageRow = {
 };
 
 function rowToListEntry(row: TusUrlStorageRow): ListEntry {
+  // ListEntry consumers (tus runtime) ignore extra fields; including fingerprint and
+  // userId in the row type makes debugging easier without changing the public shape.
   return {
     urlStorageKey: row.url_storage_key,
     size: row.size,
@@ -320,11 +349,17 @@ export type ResumableUploadInput = {
   objectPath: string;
   file: Blob | File;
   contentType: string;
+  // userId is REQUIRED -- baked into both the custom fingerprint and the
+  // SqliteUrlStorage row so two users on the same device with same-named
+  // photos cannot inherit each other's resume sessions (T-06-02 mitigation).
+  // Spike screen reads this from supabase session.user.id; production code
+  // must do the same.
+  userId: string;
   onProgress?: (sentBytes: number, totalBytes: number) => void;
 };
 
 export function uploadToSupabaseStorageResumable(input: ResumableUploadInput): Promise<void> {
-  const urlStorage = new SqliteUrlStorage();
+  const urlStorage = new SqliteUrlStorage(input.userId);
 
   return new Promise<void>((resolve, reject) => {
     const upload = new tus.Upload(input.file, {
@@ -345,6 +380,15 @@ export function uploadToSupabaseStorageResumable(input: ResumableUploadInput): P
       removeFingerprintOnSuccess: true,               // PITFALLS #8
       storeFingerprintForResuming: true,              // explicit; default is true
       urlStorage,                                     // custom SQLite-backed
+      // Custom fingerprint includes userId -- overrides tus-js-client's default RN
+      // fingerprint (`["tus-rn", file.name, file.size, exifHash, opts.endpoint].join("/")`)
+      // which has NO user identifier. Without this, two distinct signed-in users
+      // uploading same-named/same-size/same-exif files would collide on fingerprint
+      // and inherit each other's resume PATCH sessions. (T-06-02 mitigation.)
+      fingerprint: (file, opts) =>
+        Promise.resolve(
+          ["tus-rn", input.userId, (file as any).name, (file as any).size, opts.endpoint].join("/")
+        ),
       onError: (err) => reject(err),
       onProgress: input.onProgress,
       onShouldRetry: (err) => {
@@ -378,9 +422,49 @@ Do NOT modify:
 - `apps/mobile/src/storage/localDatabase.ts` (DO NOT CHANGE list)
 - `apps/mobile/src/sync/syncQueue.ts` (DO NOT CHANGE list)
 - The existing `outbox` SQLite table schema or any other table
+
+**Step 2 — write a small Wave-2 unit test verifying the RN-file-descriptor cast survives `tus.Upload` construction (WARNING #6 Option A).** Create `apps/mobile/src/sync/resumableUpload.test.ts`:
+
+```typescript
+// apps/mobile/src/sync/resumableUpload.test.ts
+// Verifies the RN file-descriptor shape (`{ uri, name, type, size }` cast through
+// `as unknown as Blob`) does not throw inside `new tus.Upload(...)`. tus-js-client
+// @4.3.1's RN file-input path accepts this descriptor at runtime; this test makes
+// the assumption load-bearing and explicit before the Wave-3 hardware spike.
+import { describe, expect, it } from "vitest";
+import * as tus from "tus-js-client";
+
+describe("resumableUpload — tus.Upload accepts RN file descriptor", () => {
+  it("does not throw when constructed with an RN-shaped descriptor", () => {
+    const file = {
+      uri: "file:///mock/path/photo.jpg",
+      name: "photo.jpg",
+      type: "image/jpeg",
+      size: 10 * 1024 * 1024,
+    } as unknown as Blob;
+    expect(
+      () =>
+        new tus.Upload(file, {
+          endpoint: "https://example.invalid/storage/v1/upload/resumable",
+        })
+    ).not.toThrow();
+  });
+});
+```
+
+Run with `cd apps/mobile && npx vitest run resumableUpload.test.ts`. If it throws, the
+RN-descriptor cast assumption is wrong; switch the spike-screen file construction to
+the proven Blob-from-bytes path documented in WARNING #6 Option B (loads the whole
+file into RAM via `FileSystem.readAsStringAsync({ encoding: 'base64' })` then
+`new Blob([Uint8Array...])`) BEFORE proceeding to the Wave-3 hardware checkpoint.
+
+Do NOT modify:
+- `apps/mobile/src/storage/localDatabase.ts` (DO NOT CHANGE list)
+- `apps/mobile/src/sync/syncQueue.ts` (DO NOT CHANGE list)
+- The existing `outbox` SQLite table schema or any other table
   </action>
   <verify>
-    <automated>cd apps/mobile && npx tsc --noEmit 2>&1 | tee /tmp/tus-tsc.log; grep -E "src/sync/resumableUpload\.ts" /tmp/tus-tsc.log && exit 1; grep -q "SqliteUrlStorage" apps/mobile/src/sync/resumableUpload.ts && grep -q "6 \* 1024 \* 1024" apps/mobile/src/sync/resumableUpload.ts && grep -q "removeFingerprintOnSuccess: true" apps/mobile/src/sync/resumableUpload.ts && grep -q "findPreviousUploads" apps/mobile/src/sync/resumableUpload.ts && echo "OK"</automated>
+    <automated>cd apps/mobile && npx tsc --noEmit 2>&1 | tee /tmp/tus-tsc.log; grep -E "src/sync/resumableUpload\.ts" /tmp/tus-tsc.log && exit 1; grep -q "SqliteUrlStorage" apps/mobile/src/sync/resumableUpload.ts && grep -q "6 \* 1024 \* 1024" apps/mobile/src/sync/resumableUpload.ts && grep -q "removeFingerprintOnSuccess: true" apps/mobile/src/sync/resumableUpload.ts && grep -q "findPreviousUploads" apps/mobile/src/sync/resumableUpload.ts && grep -q "user_id text not null" apps/mobile/src/sync/resumableUpload.ts && grep -q "input.userId" apps/mobile/src/sync/resumableUpload.ts && grep -q "fingerprint = ? and user_id = ?" apps/mobile/src/sync/resumableUpload.ts && (cd apps/mobile && npx vitest run resumableUpload.test.ts) && echo "OK"</automated>
   </verify>
   <acceptance_criteria>
     - File `apps/mobile/src/sync/resumableUpload.ts` contains `class SqliteUrlStorage` (verbatim).
@@ -393,12 +477,19 @@ Do NOT modify:
     - File contains `if (status === 401 || status === 403) return false;` (the don't-retry-auth behavior).
     - File contains `import { database } from "@/storage/localDatabase";` (alias-based import — confirms localDatabase.ts is referenced, not modified).
     - File contains `create table if not exists tus_url_storage` (the new table DDL).
+    - File contains `user_id text not null` in the DDL (cross-user isolation per T-06-02).
+    - File contains `fingerprint:` followed by a callback referencing `input.userId` (custom fingerprint per T-06-02).
+    - File contains `where fingerprint = ? and user_id = ?` (the filtered SELECT in findUploadsByFingerprint).
+    - File contains `select url_storage_key, fingerprint, user_id, size, metadata, creation_time, upload_url, parallel_upload_urls` in BOTH `findAllUploads` AND `findUploadsByFingerprint` (projections include fingerprint and user_id for debuggability per WARNING #7).
+    - File contains `userId: string` in `ResumableUploadInput` (required field).
+    - File contains `new SqliteUrlStorage(input.userId)` (userId threaded into storage).
+    - File contains `throw new TypeError("SqliteUrlStorage requires a non-empty userId")` (constructor guard).
     - File contains `export async function initTusUrlStorageTable` and `export class SqliteUrlStorage` and `export function uploadToSupabaseStorageResumable` (three named exports).
     - `cd apps/mobile && npx tsc --noEmit` shows no errors specifically for `resumableUpload.ts`.
     - `git status apps/mobile/src/storage/localDatabase.ts apps/mobile/src/sync/syncQueue.ts` shows BOTH files unchanged (DO NOT CHANGE compliance).
   </acceptance_criteria>
   <done>
-    resumableUpload.ts replaced with full implementation (SqliteUrlStorage + initTusUrlStorageTable + upgraded helper); 6 MiB chunks, removeFingerprintOnSuccess true, findPreviousUploads resume, 401/403 retry block — all in place; localDatabase.ts and syncQueue.ts untouched.
+    resumableUpload.ts replaced with full implementation (SqliteUrlStorage + initTusUrlStorageTable + upgraded helper); 6 MiB chunks, removeFingerprintOnSuccess true, findPreviousUploads resume, 401/403 retry block, custom fingerprint with userId + user_id column for cross-user isolation (T-06-02), fingerprint+user_id projected in SELECTs for debuggability — all in place; localDatabase.ts and syncQueue.ts untouched.
   </done>
 </task>
 
@@ -512,6 +603,11 @@ export function TusUploadSpikeScreen({
         await uploadToSupabaseStorageResumable({
           supabaseUrl,
           accessToken: session.access_token,
+          // userId is REQUIRED by ResumableUploadInput (T-06-02 cross-user isolation).
+          // For the spike, pull it from the live Supabase session; if no auth is
+          // wired yet, substitute a static UUID for the spike duration but DO NOT
+          // commit a static value into production code paths.
+          userId: session.user.id,
           bucketName,
           objectPath,
           file,
@@ -600,6 +696,7 @@ Do NOT add `expo-image-picker` as a new dep — use existing `expo-camera` + `ex
     - File contains `import type { MediaAssetOutbox } from "@walkthrough/shared"` (the typed-outbox sanity check per D-16).
     - File contains `MediaAssetOutbox.Upload` (the sanity-check entry construction).
     - File contains `await initTusUrlStorageTable()` (table init on mount).
+    - File contains `userId: session.user.id` (cross-user isolation per T-06-02 — REQUIRED by ResumableUploadInput).
     - File contains `setProgress({ sent, total })` (progress reporting).
     - File contains `// SPIKE` (ephemeral marker for Phase 5 cleanup).
     - File does NOT import `expo-image-picker` (would add a new dep — anti-pattern per "no new heavyweight dependencies without a clear reason" in PROJECT.md).
@@ -640,6 +737,7 @@ For BOTH iPhone AND Android, walk through:
 | 5 | tus_url_storage table is empty after a completed upload | ☐ | ☐ | Use a SQLite GUI on the device (or add a temporary debug button to the spike screen that runs `select * from tus_url_storage`). Should be 0 rows after success. Confirms `removeFingerprintOnSuccess: true`. |
 | 6 | Auth failure (e.g. force-expire token mid-upload) does NOT thrash retries | ☐ | ☐ | Force a 401 by passing a deliberately invalid accessToken; observe the spike screen flips to status:error after one attempt, NOT 6 retry rounds. Confirms `onShouldRetry` rejects 401/403. |
 | 7 | App-relaunched-from-cold finds the in-flight upload via findUploadsByFingerprint | ☐ | ☐ | Same as scenario 2 but explicitly waiting for app cold-start (kill all other apps, swipe away, wait 30s, reopen). |
+| 8 | Cross-user resume isolation: same device, two users, same-named photo | ☐ | ☐ | On the same device, sign in as User A, start uploading `photo.jpg` (>=10 MB), force-kill at >50%. Sign out, sign in as User B, attempt to upload a `photo.jpg` of the same size from a different source. **Expected:** User B's upload starts at byte 0; User A's upload state remains in `tus_url_storage` filtered by `user_id` and is NOT served to User B. Confirms T-06-02 mitigation (custom fingerprint + user_id column). |
 
 **Screenshot moments (3-5 per device, save to `.planning/phases/01-foundations-spikes/spike-results/tus-resumable/`):**
 
@@ -842,7 +940,7 @@ After writing, the plan is complete. The phase orchestrator sees the FAIL verdic
 | Threat ID | Category | Component | Disposition | Mitigation Plan |
 |-----------|----------|-----------|-------------|-----------------|
 | T-06-01 | Spoofing | Bearer token in upload header | mitigate | Token comes from authenticated Supabase session (props.session.access_token); never persisted in SQLite (verified: ListEntry shape only stores metadata + uploadUrl + creationTime, NOT auth headers). |
-| T-06-02 | Tampering | Resume URL persisted in SQLite then reused by malware on rooted device | accept | Mobile SQLite is per-app sandbox on iOS; Android less strict. Resume URL is single-use against Supabase + 24h TTL — leak window bounded. Acceptable for spike; revisit for production hardening. |
+| T-06-02 | Tampering | Cross-user resume contamination on a shared device (default tus RN fingerprint omits user_id, so two users with same-named/same-size files would inherit each other's PATCH sessions) | mitigate | MITIGATED via custom fingerprint (`['tus-rn', userId, file.name, file.size, endpoint].join('/')`) AND `user_id` column on `tus_url_storage` AND `findUploadsByFingerprint` filtering by `(fingerprint, user_id)`. SqliteUrlStorage constructor requires non-empty `userId`. Resume URL is single-use against Supabase + 24h TTL; per-app SQLite sandbox bounds the leak window further. Hardware Scenario 8 verifies the isolation on-device. |
 | T-06-03 | Tampering | SQL injection via fingerprint | mitigate | All SQL queries use parameterized `?` placeholders (verified by acceptance criteria). Fingerprint comes from tus internal generation, not user input. |
 | T-06-04 | Information Disclosure | Bearer token logged via console.log(upload.options.headers) | mitigate | Spike screen's debug overlay only renders status / progress / error message — explicitly does NOT print the headers object. SqliteUrlStorage's ListEntry shape does not include headers. |
 | T-06-05 | Information Disclosure | Spike screen left in production build | mitigate | File header comment marks it `// SPIKE — ephemeral; remove in Phase 5`. Not wired into App.tsx by Plan 06; the user only edits App.tsx temporarily. Phase 5 cleanup task is documented in RESULTS.md "Implications for Phase 5". |
@@ -863,7 +961,7 @@ After writing, the plan is complete. The phase orchestrator sees the FAIL verdic
 </verification>
 
 <success_criteria>
-- All 7 scenarios PASS on both iPhone 17 Pro Max + chosen Android device (skipping #4 with rationale acceptable).
+- All 8 scenarios PASS on both iPhone 17 Pro Max + chosen Android device (skipping #4 with rationale acceptable; #8 cross-user isolation is mandatory because the production-bound code persists user-partitioned resume state).
 - 6 MiB chunk size confirmed on the wire.
 - Force-kill + resume confirmed (progress > 0% on reopen).
 - tus_url_storage table empty after success.

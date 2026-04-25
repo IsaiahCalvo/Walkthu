@@ -245,6 +245,11 @@ export type PdfGestureOverlayProps = {
   rotation: PageRotation;
   mode: GestureOverlayMode;                                // spike toggles this; Phase 4 picks the winner
   onTapPlace: (coord: PinCoord) => void;
+  // Optional raw-pixel tap callback fired BEFORE the canonical-coord callback.
+  // Spike screens use this to render a "Last tap px" debug line for ±2 CSS px
+  // accuracy validation (Scenario #1). Production callers typically leave this
+  // unset since canonical PinCoord is the persisted contract.
+  onTapRaw?: (px: { x: number; y: number }) => void;
   onPanStart?: () => void;
   onPinchStart?: () => void;
   onPageChanged?: (pageIndex: number) => void;
@@ -258,6 +263,7 @@ export function PdfGestureOverlay({
   rotation,
   mode,
   onTapPlace,
+  onTapRaw,
   onPanStart,
   onPinchStart,
   onPageChanged,
@@ -269,6 +275,10 @@ export function PdfGestureOverlay({
   const tapGesture = Gesture.Tap()
     .maxDuration(250)
     .onEnd((event) => {
+      // Fire raw-pixel callback FIRST so spike screens can display the literal
+      // touch px regardless of pageRect availability — used by the FND-03
+      // spike's "Last tap px" debug line for ±2 CSS px accuracy validation.
+      onTapRaw?.({ x: event.x, y: event.y });
       if (!activePageRect) return;
       const coord = toCanonical({
         pageIndex,
@@ -345,6 +355,8 @@ Do NOT modify `apps/mobile/src/features/capture/CaptureScreen.tsx` — that file
     - File contains `pointerEvents={mode === 'approach-a' ? 'auto' : 'box-only'}` (the Approach A/B switch).
     - File contains `export function PdfGestureOverlay(` (named export, no default).
     - File contains `export type PdfGestureOverlayProps` (props type also exported).
+    - File contains `onTapRaw?:` in the props type (raw-px callback for spike-screen debug overlay; WARNING #3 fix).
+    - File contains `onTapRaw?.({` (the actual call inside the tap onEnd, fired BEFORE the canonical-coord callback).
     - `cd apps/mobile && npx tsc --noEmit` shows no errors specifically about `PdfGestureOverlay.tsx` (other apps/mobile/ TODO-punted errors from Plan 01 are acceptable).
     - File `apps/mobile/src/features/capture/CaptureScreen.tsx` is UNCHANGED (`git status apps/mobile/src/features/capture/CaptureScreen.tsx` shows no modification).
   </acceptance_criteria>
@@ -430,6 +442,7 @@ export function PdfGestureOverlaySpikeScreen() {
           onTapPlace={(coord) => {
             setPins((prev) => [...prev, coord]);
           }}
+          onTapRaw={(px) => setLastTapPx(px)}
           onPanStart={() => setPanCount((c) => c + 1)}
           onPinchStart={() => setPinchCount((c) => c + 1)}
           onPageChanged={(p) => setPageIndex(p)}
@@ -487,6 +500,7 @@ If `App.tsx` does not exist or has a different structure than expected, the user
     - File contains `require('../../../assets/spike-fixture.pdf')` (verbatim).
     - File contains `useState<GestureOverlayMode>('approach-b')` (or `'approach-a'` — either default is acceptable as long as the toggle button works).
     - File contains a Pressable that toggles `mode` between 'approach-a' and 'approach-b' at runtime.
+    - File contains `onTapRaw={(px) => setLastTapPx(px)}` (wires the raw-px callback to state — WARNING #3 fix; previously setLastTapPx was declared but never called, leaving the "Last tap px" debug line permanently null).
     - File contains debug rendering of pin coordinates (xPct, yPct) AND a pan/pinch counter.
     - File contains `export function PdfGestureOverlaySpikeScreen` (named export, no default).
     - `cd apps/mobile && npx tsc --noEmit` shows no errors specifically about `PdfGestureOverlay.spike.tsx`.
@@ -519,7 +533,7 @@ For BOTH iPhone 17 Pro Max AND the chosen non-Pixel Android device, walk through
 
 | # | Scenario | iPhone | Android | Pass criterion |
 |---|----------|--------|---------|----------------|
-| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | ☐ | ☐ | Pin centers visually on the finger lift point. Tap each of the 9 grid intersections on page 1; all 9 pins should land within the 100pt grid square they were tapped in. |
+| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | ☐ | ☐ | Pin centers visually on the finger lift point. Tap each of the 9 grid intersections on page 1; all 9 pins should land within the 100pt grid square they were tapped in. ALSO: read the now-populated `Last tap px:` line in the debug overlay (wired via `onTapRaw` per WARNING #3 fix) and confirm it matches the px coordinate of where your finger touched (±2 CSS px). |
 | 2 | Pinch-to-zoom does NOT fire Gesture.Tap | ☐ | ☐ | Clear pins; pinch in/out 5×; no extraneous pins appear in the pin list. |
 | 3 | Pan does NOT fire Gesture.Tap | ☐ | ☐ | Clear pins; pan around the page 10×; no extraneous pins. |
 | 4 | No `PinchGestureHandler is deprecated` warnings in Metro / logcat | ☐ | ☐ | Console clean. Confirms we use the new Gesture.* API not the legacy *GestureHandler components. |

@@ -456,15 +456,17 @@ export * from "./coords";
 
 Run `npm run typecheck` from the repo root and inspect each error. For every file outside `packages/shared/` that fails because of the Node swap, add a single-line `// TODO Phase N: rewire Node x/y → pageIndex/xPct/yPct (FND-01 swap)` comment **above the failing line** (where N is the owning phase per the "DO NOT CHANGE" map: Phase 2 for `apps/web/`, Phase 4 for `apps/mobile/`).
 
-If a file has so many failures that adding TODO comments would constitute a rewrite, instead use a minimal local type narrowing — e.g., cast through `unknown` with a TODO comment — to silence the typecheck without changing behavior:
+**Bounded escape-hatch policy (WARNING #5 — replaces the previous open-ended language).**
 
-```typescript
-// TODO Phase 4 (FND-01 swap): rewire to pageIndex/xPct/yPct.
-const placeholder = { x: 50, y: 50 } as unknown as { pageIndex: number; xPct: number; yPct: number };
-```
+If MORE THAN 5 call sites in a single file fail to compile after the Node-field swap, **halt and escalate to the user** before proceeding. Acceptable Phase-1 punts are exactly these two patterns:
 
-You MUST NOT:
-- Edit any file in the CONTEXT.md "DO NOT CHANGE" list to actually port behavior — only add TODO comments / minimal type-bridging casts.
+(a) one-line `// TODO Phase N (FND-01 swap):` comment above each failing line, OR
+(b) commented-out blocks tagged with `// TODO Phase N (FND-01 swap):`.
+
+**FORBIDDEN punts** — under no circumstance shall the executor:
+- Cast through `unknown` to silence Node-shape errors (e.g. `as unknown as { pageIndex: number; xPct: number; yPct: number }`). Such casts erode type safety silently and downstream agents will mistake them for authored intent. The bounded threshold above + escalation path replace the previous "rewrite-or-cast" loophole.
+- Use any other type-erosion mechanism (`any`, `unknown`, `@ts-ignore`, `@ts-expect-error` outside the dedicated coords.test.ts negative test) to make a Node-related compile error disappear.
+- Edit any file in the CONTEXT.md "DO NOT CHANGE" list to actually port behavior — only add TODO comments / commented-out blocks per (a) and (b).
 - Touch `supabase/migrations/` (no schema changes in Phase 1).
 - Touch `apps/mobile/src/storage/localDatabase.ts` to migrate the SQLite outbox table.
 
@@ -479,10 +481,12 @@ After punting, `npm run typecheck` MUST exit 0 across all three workspaces. Docu
     - `packages/shared/src/index.ts` contains the line `export * from "./coords";`.
     - `packages/shared/src/index.ts` does NOT yet contain `export * from "./outbox";` (that line is owned by Plan 02 to avoid Wave-1 file-collision races).
     - `npm run typecheck` exits 0 (the fan-out errors are silenced with TODO comments — verified by `grep -rn "TODO Phase [0-9].*FND-01 swap" apps/` returning at least one match if any compile errors needed punting).
-    - No file in CONTEXT.md "DO NOT CHANGE" list has been modified beyond adding TODO comments / unknown-cast bridges (no behavior changes).
+    - `grep -rn "as unknown as.*pageIndex" apps/web apps/mobile` returns NO matches (WARNING #5 ban — type-erosion casts are forbidden as a punt mechanism; if a file would require >5 punts, the executor MUST halt and escalate, not silently cast).
+    - `grep -rn "@ts-ignore.*FND-01\|@ts-expect-error.*FND-01" apps/web apps/mobile` returns NO matches (no @ts-* punts for the Node swap).
+    - No file in CONTEXT.md "DO NOT CHANGE" list has been modified beyond adding TODO comments or commented-out blocks (no behavior changes, no type-erosion bridges).
   </acceptance_criteria>
   <done>
-    Node type uses pageIndex/xPct/yPct, coords barrel export added to index.ts, downstream compile errors punted with `// TODO Phase N (FND-01 swap):` comments, root `npm run typecheck` exits 0, no DO-NOT-CHANGE files have behavior modifications.
+    Node type uses pageIndex/xPct/yPct, coords barrel export added to index.ts, downstream compile errors punted with `// TODO Phase N (FND-01 swap):` comments (no `as unknown as` casts — bounded escape-hatch policy WARNING #5; >5 failures in any one file = halt + escalate), root `npm run typecheck` exits 0, no DO-NOT-CHANGE files have behavior modifications.
   </done>
 </task>
 

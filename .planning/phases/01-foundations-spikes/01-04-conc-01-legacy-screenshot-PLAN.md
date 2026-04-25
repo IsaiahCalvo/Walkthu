@@ -95,17 +95,25 @@ Note that AGENTS.md / project CLAUDE.md mandates reading `node_modules/next/dist
 The server boots at `http://localhost:3001` per the README (or `http://localhost:3000` if the README is stale and Next 16 defaults are in effect — note the URL once the server prints it). Capture the URL so the human-verify task in Task 2 uses it.
 
 If `npm run dev:web` fails to start (TypeScript build error, missing env var, port conflict), halt and escalate — do NOT silently work around it.
+
+**Step 3 — verify reachability via curl** (WARNING #4 readiness probe). After starting the server, before handing off to Task 2's human-verify step, confirm the server actually responds:
+
+```bash
+curl -fsS --max-time 30 --retry 10 --retry-delay 3 http://localhost:3001 > /dev/null && echo "server reachable"
+```
+
+If curl reports failure after 10 retries, the server is bound but not serving — halt and inspect the dev-server logs before declaring Task 1 complete. If your dev server picked a different port, substitute that port and update Task 3's RESULTS.md to record the actual URL.
   </action>
   <verify>
-    <automated>test -d .planning/phases/01-foundations-spikes/spike-results && echo "OK"</automated>
+    <automated>test -d .planning/phases/01-foundations-spikes/spike-results && curl -fsS --max-time 30 --retry 10 --retry-delay 3 http://localhost:3001 > /dev/null && echo "OK"</automated>
   </verify>
   <acceptance_criteria>
     - Directory `.planning/phases/01-foundations-spikes/spike-results/` exists.
-    - The web dev server is running and reachable at the printed local URL.
+    - The web dev server is running and reachable at the printed local URL — verified by `curl -fsS --max-time 30 --retry 10 --retry-delay 3 http://localhost:3001` returning 0 (WARNING #4 fix; if the printed URL uses a different port, update the curl target accordingly and document the actual URL in Task 3's RESULTS.md).
     - Zero files under `apps/web/` have been modified (verify with `git status apps/web/`).
   </acceptance_criteria>
   <done>
-    spike-results/ directory created; web dev server running at the captured URL; no apps/web/ modifications.
+    spike-results/ directory created; web dev server running at the captured URL AND reachable via curl probe; no apps/web/ modifications.
   </done>
 </task>
 
