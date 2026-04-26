@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Walkthrough",
+    "slug": "walkthrough",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "walkthrough",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Walkthrough records master audio during site visits.",
+        "NSCameraUsageDescription": "Walkthrough captures photos and muted videos during site visits.",
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+      ]
+    },
+    "plugins": [
+      "@config-plugins/react-native-blob-util",
+      "@config-plugins/react-native-pdf",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Walkthrough records master audio during site visits.",
+          "enableBackgroundRecording": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Walkthrough captures photos and muted videos during site visits.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sqlite"
+    ]
+  }
+}

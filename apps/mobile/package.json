@@ -1,0 +1,39 @@
+{
+  "name": "@walkthrough/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@config-plugins/react-native-blob-util": "^13.0.0",
+    "@config-plugins/react-native-pdf": "^13.0.0",
+    "@react-native-async-storage/async-storage": "^3.0.2",
+    "@react-native-community/netinfo": "^12.0.1",
+    "@supabase/supabase-js": "^2.104.1",
+    "@walkthrough/shared": "file:../../packages/shared",
+    "expo": "^55.0.17",
+    "expo-audio": "^55.0.14",
+    "expo-camera": "^55.0.16",
+    "expo-clipboard": "^55.0.13",
+    "expo-file-system": "^55.0.17",
+    "expo-sqlite": "^55.0.15",
+    "expo-status-bar": "^55.0.5",
+    "react": "19.2.4",
+    "react-native": "0.85.2",
+    "react-native-blob-util": "^0.24.7",
+    "react-native-gesture-handler": "^2.31.1",
+    "react-native-pdf": "^7.0.4",
+    "react-native-reanimated": "^4.3.0",
+    "react-native-url-polyfill": "^3.0.0",
+    "tus-js-client": "^4.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "^5.9.3"
+  }
+}
