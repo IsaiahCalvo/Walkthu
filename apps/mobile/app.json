@@ -13,9 +13,12 @@
         "NSMicrophoneUsageDescription": "Walkthrough records master audio during site visits.",
         "NSCameraUsageDescription": "Walkthrough captures photos and muted videos during site visits.",
         "UIBackgroundModes": [
+          "audio",
           "audio"
-        ]
-      }
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.kalvoe.walkthrough"
     },
     "android": {
       "permissions": [
