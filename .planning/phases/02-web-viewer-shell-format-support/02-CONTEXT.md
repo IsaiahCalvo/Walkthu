@@ -144,6 +144,7 @@ Replace the form-style walkthrough detail page with a real full-screen viewer (t
 ## Deferred Ideas
 
 - **Brownfield 0-floor walkthroughs cleanup** — Existing walkthroughs in the DB with zero floors (created by the broken legacy upload) cannot open under the new "tab requires a file" rule (D-07). Options: a one-time SQL cleanup migration that deletes them (safe — they have no real data) OR a special "broken walkthrough — re-upload?" UI on the Home tab. **Decide during Phase 2 planning**, ship the cleanest fix, possibly fold the SQL migration into the CONC-04 work in Phase 6.
+- Brownfield 0-floor walkthrough cleanup — deferred to Phase 6 alongside CONC-04 legacy-pin migration.
 - **Tabs syncing across browser windows / devices** — Multi-window or web ↔ mobile tab sync — not in scope. Tabs are per-browser via `localStorage`.
 - **Tab right-click context menu** ("Close other tabs", "Pin tab", "Duplicate tab", etc.) — Drawboard has these; we don't need them this milestone.
 - **Pen + highlighter actual drawing** — VIEW-08 is explicit: buttons exist + toggle state, drawing logic stubbed. Real drawing is v2 (DRAW-01..03 in REQUIREMENTS.md).

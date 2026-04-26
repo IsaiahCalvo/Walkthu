@@ -1255,28 +1255,33 @@ If validation is later turned on, the natural test boundary is:
 
 If this table looks long, it's because the question scope was deliberately broad. Most assumptions are LOW risk because the design is structured to fail-loudly if any of them are wrong (e.g., the build-output check for HEIC code-splitting; the explicit error-banner UI for upload failures).
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should the brownfield 0-floor walkthroughs cleanup migration ship in Phase 2 or Phase 6 (CONC-04)?**
    - What we know: User has at least 2 orphan walkthroughs from the broken legacy upload. D-15 says walkthrough tabs cannot exist without ≥1 floor.
    - What's unclear: Whether the user has emotional attachment to the names ("Collier NYC - 120 East 23rd Street") and would prefer a "broken — re-upload?" UI over a silent SQL delete.
    - Recommendation: Default to a one-time `DELETE` migration in Phase 2 (no real data lost). If user objects, fall back to a "broken walkthrough" card on the Home tab that prompts re-upload and deletes the orphan after successful re-upload.
+   - **RESOLVED:** Defer to Phase 6 (CONC-04 already owns the legacy-pin / version backfill migration; the orphan-walkthrough cleanup is grouped with that schema-migration phase). Phase 2's walkthroughs/[id] page returns notFound() for 0-floor walkthroughs, surfacing them naturally; no proactive cleanup. Cross-reference: CONTEXT.md ## Deferred Ideas already lists "Brownfield orphan cleanup".
 
 2. **Does the user want the `floor_assets.format` CHECK constraint extended in Phase 2, or do we defer HEIC to a Phase 6 follow-up?**
    - What we know: D-09 says HEIC is in scope. Schema CHECK doesn't include `'heic'`. DO NOT CHANGE list says no schema changes in Phase 2.
    - What's unclear: Whether the user weighs the "no schema changes" rule strictly enough to defer HEIC.
    - Recommendation: Surface explicitly during planning. The migration is 2 lines; deferring HEIC blocks D-09 and FMT-02. Strongly recommend the waiver.
+   - **RESOLVED:** User waived. 02-PLAN-01 Task 1 creates supabase/migrations/<ts>_extend_floor_assets_format_heic.sql; Task 3 records the waiver in 02-CONTEXT.md ## Waivers and runs the [BLOCKING] supabase db push.
 
 3. **Continuous-scroll virtualization threshold.** Discretion item: at what page-count do we switch from render-all to virtualized?
    - What we know: User uploads are floor plans, typically 1-10 pages. Demo bar is "no embarrassment".
    - Recommendation: render-all up to 20 pages (cutoff is generous because a single PDF page weighs 1-3 MB rendered — render-all 20 = 20-60 MB canvas, manageable). Add `react-window` only if a real bottleneck shows up in user testing.
+   - **RESOLVED:** Render-all up to 100 pages (typical floor-plan PDFs are ≤20). Revisit only if a real walkthrough exceeds and shows scroll-jank in QA. No virtualization in Phase 2.
 
 4. **Tab restore prompt UX timing.** Should the prompt block the user from interacting with the Home tab until they answer, or appear as a toast/banner that auto-dismisses to "just Home" after 10s?
    - Recommendation: blocking modal — Drawboard's pattern. The user invested in those tabs; they should explicitly decide.
+   - **RESOLVED:** Drawboard-style blocking modal on first paint of /walkthroughs (02-PLAN-03 RestorePrompt component). User confirms or dismisses before any other interaction.
 
 5. **`active_asset_id` for PDF floors.** The legacy code skips setting `active_asset_id` for PDFs (line 206-212). Should the new code set it (since we treat PDFs as multi-page where each page is a floor entry, but the underlying single floor row should still point at its source asset)?
    - What we know: `floors.active_asset_id` is `nullable` and `set null` on cascade. The `react-pdf` renderer just needs a signed URL to the PDF; the rail derives pages from `pdf.numPages`.
    - Recommendation: yes, set it. Treats PDF and image consistently. Removes the legacy code's special-casing. The `registerFloorAssetAction` in §Q5 does this unconditionally.
+   - **RESOLVED:** Set unconditionally. 02-PLAN-02 Task 1 registerFloorAssetAction sets walkthroughs.active_asset_id to the new floor_assets.id on every successful registration (PDF or image). Phase 3 will revisit if multi-floor selection requires divergent semantics.
 
 ## Sources
 
