@@ -1,0 +1,161 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=0 tap=(0,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0,
+  "yPct": 0,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=0 tap=(0,600) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0,
+  "yPct": 1,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=0 tap=(137,489) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.1713,
+  "yPct": 0.815,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=0 tap=(400,300) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.5,
+  "yPct": 0.5,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=0 tap=(800,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 1,
+  "yPct": 0,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=90 tap=(0,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0,
+  "yPct": 1,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=90 tap=(0,600) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 1,
+  "yPct": 1,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=90 tap=(137,489) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.815,
+  "yPct": 0.8288,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=90 tap=(400,300) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.5,
+  "yPct": 0.5,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=90 tap=(800,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0,
+  "yPct": 0,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=180 tap=(0,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 1,
+  "yPct": 1,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=180 tap=(0,600) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 1,
+  "yPct": 0,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=180 tap=(137,489) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.8288,
+  "yPct": 0.185,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=180 tap=(400,300) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.5,
+  "yPct": 0.5,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=180 tap=(800,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0,
+  "yPct": 1,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=270 tap=(0,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 1,
+  "yPct": 0,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=270 tap=(0,600) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0,
+  "yPct": 0,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=270 tap=(137,489) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.185,
+  "yPct": 0.1713,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=270 tap=(400,300) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 0.5,
+  "yPct": 0.5,
+}
+`;
+
+exports[`coords helpers > rotation snapshots (4 rotations × 5 sample taps) > rotation=270 tap=(800,0) snapshot 1`] = `
+{
+  "pageIndex": 0,
+  "xPct": 1,
+  "yPct": 1,
+}
+`;
