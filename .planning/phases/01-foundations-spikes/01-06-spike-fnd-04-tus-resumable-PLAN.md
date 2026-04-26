@@ -19,7 +19,7 @@ must_haves:
     - "After successful upload, the tus_url_storage SQLite table is empty (removeFingerprintOnSuccess: true works)."
     - "An auth failure (401/403) does NOT thrash retries (onShouldRetry rejects 401/403)."
     - "Cross-user isolation: User A's in-flight upload state in tus_url_storage is NEVER served to User B on the same device (custom fingerprint + user_id column + user_id-filtered SELECTs; verified by Scenario 8)."
-    - "All 8 scenarios PASS on the chosen non-Pixel Android device too."
+    - "All 8 scenarios PASS on iPhone 17 Pro Max."
     - "If ANY scenario fails, Phase 1 stays open and a REDESIGN-FND-04.md is captured per D-12."
     - "apps/mobile/src/storage/localDatabase.ts and apps/mobile/src/sync/syncQueue.ts are UNCHANGED (DO NOT CHANGE list)."
   artifacts:
@@ -59,7 +59,7 @@ must_haves:
 ---
 
 <objective>
-FND-04: Prove on real iPhone 17 Pro Max + the chosen non-Pixel Android device that `tus-js-client` uploads a ~10 MB photo end-to-end to Supabase Storage AND resumes after a force-kill using a custom SQLite-backed `urlStorage`. Replace the existing 35-line stub at `apps/mobile/src/sync/resumableUpload.ts` (D-13: production-bound from day one) with the full implementation: a `SqliteUrlStorage` class implementing tus's 4-method `UrlStorage` interface backed by a new `tus_url_storage` table, plus the upgraded `uploadToSupabaseStorageResumable` helper with 6 MiB chunks, `removeFingerprintOnSuccess: true`, and `findPreviousUploads()` resume logic. Build a debug spike screen that picks a photo and runs the upload. Run the 7-scenario hardware checklist on both devices. If ANY scenario fails, capture `REDESIGN-FND-04.md` per D-12.
+FND-04: Prove on real iPhone 17 Pro Max that `tus-js-client` uploads a ~10 MB photo end-to-end to Supabase Storage AND resumes after a force-kill using a custom SQLite-backed `urlStorage`. Replace the existing 35-line stub at `apps/mobile/src/sync/resumableUpload.ts` (D-13: production-bound from day one) with the full implementation: a `SqliteUrlStorage` class implementing tus's 4-method `UrlStorage` interface backed by a new `tus_url_storage` table, plus the upgraded `uploadToSupabaseStorageResumable` helper with 6 MiB chunks, `removeFingerprintOnSuccess: true`, and `findPreviousUploads()` resume logic. Build a debug spike screen that picks a photo and runs the upload. Run the hardware checklist on iPhone 17 Pro Max. If ANY scenario fails, capture `REDESIGN-FND-04.md` per D-12.
 
 Per RESEARCH.md §"tus-js-client resumable upload spike" — the verified UrlStorage interface from the installed `node_modules/tus-js-client/lib/index.d.ts` has exactly 4 methods: `findAllUploads`, `findUploadsByFingerprint`, `removeUpload`, `addUpload`. Only `findUploadsByFingerprint` is invoked at runtime, but all 4 must typecheck against the d.ts.
 
@@ -73,7 +73,7 @@ Output:
 - IF FAIL: `.planning/phases/01-foundations-spikes/REDESIGN-FND-04.md`
 
 This plan is **`autonomous: false`** because the validation requires:
-1. Physical iPhone 17 Pro Max + non-Pixel Android with the dev client installed.
+1. Physical iPhone 17 Pro Max with the dev client installed.
 2. The user actively performing photo capture, monitoring upload progress, executing the force-kill at the right moment, and reporting per-step pass/fail.
 3. Access to the Supabase Storage dashboard to confirm exactly one final object per upload.
 </objective>
@@ -656,7 +656,6 @@ export function TusUploadSpikeScreen({
         onPress={() => Alert.alert(
           "Force-kill instructions",
           "iOS: swipe up from bottom + swipe Walkthrough app card up.\n\n" +
-          "Android: open Recents, swipe Walkthrough away.\n\n" +
           "Then reopen the dev client; this screen mounts and tus's findPreviousUploads() resumes.",
         )}
       >
@@ -708,52 +707,51 @@ Do NOT add `expo-image-picker` as a new dep — use existing `expo-camera` + `ex
 </task>
 
 <task type="checkpoint:human-verify" gate="blocking">
-  <name>Task 3: Run the FND-04 hardware validation matrix on iPhone 17 Pro Max + non-Pixel Android</name>
+  <name>Task 3: Run the FND-04 hardware validation matrix on iPhone 17 Pro Max</name>
   <what-built>
 - `apps/mobile/src/sync/resumableUpload.ts` — full implementation: `SqliteUrlStorage` class (4 methods implementing tus's UrlStorage interface), `initTusUrlStorageTable()` for one-time DDL, and `uploadToSupabaseStorageResumable` with 6 MiB chunks, `removeFingerprintOnSuccess: true`, `findPreviousUploads()` resume, and 401/403 retry-block.
 - `apps/mobile/src/features/sync/TusUploadSpikeScreen.tsx` — debug screen that mounts, initializes the urlStorage table, sanity-checks the typed outbox value (D-16), then runs the upload with on-screen progress and force-kill instructions.
-- The dev client from Plan 03 (with new gesture-handler + reanimated + pdf + blob-util plumbing) is installed on both devices via the iOS path chosen in Plan 03's decision.
+- The dev client from Plan 03 (with new gesture-handler + reanimated + pdf + blob-util plumbing) is installed on iPhone 17 Pro Max via the iOS build path chosen in Plan 03's decision.
 
 The user must temporarily edit `apps/mobile/App.tsx` to render `<TusUploadSpikeScreen session={...} supabaseUrl={...} bucketName={...} localPhotoPath={...} objectPath={...} />` so the spike screen is reachable. This edit MUST NOT be committed.
   </what-built>
   <how-to-verify>
 **Setup (one-time):**
-1. Confirm the dev client is installed on iPhone 17 Pro Max and the Android device (already done in Plan 05 if executed first; otherwise see Plan 03's iOS-build-path decision).
-2. Capture or transfer a ~10 MB photo to each device (high-res JPEG from camera roll typically suffices). Note the local path on each device.
+1. Confirm the dev client is installed on iPhone 17 Pro Max (already done in Plan 05 if executed first; otherwise see Plan 03's iOS-build-path decision).
+2. Capture or transfer a ~10 MB photo to the device (high-res JPEG from camera roll typically suffices). Note the local path.
 3. Confirm the `walkthrough-assets` Supabase Storage bucket exists and has TUS enabled (per RESEARCH.md A3 — Supabase TUS is on by default; verify by checking the bucket in the Supabase dashboard).
 4. Temporarily edit `apps/mobile/App.tsx` to render `<TusUploadSpikeScreen ... />` with the props wired from your existing supabase session and a known photo path.
-5. Start metro: `cd apps/mobile && npx expo start --dev-client`. Open on each device.
+5. Start metro: `cd apps/mobile && npx expo start --dev-client`. Open on the device.
 
 **Hardware validation matrix (per RESEARCH.md §"Hardware validation checklist (FND-04)"):**
 
-For BOTH iPhone AND Android, walk through:
+For iPhone 17 Pro Max, walk through these scenarios:
 
-| # | Scenario | iPhone | Android | Pass criterion |
-|---|----------|--------|---------|----------------|
-| 1 | Upload a ~10 MB photo end-to-end (no kill) | ☐ | ☐ | Status reaches "done"; Supabase Storage dashboard shows exactly ONE final object at the objectPath. |
-| 2 | Force-kill at >50% progress, reopen app, upload resumes automatically | ☐ | ☐ | After reopen, the spike screen mounts and findPreviousUploads() finds the in-flight; upload resumes near previous percentage (NOT from 0%). Final object exactly one. |
-| 3 | Network shows chunks of exactly 6,291,456 bytes (last may be smaller) | ☐ | ☐ | Use Charles Proxy / mitmproxy / Reactotron to inspect the wire. Each PATCH request body should be exactly 6 MiB until the final smaller chunk. Confirms `chunkSize: 6 * 1024 * 1024`. |
-| 4 | After 24+ hours, force-killed-then-resumed upload returns 410 Gone, restarts cleanly | ☐ | ☐ | Optional/long — only feasible if the user can wait a day. If skipped, mark "deferred" and document. |
-| 5 | tus_url_storage table is empty after a completed upload | ☐ | ☐ | Use a SQLite GUI on the device (or add a temporary debug button to the spike screen that runs `select * from tus_url_storage`). Should be 0 rows after success. Confirms `removeFingerprintOnSuccess: true`. |
-| 6 | Auth failure (e.g. force-expire token mid-upload) does NOT thrash retries | ☐ | ☐ | Force a 401 by passing a deliberately invalid accessToken; observe the spike screen flips to status:error after one attempt, NOT 6 retry rounds. Confirms `onShouldRetry` rejects 401/403. |
-| 7 | App-relaunched-from-cold finds the in-flight upload via findUploadsByFingerprint | ☐ | ☐ | Same as scenario 2 but explicitly waiting for app cold-start (kill all other apps, swipe away, wait 30s, reopen). |
-| 8 | Cross-user resume isolation: same device, two users, same-named photo | ☐ | ☐ | On the same device, sign in as User A, start uploading `photo.jpg` (>=10 MB), force-kill at >50%. Sign out, sign in as User B, attempt to upload a `photo.jpg` of the same size from a different source. **Expected:** User B's upload starts at byte 0; User A's upload state remains in `tus_url_storage` filtered by `user_id` and is NOT served to User B. Confirms T-06-02 mitigation (custom fingerprint + user_id column). |
+| # | Scenario | iPhone | Pass criterion |
+|---|----------|--------|----------------|
+| 1 | Upload a ~10 MB photo end-to-end (no kill) | ☐ | Status reaches "done"; Supabase Storage dashboard shows exactly ONE final object at the objectPath. |
+| 2 | Force-kill at >50% progress, reopen app, upload resumes automatically | ☐ | After reopen, the spike screen mounts and findPreviousUploads() finds the in-flight; upload resumes near previous percentage (NOT from 0%). Final object exactly one. |
+| 3 | Network shows chunks of exactly 6,291,456 bytes (last may be smaller) | ☐ | Use Charles Proxy / mitmproxy / Reactotron to inspect the wire. Each PATCH request body should be exactly 6 MiB until the final smaller chunk. Confirms `chunkSize: 6 * 1024 * 1024`. |
+| 4 | After 24+ hours, force-killed-then-resumed upload returns 410 Gone, restarts cleanly | ☐ | Optional/long — only feasible if the user can wait a day. If skipped, mark "deferred" and document. |
+| 5 | tus_url_storage table is empty after a completed upload | ☐ | Use a SQLite GUI on the device (or add a temporary debug button to the spike screen that runs `select * from tus_url_storage`). Should be 0 rows after success. Confirms `removeFingerprintOnSuccess: true`. |
+| 6 | Auth failure (e.g. force-expire token mid-upload) does NOT thrash retries | ☐ | Force a 401 by passing a deliberately invalid accessToken; observe the spike screen flips to status:error after one attempt, NOT 6 retry rounds. Confirms `onShouldRetry` rejects 401/403. |
+| 7 | App-relaunched-from-cold finds the in-flight upload via findUploadsByFingerprint | ☐ | Same as scenario 2 but explicitly waiting for app cold-start (kill all other apps, swipe away, wait 30s, reopen). |
+| 8 | Cross-user resume isolation: same device, two users, same-named photo | ☐ | On the same device, sign in as User A, start uploading `photo.jpg` (>=10 MB), force-kill at >50%. Sign out, sign in as User B, attempt to upload a `photo.jpg` of the same size from a different source. **Expected:** User B's upload starts at byte 0; User A's upload state remains in `tus_url_storage` filtered by `user_id` and is NOT served to User B. Confirms T-06-02 mitigation (custom fingerprint + user_id column). |
 
-**Screenshot moments (3-5 per device, save to `.planning/phases/01-foundations-spikes/spike-results/tus-resumable/`):**
+**Screenshot moments (3-5, save to `.planning/phases/01-foundations-spikes/spike-results/tus-resumable/`):**
 
 1. `iphone-progress-60pct.png` — phone screenshot of spike screen at ~60% progress.
 2. `iphone-force-kill.png` — app-switcher view showing the Walkthrough app being swiped away.
 3. `iphone-resume.png` — phone screenshot after reopen showing progress continuing (NOT restarting from 0%).
 4. `supabase-final-object.png` — desktop screenshot of Supabase Storage dashboard showing exactly ONE final object at the upload path (after success).
 5. `chunk-size-evidence.png` — Charles / mitmproxy / Reactotron capture showing the 6,291,456-byte chunk request body. (If proxy setup is too much friction, accept a `console.log(chunkSize)` debug screenshot from the spike screen — but the wire-level proof is stronger.)
-6. `android-progress-60pct.png` + `android-resume.png` — Android equivalents of #1 and #3.
 
-(3-5 are sufficient per D-11 — pick the most informative; aim for at least one screenshot proving the resume contract on each device + one proving the 6 MiB chunk size + one proving the empty tus_url_storage table after success.)
+(3-5 are sufficient per D-11 — pick the most informative; aim for at least one screenshot proving the resume contract on iPhone + one proving the 6 MiB chunk size + one proving the empty tus_url_storage table after success.)
 
 Reply with one of:
-- `pass: all` — all 7 scenarios pass on both devices (skipping #4 with rationale is acceptable).
+- `pass: all` — all scenarios pass on iPhone 17 Pro Max (skipping #4 with rationale is acceptable).
 - `pass: with-deferrals: <list>` — most pass; specific scenarios deferred (e.g. #4 24h test, #5 if no SQLite-GUI access).
-- `fail: <one-line summary of which scenarios failed and on which device>` — at least one critical scenario fails. Per D-12, Phase 1 stays open and a REDESIGN-FND-04.md must be written.
+- `fail: <one-line summary of which scenarios failed>` — at least one critical scenario fails. Per D-12, Phase 1 stays open and a REDESIGN-FND-04.md must be written.
 
 Revert any temporary `apps/mobile/App.tsx` edit before reporting.
   </how-to-verify>
@@ -763,7 +761,7 @@ Reply `pass: all` OR `pass: with-deferrals: <list>` OR `fail: <description>`. Ta
   <read_first>
     - apps/mobile/src/sync/resumableUpload.ts (the full implementation — confirm 6 MiB chunk and other invariants are in place)
     - apps/mobile/src/features/sync/TusUploadSpikeScreen.tsx (the spike screen — confirm props before wiring App.tsx)
-    - .planning/phases/01-foundations-spikes/01-03-DECISIONS.md (Android device + iOS build path)
+    - .planning/phases/01-foundations-spikes/01-03-DECISIONS.md (iOS build path)
     - .planning/phases/01-foundations-spikes/01-RESEARCH.md §"Hardware validation checklist (FND-04)" (lines ~1119-1143)
     - .planning/phases/01-foundations-spikes/01-RESEARCH.md §"If FND-04 (tus resumable) fails" (the redesign branch)
     - .planning/phases/01-foundations-spikes/01-CONTEXT.md D-12 (fail = hard block + redesign discussion before Phase 5 plans are written)
@@ -795,22 +793,21 @@ Reply `pass: all` OR `pass: with-deferrals: <list>` OR `fail: <description>`. Ta
 # FND-04: tus-js-client Resumable Upload — Hardware Spike Results
 
 **Date:** [today]
-**Devices:**
-  - iPhone 17 Pro Max — iOS [version]
-  - [Android device from 01-03-DECISIONS.md] — Android [version]
+**Device:** iPhone 17 Pro Max — iOS [version]
 **Verdict:** [PASS | FAIL]
 
 ## Scenario matrix (per CONTEXT.md acceptance criteria)
 
-| # | Scenario | iPhone | Android | Notes |
-|---|----------|--------|---------|-------|
-| 1 | Upload a ~10 MB photo end-to-end (no kill) | [pass/fail] | [pass/fail] | [observations] |
-| 2 | Force-kill at >50% progress + resume on reopen | [pass/fail] | [pass/fail] | [resume offset, e.g. "resumed at 64%"] |
-| 3 | Wire chunks are exactly 6,291,456 bytes | [pass/fail] | [pass/fail] | [proxy used, exact byte count from network capture] |
-| 4 | 24h+ resume returns 410 → clean restart | [pass/fail/deferred] | [pass/fail/deferred] | [defer with rationale if no 24h gap available] |
-| 5 | tus_url_storage table empty after success | [pass/fail] | [pass/fail] | [how observed — SQLite GUI? debug button?] |
-| 6 | 401/403 do NOT thrash retries | [pass/fail] | [pass/fail] | [how forced — invalid token? expired session?] |
-| 7 | Cold-start finds in-flight upload | [pass/fail] | [pass/fail] | |
+| # | Scenario | iPhone | Notes |
+|---|----------|--------|-------|
+| 1 | Upload a ~10 MB photo end-to-end (no kill) | [pass/fail] | [observations] |
+| 2 | Force-kill at >50% progress + resume on reopen | [pass/fail] | [resume offset, e.g. "resumed at 64%"] |
+| 3 | Wire chunks are exactly 6,291,456 bytes | [pass/fail] | [proxy used, exact byte count from network capture] |
+| 4 | 24h+ resume returns 410 → clean restart | [pass/fail/deferred] | [defer with rationale if no 24h gap available] |
+| 5 | tus_url_storage table empty after success | [pass/fail] | [how observed — SQLite GUI? debug button?] |
+| 6 | 401/403 do NOT thrash retries | [pass/fail] | [how forced — invalid token? expired session?] |
+| 7 | Cold-start finds in-flight upload | [pass/fail] | |
+| 8 | Cross-user resume isolation | [pass/fail] | [User B starts at byte 0 — user_id filter blocks User A's row] |
 
 ## Critical config invariants (verified)
 
@@ -915,7 +912,7 @@ After writing, the plan is complete. The phase orchestrator sees the FAIL verdic
   <acceptance_criteria>
     - `.planning/phases/01-foundations-spikes/spike-results/tus-resumable/RESULTS.md` exists.
     - RESULTS.md contains `Verdict: PASS` OR `Verdict: FAIL`.
-    - RESULTS.md scenario matrix has values for all 7 scenarios on both devices (pass/fail/deferred).
+    - RESULTS.md scenario matrix has values for all 8 scenarios on iPhone 17 Pro Max (pass/fail/deferred).
     - RESULTS.md includes the critical-config-invariants table with observed values.
     - RESULTS.md references at least 3 screenshot file names that exist on disk.
     - IF verdict is FAIL: `.planning/phases/01-foundations-spikes/REDESIGN-FND-04.md` exists with proposed redesign + cost + Phase 5 impact.
@@ -961,7 +958,7 @@ After writing, the plan is complete. The phase orchestrator sees the FAIL verdic
 </verification>
 
 <success_criteria>
-- All 8 scenarios PASS on both iPhone 17 Pro Max + chosen Android device (skipping #4 with rationale acceptable; #8 cross-user isolation is mandatory because the production-bound code persists user-partitioned resume state).
+- All 8 scenarios PASS on iPhone 17 Pro Max (skipping #4 with rationale acceptable; #8 cross-user isolation is mandatory because the production-bound code persists user-partitioned resume state).
 - 6 MiB chunk size confirmed on the wire.
 - Force-kill + resume confirmed (progress > 0% on reopen).
 - tus_url_storage table empty after success.
@@ -973,12 +970,12 @@ After writing, the plan is complete. The phase orchestrator sees the FAIL verdic
 
 <output>
 After completion, create `.planning/phases/01-foundations-spikes/01-06-SUMMARY.md` documenting:
-- Per-device verdict (iPhone PASS, Android PASS — OR which scenarios failed)
+- Verdict on iPhone 17 Pro Max (PASS — OR which scenarios failed)
 - Observed chunk size on the wire
 - Final tus_url_storage row count after success
 - Whether scenario #4 (24h resume) was tested or deferred and why
 - Whether REDESIGN-FND-04.md was written (and if so, what the proposed fallback is)
 - Confirmation that localDatabase.ts, syncQueue.ts, App.tsx are unchanged
-- Path to all screenshots and how many were saved per device
+- Path to all screenshots and how many were saved
 - Note for Phase 5: the spike screen file is marked SPIKE and should be deleted during Phase 5 integration
 </output>

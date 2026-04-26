@@ -15,7 +15,6 @@ must_haves:
   truths:
     - "On iPhone 17 Pro Max, a tap on the PDF places a pin within ±2 CSS px of the touch point at default zoom."
     - "On iPhone 17 Pro Max, pinch-to-zoom and pan do NOT fire Gesture.Tap (no extraneous pins)."
-    - "On the chosen non-Pixel Android device, all of the above hold within tolerance."
     - "Console / logcat is free of `PinchGestureHandler is deprecated` warnings (proves we use the new Gesture.* API)."
     - "Multi-page PDF page change re-measures pageRect correctly (pin on page 2 lands where tapped on page 2)."
     - "Either Approach A (overlay owns all gestures) or Approach B (overlay owns tap only; pinch/pan fall through to native PDF) is documented as the chosen path with rationale."
@@ -57,11 +56,12 @@ must_haves:
 ---
 
 <objective>
-FND-03: Prove on real iPhone 17 Pro Max + the chosen non-Pixel Android device that a transparent gesture overlay on top of `react-native-pdf` captures pixel-precise tap coordinates and composes pinch + pan via `Gesture.Race()` without drift. Land the overlay code in `apps/mobile/src/features/capture/PdfGestureOverlay.tsx` (the path Phase 4 will wholesale-import — D-13: "spike code is production-bound from day one"), bundle a small spike-fixture PDF, build a sibling spike screen that mounts the overlay against that PDF, and run the 7-scenario hardware checklist on both devices. If ANY scenario fails, capture `REDESIGN-FND-03.md` per D-12 and leave Phase 1 open.
+FND-03: Prove on real iPhone 17 Pro Max that a transparent gesture overlay on top of `react-native-pdf` captures pixel-precise tap coordinates and composes pinch + pan via `Gesture.Race()` without drift. Land the overlay code in `apps/mobile/src/features/capture/PdfGestureOverlay.tsx` (the path Phase 4 will wholesale-import — D-13: "spike code is production-bound from day one"), bundle a small spike-fixture PDF, build a sibling spike screen that mounts the overlay against that PDF, and run the 7-scenario hardware checklist on both devices. If ANY scenario fails, capture `REDESIGN-FND-03.md` per D-12 and leave Phase 1 open.
 
 Per RESEARCH.md §"react-native-pdf gesture overlay spike": the spike must explicitly choose between **Approach A** (overlay owns all gestures, drives `<Pdf>` via props) and **Approach B** (overlay owns tap only; pinch/pan fall through to `<Pdf>`'s native handling). Recommendation is to try Approach B first because it preserves smooth GPU-accelerated pinch; document the chosen approach in RESULTS.md.
 
-Purpose: Phase 1 success criterion #2 ("On a real iPhone *and* a real Android phone, the user can tap on a PDF page and see a pin land exactly where their finger touched, and pinch-zoom or pan without accidentally dropping a pin").
+Purpose: Phase 1 success criterion #2 (per the v1 milestone scope cut, this is now iPhone-only — Android dropped 2026-04-25): the user can tap on a PDF page and see a pin land exactly where their finger touched, and pinch-zoom or pan without accidentally dropping a pin.
+Note: ROADMAP.md and REQUIREMENTS.md still mention Android in this success criterion; that update is out of scope for this Phase 1 revision and surfaces as a follow-up.
 
 Output:
 - `apps/mobile/src/features/capture/PdfGestureOverlay.tsx` (production-bound)
@@ -71,7 +71,7 @@ Output:
 - `.planning/phases/01-foundations-spikes/spike-results/gesture-overlay/*.png` (3-5 screenshots per device)
 - IF FAIL: `.planning/phases/01-foundations-spikes/REDESIGN-FND-03.md`
 
-This plan is **`autonomous: false`** because the validation requires a physical iPhone 17 Pro Max and a physical non-Pixel Android device with the user actively performing tap / pinch / pan gestures and reporting per-step pass/fail.
+This plan is **`autonomous: false`** because the validation requires a physical iPhone 17 Pro Max with the user actively performing tap / pinch / pan gestures and reporting per-step pass/fail.
 </objective>
 
 <execution_context>
@@ -511,35 +511,35 @@ If `App.tsx` does not exist or has a different structure than expected, the user
 </task>
 
 <task type="checkpoint:human-verify" gate="blocking">
-  <name>Task 4: Run the FND-03 hardware validation matrix on iPhone 17 Pro Max + non-Pixel Android</name>
+  <name>Task 4: Run the FND-03 hardware validation matrix on iPhone 17 Pro Max</name>
   <what-built>
 - `apps/mobile/src/features/capture/PdfGestureOverlay.tsx` — the production-bound transparent gesture overlay (Phase 4 imports this wholesale).
 - `apps/mobile/src/features/capture/PdfGestureOverlay.spike.tsx` — a spike screen with mode toggle (Approach A/B), page selector, pin list, and debug overlay showing tap coords + pan/pinch counters.
 - `apps/mobile/assets/spike-fixture.pdf` — a 2-3 page test PDF with corner markings and a 100pt grid for visual targeting.
-- The Expo dev client (built in Plan 03) is installed on both devices via the iOS path chosen in Plan 03's decision (Mac or EAS) and `expo run:android` for Android.
+- The Expo dev client (built in Plan 03) is installed on iPhone 17 Pro Max via the iOS path chosen in Plan 03's decision (Mac or EAS).
 
 The user must temporarily edit `apps/mobile/App.tsx` to render `<PdfGestureOverlaySpikeScreen />` so the spike screen is reachable on the device. This edit is per-session only and MUST NOT be committed.
   </what-built>
   <how-to-verify>
 **Setup (one-time, both devices):**
-1. Confirm the Expo dev client from Plan 03 is installed on iPhone 17 Pro Max and on the Android device named in `01-03-DECISIONS.md`.
+1. Confirm the Expo dev client from Plan 03 is installed on iPhone 17 Pro Max.
 2. Temporarily edit `apps/mobile/App.tsx` to render `<PdfGestureOverlaySpikeScreen />` (import from `'./src/features/capture/PdfGestureOverlay.spike'`).
 3. Start metro: `cd apps/mobile && npx expo start --dev-client`.
 4. Connect each device (USB or same Wi-Fi); open the dev client; load the JS bundle.
 
 **Hardware validation matrix (per RESEARCH.md §"Hardware validation checklist (matches CONTEXT.md acceptance criteria)"):**
 
-For BOTH iPhone 17 Pro Max AND the chosen non-Pixel Android device, walk through these 7 scenarios. Toggle Approach via the spike-screen mode button. Record per-device pass/fail.
+For iPhone 17 Pro Max, walk through these 7 scenarios. Toggle Approach via the spike-screen mode button. Record per-scenario pass/fail.
 
-| # | Scenario | iPhone | Android | Pass criterion |
-|---|----------|--------|---------|----------------|
-| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | ☐ | ☐ | Pin centers visually on the finger lift point. Tap each of the 9 grid intersections on page 1; all 9 pins should land within the 100pt grid square they were tapped in. ALSO: read the now-populated `Last tap px:` line in the debug overlay (wired via `onTapRaw` per WARNING #3 fix) and confirm it matches the px coordinate of where your finger touched (±2 CSS px). |
-| 2 | Pinch-to-zoom does NOT fire Gesture.Tap | ☐ | ☐ | Clear pins; pinch in/out 5×; no extraneous pins appear in the pin list. |
-| 3 | Pan does NOT fire Gesture.Tap | ☐ | ☐ | Clear pins; pan around the page 10×; no extraneous pins. |
-| 4 | No `PinchGestureHandler is deprecated` warnings in Metro / logcat | ☐ | ☐ | Console clean. Confirms we use the new Gesture.* API not the legacy *GestureHandler components. |
-| 5 | Multi-page PDF page change re-measures pageRect | ☐ | ☐ | Tap a known point on page 1, swipe to page 2, tap the same visual point — both pins should report similar (xPct, yPct) values in the debug overlay. |
-| 6 | Approach B: overlay does NOT eat pinch (pinch passes through to native) | ☐ | ☐ | In Approach B mode, pinch zooms the PDF smoothly via <Pdf>'s native handling. If broken → switch to Approach A, document. |
-| 7 | Tap accuracy at 2× zoom matches at 1× zoom | ☐ | ☐ | At 1× zoom, tap a corner marking; at 2× zoom (pinch in), tap the same visual corner — both should report the same canonical (xPct, yPct) within ±0.005. |
+| # | Scenario | iPhone | Pass criterion |
+|---|----------|--------|----------------|
+| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | ☐ | Pin centers visually on the finger lift point. Tap each of the 9 grid intersections on page 1; all 9 pins should land within the 100pt grid square they were tapped in. ALSO: read the now-populated `Last tap px:` line in the debug overlay (wired via `onTapRaw` per WARNING #3 fix) and confirm it matches the px coordinate of where your finger touched (±2 CSS px). |
+| 2 | Pinch-to-zoom does NOT fire Gesture.Tap | ☐ | Clear pins; pinch in/out 5×; no extraneous pins appear in the pin list. |
+| 3 | Pan does NOT fire Gesture.Tap | ☐ | Clear pins; pan around the page 10×; no extraneous pins. |
+| 4 | No `PinchGestureHandler is deprecated` warnings in Metro / logcat | ☐ | Console clean. Confirms we use the new Gesture.* API not the legacy *GestureHandler components. |
+| 5 | Multi-page PDF page change re-measures pageRect | ☐ | Tap a known point on page 1, swipe to page 2, tap the same visual point — both pins should report similar (xPct, yPct) values in the debug overlay. |
+| 6 | Approach B: overlay does NOT eat pinch (pinch passes through to native) | ☐ | In Approach B mode, pinch zooms the PDF smoothly via <Pdf>'s native handling. If broken → switch to Approach A, document. |
+| 7 | Tap accuracy at 2× zoom matches at 1× zoom | ☐ | At 1× zoom, tap a corner marking; at 2× zoom (pinch in), tap the same visual corner — both should report the same canonical (xPct, yPct) within ±0.005. |
 
 **Screenshot moments (3-5 per device, save to `.planning/phases/01-foundations-spikes/spike-results/gesture-overlay/`):**
 
@@ -547,9 +547,7 @@ For BOTH iPhone 17 Pro Max AND the chosen non-Pixel Android device, walk through
 2. `iphone-tap-2x-zoom.png` — same iPhone, zoomed to 2×; pin lands precisely.
 3. `iphone-pinch-no-stray-pins.png` — iPhone mid-pinch with empty pin list (proves pinch ≠ tap).
 4. `iphone-multipage.png` — iPhone showing pin on page 2 after swiping from page 1.
-5. `android-tap-default-zoom.png` — Android equivalent of #1.
-6. `android-pinch-no-stray-pins.png` — Android equivalent of #3.
-7. `console-clean.png` — Metro console screenshot showing no `PinchGestureHandler is deprecated` warnings.
+5. `console-clean.png` — Metro console screenshot showing no `PinchGestureHandler is deprecated` warnings.
 
 (3-5 are sufficient per D-11 — pick the most informative subset.)
 
@@ -558,7 +556,6 @@ For BOTH iPhone 17 Pro Max AND the chosen non-Pixel Android device, walk through
 Reply with one of:
 - `pass: approach-a` — all 7 scenarios pass on both devices using Approach A; pin Approach A in PdfGestureOverlay.tsx default for Phase 4.
 - `pass: approach-b` — all 7 scenarios pass on both devices using Approach B; Phase 4 keeps Approach B as the default.
-- `pass: split — iphone:approach-X, android:approach-Y` — both approaches needed across devices (this is a CONCERNING outcome; Phase 4 will need device-conditional logic).
 - `fail: <one-line summary of which scenarios failed and on which device>` — at least one scenario fails on at least one device. Per D-12, Phase 1 stays open and a REDESIGN-FND-03.md must be written.
 
 Revert any temporary edit to `apps/mobile/App.tsx` before reporting (the spike-session entry point should not be committed).
@@ -569,7 +566,7 @@ Reply `pass: approach-a` OR `pass: approach-b` OR `pass: split — ...` OR `fail
   <read_first>
     - apps/mobile/src/features/capture/PdfGestureOverlay.tsx (the overlay — confirm mode prop and behavior)
     - apps/mobile/src/features/capture/PdfGestureOverlay.spike.tsx (the spike screen — confirm mode toggle works)
-    - .planning/phases/01-foundations-spikes/01-03-DECISIONS.md (Android device model + iOS build path)
+    - .planning/phases/01-foundations-spikes/01-03-DECISIONS.md (iOS build path)
     - .planning/phases/01-foundations-spikes/01-RESEARCH.md §"Hardware validation checklist" (lines ~850-872)
     - .planning/phases/01-foundations-spikes/01-RESEARCH.md §"If FND-03 (gesture overlay) fails" (the redesign branch)
     - .planning/phases/01-foundations-spikes/01-CONTEXT.md D-12 (fail = hard block + redesign discussion before Phase 4 plans are written)
@@ -601,21 +598,20 @@ Reply `pass: approach-a` OR `pass: approach-b` OR `pass: split — ...` OR `fail
 **Date:** [today]
 **Devices:**
   - iPhone 17 Pro Max — iOS [version, e.g. 18.4]
-  - [Android device from 01-03-DECISIONS.md] — Android [version]
 **Approach chosen:** [approach-a OR approach-b OR split as reported]
 **Verdict:** [PASS | FAIL]
 
 ## Scenario matrix (per CONTEXT.md acceptance criteria)
 
-| # | Scenario | iPhone | Android | Notes |
-|---|----------|--------|---------|-------|
-| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | [pass/fail] | [pass/fail] | [observations] |
-| 2 | Pinch-to-zoom does NOT fire Gesture.Tap | [pass/fail] | [pass/fail] | |
-| 3 | Pan does NOT fire Gesture.Tap | [pass/fail] | [pass/fail] | |
-| 4 | No `PinchGestureHandler is deprecated` warnings in Metro / logcat | [pass/fail] | [pass/fail] | |
-| 5 | Multi-page PDF page change re-measures pageRect | [pass/fail] | [pass/fail] | |
-| 6 | Approach B: overlay does NOT eat pinch | [pass/fail/n-a] | [pass/fail/n-a] | n/a if Approach A was chosen |
-| 7 | Tap accuracy at 2× zoom matches at 1× zoom | [pass/fail] | [pass/fail] | |
+| # | Scenario | iPhone | Notes |
+|---|----------|--------|-------|
+| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | [pass/fail] | [observations] |
+| 2 | Pinch-to-zoom does NOT fire Gesture.Tap | [pass/fail] | |
+| 3 | Pan does NOT fire Gesture.Tap | [pass/fail] | |
+| 4 | No `PinchGestureHandler is deprecated` warnings in Metro / logcat | [pass/fail] | |
+| 5 | Multi-page PDF page change re-measures pageRect | [pass/fail] | |
+| 6 | Approach B: overlay does NOT eat pinch | [pass/fail/n-a] | n/a if Approach A was chosen |
+| 7 | Tap accuracy at 2× zoom matches at 1× zoom | [pass/fail] | |
 
 ## Approach A vs B decision
 
@@ -626,7 +622,6 @@ Reply `pass: approach-a` OR `pass: approach-b` OR `pass: split — ...` OR `fail
 [List each screenshot file with a one-line caption.]
 - `iphone-tap-default-zoom.png` — Pins on grid intersections, debug overlay visible.
 - `iphone-pinch-no-stray-pins.png` — Mid-pinch, empty pin list.
-- `android-tap-default-zoom.png` — Android equivalent.
 - ...
 
 ## Implications for Phase 4
@@ -748,7 +743,7 @@ After writing, the plan is complete. The phase orchestrator will see the FAIL ve
 </verification>
 
 <success_criteria>
-- All 7 scenarios PASS on both iPhone 17 Pro Max + chosen Android device under either Approach A or Approach B.
+- All 7 scenarios PASS on iPhone 17 Pro Max under either Approach A or Approach B.
 - Approach A vs B decision documented for Phase 4 default.
 - Production-bound `PdfGestureOverlay.tsx` exists at the path Phase 4 will import.
 - DO NOT CHANGE files (CaptureScreen.tsx, App.tsx) untouched.
@@ -758,7 +753,7 @@ After writing, the plan is complete. The phase orchestrator will see the FAIL ve
 <output>
 After completion, create `.planning/phases/01-foundations-spikes/01-05-SUMMARY.md` documenting:
 - The chosen approach (approach-a / approach-b / split) and rationale
-- Per-device verdict (iPhone PASS, Android PASS — OR which scenarios failed)
+- Per-scenario verdict (PASS or which scenarios failed).
 - Default mode for Phase 4 (the value Phase 4 will pass to PdfGestureOverlay's `mode` prop)
 - Whether REDESIGN-FND-03.md was written (and if so, what the proposed redesign is)
 - Confirmation that CaptureScreen.tsx and App.tsx are unchanged

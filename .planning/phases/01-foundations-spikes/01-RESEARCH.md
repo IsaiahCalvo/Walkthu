@@ -6,6 +6,8 @@
 
 ## Summary
 
+**Scope update 2026-04-25:** Android dropped from v1 milestone. All Android-specific spike scenarios, tooling notes, and acceptance criteria below have been struck. iPhone 17 Pro Max is the sole hardware spike target.
+
 CONTEXT.md has already locked the architectural decisions (D-01..D-16). What CONTEXT.md does not say — and what this research adds — is the **mechanical detail** the planner needs to write tasks: the exact urlStorage interface methods (`findAllUploads`, `findUploadsByFingerprint`, `removeUpload`, `addUpload`) and which one tus actually calls at runtime (only `findUploadsByFingerprint` is invoked during normal upload + resume; the other three are interface-required but rarely hit), the exact tus 4.3.1 type signatures from the installed `lib/index.d.ts`, the canonical RN fingerprint format (`tus-rn/<name>/<size>/<exifHash>/<endpoint>`), the specific `react-native-pdf` callback surface (no `(x,y)` from `onPageSingleTap`, only page number — confirming the transparent-overlay strategy is mandatory not optional), the exhaustive-switch test pattern that catches missing variants at TS compile time AND at vitest runtime, and the precise `Gesture.Race(Tap, Pan, Pinch)` skeleton with `simultaneousHandlers` set to the empty array (never `Gesture.Simultaneous` between Tap and Pan — that's the documented drift pitfall).
 
 **Primary recommendation:** Land `coords.ts` + `outbox.ts` (with full vitest coverage including round-trip + assertNever exhaustiveness) before either spike runs, then prebuild the dev client with the three config plugins, then run the gesture spike on iPhone first (lower-risk hardware), then the tus spike. Both spikes write through the new typed outbox so the type design gets sanity-checked under real use. The legacy PDF screenshot is a 2-minute task that can run any time before Phase 2 starts and has no dependencies — schedule it last so it doesn't block anything.
@@ -27,7 +29,7 @@ CONTEXT.md has already locked the architectural decisions (D-01..D-16). What CON
 - **D-08:** Each variant carries a **top-level `version: number`** (NOT inside payload), so Phase 5 version-aware upsert reads it without unwrapping.
 
 **Spike execution (FND-03 + FND-04):**
-- **D-09:** Both spikes run on **iPhone 17 Pro Max + a non-Pixel Android** (Samsung / Xiaomi / OnePlus — exact device TBD).
+- **D-09:** Both spikes run on **iPhone 17 Pro Max only**. Android dropped from v1 milestone (2026-04-25).
 - **D-10:** Test flow is a **step-by-step checklist** the planner writes; the user walks through and reports per-step pass/fail. No on-device test runner.
 - **D-11:** Pass artifact is a **notes file + key screenshots** under `.planning/phases/01-foundations-spikes/spike-results/`. One pass/fail line per scenario, device + OS version recorded, 3–5 screenshots at moments that matter.
 - **D-12:** Fail policy is a **hard block + redesign discussion**. Phase 1 stays open until both spikes are green. A failed spike triggers an explicit redesign decision (FND-03 fallback: WebView-PDF + JS overlay; FND-04 fallback: chunked re-upload with fingerprint).
@@ -96,7 +98,7 @@ CONTEXT.md has already locked the architectural decisions (D-01..D-16). What CON
 |---------|---------|---------|--------------|
 | **vitest** | `^4.0.16` (already installed) | Unit tests for `coords.ts` + `outbox.ts` | Already the project's test runner; existing tests in `packages/shared/src/*.test.ts` use it. No new dep needed. |
 | **typescript** | `^5.9.3` (already installed) | Discriminated union exhaustiveness via `assertNever`, conditional types for variant lookup | Built-in. The `case 'foo': ...; default: const _: never = x` pattern catches missing variants at compile time. |
-| **react-native-pdf** | `7.0.4` `[VERIFIED: npm view react-native-pdf version → 7.0.4 on 2026-04-25]` | Native PDF rendering on iOS + Android (FND-03 spike target) | Locked in STACK.md. The 7.x line is the new-architecture (Fabric) rebuild required by Expo SDK 55. **6.x is blocked** per STACK.md §"What NOT to Use" (renders blank-white in RN 0.76+). |
+| **react-native-pdf** | `7.0.4` `[VERIFIED: npm view react-native-pdf version → 7.0.4 on 2026-04-25]` | Native PDF rendering on iOS (FND-03 spike target). Android binding remains in the library but is not a v1 target. | Locked in STACK.md. The 7.x line is the new-architecture (Fabric) rebuild required by Expo SDK 55. **6.x is blocked** per STACK.md §"What NOT to Use" (renders blank-white in RN 0.76+). |
 | **react-native-blob-util** | `0.24.7` `[VERIFIED: npm view react-native-blob-util version → 0.24.7 on 2026-04-25]` | Required peer dep of `react-native-pdf` (file/blob bridge) | Mandatory pair; without it `react-native-pdf` won't link on iOS. |
 | **@config-plugins/react-native-pdf** | `13.0.0` `[VERIFIED: npm view @config-plugins/react-native-pdf version → 13.0.0 on 2026-04-25]` | Expo prebuild plugin patching iOS Podfile + Android Gradle for `react-native-pdf` | Without it, `npx expo prebuild` won't add the native entries. Major version 13 tracks `react-native-pdf@7.x`. |
 | **@config-plugins/react-native-blob-util** | `13.0.0` `[VERIFIED: npm view @config-plugins/react-native-blob-util version → 13.0.0 on 2026-04-25]` | Expo prebuild plugin for `react-native-blob-util` | Same major-version tracking story. |
@@ -142,7 +144,6 @@ npx expo install react-native-pdf react-native-blob-util \
 # 3. Prebuild + dev client
 npx expo prebuild --clean
 npx expo run:ios       # builds the dev client and launches on connected iPhone
-npx expo run:android   # same for Android
 
 # Shared package: NO new deps (vitest + typescript already present)
 ```
@@ -675,21 +676,17 @@ After running `npx expo prebuild --clean` from `apps/mobile/`:
   - `Podfile` — gains `pod 'react-native-pdf'`, `pod 'react-native-blob-util'` lines.
   - `<AppName>/Info.plist` — `UIBackgroundModes` = `["audio"]`, `NSMicrophoneUsageDescription` set, `NSCameraUsageDescription` set.
   - `<AppName>/AppDelegate.swift` — RN bootstrap.
-- `apps/mobile/android/` — full Gradle project including:
-  - `app/build.gradle` — gains `implementation project(':react-native-pdf')` and `:react-native-blob-util'`.
-  - `app/src/main/AndroidManifest.xml` — `<service android:foregroundServiceType="microphone">` from `expo-audio`'s `enableBackgroundRecording`, plus `RECORD_AUDIO`, `FOREGROUND_SERVICE_MICROPHONE`, `CAMERA`.
-  - `settings.gradle` — `include ':react-native-pdf'`, `':react-native-blob-util'`.
+Android prebuild output is also regenerated by `npx expo prebuild --clean`, but Phase 1 does NOT verify or use it (Android dropped from v1, 2026-04-25). The android/ folder remains gitignored.
 
-**`.gitignore` implications:** Expo's default workflow is to `.gitignore` `ios/` and `android/` and treat `app.json` + `prebuild` as the source of truth — every developer re-runs prebuild to regenerate. Phase 1 should NOT commit `ios/` and `android/`. Verify that `apps/mobile/.gitignore` excludes both directories (it should already, as part of Expo's project template).
+**`.gitignore` implications:** Expo's default workflow is to `.gitignore` `ios/` and `android/` and treat `app.json` + `prebuild` as the source of truth — every developer re-runs prebuild to regenerate. Phase 1 should NOT commit `ios/`. Verify that `apps/mobile/.gitignore` excludes `ios/` (the android/ folder is also produced by prebuild but is not a v1 target).
 
 **Snapshotting for Phase 6 (AUD-05/AUD-06) prep:** PITFALLS #4 + #5 say "Snapshot Info.plist and AndroidManifest.xml into git" so background-audio bugs don't silently regress when prebuild is re-run. Phase 1 should NOT do this snapshot — it's Phase 6's job. But Phase 1 should write down the exact paths for Phase 6's planner:
 
 - `apps/mobile/ios/<AppName>/Info.plist` — snapshot the `<key>UIBackgroundModes</key>` block.
-- `apps/mobile/android/app/src/main/AndroidManifest.xml` — snapshot the `<service>` and `<uses-permission>` blocks.
 
 ### Re-prebuild gotchas
 
-1. **`--clean` blows away manual edits to `ios/` and `android/`.** Use `--clean` for the first prebuild and any time `app.json` plugins change. Do NOT use it after manually editing native files (you wouldn't edit them anyway — Phase 1 has no manual native code).
+1. **`--clean` blows away manual edits to `ios/`.** Use `--clean` for the first prebuild and any time `app.json` plugins change. Do NOT use it after manually editing native files (you wouldn't edit them anyway — Phase 1 has no manual native code).
 
 2. **Pods install separately.** After prebuild, run:
    ```bash
@@ -698,13 +695,9 @@ After running `npx expo prebuild --clean` from `apps/mobile/`:
    ```
    `expo run:ios` does this automatically; if running Xcode by hand, do it explicitly.
 
-3. **Gradle sync is automatic on `expo run:android`** — no manual step.
+3. **`newArchEnabled: true` is already in app.json** — required for `react-native-pdf@7.x`. Do NOT toggle this off.
 
-4. **`newArchEnabled: true` is already in app.json** — required for `react-native-pdf@7.x`. Do NOT toggle this off.
-
-5. **macOS-only for iOS prebuild.** The user's machine is Windows 11 per environment context. **iOS prebuild + iPhone deploy requires either: (a) a Mac (for `expo run:ios`), (b) EAS Build (cloud build service, free tier sufficient), or (c) Expo Go workaround which is BLOCKED for this milestone (`react-native-pdf` cannot run in Expo Go per STACK.md).** This is a real blocker — the planner must include an EAS Build path or arrange Mac access. See §"Risks & open questions" for fuller discussion.
-
-6. **Android prebuild + deploy works on Windows** with Android Studio + Java 17 + ADB. Less friction than iOS.
+4. **macOS-only for iOS prebuild.** The user's machine is Windows 11 per environment context. **iOS prebuild + iPhone deploy requires either: (a) a Mac (for `expo run:ios`), (b) EAS Build (cloud build service, free tier sufficient), or (c) Expo Go workaround which is BLOCKED for this milestone (`react-native-pdf` cannot run in Expo Go per STACK.md).** This is a real blocker — the planner must include an EAS Build path or arrange Mac access. See §"Risks & open questions" for fuller discussion.
 
 ### Verifying the prebuild succeeded
 
@@ -714,10 +707,6 @@ After prebuild, the planner should add a verification step to the plan:
 # iOS
 grep -l "react-native-pdf" apps/mobile/ios/Podfile.lock     # should match
 grep "UIBackgroundModes" apps/mobile/ios/<AppName>/Info.plist  # should print [audio]
-
-# Android
-grep "react-native-pdf" apps/mobile/android/settings.gradle    # should match
-grep "FOREGROUND_SERVICE_MICROPHONE" apps/mobile/android/app/src/main/AndroidManifest.xml
 ```
 
 ## react-native-pdf gesture overlay spike
@@ -851,15 +840,15 @@ export function PdfGestureOverlay({
 
 The 7 acceptance criteria from CONTEXT.md, mapped to per-device test scenarios:
 
-| # | Scenario | iPhone 17 Pro Max | Non-Pixel Android | Pass criterion |
-|---|----------|-------------------|---------------------|----------------|
-| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | ☐ | ☐ | Visual: pin centers on the finger lift point. Use a stress-tap grid screenshot. |
-| 2 | Pinch-to-zoom does NOT fire `Gesture.Tap` | ☐ | ☐ | Pinch in/out 5×; no extraneous pins appear. |
-| 3 | Pan does NOT fire `Gesture.Tap` | ☐ | ☐ | Pan around the page 10×; no extraneous pins. |
-| 4 | No `PinchGestureHandler is deprecated` warnings in Metro / logcat | ☐ | ☐ | Console clean. (Confirms we're using the new `Gesture.Pinch()` API.) |
-| 5 | Multi-page PDF page change works (overlay re-measures `pageRect`) | ☐ | ☐ | Tap on page 1, swipe to page 2, tap on page 2 → both pins land where tapped. |
-| 6 | Overlay does NOT eat pinch (Approach B verification) | ☐ | ☐ | Pinch zooms the PDF smoothly via `<Pdf>`'s native pinch. If broken → switch to Approach A. |
-| 7 | Tap accuracy at 2× zoom matches at 1× zoom | ☐ | ☐ | Place a pin, zoom to 2×, place another pin at the same visual point — both should report the same canonical coord. |
+| # | Scenario | iPhone 17 Pro Max | Pass criterion |
+|---|----------|-------------------|----------------|
+| 1 | Tap places pin within ±2 CSS px of touch point at default zoom | ☐ | Visual: pin centers on the finger lift point. Use a stress-tap grid screenshot. |
+| 2 | Pinch-to-zoom does NOT fire `Gesture.Tap` | ☐ | Pinch in/out 5×; no extraneous pins appear. |
+| 3 | Pan does NOT fire `Gesture.Tap` | ☐ | Pan around the page 10×; no extraneous pins. |
+| 4 | No `PinchGestureHandler is deprecated` warnings in Metro | ☐ | Console clean. (Confirms we're using the new `Gesture.Pinch()` API.) |
+| 5 | Multi-page PDF page change works (overlay re-measures `pageRect`) | ☐ | Tap on page 1, swipe to page 2, tap on page 2 → both pins land where tapped. |
+| 6 | Overlay does NOT eat pinch (Approach B verification) | ☐ | Pinch zooms the PDF smoothly via `<Pdf>`'s native pinch. If broken → switch to Approach A. |
+| 7 | Tap accuracy at 2× zoom matches at 1× zoom | ☐ | Place a pin, zoom to 2×, place another pin at the same visual point — both should report the same canonical coord. |
 
 ### Screenshot moments
 
@@ -871,7 +860,7 @@ Per D-11 ("3–5 screenshots at moments that matter"):
 4. **Multi-page navigation** — screenshot of pin on page 1, then pin on page 2.
 5. **Console / logcat clean** — Metro screenshot or `adb logcat | grep -i deprecated` output.
 
-Save under `.planning/phases/01-foundations-spikes/spike-results/gesture-overlay/` with names like `iphone-tap-default-zoom.png`, `android-pinch-test.png`, plus `RESULTS.md` summarizing pass/fail per row.
+Save under `.planning/phases/01-foundations-spikes/spike-results/gesture-overlay/` with names like `iphone-tap-default-zoom.png`, plus `RESULTS.md` summarizing pass/fail per row.
 
 ## tus-js-client resumable upload spike
 
@@ -1122,15 +1111,15 @@ Per CONTEXT.md acceptance criterion: "Given a ~10 MB photo upload from the iPhon
 
 Per-device matrix:
 
-| # | Scenario | iPhone 17 Pro Max | Non-Pixel Android | Pass criterion |
-|---|----------|-------------------|---------------------|----------------|
-| 1 | Upload a ~10 MB photo end-to-end (no kill) | ☐ | ☐ | Object appears in Supabase Storage; one final object only. |
-| 2 | Force-kill at >50%, reopen app, resume uploads automatically | ☐ | ☐ | Upload resumes; final object exactly one. |
-| 3 | Network tab / proxy shows chunks of exactly 6,291,456 bytes (last may be smaller) | ☐ | ☐ | Confirms `chunkSize: 6 * 1024 * 1024` is honored. |
-| 4 | After 24+ hours, force-killed-then-resumed upload returns 410 Gone, restarts cleanly | ☐ | ☐ | Resume URL TTL is 24h per Supabase docs; lib detects 410 and starts fresh. |
-| 5 | `tus_url_storage` table is empty after a completed upload | ☐ | ☐ | Confirms `removeFingerprintOnSuccess: true` works. |
-| 6 | Auth failure (e.g. expired token mid-upload) does NOT thrash retries | ☐ | ☐ | `onShouldRetry` returns false for 401/403. |
-| 7 | App-relaunched-from-cold finds the in-flight upload via `findUploadsByFingerprint` | ☐ | ☐ | Test the cross-session contract end-to-end. |
+| # | Scenario | iPhone 17 Pro Max | Pass criterion |
+|---|----------|-------------------|----------------|
+| 1 | Upload a ~10 MB photo end-to-end (no kill) | ☐ | Object appears in Supabase Storage; one final object only. |
+| 2 | Force-kill at >50%, reopen app, resume uploads automatically | ☐ | Upload resumes; final object exactly one. |
+| 3 | Network tab / proxy shows chunks of exactly 6,291,456 bytes (last may be smaller) | ☐ | Confirms `chunkSize: 6 * 1024 * 1024` is honored. |
+| 4 | After 24+ hours, force-killed-then-resumed upload returns 410 Gone, restarts cleanly | ☐ | Resume URL TTL is 24h per Supabase docs; lib detects 410 and starts fresh. |
+| 5 | `tus_url_storage` table is empty after a completed upload | ☐ | Confirms `removeFingerprintOnSuccess: true` works. |
+| 6 | Auth failure (e.g. expired token mid-upload) does NOT thrash retries | ☐ | `onShouldRetry` returns false for 401/403. |
+| 7 | App-relaunched-from-cold finds the in-flight upload via `findUploadsByFingerprint` | ☐ | Test the cross-session contract end-to-end. |
 
 ### Screenshot moments
 
@@ -1259,17 +1248,12 @@ Phase 1 closes. Plans for Phases 2, 4, 5 can be written. STATE.md updates `curre
 
 - **Option A: EAS Build** (Expo's hosted cloud build service) — free tier covers a few iOS dev builds per month. Configure via `eas.json`. The user installs the resulting `.ipa` via Apple's TestFlight or Expo Go's "install custom dev client" flow. **Adds friction but works from Windows.**
 - **Option B: Borrow a Mac** for the spike build. Mac runs `expo run:ios`, USB-tethers the iPhone 17 Pro Max, builds to the device once, hands it back. The dev-client app stays on the iPhone for the duration of the spike.
-- **Option C: Skip iPhone, do Android-only spike.** UNACCEPTABLE per D-09 ("Both spikes run on iPhone 17 Pro Max + a non-Pixel Android").
 
 **Recommendation:** Plan should include EAS Build setup as a sub-task (`eas.json` config + free-tier account login). Estimate ~1 hour for first-time EAS config, then ~15 min per build (cloud compile time).
 
-### 2. Pending Android device choice (CONTEXT.md `<pending_user_input>`)
+### 2. Pending Android device choice — RESOLVED 2026-04-25
 
-CONTEXT.md flags this explicitly: "Android device model — must be resolved before Phase 1 execution starts. Plan should include this as an explicit 'wait state' task before scheduling FND-03 / FND-04 on Android."
-
-**Acceptable choices per AUD-06:** Samsung (Galaxy S-series) or Xiaomi. OnePlus also fine per CONTEXT.md.
-
-**Plan should include:** A "WAIT" task at the top of the plan: "User confirms Android device model. Plan does not proceed past this until the user names the device + Android OS version. The remaining Android scenarios depend on it." This is a 30-second user-input task that gates the Android half of both spikes.
+Android dropped from v1 milestone. No Android device required.
 
 ### 3. `@config-plugins/react-native-pdf@13.0.0` + Expo SDK 55 + RN 0.85.2 compatibility
 
@@ -1284,7 +1268,7 @@ Flag in plan: "If first prebuild fails on Pod install, escalate to user; do not 
 
 CONTEXT.md and STACK.md both assert that `expo-audio` accepts `enableBackgroundRecording: true` as a plugin option. This is documented for Expo SDK 55 `[CITED: docs.expo.dev/versions/latest/sdk/audio]`. But the existing `app.json` does NOT have it set — only `microphonePermission`. Phase 1 ADDS this flag. The risk: if the plugin schema has changed in a SDK 55 patch release, the config could be silently ignored.
 
-Verification step in plan: after prebuild, `grep "UIBackgroundModes" apps/mobile/ios/<AppName>/Info.plist` AND `grep "FOREGROUND_SERVICE_MICROPHONE" apps/mobile/android/app/src/main/AndroidManifest.xml` — both must match. If either is missing, the flag isn't taking effect.
+Verification step in plan: after prebuild, grep "UIBackgroundModes" apps/mobile/ios/<AppName>/Info.plist — must match. If missing, the flag isn't taking effect.
 
 ### 5. `findAllUploads` vs `listAllUploads` interface mismatch in tus-js-client@4.3.1
 
@@ -1302,10 +1286,10 @@ The screenshot task assumes the iframe-based PDF preview works. Per CONCERNS.md,
 ### 7. Spike order matters
 
 Recommend running spikes in this order:
-1. **FND-04 (tus) first** if Mac access is uncertain — tus spike works on Android-only and doesn't strictly need iOS to validate the urlStorage contract (the SQLite layer is platform-agnostic; iOS just confirms the same code works on iOS). Avoids being blocked by Mac/EAS setup.
-2. **FND-03 (gesture overlay) second** — has more visual variation across devices; benefits from running both iPhone and Android in succession to compare.
+1. **FND-04 (tus) first** if Mac access is uncertain — the SqliteUrlStorage contract is platform-agnostic and can be implemented + unit-tested without iOS deploy. iOS hardware validation comes second once Mac/EAS is set up.
+2. **FND-03 (gesture overlay) second** — relies on Expo dev client running on iPhone 17 Pro Max.
 
-If Mac access is solid, run them in either order — but always finish iPhone for one spike before moving to Android for the same spike, to avoid context-switching cognitive load.
+If Mac access is solid, run them in either order.
 
 ### 8. Open question: should the spike write to the typed outbox?
 
@@ -1367,11 +1351,7 @@ Verifying `packages/shared/src/types.ts`: `MediaAsset` exists (line 63), `MediaK
 
 ## Open Questions (RESOLVED)
 
-1. **Android device model (Samsung / Xiaomi / OnePlus / specific model)**
-   - What we know: AUD-06 prefers Samsung or Xiaomi; OnePlus also acceptable per CONTEXT.md.
-   - What's unclear: which exact device the user has access to.
-   - Recommendation: Plan includes a "WAIT" task at top: "User confirms Android device model + OS version. Spike Android scenarios cannot be scheduled without this."
-   - **RESOLVED:** Plan 03 (01-03-expo-prebuild) Task 1 — decision checkpoint captures Samsung/Xiaomi/OnePlus model + OS version before Wave 3 hardware spikes can run.
+1. **Android device model** — RESOLVED 2026-04-25: Android dropped from v1 milestone. No Android device required.
 
 2. **Mac access vs EAS Build for iOS spike**
    - What we know: User is on Windows 11. iOS prebuild needs Mac OR EAS Build.
@@ -1388,8 +1368,8 @@ Verifying `packages/shared/src/types.ts`: `MediaAsset` exists (line 63), `MediaK
 4. **Whether to commit `ios/` and `android/` after prebuild**
    - What we know: Expo's default is to gitignore them; everyone re-prebuilds.
    - What's unclear: Whether the team wants a "prebuild-once-commit" flow for stability.
-   - Recommendation: Follow Expo default — gitignore, re-prebuild as needed. Phase 6 will snapshot `Info.plist` and `AndroidManifest.xml` content into a separate doc for AUD-05/AUD-06 evidence, but the generated folders themselves stay out of git.
-   - **RESOLVED:** Plan 03 Task 4 acceptance criteria — verifies `apps/mobile/.gitignore` lists the prebuild output directories (`ios/` and `android/`) so generated native folders don't pollute git.
+   - Recommendation: Follow Expo default — gitignore, re-prebuild as needed. Phase 6 will snapshot Info.plist content into a separate doc for AUD-05 evidence, but the generated folders themselves stay out of git.
+   - **RESOLVED:** Plan 03 Task 4 acceptance criteria — verifies `apps/mobile/.gitignore` lists ios/ (android/ also regenerates by Expo prebuild but is not a v1 target).
 
 5. **Should `coords.ts` export the round-trip helper as a public API (for Phase 4 / Phase 5 tests to reuse)?**
    - What we know: Round-trip is tested in Phase 1.
@@ -1407,16 +1387,13 @@ Verifying `packages/shared/src/types.ts`: `MediaAsset` exists (line 63), `MediaK
 | TypeScript 5.9 | Compile-time exhaustiveness | ✓ | `^5.9.3` | None |
 | Expo CLI | `npx expo install`, `npx expo prebuild`, `npx expo run:*` | ✓ via `npx` (no global install needed) | bundled with `expo@55.x` | None |
 | Xcode | iOS prebuild + simulator + device deploy | ✗ (Windows machine) | — | EAS Build (Option A) or borrow Mac (Option B) — see Risks #1 |
-| Android Studio + JDK 17 + ADB | Android prebuild + deploy | ☐ (likely available; not verified — assume present on Windows) | — | If absent, install Android Studio (~7 GB). Free, ~30 min one-time setup. |
 | iPhone 17 Pro Max (physical) | FND-03 + FND-04 iOS spike | ☐ (user's primary device, per D-09) | iOS version TBD | None — D-09 mandates iPhone 17 Pro Max. |
-| Non-Pixel Android phone (physical) | FND-03 + FND-04 Android spike | ☐ (TBD per pending user input) | TBD | None — wait state task in plan. |
 | Supabase project with TUS-enabled storage bucket | FND-04 spike target | ☐ (assumed working from existing app config; not re-verified for TUS endpoint) | — | If TUS endpoint broken, escalate to user; Supabase TUS is default-on per docs. |
 | Chrome (latest) | CONC-01 screenshot | ✓ (assumed; user is non-technical but uses Chrome) | latest stable | Edge or Firefox acceptable but loses native PDF.js renderer guarantee. |
 | Apple Developer account (for iOS dev client signing) | iOS deploy | ☐ — uncertain | — | Free Apple ID with 7-day re-signing acceptable for spike duration. Paid account ($99/yr) gives 1-year sign. |
 
 **Missing dependencies with no fallback:**
 - iPhone 17 Pro Max OS version unconfirmed (recommended: iOS 18.x or newer).
-- Non-Pixel Android device unconfirmed (pending user input — see Open Question #1).
 
 **Missing dependencies with fallback:**
 - macOS / Xcode → EAS Build (cloud) or borrow Mac for the spike.
@@ -1442,7 +1419,7 @@ Verifying `packages/shared/src/types.ts`: `MediaAsset` exists (line 63), `MediaK
 | Pattern | STRIDE | Standard Mitigation |
 |---------|--------|---------------------|
 | Bearer token logged via `console.log(upload.options.headers)` | Information Disclosure | Never log the upload `options` object as-is; log only `endpoint` and progress. The spike screen's debug overlay must not print the auth header. |
-| Resume URL persisted in SQLite then exfiltrated by malware on a rooted device | Information Disclosure | Mobile SQLite is per-app sandbox on iOS; Android less strict. The resume URL is single-use against Supabase + 24h TTL — leak window is bounded. Acceptable for Phase 1 spike; revisit for production hardening. |
+| Resume URL persisted in SQLite then exfiltrated by malware on a rooted device | Information Disclosure | Mobile SQLite is per-app sandbox on iOS. The resume URL is single-use against Supabase + 24h TTL — leak window is bounded. Acceptable for Phase 1 spike; revisit for production hardening. |
 | Custom urlStorage SQL injection via fingerprint | Tampering | All SQL queries use parameterized `?` placeholders (verified in skeleton). Fingerprint comes from tus internal generation, not user input. |
 | Spike screen left in production build | Elevation of Privilege (debug feature in prod) | Plan must include a "remove spike screen before merging to main" task, OR gate behind `__DEV__`. |
 
