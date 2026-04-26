@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-04-26T02:00:07.215Z",
+  "phase": "01",
+  "phase_name": "foundations-spikes",
+  "phase_dir": ".planning/phases/01-foundations-spikes",
+  "plan": null,
+  "task": null,
+  "total_tasks": 6,
+  "status": "phase_closed_with_concerns",
+  "completed_tasks": [
+    {"id": "01-01", "name": "coords-contract", "status": "done", "commit": "071c5d8/12b78af/c814fc1/cbacbe3", "requirement": "FND-01"},
+    {"id": "01-02", "name": "outbox-contract", "status": "done", "commit": "271e676/74e9249/c76c80b/8f26c9f", "requirement": "FND-02"},
+    {"id": "01-03", "name": "expo-prebuild", "status": "done", "commit": "bee3311/8cd7661/4c9e108/366fe58/0041c42", "requirement": "FND-03 + FND-04 setup (deps + plugins; on-device verification deferred)"},
+    {"id": "01-04", "name": "conc-01-legacy-screenshot", "status": "done_with_concerns", "commit": "140298c", "requirement": "CONC-01", "verdict": "FAIL — legacy upload silently drops PDFs; failure-mode evidence captured per plan allowance"}
+  ],
+  "remaining_tasks": [
+    {"id": "01-05", "name": "spike-fnd-03-gesture-overlay", "status": "deferred", "blocker": "needs iPhone-deployable dev client (paid Apple Developer Program $99/yr OR Mac access)", "requirement_deferred": "FND-03 hardware verification"},
+    {"id": "01-06", "name": "spike-fnd-04-tus-resumable", "status": "deferred", "blocker": "same as 01-05", "requirement_deferred": "FND-04 hardware verification"}
+  ],
+  "blockers": [
+    {
+      "description": "EAS Build requires Apple Developer Program team association ($99/yr) — free Apple ID returns 'no team associated, cannot proceed'",
+      "type": "external",
+      "workaround": "(a) pay $99/yr enrollment, OR (b) borrow a Mac and use `npx expo run:ios` with free Xcode signing (re-sign every 7 days), OR (c) defer indefinitely and have Phase 4/5 spike-first when they open"
+    },
+    {
+      "description": "Legacy upload pipeline at /walkthroughs/[id] silently drops PDFs — no Floor row created, so iframe preview never reached",
+      "type": "technical",
+      "workaround": "Phase 2 (web viewer rebuild) must rebuild upload pipeline alongside viewer UI"
+    }
+  ],
+  "human_actions_pending": [
+    {"action": "Decide whether to enroll in Apple Developer Program ($99/yr), borrow a Mac, or defer 01-05/06 indefinitely", "context": "gates Phase 4 + Phase 5 unless they choose spike-first vs build-and-validate", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "iOS deploy path = EAS Build (cloud) — DEFERRED on Apple wall", "rationale": "Windows host has no Mac alternative; cloud build was the right design choice but Apple's policy change made the cost path $99/yr instead of free", "phase": "01"},
+    {"decision": "Phase 1 closes DONE_WITH_CONCERNS — defer 01-05/06 rather than block on Apple payment", "rationale": "User opted not to pay during prototyping; web-only Phase 2/3 are unblocked; Phase 4/5 can spike-first when they open", "phase": "01"},
+    {"decision": "Coords helper function names = toCanonical / fromCanonical (over pxToPagePercent)", "rationale": "D-04 discretion; one consistent vocabulary for all downstream callers", "phase": "01"},
+    {"decision": "Outbox entity discriminators use 'nodes' (plural)", "rationale": "Matches existing apps/mobile/src/storage/localDatabase.ts outbox table convention so Phase 5 doesn't have to translate", "phase": "01"},
+    {"decision": "Coords switch gets default-arm RangeError throw", "rationale": "Plan's @ts-expect-error rotation:45 test invoked the call at runtime and crashed on undefined; default arm closes the JS-caller / JSON-input runtime hole", "phase": "01"},
+    {"decision": "Accepted Expo's downward version selections for gesture-handler (2.30.0) and reanimated (4.2.1)", "rationale": "Expo's selection IS the source of truth per plan body; same-minor pins, no behavior delta", "phase": "01"}
+  ],
+  "uncommitted_files": [
+    "Pre-existing scaffold deletes (eslint.config.mjs, next.config.ts, postcss.config.mjs, public/*.svg, src/app/* from old Next.js scaffold) — predates this session, user's call to commit/discard"
+  ],
+  "next_action": "When resuming: option (a) /gsd-plan-phase 02 to start Phase 2 web viewer rebuild (the HTML mock becoming reality), option (b) re-open 01-05/06 if user has resolved Apple deploy path",
+  "context_notes": "Phase 1 is the foundations layer — pure-TS contracts (coords math + typed outbox) plus expo prebuild plumbing. The two deferred plans (gesture overlay + tus resumable) are paranoia checks for Phases 4/5 risks; they're not on the critical path for the web-viewer milestone the user is most interested in seeing. The user's mental model is 'I want the HTML mock to be the live app' which IS Phase 2's deliverable. Strong recommendation when resuming: kick off Phase 2 with /gsd-plan-phase 02 — that's where the user will see real visible progress."
+}
