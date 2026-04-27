@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import { getCurrentUser } from "@/lib/auth";
+import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Walkthrough",
+  description: "Capture site visits as spatial records, not scattered files.",
+};
+
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const user = await getCurrentUser();
+
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      >
+        {user ? (
+          <TabShellWrapper user={user}>{children}</TabShellWrapper>
+        ) : (
+          children
+        )}
+      </body>
+    </html>
+  );
+}

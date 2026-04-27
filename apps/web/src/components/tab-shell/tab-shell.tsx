@@ -103,7 +103,7 @@ export function TabShell({ user, children }: Props) {
   function activateHome() {
     router.push("/");
   }
-  function activateWalkthrough(walkthroughId: string, _index: number) {
+  function activateWalkthrough(walkthroughId: string) {
     router.push(`/walkthroughs/${walkthroughId}`);
   }
 
