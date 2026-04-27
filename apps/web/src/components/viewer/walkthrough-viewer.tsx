@@ -118,6 +118,14 @@ export function WalkthroughViewer({ initialData }: Props) {
     null,
   );
 
+  // Plan 02-22 — track which anchor mode the rAF apply chose for the most
+  // recent tick. When the cursor-anchored newTx would land outside the
+  // predicted reachable scroll range, we fall back to viewport-center
+  // anchor for that tick. The settle effect reads this so its
+  // `[zoom:settle:end]` log can attribute any residual clipping to the
+  // anchor mode that produced it.
+  const lastAnchorModeRef = useRef<"cursor" | "center">("cursor");
+
   const [zoomMode, setZoomMode] = useState<ZoomMode>("custom");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
@@ -327,69 +335,110 @@ export function WalkthroughViewer({ initialData }: Props) {
         // Doc-coord under the cursor in pre-transform coords.
         const docX = (ax - oldTranslate.x) / s0;
         const docY = (ay - oldTranslate.y) / s0;
-        // New translate so doc-coord is still under the cursor at scale s1.
-        const tx1 = ax - docX * s1;
-        const ty1 = ay - docY * s1;
+        // Cursor-anchored translate so doc-coord stays under the cursor at
+        // scale s1.
+        const cursorTx = ax - docX * s1;
+        const cursorTy = ay - docY * s1;
 
-        // Plan 02-21 — clamp tx/ty so the post-commit scroll write
-        // `el.scrollLeft = sx0 - tx` (Plan 02-20 settle math) lands inside
-        // the reachable scroll range `[0, maxScrollLeftPost]`. Without
-        // this, the browser silently clamps scrollLeft to
-        // `contentWidth - viewportWidth`, which the user perceives as the
-        // settle jump (the cursor anchor walks off by the clamp delta).
+        // Plan 02-22 — predicted reachable scroll range, measured from the
+        // SCROLL CONTAINER (not the zoom layer). Plan 02-21 measured
+        // zoomLayerEl.scrollWidth, but the actual post-commit
+        // browser-clamped scrollLeft depends on the OUTER layout chain
+        // (sizing wrapper `min-w-max mx-auto py-6`, padding/gaps), not the
+        // zoom layer alone. Telemetry showed Plan 02-21's prediction was
+        // ~3x too generous (predicted 1517, actual ~563). The container's
+        // own scrollWidth is layout-driven (transforms don't affect it)
+        // and includes ALL of the outer chrome the browser will use to
+        // clamp scrollLeft, giving a much tighter prediction.
         //
         // Math:
-        //   postContentW = naturalW * newDisplay
-        //                = (zoomLayerEl.scrollWidth / oldCommitted) * newDisplay
-        //                = zoomLayerEl.scrollWidth * (newDisplay / oldCommitted)
-        //   maxScrollLeftPost = max(0, postContentW - viewportW)
-        //   constraint: 0 ≤ sx0 - clampedTx ≤ maxScrollLeftPost
-        //   ⇒ sx0 - maxScrollLeftPost ≤ clampedTx ≤ sx0
+        //   ratio              = newDisplay / oldCommitted
+        //   predictedScrollW   = scrollEl.scrollWidth * ratio
+        //   maxScrollLeftPost  = max(0, predictedScrollW - clientWidth)
+        //   constraint:        0 ≤ sx0 - newTx ≤ maxScrollLeftPost
+        //   ⇒  sx0 - maxScrollLeftPost ≤ newTx ≤ sx0
         //
         // sx0 / sy0 come from sessionScrollAnchorRef (seeded by the wheel
         // handler on the first wheel of this session). Falls back to live
         // read if the ref is somehow null.
-        const layerEl = zoomLayerRef.current;
         const anchor = sessionScrollAnchorRef.current ?? {
           sx0: scrollEl.scrollLeft,
           sy0: scrollEl.scrollTop,
         };
-        let clampedTx = tx1;
-        let clampedTy = ty1;
-        let maxScrollLeftPost = 0;
-        let maxScrollTopPost = 0;
-        if (layerEl) {
-          const ratio = newDisplay / oldCommitted;
-          const postContentW = layerEl.scrollWidth * ratio;
-          const postContentH = layerEl.scrollHeight * ratio;
-          maxScrollLeftPost = Math.max(0, postContentW - scrollEl.clientWidth);
-          maxScrollTopPost = Math.max(0, postContentH - scrollEl.clientHeight);
-          clampedTx = clamp(
-            tx1,
-            anchor.sx0 - maxScrollLeftPost,
-            anchor.sx0,
-          );
-          clampedTy = clamp(
-            ty1,
-            anchor.sy0 - maxScrollTopPost,
-            anchor.sy0,
-          );
-        }
-        translateRef.current = { x: clampedTx, y: clampedTy };
-        setTranslate({ x: clampedTx, y: clampedTy });
+        const ratio = newDisplay / oldCommitted;
+        const predictedScrollWidth = scrollEl.scrollWidth * ratio;
+        const predictedScrollHeight = scrollEl.scrollHeight * ratio;
+        const maxScrollLeftPost = Math.max(
+          0,
+          predictedScrollWidth - scrollEl.clientWidth,
+        );
+        const maxScrollTopPost = Math.max(
+          0,
+          predictedScrollHeight - scrollEl.clientHeight,
+        );
 
-        // Plan 02-20 telemetry — sample 1-in-10. Plan 02-21 added clamp
-        // observability so the next test surfaces whether the clamp fires.
+        const txMin = anchor.sx0 - maxScrollLeftPost;
+        const txMax = anchor.sx0;
+        const tyMin = anchor.sy0 - maxScrollTopPost;
+        const tyMax = anchor.sy0;
+
+        // Plan 02-22 FIX 2 — viewport-center anchor fallback. If the
+        // cursor-anchored newTx would land outside the predicted bounds,
+        // a hard clamp would expose any residual prediction error as
+        // visible cursor-anchor slip on settle. Instead, recompute newTx
+        // using viewport-center anchor (same approach the +/− buttons
+        // use) for this tick. Center-anchor is also clamped to the
+        // predicted bounds, but the slip — if any — is now bounded by
+        // the prediction error instead of by the cursor's distance from
+        // a content edge.
+        let newTx: number;
+        let newTy: number;
+        let anchorMode: "cursor" | "center";
+
+        if (
+          cursorTx < txMin ||
+          cursorTx > txMax ||
+          cursorTy < tyMin ||
+          cursorTy > tyMax
+        ) {
+          const centerCx = scrollEl.clientWidth / 2;
+          const centerCy = scrollEl.clientHeight / 2;
+          // Viewport-center in scroll-container content coords (use the
+          // SAME sx0/sy0 basis as the clamp; live scrollLeft would drift
+          // mid-spin).
+          const cax = centerCx + anchor.sx0;
+          const cay = centerCy + anchor.sy0;
+          const cdocX = (cax - oldTranslate.x) / s0;
+          const cdocY = (cay - oldTranslate.y) / s0;
+          newTx = cax - cdocX * s1;
+          newTy = cay - cdocY * s1;
+          newTx = clamp(newTx, txMin, txMax);
+          newTy = clamp(newTy, tyMin, tyMax);
+          anchorMode = "center";
+        } else {
+          newTx = cursorTx;
+          newTy = cursorTy;
+          anchorMode = "cursor";
+        }
+
+        translateRef.current = { x: newTx, y: newTy };
+        setTranslate({ x: newTx, y: newTy });
+        lastAnchorModeRef.current = anchorMode;
+
+        // Plan 02-20 telemetry — sample 1-in-10. Plan 02-22 added
+        // anchorMode so the next test surfaces when the cursor-anchor
+        // → center-anchor fallback fires.
         if (
           process.env.NODE_ENV !== "production" &&
           applyLogCounter++ % 10 === 0
         ) {
           console.log("[zoom:apply]", {
             newDisplayScale: newDisplay,
-            newTx: tx1,
-            newTy: ty1,
-            clampedTx,
-            clampedTy,
+            cursorTx,
+            cursorTy,
+            newTx,
+            newTy,
+            anchorMode,
             sx0: anchor.sx0,
             sy0: anchor.sy0,
             maxScrollLeftPost,
@@ -510,23 +559,36 @@ export function WalkthroughViewer({ initialData }: Props) {
         setTranslate({ x: 0, y: 0 });
       });
 
-      // Canonical commit math (Plan 02-20). Plan 02-21's tx/ty clamp in
-      // the rAF apply guarantees this lands inside [0, maxScrollLeftPost]
-      // so the browser does not silently clamp.
-      el.scrollLeft = sx0 - txCaptured;
-      el.scrollTop = sy0 - tyCaptured;
+      // Canonical commit math (Plan 02-20). Plan 02-21/22's tx/ty clamp +
+      // center-anchor fallback in the rAF apply aim to keep this inside
+      // [0, maxScrollLeftPost] so the browser does not silently clamp.
+      const desiredScrollLeft = sx0 - txCaptured;
+      const desiredScrollTop = sy0 - tyCaptured;
+      el.scrollLeft = desiredScrollLeft;
+      el.scrollTop = desiredScrollTop;
 
       // Plan 02-21 — release the session anchor so the next wheel session
       // captures fresh values from the post-commit scroll position.
       sessionScrollAnchorRef.current = null;
 
       if (process.env.NODE_ENV !== "production") {
+        // Plan 02-22 — read back the actual scroll values; the browser
+        // may have clamped them. `clipDx / clipDy` directly show how
+        // much the browser clipped, exposing residual prediction error
+        // even when the rAF apply thought the target was reachable.
+        const actualScrollLeft = el.scrollLeft;
+        const actualScrollTop = el.scrollTop;
         console.log("[zoom:settle:end]", {
           committedScaleNew: newCommitted,
-          scrollLeftNew: el.scrollLeft,
-          scrollTopNew: el.scrollTop,
-          deltaScrollX: el.scrollLeft - sx0,
-          deltaScrollY: el.scrollTop - sy0,
+          scrollLeftNew: actualScrollLeft,
+          scrollTopNew: actualScrollTop,
+          deltaScrollX: actualScrollLeft - sx0,
+          deltaScrollY: actualScrollTop - sy0,
+          desiredScrollLeft,
+          desiredScrollTop,
+          clipDx: desiredScrollLeft - actualScrollLeft,
+          clipDy: desiredScrollTop - actualScrollTop,
+          anchorMode: lastAnchorModeRef.current,
         });
       }
     }, SETTLE_DELAY_MS);
