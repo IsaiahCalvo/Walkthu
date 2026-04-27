@@ -198,13 +198,25 @@ export function WalkthroughViewer({ initialData }: Props) {
   // Why page-relative: with multiple pages stacked vertically and centered
   // horizontally (Fix 1), the canvas content does NOT have a single global
   // (0,0) origin we can divide scrollLeft/Top by. Each page lives at
-  // `(page.offsetLeft, page.offsetTop)` in the scroll container; a doc
-  // coordinate `(docX, docY)` inside page P is at viewport coords
-  // `page.offsetLeft + docX*scale - scrollLeft` × `page.offsetTop + docY*scale - scrollTop`.
+  // `(pageLeft, pageTop)` in the scroll container; a doc coordinate
+  // `(docX, docY)` inside page P is at viewport coords
+  // `pageLeft + docX*scale - scrollLeft` × `pageTop + docY*scale - scrollTop`.
   // To pin the cursor to the same doc point through a zoom, we record
   // `(pageKey, docX, docY, cursorX, cursorY)` BEFORE the zoom and re-derive
   // scroll AFTER the zoom (in useLayoutEffect, where the page node's NEW
-  // offsetLeft/Top reflect the post-zoom layout).
+  // pageLeft/Top reflect the post-zoom layout).
+  //
+  // Plan 02-17 FIX — page geometry is read via `getBoundingClientRect()`
+  // instead of `offsetLeft/Top/Height`, then translated to scroll-container
+  // coordinates: `pageLeft = pageRect.left - scrollRect.left + el.scrollLeft`.
+  // Why: Plan 02-17 inserts a `min-w-max mx-auto` sizing wrapper between the
+  // scroll container and the floor column to fix the overflow-alignment
+  // fallback that was still drifting at extreme zoom. That wrapper changes
+  // the offsetParent chain — `offsetLeft` is no longer measured from the
+  // scroll container. `getBoundingClientRect()` works regardless of the
+  // offsetParent chain, so the math is robust against future layout
+  // refactors. (Same scroll-container-relative result as the old offset
+  // math when the offsetParent IS the scroll container.)
   //
   // Edge case — cursor not over any page (in a gap, below all pages, or
   // above first page): fall back to viewport-center anchor (pageKey: null).
@@ -231,15 +243,18 @@ export function WalkthroughViewer({ initialData }: Props) {
         anchorX = cursorAnchor.clientX - rect.left;
         anchorY = cursorAnchor.clientY - rect.top;
         // Walk all rendered pages, find the one whose vertical extent
-        // contains the cursor's contentY (scrollTop + anchorY).
+        // contains the cursor's contentY (scrollTop + anchorY). Plan 02-17
+        // — geometry via getBoundingClientRect() (translated to scroll
+        // container coords); robust against the new sizing-wrapper layer.
         const contentY = el.scrollTop + anchorY;
         const pageNodes = el.querySelectorAll<HTMLElement>("[data-page-key]");
         for (const node of pageNodes) {
-          const top = node.offsetTop;
-          const bottom = top + node.offsetHeight;
+          const nodeRect = node.getBoundingClientRect();
+          const top = nodeRect.top - rect.top + el.scrollTop;
+          const bottom = top + nodeRect.height;
           if (contentY >= top && contentY <= bottom) {
             pageKey = node.dataset.pageKey ?? null;
-            pageOffsetLeft = node.offsetLeft;
+            pageOffsetLeft = nodeRect.left - rect.left + el.scrollLeft;
             pageOffsetTop = top;
             break;
           }
@@ -379,11 +394,14 @@ export function WalkthroughViewer({ initialData }: Props) {
     let newScrollTop: number;
 
     if (anchor.pageKey !== null) {
-      // Query inside the scroll container so offsetLeft/Top are container-
-      // relative (offsetParent chain ends at the scroll container's
-      // positioned ancestor — the page wrapper has `position: relative` and
-      // is a direct grandchild of the scroll container in normal flow,
-      // so offsetLeft/Top are correct as-is for our scroll math).
+      // Plan 02-17 FIX — geometry via getBoundingClientRect(). Plan 02-17
+      // inserts a `min-w-max mx-auto` sizing wrapper between the scroll
+      // container and the page nodes; that wrapper changes the offsetParent
+      // chain so offsetLeft/Top are NO LONGER measured from the scroll
+      // container. `getBoundingClientRect()` is offsetParent-independent;
+      // we translate the page rect into scroll-container coordinates by
+      // subtracting the scroll container's rect and adding the current
+      // scroll offset.
       const pageEl = el.querySelector<HTMLElement>(
         `[data-page-key="${anchor.pageKey}"]`,
       );
@@ -394,10 +412,12 @@ export function WalkthroughViewer({ initialData }: Props) {
         pendingAnchorRef.current = null;
         return;
       }
-      newScrollLeft =
-        pageEl.offsetLeft + anchor.docX * scale - anchor.anchorX;
-      newScrollTop =
-        pageEl.offsetTop + anchor.docY * scale - anchor.anchorY;
+      const scrollRect = el.getBoundingClientRect();
+      const pageRect = pageEl.getBoundingClientRect();
+      const pageLeft = pageRect.left - scrollRect.left + el.scrollLeft;
+      const pageTop = pageRect.top - scrollRect.top + el.scrollTop;
+      newScrollLeft = pageLeft + anchor.docX * scale - anchor.anchorX;
+      newScrollTop = pageTop + anchor.docY * scale - anchor.anchorY;
     } else {
       newScrollLeft = anchor.docX * scale - anchor.anchorX;
       newScrollTop = anchor.docY * scale - anchor.anchorY;
@@ -537,25 +557,43 @@ export function WalkthroughViewer({ initialData }: Props) {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-6 py-6">
-                {initialData.floors.map((floor) => {
-                  const activeAsset =
-                    floor.floor_assets.find(
-                      (a) => a.id === floor.active_asset_id,
-                    ) ??
-                    floor.floor_assets.find((a) => a.signedUrl) ??
-                    floor.floor_assets[0];
-                  if (!activeAsset) return null;
-                  return (
-                    <AssetCanvas
-                      key={floor.id}
-                      floorId={floor.id}
-                      asset={activeAsset}
-                      scale={renderScale}
-                      onPagesLoaded={handlePagesLoaded}
-                    />
-                  );
-                })}
+              // Plan 02-17 FIX — sizing wrapper that grows to fit the widest
+              // descendant page (`min-w-max` = `min-width: max-content`) while
+              // keeping the scroll-container width as a floor. `mx-auto`
+              // centers the wrapper inside the scroll viewport: when content
+              // is narrower than the viewport, balanced auto margins center
+              // it; when content is wider than the viewport, horizontal
+              // scrolling kicks in, but the wrapper's intrinsic width tracks
+              // the widest page so each pageWrapper's `mx-auto` (in
+              // pdf-renderer.tsx) ALWAYS has a parent at least as wide as the
+              // page — which means `items-center` / `mx-auto` no longer fall
+              // back to `safe start` (the CSS overflow-alignment behavior
+              // that caused the residual right-drift on extreme zoom that
+              // Plan 02-16 didn't fully solve).
+              //
+              // `py-6` lives on this sizing wrapper, NOT the inner column,
+              // so vertical padding doesn't double up.
+              <div className="min-w-max mx-auto py-6">
+                <div className="flex flex-col items-center gap-6">
+                  {initialData.floors.map((floor) => {
+                    const activeAsset =
+                      floor.floor_assets.find(
+                        (a) => a.id === floor.active_asset_id,
+                      ) ??
+                      floor.floor_assets.find((a) => a.signedUrl) ??
+                      floor.floor_assets[0];
+                    if (!activeAsset) return null;
+                    return (
+                      <AssetCanvas
+                        key={floor.id}
+                        floorId={floor.id}
+                        asset={activeAsset}
+                        scale={renderScale}
+                        onPagesLoaded={handlePagesLoaded}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
