@@ -14,6 +14,12 @@ type Props = {
   signedUrl: string;
   scale: number;
   onPagesLoaded: (pageCount: number) => void;
+  // Plan 02-16 FIX 2 — threaded down so each pageWrapper carries
+  // `data-page-key="${floorId}:${pageIndex}"` matching the FloorRail key
+  // shape (floor-rail.tsx:45). The cursor-anchor logic in
+  // walkthrough-viewer.tsx queries [data-page-key] to find which page is
+  // under the cursor.
+  floorId: string;
 };
 
 // Plan 02-15 — Adobe / Drawboard "render once at base scale, CSS-transform for
@@ -54,7 +60,12 @@ function PageShimmer({
   );
 }
 
-export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
+export function PdfRenderer({
+  signedUrl,
+  scale,
+  onPagesLoaded,
+  floorId,
+}: Props) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
@@ -98,7 +109,12 @@ export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
       >
         {pages
           ? Array.from({ length: pages }, (_, i) => (
-              <BaseScalePage key={i} pageIndex={i} userScale={scale} />
+              <BaseScalePage
+                key={i}
+                pageIndex={i}
+                userScale={scale}
+                floorId={floorId}
+              />
             ))
           : null}
       </Document>
@@ -142,9 +158,11 @@ export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
 function BaseScalePage({
   pageIndex,
   userScale,
+  floorId,
 }: {
   pageIndex: number;
   userScale: number;
+  floorId: string;
 }) {
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
@@ -170,6 +188,12 @@ function BaseScalePage({
     <div
       id={`pdf-page-${pageIndex}`}
       data-page-index={pageIndex}
+      // Plan 02-16 FIX 2 — `data-page-key` matches FloorRail's key shape
+      // (`${floorId}:${pageIndex}`, see floor-rail.tsx:45). The cursor-
+      // anchor logic in walkthrough-viewer.tsx queries [data-page-key] to
+      // find which page is under the cursor and read its offsetLeft/Top
+      // for page-relative anchor math.
+      data-page-key={`${floorId}:${pageIndex}`}
       // Plan 02-16 FIX 1: `mx-auto` horizontally centers each pageWrapper
       // inside the canvas scroll column. Before Plan 02-16 the pageWrapper
       // was left-aligned (default), so as `userScale` grew the page widened

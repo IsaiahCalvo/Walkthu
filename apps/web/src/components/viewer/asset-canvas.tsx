@@ -73,13 +73,21 @@ export function AssetCanvas({
             signedUrl={asset.signedUrl}
             scale={scale}
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
+            floorId={floorId}
           />
         ) : (
-          <ImageRenderer
-            signedUrl={asset.signedUrl}
-            format={format}
-            alt={asset.original_filename}
-          />
+          // Plan 02-16 FIX 2 — single-page asset wrapper carries
+          // `data-page-key="${floorId}:0"` (matching FloorRail's image-floor
+          // key shape, floor-rail.tsx:58). The cursor-anchor logic in
+          // walkthrough-viewer.tsx uses [data-page-key] uniformly across
+          // PDF and image / HEIC asset types.
+          <div data-page-key={`${floorId}:0`}>
+            <ImageRenderer
+              signedUrl={asset.signedUrl}
+              format={format}
+              alt={asset.original_filename}
+            />
+          </div>
         )}
       </div>
     </div>

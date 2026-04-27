@@ -107,25 +107,40 @@ export function WalkthroughViewer({ initialData }: Props) {
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Plan 02-12 FIX 2: viewport-anchored zoom. When `applyZoom` runs we stash
-  // the {docX, docY, cx, cy, targetScale} anchor here; a useLayoutEffect
-  // watching `scale` restores scrollLeft/scrollTop after the React commit so
-  // the doc coordinate that was at the viewport center BEFORE the zoom is
-  // still at the viewport center AFTER.
+  // the anchor here; a useLayoutEffect watching `scale` restores
+  // scrollLeft/scrollTop after the React commit so the doc point that was
+  // under the anchor BEFORE the zoom is still under it AFTER.
   //
   // Plan 02-13 FIX 2: include `targetScale` so the layout-effect only fires
-  // its restore when `scale` matches what `applyZoom` recorded. This avoids a
-  // stale restore if some other re-render bumps the layout-effect dependency
-  // before the matching `setScale` commit lands.
+  // its restore when `scale` matches what `applyZoom` recorded.
   //
-  // Plan 02-14 FIX: cursor anchor dropped per user request — wheel zoom now
-  // uses viewport-center anchor like the +/- / fit buttons. cx/cy are always
-  // `rect.width/2, rect.height/2`. The shape stays the same so we don't have
-  // to rewrite the four-line scroll-restore math.
+  // Plan 02-14 FIX: cursor anchor dropped per user request.
+  //
+  // Plan 02-16 FIX 2 (RE-INTRODUCED): cursor anchor brought back, this time
+  // page-aware. Prior cursor-anchor attempts (02-12, 02-13, 02-14) all
+  // treated the canvas as one doc with origin at scroll=0; with multiple
+  // pages stacked vertically and individually centered (Fix 1 + Plan 02-15
+  // outer wrappers), the math has to ask "which page is the cursor over,
+  // and where in THAT page?". `pageKey` is the FloorRail key shape
+  // (`${floorId}:${pageIndex}`); when present the layout-effect queries the
+  // matching [data-page-key] node, reads its post-zoom offsetLeft/Top, and
+  // anchors page-relatively. When `pageKey === null` (button presses, or
+  // wheel where the cursor is in a gap between pages) the layout-effect
+  // falls back to viewport-center math.
+  //
+  //   page-relative restore:
+  //     scrollLeft = pageEl.offsetLeft + docX * scale - anchorX
+  //     scrollTop  = pageEl.offsetTop  + docY * scale - anchorY
+  //
+  //   viewport-center fallback (pageKey === null):
+  //     scrollLeft = docX * scale - anchorX     (anchorX = rect.width/2)
+  //     scrollTop  = docY * scale - anchorY
   const pendingAnchorRef = useRef<{
+    pageKey: string | null;
     docX: number;
     docY: number;
-    cx: number;
-    cy: number;
+    anchorX: number;
+    anchorY: number;
     targetScale: number;
   } | null>(null);
 
@@ -171,54 +186,116 @@ export function WalkthroughViewer({ initialData }: Props) {
     }
   }, []);
 
-  // Plan 02-12 FIX 2 / Plan 02-14 FIX: shared zoom helper. Single source of
-  // truth used by ALL four zoom paths (+, −, fit-page, fit-width, ctrl+wheel).
+  // Plan 02-16 FIX 2 — shared zoom helper, now with optional cursor anchor.
   //
-  // Plan 02-14 FIX: drop the `anchor` parameter. Per user request, cursor-
-  // centric zoom is removed — every zoom path now anchors at the viewport
-  // center. cx/cy are computed internally from the scroll container's bounds
-  // and the math is the exact four-line formula from Plan 02-13:
-  //   oldDocX = (scrollLeft + cx) / oldScale
-  //   oldDocY = (scrollTop  + cy) / oldScale
-  //   newScrollLeft = oldDocX * newScale - cx
-  //   newScrollTop  = oldDocY * newScale - cy
-  // The newScrollLeft/newScrollTop write happens in the useLayoutEffect
-  // below, gated on targetScale.
-  const applyZoom = useCallback((computeNext: (oldScale: number) => number) => {
-    const el = canvasScrollRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    setScale((oldScale) => {
-      const newScale = clamp(computeNext(oldScale), MIN_SCALE, MAX_SCALE);
-      if (newScale === oldScale) return oldScale;
-      const docX = (el.scrollLeft + cx) / oldScale;
-      const docY = (el.scrollTop + cy) / oldScale;
-      pendingAnchorRef.current = {
-        docX,
-        docY,
-        cx,
-        cy,
-        targetScale: newScale,
-      };
-      if (process.env.NODE_ENV !== "production") {
-        console.debug("[zoom] applyZoom", {
-          oldScale,
-          newScale,
+  // Single source of truth for ALL four zoom paths (+, −, fit-page, fit-width,
+  // ctrl+wheel). When `cursorAnchor === null` (button presses, or wheel events
+  // where the cursor is in a gap between pages) we anchor at the viewport
+  // center — same as Plan 02-13/14 behavior. When `cursorAnchor !== null` we
+  // walk the [data-page-key] nodes to find which page the cursor is over and
+  // record a PAGE-RELATIVE doc coordinate.
+  //
+  // Why page-relative: with multiple pages stacked vertically and centered
+  // horizontally (Fix 1), the canvas content does NOT have a single global
+  // (0,0) origin we can divide scrollLeft/Top by. Each page lives at
+  // `(page.offsetLeft, page.offsetTop)` in the scroll container; a doc
+  // coordinate `(docX, docY)` inside page P is at viewport coords
+  // `page.offsetLeft + docX*scale - scrollLeft` × `page.offsetTop + docY*scale - scrollTop`.
+  // To pin the cursor to the same doc point through a zoom, we record
+  // `(pageKey, docX, docY, cursorX, cursorY)` BEFORE the zoom and re-derive
+  // scroll AFTER the zoom (in useLayoutEffect, where the page node's NEW
+  // offsetLeft/Top reflect the post-zoom layout).
+  //
+  // Edge case — cursor not over any page (in a gap, below all pages, or
+  // above first page): fall back to viewport-center anchor (pageKey: null).
+  // Simpler than nearest-page snapping; gaps are narrow so the user sees
+  // expected behavior either way.
+  const applyZoom = useCallback(
+    (
+      computeNext: (oldScale: number) => number,
+      cursorAnchor: { clientX: number; clientY: number } | null = null,
+    ) => {
+      const el = canvasScrollRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+
+      // Anchor in viewport-relative coords. Defaults to viewport center;
+      // overridden by cursor when cursorAnchor !== null.
+      let anchorX = rect.width / 2;
+      let anchorY = rect.height / 2;
+      let pageKey: string | null = null;
+      let pageOffsetLeft = 0;
+      let pageOffsetTop = 0;
+
+      if (cursorAnchor) {
+        anchorX = cursorAnchor.clientX - rect.left;
+        anchorY = cursorAnchor.clientY - rect.top;
+        // Walk all rendered pages, find the one whose vertical extent
+        // contains the cursor's contentY (scrollTop + anchorY).
+        const contentY = el.scrollTop + anchorY;
+        const pageNodes = el.querySelectorAll<HTMLElement>("[data-page-key]");
+        for (const node of pageNodes) {
+          const top = node.offsetTop;
+          const bottom = top + node.offsetHeight;
+          if (contentY >= top && contentY <= bottom) {
+            pageKey = node.dataset.pageKey ?? null;
+            pageOffsetLeft = node.offsetLeft;
+            pageOffsetTop = top;
+            break;
+          }
+        }
+        // No page found under cursor → keep pageKey = null and fall through
+        // to viewport-center anchor for this tick.
+      }
+
+      setScale((oldScale) => {
+        const newScale = clamp(computeNext(oldScale), MIN_SCALE, MAX_SCALE);
+        if (newScale === oldScale) return oldScale;
+
+        // docX/docY = doc-content coordinate currently at the anchor point.
+        // For pageKey === null this is the global content coord (matches
+        // pre-Plan-02-16 math). For pageKey !== null this is PAGE-RELATIVE:
+        // docX = (contentX - page.offsetLeft) / oldScale.
+        let docX: number;
+        let docY: number;
+        if (pageKey !== null) {
+          const contentX = el.scrollLeft + anchorX;
+          const contentY = el.scrollTop + anchorY;
+          docX = (contentX - pageOffsetLeft) / oldScale;
+          docY = (contentY - pageOffsetTop) / oldScale;
+        } else {
+          docX = (el.scrollLeft + anchorX) / oldScale;
+          docY = (el.scrollTop + anchorY) / oldScale;
+        }
+
+        pendingAnchorRef.current = {
+          pageKey,
           docX,
           docY,
-          cx,
-          cy,
-          scrollLeft: el.scrollLeft,
-          scrollTop: el.scrollTop,
-          scrollWidth: el.scrollWidth,
-          scrollHeight: el.scrollHeight,
-        });
-      }
-      return newScale;
-    });
-  }, []);
+          anchorX,
+          anchorY,
+          targetScale: newScale,
+        };
+        if (process.env.NODE_ENV !== "production") {
+          console.debug("[zoom] applyZoom", {
+            oldScale,
+            newScale,
+            pageKey,
+            docX,
+            docY,
+            anchorX,
+            anchorY,
+            scrollLeft: el.scrollLeft,
+            scrollTop: el.scrollTop,
+            scrollWidth: el.scrollWidth,
+            scrollHeight: el.scrollHeight,
+          });
+        }
+        return newScale;
+      });
+    },
+    [],
+  );
 
   const onZoomIn = useCallback(() => {
     applyZoom((s) => s * 1.1);
@@ -243,11 +320,13 @@ export function WalkthroughViewer({ initialData }: Props) {
     setZoomMode("fit-width");
   }, [applyZoom]);
 
-  // Plan 02-12 FIX 2 / Plan 02-14 FIX: ctrl/cmd + wheel zoom — multiplicative
-  // step (0.9 / 1.1) for uniform feel across the [0.25, 4] range. Per user
-  // request, the cursor-centric anchor was dropped — wheel zoom now centers
-  // on the viewport like the +/- buttons. The wheel handler no longer reads
-  // e.clientX/Y; `applyZoom` computes viewport-center cx/cy itself.
+  // Plan 02-16 FIX 2 — ctrl/cmd + wheel zoom anchors at the cursor.
+  //
+  // Multiplicative step (0.9 / 1.1) preserved from Plan 02-10 for uniform
+  // feel across the [0.25, 4] range. Pass `{clientX, clientY}` so applyZoom
+  // can find the page under the cursor and pin its doc coord through the
+  // zoom. If the cursor is in a gap between pages, applyZoom falls back to
+  // viewport-center anchor for that tick.
   // Plan 02-10 origin: listener inside useEffect (SSR-safe) + passive: false
   // so preventDefault works.
   useEffect(() => {
@@ -257,29 +336,37 @@ export function WalkthroughViewer({ initialData }: Props) {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      applyZoom((s) => s * factor);
+      applyZoom((s) => s * factor, { clientX: e.clientX, clientY: e.clientY });
       setZoomMode("custom");
     }
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, [applyZoom]);
 
-  // Plan 02-13 FIX 2: scroll-restore via useLayoutEffect, gated on
-  // pendingAnchorRef.current.targetScale === scale. Without the Plan 02-12
-  // transform-wrapper between the scroll container and the renderer, the
-  // scroll container's content geometry equals `naturalWidth * scale` at the
-  // moment React's layout phase runs — so writing scrollLeft/scrollTop here
-  // lands at the value we computed, not clamped to a stale layout box.
+  // Plan 02-13 FIX 2 / Plan 02-16 FIX 2 — scroll-restore via useLayoutEffect,
+  // gated on `pendingAnchorRef.current.targetScale === scale`.
+  //
+  // The layout effect runs AFTER React commits the new scale; the page
+  // wrappers and inner-scale transforms have updated, so the page node's
+  // `offsetLeft/Top/Width/Height` reflect post-zoom layout — exactly what we
+  // need to compute where the recorded doc coord lands.
+  //
+  // Two restore modes:
+  //
+  //   page-relative (anchor.pageKey !== null):
+  //     pageEl = document.querySelector(`[data-page-key="${pageKey}"]`)
+  //     scrollLeft = pageEl.offsetLeft + docX * scale - anchorX
+  //     scrollTop  = pageEl.offsetTop  + docY * scale - anchorY
+  //
+  //   viewport-center (anchor.pageKey === null):
+  //     scrollLeft = docX * scale - anchorX
+  //     scrollTop  = docY * scale - anchorY
   //
   // The targetScale gate prevents a stale restore: if some unrelated state
-  // bump re-runs this effect (e.g. activeTool change after applyZoom set the
-  // ref but before scale committed), we no-op until the matching commit.
+  // bump re-runs this effect before the matching scale commit lands, we
+  // no-op.
   //
-  // Math (unchanged):
-  //   newScrollLeft = docX * scale - cx
-  //   newScrollTop  = docY * scale - cy
-  //
-  // The component is `"use client"`, so React's SSR warning about
+  // Component is `"use client"`, so React's SSR warning about
   // useLayoutEffect doesn't apply at runtime.
   useLayoutEffect(() => {
     const anchor = pendingAnchorRef.current;
@@ -287,16 +374,47 @@ export function WalkthroughViewer({ initialData }: Props) {
     if (anchor.targetScale !== scale) return;
     const el = canvasScrollRef.current;
     if (!el) return;
-    el.scrollLeft = anchor.docX * scale - anchor.cx;
-    el.scrollTop = anchor.docY * scale - anchor.cy;
+
+    let newScrollLeft: number;
+    let newScrollTop: number;
+
+    if (anchor.pageKey !== null) {
+      // Query inside the scroll container so offsetLeft/Top are container-
+      // relative (offsetParent chain ends at the scroll container's
+      // positioned ancestor — the page wrapper has `position: relative` and
+      // is a direct grandchild of the scroll container in normal flow,
+      // so offsetLeft/Top are correct as-is for our scroll math).
+      const pageEl = el.querySelector<HTMLElement>(
+        `[data-page-key="${anchor.pageKey}"]`,
+      );
+      if (!pageEl) {
+        // Page node missing post-zoom (extremely unlikely with the Plan
+        // 02-15 architecture — pages don't remount on scale change). Bail
+        // without writing scroll; rendering is still correct.
+        pendingAnchorRef.current = null;
+        return;
+      }
+      newScrollLeft =
+        pageEl.offsetLeft + anchor.docX * scale - anchor.anchorX;
+      newScrollTop =
+        pageEl.offsetTop + anchor.docY * scale - anchor.anchorY;
+    } else {
+      newScrollLeft = anchor.docX * scale - anchor.anchorX;
+      newScrollTop = anchor.docY * scale - anchor.anchorY;
+    }
+
+    el.scrollLeft = newScrollLeft;
+    el.scrollTop = newScrollTop;
     pendingAnchorRef.current = null;
+
     if (process.env.NODE_ENV !== "production") {
       console.debug("[zoom] anchor restore", {
         scale,
+        pageKey: anchor.pageKey,
         docX: anchor.docX,
         docY: anchor.docY,
-        cx: anchor.cx,
-        cy: anchor.cy,
+        anchorX: anchor.anchorX,
+        anchorY: anchor.anchorY,
         scrollLeft: el.scrollLeft,
         scrollTop: el.scrollTop,
         scrollWidth: el.scrollWidth,
