@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { RefObject } from "react";
 import type { FloorAssetRecord } from "@/lib/walkthroughs";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { ImageRenderer } from "./image-renderer";
+import type { PdfRendererHandle } from "./pdf-renderer";
 
 const PdfRenderer = dynamic(
   () => import("./pdf-renderer").then((m) => m.PdfRenderer),
@@ -27,26 +29,31 @@ type Props = {
    * natural width/height.
    */
   scale: number;
-  /**
-   * Plan 02-24 — DYNAMIC PDF rasterization fidelity. Forwarded to
-   * PdfRenderer / BaseScalePage to drive `<Page scale={baseScale}>`. The
-   * walkthrough-viewer ratchets this up on settle when the live display
-   * zoom exceeds the current `committedBaseScale`, giving Drawboard-style
-   * sharp PDF text at high zoom. Ignored by the image / HEIC renderer
-   * branches — raster images stay sharp via the browser's bilinear
-   * resample at any zoom (and the natural-resolution bitmap is already
-   * in memory).
-   */
-  baseScale: number;
   onPagesLoaded: (floorId: string, pageCount: number) => void;
+  /**
+   * Plan 02-26 — viewer viewport ref forwarded into the PDF renderer
+   * so its IntersectionObserver can use the viewer's viewport (not the
+   * browser viewport) as `root`. Image / HEIC renderers ignore it.
+   */
+  viewportRef?: RefObject<HTMLElement | null>;
+  /**
+   * Plan 02-26 — registration callback. The PdfRenderer mounts and
+   * calls `onRendererReady(floorId, handle)`; on unmount it calls
+   * `onRendererReady(floorId, null)`. The viewer uses this to fire
+   * `commitSettle(targetScale)` on the right renderer(s) after a
+   * zoom-settle debounce. Image / HEIC floors don't register —
+   * they have no rasterize cycle.
+   */
+  onRendererReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
 };
 
 export function AssetCanvas({
   floorId,
   asset,
   scale,
-  baseScale,
   onPagesLoaded,
+  viewportRef,
+  onRendererReady,
 }: Props) {
   if (!asset.signedUrl) {
     return (
@@ -74,9 +81,10 @@ export function AssetCanvas({
           <PdfRenderer
             signedUrl={asset.signedUrl}
             scale={scale}
-            baseScale={baseScale}
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
             floorId={floorId}
+            viewportRef={viewportRef}
+            onReady={onRendererReady}
           />
         ) : (
           // Plan 02-16 FIX 2 — single-page asset wrapper carries

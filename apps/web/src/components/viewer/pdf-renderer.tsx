@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -9,6 +15,27 @@ import "react-pdf/dist/Page/TextLayer.css";
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
 // worker bug (https://github.com/wojtekmaj/react-pdf/issues/1856).
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+
+// Plan 02-26 — initial per-page rasterization fidelity. Was a constant
+// `BASE_SCALE = 2.0` in Plan 02-15, became a single `committedBaseScale`
+// state value in Plan 02-24, and is now a per-page `Record<pageIndex,
+// number>` map keyed inside this renderer (Plan 02-26). The default for
+// any page that hasn't been bumped yet is `INITIAL_BASE_SCALE`.
+const INITIAL_BASE_SCALE = 2;
+
+export type PdfRendererHandle = {
+  /**
+   * Plan 02-26 — fired by walkthrough-viewer.tsx after the user stops
+   * zooming for `RASTERIZE_SETTLE_MS` and the live display scale
+   * exceeds the renderer's current bitmap fidelity. Updates ONLY the
+   * pages that are currently visible in the viewport ± 1 neighbour on
+   * each side. Other pages keep their existing base scale (CSS-
+   * downscale of the prior bitmap is sharp until the user scrolls to
+   * them, at which point the next settle bumps them). Halves or
+   * quarters perceived settle time on multi-page PDFs.
+   */
+  commitSettle: (targetScale: number) => void;
+};
 
 type Props = {
   signedUrl: string;
@@ -19,28 +46,31 @@ type Props = {
    * each page's CSS box BEFORE the outer transform applies.
    */
   scale: number;
-  /**
-   * Plan 02-24 — DYNAMIC base-scale (rasterization fidelity). Replaces
-   * the Plan 02-15 `BASE_SCALE = 2.0` module constant. Each PDF page
-   * rasterizes its bitmap at `naturalW × naturalH × baseScale` pixels;
-   * the inner wrapper applies `transform: scale(1 / baseScale)` to bring
-   * the bitmap back to a `naturalW × naturalH` CSS box (so layout never
-   * changes). The OUTER zoom layer in walkthrough-viewer.tsx then scales
-   * everything by `s` for user-visible zoom.
-   *
-   * Bumping baseScale on settle (when display scale `s > committedBase`)
-   * gives Drawboard-style high-fidelity zoom: the bitmap resolution
-   * tracks the display zoom but the layout never moves. react-pdf re-keys
-   * its canvas when `<Page scale>` changes (per Plan 02-15 comments), so
-   * the next render rasterizes at the new resolution. Once per settle.
-   */
-  baseScale: number;
   onPagesLoaded: (pageCount: number) => void;
   // Plan 02-16 FIX 2 — threaded down so each pageWrapper carries
   // `data-page-key="${floorId}:${pageIndex}"` matching the FloorRail key
   // shape (floor-rail.tsx:45). Plan 02-19 keeps the marker because future
   // page-aware features (active-page indicator, jump-to-page) still query it.
   floorId: string;
+  /**
+   * Plan 02-26 — viewer viewport ref forwarded down. Used as the
+   * IntersectionObserver `root` so "visible" means "intersects the
+   * viewer's viewport" rather than "intersects the browser viewport".
+   * Optional because the renderer can default to `null` (browser
+   * viewport) which is a sensible fallback if the consumer doesn't
+   * forward a ref.
+   */
+  viewportRef?: RefObject<HTMLElement | null>;
+  /**
+   * Plan 02-26 — registration callback fired on mount with the
+   * renderer's imperative handle, and on unmount with `null`. The
+   * viewer (via AssetCanvas) records the handle keyed by floorId so
+   * its zoom-settle effect can call `commitSettle(targetScale)` on the
+   * right renderer(s). Callback-based instead of forwardRef because
+   * `next/dynamic` does not forward refs cleanly through its dynamic
+   * loader wrapper.
+   */
+  onReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
 };
 
 // Plan 02-12 FIX 3 — sane default for the page-loading shimmer. US Letter
@@ -55,8 +85,9 @@ const SHIMMER_HEIGHT_PX = 792;
 // `window.devicePixelRatio`. On 4K-laptop-at-200%-scale (DPR=3) and
 // `baseScale=4`, the bitmap would be `naturalW × 4 × 3 = 12×` natural —
 // huge memory + slow rasterize for negligible visible gain. Capping at
-// 2 keeps the bitmap ≤ `naturalW × 8` even at MAX_SCALE=4. On Retina
-// (DPR=2) and most Windows displays (DPR=1.5–2) this is a no-op.
+// 2 keeps the bitmap ≤ `naturalW × 8` even at MAX_SCALE=4 (Plan 02-26
+// raised MAX_SCALE to 5 → bitmap ≤ naturalW × 10). On Retina (DPR=2)
+// and most Windows displays (DPR=1.5–2) this is a no-op.
 const MAX_PDF_DEVICE_PIXEL_RATIO = 2;
 
 function PageShimmer({
@@ -78,12 +109,32 @@ function PageShimmer({
 export function PdfRenderer({
   signedUrl,
   scale,
-  baseScale,
   onPagesLoaded,
   floorId,
+  viewportRef,
+  onReady,
 }: Props) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
+
+  // Plan 02-26 — per-page rasterization fidelity. Was a single
+  // `committedBaseScale` lifted to walkthrough-viewer.tsx in Plan 02-24;
+  // now lives entirely inside this renderer so the settle hook can
+  // update only the visible-window indices instead of every page.
+  const [pageBaseScales, setPageBaseScales] = useState<Record<number, number>>({});
+
+  // Plan 02-26 — set of currently-intersecting page indices, populated
+  // by the IntersectionObserver below. Stored in a ref because settle
+  // reads it imperatively (no need to re-render when the set changes;
+  // the rerender that matters is the per-page setState in commitSettle).
+  const visibleIndicesRef = useRef<Set<number>>(new Set());
+
+  // Plan 02-26 — pages count mirrored into a ref so commitSettle reads
+  // a fresh value without depending on React state closure timing.
+  const pagesRef = useRef<number | null>(null);
+  useEffect(() => {
+    pagesRef.current = pages;
+  }, [pages]);
 
   useEffect(() => {
     if (pages !== null) onPagesLoaded(pages);
@@ -97,6 +148,101 @@ export function PdfRenderer({
   // Source: node_modules/react-pdf/wiki/Frequently-Asked-Questions
   // ("React-PDF reloads itself with every render or fetches a file twice").
   const file = useMemo(() => signedUrl, [signedUrl]);
+
+  // Plan 02-26 — IntersectionObserver wired to the viewer viewport. Each
+  // BaseScalePage outer wrapper carries `data-page-index={i}`. We query
+  // those nodes after pages are known, observe each one, and toggle the
+  // index in `visibleIndicesRef` on entry/exit. `threshold: 0` →
+  // "intersecting" means any pixel of the page wrapper is inside the
+  // viewport; combined with ± 1 neighbour expansion in commitSettle this
+  // gives a generous "near-visible" window without burning rasterize on
+  // truly off-screen pages.
+  useEffect(() => {
+    if (pages === null || pages === 0) return;
+    const root = viewportRef?.current ?? null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const attr = entry.target.getAttribute("data-page-index");
+          if (attr === null) continue;
+          const idx = Number(attr);
+          if (Number.isNaN(idx)) continue;
+          if (entry.isIntersecting) visibleIndicesRef.current.add(idx);
+          else visibleIndicesRef.current.delete(idx);
+        }
+      },
+      { root, threshold: 0 },
+    );
+
+    // Observe all pageWrappers belonging to THIS floor. Multi-floor
+    // setups have multiple PdfRenderer instances; query within this
+    // floor's data-page-key prefix to avoid cross-floor observation.
+    const wrappers = document.querySelectorAll<HTMLElement>(
+      `[data-page-key^="${floorId}:"]`,
+    );
+    for (const node of wrappers) {
+      observer.observe(node);
+    }
+
+    return () => observer.disconnect();
+  }, [pages, floorId, viewportRef]);
+
+  // Plan 02-26 — register/unregister the renderer's imperative handle
+  // with the parent. Effect runs once on mount and once on unmount; the
+  // handle's closure captures the per-page state setter and the
+  // visibleIndicesRef, so every call sees fresh values without re-
+  // registering on each render.
+  useEffect(() => {
+    if (!onReady) return;
+    const handle: PdfRendererHandle = {
+      commitSettle(targetScale: number) {
+        const totalPages = pagesRef.current;
+        if (!totalPages) return;
+        // Visible indices ± 1 neighbour. If no pages are intersecting
+        // yet (initial load / IO hasn't fired), fall back to {0} so the
+        // first page still benefits from the settle bump.
+        const visible =
+          visibleIndicesRef.current.size > 0
+            ? [...visibleIndicesRef.current]
+            : [0];
+        const targets = new Set<number>();
+        for (const idx of visible) {
+          targets.add(idx - 1);
+          targets.add(idx);
+          targets.add(idx + 1);
+        }
+        const inRange = [...targets].filter(
+          (i) => i >= 0 && i < totalPages,
+        );
+        if (inRange.length === 0) return;
+
+        setPageBaseScales((prev) => {
+          let changed = false;
+          const next = { ...prev };
+          for (const idx of inRange) {
+            const cur = next[idx] ?? INITIAL_BASE_SCALE;
+            if (targetScale > cur) {
+              next[idx] = targetScale;
+              changed = true;
+            }
+          }
+          if (!changed) return prev;
+          if (process.env.NODE_ENV !== "production") {
+            console.log("[zoom:rasterize]", {
+              targetIndices: inRange,
+              targetScale,
+              ts: Date.now(),
+            });
+          }
+          return next;
+        });
+      },
+    };
+    onReady(floorId, handle);
+    return () => {
+      onReady(floorId, null);
+    };
+  }, [floorId, onReady]);
 
   if (error) {
     return (
@@ -129,7 +275,7 @@ export function PdfRenderer({
                 key={i}
                 pageIndex={i}
                 userScale={scale}
-                baseScale={baseScale}
+                baseScale={pageBaseScales[i] ?? INITIAL_BASE_SCALE}
                 floorId={floorId}
               />
             ))
@@ -139,10 +285,11 @@ export function PdfRenderer({
   );
 }
 
-// Plan 02-15 / 02-24 — Render <Page> at `baseScale` (Drawboard pattern);
-// CSS-transform a per-page wrapper to bring the bitmap back to a natural-
-// size CSS box. The OUTER zoom layer in walkthrough-viewer.tsx then scales
-// everything by the user-visible scale `s`.
+// Plan 02-15 / 02-24 / 02-26 — Render <Page> at `baseScale` (Drawboard
+// pattern); CSS-transform a per-page wrapper to bring the bitmap back
+// to a natural-size CSS box. The OUTER zoom layer in
+// walkthrough-viewer.tsx then scales everything by the user-visible
+// scale `s`.
 //
 // DOM shape:
 //   <outer style="width: layoutW, height: layoutH, position: relative,
@@ -162,14 +309,14 @@ export function PdfRenderer({
 //   renderH = naturalH * baseScale
 //   ratio   = userScale / baseScale    (CSS transform factor)
 //
-// Plan 02-24 — `baseScale` is now DYNAMIC (was constant 2.0 in Plan 02-15).
-// On settle (300 ms idle after the user stops zooming), walkthrough-viewer.tsx
-// ratchets `baseScale` up to match the live display zoom. react-pdf re-keys
-// its canvas when `<Page scale>` changes (per Plan 02-15 comments), so the
-// next render rasterizes the bitmap at the new resolution. The inner-wrapper
-// `ratio = 1 / baseScale` (since userScale = 1) CSS-shrinks the higher-res
-// bitmap back to the natural CSS box — visible layout is identical, the
-// user just sees a sharper bitmap. Drawboard does the same thing.
+// Plan 02-24 — `baseScale` is DYNAMIC (was constant 2.0 in Plan 02-15).
+// Plan 02-26 — `baseScale` is now PER-PAGE (was a single shared value
+// in Plan 02-24). Each <BaseScalePage> reads its scale from the
+// renderer's `pageBaseScales[pageIndex]` map; on settle, only the
+// visible ± 1 neighbour pages get bumped, so re-rasterize work scales
+// with the visible window not the total page count. react-pdf re-keys
+// its canvas when `<Page scale>` changes (per Plan 02-15 comments),
+// so the next render rasterizes the bitmap at the new resolution.
 //
 // naturalW / naturalH come from <Page onLoadSuccess>: PageCallback exposes
 // `originalWidth` / `originalHeight` (the scale=1 size) directly — see

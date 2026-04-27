@@ -14,6 +14,7 @@ import { FloorRail } from "./floor-rail";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ZoomControls, type ZoomMode } from "./zoom-controls";
 import { AssetCanvas } from "./asset-canvas";
+import type { PdfRendererHandle } from "./pdf-renderer";
 import { usePanDrag } from "./use-pan-drag";
 import {
   getViewerToolHotkey,
@@ -24,7 +25,11 @@ import {
 type Props = { initialData: WalkthroughDetails };
 
 const MIN_SCALE = 0.25;
-const MAX_SCALE = 4;
+// Plan 02-26 — raised 4 → 5 so the user can zoom up to 500% (was 400%).
+// All wheel-zoom, button-zoom, and rasterize-cap clamp through this.
+// `zoom-controls.tsx` displays `Math.round(scale * 100) + "%"` with no
+// upper cap — at scale=5 it naturally shows "500%".
+const MAX_SCALE = 5;
 // Plan 02-25 — split sensitivity by gesture. Mouse-wheel notches send
 // `deltaY ≈ 100` per click; trackpad pinch fires many small events with
 // `|deltaY| ∈ [5, 35]`. Plan 02-18's single `0.001` constant was tuned
@@ -48,18 +53,18 @@ const PINCH_DELTA_THRESHOLD = 50;
 // the whole layer uniformly.
 const PAGE_LAYOUT_SCALE = 1;
 
-// Plan 02-24 — initial PDF rasterization fidelity (factor relative to
-// natural page size). 2× matches the prior Plan 02-15 module constant.
-// The viewer ratchets this up on settle when the live display zoom
-// exceeds the current `committedBaseScale` (capped at MAX_SCALE).
-const INITIAL_BASE_SCALE = 2;
 // Plan 02-24 — debounce after the user stops zooming before we bump the
-// committed base scale and re-rasterize.
+// per-page rasterization fidelity.
 // Plan 02-25 — dropped 300 → 150 ms after the user reported the wait
 // felt noticeably slow. The debounce only adds latency to "user has
 // stopped" detection; the rasterize cost itself is dominated by PDF.js
 // (which we can't speed up directly). 150 ms is still longer than
 // typical input bursts so we shouldn't fire a rasterize mid-zoom.
+// Plan 02-26 — settle now updates ONLY the pages currently visible in
+// the viewport ± 1 neighbour, instead of every page in every floor. The
+// renderer (pdf-renderer.tsx) owns per-page state and exposes
+// `commitSettle(targetScale)` via an `onReady` registration callback;
+// the viewer's settle effect calls into the registered handles.
 const RASTERIZE_SETTLE_MS = 150;
 
 function clamp(value: number, min: number, max: number): number {
@@ -185,20 +190,37 @@ export function WalkthroughViewer({ initialData }: Props) {
 
   // Plan 02-24 — committed PDF rasterization fidelity. Drawboard pattern.
   // Each PDF page rasterizes its bitmap at `naturalW × naturalH ×
-  // committedBaseScale` pixels; the inner wrapper in pdf-renderer.tsx
-  // applies `transform: scale(1 / committedBaseScale)` to bring the
-  // bitmap back to a natural-size CSS box. The OUTER zoom layer's
-  // transform: scale(s) then handles all user-visible zoom.
+  // baseScale` pixels; the inner wrapper in pdf-renderer.tsx applies
+  // `transform: scale(1 / baseScale)` to bring the bitmap back to a
+  // natural-size CSS box. The OUTER zoom layer's transform: scale(s)
+  // then handles all user-visible zoom.
   //
-  // We RATCHET UP only — once the bitmap is rasterized at high B, going
-  // back to low display zoom keeps the high-fidelity bitmap (CSS
+  // We RATCHET UP only — once a page's bitmap is rasterized at high B,
+  // going back to low display zoom keeps the high-fidelity bitmap (CSS
   // downscale is sharp by definition). Avoids re-rasterizing on every
   // zoom-out for no UX win.
   //
-  // Cap at MAX_SCALE to bound bitmap memory. At B=4 a US Letter page is
-  // 2448 × 3168 ≈ 31 MB per page (4 bytes/px). Acceptable for v1.
-  const [committedBaseScale, setCommittedBaseScale] =
-    useState<number>(INITIAL_BASE_SCALE);
+  // Plan 02-26 — `baseScale` is now PER-PAGE, owned by the renderer
+  // (pdf-renderer.tsx). The viewer no longer holds a single number; it
+  // registers each renderer's imperative handle on mount via the
+  // `onReady` callback and on settle calls `commitSettle(targetScale)`
+  // on every registered handle. The renderer decides which page indices
+  // to update (visible ± 1 neighbour). Bitmap memory cap follows from
+  // MAX_SCALE — at B=5 a US Letter page (with DPR cap = 2) is
+  // 612 × 792 × 5 × 2 = 6120 × 7920 ≈ 194 MB worst case, but only the
+  // visible window pays this cost; off-screen pages stay at their prior
+  // (lower) base scale.
+  const pdfRendererHandlesRef = useRef<Map<string, PdfRendererHandle>>(
+    new Map(),
+  );
+  const handleRendererReady = useCallback(
+    (floorId: string, handle: PdfRendererHandle | null) => {
+      const map = pdfRendererHandlesRef.current;
+      if (handle) map.set(floorId, handle);
+      else map.delete(floorId);
+    },
+    [],
+  );
 
   const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-page");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
@@ -383,33 +405,31 @@ export function WalkthroughViewer({ initialData }: Props) {
     });
   }, [transform]);
 
-  // Plan 02-24 — settle re-rasterize. After the user stops zooming for
-  // 300 ms, if the live display scale exceeds the committed base scale,
-  // bump the base scale to match. PdfRenderer's `<Page scale={baseScale}>`
-  // re-keys → react-pdf rasterizes the bitmap at the new resolution. The
-  // inner-wrapper `transform: scale(1 / baseScale)` keeps the visible
-  // CSS box identical, so layout never moves. Drawboard pattern.
+  // Plan 02-24 / 02-26 — settle re-rasterize. After the user stops
+  // zooming for `RASTERIZE_SETTLE_MS`, fire `commitSettle(targetScale)`
+  // on every registered PdfRenderer handle. Each renderer holds its
+  // own per-page `pageBaseScales` map and updates ONLY the page indices
+  // that are currently visible in the viewport ± 1 neighbour (Plan
+  // 02-26). Off-screen pages keep their prior base scale; the next
+  // settle after the user scrolls bumps them.
   //
   // Cancels if the user zooms again within the window — only one
-  // rasterize per settle.
+  // commitSettle per settle.
+  //
+  // We trigger on every `transform.scale` change but the renderer is
+  // idempotent: pages whose current base scale already meets/exceeds
+  // `targetScale` are no-ops (Plan 02-26 ratchet-up logic). So zooming
+  // OUT also fires here but produces no rasterize work.
   useEffect(() => {
-    if (transform.scale <= committedBaseScale) return;
-    const cap = MAX_SCALE;
-    const target = Math.min(transform.scale, cap);
-    if (target <= committedBaseScale) return;
+    const target = Math.min(transform.scale, MAX_SCALE);
     const timer = setTimeout(() => {
-      if (process.env.NODE_ENV !== "production") {
-        console.log("[zoom:rasterize]", {
-          oldBase: committedBaseScale,
-          newBase: target,
-          scale: transform.scale,
-          ts: Date.now(),
-        });
+      const handles = pdfRendererHandlesRef.current;
+      for (const handle of handles.values()) {
+        handle.commitSettle(target);
       }
-      setCommittedBaseScale(target);
     }, RASTERIZE_SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [transform.scale, committedBaseScale]);
+  }, [transform.scale]);
 
   // Plan 02-23 — button zoom path (+, −, fit). Anchors at viewport
   // center — same UX as Plans 02-19/20/22. Cursor-anchor formula
@@ -953,8 +973,9 @@ export function WalkthroughViewer({ initialData }: Props) {
                         floorId={floor.id}
                         asset={activeAsset}
                         scale={PAGE_LAYOUT_SCALE}
-                        baseScale={committedBaseScale}
                         onPagesLoaded={handlePagesLoaded}
+                        viewportRef={viewportRef}
+                        onRendererReady={handleRendererReady}
                       />
                     );
                   })}
