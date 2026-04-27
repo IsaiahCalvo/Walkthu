@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
@@ -58,6 +58,13 @@ export function WalkthroughViewer({ initialData }: Props) {
   // server-driven revalidation + redirect back to the same page.
   const emptyStateFormRef = useRef<HTMLFormElement>(null);
   const emptyStateFileRef = useRef<HTMLInputElement>(null);
+
+  // Plan 02-10 FIX 2: ctrl+wheel zoom on the canvas. The wheel listener has
+  // to be inside useEffect (NOT module-level / render body) for SSR safety —
+  // see AGENTS.md "This is NOT the Next.js you know". The listener is also
+  // registered with `{ passive: false }` so we can preventDefault() — passive
+  // listeners cannot, and Chromium silently no-ops the call.
+  const canvasScrollRef = useRef<HTMLDivElement | null>(null);
 
   const formatLabel = deriveFormatLabel(initialData);
   const floorCount = initialData.floors.length;
@@ -124,6 +131,28 @@ export function WalkthroughViewer({ initialData }: Props) {
     setZoomMode("fit-width");
   }, []);
 
+  // Plan 02-10 FIX 2: ctrl/cmd + wheel zooms in 0.1 steps, clamped to the
+  // same [0.25, 4] bounds as onZoomIn/onZoomOut. Plain wheel falls through
+  // to the browser's native scroll on the canvas container.
+  useEffect(() => {
+    const el = canvasScrollRef.current;
+    if (!el) return;
+    function onWheel(e: WheelEvent) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 0.1 : -0.1;
+      setScale((s) => {
+        const next = +(s + step).toFixed(2);
+        if (next < 0.25) return 0.25;
+        if (next > 4) return 4;
+        return next;
+      });
+      setZoomMode("custom");
+    }
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   return (
     <div
       data-testid="walkthrough-viewer"
@@ -158,7 +187,10 @@ export function WalkthroughViewer({ initialData }: Props) {
           onJump={handleJump}
         />
 
-        <div className="relative flex-1 min-w-0 min-h-0 overflow-auto">
+        <div
+          ref={canvasScrollRef}
+          className="relative flex-1 min-w-0 min-h-0 overflow-auto"
+        >
           <ViewerToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}
