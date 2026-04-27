@@ -16,6 +16,26 @@ type Props = {
   onPagesLoaded: (pageCount: number) => void;
 };
 
+// Plan 02-12 FIX 3 — sane default for the page-loading shimmer. US Letter
+// portrait at scale=1 is 612 × 792 px in pdf.js units. The real bitmap
+// replaces this once react-pdf finishes rasterizing, so any close-enough
+// aspect is fine; this just avoids a 0-height collapse + content-shift.
+const SHIMMER_WIDTH_PX = 612;
+const SHIMMER_HEIGHT_PX = 792;
+
+function PageShimmer({ scale }: { scale: number }) {
+  return (
+    <div
+      data-testid="pdf-page-shimmer"
+      className="animate-pulse rounded bg-[var(--bg-elev-1)]"
+      style={{
+        width: SHIMMER_WIDTH_PX * scale,
+        height: SHIMMER_HEIGHT_PX * scale,
+      }}
+    />
+  );
+}
+
 export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -41,11 +61,7 @@ export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
         onLoadError={(e) =>
           setError(e instanceof Error ? e : new Error(String(e)))
         }
-        loading={
-          <div className="px-4 py-3 text-[12px] text-[var(--text-muted)]">
-            Loading PDF…
-          </div>
-        }
+        loading={<PageShimmer scale={scale} />}
         className="flex flex-col items-center gap-6"
       >
         {pages
@@ -61,11 +77,7 @@ export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
                   scale={scale}
                   renderTextLayer={false}
                   renderAnnotationLayer={false}
-                  loading={
-                    <div className="px-4 py-3 text-[12px] text-[var(--text-muted)]">
-                      Loading page {i + 1}…
-                    </div>
-                  }
+                  loading={<PageShimmer scale={scale} />}
                 />
               </div>
             ))

@@ -71,10 +71,14 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
   }
 
   if (!pngBlobUrl) {
+    // Plan 02-12 FIX 3 — shimmer placeholder while heic-decode chunks down +
+    // the worker decodes the bitmap. Sized to mirror the PDF/image shimmers.
     return (
-      <div className="px-4 py-3 text-[12px] text-[var(--text-muted)]">
-        Decoding HEIC…
-      </div>
+      <div
+        data-testid="heic-shimmer"
+        className="animate-pulse rounded bg-[var(--bg-elev-1)]"
+        style={{ width: 612, height: 792 }}
+      />
     );
   }
 
