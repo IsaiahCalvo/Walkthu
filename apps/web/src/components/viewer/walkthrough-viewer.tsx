@@ -49,9 +49,12 @@ export function WalkthroughViewer({ initialData }: Props) {
   // Wired in Phase 3 via IntersectionObserver — Phase 2 keeps it null.
   const [activePageKey] = useState<string | null>(null);
 
-  // Plan 02-06 FIX 3: hidden file input feeds the empty-state Add-floor button.
-  // We submit a real <form action={addFloorPlanAction}> with multipart/form-data,
-  // so picking a file synchronously submits the form and Next 16 handles the
+  // Plan 02-06 FIX 3 + Plan 02-07 FIX 3: hidden file input feeds the empty-
+  // state Add-floor button. We submit a real <form action={addFloorPlanAction}>;
+  // React 19 sets encType="multipart/form-data" automatically when `action` is
+  // a function, so we DO NOT specify it manually (doing so produces a console
+  // warning: "Cannot specify a encType ... React provides those automatically").
+  // Picking a file synchronously submits the form and Next 16 handles the
   // server-driven revalidation + redirect back to the same page.
   const emptyStateFormRef = useRef<HTMLFormElement>(null);
   const emptyStateFileRef = useRef<HTMLInputElement>(null);
@@ -187,7 +190,6 @@ export function WalkthroughViewer({ initialData }: Props) {
                 <form
                   ref={emptyStateFormRef}
                   action={addFloorPlanAction}
-                  encType="multipart/form-data"
                   className="mt-6"
                 >
                   <input
