@@ -275,6 +275,10 @@ export async function createSignedUploadUrlAction(
     });
 
   if (walkthroughErr) {
+    console.error(
+      "[createSignedUploadUrlAction] walkthroughs insert failed",
+      { reason: walkthroughErr.message, fileName: input.fileName },
+    );
     return { ok: false, reason: walkthroughErr.message };
   }
 
@@ -288,6 +292,10 @@ export async function createSignedUploadUrlAction(
   });
 
   if (floorErr) {
+    console.error(
+      "[createSignedUploadUrlAction] floors insert failed — rolling back walkthroughs row",
+      { reason: floorErr.message, walkthroughId, fileName: input.fileName },
+    );
     await supabase
       .from("walkthroughs")
       .delete()
@@ -309,6 +317,16 @@ export async function createSignedUploadUrlAction(
   });
 
   if (assetErr) {
+    console.error(
+      "[createSignedUploadUrlAction] floor_assets insert failed — rolling back floors + walkthroughs rows",
+      {
+        reason: assetErr.message,
+        walkthroughId,
+        floorId,
+        assetId,
+        fileName: input.fileName,
+      },
+    );
     await supabase
       .from("floors")
       .delete()
@@ -328,6 +346,17 @@ export async function createSignedUploadUrlAction(
     .createSignedUploadUrl(storagePath);
 
   if (signErr || !signed) {
+    console.error(
+      "[createSignedUploadUrlAction] createSignedUploadUrl failed — rolling back all three rows",
+      {
+        reason: signErr?.message ?? "no signedUrl returned",
+        walkthroughId,
+        floorId,
+        assetId,
+        storagePath,
+        fileName: input.fileName,
+      },
+    );
     // Roll back all three inserts in reverse order.
     await supabase
       .from("floor_assets")
@@ -379,6 +408,10 @@ export async function registerFloorAssetAction(input: {
     .maybeSingle();
 
   if (!assetRow) {
+    console.error(
+      "[registerFloorAssetAction] asset row not found",
+      { assetId: input.assetId, walkthroughId: input.walkthroughId },
+    );
     return { ok: false, reason: "Asset not found." };
   }
 
@@ -387,6 +420,14 @@ export async function registerFloorAssetAction(input: {
     .download(assetRow.storage_path);
 
   if (dlErr || !blob) {
+    console.error(
+      "[registerFloorAssetAction] storage download failed — bytes likely never uploaded",
+      {
+        reason: dlErr?.message ?? "no blob returned",
+        storagePath: assetRow.storage_path,
+        walkthroughId: input.walkthroughId,
+      },
+    );
     return {
       ok: false,
       reason: dlErr?.message ?? "Failed to read uploaded bytes.",
@@ -396,6 +437,14 @@ export async function registerFloorAssetAction(input: {
   const head = await blob.slice(0, 64).arrayBuffer();
   const text = new TextDecoder("utf-8", { fatal: false }).decode(head);
   if (SVG_PREFIX_RE.test(text)) {
+    console.error(
+      "[registerFloorAssetAction] server-side SVG sniff matched — rolling back walkthrough/floor/asset",
+      {
+        storagePath: assetRow.storage_path,
+        walkthroughId: input.walkthroughId,
+        prefix: text.slice(0, 64),
+      },
+    );
     // Delete the storage object FIRST, then roll back metadata rows.
     await supabase.storage
       .from("walkthrough-assets")
@@ -428,6 +477,15 @@ export async function registerFloorAssetAction(input: {
     .eq("owner_id", user.id);
 
   if (updateErr) {
+    console.error(
+      "[registerFloorAssetAction] floors.active_asset_id update failed — walkthrough left in inconsistent state",
+      {
+        reason: updateErr.message,
+        floorId: input.floorId,
+        assetId: input.assetId,
+        walkthroughId: input.walkthroughId,
+      },
+    );
     return { ok: false, reason: updateErr.message };
   }
 

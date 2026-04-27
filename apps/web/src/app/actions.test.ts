@@ -132,6 +132,7 @@ vi.mock("@/utils/supabase/server", () => ({
 }));
 
 import { renameWalkthroughAction, deleteWalkthroughsAction } from "./actions";
+import { storagePathForFloorUpload } from "@/lib/floor-assets";
 
 describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)", () => {
   beforeEach(() => {
@@ -275,5 +276,58 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     const out = await deleteWalkthroughsAction(["wt-1"]);
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("FK constraint violated");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plan 02-07 FIX 4 — storagePathForFloorUpload safety for real-world filenames.
+//
+// User-reported failure case: dropping `Collier NYC - 120 East 23rd Street.pdf`
+// onto the home dropzone landed the user on a 0-floor walkthrough. One of the
+// hypotheses we ruled out: a malformed storage path containing literal spaces
+// (Supabase signed-URL signing path-decodes once before signing — a literal
+// space breaks the round-trip).
+//
+// `storagePathForFloorUpload` is the function `createSignedUploadUrlAction`
+// uses to derive the storage path before calling `createSignedUploadUrl`.
+// Mocking the full action chain to assert on its internal `storagePath` would
+// duplicate the upstream `walkthroughStoragePath` test in
+// packages/shared/src/storage.test.ts; testing the helper directly is
+// equivalent and faster.
+// ---------------------------------------------------------------------------
+
+describe("storagePathForFloorUpload — multi-word filename safety (Plan 02-07 FIX 4)", () => {
+  it("encodes spaces as %20 and preserves hyphens for a real-world filename", () => {
+    const file = {
+      name: "Collier NYC - 120 East 23rd Street.pdf",
+      type: "application/pdf",
+    } as File;
+    const out = storagePathForFloorUpload({
+      file,
+      ownerId: "user-1",
+      walkthroughId: "wt-abc",
+      assetId: "asset-1",
+      kind: "source",
+    });
+    expect(out).toBe(
+      "user-1/wt-abc/source/asset-1/v1/Collier%20NYC%20-%20120%20East%2023rd%20Street.pdf",
+    );
+    // Crucially: no literal spaces survive — the signed-URL signing path
+    // would otherwise mismatch on the storage object lookup.
+    expect(out).not.toContain(" ");
+    // Six segments: ownerId / walkthroughId / kind / assetId / version / filename
+    expect(out.split("/")).toHaveLength(6);
+  });
+
+  it("returns ok: true for plain ASCII filenames without modification", () => {
+    const file = { name: "floor.pdf", type: "application/pdf" } as File;
+    const out = storagePathForFloorUpload({
+      file,
+      ownerId: "user-1",
+      walkthroughId: "wt-1",
+      assetId: "asset-1",
+      kind: "source",
+    });
+    expect(out).toBe("user-1/wt-1/source/asset-1/v1/floor.pdf");
   });
 });

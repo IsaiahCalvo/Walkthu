@@ -72,6 +72,18 @@ export function HomeTabContent({
     });
 
     if (!result.ok) {
+      // Plan 02-07 FIX 4: surface the failure in the dev console so silent
+      // rollbacks (storage 4xx, signed-URL signing failure, server-side SVG
+      // sniff trip, etc.) are visible during `npm run dev`. Production
+      // builds keep the same console.error — Sentry/equivalent can pick it
+      // up later if we ever wire one up. NEVER fires walkthrough.open here.
+      console.error("[upload] failed", {
+        ok: result.ok,
+        reason: result.reason,
+        code: result.code,
+        fileName: file.name,
+        fileSize: file.size,
+      });
       setPhase("error");
       setErrorMessage(result.reason);
       return;
