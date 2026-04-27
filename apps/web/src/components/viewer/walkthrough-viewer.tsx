@@ -186,6 +186,16 @@ export function WalkthroughViewer({ initialData }: Props) {
   // we write scrollLeft/Top — otherwise the new pageWrapper widths/heights
   // wouldn't be in the DOM yet when we read scrollWidth/Height for the
   // restore math.
+  //
+  // Plan 02-20 — fixed scroll-restore math. Buttons enter from a settled
+  // state (oldDisplay === oldCommitted, oldTranslate === (0, 0)). For doc
+  // point at natural-pixel coord qx, pre-commit content-coord = qx *
+  // oldCommitted, so qx = (sx0 + anchorX) / oldCommitted. Post-commit
+  // content-coord = qx * newScale. Solve for sx1 to keep cursor anchor:
+  //   sx1 = qx * newScale - anchorX
+  //       = (sx0 + anchorX) * newScale / oldCommitted - anchorX.
+  // Old code used (sx0 + anchorX) * newScale - anchorX which only worked
+  // when oldCommitted === 1 (fresh page); subsequent button zooms drifted.
   const applyZoom = useCallback(
     (computeNext: (oldScale: number) => number) => {
       const el = canvasScrollRef.current;
@@ -197,7 +207,6 @@ export function WalkthroughViewer({ initialData }: Props) {
 
       const oldDisplay = displayScale;
       const oldCommitted = committedScaleRef.current;
-      const oldTranslate = translateRef.current;
       const newScale = clamp(
         computeNext(oldDisplay),
         MIN_SCALE,
@@ -205,15 +214,10 @@ export function WalkthroughViewer({ initialData }: Props) {
       );
       if (newScale === oldDisplay && newScale === oldCommitted) return;
 
-      // Doc-coord under the viewport center BEFORE the commit. With the
-      // zoom layer at offset (0, 0) inside the scroll container, the
-      // pre-transform doc coord is:
-      //   docX = (scrollLeft + anchorX - tx) / s0
-      const ax = el.scrollLeft + anchorX;
-      const ay = el.scrollTop + anchorY;
-      const s0 = oldDisplay / oldCommitted;
-      const docX = (ax - oldTranslate.x) / s0;
-      const docY = (ay - oldTranslate.y) / s0;
+      // Capture pre-commit scroll BEFORE flushSync — flushSync triggers a
+      // reflow that may shift scroll geometry under us.
+      const sx0 = el.scrollLeft;
+      const sy0 = el.scrollTop;
 
       flushSync(() => {
         committedScaleRef.current = newScale;
@@ -224,10 +228,9 @@ export function WalkthroughViewer({ initialData }: Props) {
       });
 
       // After commit, transform is identity and pageWrappers are sized at
-      // newScale. Solve for scrollLeft/Top so docX/docY is at the same
-      // viewport coords (anchorX, anchorY).
-      el.scrollLeft = docX * newScale - anchorX;
-      el.scrollTop = docY * newScale - anchorY;
+      // newScale. Anchor the doc-coord under the viewport center.
+      el.scrollLeft = (sx0 + anchorX) * newScale / oldCommitted - anchorX;
+      el.scrollTop = (sy0 + anchorY) * newScale / oldCommitted - anchorY;
     },
     [displayScale],
   );
@@ -273,6 +276,9 @@ export function WalkthroughViewer({ initialData }: Props) {
     let pendingClientX = 0;
     let pendingClientY = 0;
     let rafId: number | null = null;
+    // Plan 02-20 — sample 1-in-N for [zoom:apply] log so a fast spin doesn't
+    // flood DevLogger's console buffer (CONSOLE_BUF_MAX = 500 in dev-logger).
+    let applyLogCounter = 0;
 
     const applyPending = () => {
       rafId = null;
@@ -316,6 +322,21 @@ export function WalkthroughViewer({ initialData }: Props) {
         const ty1 = ay - docY * s1;
         translateRef.current = { x: tx1, y: ty1 };
         setTranslate({ x: tx1, y: ty1 });
+
+        // Plan 02-20 telemetry — sample 1-in-10.
+        if (
+          process.env.NODE_ENV !== "production" &&
+          applyLogCounter++ % 10 === 0
+        ) {
+          console.log("[zoom:apply]", {
+            newDisplayScale: newDisplay,
+            newTx: tx1,
+            newTy: ty1,
+            anchorClientX: cx,
+            anchorClientY: cy,
+          });
+        }
+
         return newDisplay;
       });
       setZoomMode("custom");
@@ -324,6 +345,19 @@ export function WalkthroughViewer({ initialData }: Props) {
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
+      // Plan 02-20 telemetry — entry-point log (one per wheel event, not
+      // per rAF coalesced batch — fine because wheel events are already
+      // bounded by the OS scroll cadence).
+      if (process.env.NODE_ENV !== "production") {
+        console.log("[zoom:wheel]", {
+          deltaY: e.deltaY,
+          ctrlKey: e.ctrlKey,
+          displayScale: displayScale,
+          committedScale: committedScaleRef.current,
+          tx: translateRef.current.x,
+          ty: translateRef.current.y,
+        });
+      }
       pendingDeltaY += e.deltaY;
       pendingClientX = e.clientX;
       pendingClientY = e.clientY;
@@ -335,41 +369,56 @@ export function WalkthroughViewer({ initialData }: Props) {
       el.removeEventListener("wheel", onWheel);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [displayScale]);
 
   // Plan 02-19 — settle / commit effect. Fires 200 ms after the user stops
   // spinning the wheel (each new wheel rAF resets the timer because the
-  // effect re-runs on displayScale change). Commits the transform back into
-  // layout: bumps committedScale up to displayScale, resets translate to
-  // (0, 0), and writes scrollLeft/Top so the visual cursor anchor stays at
-  // the same viewport coords across the commit.
+  // effect re-runs on displayScale / translate change). Commits the
+  // transform back into layout: bumps committedScale up to displayScale,
+  // resets translate to (0, 0), and writes scrollLeft/Top so the visual
+  // frame is unchanged across the commit.
   //
   // flushSync forces React to apply the state changes synchronously so the
   // pageWrapper widths/heights and the layer transform reset are in the DOM
   // BEFORE we read/write scrollLeft/Top for the restore math.
+  //
+  // Plan 02-20 — fixed scroll-restore math. Canonical derivation:
+  // pre-commit visual coord of doc point qx is `tx + qx*B - sx0` (where
+  // B = displayScale, A = committedScale, transform = translate(tx, ty)
+  // scale(B/A), pageWrappers sized at qx*A so post-transform position is
+  // tx + qx*A*(B/A) = tx + qx*B). Post-commit (A := B, transform = id),
+  // visual coord = qx*B - sx1. For visual to be unchanged across the
+  // commit: sx1 = sx0 - tx, sy1 = sy0 - ty. No anchor lookup, no docX
+  // computation, no `s0` — the transform translate ALREADY encodes
+  // "cursor stays put", so reversing it on scroll exactly cancels the
+  // transform reset. The previous code did `docX * newCommitted - anchorX`
+  // which collapsed to `sx0 - tx` only when oldCommitted === 1; on every
+  // subsequent zoom session it drifted, which the user perceived as the
+  // content "jumping down and to the right" after settle.
   useEffect(() => {
     if (displayScale === committedScale) return;
     const t = setTimeout(() => {
       const el = canvasScrollRef.current;
       if (!el) return;
-      const scrollRect = el.getBoundingClientRect();
 
-      // Anchor: the last cursor position (or viewport center as fallback).
-      const cx =
-        lastAnchorRef.current?.cx ?? scrollRect.left + scrollRect.width / 2;
-      const cy =
-        lastAnchorRef.current?.cy ?? scrollRect.top + scrollRect.height / 2;
-      const anchorX = cx - scrollRect.left;
-      const anchorY = cy - scrollRect.top;
-
-      // Pre-commit doc-coord under the anchor (post-transform).
-      const ax = el.scrollLeft + anchorX;
-      const ay = el.scrollTop + anchorY;
-      const s0 = displayScale / committedScale;
-      const docX = (ax - translate.x) / s0;
-      const docY = (ay - translate.y) / s0;
-
+      // Capture pre-commit state ONCE, BEFORE flushSync — the reflow
+      // triggered by flushSync may shift scroll geometry under us.
+      const sx0 = el.scrollLeft;
+      const sy0 = el.scrollTop;
+      const txCaptured = translate.x;
+      const tyCaptured = translate.y;
       const newCommitted = displayScale;
+
+      if (process.env.NODE_ENV !== "production") {
+        console.log("[zoom:settle:start]", {
+          committedScale,
+          displayScale,
+          tx: txCaptured,
+          ty: tyCaptured,
+          scrollLeft: sx0,
+          scrollTop: sy0,
+        });
+      }
 
       flushSync(() => {
         committedScaleRef.current = newCommitted;
@@ -378,11 +427,19 @@ export function WalkthroughViewer({ initialData }: Props) {
         setTranslate({ x: 0, y: 0 });
       });
 
-      // After flushSync the pageWrappers are sized at newCommitted and the
-      // transform is identity. Solve for scrollLeft/Top so the doc-coord is
-      // back at (anchorX, anchorY) in the viewport.
-      el.scrollLeft = docX * newCommitted - anchorX;
-      el.scrollTop = docY * newCommitted - anchorY;
+      // Canonical commit math.
+      el.scrollLeft = sx0 - txCaptured;
+      el.scrollTop = sy0 - tyCaptured;
+
+      if (process.env.NODE_ENV !== "production") {
+        console.log("[zoom:settle:end]", {
+          committedScaleNew: newCommitted,
+          scrollLeftNew: el.scrollLeft,
+          scrollTopNew: el.scrollTop,
+          deltaScrollX: el.scrollLeft - sx0,
+          deltaScrollY: el.scrollTop - sy0,
+        });
+      }
     }, SETTLE_DELAY_MS);
     return () => clearTimeout(t);
   }, [displayScale, committedScale, translate.x, translate.y]);
