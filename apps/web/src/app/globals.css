@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces (dark palette extracted from docs/mockups/walkthrough-screen.html
+     + home-screen.html, locked by 02-UI-SPEC.md §Color) */
+  --bg-canvas: #0f1115;
+  --bg-canvas-deep: #0a0c10;
+  --bg-chrome: #14171f;
+  --bg-tab-active: #1a1d24;
+  --bg-elev-1: #1e222b;
+  --bg-elev-2: #232a36;
+
+  /* Borders */
+  --border-1: #232730;
+  --border-2: #2a2f3a;
+
+  /* Text */
+  --text-primary: #e8eaed;
+  --text-secondary: #cbd1d9;
+  --text-muted: #9aa0a6;
+
+  /* Accent (reserved per 02-UI-SPEC §"Accent reserved for") */
+  --accent: #3b82f6;
+  --accent-bg: #1e2a44;
+  --accent-bg-hover: #11203a;
+
+  /* Destructive (used on the upload error banner per 02-UI-SPEC) */
+  --destructive: #ef4444;
+  --destructive-bg: #2a1717;
+}
+
+body {
+  color-scheme: dark;
+}
