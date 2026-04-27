@@ -28,7 +28,7 @@ export type Floor = SyncableEntity & {
 };
 
 export type FloorAssetKind = "source" | "raster" | "overhead";
-export type FloorAssetFormat = "pdf" | "png" | "jpeg" | "webp";
+export type FloorAssetFormat = "pdf" | "png" | "jpeg" | "webp" | "heic";
 
 export type FloorAsset = SyncableEntity & {
   walkthroughId: EntityId;
