@@ -43,6 +43,8 @@ async function findRepoRoot(start: string): Promise<string> {
 
 function timestampSlug(): string {
   // 2026-04-27T15:22:09.417Z → 2026-04-27T15-22-09-417
+  // Plan 02-09 FIX 3 — slug now names a subfolder, not a file prefix. Same
+  // Windows-safe shape (no ':') so the directory is git-/cmd-/explorer-safe.
   return new Date()
     .toISOString()
     .replace(/[:.]/g, "-")
@@ -63,37 +65,39 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   try {
     const repoRoot = await findRepoRoot(process.cwd());
-    const logsDir = path.join(repoRoot, "Logs");
+    const logsRoot = path.join(repoRoot, "Logs");
+    // Plan 02-09 FIX 3 — per-press subfolder. Each Ctrl+Shift+L press writes
+    // its own self-contained directory under Logs/ so test runs are easy to
+    // share as a single folder. dev-server.log continues to live at the top
+    // level of Logs/ (truncated each `npm run dev` by dev-with-tee.mjs).
+    const slug = timestampSlug();
+    const logsDir = path.join(logsRoot, slug);
     await fs.mkdir(logsDir, { recursive: true });
 
-    const slug = timestampSlug();
-    const consoleFile = `${slug}-console.json`;
-    const networkFile = `${slug}-network.json`;
-    const terminalFile = `${slug}-terminal.log`;
+    const consoleFile = "console.json";
+    const networkFile = "network.json";
+    const terminalFile = "terminal.log";
+    const metaFile = "meta.json";
 
     await fs.writeFile(
       path.join(logsDir, consoleFile),
-      JSON.stringify(
-        {
-          capturedAt: body.capturedAt,
-          userAgent: body.userAgent,
-          href: body.href,
-          entries: body.console ?? [],
-        },
-        null,
-        2,
-      ),
+      JSON.stringify(body.console ?? [], null, 2),
       "utf8",
     );
 
     await fs.writeFile(
       path.join(logsDir, networkFile),
+      JSON.stringify(body.network ?? [], null, 2),
+      "utf8",
+    );
+
+    await fs.writeFile(
+      path.join(logsDir, metaFile),
       JSON.stringify(
         {
-          capturedAt: body.capturedAt,
           userAgent: body.userAgent,
-          href: body.href,
-          entries: body.network ?? [],
+          locationHref: body.href,
+          capturedAt: body.capturedAt,
         },
         null,
         2,
@@ -104,12 +108,12 @@ export async function POST(req: NextRequest): Promise<Response> {
     let terminalContents: string;
     try {
       terminalContents = await fs.readFile(
-        path.join(logsDir, "dev-server.log"),
+        path.join(logsRoot, "dev-server.log"),
         "utf8",
       );
     } catch {
       terminalContents =
-        "(dev-server.log not found — start dev with the new tee'd script: npm --workspace=@walkthrough/web run dev)\n";
+        "(dev-server.log not found — start dev with the tee'd script: npm --workspace=@walkthrough/web run dev)\n";
     }
     await fs.writeFile(
       path.join(logsDir, terminalFile),
@@ -119,8 +123,8 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     return Response.json({
       ok: true,
-      files: [consoleFile, networkFile, terminalFile],
-      dir: logsDir,
+      dir: slug,
+      files: [consoleFile, networkFile, terminalFile, metaFile],
     });
   } catch (err) {
     return Response.json(

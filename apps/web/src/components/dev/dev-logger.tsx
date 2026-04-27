@@ -310,8 +310,15 @@ export default function DevLogger() {
             | { ok: true; files: string[]; dir?: string }
             | null;
           if (json?.ok) {
-            const dir = json.dir ?? "/Logs/";
-            setToast(`Logs saved → ${dir}`);
+            // Plan 02-09 FIX 3 — server now returns just the per-press slug
+            // (e.g. "2026-04-27T15-22-09-417"), so prefix `/Logs/` here for
+            // the user-facing toast. Old absolute-path responses still render
+            // safely via the fallback.
+            const slug = json.dir ?? "";
+            const display = slug && !slug.includes("/")
+              ? `/Logs/${slug}/`
+              : (slug || "/Logs/");
+            setToast(`Logs saved → ${display}`);
             if (toastTimer.current) clearTimeout(toastTimer.current);
             toastTimer.current = setTimeout(() => setToast(null), 2500);
           }
