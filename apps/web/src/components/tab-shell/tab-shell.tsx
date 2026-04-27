@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   loadTabsFromStorage,
@@ -30,17 +30,28 @@ declare global {
 }
 
 export function TabShell({ user, children }: Props) {
-  const [initialTabs] = useState<TabId[]>(() => {
-    // SSR guard — this runs once on client mount only because the parent
-    // <TabShellWrapper> RSC guarantees we never SSR this component
-    // (the `<TabShell>` itself is mounted on the client; the children RSC
-    //  is rendered server-side and passed as a prop).
-    if (typeof window === "undefined") return [{ kind: "home" }];
+  const tab = useTabState();
+  const router = useRouter();
 
-    // Synthesize a deep-link tab if the user landed on /walkthroughs/<id>.
+  // Snapshot of the hydrated initial tabs — populated by the post-mount
+  // effect below, then read by the restore-prompt onAccept handler so it
+  // can jump to the leftmost walkthrough. Stored in a ref because the
+  // value is event-handler-only; React state would force an extra render.
+  const hydratedTabsRef = useRef<TabId[]>([]);
+
+  // ---------------------------------------------------------------------
+  // Post-mount hydration: read localStorage + synthesize a deep-link tab.
+  //
+  // SSR / first client paint MUST render the home-only default so the
+  // server tree and client tree match. This effect runs once after the
+  // first paint, hands the candidate tabs to the hook, and only then
+  // (a) flips the global mounted flag and (b) lets the persist effect
+  // start writing back to localStorage.
+  // ---------------------------------------------------------------------
+  useEffect(() => {
+    const stored = loadTabsFromStorage();
     const path = window.location.pathname;
     const match = path.match(/^\/walkthroughs\/([^/?#]+)/);
-    const stored = loadTabsFromStorage();
     if (match) {
       const id = match[1];
       if (
@@ -55,18 +66,21 @@ export function TabShell({ user, children }: Props) {
         });
       }
     }
-    return stored;
-  });
+    hydratedTabsRef.current = stored;
+    tab.applyHydratedTabs(stored);
 
-  const tab = useTabState(initialTabs);
-  const router = useRouter();
-
-  // Set the global flag so HomeTabContent's fallback can detect tab-shell ownership.
-  useEffect(() => {
+    // Only flip the global flag AFTER the storage read has been applied.
+    // HomeTabContent's fallback (`window.__walkthroughTabShellMounted`)
+    // gates `walkthrough.open` event delivery; flipping it any earlier
+    // would race with the first restore-prompt render.
     window.__walkthroughTabShellMounted = true;
     return () => {
       window.__walkthroughTabShellMounted = false;
     };
+    // Intentionally fire-and-forget once on mount — `tab` is stable
+    // identity-wise but we don't want this effect to re-run on every
+    // tab-state update. The `applyHydratedTabs` impl is idempotent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Listen for walkthrough.open / .renamed / .close events from page-level components.
@@ -118,7 +132,7 @@ export function TabShell({ user, children }: Props) {
           onAccept={() => {
             tab.acceptRestore();
             // After restore, jump to the leftmost walkthrough tab if any.
-            const firstWalkthrough = initialTabs.find(
+            const firstWalkthrough = hydratedTabsRef.current.find(
               (t) => t.kind === "walkthrough",
             );
             if (

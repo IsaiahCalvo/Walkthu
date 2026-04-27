@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const STORAGE_KEY = "walkthrough.openTabIds.v1" as const;
 
@@ -82,29 +82,81 @@ export type UseTabStateReturn = TabState &
     restoreTabCount: number;
     acceptRestore(): void;
     declineRestore(): void;
+    /**
+     * Called by the parent ONCE post-mount with the hydrated initial tabs
+     * (read from localStorage + synthesized from the `/walkthroughs/<id>`
+     * deep-link path). If the candidate contains ≥ 1 walkthrough tab, the
+     * restore prompt is shown; otherwise the candidate becomes the active
+     * state immediately (the home-only no-op case).
+     *
+     * Idempotent — calling it twice is a no-op (an internal "applied" ref
+     * latches after the first call).
+     */
+    applyHydratedTabs(initialTabs: TabId[]): void;
   };
 
-export function useTabState(initialTabs: TabId[]): UseTabStateReturn {
-  // Determine restore-prompt visibility: only when initial load contains
-  // ≥ 1 walkthrough tab (D-03). Home-only sessions skip the prompt.
-  const initialWalkthroughCount = initialTabs.filter(
-    (t) => t.kind === "walkthrough",
-  ).length;
-  const [showRestorePrompt, setShowRestorePrompt] = useState(
-    initialWalkthroughCount >= 1,
-  );
-  const [restoreCandidate] = useState<TabId[]>(initialTabs);
-
-  // While the prompt is showing, the active session is home-only.
-  // After accept/decline, the state collapses to either initialTabs or HOME_ONLY.
+/**
+ * SSR contract:
+ *
+ * - Initial render (server AND first client paint) MUST produce the SAME DOM.
+ *   To guarantee that, this hook initializes its state from a constant
+ *   (`[home]`) — it does NOT read `window`, `localStorage`, or `location`
+ *   inside the `useState` initializer.
+ *
+ * - The parent component (`<TabShell>`) is responsible for calling
+ *   `applyHydratedTabs(initialTabs)` from a `useEffect` AFTER mount, passing
+ *   the result of `loadTabsFromStorage()` plus any deep-link synthesis from
+ *   `window.location.pathname`. That call may toggle the restore prompt or
+ *   inject a deep-linked walkthrough tab — both of which only happen post-
+ *   hydration so React never sees a server/client tree mismatch.
+ *
+ * - The `persist()` effect is gated on the same "applied" latch — until the
+ *   parent has called `applyHydratedTabs`, the home-only default is NOT
+ *   written back to localStorage (otherwise the saved value would be
+ *   destroyed before the restore prompt could read it).
+ */
+export function useTabState(): UseTabStateReturn {
+  // SSR-safe defaults — no window access, no localStorage read.
   const [state, setState] = useState<TabState>({
-    tabs: showRestorePrompt ? [...HOME_ONLY] : initialTabs,
+    tabs: [...HOME_ONLY],
     activeIndex: 0,
   });
+  const [showRestorePrompt, setShowRestorePrompt] = useState(false);
+  const [restoreCandidate, setRestoreCandidate] = useState<TabId[]>([]);
+  const [restoreTabCount, setRestoreTabCount] = useState(0);
 
-  // Persist on every tabs change AFTER the user has resolved the restore prompt.
+  // Latch — true once `applyHydratedTabs` has been called (idempotent).
+  const appliedRef = useRef(false);
+
+  function applyHydratedTabs(initialTabs: TabId[]) {
+    if (appliedRef.current) return;
+    appliedRef.current = true;
+
+    const walkthroughCount = initialTabs.filter(
+      (t) => t.kind === "walkthrough",
+    ).length;
+
+    if (walkthroughCount >= 1) {
+      // Show restore prompt; keep active state home-only until the user
+      // accepts or declines.
+      setRestoreCandidate(initialTabs);
+      setRestoreTabCount(walkthroughCount);
+      setShowRestorePrompt(true);
+      // state stays as HOME_ONLY — no setState here.
+      return;
+    }
+
+    // No walkthroughs to restore — adopt the candidate immediately. This is
+    // a no-op for the common "fresh load, no saved tabs" case (initialTabs
+    // === [home]) and also covers the "saved state was just home" case.
+    setState({ tabs: initialTabs, activeIndex: 0 });
+  }
+
+  // Persist on every tabs change AFTER hydration has been applied AND the
+  // user has resolved any restore prompt.
   useEffect(() => {
-    if (showRestorePrompt) return; // don't persist the home-only placeholder
+    if (!appliedRef.current) return;
+    if (showRestorePrompt) return;
     persist(state.tabs);
   }, [state.tabs, showRestorePrompt]);
 
@@ -186,8 +238,9 @@ export function useTabState(initialTabs: TabId[]): UseTabStateReturn {
     closeTab,
     setActive,
     showRestorePrompt,
-    restoreTabCount: initialWalkthroughCount,
+    restoreTabCount,
     acceptRestore,
     declineRestore,
+    applyHydratedTabs,
   };
 }
