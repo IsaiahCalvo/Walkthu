@@ -8,6 +8,7 @@ import { FloorRail } from "./floor-rail";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { ZoomControls } from "./zoom-controls";
 import { AssetCanvas } from "./asset-canvas";
+import { usePanDrag } from "./use-pan-drag";
 
 type ToolId =
   | "select"
@@ -153,6 +154,13 @@ export function WalkthroughViewer({ initialData }: Props) {
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
+  // Plan 02-10 FIX 3: click-and-drag pan on the canvas. Hook attaches its own
+  // mousedown / mousemove / mouseup listeners and skips interactive children
+  // (button / input / anchor / etc) so banner buttons and the share dialog
+  // still receive their clicks. Phase 3 will pass `enabled={activeTool !==
+  // "place-node"}` once pin placement ships — for Phase 2 it's always on.
+  usePanDrag(canvasScrollRef, true);
+
   return (
     <div
       data-testid="walkthrough-viewer"
@@ -189,7 +197,7 @@ export function WalkthroughViewer({ initialData }: Props) {
 
         <div
           ref={canvasScrollRef}
-          className="relative flex-1 min-w-0 min-h-0 overflow-auto"
+          className="relative flex-1 min-w-0 min-h-0 cursor-grab overflow-auto"
         >
           <ViewerToolbar
             activeTool={activeTool}
