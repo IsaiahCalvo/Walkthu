@@ -9,6 +9,7 @@ depends_on: [02-01, 02-02, 02-03]
 files_modified:
   - apps/web/src/lib/walkthroughs.ts
   - apps/web/src/app/actions.ts
+  - apps/web/src/app/actions.test.ts
   - apps/web/src/app/walkthroughs/[id]/page.tsx
   - apps/web/src/components/viewer/walkthrough-viewer.tsx
   - apps/web/src/components/viewer/viewer-top-bar.tsx
@@ -44,7 +45,7 @@ must_haves:
     - "HEIC assets render via dynamic import('heic-decode') inside useEffect — the decoder code is in a separate chunk, not in the main bundle."
     - "Clicking the title turns it into an input; blurring or pressing Enter saves via renameWalkthroughAction Server Action and the meta line shows `saved just now` then ages to `saved {N} min ago` (SAVE-01 + SAVE-02)."
     - "Clicking a thumbnail in the floor rail scrolls the canvas to that page (anchor scrollIntoView)."
-    - "Zoom controls (+/-/fit-page/fit-width) update the react-pdf scale prop; fit-page sets a sensible default scale (1.0) and fit-width sets 1.5 — true container-aware fit math is deferred to Phase 3. Plus/minus increments operate as specified."
+    - "Zoom controls (+, -, fit-page, fit-width) update the react-pdf <Page scale={...}> prop. fit-page sets scale=1.0; fit-width sets scale=1.5 — these are sensible Phase 2 defaults. True container-aware fit math is deferred to Phase 3 (tracked in 02-PLAN-05 ## Concerns + Deferrals). VIEW-09 acceptance is satisfied at the button-level; the user-perceived \"fit\" is approximate. Plus/minus increments operate as specified (0.25 step, clamped to [0.25, 4])."
     - "The floating toolbar shows all 7 buttons (select/pan, place node, notes, pen, highlighter, photo, video); the place-node mode banner ships but Phase 3 wires the activation."
     - "Clicking Share opens a modal with invite-by-email (existing inviteViewerAction) AND copy read-only link (generateReadOnlyShareLinkAction)."
     - "Recording dot is hidden in Phase 2 (D-14) — no placeholder, no grey dead UI element."
@@ -290,7 +291,7 @@ Uses the native `<dialog>` element + `useRef`/`showModal()` pattern (RESEARCH.md
 
 <task type="auto">
   <name>Task 1: Add renameWalkthroughAction to actions.ts + write inline-title.tsx, saved-indicator.tsx, viewer-top-bar.tsx, share-modal.tsx</name>
-  <files>apps/web/src/app/actions.ts, apps/web/src/components/viewer/inline-title.tsx, apps/web/src/components/viewer/saved-indicator.tsx, apps/web/src/components/viewer/viewer-top-bar.tsx, apps/web/src/components/viewer/share-modal.tsx</files>
+  <files>apps/web/src/app/actions.ts, apps/web/src/app/actions.test.ts, apps/web/src/components/viewer/inline-title.tsx, apps/web/src/components/viewer/saved-indicator.tsx, apps/web/src/components/viewer/viewer-top-bar.tsx, apps/web/src/components/viewer/share-modal.tsx</files>
   <read_first>
     - apps/web/src/app/actions.ts (the file Plan 02 just modified — confirm `updateWalkthroughDetailsAction`, `inviteViewerAction`, `generateReadOnlyShareLinkAction` exist)
     - .planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md §"Code Examples Operation 2" lines 858-916 (full inline-title reference) and §"Code Examples Operation 3" lines 921-942 (saved-indicator reference)
@@ -330,7 +331,7 @@ Uses the native `<dialog>` element + `useRef`/`showModal()` pattern (RESEARCH.md
       // <input type="text"> or — if synthesized via the Server Action call —
       // need to be rejected here.
       // eslint-disable-next-line no-control-regex
-      if (/[-]/.test(trimmed)) {
+      if (/[\x00-\x1f]/.test(trimmed)) {
         return { ok: false, reason: "Name contains invalid characters." };
       }
 
@@ -353,6 +354,85 @@ Uses the native `<dialog>` element + `useRef`/`showModal()` pattern (RESEARCH.md
     ```
 
     Note: this action does NOT redirect (deliberately — it's called from a client orchestrator like `<InlineTitle>`, not from a `<form>`). The trim + 200-char + control-char checks are defense-in-depth — the Supabase RLS still gates ownership.
+
+    **Control-char regex shape — REQUIRED:** The regex literal MUST be exactly `/[\x00-\x1f]/` (a character-class spanning the C0 control range, NUL through Unit Separator). DO NOT write `/[-\x1f]/` — that collapses to "hyphen OR \x1f" and would reject every legitimate walkthrough name containing a hyphen (e.g., the brownfield walkthrough `"Collier NYC - 120 East 23rd Street"` cited in CONTEXT.md `<canonical_refs>`). The `eslint-disable-next-line no-control-regex` comment above the regex is correct as-is and stays.
+
+    **Step 1.5 — Append a Vitest test block to `apps/web/src/app/actions.test.ts` covering `renameWalkthroughAction`'s control-char branch.**
+
+    The file already exists from Plan 02 (Task 1's stubbed-integration test for `registerFloorAssetAction`'s SVG-content branch). Append a NEW `describe` block — do NOT overwrite the existing Plan 02 cases.
+
+    Required cases (mock `createClient` similarly to Plan 02 — the mocked `from("walkthroughs").update(...).eq(...).eq(...).select(...).single()` chain resolves with `{ data: { updated_at: "2026-04-25T00:00:00Z" }, error: null }`; mock `requireUser` to return `{ id: "user-1", email: "test@example.com" }`):
+
+    | # | Input name | Expected result |
+    |---|------------|-----------------|
+    | a | `"Collier NYC - 120 East 23rd Street"` | `{ ok: true, updatedAt: "2026-04-25T00:00:00Z" }` — hyphens MUST be accepted (regression test for BLOCKER 1 / SAVE-01) |
+    | b | `"Plain ASCII Name"` | `{ ok: true, ... }` |
+    | c | `"Bad\x07Name"` (contains BEL) | `{ ok: false, reason: "Name contains invalid characters." }` |
+    | d | `"Tab\tName"` (contains 0x09 / tab) | `{ ok: false, reason: "Name contains invalid characters." }` |
+    | e | `"   "` (empty after trim) | `{ ok: false, reason: "Name cannot be blank." }` |
+    | f | `"a".repeat(201)` | `{ ok: false, reason: "Name is too long (max 200 chars)." }` |
+
+    Concrete skeleton (append to the existing file):
+
+    ```typescript
+    import { describe, it, expect, vi, beforeEach } from "vitest";
+    // (existing Plan 02 imports + mocks live above — do NOT duplicate them)
+    import { renameWalkthroughAction } from "./actions";
+
+    describe("renameWalkthroughAction — control-char regex", () => {
+      beforeEach(() => {
+        vi.clearAllMocks();
+        // Configure the createClient mock so the success-path UPDATE chain resolves
+        // with a row containing updated_at. (See Plan 02's actions.test.ts setup.)
+      });
+
+      it("accepts names containing hyphens (regression: BLOCKER 1)", async () => {
+        const out = await renameWalkthroughAction({
+          walkthroughId: "wt-1",
+          name: "Collier NYC - 120 East 23rd Street",
+        });
+        expect(out.ok).toBe(true);
+        if (out.ok) expect(out.updatedAt).toBe("2026-04-25T00:00:00Z");
+      });
+
+      it("rejects names containing BEL (0x07)", async () => {
+        const out = await renameWalkthroughAction({
+          walkthroughId: "wt-1",
+          name: "Bad\x07Name",
+        });
+        expect(out.ok).toBe(false);
+        if (!out.ok) expect(out.reason).toBe("Name contains invalid characters.");
+      });
+
+      it("rejects names containing tab (0x09)", async () => {
+        const out = await renameWalkthroughAction({
+          walkthroughId: "wt-1",
+          name: "Tab\tName",
+        });
+        expect(out.ok).toBe(false);
+      });
+
+      it("rejects blank names after trim", async () => {
+        const out = await renameWalkthroughAction({
+          walkthroughId: "wt-1",
+          name: "   ",
+        });
+        expect(out.ok).toBe(false);
+        if (!out.ok) expect(out.reason).toBe("Name cannot be blank.");
+      });
+
+      it("rejects names >200 chars", async () => {
+        const out = await renameWalkthroughAction({
+          walkthroughId: "wt-1",
+          name: "a".repeat(201),
+        });
+        expect(out.ok).toBe(false);
+        if (!out.ok) expect(out.reason).toBe("Name is too long (max 200 chars).");
+      });
+    });
+    ```
+
+    These cases are the regression suite for the BLOCKER-1 fix — together they assert that the corrected `/[\x00-\x1f]/` regex accepts hyphens (preserving SAVE-01 acceptance for real customer names like the brownfield reference `"Collier NYC - 120 East 23rd Street"`) and still rejects the C0 control range (preserving the T-02-04-06 mitigation).
 
     **Step 2 — Write `apps/web/src/components/viewer/inline-title.tsx`.**
 
@@ -687,7 +767,7 @@ Uses the native `<dialog>` element + `useRef`/`showModal()` pattern (RESEARCH.md
     Note: per D-04, there is NO Done button and NO back arrow in this component. Per D-14, the recording dot is intentionally absent (a comment marks the slot for Phase 5).
   </action>
   <verify>
-    <automated>node -e "const fs = require('fs'); const a = fs.readFileSync('apps/web/src/app/actions.ts','utf8'); if (!/renameWalkthroughAction/.test(a) || !/RenameWalkthroughResult/.test(a)) { console.error('actions.ts missing renameWalkthroughAction'); process.exit(1); } const it = fs.readFileSync('apps/web/src/components/viewer/inline-title.tsx','utf8'); if (!/data-testid=\"inline-title\"/.test(it) || !/renameWalkthroughAction/.test(it) || !/walkthrough.renamed/.test(it) || !/Untitled walkthrough/.test(it)) { console.error('inline-title.tsx missing required strings'); process.exit(1); } const si = fs.readFileSync('apps/web/src/components/viewer/saved-indicator.tsx','utf8'); if (!/data-testid=\"saved-indicator\"/.test(si) || !/saved just now/.test(si) || !/min ago/.test(si) || !/setInterval.*30_000/.test(si)) { console.error('saved-indicator.tsx missing thresholds or 30s tick'); process.exit(1); } const tb = fs.readFileSync('apps/web/src/components/viewer/viewer-top-bar.tsx','utf8'); if (!/data-testid=\"viewer-top-bar\"/.test(tb) || !/Share/.test(tb) || /Done/.test(tb) || /BackArrow|back arrow/i.test(tb)) { console.error('viewer-top-bar.tsx missing Share or contains forbidden Done/back-arrow'); process.exit(1); } const sm = fs.readFileSync('apps/web/src/components/viewer/share-modal.tsx','utf8'); if (!/data-testid=\"share-modal\"/.test(sm) || !/Share walkthrough/.test(sm) || !/Invite by email/.test(sm) || !/Read-only link/.test(sm) || !/Link copied to clipboard/.test(sm) || !/showModal/.test(sm)) { console.error('share-modal.tsx missing required copy or native dialog'); process.exit(1); } console.log('OK Task 1 files'); " && npm --workspace=@walkthrough/web run typecheck</automated>
+    <automated>node -e "const fs = require('fs'); const a = fs.readFileSync('apps/web/src/app/actions.ts','utf8'); if (!/renameWalkthroughAction/.test(a) || !/RenameWalkthroughResult/.test(a)) { console.error('actions.ts missing renameWalkthroughAction'); process.exit(1); } /* control-char regex literal /[\\x00-\\x1f]/ is checked via a separate grep -F step chained after this node script (avoids bash->node->JS->regex escape fragility) */ const it = fs.readFileSync('apps/web/src/components/viewer/inline-title.tsx','utf8'); if (!/data-testid=\"inline-title\"/.test(it) || !/renameWalkthroughAction/.test(it) || !/walkthrough.renamed/.test(it) || !/Untitled walkthrough/.test(it)) { console.error('inline-title.tsx missing required strings'); process.exit(1); } const si = fs.readFileSync('apps/web/src/components/viewer/saved-indicator.tsx','utf8'); if (!/data-testid=\"saved-indicator\"/.test(si) || !/saved just now/.test(si) || !/min ago/.test(si) || !/setInterval.*30_000/.test(si)) { console.error('saved-indicator.tsx missing thresholds or 30s tick'); process.exit(1); } const tb = fs.readFileSync('apps/web/src/components/viewer/viewer-top-bar.tsx','utf8'); if (!/data-testid=\"viewer-top-bar\"/.test(tb) || !/Share/.test(tb) || /Done/.test(tb) || /BackArrow|back arrow/i.test(tb)) { console.error('viewer-top-bar.tsx missing Share or contains forbidden Done/back-arrow'); process.exit(1); } const sm = fs.readFileSync('apps/web/src/components/viewer/share-modal.tsx','utf8'); if (!/data-testid=\"share-modal\"/.test(sm) || !/Share walkthrough/.test(sm) || !/Invite by email/.test(sm) || !/Read-only link/.test(sm) || !/Link copied to clipboard/.test(sm) || !/showModal/.test(sm)) { console.error('share-modal.tsx missing required copy or native dialog'); process.exit(1); } console.log('OK Task 1 files'); " && grep -F -- '/[\x00-\x1f]/' apps/web/src/app/actions.ts >/dev/null || { echo 'actions.ts renameWalkthroughAction missing literal /[\x00-\x1f]/ control-char regex (BLOCKER 1 regression)'; exit 1; } && npm --workspace=@walkthrough/web run typecheck</automated>
   </verify>
   <done>
     - `actions.ts` exports `renameWalkthroughAction` returning `{ ok: true, updatedAt } | { ok: false, reason }` shape.
@@ -1516,7 +1596,7 @@ Uses the native `<dialog>` element + `useRef`/`showModal()` pattern (RESEARCH.md
 | T-02-04-03 | S (Spoofing) | Signed URL leakage | accept | Signed URLs are 24-hour TTL (existing `signedAssetUrl` config). They do not leak to console, logs, or third-party domains. The viewer renders them in `<img src>` and `react-pdf <Document file>` — both stay within the page's same-origin XHR / fetch policy. |
 | T-02-04-04 | E (Elevation of privilege) | renameWalkthroughAction without proper auth/RLS | mitigate | Action calls `requireUser()` first. The `.eq("owner_id", user.id)` clause AND Supabase RLS (`walkthroughs_owner_all`) defense-in-depth: a user can only rename walkthroughs they own. The action does not accept `owner_id` from the client. |
 | T-02-04-05 | I (Information disclosure) | Inline title length | mitigate | Hard cap of 200 chars enforced server-side in `renameWalkthroughAction`. Defends against pathological lengths (DB column has no implicit cap; long titles would bloat list queries). |
-| T-02-04-06 | T (Tampering) | Inline title control characters | mitigate | Server-side regex `/[-]/` rejects ASCII control chars (newline, tab, NUL etc). The browser `<input type="text">` already strips most of these client-side; this is defense in depth for clients calling the action directly. |
+| T-02-04-06 | T (Tampering) | Inline title control characters | mitigate | Server-side regex `/[\x00-\x1f]/` rejects the ASCII C0 control range (NUL, tab, newline, BEL, etc.). The character-class form `[\x00-\x1f]` covers the entire control range WITHOUT rejecting hyphens or other printable ASCII — early drafts wrote `[-\x1f]` which collapsed to "hyphen OR \x1f" and would reject every legitimate name containing a hyphen (e.g. real customer name `"Collier NYC - 120 East 23rd Street"` cited in CONTEXT.md `<canonical_refs>`). The fix is exercised by Vitest cases in `apps/web/src/app/actions.test.ts` that assert the action ACCEPTS `"Collier NYC - 120 East 23rd Street"` and REJECTS strings containing `\x07` (BEL) and `\x09` (tab). The browser `<input type="text">` already strips most controls client-side; this is defense in depth for clients calling the action directly. |
 | T-02-04-07 | E (Elevation of privilege) | Native `<dialog>` ESC-to-close | accept | Browsers default-fire the `cancel` event on Escape, which closes the dialog. The component's `onClose` prop is wired to the `onClose` HTML event. No security issue — this is intended UX. |
 | T-02-04-08 | S (Spoofing) | inviteViewerAction CSRF | mitigate | Server Action via `<form action={...}>` — Next 16 enforces Origin header check + same-origin POST. `inviteViewerAction` is the existing legacy action which already validates `requireUser()`. |
 | T-02-04-09 | I (Information disclosure) | Clipboard write of read-only link | accept | The link is the deep-link `/walkthroughs/<id>` URL — protected by RLS on the recipient's session. Phase 2 has no expiry on this URL (Phase 6 + v2 SHARE-01/02 add expiry). User-initiated copy is the standard browser permission model. |

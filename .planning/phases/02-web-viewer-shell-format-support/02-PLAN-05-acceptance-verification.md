@@ -223,10 +223,10 @@ Output: `.planning/phases/02-web-viewer-shell-format-support/02-VERIFICATION.md`
 
     # Pitfall 1: count mid-flow redirects in actions.ts
     REDIRECT_COUNT=$(grep -c "redirect(" apps/web/src/app/actions.ts || echo 0)
-    if [[ "$REDIRECT_COUNT" -gt 8 ]]; then
-      echo "CONCERN: actions.ts has $REDIRECT_COUNT redirect() calls — review for mid-flow violations"
+    if [[ "$REDIRECT_COUNT" -gt 7 ]]; then
+      echo "CONCERN: redirect() count in actions.ts is $REDIRECT_COUNT (>7); investigate whether mid-flow redirects re-introduced (CONC-01 regression). Plan 02's post-refactor target is <=7 (form-driven happy-path + final error redirects only)."
     fi
-    echo "INFO: actions.ts redirect count = $REDIRECT_COUNT (legacy was 8 mid-flow + happy-path)"
+    echo "INFO: actions.ts redirect count = $REDIRECT_COUNT (legacy was 8 mid-flow + happy-path; Plan 02 target <=7)"
 
     # Pitfall 2: workerSrc must be set in EXACTLY one file (pdf-renderer.tsx)
     WORKER_SRC_OCCURRENCES=$(grep -rn "GlobalWorkerOptions.workerSrc" apps/web/src --include='*.tsx' --include='*.ts' | wc -l)

@@ -48,8 +48,15 @@ Plans:
   3. The user can scroll continuously through every page of a PDF, click any thumbnail in the left rail to jump to that floor, and use the zoom controls (plus, minus, fit-page, fit-width) without the page jumping or breaking.
   4. The user uploads an SVG and gets a clear rejection message rather than a broken viewer; the original uploaded file (PDF, PNG, JPG, or HEIC) stays exactly as uploaded in storage.
   5. The user makes a change in the viewer (e.g. renames the walkthrough), sees the "saved Xm ago" indicator update, refreshes the page, and the change is still there — without ever clicking a Save button.
-**Plans**: TBD
+**Plans**: 5 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 02-PLAN-01-foundations-heic-schema.md — Wave 1: HEIC schema migration + shared types + globals.css + next.config + react-pdf/heic-decode deps + pdf-worker postinstall (FMT-02 schema half, VIEW-05/07 prerequisites)
+- [ ] 02-PLAN-02-upload-pipeline-rebuild.md — Wave 2: signed-URL upload-flow + 3 new Server Actions (CONC-01 root-cause fix) + dropzone/progress/banner/overlay + Home tab content + page.tsx rewrite (FMT-01/02/04/05, VIEW-01 home)
+- [ ] 02-PLAN-03-tab-shell.md — Wave 2: Drawboard-style tab shell + restore prompt + avatar menu + layout.tsx async wrap (D-01..04 user decisions)
+- [ ] 02-PLAN-04-viewer-shell-renderers.md — Wave 3: WalkthroughViewer + top bar + inline title + saved indicator + share modal + floor rail + toolbar + zoom + PDF/image/HEIC renderers + walkthroughs/[id]/page.tsx rewrite (VIEW-01..09, SAVE-01/02, FMT-03)
+- [ ] 02-PLAN-05-acceptance-verification.md — Wave 4: HEIC bundle-split check + 12 CONTEXT.md ACs + traceability + 02-VERIFICATION.md (autonomous: false — manual visual smoke required)
 
 ### Phase 3: Web Pin Layer, Popup, Sidebar & Notes Drawer
 **Goal**: Make the viewer interactive: tap-to-place pins at exact coordinates, drag them with the label and any open popup following, click to open a popup with editable title and conditional media/audio/notes sections, single-popup-by-default with shift+click for multi, click-empty-canvas to close all popups, an expand-to-sidebar / collapse-back flow, draft persistence so accidental closes never lose typed work, and a separate global notes drawer.
@@ -108,7 +115,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (we
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Spikes | 0/TBD | Not started | - |
-| 2. Web Viewer Shell + Format Support | 0/TBD | Not started | - |
+| 2. Web Viewer Shell + Format Support | 0/5 | Planned | - |
 | 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 0/TBD | Not started | - |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
