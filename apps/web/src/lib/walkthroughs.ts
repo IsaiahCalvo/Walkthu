@@ -1,5 +1,24 @@
 import { createClient } from "@/utils/supabase/server";
 
+// Plan 02-09 FIX 1 — Supabase / PostgREST error objects have non-enumerable
+// own properties. `JSON.stringify(err)` (used by DevLogger.safeStringify and
+// by the Next.js dev-overlay capture path) therefore returns `{}` — that's
+// what produced the empty `[getWalkthroughDetails:floors] {}` log entry the
+// user saw in the post-02-08 smoke test. Pull the fields explicitly into a
+// plain object before logging.
+function pgrErrorFields(err: unknown): Record<string, unknown> | null {
+  if (!err) return null;
+  if (typeof err !== "object") return { value: String(err) };
+  const e = err as Record<string, unknown>;
+  return {
+    message: e.message ?? null,
+    code: e.code ?? null,
+    details: e.details ?? null,
+    hint: e.hint ?? null,
+    name: e.name ?? null,
+  };
+}
+
 export type WalkthroughSummary = {
   id: string;
   name: string;
@@ -137,7 +156,11 @@ export async function getWalkthroughDetails(
   ] = await Promise.all([
     supabase
       .from("floors")
-      .select("id,name,level_index,active_asset_id,floor_assets(id,kind,format,storage_path,original_filename,width,height)")
+      // Plan 02-09 FIX 1 — explicit FK constraint name dodges PostgREST
+      // embed-resolution ambiguity. Constraint name auto-derived by Postgres
+      // from `references public.floors(id) on delete cascade` per Phase 1
+      // schema (supabase/migrations/20260425153252_phase1_capture_schema.sql:89).
+      .select("id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height)")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("level_index"),
@@ -172,58 +195,44 @@ export async function getWalkthroughDetails(
       .order("started_at", { ascending: false }),
   ]);
 
+  // Plan 02-09 FIX 1 — pipe each error through pgrErrorFields so the captured
+  // log shows the message/code/details/hint instead of an empty `{}` (Supabase
+  // / PostgREST errors have non-enumerable own properties; JSON.stringify drops
+  // them silently).
   if (floorsErr) {
     console.error("[getWalkthroughDetails:floors]", {
       walkthroughId,
-      message: floorsErr.message,
-      code: floorsErr.code,
-      details: floorsErr.details,
-      hint: floorsErr.hint,
+      ...pgrErrorFields(floorsErr),
     });
   }
   if (sharesErr) {
     console.error("[getWalkthroughDetails:shares]", {
       walkthroughId,
-      message: sharesErr.message,
-      code: sharesErr.code,
-      details: sharesErr.details,
-      hint: sharesErr.hint,
+      ...pgrErrorFields(sharesErr),
     });
   }
   if (nodesErr) {
     console.error("[getWalkthroughDetails:nodes]", {
       walkthroughId,
-      message: nodesErr.message,
-      code: nodesErr.code,
-      details: nodesErr.details,
-      hint: nodesErr.hint,
+      ...pgrErrorFields(nodesErr),
     });
   }
   if (mediaErr) {
     console.error("[getWalkthroughDetails:mediaAssets]", {
       walkthroughId,
-      message: mediaErr.message,
-      code: mediaErr.code,
-      details: mediaErr.details,
-      hint: mediaErr.hint,
+      ...pgrErrorFields(mediaErr),
     });
   }
   if (notesErr) {
     console.error("[getWalkthroughDetails:notes]", {
       walkthroughId,
-      message: notesErr.message,
-      code: notesErr.code,
-      details: notesErr.details,
-      hint: notesErr.hint,
+      ...pgrErrorFields(notesErr),
     });
   }
   if (audioErr) {
     console.error("[getWalkthroughDetails:audioRecordings]", {
       walkthroughId,
-      message: audioErr.message,
-      code: audioErr.code,
-      details: audioErr.details,
-      hint: audioErr.hint,
+      ...pgrErrorFields(audioErr),
     });
   }
 
@@ -248,7 +257,17 @@ export async function getWalkthroughDetails(
         0,
       ),
       nodesCount: ((nodes as NodeRecord[] | null) ?? []).length,
-      errors: { floorsErr, sharesErr, nodesErr, mediaErr, notesErr, audioErr },
+      // Plan 02-09 FIX 1 — same non-enumerable trap as the per-table sites
+      // above: route every entry through pgrErrorFields so the JSON.stringify
+      // path captures real fields rather than `{}`.
+      errors: {
+        floorsErr: pgrErrorFields(floorsErr),
+        sharesErr: pgrErrorFields(sharesErr),
+        nodesErr: pgrErrorFields(nodesErr),
+        mediaErr: pgrErrorFields(mediaErr),
+        notesErr: pgrErrorFields(notesErr),
+        audioErr: pgrErrorFields(audioErr),
+      },
     });
   }
 
