@@ -15,12 +15,30 @@ import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ZoomControls, type ZoomMode } from "./zoom-controls";
 import { AssetCanvas } from "./asset-canvas";
 import { usePanDrag } from "./use-pan-drag";
+import {
+  getViewerToolHotkey,
+  isSpacePanHotkey,
+  shouldIgnoreViewerHotkeyTarget,
+} from "./viewer-hotkeys";
 
 type Props = { initialData: WalkthroughDetails };
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
-const WHEEL_ZOOM_SENSITIVITY = 0.001;
+// Plan 02-25 — split sensitivity by gesture. Mouse-wheel notches send
+// `deltaY ≈ 100` per click; trackpad pinch fires many small events with
+// `|deltaY| ∈ [5, 35]`. Plan 02-18's single `0.001` constant was tuned
+// for the wheel-notch path — applied to pinch deltas it produces 0.5%–
+// 3.4% per-event factors, which feels like molasses to the user. The
+// pinch constant is 10× the mouse constant so a typical pinch
+// trajectory maps to roughly the same total zoom multiplier as a
+// mouse-wheel session moving the same distance.
+const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.001;
+const WHEEL_ZOOM_SENSITIVITY_PINCH = 0.01;
+// |deltaY| < 50 → pinch. |deltaY| ≥ 50 → mouse-wheel. Per-event (not
+// per-session) so a user alternating between trackpad and mouse routes
+// each event correctly.
+const PINCH_DELTA_THRESHOLD = 50;
 
 // Plan 02-23 — fixed scale passed to the AssetCanvas / PdfRenderer chain.
 // The OUTER zoom layer transform is the single source of truth for user-
@@ -67,6 +85,8 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
+  const activeToolRef = useRef<ToolId>("select");
+  const spacePanRestoreToolRef = useRef<ToolId | null>(null);
 
   // Plan 02-23 — virtual canvas. The viewer is a fixed-overflow viewport
   // (no native scroll, no scrollbars) that hosts a single zoom layer. All
@@ -165,6 +185,10 @@ export function WalkthroughViewer({ initialData }: Props) {
   const floorCount = initialData.floors.length;
   const nodeCount = initialData.nodes.length;
   const isEmpty = floorCount === 0;
+
+  useEffect(() => {
+    activeToolRef.current = activeTool;
+  }, [activeTool]);
 
   const handleTitleSaved = useCallback((newName: string, ts: number) => {
     setName(newName);
@@ -357,6 +381,56 @@ export function WalkthroughViewer({ initialData }: Props) {
     setZoomMode("fit-height");
   }, [applyZoomButton]);
 
+  useEffect(() => {
+    const restoreSpacePanTool = () => {
+      const restoreTool = spacePanRestoreToolRef.current;
+      if (!restoreTool) return;
+      spacePanRestoreToolRef.current = null;
+      activeToolRef.current = restoreTool;
+      setActiveTool(restoreTool);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+
+      if (isSpacePanHotkey(event.key, event.code)) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (spacePanRestoreToolRef.current || activeToolRef.current === "pan") {
+          return;
+        }
+        spacePanRestoreToolRef.current = activeToolRef.current;
+        activeToolRef.current = "pan";
+        setActiveTool("pan");
+        return;
+      }
+
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      const nextTool = getViewerToolHotkey(event.key);
+      if (!nextTool) return;
+      event.preventDefault();
+      spacePanRestoreToolRef.current = null;
+      activeToolRef.current = nextTool;
+      setActiveTool(nextTool);
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!isSpacePanHotkey(event.key, event.code)) return;
+      event.preventDefault();
+      restoreSpacePanTool();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", restoreSpacePanTool);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", restoreSpacePanTool);
+    };
+  }, []);
+
   // Plan 02-23 — wheel zoom (ctrl/meta) with cursor anchor on the virtual
   // canvas. No clamp, no prediction, no settle. Doc point under cursor
   // stays pinned through the scale change.
@@ -371,7 +445,15 @@ export function WalkthroughViewer({ initialData }: Props) {
     if (!el) return;
 
     // Zoom accumulator (ctrl/meta + wheel).
-    let pendingDeltaY = 0;
+    // Plan 02-25 — multiplicative coalesce. Each wheel event computes
+    // its own factor `exp(-deltaY * sensitivity)` where sensitivity
+    // depends on the gesture (pinch vs wheel — see PINCH_DELTA_THRESHOLD).
+    // Per-event factors multiply into `pendingFactor`; the rAF flush
+    // applies it once: `newScale = clamp(prev.scale * pendingFactor)`.
+    // Plan 02-18 used a single sum-of-deltas `pendingDeltaY` here, but
+    // that requires a single sensitivity at flush time which can't
+    // express per-event mode switching.
+    let pendingFactor = 1;
     let pendingClientX = 0;
     let pendingClientY = 0;
     let zoomRafId: number | null = null;
@@ -384,10 +466,9 @@ export function WalkthroughViewer({ initialData }: Props) {
 
     const applyPending = () => {
       zoomRafId = null;
-      if (pendingDeltaY === 0) return;
-      const delta = pendingDeltaY;
-      pendingDeltaY = 0;
-      const factor = Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY);
+      if (pendingFactor === 1) return;
+      const factor = pendingFactor;
+      pendingFactor = 1;
       const cx = pendingClientX;
       const cy = pendingClientY;
 
@@ -465,17 +546,30 @@ export function WalkthroughViewer({ initialData }: Props) {
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
+        // Plan 02-25 — per-event sensitivity routing. Trackpad pinch
+        // events fire with small `|deltaY|` (typically 5–35); mouse
+        // wheel notches fire with large `|deltaY|` (typically 100). We
+        // pick sensitivity per event so an alternating mouse/trackpad
+        // session routes correctly without any session-level state.
+        const isPinch = Math.abs(e.deltaY) < PINCH_DELTA_THRESHOLD;
+        const sensitivity = isPinch
+          ? WHEEL_ZOOM_SENSITIVITY_PINCH
+          : WHEEL_ZOOM_SENSITIVITY_MOUSE;
+        const eventFactor = Math.exp(-e.deltaY * sensitivity);
         if (process.env.NODE_ENV !== "production") {
           console.log("[zoom:wheel]", {
             mode: "zoom",
+            gesture: isPinch ? "pinch" : "wheel",
             deltaY: e.deltaY,
+            sensitivity,
+            eventFactor,
             ctrlKey: e.ctrlKey,
             scale: transformRef.current.scale,
             tx: transformRef.current.tx,
             ty: transformRef.current.ty,
           });
         }
-        pendingDeltaY += e.deltaY;
+        pendingFactor *= eventFactor;
         pendingClientX = e.clientX;
         pendingClientY = e.clientY;
         if (zoomRafId === null) {
