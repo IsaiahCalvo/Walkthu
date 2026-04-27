@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
 import { ViewerToolbar } from "./viewer-toolbar";
@@ -48,9 +49,17 @@ export function WalkthroughViewer({ initialData }: Props) {
   // Wired in Phase 3 via IntersectionObserver — Phase 2 keeps it null.
   const [activePageKey] = useState<string | null>(null);
 
+  // Plan 02-06 FIX 3: hidden file input feeds the empty-state Add-floor button.
+  // We submit a real <form action={addFloorPlanAction}> with multipart/form-data,
+  // so picking a file synchronously submits the form and Next 16 handles the
+  // server-driven revalidation + redirect back to the same page.
+  const emptyStateFormRef = useRef<HTMLFormElement>(null);
+  const emptyStateFileRef = useRef<HTMLInputElement>(null);
+
   const formatLabel = deriveFormatLabel(initialData);
   const floorCount = initialData.floors.length;
   const nodeCount = initialData.nodes.length;
+  const isEmpty = floorCount === 0;
 
   const handleTitleSaved = useCallback((newName: string, ts: number) => {
     setName(newName);
@@ -161,26 +170,79 @@ export function WalkthroughViewer({ initialData }: Props) {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-6 py-6">
-            {initialData.floors.map((floor) => {
-              const activeAsset =
-                floor.floor_assets.find(
-                  (a) => a.id === floor.active_asset_id,
-                ) ??
-                floor.floor_assets.find((a) => a.signedUrl) ??
-                floor.floor_assets[0];
-              if (!activeAsset) return null;
-              return (
-                <AssetCanvas
-                  key={floor.id}
-                  floorId={floor.id}
-                  asset={activeAsset}
-                  scale={scale}
-                  onPagesLoaded={handlePagesLoaded}
-                />
-              );
-            })}
-          </div>
+          {isEmpty ? (
+            <div
+              data-testid="viewer-empty-state"
+              className="flex h-full min-h-[60vh] items-center justify-center px-6"
+            >
+              <div className="w-[420px] max-w-full rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-8 text-center">
+                <div className="text-[40px]">🗺️</div>
+                <h2 className="mt-3 text-[18px] font-semibold text-[var(--text-primary)]">
+                  This walkthrough is empty
+                </h2>
+                <p className="mt-2 text-[13px] text-[var(--text-muted)]">
+                  Add a floor plan to get started, or delete this walkthrough
+                  from Home.
+                </p>
+                <form
+                  ref={emptyStateFormRef}
+                  action={addFloorPlanAction}
+                  encType="multipart/form-data"
+                  className="mt-6"
+                >
+                  <input
+                    type="hidden"
+                    name="walkthroughId"
+                    value={initialData.id}
+                  />
+                  <input type="hidden" name="floorName" value="Floor 1" />
+                  <input type="hidden" name="levelIndex" value="0" />
+                  <input
+                    ref={emptyStateFileRef}
+                    type="file"
+                    name="floorPlan"
+                    className="sr-only"
+                    accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic"
+                    onChange={() => {
+                      // Auto-submit on file pick — re-uses the legacy
+                      // form-driven addFloorPlanAction (Server Action handles
+                      // upload + revalidatePath). On return, the page RSC
+                      // refetches and the empty-state branch falls through.
+                      emptyStateFormRef.current?.requestSubmit();
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => emptyStateFileRef.current?.click()}
+                    className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90"
+                  >
+                    Add floor
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-6 py-6">
+              {initialData.floors.map((floor) => {
+                const activeAsset =
+                  floor.floor_assets.find(
+                    (a) => a.id === floor.active_asset_id,
+                  ) ??
+                  floor.floor_assets.find((a) => a.signedUrl) ??
+                  floor.floor_assets[0];
+                if (!activeAsset) return null;
+                return (
+                  <AssetCanvas
+                    key={floor.id}
+                    floorId={floor.id}
+                    asset={activeAsset}
+                    scale={scale}
+                    onPagesLoaded={handlePagesLoaded}
+                  />
+                );
+              })}
+            </div>
+          )}
 
           <ZoomControls
             scale={scale}
