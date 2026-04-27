@@ -65,6 +65,54 @@ function clamp(value: number, min: number, max: number): number {
   return value;
 }
 
+// Plan 02-25 — pan bounds. Centralized clamp applied by every transform
+// mutator (wheel zoom, wheel pan, mouse pan-drag, button zoom, jump-to-
+// page, initial center). Without this, `tx, ty` were unbounded and the
+// user could pan content fully off-screen.
+//
+// Geometry (per axis, X shown — Y symmetric). The zoom layer's transform
+// is `translate(tx, ty) scale(s)` with `transform-origin: 0 0`. Its
+// scaled content occupies the viewport-local rectangle
+//   x ∈ [tx, tx + naturalW * s]
+//
+// Rule:
+//   - If `contentW <= viewportW`: center → `tx = (viewportW - contentW) / 2`.
+//     User cannot pan along this axis (every state-update re-centers).
+//   - Else: clamp `tx ∈ [viewportW - contentW, 0]`. Right edge of content
+//     touches right edge of viewport at the lower bound; left edge of
+//     content touches left edge of viewport at the upper bound.
+//
+// `layerNaturalW/H = 0` means the layer hasn't measured yet (mount race
+// before ResizeObserver fires) — pass-through so the initial-centering
+// effect can land a real value first.
+function clampTransform(
+  raw: { tx: number; ty: number; scale: number },
+  viewportW: number,
+  viewportH: number,
+  layerNaturalW: number,
+  layerNaturalH: number,
+): { tx: number; ty: number; scale: number } {
+  if (
+    layerNaturalW <= 0 ||
+    layerNaturalH <= 0 ||
+    viewportW <= 0 ||
+    viewportH <= 0
+  ) {
+    return raw;
+  }
+  const contentW = layerNaturalW * raw.scale;
+  const contentH = layerNaturalH * raw.scale;
+  const tx =
+    contentW <= viewportW
+      ? (viewportW - contentW) / 2
+      : Math.min(0, Math.max(viewportW - contentW, raw.tx));
+  const ty =
+    contentH <= viewportH
+      ? (viewportH - contentH) / 2
+      : Math.min(0, Math.max(viewportH - contentH, raw.ty));
+  return { tx, ty, scale: raw.scale };
+}
+
 function deriveFormatLabel(details: WalkthroughDetails): string {
   const formats = new Set<string>();
   for (const floor of details.floors) {
@@ -181,6 +229,17 @@ export function WalkthroughViewer({ initialData }: Props) {
   // fight user input.
   const userMovedRef = useRef(false);
 
+  // Plan 02-25 — natural (pre-transform) size of the zoom layer's
+  // content. Read inside transform mutators so `clampTransform` knows
+  // the content extent. Updated by the existing initial-centering
+  // useLayoutEffect's ResizeObserver. Stored in a ref (not state) to
+  // avoid extra re-renders on size change. The OUTER zoom layer's
+  // transform doesn't affect `offsetWidth/Height` (CSSOM measures the
+  // pre-transform box) so `layer.offsetWidth/Height` is exactly the
+  // natural content size we need.
+  const layerNaturalRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const viewportSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+
   const formatLabel = deriveFormatLabel(initialData);
   const floorCount = initialData.floors.length;
   const nodeCount = initialData.nodes.length;
@@ -247,7 +306,13 @@ export function WalkthroughViewer({ initialData }: Props) {
       const newTx =
         viewport.clientWidth / 2 - (offsetLeft + target.offsetWidth / 2) * prev.scale;
       const newTy = TOP_INSET - offsetTop * prev.scale;
-      const next = { tx: newTx + LEFT_INSET, ty: newTy, scale: prev.scale };
+      // Plan 02-25 — clamp jump-to-page result.
+      const raw = { tx: newTx + LEFT_INSET, ty: newTy, scale: prev.scale };
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const lw = layerNaturalRef.current.w;
+      const lh = layerNaturalRef.current.h;
+      const next = clampTransform(raw, vw, vh, lw, lh);
       transformRef.current = next;
       userMovedRef.current = true;
       return next;
@@ -258,28 +323,49 @@ export function WalkthroughViewer({ initialData }: Props) {
   // on first mount AND whenever the layer's natural size changes
   // (e.g., a PDF finishes loading and the layer width grows). Stops
   // re-centering once the user moves the transform.
+  // Plan 02-25 — also track viewport size + layer natural size in refs
+  // for `clampTransform`. ResizeObserver fires for both targets.
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const layer = zoomLayerRef.current;
     if (!viewport || !layer) return;
 
-    const recenter = () => {
-      if (userMovedRef.current) return;
+    const measure = () => {
       const layerW = layer.offsetWidth;
+      const layerH = layer.offsetHeight;
       const viewportW = viewport.clientWidth;
+      const viewportH = viewport.clientHeight;
+      layerNaturalRef.current = { w: layerW, h: layerH };
+      viewportSizeRef.current = { w: viewportW, h: viewportH };
+      return { layerW, layerH, viewportW, viewportH };
+    };
+
+    const recenter = () => {
+      const { layerW, layerH, viewportW, viewportH } = measure();
+      if (userMovedRef.current) return;
       if (layerW === 0 || viewportW === 0) return;
-      const tx = Math.max(0, (viewportW - layerW) / 2);
-      const ty = 24; // top inset
-      const next = { tx, ty, scale: 1 };
+      // Plan 02-25 — funnel through clampTransform. When layerW <=
+      // viewportW the helper centers; otherwise the user-moved branch
+      // is what matters and we stay at tx=0 with top inset (which
+      // clampTransform will then enforce).
+      const TOP_INSET = 24;
+      const raw = {
+        tx: Math.max(0, (viewportW - layerW) / 2),
+        ty: TOP_INSET,
+        scale: 1,
+      };
+      const next = clampTransform(raw, viewportW, viewportH, layerW, layerH);
       transformRef.current = next;
       setTransform(next);
     };
     recenter();
 
     // ResizeObserver fires when the layer's bounding box changes (PDF
-    // pages mount and land their natural size, image loads, etc.).
+    // pages mount and land their natural size, image loads, etc.) OR
+    // when the viewport itself resizes (window resize, sidebar toggle).
     const ro = new ResizeObserver(recenter);
     ro.observe(layer);
+    ro.observe(viewport);
     return () => ro.disconnect();
   }, []);
 
@@ -347,11 +433,34 @@ export function WalkthroughViewer({ initialData }: Props) {
         // center at newScale: newTx = cx - docX * newScale.
         const docX = (cx - prev.tx) / prev.scale;
         const docY = (cy - prev.ty) / prev.scale;
-        const next = {
+        // Plan 02-25 — clamp button-zoom result. When zooming OUT
+        // through the viewport size threshold the helper centers the
+        // content; when zooming IN at a content edge it pushes the
+        // result back to the in-bounds region.
+        const raw = {
           tx: cx - docX * newScale,
           ty: cy - docY * newScale,
           scale: newScale,
         };
+        const lw = layerNaturalRef.current.w;
+        const lh = layerNaturalRef.current.h;
+        const next = clampTransform(raw, cw, ch, lw, lh);
+        if (
+          process.env.NODE_ENV !== "production" &&
+          (next.tx !== raw.tx || next.ty !== raw.ty)
+        ) {
+          console.log("[pan:clamp]", {
+            source: "zoom-button",
+            rawTx: raw.tx,
+            rawTy: raw.ty,
+            clampedTx: next.tx,
+            clampedTy: next.ty,
+            contentW: lw * newScale,
+            contentH: lh * newScale,
+            viewportW: cw,
+            viewportH: ch,
+          });
+        }
         transformRef.current = next;
         userMovedRef.current = true;
         return next;
@@ -496,7 +605,32 @@ export function WalkthroughViewer({ initialData }: Props) {
         // localX = docX * newScale + newTx ⇒ newTx = localX - docX * newScale.
         const newTx = localX - docX * newScale;
         const newTy = localY - docY * newScale;
-        const next = { tx: newTx, ty: newTy, scale: newScale };
+        // Plan 02-25 — clamp to pan bounds. The cursor-anchor formula
+        // can produce (newTx, newTy) outside [viewportW - contentW, 0]
+        // when the user zooms in/out near a content edge; without clamp
+        // the user could push content off-screen by zooming.
+        const raw = { tx: newTx, ty: newTy, scale: newScale };
+        const vw = viewportSizeRef.current.w;
+        const vh = viewportSizeRef.current.h;
+        const lw = layerNaturalRef.current.w;
+        const lh = layerNaturalRef.current.h;
+        const next = clampTransform(raw, vw, vh, lw, lh);
+        if (
+          process.env.NODE_ENV !== "production" &&
+          (next.tx !== raw.tx || next.ty !== raw.ty)
+        ) {
+          console.log("[pan:clamp]", {
+            source: "wheel-zoom",
+            rawTx: raw.tx,
+            rawTy: raw.ty,
+            clampedTx: next.tx,
+            clampedTy: next.ty,
+            contentW: lw * newScale,
+            contentH: lh * newScale,
+            viewportW: vw,
+            viewportH: vh,
+          });
+        }
         transformRef.current = next;
         userMovedRef.current = true;
 
@@ -504,10 +638,12 @@ export function WalkthroughViewer({ initialData }: Props) {
           process.env.NODE_ENV !== "production" &&
           applyLogCounter++ % 10 === 0
         ) {
+          // Plan 02-25 — log clamped (final) tx/ty rather than raw so
+          // dev tools show what the DOM transform actually receives.
           console.log("[zoom:apply]", {
             newScale,
-            tx: newTx,
-            ty: newTy,
+            tx: next.tx,
+            ty: next.ty,
             cursorClientX: cx,
             cursorClientY: cy,
             cursorLocalX: localX,
@@ -532,11 +668,34 @@ export function WalkthroughViewer({ initialData }: Props) {
       pendingPanDx = 0;
       pendingPanDy = 0;
       setTransform((prev) => {
-        const next = {
+        // Plan 02-25 — clamp the additive result so wheel-pan can't
+        // push content past the viewport edges.
+        const raw = {
           tx: prev.tx + dx,
           ty: prev.ty + dy,
           scale: prev.scale,
         };
+        const vw = viewportSizeRef.current.w;
+        const vh = viewportSizeRef.current.h;
+        const lw = layerNaturalRef.current.w;
+        const lh = layerNaturalRef.current.h;
+        const next = clampTransform(raw, vw, vh, lw, lh);
+        if (
+          process.env.NODE_ENV !== "production" &&
+          (next.tx !== raw.tx || next.ty !== raw.ty)
+        ) {
+          console.log("[pan:clamp]", {
+            source: "wheel-pan",
+            rawTx: raw.tx,
+            rawTy: raw.ty,
+            clampedTx: next.tx,
+            clampedTy: next.ty,
+            contentW: lw * raw.scale,
+            contentH: lh * raw.scale,
+            viewportW: vw,
+            viewportH: vh,
+          });
+        }
         transformRef.current = next;
         userMovedRef.current = true;
         return next;
@@ -620,9 +779,32 @@ export function WalkthroughViewer({ initialData }: Props) {
   // Plan 02-23 — pan-drag. The hook calls onPan(dx, dy) per mousemove
   // tick with the cursor delta; we apply it 1:1 to (tx, ty). Disabled
   // from Phase 3 onwards when activeTool === "place-node".
+  // Plan 02-25 — clamp on every tick so the user can't drag content
+  // past the viewport edges.
   const onPan = useCallback((dx: number, dy: number) => {
     setTransform((prev) => {
-      const next = { tx: prev.tx + dx, ty: prev.ty + dy, scale: prev.scale };
+      const raw = { tx: prev.tx + dx, ty: prev.ty + dy, scale: prev.scale };
+      const vw = viewportSizeRef.current.w;
+      const vh = viewportSizeRef.current.h;
+      const lw = layerNaturalRef.current.w;
+      const lh = layerNaturalRef.current.h;
+      const next = clampTransform(raw, vw, vh, lw, lh);
+      if (
+        process.env.NODE_ENV !== "production" &&
+        (next.tx !== raw.tx || next.ty !== raw.ty)
+      ) {
+        console.log("[pan:clamp]", {
+          source: "drag",
+          rawTx: raw.tx,
+          rawTy: raw.ty,
+          clampedTx: next.tx,
+          clampedTy: next.ty,
+          contentW: lw * raw.scale,
+          contentH: lh * raw.scale,
+          viewportW: vw,
+          viewportH: vh,
+        });
+      }
       transformRef.current = next;
       userMovedRef.current = true;
       return next;
