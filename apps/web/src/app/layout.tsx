@@ -33,7 +33,7 @@ export default async function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+        className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       >
         {user ? (
           <TabShellWrapper user={user}>{children}</TabShellWrapper>

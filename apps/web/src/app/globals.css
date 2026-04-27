@@ -29,6 +29,16 @@
   --destructive-bg: #2a1717;
 }
 
+/* Plan 02-10 FIX 1: lock body height + suppress page-level scroll so the
+   canvas's overflow-auto becomes the only scroll surface. Without this the
+   flex height chain falls through (intrinsic content size wins) and the
+   browser ends up scrolling the document instead of the canvas. */
+html,
+body {
+  height: 100%;
+}
+
 body {
   color-scheme: dark;
+  overflow: hidden;
 }

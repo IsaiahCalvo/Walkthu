@@ -151,7 +151,7 @@ export function HomeTabContent({
   return (
     <div
       data-testid="home-tab-content"
-      className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      className="h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
       <main className="mx-auto grid w-full max-w-[1200px] gap-6 px-8 py-8 lg:grid-cols-[1fr_380px]">
         <section className="min-w-0">

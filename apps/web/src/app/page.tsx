@@ -8,8 +8,8 @@ export default async function Home() {
 
   if (!user) {
     return (
-      <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <div className="mx-auto grid min-h-screen w-full max-w-6xl items-center gap-8 px-5 py-10 md:grid-cols-[1.1fr_0.9fr]">
+      <main className="h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-8 px-5 py-10 md:grid-cols-[1.1fr_0.9fr]">
           <section>
             <p className="text-[13px] font-semibold text-[var(--accent)]">
               Walkthrough

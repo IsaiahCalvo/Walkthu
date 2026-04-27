@@ -127,7 +127,7 @@ export function WalkthroughViewer({ initialData }: Props) {
   return (
     <div
       data-testid="walkthrough-viewer"
-      className="flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"
+      className="flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
     >
       <ViewerTopBar
         walkthroughId={initialData.id}
@@ -158,7 +158,7 @@ export function WalkthroughViewer({ initialData }: Props) {
           onJump={handleJump}
         />
 
-        <div className="relative flex-1 min-w-0 overflow-y-auto">
+        <div className="relative flex-1 min-w-0 min-h-0 overflow-auto">
           <ViewerToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}

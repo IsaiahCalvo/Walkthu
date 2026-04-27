@@ -124,7 +124,7 @@ export function TabShell({ user, children }: Props) {
   return (
     <div
       data-testid="tab-shell"
-      className="flex min-h-screen flex-col bg-[var(--bg-canvas)]"
+      className="flex h-screen min-h-0 flex-col bg-[var(--bg-canvas)]"
     >
       {tab.showRestorePrompt ? (
         <RestorePrompt
