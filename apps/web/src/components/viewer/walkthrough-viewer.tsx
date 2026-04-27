@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
@@ -22,6 +28,16 @@ type ZoomMode = "custom" | "fit-page" | "fit-width";
 
 type Props = { initialData: WalkthroughDetails };
 
+const MIN_SCALE = 0.25;
+const MAX_SCALE = 4;
+const RASTERIZE_DEBOUNCE_MS = 250;
+
+function clamp(value: number, min: number, max: number): number {
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
+}
+
 function deriveFormatLabel(details: WalkthroughDetails): string {
   const formats = new Set<string>();
   for (const floor of details.floors) {
@@ -42,7 +58,16 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
+  // Plan 02-12 FIX 1: split zoom state into two values.
+  // - `scale` is the user-visible target. It updates immediately on every
+  //   zoom interaction and drives the ZoomControls badge + the CSS transform
+  //   ratio in <AssetCanvas>.
+  // - `committedScale` is the scale react-pdf is currently rasterized at. It
+  //   trails `scale` by RASTERIZE_DEBOUNCE_MS so we don't re-rasterize on
+  //   every wheel notch (re-rasterization is what produced the blank-then-
+  //   reappear flicker the user reported).
   const [scale, setScale] = useState(1);
+  const [committedScale, setCommittedScale] = useState(1);
   const [zoomMode, setZoomMode] = useState<ZoomMode>("custom");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
@@ -70,6 +95,18 @@ export function WalkthroughViewer({ initialData }: Props) {
   // overlays) + inner (scrolls). canvasScrollRef now points at the INNER
   // scroll layer so pan-drag and ctrl+wheel still latch onto the right element.
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // Plan 02-12 FIX 2: cursor-centric zoom. When `applyZoom` runs we stash the
+  // {docX, docY, cx, cy} anchor here; a useLayoutEffect watching `scale`
+  // restores scrollLeft/scrollTop after the React commit so the document
+  // coordinate that was under the cursor BEFORE the zoom is still under the
+  // cursor AFTER.
+  const pendingAnchorRef = useRef<{
+    docX: number;
+    docY: number;
+    cx: number;
+    cy: number;
+  } | null>(null);
 
   const formatLabel = deriveFormatLabel(initialData);
   const floorCount = initialData.floors.length;
@@ -113,50 +150,108 @@ export function WalkthroughViewer({ initialData }: Props) {
     }
   }, []);
 
+  // Plan 02-12 FIX 2: shared zoom helper. Single source of truth used by both
+  // the ctrl+wheel handler (cursor anchor) and the +/- / fit buttons (viewport
+  // center anchor). This keeps the cursor-stays-under-cursor math in one place
+  // and makes button zoom feel symmetric instead of jumping to (0, 0).
+  const applyZoom = useCallback(
+    (
+      computeNext: (oldScale: number) => number,
+      anchor: { cx: number; cy: number } | "viewport-center",
+    ) => {
+      const el = canvasScrollRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const { cx, cy } =
+        anchor === "viewport-center"
+          ? { cx: rect.width / 2, cy: rect.height / 2 }
+          : anchor;
+      setScale((oldScale) => {
+        const newScale = clamp(computeNext(oldScale), MIN_SCALE, MAX_SCALE);
+        if (newScale === oldScale) return oldScale;
+        const docX = (el.scrollLeft + cx) / oldScale;
+        const docY = (el.scrollTop + cy) / oldScale;
+        pendingAnchorRef.current = { docX, docY, cx, cy };
+        return newScale;
+      });
+    },
+    [],
+  );
+
   const onZoomIn = useCallback(() => {
-    setScale((s) => Math.min(4, +(s + 0.25).toFixed(2)));
+    applyZoom((s) => s * 1.1, "viewport-center");
     setZoomMode("custom");
-  }, []);
+  }, [applyZoom]);
   const onZoomOut = useCallback(() => {
-    setScale((s) => Math.max(0.25, +(s - 0.25).toFixed(2)));
+    applyZoom((s) => s * 0.9, "viewport-center");
     setZoomMode("custom");
-  }, []);
+  }, [applyZoom]);
   const onFitPage = useCallback(() => {
     // Phase 2 simplification: fit-page sets scale=1 (the natural page size).
     // True fit-page math (vs container height) is wired in Phase 3 once
     // pin overlays need the exact viewport math.
-    setScale(1);
+    applyZoom(() => 1, "viewport-center");
     setZoomMode("fit-page");
-  }, []);
+  }, [applyZoom]);
   const onFitWidth = useCallback(() => {
     // Phase 2 simplification: fit-width sets scale=1.5 — a sensible "make the
     // page fill the canvas width" approximation. True fit-width math
     // (canvas.clientWidth / page.naturalWidth) is wired in Phase 3.
-    setScale(1.5);
+    applyZoom(() => 1.5, "viewport-center");
     setZoomMode("fit-width");
-  }, []);
+  }, [applyZoom]);
 
-  // Plan 02-10 FIX 2: ctrl/cmd + wheel zooms in 0.1 steps, clamped to the
-  // same [0.25, 4] bounds as onZoomIn/onZoomOut. Plain wheel falls through
-  // to the browser's native scroll on the canvas container.
+  // Plan 02-12 FIX 2: ctrl/cmd + wheel zoom — multiplicative step (0.9 / 1.1)
+  // for uniform feel across the [0.25, 4] range, anchored at the cursor
+  // position so the document point under the cursor stays under the cursor.
+  // Plan 02-10 origin: listener inside useEffect (SSR-safe) + passive: false
+  // so preventDefault works.
   useEffect(() => {
     const el = canvasScrollRef.current;
     if (!el) return;
     function onWheel(e: WheelEvent) {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
-      const step = e.deltaY < 0 ? 0.1 : -0.1;
-      setScale((s) => {
-        const next = +(s + step).toFixed(2);
-        if (next < 0.25) return 0.25;
-        if (next > 4) return 4;
-        return next;
-      });
+      const rect = el!.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const factor = e.deltaY > 0 ? 0.9 : 1.1;
+      applyZoom((s) => s * factor, { cx, cy });
       setZoomMode("custom");
     }
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [applyZoom]);
+
+  // Plan 02-12 FIX 2: after React commits a new `scale`, restore scroll so the
+  // document point that was under the cursor stays under the cursor. Math:
+  //   newScrollLeft = docX * scale - cx
+  //   newScrollTop  = docY * scale - cy
+  // useLayoutEffect runs after layout but before paint, so the user sees a
+  // single composited frame with the new zoom + corrected scroll — no jitter.
+  // Component is `"use client"`, so SSR isn't a concern here.
+  useLayoutEffect(() => {
+    const anchor = pendingAnchorRef.current;
+    if (!anchor) return;
+    const el = canvasScrollRef.current;
+    if (!el) return;
+    el.scrollLeft = anchor.docX * scale - anchor.cx;
+    el.scrollTop = anchor.docY * scale - anchor.cy;
+    pendingAnchorRef.current = null;
+  }, [scale]);
+
+  // Plan 02-12 FIX 1: debounced re-rasterize. The CSS-transform wrapper in
+  // <AssetCanvas> handles interactive zoom for free at compositor speed; once
+  // the user pauses for RASTERIZE_DEBOUNCE_MS we bump committedScale so the
+  // renderer re-rasterizes once at the new target zoom and the wrapper's
+  // transform ratio resets to 1.0 (visually identical, but pixel-crisp).
+  useEffect(() => {
+    if (scale === committedScale) return;
+    const id = setTimeout(() => {
+      setCommittedScale(scale);
+    }, RASTERIZE_DEBOUNCE_MS);
+    return () => clearTimeout(id);
+  }, [scale, committedScale]);
 
   // Plan 02-10 FIX 3: click-and-drag pan on the canvas. Hook attaches its own
   // mousedown / mousemove / mouseup listeners and skips interactive children
@@ -286,7 +381,8 @@ export function WalkthroughViewer({ initialData }: Props) {
                       key={floor.id}
                       floorId={floor.id}
                       asset={activeAsset}
-                      scale={scale}
+                      scale={committedScale}
+                      displayScale={scale}
                       onPagesLoaded={handlePagesLoaded}
                     />
                   );
