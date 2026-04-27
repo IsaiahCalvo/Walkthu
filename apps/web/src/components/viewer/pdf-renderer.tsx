@@ -12,13 +12,23 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 type Props = {
   signedUrl: string;
+  /**
+   * Plan 02-19 — this is the COMMITTED scale, NOT the live display scale.
+   * pageWrapper width/height = `naturalW * scale` here drives layout. With
+   * the Plan 02-19 zoom-layer architecture in walkthrough-viewer.tsx, this
+   * scale only updates on settle (200 ms after the last wheel event) — the
+   * interactive display scale is applied as a CSS transform on the parent
+   * zoom layer and never reaches this prop. So this prop changes at most
+   * once per "zoom session" and the pageWrappers reflow exactly once per
+   * session. (The prop name stays `scale` to avoid a wide refactor across
+   * AssetCanvas / ImageRenderer / HeicRenderer.)
+   */
   scale: number;
   onPagesLoaded: (pageCount: number) => void;
   // Plan 02-16 FIX 2 — threaded down so each pageWrapper carries
   // `data-page-key="${floorId}:${pageIndex}"` matching the FloorRail key
-  // shape (floor-rail.tsx:45). The cursor-anchor logic in
-  // walkthrough-viewer.tsx queries [data-page-key] to find which page is
-  // under the cursor.
+  // shape (floor-rail.tsx:45). Plan 02-19 keeps the marker because future
+  // page-aware features (active-page indicator, jump-to-page) still query it.
   floorId: string;
 };
 
@@ -220,6 +230,12 @@ function BaseScalePage({
           left: 0,
           transform: `scale(${ratio})`,
           transformOrigin: "top left",
+          // Plan 02-19 — hint the browser to keep this on its own GPU
+          // compositor layer. With the parent zoom-layer (walkthrough-
+          // viewer.tsx) already on a compositor layer for interactive zoom,
+          // this lets the BASE_SCALE ratio transform compose without forcing
+          // a paint on each settle commit.
+          willChange: "transform",
         }}
       >
         <Page
