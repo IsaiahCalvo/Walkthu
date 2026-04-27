@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -30,7 +31,6 @@ type Props = { initialData: WalkthroughDetails };
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
-const RASTERIZE_DEBOUNCE_MS = 250;
 
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
@@ -58,16 +58,26 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
-  // Plan 02-12 FIX 1: split zoom state into two values.
-  // - `scale` is the user-visible target. It updates immediately on every
-  //   zoom interaction and drives the ZoomControls badge + the CSS transform
-  //   ratio in <AssetCanvas>.
-  // - `committedScale` is the scale react-pdf is currently rasterized at. It
-  //   trails `scale` by RASTERIZE_DEBOUNCE_MS so we don't re-rasterize on
-  //   every wheel notch (re-rasterization is what produced the blank-then-
-  //   reappear flicker the user reported).
+  // Plan 02-13 — single-scale model (rollback of Plan 02-12 dual-scale +
+  // transform-wrapper architecture). The Plan 02-12 setup tried to keep
+  // ctrl+wheel GPU-smooth by applying a CSS `transform: scale(ratio)`
+  // during interaction and only re-rasterizing react-pdf after a 250ms
+  // debounce. In practice it traded one flicker (rasterize-blank between
+  // wheel notches) for another (shimmer flash on debounce-fire), AND the
+  // dual-scale geometry broke the cursor / center anchor math (the
+  // wrapper's transform-origin: top-left + width compensation made the
+  // scroll container's content geometry differ from the math `applyZoom`
+  // assumed, so anchoring drifted off-cursor and buttons zoomed toward
+  // (0, 0)). The rollback drops the wrapper, drops `committedScale`,
+  // drops the setTimeout debounce, and lets the user's `scale` flow
+  // directly to react-pdf and the image renderers. Re-rasterize back-
+  // pressure on wheel bursts is handled by `useDeferredValue(scale)`
+  // (React 19 native): React schedules the deferred value's update at
+  // lower priority than the urgent state changes, so wheel ticks coalesce
+  // into one or two react-pdf re-rasterizes per burst instead of one per
+  // notch — without a stale wrapper layer in the way.
   const [scale, setScale] = useState(1);
-  const [committedScale, setCommittedScale] = useState(1);
+  const renderScale = useDeferredValue(scale);
   const [zoomMode, setZoomMode] = useState<ZoomMode>("custom");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
@@ -97,15 +107,21 @@ export function WalkthroughViewer({ initialData }: Props) {
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Plan 02-12 FIX 2: cursor-centric zoom. When `applyZoom` runs we stash the
-  // {docX, docY, cx, cy} anchor here; a useLayoutEffect watching `scale`
-  // restores scrollLeft/scrollTop after the React commit so the document
+  // {docX, docY, cx, cy, targetScale} anchor here; a useLayoutEffect watching
+  // `scale` restores scrollLeft/scrollTop after the React commit so the doc
   // coordinate that was under the cursor BEFORE the zoom is still under the
   // cursor AFTER.
+  //
+  // Plan 02-13 FIX 2: include `targetScale` so the layout-effect only fires
+  // its restore when `scale` matches what `applyZoom` recorded. This avoids a
+  // stale restore if some other re-render bumps the layout-effect dependency
+  // before the matching `setScale` commit lands.
   const pendingAnchorRef = useRef<{
     docX: number;
     docY: number;
     cx: number;
     cy: number;
+    targetScale: number;
   } | null>(null);
 
   const formatLabel = deriveFormatLabel(initialData);
@@ -152,8 +168,15 @@ export function WalkthroughViewer({ initialData }: Props) {
 
   // Plan 02-12 FIX 2: shared zoom helper. Single source of truth used by both
   // the ctrl+wheel handler (cursor anchor) and the +/- / fit buttons (viewport
-  // center anchor). This keeps the cursor-stays-under-cursor math in one place
-  // and makes button zoom feel symmetric instead of jumping to (0, 0).
+  // center anchor). This keeps the cursor-stays-under-cursor math in one
+  // place and makes button zoom feel symmetric instead of jumping to (0, 0).
+  //
+  // Plan 02-13 FIX 2: math is the same four lines as before, but operates on
+  // the unwrapped layout (no transform-ratio wrapper between the scroll
+  // container and the renderer), so `el.scrollWidth/scrollHeight` actually
+  // equals `naturalWidth * scale` and the new scrollLeft/scrollTop write in
+  // the layout effect lands at the value we computed instead of being
+  // clamped to the wrapper's stale layout box.
   const applyZoom = useCallback(
     (
       computeNext: (oldScale: number) => number,
@@ -171,7 +194,27 @@ export function WalkthroughViewer({ initialData }: Props) {
         if (newScale === oldScale) return oldScale;
         const docX = (el.scrollLeft + cx) / oldScale;
         const docY = (el.scrollTop + cy) / oldScale;
-        pendingAnchorRef.current = { docX, docY, cx, cy };
+        pendingAnchorRef.current = {
+          docX,
+          docY,
+          cx,
+          cy,
+          targetScale: newScale,
+        };
+        if (process.env.NODE_ENV !== "production") {
+          console.debug("[zoom] applyZoom", {
+            oldScale,
+            newScale,
+            docX,
+            docY,
+            cx,
+            cy,
+            scrollLeft: el.scrollLeft,
+            scrollTop: el.scrollTop,
+            scrollWidth: el.scrollWidth,
+            scrollHeight: el.scrollHeight,
+          });
+        }
         return newScale;
       });
     },
@@ -223,35 +266,46 @@ export function WalkthroughViewer({ initialData }: Props) {
     return () => el.removeEventListener("wheel", onWheel);
   }, [applyZoom]);
 
-  // Plan 02-12 FIX 2: after React commits a new `scale`, restore scroll so the
-  // document point that was under the cursor stays under the cursor. Math:
+  // Plan 02-13 FIX 2: scroll-restore via useLayoutEffect, gated on
+  // pendingAnchorRef.current.targetScale === scale. Without the Plan 02-12
+  // transform-wrapper between the scroll container and the renderer, the
+  // scroll container's content geometry equals `naturalWidth * scale` at the
+  // moment React's layout phase runs — so writing scrollLeft/scrollTop here
+  // lands at the value we computed, not clamped to a stale layout box.
+  //
+  // The targetScale gate prevents a stale restore: if some unrelated state
+  // bump re-runs this effect (e.g. activeTool change after applyZoom set the
+  // ref but before scale committed), we no-op until the matching commit.
+  //
+  // Math (unchanged):
   //   newScrollLeft = docX * scale - cx
   //   newScrollTop  = docY * scale - cy
-  // useLayoutEffect runs after layout but before paint, so the user sees a
-  // single composited frame with the new zoom + corrected scroll — no jitter.
-  // Component is `"use client"`, so SSR isn't a concern here.
+  //
+  // The component is `"use client"`, so React's SSR warning about
+  // useLayoutEffect doesn't apply at runtime.
   useLayoutEffect(() => {
     const anchor = pendingAnchorRef.current;
     if (!anchor) return;
+    if (anchor.targetScale !== scale) return;
     const el = canvasScrollRef.current;
     if (!el) return;
     el.scrollLeft = anchor.docX * scale - anchor.cx;
     el.scrollTop = anchor.docY * scale - anchor.cy;
     pendingAnchorRef.current = null;
+    if (process.env.NODE_ENV !== "production") {
+      console.debug("[zoom] anchor restore", {
+        scale,
+        docX: anchor.docX,
+        docY: anchor.docY,
+        cx: anchor.cx,
+        cy: anchor.cy,
+        scrollLeft: el.scrollLeft,
+        scrollTop: el.scrollTop,
+        scrollWidth: el.scrollWidth,
+        scrollHeight: el.scrollHeight,
+      });
+    }
   }, [scale]);
-
-  // Plan 02-12 FIX 1: debounced re-rasterize. The CSS-transform wrapper in
-  // <AssetCanvas> handles interactive zoom for free at compositor speed; once
-  // the user pauses for RASTERIZE_DEBOUNCE_MS we bump committedScale so the
-  // renderer re-rasterizes once at the new target zoom and the wrapper's
-  // transform ratio resets to 1.0 (visually identical, but pixel-crisp).
-  useEffect(() => {
-    if (scale === committedScale) return;
-    const id = setTimeout(() => {
-      setCommittedScale(scale);
-    }, RASTERIZE_DEBOUNCE_MS);
-    return () => clearTimeout(id);
-  }, [scale, committedScale]);
 
   // Plan 02-10 FIX 3: click-and-drag pan on the canvas. Hook attaches its own
   // mousedown / mousemove / mouseup listeners and skips interactive children
@@ -381,8 +435,7 @@ export function WalkthroughViewer({ initialData }: Props) {
                       key={floor.id}
                       floorId={floor.id}
                       asset={activeAsset}
-                      scale={committedScale}
-                      displayScale={scale}
+                      scale={renderScale}
                       onPagesLoaded={handlePagesLoaded}
                     />
                   );
