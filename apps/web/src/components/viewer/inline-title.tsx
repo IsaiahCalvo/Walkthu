@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { renameWalkthroughAction } from "@/app/actions";
 
 type Props = {
@@ -17,13 +17,19 @@ export function InlineTitle({
   onError,
 }: Props) {
   const [name, setName] = useState(initialName);
+  const [lastSeenInitial, setLastSeenInitial] = useState(initialName);
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  // Reset name when initialName changes (e.g., after a successful save in the parent state).
-  useEffect(() => {
+  // React 19 idiomatic "reset state when prop changes" pattern: detect the
+  // change during render and call setState immediately (React handles this as
+  // a single render, not a cascade — see https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  // This replaces the previous useEffect(() => setName(initialName), [initialName])
+  // which trips React 19's set-state-in-effect rule.
+  if (initialName !== lastSeenInitial) {
+    setLastSeenInitial(initialName);
     setName(initialName);
-  }, [initialName]);
+  }
 
   function commit() {
     setEditing(false);

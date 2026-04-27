@@ -78,7 +78,9 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
     );
   }
 
-  // eslint-disable-next-line @next/next/no-img-element
+  // Raw <img> is intentional: blob: URLs don't round-trip through next/image
+  // (it expects loader-resolvable paths). The Next lint warning here is
+  // accepted; for HEIC, the decoded blob is the only valid src.
   return (
     <img
       data-testid="heic-renderer"

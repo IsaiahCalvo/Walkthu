@@ -480,7 +480,8 @@ export async function renameWalkthroughAction(input: {
   // the entire C0 control range WITHOUT rejecting hyphens (an early draft
   // wrote `[-\x1f]` which collapsed to "hyphen OR \x1f" and rejected real
   // walkthrough names like "Collier NYC - 120 East 23rd Street").
-  // eslint-disable-next-line no-control-regex
+  // (no-control-regex is not enabled by the project's eslint config; no
+  // disable directive needed.)
   if (/[\x00-\x1f]/.test(trimmed)) {
     return { ok: false, reason: "Name contains invalid characters." };
   }

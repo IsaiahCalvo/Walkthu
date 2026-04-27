@@ -14,7 +14,9 @@ export function ImageRenderer({ signedUrl, format, alt }: Props) {
     case "png":
     case "jpeg":
     case "webp":
-      // eslint-disable-next-line @next/next/no-img-element
+      // Raw <img> is intentional: signed Supabase URLs are short-lived
+      // (24-hour TTL) and don't fit next/image's loader-cached pipeline. The
+      // Next lint warning here is accepted at the Phase 2 demo bar.
       return (
         <img
           data-testid="image-renderer"
