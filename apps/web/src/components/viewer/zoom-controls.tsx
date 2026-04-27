@@ -24,7 +24,7 @@ export function ZoomControls({
   return (
     <div
       data-testid="zoom-controls"
-      className="absolute right-4 bottom-4 z-10 flex items-center gap-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-lg"
+      className="absolute right-4 bottom-4 z-20 flex items-center gap-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-lg"
     >
       <button
         type="button"

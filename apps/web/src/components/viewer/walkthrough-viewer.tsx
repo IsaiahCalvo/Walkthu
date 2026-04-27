@@ -65,6 +65,10 @@ export function WalkthroughViewer({ initialData }: Props) {
   // see AGENTS.md "This is NOT the Next.js you know". The listener is also
   // registered with `{ passive: false }` so we can preventDefault() — passive
   // listeners cannot, and Chromium silently no-ops the call.
+  //
+  // Plan 02-11 FIX 1: split the canvas into outer (non-scroll, holds chrome
+  // overlays) + inner (scrolls). canvasScrollRef now points at the INNER
+  // scroll layer so pan-drag and ctrl+wheel still latch onto the right element.
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
 
   const formatLabel = deriveFormatLabel(initialData);
@@ -195,105 +199,116 @@ export function WalkthroughViewer({ initialData }: Props) {
           onJump={handleJump}
         />
 
-        <div
-          ref={canvasScrollRef}
-          className="relative flex-1 min-w-0 min-h-0 cursor-grab overflow-auto"
-        >
-          <ViewerToolbar
-            activeTool={activeTool}
-            onToolChange={setActiveTool}
-          />
-
-          {activeTool === "place-node" ? (
-            <div
-              data-testid="place-node-banner"
-              className="sticky top-0 z-20 bg-[var(--accent)] px-4 py-2 text-center text-[13px] font-semibold text-white"
-            >
-              Click anywhere on the floor plan to place a node
-            </div>
-          ) : null}
-
-          {isEmpty ? (
-            <div
-              data-testid="viewer-empty-state"
-              className="flex h-full min-h-[60vh] items-center justify-center px-6"
-            >
-              <div className="w-[420px] max-w-full rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-8 text-center">
-                <div className="text-[40px]">🗺️</div>
-                <h2 className="mt-3 text-[18px] font-semibold text-[var(--text-primary)]">
-                  This walkthrough is empty
-                </h2>
-                <p className="mt-2 text-[13px] text-[var(--text-muted)]">
-                  Add a floor plan to get started, or delete this walkthrough
-                  from Home.
-                </p>
-                <form
-                  ref={emptyStateFormRef}
-                  action={addFloorPlanAction}
-                  className="mt-6"
-                >
-                  <input
-                    type="hidden"
-                    name="walkthroughId"
-                    value={initialData.id}
-                  />
-                  <input type="hidden" name="floorName" value="Floor 1" />
-                  <input type="hidden" name="levelIndex" value="0" />
-                  <input
-                    ref={emptyStateFileRef}
-                    type="file"
-                    name="floorPlan"
-                    className="sr-only"
-                    accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic"
-                    onChange={() => {
-                      // Auto-submit on file pick — re-uses the legacy
-                      // form-driven addFloorPlanAction (Server Action handles
-                      // upload + revalidatePath). On return, the page RSC
-                      // refetches and the empty-state branch falls through.
-                      emptyStateFormRef.current?.requestSubmit();
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => emptyStateFileRef.current?.click()}
-                    className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90"
-                  >
-                    Add floor
-                  </button>
-                </form>
+        {/* Plan 02-11 FIX 1 — Two-layer canvas region. Outer wrapper is
+            non-scrolling and acts as the positioned ancestor for the chrome
+            overlays (toolbar + zoom controls). Inner wrapper fills the outer
+            via absolute inset-0, owns the scroll behavior, and holds the
+            content (place-node banner + floor list). Before Plan 02-11 the
+            chrome lived inside the scrolling container, so its `absolute`
+            positioning resolved against the scroll element and translated
+            with content scroll. Splitting the layers pins the chrome. */}
+        <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
+          <div
+            ref={canvasScrollRef}
+            className="absolute inset-0 cursor-grab overflow-auto"
+          >
+            {activeTool === "place-node" ? (
+              <div
+                data-testid="place-node-banner"
+                className="sticky top-0 z-20 bg-[var(--accent)] px-4 py-2 text-center text-[13px] font-semibold text-white"
+              >
+                Click anywhere on the floor plan to place a node
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-6 py-6">
-              {initialData.floors.map((floor) => {
-                const activeAsset =
-                  floor.floor_assets.find(
-                    (a) => a.id === floor.active_asset_id,
-                  ) ??
-                  floor.floor_assets.find((a) => a.signedUrl) ??
-                  floor.floor_assets[0];
-                if (!activeAsset) return null;
-                return (
-                  <AssetCanvas
-                    key={floor.id}
-                    floorId={floor.id}
-                    asset={activeAsset}
-                    scale={scale}
-                    onPagesLoaded={handlePagesLoaded}
-                  />
-                );
-              })}
-            </div>
-          )}
+            ) : null}
 
-          <ZoomControls
-            scale={scale}
-            zoomMode={zoomMode}
-            onZoomIn={onZoomIn}
-            onZoomOut={onZoomOut}
-            onFitPage={onFitPage}
-            onFitWidth={onFitWidth}
-          />
+            {isEmpty ? (
+              <div
+                data-testid="viewer-empty-state"
+                className="flex h-full min-h-[60vh] items-center justify-center px-6"
+              >
+                <div className="w-[420px] max-w-full rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-8 text-center">
+                  <div className="text-[40px]">🗺️</div>
+                  <h2 className="mt-3 text-[18px] font-semibold text-[var(--text-primary)]">
+                    This walkthrough is empty
+                  </h2>
+                  <p className="mt-2 text-[13px] text-[var(--text-muted)]">
+                    Add a floor plan to get started, or delete this walkthrough
+                    from Home.
+                  </p>
+                  <form
+                    ref={emptyStateFormRef}
+                    action={addFloorPlanAction}
+                    className="mt-6"
+                  >
+                    <input
+                      type="hidden"
+                      name="walkthroughId"
+                      value={initialData.id}
+                    />
+                    <input type="hidden" name="floorName" value="Floor 1" />
+                    <input type="hidden" name="levelIndex" value="0" />
+                    <input
+                      ref={emptyStateFileRef}
+                      type="file"
+                      name="floorPlan"
+                      className="sr-only"
+                      accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic"
+                      onChange={() => {
+                        // Auto-submit on file pick — re-uses the legacy
+                        // form-driven addFloorPlanAction (Server Action handles
+                        // upload + revalidatePath). On return, the page RSC
+                        // refetches and the empty-state branch falls through.
+                        emptyStateFormRef.current?.requestSubmit();
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => emptyStateFileRef.current?.click()}
+                      className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90"
+                    >
+                      Add floor
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-6 py-6">
+                {initialData.floors.map((floor) => {
+                  const activeAsset =
+                    floor.floor_assets.find(
+                      (a) => a.id === floor.active_asset_id,
+                    ) ??
+                    floor.floor_assets.find((a) => a.signedUrl) ??
+                    floor.floor_assets[0];
+                  if (!activeAsset) return null;
+                  return (
+                    <AssetCanvas
+                      key={floor.id}
+                      floorId={floor.id}
+                      asset={activeAsset}
+                      scale={scale}
+                      onPagesLoaded={handlePagesLoaded}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Chrome overlays — siblings of the inner scroll layer, NOT
+              children of it. They pin to the outer wrapper's corners and
+              stay put while the inner layer scrolls underneath. */}
+          <ViewerToolbar activeTool={activeTool} onToolChange={setActiveTool} />
+          {isEmpty ? null : (
+            <ZoomControls
+              scale={scale}
+              zoomMode={zoomMode}
+              onZoomIn={onZoomIn}
+              onZoomOut={onZoomOut}
+              onFitPage={onFitPage}
+              onFitWidth={onFitWidth}
+            />
+          )}
         </div>
       </div>
     </div>

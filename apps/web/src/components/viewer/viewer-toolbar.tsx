@@ -33,7 +33,7 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
   return (
     <div
       data-testid="viewer-toolbar"
-      className="absolute left-4 top-4 z-10 flex flex-col gap-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-lg"
+      className="absolute left-4 top-4 z-20 flex flex-col gap-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-lg"
     >
       {TOOLS.map((tool) => {
         const isActive = tool.id === activeTool;
