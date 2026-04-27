@@ -29,7 +29,7 @@ const MIN_SCALE = 0.25;
 // All wheel-zoom, button-zoom, and rasterize-cap clamp through this.
 // `zoom-controls.tsx` displays `Math.round(scale * 100) + "%"` with no
 // upper cap — at scale=5 it naturally shows "500%".
-const MAX_SCALE = 10;
+const MAX_SCALE = 15;
 // Plan 02-25 — split sensitivity by gesture. Mouse-wheel notches send
 // `deltaY ≈ 100` per click; trackpad pinch fires many small events with
 // `|deltaY| ∈ [5, 35]`. Plan 02-18's single `0.001` constant was tuned
