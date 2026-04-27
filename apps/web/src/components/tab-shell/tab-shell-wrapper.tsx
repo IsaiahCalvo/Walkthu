@@ -1,0 +1,15 @@
+import type { CurrentUser } from "@/lib/auth";
+import { TabShell } from "./tab-shell";
+
+type Props = {
+  user: CurrentUser;
+  children: React.ReactNode;
+};
+
+export function TabShellWrapper({ user, children }: Props) {
+  return (
+    <TabShell user={{ id: user.id, email: user.email ?? null }}>
+      {children}
+    </TabShell>
+  );
+}
