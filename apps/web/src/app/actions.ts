@@ -42,6 +42,10 @@ export type GenerateReadOnlyShareLinkResult =
   | { ok: true; url: string }
   | { ok: false; reason: string };
 
+export type RenameWalkthroughResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string };
+
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
@@ -453,6 +457,49 @@ export async function generateReadOnlyShareLinkAction(input: {
 
   const url = `${base}/walkthroughs/${input.walkthroughId}`;
   return { ok: true, url };
+}
+
+export async function renameWalkthroughAction(input: {
+  walkthroughId: string;
+  name: string;
+}): Promise<RenameWalkthroughResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const trimmed = input.name.trim();
+  if (!trimmed) {
+    return { ok: false, reason: "Name cannot be blank." };
+  }
+  if (trimmed.length > 200) {
+    return { ok: false, reason: "Name is too long (max 200 chars)." };
+  }
+  // Defensive: strip ASCII control chars (0x00–0x1F) other than space.
+  // Tab/newline in a title input would either be sanitized by the browser
+  // <input type="text"> or — if synthesized via the Server Action call —
+  // need to be rejected here. The character-class form `[\x00-\x1f]` covers
+  // the entire C0 control range WITHOUT rejecting hyphens (an early draft
+  // wrote `[-\x1f]` which collapsed to "hyphen OR \x1f" and rejected real
+  // walkthrough names like "Collier NYC - 120 East 23rd Street").
+  // eslint-disable-next-line no-control-regex
+  if (/[\x00-\x1f]/.test(trimmed)) {
+    return { ok: false, reason: "Name contains invalid characters." };
+  }
+
+  const { data, error } = await supabase
+    .from("walkthroughs")
+    .update({ name: trimmed })
+    .eq("id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .select("updated_at")
+    .single();
+
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Save failed." };
+  }
+
+  revalidatePath("/");
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return { ok: true, updatedAt: data.updated_at };
 }
 
 // ---------------------------------------------------------------------------
