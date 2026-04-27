@@ -106,16 +106,21 @@ export function WalkthroughViewer({ initialData }: Props) {
   // scroll layer so pan-drag and ctrl+wheel still latch onto the right element.
   const canvasScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Plan 02-12 FIX 2: cursor-centric zoom. When `applyZoom` runs we stash the
-  // {docX, docY, cx, cy, targetScale} anchor here; a useLayoutEffect watching
-  // `scale` restores scrollLeft/scrollTop after the React commit so the doc
-  // coordinate that was under the cursor BEFORE the zoom is still under the
-  // cursor AFTER.
+  // Plan 02-12 FIX 2: viewport-anchored zoom. When `applyZoom` runs we stash
+  // the {docX, docY, cx, cy, targetScale} anchor here; a useLayoutEffect
+  // watching `scale` restores scrollLeft/scrollTop after the React commit so
+  // the doc coordinate that was at the viewport center BEFORE the zoom is
+  // still at the viewport center AFTER.
   //
   // Plan 02-13 FIX 2: include `targetScale` so the layout-effect only fires
   // its restore when `scale` matches what `applyZoom` recorded. This avoids a
   // stale restore if some other re-render bumps the layout-effect dependency
   // before the matching `setScale` commit lands.
+  //
+  // Plan 02-14 FIX: cursor anchor dropped per user request — wheel zoom now
+  // uses viewport-center anchor like the +/- / fit buttons. cx/cy are always
+  // `rect.width/2, rect.height/2`. The shape stays the same so we don't have
+  // to rewrite the four-line scroll-restore math.
   const pendingAnchorRef = useRef<{
     docX: number;
     docY: number;
@@ -166,87 +171,83 @@ export function WalkthroughViewer({ initialData }: Props) {
     }
   }, []);
 
-  // Plan 02-12 FIX 2: shared zoom helper. Single source of truth used by both
-  // the ctrl+wheel handler (cursor anchor) and the +/- / fit buttons (viewport
-  // center anchor). This keeps the cursor-stays-under-cursor math in one
-  // place and makes button zoom feel symmetric instead of jumping to (0, 0).
+  // Plan 02-12 FIX 2 / Plan 02-14 FIX: shared zoom helper. Single source of
+  // truth used by ALL four zoom paths (+, −, fit-page, fit-width, ctrl+wheel).
   //
-  // Plan 02-13 FIX 2: math is the same four lines as before, but operates on
-  // the unwrapped layout (no transform-ratio wrapper between the scroll
-  // container and the renderer), so `el.scrollWidth/scrollHeight` actually
-  // equals `naturalWidth * scale` and the new scrollLeft/scrollTop write in
-  // the layout effect lands at the value we computed instead of being
-  // clamped to the wrapper's stale layout box.
-  const applyZoom = useCallback(
-    (
-      computeNext: (oldScale: number) => number,
-      anchor: { cx: number; cy: number } | "viewport-center",
-    ) => {
-      const el = canvasScrollRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const { cx, cy } =
-        anchor === "viewport-center"
-          ? { cx: rect.width / 2, cy: rect.height / 2 }
-          : anchor;
-      setScale((oldScale) => {
-        const newScale = clamp(computeNext(oldScale), MIN_SCALE, MAX_SCALE);
-        if (newScale === oldScale) return oldScale;
-        const docX = (el.scrollLeft + cx) / oldScale;
-        const docY = (el.scrollTop + cy) / oldScale;
-        pendingAnchorRef.current = {
+  // Plan 02-14 FIX: drop the `anchor` parameter. Per user request, cursor-
+  // centric zoom is removed — every zoom path now anchors at the viewport
+  // center. cx/cy are computed internally from the scroll container's bounds
+  // and the math is the exact four-line formula from Plan 02-13:
+  //   oldDocX = (scrollLeft + cx) / oldScale
+  //   oldDocY = (scrollTop  + cy) / oldScale
+  //   newScrollLeft = oldDocX * newScale - cx
+  //   newScrollTop  = oldDocY * newScale - cy
+  // The newScrollLeft/newScrollTop write happens in the useLayoutEffect
+  // below, gated on targetScale.
+  const applyZoom = useCallback((computeNext: (oldScale: number) => number) => {
+    const el = canvasScrollRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    setScale((oldScale) => {
+      const newScale = clamp(computeNext(oldScale), MIN_SCALE, MAX_SCALE);
+      if (newScale === oldScale) return oldScale;
+      const docX = (el.scrollLeft + cx) / oldScale;
+      const docY = (el.scrollTop + cy) / oldScale;
+      pendingAnchorRef.current = {
+        docX,
+        docY,
+        cx,
+        cy,
+        targetScale: newScale,
+      };
+      if (process.env.NODE_ENV !== "production") {
+        console.debug("[zoom] applyZoom", {
+          oldScale,
+          newScale,
           docX,
           docY,
           cx,
           cy,
-          targetScale: newScale,
-        };
-        if (process.env.NODE_ENV !== "production") {
-          console.debug("[zoom] applyZoom", {
-            oldScale,
-            newScale,
-            docX,
-            docY,
-            cx,
-            cy,
-            scrollLeft: el.scrollLeft,
-            scrollTop: el.scrollTop,
-            scrollWidth: el.scrollWidth,
-            scrollHeight: el.scrollHeight,
-          });
-        }
-        return newScale;
-      });
-    },
-    [],
-  );
+          scrollLeft: el.scrollLeft,
+          scrollTop: el.scrollTop,
+          scrollWidth: el.scrollWidth,
+          scrollHeight: el.scrollHeight,
+        });
+      }
+      return newScale;
+    });
+  }, []);
 
   const onZoomIn = useCallback(() => {
-    applyZoom((s) => s * 1.1, "viewport-center");
+    applyZoom((s) => s * 1.1);
     setZoomMode("custom");
   }, [applyZoom]);
   const onZoomOut = useCallback(() => {
-    applyZoom((s) => s * 0.9, "viewport-center");
+    applyZoom((s) => s * 0.9);
     setZoomMode("custom");
   }, [applyZoom]);
   const onFitPage = useCallback(() => {
     // Phase 2 simplification: fit-page sets scale=1 (the natural page size).
     // True fit-page math (vs container height) is wired in Phase 3 once
     // pin overlays need the exact viewport math.
-    applyZoom(() => 1, "viewport-center");
+    applyZoom(() => 1);
     setZoomMode("fit-page");
   }, [applyZoom]);
   const onFitWidth = useCallback(() => {
     // Phase 2 simplification: fit-width sets scale=1.5 — a sensible "make the
     // page fill the canvas width" approximation. True fit-width math
     // (canvas.clientWidth / page.naturalWidth) is wired in Phase 3.
-    applyZoom(() => 1.5, "viewport-center");
+    applyZoom(() => 1.5);
     setZoomMode("fit-width");
   }, [applyZoom]);
 
-  // Plan 02-12 FIX 2: ctrl/cmd + wheel zoom — multiplicative step (0.9 / 1.1)
-  // for uniform feel across the [0.25, 4] range, anchored at the cursor
-  // position so the document point under the cursor stays under the cursor.
+  // Plan 02-12 FIX 2 / Plan 02-14 FIX: ctrl/cmd + wheel zoom — multiplicative
+  // step (0.9 / 1.1) for uniform feel across the [0.25, 4] range. Per user
+  // request, the cursor-centric anchor was dropped — wheel zoom now centers
+  // on the viewport like the +/- buttons. The wheel handler no longer reads
+  // e.clientX/Y; `applyZoom` computes viewport-center cx/cy itself.
   // Plan 02-10 origin: listener inside useEffect (SSR-safe) + passive: false
   // so preventDefault works.
   useEffect(() => {
@@ -255,11 +256,8 @@ export function WalkthroughViewer({ initialData }: Props) {
     function onWheel(e: WheelEvent) {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
-      const rect = el!.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
       const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      applyZoom((s) => s * factor, { cx, cy });
+      applyZoom((s) => s * factor);
       setZoomMode("custom");
     }
     el.addEventListener("wheel", onWheel, { passive: false });
