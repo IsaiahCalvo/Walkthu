@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -15,6 +15,21 @@ type Props = {
   scale: number;
   onPagesLoaded: (pageCount: number) => void;
 };
+
+// Plan 02-15 — Adobe / Drawboard "render once at base scale, CSS-transform for
+// user zoom" architecture. BASE_SCALE is a MODULE CONSTANT (NOT useState/prop)
+// because react-pdf re-keys its internal `<Canvas>` whenever `<Page scale>`
+// changes (`node_modules/react-pdf/dist/Page.js:189-200` — pageKey =
+// `${pageIndex}@${scale}/${rotate}`). By keeping BASE_SCALE constant we
+// guarantee the inner canvas rasterizes ONCE per page (on initial mount) and
+// never again — all user zoom is handled by CSS transform on a wrapper, which
+// the browser compositor renders at GPU speed.
+//
+// 2.0 = render the bitmap at 2× the natural page size. At userScale=1 we
+// CSS-downscale 2× (crisper on HiDPI than 02-14). At userScale=2 we're 1:1.
+// At userScale=4 (MAX_SCALE) we CSS-upscale 2×, mildly blurry — acceptable per
+// CONTEXT.md "demo without embarrassment" bar. NO rerasterize at any scale.
+const BASE_SCALE = 2.0;
 
 // Plan 02-12 FIX 3 — sane default for the page-loading shimmer. US Letter
 // portrait at scale=1 is 612 × 792 px in pdf.js units. The real bitmap
@@ -83,7 +98,7 @@ export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
       >
         {pages
           ? Array.from({ length: pages }, (_, i) => (
-              <CrossfadePage key={i} pageIndex={i} liveScale={scale} />
+              <BaseScalePage key={i} pageIndex={i} userScale={scale} />
             ))
           : null}
       </Document>
@@ -91,213 +106,108 @@ export function PdfRenderer({ signedUrl, scale, onPagesLoaded }: Props) {
   );
 }
 
-// Plan 02-14 — crossfade between two persistent <Page> "slots" on scale change.
+// Plan 02-15 — Render <Page> ONCE at BASE_SCALE (no rerasterize on user zoom);
+// CSS-transform a per-page wrapper for all user-visible zoom.
 //
-// Why: react-pdf v10.4.1's <Page> internally re-keys its inner <Canvas> on
-// every scale change (see node_modules/react-pdf/dist/Page.js:189-200 —
-// pageKey = `${pageIndex}@${scale}/${rotate}`). React unmounts the old
-// canvas, mounts a new one with `style.visibility = 'hidden'`
-// (Page/Canvas.js:61), and only clears visibility once pdf.js finishes the
-// render task. During that window the page area is empty — the visible
-// flicker the user reported.
+// DOM shape:
+//   <outer style="width: layoutW, height: layoutH, position: relative,
+//                  overflow: hidden">                       (parent scroll measures this)
+//     <inner style="width: renderW, height: renderH,
+//                    transform: scale(ratio),
+//                    transform-origin: top left,
+//                    position: absolute, top: 0, left: 0">
+//       <Page scale={BASE_SCALE} ... />                     (rasterizes once on mount)
+//     </inner>
+//   </outer>
 //
-// Fix: mount TWO <Page> components ("slot A" and "slot B") with stable
-// React keys for the lifetime of the floor. Each has its own scale state
-// (scaleA / scaleB). Exactly one slot is "active" (opacity 1); the other
-// is "passive" (opacity 0, behind/over the active). Both are positioned
-// absolute inside an outer wrapper that explicitly reserves
-// `naturalWidth * liveScale × naturalHeight * liveScale` of layout space
-// — that's what the parent scroll container measures.
+// where:
+//   layoutW = naturalW * userScale     (visible size; drives parent scroll)
+//   layoutH = naturalH * userScale
+//   renderW = naturalW * BASE_SCALE    (bitmap size; <Page> renders this)
+//   renderH = naturalH * BASE_SCALE
+//   ratio   = userScale / BASE_SCALE   (CSS transform factor)
 //
-// When liveScale changes:
-//   1. Update the PASSIVE slot's scale to liveScale. Its canvas re-keys
-//      and remounts (blank) but the user can't see it (opacity 0).
-//   2. When the passive slot fires onRenderSuccess at the matching scale,
-//      swap activeness — passive becomes active (fades to opacity 1),
-//      active becomes passive (fades to opacity 0).
-//   3. The newly-passive slot keeps its painted bitmap until the NEXT
-//      scale change, at which point its scale prop updates and its canvas
-//      remounts — but again, it's invisible during that.
+// At every userScale change the outer's width/height grow/shrink and the
+// inner's `transform` updates — the browser compositor scales the bitmap on
+// the GPU. <Page scale={BASE_SCALE}> is referentially unchanged so react-pdf
+// does NOT remount its canvas. Zero rerasterize, zero flicker.
 //
-// While the active slot's scale lags behind liveScale (during a transition),
-// we apply `transform: scale(liveScale / activeScale)` to the active wrapper
-// so the visible bitmap visually fills the layout box that liveScale
-// demands. Once the swap fires, that ratio collapses to 1.
+// naturalW / naturalH come from <Page onLoadSuccess>: PageCallback exposes
+// `originalWidth` / `originalHeight` (the scale=1 size) directly — see
+// node_modules/react-pdf/dist/shared/types.d.ts:54-58.
 //
-// The `renderTextLayer={false}` and `renderAnnotationLayer={false}` props
-// mean we don't have to worry about the react-pdf FAQ's "CSS-resizing the
-// canvas misaligns layers" warning — there are no other layers.
-function CrossfadePage({
+// Until naturalSize is captured, render the existing PageShimmer at the
+// SHIMMER_* defaults * userScale so the column doesn't collapse and the
+// parent scroll geometry stays sensible.
+function BaseScalePage({
   pageIndex,
-  liveScale,
+  userScale,
 }: {
   pageIndex: number;
-  liveScale: number;
+  userScale: number;
 }) {
-  // Each slot owns its own scale. Both start at liveScale; they diverge
-  // after the first user zoom.
-  const [scaleA, setScaleA] = useState(liveScale);
-  const [scaleB, setScaleB] = useState(liveScale);
-  const [activeSlot, setActiveSlot] = useState<"A" | "B">("A");
-
-  // Natural page dimensions at scale=1, captured from <Page onLoadSuccess>.
-  // null until the first page-load callback. Drives the explicit-size outer
-  // wrapper so the parent scroll container has accurate scrollWidth /
-  // scrollHeight even while a transition is in flight.
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
     height: number;
   } | null>(null);
 
-  // Refs mirror state for use inside react-pdf success callbacks (which
-  // close over their original render's scale). Updated in an effect — the
-  // react-hooks/refs rule (and React's own guidance) bars writing to a
-  // ref during render. Reading them inside async callbacks is safe.
-  const liveScaleRef = useRef(liveScale);
-  const activeSlotRef = useRef(activeSlot);
-  useEffect(() => {
-    liveScaleRef.current = liveScale;
-  }, [liveScale]);
-  useEffect(() => {
-    activeSlotRef.current = activeSlot;
-  }, [activeSlot]);
+  // Outer wrapper — sized at the user-visible scale. Falls back to the
+  // shimmer-sized box until onLoadSuccess fires.
+  const outerWidth = (naturalSize?.width ?? SHIMMER_WIDTH_PX) * userScale;
+  const outerHeight = (naturalSize?.height ?? SHIMMER_HEIGHT_PX) * userScale;
 
-  const passiveScale = activeSlot === "A" ? scaleB : scaleA;
-  const activeScale = activeSlot === "A" ? scaleA : scaleB;
-
-  // Drive the passive slot's scale toward liveScale. When liveScale changes
-  // and doesn't yet match the passive slot's scale, kick a re-rasterize on
-  // the passive slot only.
-  useEffect(() => {
-    if (passiveScale === liveScale) return;
-    if (activeSlotRef.current === "A") {
-      setScaleB(liveScale);
-    } else {
-      setScaleA(liveScale);
-    }
-  }, [liveScale, passiveScale]);
-
-  // When ANY slot fires onRenderSuccess, decide whether to swap.
-  // Only the passive slot at the matching scale triggers a swap. Stale
-  // callbacks are ignored.
-  const handleSlotRenderSuccess = (
-    slot: "A" | "B",
-    renderedScale: number,
-    originalWidth: number,
-    originalHeight: number,
-  ) => {
-    // Capture natural dimensions on the first successful render.
-    // PageCallback exposes originalWidth/originalHeight (the scale=1 size)
-    // directly — no need to divide back out.
-    setNaturalSize((prev) =>
-      prev ?? { width: originalWidth, height: originalHeight },
-    );
-    // If THIS slot is currently active, no swap needed — it just finished
-    // re-rasterizing at its own scale (e.g. on initial mount).
-    if (activeSlotRef.current === slot) return;
-    // Stale: user zoomed again before this render finished. The pending
-    // useEffect above will queue another re-rasterize.
-    if (renderedScale !== liveScaleRef.current) return;
-    setActiveSlot(slot);
-  };
-
-  // Active wrapper transform ratio: when activeScale lags liveScale (during
-  // a transition), CSS-stretch the active bitmap to fill the layout box.
-  const activeTransformRatio = liveScale / activeScale;
-
-  // Outer wrapper reserves layout space at liveScale — this is what the
-  // parent scroll container measures. Until naturalSize is known (very
-  // first mount, before onLoadSuccess fires), fall back to the shimmer
-  // dimensions so the column doesn't collapse.
-  const outerWidth = (naturalSize?.width ?? SHIMMER_WIDTH_PX) * liveScale;
-  const outerHeight = (naturalSize?.height ?? SHIMMER_HEIGHT_PX) * liveScale;
-
-  // Common <Page> props — kept identical between the two slots so React's
-  // diffing keeps each slot's state stable; only `scale` differs.
-  const pageBaseProps = {
-    pageNumber: pageIndex + 1,
-    renderTextLayer: false,
-    renderAnnotationLayer: false,
-  };
+  // Inner wrapper — sized to the bitmap (BASE_SCALE × natural). When
+  // naturalSize hasn't landed yet we use the SHIMMER fallback so the inner
+  // box has positive dims; the <Page loading=> shimmer fills it. Once
+  // naturalSize lands the inner re-sizes to the real bitmap.
+  const innerNaturalW = naturalSize?.width ?? SHIMMER_WIDTH_PX;
+  const innerNaturalH = naturalSize?.height ?? SHIMMER_HEIGHT_PX;
+  const renderWidth = innerNaturalW * BASE_SCALE;
+  const renderHeight = innerNaturalH * BASE_SCALE;
+  const ratio = userScale / BASE_SCALE;
 
   return (
     <div
       id={`pdf-page-${pageIndex}`}
       data-page-index={pageIndex}
       className="relative bg-white shadow-lg"
-      style={{ width: outerWidth, height: outerHeight }}
+      style={{
+        width: outerWidth,
+        height: outerHeight,
+        position: "relative",
+        overflow: "hidden",
+      }}
     >
-      {/* Slot A — absolute-positioned overlay; visible iff activeSlot === "A". */}
       <div
-        data-slot="A"
-        className="pointer-events-none absolute left-0 top-0"
         style={{
-          opacity: activeSlot === "A" ? 1 : 0,
-          transition: "opacity 80ms ease",
+          width: renderWidth,
+          height: renderHeight,
+          position: "absolute",
+          top: 0,
+          left: 0,
+          transform: `scale(${ratio})`,
           transformOrigin: "top left",
-          transform:
-            activeSlot === "A" && activeTransformRatio !== 1
-              ? `scale(${activeTransformRatio})`
-              : undefined,
         }}
       >
         <Page
-          {...pageBaseProps}
-          scale={scaleA}
+          pageNumber={pageIndex + 1}
+          scale={BASE_SCALE}
+          renderTextLayer={false}
+          renderAnnotationLayer={false}
           loading={
+            // Inner wrapper has `transform: scale(ratio)` — anything
+            // rendered inside (including this shimmer) is CSS-scaled by the
+            // same factor as the bitmap will be. So the shimmer renders at
+            // the BITMAP dims (renderW × renderH); after parent transform
+            // it visually fills the outer wrapper's userScale × natural box.
             <PageShimmer
-              width={
-                (naturalSize?.width ?? SHIMMER_WIDTH_PX) * scaleA
-              }
-              height={
-                (naturalSize?.height ?? SHIMMER_HEIGHT_PX) * scaleA
-              }
+              width={renderWidth}
+              height={renderHeight}
             />
           }
-          onRenderSuccess={(p) =>
-            handleSlotRenderSuccess(
-              "A",
-              scaleA,
-              p.originalWidth,
-              p.originalHeight,
-            )
-          }
-        />
-      </div>
-
-      {/* Slot B — absolute-positioned overlay; visible iff activeSlot === "B". */}
-      <div
-        data-slot="B"
-        className="pointer-events-none absolute left-0 top-0"
-        style={{
-          opacity: activeSlot === "B" ? 1 : 0,
-          transition: "opacity 80ms ease",
-          transformOrigin: "top left",
-          transform:
-            activeSlot === "B" && activeTransformRatio !== 1
-              ? `scale(${activeTransformRatio})`
-              : undefined,
-        }}
-      >
-        <Page
-          {...pageBaseProps}
-          scale={scaleB}
-          loading={
-            <PageShimmer
-              width={
-                (naturalSize?.width ?? SHIMMER_WIDTH_PX) * scaleB
-              }
-              height={
-                (naturalSize?.height ?? SHIMMER_HEIGHT_PX) * scaleB
-              }
-            />
-          }
-          onRenderSuccess={(p) =>
-            handleSlotRenderSuccess(
-              "B",
-              scaleB,
-              p.originalWidth,
-              p.originalHeight,
+          onLoadSuccess={(p) =>
+            setNaturalSize((prev) =>
+              prev ?? { width: p.originalWidth, height: p.originalHeight },
             )
           }
         />
