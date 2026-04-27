@@ -21,22 +21,23 @@ type Props = {
   floorId: string;
   asset: FloorAssetRecord;
   /**
-   * Plan 02-13 — single-scale model. Plan 02-12 split this into
-   * `committedScale` + `displayScale` and wrapped the renderer in a
-   * transform-ratio div to do GPU-cheap interactive zoom; that traded a
-   * rasterize-blank flicker for a debounce-shimmer flicker, and the dual-
-   * scale geometry made the cursor / center anchor math wrong (it conflated
-   * which scale to divide by — see 02-13-SUMMARY.md). The rollback drops
-   * the wrapper entirely. The user's live scale flows straight to react-pdf
-   * and the image renderers; the parent scroll container's content really
-   * is `naturalWidth * scale`, so the four-line cursor anchor formula in
-   * `walkthrough-viewer.tsx` works without ratio fudge.
-   *
-   * Re-rasterize back-pressure on rapid wheel events is handled in the
-   * parent via `useDeferredValue(scale)` — no setTimeout debounce, no
-   * transform layer.
+   * Plan 02-23 — page CSS-box scale. Post Plan 02-23 the OUTER zoom layer
+   * transform owns the user-visible scale; this prop is held at
+   * `PAGE_LAYOUT_SCALE = 1` and just sizes each page's CSS box at its
+   * natural width/height.
    */
   scale: number;
+  /**
+   * Plan 02-24 — DYNAMIC PDF rasterization fidelity. Forwarded to
+   * PdfRenderer / BaseScalePage to drive `<Page scale={baseScale}>`. The
+   * walkthrough-viewer ratchets this up on settle when the live display
+   * zoom exceeds the current `committedBaseScale`, giving Drawboard-style
+   * sharp PDF text at high zoom. Ignored by the image / HEIC renderer
+   * branches — raster images stay sharp via the browser's bilinear
+   * resample at any zoom (and the natural-resolution bitmap is already
+   * in memory).
+   */
+  baseScale: number;
   onPagesLoaded: (floorId: string, pageCount: number) => void;
 };
 
@@ -44,6 +45,7 @@ export function AssetCanvas({
   floorId,
   asset,
   scale,
+  baseScale,
   onPagesLoaded,
 }: Props) {
   if (!asset.signedUrl) {
@@ -72,6 +74,7 @@ export function AssetCanvas({
           <PdfRenderer
             signedUrl={asset.signedUrl}
             scale={scale}
+            baseScale={baseScale}
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
             floorId={floorId}
           />

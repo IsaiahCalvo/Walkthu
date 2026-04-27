@@ -11,20 +11,10 @@ import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
-import { ViewerToolbar } from "./viewer-toolbar";
-import { ZoomControls } from "./zoom-controls";
+import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
+import { ZoomControls, type ZoomMode } from "./zoom-controls";
 import { AssetCanvas } from "./asset-canvas";
 import { usePanDrag } from "./use-pan-drag";
-
-type ToolId =
-  | "select"
-  | "place-node"
-  | "notes"
-  | "pen"
-  | "highlighter"
-  | "photo"
-  | "video";
-type ZoomMode = "custom" | "fit-page" | "fit-width";
 
 type Props = { initialData: WalkthroughDetails };
 
@@ -39,6 +29,17 @@ const WHEEL_ZOOM_SENSITIVITY = 0.001;
 // they render at their natural width/height, the outer transform scales
 // the whole layer uniformly.
 const PAGE_LAYOUT_SCALE = 1;
+
+// Plan 02-24 — initial PDF rasterization fidelity (factor relative to
+// natural page size). 2× matches the prior Plan 02-15 module constant.
+// The viewer ratchets this up on settle when the live display zoom
+// exceeds the current `committedBaseScale` (capped at MAX_SCALE).
+const INITIAL_BASE_SCALE = 2;
+// Plan 02-24 — debounce after the user stops zooming before we bump the
+// committed base scale and re-rasterize. 300 ms is longer than the
+// ~200 ms transform-settle used in earlier plans because rasterize is
+// more expensive than a transform write.
+const RASTERIZE_SETTLE_MS = 300;
 
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
@@ -111,7 +112,24 @@ export function WalkthroughViewer({ initialData }: Props) {
   // stale-closure drift. Updated in the SAME setState batch.
   const transformRef = useRef(transform);
 
-  const [zoomMode, setZoomMode] = useState<ZoomMode>("custom");
+  // Plan 02-24 — committed PDF rasterization fidelity. Drawboard pattern.
+  // Each PDF page rasterizes its bitmap at `naturalW × naturalH ×
+  // committedBaseScale` pixels; the inner wrapper in pdf-renderer.tsx
+  // applies `transform: scale(1 / committedBaseScale)` to bring the
+  // bitmap back to a natural-size CSS box. The OUTER zoom layer's
+  // transform: scale(s) then handles all user-visible zoom.
+  //
+  // We RATCHET UP only — once the bitmap is rasterized at high B, going
+  // back to low display zoom keeps the high-fidelity bitmap (CSS
+  // downscale is sharp by definition). Avoids re-rasterizing on every
+  // zoom-out for no UX win.
+  //
+  // Cap at MAX_SCALE to bound bitmap memory. At B=4 a US Letter page is
+  // 2448 × 3168 ≈ 31 MB per page (4 bytes/px). Acceptable for v1.
+  const [committedBaseScale, setCommittedBaseScale] =
+    useState<number>(INITIAL_BASE_SCALE);
+
+  const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-page");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
   );
@@ -252,6 +270,34 @@ export function WalkthroughViewer({ initialData }: Props) {
     });
   }, [transform]);
 
+  // Plan 02-24 — settle re-rasterize. After the user stops zooming for
+  // 300 ms, if the live display scale exceeds the committed base scale,
+  // bump the base scale to match. PdfRenderer's `<Page scale={baseScale}>`
+  // re-keys → react-pdf rasterizes the bitmap at the new resolution. The
+  // inner-wrapper `transform: scale(1 / baseScale)` keeps the visible
+  // CSS box identical, so layout never moves. Drawboard pattern.
+  //
+  // Cancels if the user zooms again within the window — only one
+  // rasterize per settle.
+  useEffect(() => {
+    if (transform.scale <= committedBaseScale) return;
+    const cap = MAX_SCALE;
+    const target = Math.min(transform.scale, cap);
+    if (target <= committedBaseScale) return;
+    const timer = setTimeout(() => {
+      if (process.env.NODE_ENV !== "production") {
+        console.log("[zoom:rasterize]", {
+          oldBase: committedBaseScale,
+          newBase: target,
+          scale: transform.scale,
+          ts: Date.now(),
+        });
+      }
+      setCommittedBaseScale(target);
+    }, RASTERIZE_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [transform.scale, committedBaseScale]);
+
   // Plan 02-23 — button zoom path (+, −, fit). Anchors at viewport
   // center — same UX as Plans 02-19/20/22. Cursor-anchor formula
   // applied to viewport center: doc point at viewport-center stays at
@@ -305,6 +351,10 @@ export function WalkthroughViewer({ initialData }: Props) {
   const onFitWidth = useCallback(() => {
     applyZoomButton(() => 1.5);
     setZoomMode("fit-width");
+  }, [applyZoomButton]);
+  const onFitHeight = useCallback(() => {
+    applyZoomButton(() => 1);
+    setZoomMode("fit-height");
   }, [applyZoomButton]);
 
   // Plan 02-23 — wheel zoom with cursor anchor on the virtual canvas.
@@ -414,7 +464,7 @@ export function WalkthroughViewer({ initialData }: Props) {
     });
   }, []);
 
-  usePanDrag(viewportRef, true, onPan);
+  usePanDrag(viewportRef, activeTool === "pan", onPan);
 
   return (
     <div
@@ -458,7 +508,9 @@ export function WalkthroughViewer({ initialData }: Props) {
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           <div
             ref={viewportRef}
-            className="absolute inset-0 cursor-grab overflow-hidden"
+            className={`absolute inset-0 overflow-hidden ${
+              activeTool === "pan" ? "cursor-grab" : "cursor-default"
+            }`}
           >
             {activeTool === "place-node" ? (
               <div
@@ -551,6 +603,7 @@ export function WalkthroughViewer({ initialData }: Props) {
                         floorId={floor.id}
                         asset={activeAsset}
                         scale={PAGE_LAYOUT_SCALE}
+                        baseScale={committedBaseScale}
                         onPagesLoaded={handlePagesLoaded}
                       />
                     );
@@ -572,6 +625,7 @@ export function WalkthroughViewer({ initialData }: Props) {
               onZoomOut={onZoomOut}
               onFitPage={onFitPage}
               onFitWidth={onFitWidth}
+              onFitHeight={onFitHeight}
             />
           )}
         </div>

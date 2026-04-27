@@ -13,17 +13,28 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 type Props = {
   signedUrl: string;
   /**
-   * Plan 02-19 — this is the COMMITTED scale, NOT the live display scale.
-   * pageWrapper width/height = `naturalW * scale` here drives layout. With
-   * the Plan 02-19 zoom-layer architecture in walkthrough-viewer.tsx, this
-   * scale only updates on settle (200 ms after the last wheel event) — the
-   * interactive display scale is applied as a CSS transform on the parent
-   * zoom layer and never reaches this prop. So this prop changes at most
-   * once per "zoom session" and the pageWrappers reflow exactly once per
-   * session. (The prop name stays `scale` to avoid a wide refactor across
-   * AssetCanvas / ImageRenderer / HeicRenderer.)
+   * Plan 02-23 — the layout scale. Post Plan 02-23 the OUTER zoom layer
+   * transform in walkthrough-viewer.tsx owns all user-visible scale, so
+   * AssetCanvas passes `PAGE_LAYOUT_SCALE = 1` here. This is the size of
+   * each page's CSS box BEFORE the outer transform applies.
    */
   scale: number;
+  /**
+   * Plan 02-24 — DYNAMIC base-scale (rasterization fidelity). Replaces
+   * the Plan 02-15 `BASE_SCALE = 2.0` module constant. Each PDF page
+   * rasterizes its bitmap at `naturalW × naturalH × baseScale` pixels;
+   * the inner wrapper applies `transform: scale(1 / baseScale)` to bring
+   * the bitmap back to a `naturalW × naturalH` CSS box (so layout never
+   * changes). The OUTER zoom layer in walkthrough-viewer.tsx then scales
+   * everything by `s` for user-visible zoom.
+   *
+   * Bumping baseScale on settle (when display scale `s > committedBase`)
+   * gives Drawboard-style high-fidelity zoom: the bitmap resolution
+   * tracks the display zoom but the layout never moves. react-pdf re-keys
+   * its canvas when `<Page scale>` changes (per Plan 02-15 comments), so
+   * the next render rasterizes at the new resolution. Once per settle.
+   */
+  baseScale: number;
   onPagesLoaded: (pageCount: number) => void;
   // Plan 02-16 FIX 2 — threaded down so each pageWrapper carries
   // `data-page-key="${floorId}:${pageIndex}"` matching the FloorRail key
@@ -31,21 +42,6 @@ type Props = {
   // page-aware features (active-page indicator, jump-to-page) still query it.
   floorId: string;
 };
-
-// Plan 02-15 — Adobe / Drawboard "render once at base scale, CSS-transform for
-// user zoom" architecture. BASE_SCALE is a MODULE CONSTANT (NOT useState/prop)
-// because react-pdf re-keys its internal `<Canvas>` whenever `<Page scale>`
-// changes (`node_modules/react-pdf/dist/Page.js:189-200` — pageKey =
-// `${pageIndex}@${scale}/${rotate}`). By keeping BASE_SCALE constant we
-// guarantee the inner canvas rasterizes ONCE per page (on initial mount) and
-// never again — all user zoom is handled by CSS transform on a wrapper, which
-// the browser compositor renders at GPU speed.
-//
-// 2.0 = render the bitmap at 2× the natural page size. At userScale=1 we
-// CSS-downscale 2× (crisper on HiDPI than 02-14). At userScale=2 we're 1:1.
-// At userScale=4 (MAX_SCALE) we CSS-upscale 2×, mildly blurry — acceptable per
-// CONTEXT.md "demo without embarrassment" bar. NO rerasterize at any scale.
-const BASE_SCALE = 2.0;
 
 // Plan 02-12 FIX 3 — sane default for the page-loading shimmer. US Letter
 // portrait at scale=1 is 612 × 792 px in pdf.js units. The real bitmap
@@ -73,6 +69,7 @@ function PageShimmer({
 export function PdfRenderer({
   signedUrl,
   scale,
+  baseScale,
   onPagesLoaded,
   floorId,
 }: Props) {
@@ -123,6 +120,7 @@ export function PdfRenderer({
                 key={i}
                 pageIndex={i}
                 userScale={scale}
+                baseScale={baseScale}
                 floorId={floorId}
               />
             ))
@@ -132,46 +130,53 @@ export function PdfRenderer({
   );
 }
 
-// Plan 02-15 — Render <Page> ONCE at BASE_SCALE (no rerasterize on user zoom);
-// CSS-transform a per-page wrapper for all user-visible zoom.
+// Plan 02-15 / 02-24 — Render <Page> at `baseScale` (Drawboard pattern);
+// CSS-transform a per-page wrapper to bring the bitmap back to a natural-
+// size CSS box. The OUTER zoom layer in walkthrough-viewer.tsx then scales
+// everything by the user-visible scale `s`.
 //
 // DOM shape:
 //   <outer style="width: layoutW, height: layoutH, position: relative,
-//                  overflow: hidden">                       (parent scroll measures this)
+//                  overflow: hidden">                       (page CSS box)
 //     <inner style="width: renderW, height: renderH,
 //                    transform: scale(ratio),
 //                    transform-origin: top left,
 //                    position: absolute, top: 0, left: 0">
-//       <Page scale={BASE_SCALE} ... />                     (rasterizes once on mount)
+//       <Page scale={baseScale} ... />                      (rasterizes at baseScale)
 //     </inner>
 //   </outer>
 //
 // where:
-//   layoutW = naturalW * userScale     (visible size; drives parent scroll)
+//   layoutW = naturalW * userScale     (page CSS box; userScale = 1 post 02-23)
 //   layoutH = naturalH * userScale
-//   renderW = naturalW * BASE_SCALE    (bitmap size; <Page> renders this)
-//   renderH = naturalH * BASE_SCALE
-//   ratio   = userScale / BASE_SCALE   (CSS transform factor)
+//   renderW = naturalW * baseScale     (bitmap size; <Page> renders this)
+//   renderH = naturalH * baseScale
+//   ratio   = userScale / baseScale    (CSS transform factor)
 //
-// At every userScale change the outer's width/height grow/shrink and the
-// inner's `transform` updates — the browser compositor scales the bitmap on
-// the GPU. <Page scale={BASE_SCALE}> is referentially unchanged so react-pdf
-// does NOT remount its canvas. Zero rerasterize, zero flicker.
+// Plan 02-24 — `baseScale` is now DYNAMIC (was constant 2.0 in Plan 02-15).
+// On settle (300 ms idle after the user stops zooming), walkthrough-viewer.tsx
+// ratchets `baseScale` up to match the live display zoom. react-pdf re-keys
+// its canvas when `<Page scale>` changes (per Plan 02-15 comments), so the
+// next render rasterizes the bitmap at the new resolution. The inner-wrapper
+// `ratio = 1 / baseScale` (since userScale = 1) CSS-shrinks the higher-res
+// bitmap back to the natural CSS box — visible layout is identical, the
+// user just sees a sharper bitmap. Drawboard does the same thing.
 //
 // naturalW / naturalH come from <Page onLoadSuccess>: PageCallback exposes
 // `originalWidth` / `originalHeight` (the scale=1 size) directly — see
 // node_modules/react-pdf/dist/shared/types.d.ts:54-58.
 //
 // Until naturalSize is captured, render the existing PageShimmer at the
-// SHIMMER_* defaults * userScale so the column doesn't collapse and the
-// parent scroll geometry stays sensible.
+// SHIMMER_* defaults * userScale so the column doesn't collapse.
 function BaseScalePage({
   pageIndex,
   userScale,
+  baseScale,
   floorId,
 }: {
   pageIndex: number;
   userScale: number;
+  baseScale: number;
   floorId: string;
 }) {
   const [naturalSize, setNaturalSize] = useState<{
@@ -190,9 +195,9 @@ function BaseScalePage({
   // naturalSize lands the inner re-sizes to the real bitmap.
   const innerNaturalW = naturalSize?.width ?? SHIMMER_WIDTH_PX;
   const innerNaturalH = naturalSize?.height ?? SHIMMER_HEIGHT_PX;
-  const renderWidth = innerNaturalW * BASE_SCALE;
-  const renderHeight = innerNaturalH * BASE_SCALE;
-  const ratio = userScale / BASE_SCALE;
+  const renderWidth = innerNaturalW * baseScale;
+  const renderHeight = innerNaturalH * baseScale;
+  const ratio = userScale / baseScale;
 
   return (
     <div
@@ -240,7 +245,7 @@ function BaseScalePage({
       >
         <Page
           pageNumber={pageIndex + 1}
-          scale={BASE_SCALE}
+          scale={baseScale}
           renderTextLayer={false}
           renderAnnotationLayer={false}
           loading={
