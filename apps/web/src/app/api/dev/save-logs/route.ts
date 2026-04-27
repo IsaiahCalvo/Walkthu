@@ -51,6 +51,48 @@ function timestampSlug(): string {
     .replace(/Z$/, "");
 }
 
+// Plan 02-11 FIX 2 — per-press subfolder retention.
+//
+// Each Ctrl+Shift+L press writes a new <repoRoot>/Logs/<timestamp>/ folder.
+// Without bounds, that grows forever. We keep the 20 newest per-press folders
+// and recursively delete the rest. Pruning is best-effort: any failure is
+// logged and swallowed so the route still returns ok:true to the client.
+//
+// SAFETY:
+// - Only DIRECTORIES whose name matches the per-press timestamp regex are
+//   considered. dev-server.log (a file) and pre-Plan-02-09 orphan top-level
+//   files (e.g. 2026-04-27T15-47-46-169-console.json) are ignored — those
+//   are skipped both by .isDirectory() and by the suffix-strict regex.
+// - Sort lexicographic-descending; ISO-8601 timestamps sort correctly under
+//   plain string comparison so this matches "newest first" by wall-clock.
+const PER_PRESS_DIR_RE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(-\d{3})?$/;
+const KEEP_NEWEST = 20;
+
+async function prunePerPressFolders(logsRoot: string): Promise<number> {
+  const entries = await fs.readdir(logsRoot, { withFileTypes: true });
+  const candidates = entries
+    .filter((e) => e.isDirectory() && PER_PRESS_DIR_RE.test(e.name))
+    .map((e) => e.name)
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0)); // newest first
+  const toDelete = candidates.slice(KEEP_NEWEST);
+  let pruned = 0;
+  for (const name of toDelete) {
+    try {
+      await fs.rm(path.join(logsRoot, name), {
+        recursive: true,
+        force: true,
+      });
+      pruned++;
+    } catch (err) {
+      console.warn(
+        `[save-logs] failed to prune ${name}:`,
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+  return pruned;
+}
+
 export async function POST(req: NextRequest): Promise<Response> {
   if (process.env.NODE_ENV === "production") {
     return new Response("disabled in production", { status: 403 });
@@ -121,10 +163,23 @@ export async function POST(req: NextRequest): Promise<Response> {
       "utf8",
     );
 
+    // Plan 02-11 FIX 2 — prune oldest per-press folders, keep KEEP_NEWEST.
+    // Wrapped in try/catch so route still returns ok:true if cleanup fails.
+    let pruned = 0;
+    try {
+      pruned = await prunePerPressFolders(logsRoot);
+    } catch (err) {
+      console.warn(
+        "[save-logs] prune step failed:",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+
     return Response.json({
       ok: true,
       dir: slug,
       files: [consoleFile, networkFile, terminalFile, metaFile],
+      pruned,
     });
   } catch (err) {
     return Response.json(
