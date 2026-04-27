@@ -23,6 +23,25 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 // any page that hasn't been bumped yet is `INITIAL_BASE_SCALE`.
 const INITIAL_BASE_SCALE = 2;
 
+// Plan 02-27 — PDF.js native scale=1 is 72 DPI (PDF coordinate space);
+// screens are 96+ DPI. Without this factor our "100%" renders at ~75%
+// of physical print size, while Drawboard / Adobe / Foxit normalize to
+// screen DPI. We inflate the CSS natural box AND multiply the
+// rasterization scale so the user-visible 1.0 corresponds to a
+// 96-DPI render — matches the Drawboard / Adobe "100%" baseline.
+//
+// Applied in two places below:
+//   1. `<Page onLoadSuccess>` — multiply `originalWidth/Height` by
+//      this factor before storing as `naturalSize`. All viewer-side
+//      math (pan bounds, cursor anchor, fit-page, settle) consumes
+//      this CSS-pixel size and therefore adapts automatically.
+//   2. `<Page scale={...}>` — multiply by this factor so the
+//      rasterized bitmap matches the inflated CSS box. The
+//      compensation `scale(ratio)` transform is unchanged because
+//      both the inner bitmap dims and the outer CSS box grew by the
+//      same factor.
+const PDF_DPI_FACTOR = 96 / 72;
+
 export type PdfRendererHandle = {
   /**
    * Plan 02-26 — fired by walkthrough-viewer.tsx after the user stops
@@ -401,7 +420,16 @@ function BaseScalePage({
       >
         <Page
           pageNumber={pageIndex + 1}
-          scale={baseScale}
+          // Plan 02-27 — multiply baseScale by PDF_DPI_FACTOR so the
+          // rasterized bitmap matches the inflated CSS box (which we
+          // size from `naturalW = originalW * PDF_DPI_FACTOR` below
+          // in the onLoadSuccess handler). Bitmap dims become
+          // `originalW * baseScale * PDF_DPI_FACTOR`; inner CSS box
+          // is `originalW * baseScale * PDF_DPI_FACTOR`. The
+          // compensation transform `scale(ratio)` where
+          // `ratio = userScale / baseScale` is unchanged — both
+          // sides grew by the same factor.
+          scale={baseScale * PDF_DPI_FACTOR}
           renderTextLayer={false}
           renderAnnotationLayer={false}
           // Plan 02-25 — cap DPR so very-high-DPI displays don't push
@@ -426,11 +454,29 @@ function BaseScalePage({
               height={renderHeight}
             />
           }
-          onLoadSuccess={(p) =>
+          onLoadSuccess={(p) => {
+            // Plan 02-27 — telemetry: confirm the DPI calibration is
+            // applied. Logs once on the first page mount; subsequent
+            // pages skip the log because `naturalSize` already lives.
+            if (
+              process.env.NODE_ENV !== "production" &&
+              naturalSize === null
+            ) {
+              console.log("[zoom:dpi]", { PDF_DPI_FACTOR });
+            }
             setNaturalSize((prev) =>
-              prev ?? { width: p.originalWidth, height: p.originalHeight },
-            )
-          }
+              prev ?? {
+                // Plan 02-27 — inflate 72-DPI logical dims to 96-DPI
+                // CSS pixels. All viewer-side math (pan bounds,
+                // cursor anchor, fit-page, settle re-rasterize)
+                // consumes these CSS-pixel sizes and adapts
+                // automatically. See PDF_DPI_FACTOR doc-comment for
+                // background.
+                width: p.originalWidth * PDF_DPI_FACTOR,
+                height: p.originalHeight * PDF_DPI_FACTOR,
+              },
+            );
+          }}
         />
       </div>
     </div>
