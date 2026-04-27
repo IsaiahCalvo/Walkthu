@@ -47,14 +47,18 @@ export function HomeTabContent({
     }
   }
 
-  async function handleUpload() {
-    if (!selected) return;
+  // Plan 02-06 FIX 1: handleUpload now takes the file directly. Dropzone calls
+  // this on file pick — no separate "Open walkthrough" button click. The Retry
+  // path in UploadBanner still works because we keep `selected` set across the
+  // error → retry transition.
+  async function handleUpload(file: File) {
+    setSelected(file);
     setPhase("in-flight");
     setPercent(0);
     setErrorMessage(null);
 
     const result = await uploadAndCreateWalkthrough({
-      file: selected,
+      file,
       onProgress: (p) => setPercent(p.percent),
     });
 
@@ -70,7 +74,7 @@ export function HomeTabContent({
     setTimeout(() => {
       openWalkthroughTab(
         result.walkthroughId,
-        deriveWalkthroughName({ fileName: selected.name }),
+        deriveWalkthroughName({ fileName: file.name }),
       );
       setPhase("idle");
       setSelected(null);
@@ -139,7 +143,11 @@ export function HomeTabContent({
           <div className="mt-4">
             <Dropzone
               variant="home"
-              onFilePicked={(f) => setSelected(f)}
+              onFilePicked={(f) => {
+                startTransition(() => {
+                  void handleUpload(f);
+                });
+              }}
               disabled={phase === "in-flight" || phase === "opening"}
             />
           </div>
@@ -152,23 +160,12 @@ export function HomeTabContent({
                 setPhase("idle");
                 if (selected) {
                   startTransition(() => {
-                    void handleUpload();
+                    void handleUpload(selected);
                   });
                 }
               }}
             />
           ) : null}
-
-          <button
-            type="button"
-            disabled={
-              !selected || phase === "in-flight" || phase === "opening"
-            }
-            onClick={() => void handleUpload()}
-            className="mt-4 w-full rounded-md bg-[var(--accent)] px-4 py-2 text-[15px] font-semibold text-white disabled:opacity-50"
-          >
-            Open walkthrough
-          </button>
 
           <hr className="my-5 border-[var(--border-1)]" />
 
