@@ -175,9 +175,13 @@ Replace the form-style walkthrough detail page with a real full-screen viewer (t
 - `apps/web/src/utils/supabase/middleware.ts`, `apps/web/src/proxy.ts` — Next 16 session-refresh path. Off-limits (carried forward from Phase 1).
 - `apps/mobile/**` — Mobile is unchanged this phase. Phase 4 owns the mobile canvas rebuild and explicitly confirms NO tabs on mobile.
 - `packages/shared/src/coords.ts`, `packages/shared/src/outbox.ts`, `packages/shared/src/__snapshots__/coords.test.ts.snap` — Locked Phase 1 contracts. Phase 2 consumes; do not modify or regenerate.
-- `supabase/migrations/` — No DB schema changes in Phase 2. The `version` column backfill + `(50,50)` zero-out is CONC-04 in Phase 6. Brownfield orphan cleanup is deferred (see Deferred).
+- ~~`supabase/migrations/`~~ — *Waived for FMT-02 — see Plan 02-01.* No OTHER schema changes in Phase 2 beyond `20260426000000_extend_floor_assets_format_heic.sql`. The `version` column backfill + `(50,50)` zero-out is CONC-04 in Phase 6. Brownfield orphan cleanup is deferred (see Deferred).
 - `apps/mobile/src/features/capture/CaptureScreen.tsx` — Phase 4. Phase 2 does not touch mobile capture even though this milestone "feels" like it should.
 - `.planning/phases/01-foundations-spikes/**` — Phase 1 closeout artifacts (RECONCILIATION.md, summaries, spike-results). Read-only inputs to Phase 2.
+
+## Waivers
+
+- **2026-04-25 — HEIC migration waiver (FMT-02).** User approved a one-file, two-line schema change in Phase 2 that extends `floor_assets.format` CHECK constraint to include `'heic'`. File: `supabase/migrations/20260426000000_extend_floor_assets_format_heic.sql`. Scope: this migration only — no other schema changes are authorized in Phase 2. Recorded by Plan 02-01.
 
 ---
 
