@@ -1,7 +1,12 @@
 "use client";
 
-import { flushSync } from "react-dom";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
@@ -25,7 +30,15 @@ type Props = { initialData: WalkthroughDetails };
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
-const SETTLE_DELAY_MS = 200;
+const WHEEL_ZOOM_SENSITIVITY = 0.001;
+
+// Plan 02-23 — fixed scale passed to the AssetCanvas / PdfRenderer chain.
+// The OUTER zoom layer transform is the single source of truth for user-
+// visible scale; the inner per-page Plan 02-15 BASE_SCALE rasterize stays
+// at the natural rendered size. So pageWrappers receive `scale = 1` —
+// they render at their natural width/height, the outer transform scales
+// the whole layer uniformly.
+const PAGE_LAYOUT_SCALE = 1;
 
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
@@ -54,77 +67,49 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
 
-  // Plan 02-19 — Drawboard-grade smooth zoom via transform-only interactive
-  // zoom + layout-on-settle. Two scales:
+  // Plan 02-23 — virtual canvas. The viewer is a fixed-overflow viewport
+  // (no native scroll, no scrollbars) that hosts a single zoom layer. All
+  // pan AND zoom are encoded as one CSS transform on that layer:
+  //   transform: translate(tx, ty) scale(scale)
   //
-  //   - committedScale → drives layout dimensions. Each pageWrapper's
-  //     `width = naturalW * committedScale` (pdf-renderer.tsx). Updates ONCE
-  //     per "zoom session" (200 ms after the last wheel event), inside the
-  //     settle effect below. This is the scale the AssetCanvas / PdfRenderer /
-  //     ImageRenderer / HeicRenderer chain sees.
-  //   - displayScale → the live user-visible scale. Updates per rAF on wheel
-  //     events. The visible difference (vs committedScale) is applied as ONE
-  //     CSS transform on the zoom layer below.
+  // State is just `{ tx, ty, scale }`. There is no committedScale /
+  // displayScale split, no scroll geometry to clamp against, no settle /
+  // commit / re-rasterize cycle. Wheel zoom updates all three atomically
+  // via the cursor-anchor formula. Pan-drag updates tx/ty by the mouse
+  // delta. Plan 02-19's transform-only zoom remains; what changes is
+  // that the OUTER container is now non-scrolling, so there is no
+  // browser-clamp pathology for the cursor-anchor newTx to bump into.
   //
-  // The zoom layer (zoomLayerRef) wraps the entire floors column. Its style
-  // is `transform: translate(tx, ty) scale(displayScale / committedScale)`.
-  // GPU composites it — no layout, no paint, no scroll write during a wheel
-  // spin. When the user idles 200 ms, the settle effect commits: bumps
-  // committedScale up to displayScale, resets translate to (0,0), and
-  // adjusts el.scrollLeft/Top so the visual frame is unchanged.
+  // Why this fixes the user's reported settle jump completely: the jump
+  // was the gap between (predicted reachable post-commit scrollLeft) and
+  // (actual browser-clamped post-commit scrollLeft). Plans 02-21 / 02-22
+  // tried to make the prediction tighter; the user reported the jump
+  // persisted. Here there is no scroll, no clamp, no commit — the
+  // transform IS the source of truth and can take any value. The doc
+  // point under the cursor stays mathematically pinned through the
+  // entire zoom trajectory.
   //
-  // Why this fixes the choppiness Plan 02-18 (rAF coalesce + exponential
-  // delta) couldn't fully solve: rAF coalesces wheel EVENTS, but each commit
-  // still did a synchronous layout reflow because every pageWrapper's
-  // width/height was `naturalW * userScale` (pdf-renderer.tsx:208-212). The
-  // browser re-laid-out every page, recomputed the column height, and
-  // re-anchored scrollLeft/Top — at most ~60 Hz. With the zoom layer, the
-  // page widths/heights DON'T change during interaction; only ONE transform
-  // changes. GPU composite, no layout. Same architecture as Drawboard PDF /
-  // Adobe Acrobat / Figma / Miro.
+  // Origin chain for wheel:
+  //   - Plan 02-10: `{ passive: false }` listener inside useEffect for
+  //     SSR safety.
+  //   - Plan 02-18: rAF coalesce + exponential delta.
+  //   - Plan 02-19: setTranslate + setScale per cursor-anchor formula.
+  //   - Plan 02-23 (this plan): collapse committedScale/displayScale
+  //     into one `scale`; eliminate native scroll entirely.
   //
-  // Removed in Plan 02-19:
-  //   - useDeferredValue(scale) (Plan 02-13) — replaced by committedScale.
-  //     The "re-rasterize back-pressure" intent is now handled by the settle
-  //     effect: react-pdf only sees committedScale, which only updates after
-  //     the user stops spinning.
-  //   - pendingAnchorRef + useLayoutEffect([scale]) anchor restore (Plan
-  //     02-12 / 02-13 / 02-16 / 02-17) — replaced by direct math inside the
-  //     wheel handler (transform translate) and the settle effect (final
-  //     scrollLeft/Top write). No anchor needs to survive across React
-  //     commits because the wheel handler synchronously updates the
-  //     transform state.
-  const [committedScale, setCommittedScale] = useState(1);
-  const [displayScale, setDisplayScale] = useState(1);
-  const [translate, setTranslate] = useState({ x: 0, y: 0 });
+  // Origin chain for pan:
+  //   - Plan 02-10: usePanDrag mutated el.scrollLeft / scrollTop.
+  //   - Plan 02-23: usePanDrag now drives a `(dx, dy)` callback the
+  //     consumer applies to its transform-translate state.
+  const [transform, setTransform] = useState<{
+    tx: number;
+    ty: number;
+    scale: number;
+  }>({ tx: 0, ty: 0, scale: 1 });
 
-  // Refs mirror the latest committedScale / translate so the rAF wheel
-  // callback can read fresh values without stale-closure drift. We update
-  // them in the SAME setState batch that mutates the visible state.
-  const committedScaleRef = useRef(1);
-  const translateRef = useRef({ x: 0, y: 0 });
-
-  // Track the last wheel cursor position so the settle effect can use the
-  // SAME anchor point when computing the post-commit scroll restore.
-  const lastAnchorRef = useRef<{ cx: number; cy: number } | null>(null);
-
-  // Plan 02-21 — session-stable scroll anchor for the tx/ty clamp. Captured
-  // on the FIRST wheel of a zoom session (when the ref is null), reset to
-  // null in the settle effect AFTER the post-commit scroll write. This is
-  // the `sx0 / sy0` basis for the clamp formula AND the settle scroll write
-  // — same value drives both so the canonical commit invariant
-  // `el.scrollLeft = sx0 - tx` lands without browser clamping.
-  const sessionScrollAnchorRef = useRef<{ sx0: number; sy0: number } | null>(
-    null,
-  );
-
-  // Plan 02-22 — track which anchor mode the rAF apply chose for the most
-  // recent tick. When the cursor-anchored newTx would land outside the
-  // predicted reachable scroll range, we fall back to viewport-center
-  // anchor for that tick. The settle effect reads this so its
-  // `[zoom:settle:end]` log can attribute any residual clipping to the
-  // anchor mode that produced it.
-  const lastAnchorModeRef = useRef<"cursor" | "center">("cursor");
+  // Mirror for the rAF wheel handler so it reads fresh state without
+  // stale-closure drift. Updated in the SAME setState batch.
+  const transformRef = useRef(transform);
 
   const [zoomMode, setZoomMode] = useState<ZoomMode>("custom");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
@@ -143,15 +128,20 @@ export function WalkthroughViewer({ initialData }: Props) {
   const emptyStateFormRef = useRef<HTMLFormElement>(null);
   const emptyStateFileRef = useRef<HTMLInputElement>(null);
 
-  // Plan 02-10 FIX 2 + Plan 02-11 FIX 1: split canvas into outer (chrome
-  // overlays) + inner (scroll). canvasScrollRef points at the INNER scroll
-  // layer so pan-drag and ctrl+wheel latch onto the right element.
-  const canvasScrollRef = useRef<HTMLDivElement | null>(null);
-
-  // Plan 02-19 — zoom layer wraps the floors column inside the scroll
-  // container. Its inline transform style is the GPU-composited layer that
-  // changes per wheel rAF; everything inside it is layout-stable.
+  // Plan 02-23 — viewport (fixed overflow, no scroll) and zoom layer
+  // (single transform target). Pan-drag attaches to the viewport;
+  // wheel-zoom attaches to the viewport.
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomLayerRef = useRef<HTMLDivElement | null>(null);
+
+  // Initial-centering bookkeeping. Centers the zoom layer horizontally
+  // inside the viewport once the layer measures non-zero width (e.g.,
+  // after the first PDF page mounts). Tracks via ResizeObserver so a
+  // layer width change (e.g., second floor lands and is wider) re-runs
+  // centering. Once the user manipulates the transform (pan, wheel,
+  // button), centering becomes "sticky" — we set a flag so we don't
+  // fight user input.
+  const userMovedRef = useRef(false);
 
   const formatLabel = deriveFormatLabel(initialData);
   const floorCount = initialData.floors.length;
@@ -179,123 +169,155 @@ export function WalkthroughViewer({ initialData }: Props) {
     [],
   );
 
+  // Plan 02-23 — jumping to a page no longer scrolls a native container.
+  // Instead, compute the page's offset within the zoom layer and set the
+  // transform's `(tx, ty)` to position that offset at the viewport's
+  // top-left (with a small top inset). User can then pan/zoom from
+  // there. Falls back to a no-op if the target node isn't mounted.
   const handleJump = useCallback((floorId: string, pageIndex: number) => {
-    const target = document.getElementById(`pdf-page-${pageIndex}`);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      // Image floor — find the asset-canvas element by data-floor-id.
-      const node = document.querySelector(
+    const layer = zoomLayerRef.current;
+    const viewport = viewportRef.current;
+    if (!layer || !viewport) return;
+
+    const target =
+      document.getElementById(`pdf-page-${pageIndex}`) ??
+      (document.querySelector(
         `[data-testid="asset-canvas"][data-floor-id="${floorId}"]`,
-      );
-      (node as HTMLElement | null)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      ) as HTMLElement | null);
+    if (!target) return;
+
+    // Offset of target within the zoom layer's coordinate space (pre-
+    // transform). Walk offsetParent chain up to the layer.
+    let offsetTop = 0;
+    let offsetLeft = 0;
+    let node: HTMLElement | null = target;
+    while (node && node !== layer) {
+      offsetTop += node.offsetTop;
+      offsetLeft += node.offsetLeft;
+      node = node.offsetParent as HTMLElement | null;
     }
+
+    setTransform((prev) => {
+      // Place the target at viewport's top-left with a small inset.
+      // viewport coord = offsetX * scale + tx ⇒ tx = inset - offsetX * scale.
+      const TOP_INSET = 24;
+      const LEFT_INSET = 0; // horizontal centering preserved by below.
+      const newTx =
+        viewport.clientWidth / 2 - (offsetLeft + target.offsetWidth / 2) * prev.scale;
+      const newTy = TOP_INSET - offsetTop * prev.scale;
+      const next = { tx: newTx + LEFT_INSET, ty: newTy, scale: prev.scale };
+      transformRef.current = next;
+      userMovedRef.current = true;
+      return next;
+    });
   }, []);
 
-  // Plan 02-19 — button zoom path (+, −, fit). Buttons aren't a perf
-  // bottleneck, so we commit immediately: set both committedScale and
-  // displayScale to the new value, reset translate, and adjust scroll so
-  // the viewport center stays anchored to the same doc point.
-  //
-  // Using flushSync forces a synchronous commit of the layout reflow before
-  // we write scrollLeft/Top — otherwise the new pageWrapper widths/heights
-  // wouldn't be in the DOM yet when we read scrollWidth/Height for the
-  // restore math.
-  //
-  // Plan 02-20 — fixed scroll-restore math. Buttons enter from a settled
-  // state (oldDisplay === oldCommitted, oldTranslate === (0, 0)). For doc
-  // point at natural-pixel coord qx, pre-commit content-coord = qx *
-  // oldCommitted, so qx = (sx0 + anchorX) / oldCommitted. Post-commit
-  // content-coord = qx * newScale. Solve for sx1 to keep cursor anchor:
-  //   sx1 = qx * newScale - anchorX
-  //       = (sx0 + anchorX) * newScale / oldCommitted - anchorX.
-  // Old code used (sx0 + anchorX) * newScale - anchorX which only worked
-  // when oldCommitted === 1 (fresh page); subsequent button zooms drifted.
-  const applyZoom = useCallback(
+  // Plan 02-23 — center the zoom layer horizontally inside the viewport
+  // on first mount AND whenever the layer's natural size changes
+  // (e.g., a PDF finishes loading and the layer width grows). Stops
+  // re-centering once the user moves the transform.
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const layer = zoomLayerRef.current;
+    if (!viewport || !layer) return;
+
+    const recenter = () => {
+      if (userMovedRef.current) return;
+      const layerW = layer.offsetWidth;
+      const viewportW = viewport.clientWidth;
+      if (layerW === 0 || viewportW === 0) return;
+      const tx = Math.max(0, (viewportW - layerW) / 2);
+      const ty = 24; // top inset
+      const next = { tx, ty, scale: 1 };
+      transformRef.current = next;
+      setTransform(next);
+    };
+    recenter();
+
+    // ResizeObserver fires when the layer's bounding box changes (PDF
+    // pages mount and land their natural size, image loads, etc.).
+    const ro = new ResizeObserver(recenter);
+    ro.observe(layer);
+    return () => ro.disconnect();
+  }, []);
+
+  // Plan 02-23 — telemetry: log every transform state change in dev so
+  // we can audit pan/zoom behavior without instrumenting each call site.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    console.log("[zoom:state]", {
+      tx: transform.tx,
+      ty: transform.ty,
+      scale: transform.scale,
+    });
+  }, [transform]);
+
+  // Plan 02-23 — button zoom path (+, −, fit). Anchors at viewport
+  // center — same UX as Plans 02-19/20/22. Cursor-anchor formula
+  // applied to viewport center: doc point at viewport-center stays at
+  // viewport-center across the scale change.
+  const applyZoomButton = useCallback(
     (computeNext: (oldScale: number) => number) => {
-      const el = canvasScrollRef.current;
-      if (!el) return;
-      const scrollRect = el.getBoundingClientRect();
-      // Anchor at viewport center for buttons.
-      const anchorX = scrollRect.width / 2;
-      const anchorY = scrollRect.height / 2;
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      const cw = viewport.clientWidth;
+      const ch = viewport.clientHeight;
+      const cx = cw / 2;
+      const cy = ch / 2;
 
-      const oldDisplay = displayScale;
-      const oldCommitted = committedScaleRef.current;
-      const newScale = clamp(
-        computeNext(oldDisplay),
-        MIN_SCALE,
-        MAX_SCALE,
-      );
-      if (newScale === oldDisplay && newScale === oldCommitted) return;
-
-      // Capture pre-commit scroll BEFORE flushSync — flushSync triggers a
-      // reflow that may shift scroll geometry under us.
-      const sx0 = el.scrollLeft;
-      const sy0 = el.scrollTop;
-
-      flushSync(() => {
-        committedScaleRef.current = newScale;
-        translateRef.current = { x: 0, y: 0 };
-        setCommittedScale(newScale);
-        setDisplayScale(newScale);
-        setTranslate({ x: 0, y: 0 });
+      setTransform((prev) => {
+        const newScale = clamp(
+          computeNext(prev.scale),
+          MIN_SCALE,
+          MAX_SCALE,
+        );
+        if (newScale === prev.scale) return prev;
+        // Cursor-anchor at viewport center. Doc-coord under center =
+        // (cx - tx) / scale; new tx places that doc-coord back under
+        // center at newScale: newTx = cx - docX * newScale.
+        const docX = (cx - prev.tx) / prev.scale;
+        const docY = (cy - prev.ty) / prev.scale;
+        const next = {
+          tx: cx - docX * newScale,
+          ty: cy - docY * newScale,
+          scale: newScale,
+        };
+        transformRef.current = next;
+        userMovedRef.current = true;
+        return next;
       });
-
-      // After commit, transform is identity and pageWrappers are sized at
-      // newScale. Anchor the doc-coord under the viewport center.
-      el.scrollLeft = (sx0 + anchorX) * newScale / oldCommitted - anchorX;
-      el.scrollTop = (sy0 + anchorY) * newScale / oldCommitted - anchorY;
     },
-    [displayScale],
+    [],
   );
 
   const onZoomIn = useCallback(() => {
-    applyZoom((s) => s * 1.1);
+    applyZoomButton((s) => s * 1.1);
     setZoomMode("custom");
-  }, [applyZoom]);
+  }, [applyZoomButton]);
   const onZoomOut = useCallback(() => {
-    applyZoom((s) => s * 0.9);
+    applyZoomButton((s) => s * 0.9);
     setZoomMode("custom");
-  }, [applyZoom]);
+  }, [applyZoomButton]);
   const onFitPage = useCallback(() => {
-    applyZoom(() => 1);
+    applyZoomButton(() => 1);
     setZoomMode("fit-page");
-  }, [applyZoom]);
+  }, [applyZoomButton]);
   const onFitWidth = useCallback(() => {
-    applyZoom(() => 1.5);
+    applyZoomButton(() => 1.5);
     setZoomMode("fit-width");
-  }, [applyZoom]);
+  }, [applyZoomButton]);
 
-  // Plan 02-19 — wheel zoom: rAF-coalesced (Plan 02-18 origin), exponential
-  // delta (Plan 02-18), but the per-frame work is now ONE transform update
-  // instead of a setState that drives layout reflow.
-  //
-  // Origin chain:
-  //   - Plan 02-10 — listener registered inside useEffect for SSR safety;
-  //     `{ passive: false }` so preventDefault works (Chromium silently
-  //     no-ops it on passive listeners).
-  //   - Plan 02-16 — cursor-anchor coords passed through; here they feed
-  //     the transform translate math directly.
-  //   - Plan 02-18 — rAF coalesce + exponential factor.
-  //   - Plan 02-19 (this plan) — replace setScale with setDisplayScale +
-  //     setTranslate per the cursor-anchor formula. No layout, no scroll
-  //     write during interaction.
-  const WHEEL_ZOOM_SENSITIVITY = 0.001;
-
+  // Plan 02-23 — wheel zoom with cursor anchor on the virtual canvas.
+  // No clamp, no prediction, no settle. The doc point under the cursor
+  // stays pinned through the scale change.
   useEffect(() => {
-    const el = canvasScrollRef.current;
+    const el = viewportRef.current;
     if (!el) return;
 
     let pendingDeltaY = 0;
     let pendingClientX = 0;
     let pendingClientY = 0;
     let rafId: number | null = null;
-    // Plan 02-20 — sample 1-in-N for [zoom:apply] log so a fast spin doesn't
-    // flood DevLogger's console buffer (CONSOLE_BUF_MAX = 500 in dev-logger).
     let applyLogCounter = 0;
 
     const applyPending = () => {
@@ -307,148 +329,50 @@ export function WalkthroughViewer({ initialData }: Props) {
       const cx = pendingClientX;
       const cy = pendingClientY;
 
-      const scrollEl = canvasScrollRef.current;
-      if (!scrollEl) return;
-      const scrollRect = scrollEl.getBoundingClientRect();
-      const oldTranslate = translateRef.current;
-      const oldCommitted = committedScaleRef.current;
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      const rect = viewport.getBoundingClientRect();
+      // Cursor in viewport-local pixel coords (origin = viewport top-
+      // left, scale = 1, NOT post-transform — that's the whole point;
+      // there's no scroll to add in).
+      const localX = cx - rect.left;
+      const localY = cy - rect.top;
 
-      // Stash the latest cursor anchor for the settle effect.
-      lastAnchorRef.current = { cx, cy };
-
-      setDisplayScale((oldDisplay) => {
-        const newDisplay = clamp(
-          oldDisplay * factor,
+      setTransform((prev) => {
+        const newScale = clamp(
+          prev.scale * factor,
           MIN_SCALE,
           MAX_SCALE,
         );
-        if (newDisplay === oldDisplay) return oldDisplay;
+        if (newScale === prev.scale) return prev;
+        // Doc-coord under the cursor BEFORE zoom (in pre-transform
+        // pixel coords): docX = (localX - tx) / scale.
+        const docX = (localX - prev.tx) / prev.scale;
+        const docY = (localY - prev.ty) / prev.scale;
+        // After zoom, place the same doc-coord back under the cursor:
+        // localX = docX * newScale + newTx ⇒ newTx = localX - docX * newScale.
+        const newTx = localX - docX * newScale;
+        const newTy = localY - docY * newScale;
+        const next = { tx: newTx, ty: newTy, scale: newScale };
+        transformRef.current = next;
+        userMovedRef.current = true;
 
-        const s0 = oldDisplay / oldCommitted;
-        const s1 = newDisplay / oldCommitted;
-        // Anchor in scroll-container content coords (post-transform).
-        // The zoom layer's static offset within the scroll container is 0
-        // because it's the only direct child of the scrollable column when
-        // floors are present (see JSX below — outer div is the layer).
-        const ax = cx - scrollRect.left + scrollEl.scrollLeft;
-        const ay = cy - scrollRect.top + scrollEl.scrollTop;
-        // Doc-coord under the cursor in pre-transform coords.
-        const docX = (ax - oldTranslate.x) / s0;
-        const docY = (ay - oldTranslate.y) / s0;
-        // Cursor-anchored translate so doc-coord stays under the cursor at
-        // scale s1.
-        const cursorTx = ax - docX * s1;
-        const cursorTy = ay - docY * s1;
-
-        // Plan 02-22 — predicted reachable scroll range, measured from the
-        // SCROLL CONTAINER (not the zoom layer). Plan 02-21 measured
-        // zoomLayerEl.scrollWidth, but the actual post-commit
-        // browser-clamped scrollLeft depends on the OUTER layout chain
-        // (sizing wrapper `min-w-max mx-auto py-6`, padding/gaps), not the
-        // zoom layer alone. Telemetry showed Plan 02-21's prediction was
-        // ~3x too generous (predicted 1517, actual ~563). The container's
-        // own scrollWidth is layout-driven (transforms don't affect it)
-        // and includes ALL of the outer chrome the browser will use to
-        // clamp scrollLeft, giving a much tighter prediction.
-        //
-        // Math:
-        //   ratio              = newDisplay / oldCommitted
-        //   predictedScrollW   = scrollEl.scrollWidth * ratio
-        //   maxScrollLeftPost  = max(0, predictedScrollW - clientWidth)
-        //   constraint:        0 ≤ sx0 - newTx ≤ maxScrollLeftPost
-        //   ⇒  sx0 - maxScrollLeftPost ≤ newTx ≤ sx0
-        //
-        // sx0 / sy0 come from sessionScrollAnchorRef (seeded by the wheel
-        // handler on the first wheel of this session). Falls back to live
-        // read if the ref is somehow null.
-        const anchor = sessionScrollAnchorRef.current ?? {
-          sx0: scrollEl.scrollLeft,
-          sy0: scrollEl.scrollTop,
-        };
-        const ratio = newDisplay / oldCommitted;
-        const predictedScrollWidth = scrollEl.scrollWidth * ratio;
-        const predictedScrollHeight = scrollEl.scrollHeight * ratio;
-        const maxScrollLeftPost = Math.max(
-          0,
-          predictedScrollWidth - scrollEl.clientWidth,
-        );
-        const maxScrollTopPost = Math.max(
-          0,
-          predictedScrollHeight - scrollEl.clientHeight,
-        );
-
-        const txMin = anchor.sx0 - maxScrollLeftPost;
-        const txMax = anchor.sx0;
-        const tyMin = anchor.sy0 - maxScrollTopPost;
-        const tyMax = anchor.sy0;
-
-        // Plan 02-22 FIX 2 — viewport-center anchor fallback. If the
-        // cursor-anchored newTx would land outside the predicted bounds,
-        // a hard clamp would expose any residual prediction error as
-        // visible cursor-anchor slip on settle. Instead, recompute newTx
-        // using viewport-center anchor (same approach the +/− buttons
-        // use) for this tick. Center-anchor is also clamped to the
-        // predicted bounds, but the slip — if any — is now bounded by
-        // the prediction error instead of by the cursor's distance from
-        // a content edge.
-        let newTx: number;
-        let newTy: number;
-        let anchorMode: "cursor" | "center";
-
-        if (
-          cursorTx < txMin ||
-          cursorTx > txMax ||
-          cursorTy < tyMin ||
-          cursorTy > tyMax
-        ) {
-          const centerCx = scrollEl.clientWidth / 2;
-          const centerCy = scrollEl.clientHeight / 2;
-          // Viewport-center in scroll-container content coords (use the
-          // SAME sx0/sy0 basis as the clamp; live scrollLeft would drift
-          // mid-spin).
-          const cax = centerCx + anchor.sx0;
-          const cay = centerCy + anchor.sy0;
-          const cdocX = (cax - oldTranslate.x) / s0;
-          const cdocY = (cay - oldTranslate.y) / s0;
-          newTx = cax - cdocX * s1;
-          newTy = cay - cdocY * s1;
-          newTx = clamp(newTx, txMin, txMax);
-          newTy = clamp(newTy, tyMin, tyMax);
-          anchorMode = "center";
-        } else {
-          newTx = cursorTx;
-          newTy = cursorTy;
-          anchorMode = "cursor";
-        }
-
-        translateRef.current = { x: newTx, y: newTy };
-        setTranslate({ x: newTx, y: newTy });
-        lastAnchorModeRef.current = anchorMode;
-
-        // Plan 02-20 telemetry — sample 1-in-10. Plan 02-22 added
-        // anchorMode so the next test surfaces when the cursor-anchor
-        // → center-anchor fallback fires.
         if (
           process.env.NODE_ENV !== "production" &&
           applyLogCounter++ % 10 === 0
         ) {
           console.log("[zoom:apply]", {
-            newDisplayScale: newDisplay,
-            cursorTx,
-            cursorTy,
-            newTx,
-            newTy,
-            anchorMode,
-            sx0: anchor.sx0,
-            sy0: anchor.sy0,
-            maxScrollLeftPost,
-            maxScrollTopPost,
-            anchorClientX: cx,
-            anchorClientY: cy,
+            newScale,
+            tx: newTx,
+            ty: newTy,
+            cursorClientX: cx,
+            cursorClientY: cy,
+            cursorLocalX: localX,
+            cursorLocalY: localY,
           });
         }
 
-        return newDisplay;
+        return next;
       });
       setZoomMode("custom");
     };
@@ -456,29 +380,13 @@ export function WalkthroughViewer({ initialData }: Props) {
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
-      // Plan 02-21 — seed the session scroll anchor on the first wheel of
-      // this zoom session. The settle effect resets it to null after the
-      // post-commit scroll write so the next session captures fresh
-      // values. Driving both the rAF clamp AND the settle write off the
-      // SAME sx0/sy0 ensures the canonical commit invariant
-      // `el.scrollLeft = sx0 - tx` lands without browser clamping.
-      if (sessionScrollAnchorRef.current === null) {
-        sessionScrollAnchorRef.current = {
-          sx0: el.scrollLeft,
-          sy0: el.scrollTop,
-        };
-      }
-      // Plan 02-20 telemetry — entry-point log (one per wheel event, not
-      // per rAF coalesced batch — fine because wheel events are already
-      // bounded by the OS scroll cadence).
       if (process.env.NODE_ENV !== "production") {
         console.log("[zoom:wheel]", {
           deltaY: e.deltaY,
           ctrlKey: e.ctrlKey,
-          displayScale: displayScale,
-          committedScale: committedScaleRef.current,
-          tx: translateRef.current.x,
-          ty: translateRef.current.y,
+          scale: transformRef.current.scale,
+          tx: transformRef.current.tx,
+          ty: transformRef.current.ty,
         });
       }
       pendingDeltaY += e.deltaY;
@@ -492,118 +400,21 @@ export function WalkthroughViewer({ initialData }: Props) {
       el.removeEventListener("wheel", onWheel);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [displayScale]);
+  }, []);
 
-  // Plan 02-19 — settle / commit effect. Fires 200 ms after the user stops
-  // spinning the wheel (each new wheel rAF resets the timer because the
-  // effect re-runs on displayScale / translate change). Commits the
-  // transform back into layout: bumps committedScale up to displayScale,
-  // resets translate to (0, 0), and writes scrollLeft/Top so the visual
-  // frame is unchanged across the commit.
-  //
-  // flushSync forces React to apply the state changes synchronously so the
-  // pageWrapper widths/heights and the layer transform reset are in the DOM
-  // BEFORE we read/write scrollLeft/Top for the restore math.
-  //
-  // Plan 02-20 — fixed scroll-restore math. Canonical derivation:
-  // pre-commit visual coord of doc point qx is `tx + qx*B - sx0` (where
-  // B = displayScale, A = committedScale, transform = translate(tx, ty)
-  // scale(B/A), pageWrappers sized at qx*A so post-transform position is
-  // tx + qx*A*(B/A) = tx + qx*B). Post-commit (A := B, transform = id),
-  // visual coord = qx*B - sx1. For visual to be unchanged across the
-  // commit: sx1 = sx0 - tx, sy1 = sy0 - ty. No anchor lookup, no docX
-  // computation, no `s0` — the transform translate ALREADY encodes
-  // "cursor stays put", so reversing it on scroll exactly cancels the
-  // transform reset. The previous code did `docX * newCommitted - anchorX`
-  // which collapsed to `sx0 - tx` only when oldCommitted === 1; on every
-  // subsequent zoom session it drifted, which the user perceived as the
-  // content "jumping down and to the right" after settle.
-  useEffect(() => {
-    if (displayScale === committedScale) return;
-    const t = setTimeout(() => {
-      const el = canvasScrollRef.current;
-      if (!el) return;
+  // Plan 02-23 — pan-drag. The hook calls onPan(dx, dy) per mousemove
+  // tick with the cursor delta; we apply it 1:1 to (tx, ty). Disabled
+  // from Phase 3 onwards when activeTool === "place-node".
+  const onPan = useCallback((dx: number, dy: number) => {
+    setTransform((prev) => {
+      const next = { tx: prev.tx + dx, ty: prev.ty + dy, scale: prev.scale };
+      transformRef.current = next;
+      userMovedRef.current = true;
+      return next;
+    });
+  }, []);
 
-      // Plan 02-21 — source sx0/sy0 from the session anchor ref so the
-      // settle write uses the SAME basis as the rAF clamp. Live-read
-      // fallback is defensive (should never trigger under normal flow
-      // because settle only fires when a wheel landed and seeded the
-      // ref). Without this, a pan-during-pause could perturb the live
-      // scrollLeft/Top read here while leaving the clamp basis stale,
-      // and the post-commit write could STILL clamp.
-      const anchor = sessionScrollAnchorRef.current ?? {
-        sx0: el.scrollLeft,
-        sy0: el.scrollTop,
-      };
-      const sx0 = anchor.sx0;
-      const sy0 = anchor.sy0;
-      const txCaptured = translate.x;
-      const tyCaptured = translate.y;
-      const newCommitted = displayScale;
-
-      if (process.env.NODE_ENV !== "production") {
-        console.log("[zoom:settle:start]", {
-          committedScale,
-          displayScale,
-          tx: txCaptured,
-          ty: tyCaptured,
-          scrollLeft: sx0,
-          scrollTop: sy0,
-        });
-      }
-
-      flushSync(() => {
-        committedScaleRef.current = newCommitted;
-        translateRef.current = { x: 0, y: 0 };
-        setCommittedScale(newCommitted);
-        setTranslate({ x: 0, y: 0 });
-      });
-
-      // Canonical commit math (Plan 02-20). Plan 02-21/22's tx/ty clamp +
-      // center-anchor fallback in the rAF apply aim to keep this inside
-      // [0, maxScrollLeftPost] so the browser does not silently clamp.
-      const desiredScrollLeft = sx0 - txCaptured;
-      const desiredScrollTop = sy0 - tyCaptured;
-      el.scrollLeft = desiredScrollLeft;
-      el.scrollTop = desiredScrollTop;
-
-      // Plan 02-21 — release the session anchor so the next wheel session
-      // captures fresh values from the post-commit scroll position.
-      sessionScrollAnchorRef.current = null;
-
-      if (process.env.NODE_ENV !== "production") {
-        // Plan 02-22 — read back the actual scroll values; the browser
-        // may have clamped them. `clipDx / clipDy` directly show how
-        // much the browser clipped, exposing residual prediction error
-        // even when the rAF apply thought the target was reachable.
-        const actualScrollLeft = el.scrollLeft;
-        const actualScrollTop = el.scrollTop;
-        console.log("[zoom:settle:end]", {
-          committedScaleNew: newCommitted,
-          scrollLeftNew: actualScrollLeft,
-          scrollTopNew: actualScrollTop,
-          deltaScrollX: actualScrollLeft - sx0,
-          deltaScrollY: actualScrollTop - sy0,
-          desiredScrollLeft,
-          desiredScrollTop,
-          clipDx: desiredScrollLeft - actualScrollLeft,
-          clipDy: desiredScrollTop - actualScrollTop,
-          anchorMode: lastAnchorModeRef.current,
-        });
-      }
-    }, SETTLE_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [displayScale, committedScale, translate.x, translate.y]);
-
-  // Plan 02-10 FIX 3: click-and-drag pan on the canvas. Hook attaches its own
-  // mousedown / mousemove / mouseup listeners and skips interactive children
-  // so banner buttons and the share dialog still receive their clicks.
-  //
-  // Plan 02-19 — verified compatible: the new zoom layer is a CHILD of the
-  // scroll container, so usePanDrag's `el.scrollLeft / scrollTop` writes
-  // continue to pan content. Transform translate (zoom anchor) does not
-  // interact with scroll geometry.
-  usePanDrag(canvasScrollRef, true);
+  usePanDrag(viewportRef, true, onPan);
 
   return (
     <div
@@ -641,13 +452,13 @@ export function WalkthroughViewer({ initialData }: Props) {
 
         {/* Plan 02-11 FIX 1 — Two-layer canvas region. Outer wrapper is
             non-scrolling and acts as the positioned ancestor for the chrome
-            overlays (toolbar + zoom controls). Inner wrapper fills the outer
-            via absolute inset-0, owns the scroll behavior, and holds the
-            content. */}
+            overlays (toolbar + zoom controls). Plan 02-23 — inner is now
+            the virtual-canvas viewport (overflow: hidden, NO scroll). The
+            zoom layer's transform is the only thing that moves. */}
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           <div
-            ref={canvasScrollRef}
-            className="absolute inset-0 cursor-grab overflow-auto"
+            ref={viewportRef}
+            className="absolute inset-0 cursor-grab overflow-hidden"
           >
             {activeTool === "place-node" ? (
               <div
@@ -705,57 +516,57 @@ export function WalkthroughViewer({ initialData }: Props) {
                 </div>
               </div>
             ) : (
-              // Plan 02-19 — zoom layer wraps the entire floors column. Its
-              // transform updates per rAF on wheel events; everything inside
-              // is layout-stable until the settle effect commits.
+              // Plan 02-23 — single transform target for pan + zoom.
+              // Position absolute so it doesn't share layout with
+              // anything else inside the viewport. The transform is the
+              // ONLY thing that moves; pages inside are at their natural
+              // layout.
               //
-              // The Plan 02-17 `min-w-max mx-auto py-6` sizing wrapper lives
-              // INSIDE the zoom layer so it scales with the transform.
-              //
-              // willChange: transform hints the browser to put this on its
-              // own GPU compositor layer, which is the entire point of this
-              // plan — interactive zoom is a compositor-only operation.
+              // willChange: transform forces this onto its own GPU
+              // compositor layer so wheel-zoom and pan-drag are both
+              // GPU-only operations (no layout, no paint).
               <div
                 ref={zoomLayerRef}
                 style={{
-                  transform: `translate(${translate.x}px, ${translate.y}px) scale(${displayScale / committedScale})`,
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`,
                   transformOrigin: "0 0",
                   willChange: "transform",
                 }}
               >
-                <div className="min-w-max mx-auto py-6">
-                  <div className="flex flex-col items-center gap-6">
-                    {initialData.floors.map((floor) => {
-                      const activeAsset =
-                        floor.floor_assets.find(
-                          (a) => a.id === floor.active_asset_id,
-                        ) ??
-                        floor.floor_assets.find((a) => a.signedUrl) ??
-                        floor.floor_assets[0];
-                      if (!activeAsset) return null;
-                      return (
-                        <AssetCanvas
-                          key={floor.id}
-                          floorId={floor.id}
-                          asset={activeAsset}
-                          scale={committedScale}
-                          onPagesLoaded={handlePagesLoaded}
-                        />
-                      );
-                    })}
-                  </div>
+                <div className="flex flex-col items-center gap-6">
+                  {initialData.floors.map((floor) => {
+                    const activeAsset =
+                      floor.floor_assets.find(
+                        (a) => a.id === floor.active_asset_id,
+                      ) ??
+                      floor.floor_assets.find((a) => a.signedUrl) ??
+                      floor.floor_assets[0];
+                    if (!activeAsset) return null;
+                    return (
+                      <AssetCanvas
+                        key={floor.id}
+                        floorId={floor.id}
+                        asset={activeAsset}
+                        scale={PAGE_LAYOUT_SCALE}
+                        onPagesLoaded={handlePagesLoaded}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Chrome overlays — siblings of the inner scroll layer, NOT
-              children of it. They pin to the outer wrapper's corners and
-              stay put while the inner layer scrolls underneath. */}
+          {/* Chrome overlays — siblings of the inner viewport, NOT
+              children of it. They pin to the outer wrapper's corners
+              and stay put while the canvas pans/zooms underneath. */}
           <ViewerToolbar activeTool={activeTool} onToolChange={setActiveTool} />
           {isEmpty ? null : (
             <ZoomControls
-              scale={displayScale}
+              scale={transform.scale}
               zoomMode={zoomMode}
               onZoomIn={onZoomIn}
               onZoomOut={onZoomOut}
