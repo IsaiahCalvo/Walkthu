@@ -419,7 +419,7 @@ export function WalkthroughViewer({ initialData }: Props) {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-6 py-6">
+              <div className="flex flex-col items-center gap-6 py-6">
                 {initialData.floors.map((floor) => {
                   const activeAsset =
                     floor.floor_assets.find(

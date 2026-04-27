@@ -170,7 +170,16 @@ function BaseScalePage({
     <div
       id={`pdf-page-${pageIndex}`}
       data-page-index={pageIndex}
-      className="relative bg-white shadow-lg"
+      // Plan 02-16 FIX 1: `mx-auto` horizontally centers each pageWrapper
+      // inside the canvas scroll column. Before Plan 02-16 the pageWrapper
+      // was left-aligned (default), so as `userScale` grew the page widened
+      // and its visual center shifted RIGHT relative to the column center —
+      // the user perceived "right-drift on extreme zoom" because their eye
+      // tracks the page, not the column. With explicit `width: outerWidth`
+      // and `mx-auto`, pageWrappers narrower than the column sit centered;
+      // wider than the column they collapse to `margin-left: 0` (so
+      // horizontal scroll still works at extreme zoom).
+      className="relative bg-white shadow-lg mx-auto"
       style={{
         width: outerWidth,
         height: outerHeight,
