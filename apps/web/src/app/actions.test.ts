@@ -25,26 +25,113 @@ vi.mock("@/lib/auth", () => ({
   })),
 }));
 
-// Mock the Supabase client factory.
-// The renameWalkthroughAction calls .from("walkthroughs").update(...).eq(...).eq(...).select(...).single().
-// We chain the mock to return a successful row by default; individual tests can override.
+// ---------------------------------------------------------------------------
+// Supabase client mock.
+//
+// Two action surfaces are tested in this file:
+//
+// 1. renameWalkthroughAction — chains:
+//      .from("walkthroughs").update(...).eq(...).eq(...).select(...).single()
+//
+// 2. deleteWalkthroughsAction — chains:
+//      .from("walkthroughs").select("id").in(...).eq(...)
+//      .from("floor_assets").select("storage_path").in(...).eq(...)
+//      .storage.from("walkthrough-assets").remove([...])
+//      .from("walkthroughs").delete().in(...).eq(...)
+//
+// We dispatch on the .from() argument and the next method called so each test
+// can drive its own happy/sad path without one mock contaminating the other.
+// ---------------------------------------------------------------------------
+
+// renameWalkthroughAction chain — preserved from the original test file.
 const mockSingle = vi.fn(async () => ({
   data: { updated_at: "2026-04-25T00:00:00Z" },
   error: null,
 }));
-const mockSelect = vi.fn(() => ({ single: mockSingle }));
-const mockEq2 = vi.fn(() => ({ select: mockSelect }));
-const mockEq1 = vi.fn(() => ({ eq: mockEq2 }));
-const mockUpdate = vi.fn(() => ({ eq: mockEq1 }));
-const mockFrom = vi.fn(() => ({ update: mockUpdate }));
+const mockSelectAfterUpdate = vi.fn(() => ({ single: mockSingle }));
+const mockEqAfterEqUpdate = vi.fn(() => ({ select: mockSelectAfterUpdate }));
+const mockEqAfterUpdate = vi.fn(() => ({ eq: mockEqAfterEqUpdate }));
+const mockUpdate = vi.fn(() => ({ eq: mockEqAfterUpdate }));
+
+// deleteWalkthroughsAction — terminal awaits resolve to {data, error}.
+// Each terminal step lives behind a configurable vi.fn so tests can swap behavior.
+// Result types are widened (`data: ... | null`, `error: { message: string } | null`)
+// so mockResolvedValueOnce can swap success/failure shapes without a TS narrowing fight.
+type SbResult<T> = { data: T | null; error: { message: string } | null };
+
+const mockOwnedSelectEqResult = vi.fn(
+  async (): Promise<SbResult<{ id: string }[]>> => ({
+    data: [{ id: "wt-1" }],
+    error: null,
+  }),
+);
+const mockOwnedSelectEq = vi.fn(() => ({
+  // The PostgrestFilterBuilder returned by .eq() is itself awaitable — the
+  // production code does `await supabase.from(...).select(...).in(...).eq(...)`.
+  // Vitest doesn't have a native "thenable" mock, so we use a function that
+  // returns the resolved value when the builder is awaited.
+  then: (resolve: (v: unknown) => unknown) => resolve(mockOwnedSelectEqResult()),
+}));
+const mockOwnedSelectIn = vi.fn(() => ({ eq: mockOwnedSelectEq }));
+const mockOwnedSelect = vi.fn(() => ({ in: mockOwnedSelectIn }));
+
+const mockAssetsSelectEqResult = vi.fn(
+  async (): Promise<SbResult<{ storage_path: string }[]>> => ({
+    data: [{ storage_path: "user-1/wt-1/asset-1/source.pdf" }],
+    error: null,
+  }),
+);
+const mockAssetsSelectEq = vi.fn(() => ({
+  then: (resolve: (v: unknown) => unknown) =>
+    resolve(mockAssetsSelectEqResult()),
+}));
+const mockAssetsSelectIn = vi.fn(() => ({ eq: mockAssetsSelectEq }));
+const mockAssetsSelect = vi.fn(() => ({ in: mockAssetsSelectIn }));
+
+const mockDeleteEqResult = vi.fn(
+  async (): Promise<{ error: { message: string } | null }> => ({ error: null }),
+);
+const mockDeleteEq = vi.fn(() => ({
+  then: (resolve: (v: unknown) => unknown) => resolve(mockDeleteEqResult()),
+}));
+const mockDeleteIn = vi.fn(() => ({ eq: mockDeleteEq }));
+const mockDelete = vi.fn(() => ({ in: mockDeleteIn }));
+
+// Storage mock — supabase.storage.from(bucket).remove(paths).
+const mockStorageRemove = vi.fn(
+  async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
+);
+const mockStorageFrom = vi.fn(() => ({ remove: mockStorageRemove }));
+
+// Dispatch on .from(table) — return the chain shape relevant to that table.
+// renameWalkthroughAction always calls .update() first (doesn't conflict with
+// deleteWalkthroughsAction which calls .select() or .delete() first).
+const mockFrom = vi.fn((table: string) => {
+  if (table === "walkthroughs") {
+    return {
+      update: mockUpdate,
+      select: mockOwnedSelect,
+      delete: mockDelete,
+    };
+  }
+  if (table === "floor_assets") {
+    return { select: mockAssetsSelect };
+  }
+  return {
+    update: mockUpdate,
+    select: mockOwnedSelect,
+    delete: mockDelete,
+  };
+});
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(async () => ({
     from: mockFrom,
+    storage: { from: mockStorageFrom },
   })),
 }));
 
-import { renameWalkthroughAction } from "./actions";
+import { renameWalkthroughAction, deleteWalkthroughsAction } from "./actions";
 
 describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)", () => {
   beforeEach(() => {
@@ -107,5 +194,86 @@ describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)"
     });
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("Name is too long (max 200 chars).");
+  });
+});
+
+describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Default: caller owns wt-1 with one floor_asset; delete succeeds.
+    mockOwnedSelectEqResult.mockResolvedValue({
+      data: [{ id: "wt-1" }],
+      error: null,
+    });
+    mockAssetsSelectEqResult.mockResolvedValue({
+      data: [{ storage_path: "user-1/wt-1/asset-1/source.pdf" }],
+      error: null,
+    });
+    mockDeleteEqResult.mockResolvedValue({ error: null });
+    mockStorageRemove.mockResolvedValue({ data: [], error: null });
+  });
+
+  it("returns { ok: true, deleted: 0 } for an empty array WITHOUT touching the DB", async () => {
+    const out = await deleteWalkthroughsAction([]);
+    expect(out).toEqual({ ok: true, deleted: 0 });
+    expect(mockFrom).not.toHaveBeenCalled();
+    expect(mockStorageRemove).not.toHaveBeenCalled();
+  });
+
+  it("rejects ids the caller does not own (returns deleted: 0, never deletes)", async () => {
+    // Ownership query returns no rows — caller doesn't own any of these ids.
+    mockOwnedSelectEqResult.mockResolvedValueOnce({ data: [], error: null });
+
+    const out = await deleteWalkthroughsAction(["someone-elses-wt"]);
+    expect(out).toEqual({ ok: true, deleted: 0 });
+    // We DID hit the ownership check…
+    expect(mockOwnedSelect).toHaveBeenCalledWith("id");
+    // …but we did NOT proceed to storage deletion or row deletion.
+    expect(mockStorageRemove).not.toHaveBeenCalled();
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it("deletes a real walkthrough end-to-end: storage cleanup then DB cascade", async () => {
+    const out = await deleteWalkthroughsAction(["wt-1"]);
+    expect(out).toEqual({ ok: true, deleted: 1 });
+
+    // Ownership filter: select id from walkthroughs where id in (wt-1) and owner_id = user-1
+    expect(mockOwnedSelectIn).toHaveBeenCalledWith("id", ["wt-1"]);
+    expect(mockOwnedSelectEq).toHaveBeenCalledWith("owner_id", "user-1");
+
+    // Asset paths gathered for those owned ids
+    expect(mockAssetsSelectIn).toHaveBeenCalledWith("walkthrough_id", ["wt-1"]);
+
+    // Storage objects removed BEFORE the DB delete
+    expect(mockStorageFrom).toHaveBeenCalledWith("walkthrough-assets");
+    expect(mockStorageRemove).toHaveBeenCalledWith([
+      "user-1/wt-1/asset-1/source.pdf",
+    ]);
+
+    // DB cascade delete
+    expect(mockDeleteIn).toHaveBeenCalledWith("id", ["wt-1"]);
+    expect(mockDeleteEq).toHaveBeenCalledWith("owner_id", "user-1");
+  });
+
+  it("continues with DB delete even if Storage cleanup partially fails", async () => {
+    mockStorageRemove.mockResolvedValueOnce({
+      data: [],
+      error: { message: "object not found" },
+    });
+
+    const out = await deleteWalkthroughsAction(["wt-1"]);
+    // Storage failure must NOT block DB rows.
+    expect(out).toEqual({ ok: true, deleted: 1 });
+    expect(mockDelete).toHaveBeenCalled();
+  });
+
+  it("returns { ok: false } if the DB cascade delete itself fails", async () => {
+    mockDeleteEqResult.mockResolvedValueOnce({
+      error: { message: "FK constraint violated" },
+    });
+
+    const out = await deleteWalkthroughsAction(["wt-1"]);
+    expect(out.ok).toBe(false);
+    if (!out.ok) expect(out.reason).toBe("FK constraint violated");
   });
 });

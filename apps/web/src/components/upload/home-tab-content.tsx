@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { Dropzone } from "./dropzone";
 import { UploadBanner } from "./upload-banner";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { deleteWalkthroughsAction } from "@/app/actions";
 
 type Walkthrough = {
   id: string;
@@ -28,6 +30,13 @@ export function HomeTabContent({
   const [percent, setPercent] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  // Plan 02-06 FIX 2: select-mode state.
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletePending, startDeleteTransition] = useTransition();
+  const router = useRouter();
 
   function openWalkthroughTab(id: string, name: string) {
     // Plan 03 wires <TabShell> to listen for this event.
@@ -81,11 +90,51 @@ export function HomeTabContent({
     }, 600);
   }
 
+  // Plan 02-06 FIX 2: select-mode helpers.
+  function toggleSelected(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  function exitSelectMode() {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+    setDeleteError(null);
+  }
+
+  function handleDeleteSelected() {
+    const ids = [...selectedIds];
+    if (ids.length === 0) return;
+    const confirmed = window.confirm(
+      `Delete ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    startDeleteTransition(async () => {
+      setDeleteError(null);
+      const result = await deleteWalkthroughsAction(ids);
+      if (!result.ok) {
+        setDeleteError(result.reason);
+        return;
+      }
+      exitSelectMode();
+      router.refresh();
+    });
+  }
+
   const isEmpty = walkthroughs.length === 0;
   const heading = "Your walkthroughs";
   const subline = isEmpty
     ? "Drop a floor plan to start your first one."
     : "Open one to keep working, or start a new one on the right.";
+  const selectedCount = selectedIds.size;
 
   return (
     <div
@@ -94,8 +143,50 @@ export function HomeTabContent({
     >
       <main className="mx-auto grid w-full max-w-[1200px] gap-6 px-8 py-8 lg:grid-cols-[1fr_380px]">
         <section className="min-w-0">
-          <h1 className="text-[22px] font-semibold leading-tight">{heading}</h1>
-          <p className="mt-1 text-[13px] text-[var(--text-muted)]">{subline}</p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-[22px] font-semibold leading-tight">
+                {heading}
+              </h1>
+              <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+                {subline}
+              </p>
+            </div>
+            {!isEmpty ? (
+              <div className="flex shrink-0 items-center gap-2">
+                {selectMode ? (
+                  <button
+                    type="button"
+                    data-testid="delete-selected-button"
+                    disabled={selectedCount === 0 || deletePending}
+                    onClick={handleDeleteSelected}
+                    className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] disabled:opacity-50"
+                  >
+                    Delete ({selectedCount})
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  data-testid="select-mode-toggle"
+                  onClick={() =>
+                    selectMode ? exitSelectMode() : setSelectMode(true)
+                  }
+                  className="rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+                >
+                  {selectMode ? "Cancel" : "Select"}
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          {deleteError ? (
+            <div
+              role="alert"
+              className="mt-3 rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-3 py-2 text-[13px] text-[var(--text-primary)]"
+            >
+              Couldn&rsquo;t delete: {deleteError}
+            </div>
+          ) : null}
 
           <div className="mt-6 grid gap-3">
             {isEmpty ? (
@@ -103,32 +194,66 @@ export function HomeTabContent({
                 Nothing here yet — upload a file on the right.
               </div>
             ) : (
-              walkthroughs.map((w) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => openWalkthroughTab(w.id, w.name)}
-                  data-walkthrough-card={w.id}
-                  className="text-left rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-4 transition hover:border-[var(--accent)]"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 className="text-[15px] font-semibold truncate">
-                        {w.name}
-                      </h2>
-                      <p className="mt-1 text-[13px] text-[var(--text-muted)] truncate">
-                        {w.address || "No address"}
-                      </p>
+              walkthroughs.map((w) => {
+                const isChecked = selectedIds.has(w.id);
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() =>
+                      selectMode
+                        ? toggleSelected(w.id)
+                        : openWalkthroughTab(w.id, w.name)
+                    }
+                    data-walkthrough-card={w.id}
+                    aria-pressed={selectMode ? isChecked : undefined}
+                    className={`relative text-left rounded-lg border bg-[var(--bg-chrome)] p-4 transition ${
+                      selectMode && isChecked
+                        ? "border-[var(--accent)]"
+                        : "border-[var(--border-1)] hover:border-[var(--accent)]"
+                    }`}
+                  >
+                    {selectMode ? (
+                      <span
+                        data-testid="walkthrough-card-checkbox"
+                        data-checked={isChecked ? "true" : "false"}
+                        aria-hidden="true"
+                        className={`absolute left-3 top-3 inline-flex h-5 w-5 items-center justify-center rounded border ${
+                          isChecked
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                            : "border-[var(--border-2)] bg-[var(--bg-canvas)] text-transparent"
+                        }`}
+                      >
+                        ✓
+                      </span>
+                    ) : null}
+                    <div
+                      className={`flex items-start justify-between gap-3 ${
+                        selectMode ? "pl-7" : ""
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <h2 className="text-[15px] font-semibold truncate">
+                          {w.name}
+                        </h2>
+                        <p className="mt-1 text-[13px] text-[var(--text-muted)] truncate">
+                          {w.address || "No address"}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-[var(--accent-bg)] px-3 py-1 text-[12px] font-medium text-[#8ab4ff]">
+                        Synced
+                      </span>
                     </div>
-                    <span className="rounded-full bg-[var(--accent-bg)] px-3 py-1 text-[12px] font-medium text-[#8ab4ff]">
-                      Synced
-                    </span>
-                  </div>
-                  <p className="mt-3 text-[12px] text-[var(--text-muted)]">
-                    Updated {new Date(w.updated_at).toLocaleString()}
-                  </p>
-                </button>
-              ))
+                    <p
+                      className={`mt-3 text-[12px] text-[var(--text-muted)] ${
+                        selectMode ? "pl-7" : ""
+                      }`}
+                    >
+                      Updated {new Date(w.updated_at).toLocaleString()}
+                    </p>
+                  </button>
+                );
+              })
             )}
           </div>
         </section>
