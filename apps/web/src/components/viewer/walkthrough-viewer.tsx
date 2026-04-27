@@ -335,27 +335,91 @@ export function WalkthroughViewer({ initialData }: Props) {
     setZoomMode("fit-width");
   }, [applyZoom]);
 
-  // Plan 02-16 FIX 2 — ctrl/cmd + wheel zoom anchors at the cursor.
+  // Plan 02-18 — ctrl/cmd + wheel zoom: rAF-coalesced + exponential delta.
   //
-  // Multiplicative step (0.9 / 1.1) preserved from Plan 02-10 for uniform
-  // feel across the [0.25, 4] range. Pass `{clientX, clientY}` so applyZoom
-  // can find the page under the cursor and pin its doc coord through the
-  // zoom. If the cursor is in a gap between pages, applyZoom falls back to
-  // viewport-center anchor for that tick.
-  // Plan 02-10 origin: listener inside useEffect (SSR-safe) + passive: false
-  // so preventDefault works.
+  // Origin chain:
+  //   - Plan 02-10 — listener registered inside useEffect for SSR safety
+  //     (AGENTS.md "This is NOT the Next.js you know"); `{ passive: false }`
+  //     so preventDefault works (passive listeners cannot — Chromium
+  //     silently no-ops the call).
+  //   - Plan 02-16 — pass cursor coords to applyZoom so the page-aware
+  //     anchor pins the doc point under the cursor through the zoom.
+  //   - Plan 02-18 (this plan) — coalesce wheel events with rAF + scale
+  //     delta exponentially.
+  //
+  // Why coalesce — wheels and trackpads fire 60-120 events / second. Calling
+  // setScale on every event triggered a render + useLayoutEffect scroll
+  // restore at wheel cadence, which combined with the multiplicative
+  // 1.1 / 0.9 step (~10% per notch) the user perceived as choppy:
+  //
+  //   "good but the zoom in and out is now NOT smooth at all, very choppy.
+  //    not sure if it is zooming and then adjusting quickly to move to new
+  //    cursor location but it's very choppy."
+  //
+  // The fix accumulates `deltaY` + the LAST cursor position into refs, and
+  // schedules a single `applyZoom` call per animation frame. Multiple wheel
+  // ticks within a frame compound into one bigger smooth step instead of
+  // many tiny choppy ones. Layout-thrash drops from wheel cadence to display
+  // refresh rate (~60-120Hz) with at most one applyZoom + one
+  // useLayoutEffect scroll restore per frame.
+  //
+  // Why exponential — `factor = exp(-deltaY * SENSITIVITY)` makes the zoom
+  // amount proportional to how hard the user is scrolling. Gentle wheel =
+  // tiny zoom; hard spin = bigger zoom. Same idiom as Drawboard PDF / Figma.
+  // Multiplicative composition through clamp is correct for a stack of ticks
+  // in one frame: applying `exp(-(d1+d2) * S)` once is equivalent to
+  // applying `exp(-d1 * S) * exp(-d2 * S)` sequentially.
+  //
+  // SENSITIVITY tuning — at 0.001 a single mouse-wheel notch (deltaY ~100)
+  // produces factor exp(-0.1) ≈ 0.905, i.e. ~9.5% per notch — close to the
+  // pre-Plan-02-18 1.1/0.9 step the user was already used to, but with the
+  // coalesce + exponential machinery making fast spins smooth instead of
+  // jerky. Trackpad pinch deltas are smaller (deltaY ±4-10 per event) and
+  // coalesce naturally into smooth ramps. We start at 0.001 per the plan;
+  // keeping it there because 9.5%/notch matches user expectation from prior
+  // builds and gives a smooth trackpad pinch.
+  const WHEEL_ZOOM_SENSITIVITY = 0.001;
+
   useEffect(() => {
     const el = canvasScrollRef.current;
     if (!el) return;
-    function onWheel(e: WheelEvent) {
+
+    // Accumulator state — closed-over by both `onWheel` (writer) and
+    // `applyPending` (reader). Reset every frame after applyPending drains.
+    let pendingDeltaY = 0;
+    let pendingClientX = 0;
+    let pendingClientY = 0;
+    let rafId: number | null = null;
+
+    const applyPending = () => {
+      rafId = null;
+      if (pendingDeltaY === 0) return;
+      const delta = pendingDeltaY;
+      pendingDeltaY = 0;
+      const factor = Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY);
+      applyZoom((s) => s * factor, {
+        clientX: pendingClientX,
+        clientY: pendingClientY,
+      });
+      setZoomMode("custom");
+    };
+
+    const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
-      const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      applyZoom((s) => s * factor, { clientX: e.clientX, clientY: e.clientY });
-      setZoomMode("custom");
-    }
+      pendingDeltaY += e.deltaY;
+      // Use the LAST cursor position in the frame as the anchor — that's
+      // where the user's eye is by the time the rAF runs.
+      pendingClientX = e.clientX;
+      pendingClientY = e.clientY;
+      if (rafId === null) rafId = requestAnimationFrame(applyPending);
+    };
+
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [applyZoom]);
 
   // Plan 02-13 FIX 2 / Plan 02-16 FIX 2 — scroll-restore via useLayoutEffect,
