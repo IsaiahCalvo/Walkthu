@@ -357,21 +357,33 @@ export function WalkthroughViewer({ initialData }: Props) {
     setZoomMode("fit-height");
   }, [applyZoomButton]);
 
-  // Plan 02-23 — wheel zoom with cursor anchor on the virtual canvas.
-  // No clamp, no prediction, no settle. The doc point under the cursor
+  // Plan 02-23 — wheel zoom (ctrl/meta) with cursor anchor on the virtual
+  // canvas. No clamp, no prediction, no settle. Doc point under cursor
   // stays pinned through the scale change.
+  // Plan 02-24 — wheel-without-modifier now PANS the virtual canvas
+  // (vertical default, shift = horizontal, trackpad deltaX for two-
+  // finger horizontal). Plan 02-23 made the viewport `overflow:hidden`
+  // (no native scroll), so without this branch the wheel was a no-op.
+  // Pan and zoom each have their own rAF coalesce accumulator so a
+  // mid-stream modifier flip routes cleanly.
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
 
+    // Zoom accumulator (ctrl/meta + wheel).
     let pendingDeltaY = 0;
     let pendingClientX = 0;
     let pendingClientY = 0;
-    let rafId: number | null = null;
+    let zoomRafId: number | null = null;
     let applyLogCounter = 0;
 
+    // Plan 02-24 — pan accumulator (wheel without ctrl/meta).
+    let pendingPanDx = 0;
+    let pendingPanDy = 0;
+    let panRafId: number | null = null;
+
     const applyPending = () => {
-      rafId = null;
+      zoomRafId = null;
       if (pendingDeltaY === 0) return;
       const delta = pendingDeltaY;
       pendingDeltaY = 0;
@@ -427,28 +439,87 @@ export function WalkthroughViewer({ initialData }: Props) {
       setZoomMode("custom");
     };
 
+    // Plan 02-24 — flush the pan accumulator once per frame. Pan is
+    // cheap (transform write only, no rasterize) so we don't need the
+    // exponential / cursor-anchor math — just add the deltas to (tx,
+    // ty). `userMovedRef` flips so initial centering doesn't fight us.
+    const applyPanPending = () => {
+      panRafId = null;
+      if (pendingPanDx === 0 && pendingPanDy === 0) return;
+      const dx = pendingPanDx;
+      const dy = pendingPanDy;
+      pendingPanDx = 0;
+      pendingPanDy = 0;
+      setTransform((prev) => {
+        const next = {
+          tx: prev.tx + dx,
+          ty: prev.ty + dy,
+          scale: prev.scale,
+        };
+        transformRef.current = next;
+        userMovedRef.current = true;
+        return next;
+      });
+    };
+
     const onWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        if (process.env.NODE_ENV !== "production") {
+          console.log("[zoom:wheel]", {
+            mode: "zoom",
+            deltaY: e.deltaY,
+            ctrlKey: e.ctrlKey,
+            scale: transformRef.current.scale,
+            tx: transformRef.current.tx,
+            ty: transformRef.current.ty,
+          });
+        }
+        pendingDeltaY += e.deltaY;
+        pendingClientX = e.clientX;
+        pendingClientY = e.clientY;
+        if (zoomRafId === null) {
+          zoomRafId = requestAnimationFrame(applyPending);
+        }
+        return;
+      }
+
+      // Plan 02-24 — pan branch. e.preventDefault() is required because
+      // the viewport is `overflow: hidden` (Plan 02-23) — there's no
+      // native scroll to fall back to, and not preventing default lets
+      // the browser try to scroll the *page* outside the viewer.
       e.preventDefault();
+      // Sign convention: a positive deltaY (wheel scrolled down) should
+      // move content UP under the viewport, i.e. ty DECREASES. Same for
+      // horizontal: positive deltaX (scrolled right) should shift
+      // content LEFT under the viewport, i.e. tx DECREASES.
+      if (e.shiftKey) {
+        // Shift+wheel → horizontal pan (route deltaY to x-axis).
+        pendingPanDx -= e.deltaY;
+      } else {
+        pendingPanDy -= e.deltaY;
+        // Trackpad horizontal swipe arrives as deltaX even without
+        // shift. Apply uniformly.
+        if (e.deltaX !== 0) pendingPanDx -= e.deltaX;
+      }
       if (process.env.NODE_ENV !== "production") {
         console.log("[zoom:wheel]", {
+          mode: "pan",
+          deltaX: e.deltaX,
           deltaY: e.deltaY,
-          ctrlKey: e.ctrlKey,
-          scale: transformRef.current.scale,
-          tx: transformRef.current.tx,
-          ty: transformRef.current.ty,
+          shiftKey: e.shiftKey,
         });
       }
-      pendingDeltaY += e.deltaY;
-      pendingClientX = e.clientX;
-      pendingClientY = e.clientY;
-      if (rafId === null) rafId = requestAnimationFrame(applyPending);
+      if (panRafId === null) {
+        panRafId = requestAnimationFrame(applyPanPending);
+      }
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       el.removeEventListener("wheel", onWheel);
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (zoomRafId !== null) cancelAnimationFrame(zoomRafId);
+      if (panRafId !== null) cancelAnimationFrame(panRafId);
     };
   }, []);
 
