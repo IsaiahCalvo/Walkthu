@@ -108,6 +108,16 @@ export function WalkthroughViewer({ initialData }: Props) {
   // SAME anchor point when computing the post-commit scroll restore.
   const lastAnchorRef = useRef<{ cx: number; cy: number } | null>(null);
 
+  // Plan 02-21 — session-stable scroll anchor for the tx/ty clamp. Captured
+  // on the FIRST wheel of a zoom session (when the ref is null), reset to
+  // null in the settle effect AFTER the post-commit scroll write. This is
+  // the `sx0 / sy0` basis for the clamp formula AND the settle scroll write
+  // — same value drives both so the canonical commit invariant
+  // `el.scrollLeft = sx0 - tx` lands without browser clamping.
+  const sessionScrollAnchorRef = useRef<{ sx0: number; sy0: number } | null>(
+    null,
+  );
+
   const [zoomMode, setZoomMode] = useState<ZoomMode>("custom");
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
@@ -320,10 +330,56 @@ export function WalkthroughViewer({ initialData }: Props) {
         // New translate so doc-coord is still under the cursor at scale s1.
         const tx1 = ax - docX * s1;
         const ty1 = ay - docY * s1;
-        translateRef.current = { x: tx1, y: ty1 };
-        setTranslate({ x: tx1, y: ty1 });
 
-        // Plan 02-20 telemetry — sample 1-in-10.
+        // Plan 02-21 — clamp tx/ty so the post-commit scroll write
+        // `el.scrollLeft = sx0 - tx` (Plan 02-20 settle math) lands inside
+        // the reachable scroll range `[0, maxScrollLeftPost]`. Without
+        // this, the browser silently clamps scrollLeft to
+        // `contentWidth - viewportWidth`, which the user perceives as the
+        // settle jump (the cursor anchor walks off by the clamp delta).
+        //
+        // Math:
+        //   postContentW = naturalW * newDisplay
+        //                = (zoomLayerEl.scrollWidth / oldCommitted) * newDisplay
+        //                = zoomLayerEl.scrollWidth * (newDisplay / oldCommitted)
+        //   maxScrollLeftPost = max(0, postContentW - viewportW)
+        //   constraint: 0 ≤ sx0 - clampedTx ≤ maxScrollLeftPost
+        //   ⇒ sx0 - maxScrollLeftPost ≤ clampedTx ≤ sx0
+        //
+        // sx0 / sy0 come from sessionScrollAnchorRef (seeded by the wheel
+        // handler on the first wheel of this session). Falls back to live
+        // read if the ref is somehow null.
+        const layerEl = zoomLayerRef.current;
+        const anchor = sessionScrollAnchorRef.current ?? {
+          sx0: scrollEl.scrollLeft,
+          sy0: scrollEl.scrollTop,
+        };
+        let clampedTx = tx1;
+        let clampedTy = ty1;
+        let maxScrollLeftPost = 0;
+        let maxScrollTopPost = 0;
+        if (layerEl) {
+          const ratio = newDisplay / oldCommitted;
+          const postContentW = layerEl.scrollWidth * ratio;
+          const postContentH = layerEl.scrollHeight * ratio;
+          maxScrollLeftPost = Math.max(0, postContentW - scrollEl.clientWidth);
+          maxScrollTopPost = Math.max(0, postContentH - scrollEl.clientHeight);
+          clampedTx = clamp(
+            tx1,
+            anchor.sx0 - maxScrollLeftPost,
+            anchor.sx0,
+          );
+          clampedTy = clamp(
+            ty1,
+            anchor.sy0 - maxScrollTopPost,
+            anchor.sy0,
+          );
+        }
+        translateRef.current = { x: clampedTx, y: clampedTy };
+        setTranslate({ x: clampedTx, y: clampedTy });
+
+        // Plan 02-20 telemetry — sample 1-in-10. Plan 02-21 added clamp
+        // observability so the next test surfaces whether the clamp fires.
         if (
           process.env.NODE_ENV !== "production" &&
           applyLogCounter++ % 10 === 0
@@ -332,6 +388,12 @@ export function WalkthroughViewer({ initialData }: Props) {
             newDisplayScale: newDisplay,
             newTx: tx1,
             newTy: ty1,
+            clampedTx,
+            clampedTy,
+            sx0: anchor.sx0,
+            sy0: anchor.sy0,
+            maxScrollLeftPost,
+            maxScrollTopPost,
             anchorClientX: cx,
             anchorClientY: cy,
           });
@@ -345,6 +407,18 @@ export function WalkthroughViewer({ initialData }: Props) {
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
+      // Plan 02-21 — seed the session scroll anchor on the first wheel of
+      // this zoom session. The settle effect resets it to null after the
+      // post-commit scroll write so the next session captures fresh
+      // values. Driving both the rAF clamp AND the settle write off the
+      // SAME sx0/sy0 ensures the canonical commit invariant
+      // `el.scrollLeft = sx0 - tx` lands without browser clamping.
+      if (sessionScrollAnchorRef.current === null) {
+        sessionScrollAnchorRef.current = {
+          sx0: el.scrollLeft,
+          sy0: el.scrollTop,
+        };
+      }
       // Plan 02-20 telemetry — entry-point log (one per wheel event, not
       // per rAF coalesced batch — fine because wheel events are already
       // bounded by the OS scroll cadence).
@@ -401,10 +475,19 @@ export function WalkthroughViewer({ initialData }: Props) {
       const el = canvasScrollRef.current;
       if (!el) return;
 
-      // Capture pre-commit state ONCE, BEFORE flushSync — the reflow
-      // triggered by flushSync may shift scroll geometry under us.
-      const sx0 = el.scrollLeft;
-      const sy0 = el.scrollTop;
+      // Plan 02-21 — source sx0/sy0 from the session anchor ref so the
+      // settle write uses the SAME basis as the rAF clamp. Live-read
+      // fallback is defensive (should never trigger under normal flow
+      // because settle only fires when a wheel landed and seeded the
+      // ref). Without this, a pan-during-pause could perturb the live
+      // scrollLeft/Top read here while leaving the clamp basis stale,
+      // and the post-commit write could STILL clamp.
+      const anchor = sessionScrollAnchorRef.current ?? {
+        sx0: el.scrollLeft,
+        sy0: el.scrollTop,
+      };
+      const sx0 = anchor.sx0;
+      const sy0 = anchor.sy0;
       const txCaptured = translate.x;
       const tyCaptured = translate.y;
       const newCommitted = displayScale;
@@ -427,9 +510,15 @@ export function WalkthroughViewer({ initialData }: Props) {
         setTranslate({ x: 0, y: 0 });
       });
 
-      // Canonical commit math.
+      // Canonical commit math (Plan 02-20). Plan 02-21's tx/ty clamp in
+      // the rAF apply guarantees this lands inside [0, maxScrollLeftPost]
+      // so the browser does not silently clamp.
       el.scrollLeft = sx0 - txCaptured;
       el.scrollTop = sy0 - tyCaptured;
+
+      // Plan 02-21 — release the session anchor so the next wheel session
+      // captures fresh values from the post-commit scroll position.
+      sessionScrollAnchorRef.current = null;
 
       if (process.env.NODE_ENV !== "production") {
         console.log("[zoom:settle:end]", {
