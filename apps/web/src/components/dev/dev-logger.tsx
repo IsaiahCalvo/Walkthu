@@ -10,10 +10,21 @@ import { useEffect, useRef, useState } from "react";
 // the same React 19 hydration class of bug we fixed in Plan 02-07 FIX 1
 // (server vs first-client paint disagreeing on the patched globals).
 
+// Plan 02-09 FIX 2 — widen ConsoleEntry to tolerate the extra fields produced
+// by `window.onerror` and `unhandledrejection` capture. Existing console-patch
+// path still pushes `{ ts, level, args }`; new paths push richer records that
+// share the same `ts` + `level` shape but carry source-specific extras.
 type ConsoleEntry = {
   ts: string;
   level: "log" | "info" | "warn" | "error";
-  args: string[];
+  args?: string[];
+  source?: "console" | "window.onerror" | "unhandledrejection";
+  message?: string;
+  filename?: string;
+  lineno?: number;
+  colno?: number;
+  stack?: string | null;
+  reason?: { message: string; stack?: string } | string;
 };
 
 type NetworkEntry = {
@@ -220,6 +231,54 @@ export default function DevLogger() {
       return origSend.call(this, body ?? null);
     };
 
+    // ----- Capture window.onerror + unhandledrejection ------------------
+    // Plan 02-09 FIX 2 — Next 16's dev overlay surfaces "Error Type / Error
+    // Message / Code Frame" via window.onerror + unhandledrejection (NOT via
+    // console.error directly), so the existing console-patch never sees them.
+    // Push our own structured records onto the same buffer so Ctrl+Shift+L
+    // captures the full picture.
+    const onErrorHandler = (event: ErrorEvent) => {
+      try {
+        pushBounded(
+          consoleBuf.current,
+          {
+            ts: new Date().toISOString(),
+            level: "error",
+            source: "window.onerror",
+            message: event.message,
+            filename: event.filename,
+            lineno: event.lineno,
+            colno: event.colno,
+            stack: event.error?.stack ?? null,
+          },
+          CONSOLE_BUF_MAX,
+        );
+      } catch {
+        // never let logging crash the app
+      }
+    };
+    const onRejectionHandler = (event: PromiseRejectionEvent) => {
+      try {
+        pushBounded(
+          consoleBuf.current,
+          {
+            ts: new Date().toISOString(),
+            level: "error",
+            source: "unhandledrejection",
+            reason:
+              event.reason instanceof Error
+                ? { message: event.reason.message, stack: event.reason.stack }
+                : String(event.reason),
+          },
+          CONSOLE_BUF_MAX,
+        );
+      } catch {
+        // never let logging crash the app
+      }
+    };
+    window.addEventListener("error", onErrorHandler);
+    window.addEventListener("unhandledrejection", onRejectionHandler);
+
     // ----- Keydown listener: Ctrl+Shift+L -------------------------------
     const onKeyDown = (e: KeyboardEvent) => {
       if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l")) return;
@@ -272,6 +331,9 @@ export default function DevLogger() {
       XMLHttpRequest.prototype.open = origOpen;
       XMLHttpRequest.prototype.send = origSend;
       window.removeEventListener("keydown", onKeyDown);
+      // Plan 02-09 FIX 2 — tear down the new global error listeners.
+      window.removeEventListener("error", onErrorHandler);
+      window.removeEventListener("unhandledrejection", onRejectionHandler);
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
   }, []);
