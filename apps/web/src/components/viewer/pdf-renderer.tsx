@@ -109,6 +109,42 @@ const SHIMMER_HEIGHT_PX = 792;
 // and most Windows displays (DPR=1.5–2) this is a no-op.
 const MAX_PDF_DEVICE_PIXEL_RATIO = 2;
 
+// Plan 02-28 — Chrome's hard 2D canvas limit is 16384 px per side.
+// PDF.js backs `<Page>` with a single 2D canvas; the bitmap dim is
+// `originalDim * scale_arg * dpr`. With Plan 02-26's MAX_SCALE=15 and
+// Plan 02-27's PDF_DPI_FACTOR=4/3, a US-Letter page at full zoom +
+// DPR=2 was hitting 612 × 20 × 2 = 24480 px — exceeds 16384, Chrome
+// silently fails the allocation, the page goes blank AND the canvas
+// heap poisons subsequent allocations (toolbar SVG paths corrupt).
+// Use 15000 as a conservative ceiling under Chrome's 16384 hard limit
+// to keep some headroom for edge-case DPR / multiplier interactions.
+const MAX_BITMAP_PX = 15000;
+
+// Plan 02-28 — absolute rasterization-scale cap regardless of page
+// size. Even on tiny pages (or pages where the bitmap math allows
+// >8x), we don't gain visible fidelity past 8x — text antialiasing
+// already saturates and the bitmap memory cost (linear in width ×
+// height) becomes punishing. Acts as a floor on the per-page cap.
+const MAX_RASTER_SCALE = 8;
+
+// Plan 02-28 — compute the largest rasterization scale we can pass
+// to `<Page>` (before multiplying by `PDF_DPI_FACTOR`) without the
+// resulting canvas allocation exceeding `MAX_BITMAP_PX` on the page's
+// longest edge. `originalW/H` are the 72-DPI logical PDF dims (the
+// raw `pageProxy.originalWidth/Height` from `onLoadSuccess`, BEFORE
+// the Plan 02-27 `PDF_DPI_FACTOR` inflation). The factor is
+// re-applied here in the denominator because the actual `scale` prop
+// we pass to `<Page>` is `rasterScale * PDF_DPI_FACTOR`.
+function maxRasterScaleForPage(
+  originalW: number,
+  originalH: number,
+  dpr: number,
+): number {
+  const longestEdge = Math.max(originalW, originalH);
+  const safeScale = MAX_BITMAP_PX / (longestEdge * PDF_DPI_FACTOR * dpr);
+  return Math.min(safeScale, MAX_RASTER_SCALE);
+}
+
 function PageShimmer({
   width,
   height,
@@ -359,20 +395,74 @@ function BaseScalePage({
     height: number;
   } | null>(null);
 
+  // Plan 02-28 — store the raw 72-DPI `pageProxy.originalWidth/Height`
+  // alongside `naturalSize` (which is post-PDF_DPI_FACTOR). The
+  // rasterization cap math operates on the raw PDF-unit dims because
+  // the cap denominator already multiplies by `PDF_DPI_FACTOR` (the
+  // real `<Page scale>` arg is `rasterScale * PDF_DPI_FACTOR`).
+  const [originalSize, setOriginalSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+
+  // Plan 02-28 — track previously logged rasterScale so the
+  // `[zoom:rasterize-cap]` telemetry only fires on transitions, not
+  // on every render.
+  const lastLoggedRasterScaleRef = useRef<number | null>(null);
+
+  // Plan 02-28 — compute the safe rasterization scale per page.
+  // Until `originalSize` lands (first onLoadSuccess), fall back to
+  // `baseScale` directly — the shimmer fills the inner box at the
+  // SHIMMER_* defaults and no real <Page> bitmap is allocated yet.
+  const dpr =
+    typeof window !== "undefined"
+      ? Math.min(window.devicePixelRatio, MAX_PDF_DEVICE_PIXEL_RATIO)
+      : 1;
+  const safeRasterScale = originalSize
+    ? Math.min(
+        baseScale,
+        maxRasterScaleForPage(originalSize.width, originalSize.height, dpr),
+      )
+    : baseScale;
+
+  // Plan 02-28 — log when the cap activates (rasterScale < baseScale).
+  // Only fires when the value transitions, not on every render.
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" &&
+      originalSize &&
+      safeRasterScale < baseScale &&
+      lastLoggedRasterScaleRef.current !== safeRasterScale
+    ) {
+      console.log("[zoom:rasterize-cap]", {
+        pageIndex,
+        pageBaseScale: baseScale,
+        rasterScale: safeRasterScale,
+        originalW: originalSize.width,
+        originalH: originalSize.height,
+        dpr,
+      });
+      lastLoggedRasterScaleRef.current = safeRasterScale;
+    }
+  }, [pageIndex, baseScale, safeRasterScale, originalSize, dpr]);
+
   // Outer wrapper — sized at the user-visible scale. Falls back to the
   // shimmer-sized box until onLoadSuccess fires.
   const outerWidth = (naturalSize?.width ?? SHIMMER_WIDTH_PX) * userScale;
   const outerHeight = (naturalSize?.height ?? SHIMMER_HEIGHT_PX) * userScale;
 
-  // Inner wrapper — sized to the bitmap (BASE_SCALE × natural). When
-  // naturalSize hasn't landed yet we use the SHIMMER fallback so the inner
-  // box has positive dims; the <Page loading=> shimmer fills it. Once
-  // naturalSize lands the inner re-sizes to the real bitmap.
+  // Inner wrapper — sized to the bitmap. Plan 02-28: was
+  // `naturalW * baseScale`; now `naturalW * safeRasterScale` so the
+  // inner CSS box exactly matches the bitmap CSS-px footprint that
+  // PDF.js actually rasterized. The compensation transform
+  // `scale(ratio = userScale / safeRasterScale)` then upscales onto
+  // the outer `naturalW * userScale` box. When no cap applies
+  // (`safeRasterScale === baseScale`), this is identical to before.
   const innerNaturalW = naturalSize?.width ?? SHIMMER_WIDTH_PX;
   const innerNaturalH = naturalSize?.height ?? SHIMMER_HEIGHT_PX;
-  const renderWidth = innerNaturalW * baseScale;
-  const renderHeight = innerNaturalH * baseScale;
-  const ratio = userScale / baseScale;
+  const renderWidth = innerNaturalW * safeRasterScale;
+  const renderHeight = innerNaturalH * safeRasterScale;
+  const ratio = userScale / safeRasterScale;
 
   return (
     <div
@@ -420,18 +510,30 @@ function BaseScalePage({
       >
         <Page
           pageNumber={pageIndex + 1}
-          // Plan 02-27 — multiply baseScale by PDF_DPI_FACTOR so the
-          // rasterized bitmap matches the inflated CSS box (which we
-          // size from `naturalW = originalW * PDF_DPI_FACTOR` below
-          // in the onLoadSuccess handler). Bitmap dims become
-          // `originalW * baseScale * PDF_DPI_FACTOR`; inner CSS box
-          // is `originalW * baseScale * PDF_DPI_FACTOR`. The
-          // compensation transform `scale(ratio)` where
-          // `ratio = userScale / baseScale` is unchanged — both
-          // sides grew by the same factor.
-          scale={baseScale * PDF_DPI_FACTOR}
+          // Plan 02-27 — multiply by PDF_DPI_FACTOR so the rasterized
+          // bitmap matches the inflated CSS box.
+          // Plan 02-28 — substitute `safeRasterScale` for `baseScale`
+          // so the bitmap dim (`originalW * safeRasterScale *
+          // PDF_DPI_FACTOR * dpr`) never exceeds Chrome's 16384 px
+          // canvas limit. When no cap applies, `safeRasterScale ===
+          // baseScale` and behavior is identical to Plan 02-27. When
+          // it caps, `renderWidth/Height` and `ratio` (above) are
+          // ALSO computed from `safeRasterScale`, so the bitmap lands
+          // 1:1 inside its inner CSS box and the outer CSS-transform
+          // upscales it to fill the user-intended zoom box.
+          scale={safeRasterScale * PDF_DPI_FACTOR}
           renderTextLayer={false}
           renderAnnotationLayer={false}
+          // Plan 02-28 — surface any future canvas-allocation or
+          // rasterization failures to the dev console. With
+          // `safeRasterScale` clamping the bitmap to ≤ 15000 px the
+          // hard Chrome limit shouldn't trigger anymore, but logging
+          // here means the next regression (e.g. a PDF.js update
+          // changing canvas allocation, or an exotic page size) is
+          // immediately visible instead of silently blanking.
+          onRenderError={(err) =>
+            console.error("[zoom:render-error]", { pageIndex, err })
+          }
           // Plan 02-25 — cap DPR so very-high-DPI displays don't push
           // bitmap dims to `naturalW × baseScale × 3+`. SSR-safe via
           // `typeof window` check. react-pdf multiplies scale × DPR; we
@@ -474,6 +576,17 @@ function BaseScalePage({
                 // background.
                 width: p.originalWidth * PDF_DPI_FACTOR,
                 height: p.originalHeight * PDF_DPI_FACTOR,
+              },
+            );
+            // Plan 02-28 — store raw 72-DPI dims for the
+            // rasterization-cap math. Set once; subsequent
+            // onLoadSuccess calls (e.g. on scale prop change) keep
+            // the original since `pageProxy.originalWidth/Height` is
+            // scale-invariant by definition.
+            setOriginalSize((prev) =>
+              prev ?? {
+                width: p.originalWidth,
+                height: p.originalHeight,
               },
             );
           }}
