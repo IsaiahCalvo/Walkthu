@@ -1,0 +1,303 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// Plan 02-08 FIX 2 — Ctrl+Shift+L log capture.
+//
+// All patching of `console`, `window.fetch`, `XMLHttpRequest.prototype.send`,
+// and the keydown listener happens INSIDE useEffect. Doing any of this at
+// module top-level would (a) break SSR (`window` undefined) and (b) trigger
+// the same React 19 hydration class of bug we fixed in Plan 02-07 FIX 1
+// (server vs first-client paint disagreeing on the patched globals).
+
+type ConsoleEntry = {
+  ts: string;
+  level: "log" | "info" | "warn" | "error";
+  args: string[];
+};
+
+type NetworkEntry = {
+  ts: string;
+  method: string;
+  url: string;
+  status: number;
+  statusText: string;
+  duration_ms: number;
+};
+
+const CONSOLE_BUF_MAX = 500;
+const NETWORK_BUF_MAX = 200;
+
+function safeStringify(value: unknown): string {
+  try {
+    if (typeof value === "string") return value;
+    const seen = new WeakSet<object>();
+    return JSON.stringify(value, (_key, val) => {
+      if (typeof val === "object" && val !== null) {
+        if (seen.has(val as object)) return "[Circular]";
+        seen.add(val as object);
+      }
+      if (typeof val === "bigint") return val.toString();
+      if (val instanceof Error) {
+        return { name: val.name, message: val.message, stack: val.stack };
+      }
+      return val;
+    });
+  } catch {
+    try {
+      return String(value);
+    } catch {
+      return "[Unserializable]";
+    }
+  }
+}
+
+function pushBounded<T>(buf: T[], entry: T, max: number) {
+  buf.push(entry);
+  if (buf.length > max) buf.shift();
+}
+
+export default function DevLogger() {
+  const consoleBuf = useRef<ConsoleEntry[]>([]);
+  const networkBuf = useRef<NetworkEntry[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    // ----- Patch console.* ----------------------------------------------
+    const origConsole = {
+      log: console.log,
+      info: console.info,
+      warn: console.warn,
+      error: console.error,
+    };
+
+    const wrap = (level: ConsoleEntry["level"], original: (...args: unknown[]) => void) =>
+      ((...args: unknown[]) => {
+        try {
+          pushBounded(
+            consoleBuf.current,
+            {
+              ts: new Date().toISOString(),
+              level,
+              args: args.map(safeStringify),
+            },
+            CONSOLE_BUF_MAX,
+          );
+        } catch {
+          // never let logging crash the app
+        }
+        original.apply(console, args);
+      }) as typeof console.log;
+
+    console.log = wrap("log", origConsole.log);
+    console.info = wrap("info", origConsole.info);
+    console.warn = wrap("warn", origConsole.warn);
+    console.error = wrap("error", origConsole.error);
+
+    // ----- Patch window.fetch -------------------------------------------
+    const origFetch = window.fetch.bind(window);
+    window.fetch = async (...args: Parameters<typeof fetch>) => {
+      const start = performance.now();
+      const ts = new Date().toISOString();
+      const input = args[0];
+      const init = args[1];
+      let url = "";
+      let method = "GET";
+      try {
+        if (typeof input === "string") {
+          url = input;
+        } else if (input instanceof URL) {
+          url = input.toString();
+        } else if (input instanceof Request) {
+          url = input.url;
+          method = input.method;
+        }
+        if (init?.method) method = init.method;
+      } catch {
+        // ignore
+      }
+
+      try {
+        const res = await origFetch(...args);
+        try {
+          pushBounded(
+            networkBuf.current,
+            {
+              ts,
+              method,
+              url,
+              status: res.status,
+              statusText: res.statusText,
+              duration_ms: Math.round(performance.now() - start),
+            },
+            NETWORK_BUF_MAX,
+          );
+        } catch {
+          // ignore
+        }
+        return res;
+      } catch (err) {
+        try {
+          pushBounded(
+            networkBuf.current,
+            {
+              ts,
+              method,
+              url,
+              status: 0,
+              statusText: err instanceof Error ? err.message : String(err),
+              duration_ms: Math.round(performance.now() - start),
+            },
+            NETWORK_BUF_MAX,
+          );
+        } catch {
+          // ignore
+        }
+        throw err;
+      }
+    };
+
+    // ----- Patch XMLHttpRequest.open + send -----------------------------
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+
+    type XhrMeta = { method: string; url: string; start: number; ts: string };
+    const xhrMeta = new WeakMap<XMLHttpRequest, XhrMeta>();
+
+    XMLHttpRequest.prototype.open = function patchedOpen(
+      this: XMLHttpRequest,
+      method: string,
+      url: string | URL,
+      ...rest: unknown[]
+    ) {
+      try {
+        xhrMeta.set(this, {
+          method: method ?? "GET",
+          url: typeof url === "string" ? url : url.toString(),
+          start: 0,
+          ts: "",
+        });
+      } catch {
+        // ignore
+      }
+      // @ts-expect-error — forwarding the original variadic open signature
+      return origOpen.call(this, method, url, ...rest);
+    };
+
+    XMLHttpRequest.prototype.send = function patchedSend(
+      this: XMLHttpRequest,
+      body?: Document | XMLHttpRequestBodyInit | null,
+    ) {
+      const meta = xhrMeta.get(this);
+      if (meta) {
+        meta.start = performance.now();
+        meta.ts = new Date().toISOString();
+      }
+      const onLoadEnd = () => {
+        try {
+          const m = xhrMeta.get(this);
+          if (!m) return;
+          pushBounded(
+            networkBuf.current,
+            {
+              ts: m.ts,
+              method: m.method,
+              url: m.url,
+              status: this.status,
+              statusText: this.statusText,
+              duration_ms: Math.round(performance.now() - m.start),
+            },
+            NETWORK_BUF_MAX,
+          );
+        } catch {
+          // ignore
+        }
+      };
+      this.addEventListener("loadend", onLoadEnd);
+      return origSend.call(this, body ?? null);
+    };
+
+    // ----- Keydown listener: Ctrl+Shift+L -------------------------------
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l")) return;
+      e.preventDefault();
+      void (async () => {
+        try {
+          const payload = {
+            console: consoleBuf.current,
+            network: networkBuf.current,
+            userAgent: navigator.userAgent,
+            href: location.href,
+            capturedAt: new Date().toISOString(),
+          };
+          const res = await origFetch("/api/dev/save-logs", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) {
+            const body = await res.text().catch(() => "");
+            origConsole.error.call(
+              console,
+              "[DevLogger] save failed",
+              { status: res.status, body },
+            );
+            return;
+          }
+          const json = (await res.json().catch(() => null)) as
+            | { ok: true; files: string[]; dir?: string }
+            | null;
+          if (json?.ok) {
+            const dir = json.dir ?? "/Logs/";
+            setToast(`Logs saved → ${dir}`);
+            if (toastTimer.current) clearTimeout(toastTimer.current);
+            toastTimer.current = setTimeout(() => setToast(null), 2500);
+          }
+        } catch (err) {
+          origConsole.error.call(console, "[DevLogger] save failed (throw)", err);
+        }
+      })();
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      console.log = origConsole.log;
+      console.info = origConsole.info;
+      console.warn = origConsole.warn;
+      console.error = origConsole.error;
+      window.fetch = origFetch;
+      XMLHttpRequest.prototype.open = origOpen;
+      XMLHttpRequest.prototype.send = origSend;
+      window.removeEventListener("keydown", onKeyDown);
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  if (!toast) return null;
+
+  return (
+    <div
+      data-testid="dev-logger-toast"
+      style={{
+        position: "fixed",
+        right: 16,
+        bottom: 16,
+        zIndex: 99999,
+        padding: "10px 14px",
+        background: "rgba(17, 24, 39, 0.92)",
+        color: "white",
+        fontSize: 13,
+        fontFamily:
+          'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+        borderRadius: 6,
+        boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
+        pointerEvents: "none",
+      }}
+    >
+      {toast}
+    </div>
+  );
+}

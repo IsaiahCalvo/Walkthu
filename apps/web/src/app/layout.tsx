@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
+import DevLogger from "@/components/dev/dev-logger";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,6 +40,7 @@ export default async function RootLayout({
         ) : (
           children
         )}
+        {process.env.NODE_ENV !== "production" ? <DevLogger /> : null}
       </body>
     </html>
   );
