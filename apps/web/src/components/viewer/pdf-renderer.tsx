@@ -50,6 +50,15 @@ type Props = {
 const SHIMMER_WIDTH_PX = 612;
 const SHIMMER_HEIGHT_PX = 792;
 
+// Plan 02-25 — cap react-pdf's `devicePixelRatio` prop. Without a cap,
+// react-pdf multiplies the requested `<Page scale>` by the actual
+// `window.devicePixelRatio`. On 4K-laptop-at-200%-scale (DPR=3) and
+// `baseScale=4`, the bitmap would be `naturalW × 4 × 3 = 12×` natural —
+// huge memory + slow rasterize for negligible visible gain. Capping at
+// 2 keeps the bitmap ≤ `naturalW × 8` even at MAX_SCALE=4. On Retina
+// (DPR=2) and most Windows displays (DPR=1.5–2) this is a no-op.
+const MAX_PDF_DEVICE_PIXEL_RATIO = 2;
+
 function PageShimmer({
   width,
   height,
@@ -248,6 +257,17 @@ function BaseScalePage({
           scale={baseScale}
           renderTextLayer={false}
           renderAnnotationLayer={false}
+          // Plan 02-25 — cap DPR so very-high-DPI displays don't push
+          // bitmap dims to `naturalW × baseScale × 3+`. SSR-safe via
+          // `typeof window` check. react-pdf multiplies scale × DPR; we
+          // pass `min(window.DPR, MAX)` so the rasterized canvas stays
+          // ≤ `naturalW × baseScale × MAX`. Plan 02-15 / 02-24 baseScale
+          // already provides high-fidelity zoom, so capping DPR at 2 is
+          // visually indistinguishable from uncapped on text and shapes.
+          devicePixelRatio={Math.min(
+            typeof window !== "undefined" ? window.devicePixelRatio : 1,
+            MAX_PDF_DEVICE_PIXEL_RATIO,
+          )}
           loading={
             // Inner wrapper has `transform: scale(ratio)` — anything
             // rendered inside (including this shimmer) is CSS-scaled by the

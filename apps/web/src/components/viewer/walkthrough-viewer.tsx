@@ -54,10 +54,13 @@ const PAGE_LAYOUT_SCALE = 1;
 // exceeds the current `committedBaseScale` (capped at MAX_SCALE).
 const INITIAL_BASE_SCALE = 2;
 // Plan 02-24 — debounce after the user stops zooming before we bump the
-// committed base scale and re-rasterize. 300 ms is longer than the
-// ~200 ms transform-settle used in earlier plans because rasterize is
-// more expensive than a transform write.
-const RASTERIZE_SETTLE_MS = 300;
+// committed base scale and re-rasterize.
+// Plan 02-25 — dropped 300 → 150 ms after the user reported the wait
+// felt noticeably slow. The debounce only adds latency to "user has
+// stopped" detection; the rasterize cost itself is dominated by PDF.js
+// (which we can't speed up directly). 150 ms is still longer than
+// typical input bursts so we shouldn't fire a rasterize mid-zoom.
+const RASTERIZE_SETTLE_MS = 150;
 
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
