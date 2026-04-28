@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 04 complete (pin-layer module — tap-to-place, render, select, drag)
-last_updated: "2026-04-28T10:51:00.000Z"
+stopped_at: Phase 03 Plan 05 complete (popup chrome — Floating UI positioning, draft-persist title, hover tooltip)
+last_updated: "2026-04-28T11:03:00.000Z"
 last_activity: 2026-04-28
 progress:
   total_phases: 6
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 5 of 9 (Plans 01–04 complete)
+Plan: 6 of 9 (Plans 01–05 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 04 complete (pin-layer module: tap-to-place, render, select, drag)
+Last activity: 2026-04-28 -- Phase 3 Plan 05 complete (popup chrome: Floating UI popup, draft-persist title, hover tooltip, pin-layer wired)
 
-Progress: [████░░░░░░] 44%  (2 of 6 phases complete; 4 of 9 Phase 3 plans done)
+Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 5 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -53,8 +53,8 @@ Progress: [████░░░░░░] 44%  (2 of 6 phases complete; 4 of 9 
 
 **Recent Trend:**
 
-- Last 5 plans: 02-RECONCILIATION, 03-01, 03-02, 03-03, 03-04 (Phase 3 schema → deps+sweeps → Server Actions → pin-layer module)
-- Trend: Plan 03-04 complete. 9-file pin-layer/ module: pure reducer (13 action types, Plans 05-08 pre-declared), Pointer Events drag hook, percent-of-page render, createPortal into [data-page-key] wrappers, PinLayer wired into walkthrough-viewer zoom layer. 15 vitest tests pass. tsc --noEmit clean.
+- Last 5 plans: 03-01, 03-02, 03-03, 03-04, 03-05 (Phase 3 schema → deps+sweeps → Server Actions → pin-layer module → popup chrome)
+- Trend: Plan 03-05 complete. Floating UI popup card (auto-flip/shift/arrow, 200px drag clamp, draft-persist title) + 300ms hover tooltip + 3 stub body buttons. 35 vitest tests pass. tsc --noEmit clean.
 
 *Updated after each plan completion*
 
@@ -76,6 +76,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03 Plan 03: getWalkthroughDetails notes query uses walkthrough.owner_id (already fetched) for belt-and-suspenders filter rather than a second auth.getUser() call inside Promise.all.
 - Phase 03 Plan 04: pinReducer pre-declares all 13 action types including Plans 05/07 actions (POPUP_OPENED/CLOSED, SIDEBAR_OPENED/CLOSED, DRAWER_TOGGLED) so no later plan needs to extend the discriminated union.
 - Phase 03 Plan 04: PinLayer uses createPortal + rAF-retry PortalToPageWrapper to mount PinOverlay into each [data-page-key] wrapper — avoids needing to know the zoom transform; pins positioned via percent-of-page (left/top = xPct*100% / yPct*100%).
+- Phase 03 Plan 05: justDoubleClickedRef pattern (350ms) suppresses post-dblclick onClick so it doesn't close a just-opened popup (RESEARCH.md Pitfall 4).
+- Phase 03 Plan 05: onPinMount callback + pinElementRefsMap in PinLayer chosen over React context for pin DOM refs — simpler, no Provider, same performance.
+- Phase 03 Plan 05: FRESH_NODE_CONSUMED dispatched via setTimeout(0) after mount to give one render cycle for freshFocus=true to reach the title input before the flag clears (D-04).
 
 ### Pending Todos
 
@@ -103,6 +106,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T10:51:00.000Z
-Stopped at: Phase 03 Plan 04 complete (pin-layer/ module: tap-to-place, render, select, drag, reducer)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-05-PLAN.md  (next action: execute Plan 03-05 — popup component with Floating UI)
+Last session: 2026-04-28T11:03:00.000Z
+Stopped at: Phase 03 Plan 05 complete (popup chrome: Floating UI popup, draft-persist title, hover tooltip, pin-layer wired)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-06-PLAN.md  (next action: execute Plan 03-06 — smart-delete dialog)
