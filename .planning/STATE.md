@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: phase-discussing
-stopped_at: Phase 03 context gathered; ready to plan
-last_updated: "2026-04-27T20:35:00.000Z"
-last_activity: 2026-04-27 -- Phase 03 context gathered (CONTEXT.md written; ready for /gsd-plan-phase 3)
+status: phase-ui-spec-approved
+stopped_at: Phase 03 UI-SPEC approved
+last_updated: "2026-04-27T23:35:00.000Z"
+last_activity: 2026-04-27 -- Phase 03 UI-SPEC approved (6/6 dimensions PASS; ready for /gsd-plan-phase 3)
 progress:
   total_phases: 6
   completed_phases: 2
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 03 (web-pin-layer-popup-sidebar-notes-drawer) — READY TO PLAN
-Plan: 0 of TBD (Phase 03 has not been discussed/planned yet)
-Status: Phase 03 context gathered — ready to plan
-Last activity: 2026-04-27 -- Phase 03 CONTEXT.md written (single=select / double=open redesign, scope expansion to web media+audio+TipTap rich text, "Sheets" rail rename, walkthrough-wide pin numbering)
+Plan: 0 of TBD (Phase 03 has not been planned yet)
+Status: Phase 03 UI-SPEC approved — ready to plan
+Last activity: 2026-04-27 -- Phase 03 UI-SPEC.md written + verified (6/6 dimensions PASS; popup/sidebar/drawer/audio-modal/confirm-dialog/carousel/TipTap chrome locked from `node-panel-comparison.html` + Phase 2 token carry-forward)
 
 Progress: [███░░░░░░░] 33%  (2 of 6 phases complete)
 
@@ -97,6 +97,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-27T20:35:00.000Z
-Stopped at: Phase 03 context gathered; ready to plan
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-CONTEXT.md  (next action: `/gsd-plan-phase 3`)
+Last session: 2026-04-27T23:35:00.000Z
+Stopped at: Phase 03 UI-SPEC approved
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-UI-SPEC.md  (next action: `/gsd-plan-phase 3`)
