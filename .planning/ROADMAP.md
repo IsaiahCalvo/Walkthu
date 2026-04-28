@@ -68,8 +68,19 @@ Plans:
   3. The user clicks a pin, sees a popup with an editable title plus only the sections that have content (media, audio, notes), edits the title, accidentally clicks empty canvas, reopens the pin, and the edit they were typing is still there as a draft.
   4. The user clicks the expand button (⤢) on a popup and the same pin's data slides into a roomier right sidebar; clicking the collapse button (⇲) on the sidebar puts the popup back at the pin; clicking the sidebar's close button does *not* auto-reopen the popup.
   5. The user clicks the notes tool in the toolbar and a global notes drawer slides in from the right (separate from the per-pin sidebar); they can type plain notes that save to the walkthrough without a Save button.
-**Plans**: TBD
+**Plans**: 9 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 03-01-PLAN.md — Wave 1: Phase 3 schema migration (page_index/x_pct/y_pct, media_assets.kind audio, create_node_with_auto_name RPC) + MediaKind extension + supabase db push
+- [ ] 03-02-PLAN.md — Wave 2: Install TipTap + Floating UI; light-surface tokens in globals.css; Phase 2 sweeps (banner removal D-11, ZoomControls typecheck D-46, usePanDrag widening D-45, Sheets rename D-40)
+- [ ] 03-03-PLAN.md — Wave 2: 9 new Server Actions in actions.ts (createNodeAction, updateNodeAction, deleteNodeAction, upsertNodeNotesAction, upsertWalkthroughNotesAction, createSignedUploadUrlForPinMediaAction, attachMediaAction/attachAudioAction, deleteMediaAction/deleteAudioAction); walkthroughs.ts data layer extension; pin-media.ts + pin-audio.ts upload helpers
+- [ ] 03-04-PLAN.md — Wave 3: pin-layer module — pin-coords, pin-state reducer, pin-drag (Pointer Events), Pin component, PinOverlay, PinLayer mount inside zoomLayer (PIN-01..03, PIN-05, PIN-07, PIN-08)
+- [ ] 03-05-PLAN.md — Wave 4: Popup with Floating UI auto-flip + arrow + portal; popup-header (editable title, ⤢, ×); popup-drag (200px clamp); pin-hover-tooltip (300ms); pin-draft-persistence (localStorage) (PIN-04, PIN-06, PIN-09, POP-01, POP-06, POP-07, POP-08)
+- [ ] 03-06-PLAN.md — Wave 5: Smart-delete dialog (eraser tool + keyboard Delete/Backspace; verbatim copy; backdrop disabled; cascade via deleteNodeAction)
+- [ ] 03-07-PLAN.md — Wave 6: TipTap editor (compact + full toolbars); per-pin notes in popup + sidebar; PinSidebar slide-in (380px); NotesDrawer slide-in (360px); sidebar↔drawer mutex (POP-02 partial, POP-03, POP-04, POP-05, NOTE-01, NOTE-02)
+- [ ] 03-08-PLAN.md — Wave 7: Add media (multi-file picker → uploadPinMedia → carousel); Add audio modal (record now + upload mp3 + greyed link-master); audio-recorder.ts; media-carousel + audio-carousel (POP-02 fully)
+- [ ] 03-09-PLAN.md — Wave 8: Verification (21 ACs from CONTEXT.md + traceability table for 19 reqs + boundary audit + manual checkpoint) → 03-VERIFICATION.md (autonomous: false — manual visual smoke required)
 
 ### Phase 4: Mobile Canvas & Pin Parity
 **Goal**: Replace the placeholder mobile canvas with the real one — render the active floor (PDF page or image) using native rendering, support pinch + pan + tap-to-place at exact page coordinates using the same shared coordinate math as web, and reach pin/popup behavior parity (drag, click-to-popup, multi-popup equivalent, click-empty-closes, conditional media/audio/notes sections sized for touch).
