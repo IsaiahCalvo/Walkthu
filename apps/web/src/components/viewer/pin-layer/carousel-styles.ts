@@ -1,0 +1,40 @@
+// Carousel chrome — slide-deck with chevron buttons + pagination counter.
+// Used by MediaCarousel and AudioCarousel.
+// Thumb sizes: 56×56px (compact — popup) / 80×80px (full — sidebar). UI-SPEC §Spacing.
+
+export const CAROUSEL_VIEWPORT_CLASS =
+  "relative flex items-center justify-center";
+
+export const CAROUSEL_THUMB_COMPACT_CLASS =
+  "h-[56px] w-[56px] rounded-md object-cover bg-[var(--surface-section)]";
+
+export const CAROUSEL_THUMB_FULL_CLASS =
+  "h-[80px] w-[80px] rounded-md object-cover bg-[var(--surface-section)]";
+
+export const CAROUSEL_CHEVRON_CLASS =
+  "flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-card)] text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] disabled:opacity-40 disabled:pointer-events-none transition-colors border border-[var(--divider-on-surface)] shadow-[0_1px_3px_rgba(0,0,0,0.1)]";
+
+export const CAROUSEL_CHEVRON_PREV_CLASS = "absolute left-1";
+
+export const CAROUSEL_CHEVRON_NEXT_CLASS = "absolute right-1";
+
+export const CAROUSEL_PAGINATION_CLASS =
+  "text-center text-[12px] text-[var(--text-on-surface-muted)] mt-1";
+
+export const CAROUSEL_THUMB_DELETE_X_CLASS =
+  "absolute top-0.5 right-0.5 hidden group-hover:flex h-4 w-4 items-center justify-center rounded-full bg-white/90 text-[12px] text-[var(--text-on-surface-quiet)] hover:text-[var(--text-on-surface)] transition-colors cursor-pointer";
+
+// Audio-specific controls (play/pause button + scrub bar + duration label).
+// UI-SPEC §Color: audio play button and scrub thumb use var(--accent).
+
+export const AUDIO_PLAY_BTN_CLASS =
+  "flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-white flex-shrink-0";
+
+export const AUDIO_SCRUB_BAR_CLASS =
+  "relative flex-1 h-1 rounded-full bg-[var(--divider-on-surface)] overflow-hidden";
+
+export const AUDIO_SCRUB_FILL_CLASS =
+  "absolute inset-y-0 left-0 bg-[var(--accent)] transition-[width] duration-100";
+
+export const AUDIO_DURATION_LABEL_CLASS =
+  "text-[12px] text-[var(--text-on-surface-muted)] tabular-nums flex-shrink-0";

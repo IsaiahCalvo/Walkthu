@@ -247,6 +247,44 @@ describe("pinReducer — delete dialog actions (Tests 34-35)", () => {
 });
 
 // ============================================================================
+// Plan 08 Task 1 NEW TESTS: audio-recorder formatDuration + carousel-styles
+// ============================================================================
+
+import { formatDuration } from "./audio-recorder";
+import {
+  CAROUSEL_THUMB_COMPACT_CLASS,
+  CAROUSEL_THUMB_FULL_CLASS,
+} from "./carousel-styles";
+
+describe("formatDuration (Plan 08)", () => {
+  it("formats 0ms as '00:00'", () => {
+    expect(formatDuration(0)).toBe("00:00");
+  });
+
+  it("formats 65000ms as '01:05'", () => {
+    expect(formatDuration(65000)).toBe("01:05");
+  });
+
+  it("formats 3661000ms as '61:01' (no hours, just minute overflow)", () => {
+    expect(formatDuration(3661000)).toBe("61:01");
+  });
+
+  it("formats 59999ms (rounds down) as '00:59'", () => {
+    expect(formatDuration(59999)).toBe("00:59");
+  });
+});
+
+describe("carousel-styles (Plan 08)", () => {
+  it("CAROUSEL_THUMB_COMPACT_CLASS contains 56px", () => {
+    expect(CAROUSEL_THUMB_COMPACT_CLASS).toContain("56px");
+  });
+
+  it("CAROUSEL_THUMB_FULL_CLASS contains 80px", () => {
+    expect(CAROUSEL_THUMB_FULL_CLASS).toContain("80px");
+  });
+});
+
+// ============================================================================
 // Plan 07 NEW TESTS (Tests 50-53): TipTap toolbar button definitions
 // ============================================================================
 
