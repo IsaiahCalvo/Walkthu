@@ -78,7 +78,7 @@ Plans:
 - [x] 03-04-PLAN.md — Wave 3: pin-layer module — pin-coords, pin-state reducer, pin-drag (Pointer Events), Pin component, PinOverlay, PinLayer mount inside zoomLayer (PIN-01..03, PIN-05, PIN-07, PIN-08) (DONE 2026-04-28)
 - [x] 03-05-PLAN.md — Wave 4: Popup with Floating UI auto-flip + arrow + portal; popup-header (editable title, ⤢, ×); popup-drag (200px clamp); pin-hover-tooltip (300ms); pin-draft-persistence (localStorage) (PIN-04, PIN-06, PIN-09, POP-01, POP-06, POP-07, POP-08) (DONE 2026-04-28)
 - [x] 03-06-PLAN.md — Wave 5: Smart-delete dialog (eraser tool + keyboard Delete/Backspace; verbatim copy; backdrop disabled; cascade via deleteNodeAction) (DONE 2026-04-28)
-- [ ] 03-07-PLAN.md — Wave 6: TipTap editor (compact + full toolbars); per-pin notes in popup + sidebar; PinSidebar slide-in (380px); NotesDrawer slide-in (360px); sidebar↔drawer mutex (POP-02 partial, POP-03, POP-04, POP-05, NOTE-01, NOTE-02)
+- [x] 03-07-PLAN.md — Wave 6: TipTap editor (compact + full toolbars); per-pin notes in popup + sidebar; PinSidebar slide-in (380px); NotesDrawer slide-in (360px); sidebar↔drawer mutex (POP-02 partial, POP-03, POP-04, POP-05, NOTE-01, NOTE-02) (DONE 2026-04-28)
 - [ ] 03-08-PLAN.md — Wave 7: Add media (multi-file picker → uploadPinMedia → carousel); Add audio modal (record now + upload mp3 + greyed link-master); audio-recorder.ts; media-carousel + audio-carousel (POP-02 fully)
 - [ ] 03-09-PLAN.md — Wave 8: Verification (21 ACs from CONTEXT.md + traceability table for 19 reqs + boundary audit + manual checkpoint) → 03-VERIFICATION.md (autonomous: false — manual visual smoke required)
 

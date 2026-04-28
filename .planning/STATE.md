@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 06 complete (smart-delete dialog — eraser tool, keyboard delete, confirm dialog)
-last_updated: "2026-04-28T11:11:25.000Z"
+stopped_at: Phase 03 Plan 07 complete (TipTap editor + sidebar + notes drawer)
+last_updated: "2026-04-28T11:24:04.000Z"
 last_activity: 2026-04-28
 progress:
   total_phases: 6
@@ -26,17 +26,17 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 7 of 9 (Plans 01–06 complete)
+Plan: 8 of 9 (Plans 01–07 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 06 complete (smart-delete: eraser tool, keyboard Delete/Backspace, confirm dialog with verbatim UI-SPEC copy)
+Last activity: 2026-04-28 -- Phase 3 Plan 07 complete (TipTap rich-text editor + 380px sidebar + 360px notes drawer + popup notes section + toolbar drawer toggle)
 
-Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 6 of 9 Phase 3 plans done)
+Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 7 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 11 (6 in Phase 1 + 5 originals in Phase 2; 25 fix-plan addendums shipped on top of Phase 2 are tracked as deltas, not plan-count increments — consistent with how Phase 1 counted)
+- Total plans completed: 12 (6 in Phase 1 + 5 originals in Phase 2; 25 fix-plan addendums shipped on top of Phase 2 are tracked as deltas, not plan-count increments — consistent with how Phase 1 counted)
 - Average duration: —
 - Total execution time: —
 
@@ -46,15 +46,15 @@ Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 6 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 6/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 7/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-01, 03-02, 03-03, 03-04, 03-05 (Phase 3 schema → deps+sweeps → Server Actions → pin-layer module → popup chrome)
-- Trend: Plan 03-05 complete. Floating UI popup card (auto-flip/shift/arrow, 200px drag clamp, draft-persist title) + 300ms hover tooltip + 3 stub body buttons. 35 vitest tests pass. tsc --noEmit clean.
+- Last 5 plans: 03-03, 03-04, 03-05, 03-06, 03-07 (Server Actions → pin-layer → popup → smart-delete → TipTap+sidebar+drawer)
+- Trend: Plan 03-07 complete. TipTap SSR-safe editor (compact 3-btn / full 9-btn toolbar) + 380px per-pin sidebar + 360px notes drawer + popup notes section + toolbar drawer toggle. 55 vitest tests pass. tsc --noEmit clean.
 
 *Updated after each plan completion*
 
@@ -82,10 +82,14 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03 Plan 06: isNotesEmpty JSON.parse wrapped in try/catch — parse error returns false (treat as having content, show confirm dialog rather than silently deleting data).
 - Phase 03 Plan 06: walkthrough-viewer.tsx not modified — nodeMedia/nodeAudio/nodeNotes default to {} in PinLayerProps; Plans 07/08 will wire real data when media carousel and notes sections ship.
 - Phase 03 Plan 06: PIN_OVERLAY_CLASS base kept as pointer-events-none; eraser cursor (cursor-pointer pointer-events-auto) overrides via cursorClass three-way branch in PinOverlay.
+- Phase 03 Plan 07: dispatchRef MutableRefObject pattern chosen over React.forwardRef/useImperativeHandle — simpler, PinLayer remains a plain function component, walkthrough-viewer dispatches DRAWER_TOGGLED via the ref.
+- Phase 03 Plan 07: setContent uses { emitUpdate: false } (TipTap 3.x API) — boolean false is no longer accepted as the second argument; fixed TypeScript TS2559 error.
+- Phase 03 Plan 07: PinSidebar uses React-19 idiomatic prop sync (lastSeenNodeId check during render) to reset local title/notes state when nodeId changes without a useEffect.
+- Phase 03 Plan 07: NotesDrawer mounts TipTap editor only when open=true to save memory and avoid stale content on re-open.
 
 ### Pending Todos
 
-None yet — Phase 03 not yet discussed/planned.
+None — Plan 07 complete. Next: Plan 08 (media carousel + audio modal).
 
 ### Blockers/Concerns
 
@@ -109,6 +113,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T11:11:25.000Z
-Stopped at: Phase 03 Plan 06 complete (smart-delete: eraser tool, keyboard Delete/Backspace, confirm dialog)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-07-PLAN.md  (next action: execute Plan 03-07 — TipTap notes editor)
+Last session: 2026-04-28T11:24:04.000Z
+Stopped at: Phase 03 Plan 07 complete (TipTap editor + 380px sidebar + 360px drawer + popup notes + toolbar drawer toggle)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-08-PLAN.md  (next action: execute Plan 03-08 — media carousel + audio modal)
