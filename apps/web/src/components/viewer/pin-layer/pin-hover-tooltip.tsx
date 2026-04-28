@@ -1,0 +1,84 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useFloating, autoUpdate, flip, offset, FloatingPortal } from "@floating-ui/react";
+import { HOVER_TOOLTIP_CLASS } from "./popup-styles";
+
+const HOVER_DELAY_MS = 300; // D-39 verbatim
+
+export type PinHoverTooltipProps = {
+  pinElement: HTMLElement | null;
+  visible: boolean; // false when popup is open or pin is dragging (D-39 suppression)
+  title: string;
+  mediaCount: number;
+};
+
+export function PinHoverTooltip({
+  pinElement,
+  visible,
+  title,
+  mediaCount,
+}: PinHoverTooltipProps) {
+  const [show, setShow] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Hover detection on the pin element.
+  useEffect(() => {
+    if (!pinElement || !visible) {
+      setShow(false);
+      return;
+    }
+
+    function onEnter() {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setShow(true), HOVER_DELAY_MS);
+    }
+
+    function onLeave() {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      setShow(false);
+    }
+
+    pinElement.addEventListener("pointerenter", onEnter);
+    pinElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      pinElement.removeEventListener("pointerenter", onEnter);
+      pinElement.removeEventListener("pointerleave", onLeave);
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [pinElement, visible]);
+
+  const { refs, floatingStyles } = useFloating({
+    open: show,
+    whileElementsMounted: autoUpdate,
+    placement: "top",
+    middleware: [offset(8), flip({ padding: 8 })],
+    elements: { reference: pinElement },
+  });
+
+  if (!show || !visible) return null;
+
+  // Copy: D-39 / UI-SPEC §Copywriting §"Pin hover-preview tooltip".
+  // 0 media → title only; 1 → "{title} · 1 media"; N → "{title} · {N} media"
+  const text =
+    mediaCount === 0
+      ? title
+      : mediaCount === 1
+        ? `${title} · 1 media`
+        : `${title} · ${mediaCount} media`;
+
+  return (
+    <FloatingPortal>
+      <div
+        ref={refs.setFloating}
+        style={floatingStyles}
+        className={HOVER_TOOLTIP_CLASS}
+        data-testid="pin-hover-tooltip"
+      >
+        {text}
+      </div>
+    </FloatingPortal>
+  );
+}

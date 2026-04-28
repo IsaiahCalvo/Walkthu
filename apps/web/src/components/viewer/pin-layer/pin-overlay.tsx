@@ -15,6 +15,8 @@ export type PinOverlayProps = {
   nodes: NodeRecord[];       // already filtered to (floorId, pageIndex) by parent
   state: PinLayerState;
   dispatch: Dispatch<PinLayerAction>;
+  /** Callback for pin DOM element mount/unmount — passed through to each <Pin>. */
+  onPinMount: (pinId: string, el: HTMLElement | null) => void;
 };
 
 const PIN_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan", "place-node"] as ToolId[]);
@@ -26,6 +28,7 @@ export function PinOverlay({
   nodes,
   state,
   dispatch,
+  onPinMount,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
   const isPlaceMode = state.activeTool === "place-node";
@@ -88,6 +91,7 @@ export function PinOverlay({
           isDragging={state.dragPinId === n.id}
           dragEnabled={dragEnabled}
           dispatch={dispatch}
+          onPinMount={onPinMount}
         />
       ))}
     </div>

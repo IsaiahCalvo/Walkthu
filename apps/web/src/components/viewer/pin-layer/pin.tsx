@@ -1,5 +1,5 @@
 "use client";
-import { useRef, type Dispatch } from "react";
+import { useCallback, useEffect, useRef, type Dispatch } from "react";
 import { usePinDrag } from "./pin-drag";
 import {
   PIN_CIRCLE_CLASS,
@@ -23,8 +23,10 @@ export type PinProps = {
   isSelected: boolean;
   isPopupOpen: boolean;
   isDragging: boolean;
-  dragEnabled: boolean;   // (activeTool in select|pan|place-node) per D-08
+  dragEnabled: boolean; // (activeTool in select|pan|place-node) per D-08
   dispatch: Dispatch<PinLayerAction>;
+  /** Called when the pin's DOM element mounts/unmounts so <PinLayer> can anchor popups and tooltips. */
+  onPinMount: (pinId: string, el: HTMLElement | null) => void;
 };
 
 export function Pin({
@@ -39,8 +41,33 @@ export function Pin({
   isDragging,
   dragEnabled,
   dispatch,
+  onPinMount,
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
+
+  // RESEARCH.md Pitfall 4: browser fires onClick after onDoubleClick in sequence.
+  // Without this flag, the onClick handler would immediately close the popup that
+  // onDoubleClick just opened (the popup-open dispatch + render + click sequence
+  // can race within a single 350ms window). Set the flag in onDoubleClick and
+  // suppress onClick's popup-close logic for 350ms.
+  const justDoubleClickedRef = useRef(false);
+
+  // Report the pin element to PinLayer so Popup + PinHoverTooltip can anchor to it.
+  const reportMount = useCallback(
+    (el: HTMLDivElement | null) => {
+      // Keep our internal ref in sync
+      (elRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+      onPinMount(pinId, el);
+    },
+    [pinId, onPinMount],
+  );
+
+  // Cleanup: unmount signal when pinId changes or component unmounts.
+  useEffect(() => {
+    return () => {
+      onPinMount(pinId, null);
+    };
+  }, [pinId, onPinMount]);
 
   usePinDrag(elRef, pinId, dragEnabled, {
     onDragStart: () => {
@@ -98,9 +125,10 @@ export function Pin({
 
   function onClick(e: React.MouseEvent) {
     e.stopPropagation();
+    // RESEARCH.md Pitfall 4: suppress the post-dblclick single-click action for 350ms.
+    if (justDoubleClickedRef.current) return;
     if (isPopupOpen) {
       // D-02: single-click on a pin whose popup is already open closes it.
-      // Plan 05 will mount the popup component itself; reducer is wired now.
       dispatch({ type: "POPUP_CLOSED", pinId });
       return;
     }
@@ -109,6 +137,12 @@ export function Pin({
 
   function onDoubleClick(e: React.MouseEvent) {
     e.stopPropagation();
+    // Set the flag so the trailing onClick (fired by the browser right after
+    // dblclick) does NOT immediately close the popup we're about to open.
+    justDoubleClickedRef.current = true;
+    setTimeout(() => {
+      justDoubleClickedRef.current = false;
+    }, 350);
     // D-01 / D-16: open popup; shift held = multi
     dispatch({ type: "POPUP_OPENED", pinId, multi: e.shiftKey });
   }
@@ -126,7 +160,7 @@ export function Pin({
   return (
     <>
       <div
-        ref={elRef}
+        ref={reportMount}
         data-pin-id={pinId}
         data-no-pan
         role="button"
@@ -137,10 +171,7 @@ export function Pin({
         className={`${PIN_CIRCLE_CLASS} ${PIN_HOVER_CLASS} ${haloClass} ${dragClass}`.trim()}
         style={circleStyle}
       />
-      <span
-        className={PIN_LABEL_CLASS}
-        style={labelStyle}
-      >
+      <span className={PIN_LABEL_CLASS} style={labelStyle}>
         {title || "Untitled node"}
       </span>
     </>
