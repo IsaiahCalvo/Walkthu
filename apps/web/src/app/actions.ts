@@ -651,6 +651,490 @@ export async function deleteWalkthroughsAction(
   return { ok: true, deleted: ownedIds.length };
 }
 
+// =============================================================================
+// PHASE 3 — Pin layer / popup / sidebar / drawer Server Actions (D-47).
+// All return discriminated unions; never call redirect() — Phase 2 CONC-01 lesson.
+// =============================================================================
+
+export type CreateNodeInput = {
+  walkthroughId: string;
+  floorId: string;
+  pageIndex: number;
+  xPct: number;
+  yPct: number;
+};
+export type CreateNodeResult =
+  | { ok: true; node: { id: string; title: string; pageIndex: number; xPct: number; yPct: number; floorId: string; walkthroughId: string; updatedAt: string } }
+  | { ok: false; reason: string };
+
+export async function createNodeAction(input: CreateNodeInput): Promise<CreateNodeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  // Validate
+  if (!input.walkthroughId || !input.floorId) return { ok: false, reason: "Missing walkthrough or floor reference." };
+  if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0) return { ok: false, reason: "Invalid page index." };
+  if (!Number.isFinite(input.xPct) || input.xPct < 0 || input.xPct > 1) return { ok: false, reason: "Invalid x position." };
+  if (!Number.isFinite(input.yPct) || input.yPct < 0 || input.yPct > 1) return { ok: false, reason: "Invalid y position." };
+
+  const { data, error } = await supabase.rpc("create_node_with_auto_name", {
+    p_walkthrough_id: input.walkthroughId,
+    p_floor_id: input.floorId,
+    p_owner_id: user.id,
+    p_client_id: randomUUID(),
+    p_page_index: input.pageIndex,
+    p_x_pct: input.xPct,
+    p_y_pct: input.yPct,
+  });
+  if (error || !data || (Array.isArray(data) && data.length === 0)) {
+    return { ok: false, reason: error?.message ?? "Create failed." };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return {
+    ok: true,
+    node: {
+      id: row.id,
+      title: row.title,
+      pageIndex: row.page_index,
+      xPct: Number(row.x_pct),
+      yPct: Number(row.y_pct),
+      floorId: row.floor_id,
+      walkthroughId: row.walkthrough_id,
+      updatedAt: row.updated_at,
+    },
+  };
+}
+
+export type UpdateNodeInput = {
+  nodeId: string;
+  title?: string;
+  pageIndex?: number;
+  xPct?: number;
+  yPct?: number;
+  floorId?: string;
+};
+export type UpdateNodeResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function updateNodeAction(input: UpdateNodeInput): Promise<UpdateNodeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const patch: Record<string, unknown> = {};
+  if (typeof input.title === "string") {
+    const t = input.title.trim();
+    if (t.length > 200) return { ok: false, reason: "Title too long (max 200)." };
+    patch.title = t.length === 0 ? "Untitled node" : t;
+  }
+  if (input.pageIndex !== undefined) {
+    if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0) return { ok: false, reason: "Invalid page index." };
+    patch.page_index = input.pageIndex;
+  }
+  if (input.xPct !== undefined) {
+    if (!Number.isFinite(input.xPct) || input.xPct < 0 || input.xPct > 1) return { ok: false, reason: "Invalid x." };
+    patch.x_pct = input.xPct;
+  }
+  if (input.yPct !== undefined) {
+    if (!Number.isFinite(input.yPct) || input.yPct < 0 || input.yPct > 1) return { ok: false, reason: "Invalid y." };
+    patch.y_pct = input.yPct;
+  }
+  if (input.floorId) patch.floor_id = input.floorId;
+  if (Object.keys(patch).length === 0) return { ok: false, reason: "No fields to update." };
+
+  const { data, error } = await supabase
+    .from("nodes")
+    .update(patch)
+    .eq("id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .select("walkthrough_id, updated_at")
+    .single();
+  if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+
+  revalidatePath(`/walkthroughs/${data.walkthrough_id}`);
+  return { ok: true, updatedAt: data.updated_at };
+}
+
+export type DeleteNodeResult = { ok: true } | { ok: false; reason: string };
+
+export async function deleteNodeAction(input: { nodeId: string }): Promise<DeleteNodeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  // Look up the walkthroughId before delete (needed for revalidate + storage path).
+  const { data: node, error: lookupErr } = await supabase
+    .from("nodes")
+    .select("id, walkthrough_id, owner_id")
+    .eq("id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (lookupErr || !node) return { ok: false, reason: lookupErr?.message ?? "Node not found." };
+
+  // 1. Soft-delete the node row. FK ON DELETE CASCADE on the schema would HARD-delete dependents;
+  //    we use soft-delete to match Phase 1 SyncableEntity convention. Set deleted_at on the node and
+  //    on its dependents in one transaction-like sequence.
+  const now = new Date().toISOString();
+  const { error: nodeErr } = await supabase
+    .from("nodes")
+    .update({ deleted_at: now })
+    .eq("id", input.nodeId)
+    .eq("owner_id", user.id);
+  if (nodeErr) return { ok: false, reason: nodeErr.message };
+
+  // 2. Soft-delete dependent rows (notes / media_assets). FK CASCADE on hard delete would handle this,
+  //    but soft delete is safer for offline-sync compatibility (Phase 5).
+  await supabase.from("notes").update({ deleted_at: now }).eq("node_id", input.nodeId).eq("owner_id", user.id);
+  await supabase.from("media_assets").update({ deleted_at: now }).eq("node_id", input.nodeId).eq("owner_id", user.id);
+  // audio_ranges: link table — also soft-delete if it has deleted_at; otherwise leave alone (Phase 5 owns it).
+  // (Schema: audio_ranges has node_id but no deleted_at column — left as-is per Phase 5 boundary.)
+
+  // 3. Storage cleanup — list and remove all objects under walkthroughs/{wId}/nodes/{nodeId}/.
+  //    Pattern from deleteWalkthroughsAction. Best-effort — log on error
+  //    but don't roll back the soft-delete (storage objects can be reaped by a later sweeper).
+  const prefix = `walkthroughs/${node.walkthrough_id}/nodes/${input.nodeId}`;
+  const { data: media } = await supabase.storage.from("walkthrough-assets").list(`${prefix}/media`, { limit: 1000 });
+  const { data: audio } = await supabase.storage.from("walkthrough-assets").list(`${prefix}/audio`, { limit: 1000 });
+  const toRemove = [
+    ...(media ?? []).map((f) => `${prefix}/media/${f.name}`),
+    ...(audio ?? []).map((f) => `${prefix}/audio/${f.name}`),
+  ];
+  if (toRemove.length > 0) {
+    const { error: rmErr } = await supabase.storage.from("walkthrough-assets").remove(toRemove);
+    if (rmErr && process.env.NODE_ENV !== "production") {
+      console.warn("[deleteNodeAction] storage cleanup partial failure", rmErr.message);
+    }
+  }
+
+  revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+  return { ok: true };
+}
+
+export type UpsertNodeNotesInput = {
+  nodeId: string;
+  text: string;     // TipTap JSON string per D-32
+  inputKind?: "typed" | "stylus";
+};
+export type UpsertNodeNotesResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promise<UpsertNodeNotesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.nodeId) return { ok: false, reason: "Missing node reference." };
+  if (typeof input.text !== "string") return { ok: false, reason: "Notes must be a string." };
+  if (input.text.length > 1_000_000) return { ok: false, reason: "Notes too large (max 1 MB)." };
+
+  // Resolve walkthroughId via node lookup (also enforces ownership).
+  const { data: node, error: nodeErr } = await supabase
+    .from("nodes")
+    .select("id, walkthrough_id")
+    .eq("id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+
+  // Find existing per-pin notes row, or insert.
+  const { data: existing } = await supabase
+    .from("notes")
+    .select("id")
+    .eq("node_id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (existing) {
+    const { data, error } = await supabase
+      .from("notes")
+      .update({ text: input.text, input_kind: input.inputKind ?? "typed" })
+      .eq("id", existing.id)
+      .eq("owner_id", user.id)
+      .select("updated_at")
+      .single();
+    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+    revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+    return { ok: true, updatedAt: data.updated_at };
+  } else {
+    const { data, error } = await supabase
+      .from("notes")
+      .insert({
+        owner_id: user.id,
+        walkthrough_id: node.walkthrough_id,
+        floor_id: null,
+        node_id: input.nodeId,
+        client_id: randomUUID(),
+        input_kind: input.inputKind ?? "typed",
+        text: input.text,
+      })
+      .select("updated_at")
+      .single();
+    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+    revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+    return { ok: true, updatedAt: data.updated_at };
+  }
+}
+
+export type UpsertWalkthroughNotesInput = {
+  walkthroughId: string;
+  text: string;
+};
+export type UpsertWalkthroughNotesResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotesInput): Promise<UpsertWalkthroughNotesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough reference." };
+  if (typeof input.text !== "string") return { ok: false, reason: "Notes must be a string." };
+  if (input.text.length > 1_000_000) return { ok: false, reason: "Notes too large (max 1 MB)." };
+
+  const { data: wt, error: wtErr } = await supabase
+    .from("walkthroughs").select("id").eq("id", input.walkthroughId).eq("owner_id", user.id).is("deleted_at", null).single();
+  if (wtErr || !wt) return { ok: false, reason: wtErr?.message ?? "Walkthrough not found." };
+
+  const { data: existing } = await supabase
+    .from("notes").select("id")
+    .eq("walkthrough_id", input.walkthroughId).eq("owner_id", user.id)
+    .is("node_id", null).is("floor_id", null).is("deleted_at", null)
+    .maybeSingle();
+
+  if (existing) {
+    const { data, error } = await supabase
+      .from("notes").update({ text: input.text, input_kind: "typed" })
+      .eq("id", existing.id).eq("owner_id", user.id)
+      .select("updated_at").single();
+    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+    revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+    return { ok: true, updatedAt: data.updated_at };
+  } else {
+    const { data, error } = await supabase
+      .from("notes").insert({
+        owner_id: user.id, walkthrough_id: input.walkthroughId,
+        floor_id: null, node_id: null, client_id: randomUUID(),
+        input_kind: "typed", text: input.text,
+      })
+      .select("updated_at").single();
+    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+    revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+    return { ok: true, updatedAt: data.updated_at };
+  }
+}
+
+export type CreateSignedUploadUrlForPinMediaInput = {
+  nodeId: string;
+  kind: "photo" | "video" | "audio";
+  fileName: string;
+  fileSize: number;
+  fileType: string;
+};
+export type CreateSignedUploadUrlForPinMediaResult =
+  | { ok: true; uploadUrl: string; mediaAssetId: string; storagePath: string }
+  | { ok: false; reason: string };
+
+const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;   // 100 MB cap, matches Phase 2.
+const ALLOWED_AUDIO_MIME = new Set(["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/x-m4a", "audio/aac"]);
+
+export async function createSignedUploadUrlForPinMediaAction(
+  input: CreateSignedUploadUrlForPinMediaInput,
+): Promise<CreateSignedUploadUrlForPinMediaResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  // 1. Validate file type / kind alignment.
+  if (!input.fileName || input.fileSize <= 0) return { ok: false, reason: "Empty or unnamed file." };
+  if (input.fileSize > MAX_PIN_UPLOAD_BYTES) return { ok: false, reason: "File too large (max 100 MB)." };
+  if (input.kind === "photo") {
+    if (!input.fileType.startsWith("image/")) return { ok: false, reason: "Photo must be an image file." };
+  } else if (input.kind === "video") {
+    if (!input.fileType.startsWith("video/")) return { ok: false, reason: "Video must be a video file." };
+  } else if (input.kind === "audio") {
+    if (!ALLOWED_AUDIO_MIME.has(input.fileType)) {
+      return { ok: false, reason: "Audio must be mp3, mp4/m4a, wav, or webm." };
+    }
+  } else {
+    return { ok: false, reason: "Unsupported media kind." };
+  }
+
+  // 2. Look up node + ownership (also resolves walkthrough_id and floor_id for the pre-insert row).
+  const { data: node, error: nodeErr } = await supabase
+    .from("nodes")
+    .select("id, walkthrough_id, floor_id")
+    .eq("id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+
+  // 3. Compute storage path (D-49). Extension derived from fileName, falling back to MIME.
+  const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
+  if (!ext) return { ok: false, reason: "Could not determine file extension." };
+  const mediaAssetId = randomUUID();
+  const folder = input.kind === "audio" ? "audio" : "media";
+  const storagePath = `walkthroughs/${node.walkthrough_id}/nodes/${node.id}/${folder}/${mediaAssetId}.${ext}`;
+
+  // 4. Pre-insert the media_assets row (captured_at_ms = Date.now() per planner-locked
+  //    decision; deleteMediaAction is the rollback path for a failed upload).
+  const { error: insertErr } = await supabase
+    .from("media_assets")
+    .insert({
+      id: mediaAssetId,
+      owner_id: user.id,
+      walkthrough_id: node.walkthrough_id,
+      floor_id: node.floor_id,
+      node_id: node.id,
+      kind: input.kind,
+      storage_path: storagePath,
+      client_id: randomUUID(),
+      captured_at_ms: Date.now(),
+    });
+  if (insertErr) return { ok: false, reason: insertErr.message };
+
+  // 5. Generate the signed upload URL.
+  const { data: signed, error: signErr } = await supabase
+    .storage
+    .from("walkthrough-assets")
+    .createSignedUploadUrl(storagePath);
+  if (signErr || !signed) {
+    // Roll back the inserted row before returning (per planner-locked decision: delete on signed-URL error).
+    await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
+    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+  }
+
+  return { ok: true, uploadUrl: signed.signedUrl, mediaAssetId, storagePath };
+}
+
+// Local helper — keep alongside the action body, NOT exported.
+function mimeToExt(mime: string): string {
+  if (mime === "audio/mpeg") return "mp3";
+  if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac") return "m4a";
+  if (mime === "audio/wav") return "wav";
+  if (mime === "audio/webm") return "webm";
+  if (mime.startsWith("image/")) return mime.slice("image/".length);
+  if (mime.startsWith("video/")) return mime.slice("video/".length);
+  return "";
+}
+
+export type AttachMediaInput = { nodeId: string; mediaAssetId: string };
+export type AttachMediaResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
+export async function attachMediaAction(input: AttachMediaInput): Promise<AttachMediaResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.nodeId || !input.mediaAssetId) return { ok: false, reason: "Missing node or asset reference." };
+
+  const { data: node, error: nodeErr } = await supabase
+    .from("nodes").select("walkthrough_id").eq("id", input.nodeId).eq("owner_id", user.id).is("deleted_at", null).single();
+  if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+
+  const { error } = await supabase
+    .from("media_assets")
+    .update({ captured_at_ms: Date.now() })
+    .eq("id", input.mediaAssetId).eq("node_id", input.nodeId).eq("owner_id", user.id);
+  if (error) return { ok: false, reason: error.message };
+
+  revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+  return { ok: true };
+}
+
+export type DeleteMediaInput = { mediaAssetId: string };
+export type DeleteMediaResult = { ok: true } | { ok: false; reason: string };
+
+export async function deleteMediaAction(input: DeleteMediaInput): Promise<DeleteMediaResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.mediaAssetId) return { ok: false, reason: "Missing media reference." };
+
+  // Look up the row first so we can read storage_path and walkthrough_id (for revalidate).
+  const { data: row, error: lookupErr } = await supabase
+    .from("media_assets")
+    .select("id, storage_path, walkthrough_id")
+    .eq("id", input.mediaAssetId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (lookupErr || !row) return { ok: false, reason: lookupErr?.message ?? "Media not found." };
+
+  // 1. Soft-delete the row (matches Phase 1 SyncableEntity convention; preserves audit trail).
+  const now = new Date().toISOString();
+  const { error: updateErr } = await supabase
+    .from("media_assets")
+    .update({ deleted_at: now })
+    .eq("id", input.mediaAssetId)
+    .eq("owner_id", user.id);
+  if (updateErr) return { ok: false, reason: updateErr.message };
+
+  // 2. Remove the Storage object — best-effort. If it fails, log under non-production
+  //    and proceed; the soft-delete already hides the row from the UI.
+  const { error: rmErr } = await supabase.storage.from("walkthrough-assets").remove([row.storage_path]);
+  if (rmErr && process.env.NODE_ENV !== "production") {
+    console.warn("[deleteMediaAction] storage removal failed", rmErr.message);
+  }
+
+  revalidatePath(`/walkthroughs/${row.walkthrough_id}`);
+  return { ok: true };
+}
+
+export type AttachAudioInput = { nodeId: string; mediaAssetId: string };
+export type AttachAudioResult = { ok: true } | { ok: false; reason: string };
+
+export async function attachAudioAction(input: AttachAudioInput): Promise<AttachAudioResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.nodeId || !input.mediaAssetId) return { ok: false, reason: "Missing node or asset reference." };
+
+  // Audio-specific guard: confirm the row's kind is 'audio' before attaching.
+  const { data: row, error: lookupErr } = await supabase
+    .from("media_assets")
+    .select("id, kind")
+    .eq("id", input.mediaAssetId)
+    .eq("node_id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (lookupErr || !row) return { ok: false, reason: lookupErr?.message ?? "Audio asset not found." };
+  if (row.kind !== "audio") return { ok: false, reason: "Asset is not an audio recording." };
+
+  // Delegate to attachMediaAction for the actual update + revalidate.
+  return attachMediaAction({ nodeId: input.nodeId, mediaAssetId: input.mediaAssetId });
+}
+
+export type DeleteAudioInput = { audioId: string };
+export type DeleteAudioResult = { ok: true } | { ok: false; reason: string };
+
+export async function deleteAudioAction(input: DeleteAudioInput): Promise<DeleteAudioResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.audioId) return { ok: false, reason: "Missing audio reference." };
+
+  // Audio-specific guard: confirm the row's kind is 'audio' before delegating.
+  const { data: row, error: lookupErr } = await supabase
+    .from("media_assets")
+    .select("id, kind")
+    .eq("id", input.audioId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (lookupErr || !row) return { ok: false, reason: lookupErr?.message ?? "Audio not found." };
+  if (row.kind !== "audio") return { ok: false, reason: "Asset is not an audio recording." };
+
+  // Delegate to deleteMediaAction for the soft-delete + storage remove + revalidate.
+  return deleteMediaAction({ mediaAssetId: input.audioId });
+}
+
 // ---------------------------------------------------------------------------
 // LEGACY HELPER — used only by createWalkthroughAction and addFloorPlanAction
 // (form-driven flows). The new dropzone uses the signed-URL flow above and
