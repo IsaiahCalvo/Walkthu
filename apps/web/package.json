@@ -11,8 +11,14 @@
     "postinstall": "node ./scripts/copy-pdf-worker.mjs"
   },
   "dependencies": {
+    "@floating-ui/react": "^0.27.19",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.104.1",
+    "@tiptap/extension-placeholder": "^3.22.5",
+    "@tiptap/extension-text-align": "^3.22.5",
+    "@tiptap/pm": "^3.22.5",
+    "@tiptap/react": "^3.22.5",
+    "@tiptap/starter-kit": "^3.22.5",
     "@walkthrough/shared": "file:../../packages/shared",
     "heic-decode": "^2.1.0",
     "next": "16.2.4",
