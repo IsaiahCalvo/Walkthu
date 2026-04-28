@@ -159,14 +159,20 @@ export function Pin({
     dispatch({ type: "POPUP_OPENED", pinId, multi: e.shiftKey });
   }
 
-  const haloClass = isPopupOpen
-    ? PIN_HALO_POPUP_CLASS
+  // Bypass Tailwind shadow-utility conflict (base shadow vs halo shadow share the
+  // same property; cascade order — not className order — picks the winner). Build
+  // the box-shadow inline so the chosen halo always wins.
+  const baseShadow = "0 2px 8px rgba(0,0,0,0.3)";
+  const haloRing = isPopupOpen
+    ? "0 0 0 4px rgba(59,130,246,0.45)"
     : isSelected
-      ? PIN_HALO_SELECTED_CLASS
-      : "";
+      ? "0 0 0 4px rgba(59,130,246,0.35)"
+      : null;
+  const dragRing = isDragging ? "0 4px 16px rgba(59,130,246,0.4)" : null;
+  const boxShadow = [baseShadow, haloRing, dragRing].filter(Boolean).join(", ");
   const dragClass = isDragging ? PIN_DRAG_CLASS : "";
 
-  const circleStyle = pinScreenStyle({ xPct, yPct });
+  const circleStyle = { ...pinScreenStyle({ xPct, yPct }), boxShadow };
   const labelStyle = pinScreenStyle({ xPct, yPct });
 
   return (
@@ -180,7 +186,7 @@ export function Pin({
         tabIndex={-1}
         onClick={onClick}
         onDoubleClick={onDoubleClick}
-        className={`${PIN_CIRCLE_CLASS} ${PIN_HOVER_CLASS} ${haloClass} ${dragClass}`.trim()}
+        className={`${PIN_CIRCLE_CLASS} ${PIN_HOVER_CLASS} ${dragClass}`.trim()}
         style={circleStyle}
       />
       <span className={PIN_LABEL_CLASS} style={labelStyle}>

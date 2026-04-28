@@ -4,7 +4,7 @@
 // Differences from usePanDrag: Pointer Events (not Mouse Events), setPointerCapture,
 // 3px squared-distance threshold, explicit drag-start callback.
 // RESEARCH.md Pattern 3 (lines 469-557).
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 type DragHandlers = {
   onDragStart: (pinId: string) => void;
@@ -18,6 +18,14 @@ export function usePinDrag(
   enabled: boolean,
   handlers: DragHandlers,
 ): void {
+  // Keep handlers in a ref so the effect doesn't re-run on every render. If the
+  // effect re-ran mid-drag, cleanup would tear down the window pointermove/up
+  // listeners and the active drag would silently die — leaving the pin stuck
+  // at (0,0) with stale inline styles. With a ref, the closures inside the
+  // effect always read the latest callbacks without re-attaching listeners.
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+
   useEffect(() => {
     if (!enabled) return;
     const el = pinRef.current;
@@ -53,12 +61,12 @@ export function usePinDrag(
       const dist2 = dx * dx + dy * dy;
       if (!dragging && dist2 > 9 /* 3px threshold — avoids mistaking click as drag */) {
         dragging = true;
-        handlers.onDragStart(pinId);
+        handlersRef.current.onDragStart(pinId);
       }
       if (dragging) {
         lastDx = dx;
         lastDy = dy;
-        handlers.onDragMove(pinId, dx, dy);
+        handlersRef.current.onDragMove(pinId, dx, dy);
       }
     }
 
@@ -70,7 +78,7 @@ export function usePinDrag(
       if (pointerId !== null) el!.releasePointerCapture(pointerId);
       pointerId = null;
       if (dragging) {
-        handlers.onDragEnd(pinId, lastDx, lastDy);
+        handlersRef.current.onDragEnd(pinId, lastDx, lastDy);
       }
       dragging = false;
     }
@@ -82,5 +90,5 @@ export function usePinDrag(
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [pinRef, pinId, enabled, handlers]);
+  }, [pinRef, pinId, enabled]);
 }
