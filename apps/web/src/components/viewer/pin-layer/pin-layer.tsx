@@ -5,7 +5,6 @@ import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
 import { SmartDeleteDialog } from "./smart-delete-dialog";
-import { PinSidebar } from "./pin-sidebar";
 import { NotesDrawer } from "./notes-drawer";
 import { AudioAttachModal } from "./audio-attach-modal";
 import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
@@ -241,18 +240,7 @@ export function PinLayer({
         }}
       />
 
-      {/* Plan 07: per-pin sidebar (380px) — mutex with drawer via reducer (D-35). */}
-      <PinSidebar
-        walkthroughId={walkthroughId}
-        open={state.sidebarPinId !== null}
-        node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
-        notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
-        nodeMedia={state.sidebarPinId ? (nodeMedia[state.sidebarPinId] ?? []) : []}
-        nodeAudio={state.sidebarPinId ? (nodeAudio[state.sidebarPinId] ?? []) : []}
-        dispatch={dispatch}
-      />
-
-      {/* Plan 07: walkthrough-wide notes drawer (360px) — mutex with sidebar via reducer (D-35). */}
+      {/* Plan 07: walkthrough-wide notes drawer (360px). */}
       <NotesDrawer
         walkthroughId={walkthroughId}
         open={state.drawerOpen}

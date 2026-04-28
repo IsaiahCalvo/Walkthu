@@ -17,7 +17,6 @@ export type PopupHeaderProps = {
   initialTitle: string;
   freshFocus: boolean; // D-04: select-all on freshly-placed pin
   dispatch: Dispatch<PinLayerAction>;
-  onExpandToSidebar: () => void;
 };
 
 export function PopupHeader({
@@ -27,7 +26,6 @@ export function PopupHeader({
   initialTitle,
   freshFocus,
   dispatch,
-  onExpandToSidebar,
 }: PopupHeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
@@ -124,16 +122,6 @@ export function PopupHeader({
           aria-label="Pin title"
           className={POPUP_TITLE_INPUT_CLASS}
         />
-        <button
-          type="button"
-          data-no-drag
-          aria-label="Expand to sidebar"
-          title="Expand to sidebar"
-          onClick={onExpandToSidebar}
-          className={POPUP_HEAD_BTN_CLASS}
-        >
-          ⤢
-        </button>
         <button
           type="button"
           data-no-drag

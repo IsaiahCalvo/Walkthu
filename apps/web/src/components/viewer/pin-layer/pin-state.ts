@@ -5,7 +5,6 @@ import type { ToolId } from "../viewer-toolbar";
 export type PinLayerState = {
   selectedPinId: string | null;
   openPopupIds: ReadonlySet<string>;     // Plan 05 dispatches POPUP_OPENED/CLOSED
-  sidebarPinId: string | null;           // Plan 07 dispatches SIDEBAR_OPENED/CLOSED
   drawerOpen: boolean;                   // Plan 07 dispatches DRAWER_TOGGLED
   activeTool: ToolId;
   dragPinId: string | null;
@@ -30,8 +29,6 @@ export type PinLayerAction =
   | { type: "DELETE_DIALOG_OPENED"; pinId: string }
   | { type: "DELETE_DIALOG_CLOSED" }
   // Plan 07 actions:
-  | { type: "SIDEBAR_OPENED"; pinId: string }
-  | { type: "SIDEBAR_CLOSED" }
   | { type: "DRAWER_TOGGLED"; force?: boolean }
   // Plan 08 actions:
   | { type: "AUDIO_MODAL_OPENED"; pinId: string }
@@ -40,7 +37,6 @@ export type PinLayerAction =
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
   openPopupIds: new Set<string>(),
-  sidebarPinId: null,
   drawerOpen: false,
   activeTool: "select",
   dragPinId: null,
@@ -82,15 +78,9 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "FRESH_NODE_CONSUMED":
       return { ...state, freshNodeId: null };
-    case "SIDEBAR_OPENED":
-      // D-35 mutex: opening sidebar closes drawer.
-      return { ...state, sidebarPinId: action.pinId, drawerOpen: false };
-    case "SIDEBAR_CLOSED":
-      return { ...state, sidebarPinId: null };
     case "DRAWER_TOGGLED": {
       const next = action.force !== undefined ? action.force : !state.drawerOpen;
-      // D-35 mutex: opening drawer closes sidebar.
-      return { ...state, drawerOpen: next, sidebarPinId: next ? null : state.sidebarPinId };
+      return { ...state, drawerOpen: next };
     }
     case "DELETE_DIALOG_OPENED":
       return { ...state, deleteDialogPinId: action.pinId };

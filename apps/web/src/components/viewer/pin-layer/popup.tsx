@@ -170,10 +170,6 @@ export function Popup({
           initialTitle={node.title}
           freshFocus={freshFocus}
           dispatch={dispatch}
-          onExpandToSidebar={() => {
-            dispatch({ type: "SIDEBAR_OPENED", pinId: node.id });
-            dispatch({ type: "POPUP_CLOSED", pinId: node.id });
-          }}
         />
 
         <div className={POPUP_BODY_CLASS}>

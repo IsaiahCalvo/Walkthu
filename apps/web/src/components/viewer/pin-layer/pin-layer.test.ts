@@ -95,7 +95,6 @@ describe("pinReducer", () => {
     const state = INITIAL_PIN_STATE;
     expect(state.selectedPinId).toBeNull();
     expect(state.openPopupIds.size).toBe(0);
-    expect(state.sidebarPinId).toBeNull();
     expect(state.drawerOpen).toBe(false);
     expect(state.dragPinId).toBeNull();
   });
