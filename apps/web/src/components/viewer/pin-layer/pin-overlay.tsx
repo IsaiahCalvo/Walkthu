@@ -17,6 +17,8 @@ export type PinOverlayProps = {
   dispatch: Dispatch<PinLayerAction>;
   /** Callback for pin DOM element mount/unmount — passed through to each <Pin>. */
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
+  /** Called when activeTool === "eraser" and user clicks a pin. Routes to smart-delete in PinLayer. */
+  onEraserClick?: (pinId: string) => void;
 };
 
 const PIN_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan", "place-node"] as ToolId[]);
@@ -29,10 +31,19 @@ export function PinOverlay({
   state,
   dispatch,
   onPinMount,
+  onEraserClick,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
   const isPlaceMode = state.activeTool === "place-node";
+  const isEraserMode = state.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(state.activeTool);  // D-08
+
+  // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
+  const cursorClass = isPlaceMode
+    ? PIN_OVERLAY_PLACE_CURSOR_CLASS                   // cursor-crosshair pointer-events-auto
+    : isEraserMode
+      ? "cursor-pointer pointer-events-auto"           // D-13: eraser clicks pins
+      : "pointer-events-none";                         // other tools: pass through
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
@@ -74,7 +85,7 @@ export function PinOverlay({
   return (
     <div
       data-testid="pin-overlay"
-      className={`${PIN_OVERLAY_CLASS}${isPlaceMode ? ` ${PIN_OVERLAY_PLACE_CURSOR_CLASS}` : ""}`.trim()}
+      className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       onPointerUp={onPointerUp}
     >
       {nodes.map((n) => (
@@ -90,8 +101,10 @@ export function PinOverlay({
           isPopupOpen={state.openPopupIds.has(n.id)}
           isDragging={state.dragPinId === n.id}
           dragEnabled={dragEnabled}
+          activeTool={state.activeTool}
           dispatch={dispatch}
           onPinMount={onPinMount}
+          onEraserClick={onEraserClick}
         />
       ))}
     </div>

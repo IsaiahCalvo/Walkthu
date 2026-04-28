@@ -4,9 +4,12 @@ import { createPortal } from "react-dom";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
+import { SmartDeleteDialog } from "./smart-delete-dialog";
+import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
+import { deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
-import type { NodeRecord, FloorRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, FloorRecord, MediaRecord, NoteRecord } from "@/lib/walkthroughs";
 
 export type PinLayerProps = {
   walkthroughId: string;
@@ -16,6 +19,12 @@ export type PinLayerProps = {
   activeTool: ToolId;                    // lifted from WalkthroughViewer
   /** Per-node media count for hover tooltip (nodeId → count). */
   nodeMediaCount?: Record<string, number>;
+  /** Per-node photo+video assets — used by smart-delete to decide silent vs confirm. */
+  nodeMedia?: Record<string, MediaRecord[]>;
+  /** Per-node audio assets — used by smart-delete to decide silent vs confirm. */
+  nodeAudio?: Record<string, MediaRecord[]>;
+  /** Per-node notes — used by smart-delete to decide silent vs confirm. */
+  nodeNotes?: Record<string, NoteRecord>;
 };
 
 export function PinLayer({
@@ -25,6 +34,9 @@ export function PinLayer({
   pageCount,
   activeTool,
   nodeMediaCount = {},
+  nodeMedia = {},
+  nodeAudio = {},
+  nodeNotes = {},
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
 
@@ -61,6 +73,57 @@ export function PinLayer({
     }, 0);
     return () => clearTimeout(t);
   }, [state.freshNodeId, dispatch]);
+
+  // D-13 / D-15: smart-delete handler. Decides silent vs confirm based on pin content.
+  const handleSmartDelete = useCallback(
+    (pinId: string) => {
+      const node = nodes.find((n) => n.id === pinId);
+      if (!node) return;
+      const audit = {
+        mediaCount: (nodeMedia[pinId] ?? []).length,
+        audioCount: (nodeAudio[pinId] ?? []).length,
+        hasNotes: !isNotesEmpty(nodeNotes[pinId]?.text),
+      };
+      if (hasAnyContent(audit)) {
+        // With-content path: show confirm dialog (D-15).
+        dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
+      } else {
+        // Silent path (D-15): cascade-delete immediately, no dialog.
+        void deleteNodeAction({ nodeId: pinId }).then((result) => {
+          if (result.ok) {
+            window.dispatchEvent(
+              new CustomEvent("walkthrough.node.deleted", { detail: { nodeId: pinId } })
+            );
+          }
+        });
+      }
+    },
+    [nodes, nodeMedia, nodeAudio, nodeNotes, dispatch]
+  );
+
+  // D-14: keyboard Delete/Backspace on selected pin → smart-delete.
+  // Skipped when focus is inside an editable element (avoids intercepting user typing).
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Delete" && e.key !== "Backspace") return;
+      if (!state.selectedPinId) return;
+      // Skip if focus is inside an editable element — TipTap uses contenteditable (Plan 07).
+      const a = document.activeElement;
+      if (
+        a &&
+        (a.tagName === "INPUT" ||
+          a.tagName === "TEXTAREA" ||
+          (a as HTMLElement).isContentEditable)
+      )
+        return;
+      // D-08 + D-14: restrict to pin-interaction tools only.
+      if (!["select", "pan", "place-node", "eraser"].includes(state.activeTool)) return;
+      e.preventDefault();
+      handleSmartDelete(state.selectedPinId);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [state.selectedPinId, state.activeTool, handleSmartDelete]);
 
   // Enumerate all (floorId, pageIndex) pairs we need an overlay for.
   const pages = useMemo(() => {
@@ -101,6 +164,7 @@ export function PinLayer({
             state={state}
             dispatch={dispatch}
             onPinMount={onPinMount}
+            onEraserClick={handleSmartDelete}
           />
         </PortalToPageWrapper>
       ))}
@@ -140,6 +204,18 @@ export function PinLayer({
           />
         );
       })}
+
+      {/* D-15: smart-delete confirm dialog — only shown when pin has content. */}
+      <SmartDeleteDialog
+        open={state.deleteDialogPinId !== null}
+        nodeId={state.deleteDialogPinId}
+        onClose={() => dispatch({ type: "DELETE_DIALOG_CLOSED" })}
+        onDeleted={(nodeId) => {
+          dispatch({ type: "DELETE_DIALOG_CLOSED" });
+          dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
+          if (state.selectedPinId === nodeId) dispatch({ type: "PIN_DESELECTED" });
+        }}
+      />
     </>
   );
 }

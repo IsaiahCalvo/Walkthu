@@ -24,9 +24,12 @@ export type PinProps = {
   isPopupOpen: boolean;
   isDragging: boolean;
   dragEnabled: boolean; // (activeTool in select|pan|place-node) per D-08
+  activeTool: import("../viewer-toolbar").ToolId;
   dispatch: Dispatch<PinLayerAction>;
   /** Called when the pin's DOM element mounts/unmounts so <PinLayer> can anchor popups and tooltips. */
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
+  /** Called when activeTool === "eraser" and user clicks the pin. D-13 routing. */
+  onEraserClick?: (pinId: string) => void;
 };
 
 export function Pin({
@@ -40,8 +43,10 @@ export function Pin({
   isPopupOpen,
   isDragging,
   dragEnabled,
+  activeTool,
   dispatch,
   onPinMount,
+  onEraserClick,
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
 
@@ -125,6 +130,13 @@ export function Pin({
 
   function onClick(e: React.MouseEvent) {
     e.stopPropagation();
+
+    // D-13: eraser tool — route to smart-delete handler; parent decides silent vs confirm.
+    if (activeTool === "eraser") {
+      onEraserClick?.(pinId);
+      return;
+    }
+
     // RESEARCH.md Pitfall 4: suppress the post-dblclick single-click action for 350ms.
     if (justDoubleClickedRef.current) return;
     if (isPopupOpen) {
