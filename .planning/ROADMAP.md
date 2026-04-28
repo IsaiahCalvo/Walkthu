@@ -79,7 +79,7 @@ Plans:
 - [x] 03-05-PLAN.md — Wave 4: Popup with Floating UI auto-flip + arrow + portal; popup-header (editable title, ⤢, ×); popup-drag (200px clamp); pin-hover-tooltip (300ms); pin-draft-persistence (localStorage) (PIN-04, PIN-06, PIN-09, POP-01, POP-06, POP-07, POP-08) (DONE 2026-04-28)
 - [x] 03-06-PLAN.md — Wave 5: Smart-delete dialog (eraser tool + keyboard Delete/Backspace; verbatim copy; backdrop disabled; cascade via deleteNodeAction) (DONE 2026-04-28)
 - [x] 03-07-PLAN.md — Wave 6: TipTap editor (compact + full toolbars); per-pin notes in popup + sidebar; PinSidebar slide-in (380px); NotesDrawer slide-in (360px); sidebar↔drawer mutex (POP-02 partial, POP-03, POP-04, POP-05, NOTE-01, NOTE-02) (DONE 2026-04-28)
-- [ ] 03-08-PLAN.md — Wave 7: Add media (multi-file picker → uploadPinMedia → carousel); Add audio modal (record now + upload mp3 + greyed link-master); audio-recorder.ts; media-carousel + audio-carousel (POP-02 fully)
+- [x] 03-08-PLAN.md — Wave 7: Add media (multi-file picker → uploadPinMedia → carousel); Add audio modal (record now + upload mp3 + greyed link-master); audio-recorder.ts; media-carousel + audio-carousel (POP-02 fully) (DONE 2026-04-28)
 - [ ] 03-09-PLAN.md — Wave 8: Verification (21 ACs from CONTEXT.md + traceability table for 19 reqs + boundary audit + manual checkpoint) → 03-VERIFICATION.md (autonomous: false — manual visual smoke required)
 
 ### Phase 4: Mobile Canvas & Pin Parity
@@ -127,7 +127,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (we
 |-------|----------------|--------|-----------|
 | 1. Foundations & Spikes | 0/TBD | Not started | - |
 | 2. Web Viewer Shell + Format Support | 0/5 | Planned | - |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 4/9 | In Progress|  |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 8/9 | In Progress|  |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | Not started | - |

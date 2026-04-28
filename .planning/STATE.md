@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 07 complete (TipTap editor + sidebar + notes drawer)
-last_updated: "2026-04-28T11:24:04.000Z"
+stopped_at: Phase 03 Plan 08 complete (media carousel + audio modal + POP-02 realized)
+last_updated: "2026-04-28T11:38:44.000Z"
 last_activity: 2026-04-28
 progress:
   total_phases: 6
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 8 of 9 (Plans 01–07 complete)
+Plan: 9 of 9 (Plans 01–08 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 07 complete (TipTap rich-text editor + 380px sidebar + 360px notes drawer + popup notes section + toolbar drawer toggle)
+Last activity: 2026-04-28 -- Phase 3 Plan 08 complete (media carousel + audio modal + POP-02 fully realized)
 
-Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 7 of 9 Phase 3 plans done)
+Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 8 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -46,15 +46,15 @@ Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 7 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 7/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 8/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-03, 03-04, 03-05, 03-06, 03-07 (Server Actions → pin-layer → popup → smart-delete → TipTap+sidebar+drawer)
-- Trend: Plan 03-07 complete. TipTap SSR-safe editor (compact 3-btn / full 9-btn toolbar) + 380px per-pin sidebar + 360px notes drawer + popup notes section + toolbar drawer toggle. 55 vitest tests pass. tsc --noEmit clean.
+- Last 5 plans: 03-04, 03-05, 03-06, 03-07, 03-08 (pin-layer → popup → smart-delete → TipTap+sidebar+drawer → media carousel+audio modal)
+- Trend: Plan 03-08 complete. MediaRecorder wrapper + slide-deck carousels (56px popup / 80px sidebar) + 3-option audio modal (record/upload/greyed-Phase5) wired into popup + sidebar + pin-layer. POP-02 fully realized. 64 vitest tests pass. tsc --noEmit clean.
 
 *Updated after each plan completion*
 
@@ -86,10 +86,14 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03 Plan 07: setContent uses { emitUpdate: false } (TipTap 3.x API) — boolean false is no longer accepted as the second argument; fixed TypeScript TS2559 error.
 - Phase 03 Plan 07: PinSidebar uses React-19 idiomatic prop sync (lastSeenNodeId check during render) to reset local title/notes state when nodeId changes without a useEffect.
 - Phase 03 Plan 07: NotesDrawer mounts TipTap editor only when open=true to save memory and avoid stale content on re-open.
+- Phase 03 Plan 08: AudioCarousel uses rAF loop for scrub bar — avoids setInterval drift, naturally rate-limited to display refresh.
+- Phase 03 Plan 08: media-carousel.tsx uses plain <img> not Next.js <Image> — Supabase signed URLs use dynamic hostnames not pre-configurable in next.config domains.
+- Phase 03 Plan 08: Option-3 disabled card uses <div role=group aria-disabled=true> — <section> maps to "region" role which does not support aria-disabled per ARIA spec.
+- Phase 03 Plan 08: Add media uploads are fire-and-forget (void + warn in dev) — server revalidatePath in attachMediaAction drives UI update; no optimistic local state needed for Phase 3.
 
 ### Pending Todos
 
-None — Plan 07 complete. Next: Plan 08 (media carousel + audio modal).
+None — Plan 08 complete. Next: Plan 09 (acceptance verification).
 
 ### Blockers/Concerns
 
@@ -113,6 +117,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T11:24:04.000Z
-Stopped at: Phase 03 Plan 07 complete (TipTap editor + 380px sidebar + 360px drawer + popup notes + toolbar drawer toggle)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-08-PLAN.md  (next action: execute Plan 03-08 — media carousel + audio modal)
+Last session: 2026-04-28T11:38:44.000Z
+Stopped at: Phase 03 Plan 08 complete (media carousel + audio modal + POP-02 fully realized)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-09-PLAN.md  (next action: execute Plan 03-09 — acceptance verification)
