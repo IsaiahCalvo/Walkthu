@@ -90,15 +90,43 @@ export function Popup({
   }, [state.dragPinId, node.id, update]);
 
   usePopupDrag(headerRef, true, POPUP_DRAG_RADIUS_PX, {
-    onDragStart: () => setDragOffset({ dx: 0, dy: 0 }),
-    onDragMove: (off) => setDragOffset(off),
+    onDragStart: () => {
+      console.log("[popup:drag:start]", { nodeId: node.id });
+      setDragOffset({ dx: 0, dy: 0 });
+    },
+    onDragMove: (off) => {
+      console.log("[popup:drag:move]", off);
+      setDragOffset(off);
+    },
     // Snap-back: clear inline offset; Floating UI re-anchors on the next frame.
-    onDragEnd: () => setDragOffset(null),
+    onDragEnd: () => {
+      console.log("[popup:drag:end]");
+      setDragOffset(null);
+    },
   });
 
-  const offsetStyle = dragOffset
-    ? { transform: `translate(${dragOffset.dx}px, ${dragOffset.dy}px)` }
-    : undefined;
+  // Floating UI sets `transform: translate(...)` for positioning. If we also
+  // set `transform: translate(...)` via offsetStyle, the spread on
+  // `style={{ ...floatingStyles, ...offsetStyle }}` makes offsetStyle win and
+  // the popup loses its anchor — the user sees the popup not move. Compose by
+  // appending our drag-offset translate to whatever transform Floating UI
+  // already produced. Surfaced during Plan 03-09 manual verification.
+  const composedStyle: React.CSSProperties = dragOffset
+    ? {
+        ...floatingStyles,
+        transform: `${floatingStyles.transform ?? ""} translate(${dragOffset.dx}px, ${dragOffset.dy}px)`.trim(),
+      }
+    : floatingStyles;
+
+  if (typeof window !== "undefined") {
+    console.log("[popup:render]", {
+      nodeId: node.id,
+      hasDragOffset: dragOffset !== null,
+      dragOffset,
+      floatingTransform: floatingStyles.transform,
+      composedTransform: composedStyle.transform,
+    });
+  }
 
   // D-25: notes section state.
   // initialNotes: prefer localStorage draft (POP-08 / D-36), then notes.text from DB.
@@ -158,7 +186,7 @@ export function Popup({
     <FloatingPortal>
       <div
         ref={refs.setFloating}
-        style={{ ...floatingStyles, ...offsetStyle }}
+        style={composedStyle}
         data-testid="pin-popup"
         data-pin-id={node.id}
         className={POPUP_CARD_CLASS}

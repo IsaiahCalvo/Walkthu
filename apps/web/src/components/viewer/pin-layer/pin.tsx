@@ -116,15 +116,26 @@ export function Pin({
   });
 
   function clearInlineStyles() {
+    // Set inline left/top back to the React-prop-derived percentage rather than
+    // blanking them. Blank inline styles resolve to `auto` (= 0) and React's
+    // virtual-DOM diff doesn't re-apply `style={circleStyle}` because the
+    // virtual `style.left` already matches the prop (no diff = no DOM update).
+    // Result: pin would visually snap to (0,0) on drag end. Surfaced during
+    // Plan 03-09 manual verification.
+    const pctLeft = `${xPct * 100}%`;
+    const pctTop = `${yPct * 100}%`;
     const target = elRef.current;
     if (target) {
-      target.style.left = "";
-      target.style.top = "";
+      target.style.left = pctLeft;
+      target.style.top = pctTop;
     }
     const label = elRef.current?.nextElementSibling as HTMLElement | null;
     if (label) {
-      label.style.left = "";
-      label.style.top = "";
+      label.style.left = pctLeft;
+      label.style.top = pctTop;
+    }
+    if (typeof window !== "undefined") {
+      console.log("[pin:drag:clear-inline]", { pinId, xPct, yPct, pctLeft, pctTop });
     }
   }
 
