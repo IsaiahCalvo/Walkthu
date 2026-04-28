@@ -5,6 +5,8 @@ import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
 import { SmartDeleteDialog } from "./smart-delete-dialog";
+import { PinSidebar } from "./pin-sidebar";
+import { NotesDrawer } from "./notes-drawer";
 import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
 import { deleteNodeAction } from "@/app/actions";
@@ -25,6 +27,8 @@ export type PinLayerProps = {
   nodeAudio?: Record<string, MediaRecord[]>;
   /** Per-node notes — used by smart-delete to decide silent vs confirm. */
   nodeNotes?: Record<string, NoteRecord>;
+  /** Walkthrough-wide notes row — walkthroughId set, nodeId/floorId null (D-33). */
+  walkthroughNotes?: NoteRecord | null;
 };
 
 export function PinLayer({
@@ -37,6 +41,7 @@ export function PinLayer({
   nodeMedia = {},
   nodeAudio = {},
   nodeNotes = {},
+  walkthroughNotes = null,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
 
@@ -215,6 +220,23 @@ export function PinLayer({
           dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
           if (state.selectedPinId === nodeId) dispatch({ type: "PIN_DESELECTED" });
         }}
+      />
+
+      {/* Plan 07: per-pin sidebar (380px) — mutex with drawer via reducer (D-35). */}
+      <PinSidebar
+        walkthroughId={walkthroughId}
+        open={state.sidebarPinId !== null}
+        node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
+        notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
+        dispatch={dispatch}
+      />
+
+      {/* Plan 07: walkthrough-wide notes drawer (360px) — mutex with sidebar via reducer (D-35). */}
+      <NotesDrawer
+        walkthroughId={walkthroughId}
+        open={state.drawerOpen}
+        notes={walkthroughNotes}
+        dispatch={dispatch}
       />
     </>
   );
