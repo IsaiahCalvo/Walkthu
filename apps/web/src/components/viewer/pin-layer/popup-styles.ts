@@ -1,0 +1,35 @@
+// Popup card + header + body button class fragments. Light-surface palette only.
+// Asserted by pin-layer.test.ts.
+
+export const POPUP_CARD_CLASS =
+  "z-40 w-[280px] rounded-[12px] bg-[var(--surface-card)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] text-[var(--text-on-surface)] overflow-hidden";
+
+export const POPUP_HEAD_CLASS =
+  "flex items-center gap-2 px-3 py-3 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] cursor-move select-none";
+
+export const POPUP_TITLE_INPUT_CLASS =
+  "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
+
+export const POPUP_HEAD_BTN_CLASS =
+  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+
+export const POPUP_BTN_GHOST_CLASS =
+  "flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";
+
+export const POPUP_BODY_CLASS =
+  "flex flex-col";
+
+export const POPUP_SECTION_CLASS =
+  "flex flex-col gap-2 px-3 py-3 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+
+export const POPUP_SECTION_EYEBROW_CLASS =
+  "text-[12px] font-semibold uppercase tracking-[0.5px] text-[var(--text-on-surface-muted)]";
+
+export const POPUP_TAIL_FILL = "var(--surface-card)";
+export const POPUP_TAIL_STROKE = "var(--divider-on-surface)";
+
+export const POPUP_DRAFT_INDICATOR_CLASS =
+  "text-[12px] text-[var(--text-on-surface-muted)] px-3 pb-2";
+
+export const HOVER_TOOLTIP_CLASS =
+  "z-[35] rounded-md bg-[var(--bg-elev-1)] border border-[var(--border-2)] px-2.5 py-1 text-[12px] leading-[1.4] text-[var(--text-secondary)] pointer-events-none whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.5)]";
