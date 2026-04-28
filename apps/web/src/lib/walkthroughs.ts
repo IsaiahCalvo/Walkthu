@@ -35,6 +35,11 @@ export type WalkthroughDetails = WalkthroughSummary & {
   mediaAssets: MediaRecord[];
   notes: NoteRecord[];
   audioRecordings: AudioRecordingRecord[];
+  // Phase 3 additions — per-node and per-walkthrough derived views.
+  nodeMedia: Record<string, MediaRecord[]>;      // nodeId → photo+video assets (oldest first)
+  nodeAudio: Record<string, MediaRecord[]>;      // nodeId → audio assets (oldest first)
+  nodeNotes: Record<string, NoteRecord>;         // nodeId → single TipTap-JSON notes row per pin
+  walkthroughNotes: NoteRecord | null;           // walkthrough-wide notes (nodeId=null, floorId=null)
 };
 
 export type FloorRecord = {
@@ -67,24 +72,30 @@ export type NodeRecord = {
   id: string;
   floor_id: string;
   title: string;
-  x: number;
-  y: number;
+  pageIndex: number;   // Plan 01 column (page_index)
+  xPct: number;        // Plan 01 column (x_pct)
+  yPct: number;        // Plan 01 column (y_pct)
   updated_at: string;
+  // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
 };
 
 export type MediaRecord = {
   id: string;
-  kind: string;
+  kind: "photo" | "video" | "audio";  // Plan 01 extended MediaKind
   node_id: string | null;
   captured_at_ms: number;
   storage_path: string;
+  signedUrl?: string | null;
 };
 
 export type NoteRecord = {
   id: string;
   node_id: string | null;
+  floor_id: string | null;
+  walkthrough_id: string;
   input_kind: string;
   text: string | null;
+  updated_at: string;
 };
 
 export type AudioRecordingRecord = {
@@ -171,7 +182,9 @@ export async function getWalkthroughDetails(
       .order("created_at"),
     supabase
       .from("nodes")
-      .select("id,floor_id,title,x,y,updated_at")
+      // Plan 03-03: added page_index, x_pct, y_pct (Plan 01 columns). Legacy x/y kept for
+      // transition — TODO Plan 04: switch all rendering to xPct/yPct and drop x/y from select.
+      .select("id,floor_id,title,page_index,x_pct,y_pct,x,y,updated_at")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
@@ -180,11 +193,15 @@ export async function getWalkthroughDetails(
       .select("id,kind,node_id,captured_at_ms,storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .order("captured_at_ms", { ascending: false }),
+      .order("captured_at_ms", { ascending: true }),
     supabase
       .from("notes")
-      .select("id,node_id,input_kind,text")
+      // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
+      // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
+      // Belt-and-suspenders: re-filter by owner_id (walkthrough.owner_id already confirmed above).
+      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at")
       .eq("walkthrough_id", walkthroughId)
+      .eq("owner_id", walkthrough.owner_id)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
     supabase
@@ -248,6 +265,72 @@ export async function getWalkthroughDetails(
     })),
   );
 
+  // Plan 03-03: map raw node rows to NodeRecord (canonical xPct/yPct/pageIndex).
+  type RawNode = { id: string; floor_id: string; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string };
+  const mappedNodes: NodeRecord[] = ((nodes as RawNode[] | null) ?? []).map((row) => ({
+    id: row.id,
+    floor_id: row.floor_id,
+    title: row.title,
+    pageIndex: row.page_index ?? 0,
+    xPct: Number(row.x_pct ?? 0),
+    yPct: Number(row.y_pct ?? 0),
+    updated_at: row.updated_at,
+  }));
+
+  // Plan 03-03: resolve signed read URLs for all per-node media + audio assets.
+  type RawMedia = { id: string; kind: string; node_id: string | null; captured_at_ms: number; storage_path: string };
+  const allMedia: MediaRecord[] = await Promise.all(
+    ((mediaAssets as RawMedia[] | null) ?? []).map(async (m) => ({
+      id: m.id,
+      kind: m.kind as MediaRecord["kind"],
+      node_id: m.node_id,
+      captured_at_ms: m.captured_at_ms,
+      storage_path: m.storage_path,
+      signedUrl: await signedMediaUrl(m.storage_path),
+    })),
+  );
+
+  // Partition media into nodeMedia (photo+video) and nodeAudio (audio), keyed by nodeId.
+  const nodeMedia: Record<string, MediaRecord[]> = {};
+  const nodeAudio: Record<string, MediaRecord[]> = {};
+  for (const m of allMedia) {
+    if (!m.node_id) continue;
+    if (m.kind === "audio") {
+      (nodeAudio[m.node_id] ??= []).push(m);
+    } else {
+      (nodeMedia[m.node_id] ??= []).push(m);
+    }
+  }
+
+  // Plan 03-03: partition notes into per-pin map and walkthrough-level single row.
+  type RawNote = { id: string; node_id: string | null; floor_id: string | null; walkthrough_id: string; input_kind: string; text: string | null; updated_at: string };
+  const allNotes: NoteRecord[] = ((notes as RawNote[] | null) ?? []).map((n) => ({
+    id: n.id,
+    node_id: n.node_id,
+    floor_id: n.floor_id,
+    walkthrough_id: n.walkthrough_id,
+    input_kind: n.input_kind,
+    text: n.text,
+    updated_at: n.updated_at,
+  }));
+
+  const nodeNotes: Record<string, NoteRecord> = {};
+  let walkthroughNotes: NoteRecord | null = null;
+  for (const note of allNotes) {
+    if (note.node_id) {
+      // Per-pin: keep the most recently updated row if duplicates exist (D-32).
+      const existing = nodeNotes[note.node_id];
+      if (!existing || note.updated_at > existing.updated_at) {
+        nodeNotes[note.node_id] = note;
+      }
+    } else if (!note.floor_id) {
+      // Walkthrough-level: node_id IS NULL AND floor_id IS NULL (D-33).
+      if (!walkthroughNotes || note.updated_at > walkthroughNotes.updated_at) {
+        walkthroughNotes = note;
+      }
+    }
+  }
+
   if (process.env.NODE_ENV !== "production") {
     console.log("[getWalkthroughDetails] result", {
       walkthroughId,
@@ -256,7 +339,11 @@ export async function getWalkthroughDetails(
         (n, f) => n + (f.floor_assets?.length ?? 0),
         0,
       ),
-      nodesCount: ((nodes as NodeRecord[] | null) ?? []).length,
+      nodesCount: mappedNodes.length,
+      nodeMediaCount: Object.values(nodeMedia).reduce((n, arr) => n + arr.length, 0),
+      nodeAudioCount: Object.values(nodeAudio).reduce((n, arr) => n + arr.length, 0),
+      nodeNotesCount: Object.keys(nodeNotes).length,
+      hasWalkthroughNotes: walkthroughNotes !== null,
       // Plan 02-09 FIX 1 — same non-enumerable trap as the per-table sites
       // above: route every entry through pgrErrorFields so the JSON.stringify
       // path captures real fields rather than `{}`.
@@ -275,10 +362,15 @@ export async function getWalkthroughDetails(
     ...walkthrough,
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
-    nodes: (nodes as NodeRecord[] | null) ?? [],
-    mediaAssets: (mediaAssets as MediaRecord[] | null) ?? [],
-    notes: (notes as NoteRecord[] | null) ?? [],
+    nodes: mappedNodes,
+    mediaAssets: allMedia,
+    notes: allNotes,
     audioRecordings: (audioRecordings as AudioRecordingRecord[] | null) ?? [],
+    // Phase 3 derived views
+    nodeMedia,
+    nodeAudio,
+    nodeNotes,
+    walkthroughNotes,
   };
 }
 
@@ -287,6 +379,16 @@ async function signedAssetUrl(asset: FloorAssetRecord) {
   const { data } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUrl(asset.storage_path, 60 * 60 * 24);
+
+  return data?.signedUrl ?? null;
+}
+
+// Plan 03-03: signed read URL for per-pin media/audio assets (same 24h TTL as floor assets).
+async function signedMediaUrl(storagePath: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.storage
+    .from("walkthrough-assets")
+    .createSignedUrl(storagePath, 60 * 60 * 24);
 
   return data?.signedUrl ?? null;
 }
