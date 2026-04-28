@@ -247,6 +247,57 @@ describe("pinReducer — delete dialog actions (Tests 34-35)", () => {
 });
 
 // ============================================================================
+// Plan 07 NEW TESTS (Tests 50-53): TipTap toolbar button definitions
+// ============================================================================
+
+import { TIPTAP_COMPACT_BUTTONS, TIPTAP_FULL_BUTTONS } from "./tiptap-toolbar";
+
+describe("TipTap toolbar — compact buttons (Test 50)", () => {
+  it("TIPTAP_COMPACT_BUTTONS has exactly 3 buttons", () => {
+    expect(TIPTAP_COMPACT_BUTTONS.length).toBe(3);
+  });
+
+  it("TIPTAP_COMPACT_BUTTONS ids are bold, italic, bullet-list", () => {
+    expect(TIPTAP_COMPACT_BUTTONS.map((b) => b.id)).toEqual(["bold", "italic", "bullet-list"]);
+  });
+
+  it("TIPTAP_COMPACT_BUTTONS aria-labels match UI-SPEC verbatim (Test 50c)", () => {
+    expect(TIPTAP_COMPACT_BUTTONS[0].ariaLabel).toBe("Toggle bold");
+    expect(TIPTAP_COMPACT_BUTTONS[1].ariaLabel).toBe("Toggle italic");
+    expect(TIPTAP_COMPACT_BUTTONS[2].ariaLabel).toBe("Toggle bullet list");
+  });
+});
+
+describe("TipTap toolbar — full buttons (Test 51)", () => {
+  it("TIPTAP_FULL_BUTTONS has exactly 9 buttons", () => {
+    expect(TIPTAP_FULL_BUTTONS.length).toBe(9);
+  });
+
+  it("TIPTAP_FULL_BUTTONS ids match UI-SPEC order", () => {
+    expect(TIPTAP_FULL_BUTTONS.map((b) => b.id)).toEqual([
+      "bold",
+      "italic",
+      "bullet-list",
+      "ordered-list",
+      "align-left",
+      "align-center",
+      "align-right",
+      "undo",
+      "redo",
+    ]);
+  });
+
+  it("TIPTAP_FULL_BUTTONS align aria-labels match UI-SPEC verbatim (Test 51c)", () => {
+    const byId = Object.fromEntries(TIPTAP_FULL_BUTTONS.map((b) => [b.id, b]));
+    expect(byId["align-left"].ariaLabel).toBe("Align text left");
+    expect(byId["align-center"].ariaLabel).toBe("Align text center");
+    expect(byId["align-right"].ariaLabel).toBe("Align text right");
+    expect(byId["undo"].ariaLabel).toBe("Undo");
+    expect(byId["redo"].ariaLabel).toBe("Redo");
+  });
+});
+
+// ============================================================================
 // Plan 05 NEW TESTS (Tests 16-25)
 // ============================================================================
 
