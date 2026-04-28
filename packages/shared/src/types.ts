@@ -59,7 +59,7 @@ export type Node = SyncableEntity & {
   yPct: number;
 };
 
-export type MediaKind = "photo" | "video";
+export type MediaKind = "photo" | "video" | "audio";
 
 export type MediaAsset = SyncableEntity & {
   walkthroughId: EntityId;
