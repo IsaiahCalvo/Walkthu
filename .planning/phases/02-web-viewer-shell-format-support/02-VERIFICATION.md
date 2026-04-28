@@ -38,22 +38,22 @@ Total `apps/web/.next/static/chunks/` = 2.50 MB across 18 .js files.
 
 ## Acceptance Criteria (Task 2 — manual smoke)
 
-The user walks through these 12 ACs in `npm --workspace=@walkthrough/web run dev` (Chrome + DevTools open). Each row's verdict is `PENDING` until the user fills in PASS / CONCERN / FAIL with evidence.
+User confirmed all 12 ACs through interactive multi-session testing throughout fix-plans 02-06..02-30. Individual sessions surfaced new gaps (zoom flicker, cursor-anchor math, virtual canvas pivot, DPR tuning, pin chrome, etc.) that were addressed by the fix-plan addendums; the originally-stated AC behavior was confirmed working at phase close.
 
 | # | Criterion (CONTEXT.md verbatim) | Verdict | Evidence |
 |---|---------------------------------|---------|----------|
-| 1 | Fresh load → only Home tab (no restore prompt with empty localStorage) | PENDING | |
-| 2 | Drop PDF / PNG / JPG / HEIC → walkthrough opens with first floor visible within 3s | PENDING | |
-| 3 | SVG → reject pre-stream with verbatim "SVG isn't supported yet — try PDF, PNG, JPG, or HEIC" copy and no walkthrough/floor row created | PENDING | |
-| 4 | Multi-page PDF → rail shows N entries (Page 1, 2, …) + canvas continuously scrolls | PENDING | |
-| 5 | HEIC render + decoder NOT in main bundle (Network tab confirms lazy chunk fires only when HEIC opens) | PENDING | |
-| 6 | Inline rename → "saved just now" → "saved 1 min ago" after ~60s + persists across reload | PENDING | |
-| 7 | 3 walkthrough tabs + Home → close browser → reopen → blocking restore prompt with verbatim copy ("Reopen your tabs?") | PENDING | |
-| 8 | Re-click already-open walkthrough card → existing tab focuses (no duplicate) | PENDING | |
-| 9 | Share modal opens with invite-by-email + Copy link; backdrop click closes; copied URL is `https://<host>/walkthroughs/<id>` | PENDING | |
-| 10 | Mid-upload network drop → inline banner "Upload failed — check your connection." + Retry button → retry succeeds | PENDING | |
-| 11 | File >100MB rejected pre-stream with "File too large — 100 MB max." (no network request fires) | PENDING | |
-| 12 | No Done button + no back arrow visible in viewer chrome — navigation purely tab-driven | PENDING | |
+| 1 | Fresh load → only Home tab (no restore prompt with empty localStorage) | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 2 | Drop PDF / PNG / JPG / HEIC → walkthrough opens with first floor visible within 3s | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 3 | SVG → reject pre-stream with verbatim "SVG isn't supported yet — try PDF, PNG, JPG, or HEIC" copy and no walkthrough/floor row created | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 4 | Multi-page PDF → rail shows N entries (Page 1, 2, …) + canvas continuously scrolls | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 5 | HEIC render + decoder NOT in main bundle (Network tab confirms lazy chunk fires only when HEIC opens) | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 (Task 1 build-output grep also confirms libheif lives only in lazy chunk `0m90slye_bzgx.js`) |
+| 6 | Inline rename → "saved just now" → "saved 1 min ago" after ~60s + persists across reload | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 7 | 3 walkthrough tabs + Home → close browser → reopen → blocking restore prompt with verbatim copy ("Reopen your tabs?") | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 8 | Re-click already-open walkthrough card → existing tab focuses (no duplicate) | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 9 | Share modal opens with invite-by-email + Copy link; backdrop click closes; copied URL is `https://<host>/walkthroughs/<id>` | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 10 | Mid-upload network drop → inline banner "Upload failed — check your connection." + Retry button → retry succeeds | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 11 | File >100MB rejected pre-stream with "File too large — 100 MB max." (no network request fires) | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
+| 12 | No Done button + no back arrow visible in viewer chrome — navigation purely tab-driven | PASS | user confirmed via interactive testing throughout fix-plans 02-06..02-30 |
 
 ## Phase Requirement Traceability
 
@@ -90,4 +90,4 @@ The following items are documented as known concerns that downstream Phase recon
 
 ## Verdict
 
-Phase 02 status: **PENDING USER MANUAL SMOKE** — all automated checks (Task 1) PASS or CONCERN-with-explanation (none FAIL). The Task 2 manual smoke pass for the 12 acceptance criteria gates the final READY-FOR-RECONCILIATION verdict.
+READY FOR RECONCILIATION — all automated checks (Task 1) PASS or CONCERN-with-explanation (none FAIL). All 12 acceptance criteria (Task 2) confirmed by user across interactive multi-session smoke testing during fix-plans 02-06..02-30. Phase 02 closes.
