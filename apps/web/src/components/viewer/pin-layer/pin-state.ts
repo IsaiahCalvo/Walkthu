@@ -11,6 +11,7 @@ export type PinLayerState = {
   dragPinId: string | null;
   freshNodeId: string | null;            // Plan 05 reads to auto-open popup on D-04
   deleteDialogPinId: string | null;      // Plan 06: smart-delete confirm dialog target
+  audioModalPinId: string | null;        // Plan 08: audio-attach modal target pin
 };
 
 export type PinLayerAction =
@@ -31,7 +32,10 @@ export type PinLayerAction =
   // Plan 07 actions:
   | { type: "SIDEBAR_OPENED"; pinId: string }
   | { type: "SIDEBAR_CLOSED" }
-  | { type: "DRAWER_TOGGLED"; force?: boolean };
+  | { type: "DRAWER_TOGGLED"; force?: boolean }
+  // Plan 08 actions:
+  | { type: "AUDIO_MODAL_OPENED"; pinId: string }
+  | { type: "AUDIO_MODAL_CLOSED" };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
@@ -42,6 +46,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   dragPinId: null,
   freshNodeId: null,
   deleteDialogPinId: null,
+  audioModalPinId: null,
 };
 
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
@@ -91,6 +96,10 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, deleteDialogPinId: action.pinId };
     case "DELETE_DIALOG_CLOSED":
       return { ...state, deleteDialogPinId: null };
+    case "AUDIO_MODAL_OPENED":
+      return { ...state, audioModalPinId: action.pinId };
+    case "AUDIO_MODAL_CLOSED":
+      return { ...state, audioModalPinId: null };
     default:
       return state;
   }

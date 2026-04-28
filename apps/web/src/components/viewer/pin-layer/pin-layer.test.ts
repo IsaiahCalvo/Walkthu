@@ -247,6 +247,27 @@ describe("pinReducer — delete dialog actions (Tests 34-35)", () => {
 });
 
 // ============================================================================
+// Plan 08 Task 2 NEW TESTS: audio modal reducer actions
+// ============================================================================
+
+describe("pinReducer — audio modal actions (Plan 08 Task 2)", () => {
+  it("AUDIO_MODAL_OPENED sets audioModalPinId", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, { type: "AUDIO_MODAL_OPENED", pinId: "a" });
+    expect(next.audioModalPinId).toBe("a");
+  });
+
+  it("AUDIO_MODAL_CLOSED sets audioModalPinId to null", () => {
+    const withOpen = pinReducer(INITIAL_PIN_STATE, { type: "AUDIO_MODAL_OPENED", pinId: "a" });
+    const next = pinReducer(withOpen, { type: "AUDIO_MODAL_CLOSED" });
+    expect(next.audioModalPinId).toBeNull();
+  });
+
+  it("INITIAL_PIN_STATE has audioModalPinId null", () => {
+    expect(INITIAL_PIN_STATE.audioModalPinId).toBeNull();
+  });
+});
+
+// ============================================================================
 // Plan 08 Task 1 NEW TESTS: audio-recorder formatDuration + carousel-styles
 // ============================================================================
 
