@@ -48,11 +48,11 @@ Requirements for this milestone. Each maps to a roadmap phase. All are
 
 ### Web pin layer
 
-- [ ] **PIN-01**: With the place-node tool active, tapping a page drops a pin
+- [x] **PIN-01**: With the place-node tool active, tapping a page drops a pin
   at the exact tap coordinates and saves them as `{ pageIndex, xPct, yPct }`.
 - [ ] **PIN-02**: Pins render as a small circle with blue border, white fill,
   and a label below them. Active pins fill with blue.
-- [ ] **PIN-03**: Pins are draggable; the label and any open popup track the
+- [x] **PIN-03**: Pins are draggable; the label and any open popup track the
   drag continuously.
 - [ ] **PIN-04**: Clicking a pin opens its popup anchored next to the pin.
 - [ ] **PIN-05**: Single-popup behavior is the default — clicking a different
@@ -62,14 +62,14 @@ Requirements for this milestone. Each maps to a roadmap phase. All are
 - [ ] **PIN-07**: Clicking on empty canvas (not on a pin, popup, toolbar,
   sidebar, or drawer) closes all open popups.
 - [ ] **PIN-08**: Clicking an already-open pin closes its popup.
-- [ ] **PIN-09**: Hovering a pin shows a small tooltip preview with title and
+- [x] **PIN-09**: Hovering a pin shows a small tooltip preview with title and
   media count (web only).
 
 ### Web popup + sidebar
 
-- [ ] **POP-01**: Popup header has an editable title input that auto-saves on
+- [x] **POP-01**: Popup header has an editable title input that auto-saves on
   blur.
-- [ ] **POP-02**: Popup body shows three conditional sections in order:
+- [x] **POP-02**: Popup body shows three conditional sections in order:
   media (photo/video thumbnails), audio (segment scrubber), notes (text).
   A section is shown only when it has content.
 - [ ] **POP-03**: Popup header has an expand-to-sidebar button (`⤢`) that
@@ -90,7 +90,7 @@ Requirements for this milestone. Each maps to a roadmap phase. All are
 
 - [ ] **NOTE-01**: The notes tool in the toolbar opens a global notes drawer
   from the right side, separate from the per-pin sidebar.
-- [ ] **NOTE-02**: Notes drawer supports plain typing and saves to the
+- [x] **NOTE-02**: Notes drawer supports plain typing and saves to the
   walkthrough record. Stylus / freehand drawing is deferred.
 
 ### Auto-save + status
@@ -241,17 +241,17 @@ Updated during roadmap creation 2026-04-25.
 | VIEW-07 | Phase 2 | Pending |
 | VIEW-08 | Phase 2 | Pending |
 | VIEW-09 | Phase 2 | Pending |
-| PIN-01 | Phase 3 | Pending |
+| PIN-01 | Phase 3 | Complete |
 | PIN-02 | Phase 3 | Pending |
-| PIN-03 | Phase 3 | Pending |
+| PIN-03 | Phase 3 | Complete |
 | PIN-04 | Phase 3 | Pending |
 | PIN-05 | Phase 3 | Pending |
 | PIN-06 | Phase 3 | Pending |
 | PIN-07 | Phase 3 | Pending |
 | PIN-08 | Phase 3 | Pending |
-| PIN-09 | Phase 3 | Pending |
-| POP-01 | Phase 3 | Pending |
-| POP-02 | Phase 3 | Pending |
+| PIN-09 | Phase 3 | Complete |
+| POP-01 | Phase 3 | Complete |
+| POP-02 | Phase 3 | Complete |
 | POP-03 | Phase 3 | Pending |
 | POP-04 | Phase 3 | Pending |
 | POP-05 | Phase 3 | Pending |
@@ -259,7 +259,7 @@ Updated during roadmap creation 2026-04-25.
 | POP-07 | Phase 3 | Pending |
 | POP-08 | Phase 3 | Pending |
 | NOTE-01 | Phase 3 | Pending |
-| NOTE-02 | Phase 3 | Pending |
+| NOTE-02 | Phase 3 | Complete |
 | SAVE-01 | Phase 2 | Pending |
 | SAVE-02 | Phase 2 | Pending |
 | FMT-01 | Phase 2 | Pending |

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 02 complete (TipTap+FloatingUI install + Phase 2 sweeps)
-last_updated: "2026-04-28T10:29:00.000Z"
-last_activity: 2026-04-28 -- Phase 3 Plan 02 complete
+stopped_at: Phase 03 Plan 03 complete (Server Actions + data layer extension + pin-media/audio helpers)
+last_updated: "2026-04-28T10:38:42.000Z"
+last_activity: 2026-04-28
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 15
-  completed_plans: 34
+  completed_plans: 37
   percent: 100
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 3 of 9 (Plans 01–02 complete)
+Plan: 4 of 9 (Plans 01–03 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 02 complete (TipTap+FloatingUI install + Phase 2 sweeps)
+Last activity: 2026-04-28 -- Phase 3 Plan 03 complete (Server Actions + data layer)
 
-Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 2 of 9 Phase 3 plans done)
+Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 3 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -46,15 +46,15 @@ Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 2 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 2/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 3/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-28, 02-30, 02-RECONCILIATION, 03-01, 03-02 (adaptive DPR + 1400% → phase 02 close → Phase 3 schema migration → TipTap+FloatingUI install + Phase 2 sweeps)
-- Trend: Plan 03-02 complete. TipTap 3.22.5 + Floating UI 0.27.19 installed; 9 light-surface tokens in globals.css; SHEETS rename; banner removed; usePanDrag widened. Plans 03-03 through 03-09 unblocked for Phase 3 interactivity work.
+- Last 5 plans: 02-30, 02-RECONCILIATION, 03-01, 03-02, 03-03 (phase 02 close → Phase 3 schema migration → TipTap+FloatingUI install + Phase 2 sweeps → Server Actions + data layer)
+- Trend: Plan 03-03 complete. 10 new Server Actions (node/notes/media/audio CRUD, discriminated-union, no redirect()); walkthroughs.ts extended with pageIndex/xPct/yPct coords + nodeMedia/nodeAudio/nodeNotes/walkthroughNotes derived views; pin-media.ts + pin-audio.ts upload helpers. Plans 03-04 through 03-08 can now call these actions directly.
 
 *Updated after each plan completion*
 
@@ -71,6 +71,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Pre-roadmap: Internal-use milestone — target is "demo without embarrassment", not "ready for paying customers". Coarse granularity, no premature optimization.
 - Phase 02 close: Viewer architecture is locked — virtual canvas + adaptive DPR + per-page settle re-rasterize + `usePanDrag(ref, enabled, onPan)`. Phase 03 must reuse, not replace.
 - Phase 03 Plan 01: Phase 3 schema migration applied to linked Supabase project. `public.nodes` now has `page_index/x_pct/y_pct`, `media_assets.kind` accepts 'audio', `create_node_with_auto_name` RPC live (SECURITY INVOKER, walkthrough-wide auto-numbering), `nodes_walkthrough_page_idx` partial index in place. Legacy `x`/`y` columns kept (NOT NULL dropped); CONC-04 (Phase 6) owns final cleanup.
+- Phase 03 Plan 03: Soft-delete used for node/notes/media_assets rows (not hard-delete) to match Phase 1 SyncableEntity convention and preserve Phase 5 sync audit trail.
+- Phase 03 Plan 03: Storage cleanup in deleteNodeAction/deleteMediaAction is best-effort — logs on error, never rolls back soft-delete (orphaned objects recoverable by a later sweeper).
+- Phase 03 Plan 03: getWalkthroughDetails notes query uses walkthrough.owner_id (already fetched) for belt-and-suspenders filter rather than a second auth.getUser() call inside Promise.all.
 
 ### Pending Todos
 
@@ -98,6 +101,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T10:29:00.000Z
-Stopped at: Phase 03 Plan 02 complete (TipTap+FloatingUI install + Phase 2 sweeps)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-03-PLAN.md  (next action: execute Plan 03-03 — Server Actions + data layer extension)
+Last session: 2026-04-28T10:38:42.000Z
+Stopped at: Phase 03 Plan 03 complete (Server Actions + data layer extension + pin-media/audio helpers)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-04-PLAN.md  (next action: execute Plan 03-04 — pin-layer module, PinOverlay, PinLayer mount)
