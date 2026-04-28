@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 05 complete (popup chrome — Floating UI positioning, draft-persist title, hover tooltip)
-last_updated: "2026-04-28T11:03:00.000Z"
+stopped_at: Phase 03 Plan 06 complete (smart-delete dialog — eraser tool, keyboard delete, confirm dialog)
+last_updated: "2026-04-28T11:11:25.000Z"
 last_activity: 2026-04-28
 progress:
   total_phases: 6
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 6 of 9 (Plans 01–05 complete)
+Plan: 7 of 9 (Plans 01–06 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 05 complete (popup chrome: Floating UI popup, draft-persist title, hover tooltip, pin-layer wired)
+Last activity: 2026-04-28 -- Phase 3 Plan 06 complete (smart-delete: eraser tool, keyboard Delete/Backspace, confirm dialog with verbatim UI-SPEC copy)
 
-Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 5 of 9 Phase 3 plans done)
+Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 6 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -46,7 +46,7 @@ Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 5 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 4/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 6/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
@@ -79,6 +79,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03 Plan 05: justDoubleClickedRef pattern (350ms) suppresses post-dblclick onClick so it doesn't close a just-opened popup (RESEARCH.md Pitfall 4).
 - Phase 03 Plan 05: onPinMount callback + pinElementRefsMap in PinLayer chosen over React context for pin DOM refs — simpler, no Provider, same performance.
 - Phase 03 Plan 05: FRESH_NODE_CONSUMED dispatched via setTimeout(0) after mount to give one render cycle for freshFocus=true to reach the title input before the flag clears (D-04).
+- Phase 03 Plan 06: isNotesEmpty JSON.parse wrapped in try/catch — parse error returns false (treat as having content, show confirm dialog rather than silently deleting data).
+- Phase 03 Plan 06: walkthrough-viewer.tsx not modified — nodeMedia/nodeAudio/nodeNotes default to {} in PinLayerProps; Plans 07/08 will wire real data when media carousel and notes sections ship.
+- Phase 03 Plan 06: PIN_OVERLAY_CLASS base kept as pointer-events-none; eraser cursor (cursor-pointer pointer-events-auto) overrides via cursorClass three-way branch in PinOverlay.
 
 ### Pending Todos
 
@@ -106,6 +109,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T11:03:00.000Z
-Stopped at: Phase 03 Plan 05 complete (popup chrome: Floating UI popup, draft-persist title, hover tooltip, pin-layer wired)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-06-PLAN.md  (next action: execute Plan 03-06 — smart-delete dialog)
+Last session: 2026-04-28T11:11:25.000Z
+Stopped at: Phase 03 Plan 06 complete (smart-delete: eraser tool, keyboard Delete/Backspace, confirm dialog)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-07-PLAN.md  (next action: execute Plan 03-07 — TipTap notes editor)
