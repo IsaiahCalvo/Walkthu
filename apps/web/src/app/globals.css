@@ -27,6 +27,18 @@
   /* Destructive (used on the upload error banner per 02-UI-SPEC) */
   --destructive: #ef4444;
   --destructive-bg: #2a1717;
+
+  /* Light-surface tokens — popup / sidebar / notes-drawer / modal interiors only.
+     Phase 3 (per 03-UI-SPEC §Color §"Light surface palette"). */
+  --surface-card: #ffffff;
+  --surface-section: #f3f4f6;
+  --text-on-surface: #1a1a1a;
+  --text-on-surface-muted: #6b7280;
+  --text-on-surface-quiet: #9ca3af;
+  --divider-on-surface: #e5e7eb;
+  --divider-on-surface-quiet: #f3f4f6;
+  --surface-hover: #f3f4f6;
+  --surface-hover-strong: #e5e7eb;
 }
 
 /* Plan 02-10 FIX 1: lock body height + suppress page-level scroll so the

@@ -87,7 +87,7 @@ export function FloorRail({
       className="w-[200px] shrink-0 border-r border-[var(--border-1)] bg-[var(--bg-chrome)] py-4 overflow-y-auto"
     >
       <h2 className="px-4 text-[12px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
-        Floors
+        Sheets
       </h2>
       <ul className="mt-3 space-y-1 px-2">
         {entries.map((entry) => {

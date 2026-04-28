@@ -854,7 +854,7 @@ export function WalkthroughViewer({ initialData }: Props) {
     });
   }, []);
 
-  usePanDrag(viewportRef, activeTool === "pan", onPan);
+  usePanDrag(viewportRef, activeTool !== "place-node", onPan);
 
   return (
     <div
@@ -902,14 +902,7 @@ export function WalkthroughViewer({ initialData }: Props) {
               activeTool === "pan" ? "cursor-grab" : "cursor-default"
             }`}
           >
-            {activeTool === "place-node" ? (
-              <div
-                data-testid="place-node-banner"
-                className="sticky top-0 z-20 bg-[var(--accent)] px-4 py-2 text-center text-[13px] font-semibold text-white"
-              >
-                Click anywhere on the floor plan to place a node
-              </div>
-            ) : null}
+            {/* Phase 3 D-11: place-node banner removed. Crosshair cursor is the only mode signal. */}
 
             {isEmpty ? (
               <div
