@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 01 complete (schema migration applied)
-last_updated: "2026-04-28T10:20:00.000Z"
-last_activity: 2026-04-28 -- Phase 3 Plan 01 complete
+stopped_at: Phase 03 Plan 02 complete (TipTap+FloatingUI install + Phase 2 sweeps)
+last_updated: "2026-04-28T10:29:00.000Z"
+last_activity: 2026-04-28 -- Phase 3 Plan 02 complete
 progress:
   total_phases: 6
   completed_phases: 1
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 2 of 9 (Plan 01 complete)
+Plan: 3 of 9 (Plans 01–02 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 01 complete (schema migration applied)
+Last activity: 2026-04-28 -- Phase 3 Plan 02 complete (TipTap+FloatingUI install + Phase 2 sweeps)
 
-Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 1 of 9 Phase 3 plans done)
+Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 2 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -46,15 +46,15 @@ Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 1 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 1/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 2/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-27, 02-28, 02-30, 02-RECONCILIATION, 03-01 (cap rasterize scale → adaptive DPR + 1400% → phase 02 close → Phase 3 schema migration applied)
-- Trend: Phase 3 opened with the schema migration (page_index/x_pct/y_pct + media_assets.kind audio + create_node_with_auto_name RPC) applied to the linked Supabase project. Plans 03-02 through 03-09 unblocked.
+- Last 5 plans: 02-28, 02-30, 02-RECONCILIATION, 03-01, 03-02 (adaptive DPR + 1400% → phase 02 close → Phase 3 schema migration → TipTap+FloatingUI install + Phase 2 sweeps)
+- Trend: Plan 03-02 complete. TipTap 3.22.5 + Floating UI 0.27.19 installed; 9 light-surface tokens in globals.css; SHEETS rename; banner removed; usePanDrag widened. Plans 03-03 through 03-09 unblocked for Phase 3 interactivity work.
 
 *Updated after each plan completion*
 
@@ -80,7 +80,7 @@ None yet — Phase 03 not yet discussed/planned.
 
 - Phase 1 Spike A (mobile gesture overlay on `react-native-pdf`) is MEDIUM-confidence and gates Phase 4. If the overlay strategy fails on real devices, mobile pin UX needs a redesign — flag as a real go/no-go before opening Phase 4.
 - Phase 1 Spike B (tus-js-client + RN + Supabase resumable endpoint, custom SQLite `urlStorage`) gates Phase 5 file-upload work. Vendor-claimed RN support but Supabase docs are silent — verify on real device before the rest of Phase 5 builds on it.
-- Phase 3 inheriting one pre-existing typecheck error at `apps/web/src/components/viewer/walkthrough-viewer.tsx:1004` (`<ZoomControls onZoomPercentChange>`); doesn't block runtime; sweep when next touching the file. Logged in `02-deferred-items.md`.
+- Phase 3 D-46 typecheck concern RESOLVED: `npx tsc --noEmit` exits 0 after Plan 03-02. The reported error at walkthrough-viewer.tsx:1004 was already resolved in a prior Phase 2 fix-plan addendum; Plan 03-02 confirmed clean.
 
 ## Deferred Items
 
@@ -98,6 +98,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T10:20:00.000Z
-Stopped at: Phase 03 Plan 01 complete (schema migration applied)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-02-PLAN.md  (next action: execute Plan 03-02 — TipTap + Floating UI install + Phase 2 sweeps)
+Last session: 2026-04-28T10:29:00.000Z
+Stopped at: Phase 03 Plan 02 complete (TipTap+FloatingUI install + Phase 2 sweeps)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-03-PLAN.md  (next action: execute Plan 03-03 — Server Actions + data layer extension)
