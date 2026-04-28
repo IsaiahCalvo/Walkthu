@@ -131,7 +131,10 @@ export function PinOverlay({
     <div
       data-testid="pin-overlay"
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
-      style={{ pointerEvents: "auto" }}
+      style={{
+        pointerEvents: "auto",
+        cursor: isPlaceMode ? "crosshair" : isEraserMode ? "pointer" : "default",
+      }}
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
         console.log("[pin:overlay:down]", { activeTool: state.activeTool, button: e.button, clientX: e.clientX, clientY: e.clientY });

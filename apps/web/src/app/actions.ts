@@ -754,7 +754,12 @@ export async function updateNodeAction(input: UpdateNodeInput): Promise<UpdateNo
     .single();
   if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
 
-  revalidatePath(`/walkthroughs/${data.walkthrough_id}`);
+  // No revalidatePath here — pin moves and title edits are optimistic on the
+  // client (Plan 04 inline-style mutation, Plan 05 popup-header local state).
+  // Forcing a route revalidation on every drag end / blur causes the entire
+  // viewer to re-stream, pdf-renderer to remount, and the pin layer's portal
+  // targets to re-search — manifesting as the page "flashing" and pins
+  // disappearing for a frame. Surfaced during Plan 03-09 manual verification.
   return { ok: true, updatedAt: data.updated_at };
 }
 
@@ -858,7 +863,7 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
       .select("updated_at")
       .single();
     if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+    // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
     return { ok: true, updatedAt: data.updated_at };
   } else {
     const { data, error } = await supabase
@@ -875,7 +880,7 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
       .select("updated_at")
       .single();
     if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+    // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
     return { ok: true, updatedAt: data.updated_at };
   }
 }
@@ -912,7 +917,7 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
       .eq("id", existing.id).eq("owner_id", user.id)
       .select("updated_at").single();
     if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+    // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
     return { ok: true, updatedAt: data.updated_at };
   } else {
     const { data, error } = await supabase
@@ -923,7 +928,7 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
       })
       .select("updated_at").single();
     if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+    // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
     return { ok: true, updatedAt: data.updated_at };
   }
 }
