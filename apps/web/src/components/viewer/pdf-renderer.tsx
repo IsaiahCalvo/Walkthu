@@ -127,6 +127,28 @@ const MAX_BITMAP_PX = 15000;
 // height) becomes punishing. Acts as a floor on the per-page cap.
 const MAX_RASTER_SCALE = 8;
 
+// Plan 02-30 — pageBaseScale at/above which we drop DPR to 1.
+// Without this, `dpr = min(window.devicePixelRatio, 2)` is constant,
+// so the bitmap dim grows linearly with `pageBaseScale × dpr`. At
+// MAX_SCALE = 14 + DPR=2 + PDF_DPI_FACTOR = 4/3 a US-Letter page
+// would be 612 × 14 × 4/3 × 2 ≈ 22848 px — well past Chrome's
+// 16384 px hard limit; the rasterize-cap (Plan 02-28) would clamp
+// at ~7.1× and we'd lose crispness past 700% (this is exactly what
+// Plan 02-29 capped MAX_SCALE at 7 for).
+//
+// By dropping DPR to 1 at/above pageBaseScale = 7, the bitmap dim
+// at 14× becomes 612 × 14 × 4/3 × 1 ≈ 11424 px — IDENTICAL to the
+// 7× DPR=2 ceiling. We trade DPR multiplier for base-scale
+// multiplier; both branches stay sub-16384 with comfortable
+// headroom, and crispness extends from 7× to 14×.
+//
+// At the threshold (exactly 7×) the bitmap pixel count halves
+// (DPR=2 → DPR=1). Visually it's "fine, not broken" — at 7× DPR=1
+// each bitmap pixel still maps 1:1 to a screen pixel (no upscaling),
+// just no sub-pixel oversampling. Settles are debounced; users
+// rarely park on exact threshold scales.
+const ADAPTIVE_DPR_THRESHOLD = 7;
+
 // Plan 02-28 — compute the largest rasterization scale we can pass
 // to `<Page>` (before multiplying by `PDF_DPI_FACTOR`) without the
 // resulting canvas allocation exceeding `MAX_BITMAP_PX` on the page's
@@ -410,13 +432,25 @@ function BaseScalePage({
   // on every render.
   const lastLoggedRasterScaleRef = useRef<number | null>(null);
 
+  // Plan 02-30 — track previously logged dpr so the `[zoom:dpr]`
+  // telemetry only fires when the adaptive-DPR branch flips, not on
+  // every render.
+  const lastLoggedDprRef = useRef<number | null>(null);
+
   // Plan 02-28 — compute the safe rasterization scale per page.
   // Until `originalSize` lands (first onLoadSuccess), fall back to
   // `baseScale` directly — the shimmer fills the inner box at the
   // SHIMMER_* defaults and no real <Page> bitmap is allocated yet.
+  // Plan 02-30 — DPR is now adaptive on `baseScale`. Below the
+  // threshold we keep HiDPI (DPR=2 cap) for sub-pixel oversampling;
+  // at/above the threshold we drop to DPR=1 so the bitmap pixel
+  // count stays under Chrome's 16384 px limit through MAX_SCALE = 14.
+  // See ADAPTIVE_DPR_THRESHOLD doc-comment for the math.
   const dpr =
     typeof window !== "undefined"
-      ? Math.min(window.devicePixelRatio, MAX_PDF_DEVICE_PIXEL_RATIO)
+      ? baseScale < ADAPTIVE_DPR_THRESHOLD
+        ? Math.min(window.devicePixelRatio, MAX_PDF_DEVICE_PIXEL_RATIO)
+        : 1
       : 1;
   const safeRasterScale = originalSize
     ? Math.min(
@@ -445,6 +479,26 @@ function BaseScalePage({
       lastLoggedRasterScaleRef.current = safeRasterScale;
     }
   }, [pageIndex, baseScale, safeRasterScale, originalSize, dpr]);
+
+  // Plan 02-30 — log when the adaptive-DPR branch flips (DPR=2 ↔ DPR=1)
+  // for this page. Per-page ref so we only log on actual transitions,
+  // not on every render. Surfaces the threshold crossing during dev so
+  // a user reporting "blur appeared at exactly X×" maps directly to a
+  // log line.
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" &&
+      lastLoggedDprRef.current !== dpr
+    ) {
+      console.log("[zoom:dpr]", {
+        pageIndex,
+        pageBaseScale: baseScale,
+        dpr,
+        threshold: ADAPTIVE_DPR_THRESHOLD,
+      });
+      lastLoggedDprRef.current = dpr;
+    }
+  }, [pageIndex, baseScale, dpr]);
 
   // Outer wrapper — sized at the user-visible scale. Falls back to the
   // shimmer-sized box until onLoadSuccess fires.
@@ -541,10 +595,11 @@ function BaseScalePage({
           // ≤ `naturalW × baseScale × MAX`. Plan 02-15 / 02-24 baseScale
           // already provides high-fidelity zoom, so capping DPR at 2 is
           // visually indistinguishable from uncapped on text and shapes.
-          devicePixelRatio={Math.min(
-            typeof window !== "undefined" ? window.devicePixelRatio : 1,
-            MAX_PDF_DEVICE_PIXEL_RATIO,
-          )}
+          // Plan 02-30 — DPR is now ADAPTIVE (computed above). Must
+          // pass the same `dpr` value the cap math used so PDF.js
+          // rasterizes at the matching pixel count. At baseScale ≥ 7
+          // this drops to 1 so MAX_SCALE = 14 stays sub-16384 px.
+          devicePixelRatio={dpr}
           loading={
             // Inner wrapper has `transform: scale(ratio)` — anything
             // rendered inside (including this shimmer) is CSS-scaled by the

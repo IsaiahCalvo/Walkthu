@@ -33,7 +33,16 @@ const MIN_SCALE = 0.25;
 // 16384-px canvas limit, US Letter rasterizes crisp up to ~7.1×; past that
 // the bitmap CSS-upscales = visible blur. Capping at 7 means the ceiling is
 // the fidelity-edge, not a crash-edge.
-const MAX_SCALE = 7;
+// Plan 02-30 — raised 7 → 14 (1400%) by introducing ADAPTIVE DPR in
+// pdf-renderer.tsx. Below pageBaseScale = 7 we keep DPR=2 (HiDPI
+// oversampling, bitmap ≤ 11424 px on US-Letter); at/above 7 we drop
+// DPR to 1, so the bitmap pixel count at 14× is identical to the 7×
+// DPR=2 ceiling (≈ 11424 px, sub-16384 ✓). The bitmap budget gets
+// re-spent: Plan 02-29 spent it on raw resolution at every zoom; Plan
+// 02-30 spends it on zoom RANGE. Crispness extends from 7× to 14×;
+// Drawboard tops out at 1250% so 1400% gives ≈ 1.5× their headroom.
+// Direct typed zoom now supports the requested 1400% ceiling.
+const MAX_SCALE = 14;
 // Plan 02-25 — split sensitivity by gesture. Mouse-wheel notches send
 // `deltaY ≈ 100` per click; trackpad pinch fires many small events with
 // `|deltaY| ∈ [5, 35]`. Plan 02-18's single `0.001` constant was tuned
@@ -504,6 +513,13 @@ export function WalkthroughViewer({ initialData }: Props) {
     applyZoomButton((s) => s * 0.9);
     setZoomMode("custom");
   }, [applyZoomButton]);
+  const onZoomPercentChange = useCallback(
+    (percent: number) => {
+      applyZoomButton(() => percent / 100);
+      setZoomMode("custom");
+    },
+    [applyZoomButton],
+  );
   const onFitPage = useCallback(() => {
     applyZoomButton(() => 1);
     setZoomMode("fit-page");
@@ -998,6 +1014,7 @@ export function WalkthroughViewer({ initialData }: Props) {
               zoomMode={zoomMode}
               onZoomIn={onZoomIn}
               onZoomOut={onZoomOut}
+              onZoomPercentChange={onZoomPercentChange}
               onFitPage={onFitPage}
               onFitWidth={onFitWidth}
               onFitHeight={onFitHeight}
