@@ -26,11 +26,15 @@ import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import { isNotesEmpty } from "./smart-delete-behavior";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
 import { upsertNodeNotesAction } from "@/app/actions";
+import { uploadPinMedia } from "@/lib/pin-media";
+import { MediaCarousel } from "./media-carousel";
+import { AudioCarousel } from "./audio-carousel";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
-import type { NodeRecord, NoteRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 
 const POPUP_DRAG_RADIUS_PX = 200; // D-22 / UI-SPEC default
 const NOTES_DEBOUNCE_MS = 750;
+const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
 export type PopupProps = {
   walkthroughId: string;
@@ -41,6 +45,10 @@ export type PopupProps = {
   dispatch: Dispatch<PinLayerAction>;
   /** Per-pin notes — used to decide Add notes button vs editor (D-25). */
   notes: NoteRecord | null;
+  /** Per-pin photo + video assets — renders MEDIA carousel when non-empty (D-29). */
+  nodeMedia: MediaRecord[];
+  /** Per-pin audio assets — renders AUDIO carousel when non-empty (D-29). */
+  nodeAudio: MediaRecord[];
 };
 
 export function Popup({
@@ -51,6 +59,8 @@ export function Popup({
   state,
   dispatch,
   notes,
+  nodeMedia,
+  nodeAudio,
 }: PopupProps) {
   const arrowRef = useRef<SVGSVGElement>(null);
   // headerRef is declared here and passed into <PopupHeader> so usePopupDrag can
@@ -102,6 +112,9 @@ export function Popup({
   const [, startNotesSave] = useTransition();
   const notesDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Hidden file input ref for Add media (D-26).
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Cleanup debounce timer on unmount.
   useEffect(() => () => {
     if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
@@ -126,6 +139,22 @@ export function Popup({
     }, NOTES_DEBOUNCE_MS);
   }
 
+  // Add media file picker handler (D-26).
+  // Uploads up to MAX_MEDIA_FILES files via uploadPinMedia (Plan 03 helper).
+  function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
+    // Reset so the same files can be re-selected if needed.
+    e.target.value = "";
+    for (const file of files) {
+      void uploadPinMedia({ nodeId: node.id, file }).then((result) => {
+        if (!result.ok && process.env.NODE_ENV !== "production") {
+          // eslint-disable-next-line no-console
+          console.warn("[uploadPinMedia]", result.reason);
+        }
+      });
+    }
+  }
+
   return (
     <FloatingPortal>
       <div
@@ -143,38 +172,60 @@ export function Popup({
           freshFocus={freshFocus}
           dispatch={dispatch}
           onExpandToSidebar={() => {
-            // Plan 07 wires the sidebar; dispatch both actions and let pin-layer.tsx route the result.
             dispatch({ type: "SIDEBAR_OPENED", pinId: node.id });
             dispatch({ type: "POPUP_CLOSED", pinId: node.id });
           }}
         />
 
         <div className={POPUP_BODY_CLASS}>
-          {/* PERSISTENT BUTTONS (D-24) — Add media and Add audio wired in Plan 08. */}
+          {/* ── Add media button (persistent per D-24) ── */}
           <button
             type="button"
             data-no-drag
             className={POPUP_BTN_GHOST_CLASS}
-            onClick={() => {
-              /* Plan 08 wires Add media file picker */
-            }}
+            onClick={() => fileInputRef.current?.click()}
           >
             Add media
           </button>
+          {/* Hidden file input — accept image/* + video/*, multi-select up to 10 (UI-SPEC default) */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,video/*"
+            multiple
+            onChange={onFilesSelected}
+            className="hidden"
+            aria-hidden
+          />
+
+          {/* MEDIA section — D-29: only render when items exist */}
+          {nodeMedia.length > 0 && (
+            <section className={POPUP_SECTION_CLASS}>
+              <h4 className={POPUP_SECTION_EYEBROW_CLASS}>MEDIA</h4>
+              <MediaCarousel items={nodeMedia} thumbSize="compact" />
+            </section>
+          )}
+
+          {/* ── Add audio button (persistent per D-24) ── */}
           <button
             type="button"
             data-no-drag
             className={POPUP_BTN_GHOST_CLASS}
-            onClick={() => {
-              /* Plan 08 wires Add audio modal */
-            }}
+            onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
           >
             Add audio
           </button>
 
-          {/* D-25: Add notes button — shown only when no notes exist yet in this session.
-              On click, transforms into the TipTap compact editor and stays as editor
-              on subsequent popup opens (as long as notes are non-empty). */}
+          {/* AUDIO section — D-29: only render when items exist */}
+          {nodeAudio.length > 0 && (
+            <section className={POPUP_SECTION_CLASS}>
+              <h4 className={POPUP_SECTION_EYEBROW_CLASS}>AUDIO</h4>
+              <AudioCarousel items={nodeAudio} thumbSize="compact" />
+            </section>
+          )}
+
+          {/* ── Add notes / NOTES section (D-25) ──
+              Section ordering per UI-SPEC §"Asset & Layout Contracts": MEDIA → AUDIO → NOTES. */}
           {!notesEditing && (
             <button
               type="button"
@@ -186,10 +237,6 @@ export function Popup({
             </button>
           )}
 
-          {/* Plans 08 mounts MEDIA + AUDIO carousel sections here. */}
-
-          {/* D-25 / D-30: TipTap compact notes editor — shown after "Add notes" clicked,
-              or on popup reopen when notes exist (hasExistingNotes). */}
           {notesEditing && (
             <section className={POPUP_SECTION_CLASS}>
               <h4 className={POPUP_SECTION_EYEBROW_CLASS}>NOTES</h4>

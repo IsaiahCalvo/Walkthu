@@ -16,17 +16,25 @@ import {
 } from "./pin-sidebar-styles";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
 import { updateNodeAction, upsertNodeNotesAction } from "@/app/actions";
+import { uploadPinMedia } from "@/lib/pin-media";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
+import { MediaCarousel } from "./media-carousel";
+import { AudioCarousel } from "./audio-carousel";
 import type { PinLayerAction } from "./pin-state";
-import type { NodeRecord, NoteRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 
 const NOTES_DEBOUNCE_MS = 750;
+const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
 export type PinSidebarProps = {
   walkthroughId: string;
   open: boolean;
   node: NodeRecord | null;
   notes: NoteRecord | null;
+  /** Per-pin photo + video assets — renders MEDIA carousel when non-empty (D-29). */
+  nodeMedia: MediaRecord[];
+  /** Per-pin audio assets — renders AUDIO carousel when non-empty (D-29). */
+  nodeAudio: MediaRecord[];
   dispatch: Dispatch<PinLayerAction>;
 };
 
@@ -35,6 +43,8 @@ export function PinSidebar({
   open,
   node,
   notes,
+  nodeMedia,
+  nodeAudio,
   dispatch,
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
@@ -67,6 +77,9 @@ export function PinSidebar({
 
   // Notes auto-save with 750ms debounce (D-38 / UI-SPEC auto-save debounce).
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Hidden file input ref for Add media (D-26).
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleTitleBlur() {
     if (!node || !titleKey) return;
@@ -113,6 +126,21 @@ export function PinSidebar({
         }
       });
     }, NOTES_DEBOUNCE_MS);
+  }
+
+  // Add media file picker handler (D-26) — same as popup but sidebar uses thumbSize="full".
+  function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!node) return;
+    const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
+    e.target.value = "";
+    for (const file of files) {
+      void uploadPinMedia({ nodeId: node.id, file }).then((result) => {
+        if (!result.ok && process.env.NODE_ENV !== "production") {
+          // eslint-disable-next-line no-console
+          console.warn("[uploadPinMedia sidebar]", result.reason);
+        }
+      });
+    }
   }
 
   // Cleanup debounce timer on unmount.
@@ -173,23 +201,52 @@ export function PinSidebar({
           </header>
 
           <div className={SIDEBAR_BODY_CLASS}>
-            {/* Persistent Add buttons (D-24) — Plans 07/08: Add media + audio wired in Plan 08 */}
+            {/* ── Add media button (persistent per D-24) ── */}
             <button
               type="button"
               className={POPUP_BTN_GHOST_CLASS}
-              onClick={() => { /* Plan 08 wires Add media file picker */ }}
+              onClick={() => fileInputRef.current?.click()}
             >
               Add media
             </button>
+            {/* Hidden file input — accept image/* + video/*, multi-select up to 10 */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              onChange={onFilesSelected}
+              className="hidden"
+              aria-hidden
+            />
+
+            {/* MEDIA section — D-29: only render when items exist; thumbSize="full" = 80×80px */}
+            {nodeMedia.length > 0 && (
+              <section className={SIDEBAR_SECTION_CLASS}>
+                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>MEDIA</h3>
+                <MediaCarousel items={nodeMedia} thumbSize="full" />
+              </section>
+            )}
+
+            {/* ── Add audio button (persistent per D-24) ── */}
             <button
               type="button"
               className={POPUP_BTN_GHOST_CLASS}
-              onClick={() => { /* Plan 08 wires Add audio modal */ }}
+              onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
             >
               Add audio
             </button>
 
-            {/* Notes section — full TipTap toolbar (D-30 / D-31) */}
+            {/* AUDIO section — D-29: only render when items exist */}
+            {nodeAudio.length > 0 && (
+              <section className={SIDEBAR_SECTION_CLASS}>
+                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
+                <AudioCarousel items={nodeAudio} />
+              </section>
+            )}
+
+            {/* Notes section — full TipTap toolbar (D-30 / D-31).
+                Section ordering per UI-SPEC: MEDIA → AUDIO → NOTES. */}
             <section className={SIDEBAR_SECTION_CLASS}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
               <div className={TIPTAP_EDITOR_FULL_MIN_H}>
@@ -201,8 +258,6 @@ export function PinSidebar({
                 />
               </div>
             </section>
-
-            {/* Plan 08 mounts MEDIA + AUDIO carousel sections here. */}
           </div>
         </>
       )}

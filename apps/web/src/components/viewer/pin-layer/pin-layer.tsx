@@ -7,6 +7,7 @@ import { PinHoverTooltip } from "./pin-hover-tooltip";
 import { SmartDeleteDialog } from "./smart-delete-dialog";
 import { PinSidebar } from "./pin-sidebar";
 import { NotesDrawer } from "./notes-drawer";
+import { AudioAttachModal } from "./audio-attach-modal";
 import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
 import { deleteNodeAction } from "@/app/actions";
@@ -204,6 +205,8 @@ export function PinLayer({
             state={state}
             dispatch={dispatch}
             notes={nodeNotes[pinId] ?? null}
+            nodeMedia={nodeMedia[pinId] ?? []}
+            nodeAudio={nodeAudio[pinId] ?? []}
           />
         );
       })}
@@ -244,6 +247,8 @@ export function PinLayer({
         open={state.sidebarPinId !== null}
         node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
+        nodeMedia={state.sidebarPinId ? (nodeMedia[state.sidebarPinId] ?? []) : []}
+        nodeAudio={state.sidebarPinId ? (nodeAudio[state.sidebarPinId] ?? []) : []}
         dispatch={dispatch}
       />
 
@@ -253,6 +258,14 @@ export function PinLayer({
         open={state.drawerOpen}
         notes={walkthroughNotes}
         dispatch={dispatch}
+      />
+
+      {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}
+      <AudioAttachModal
+        open={state.audioModalPinId !== null}
+        nodeId={state.audioModalPinId}
+        onClose={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
+        onAttached={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
       />
     </>
   );
