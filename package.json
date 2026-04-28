@@ -1,26 +1,25 @@
 {
-  "name": "walkthrough-temp",
+  "name": "walkthrough",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.2.4",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "dev": "npm run dev -w @walkthrough/web",
+    "dev:web": "npm run dev -w @walkthrough/web",
+    "dev:mobile": "npm run start -w @walkthrough/mobile",
+    "build": "npm run build -w @walkthrough/shared && npm run build -w @walkthrough/web",
+    "lint": "npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web",
+    "test": "npm run test -w @walkthrough/shared",
+    "typecheck": "npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile",
+    "verify": "npm run build && npm run typecheck"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.4",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@vitest/coverage-v8": "^4.1.5",
+    "jsdom": "^29.1.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.16"
   }
 }
