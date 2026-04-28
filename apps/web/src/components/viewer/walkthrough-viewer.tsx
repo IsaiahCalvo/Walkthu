@@ -29,7 +29,11 @@ const MIN_SCALE = 0.25;
 // All wheel-zoom, button-zoom, and rasterize-cap clamp through this.
 // `zoom-controls.tsx` displays `Math.round(scale * 100) + "%"` with no
 // upper cap — at scale=5 it naturally shows "500%".
-const MAX_SCALE = 15;
+// Plan 02-29 — dropped 15 → 7. At DPR=2 + PDF_DPI_FACTOR=4/3 + Chrome's
+// 16384-px canvas limit, US Letter rasterizes crisp up to ~7.1×; past that
+// the bitmap CSS-upscales = visible blur. Capping at 7 means the ceiling is
+// the fidelity-edge, not a crash-edge.
+const MAX_SCALE = 7;
 // Plan 02-25 — split sensitivity by gesture. Mouse-wheel notches send
 // `deltaY ≈ 100` per click; trackpad pinch fires many small events with
 // `|deltaY| ∈ [5, 35]`. Plan 02-18's single `0.001` constant was tuned
