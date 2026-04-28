@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 UI-SPEC approved
-last_updated: "2026-04-28T07:29:48.286Z"
-last_activity: 2026-04-28 -- Phase 3 execution started
+stopped_at: Phase 03 Plan 01 complete (schema migration applied)
+last_updated: "2026-04-28T10:20:00.000Z"
+last_activity: 2026-04-28 -- Phase 3 Plan 01 complete
 progress:
   total_phases: 6
   completed_phases: 1
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 1 of 9
+Plan: 2 of 9 (Plan 01 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 execution started
+Last activity: 2026-04-28 -- Phase 3 Plan 01 complete (schema migration applied)
 
-Progress: [███░░░░░░░] 33%  (2 of 6 phases complete)
+Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 1 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -46,15 +46,15 @@ Progress: [███░░░░░░░] 33%  (2 of 6 phases complete)
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 0/TBD | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 1/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-26, 02-27, 02-28, 02-30, 02-RECONCILIATION (per-page rasterize → DPI baseline → cap rasterize scale → adaptive DPR + 1400% → phase close)
-- Trend: Heavy late-phase iteration on viewer interactions (zoom/scroll/fidelity); architecture stabilized at 02-30. Phase 02 RECONCILIATION written 2026-04-27.
+- Last 5 plans: 02-27, 02-28, 02-30, 02-RECONCILIATION, 03-01 (cap rasterize scale → adaptive DPR + 1400% → phase 02 close → Phase 3 schema migration applied)
+- Trend: Phase 3 opened with the schema migration (page_index/x_pct/y_pct + media_assets.kind audio + create_node_with_auto_name RPC) applied to the linked Supabase project. Plans 03-02 through 03-09 unblocked.
 
 *Updated after each plan completion*
 
@@ -70,6 +70,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Pre-roadmap: Single-popup default + shift+click multi; ⤢ expand to sidebar / ⇲ collapse back; click-empty-canvas closes all popups (Phase 3 success criteria reflect this).
 - Pre-roadmap: Internal-use milestone — target is "demo without embarrassment", not "ready for paying customers". Coarse granularity, no premature optimization.
 - Phase 02 close: Viewer architecture is locked — virtual canvas + adaptive DPR + per-page settle re-rasterize + `usePanDrag(ref, enabled, onPan)`. Phase 03 must reuse, not replace.
+- Phase 03 Plan 01: Phase 3 schema migration applied to linked Supabase project. `public.nodes` now has `page_index/x_pct/y_pct`, `media_assets.kind` accepts 'audio', `create_node_with_auto_name` RPC live (SECURITY INVOKER, walkthrough-wide auto-numbering), `nodes_walkthrough_page_idx` partial index in place. Legacy `x`/`y` columns kept (NOT NULL dropped); CONC-04 (Phase 6) owns final cleanup.
 
 ### Pending Todos
 
@@ -97,6 +98,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-27T23:35:00.000Z
-Stopped at: Phase 03 UI-SPEC approved
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-UI-SPEC.md  (next action: `/gsd-plan-phase 3`)
+Last session: 2026-04-28T10:20:00.000Z
+Stopped at: Phase 03 Plan 01 complete (schema migration applied)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-02-PLAN.md  (next action: execute Plan 03-02 — TipTap + Floating UI install + Phase 2 sweeps)

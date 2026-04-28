@@ -72,7 +72,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01-PLAN.md — Wave 1: Phase 3 schema migration (page_index/x_pct/y_pct, media_assets.kind audio, create_node_with_auto_name RPC) + MediaKind extension + supabase db push
+- [x] 03-01-PLAN.md — Wave 1: Phase 3 schema migration (page_index/x_pct/y_pct, media_assets.kind audio, create_node_with_auto_name RPC) + MediaKind extension + supabase db push (DONE 2026-04-28)
 - [ ] 03-02-PLAN.md — Wave 2: Install TipTap + Floating UI; light-surface tokens in globals.css; Phase 2 sweeps (banner removal D-11, ZoomControls typecheck D-46, usePanDrag widening D-45, Sheets rename D-40)
 - [ ] 03-03-PLAN.md — Wave 2: 9 new Server Actions in actions.ts (createNodeAction, updateNodeAction, deleteNodeAction, upsertNodeNotesAction, upsertWalkthroughNotesAction, createSignedUploadUrlForPinMediaAction, attachMediaAction/attachAudioAction, deleteMediaAction/deleteAudioAction); walkthroughs.ts data layer extension; pin-media.ts + pin-audio.ts upload helpers
 - [ ] 03-04-PLAN.md — Wave 3: pin-layer module — pin-coords, pin-state reducer, pin-drag (Pointer Events), Pin component, PinOverlay, PinLayer mount inside zoomLayer (PIN-01..03, PIN-05, PIN-07, PIN-08)
@@ -127,7 +127,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (we
 |-------|----------------|--------|-----------|
 | 1. Foundations & Spikes | 0/TBD | Not started | - |
 | 2. Web Viewer Shell + Format Support | 0/5 | Planned | - |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 0/TBD | Not started | - |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 1/9 | In progress | - |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | Not started | - |
