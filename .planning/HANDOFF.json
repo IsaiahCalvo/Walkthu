@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "timestamp": "2026-04-28T16:04:11.989Z",
+  "timestamp": "2026-04-28T17:38:10.918Z",
   "phase": "03",
   "phase_name": "web-pin-layer-popup-sidebar-notes-drawer",
   "phase_dir": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer",
@@ -18,33 +18,50 @@
     {"id": 7, "name": "Plan 03-07 — TipTap editor + sidebar + notes drawer", "status": "done", "commit": "0bb4041"},
     {"id": 8, "name": "Plan 03-08 — media + audio carousels + audio attach modal", "status": "done", "commit": "d3fc539"},
     {"id": 9, "name": "Plan 03-09 task 1 — automated verification (03-VERIFICATION.md)", "status": "done", "commit": "a49fe34"},
-    {"id": 10, "name": "Plan 03-09 task 2 — manual UI verification of 19 checkpoints", "status": "in_progress", "progress": "Multiple drag/popup/render bugs surfaced and were partially fixed (commits 0cca1cd, 29e58b7, fc1f682, 52cba63, 67f5086, d8dc1c0 + fix migration 20260428145800). Four bugs still outstanding — see remaining_tasks."}
+    {"id": 10, "name": "Plan 03-09 task 2 — manual UI verification of 19 checkpoints", "status": "in_progress", "progress": "Pin drag now works (optimistic position state, sibling-walk dropped, lazy pdfjs). Notes text now visible (dark UI palette). Click-anywhere-to-focus shipped for drawer. ⤢ expand button restored as stopgap. In-session notes cache (NODE_NOTES_OPTIMISTIC, WALKTHROUGH_NOTES_OPTIMISTIC) prevents close+reopen losing edits. POPUP DRAG STILL BROKEN — root cause confirmed via logs (headerRef NULL at effect run because FloatingPortal commits children async). Comprehensive drag + notes pipeline logs added. tsc + 98 vitest tests clean. Nothing committed this session."}
   ],
   "remaining_tasks": [
-    {"id": 11, "name": "Drop sibling-walking label mutation in pin.tsx onDragMove (causes other pins to jump/disappear during drag)", "status": "not_started"},
-    {"id": 12, "name": "Add optimistic-position state to pin-state.ts so drag-end persists locally without revalidatePath", "status": "not_started"},
-    {"id": 13, "name": "Lazy-import pdfjs in floor-rail.tsx to silence DOMMatrix SSR error and the resulting client-render flash", "status": "not_started"},
-    {"id": 14, "name": "Delete under-pin label entirely (popup/sidebar headers + hover tooltip already cover the title)", "status": "not_started"},
-    {"id": 15, "name": "Walk the user through remaining 17 of 19 manual UI checkpoints in 03-VERIFICATION.md", "status": "not_started"},
-    {"id": 16, "name": "Remove all [pin:*] / [popup:*] / [diag:*] diagnostic console.log statements before verifier runs", "status": "not_started"},
-    {"id": 17, "name": "Write 03-RECONCILIATION.md per project GSD discipline rules", "status": "not_started"},
-    {"id": 18, "name": "Run gsd-verifier agent and gsd-code-review skill (Task #11 in TaskCreate list)", "status": "not_started"},
-    {"id": 19, "name": "Mark Phase 3 complete via phase.complete and update ROADMAP/STATE", "status": "not_started"}
+    {"id": 11, "name": "Apply popup-drag callback-ref + state fix in popup.tsx, popup-header.tsx, popup-drag.ts (~30 LOC, root cause confirmed)", "status": "not_started"},
+    {"id": 12, "name": "Center-align Add Media / Add audio / Add notes button text (POPUP_BTN_GHOST_CLASS: text-left → text-center justify-center)", "status": "not_started"},
+    {"id": 13, "name": "Compact-when-empty popup mode: shrink to ~220px + tighten padding when no media + no audio + isNotesEmpty", "status": "not_started"},
+    {"id": 14, "name": "Tighten POPUP_SECTION_CLASS padding (px-3 py-3 → px-2.5 py-2)", "status": "not_started"},
+    {"id": 15, "name": "Insert new phase (03.5 or 04) for Notes Editor: underline, task-list, image, table, youtube/video, drawing, contextual toolbar with default/table/draw loadouts. Run /gsd-add-phase or insert decimal phase, then full discuss → plan → execute flow.", "status": "not_started"},
+    {"id": 16, "name": "Walk user through remaining 17 of 19 manual UI checkpoints in 03-VERIFICATION.md (only Checkpoint 1 + 7 partially exercised)", "status": "not_started"},
+    {"id": 17, "name": "Remove all [pin:*] / [popup:*] / [diag:*] / [notes:*] / [tiptap:*] / [pin:reducer] diagnostic console.log statements before verifier runs", "status": "not_started"},
+    {"id": 18, "name": "Write 03-RECONCILIATION.md per project GSD discipline rules", "status": "not_started"},
+    {"id": 19, "name": "Run gsd-verifier agent and gsd-code-review skill", "status": "not_started"},
+    {"id": 20, "name": "Mark Phase 3 complete via phase.complete and update ROADMAP/STATE", "status": "not_started"}
   ],
   "blockers": [
-    {"description": "Pin drag visually reverts to original position on release", "type": "technical", "workaround": "Add optimistic-position state to pin-state.ts (see remaining_tasks #12). Removing revalidatePath from updateNodeAction stopped the page-flash but left no client-side mechanism to surface the new coords until full reload."},
-    {"description": "Dragging one pin can move/delete a different pin", "type": "technical", "workaround": "Drop the target.nextElementSibling label-mutation in pin.tsx onDragMove (remaining_tasks #11). After conditionally rendering the label, the sibling is no longer guaranteed to be the label."},
-    {"description": "DOMMatrix is not defined SSR error causes client-rerender flash and slow first-load (90+ rAF retries before pin layer mounts)", "type": "technical", "workaround": "Lazy-import pdfjs inside a useEffect in floor-rail.tsx, or wrap in next/dynamic({ssr:false}) (remaining_tasks #13)."}
+    {"description": "Popup drag header listener never attaches because headerRef.current is NULL at the moment usePopupDrag's useEffect runs", "type": "technical", "workaround": "Convert headerRef from object ref (useRef) to callback-ref + state. New popup.tsx state: const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null). Pass setHeaderEl as headerRef prop. usePopupDrag accepts HTMLElement | null directly, deps [headerEl, enabled, radius]. When the FloatingPortal commits the header into the DOM, headerEl transitions null → element, effect re-runs, listener attaches. ~30 LOC across 3 files. Evidence in Logs/2026-04-28T17-18-21-024/console.json lines 86, 93."},
+    {"description": "Manual UI verification still gated on the popup-drag fix and Phase 03.5/04 notes work — user explicitly asked for proper planned phase rather than ad-hoc edits", "type": "human_action", "workaround": "Resume by running /gsd-add-phase to formalize the notes editor + popup polish phase, then discuss → plan → execute."}
   ],
   "human_actions_pending": [
-    {"action": "Continue stepping through the 19 manual UI checkpoints in 03-VERIFICATION.md after the four code fixes land", "context": "Plan 03-09 is autonomous: false because the AC list mixes greppable + manual visual tests. Automated portion is done; manual portion is paused.", "blocking": false}
+    {"action": "Confirm 6 open questions before starting next session: (1) Layout button = horizontal rule? (2) willing to use a paid TipTap Pro extension for drawing if the linked example is Pro? (3) Empty popup minimization — shrink (option a) or hide-buttons-behind-+-menu (option b)? (4) Inline images vs block images — start with block? (5) Highlight mark wanted? (6) Phase numbering — insert as 03.5 or append as 04?", "context": "User wants this scoped properly before any code is written. They explicitly said: 'I don't mind if we add this to a separate phase and we actually plan this out and do it properly.'", "blocking": true},
+    {"action": "Continue 17 of 19 manual UI checkpoints in 03-VERIFICATION.md after popup-drag fix lands", "context": "Plan 03-09 is autonomous: false because the AC list mixes greppable + manual visual tests. Automated portion done; manual portion paused.", "blocking": false}
   ],
   "decisions": [
-    {"decision": "Run Phase 3 sequentially on main (no worktrees, no intra-wave parallelism)", "rationale": "Working tree had 68 uncommitted Phase 1/2 leftover files; worktree isolation would have lost them and caused executors to fail their setup steps", "phase": "03"},
-    {"decision": "Drop revalidatePath from updateNodeAction, upsertNodeNotesAction, upsertWalkthroughNotesAction", "rationale": "Per-keypress route revalidation was restreaming the entire viewer, remounting react-pdf, and causing pin-layer portals to re-search — manifested as page flashing on every interaction. Tradeoff: drag-end no longer reflects in initialData.nodes until full reload, which is why optimistic-position state is now required.", "phase": "03"},
-    {"decision": "Defer dark-gray UI redo to a polish phase after Phase 3 verification completes", "rationale": "User stated preference mid-verification; replacing the 9 light-surface tokens + auditing 8 styles modules is too disruptive while debugging interaction bugs. Memorialized in memory/feedback_dark_gray_ui.md.", "phase": "03"}
+    {"decision": "Switch popup/drawer/notes UI to dark gray palette in globals.css", "rationale": "Per user feedback memory feedback_dark_gray_ui.md and direct request. The light-surface tokens caused dark-on-dark invisible text in the editor. Tokens replaced in :root: --surface-card #1e222b, --surface-section #232a36, --text-on-surface #e8eaed.", "phase": "03"},
+    {"decision": "Restore ⤢ expand button on popup as a stopgap that opens the right-side notes drawer", "rationale": "PinSidebar component was deleted in 2855e27 but the button (or equivalent expand affordance) is still wanted. Drawer shows walkthrough-wide notes — not the pin's notes — so this is acknowledged as imperfect; per-pin sidebar can be a Phase 4 follow-up.", "phase": "03"},
+    {"decision": "Add per-frame Floating UI update() loop in popup.tsx while a pin is being dragged", "rationale": "RESEARCH.md Pitfall 5 — autoUpdate watches resize+scroll but NOT transform/style changes. Without the rAF loop the popup freezes at the original anchor while the pin drags.", "phase": "03"},
+    {"decision": "Add NODE_NOTES_OPTIMISTIC and WALKTHROUGH_NOTES_OPTIMISTIC reducer actions + recentNoteText / recentWalkthroughNoteText state", "rationale": "Server Actions for notes save no longer revalidate (per-keystroke RSC restream caused interaction bugs), so initialData.nodeNotes is stale until full reload. Without this client cache, closing and reopening a popup loses all session edits. Cache is dispatched on every keystroke and read by useState init via a new prop on Popup/NotesDrawer.", "phase": "03"},
+    {"decision": "Plan a NEW phase (03.5 or 04) for notes editor + popup polish rather than continue ad-hoc patches", "rationale": "User explicitly requested: 'I don't mind if we add this to a separate phase and we actually plan this out and do it properly.' Scope is large: underline, task-list, lists with 5 numbered styles + dot/dash bullets, interactive checklists, rich tables, inline video, drawing (pen + highlighter + color + width), images (paste/drop/upload), contextual toolbar with default/table/draw loadouts, popup minimal-when-empty.", "phase": "03"}
   ],
-  "uncommitted_files": [],
-  "next_action": "Read .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/.continue-here.md, then apply remaining_tasks #11–#14 in order. After fixes commit, hard-reload the dev server and resume manual verification at Checkpoint 7 (drag) followed by Checkpoint 1 (place a pin) to confirm the bugs are dead before continuing with the remaining checkpoints.",
-  "context_notes": "Phase 3 is functionally feature-complete — the database, server actions, pin layer, popup, sidebar, drawer, carousels, audio modal, and verification doc are all shipped. The blocker is interaction polish: a chain of cascade-related Tailwind utility conflicts, a stale-prop closure issue in drag handlers, and a Next 16 SSR pitfall around react-pdf. Each individual fix is small (≤15 LOC). The user is clearly frustrated with the back-and-forth — next session should land all four fixes in one batch before re-engaging the user for manual checkpoint testing."
+  "uncommitted_files": [
+    "apps/web/src/app/globals.css",
+    "apps/web/src/components/viewer/pin-layer/notes-drawer.tsx",
+    "apps/web/src/components/viewer/pin-layer/pin-drag.ts",
+    "apps/web/src/components/viewer/pin-layer/pin-layer.tsx",
+    "apps/web/src/components/viewer/pin-layer/pin-overlay.tsx",
+    "apps/web/src/components/viewer/pin-layer/pin-state.ts",
+    "apps/web/src/components/viewer/pin-layer/pin.tsx",
+    "apps/web/src/components/viewer/pin-layer/popup-drag.ts",
+    "apps/web/src/components/viewer/pin-layer/popup-header.tsx",
+    "apps/web/src/components/viewer/pin-layer/popup.tsx",
+    "apps/web/src/components/viewer/pin-layer/tiptap-editor-styles.ts",
+    "apps/web/src/components/viewer/pin-layer/tiptap-editor.tsx",
+    "apps/web/src/components/viewer/floor-rail.tsx"
+  ],
+  "next_action": "Read .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/.continue-here.md, then ask the user the 6 open questions in human_actions_pending. After answers, run /gsd-add-phase (or insert decimal phase) to formalize the Notes Editor + Popup Polish work, and run discuss → plan → execute. Apply the popup-drag callback-ref fix as Wave 1 of that phase (or as a hot-fix here in Phase 03 — discuss with user). DO NOT just start patching ad-hoc — user explicitly asked for proper planned phase.",
+  "context_notes": "Phase 3 functionally complete except the popup-drag bug and the 17 unverified manual checkpoints. The user is investing in the notes editor as a major feature: full formatting (underline, strike, lists with 5 styles, checklist), tables (rich), inline video on web AND mobile, drawing (pen + highlighter + color + width), images (paste/drop/upload). The toolbar must be CONTEXTUAL — when the user is in a table, toolbar swaps to table-specific buttons; same for drawing mode. User wants the popup to be minimal when empty and grow when content exists. They explicitly want this PLANNED, not patched. Logs added this session are aggressive but unanonymized — should be removed before phase close. Six open questions need answers before next session starts coding."
 }
