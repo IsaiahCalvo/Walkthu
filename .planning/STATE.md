@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 03 complete (Server Actions + data layer extension + pin-media/audio helpers)
-last_updated: "2026-04-28T10:38:42.000Z"
+stopped_at: Phase 03 Plan 04 complete (pin-layer module — tap-to-place, render, select, drag)
+last_updated: "2026-04-28T10:51:00.000Z"
 last_activity: 2026-04-28
 progress:
   total_phases: 6
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 4 of 9 (Plans 01–03 complete)
+Plan: 5 of 9 (Plans 01–04 complete)
 Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 03 complete (Server Actions + data layer)
+Last activity: 2026-04-28 -- Phase 3 Plan 04 complete (pin-layer module: tap-to-place, render, select, drag)
 
-Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 3 of 9 Phase 3 plans done)
+Progress: [████░░░░░░] 44%  (2 of 6 phases complete; 4 of 9 Phase 3 plans done)
 
 ## Performance Metrics
 
@@ -46,15 +46,15 @@ Progress: [███░░░░░░░] 33%  (2 of 6 phases complete; 3 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 3/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 4/9 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-30, 02-RECONCILIATION, 03-01, 03-02, 03-03 (phase 02 close → Phase 3 schema migration → TipTap+FloatingUI install + Phase 2 sweeps → Server Actions + data layer)
-- Trend: Plan 03-03 complete. 10 new Server Actions (node/notes/media/audio CRUD, discriminated-union, no redirect()); walkthroughs.ts extended with pageIndex/xPct/yPct coords + nodeMedia/nodeAudio/nodeNotes/walkthroughNotes derived views; pin-media.ts + pin-audio.ts upload helpers. Plans 03-04 through 03-08 can now call these actions directly.
+- Last 5 plans: 02-RECONCILIATION, 03-01, 03-02, 03-03, 03-04 (Phase 3 schema → deps+sweeps → Server Actions → pin-layer module)
+- Trend: Plan 03-04 complete. 9-file pin-layer/ module: pure reducer (13 action types, Plans 05-08 pre-declared), Pointer Events drag hook, percent-of-page render, createPortal into [data-page-key] wrappers, PinLayer wired into walkthrough-viewer zoom layer. 15 vitest tests pass. tsc --noEmit clean.
 
 *Updated after each plan completion*
 
@@ -74,6 +74,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03 Plan 03: Soft-delete used for node/notes/media_assets rows (not hard-delete) to match Phase 1 SyncableEntity convention and preserve Phase 5 sync audit trail.
 - Phase 03 Plan 03: Storage cleanup in deleteNodeAction/deleteMediaAction is best-effort — logs on error, never rolls back soft-delete (orphaned objects recoverable by a later sweeper).
 - Phase 03 Plan 03: getWalkthroughDetails notes query uses walkthrough.owner_id (already fetched) for belt-and-suspenders filter rather than a second auth.getUser() call inside Promise.all.
+- Phase 03 Plan 04: pinReducer pre-declares all 13 action types including Plans 05/07 actions (POPUP_OPENED/CLOSED, SIDEBAR_OPENED/CLOSED, DRAWER_TOGGLED) so no later plan needs to extend the discriminated union.
+- Phase 03 Plan 04: PinLayer uses createPortal + rAF-retry PortalToPageWrapper to mount PinOverlay into each [data-page-key] wrapper — avoids needing to know the zoom transform; pins positioned via percent-of-page (left/top = xPct*100% / yPct*100%).
 
 ### Pending Todos
 
@@ -101,6 +103,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T10:38:42.000Z
-Stopped at: Phase 03 Plan 03 complete (Server Actions + data layer extension + pin-media/audio helpers)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-04-PLAN.md  (next action: execute Plan 03-04 — pin-layer module, PinOverlay, PinLayer mount)
+Last session: 2026-04-28T10:51:00.000Z
+Stopped at: Phase 03 Plan 04 complete (pin-layer/ module: tap-to-place, render, select, drag, reducer)
+Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-05-PLAN.md  (next action: execute Plan 03-05 — popup component with Floating UI)
