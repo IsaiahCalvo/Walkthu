@@ -254,15 +254,18 @@ export function AudioAttachModal({
           />
         </section>
 
-        {/* OPTION 3 — Link to walkthrough audio (greyed / Phase 5) */}
-        <section
-          className={`${AUDIO_OPTION_CARD_CLASS} ${AUDIO_OPTION_CARD_DISABLED_CLASS}`}
+        {/* OPTION 3 — Link to walkthrough audio (greyed / Phase 5).
+            role="group" is used instead of <section> because aria-disabled is only
+            valid on roles that support it; "group" does. */}
+        <div
+          role="group"
           aria-disabled="true"
+          className={`${AUDIO_OPTION_CARD_CLASS} ${AUDIO_OPTION_CARD_DISABLED_CLASS}`}
           data-testid="audio-option-link-master"
         >
           <h3 className={AUDIO_OPTION_HEADER_CLASS}>Link to walkthrough audio</h3>
           <p className={AUDIO_OPTION_SUB_CLASS}>{PHASE_5_GREYED_COPY}</p>
-        </section>
+        </div>
       </div>
     </dialog>
   );

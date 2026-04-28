@@ -148,7 +148,6 @@ export function Popup({
     for (const file of files) {
       void uploadPinMedia({ nodeId: node.id, file }).then((result) => {
         if (!result.ok && process.env.NODE_ENV !== "production") {
-          // eslint-disable-next-line no-console
           console.warn("[uploadPinMedia]", result.reason);
         }
       });
