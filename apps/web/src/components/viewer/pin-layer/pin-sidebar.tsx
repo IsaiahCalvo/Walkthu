@@ -61,9 +61,10 @@ export function PinSidebar({
     node ? (readDraft(draftKey.node(walkthroughId, node?.id ?? "", "notes")) ?? notes?.text ?? null) : null
   );
 
-  if (node?.id !== lastSeenNodeId) {
+  const currentNodeId = node?.id ?? null;
+  if (currentNodeId !== lastSeenNodeId) {
     // Flush state for the new node without a render cycle via "derived state from props" pattern.
-    setLastSeenNodeId(node?.id ?? null);
+    setLastSeenNodeId(currentNodeId);
     setTitleVal(node?.title ?? "");
     setNotesContent(
       node
