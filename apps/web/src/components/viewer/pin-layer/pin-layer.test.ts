@@ -156,6 +156,97 @@ describe("pin-layer-styles", () => {
 });
 
 // ============================================================================
+// Plan 06 NEW TESTS (Tests 26-35)
+// ============================================================================
+
+// ----- smart-delete-behavior tests -----
+import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
+
+describe("hasAnyContent (Test 26-29)", () => {
+  it("returns false when mediaCount=0, audioCount=0, hasNotes=false (Test 26)", () => {
+    expect(hasAnyContent({ mediaCount: 0, audioCount: 0, hasNotes: false })).toBe(false);
+  });
+
+  it("returns true when mediaCount>0 (Test 27)", () => {
+    expect(hasAnyContent({ mediaCount: 1, audioCount: 0, hasNotes: false })).toBe(true);
+  });
+
+  it("returns true when audioCount>0 (Test 28)", () => {
+    expect(hasAnyContent({ mediaCount: 0, audioCount: 1, hasNotes: false })).toBe(true);
+  });
+
+  it("returns true when hasNotes=true (Test 29)", () => {
+    expect(hasAnyContent({ mediaCount: 0, audioCount: 0, hasNotes: true })).toBe(true);
+  });
+});
+
+describe("isNotesEmpty (Test 30)", () => {
+  it("returns true for empty string", () => {
+    expect(isNotesEmpty("")).toBe(true);
+  });
+
+  it("returns true for null", () => {
+    expect(isNotesEmpty(null)).toBe(true);
+  });
+
+  it("returns true for empty TipTap doc with no content", () => {
+    expect(isNotesEmpty('{"type":"doc","content":[]}')).toBe(true);
+  });
+
+  it("returns true for single empty paragraph", () => {
+    expect(isNotesEmpty('{"type":"doc","content":[{"type":"paragraph"}]}')).toBe(true);
+  });
+
+  it("returns false when text node with content exists", () => {
+    expect(
+      isNotesEmpty(
+        '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"hi"}]}]}'
+      )
+    ).toBe(false);
+  });
+});
+
+// ----- smart-delete-dialog-styles tests -----
+import {
+  CONFIRM_DIALOG_CLASS,
+  CONFIRM_DELETE_BTN_CLASS,
+  CONFIRM_KEEP_BTN_CLASS,
+} from "./smart-delete-dialog-styles";
+
+describe("smart-delete-dialog-styles (Tests 31-33)", () => {
+  it("CONFIRM_DIALOG_CLASS contains w-[360px], bg-[var(--surface-card)], rounded-[12px] (Test 31)", () => {
+    expect(CONFIRM_DIALOG_CLASS).toContain("w-[360px]");
+    expect(CONFIRM_DIALOG_CLASS).toContain("bg-[var(--surface-card)]");
+    expect(CONFIRM_DIALOG_CLASS).toContain("rounded-[12px]");
+  });
+
+  it("CONFIRM_DELETE_BTN_CLASS contains bg-[var(--destructive)], text-white, font-semibold (Test 32)", () => {
+    expect(CONFIRM_DELETE_BTN_CLASS).toContain("bg-[var(--destructive)]");
+    expect(CONFIRM_DELETE_BTN_CLASS).toContain("text-white");
+    expect(CONFIRM_DELETE_BTN_CLASS).toContain("font-semibold");
+  });
+
+  it("CONFIRM_KEEP_BTN_CLASS contains border and border-[var(--divider-on-surface)] (Test 33)", () => {
+    expect(CONFIRM_KEEP_BTN_CLASS).toContain("border");
+    expect(CONFIRM_KEEP_BTN_CLASS).toContain("border-[var(--divider-on-surface)]");
+  });
+});
+
+// ----- reducer: DELETE_DIALOG_OPENED / DELETE_DIALOG_CLOSED (Tests 34-35) -----
+describe("pinReducer — delete dialog actions (Tests 34-35)", () => {
+  it("DELETE_DIALOG_OPENED sets deleteDialogPinId (Test 34)", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, { type: "DELETE_DIALOG_OPENED", pinId: "a" });
+    expect(next.deleteDialogPinId).toBe("a");
+  });
+
+  it("DELETE_DIALOG_CLOSED sets deleteDialogPinId to null (Test 35)", () => {
+    const withOpen = pinReducer(INITIAL_PIN_STATE, { type: "DELETE_DIALOG_OPENED", pinId: "a" });
+    const next = pinReducer(withOpen, { type: "DELETE_DIALOG_CLOSED" });
+    expect(next.deleteDialogPinId).toBeNull();
+  });
+});
+
+// ============================================================================
 // Plan 05 NEW TESTS (Tests 16-25)
 // ============================================================================
 

@@ -10,6 +10,7 @@ export type PinLayerState = {
   activeTool: ToolId;
   dragPinId: string | null;
   freshNodeId: string | null;            // Plan 05 reads to auto-open popup on D-04
+  deleteDialogPinId: string | null;      // Plan 06: smart-delete confirm dialog target
 };
 
 export type PinLayerAction =
@@ -24,6 +25,9 @@ export type PinLayerAction =
   | { type: "POPUPS_ALL_CLOSED" }
   | { type: "PIN_CREATED_OPEN_POPUP"; nodeId: string }
   | { type: "FRESH_NODE_CONSUMED" }
+  // Plan 06 actions:
+  | { type: "DELETE_DIALOG_OPENED"; pinId: string }
+  | { type: "DELETE_DIALOG_CLOSED" }
   // Plan 07 actions:
   | { type: "SIDEBAR_OPENED"; pinId: string }
   | { type: "SIDEBAR_CLOSED" }
@@ -37,6 +41,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   activeTool: "select",
   dragPinId: null,
   freshNodeId: null,
+  deleteDialogPinId: null,
 };
 
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
@@ -82,6 +87,10 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       // D-35 mutex: opening drawer closes sidebar.
       return { ...state, drawerOpen: next, sidebarPinId: next ? null : state.sidebarPinId };
     }
+    case "DELETE_DIALOG_OPENED":
+      return { ...state, deleteDialogPinId: action.pinId };
+    case "DELETE_DIALOG_CLOSED":
+      return { ...state, deleteDialogPinId: null };
     default:
       return state;
   }
