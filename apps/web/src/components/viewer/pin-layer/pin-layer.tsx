@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
@@ -12,6 +12,7 @@ import { usePinReducer } from "./pin-state";
 import { deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, FloorRecord, MediaRecord, NoteRecord } from "@/lib/walkthroughs";
+import type { PinLayerAction } from "./pin-state";
 
 export type PinLayerProps = {
   walkthroughId: string;
@@ -29,6 +30,12 @@ export type PinLayerProps = {
   nodeNotes?: Record<string, NoteRecord>;
   /** Walkthrough-wide notes row — walkthroughId set, nodeId/floorId null (D-33). */
   walkthroughNotes?: NoteRecord | null;
+  /**
+   * Optional ref callback that receives the PinLayer's dispatch function.
+   * Used by walkthrough-viewer.tsx to dispatch DRAWER_TOGGLED when the
+   * toolbar notes button is clicked (NOTE-01 / D-35).
+   */
+  dispatchRef?: React.MutableRefObject<Dispatch<PinLayerAction> | null>;
 };
 
 export function PinLayer({
@@ -42,8 +49,16 @@ export function PinLayer({
   nodeAudio = {},
   nodeNotes = {},
   walkthroughNotes = null,
+  dispatchRef,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
+
+  // Expose dispatch to parent (walkthrough-viewer) via a ref so the notes toolbar
+  // button can dispatch DRAWER_TOGGLED without coupling viewer to the reducer (NOTE-01).
+  useEffect(() => {
+    if (dispatchRef) dispatchRef.current = dispatch;
+    return () => { if (dispatchRef) dispatchRef.current = null; };
+  }, [dispatch, dispatchRef]);
 
   // Map from pinId → the pin's DOM element (set by Pin via onPinMount callback).
   // Used to anchor <Popup> and <PinHoverTooltip> via Floating UI.
@@ -188,6 +203,7 @@ export function PinLayer({
             freshFocus={state.freshNodeId === pinId}
             state={state}
             dispatch={dispatch}
+            notes={nodeNotes[pinId] ?? null}
           />
         );
       })}

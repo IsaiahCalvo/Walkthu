@@ -6,7 +6,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type Dispatch,
 } from "react";
+import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
@@ -157,6 +159,10 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [activeTool, setActiveTool] = useState<ToolId>("select");
   const activeToolRef = useRef<ToolId>("select");
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
+
+  // Plan 07 — ref that PinLayer populates with its dispatch function.
+  // walkthrough-viewer uses it to dispatch DRAWER_TOGGLED when the notes toolbar button is clicked.
+  const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
 
   // Plan 02-23 — virtual canvas. The viewer is a fixed-overflow viewport
   // (no native scroll, no scrollbars) that hosts a single zoom layer. All
@@ -1003,6 +1009,9 @@ export function WalkthroughViewer({ initialData }: Props) {
                   nodes={initialData.nodes}
                   pageCount={pdfPageCounts}
                   activeTool={activeTool}
+                  nodeNotes={initialData.nodeNotes}
+                  walkthroughNotes={initialData.walkthroughNotes}
+                  dispatchRef={pinLayerDispatchRef}
                 />
               </div>
             )}
@@ -1011,7 +1020,11 @@ export function WalkthroughViewer({ initialData }: Props) {
           {/* Chrome overlays — siblings of the inner viewport, NOT
               children of it. They pin to the outer wrapper's corners
               and stay put while the canvas pans/zooms underneath. */}
-          <ViewerToolbar activeTool={activeTool} onToolChange={setActiveTool} />
+          <ViewerToolbar
+            activeTool={activeTool}
+            onToolChange={setActiveTool}
+            onNotesClick={() => pinLayerDispatchRef.current?.({ type: "DRAWER_TOGGLED" })}
+          />
           {isEmpty ? null : (
             <ZoomControls
               scale={transform.scale}

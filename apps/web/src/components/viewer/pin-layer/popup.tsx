@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type Dispatch } from "react";
+import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   useFloating,
   autoUpdate,
@@ -14,15 +14,23 @@ import {
   POPUP_CARD_CLASS,
   POPUP_BODY_CLASS,
   POPUP_BTN_GHOST_CLASS,
+  POPUP_SECTION_CLASS,
+  POPUP_SECTION_EYEBROW_CLASS,
   POPUP_TAIL_FILL,
   POPUP_TAIL_STROKE,
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
 import { usePopupDrag } from "./popup-drag";
+import { TipTapEditor } from "./tiptap-editor";
+import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
+import { isNotesEmpty } from "./smart-delete-behavior";
+import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
+import { upsertNodeNotesAction } from "@/app/actions";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
-import type { NodeRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, NoteRecord } from "@/lib/walkthroughs";
 
 const POPUP_DRAG_RADIUS_PX = 200; // D-22 / UI-SPEC default
+const NOTES_DEBOUNCE_MS = 750;
 
 export type PopupProps = {
   walkthroughId: string;
@@ -31,6 +39,8 @@ export type PopupProps = {
   freshFocus: boolean; // D-04: select-all title on freshly-placed pin
   state: PinLayerState;
   dispatch: Dispatch<PinLayerAction>;
+  /** Per-pin notes — used to decide Add notes button vs editor (D-25). */
+  notes: NoteRecord | null;
 };
 
 export function Popup({
@@ -40,6 +50,7 @@ export function Popup({
   freshFocus,
   state,
   dispatch,
+  notes,
 }: PopupProps) {
   const arrowRef = useRef<SVGSVGElement>(null);
   // headerRef is declared here and passed into <PopupHeader> so usePopupDrag can
@@ -79,6 +90,42 @@ export function Popup({
     ? { transform: `translate(${dragOffset.dx}px, ${dragOffset.dy}px)` }
     : undefined;
 
+  // D-25: notes section state.
+  // initialNotes: prefer localStorage draft (POP-08 / D-36), then notes.text from DB.
+  const notesKey = draftKey.node(walkthroughId, node.id, "notes");
+  const initialNotes = readDraft(notesKey) ?? notes?.text ?? null;
+  const hasExistingNotes = !isNotesEmpty(initialNotes);
+
+  // notesEditing starts true if there are already notes (D-25: "editor stays" once notes exist).
+  const [notesEditing, setNotesEditing] = useState(hasExistingNotes);
+  const [notesContent, setNotesContent] = useState<string | null>(initialNotes);
+  const [, startNotesSave] = useTransition();
+  const notesDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup debounce timer on unmount.
+  useEffect(() => () => {
+    if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
+  }, []);
+
+  function handleNotesChange(json: string) {
+    setNotesContent(json);
+    writeDraft(notesKey, json);
+    if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
+    notesDebounceTimer.current = setTimeout(() => {
+      startNotesSave(async () => {
+        const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
+        if (result.ok) {
+          clearDraft(notesKey);
+          window.dispatchEvent(
+            new CustomEvent("walkthrough.notes.saved", {
+              detail: { walkthroughId, scope: "node", id: node.id },
+            })
+          );
+        }
+      });
+    }, NOTES_DEBOUNCE_MS);
+  }
+
   return (
     <FloatingPortal>
       <div
@@ -103,7 +150,7 @@ export function Popup({
         />
 
         <div className={POPUP_BODY_CLASS}>
-          {/* PERSISTENT BUTTONS (D-24) — Plans 07/08 will replace these stubs with real handlers. */}
+          {/* PERSISTENT BUTTONS (D-24) — Add media and Add audio wired in Plan 08. */}
           <button
             type="button"
             data-no-drag
@@ -124,17 +171,38 @@ export function Popup({
           >
             Add audio
           </button>
-          <button
-            type="button"
-            data-no-drag
-            className={POPUP_BTN_GHOST_CLASS}
-            onClick={() => {
-              /* Plan 07 wires Add notes — transforms into TipTap editor */
-            }}
-          >
-            Add notes
-          </button>
-          {/* Plans 07 + 08 mount conditional sections (NOTES editor; MEDIA carousel; AUDIO carousel) here. */}
+
+          {/* D-25: Add notes button — shown only when no notes exist yet in this session.
+              On click, transforms into the TipTap compact editor and stays as editor
+              on subsequent popup opens (as long as notes are non-empty). */}
+          {!notesEditing && (
+            <button
+              type="button"
+              data-no-drag
+              className={POPUP_BTN_GHOST_CLASS}
+              onClick={() => setNotesEditing(true)}
+            >
+              Add notes
+            </button>
+          )}
+
+          {/* Plans 08 mounts MEDIA + AUDIO carousel sections here. */}
+
+          {/* D-25 / D-30: TipTap compact notes editor — shown after "Add notes" clicked,
+              or on popup reopen when notes exist (hasExistingNotes). */}
+          {notesEditing && (
+            <section className={POPUP_SECTION_CLASS}>
+              <h4 className={POPUP_SECTION_EYEBROW_CLASS}>NOTES</h4>
+              <div className={TIPTAP_EDITOR_COMPACT_MIN_H}>
+                <TipTapEditor
+                  content={notesContent}
+                  placeholder="Type notes for this pin…"
+                  density="compact"
+                  onChange={handleNotesChange}
+                />
+              </div>
+            </section>
+          )}
         </div>
 
         <FloatingArrow
