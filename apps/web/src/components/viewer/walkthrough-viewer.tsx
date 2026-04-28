@@ -21,6 +21,7 @@ import {
   isSpacePanHotkey,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
+import { PinLayer } from "./pin-layer";
 
 type Props = { initialData: WalkthroughDetails };
 
@@ -993,6 +994,16 @@ export function WalkthroughViewer({ initialData }: Props) {
                     );
                   })}
                 </div>
+                {/* Phase 3 Plan 04 — PinLayer portals overlays into each
+                    [data-page-key] wrapper so pins inherit the zoom transform
+                    (RESEARCH.md Pitfall 2 + Pattern 1 "cleaner alternative"). */}
+                <PinLayer
+                  walkthroughId={initialData.id}
+                  floors={initialData.floors}
+                  nodes={initialData.nodes}
+                  pageCount={pdfPageCounts}
+                  activeTool={activeTool}
+                />
               </div>
             )}
           </div>

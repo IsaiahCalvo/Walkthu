@@ -1,0 +1,152 @@
+"use client";
+import { useRef, type Dispatch } from "react";
+import { usePinDrag } from "./pin-drag";
+import {
+  PIN_CIRCLE_CLASS,
+  PIN_LABEL_CLASS,
+  PIN_HALO_SELECTED_CLASS,
+  PIN_HALO_POPUP_CLASS,
+  PIN_DRAG_CLASS,
+  PIN_HOVER_CLASS,
+} from "./pin-layer-styles";
+import { pinScreenStyle } from "./pin-coords";
+import type { PinLayerAction } from "./pin-state";
+import { updateNodeAction } from "@/app/actions";
+
+export type PinProps = {
+  pinId: string;
+  title: string;
+  xPct: number;
+  yPct: number;
+  pageIndex: number;
+  floorId: string;
+  isSelected: boolean;
+  isPopupOpen: boolean;
+  isDragging: boolean;
+  dragEnabled: boolean;   // (activeTool in select|pan|place-node) per D-08
+  dispatch: Dispatch<PinLayerAction>;
+};
+
+export function Pin({
+  pinId,
+  title,
+  xPct,
+  yPct,
+  pageIndex,
+  floorId,
+  isSelected,
+  isPopupOpen,
+  isDragging,
+  dragEnabled,
+  dispatch,
+}: PinProps) {
+  const elRef = useRef<HTMLDivElement>(null);
+
+  usePinDrag(elRef, pinId, dragEnabled, {
+    onDragStart: () => {
+      dispatch({ type: "DRAG_STARTED", pinId });
+    },
+    onDragMove: (_id, dx, dy) => {
+      // Inline style mutation during drag — React doesn't track this, so it's
+      // cheap (no re-render per frame). Cleared on DRAG_ENDED so prop-driven
+      // pinScreenStyle() re-takes over once revalidatePath pushes new coords.
+      const target = elRef.current;
+      if (target) {
+        target.style.left = `calc(${xPct * 100}% + ${dx}px)`;
+        target.style.top = `calc(${yPct * 100}% + ${dy}px)`;
+      }
+      // Also move the label — find its sibling span
+      const label = target?.nextElementSibling as HTMLElement | null;
+      if (label) {
+        label.style.left = `calc(${xPct * 100}% + ${dx}px)`;
+        label.style.top = `calc(${yPct * 100}% + ${dy}px)`;
+      }
+    },
+    onDragEnd: async (_id, dx, dy) => {
+      const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
+      if (!wrapper) {
+        dispatch({ type: "DRAG_ENDED" });
+        clearInlineStyles();
+        return;
+      }
+      const rect = wrapper.getBoundingClientRect();
+      const newXPct = clamp01(xPct + dx / rect.width);
+      const newYPct = clamp01(yPct + dy / rect.height);
+
+      dispatch({ type: "DRAG_ENDED" });
+      clearInlineStyles();
+
+      // Commit to server — optimistic UI already showing the new position.
+      // On success, revalidatePath pushes new xPct/yPct as props; on failure,
+      // clearing inline styles above already snaps back to original props.
+      await updateNodeAction({ nodeId: pinId, xPct: newXPct, yPct: newYPct, pageIndex, floorId });
+    },
+  });
+
+  function clearInlineStyles() {
+    const target = elRef.current;
+    if (target) {
+      target.style.left = "";
+      target.style.top = "";
+    }
+    const label = elRef.current?.nextElementSibling as HTMLElement | null;
+    if (label) {
+      label.style.left = "";
+      label.style.top = "";
+    }
+  }
+
+  function onClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (isPopupOpen) {
+      // D-02: single-click on a pin whose popup is already open closes it.
+      // Plan 05 will mount the popup component itself; reducer is wired now.
+      dispatch({ type: "POPUP_CLOSED", pinId });
+      return;
+    }
+    dispatch({ type: "PIN_SELECTED", pinId });
+  }
+
+  function onDoubleClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    // D-01 / D-16: open popup; shift held = multi
+    dispatch({ type: "POPUP_OPENED", pinId, multi: e.shiftKey });
+  }
+
+  const haloClass = isPopupOpen
+    ? PIN_HALO_POPUP_CLASS
+    : isSelected
+      ? PIN_HALO_SELECTED_CLASS
+      : "";
+  const dragClass = isDragging ? PIN_DRAG_CLASS : "";
+
+  const circleStyle = pinScreenStyle({ xPct, yPct });
+  const labelStyle = pinScreenStyle({ xPct, yPct });
+
+  return (
+    <>
+      <div
+        ref={elRef}
+        data-pin-id={pinId}
+        data-no-pan
+        role="button"
+        aria-label={`Pin ${title}`}
+        tabIndex={-1}
+        onClick={onClick}
+        onDoubleClick={onDoubleClick}
+        className={`${PIN_CIRCLE_CLASS} ${PIN_HOVER_CLASS} ${haloClass} ${dragClass}`.trim()}
+        style={circleStyle}
+      />
+      <span
+        className={PIN_LABEL_CLASS}
+        style={labelStyle}
+      >
+        {title || "Untitled node"}
+      </span>
+    </>
+  );
+}
+
+function clamp01(n: number): number {
+  return Math.max(0, Math.min(1, n));
+}
