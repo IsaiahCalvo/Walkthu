@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -24,6 +25,7 @@ import {
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 import { PinLayer } from "./pin-layer";
+import type { RailSearchResult } from "./floor-rail-model";
 
 type Props = { initialData: WalkthroughDetails };
 
@@ -246,8 +248,17 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
   );
-  // Wired in Phase 3 via IntersectionObserver — Phase 2 keeps it null.
-  const [activePageKey] = useState<string | null>(null);
+  // Tracks the visible sheet for rail selection and bookmark defaults.
+  const [activePageKey, setActivePageKey] = useState<string | null>(null);
+  const [searchResults, setSearchResults] = useState<RailSearchResult[]>([]);
+  const [activeSearchResultId, setActiveSearchResultId] = useState<string | null>(null);
+  const searchResultsByPage = useMemo(() => {
+    const grouped: Record<string, RailSearchResult[]> = {};
+    for (const result of searchResults) {
+      (grouped[result.sheetKey] ??= []).push(result);
+    }
+    return grouped;
+  }, [searchResults]);
 
   // Plan 02-06 FIX 3 + Plan 02-07 FIX 3: hidden file input feeds the empty-
   // state Add-floor button. We submit a real <form action={addFloorPlanAction}>;
@@ -325,8 +336,11 @@ export function WalkthroughViewer({ initialData }: Props) {
     const viewport = viewportRef.current;
     if (!layer || !viewport) return;
 
+    setActivePageKey(`${floorId}:${pageIndex}`);
     const target =
-      document.getElementById(`pdf-page-${pageIndex}`) ??
+      (document.querySelector(
+        `[data-page-key="${floorId}:${pageIndex}"]`,
+      ) as HTMLElement | null) ??
       (document.querySelector(
         `[data-testid="asset-canvas"][data-floor-id="${floorId}"]`,
       ) as HTMLElement | null);
@@ -363,6 +377,109 @@ export function WalkthroughViewer({ initialData }: Props) {
       return next;
     });
   }, []);
+
+  const handleJumpToSearchResult = useCallback(
+    (result: RailSearchResult) => {
+      setActiveSearchResultId(result.id);
+      setActivePageKey(result.sheetKey);
+      if (!result.bounds) {
+        handleJump(result.floorId, result.pageIndex);
+        return;
+      }
+
+      const layer = zoomLayerRef.current;
+      const viewport = viewportRef.current;
+      const target = document.querySelector(
+        `[data-page-key="${result.sheetKey}"]`,
+      ) as HTMLElement | null;
+      if (!layer || !viewport || !target) {
+        handleJump(result.floorId, result.pageIndex);
+        return;
+      }
+
+      let offsetTop = 0;
+      let offsetLeft = 0;
+      let node: HTMLElement | null = target;
+      while (node && node !== layer) {
+        offsetTop += node.offsetTop;
+        offsetLeft += node.offsetLeft;
+        node = node.offsetParent as HTMLElement | null;
+      }
+
+      setTransform((prev) => {
+        const nextScale = clamp(Math.max(prev.scale, 1.5), MIN_SCALE, MAX_SCALE);
+        const matchCenterX = offsetLeft + result.bounds!.centerX;
+        const matchCenterY = offsetTop + result.bounds!.centerY;
+        const raw = {
+          tx: viewport.clientWidth / 2 - matchCenterX * nextScale,
+          ty: viewport.clientHeight / 2 - matchCenterY * nextScale,
+          scale: nextScale,
+        };
+        const next = clampTransform(
+          raw,
+          viewport.clientWidth,
+          viewport.clientHeight,
+          layerNaturalRef.current.w,
+          layerNaturalRef.current.h,
+        );
+        transformRef.current = next;
+        userMovedRef.current = true;
+        return next;
+      });
+      setZoomMode("custom");
+    },
+    [handleJump],
+  );
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const layer = zoomLayerRef.current;
+    if (!viewport || !layer || isEmpty) return;
+
+    const visible = new Map<string, { ratio: number; top: number }>();
+    const chooseActive = () => {
+      let bestKey: string | null = null;
+      let bestRatio = 0;
+      let bestTop = Infinity;
+      for (const [key, value] of visible) {
+        if (
+          value.ratio > bestRatio ||
+          (value.ratio === bestRatio && value.top < bestTop)
+        ) {
+          bestKey = key;
+          bestRatio = value.ratio;
+          bestTop = value.top;
+        }
+      }
+      if (bestKey) setActivePageKey(bestKey);
+    };
+
+    const observer = new IntersectionObserver(
+      (observed) => {
+        for (const entry of observed) {
+          const key = entry.target.getAttribute("data-page-key");
+          if (!key) continue;
+          if (entry.isIntersecting) {
+            visible.set(key, {
+              ratio: entry.intersectionRatio,
+              top: entry.boundingClientRect.top,
+            });
+          } else {
+            visible.delete(key);
+          }
+        }
+        chooseActive();
+      },
+      {
+        root: viewport,
+        threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+      },
+    );
+
+    const nodes = layer.querySelectorAll<HTMLElement>("[data-page-key]");
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [isEmpty, pdfPageCounts, initialData.floors]);
 
   // Plan 02-23 — center the zoom layer horizontally inside the viewport
   // on first mount AND whenever the layer's natural size changes
@@ -888,13 +1005,19 @@ export function WalkthroughViewer({ initialData }: Props) {
         </div>
       ) : null}
 
-      <div className="relative flex flex-1 min-h-0 overflow-hidden">
+      <div data-popup-portal className="relative flex flex-1 min-h-0 overflow-hidden">
         <FloorRail
+          walkthroughId={initialData.id}
           floors={initialData.floors}
           nodes={initialData.nodes}
           pdfPageCounts={pdfPageCounts}
           activePageKey={activePageKey}
+          searchResults={searchResults}
+          activeSearchResultId={activeSearchResultId}
+          onSearchResultsChange={setSearchResults}
+          onActiveSearchResultChange={setActiveSearchResultId}
           onJump={handleJump}
+          onJumpToSearchResult={handleJumpToSearchResult}
         />
 
         {/* Plan 02-11 FIX 1 — Two-layer canvas region. Outer wrapper is
@@ -905,7 +1028,7 @@ export function WalkthroughViewer({ initialData }: Props) {
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           <div
             ref={viewportRef}
-            className={`absolute inset-0 overflow-hidden ${
+            className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
               activeTool === "pan" ? "cursor-grab" : "cursor-default"
             }`}
           >
@@ -1012,6 +1135,7 @@ export function WalkthroughViewer({ initialData }: Props) {
                   nodeNotes={initialData.nodeNotes}
                   walkthroughNotes={initialData.walkthroughNotes}
                   dispatchRef={pinLayerDispatchRef}
+                  zoom={transform.scale}
                 />
               </div>
             )}
@@ -1024,6 +1148,10 @@ export function WalkthroughViewer({ initialData }: Props) {
             activeTool={activeTool}
             onToolChange={setActiveTool}
             onNotesClick={() => pinLayerDispatchRef.current?.({ type: "DRAWER_TOGGLED" })}
+          />
+          <div
+            id="viewer-notes-rail-root"
+            className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
           />
           {isEmpty ? null : (
             <ZoomControls

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useTransition, type Dispatch, type RefObject } from "react";
+import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   POPUP_HEAD_CLASS,
   POPUP_TITLE_INPUT_CLASS,
@@ -11,7 +11,6 @@ import { updateNodeAction } from "@/app/actions";
 import type { PinLayerAction } from "./pin-state";
 
 export type PopupHeaderProps = {
-  headerRef: RefObject<HTMLElement | null>;
   walkthroughId: string;
   nodeId: string;
   initialTitle: string;
@@ -20,7 +19,6 @@ export type PopupHeaderProps = {
 };
 
 export function PopupHeader({
-  headerRef,
   walkthroughId,
   nodeId,
   initialTitle,
@@ -100,14 +98,9 @@ export function PopupHeader({
 
   return (
     <>
-      <header
-        ref={headerRef as RefObject<HTMLElement>}
-        className={POPUP_HEAD_CLASS}
-        data-popup-header
-      >
+      <header className={POPUP_HEAD_CLASS}>
         <input
           ref={inputRef}
-          data-no-drag
           data-testid="popup-title"
           value={name}
           onChange={handleChange}
@@ -124,12 +117,14 @@ export function PopupHeader({
         />
         <button
           type="button"
-          data-no-drag
-          aria-label="Expand to sidebar"
-          title="Expand to sidebar"
+          aria-label="Expand notes drawer"
+          title="Expand notes drawer"
           onClick={() => {
+            // The dedicated per-pin sidebar was removed in 2855e27. Stopgap:
+            // ⤢ closes the popup and opens the right-side notes drawer (the
+            // walkthrough-wide notes surface). Per-pin sidebar is a follow-up.
             dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
-            dispatch({ type: "SIDEBAR_OPENED", pinId: nodeId });
+            dispatch({ type: "DRAWER_TOGGLED", force: true });
           }}
           className={POPUP_HEAD_BTN_CLASS}
         >
@@ -137,7 +132,6 @@ export function PopupHeader({
         </button>
         <button
           type="button"
-          data-no-drag
           aria-label="Close popup"
           title="Close"
           onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}

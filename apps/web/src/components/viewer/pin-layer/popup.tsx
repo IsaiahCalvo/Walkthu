@@ -1,10 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   useFloating,
   autoUpdate,
-  flip,
-  shift,
   arrow,
   offset,
   FloatingPortal,
@@ -20,7 +18,6 @@ import {
   POPUP_TAIL_STROKE,
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
-import { usePopupDrag } from "./popup-drag";
 import { TipTapEditor } from "./tiptap-editor";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import { isNotesEmpty } from "./smart-delete-behavior";
@@ -29,10 +26,9 @@ import { upsertNodeNotesAction } from "@/app/actions";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
-import type { PinLayerAction, PinLayerState } from "./pin-state";
+import type { PinLayerAction } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 
-const POPUP_DRAG_RADIUS_PX = 200; // D-22 / UI-SPEC default
 const NOTES_DEBOUNCE_MS = 750;
 const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
@@ -41,14 +37,27 @@ export type PopupProps = {
   node: NodeRecord;
   pinElement: HTMLElement | null;
   freshFocus: boolean; // D-04: select-all title on freshly-placed pin
-  state: PinLayerState;
   dispatch: Dispatch<PinLayerAction>;
   /** Per-pin notes — used to decide Add notes button vs editor (D-25). */
   notes: NoteRecord | null;
+  /**
+   * Plan 03-09: in-session cached note text (PinLayer state.recentNoteText).
+   * Preferred over `notes.text` so close+reopen retains current-session edits
+   * even though Server Actions don't revalidate the route.
+   */
+  recentNoteText?: string;
   /** Per-pin photo + video assets — renders MEDIA carousel when non-empty (D-29). */
   nodeMedia: MediaRecord[];
   /** Per-pin audio assets — renders AUDIO carousel when non-empty (D-29). */
   nodeAudio: MediaRecord[];
+  /**
+   * Canvas zoom (matches the value used by Pin). Popup scales itself with the
+   * same sub-linear formula as the pin — proportional on zoom-out, sqrt on
+   * zoom-in — so it stays visually balanced relative to the pin (user
+   * feedback: at high zoom popup covered the pin; at low zoom popup looked
+   * huge and far away).
+   */
+  zoom?: number;
 };
 
 export function Popup({
@@ -56,87 +65,187 @@ export function Popup({
   node,
   pinElement,
   freshFocus,
-  state,
   dispatch,
   notes,
+  recentNoteText,
   nodeMedia,
   nodeAudio,
+  zoom = 1,
 }: PopupProps) {
   const arrowRef = useRef<SVGSVGElement>(null);
-  // headerRef is declared here and passed into <PopupHeader> so usePopupDrag can
-  // attach pointer listeners to the header element (PATTERNS.md §popup.tsx).
-  const headerRef = useRef<HTMLElement | null>(null);
-  const [dragOffset, setDragOffset] = useState<{ dx: number; dy: number } | null>(null);
 
-  const { refs, floatingStyles, context, update } = useFloating({
+  // Two related scale factors:
+  //   pinVisualScale — what the pin actually looks like on screen (matches
+  //     pin.tsx's composedScale: identity on zoom-out, sqrt on zoom-in). The
+  //     virtual reference uses this so Floating UI's offset is computed
+  //     against the pin's real extents (popup never covers the pin).
+  //   popupScale — the popup's own visual scale. Caps at 1 on zoom-in so
+  //     the popup doesn't grow huge at high zoom (user feedback: zoom-out
+  //     looked right, zoom-in was way too big). Also keeps Floating UI's
+  //     boundary clamping accurate — Floating UI doesn't know about CSS
+  //     transforms applied post-positioning, so a CSS-scaled popup would
+  //     overflow the boundary on zoom-in. Capping at 1 sidesteps that.
+  const safeZoom = Math.max(zoom, 0.01);
+  const pinVisualScale = safeZoom > 1 ? Math.sqrt(safeZoom) : safeZoom;
+  const popupScale = Math.min(safeZoom, 1);
+  const STABLE_PIN_BASE = 22;
+
+  // Virtual reference for Floating UI. Returns a square at the pin's visual
+  // center sized to match the pin's actual on-screen size (22 * popupScale)
+  // — NOT including hover scale, which would otherwise wobble the popup as
+  // the user mouses on/off the pin. Floating UI sees a stable rect that
+  // grows/shrinks with zoom, so the offset distance is computed against the
+  // real pin extents (popup never covers the pin on zoom-in, never floats
+  // far on zoom-out).
+  const stableReference = useMemo(() => {
+    if (!pinElement) return null;
+    const size = STABLE_PIN_BASE * pinVisualScale;
+    const half = size / 2;
+    return {
+      contextElement: pinElement,
+      getBoundingClientRect: () => {
+        const r = pinElement.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        return {
+          x: cx - half,
+          y: cy - half,
+          left: cx - half,
+          top: cy - half,
+          right: cx + half,
+          bottom: cy + half,
+          width: size,
+          height: size,
+          toJSON() {
+            return this;
+          },
+        } as DOMRect;
+      },
+    };
+  }, [pinElement, pinVisualScale]);
+
+  // The walkthrough's outer flex container is marked with [data-popup-portal].
+  // It contains the FloorRail, the canvas wrapper (which has the toolbar /
+  // zoom controls / notes drawer as children), and the viewport itself, but
+  // it does NOT contain the TabStrip (above it) or the AppHeader (above
+  // that). The container has overflow-hidden, so the popup is clipped at
+  // its edges — popup can never extend up over the TabStrip / share bar or
+  // out the screen edges. Inside the container the popup is free to extend
+  // anywhere; the FloorRail / NotesDrawer / ViewerToolbar / ZoomControls
+  // each carry a higher z-index than the popup (10) so they paint over it
+  // — the popup visually "passes under" them instead of being shifted away.
+  const portalRoot = useMemo<HTMLElement | undefined>(() => {
+    if (typeof document === "undefined") return undefined;
+    const el = document.querySelector<HTMLElement>("[data-popup-portal]") ?? undefined;
+    if (typeof window !== "undefined") {
+      console.log("[popup:portal-root]", { found: !!el, nodeId: node.id });
+    }
+    return el;
+  }, [node.id]);
+
+  // Gap from pin scales with pin's visual size, but tighter than before so
+  // the popup feels close to the pin even on zoom-out. Pin at 22px → 8px
+  // gap; pin at 11px (zoom-out 0.5) → 4px gap; pin at 38px (zoom 3) → 14px
+  // gap. (User feedback: previous 12-multiplier looked too far on zoom-out.)
+  const pinGapPx = 8 * pinVisualScale;
+
+  // Memoized so useFloating doesn't re-initialize on every render (which,
+  // combined with animationFrame:true autoUpdate, was creating a re-render
+  // feedback loop and tripping React's "Maximum update depth exceeded" guard).
+  const whileElementsMounted = useCallback(
+    (
+      reference: Parameters<typeof autoUpdate>[0],
+      floating: HTMLElement,
+      updateFn: () => void,
+    ) => autoUpdate(reference, floating, updateFn, { animationFrame: true }),
+    [],
+  );
+  const middleware = useMemo(
+    () => [offset(pinGapPx), arrow({ element: arrowRef })],
+    [pinGapPx],
+  );
+
+  const { refs, floatingStyles, context, placement } = useFloating({
     open: true,
-    whileElementsMounted: autoUpdate,
-    placement: "right-start",
-    middleware: [
-      offset(12),
-      flip({ padding: 16 }),
-      shift({ padding: 16 }),
-      arrow({ element: arrowRef }),
-    ],
-    elements: { reference: pinElement },
+    // animationFrame:true recomputes per frame so the popup tracks the pin
+    // through canvas zoom/pan (CSS transform on an ancestor — autoUpdate's
+    // default resize+scroll watchers don't see those). RESEARCH.md Pitfall 5.
+    whileElementsMounted,
+    placement: "top",
+    // No flip / shift: the popup is intentionally allowed to extend past
+    // the canvas edges. Chrome layers paint over via z-index, the portal
+    // root's overflow-hidden clips the rest. User explicitly does NOT want
+    // the popup to react to chrome (no flipping below the pin when crowded
+    // against the top, no horizontal shifting when near the rails).
+    middleware,
   });
 
-  // RESEARCH.md Pitfall 5: autoUpdate doesn't watch CSS transform changes.
-  // When the pin drags, the parent re-renders us with a new pinElement bounding
-  // rect — call update() to reposition. The visual drag offset (below) is applied
-  // via inline transform so Floating UI's base anchor stays put.
+  // Floating UI requires virtual references to be set via setPositionReference,
+  // not the elements.reference option (which only accepts real DOM nodes).
+  // Without this, the popup silently fell back to using pinElement.getBoundingClientRect,
+  // which includes the hover scale and the zoom layer's transform — so the
+  // popup followed the pin's wobble during zoom and lost its stable offset.
   useEffect(() => {
-    if (state.dragPinId === node.id) update();
-  }, [state.dragPinId, node.id, update]);
+    refs.setPositionReference(stableReference);
+  }, [refs, stableReference]);
 
-  usePopupDrag(headerRef, true, POPUP_DRAG_RADIUS_PX, {
-    onDragStart: () => {
-      console.log("[popup:drag:start]", { nodeId: node.id });
-      setDragOffset({ dx: 0, dy: 0 });
-    },
-    onDragMove: (off) => {
-      console.log("[popup:drag:move]", off);
-      setDragOffset(off);
-    },
-    // Snap-back: clear inline offset; Floating UI re-anchors on the next frame.
-    onDragEnd: () => {
-      console.log("[popup:drag:end]");
-      setDragOffset(null);
-    },
-  });
-
-  // Floating UI sets `transform: translate(...)` for positioning. If we also
-  // set `transform: translate(...)` via offsetStyle, the spread on
-  // `style={{ ...floatingStyles, ...offsetStyle }}` makes offsetStyle win and
-  // the popup loses its anchor — the user sees the popup not move. Compose by
-  // appending our drag-offset translate to whatever transform Floating UI
-  // already produced. Surfaced during Plan 03-09 manual verification.
-  const composedStyle: React.CSSProperties = dragOffset
-    ? {
-        ...floatingStyles,
-        transform: `${floatingStyles.transform ?? ""} translate(${dragOffset.dx}px, ${dragOffset.dy}px)`.trim(),
-      }
-    : floatingStyles;
+  // Anchor side of the popup (the side closest to the pin). When we scale
+  // the popup card with CSS transform, set transform-origin to that side so
+  // the popup grows/shrinks AWAY from the pin — the pin-side edge stays put
+  // and the offset distance is preserved at any scale.
+  const transformOrigin = placement.startsWith("top")
+    ? "50% 100%"
+    : placement.startsWith("bottom")
+      ? "50% 0%"
+      : placement.startsWith("left")
+        ? "100% 50%"
+        : "0% 50%";
 
   if (typeof window !== "undefined") {
-    console.log("[popup:render]", {
+    console.log("[popup:scale]", {
       nodeId: node.id,
-      hasDragOffset: dragOffset !== null,
-      dragOffset,
-      floatingTransform: floatingStyles.transform,
-      composedTransform: composedStyle.transform,
+      zoom: Number(safeZoom.toFixed(3)),
+      pinVisualScale: Number(pinVisualScale.toFixed(3)),
+      popupScale: Number(popupScale.toFixed(3)),
+      placement,
+      transformOrigin,
+      offsetPx: Number(pinGapPx.toFixed(1)),
     });
   }
 
+
   // D-25: notes section state.
-  // initialNotes: prefer localStorage draft (POP-08 / D-36), then notes.text from DB.
+  // initialNotes: prefer localStorage draft (POP-08 / D-36), then in-session cache
+  // (Plan 03-09 — see PopupProps.recentNoteText), then notes.text from DB.
   const notesKey = draftKey.node(walkthroughId, node.id, "notes");
-  const initialNotes = readDraft(notesKey) ?? notes?.text ?? null;
+  const initialNotes = readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
   const hasExistingNotes = !isNotesEmpty(initialNotes);
 
   // notesEditing starts true if there are already notes (D-25: "editor stays" once notes exist).
   const [notesEditing, setNotesEditing] = useState(hasExistingNotes);
   const [notesContent, setNotesContent] = useState<string | null>(initialNotes);
+
+  // Plan 03-09: log notes-init exactly once per popup mount so we can prove,
+  // on every refresh, whether the notes prop arrived from the server, whether
+  // a draft was preferred, and whether the editor opens to "Add notes" or
+  // direct edit mode. This is what surfaces "notes don't show up" bugs.
+  const notesInitLoggedRef = useRef(false);
+  if (!notesInitLoggedRef.current && typeof window !== "undefined") {
+    notesInitLoggedRef.current = true;
+    const draft = readDraft(notesKey);
+    const dbText = notes?.text ?? null;
+    console.log("[notes:popup:init]", {
+      nodeId: node.id,
+      notesKey,
+      hasDraft: draft !== null,
+      draftLen: draft?.length ?? 0,
+      hasDbNotes: notes !== null,
+      dbNotesLen: dbText?.length ?? 0,
+      chosenSource: draft !== null ? "draft" : dbText !== null ? "db" : "null",
+      hasExistingNotes,
+      notesEditing: hasExistingNotes,
+    });
+  }
   const [, startNotesSave] = useTransition();
   const notesDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -151,10 +260,16 @@ export function Popup({
   function handleNotesChange(json: string) {
     setNotesContent(json);
     writeDraft(notesKey, json);
+    // Plan 03-09: cache in PinLayer state so close+reopen retains the edit
+    // even before the debounced save fires.
+    dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: node.id, text: json });
+    console.log("[notes:popup:change]", { nodeId: node.id, len: json.length });
     if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
     notesDebounceTimer.current = setTimeout(() => {
       startNotesSave(async () => {
+        console.log("[notes:popup:save:start]", { nodeId: node.id, len: json.length });
         const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
+        console.log("[notes:popup:save:result]", { nodeId: node.id, ok: result.ok, reason: result.ok ? null : result.reason });
         if (result.ok) {
           clearDraft(notesKey);
           window.dispatchEvent(
@@ -183,16 +298,19 @@ export function Popup({
   }
 
   return (
-    <FloatingPortal>
+    <FloatingPortal root={portalRoot}>
       <div
         ref={refs.setFloating}
-        style={composedStyle}
+        style={{
+          ...floatingStyles,
+          transform: `${floatingStyles.transform ?? ""} scale(${popupScale})`.trim(),
+          transformOrigin,
+        }}
         data-testid="pin-popup"
         data-pin-id={node.id}
         className={POPUP_CARD_CLASS}
       >
         <PopupHeader
-          headerRef={headerRef}
           walkthroughId={walkthroughId}
           nodeId={node.id}
           initialTitle={node.title}
@@ -204,7 +322,6 @@ export function Popup({
           {/* ── Add media button (persistent per D-24) ── */}
           <button
             type="button"
-            data-no-drag
             className={POPUP_BTN_GHOST_CLASS}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -232,7 +349,6 @@ export function Popup({
           {/* ── Add audio button (persistent per D-24) ── */}
           <button
             type="button"
-            data-no-drag
             className={POPUP_BTN_GHOST_CLASS}
             onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
           >
@@ -252,7 +368,6 @@ export function Popup({
           {!notesEditing && (
             <button
               type="button"
-              data-no-drag
               className={POPUP_BTN_GHOST_CLASS}
               onClick={() => setNotesEditing(true)}
             >

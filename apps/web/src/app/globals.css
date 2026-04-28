@@ -28,17 +28,18 @@
   --destructive: #ef4444;
   --destructive-bg: #2a1717;
 
-  /* Light-surface tokens — popup / sidebar / notes-drawer / modal interiors only.
-     Phase 3 (per 03-UI-SPEC §Color §"Light surface palette"). */
-  --surface-card: #ffffff;
-  --surface-section: #f3f4f6;
-  --text-on-surface: #1a1a1a;
-  --text-on-surface-muted: #6b7280;
-  --text-on-surface-quiet: #9ca3af;
-  --divider-on-surface: #e5e7eb;
-  --divider-on-surface-quiet: #f3f4f6;
-  --surface-hover: #f3f4f6;
-  --surface-hover-strong: #e5e7eb;
+  /* Dark-surface tokens — popup / drawer / notes editor interiors. Per user
+     preference (memory: feedback_dark_gray_ui.md) the Phase 3 light-surface
+     palette is replaced with a dark-gray palette that matches the canvas. */
+  --surface-card: #1e222b;          /* popup background */
+  --surface-section: #232a36;       /* section + header background */
+  --text-on-surface: #e8eaed;       /* primary text */
+  --text-on-surface-muted: #cbd1d9; /* secondary text */
+  --text-on-surface-quiet: #9aa0a6; /* placeholder + disabled */
+  --divider-on-surface: #2a2f3a;
+  --divider-on-surface-quiet: #232730;
+  --surface-hover: #2a2f3a;
+  --surface-hover-strong: #343a47;
 }
 
 /* Plan 02-10 FIX 1: lock body height + suppress page-level scroll so the
@@ -53,4 +54,26 @@ body {
 body {
   color-scheme: dark;
   overflow: hidden;
+}
+
+.app-scrollbar {
+  scrollbar-color: rgba(154, 160, 166, 0.38) transparent;
+  scrollbar-width: thin;
+}
+
+.app-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(154, 160, 166, 0.26);
+  border-radius: 999px;
+}
+
+.app-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(154, 160, 166, 0.42);
 }

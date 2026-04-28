@@ -20,6 +20,16 @@ export const metadata: Metadata = {
   description: "Capture site visits as spatial records, not scattered files.",
 };
 
+// Block native browser zoom (touch pinch on mobile, also a hint to desktop
+// browsers). The viewer has its own zoom layer; native zoom breaks layout.
+// Keyboard zoom and Ctrl+wheel are blocked in tab-shell.tsx.
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

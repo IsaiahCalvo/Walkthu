@@ -691,7 +691,12 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
   }
   const row = Array.isArray(data) ? data[0] : data;
 
-  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  // No revalidatePath: a full RSC restream re-mounts the asset-canvas / PDF
+  // page wrappers, which can change wrapper dimensions by a pixel or two and
+  // visually shift every percentage-positioned pin (the "nodes settle two
+  // positions after first place + mouse move" report). PinLayer carries the
+  // new node in optimistic client state until the user reloads. Matches the
+  // updateNodeAction / upsertNodeNotesAction pattern.
   return {
     ok: true,
     node: {

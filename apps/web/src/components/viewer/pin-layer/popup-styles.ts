@@ -1,11 +1,15 @@
 // Popup card + header + body button class fragments. Light-surface palette only.
 // Asserted by pin-layer.test.ts.
 
+// z-10 sits ABOVE the pin overlay (z-[5]) but BELOW every chrome surface:
+// app header (static, paints first), viewer toolbar (z-20), zoom controls
+// (z-20), right-rail cover (z-30), notes drawer (z-50), floor rail. User
+// requirement: popup must never visually cover any of those peripherals.
 export const POPUP_CARD_CLASS =
-  "z-40 w-[280px] rounded-[12px] bg-[var(--surface-card)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] text-[var(--text-on-surface)] overflow-hidden";
+  "z-10 w-[280px] rounded-[12px] bg-[var(--surface-card)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] text-[var(--text-on-surface)] overflow-hidden";
 
 export const POPUP_HEAD_CLASS =
-  "flex items-center gap-2 px-3 py-3 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] cursor-move select-none";
+  "flex items-center gap-2 px-3 py-3 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 export const POPUP_TITLE_INPUT_CLASS =
   "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";

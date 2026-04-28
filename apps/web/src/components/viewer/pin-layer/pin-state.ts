@@ -1,6 +1,9 @@
 "use client";
 import { useReducer, type Dispatch } from "react";
 import type { ToolId } from "../viewer-toolbar";
+import type { NodeRecord } from "@/lib/walkthroughs";
+
+export type OptimisticPosition = { xPct: number; yPct: number };
 
 export type PinLayerState = {
   selectedPinId: string | null;
@@ -12,6 +15,30 @@ export type PinLayerState = {
   freshNodeId: string | null;            // Plan 05 reads to auto-open popup on D-04
   deleteDialogPinId: string | null;      // Plan 06: smart-delete confirm dialog target
   audioModalPinId: string | null;        // Plan 08: audio-attach modal target pin
+  // Plan 03-09: client-side optimistic drag positions. updateNodeAction no longer
+  // calls revalidatePath (it caused a full RSC restream / pin-layer remount per
+  // drag-end). This map keeps the new coords visible until the next full reload
+  // refreshes initialData.nodes.
+  optimisticPositions: ReadonlyMap<string, OptimisticPosition>;
+  // Plan 03-09: per-pin notes cache. Server Actions for notes save no longer
+  // revalidate the route (per-keystroke RSC restream caused interaction bugs),
+  // so initialData.nodeNotes is stale until full reload. Without this cache,
+  // closing + reopening a popup would lose all notes typed in the current
+  // session — initialNotes would fall back to the server's empty NoteRecord.
+  // This holds the latest TipTap JSON string per node so popup reopens reflect
+  // the in-session edits. Cleared by full page reload (state resets).
+  recentNoteText: ReadonlyMap<string, string>;
+  // Walkthrough-wide notes drawer cache, parallel reasoning to recentNoteText.
+  recentWalkthroughNoteText: string | null;
+  // Bug fix (post-Plan 03-09): createNodeAction used to call revalidatePath,
+  // which restreams the entire route — re-mounting asset-canvas + every PDF
+  // page wrapper. Wrapper remount can change dimensions by a pixel or two,
+  // and every percentage-positioned pin visually shifts (the user's "nodes
+  // settle two positions after first place + mouse move" report). We now
+  // hold newly-created nodes in this client-side map so the new pin renders
+  // immediately at the click coords with no route restream. Cleared by full
+  // page reload (state resets) — matches the optimisticPositions pattern.
+  optimisticNodes: ReadonlyMap<string, NodeRecord>;
 };
 
 export type PinLayerAction =
@@ -20,8 +47,9 @@ export type PinLayerAction =
   | { type: "DRAG_STARTED"; pinId: string }
   | { type: "DRAG_ENDED" }
   | { type: "TOOL_CHANGED"; tool: ToolId }
-  // Plan 05 actions — declared here to keep the reducer single-source-of-truth:
-  | { type: "POPUP_OPENED"; pinId: string; multi?: boolean }
+  // Plan 05 actions — declared here to keep the reducer single-source-of-truth.
+  // POPUP_OPENED is single-popup only — opening a popup closes any other open popup.
+  | { type: "POPUP_OPENED"; pinId: string }
   | { type: "POPUP_CLOSED"; pinId: string }
   | { type: "POPUPS_ALL_CLOSED" }
   | { type: "PIN_CREATED_OPEN_POPUP"; nodeId: string }
@@ -35,7 +63,17 @@ export type PinLayerAction =
   | { type: "SIDEBAR_CLOSED" }
   // Plan 08 actions:
   | { type: "AUDIO_MODAL_OPENED"; pinId: string }
-  | { type: "AUDIO_MODAL_CLOSED" };
+  | { type: "AUDIO_MODAL_CLOSED" }
+  // Plan 03-09: optimistic drag positioning (replaces revalidatePath on update).
+  | { type: "NODE_POSITION_OPTIMISTIC"; pinId: string; xPct: number; yPct: number }
+  // Plan 03-09: cache the most recently saved/typed notes text per pin so
+  // popup unmount + reopen retains in-session edits.
+  | { type: "NODE_NOTES_OPTIMISTIC"; pinId: string; text: string }
+  | { type: "WALKTHROUGH_NOTES_OPTIMISTIC"; text: string }
+  // Bug fix: client-side optimistic add of a newly-created node so the
+  // server-side revalidatePath route restream can be skipped (which was
+  // causing all pins to visually shift on first place + mouse move).
+  | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
@@ -47,9 +85,39 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   freshNodeId: null,
   deleteDialogPinId: null,
   audioModalPinId: null,
+  optimisticPositions: new Map<string, OptimisticPosition>(),
+  recentNoteText: new Map<string, string>(),
+  recentWalkthroughNoteText: null,
+  optimisticNodes: new Map<string, NodeRecord>(),
 };
 
+// Plan 03-09 manual verification: log drag-relevant transitions only.
+// Other reducer actions (TOOL_CHANGED, POPUP_*) are quiet to avoid log spam.
+const LOGGED_ACTIONS: ReadonlySet<PinLayerAction["type"]> = new Set([
+  "DRAG_STARTED",
+  "DRAG_ENDED",
+  "NODE_POSITION_OPTIMISTIC",
+  "PIN_SELECTED",
+  "POPUPS_ALL_CLOSED",
+]);
+
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
+  if (typeof window !== "undefined" && LOGGED_ACTIONS.has(action.type)) {
+    console.log("[pin:reducer]", {
+      type: action.type,
+      action,
+      prev: {
+        dragPinId: state.dragPinId,
+        selectedPinId: state.selectedPinId,
+        openPopupIds: Array.from(state.openPopupIds),
+        optimisticPositions: Array.from(state.optimisticPositions.entries()).map(([id, p]) => ({
+          id: id.slice(0, 6),
+          xPct: Number(p.xPct.toFixed(4)),
+          yPct: Number(p.yPct.toFixed(4)),
+        })),
+      },
+    });
+  }
   switch (action.type) {
     case "PIN_SELECTED":
       return { ...state, selectedPinId: action.pinId };
@@ -63,12 +131,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, dragPinId: null };
     case "TOOL_CHANGED":
       return { ...state, activeTool: action.tool };
-    case "POPUP_OPENED": {
-      const next = new Set(state.openPopupIds);
-      if (!action.multi) next.clear();   // D-16 default: non-shift closes others
-      next.add(action.pinId);
-      return { ...state, openPopupIds: next, selectedPinId: action.pinId };
-    }
+    case "POPUP_OPENED":
+      // Single-popup invariant: opening a popup always closes any other open popup.
+      return {
+        ...state,
+        openPopupIds: new Set<string>([action.pinId]),
+        selectedPinId: action.pinId,
+      };
     case "POPUP_CLOSED": {
       const next = new Set(state.openPopupIds);
       next.delete(action.pinId);
@@ -100,6 +169,23 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, audioModalPinId: action.pinId };
     case "AUDIO_MODAL_CLOSED":
       return { ...state, audioModalPinId: null };
+    case "NODE_POSITION_OPTIMISTIC": {
+      const next = new Map(state.optimisticPositions);
+      next.set(action.pinId, { xPct: action.xPct, yPct: action.yPct });
+      return { ...state, optimisticPositions: next };
+    }
+    case "NODE_NOTES_OPTIMISTIC": {
+      const next = new Map(state.recentNoteText);
+      next.set(action.pinId, action.text);
+      return { ...state, recentNoteText: next };
+    }
+    case "WALKTHROUGH_NOTES_OPTIMISTIC":
+      return { ...state, recentWalkthroughNoteText: action.text };
+    case "OPTIMISTIC_NODE_ADDED": {
+      const next = new Map(state.optimisticNodes);
+      next.set(action.node.id, action.node);
+      return { ...state, optimisticNodes: next };
+    }
     default:
       return state;
   }

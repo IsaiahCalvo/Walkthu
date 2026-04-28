@@ -116,7 +116,6 @@ export function TipTapToolbar({
           <button
             key={b.id}
             type="button"
-            data-no-drag
             data-tt-tool={b.id}
             data-active={active}
             aria-label={b.ariaLabel}

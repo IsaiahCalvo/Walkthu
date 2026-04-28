@@ -107,10 +107,19 @@ describe("pinReducer", () => {
   it("PIN_DESELECTED clears selectedPinId and leaves openPopupIds unchanged", () => {
     const stateWithPin = pinReducer(INITIAL_PIN_STATE, { type: "PIN_SELECTED", pinId: "a" });
     // Open a popup too to test that it's unchanged
-    const stateWithPopup = pinReducer(stateWithPin, { type: "POPUP_OPENED", pinId: "b", multi: true });
+    const stateWithPopup = pinReducer(stateWithPin, { type: "POPUP_OPENED", pinId: "b" });
     const next = pinReducer(stateWithPopup, { type: "PIN_DESELECTED" });
     expect(next.selectedPinId).toBeNull();
     expect(next.openPopupIds.has("b")).toBe(true);
+  });
+
+  it("POPUP_OPENED enforces single-popup — opening b closes a", () => {
+    const withA = pinReducer(INITIAL_PIN_STATE, { type: "POPUP_OPENED", pinId: "a" });
+    expect(withA.openPopupIds.has("a")).toBe(true);
+    const withB = pinReducer(withA, { type: "POPUP_OPENED", pinId: "b" });
+    expect(withB.openPopupIds.has("a")).toBe(false);
+    expect(withB.openPopupIds.has("b")).toBe(true);
+    expect(withB.openPopupIds.size).toBe(1);
   });
 
   it("DRAG_STARTED sets dragPinId; DRAG_ENDED clears it", () => {
@@ -377,7 +386,6 @@ describe("popup-styles", () => {
 
   it("POPUP_HEAD_CLASS contains required fragments (Test 2)", () => {
     expect(POPUP_HEAD_CLASS).toContain("bg-[var(--surface-section)]");
-    expect(POPUP_HEAD_CLASS).toContain("cursor-move");
     expect(POPUP_HEAD_CLASS).toContain("border-b-[1px]");
     expect(POPUP_HEAD_CLASS).toContain("border-[var(--divider-on-surface)]");
   });
@@ -390,69 +398,6 @@ describe("popup-styles", () => {
 
   it("POPUP_TAIL_FILL exports the card surface color (Test 10)", () => {
     expect(POPUP_TAIL_FILL).toBe("var(--surface-card)");
-  });
-});
-
-// ----- popup-behavior tests -----
-import { clampToRadius, shouldStartPopupDrag } from "./popup-behavior";
-
-describe("popup-behavior — clampToRadius (Test 4)", () => {
-  it("returns unchanged delta when within radius", () => {
-    const result = clampToRadius({ dx: 100, dy: 100 }, 200);
-    expect(result.dx).toBe(100);
-    expect(result.dy).toBe(100);
-  });
-
-  it("clamps x axis when beyond radius on x", () => {
-    const result = clampToRadius({ dx: 300, dy: 0 }, 200);
-    expect(result.dx).toBeCloseTo(200);
-    expect(result.dy).toBeCloseTo(0);
-  });
-
-  it("clamps y axis when beyond radius on y (negative)", () => {
-    const result = clampToRadius({ dx: 0, dy: -300 }, 200);
-    expect(result.dx).toBeCloseTo(0);
-    expect(result.dy).toBeCloseTo(-200);
-  });
-
-  it("clamps diagonally at sqrt(2)/2 * radius per axis", () => {
-    const result = clampToRadius({ dx: 200, dy: 200 }, 200);
-    const expected = (200 / Math.sqrt(200 * 200 + 200 * 200)) * 200;
-    expect(result.dx).toBeCloseTo(expected);
-    expect(result.dy).toBeCloseTo(expected);
-  });
-});
-
-describe("popup-behavior — shouldStartPopupDrag (Test 5)", () => {
-  it("returns false for input elements", () => {
-    const el = document.createElement("input");
-    expect(shouldStartPopupDrag(el)).toBe(false);
-  });
-
-  it("returns false for button elements", () => {
-    const el = document.createElement("button");
-    expect(shouldStartPopupDrag(el)).toBe(false);
-  });
-
-  it("returns false for textarea elements", () => {
-    const el = document.createElement("textarea");
-    expect(shouldStartPopupDrag(el)).toBe(false);
-  });
-
-  it("returns false for elements with data-no-drag", () => {
-    const el = document.createElement("span");
-    el.setAttribute("data-no-drag", "");
-    expect(shouldStartPopupDrag(el)).toBe(false);
-  });
-
-  it("returns true for plain div elements", () => {
-    const el = document.createElement("div");
-    expect(shouldStartPopupDrag(el)).toBe(true);
-  });
-
-  it("returns true for header elements", () => {
-    const el = document.createElement("header");
-    expect(shouldStartPopupDrag(el)).toBe(true);
   });
 });
 

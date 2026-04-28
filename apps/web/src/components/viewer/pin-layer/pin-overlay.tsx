@@ -19,6 +19,8 @@ export type PinOverlayProps = {
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
   /** Called when activeTool === "eraser" and user clicks a pin. Routes to smart-delete in PinLayer. */
   onEraserClick?: (pinId: string) => void;
+  /** Canvas zoom passed to <Pin> for counter-scale (keeps pins sharp at any zoom). */
+  zoom?: number;
 };
 
 const PIN_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan", "place-node"] as ToolId[]);
@@ -32,6 +34,7 @@ export function PinOverlay({
   dispatch,
   onPinMount,
   onEraserClick,
+  zoom = 1,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
   const isPlaceMode = state.activeTool === "place-node";
@@ -86,6 +89,24 @@ export function PinOverlay({
       return;
     }
 
+    // Clamp coords so the pin's full circle stays within the page bounds.
+    // Pin radius is 11 CSS-px; offsetWidth/offsetHeight give the wrapper's
+    // pre-transform size, so 11/offsetWidth is the radius as an xPct fraction.
+    const wrapper = document.querySelector<HTMLElement>(
+      `[data-page-key="${CSS.escape(`${floorId}:${pageIndex}`)}"]`,
+    );
+    if (wrapper && wrapper.offsetWidth > 0 && wrapper.offsetHeight > 0) {
+      const halfXFrac = 11 / wrapper.offsetWidth;
+      const halfYFrac = 11 / wrapper.offsetHeight;
+      coord.xPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, coord.xPct));
+      coord.yPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, coord.yPct));
+      console.log("[pin:overlay:up] clamped to bounds", {
+        clamped: { xPct: coord.xPct, yPct: coord.yPct },
+        halfXFrac,
+        halfYFrac,
+      });
+    }
+
     startTransition(async () => {
       console.log("[pin:overlay:up] calling createNodeAction", coord);
       const result = await createNodeAction({
@@ -97,6 +118,21 @@ export function PinOverlay({
       });
       console.log("[pin:overlay:up] createNodeAction result", result);
       if (result.ok) {
+        // createNodeAction no longer revalidates the route. Add the node to
+        // client-side state so the pin appears immediately at the click coord
+        // without a route restream that shifts every other pin by a pixel.
+        dispatch({
+          type: "OPTIMISTIC_NODE_ADDED",
+          node: {
+            id: result.node.id,
+            floor_id: result.node.floorId,
+            title: result.node.title,
+            pageIndex: result.node.pageIndex,
+            xPct: result.node.xPct,
+            yPct: result.node.yPct,
+            updated_at: result.node.updatedAt,
+          },
+        });
         dispatch({ type: "PIN_CREATED_OPEN_POPUP", nodeId: result.node.id });
       }
     });
@@ -140,25 +176,32 @@ export function PinOverlay({
         console.log("[pin:overlay:down]", { activeTool: state.activeTool, button: e.button, clientX: e.clientX, clientY: e.clientY });
       }}
     >
-      {nodes.map((n) => (
-        <Pin
-          key={n.id}
-          pinId={n.id}
-          title={n.title}
-          xPct={n.xPct}
-          yPct={n.yPct}
-          pageIndex={n.pageIndex}
-          floorId={n.floor_id}
-          isSelected={state.selectedPinId === n.id}
-          isPopupOpen={state.openPopupIds.has(n.id)}
-          isDragging={state.dragPinId === n.id}
-          dragEnabled={dragEnabled}
-          activeTool={state.activeTool}
-          dispatch={dispatch}
-          onPinMount={onPinMount}
-          onEraserClick={onEraserClick}
-        />
-      ))}
+      {nodes.map((n) => {
+        // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
+        // updateNodeAction no longer revalidates the route, so initialData.nodes only
+        // refreshes on full reload; until then this map keeps the new coords visible.
+        const optimistic = state.optimisticPositions.get(n.id);
+        return (
+          <Pin
+            key={n.id}
+            pinId={n.id}
+            title={n.title}
+            xPct={optimistic?.xPct ?? n.xPct}
+            yPct={optimistic?.yPct ?? n.yPct}
+            pageIndex={n.pageIndex}
+            floorId={n.floor_id}
+            isSelected={state.selectedPinId === n.id}
+            isPopupOpen={state.openPopupIds.has(n.id)}
+            isDragging={state.dragPinId === n.id}
+            dragEnabled={dragEnabled}
+            activeTool={state.activeTool}
+            dispatch={dispatch}
+            onPinMount={onPinMount}
+            onEraserClick={onEraserClick}
+            zoom={zoom}
+          />
+        );
+      })}
     </div>
   );
 }

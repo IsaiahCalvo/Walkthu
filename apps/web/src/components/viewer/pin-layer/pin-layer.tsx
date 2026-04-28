@@ -36,6 +36,13 @@ export type PinLayerProps = {
    * toolbar notes button is clicked (NOTE-01 / D-35).
    */
   dispatchRef?: React.MutableRefObject<Dispatch<PinLayerAction> | null>;
+  /**
+   * Current canvas zoom (transform.scale from walkthrough-viewer). Pins
+   * counter-scale by 1/zoom so they're always rasterized at native 22px
+   * instead of being CSS-upscaled by the zoom layer's transform — fixes the
+   * "pins blurry on zoom in" report. Default 1 keeps the no-zoom case sharp.
+   */
+  zoom?: number;
 };
 
 export function PinLayer({
@@ -50,6 +57,7 @@ export function PinLayer({
   nodeNotes = {},
   walkthroughNotes = null,
   dispatchRef,
+  zoom = 1,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
 
@@ -82,6 +90,52 @@ export function PinLayer({
     dispatch({ type: "TOOL_CHANGED", tool: activeTool });
   }, [activeTool, dispatch]);
 
+  // DIAG: in place-node mode, log every pointerdown/up that reaches the window.
+  useEffect(() => {
+    if (activeTool !== "place-node") return;
+    function describe(t: EventTarget | null): string {
+      if (!(t instanceof Element)) return String(t);
+      const tag = t.tagName.toLowerCase();
+      const id = t.id ? `#${t.id}` : "";
+      const cls = t.className && typeof t.className === "string" ? `.${t.className.split(/\s+/).slice(0, 4).join(".")}` : "";
+      const dpk = (t as HTMLElement).dataset?.pageKey ? `[data-page-key=${(t as HTMLElement).dataset.pageKey}]` : "";
+      const dti = t.getAttribute("data-testid");
+      return `${tag}${id}${cls}${dpk}${dti ? `[testid=${dti}]` : ""}`;
+    }
+    function onDown(e: PointerEvent) {
+      const overlays = document.querySelectorAll<HTMLElement>('[data-testid="pin-overlay"]');
+      const probes: unknown[] = [];
+      for (const ov of overlays) {
+        const r = ov.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          const cs = window.getComputedStyle(ov);
+          probes.push({
+            parent: ov.parentElement?.id,
+            rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+            pe: cs.pointerEvents,
+            zi: cs.zIndex,
+            opacity: cs.opacity,
+            visibility: cs.visibility,
+            elFromPoint: (() => {
+              const el = document.elementFromPoint(e.clientX, e.clientY);
+              return el ? `${el.tagName.toLowerCase()}.${(el.className||'').toString().split(/\s+/).slice(0,3).join('.')}` : null;
+            })(),
+          });
+        }
+      }
+      console.log("[diag:window:down]", { target: describe(e.target), overlaysAtPoint: probes.length, probes });
+    }
+    function onUp(e: PointerEvent) {
+      console.log("[diag:window:up]", { target: describe(e.target) });
+    }
+    window.addEventListener("pointerdown", onDown, true); // capture phase
+    window.addEventListener("pointerup", onUp, true);
+    return () => {
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointerup", onUp, true);
+    };
+  }, [activeTool]);
+
   // D-04: dispatch FRESH_NODE_CONSUMED after passing freshFocus=true to a fresh popup
   // so the focus only fires once. We do this via a useEffect that runs when freshNodeId
   // transitions to a non-null value.
@@ -99,10 +153,14 @@ export function PinLayer({
     (pinId: string) => {
       const node = nodes.find((n) => n.id === pinId);
       if (!node) return;
+      // Plan 03-09: prefer in-session note text over the stale initialData
+      // snapshot — otherwise just-saved notes wouldn't trigger the confirm
+      // dialog and the pin would be silent-deleted.
+      const effectiveNotes = state.recentNoteText.get(pinId) ?? nodeNotes[pinId]?.text;
       const audit = {
         mediaCount: (nodeMedia[pinId] ?? []).length,
         audioCount: (nodeAudio[pinId] ?? []).length,
-        hasNotes: !isNotesEmpty(nodeNotes[pinId]?.text),
+        hasNotes: !isNotesEmpty(effectiveNotes),
       };
       if (hasAnyContent(audit)) {
         // With-content path: show confirm dialog (D-15).
@@ -118,7 +176,7 @@ export function PinLayer({
         });
       }
     },
-    [nodes, nodeMedia, nodeAudio, nodeNotes, dispatch]
+    [nodes, nodeMedia, nodeAudio, nodeNotes, state.recentNoteText, dispatch]
   );
 
   // D-14: keyboard Delete/Backspace on selected pin → smart-delete.
@@ -157,17 +215,41 @@ export function PinLayer({
     return result;
   }, [floors, pageCount]);
 
+  // Merge server-fetched nodes with client-side optimistic adds (newly-placed
+  // pins). Server wins on duplicate id — when revalidatePath does eventually
+  // fire (or the user reloads), the server node replaces the optimistic entry.
+  const effectiveNodes = useMemo(() => {
+    if (state.optimisticNodes.size === 0) return nodes;
+    const serverIds = new Set(nodes.map((n) => n.id));
+    const merged = [...nodes];
+    for (const [id, n] of state.optimisticNodes) {
+      if (!serverIds.has(id)) merged.push(n);
+    }
+    return merged;
+  }, [nodes, state.optimisticNodes]);
+
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => {
     const map = new Map<string, NodeRecord>();
-    for (const n of nodes) map.set(n.id, n);
+    for (const n of effectiveNodes) map.set(n.id, n);
     return map;
-  }, [nodes]);
+  }, [effectiveNodes]);
 
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
-  // wrapper found in the DOM. The wrappers are set by asset-canvas.tsx (image/HEIC)
-  // and pdf-renderer.tsx (PDF) per Phase 2 lock. Using portals means each overlay
-  // gets position:absolute over its page without needing to know the zoom transform.
+  // wrapper found in the DOM.
+  if (typeof window !== "undefined") {
+    console.log("[pin:layer:render]", {
+      activeTool,
+      totalNodes: nodes.length,
+      pageBuckets: pages.map((p) => ({
+        page: `${p.floorId.slice(0, 4)}:${p.pageIndex}`,
+        matched: nodes.filter((n) => n.floor_id === p.floorId && n.pageIndex === p.pageIndex).length,
+      })),
+      sampleNode: nodes[0]
+        ? { id: nodes[0].id.slice(0, 6), floor_id: nodes[0].floor_id?.slice(0, 4), pageIndex: nodes[0].pageIndex, xPct: nodes[0].xPct, yPct: nodes[0].yPct, title: nodes[0].title }
+        : null,
+    });
+  }
   return (
     <>
       {pages.map(({ floorId, pageIndex }) => (
@@ -180,20 +262,34 @@ export function PinLayer({
             walkthroughId={walkthroughId}
             floorId={floorId}
             pageIndex={pageIndex}
-            nodes={nodes.filter((n) => n.floor_id === floorId && n.pageIndex === pageIndex)}
+            nodes={effectiveNodes.filter((n) => n.floor_id === floorId && n.pageIndex === pageIndex)}
             state={state}
             dispatch={dispatch}
             onPinMount={onPinMount}
             onEraserClick={handleSmartDelete}
+            zoom={zoom}
           />
         </PortalToPageWrapper>
       ))}
 
-      {/* Render a <Popup> for each open popup id (multi-popup support, D-16). */}
+      {/* Render the active popup. Single-popup invariant — at most one entry. */}
       {Array.from(state.openPopupIds).map((pinId) => {
         const node = nodeById.get(pinId);
         if (!node) return null;
         const pinElement = pinElementRefsMap.current.get(pinId) ?? null;
+        // Don't mount the popup until the pin's DOM element has been registered.
+        // useFloating with a null reference renders the popup at the viewport's
+        // top-left for one frame before the pin mounts and re-anchors — visible
+        // as a "popup snaps to top-left" flash on first load. Skipping the
+        // render until pinElement is non-null avoids that flash; the version
+        // bump from onPinMount triggers a re-render that includes the popup.
+        if (!pinElement) return null;
+        // Plan 03-09: prefer the in-session cached note text over the stale
+        // initialData snapshot. updateNotesAction does not revalidate, so
+        // nodeNotes[pinId] never reflects edits made in the current session
+        // until full reload — this cache fixes "type notes → close popup →
+        // reopen popup → notes are gone."
+        const recentText = state.recentNoteText.get(pinId);
         return (
           <Popup
             key={pinId}
@@ -201,18 +297,19 @@ export function PinLayer({
             node={node}
             pinElement={pinElement}
             freshFocus={state.freshNodeId === pinId}
-            state={state}
             dispatch={dispatch}
             notes={nodeNotes[pinId] ?? null}
+            recentNoteText={recentText}
             nodeMedia={nodeMedia[pinId] ?? []}
             nodeAudio={nodeAudio[pinId] ?? []}
+            zoom={zoom}
           />
         );
       })}
 
       {/* Render a <PinHoverTooltip> for every node (D-39).
           Suppressed when that pin's popup is open OR when the pin is dragging. */}
-      {nodes.map((n) => {
+      {effectiveNodes.map((n) => {
         const pinElement = pinElementRefsMap.current.get(n.id) ?? null;
         // visible=false when popup is open or pin is dragging (D-39 suppression)
         const visible =
@@ -245,6 +342,7 @@ export function PinLayer({
         walkthroughId={walkthroughId}
         open={state.drawerOpen}
         notes={walkthroughNotes}
+        recentText={state.recentWalkthroughNoteText}
         dispatch={dispatch}
       />
 
@@ -260,8 +358,15 @@ export function PinLayer({
 }
 
 // Finds the [data-page-key="${floorId}:${pageIndex}"] wrapper and portals children into it.
-// Retries via requestAnimationFrame until the wrapper is mounted (Phase 2 renderers mount
-// async — the wrapper may not exist on first render). Cleanup cancels the pending rAF.
+// Phase 2's PDF settle re-rasterize can replace the wrapper element mid-session
+// (new <div data-page-key=...> swapped in by the renderer). The previous version
+// of this component called the rAF loop only until the first match, which left
+// us holding a detached node after re-rasterize and pin renders silently
+// disappeared. Now the rAF check runs continuously: each frame we re-query and
+// re-anchor only if document.querySelector returns a DIFFERENT element than the
+// one currently held in `target`. Cheap (one querySelector per frame) and
+// resilient — also fixes "first load: nodes don't show" intermittents where
+// the wrapper exists in DOM but only after several extra frames.
 function PortalToPageWrapper({
   floorId,
   pageIndex,
@@ -275,22 +380,22 @@ function PortalToPageWrapper({
 
   useEffect(() => {
     const key = `${floorId}:${pageIndex}`;
+    const selector = `[data-page-key="${CSS.escape(key)}"]`;
     let cancelled = false;
     let rafId: number | null = null;
+    let current: HTMLElement | null = null;
 
-    function find() {
+    function tick() {
       if (cancelled) return;
-      // CSS.escape handles floor IDs with special characters.
-      const el = document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(key)}"]`);
-      if (el) {
+      const el = document.querySelector<HTMLElement>(selector);
+      if (el !== current) {
+        current = el;
         setTarget(el);
-      } else {
-        // Wrapper not mounted yet — retry next animation frame.
-        rafId = requestAnimationFrame(find);
       }
+      rafId = requestAnimationFrame(tick);
     }
 
-    rafId = requestAnimationFrame(find);
+    rafId = requestAnimationFrame(tick);
     return () => {
       cancelled = true;
       if (rafId !== null) cancelAnimationFrame(rafId);

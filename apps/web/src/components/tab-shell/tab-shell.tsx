@@ -33,6 +33,45 @@ export function TabShell({ user, children }: Props) {
   const tab = useTabState();
   const router = useRouter();
 
+  // Disable Chrome's native zoom (Ctrl/Cmd + wheel, Ctrl/Cmd + +/-/0,
+  // pinch-to-zoom). The walkthrough viewer has its own zoom layer; native
+  // browser zoom breaks the canvas viewport math, repositions the chrome,
+  // and stretches the popup at offsets that no longer line up with pins.
+  // User-confirmed they'd rather have native zoom blocked than work around
+  // it. A11y note: this is a deliberate trade-off — keyboard users who
+  // depend on browser zoom for readability are limited to OS-level zoom.
+  useEffect(() => {
+    function onWheel(e: WheelEvent) {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      // Ctrl/Cmd + 0 (reset zoom) and +/-/=/_ (zoom in/out, both shift and
+      // non-shift variants on US keyboards).
+      if (e.key === "0" || e.key === "+" || e.key === "-" || e.key === "=" || e.key === "_") {
+        e.preventDefault();
+      }
+    }
+    function onGesture(e: Event) {
+      // Safari pinch (gesturestart / gesturechange / gestureend).
+      e.preventDefault();
+    }
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("gesturestart", onGesture);
+    window.addEventListener("gesturechange", onGesture);
+    window.addEventListener("gestureend", onGesture);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("gesturestart", onGesture);
+      window.removeEventListener("gesturechange", onGesture);
+      window.removeEventListener("gestureend", onGesture);
+    };
+  }, []);
+
   // Snapshot of the hydrated initial tabs — populated by the post-mount
   // effect below, then read by the restore-prompt onAccept handler so it
   // can jump to the leftmost walkthrough. Stored in a ref because the
