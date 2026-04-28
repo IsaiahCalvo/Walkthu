@@ -189,9 +189,14 @@ export function Pin({
         className={`${PIN_CIRCLE_CLASS} ${PIN_HOVER_CLASS} ${dragClass}`.trim()}
         style={circleStyle}
       />
-      <span className={PIN_LABEL_CLASS} style={labelStyle}>
-        {title || "Untitled node"}
-      </span>
+      {/* Under-pin label is suppressed in v1 — the title only appears in the
+          popup header (on double-click) or the sidebar (on expand). The hover
+          tooltip still shows the title on pointer hover. */}
+      {isPopupOpen && (
+        <span className={PIN_LABEL_CLASS} style={labelStyle}>
+          {title || "Untitled node"}
+        </span>
+      )}
     </>
   );
 }

@@ -125,6 +125,19 @@ export function PopupHeader({
         <button
           type="button"
           data-no-drag
+          aria-label="Expand to sidebar"
+          title="Expand to sidebar"
+          onClick={() => {
+            dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
+            dispatch({ type: "SIDEBAR_OPENED", pinId: nodeId });
+          }}
+          className={POPUP_HEAD_BTN_CLASS}
+        >
+          {"⤢"}
+        </button>
+        <button
+          type="button"
+          data-no-drag
           aria-label="Close popup"
           title="Close"
           onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}

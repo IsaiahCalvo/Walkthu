@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { clampToRadius, shouldStartPopupDrag } from "./popup-behavior";
 
 export type PopupDragHandlers = {
@@ -14,6 +14,9 @@ export type PopupDragHandlers = {
  *
  * Follows the same Pointer Events + setPointerCapture + window-listener pattern
  * as usePinDrag (Plan 04 / PATTERNS.md §"pin-layer/pin-drag.ts").
+ *
+ * Handlers are stashed in a ref so the effect's deps stay stable across renders
+ * — see the matching note in pin-drag.ts.
  */
 export function usePopupDrag(
   headerRef: RefObject<HTMLElement | null>,
@@ -21,6 +24,9 @@ export function usePopupDrag(
   radius: number,
   handlers: PopupDragHandlers,
 ): void {
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+
   useEffect(() => {
     if (!enabled) return;
     const el = headerRef.current;
@@ -51,10 +57,10 @@ export function usePopupDrag(
       const dy = e.clientY - startY;
       if (!dragging && dx * dx + dy * dy > 9) {
         dragging = true;
-        handlers.onDragStart();
+        handlersRef.current.onDragStart();
       }
       if (dragging) {
-        handlers.onDragMove(clampToRadius({ dx, dy }, radius));
+        handlersRef.current.onDragMove(clampToRadius({ dx, dy }, radius));
       }
     }
 
@@ -65,7 +71,7 @@ export function usePopupDrag(
       window.removeEventListener("pointercancel", onUp);
       if (pointerId !== null) header.releasePointerCapture(pointerId);
       pointerId = null;
-      if (dragging) handlers.onDragEnd();
+      if (dragging) handlersRef.current.onDragEnd();
       dragging = false;
     }
 
@@ -76,5 +82,5 @@ export function usePopupDrag(
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [headerRef, enabled, radius, handlers]);
+  }, [headerRef, enabled, radius]);
 }
