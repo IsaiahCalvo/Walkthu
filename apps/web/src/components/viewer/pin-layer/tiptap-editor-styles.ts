@@ -52,6 +52,14 @@ export const TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS =
 export const TIPTAP_PLACEHOLDER_CLASS =
   "is-editor-empty:before:content-[attr(data-placeholder)] is-editor-empty:before:text-[var(--text-on-surface-quiet)] is-editor-empty:before:italic is-editor-empty:before:float-left is-editor-empty:before:h-0 is-editor-empty:before:pointer-events-none";
 
+// Phase 03.5 Plan 04 (D-14, D-15) — image NodeView class fragments. The
+// global CSS rules for `.ProseMirror [data-type="block-image"]` live in
+// globals.css alongside the rest of the editor extension styles (Plan 02
+// added that block). The class strings exported here are consumed by the
+// numeric-width-input button + input wrappers inside `tiptap-image-node.tsx`.
+export const TIPTAP_IMAGE_WIDTH_INPUT_CLASS =
+  "inline-block mt-1 px-1.5 py-[2px] bg-[var(--surface-section)] border-[1px] border-[var(--divider-on-surface-quiet)] rounded text-[11px] text-[var(--text-on-surface-muted)]";
+
 // Phase 03.5 Plan 02 Task 3 — global CSS rules for the new TipTap extensions
 // (tables, task lists, highlight, listStyle markers) live in `globals.css`,
 // scoped to `.ProseMirror` so they only apply inside the editor. See globals.css
