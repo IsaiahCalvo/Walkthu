@@ -10,6 +10,7 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import { TableKit } from "@tiptap/extension-table";
 import FileHandler from "@tiptap/extension-file-handler";
+import Youtube from "@tiptap/extension-youtube";
 import { TipTapToolbar } from "./tiptap-toolbar";
 import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
 import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
@@ -166,6 +167,21 @@ export function TipTapEditor({
             }),
           ]
         : []),
+      // D-10 / Plan 03.5-05 — inline video via URL embed (YouTube only for v1).
+      // Phase 5 will own audio/video file uploads in the editor; this extension
+      // covers `youtu.be` / `watch?v=` / `embed/` / `shorts/` URL variants out of
+      // the box. `inline:false` keeps placement block-level (consistent with
+      // ResizableImage above). `nocookie:true` switches the iframe origin to
+      // `youtube-nocookie.com` for a better privacy default. The toolbar opens a
+      // small URL prompt that calls `editor.chain().setYoutubeVideo({ src })`.
+      Youtube.configure({
+        inline: false,
+        controls: true,
+        nocookie: true,
+        allowFullscreen: true,
+        width: 480,
+        height: 270,
+      }),
     ],
     [placeholder, imageUploadHandler],
   );
