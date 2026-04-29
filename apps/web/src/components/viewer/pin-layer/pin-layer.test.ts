@@ -270,6 +270,79 @@ describe("pin-layer-styles", () => {
 });
 
 // ============================================================================
+// Phase 03.5-06 NEW TESTS — computeStage helper (D-01, D-03)
+// 5 tests per Plan 06 Task 3. Pure function — no React/DOM. Asserts the
+// three-stage transition rules:
+//   - title empty + no content → "compact-pill" (stage 1, 200px pill)
+//   - title non-empty + no content → "compact-mid" (stage 2, the new D-01 default)
+//   - any content (media OR audio OR notes OR notesEditing) → "full" (stage 3)
+// ============================================================================
+
+import { computeStage } from "./popup";
+
+describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
+  it("title empty + no content → 'compact-pill' (stage 1)", () => {
+    expect(
+      computeStage({
+        titleEmpty: true,
+        hasMedia: false,
+        hasAudio: false,
+        hasNotes: false,
+        notesEditing: false,
+      })
+    ).toBe("compact-pill");
+  });
+
+  it("title non-empty + no content → 'compact-mid' (stage 2 — D-01 default)", () => {
+    expect(
+      computeStage({
+        titleEmpty: false,
+        hasMedia: false,
+        hasAudio: false,
+        hasNotes: false,
+        notesEditing: false,
+      })
+    ).toBe("compact-mid");
+  });
+
+  it("title empty + hasMedia=true → 'full' (any content forces full regardless of title)", () => {
+    expect(
+      computeStage({
+        titleEmpty: true,
+        hasMedia: true,
+        hasAudio: false,
+        hasNotes: false,
+        notesEditing: false,
+      })
+    ).toBe("full");
+  });
+
+  it("title empty + notesEditing=true → 'full' (clicking the Notes icon flips stage even before typing)", () => {
+    expect(
+      computeStage({
+        titleEmpty: true,
+        hasMedia: false,
+        hasAudio: false,
+        hasNotes: false,
+        notesEditing: true,
+      })
+    ).toBe("full");
+  });
+
+  it("hasNotes=true → 'full' (notes presence forces full regardless of other fields)", () => {
+    expect(
+      computeStage({
+        titleEmpty: false,
+        hasMedia: false,
+        hasAudio: false,
+        hasNotes: true,
+        notesEditing: false,
+      })
+    ).toBe("full");
+  });
+});
+
+// ============================================================================
 // Plan 06 NEW TESTS (Tests 26-35)
 // ============================================================================
 
