@@ -13,7 +13,11 @@ export const TIPTAP_EDITOR_PROSE_CLASS =
   "prose-sm max-w-none focus:outline-none px-3 py-2 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";
 
 export const TIPTAP_EDITOR_COMPACT_MIN_H = "min-h-[80px]";    // popup
-export const TIPTAP_EDITOR_FULL_MIN_H = "min-h-[160px]";       // sidebar / drawer
+// Plan 03-09: full-density expands to fill its parent's vertical space so the
+// 1-note experience (click-anywhere-to-type) covers the whole drawer body.
+// `h-full` ensures the editor's contenteditable is the click target everywhere
+// below the toolbar, not just where the text lives.
+export const TIPTAP_EDITOR_FULL_MIN_H = "min-h-[160px] h-full";       // sidebar / drawer
 
 export const TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS =
   "border-b-[1px] border-transparent focus-within:border-[var(--accent)]";

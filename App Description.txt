@@ -1,0 +1,600 @@
+================================================================
+UPDATE — 2026-04-25 — UX direction agreed in this session
+================================================================
+
+This section captures the latest UI/UX decisions for the web/desktop
+companion app. The original full product spec is preserved below
+under "ORIGINAL SPEC (preserved)" — nothing in that spec is being
+deleted, only refined here for the parts we have actually designed.
+
+
+--- Home page (upload-first) ---
+
+The user lands on a single page after sign-in:
+
+- Left side: list of existing walkthroughs as cards
+  (thumbnail, name, "3 floors · 5 nodes · 12 photos · 2 days ago",
+   status pill: Synced / Draft).
+- Right side: sticky "Start a new walkthrough" card.
+
+The new-walkthrough card is INTENTIONALLY upload-first:
+
+- The only required field is the file itself.
+- No name field at the top of the flow.
+- No address field at the top of the flow.
+- A drag-and-drop zone accepts: PDF (multi-page = multi-floor),
+  JPG/PNG/HEIC images, and aerial/Google-Earth-style overhead shots.
+- After a file is selected, the card previews the filename, file
+  size, and the auto-derived walkthrough name
+  (e.g. "West Wing Level 1.pdf" -> "West Wing Level 1").
+- A short reassurance block under the button explains:
+    * walkthrough is named from the file
+    * open it like a PDF and start placing pins
+    * rename / add address anytime
+- "Open walkthrough" uploads, then routes the user directly into
+  the walkthrough viewer.
+
+Mental model goal: opening a PDF in Acrobat. Upload first, organize
+later. Do not block the user with a metadata form.
+
+
+--- Walkthrough viewer (the main screen) ---
+
+This replaces the current form-style detail page. The viewer fills
+the screen and behaves like a real document viewer.
+
+Top bar:
+- back button
+- walkthrough title + small meta line
+  ("PDF · 3 floors · 5 nodes · saved 2 min ago")
+- Recording indicator (red pulsing dot + elapsed time) when the
+  master audio is rolling
+- Share button
+- Done button (primary)
+
+Left rail (floors):
+- Vertical list of floors / pages
+- Each item: small page thumbnail, floor name, node count
+- Active floor highlighted
+- Clicking a floor smooth-scrolls the canvas to that page
+
+Center canvas:
+- Continuous vertical scroll through ALL floors / PDF pages
+  (like a normal PDF viewer)
+- Each floor renders as its own page surface
+- Zoom controls bottom-right: -, %, +, fit
+
+Floating side toolbar (top-left of canvas):
+- Select / pan          (default)
+- ----
+- Place node
+- Notes (opens global notes drawer)
+- Pen
+- Highlighter
+- ----
+- Photo
+- Video
+
+When the node tool is active:
+- A small banner near the top says "Click anywhere on the floor
+  plan to place a node"
+- Cursor becomes a crosshair on the page surface
+- Clicking the page drops a node at that exact coordinate
+- A new node immediately opens its popup so the user can edit it
+
+
+--- Nodes (pins) ---
+
+Visual:
+- Small circle, blue border, white fill (active = filled blue)
+- A small label rendered below it (e.g. "Camera 1")
+- Default name is "Node N", user-renamable inline
+
+Interactions on an existing node:
+- Drag a node to move it. The label moves with it. If a popup is
+  open for that node, the popup follows the pin during the drag.
+- Plain click opens a popup right next to the pin. Opening a popup
+  closes any other open popup by default (single-popup mode).
+- Shift + click opens multiple popups at once and keeps them all
+  open (multi-popup mode).
+- Clicking an already-open node closes its popup.
+- Clicking empty canvas (not on a pin, popup, toolbar, sidebar, or
+  drawer) closes all open popups.
+
+
+--- Node popup (quick view) ---
+
+Anchored next to the pin with a small connector arrow.
+
+Header:
+- editable title input
+- expand-to-sidebar button  (icon: ⤢)   <-- NEW pattern
+- close button              (icon: ×)
+
+Sections (only shown if there is content):
+1. Media     - thumbnails of photos/videos for this node
+2. Audio     - play button, scrubber, "00:42" elapsed
+3. Notes     - the typed/handwritten note text
+
+Behavior:
+- Header is draggable so the user can reposition the popup if it
+  covers something on the floor plan.
+- Multiple popups can coexist (shift-click). They can be moved
+  independently.
+
+
+--- Right sidebar (expanded view) ---
+
+Triggered by clicking ⤢ in a popup header.
+
+- The popup animates closed and the sidebar slides in from the
+  right with the same node's content but in a roomier layout
+  (bigger thumbnails, larger notes block).
+- Sidebar header:
+    * editable title
+    * collapse-back-to-popup button  (icon: ⇲)
+    * close button                   (icon: ×)
+- Only one node is ever expanded into the sidebar at a time.
+- Closing the sidebar does NOT auto-reopen the popup.
+
+Why both: the popup is the fast in-context view; the sidebar is the
+"give me more room to actually work in this node" view. The user
+chooses when to switch.
+
+
+--- Global notes drawer ---
+
+Triggered by the Notes tool in the toolbar.
+
+- Slides in from the right (separate from the node sidebar).
+- Walkthrough-wide notes (not tied to a specific node).
+- Supports typed text now; stylus / freehand drawing planned.
+- Has its own × close button.
+
+
+================================================================
+PRIORITIZED BUILD PLAN (next steps for the real app)
+================================================================
+
+The mockups in docs/mockups/ proved the UX. The real app currently
+has only a form-style detail page with a basic PDF iframe. The
+plan to bring the real app up to the agreed UX:
+
+1. Replace the current walkthrough detail page with the viewer
+   shell:
+     - top bar
+     - left floors rail
+     - center scrollable canvas
+     - floating toolbar
+     - zoom controls
+   No nodes yet. Just navigation + PDF rendered page-per-floor.
+
+2. Render the uploaded PDF page-by-page with continuous scroll
+   using a real PDF renderer (replacing the iframe). Each PDF
+   page becomes a "floor" surface. Image uploads render as a
+   single page.
+
+3. Node placement:
+     - persist node coordinates (page index + x,y)
+     - draw node + label
+     - drag-to-move (with label and popup follow)
+     - shift-click multi-select / multi-popup behavior
+     - click-empty-canvas to clear popups
+
+4. Node popup quick view:
+     - editable title
+     - placeholder media / audio / notes sections
+     - expand-to-sidebar button
+
+5. Right sidebar:
+     - same data as popup, more room
+     - collapse-back-to-popup button
+
+6. Global notes drawer (typed only at first).
+
+7. Pen / highlighter drawing on the canvas (saved as annotations).
+
+8. Wire real data: media uploads, audio segments, notes, sharing.
+   Hook everything to the existing Supabase tables already migrated
+   in supabase/migrations.
+
+After the web viewer is solid, push the same interaction model into
+the mobile capture screen.
+
+
+================================================================
+ORIGINAL SPEC (preserved)
+================================================================
+
+Objective
+Build a mobile-first (iOS + Android + web/desktop companion) application that allows a user to start a walkthrough on one device (laptop), continue it in the field on another device (phone/tablet), and capture a full spatial + conversational record of a site visit. The system must support continuous audio capture, node-based spatial documentation, media capture, post-processing (transcription + action items), and synchronized playback. The system must be offline-first in the field and support reliable cloud sync.
+
+Design Principles
+
+Capture everything with minimal interaction during the walkthrough
+Structure and organize after the walkthrough
+Never interrupt the live conversation
+Preserve original data (audio, media) as source of truth
+Be resilient to poor connectivity and device constraints
+Avoid unnecessary complexity during capture; allow complexity in review
+
+Platform Requirements
+
+Mobile-first: iOS and Android apps
+Desktop/web client for setup and review
+Must support offline capture on mobile
+Must support background-safe audio recording
+Must support long sessions (1–3 hours)
+Heavy processing (transcription, AI) must be manual-trigger only
+Must support cross-device sync (laptop to phone and back)
+
+Architecture Overview
+Use Supabase for MVP cloud backend.
+
+Do not implement Stripe, billing, subscriptions, or paywalls.
+
+Use Supabase Auth for user login.
+
+Use Supabase Postgres for structured data:
+
+users
+walkthroughs
+floors
+templates
+node types
+nodes
+notes
+media metadata
+audio timestamp ranges
+transcripts
+action items
+movement paths
+
+Use Supabase Storage for files:
+
+PDFs
+floor plan images
+overhead images
+photos
+videos
+master audio recordings
+transcript files
+
+Mobile must be offline-first:
+
+Cache walkthrough before field use
+Store all new data locally first
+Sync to cloud when connection is available
+Prevent overwriting conflicts; preserve both versions if needed
+
+Local Storage Structure (on device)
+
+walkthrough.json
+floorplans/
+media/photos/
+media/videos/
+audio/master.m4a
+transcripts/
+annotations/
+
+Walkthrough Session
+User can create a walkthrough with:
+
+name
+optional address
+uploaded floor plans (PDF or images)
+optional overhead image
+
+Multi-floor support:
+
+each floor is independent
+user manually switches floors
+each floor requires a new anchor for movement tracking
+
+Canvas
+Main workspace:
+
+displays floor plan or overhead image
+supports zoom and pan
+shows nodes and annotations
+
+Tools:
+
+pointer/select
+node placement
+pen
+highlighter
+eraser
+shapes (rectangle, cloud)
+photo capture
+video capture
+notes panel toggle
+
+Audio System
+Master Audio Recording:
+
+one continuous recording per walkthrough
+starts when user taps "Start Walkthrough"
+never split or duplicated
+stored locally first, then synced
+
+Node Audio:
+
+nodes store timestamps referencing master audio
+nodes can define start and end ranges
+no separate recordings per node
+
+Video Audio:
+
+video recorded without audio
+store start and end timestamps
+playback syncs with master audio
+
+Photo Audio:
+
+store capture timestamp
+store optional audio window (for context)
+playback uses this for context
+
+Node System
+Default node:
+
+small circle (blue border, white fill)
+minimal visual footprint
+
+Templates:
+
+user can define templates before walkthrough
+templates contain node types
+
+Node type properties:
+
+name
+optional icon (user-uploaded)
+optional color
+
+Examples:
+
+camera
+door
+WAP
+outlet
+
+Node Naming:
+
+default: Node 1, Node 2, etc.
+user can rename anytime
+renaming optional during walkthrough
+
+Node Content:
+
+media (photos/videos)
+audio segment (timestamp range)
+notes (typed or handwritten)
+
+Node UI
+Opening node:
+
+click expands panel from node location
+smooth animation
+
+Panel structure:
+
+title (editable)
+media panel (carousel)
+audio panel (scrubber + controls)
+notes panel (collapsible)
+
+Audio panel:
+
+play/pause
+skip forward/back
+scrubber
+transcription toggle
+expandable transcript view
+optional word highlighting (future)
+
+Notes panel:
+
+collapsed by default
+expanded if only content
+supports typing and stylus
+
+Conditional panels:
+
+only show panels with content
+order always: media → audio → notes
+
+Multiple Nodes:
+
+user can open multiple nodes simultaneously
+panels may overlap
+
+Panel Movement:
+
+panel draggable via top bar
+connected to node via line
+constrained within radius
+prevents losing association
+
+Notes Panel (Global)
+Slide-out panel:
+
+supports typing and stylus drawing
+auto-detect input type
+
+Selection:
+
+user can select text/drawing
+actions: copy, paste, link
+linking attaches to node
+
+Media System
+Capture modes:
+
+node-first (capture after placing node)
+media-first (capture without node, link later)
+
+Media panel:
+
+shows all media
+supports annotation
+supports linking
+highlights unlinked items
+
+Photo annotation:
+
+draw, highlight, mark positions
+
+Movement Tracking
+Uses:
+
+accelerometer
+gyroscope
+compass
+
+Behavior:
+
+user sets anchor point
+system tracks relative movement
+nodes recalibrate position
+
+Limitations:
+
+drift exists
+approximate accuracy
+
+Multi-floor:
+
+no vertical tracking
+new anchor per floor
+
+Repeated floor optimization:
+
+cache previous paths
+compare patterns
+assist orientation only
+
+Playback System
+Playback includes:
+
+master audio
+transcript
+movement path
+node highlights
+media events
+
+Behavior:
+
+timeline-driven
+nodes highlight at timestamps
+media appears at capture time
+transcript scrolls
+
+Transcription
+Manual trigger only:
+
+generate raw transcript
+generate cleaned transcript
+
+Action Items
+Extract from transcript:
+
+tasks
+follow-ups
+commitments
+
+Inspired by Zoom:
+
+detect phrases like "follow up", "send", "schedule"
+
+Battery Optimization
+During walkthrough:
+
+record compressed audio (AAC)
+minimal sensor sampling
+no AI processing
+no transcription
+
+After walkthrough:
+
+user manually triggers processing
+
+Edge Cases
+
+Audio:
+
+long sessions
+background interruptions
+incoming calls
+recording failure recovery
+
+Media:
+
+large number of photos/videos
+unlinked media accumulation
+large file sizes
+
+Nodes:
+
+dense node clusters
+overlapping UI panels
+
+Movement:
+
+drift
+incorrect anchors
+symmetrical environments
+
+UI:
+
+panels off-screen
+too many open nodes
+confusion over node ownership
+
+Storage:
+
+low device storage
+large walkthrough sessions
+
+Sync:
+
+offline edits
+conflict resolution
+partial uploads
+
+Legal:
+
+recording consent requirements
+optional warning before recording
+
+Build Phases
+
+Phase 1:
+
+audio recording
+canvas + nodes
+media capture
+notes
+local storage
+basic sync
+
+Phase 2:
+
+transcription
+action items
+node UI improvements
+
+Phase 3:
+
+playback
+movement tracking
+
+Phase 4:
+
+templates
+AI enhancements
+smart linking
+
+Final Principle
+Capture first, structure later. Preserve context. Avoid friction.

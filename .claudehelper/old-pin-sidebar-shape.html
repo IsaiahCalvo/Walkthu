@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Old PinSidebar shape (commit 2855e27^)</title>
+<style>
+  body { margin:0; font:14px/1.4 -apple-system,Segoe UI,sans-serif; background:#1a1a1a; color:#e6e6e6; }
+  .stage { display:flex; min-height:100vh; }
+  .canvas { flex:1; padding:24px; color:#666; }
+  .sidebar {
+    width:380px; background:#111; border-left:1px solid #2a2a2a;
+    display:flex; flex-direction:column;
+  }
+  .head {
+    display:flex; align-items:center; gap:8px; padding:10px 12px;
+    border-bottom:1px solid #2a2a2a;
+  }
+  .head input.title {
+    flex:1; background:#1a1a1a; border:1px solid #333; color:#e6e6e6;
+    padding:6px 10px; border-radius:6px; font-size:14px;
+  }
+  .head button {
+    width:28px; height:28px; background:#1a1a1a; border:1px solid #333;
+    color:#bbb; border-radius:6px; cursor:pointer;
+  }
+  .body { padding:12px; display:flex; flex-direction:column; gap:14px; }
+  .ghost-btn {
+    background:#1f1f1f; border:1px dashed #444; color:#bbb;
+    padding:8px 10px; border-radius:6px; text-align:left; cursor:pointer;
+  }
+  .section h3 {
+    margin:0 0 6px 0; font-size:11px; letter-spacing:1px; color:#888;
+  }
+  .media-row { display:flex; gap:6px; }
+  .media-row .thumb {
+    width:80px; height:80px; background:#2a2a2a; border-radius:4px;
+    display:flex; align-items:center; justify-content:center; color:#666; font-size:11px;
+  }
+  .audio-row { background:#222; padding:8px; border-radius:6px; color:#aaa; }
+  .editor {
+    background:#1a1a1a; border:1px solid #2a2a2a; border-radius:6px;
+    min-height:240px; padding:10px; color:#ccc;
+  }
+  .toolbar {
+    display:flex; gap:4px; padding:6px; border-bottom:1px solid #2a2a2a;
+    margin:-10px -10px 10px -10px;
+  }
+  .toolbar button {
+    width:28px; height:28px; background:transparent; border:1px solid #333;
+    color:#bbb; border-radius:4px; cursor:pointer; font-size:13px;
+  }
+  .label { padding:24px; color:#777; font-size:12px; max-width:520px; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="canvas">
+      <div class="label">
+        Old <code>pin-sidebar.tsx</code> shape (commit <code>2855e27^</code>) — the
+        sidebar that was deleted. Title input + ⇲ collapse + × close in the
+        header. Body: persistent "Add media" button → MEDIA section (only
+        renders when items exist) → persistent "Add audio" button → AUDIO
+        section (only renders when items exist) → NOTES section (always
+        rendered, with full TipTap toolbar).
+        <br><br>
+        Difference vs the new compact-popup-stage-2 shape you want:
+        the OLD shape has <em>persistent</em> "Add media" and "Add audio"
+        ghost buttons, plus an always-on NOTES editor — no 4-icon row, no
+        section-by-section reveal of NOTES.
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <header class="head">
+        <input class="title" value="Node 7" />
+        <button title="Collapse to popup">⇲</button>
+        <button title="Close">×</button>
+      </header>
+
+      <div class="body">
+        <button class="ghost-btn">+ Add media</button>
+
+        <section class="section">
+          <h3>MEDIA</h3>
+          <div class="media-row">
+            <div class="thumb">img</div>
+            <div class="thumb">img</div>
+          </div>
+        </section>
+
+        <button class="ghost-btn">+ Add audio</button>
+
+        <section class="section">
+          <h3>AUDIO</h3>
+          <div class="audio-row">▶ recording-1.webm · 0:42</div>
+        </section>
+
+        <section class="section">
+          <h3>NOTES</h3>
+          <div class="editor">
+            <div class="toolbar">
+              <button>B</button><button>I</button><button>U</button>
+              <button>S</button><button>•</button><button>1.</button>
+            </div>
+            <p>Notes for this node…</p>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

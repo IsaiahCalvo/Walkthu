@@ -6,6 +6,7 @@ import type { FloorAssetRecord } from "@/lib/walkthroughs";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { ImageRenderer } from "./image-renderer";
 import type { PdfRendererHandle } from "./pdf-renderer";
+import type { RailSearchResult } from "./floor-rail-model";
 
 const PdfRenderer = dynamic(
   () => import("./pdf-renderer").then((m) => m.PdfRenderer),
@@ -45,6 +46,8 @@ type Props = {
    * they have no rasterize cycle.
    */
   onRendererReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
+  searchResultsByPage?: Record<string, RailSearchResult[]>;
+  activeSearchResultId?: string | null;
 };
 
 export function AssetCanvas({
@@ -54,6 +57,8 @@ export function AssetCanvas({
   onPagesLoaded,
   viewportRef,
   onRendererReady,
+  searchResultsByPage,
+  activeSearchResultId,
 }: Props) {
   if (!asset.signedUrl) {
     return (
@@ -85,6 +90,8 @@ export function AssetCanvas({
             floorId={floorId}
             viewportRef={viewportRef}
             onReady={onRendererReady}
+            searchResultsByPage={searchResultsByPage}
+            activeSearchResultId={activeSearchResultId}
           />
         ) : (
           // Plan 02-16 FIX 2 — single-page asset wrapper carries

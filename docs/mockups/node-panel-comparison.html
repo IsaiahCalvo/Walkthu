@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Node panel — popup vs sidebar</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; background: #0f1115; color: #e8eaed; }
+  header { padding: 14px 20px; border-bottom: 1px solid #232730; display: flex; gap: 12px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header p { margin: 0; color: #9aa0a6; font-size: 13px; }
+
+  .toggle { margin-left: auto; display: inline-flex; background: #1b1f27; border: 1px solid #2a2f3a; border-radius: 999px; padding: 3px; }
+  .toggle button { background: transparent; color: #cbd1d9; border: 0; padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+  .toggle button.active { background: #3b82f6; color: white; }
+
+  .stage { position: relative; height: calc(100vh - 56px); overflow: hidden; }
+
+  /* Fake floor plan canvas */
+  .canvas {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(#1a1d24 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, #1a1d24 1px, transparent 1px) 0 0 / 40px 40px,
+      #11141a;
+    overflow: auto;
+  }
+  .floorplan {
+    position: relative;
+    width: 1400px; height: 1800px;
+    margin: 40px auto;
+    background: #f5f1e8;
+    color: #333;
+    border-radius: 6px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .floorplan .room {
+    position: absolute; border: 2px solid #2c2c2c; background: #fbfaf5;
+  }
+  .floorplan .label { position: absolute; font-size: 12px; color: #555; }
+
+  /* Toolbar */
+  .toolbar {
+    position: absolute; top: 20px; left: 20px;
+    background: rgba(20,23,30,0.92); backdrop-filter: blur(8px);
+    border: 1px solid #2a2f3a; border-radius: 12px;
+    padding: 6px; display: flex; flex-direction: column; gap: 4px;
+    z-index: 5;
+  }
+  .toolbar button {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: transparent; color: #cbd1d9; border: 0; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+  }
+  .toolbar button.active { background: #3b82f6; color: white; }
+  .toolbar button:hover { background: #232a36; }
+
+  /* Nodes */
+  .node {
+    position: absolute; width: 22px; height: 22px; border-radius: 50%;
+    background: white; border: 3px solid #3b82f6;
+    transform: translate(-50%, -50%); cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    z-index: 3;
+  }
+  .node:hover { transform: translate(-50%, -50%) scale(1.15); }
+  .node.active { background: #3b82f6; }
+  .node-label {
+    position: absolute; transform: translate(-50%, 14px);
+    font-size: 11px; color: #1a1a1a; background: rgba(255,255,255,0.85);
+    padding: 1px 6px; border-radius: 3px; white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Popup style panel */
+  .popup {
+    position: absolute; width: 280px;
+    background: white; color: #1a1a1a;
+    border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    z-index: 10; overflow: hidden;
+    transform: translate(20px, -50%);
+  }
+  .popup::before {
+    content: ''; position: absolute; left: -8px; top: 50%;
+    width: 0; height: 0;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-right: 8px solid white; transform: translateY(-50%);
+  }
+  .popup-head { padding: 10px 12px; background: #f3f4f6; display: flex; gap: 8px; align-items: center; cursor: move; border-bottom: 1px solid #e5e7eb; }
+  .popup-head input { flex: 1; border: 0; background: transparent; font-size: 14px; font-weight: 600; outline: none; }
+  .popup-head .icon-btn { background: transparent; border: 0; cursor: pointer; color: #6b7280; font-size: 14px; padding: 4px 6px; border-radius: 4px; }
+  .popup-head .icon-btn:hover { background: #e5e7eb; color: #1a1a1a; }
+  .popup-head .close { background: transparent; border: 0; cursor: pointer; color: #6b7280; font-size: 16px; }
+  .popup-section { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; }
+  .popup-section:last-child { border-bottom: 0; }
+  .popup-section h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; }
+  .media-row { display: flex; gap: 6px; }
+  .media-thumb { width: 56px; height: 56px; background: #e5e7eb; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #9ca3af; }
+  .audio-bar { display: flex; align-items: center; gap: 8px; }
+  .audio-bar .play { width: 28px; height: 28px; border-radius: 50%; background: #3b82f6; color: white; border: 0; cursor: pointer; }
+  .audio-bar .scrub { flex: 1; height: 4px; background: #e5e7eb; border-radius: 2px; position: relative; }
+  .audio-bar .scrub::after { content: ''; position: absolute; left: 30%; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; }
+  .notes { font-size: 13px; color: #374151; line-height: 1.4; }
+
+  /* Sidebar style panel */
+  .sidebar {
+    position: absolute; top: 0; right: 0; width: 380px; height: 100%;
+    background: white; color: #1a1a1a;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.3);
+    z-index: 10; overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-head { padding: 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center; position: sticky; top: 0; background: white; }
+  .sidebar-head input { flex: 1; border: 0; background: transparent; font-size: 18px; font-weight: 600; outline: none; }
+  .sidebar-head .close { background: transparent; border: 0; cursor: pointer; color: #6b7280; font-size: 22px; }
+  .sidebar-section { padding: 16px; border-bottom: 1px solid #f3f4f6; }
+  .sidebar-section h4 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; }
+  .sidebar .media-thumb { width: 80px; height: 80px; }
+  .sidebar .notes { font-size: 14px; }
+
+  .hint {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(20,23,30,0.92); border: 1px solid #2a2f3a;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; color: #cbd1d9;
+    z-index: 4;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Walkthrough — Node panel</h1>
+  <p>Click any blue pin to open the popup. Use the ⤢ button to expand into the right sidebar.</p>
+</header>
+
+<div class="stage">
+
+  <div class="toolbar" aria-label="Tools">
+    <button class="active" title="Pointer">↖</button>
+    <button title="Place node">●</button>
+    <button title="Notes">✎</button>
+    <button title="Pen">✒</button>
+    <button title="Highlighter">▰</button>
+    <button title="Photo">◉</button>
+  </div>
+
+  <div class="canvas" id="canvas">
+    <div class="floorplan" id="floorplan">
+      <!-- Fake rooms so it looks like a floor plan -->
+      <div class="room" style="left: 80px; top: 80px; width: 400px; height: 300px;"></div>
+      <div class="label" style="left: 240px; top: 220px;">Lobby</div>
+
+      <div class="room" style="left: 480px; top: 80px; width: 300px; height: 200px;"></div>
+      <div class="label" style="left: 590px; top: 170px;">Conference</div>
+
+      <div class="room" style="left: 780px; top: 80px; width: 540px; height: 300px;"></div>
+      <div class="label" style="left: 1010px; top: 220px;">Open Office</div>
+
+      <div class="room" style="left: 80px; top: 380px; width: 600px; height: 400px;"></div>
+      <div class="label" style="left: 350px; top: 570px;">Warehouse</div>
+
+      <div class="room" style="left: 680px; top: 380px; width: 640px; height: 200px;"></div>
+      <div class="label" style="left: 970px; top: 470px;">Hallway</div>
+
+      <div class="room" style="left: 680px; top: 580px; width: 320px; height: 200px;"></div>
+      <div class="label" style="left: 820px; top: 670px;">Server Room</div>
+
+      <div class="room" style="left: 1000px; top: 580px; width: 320px; height: 200px;"></div>
+      <div class="label" style="left: 1140px; top: 670px;">Storage</div>
+
+      <!-- Nodes -->
+      <div class="node" data-id="1" style="left: 280px; top: 230px;"></div>
+      <div class="node-label" style="left: 280px; top: 230px;">Camera 1</div>
+
+      <div class="node" data-id="2" style="left: 630px; top: 180px;"></div>
+      <div class="node-label" style="left: 630px; top: 180px;">Door entry</div>
+
+      <div class="node" data-id="3" style="left: 1050px; top: 230px;"></div>
+      <div class="node-label" style="left: 1050px; top: 230px;">WAP-3</div>
+
+      <div class="node" data-id="4" style="left: 380px; top: 580px;"></div>
+      <div class="node-label" style="left: 380px; top: 580px;">Outlet bank</div>
+
+      <div class="node" data-id="5" style="left: 840px; top: 680px;"></div>
+      <div class="node-label" style="left: 840px; top: 680px;">Server rack</div>
+    </div>
+  </div>
+
+  <div class="hint">Click a pin → quick popup near the pin. Click the ⤢ button in its header to expand into the right sidebar.</div>
+
+  <!-- Popup container (multiple popups can live here) -->
+  <div id="popupLayer"></div>
+
+  <!-- Sidebar (only one at a time) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <input id="sbTitle" value="Camera 1" />
+      <button class="close" id="sbClose">×</button>
+    </div>
+    <div class="sidebar-section">
+      <h4>Media</h4>
+      <div class="media-row">
+        <div class="media-thumb">📷</div>
+        <div class="media-thumb">📷</div>
+        <div class="media-thumb">🎥</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h4>Audio segment</h4>
+      <div class="audio-bar">
+        <button class="play">▶</button>
+        <div class="scrub"></div>
+        <span style="font-size:12px;color:#6b7280;">00:42 / 02:15</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h4>Notes</h4>
+      <div class="notes" id="sbNotes">Mounted on northeast corner. Cable run goes through ceiling tile to IDF closet. Owner wants matching unit on south wall.</div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  const NODES = {
+    "1": { title: "Camera 1", notes: "Mounted on northeast corner. Cable run goes through ceiling tile to IDF closet." },
+    "2": { title: "Door entry", notes: "Card reader to be replaced. Confirmed mullion-mount." },
+    "3": { title: "WAP-3", notes: "Above ceiling, ceiling tile #14. Power from panel B." },
+    "4": { title: "Outlet bank", notes: "Six 20A outlets, one needs GFCI per code." },
+    "5": { title: "Server rack", notes: "42U rack, half populated. UPS replaced last year." }
+  };
+
+  const sidebar = document.getElementById("sidebar");
+  const sbClose = document.getElementById("sbClose");
+  const sbTitle = document.getElementById("sbTitle");
+  const sbNotes = document.getElementById("sbNotes");
+
+  sbClose.onclick = () => { sidebar.classList.remove("open"); document.querySelectorAll(".node.active").forEach(n => n.classList.remove("active")); };
+
+  function openPopup(node) {
+    const id = node.dataset.id;
+    if (document.querySelector(`.popup[data-id="${id}"]`)) return;
+    const data = NODES[id];
+    const left = parseFloat(node.style.left);
+    const top = parseFloat(node.style.top);
+    const el = document.createElement("div");
+    el.className = "popup";
+    el.dataset.id = id;
+    el.style.left = (left + 16) + "px";
+    el.style.top = top + "px";
+    el.innerHTML = `
+      <div class="popup-head">
+        <input value="${data.title}" />
+        <button class="icon-btn expand" aria-label="Expand to sidebar" title="Pin to sidebar">⤢</button>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <div class="popup-section">
+        <h4>Media</h4>
+        <div class="media-row">
+          <div class="media-thumb">📷</div>
+          <div class="media-thumb">📷</div>
+          <div class="media-thumb">🎥</div>
+        </div>
+      </div>
+      <div class="popup-section">
+        <h4>Audio segment</h4>
+        <div class="audio-bar">
+          <button class="play">▶</button>
+          <div class="scrub"></div>
+          <span style="font-size:12px;color:#6b7280;">00:42</span>
+        </div>
+      </div>
+      <div class="popup-section">
+        <h4>Notes</h4>
+        <div class="notes">${data.notes}</div>
+      </div>
+    `;
+    document.getElementById("floorplan").appendChild(el);
+    node.classList.add("active");
+
+    el.querySelector(".close").onclick = () => { el.remove(); node.classList.remove("active"); };
+    el.querySelector(".expand").onclick = () => {
+      el.style.transition = "opacity 0.18s ease, transform 0.18s ease";
+      el.style.opacity = "0";
+      el.style.transform = "translate(40px, -50%)";
+      setTimeout(() => { el.remove(); openSidebar(node); }, 180);
+    };
+
+    // simple drag on header
+    const head = el.querySelector(".popup-head");
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    head.addEventListener("mousedown", e => {
+      if (e.target.tagName === "INPUT" || e.target.classList.contains("close") || e.target.classList.contains("expand")) return;
+      dragging = true; sx = e.clientX; sy = e.clientY;
+      ox = parseFloat(el.style.left); oy = parseFloat(el.style.top);
+      e.preventDefault();
+    });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      el.style.left = (ox + e.clientX - sx) + "px";
+      el.style.top = (oy + e.clientY - sy) + "px";
+    });
+    window.addEventListener("mouseup", () => dragging = false);
+  }
+
+  function openSidebar(node) {
+    const data = NODES[node.dataset.id];
+    sbTitle.value = data.title;
+    sbNotes.textContent = data.notes;
+    sidebar.classList.add("open");
+    document.querySelectorAll(".node.active").forEach(n => n.classList.remove("active"));
+    node.classList.add("active");
+  }
+
+  document.querySelectorAll(".node").forEach(node => {
+    node.addEventListener("click", e => {
+      e.stopPropagation();
+      openPopup(node);
+    });
+  });
+</script>
+
+</body>
+</html>

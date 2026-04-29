@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Popup mockup B — compact when empty, expands on use</title>
+<style>
+  :root {
+    --bg-page: #1a1d22;
+    --surface-card: #25282e;
+    --surface-section: #2c2f36;
+    --surface-hover: #353941;
+    --divider: #3a3e46;
+    --divider-quiet: #303339;
+    --text: #e6e7ea;
+    --text-muted: #9aa0a8;
+    --accent: #60a5fa;
+    --pin: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-page);
+    color: var(--text);
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    gap: 24px;
+  }
+  h1 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .col-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .scene {
+    position: relative;
+    width: 320px;
+    height: 380px;
+    background: #fafafa;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+  .scene::before {
+    content: "floor plan";
+    position: absolute; inset: 0;
+    color: #c0c4ca;
+    display: grid; place-items: center;
+    font-size: 12px; letter-spacing: 1px;
+  }
+  .pin {
+    position: absolute;
+    top: 70%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--pin);
+    box-shadow: 0 0 0 2px white, 0 4px 8px rgba(0,0,0,.3);
+  }
+  .popup {
+    position: absolute;
+    bottom: calc(30% + 18px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-card);
+    color: var(--text);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  }
+  .popup-tail {
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px; height: 7px;
+    background: var(--surface-card);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  /* Compact mode: tiny pill */
+  .popup.compact {
+    width: 200px;
+    border-radius: 999px;
+  }
+  .popup.compact .head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px;
+    background: var(--surface-section);
+  }
+  .popup.compact input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 13px; font-weight: 500;
+  }
+  .popup.compact input::placeholder { color: var(--text-muted); }
+  .popup.compact .plus {
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+    cursor: pointer; font-size: 14px; line-height: 1;
+  }
+  .popup.compact .plus:hover { color: var(--text); }
+  .popup.compact .popup-tail { width: 10px; height: 6px; bottom: -6px; }
+
+  /* Mid mode: title typed, no body yet, "+" reveals row of action buttons */
+  .popup.mid { width: 240px; }
+  .popup.mid .head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface-section);
+    border-bottom: 1px solid var(--divider);
+  }
+  .popup.mid .head input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 14px; font-weight: 600;
+  }
+  .popup.mid .iconbtn {
+    width: 24px; height: 24px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .popup.mid .iconbtn:hover { background: var(--surface-hover); color: var(--text); }
+  .popup.mid .actions {
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 6px;
+  }
+  .popup.mid .actions button {
+    background: transparent; border: none;
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    color: var(--text-muted);
+    cursor: pointer; font-size: 16px;
+  }
+  .popup.mid .actions button:hover { background: var(--surface-hover); color: var(--text); }
+
+  /* Full mode: body sections appear once any have content */
+  .popup.full { width: 280px; }
+  .popup.full .head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px;
+    background: var(--surface-section);
+    border-bottom: 1px solid var(--divider);
+  }
+  .popup.full input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 15px; font-weight: 600;
+  }
+  .popup.full .iconbtn {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .popup.full .iconbtn:hover { background: var(--surface-hover); color: var(--text); }
+  .popup.full .section {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--divider-quiet);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .popup.full .section:last-child { border-bottom: none; }
+  .popup.full .section .eyebrow {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .popup.full .section.notes-content { color: var(--text-muted); font-style: italic; }
+
+  .caption {
+    max-width: 1000px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .caption strong { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Option B — Compact when empty, grows as you fill it in</h1>
+  <div class="stages">
+
+    <div class="col">
+      <div class="col-title">1. Empty pin</div>
+      <div class="scene">
+        <div class="popup compact">
+          <div class="head">
+            <input placeholder="Untitled" />
+            <div class="plus">+</div>
+          </div>
+          <div class="popup-tail"></div>
+        </div>
+        <div class="pin"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">2. Title typed / + clicked</div>
+      <div class="scene">
+        <div class="popup mid">
+          <div class="head">
+            <input value="Riser room" />
+            <div class="iconbtn" title="Expand">⤢</div>
+          </div>
+          <div class="actions">
+            <button title="Notes">📝</button>
+            <button title="Audio">🎙️</button>
+            <button title="Media">🖼️</button>
+            <button title="Delete">✕</button>
+          </div>
+          <div class="popup-tail"></div>
+        </div>
+        <div class="pin"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">3. Has notes &amp; audio</div>
+      <div class="scene">
+        <div class="popup full">
+          <div class="head">
+            <input value="Riser room" />
+            <div class="iconbtn" title="Expand">⤢</div>
+            <div class="iconbtn" title="Delete">✕</div>
+          </div>
+          <div class="section notes-content">
+            <div class="eyebrow">Notes</div>
+            Check valve seized — flag for FM…
+          </div>
+          <div class="section">
+            <div class="eyebrow">Audio</div>
+            ▶ 0:42  ●●●●○○○○
+          </div>
+          <div class="popup-tail"></div>
+        </div>
+        <div class="pin"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="caption">
+    <strong>Three states.</strong> Empty pin = tiny pill (just title + "+"). Once you type a title or click "+",
+    the popup reveals a compact row of action icons. Once any section actually has content, it expands into the
+    full structured popup. The popup never shows empty action rows just to advertise that they exist.
+  </div>
+</body>
+</html>

@@ -10,6 +10,7 @@ import {
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
+import type { RailSearchResult } from "./floor-rail-model";
 
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
@@ -90,6 +91,8 @@ type Props = {
    * loader wrapper.
    */
   onReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
+  searchResultsByPage?: Record<string, RailSearchResult[]>;
+  activeSearchResultId?: string | null;
 };
 
 // Plan 02-12 FIX 3 — sane default for the page-loading shimmer. US Letter
@@ -190,6 +193,8 @@ export function PdfRenderer({
   floorId,
   viewportRef,
   onReady,
+  searchResultsByPage,
+  activeSearchResultId,
 }: Props) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -354,6 +359,8 @@ export function PdfRenderer({
                 userScale={scale}
                 baseScale={pageBaseScales[i] ?? INITIAL_BASE_SCALE}
                 floorId={floorId}
+                searchResults={searchResultsByPage?.[`${floorId}:${i}`] ?? []}
+                activeSearchResultId={activeSearchResultId ?? null}
               />
             ))
           : null}
@@ -406,11 +413,15 @@ function BaseScalePage({
   userScale,
   baseScale,
   floorId,
+  searchResults,
+  activeSearchResultId,
 }: {
   pageIndex: number;
   userScale: number;
   baseScale: number;
   floorId: string;
+  searchResults: RailSearchResult[];
+  activeSearchResultId: string | null;
 }) {
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
@@ -647,6 +658,75 @@ function BaseScalePage({
           }}
         />
       </div>
+      <SearchHighlightOverlay
+        width={outerWidth}
+        height={outerHeight}
+        userScale={userScale}
+        highlights={searchResults}
+        activeSearchResultId={activeSearchResultId}
+      />
+    </div>
+  );
+}
+
+function SearchHighlightOverlay({
+  width,
+  height,
+  userScale,
+  highlights,
+  activeSearchResultId,
+}: {
+  width: number;
+  height: number;
+  userScale: number;
+  highlights: RailSearchResult[];
+  activeSearchResultId: string | null;
+}) {
+  if (!width || !height || highlights.length === 0) return null;
+
+  return (
+    <div
+      data-search-highlight-layer
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width,
+        height,
+        pointerEvents: "none",
+        zIndex: 9,
+        overflow: "hidden",
+        contain: "layout style paint",
+      }}
+    >
+      {highlights.map((match) =>
+        match.rectangles.map((rect, rectIndex) => {
+          const isActive = match.id === activeSearchResultId;
+          return (
+            <div
+              key={`${match.id}-${rectIndex}`}
+              style={{
+                position: "absolute",
+                left: Math.max(rect.x * userScale, 0),
+                top: Math.max(rect.y * userScale, 0),
+                width: Math.max(rect.width * userScale, 2),
+                height: Math.max(rect.height * userScale, 6),
+                background: isActive
+                  ? "rgba(255, 180, 0, 0.55)"
+                  : "rgba(255, 255, 0, 0.35)",
+                border: isActive
+                  ? "2px solid rgba(255, 140, 0, 0.9)"
+                  : "1px solid rgba(255, 255, 0, 0.5)",
+                borderRadius: 2,
+                boxShadow: isActive
+                  ? "0 0 6px 1px rgba(255, 180, 0, 0.55)"
+                  : "none",
+                boxSizing: "border-box",
+              }}
+            />
+          );
+        }),
+      )}
     </div>
   );
 }

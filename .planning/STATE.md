@@ -60,6 +60,10 @@ Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 8 of 9 
 
 ## Accumulated Context
 
+### Roadmap Evolution
+
+- 2026-04-29: Phase 3.5 (Notes Editor + Popup Polish) inserted after Phase 3 (URGENT — discovered while exercising Phase 3 popup/notes; locks final web shape before mobile parity in Phase 4 mirrors it).
+
 ### Decisions
 
 Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecting current work:
@@ -117,6 +121,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 ## Session Continuity
 
-Last session: 2026-04-28T11:38:44.000Z
-Stopped at: Phase 03 Plan 08 complete (media carousel + audio modal + POP-02 fully realized)
-Resume file: .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-09-PLAN.md  (next action: execute Plan 03-09 — acceptance verification)
+Last session: 2026-04-29
+Stopped at: Phase 03.5 context gathered (CONTEXT.md written; ready for /gsd-plan-phase 03.5)
+Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-CONTEXT.md

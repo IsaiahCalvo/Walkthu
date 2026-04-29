@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Walkthrough screen — full mockup</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; background: #0f1115; color: #e8eaed; overflow: hidden; }
+
+  /* Top bar */
+  .topbar {
+    height: 52px; padding: 0 16px;
+    display: flex; align-items: center; gap: 12px;
+    background: #14171f; border-bottom: 1px solid #232730;
+    z-index: 20; position: relative;
+  }
+  .topbar .back { background: transparent; border: 0; color: #cbd1d9; font-size: 18px; cursor: pointer; padding: 6px 8px; border-radius: 6px; }
+  .topbar .back:hover { background: #1e222b; }
+  .topbar .title { font-weight: 600; font-size: 15px; }
+  .topbar .meta { color: #9aa0a6; font-size: 12px; margin-left: 4px; }
+  .topbar .spacer { flex: 1; }
+  .topbar .rec { display: inline-flex; align-items: center; gap: 8px; background: #1e222b; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+  .topbar .rec .dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .topbar .btn { background: #1e222b; border: 1px solid #2a2f3a; color: #cbd1d9; padding: 7px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .topbar .btn.primary { background: #3b82f6; border-color: #3b82f6; color: white; }
+
+  /* Layout below topbar */
+  .body { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; display: flex; }
+
+  /* Floor switcher (left rail) */
+  .floors {
+    width: 200px; background: #14171f; border-right: 1px solid #232730;
+    padding: 12px; overflow-y: auto;
+  }
+  .floors h3 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; color: #9aa0a6; letter-spacing: 0.5px; }
+  .floor-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px; border-radius: 8px; cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .floor-item:hover { background: #1e222b; }
+  .floor-item.active { background: #1e2a44; }
+  .floor-thumb { width: 32px; height: 40px; background: #f5f1e8; border-radius: 3px; flex-shrink: 0; }
+  .floor-name { font-size: 13px; }
+  .floor-count { font-size: 11px; color: #9aa0a6; }
+
+  /* Canvas area */
+  .canvas-wrap { flex: 1; position: relative; overflow: hidden; background: #0a0c10; }
+
+  /* Toolbar */
+  .toolbar {
+    position: absolute; top: 16px; left: 16px;
+    background: rgba(20,23,30,0.95); backdrop-filter: blur(8px);
+    border: 1px solid #2a2f3a; border-radius: 12px;
+    padding: 6px; display: flex; flex-direction: column; gap: 4px;
+    z-index: 10;
+  }
+  .toolbar button {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: transparent; color: #cbd1d9; border: 0; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .toolbar button.active { background: #3b82f6; color: white; }
+  .toolbar button:hover:not(.active) { background: #232a36; }
+  .toolbar .sep { height: 1px; background: #2a2f3a; margin: 4px 4px; }
+  .tool-tip {
+    position: absolute; left: 48px; top: 50%; transform: translateY(-50%);
+    background: #1e222b; color: #e8eaed; padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity 0.15s;
+    border: 1px solid #2a2f3a;
+  }
+  .toolbar button:hover .tool-tip { opacity: 1; }
+
+  /* Zoom controls (bottom right) */
+  .zoom {
+    position: absolute; bottom: 16px; right: 16px;
+    background: rgba(20,23,30,0.95); backdrop-filter: blur(8px);
+    border: 1px solid #2a2f3a; border-radius: 10px;
+    display: flex; align-items: center; padding: 4px;
+    z-index: 10;
+  }
+  .zoom button { background: transparent; border: 0; color: #cbd1d9; width: 32px; height: 32px; cursor: pointer; border-radius: 6px; font-size: 16px; }
+  .zoom button:hover { background: #232a36; }
+  .zoom span { padding: 0 10px; font-size: 13px; color: #cbd1d9; }
+
+  /* Mode hint banner (when node tool active) */
+  .mode-banner {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    background: #3b82f6; color: white; padding: 8px 16px; border-radius: 999px;
+    font-size: 13px; z-index: 11;
+    display: none;
+  }
+  .mode-banner.show { display: block; }
+
+  /* Scrollable canvas */
+  .canvas {
+    position: absolute; inset: 0;
+    overflow: auto;
+    background:
+      linear-gradient(#1a1d24 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, #1a1d24 1px, transparent 1px) 0 0 / 40px 40px,
+      #11141a;
+  }
+  .pages { padding: 40px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .page {
+    position: relative;
+    width: 1100px; height: 1400px;
+    background: #f5f1e8; color: #333;
+    border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .page.placing { cursor: crosshair; }
+  .page-label { position: absolute; top: 12px; left: 12px; font-size: 11px; color: #9aa0a6; background: rgba(20,23,30,0.85); padding: 3px 8px; border-radius: 4px; }
+  .room { position: absolute; border: 2px solid #2c2c2c; background: #fbfaf5; }
+  .room-label { position: absolute; font-size: 12px; color: #555; }
+
+  /* Nodes */
+  .node {
+    position: absolute; width: 22px; height: 22px; border-radius: 50%;
+    background: white; border: 3px solid #3b82f6;
+    transform: translate(-50%, -50%); cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    z-index: 3;
+  }
+  .node:hover { transform: translate(-50%, -50%) scale(1.15); }
+  .node.active { background: #3b82f6; }
+  .node-label {
+    position: absolute; transform: translate(-50%, 14px);
+    font-size: 11px; color: #1a1a1a; background: rgba(255,255,255,0.85);
+    padding: 1px 6px; border-radius: 3px; white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Popup */
+  .popup {
+    position: absolute; width: 280px;
+    background: white; color: #1a1a1a;
+    border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    z-index: 20; overflow: hidden;
+  }
+  .popup-head { padding: 10px 12px; background: #f3f4f6; display: flex; gap: 6px; align-items: center; cursor: move; border-bottom: 1px solid #e5e7eb; }
+  .popup-head input { flex: 1; border: 0; background: transparent; font-size: 14px; font-weight: 600; outline: none; min-width: 0; }
+  .popup-head .icon-btn { background: transparent; border: 0; cursor: pointer; color: #6b7280; font-size: 14px; padding: 4px 6px; border-radius: 4px; }
+  .popup-head .icon-btn:hover { background: #e5e7eb; color: #1a1a1a; }
+  .popup-section { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; }
+  .popup-section:last-child { border-bottom: 0; }
+  .popup-section h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; }
+  .media-row { display: flex; gap: 6px; }
+  .media-thumb { width: 56px; height: 56px; background: #e5e7eb; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #9ca3af; }
+  .audio-bar { display: flex; align-items: center; gap: 8px; }
+  .audio-bar .play { width: 28px; height: 28px; border-radius: 50%; background: #3b82f6; color: white; border: 0; cursor: pointer; }
+  .audio-bar .scrub { flex: 1; height: 4px; background: #e5e7eb; border-radius: 2px; position: relative; }
+  .audio-bar .scrub::after { content: ''; position: absolute; left: 30%; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; }
+  .notes { font-size: 13px; color: #374151; line-height: 1.4; }
+
+  /* Sidebar */
+  .sidebar {
+    position: absolute; top: 0; right: 0; width: 380px; height: 100%;
+    background: white; color: #1a1a1a;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.3);
+    z-index: 25; overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-head { padding: 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center; position: sticky; top: 0; background: white; }
+  .sidebar-head input { flex: 1; border: 0; background: transparent; font-size: 18px; font-weight: 600; outline: none; }
+  .sidebar-head .icon-btn { background: transparent; border: 0; cursor: pointer; color: #6b7280; font-size: 16px; padding: 4px 6px; border-radius: 4px; }
+  .sidebar-head .icon-btn:hover { background: #e5e7eb; color: #1a1a1a; }
+  .sidebar-section { padding: 16px; border-bottom: 1px solid #f3f4f6; }
+  .sidebar-section h4 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; }
+  .sidebar .media-thumb { width: 80px; height: 80px; }
+  .sidebar .notes { font-size: 14px; }
+
+  /* Notes drawer (global) */
+  .notes-drawer {
+    position: absolute; top: 0; right: 0; width: 360px; height: 100%;
+    background: white; color: #1a1a1a;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.3);
+    z-index: 24; overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
+  .notes-drawer.open { transform: translateX(0); }
+  .notes-drawer-head { padding: 16px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px; }
+  .notes-drawer-head h3 { margin: 0; flex: 1; font-size: 16px; }
+  .notes-drawer textarea { width: 100%; min-height: 200px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; font-family: inherit; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back">←</button>
+  <div>
+    <div class="title">123 Main St — Initial Walkthrough</div>
+    <div class="meta">PDF · 3 floors · 5 nodes · saved 2 min ago</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="rec"><span class="dot"></span> Recording 12:34</div>
+  <button class="btn">Share</button>
+  <button class="btn primary">Done</button>
+</div>
+
+<div class="body">
+
+  <div class="floors">
+    <h3>Floors</h3>
+    <div class="floor-item active" data-page="1">
+      <div class="floor-thumb"></div>
+      <div>
+        <div class="floor-name">Floor 1</div>
+        <div class="floor-count">3 nodes</div>
+      </div>
+    </div>
+    <div class="floor-item" data-page="2">
+      <div class="floor-thumb"></div>
+      <div>
+        <div class="floor-name">Floor 2</div>
+        <div class="floor-count">2 nodes</div>
+      </div>
+    </div>
+    <div class="floor-item" data-page="3">
+      <div class="floor-thumb"></div>
+      <div>
+        <div class="floor-name">Roof / Site</div>
+        <div class="floor-count">0 nodes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+
+    <div class="toolbar" id="toolbar">
+      <button class="active" data-tool="select"><span>↖</span><span class="tool-tip">Select / pan</span></button>
+      <div class="sep"></div>
+      <button data-tool="node"><span>●</span><span class="tool-tip">Place node</span></button>
+      <button data-tool="notes"><span>✎</span><span class="tool-tip">Notes</span></button>
+      <button data-tool="pen"><span>✒</span><span class="tool-tip">Pen</span></button>
+      <button data-tool="highlight"><span>▰</span><span class="tool-tip">Highlighter</span></button>
+      <div class="sep"></div>
+      <button data-tool="photo"><span>◉</span><span class="tool-tip">Photo</span></button>
+      <button data-tool="video"><span>▶</span><span class="tool-tip">Video</span></button>
+    </div>
+
+    <div class="mode-banner" id="modeBanner">Click anywhere on the floor plan to place a node</div>
+
+    <div class="canvas" id="canvas">
+      <div class="pages" id="pages">
+
+        <div class="page" data-page="1" id="page-1">
+          <div class="page-label">Floor 1</div>
+          <div class="room" style="left: 60px; top: 60px; width: 360px; height: 260px;"></div>
+          <div class="room-label" style="left: 200px; top: 180px;">Lobby</div>
+          <div class="room" style="left: 420px; top: 60px; width: 280px; height: 180px;"></div>
+          <div class="room-label" style="left: 520px; top: 140px;">Conference</div>
+          <div class="room" style="left: 700px; top: 60px; width: 340px; height: 260px;"></div>
+          <div class="room-label" style="left: 830px; top: 180px;">Open Office</div>
+          <div class="room" style="left: 60px; top: 320px; width: 480px; height: 320px;"></div>
+          <div class="room-label" style="left: 270px; top: 470px;">Warehouse</div>
+          <div class="room" style="left: 540px; top: 320px; width: 500px; height: 160px;"></div>
+          <div class="room-label" style="left: 760px; top: 390px;">Hallway</div>
+          <div class="room" style="left: 540px; top: 480px; width: 250px; height: 160px;"></div>
+          <div class="room-label" style="left: 640px; top: 550px;">Server Rm</div>
+          <div class="room" style="left: 790px; top: 480px; width: 250px; height: 160px;"></div>
+          <div class="room-label" style="left: 890px; top: 550px;">Storage</div>
+
+          <div class="node" data-id="1" style="left: 240px; top: 190px;"></div>
+          <div class="node-label" style="left: 240px; top: 190px;">Camera 1</div>
+          <div class="node" data-id="2" style="left: 540px; top: 150px;"></div>
+          <div class="node-label" style="left: 540px; top: 150px;">Door entry</div>
+          <div class="node" data-id="3" style="left: 870px; top: 190px;"></div>
+          <div class="node-label" style="left: 870px; top: 190px;">WAP-3</div>
+        </div>
+
+        <div class="page" data-page="2" id="page-2">
+          <div class="page-label">Floor 2</div>
+          <div class="room" style="left: 60px; top: 60px; width: 480px; height: 320px;"></div>
+          <div class="room-label" style="left: 270px; top: 210px;">Suite A</div>
+          <div class="room" style="left: 540px; top: 60px; width: 500px; height: 320px;"></div>
+          <div class="room-label" style="left: 760px; top: 210px;">Suite B</div>
+          <div class="room" style="left: 60px; top: 380px; width: 980px; height: 200px;"></div>
+          <div class="room-label" style="left: 530px; top: 470px;">Common area</div>
+
+          <div class="node" data-id="4" style="left: 300px; top: 220px;"></div>
+          <div class="node-label" style="left: 300px; top: 220px;">Outlet bank</div>
+          <div class="node" data-id="5" style="left: 800px; top: 220px;"></div>
+          <div class="node-label" style="left: 800px; top: 220px;">Server rack</div>
+        </div>
+
+        <div class="page" data-page="3" id="page-3">
+          <div class="page-label">Roof / Site overhead</div>
+          <div class="room" style="left: 60px; top: 60px; width: 980px; height: 580px; background:#dfe5d8;"></div>
+          <div class="room-label" style="left: 480px; top: 350px;">(overhead aerial)</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="zoom">
+      <button id="zoomOut">−</button>
+      <span id="zoomLabel">100%</span>
+      <button id="zoomIn">+</button>
+      <button id="zoomFit" title="Fit width">⤢</button>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <input id="sbTitle" />
+        <button class="icon-btn" id="sbCollapse" title="Collapse to popup">⇲</button>
+        <button class="icon-btn" id="sbClose" title="Close">×</button>
+      </div>
+      <div class="sidebar-section">
+        <h4>Media</h4>
+        <div class="media-row">
+          <div class="media-thumb">📷</div>
+          <div class="media-thumb">📷</div>
+          <div class="media-thumb">🎥</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h4>Audio segment</h4>
+        <div class="audio-bar">
+          <button class="play">▶</button>
+          <div class="scrub"></div>
+          <span style="font-size:12px;color:#6b7280;">00:42 / 02:15</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h4>Notes</h4>
+        <div class="notes" id="sbNotes"></div>
+      </div>
+    </aside>
+
+    <!-- Notes drawer (global) -->
+    <aside class="notes-drawer" id="notesDrawer">
+      <div class="notes-drawer-head">
+        <h3>Walkthrough notes</h3>
+        <button class="icon-btn" id="notesClose" style="background:transparent;border:0;font-size:18px;cursor:pointer;color:#6b7280;">×</button>
+      </div>
+      <div style="padding: 16px;">
+        <textarea placeholder="Type or scribble notes for the whole walkthrough..."></textarea>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  const NODES = {
+    "1": { title: "Camera 1", notes: "Mounted on northeast corner. Cable run goes through ceiling tile to IDF closet." },
+    "2": { title: "Door entry", notes: "Card reader to be replaced. Confirmed mullion-mount." },
+    "3": { title: "WAP-3", notes: "Above ceiling, ceiling tile #14. Power from panel B." },
+    "4": { title: "Outlet bank", notes: "Six 20A outlets, one needs GFCI per code." },
+    "5": { title: "Server rack", notes: "42U rack, half populated. UPS replaced last year." }
+  };
+
+  let activeTool = "select";
+  let zoom = 1;
+  let nextNodeId = 6;
+  let lastOpenedNode = null;
+
+  const toolbar = document.getElementById("toolbar");
+  const modeBanner = document.getElementById("modeBanner");
+  const canvas = document.getElementById("canvas");
+  const pages = document.getElementById("pages");
+  const sidebar = document.getElementById("sidebar");
+  const sbTitle = document.getElementById("sbTitle");
+  const sbNotes = document.getElementById("sbNotes");
+  const sbClose = document.getElementById("sbClose");
+  const sbCollapse = document.getElementById("sbCollapse");
+  const notesDrawer = document.getElementById("notesDrawer");
+  const notesClose = document.getElementById("notesClose");
+
+  // Toolbar selection
+  toolbar.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTool = btn.dataset.tool;
+      toolbar.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      modeBanner.classList.toggle("show", activeTool === "node");
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("placing", activeTool === "node"));
+      if (activeTool === "notes") openNotesDrawer();
+    });
+  });
+
+  // Click on a page (for node placement)
+  document.querySelectorAll(".page").forEach(page => {
+    page.addEventListener("click", e => {
+      if (activeTool !== "node") return;
+      if (e.target.classList.contains("node")) return;
+      const rect = page.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / zoom;
+      const y = (e.clientY - rect.top) / zoom;
+      const id = String(nextNodeId++);
+      NODES[id] = { title: "Node " + id, notes: "(empty — add details)" };
+      const node = document.createElement("div");
+      node.className = "node";
+      node.dataset.id = id;
+      node.style.left = x + "px";
+      node.style.top = y + "px";
+      page.appendChild(node);
+      const label = document.createElement("div");
+      label.className = "node-label";
+      label.style.left = x + "px";
+      label.style.top = y + "px";
+      label.textContent = NODES[id].title;
+      page.appendChild(label);
+      attachNode(node);
+      // immediately open popup so user can edit
+      openPopup(node);
+    });
+  });
+
+  function closeAllPopups() {
+    document.querySelectorAll(".popup").forEach(p => p.remove());
+    document.querySelectorAll(".node.active").forEach(n => n.classList.remove("active"));
+  }
+
+  function attachNode(node) {
+    let downX = 0, downY = 0, dragged = false, dragging = false;
+    let origLeft = 0, origTop = 0;
+    let label = null;
+
+    node.addEventListener("mousedown", e => {
+      if (activeTool === "node") return;
+      e.stopPropagation();
+      downX = e.clientX; downY = e.clientY;
+      origLeft = parseFloat(node.style.left);
+      origTop = parseFloat(node.style.top);
+      dragged = false;
+      dragging = true;
+      // find matching label (next sibling .node-label with same coords)
+      label = node.nextElementSibling && node.nextElementSibling.classList.contains("node-label") ? node.nextElementSibling : null;
+      e.preventDefault();
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      const dx = (e.clientX - downX) / zoom;
+      const dy = (e.clientY - downY) / zoom;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragged = true;
+      const nl = origLeft + dx;
+      const nt = origTop + dy;
+      node.style.left = nl + "px";
+      node.style.top = nt + "px";
+      if (label) { label.style.left = nl + "px"; label.style.top = nt + "px"; }
+      // also move any open popup attached to this node
+      const popup = document.querySelector(`.popup[data-id="${node.dataset.id}"]`);
+      if (popup) {
+        popup.style.left = (nl + 16) + "px";
+        popup.style.top = nt + "px";
+      }
+    });
+
+    window.addEventListener("mouseup", e => {
+      if (!dragging) return;
+      dragging = false;
+      if (!dragged) {
+        if (activeTool === "node") return;
+        const isMulti = e.shiftKey;
+        const alreadyOpen = document.querySelector(`.popup[data-id="${node.dataset.id}"]`);
+        if (alreadyOpen) {
+          alreadyOpen.remove();
+          node.classList.remove("active");
+          return;
+        }
+        if (!isMulti) closeAllPopups();
+        openPopup(node);
+      }
+    });
+  }
+  document.querySelectorAll(".node").forEach(attachNode);
+
+  // Click on empty canvas closes all popups
+  document.getElementById("canvas").addEventListener("mousedown", e => {
+    if (e.target.closest(".popup") || e.target.closest(".node") || e.target.closest(".toolbar") || e.target.closest(".sidebar") || e.target.closest(".notes-drawer")) return;
+    if (activeTool === "node") return;
+    closeAllPopups();
+  });
+
+  // Popup
+  function openPopup(node) {
+    const id = node.dataset.id;
+    if (document.querySelector(`.popup[data-id="${id}"]`)) return;
+    const data = NODES[id];
+    const left = parseFloat(node.style.left);
+    const top = parseFloat(node.style.top);
+    const el = document.createElement("div");
+    el.className = "popup";
+    el.dataset.id = id;
+    el.style.left = (left + 16) + "px";
+    el.style.top = top + "px";
+    el.innerHTML = `
+      <div class="popup-head">
+        <input value="${data.title}" />
+        <button class="icon-btn expand" title="Expand to sidebar">⤢</button>
+        <button class="icon-btn close" title="Close">×</button>
+      </div>
+      <div class="popup-section">
+        <h4>Media</h4>
+        <div class="media-row">
+          <div class="media-thumb">📷</div>
+          <div class="media-thumb">📷</div>
+          <div class="media-thumb">🎥</div>
+        </div>
+      </div>
+      <div class="popup-section">
+        <h4>Audio segment</h4>
+        <div class="audio-bar">
+          <button class="play">▶</button>
+          <div class="scrub"></div>
+          <span style="font-size:12px;color:#6b7280;">00:42</span>
+        </div>
+      </div>
+      <div class="popup-section">
+        <h4>Notes</h4>
+        <div class="notes">${data.notes}</div>
+      </div>
+    `;
+    node.parentElement.appendChild(el);
+    node.classList.add("active");
+    lastOpenedNode = node;
+
+    el.querySelector(".close").onclick = () => { el.remove(); node.classList.remove("active"); };
+    el.querySelector(".expand").onclick = () => {
+      el.style.transition = "opacity 0.18s ease";
+      el.style.opacity = "0";
+      setTimeout(() => { el.remove(); openSidebar(node); }, 180);
+    };
+
+    const head = el.querySelector(".popup-head");
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    head.addEventListener("mousedown", e => {
+      if (e.target.tagName === "INPUT" || e.target.classList.contains("close") || e.target.classList.contains("expand")) return;
+      dragging = true; sx = e.clientX; sy = e.clientY;
+      ox = parseFloat(el.style.left); oy = parseFloat(el.style.top);
+      e.preventDefault();
+    });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      el.style.left = (ox + e.clientX - sx) + "px";
+      el.style.top = (oy + e.clientY - sy) + "px";
+    });
+    window.addEventListener("mouseup", () => dragging = false);
+  }
+
+  function openSidebar(node) {
+    const data = NODES[node.dataset.id];
+    sbTitle.value = data.title;
+    sbNotes.textContent = data.notes;
+    sidebar.classList.add("open");
+    document.querySelectorAll(".node.active").forEach(n => n.classList.remove("active"));
+    node.classList.add("active");
+    lastOpenedNode = node;
+  }
+  sbClose.onclick = () => { sidebar.classList.remove("open"); document.querySelectorAll(".node.active").forEach(n => n.classList.remove("active")); };
+  sbCollapse.onclick = () => {
+    sidebar.classList.remove("open");
+    if (lastOpenedNode) openPopup(lastOpenedNode);
+  };
+
+  // Notes drawer
+  function openNotesDrawer() { notesDrawer.classList.add("open"); }
+  notesClose.onclick = () => notesDrawer.classList.remove("open");
+
+  // Floor switcher → scroll
+  document.querySelectorAll(".floor-item").forEach(item => {
+    item.addEventListener("click", () => {
+      document.querySelectorAll(".floor-item").forEach(f => f.classList.remove("active"));
+      item.classList.add("active");
+      const target = document.getElementById("page-" + item.dataset.page);
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Zoom
+  const zoomLabel = document.getElementById("zoomLabel");
+  function applyZoom() {
+    pages.style.transform = `scale(${zoom})`;
+    pages.style.transformOrigin = "top center";
+    zoomLabel.textContent = Math.round(zoom * 100) + "%";
+  }
+  document.getElementById("zoomIn").onclick = () => { zoom = Math.min(2, zoom + 0.1); applyZoom(); };
+  document.getElementById("zoomOut").onclick = () => { zoom = Math.max(0.4, zoom - 0.1); applyZoom(); };
+  document.getElementById("zoomFit").onclick = () => { zoom = 1; applyZoom(); };
+</script>
+
+</body>
+</html>

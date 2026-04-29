@@ -13,6 +13,7 @@ This milestone takes the existing brownfield monorepo (auth + upload-first home 
 - [ ] **Phase 1: Foundations & Spikes** - Lock the coordinate model, the typed outbox, and the two real-device spikes that gate everything downstream; visually confirm the legacy PDF preview still works before we replace it
 - [ ] **Phase 2: Web Viewer Shell + Format Support** - Replace the form-style detail page with a real full-screen viewer that natively renders multi-page PDFs and PNG/JPG/HEIC images, with auto-save and "saved Xm ago"
 - [ ] **Phase 3: Web Pin Layer, Popup, Sidebar & Notes Drawer** - Tap-to-place pins, drag, single/multi popup with shift+click, expand-to-sidebar, click-empty-closes, and a global notes drawer
+- [ ] **Phase 3.5: Notes Editor + Popup Polish (INSERTED)** - Rich-text TipTap editor (marks, lists, checklists, tables, images, drawing extension), default compact popup (mockup B stage 2), highlighter, and toolbar contextual loadouts before mobile parity locks the final shape
 - [ ] **Phase 4: Mobile Canvas & Pin Parity** - Render the active floor on mobile, tap-to-place at real coordinates, pinch/pan, and the same pin/popup behavior as web
 - [ ] **Phase 5: Audio Lifecycle, Sync Engine & File Uploads** - audio_recordings created at start (not stop), version-aware sync with conflict records, two-phase metadata-then-file uploads via tus with separate queues, and a minimal conflict UI
 - [ ] **Phase 6: Concerns Triage & Demo-Ready Gate** - Real-device background-audio QA on iOS and a non-Pixel Android, RLS rewrite + composite index + advisor in CI, and a coordinate-convention backfill so legacy `(50,50)` placeholder pins don't render in the wrong spot
@@ -82,6 +83,20 @@ Plans:
 - [x] 03-08-PLAN.md — Wave 7: Add media (multi-file picker → uploadPinMedia → carousel); Add audio modal (record now + upload mp3 + greyed link-master); audio-recorder.ts; media-carousel + audio-carousel (POP-02 fully) (DONE 2026-04-28)
 - [ ] 03-09-PLAN.md — Wave 8: Verification (21 ACs from CONTEXT.md + traceability table for 19 reqs + boundary audit + manual checkpoint) → 03-VERIFICATION.md (autonomous: false — manual visual smoke required)
 
+### Phase 3.5: Notes Editor + Popup Polish (INSERTED)
+**Goal**: Land the rich notes editor and the popup-polish work the user discovered while exercising Phase 3 — TipTap marks (bold/italic/underline/strikethrough/highlight), bullet/numbered/checklist lists, rich tables with a contextual toolbar loadout, block-level resizable images, inline video, drawing via `radans/tiptap-drawio-extension` behind a feature flag with a custom-canvas pen/highlighter/eraser fallback, and a default popup that opens as stage-2 of `popup-mockup-B.html` (compact card, no forced title, grows section-by-section). Lock the final web shape *before* mobile parity in Phase 4 so mobile mirrors a stable target.
+**Depends on**: Phase 3
+**Requirements**: TBD (carried from Phase 3 polish backlog + new NOTE/POP requirements added during planning)
+**Success Criteria** (what must be TRUE):
+  1. The user clicks a pin and sees the new compact popup (title input + 4-icon row: notes / audio / media / delete) with no forced title; empty title falls back to the auto-name (e.g. "Node 7"); sections appear only as content is added.
+  2. In notes (popup or sidebar or drawer), the user can apply bold, italic, underline, strikethrough, and a real text highlight; create bullet lists, numbered lists with style variants (1, A, a, I, i), and interactive checklists; insert and edit a table; the toolbar swaps to a Table loadout when the cursor enters a cell.
+  3. The user can paste, drop, or upload an image into notes and see it render as a block-level resizable image (no inline emoji-sized variant); inline video plays back on web.
+  4. The user opens the drawing tool and either draws via the diagrams.net embed (when the extension flag is on) or via the custom canvas pen/highlighter/eraser fallback; the highlighter is also available on the canvas as a low-opacity pen stroke.
+  5. The 17 outstanding manual UI checkpoints from `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION.md` are walked and signed off as part of this phase, and the diagnostic `console.log` seams ([pin:*], [popup:*], [diag:*], [notes:*], [tiptap:*]) are stripped at phase close.
+
+**Plans**: TBD
+**UI hint**: yes
+
 ### Phase 4: Mobile Canvas & Pin Parity
 **Goal**: Replace the placeholder mobile canvas with the real one — render the active floor (PDF page or image) using native rendering, support pinch + pan + tap-to-place at exact page coordinates using the same shared coordinate math as web, and reach pin/popup behavior parity (drag, click-to-popup, multi-popup equivalent, click-empty-closes, conditional media/audio/notes sections sized for touch).
 **Depends on**: Phase 1 (gesture-overlay spike must be green); can run in parallel with Phase 3
@@ -128,6 +143,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (we
 | 1. Foundations & Spikes | 0/TBD | Not started | - |
 | 2. Web Viewer Shell + Format Support | 0/5 | Planned | - |
 | 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 8/9 | In Progress|  |
+| 3.5. Notes Editor + Popup Polish (INSERTED) | 0/TBD | Not started | - |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | Not started | - |

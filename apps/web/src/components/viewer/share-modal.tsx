@@ -5,6 +5,8 @@ import {
   generateReadOnlyShareLinkAction,
   inviteViewerAction,
 } from "@/app/actions";
+import { isClickOutsideDialog } from "./share-modal-behavior";
+import { SHARE_MODAL_CLASS } from "./share-modal-styles";
 
 type Props = {
   walkthroughId: string;
@@ -42,6 +44,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       try {
         await navigator.clipboard.writeText(result.url);
         setLinkStatus({ kind: "copied", url: result.url });
+        onClose();
       } catch (e) {
         setLinkStatus({
           kind: "error",
@@ -56,12 +59,16 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       ref={dialogRef}
       data-testid="share-modal"
       onClose={onClose}
+      onCancel={(e) => e.preventDefault()}
       onClick={(e) => {
-        // Click on backdrop = close (e.target === e.currentTarget when clicking
-        // the dialog itself, NOT its content).
-        if (e.target === e.currentTarget) onClose();
+        if (
+          e.target === e.currentTarget &&
+          isClickOutsideDialog(e.currentTarget.getBoundingClientRect(), e)
+        ) {
+          onClose();
+        }
       }}
-      className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6 text-[var(--text-primary)] backdrop:bg-[rgba(15,17,21,0.85)] backdrop:backdrop-blur-md w-[480px] max-w-[90vw]"
+      className={SHARE_MODAL_CLASS}
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[15px] font-semibold">Share walkthrough</h2>

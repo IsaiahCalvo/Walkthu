@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { isClickOutsideDialog } from "./share-modal-behavior";
+import { SHARE_MODAL_CLASS } from "./share-modal-styles";
+import { VIEWER_TOOLS } from "./viewer-toolbar";
+import { FIT_OPTIONS } from "./zoom-controls";
+import {
+  VIEWER_TOOL_HOTKEYS,
+  getViewerToolHotkey,
+  isSpacePanHotkey,
+} from "./viewer-hotkeys";
+
+describe("viewer toolbar icon contract", () => {
+  it("uses the approved tool order and icons", () => {
+    expect(VIEWER_TOOLS.map((tool) => [tool.id, tool.label, tool.icon])).toEqual([
+      ["select", "Select", "select-option-1"],
+      ["pan", "Pan", "pan-option-2"],
+      ["place-node", "Node", "record-node"],
+      ["notes", "Notes", "notes-option-1"],
+      ["pen", "Pen", "survey-pen"],
+      ["highlighter", "Highlighter", "survey-highlighter"],
+      ["eraser", "Eraser", "survey-eraser-ccw"],
+      ["photo", "Photo", "photo-option-1"],
+      ["video", "Recording", "recording-option-2"],
+    ]);
+  });
+
+  it("uses one fit dropdown with fit page as the default option", () => {
+    expect(FIT_OPTIONS).toEqual([
+      { id: "fit-page", label: "Fit Page" },
+      { id: "fit-width", label: "Fit Width" },
+      { id: "fit-height", label: "Fit Height" },
+    ]);
+  });
+
+  it("uses the requested viewer tool hotkeys", () => {
+    expect(VIEWER_TOOL_HOTKEYS).toEqual({
+      v: "select",
+      n: "place-node",
+      p: "pen",
+      h: "highlighter",
+      e: "eraser",
+    });
+    expect(getViewerToolHotkey("V")).toBe("select");
+    expect(getViewerToolHotkey("n")).toBe("place-node");
+    expect(isSpacePanHotkey(" ", "Space")).toBe(true);
+  });
+
+  it("centers the share modal over the blurred viewer", () => {
+    expect(SHARE_MODAL_CLASS).toContain("fixed");
+    expect(SHARE_MODAL_CLASS).toContain("left-1/2");
+    expect(SHARE_MODAL_CLASS).toContain("top-1/2");
+    expect(SHARE_MODAL_CLASS).toContain("-translate-x-1/2");
+    expect(SHARE_MODAL_CLASS).toContain("-translate-y-1/2");
+  });
+
+  it("only treats clicks outside the share modal box as backdrop clicks", () => {
+    const bounds = { left: 100, right: 500, top: 100, bottom: 400 };
+
+    expect(isClickOutsideDialog(bounds, { clientX: 120, clientY: 120 })).toBe(false);
+    expect(isClickOutsideDialog(bounds, { clientX: 300, clientY: 250 })).toBe(false);
+    expect(isClickOutsideDialog(bounds, { clientX: 90, clientY: 250 })).toBe(true);
+    expect(isClickOutsideDialog(bounds, { clientX: 300, clientY: 410 })).toBe(true);
+  });
+});

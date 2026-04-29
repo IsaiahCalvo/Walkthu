@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "timestamp": "2026-04-28T20:33:05.000Z",
+  "timestamp": "2026-04-29T00:00:00.000Z",
   "phase": "03",
   "phase_name": "web-pin-layer-popup-sidebar-notes-drawer",
   "phase_dir": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer",
@@ -26,22 +26,16 @@
     {"id": 15, "name": "Pin focus-outline suppression on space-hold", "status": "done", "progress": "PIN_CIRCLE_CLASS gains outline-none focus:outline-none focus-visible:outline-none select-none. Hypothesis: holding spacebar on a focused role=button div was triggering the browser's :active focus outline on top of the blue halo — user read this as 'ring turns white'. tabIndex=-1 retained for accessibility. NOT YET USER-CONFIRMED."}
   ],
   "remaining_tasks": [
-    {"id": 16, "name": "User test: confirm pin focus-outline fix actually resolves the 'blue ring turns white when holding spacebar' bug. If still broken, the next hypothesis is to look for a setState chain that fires on activeTool change (e.g. unintended PIN_DESELECTED). Check the latest log dump for [pin:render] entries with isSelected/isPopupOpen flips correlated with TOOL_CHANGED.", "status": "not_started"},
-    {"id": 17, "name": "Resume the formally-paused Notes Editor + Popup Polish phase work — the 6 open questions in the original HANDOFF (now superseded by this one) are still unanswered. Required scope: underline, task-list, lists with 5 numbered styles + bullets, interactive checklists, rich tables, inline video, drawing (pen + highlighter + color + width), images (paste/drop/upload), contextual toolbar (default/table/draw loadouts), popup-minimal-when-empty.", "status": "not_started"},
+    {"id": 16, "name": "User test: confirm pin focus-outline fix actually resolves the 'blue ring turns white when holding spacebar' bug.", "status": "done", "progress": "User confirmed fixed 2026-04-29."},
+    {"id": 17, "name": "Scope Phase 03.5 — Notes Editor + Popup Polish. All 6 open questions ANSWERED (see .claudehelper/HANDOFF.md): no Layout tab (alignment merges into formatting), drawing via radans/tiptap-drawio-extension behind feature flag with custom-canvas fallback, default popup = stage-2 of mockup B (no forced title, grows section-by-section), images are block-level resizable, highlighter = TipTap mark for text + low-opacity pen for canvas, phase number = 03.5. Run /gsd-add-phase or /gsd-insert-phase 03.5, then /gsd-discuss-phase 03.5, then /gsd-plan-phase 03.5.", "status": "not_started"},
     {"id": 18, "name": "Continue the 17 remaining manual UI checkpoints in 03-VERIFICATION.md once the user is satisfied with this session's bug fixes.", "status": "not_started"},
     {"id": 19, "name": "Strip diagnostic console.log statements before phase close: [pin:*], [popup:*], [diag:*], [notes:*], [tiptap:*], [popup:portal-root], [popup:scale]. The user explicitly requested logs be added when asking them to test, so they can be retained while live verification is ongoing — remove only at phase-close.", "status": "not_started"},
     {"id": 20, "name": "Write 03-RECONCILIATION.md per project GSD discipline rules (~/.claude/CLAUDE.md).", "status": "not_started"},
     {"id": 21, "name": "Run gsd-verifier agent and gsd-code-review skill.", "status": "not_started"},
     {"id": 22, "name": "Mark Phase 3 complete via phase.complete and update ROADMAP/STATE.", "status": "not_started"}
   ],
-  "blockers": [
-    {"description": "Pin focus-outline fix (task 15) has not been user-verified. Hypothesis is well-reasoned but the actual root cause might be different — could be a CSS cascade conflict, a state change that deselects the pin on activeTool change, or a hover/active state interaction.", "type": "human_action", "workaround": "User confirms in next session whether holding spacebar still changes pin appearance. If still broken: capture a Ctrl+Shift+L log dump while holding spacebar over a selected pin and inspect [pin:render] for isSelected/isPopupOpen transitions correlated with TOOL_CHANGED."}
-  ],
-  "human_actions_pending": [
-    {"action": "Verify in browser: select a pin, hold spacebar, watch the halo. Confirm the halo stays blue (or report what it actually does).", "context": "Last visual bug from this session. Fix shipped but unconfirmed.", "blocking": false},
-    {"action": "Decide whether the new Notes Editor + Popup Polish phase should be 03.5 or 04. Original ROADMAP has 04 = Mobile, so 03.5 keeps existing numbering.", "context": "User explicitly asked for proper plan rather than ad-hoc patches for this large feature.", "blocking": false},
-    {"action": "Confirm the 6 open questions from the original HANDOFF (layout=hr? willing to use TipTap Pro for drawing? compact-empty-popup option a/b? inline vs block images? highlight mark? phase numbering?).", "context": "Required before any code is written for the notes editor phase.", "blocking": false}
-  ],
+  "blockers": [],
+  "human_actions_pending": [],
   "decisions": [
     {"decision": "Multi-popup feature removed; popup is single-instance and anchored at placement='top'", "rationale": "User explicitly chose simpler UX: one popup at a time, anchored above the pin. usePopupDrag + popup-behavior deleted as dead code.", "phase": "03"},
     {"decision": "Popup portals into [data-popup-portal] (outer flex container) instead of body or canvas viewport", "rationale": "User wanted popup to behave like zoom-controls — pass UNDER chrome via overflow-hidden + z-index layering, not get pushed/stuck by flip+shift middleware. The outer flex container is below the TabStrip and contains FloorRail + canvas wrapper, which is exactly the right scope.", "phase": "03"},
@@ -73,6 +67,6 @@
     "apps/web/src/components/viewer/pin-layer/popup-drag.ts (DELETED)",
     "apps/web/src/components/viewer/pin-layer/popup-behavior.ts (DELETED)"
   ],
-  "next_action": "Read .planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/.continue-here.md. Ask the user whether the pin focus-outline fix resolved the 'ring turns white on spacebar hold' bug. If yes, proceed to gsd-add-phase for the Notes Editor + Popup Polish phase (after surfacing the 6 open questions). If no, capture a fresh Ctrl+Shift+L dump and search [pin:render] for isSelected/isPopupOpen flips correlated with the TOOL_CHANGED reducer event.",
+  "next_action": "Read .claudehelper/HANDOFF.md for the full Phase 03.5 scoping decisions. Then run /gsd-add-phase (or /gsd-insert-phase 03.5) followed by /gsd-discuss-phase 03.5 and /gsd-plan-phase 03.5. Pin focus-outline confirmed fixed; all 6 open questions answered; default popup spec = stage 2 of .claudehelper/popup-mockup-B.html.",
   "context_notes": "Long session of UI bug fixes on Phase 3 viewer. User is hands-on and tests via dev-logger Ctrl+Shift+L dumps; new feedback memory `feedback_debug_when_asking_test.md` captures their explicit ask: every time we ask the user to test something in the browser, we add scoped console.log seams FIRST so the dump can root-cause if it's still broken. We added [pin:render], [popup:scale], [popup:portal-root] this session. The full popup behavior story is now: popup portals into outer flex container (passes under chrome via z-index + clip), uses virtual reference via refs.setPositionReference (stable distance under zoom + hover), animationFrame:true autoUpdate (tracks pin transform changes), no flip/shift (popup stays anchored above pin). Pin sizing: sqrt scaling on zoom-in, full proportional on zoom-out. Drag dx/dy divided by zoom. Pins clamp to canvas bounds. Native browser zoom blocked app-wide. Maximum update depth bug from middleware re-init was fixed via memoization."
 }

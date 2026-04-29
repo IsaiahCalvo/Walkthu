@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Popup mockup A — full popup with placeholder buttons (current behavior)</title>
+<style>
+  :root {
+    --bg-page: #1a1d22;
+    --surface-card: #25282e;
+    --surface-section: #2c2f36;
+    --surface-hover: #353941;
+    --divider: #3a3e46;
+    --divider-quiet: #303339;
+    --text: #e6e7ea;
+    --text-muted: #9aa0a8;
+    --accent: #60a5fa;
+    --pin: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-page);
+    color: var(--text);
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  h1 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+  .scene {
+    position: relative;
+    width: 360px;
+    height: 480px;
+    background: #fafafa;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+  .scene::before {
+    content: "floor plan";
+    position: absolute;
+    inset: 0;
+    color: #c0c4ca;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .pin {
+    position: absolute;
+    top: 70%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--pin);
+    box-shadow: 0 0 0 2px white, 0 4px 8px rgba(0,0,0,.3);
+  }
+  .popup {
+    position: absolute;
+    bottom: calc(30% + 18px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    background: var(--surface-card);
+    color: var(--text);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  }
+  .popup-tail {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 8px;
+    background: var(--surface-card);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface-section);
+    border-bottom: 1px solid var(--divider);
+  }
+  .head input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .head input::placeholder { color: var(--text-muted); }
+  .head .iconbtn {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .head .iconbtn:hover { background: var(--surface-hover); color: var(--text); }
+  .body { display: flex; flex-direction: column; }
+  .row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--divider-quiet);
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .row:hover { background: var(--surface-hover); color: var(--text); }
+  .row:last-child { border-bottom: none; }
+  .row .glyph {
+    width: 18px; height: 18px;
+    display: grid; place-items: center;
+    color: inherit;
+  }
+  .row .label { flex: 1; font-size: 13px; }
+  .row.placeholder .label { font-style: italic; }
+  .caption {
+    max-width: 360px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .caption strong { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1>Option A — Full popup, buttons act as placeholders</h1>
+  <div class="scene">
+    <div class="popup">
+      <div class="head">
+        <input placeholder="Untitled pin" />
+        <div class="iconbtn" title="Expand">⤢</div>
+        <div class="iconbtn" title="Delete">✕</div>
+      </div>
+      <div class="body">
+        <div class="row placeholder">
+          <span class="glyph">📝</span><span class="label">Add notes…</span>
+        </div>
+        <div class="row placeholder">
+          <span class="glyph">🎙️</span><span class="label">Add audio…</span>
+        </div>
+        <div class="row placeholder">
+          <span class="glyph">🖼️</span><span class="label">Add media…</span>
+        </div>
+      </div>
+      <div class="popup-tail"></div>
+    </div>
+    <div class="pin"></div>
+  </div>
+  <div class="caption">
+    <strong>Always full size.</strong> The action rows themselves stand in for empty placeholders —
+    "Add notes…", "Add audio…", "Add media…". Click any to populate that section.
+    Roughly what we have today.
+  </div>
+</div>
+</body>
+</html>
