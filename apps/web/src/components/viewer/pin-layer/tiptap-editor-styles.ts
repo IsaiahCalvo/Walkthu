@@ -72,4 +72,10 @@ export const TIPTAP_IMAGE_WIDTH_INPUT_CLASS =
 // Listed here as a marker comment so future style consolidation reviewers find
 // the editor-styles file complete: the visual-surface rules for these
 // extensions are intentionally global, not Tailwind class strings.
+//
+// Phase 03.5 Plan 05 (D-10) — same pattern: the responsive iframe wrapper for
+// `@tiptap/extension-youtube` (selector `.ProseMirror [data-youtube-video]`)
+// lives in globals.css next to the `[data-type="block-image"]` rules. No
+// Tailwind class fragment lives here — TipTap renders the wrapper element
+// directly and the CSS targets it via attribute selector.
 

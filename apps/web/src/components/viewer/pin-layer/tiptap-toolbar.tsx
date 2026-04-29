@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type Dispatch } from "react";
+import { useEffect, useRef, useState, type Dispatch } from "react";
 import type { Editor } from "@tiptap/react";
+import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type { BulletListStyle, OrderedListStyle } from "./tiptap-list-styles";
 import {
@@ -462,6 +463,57 @@ export function TipTapToolbar({
   // here (not in the parent) so the click → input pair stays inside the
   // toolbar's render tree and unmounts cleanly when the loadout swaps.
   const imageFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Plan 03.5-05 (D-10) — video URL prompt popover. Click toolbar video button
+  // toggles `videoPopoverOpen`; popover holds a single <input type="url"> +
+  // Insert/Cancel buttons. Validation uses `isValidYoutubeUrl` exported by
+  // @tiptap/extension-youtube — same regex the extension's pasteHandler uses,
+  // so a user pasting any URL the extension would accept is also accepted here.
+  // On Insert, calls `editor.chain().focus().setYoutubeVideo({ src }).run()`.
+  // On invalid input, shows an inline error string in the popover (no toast yet
+  // per plan). The popover is rendered absolutely positioned beneath its
+  // trigger button — kept simple per Phase 03.5 "Discretion" allowances.
+  const [videoPopoverOpen, setVideoPopoverOpen] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const videoUrlInputRef = useRef<HTMLInputElement>(null);
+
+  // Auto-focus the URL input when the popover opens. Without this the user
+  // would have to click into the input after clicking the toolbar button.
+  useEffect(() => {
+    if (videoPopoverOpen) {
+      videoUrlInputRef.current?.focus();
+    }
+  }, [videoPopoverOpen]);
+
+  function handleVideoInsert() {
+    const url = videoUrl.trim();
+    if (!isValidYoutubeUrl(url)) {
+      setVideoError("Please paste a valid YouTube URL.");
+      if (typeof window !== "undefined") {
+        console.log("[tiptap:video-insert]", { url, ok: false });
+      }
+      return;
+    }
+    const ok = editor.chain().focus().setYoutubeVideo({ src: url }).run();
+    if (typeof window !== "undefined") {
+      console.log("[tiptap:video-insert]", { url, ok });
+    }
+    if (!ok) {
+      setVideoError("Could not insert video. Try a different URL.");
+      return;
+    }
+    setVideoPopoverOpen(false);
+    setVideoUrl("");
+    setVideoError(null);
+  }
+
+  function handleVideoCancel() {
+    setVideoPopoverOpen(false);
+    setVideoUrl("");
+    setVideoError(null);
+  }
+
   // ── Auto-swap effect (RESEARCH §D, Pattern 3) ────────────────────────────
   // When the cursor enters a tableCell/tableHeader, dispatch TOOLBAR_LOADOUT_SET
   // with bySelection=true. When the cursor leaves a cell while in the auto-swapped
@@ -642,16 +694,86 @@ export function TipTapToolbar({
           />
         </>
       )}
-      <button
-        type="button"
-        data-tiptap-slot="video"
-        aria-label="Insert video"
-        title="Insert video (Plan 05)"
-        className={TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
-        disabled
-      >
-        ▶
-      </button>
+      {/* Plan 03.5-05 (D-10) — inline video via URL embed. The button is
+          enabled in all three surfaces (popup / sidebar / drawer) because
+          URL-only insert needs no nodeId; Phase 5 owns file-upload video.
+          The popover is rendered as a sibling absolute-positioned panel to
+          keep the toolbar row's flex layout intact. */}
+      <span className="relative inline-flex">
+        <button
+          type="button"
+          data-tiptap-slot="video"
+          aria-label="Insert video"
+          title="Insert video (YouTube URL)"
+          aria-expanded={videoPopoverOpen}
+          aria-haspopup="dialog"
+          onClick={() => {
+            if (typeof window !== "undefined") {
+              console.log("[tiptap:video-button]", { open: !videoPopoverOpen });
+            }
+            setVideoError(null);
+            setVideoPopoverOpen((prev) => !prev);
+          }}
+          className={`${TIPTAP_TOOLBAR_BTN_CLASS} ${
+            videoPopoverOpen ? TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS : ""
+          }`}
+        >
+          ▶
+        </button>
+        {videoPopoverOpen && (
+          <div
+            role="dialog"
+            aria-label="Insert YouTube video"
+            data-testid="tiptap-video-popover"
+            className="absolute left-0 top-full z-50 mt-1 flex w-64 flex-col gap-1 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface-section)] p-2 shadow-lg"
+          >
+            <input
+              ref={videoUrlInputRef}
+              type="url"
+              placeholder="Paste YouTube URL"
+              value={videoUrl}
+              onChange={(e) => {
+                setVideoUrl(e.target.value);
+                if (videoError) setVideoError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleVideoInsert();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  handleVideoCancel();
+                }
+              }}
+              className="h-7 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface)] px-2 text-[12px] text-[var(--text-on-surface)] outline-none focus:border-[var(--accent)]"
+            />
+            {videoError && (
+              <span
+                role="alert"
+                className="text-[11px] text-[var(--accent-danger,#dc2626)]"
+              >
+                {videoError}
+              </span>
+            )}
+            <div className="flex justify-end gap-1">
+              <button
+                type="button"
+                onClick={handleVideoCancel}
+                className="h-6 rounded px-2 text-[11px] text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleVideoInsert}
+                className="h-6 rounded bg-[var(--accent)] px-2 text-[11px] font-semibold text-white hover:opacity-90"
+              >
+                Insert
+              </button>
+            </div>
+          </div>
+        )}
+      </span>
       <button
         type="button"
         data-tiptap-slot="draw"
