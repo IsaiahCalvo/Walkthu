@@ -117,14 +117,12 @@ export function PopupHeader({
         />
         <button
           type="button"
-          aria-label="Expand notes drawer"
-          title="Expand notes drawer"
+          aria-label="Expand to sidebar"
+          title="Expand to sidebar"
           onClick={() => {
-            // The dedicated per-pin sidebar was removed in 2855e27. Stopgap:
-            // ⤢ closes the popup and opens the right-side notes drawer (the
-            // walkthrough-wide notes surface). Per-pin sidebar is a follow-up.
+            console.log("[popup:expand-to-sidebar]", { nodeId });
             dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
-            dispatch({ type: "DRAWER_TOGGLED", force: true });
+            dispatch({ type: "SIDEBAR_OPENED", pinId: nodeId });
           }}
           className={POPUP_HEAD_BTN_CLASS}
         >
