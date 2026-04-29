@@ -20,6 +20,7 @@ import {
 import { PopupHeader } from "./popup-header";
 import { TipTapEditor } from "./tiptap-editor";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
+import { createImageUploadHandler } from "./tiptap-image-upload";
 import { isNotesEmpty } from "./smart-delete-behavior";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
 import { upsertNodeNotesAction } from "@/app/actions";
@@ -258,6 +259,16 @@ export function Popup({
   // Hidden file input ref for Add media (D-26).
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Phase 03.5-04 (D-14): editor-flavor image upload handler. Built once per
+  // mount per nodeId — captures nodeId in the closure for pin-media uploads;
+  // the editor instance is provided by TipTapEditor on each invocation
+  // (toolbar click or FileHandler paste/drop), avoiding the lifecycle race
+  // around useEditor({ immediatelyRender: false }).
+  const imageUploadHandler = useMemo(
+    () => createImageUploadHandler({ nodeId: node.id }),
+    [node.id],
+  );
+
   // Cleanup debounce timer on unmount.
   useEffect(() => () => {
     if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
@@ -393,6 +404,7 @@ export function Popup({
                   toolbarLoadout={toolbarLoadout}
                   toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                   dispatch={dispatch}
+                  imageUploadHandler={imageUploadHandler}
                 />
               </div>
             </section>

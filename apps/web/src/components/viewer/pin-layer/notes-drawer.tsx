@@ -160,6 +160,17 @@ export function NotesDrawer({
 
       {open && (
         <div className={DRAWER_BODY_CLASS}>
+          {/* D-14 / Phase 03.5-04: walkthrough-scoped drawer has no nodeId
+              (RESEARCH §B Risk #2 / A1). Image insert is deferred — we
+              omit imageUploadHandler entirely, which causes:
+                - tiptap-editor.tsx to skip FileHandler registration so
+                  paste/drop of images falls through (with allowBase64:false
+                  in ResizableImage.configure, the editor drops them silently).
+                - tiptap-toolbar.tsx to HIDE the image button (conditional
+                  render, not just disabled — see PLAN-CHECK note 4).
+              If walkthrough-scoped images are wanted later, that's a
+              follow-up: extend pin-media.ts for walkthrough scope (rejected
+              base64-inline path doesn't apply — DoS risk per Pitfall 3). */}
           <TipTapEditor
             content={content}
             placeholder="Notes for the whole walkthrough - type anything you want to remember."

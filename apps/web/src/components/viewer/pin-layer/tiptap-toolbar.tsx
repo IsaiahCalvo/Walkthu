@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type Dispatch } from "react";
+import { useEffect, useRef, type Dispatch } from "react";
 import type { Editor } from "@tiptap/react";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type { BulletListStyle, OrderedListStyle } from "./tiptap-list-styles";
@@ -441,6 +441,13 @@ export type TipTapToolbarProps = {
   // reducer compile cleanly. When omitted, the toolbar runs in legacy mode
   // (default loadout, no auto-swap). Plan 04+ may add new callers.
   dispatch?: Dispatch<PinLayerAction>;
+  // Phase 03.5-04 (D-14): when provided, the toolbar renders the image
+  // button and triggers a hidden file input on click; on selection, calls
+  // imageUploadHandler with the chosen files. When omitted (notes-drawer
+  // — walkthrough-scoped, no nodeId), the image button is HIDDEN entirely
+  // (conditional render, not just disabled — see PLAN-CHECK note 4 + plan
+  // Task 3 step 3 / drawer "comment 4" + RESEARCH Risk #2).
+  imageUploadHandler?: import("./tiptap-image-upload").ImageUploadHandler;
 };
 
 export function TipTapToolbar({
@@ -449,7 +456,12 @@ export function TipTapToolbar({
   loadout,
   loadoutLockedByUser,
   dispatch,
+  imageUploadHandler,
 }: TipTapToolbarProps) {
+  // Hidden <input type="file"> the image button triggers via .click(). Lives
+  // here (not in the parent) so the click → input pair stays inside the
+  // toolbar's render tree and unmounts cleanly when the loadout swaps.
+  const imageFileInputRef = useRef<HTMLInputElement>(null);
   // ── Auto-swap effect (RESEARCH §D, Pattern 3) ────────────────────────────
   // When the cursor enters a tableCell/tableHeader, dispatch TOOLBAR_LOADOUT_SET
   // with bySelection=true. When the cursor leaves a cell while in the auto-swapped
@@ -593,19 +605,43 @@ export function TipTapToolbar({
           conditionally hides it inside the notes-drawer (see PLAN-CHECK note 4).
           Plan 05 wires video. Plan 07 wires Draw — clicking Draw will dispatch
           TOOLBAR_LOADOUT_SET to "draw" as a user-locked loadout.
-          For now: Image + Video are visually disabled placeholders; Draw
-          dispatches the loadout swap so the Plan 03 manual smoke can verify
-          the user-lock + Done flow without Plan 07 yet shipping the canvas. */}
-      <button
-        type="button"
-        data-tiptap-slot="image"
-        aria-label="Insert image"
-        title="Insert image (Plan 04)"
-        className={TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
-        disabled
-      >
-        🖼
-      </button>
+          For now: Video is a visually disabled placeholder; Image is wired by
+          Plan 04 (hidden when imageUploadHandler is undefined — drawer);
+          Draw dispatches the loadout swap so the Plan 03 manual smoke can
+          verify the user-lock + Done flow without Plan 07 yet shipping the
+          canvas. */}
+      {imageUploadHandler && (
+        <>
+          <button
+            type="button"
+            data-tiptap-slot="image"
+            aria-label="Insert image"
+            title="Insert image"
+            onClick={() => imageFileInputRef.current?.click()}
+            className={TIPTAP_TOOLBAR_BTN_CLASS}
+          >
+            🖼
+          </button>
+          <input
+            ref={imageFileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              // Reset value so the same file(s) can be picked again next time.
+              e.target.value = "";
+              if (files.length === 0) return;
+              if (typeof window !== "undefined") {
+                console.log("[toolbar:image]", { count: files.length });
+              }
+              void imageUploadHandler(editor, files);
+            }}
+            className="hidden"
+            aria-hidden
+          />
+        </>
+      )}
       <button
         type="button"
         data-tiptap-slot="video"

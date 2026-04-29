@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { TipTapEditor } from "./tiptap-editor";
+import { createImageUploadHandler } from "./tiptap-image-upload";
 import { POPUP_BTN_GHOST_CLASS } from "./popup-styles";
 import {
   SIDEBAR_OUTER_CLASS,
@@ -87,6 +88,17 @@ export function PinSidebar({
 
   // Hidden file input ref for Add media (D-26).
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Phase 03.5-04 (D-14): editor-flavor image upload handler. Same factory as
+  // popup.tsx; closes over the current node's id (no-op when node is null).
+  const handlerNodeId = node?.id ?? null;
+  const imageUploadHandler = useMemo(
+    () =>
+      handlerNodeId
+        ? createImageUploadHandler({ nodeId: handlerNodeId })
+        : undefined,
+    [handlerNodeId],
+  );
 
   function handleTitleBlur() {
     if (!node || !titleKey) return;
@@ -257,6 +269,7 @@ export function PinSidebar({
                   toolbarLoadout={toolbarLoadout}
                   toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                   dispatch={dispatch}
+                  imageUploadHandler={imageUploadHandler}
                 />
               </div>
             </section>

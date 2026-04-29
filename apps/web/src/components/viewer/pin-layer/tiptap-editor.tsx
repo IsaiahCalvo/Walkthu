@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type Dispatch } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -9,9 +9,11 @@ import Highlight from "@tiptap/extension-highlight";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import { TableKit } from "@tiptap/extension-table";
+import FileHandler from "@tiptap/extension-file-handler";
 import { TipTapToolbar } from "./tiptap-toolbar";
 import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
 import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
+import { ResizableImage } from "./tiptap-image-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
@@ -39,6 +41,24 @@ export type TipTapEditorProps = {
   toolbarLoadoutLockedByUser?: boolean;
   /** pinReducer dispatch — toolbar dispatches TOOLBAR_LOADOUT_SET / DONE through it. */
   dispatch?: Dispatch<PinLayerAction>;
+  // Phase 03.5-04 (D-14) — image upload handler. When provided (popup +
+  // sidebar paths, both have a nodeId for pin-media.ts), the editor
+  // registers FileHandler for paste/drop and the toolbar exposes the image
+  // button. When omitted (notes-drawer — walkthrough-scoped, no nodeId
+  // per RESEARCH Risk #2), FileHandler is NOT registered and the toolbar
+  // image button is HIDDEN (conditional render, not just disabled).
+  /**
+   * Optional handler that uploads files via pin-media.ts and inserts the
+   * resulting image into the editor. The handler is responsible for the
+   * full optimistic-blob → upload → swap-src flow. When undefined, the
+   * editor permits no image insert (FileHandler unregistered, image
+   * toolbar button hidden).
+   *
+   * The editor instance is supplied by TipTapEditor on invocation — this
+   * avoids the lifecycle race where useEditor() returns null on the first
+   * render. See tiptap-image-upload.ts for the canonical handler factory.
+   */
+  imageUploadHandler?: import("./tiptap-image-upload").ImageUploadHandler;
 };
 
 /**
@@ -60,6 +80,7 @@ export function TipTapEditor({
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
   dispatch,
+  imageUploadHandler,
 }: TipTapEditorProps): React.ReactElement | null {
   const minHeightClass =
     density === "compact" ? TIPTAP_EDITOR_COMPACT_MIN_H : TIPTAP_EDITOR_FULL_MIN_H;
@@ -103,8 +124,50 @@ export function TipTapEditor({
       TableKit.configure({ table: { resizable: true }, tableCell: false, tableHeader: false }),
       CustomTableCell,
       CustomTableHeader,
+      // D-14 / D-15 — block-level images. Native ResizableNodeView corner
+      // handles via `resize: { enabled: true }`; allowBase64:false guards
+      // against Pitfall 3 (50–500 KB base64 blobs in DB on paste). The
+      // React NodeView in tiptap-image-node.tsx provides the numeric
+      // width % input + drag-derive-widthPct effect (single source of
+      // truth — see NodeView source).
+      ResizableImage.configure({
+        inline: false,
+        allowBase64: false,
+        resize: {
+          enabled: true,
+          directions: ["top-left", "top-right", "bottom-left", "bottom-right"],
+          minWidth: 60,
+          minHeight: 60,
+          alwaysPreserveAspectRatio: true,
+        },
+      }),
+      // D-14 — paste/drop file ingest. Only register when a handler is
+      // provided (popup + sidebar paths, where pin-media.ts has a nodeId).
+      // When omitted (notes-drawer — walkthrough-scoped per RESEARCH Risk
+      // #2), FileHandler is NOT registered, so paste/drop of images falls
+      // through to the default ProseMirror behavior (which, with
+      // allowBase64:false, drops them silently).
+      ...(imageUploadHandler
+        ? [
+            FileHandler.configure({
+              allowedMimeTypes: [
+                "image/png",
+                "image/jpeg",
+                "image/webp",
+                "image/heic",
+                "image/gif",
+              ],
+              onPaste: (fhEditor, files) => {
+                void imageUploadHandler(fhEditor as unknown as Editor, files);
+              },
+              onDrop: (fhEditor, files, pos) => {
+                void imageUploadHandler(fhEditor as unknown as Editor, files, pos);
+              },
+            }),
+          ]
+        : []),
     ],
-    [placeholder],
+    [placeholder, imageUploadHandler],
   );
 
   // Diagnostic seam: log the full extension list per editor instantiation
@@ -209,6 +272,10 @@ export function TipTapEditor({
         loadout={toolbarLoadout ?? "default"}
         loadoutLockedByUser={toolbarLoadoutLockedByUser ?? false}
         dispatch={dispatch}
+        // 03.5-04 D-14: when a handler is provided, the toolbar renders the
+        // image button + opens the file picker on click. When omitted (drawer),
+        // the slot is HIDDEN (per RESEARCH Risk #2 / PLAN-CHECK note 4).
+        imageUploadHandler={imageUploadHandler}
       />
       <EditorContent
         editor={editor}
