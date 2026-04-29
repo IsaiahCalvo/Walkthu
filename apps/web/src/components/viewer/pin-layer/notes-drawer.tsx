@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { upsertWalkthroughNotesAction } from "@/app/actions";
 import type { NoteRecord } from "@/lib/walkthroughs";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
-import type { PinLayerAction } from "./pin-state";
+import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { TipTapEditor } from "./tiptap-editor";
 import {
   DRAWER_BODY_CLASS,
@@ -51,6 +51,9 @@ export type NotesDrawerProps = {
    */
   recentText?: string | null;
   dispatch: Dispatch<PinLayerAction>;
+  // Phase 03.5-03 (D-11): toolbar loadout state, threaded into the drawer's editor.
+  toolbarLoadout?: ToolbarLoadout;
+  toolbarLoadoutLockedByUser?: boolean;
 };
 
 export function NotesDrawer({
@@ -59,6 +62,8 @@ export function NotesDrawer({
   notes,
   recentText,
   dispatch,
+  toolbarLoadout,
+  toolbarLoadoutLockedByUser,
 }: NotesDrawerProps) {
   const drawerKey = draftKey.drawer(walkthroughId);
 
@@ -160,6 +165,9 @@ export function NotesDrawer({
             placeholder="Notes for the whole walkthrough - type anything you want to remember."
             density="full"
             onChange={handleChange}
+            toolbarLoadout={toolbarLoadout}
+            toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+            dispatch={dispatch}
           />
         </div>
       )}

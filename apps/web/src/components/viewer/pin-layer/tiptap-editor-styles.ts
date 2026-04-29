@@ -1,13 +1,37 @@
 // TipTap toolbar + editor class fragments — light surface.
 
+// Phase 03.5-03 (D-11): the toolbar row is the same shell across all three
+// loadouts; loadout-specific layout differences (e.g. spacer that pushes Done
+// to the right edge in non-default loadouts) are achieved by per-button class
+// fragments below + the row's flex layout.
 export const TIPTAP_TOOLBAR_CLASS =
   "flex items-center gap-1 h-8 px-1 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+
+// Phase 03.5-03 (D-11): per-loadout modifier classes. They primarily exist so
+// the manual smoke can target the right toolbar via `[data-loadout="..."]` and
+// so future visual differentiation (background tint, etc.) has a clean hook.
+export const TIPTAP_TOOLBAR_LOADOUT_DEFAULT_CLASS = "";
+export const TIPTAP_TOOLBAR_LOADOUT_TABLE_CLASS = "";
+export const TIPTAP_TOOLBAR_LOADOUT_DRAW_CLASS = "";
 
 export const TIPTAP_TOOLBAR_BTN_CLASS =
   "flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-[var(--text-on-surface-muted)] transition-colors hover:bg-[var(--surface-hover-strong)]";
 
 export const TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS =
   "bg-[var(--accent)] text-white hover:bg-[var(--accent)]";
+
+// Phase 03.5-03 (D-11): placeholder slot button for the image / video / draw
+// entries that get fully wired in Plans 04 / 05 / 07. Visually slightly muted
+// so the user can distinguish "feature lit up" vs "feature stubbed" during the
+// 03.5 manual smoke.
+export const TIPTAP_TOOLBAR_BTN_SLOT_CLASS =
+  "flex h-6 w-6 items-center justify-center rounded text-[11px] text-[var(--text-on-surface-quiet)] opacity-60";
+
+// Phase 03.5-03 (D-11): the Done button that returns Table/Draw loadouts to
+// Default. Discretion: text "Done" — cleaner than an icon in a small toolbar.
+// `ml-auto` pushes it to the right edge of the row.
+export const TIPTAP_TOOLBAR_DONE_BTN_CLASS =
+  "ml-auto flex h-6 items-center px-2 rounded text-[11px] font-semibold text-[var(--text-on-surface)] bg-[var(--surface-hover)] hover:bg-[var(--surface-hover-strong)]";
 
 export const TIPTAP_EDITOR_PROSE_CLASS =
   "prose-sm max-w-none focus:outline-none px-3 py-2 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";

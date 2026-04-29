@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type Dispatch } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
@@ -11,6 +11,8 @@ import TaskItem from "@tiptap/extension-task-item";
 import { TableKit } from "@tiptap/extension-table";
 import { TipTapToolbar } from "./tiptap-toolbar";
 import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
+import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
+import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
   TIPTAP_EDITOR_COMPACT_MIN_H,
@@ -28,6 +30,15 @@ export type TipTapEditorProps = {
   /** Receives the updated TipTap JSON string; debounce upstream before saving. */
   onChange: (json: string) => void;
   onFocus?: () => void;
+  // Phase 03.5-03 (D-11) — toolbar loadout state. Optional so existing call sites
+  // that don't yet pass the reducer surface (Plan 04+ may add new callers) keep
+  // working: when omitted the toolbar falls back to "default" + no-op dispatch.
+  /** Active toolbar loadout from pinReducer.toolbarLoadout. */
+  toolbarLoadout?: ToolbarLoadout;
+  /** Whether the loadout was user-locked (clicked Draw); auto-swap respects this. */
+  toolbarLoadoutLockedByUser?: boolean;
+  /** pinReducer dispatch — toolbar dispatches TOOLBAR_LOADOUT_SET / DONE through it. */
+  dispatch?: Dispatch<PinLayerAction>;
 };
 
 /**
@@ -46,6 +57,9 @@ export function TipTapEditor({
   density,
   onChange,
   onFocus,
+  toolbarLoadout,
+  toolbarLoadoutLockedByUser,
+  dispatch,
 }: TipTapEditorProps): React.ReactElement | null {
   const minHeightClass =
     density === "compact" ? TIPTAP_EDITOR_COMPACT_MIN_H : TIPTAP_EDITOR_FULL_MIN_H;
@@ -81,9 +95,14 @@ export function TipTapEditor({
       // D-08 — interactive checklists. Nested-on by default per CONTEXT discretion.
       TaskList,
       TaskItem.configure({ nested: true }),
-      // D-09 — TableKit bundles Table + TableRow + TableCell + TableHeader. `resizable`
+      // D-09 — TableKit bundles Table + TableRow + TableCell + TableHeader.
+      // We disable the bundled cell/header so we can register `CustomTableCell`
+      // / `CustomTableHeader` below — those add the `verticalAlign` attribute
+      // (D-05; D-11 Table-loadout vertical-align buttons rely on it). `resizable`
       // exposes column-resize drag handles (CSS in tiptap-editor-styles.ts).
-      TableKit.configure({ table: { resizable: true } }),
+      TableKit.configure({ table: { resizable: true }, tableCell: false, tableHeader: false }),
+      CustomTableCell,
+      CustomTableHeader,
     ],
     [placeholder],
   );
@@ -180,7 +199,17 @@ export function TipTapEditor({
       className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${layoutClass}`.trim()}
       onClick={handleWrapperClick}
     >
-      <TipTapToolbar editor={editor} density={density} />
+      <TipTapToolbar
+        editor={editor}
+        density={density}
+        // 03.5-03 D-11: thread the loadout reducer surface through. Each call site
+        // (popup / pin-sidebar / notes-drawer) passes the reducer's snapshot + dispatch.
+        // Defaults keep the toolbar functional without the loadout features for any
+        // future call site that omits them.
+        loadout={toolbarLoadout ?? "default"}
+        loadoutLockedByUser={toolbarLoadoutLockedByUser ?? false}
+        dispatch={dispatch}
+      />
       <EditorContent
         editor={editor}
         className={density === "full" ? "min-h-full flex-1" : undefined}

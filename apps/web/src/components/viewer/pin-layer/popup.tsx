@@ -26,7 +26,7 @@ import { upsertNodeNotesAction } from "@/app/actions";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
-import type { PinLayerAction } from "./pin-state";
+import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 
 const NOTES_DEBOUNCE_MS = 750;
@@ -58,6 +58,10 @@ export type PopupProps = {
    * huge and far away).
    */
   zoom?: number;
+  // Phase 03.5-03 (D-11): toolbar loadout state from pinReducer; passed through
+  // to TipTapEditor → TipTapToolbar so the auto-swap effect can dispatch.
+  toolbarLoadout?: ToolbarLoadout;
+  toolbarLoadoutLockedByUser?: boolean;
 };
 
 export function Popup({
@@ -71,6 +75,8 @@ export function Popup({
   nodeMedia,
   nodeAudio,
   zoom = 1,
+  toolbarLoadout,
+  toolbarLoadoutLockedByUser,
 }: PopupProps) {
   const arrowRef = useRef<SVGSVGElement>(null);
 
@@ -384,6 +390,9 @@ export function Popup({
                   placeholder="Type notes for this pin…"
                   density="compact"
                   onChange={handleNotesChange}
+                  toolbarLoadout={toolbarLoadout}
+                  toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+                  dispatch={dispatch}
                 />
               </div>
             </section>

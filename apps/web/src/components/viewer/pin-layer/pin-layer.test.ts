@@ -356,53 +356,70 @@ describe("carousel-styles (Plan 08)", () => {
 });
 
 // ============================================================================
-// Plan 07 NEW TESTS (Tests 50-53): TipTap toolbar button definitions
+// TipTap toolbar — default-loadout button shape
+// Originally Plan 07 (Phase 03) tests; updated by Phase 03.5-03 (D-04/D-05/D-06/
+// D-07/D-08/D-09/D-11) when the toolbar was rewritten as loadout-aware.
+// The arrays exported from tiptap-toolbar.tsx now describe ONLY the default
+// loadout (Table and Draw loadouts have their own button rows in the component
+// — covered by manual smoke per PLAN-CHECK note 2).
 // ============================================================================
 
 import { TIPTAP_COMPACT_BUTTONS, TIPTAP_FULL_BUTTONS } from "./tiptap-toolbar";
 
-describe("TipTap toolbar — compact buttons (Test 50)", () => {
-  it("TIPTAP_COMPACT_BUTTONS has exactly 3 buttons", () => {
-    expect(TIPTAP_COMPACT_BUTTONS.length).toBe(3);
+describe("TipTap toolbar — compact default-loadout buttons", () => {
+  it("TIPTAP_COMPACT_BUTTONS has exactly 5 buttons (D-04 reduced + insert-table)", () => {
+    expect(TIPTAP_COMPACT_BUTTONS.length).toBe(5);
   });
 
-  it("TIPTAP_COMPACT_BUTTONS ids are bold, italic, bullet-list", () => {
-    expect(TIPTAP_COMPACT_BUTTONS.map((b) => b.id)).toEqual(["bold", "italic", "bullet-list"]);
-  });
-
-  it("TIPTAP_COMPACT_BUTTONS aria-labels match UI-SPEC verbatim (Test 50c)", () => {
-    expect(TIPTAP_COMPACT_BUTTONS[0].ariaLabel).toBe("Toggle bold");
-    expect(TIPTAP_COMPACT_BUTTONS[1].ariaLabel).toBe("Toggle italic");
-    expect(TIPTAP_COMPACT_BUTTONS[2].ariaLabel).toBe("Toggle bullet list");
-  });
-});
-
-describe("TipTap toolbar — full buttons (Test 51)", () => {
-  it("TIPTAP_FULL_BUTTONS has exactly 9 buttons", () => {
-    expect(TIPTAP_FULL_BUTTONS.length).toBe(9);
-  });
-
-  it("TIPTAP_FULL_BUTTONS ids match UI-SPEC order", () => {
-    expect(TIPTAP_FULL_BUTTONS.map((b) => b.id)).toEqual([
+  it("TIPTAP_COMPACT_BUTTONS ids are bold, italic, underline, bullet-list, insert-table", () => {
+    expect(TIPTAP_COMPACT_BUTTONS.map((b) => b.id)).toEqual([
       "bold",
       "italic",
+      "underline",
       "bullet-list",
-      "ordered-list",
-      "align-left",
-      "align-center",
-      "align-right",
-      "undo",
-      "redo",
+      "insert-table",
     ]);
   });
 
-  it("TIPTAP_FULL_BUTTONS align aria-labels match UI-SPEC verbatim (Test 51c)", () => {
+  it("TIPTAP_COMPACT_BUTTONS aria-labels are correct", () => {
+    const byId = Object.fromEntries(TIPTAP_COMPACT_BUTTONS.map((b) => [b.id, b]));
+    expect(byId["bold"].ariaLabel).toBe("Toggle bold");
+    expect(byId["italic"].ariaLabel).toBe("Toggle italic");
+    expect(byId["underline"].ariaLabel).toBe("Toggle underline");
+    expect(byId["bullet-list"].ariaLabel).toBe("Toggle bullet list");
+    expect(byId["insert-table"].ariaLabel).toBe("Insert 3x3 table");
+  });
+});
+
+describe("TipTap toolbar — full default-loadout buttons", () => {
+  it("TIPTAP_FULL_BUTTONS has 13 buttons (marks + alignment + lists + checklist + insert-table)", () => {
+    expect(TIPTAP_FULL_BUTTONS.length).toBe(13);
+  });
+
+  it("TIPTAP_FULL_BUTTONS ids match D-04/D-05/D-06/D-07/D-08/D-09 order", () => {
+    expect(TIPTAP_FULL_BUTTONS.map((b) => b.id)).toEqual([
+      "bold",
+      "italic",
+      "underline",
+      "strike",
+      "highlight",
+      "align-left",
+      "align-center",
+      "align-right",
+      "align-justify",
+      "bullet-list",
+      "ordered-list",
+      "task-list",
+      "insert-table",
+    ]);
+  });
+
+  it("TIPTAP_FULL_BUTTONS align aria-labels are correct", () => {
     const byId = Object.fromEntries(TIPTAP_FULL_BUTTONS.map((b) => [b.id, b]));
     expect(byId["align-left"].ariaLabel).toBe("Align text left");
     expect(byId["align-center"].ariaLabel).toBe("Align text center");
     expect(byId["align-right"].ariaLabel).toBe("Align text right");
-    expect(byId["undo"].ariaLabel).toBe("Undo");
-    expect(byId["redo"].ariaLabel).toBe("Redo");
+    expect(byId["align-justify"].ariaLabel).toBe("Align text justify");
   });
 });
 

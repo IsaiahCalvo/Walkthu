@@ -20,7 +20,7 @@ import { uploadPinMedia } from "@/lib/pin-media";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
-import type { PinLayerAction } from "./pin-state";
+import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 
 const NOTES_DEBOUNCE_MS = 750;
@@ -36,6 +36,10 @@ export type PinSidebarProps = {
   /** Per-pin audio assets — renders AUDIO carousel when non-empty (D-29). */
   nodeAudio: MediaRecord[];
   dispatch: Dispatch<PinLayerAction>;
+  // Phase 03.5-03 (D-11): toolbar loadout state from pinReducer; piped to TipTapEditor
+  // → TipTapToolbar so the auto-swap effect (cursor-in-cell) and Done dispatch work.
+  toolbarLoadout?: ToolbarLoadout;
+  toolbarLoadoutLockedByUser?: boolean;
 };
 
 export function PinSidebar({
@@ -46,6 +50,8 @@ export function PinSidebar({
   nodeMedia,
   nodeAudio,
   dispatch,
+  toolbarLoadout,
+  toolbarLoadoutLockedByUser,
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
@@ -248,6 +254,9 @@ export function PinSidebar({
                   placeholder="Type notes for this pin…"
                   density="full"
                   onChange={handleNotesChange}
+                  toolbarLoadout={toolbarLoadout}
+                  toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+                  dispatch={dispatch}
                 />
               </div>
             </section>

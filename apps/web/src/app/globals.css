@@ -108,6 +108,17 @@ body {
 .ProseMirror th.selectedCell {
   background-color: rgba(99, 102, 241, 0.12);
 }
+/* Phase 03.5-03 (D-05) — vertical-align toggle from the Table loadout toolbar.
+   The `data-vertical-align` attribute is set by CustomTableCell / CustomTableHeader
+   in `components/viewer/pin-layer/tiptap-table-styles.ts`. Inline `style="vertical-align: …"`
+   from renderHTML is the safety belt; these rules drive the visual default and
+   respect Tailwind's CSS layering. */
+.ProseMirror td[data-vertical-align="top"],
+.ProseMirror th[data-vertical-align="top"] { vertical-align: top; }
+.ProseMirror td[data-vertical-align="middle"],
+.ProseMirror th[data-vertical-align="middle"] { vertical-align: middle; }
+.ProseMirror td[data-vertical-align="bottom"],
+.ProseMirror th[data-vertical-align="bottom"] { vertical-align: bottom; }
 /* Column-resize handle (per @tiptap/extension-table docs). */
 .ProseMirror .column-resize-handle {
   position: absolute;

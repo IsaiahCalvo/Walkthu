@@ -304,6 +304,8 @@ export function PinLayer({
             nodeMedia={nodeMedia[pinId] ?? []}
             nodeAudio={nodeAudio[pinId] ?? []}
             zoom={zoom}
+            toolbarLoadout={state.toolbarLoadout}
+            toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
           />
         );
       })}
@@ -353,6 +355,8 @@ export function PinLayer({
         nodeMedia={state.sidebarPinId ? (nodeMedia[state.sidebarPinId] ?? []) : []}
         nodeAudio={state.sidebarPinId ? (nodeAudio[state.sidebarPinId] ?? []) : []}
         dispatch={dispatch}
+        toolbarLoadout={state.toolbarLoadout}
+        toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
       />
 
       {/* Plan 07 / D-35 mutex: walkthrough-wide notes drawer (360px) — mutually exclusive with PinSidebar. */}
@@ -362,6 +366,8 @@ export function PinLayer({
         notes={walkthroughNotes}
         recentText={state.recentWalkthroughNoteText}
         dispatch={dispatch}
+        toolbarLoadout={state.toolbarLoadout}
+        toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
       />
 
       {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}
