@@ -5,8 +5,37 @@
 // app header (static, paints first), viewer toolbar (z-20), zoom controls
 // (z-20), right-rail cover (z-30), notes drawer (z-50), floor rail. User
 // requirement: popup must never visually cover any of those peripherals.
+//
+// Phase 03.5-06: width is now stage-driven (see POPUP_CARD_STAGE_CLASS below).
+// transition-[width] smooths the stage-1 → stage-2 200→280 jump so Floating
+// UI's animationFrame autoUpdate re-anchors during the 150ms slide rather
+// than snapping (Pitfall 7 mitigation). Border-radius stays inline-fragment
+// so stage 1 (rounded-full pill) can override the default 12px corners.
 export const POPUP_CARD_CLASS =
-  "z-10 w-[280px] rounded-[12px] bg-[var(--surface-card)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] text-[var(--text-on-surface)] overflow-hidden";
+  "z-10 bg-[var(--surface-card)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-150";
+
+// Phase 03.5-06 (Pitfall 7): per-stage width + corner-radius. Stage 2 and 3
+// share the 280px width to keep the typing-flow stable — only the empty
+// initial pill is narrower (200px). Stage 1 uses rounded-full to match the
+// mockup-B "compact pill" silhouette.
+export const POPUP_CARD_STAGE_CLASS: Record<
+  "compact-pill" | "compact-mid" | "full",
+  string
+> = {
+  "compact-pill": "w-[200px] rounded-full",
+  "compact-mid": "w-[280px] rounded-[12px]",
+  "full": "w-[280px] rounded-[12px]",
+};
+
+// Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
+// stage 1 can render as a single rounded-full pill with title input + a
+// lone "+" button. Avoids expanding PopupHeader's API surface (PLAN-CHECK
+// note 5: + button sets local notesEditing=true, NOT a reducer action).
+export const POPUP_PILL_HEAD_CLASS =
+  "flex items-center gap-2 px-3 py-2 select-none";
+
+export const POPUP_PILL_PLUS_BTN_CLASS =
+  "flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
 export const POPUP_HEAD_CLASS =
   "flex items-center gap-2 px-3 py-3 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";

@@ -10,20 +10,25 @@ import {
 } from "@floating-ui/react";
 import {
   POPUP_CARD_CLASS,
+  POPUP_CARD_STAGE_CLASS,
   POPUP_BODY_CLASS,
   POPUP_BTN_GHOST_CLASS,
   POPUP_SECTION_CLASS,
   POPUP_SECTION_EYEBROW_CLASS,
   POPUP_TAIL_FILL,
   POPUP_TAIL_STROKE,
+  POPUP_PILL_HEAD_CLASS,
+  POPUP_PILL_PLUS_BTN_CLASS,
+  POPUP_TITLE_INPUT_CLASS,
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
+import { PopupIconRow } from "./popup-icon-row";
 import { TipTapEditor } from "./tiptap-editor";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { isNotesEmpty } from "./smart-delete-behavior";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
-import { upsertNodeNotesAction } from "@/app/actions";
+import { upsertNodeNotesAction, updateNodeAction } from "@/app/actions";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
@@ -62,6 +67,111 @@ export function computeStage({
   if (hasAnyContent) return "full";
   if (titleEmpty) return "compact-pill";
   return "compact-mid";
+}
+
+// Phase 03.5-06 (PLAN-CHECK note 5): inline minimal header for stage 1
+// (compact-pill). Bypasses <PopupHeader> so the rounded-full pill silhouette
+// stays tight (no ⤢/✕ buttons). The "+" button sets local notesEditing=true
+// in the parent — NOT a reducer action — which forces stage → "full" on the
+// next render. Title input mirrors PopupHeader's draft-persistence + blur-
+// save semantics (D-02: empty title reverts to initialTitle / auto-name).
+type PopupPillHeadProps = {
+  walkthroughId: string;
+  nodeId: string;
+  initialTitle: string;
+  freshFocus: boolean;
+  onPlusClick: () => void;
+};
+
+function PopupPillHead({
+  walkthroughId,
+  nodeId,
+  initialTitle,
+  freshFocus,
+  onPlusClick,
+}: PopupPillHeadProps) {
+  const titleKey = draftKey.node(walkthroughId, nodeId, "title");
+  const [lastSeenInitial, setLastSeenInitial] = useState(initialTitle);
+  const [name, setName] = useState(() => readDraft(titleKey) ?? initialTitle);
+  const [pending, startTransition] = useTransition();
+
+  if (initialTitle !== lastSeenInitial) {
+    setLastSeenInitial(initialTitle);
+    setName(initialTitle);
+  }
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const v = e.target.value;
+    setName(v);
+    writeDraft(titleKey, v);
+  }
+
+  // D-02: empty title falls back to initialTitle (the auto-name from
+  // create_node_with_auto_name). Same shape as PopupHeader.handleBlur.
+  function handleBlur() {
+    const trimmed = name.trim();
+    if (trimmed === initialTitle.trim()) {
+      clearDraft(titleKey);
+      return;
+    }
+    if (trimmed.length === 0) {
+      setName(initialTitle);
+      clearDraft(titleKey);
+      return;
+    }
+    startTransition(async () => {
+      const result = await updateNodeAction({ nodeId, title: trimmed });
+      if (result.ok) {
+        clearDraft(titleKey);
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.node.updated", {
+            detail: { walkthroughId, nodeId, fields: { title: trimmed } },
+          }),
+        );
+      } else {
+        setName(initialTitle);
+      }
+    });
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      (e.currentTarget as HTMLInputElement).blur();
+    } else if (e.key === "Escape") {
+      setName(initialTitle);
+      clearDraft(titleKey);
+      (e.currentTarget as HTMLInputElement).blur();
+    }
+  }
+
+  return (
+    <div className={POPUP_PILL_HEAD_CLASS}>
+      <input
+        data-testid="popup-title"
+        value={name}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        placeholder="Untitled node"
+        autoFocus={freshFocus}
+        onFocus={(e) => {
+          if (freshFocus) e.currentTarget.select();
+        }}
+        disabled={pending}
+        aria-label="Pin title"
+        className={POPUP_TITLE_INPUT_CLASS}
+      />
+      <button
+        type="button"
+        aria-label="Add notes"
+        title="Add notes"
+        className={POPUP_PILL_PLUS_BTN_CLASS}
+        onClick={onPlusClick}
+      >
+        {"+"}
+      </button>
+    </div>
+  );
 }
 
 export type PopupProps = {
@@ -345,6 +455,49 @@ export function Popup({
     }
   }
 
+  // ── Phase 03.5-06 (D-01, D-03): three-stage rendering ────────────────────
+  // Computed every render — stage transitions are pure derivations of node
+  // content + notesEditing local state. recentNoteText is the in-session
+  // cached notes text (pinReducer.recentNoteText.get(node.id)) — see
+  // PopupProps doc above. notesEditing flips true the moment the user clicks
+  // the Notes icon on the stage-2 row, which alone forces stage = "full".
+  const titleEmpty = node.title.trim().length === 0;
+  const hasMedia = nodeMedia.length > 0;
+  const hasAudio = nodeAudio.length > 0;
+  const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
+  const stage = computeStage({ titleEmpty, hasMedia, hasAudio, hasNotes, notesEditing });
+
+  if (typeof window !== "undefined") {
+    console.log("[popup:stage]", {
+      nodeId: node.id,
+      stage,
+      titleEmpty,
+      hasMedia,
+      hasAudio,
+      hasNotes,
+      notesEditing,
+    });
+  }
+
+  // [popup:stage-transition] — log only on stage change to keep dump readable.
+  // Ref + useEffect (not in-render mutation) so we don't trip the
+  // react-hooks/refs lint rule. Prev value is recorded in commit phase, so
+  // the diff between prev and current always reflects an actual transition.
+  const prevStageRef = useRef<PopupStage>(stage);
+  useEffect(() => {
+    const prev = prevStageRef.current;
+    if (prev !== stage) {
+      if (typeof window !== "undefined") {
+        console.log("[popup:stage-transition]", {
+          nodeId: node.id,
+          from: prev,
+          to: stage,
+        });
+      }
+      prevStageRef.current = stage;
+    }
+  }, [stage, node.id]);
+
   return (
     <FloatingPortal root={portalRoot}>
       <div
@@ -356,91 +509,140 @@ export function Popup({
         }}
         data-testid="pin-popup"
         data-pin-id={node.id}
-        className={POPUP_CARD_CLASS}
+        data-popup-stage={stage}
+        className={`${POPUP_CARD_CLASS} ${POPUP_CARD_STAGE_CLASS[stage]}`}
       >
-        <PopupHeader
-          walkthroughId={walkthroughId}
-          nodeId={node.id}
-          initialTitle={node.title}
-          freshFocus={freshFocus}
-          dispatch={dispatch}
-        />
-
-        <div className={POPUP_BODY_CLASS}>
-          {/* ── Add media button (persistent per D-24) ── */}
-          <button
-            type="button"
-            className={POPUP_BTN_GHOST_CLASS}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Add media
-          </button>
-          {/* Hidden file input — accept image/* + video/*, multi-select up to 10 (UI-SPEC default) */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*"
-            multiple
-            onChange={onFilesSelected}
-            className="hidden"
-            aria-hidden
+        {/* ── Stage 1 (compact-pill) — D-01: empty title + no content ──
+            Inline minimal header per PLAN-CHECK note 5: bypasses <PopupHeader>
+            so the rounded-full pill stays visually tight (no ⤢/✕ buttons).
+            The "+" button sets local notesEditing=true (NOT a reducer action),
+            which forces computeStage → "full" on the next render.
+        */}
+        {stage === "compact-pill" && (
+          <PopupPillHead
+            walkthroughId={walkthroughId}
+            nodeId={node.id}
+            initialTitle={node.title}
+            freshFocus={freshFocus}
+            onPlusClick={() => {
+              if (typeof window !== "undefined") console.log("[popup:icon-notes]", { source: "pill-plus" });
+              setNotesEditing(true);
+            }}
           />
+        )}
 
-          {/* MEDIA section — D-29: only render when items exist */}
-          {nodeMedia.length > 0 && (
-            <section className={POPUP_SECTION_CLASS}>
-              <h4 className={POPUP_SECTION_EYEBROW_CLASS}>MEDIA</h4>
-              <MediaCarousel items={nodeMedia} thumbSize="compact" />
-            </section>
-          )}
+        {/* ── Stage 2 (compact-mid) — D-01 default ── */}
+        {stage === "compact-mid" && (
+          <>
+            <PopupHeader
+              walkthroughId={walkthroughId}
+              nodeId={node.id}
+              initialTitle={node.title}
+              freshFocus={freshFocus}
+              dispatch={dispatch}
+            />
+            <PopupIconRow
+              onNotes={() => setNotesEditing(true)}
+              onAudio={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+              onMedia={() => fileInputRef.current?.click()}
+              onDelete={() => dispatch({ type: "DELETE_DIALOG_OPENED", pinId: node.id })}
+            />
+          </>
+        )}
 
-          {/* ── Add audio button (persistent per D-24) ── */}
-          <button
-            type="button"
-            className={POPUP_BTN_GHOST_CLASS}
-            onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-          >
-            Add audio
-          </button>
+        {/* ── Stage 3 (full) — D-03: structured body with conditional sections ── */}
+        {stage === "full" && (
+          <>
+            <PopupHeader
+              walkthroughId={walkthroughId}
+              nodeId={node.id}
+              initialTitle={node.title}
+              freshFocus={freshFocus}
+              dispatch={dispatch}
+            />
 
-          {/* AUDIO section — D-29: only render when items exist */}
-          {nodeAudio.length > 0 && (
-            <section className={POPUP_SECTION_CLASS}>
-              <h4 className={POPUP_SECTION_EYEBROW_CLASS}>AUDIO</h4>
-              <AudioCarousel items={nodeAudio} thumbSize="compact" />
-            </section>
-          )}
+            <div className={POPUP_BODY_CLASS}>
+              {/* ── Add media button (persistent per D-24) ── */}
+              <button
+                type="button"
+                className={POPUP_BTN_GHOST_CLASS}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Add media
+              </button>
 
-          {/* ── Add notes / NOTES section (D-25) ──
-              Section ordering per UI-SPEC §"Asset & Layout Contracts": MEDIA → AUDIO → NOTES. */}
-          {!notesEditing && (
-            <button
-              type="button"
-              className={POPUP_BTN_GHOST_CLASS}
-              onClick={() => setNotesEditing(true)}
-            >
-              Add notes
-            </button>
-          )}
+              {/* MEDIA section — D-03/D-29: only render when items exist */}
+              {hasMedia && (
+                <section className={POPUP_SECTION_CLASS}>
+                  <h4 className={POPUP_SECTION_EYEBROW_CLASS}>MEDIA</h4>
+                  <MediaCarousel items={nodeMedia} thumbSize="compact" />
+                </section>
+              )}
 
-          {notesEditing && (
-            <section className={POPUP_SECTION_CLASS}>
-              <h4 className={POPUP_SECTION_EYEBROW_CLASS}>NOTES</h4>
-              <div className={TIPTAP_EDITOR_COMPACT_MIN_H}>
-                <TipTapEditor
-                  content={notesContent}
-                  placeholder="Type notes for this pin…"
-                  density="compact"
-                  onChange={handleNotesChange}
-                  toolbarLoadout={toolbarLoadout}
-                  toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
-                  dispatch={dispatch}
-                  imageUploadHandler={imageUploadHandler}
-                />
-              </div>
-            </section>
-          )}
-        </div>
+              {/* ── Add audio button (persistent per D-24) ── */}
+              <button
+                type="button"
+                className={POPUP_BTN_GHOST_CLASS}
+                onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+              >
+                Add audio
+              </button>
+
+              {/* AUDIO section — D-03/D-29: only render when items exist */}
+              {hasAudio && (
+                <section className={POPUP_SECTION_CLASS}>
+                  <h4 className={POPUP_SECTION_EYEBROW_CLASS}>AUDIO</h4>
+                  <AudioCarousel items={nodeAudio} thumbSize="compact" />
+                </section>
+              )}
+
+              {/* ── Add notes / NOTES section (D-25) ──
+                  Section ordering per UI-SPEC §"Asset & Layout Contracts": MEDIA → AUDIO → NOTES. */}
+              {!notesEditing && (
+                <button
+                  type="button"
+                  className={POPUP_BTN_GHOST_CLASS}
+                  onClick={() => setNotesEditing(true)}
+                >
+                  Add notes
+                </button>
+              )}
+
+              {notesEditing && (
+                <section className={POPUP_SECTION_CLASS}>
+                  <h4 className={POPUP_SECTION_EYEBROW_CLASS}>NOTES</h4>
+                  <div className={TIPTAP_EDITOR_COMPACT_MIN_H}>
+                    <TipTapEditor
+                      content={notesContent}
+                      placeholder="Type notes for this pin…"
+                      density="compact"
+                      onChange={handleNotesChange}
+                      toolbarLoadout={toolbarLoadout}
+                      toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+                      dispatch={dispatch}
+                      imageUploadHandler={imageUploadHandler}
+                    />
+                  </div>
+                </section>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* Hidden file input — must remain mounted regardless of stage so the
+            stage-2 Media icon click-through works without re-mounting the
+            input element (which would lose the user's just-clicked event).
+            Accepts image/* + video/*, multi-select up to MAX_MEDIA_FILES.
+        */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*,video/*"
+          multiple
+          onChange={onFilesSelected}
+          className="hidden"
+          aria-hidden
+        />
 
         <FloatingArrow
           ref={arrowRef}

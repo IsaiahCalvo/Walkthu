@@ -494,17 +494,30 @@ describe("TipTap toolbar — full default-loadout buttons", () => {
 // ----- popup-styles tests -----
 import {
   POPUP_CARD_CLASS,
+  POPUP_CARD_STAGE_CLASS,
   POPUP_HEAD_CLASS,
   POPUP_BTN_GHOST_CLASS,
   POPUP_TAIL_FILL,
 } from "./popup-styles";
 
 describe("popup-styles", () => {
-  it("POPUP_CARD_CLASS contains required fragments (Test 1)", () => {
+  it("POPUP_CARD_CLASS contains base fragments (no width — width is now stage-driven per Plan 06)", () => {
     expect(POPUP_CARD_CLASS).toContain("bg-[var(--surface-card)]");
-    expect(POPUP_CARD_CLASS).toContain("w-[280px]");
-    expect(POPUP_CARD_CLASS).toContain("rounded-[12px]");
     expect(POPUP_CARD_CLASS).toContain("shadow-[0_10px_40px_rgba(0,0,0,0.4)]");
+    // Plan 06: transition-[width] smooths the stage-1 → stage-2 200→280 jump.
+    expect(POPUP_CARD_CLASS).toContain("transition-[width]");
+  });
+
+  it("POPUP_CARD_STAGE_CLASS — compact-pill is 200px rounded-full (Plan 06)", () => {
+    expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("w-[200px]");
+    expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("rounded-full");
+  });
+
+  it("POPUP_CARD_STAGE_CLASS — compact-mid + full share 280px width (Pitfall 7 mitigation)", () => {
+    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("w-[280px]");
+    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("rounded-[12px]");
+    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("w-[280px]");
+    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("rounded-[12px]");
   });
 
   it("POPUP_HEAD_CLASS contains required fragments (Test 2)", () => {
