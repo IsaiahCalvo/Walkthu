@@ -27,3 +27,17 @@ export const TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS =
 // If Tailwind v4 doesn't define this variant, a globals.css rule covers it instead.
 export const TIPTAP_PLACEHOLDER_CLASS =
   "is-editor-empty:before:content-[attr(data-placeholder)] is-editor-empty:before:text-[var(--text-on-surface-quiet)] is-editor-empty:before:italic is-editor-empty:before:float-left is-editor-empty:before:h-0 is-editor-empty:before:pointer-events-none";
+
+// Phase 03.5 Plan 02 Task 3 — global CSS rules for the new TipTap extensions
+// (tables, task lists, highlight, listStyle markers) live in `globals.css`,
+// scoped to `.ProseMirror` so they only apply inside the editor. See globals.css
+// "Phase 03.5-02 — TipTap extension surfaces" block for the rule set.
+//
+// CSS classes consumed by D-04/D-08/D-09/D-16a render via element selectors
+// (table, mark, ul[data-type="taskList"]) so no Tailwind class fragments are
+// needed here — TipTap's HTML output drives the CSS directly.
+//
+// Listed here as a marker comment so future style consolidation reviewers find
+// the editor-styles file complete: the visual-surface rules for these
+// extensions are intentionally global, not Tailwind class strings.
+
