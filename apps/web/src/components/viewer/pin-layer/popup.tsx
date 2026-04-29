@@ -33,6 +33,37 @@ import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 const NOTES_DEBOUNCE_MS = 750;
 const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
+// Phase 03.5-06 (D-01, D-03): three-stage popup model.
+//   "compact-pill" — title input + lone "+" button. Stage 1, 200px wide,
+//                    rounded-full. Used when title is empty AND no content.
+//   "compact-mid"  — PopupHeader (title + ⤢ + ✕) + 4-icon row. Stage 2,
+//                    280px wide. The new D-01 default for fresh pins.
+//   "full"         — PopupHeader + structured body (Add media / Add audio /
+//                    Add notes / carousels / TipTap editor). Stage 3, 280px.
+// Pure function — no React, no DOM, no globals. Asserted by pin-layer.test.ts.
+export type PopupStage = "compact-pill" | "compact-mid" | "full";
+export function computeStage({
+  titleEmpty,
+  hasMedia,
+  hasAudio,
+  hasNotes,
+  notesEditing,
+}: {
+  titleEmpty: boolean;
+  hasMedia: boolean;
+  hasAudio: boolean;
+  hasNotes: boolean;
+  notesEditing: boolean;
+}): PopupStage {
+  // Notes editor open OR notes/audio/media exist → full structured popup.
+  // notesEditing flips true the moment the user clicks the Notes icon, so
+  // the editor section appears even before any text is typed.
+  const hasAnyContent = hasMedia || hasAudio || hasNotes || notesEditing;
+  if (hasAnyContent) return "full";
+  if (titleEmpty) return "compact-pill";
+  return "compact-mid";
+}
+
 export type PopupProps = {
   walkthroughId: string;
   node: NodeRecord;
