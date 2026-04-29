@@ -99,6 +99,9 @@ describe("pinReducer", () => {
     expect(state.dragPinId).toBeNull();
     // 03.5-01: restore the line removed by 2855e27 — sidebarPinId starts null.
     expect(state.sidebarPinId).toBeNull();
+    // 03.5-03 (D-11): toolbar starts in default loadout, no user lock.
+    expect(state.toolbarLoadout).toBe("default");
+    expect(state.toolbarLoadoutLockedByUser).toBe(false);
   });
 
   it("PIN_SELECTED sets selectedPinId", () => {
@@ -176,6 +179,67 @@ describe("pinReducer", () => {
     const next = pinReducer(withBoth, { type: "POPUPS_ALL_CLOSED" });
     expect(next.openPopupIds.size).toBe(0);
     expect(next.sidebarPinId).toBe("p1");
+  });
+
+  // ============================================================================
+  // 03.5-03 NEW TESTS — TOOLBAR_LOADOUT_SET / TOOLBAR_LOADOUT_DONE (D-11, AC #5)
+  // RESEARCH §H validation map: reducer-level coverage of the loadout state
+  // machine. The selectionUpdate→dispatch wiring inside tiptap-toolbar.tsx is
+  // verified manually (PLAN-CHECK note 2).
+  // ============================================================================
+
+  it("TOOLBAR_LOADOUT_SET with bySelection=true and no user-lock sets loadout to 'table' and leaves lock false", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "TOOLBAR_LOADOUT_SET",
+      loadout: "table",
+      bySelection: true,
+    });
+    expect(next.toolbarLoadout).toBe("table");
+    expect(next.toolbarLoadoutLockedByUser).toBe(false);
+  });
+
+  it("TOOLBAR_LOADOUT_SET with bySelection=false (user click Draw) sets loadout to 'draw' and locks toolbarLoadoutLockedByUser=true", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "TOOLBAR_LOADOUT_SET",
+      loadout: "draw",
+    });
+    expect(next.toolbarLoadout).toBe("draw");
+    expect(next.toolbarLoadoutLockedByUser).toBe(true);
+  });
+
+  it("TOOLBAR_LOADOUT_SET with bySelection=true while user-locked is a no-op (Draw lock survives auto-swap)", () => {
+    // User clicked Draw → locked.
+    const userLocked = pinReducer(INITIAL_PIN_STATE, {
+      type: "TOOLBAR_LOADOUT_SET",
+      loadout: "draw",
+    });
+    expect(userLocked.toolbarLoadoutLockedByUser).toBe(true);
+    // Cursor enters a table cell → selectionUpdate dispatches with bySelection=true.
+    const next = pinReducer(userLocked, {
+      type: "TOOLBAR_LOADOUT_SET",
+      loadout: "table",
+      bySelection: true,
+    });
+    // No-op: state object identity may change but loadout/lock unchanged.
+    expect(next.toolbarLoadout).toBe("draw");
+    expect(next.toolbarLoadoutLockedByUser).toBe(true);
+  });
+
+  it("TOOLBAR_LOADOUT_DONE returns loadout to 'default' and clears the user-lock", () => {
+    const userLocked = pinReducer(INITIAL_PIN_STATE, {
+      type: "TOOLBAR_LOADOUT_SET",
+      loadout: "draw",
+    });
+    const next = pinReducer(userLocked, { type: "TOOLBAR_LOADOUT_DONE" });
+    expect(next.toolbarLoadout).toBe("default");
+    expect(next.toolbarLoadoutLockedByUser).toBe(false);
+  });
+
+  it("Initial state: toolbarLoadout='default' and toolbarLoadoutLockedByUser=false", () => {
+    // Same assertion as the first test in this describe but kept as the
+    // 5th of 5 explicit Plan 03 tests per the plan's task list.
+    expect(INITIAL_PIN_STATE.toolbarLoadout).toBe("default");
+    expect(INITIAL_PIN_STATE.toolbarLoadoutLockedByUser).toBe(false);
   });
 });
 
