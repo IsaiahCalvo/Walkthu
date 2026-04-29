@@ -3,6 +3,7 @@
 import {
   createSignedUploadUrlForPinMediaAction,
   attachMediaAction,
+  getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions";
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
@@ -111,4 +112,89 @@ export async function uploadPinMedia(args: {
   }
 
   return { ok: true, mediaAssetId: prep.mediaAssetId };
+}
+
+// ============================================================================
+// Phase 03.5-04 (D-14) — Editor-flavor upload helper.
+//
+// The TipTap image NodeView (`tiptap-image-node.tsx`) inserts a block-level
+// image with an optimistic `blob:` URL and then must swap to a signed-read URL
+// once the upload completes. The base `uploadPinMedia` only returns
+// `mediaAssetId` — the editor needs the URL too. Rather than mutate the
+// existing helper signature (which `popup.tsx` / `pin-sidebar.tsx` carousels
+// already call), we expose a NEW helper that wraps the same flow and tacks
+// on a post-finalize `getSignedReadUrlForMediaAssetAction` round-trip.
+//
+// Diagnostic seams (`[image-resize:upload-*]`) per D-19 / Plan 04 spec; Plan 10
+// strips them at phase close.
+// ============================================================================
+
+export type UploadPinMediaForEditorResult =
+  | { ok: true; mediaAssetId: string; signedReadUrl: string }
+  | {
+      ok: false;
+      reason: string;
+      code:
+        | "unsupported_format"
+        | "too_large"
+        | "empty"
+        | "server"
+        | "transport"
+        | "no_signed_url";
+    };
+
+export async function uploadPinMediaForEditor(args: {
+  nodeId: string;
+  file: File;
+  onProgress?: (p: UploadProgress) => void;
+}): Promise<UploadPinMediaForEditorResult> {
+  const { nodeId, file, onProgress } = args;
+
+  if (typeof window !== "undefined") {
+    console.log("[image-resize:upload-start]", {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      nodeId,
+    });
+  }
+
+  const result = await uploadPinMedia({ nodeId, file, onProgress });
+  if (!result.ok) {
+    if (typeof window !== "undefined") {
+      console.warn("[image-resize:upload-failed]", { reason: result.reason, code: result.code });
+    }
+    return { ok: false, reason: result.reason, code: result.code };
+  }
+
+  // Post-finalize: derive the signed read URL for the just-uploaded asset so
+  // the editor can swap from the blob: URL to a real URL the <img> can read.
+  const urlRes = await getSignedReadUrlForMediaAssetAction({
+    mediaAssetId: result.mediaAssetId,
+  });
+  if (!urlRes.ok) {
+    if (typeof window !== "undefined") {
+      console.warn("[image-resize:upload-failed]", {
+        reason: urlRes.reason,
+        code: "no_signed_url",
+        mediaAssetId: result.mediaAssetId,
+      });
+    }
+    return { ok: false, reason: urlRes.reason, code: "no_signed_url" };
+  }
+
+  if (typeof window !== "undefined") {
+    console.log("[image-resize:upload-success]", {
+      name: file.name,
+      size: file.size,
+      mediaAssetId: result.mediaAssetId,
+      signedReadUrlPrefix: urlRes.signedReadUrl.slice(0, 80),
+    });
+  }
+
+  return {
+    ok: true,
+    mediaAssetId: result.mediaAssetId,
+    signedReadUrl: urlRes.signedReadUrl,
+  };
 }

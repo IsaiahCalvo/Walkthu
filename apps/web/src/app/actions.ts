@@ -1057,6 +1057,57 @@ export async function attachMediaAction(input: AttachMediaInput): Promise<Attach
   return { ok: true };
 }
 
+// ---------------------------------------------------------------------------
+// Phase 03.5-04 (D-14) — return a 24h signed-read URL for a media_asset row.
+//
+// The TipTap image NodeView inserts an optimistic blob: URL on paste / drop /
+// upload, then must swap to a real URL the <img> tag can render. The base
+// `attachMediaAction` only returns `{ ok: true }` — it doesn't surface the
+// URL because the carousel reads URLs separately (server-side). For editor
+// inserts we need the URL up-front, so this action looks up the asset row,
+// validates ownership, and returns a fresh signed-read URL. Same 24h TTL as
+// the carousel's server-side `signedMediaUrl` helper in lib/walkthroughs.ts.
+//
+// IMPORTANT: this action does NOT call `revalidatePath` — Phase 03's
+// optimistic-no-revalidate chassis applies (Plan 04 RESEARCH §B / Risk #3).
+// ---------------------------------------------------------------------------
+
+export type GetSignedReadUrlForMediaAssetInput = { mediaAssetId: string };
+export type GetSignedReadUrlForMediaAssetResult =
+  | { ok: true; signedReadUrl: string }
+  | { ok: false; reason: string };
+
+export async function getSignedReadUrlForMediaAssetAction(
+  input: GetSignedReadUrlForMediaAssetInput,
+): Promise<GetSignedReadUrlForMediaAssetResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.mediaAssetId) {
+    return { ok: false, reason: "Missing media reference." };
+  }
+
+  const { data: row, error: lookupErr } = await supabase
+    .from("media_assets")
+    .select("storage_path")
+    .eq("id", input.mediaAssetId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (lookupErr || !row) {
+    return { ok: false, reason: lookupErr?.message ?? "Media asset not found." };
+  }
+
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("walkthrough-assets")
+    .createSignedUrl(row.storage_path, 60 * 60 * 24);
+  if (signErr || !signed) {
+    return { ok: false, reason: signErr?.message ?? "Could not create read URL." };
+  }
+
+  return { ok: true, signedReadUrl: signed.signedUrl };
+}
+
 export type DeleteMediaInput = { mediaAssetId: string };
 export type DeleteMediaResult = { ok: true } | { ok: false; reason: string };
 
