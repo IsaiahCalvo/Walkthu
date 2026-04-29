@@ -31,11 +31,11 @@ export type TipTapToolbarDensity = "compact" | "full";
 //   - "table":   table cell ops — insert col/row before/after, delete col/row/table,
 //                toggle header row, merge/split cells, vertical-align top/middle/bottom
 //                (D-05 inside cells via CustomTableCell.verticalAlign attr) + Done.
-//   - "draw":    placeholder pen/highlighter/eraser controls (Plan 07 supersedes these,
-//                pulling them into the canvas NodeView card) + color picker + opacity
-//                slider + Done. The control state is INERT in this plan — it just
-//                renders the visual frame so the manual smoke can verify the loadout
-//                swap. Plan 07 wires onClick handlers.
+//   - "draw":    Done-only return chrome. Per Plan 07 / PLAN-CHECK note 3, the
+//                pen/highlighter/eraser + color picker + opacity slider live INSIDE
+//                the canvas NodeView card (tiptap-drawing-node.tsx) — per-NodeView
+//                local state is sufficient (RESEARCH A3). Plan 03's earlier
+//                placeholder controls were superseded and removed from the toolbar.
 //
 // Auto-swap (D-11): an effect subscribes to `editor.on('selectionUpdate')` and
 // dispatches TOOLBAR_LOADOUT_SET when the cursor enters/leaves a tableCell or
@@ -569,66 +569,18 @@ export function TipTapToolbar({
   }
 
   if (loadout === "draw") {
-    // Plan 03 — placeholder Draw loadout. Plan 07 supersedes these controls,
-    // moving pen/highlighter/eraser into the canvas NodeView card and reducing
-    // the toolbar to mostly Done. Inert here on purpose; only the Done button
-    // dispatches state. data-tiptap-slot attributes are the wiring contract.
+    // Plan 03.5-07 — Done-only Draw loadout. Plan 03's placeholder
+    // pen/highlighter/eraser controls were SUPERSEDED here per PLAN-CHECK note
+    // 3: tool controls (pen/highlighter/eraser + color picker + opacity slider)
+    // live INSIDE the canvas NodeView card (tiptap-drawing-node.tsx), not in
+    // the toolbar row. Per-NodeView local state is sufficient (RESEARCH A3),
+    // so the toolbar Draw loadout reduces to a single Done button.
     return (
       <div
         data-testid={`tiptap-toolbar-${density}`}
         data-loadout="draw"
         className={`${TIPTAP_TOOLBAR_CLASS} ${TIPTAP_TOOLBAR_LOADOUT_DRAW_CLASS}`.trim()}
       >
-        <button
-          type="button"
-          data-tiptap-slot="draw-pen"
-          aria-label="Pen tool"
-          title="Pen (placeholder — Plan 07)"
-          className={TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
-          disabled
-        >
-          ✎
-        </button>
-        <button
-          type="button"
-          data-tiptap-slot="draw-highlighter"
-          aria-label="Highlighter tool"
-          title="Highlighter (placeholder — Plan 07)"
-          className={TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
-          disabled
-        >
-          ▬
-        </button>
-        <button
-          type="button"
-          data-tiptap-slot="draw-eraser"
-          aria-label="Eraser tool"
-          title="Eraser (placeholder — Plan 07)"
-          className={TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
-          disabled
-        >
-          ⌫
-        </button>
-        <input
-          type="color"
-          data-tiptap-slot="draw-color"
-          defaultValue="#fde047"
-          aria-label="Stroke color"
-          title="Stroke color (placeholder — Plan 07)"
-          className="h-5 w-5 cursor-pointer rounded border border-[var(--divider-on-surface-quiet)] opacity-60"
-          disabled
-        />
-        <input
-          type="range"
-          data-tiptap-slot="draw-opacity"
-          min={10}
-          max={100}
-          defaultValue={40}
-          aria-label="Stroke opacity"
-          title="Stroke opacity (placeholder — Plan 07)"
-          className="h-1 w-14 opacity-60"
-          disabled
-        />
         <button
           type="button"
           data-tt-tool="done"
@@ -781,7 +733,16 @@ export function TipTapToolbar({
         title="Draw"
         onClick={() => {
           if (!dispatch) return;
-          if (typeof window !== "undefined") console.log("[toolbar:draw]", { from: loadout });
+          if (typeof window !== "undefined") {
+            console.log("[draw:button-click]", { from: loadout });
+            console.log("[toolbar:draw]", { from: loadout });
+          }
+          // Plan 03.5-07: insert a fresh drawingCanvas node at the cursor AND
+          // swap the toolbar to the Draw loadout. The canvas's own toolrow
+          // owns pen/highlighter/eraser + color + opacity (per-NodeView local
+          // state per RESEARCH A3); the Draw-loadout toolbar row reduces to
+          // just Done.
+          editor.chain().focus().insertDrawingCanvas().run();
           // bySelection omitted → user-initiated → reducer locks loadoutLockedByUser=true
           dispatch({ type: "TOOLBAR_LOADOUT_SET", loadout: "draw" });
         }}

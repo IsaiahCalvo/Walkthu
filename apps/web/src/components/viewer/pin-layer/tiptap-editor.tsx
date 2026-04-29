@@ -15,6 +15,7 @@ import { TipTapToolbar } from "./tiptap-toolbar";
 import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
 import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
 import { ResizableImage } from "./tiptap-image-node";
+import { DrawingCanvas } from "./tiptap-drawing-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
@@ -182,6 +183,13 @@ export function TipTapEditor({
         width: 480,
         height: 270,
       }),
+      // D-13 / Plan 03.5-07 — custom drawing canvas Node. Pen/highlighter/eraser
+      // strokes persist as a raster bake-in to node.attrs.dataUrl (PNG) inside
+      // the editor's JSON content blob. Tool controls live INSIDE the NodeView
+      // card per RESEARCH A3 (per-NodeView local state); the toolbar's Draw
+      // loadout is a Done-only return chrome (Plan 07 supersedes Plan 03's
+      // placeholder controls — see PLAN-CHECK note 3).
+      DrawingCanvas,
     ],
     [placeholder, imageUploadHandler],
   );
