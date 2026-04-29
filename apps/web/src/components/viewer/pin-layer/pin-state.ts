@@ -5,6 +5,14 @@ import type { NodeRecord } from "@/lib/walkthroughs";
 
 export type OptimisticPosition = { xPct: number; yPct: number };
 
+// Phase 03.5-03 D-11: three contextual toolbar loadouts.
+// - "default": prose marks + alignment + lists/checklists + table-insert + media slots + Draw entry
+// - "table":   table cell ops (insert/delete row/col, toggle header, merge/split, vertical-align) + Done
+// - "draw":    custom canvas drawing controls (Plan 07 fills these slots) + Done
+// Auto-swap to "table" on cursor entering a tableCell/tableHeader (selectionUpdate).
+// Manual swap to "draw" via the Draw toolbar button.
+export type ToolbarLoadout = "default" | "table" | "draw";
+
 export type PinLayerState = {
   selectedPinId: string | null;
   openPopupIds: ReadonlySet<string>;     // Plan 05 dispatches POPUP_OPENED/CLOSED
@@ -39,6 +47,14 @@ export type PinLayerState = {
   // immediately at the click coords with no route restream. Cleared by full
   // page reload (state resets) — matches the optimisticPositions pattern.
   optimisticNodes: ReadonlyMap<string, NodeRecord>;
+  // Phase 03.5-03 (D-11): active toolbar loadout. "default" on first mount; auto-swaps
+  // to "table" when the cursor enters a tableCell/tableHeader (selectionUpdate handler
+  // in tiptap-toolbar.tsx); swaps to "draw" when the user clicks the Draw button.
+  toolbarLoadout: ToolbarLoadout;
+  // Phase 03.5-03 (RESEARCH §D): true once the user explicitly chose a loadout
+  // (e.g. clicked Draw). While true, auto-swap from selectionUpdate must NOT
+  // override the user's choice. Cleared by TOOLBAR_LOADOUT_DONE.
+  toolbarLoadoutLockedByUser: boolean;
 };
 
 export type PinLayerAction =
@@ -73,7 +89,14 @@ export type PinLayerAction =
   // Bug fix: client-side optimistic add of a newly-created node so the
   // server-side revalidatePath route restream can be skipped (which was
   // causing all pins to visually shift on first place + mouse move).
-  | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord };
+  | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord }
+  // Phase 03.5-03 (D-11): toolbar loadout transitions.
+  // bySelection=true → automatic swap from selectionUpdate (cursor entered a table cell);
+  //   ignored when toolbarLoadoutLockedByUser is true so user choice (Draw) wins.
+  // bySelection=false / undefined → user-initiated (clicked Draw); locks the loadout.
+  | { type: "TOOLBAR_LOADOUT_SET"; loadout: ToolbarLoadout; bySelection?: boolean }
+  // Returns to "default" and clears the user-lock so future auto-swaps work.
+  | { type: "TOOLBAR_LOADOUT_DONE" };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
@@ -89,6 +112,9 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   recentNoteText: new Map<string, string>(),
   recentWalkthroughNoteText: null,
   optimisticNodes: new Map<string, NodeRecord>(),
+  // Phase 03.5-03 (D-11): start in default loadout; no user lock.
+  toolbarLoadout: "default",
+  toolbarLoadoutLockedByUser: false,
 };
 
 // Plan 03-09 manual verification: log drag-relevant transitions only.
@@ -104,6 +130,12 @@ const LOGGED_ACTIONS: ReadonlySet<PinLayerAction["type"]> = new Set([
   // Stripped at 03.5-close by Plan 10 along with the rest of LOGGED_ACTIONS.
   "SIDEBAR_OPENED",
   "SIDEBAR_CLOSED",
+  // 03.5-03: log toolbar loadout transitions so manual smoke tests of D-11
+  // (auto-swap to Table on tableCell entry, Done returns to Default, Draw
+  // user-lock) can root-cause from the Ctrl+Shift+L dump per
+  // feedback_debug_when_asking_test.md. Stripped at 03.5-close by Plan 10.
+  "TOOLBAR_LOADOUT_SET",
+  "TOOLBAR_LOADOUT_DONE",
 ]);
 
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
@@ -117,6 +149,8 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         sidebarPinId: state.sidebarPinId,
         drawerOpen: state.drawerOpen,
         openPopupIds: Array.from(state.openPopupIds),
+        toolbarLoadout: state.toolbarLoadout,
+        toolbarLoadoutLockedByUser: state.toolbarLoadoutLockedByUser,
         optimisticPositions: Array.from(state.optimisticPositions.entries()).map(([id, p]) => ({
           id: id.slice(0, 6),
           xPct: Number(p.xPct.toFixed(4)),
@@ -194,6 +228,21 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       next.set(action.node.id, action.node);
       return { ...state, optimisticNodes: next };
     }
+    // Phase 03.5-03 (D-11): toolbar loadout transitions.
+    case "TOOLBAR_LOADOUT_SET": {
+      // Auto-swap (bySelection=true) must NOT override a user-locked loadout —
+      // e.g. user clicked Draw, then cursor happens to also be in a table cell;
+      // the Draw lock wins until the user explicitly clicks Done (RESEARCH §D).
+      if (action.bySelection && state.toolbarLoadoutLockedByUser) return state;
+      return {
+        ...state,
+        toolbarLoadout: action.loadout,
+        // Auto-swap leaves the lock alone; user click sets it.
+        toolbarLoadoutLockedByUser: action.bySelection ? state.toolbarLoadoutLockedByUser : true,
+      };
+    }
+    case "TOOLBAR_LOADOUT_DONE":
+      return { ...state, toolbarLoadout: "default", toolbarLoadoutLockedByUser: false };
     default:
       return state;
   }
