@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
+import Highlight from "@tiptap/extension-highlight";
+import TaskList from "@tiptap/extension-task-list";
+import TaskItem from "@tiptap/extension-task-item";
+import { TableKit } from "@tiptap/extension-table";
 import { TipTapToolbar } from "./tiptap-toolbar";
+import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
   TIPTAP_EDITOR_COMPACT_MIN_H,
@@ -56,13 +61,45 @@ export function TipTapEditor({
     });
   }
 
+  // Build extensions array once per mount so we can also log it (diagnostic seam).
+  // `placeholder` is closed over via Placeholder.configure — if the prop changes
+  // after mount, TipTap doesn't reconfigure live; that's fine for our call sites.
+  const extensions = useMemo(
+    () => [
+      // Disable StarterKit's bundled bulletList + orderedList — replaced below by
+      // CustomBulletList / CustomOrderedList which add the `listStyle` attribute (D-06/D-07).
+      // All other StarterKit modules (including underline in 3.x) stay enabled.
+      StarterKit.configure({ bulletList: false, orderedList: false }),
+      CustomBulletList,
+      CustomOrderedList,
+      // D-05: include tableCell + tableHeader so vertical-align works inside cells.
+      TextAlign.configure({ types: ["heading", "paragraph", "tableCell", "tableHeader"] }),
+      Placeholder.configure({ placeholder }),
+      // D-04 / D-16a — single-color <mark> for prose. Multicolor=false keeps the
+      // schema simple; toolbar will pass a fixed yellow background via CSS.
+      Highlight.configure({ multicolor: false }),
+      // D-08 — interactive checklists. Nested-on by default per CONTEXT discretion.
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      // D-09 — TableKit bundles Table + TableRow + TableCell + TableHeader. `resizable`
+      // exposes column-resize drag handles (CSS in tiptap-editor-styles.ts).
+      TableKit.configure({ table: { resizable: true } }),
+    ],
+    [placeholder],
+  );
+
+  // Diagnostic seam: log the full extension list per editor instantiation
+  // (popup + sidebar + drawer all mount this component). Plan 10 strips.
+  if (typeof window !== "undefined") {
+    console.log("[tiptap:editor-init]", {
+      density,
+      extensions: extensions.map((e) => e.name ?? e.constructor?.name),
+    });
+  }
+
   const editor = useEditor({
     immediatelyRender: false,               // RESEARCH.md Pitfall 1 — SSR hydration safety
-    extensions: [
-      StarterKit,
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Placeholder.configure({ placeholder }),
-    ],
+    extensions,
     content: content ? (JSON.parse(content) as object) : null,
     editorProps: {
       attributes: {
