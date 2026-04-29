@@ -97,6 +97,8 @@ describe("pinReducer", () => {
     expect(state.openPopupIds.size).toBe(0);
     expect(state.drawerOpen).toBe(false);
     expect(state.dragPinId).toBeNull();
+    // 03.5-01: restore the line removed by 2855e27 — sidebarPinId starts null.
+    expect(state.sidebarPinId).toBeNull();
   });
 
   it("PIN_SELECTED sets selectedPinId", () => {
@@ -134,6 +136,46 @@ describe("pinReducer", () => {
     const next = pinReducer(prev, { type: "TOOL_CHANGED", tool: "place-node" });
     expect(next.activeTool).toBe("place-node");
     expect(next.selectedPinId).toBe("x");
+  });
+
+  // ============================================================================
+  // 03.5-01 NEW TESTS — sidebar ↔ drawer mutex + AC #10 lock-in (D-21..D-24)
+  // ============================================================================
+
+  it("SIDEBAR_OPENED with pinId='p1' sets sidebarPinId to 'p1' (AC #9)", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, { type: "SIDEBAR_OPENED", pinId: "p1" });
+    expect(next.sidebarPinId).toBe("p1");
+  });
+
+  it("SIDEBAR_OPENED while drawerOpen=true also sets drawerOpen to false (D-35 mutex, AC #11 forward)", () => {
+    const withDrawer = { ...INITIAL_PIN_STATE, drawerOpen: true };
+    const next = pinReducer(withDrawer, { type: "SIDEBAR_OPENED", pinId: "p1" });
+    expect(next.sidebarPinId).toBe("p1");
+    expect(next.drawerOpen).toBe(false);
+  });
+
+  it("SIDEBAR_CLOSED clears sidebarPinId", () => {
+    const withSidebar = { ...INITIAL_PIN_STATE, sidebarPinId: "p1" };
+    const next = pinReducer(withSidebar, { type: "SIDEBAR_CLOSED" });
+    expect(next.sidebarPinId).toBeNull();
+  });
+
+  it("DRAWER_TOGGLED to open while sidebarPinId='p1' clears sidebarPinId (D-35 mutex symmetric, AC #11 reverse)", () => {
+    const withSidebar = { ...INITIAL_PIN_STATE, sidebarPinId: "p1" };
+    const next = pinReducer(withSidebar, { type: "DRAWER_TOGGLED", force: true });
+    expect(next.drawerOpen).toBe(true);
+    expect(next.sidebarPinId).toBeNull();
+  });
+
+  it("POPUPS_ALL_CLOSED while sidebarPinId='p1' leaves sidebarPinId='p1' (AC #10)", () => {
+    const withBoth = {
+      ...INITIAL_PIN_STATE,
+      sidebarPinId: "p1",
+      openPopupIds: new Set<string>(["p2"]),
+    };
+    const next = pinReducer(withBoth, { type: "POPUPS_ALL_CLOSED" });
+    expect(next.openPopupIds.size).toBe(0);
+    expect(next.sidebarPinId).toBe("p1");
   });
 });
 
