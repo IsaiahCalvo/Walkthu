@@ -143,7 +143,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (we
 | 1. Foundations & Spikes | 0/TBD | Not started | - |
 | 2. Web Viewer Shell + Format Support | 0/5 | Planned | - |
 | 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 8/9 | In Progress|  |
-| 3.5. Notes Editor + Popup Polish (INSERTED) | 0/TBD | Not started | - |
+| 3.5. Notes Editor + Popup Polish (INSERTED) | 4/11 | In Progress | - |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | Not started | - |

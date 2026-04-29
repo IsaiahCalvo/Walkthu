@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03 Plan 08 complete (media carousel + audio modal + POP-02 realized)
-last_updated: "2026-04-28T11:38:44.000Z"
-last_activity: 2026-04-28
+stopped_at: Phase 03.5 Plan 04 complete (block-level images: ResizableImage NodeView + FileHandler + drawer hides slot)
+last_updated: "2026-04-29T19:35:00.000Z"
+last_activity: 2026-04-29
 progress:
   total_phases: 6
   completed_phases: 1
@@ -94,6 +94,10 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03 Plan 08: media-carousel.tsx uses plain <img> not Next.js <Image> — Supabase signed URLs use dynamic hostnames not pre-configurable in next.config domains.
 - Phase 03 Plan 08: Option-3 disabled card uses <div role=group aria-disabled=true> — <section> maps to "region" role which does not support aria-disabled per ARIA spec.
 - Phase 03 Plan 08: Add media uploads are fire-and-forget (void + warn in dev) — server revalidatePath in attachMediaAction drives UI update; no optimistic local state needed for Phase 3.
+- Phase 03.5 Plan 04 (D-14, D-15): Block-level images use a strict-sync sizing model — `widthPct` is THE single source of truth for render; `attrs.width` is force-nulled by parseHTML/renderHTML overrides on `ResizableImage`. ResizableNodeView corner-handle drag writes `attrs.width` (px) transiently; a useEffect derives widthPct + clears attrs.width atomically.
+- Phase 03.5 Plan 04: Drawer image upload deferred per RESEARCH §B Risk #2 / A1 — walkthrough-scoped notes have no nodeId for `pin-media.ts`. Drawer's `<TipTapEditor>` mounts WITHOUT `imageUploadHandler`, which conditionally hides the toolbar image button AND skips FileHandler registration entirely.
+- Phase 03.5 Plan 04: `ImageUploadHandler` accepts `(editor, files, pos)` instead of `(files, pos)` — editor instance supplied per-invocation by TipTapEditor (toolbar) or FileHandler (paste/drop), avoiding the lifecycle race where `useEditor({immediatelyRender:false})` returns null on first render.
+- Phase 03.5 Plan 04: New Server Action `getSignedReadUrlForMediaAssetAction({mediaAssetId})` returns 24h signed-read URL for a media asset; does NOT call `revalidatePath` (Phase 03 optimistic chassis). Used by the new `uploadPinMediaForEditor` helper in `pin-media.ts`.
 
 ### Pending Todos
 
@@ -122,5 +126,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Phase 03.5 context gathered (CONTEXT.md written; ready for /gsd-plan-phase 03.5)
-Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-CONTEXT.md
+Stopped at: Phase 03.5 Plan 04 complete (block-level images — D-14/D-15 wired in popup + sidebar; drawer image button hidden)
+Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-04-block-images-SUMMARY.md
+Next: Phase 03.5 Plan 05 (inline video URL embed) — Wave 4, parallel to 04 in plan DAG
