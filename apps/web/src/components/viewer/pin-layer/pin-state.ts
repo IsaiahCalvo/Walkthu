@@ -99,6 +99,11 @@ const LOGGED_ACTIONS: ReadonlySet<PinLayerAction["type"]> = new Set([
   "NODE_POSITION_OPTIMISTIC",
   "PIN_SELECTED",
   "POPUPS_ALL_CLOSED",
+  // 03.5-01: log sidebar open/close so the manual mutex walk (Phase 03 ACs #9/#10/#11)
+  // can root-cause from the Ctrl+Shift+L dump per feedback_debug_when_asking_test.md.
+  // Stripped at 03.5-close by Plan 10 along with the rest of LOGGED_ACTIONS.
+  "SIDEBAR_OPENED",
+  "SIDEBAR_CLOSED",
 ]);
 
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
@@ -109,6 +114,8 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       prev: {
         dragPinId: state.dragPinId,
         selectedPinId: state.selectedPinId,
+        sidebarPinId: state.sidebarPinId,
+        drawerOpen: state.drawerOpen,
         openPopupIds: Array.from(state.openPopupIds),
         optimisticPositions: Array.from(state.optimisticPositions.entries()).map(([id, p]) => ({
           id: id.slice(0, 6),
@@ -144,6 +151,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, openPopupIds: next };
     }
     case "POPUPS_ALL_CLOSED":
+      // Phase 03 AC #10: closing popups must not affect the per-node sidebar.
       return { ...state, openPopupIds: new Set<string>() };
     case "PIN_CREATED_OPEN_POPUP": {
       const next = new Set<string>([action.nodeId]);   // D-04: closes other popups
