@@ -138,36 +138,18 @@ export function DrawingCanvasView({
     function bake() {
       const dataUrl = canvas.toDataURL("image/png");
       if (dataUrl.length > MAX_DATAURL_BYTES) {
-        if (typeof window !== "undefined") {
-          console.warn("[draw:bake-rejected]", {
-            bytes: dataUrl.length,
-            cap: MAX_DATAURL_BYTES,
-          });
-        }
         return;
-      }
-      if (typeof window !== "undefined") {
-        console.log("[draw:bake]", { bytes: dataUrl.length });
       }
       updateAttributes({ dataUrl });
     }
 
     function down(e: PointerEvent) {
       if (strokeCountRef.current >= MAX_STROKE_COUNT) {
-        if (typeof window !== "undefined") {
-          console.warn("[draw:bake-rejected]", {
-            reason: "stroke-count-cap",
-            cap: MAX_STROKE_COUNT,
-          });
-        }
         return;
       }
       drawing = true;
       configureContext(ctx, tool, color, opacity);
       beginStrokeAt(ctx, e.offsetX, e.offsetY);
-      if (typeof window !== "undefined") {
-        console.log("[draw:stroke-start]", { tool, x: e.offsetX, y: e.offsetY });
-      }
     }
 
     function move(e: PointerEvent) {
@@ -179,12 +161,6 @@ export function DrawingCanvasView({
       if (!drawing) return;
       drawing = false;
       strokeCountRef.current += 1;
-      if (typeof window !== "undefined") {
-        console.log("[draw:stroke-end]", {
-          tool,
-          strokeCount: strokeCountRef.current,
-        });
-      }
       if (bakeTimer) clearTimeout(bakeTimer);
       // Pitfall 4: bake on pointerup AFTER a 250ms idle settle. Pointermove
       // never bakes — it only paints to the visible canvas (cheap).
@@ -210,9 +186,6 @@ export function DrawingCanvasView({
 
   function handleToolChange(next: DrawTool) {
     setTool(next);
-    if (typeof window !== "undefined") {
-      console.log("[draw:tool-changed]", { from: tool, to: next });
-    }
   }
 
   return (

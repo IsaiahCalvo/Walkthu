@@ -144,7 +144,6 @@ export function PopupHeader({
           aria-label="Expand to sidebar"
           title="Expand to sidebar"
           onClick={() => {
-            console.log("[popup:expand-to-sidebar]", { nodeId });
             dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
             dispatch({ type: "SIDEBAR_OPENED", pinId: nodeId });
           }}

@@ -77,29 +77,16 @@ export function createImageUploadHandler(
       } else {
         editor.chain().focus().setImage({ src: blobUrl }).run();
       }
-      if (typeof window !== "undefined") {
-        console.log("[image-resize:optimistic-insert]", {
-          blobUrlPrefix: blobUrl.slice(0, 50),
-          pos: pos ?? null,
-        });
-      }
 
       // 2. Upload + signed-read URL.
       try {
         const result = await uploadPinMediaForEditor({ nodeId, file });
         if (!result.ok) {
-          if (typeof window !== "undefined") {
-            console.warn("[image-resize:swap-failed]", {
-              reason: result.reason,
-              code: result.code,
-            });
-          }
           // Leave the blob: src in place — the user still sees the image.
           // A future edit/save cycle won't persist a working URL, but that's
           // the same failure mode as a network error in Phase 03's media
-          // carousel. Swap-failed is a known caveat tracked under
-          // [image-resize:swap-failed]; further hardening (auto-retry,
-          // toast) is deferred.
+          // carousel. Swap-failed is a known caveat; further hardening
+          // (auto-retry, toast) is deferred.
           continue;
         }
 
@@ -115,17 +102,8 @@ export function createImageUploadHandler(
           }
           return true;
         });
-
-        if (typeof window !== "undefined") {
-          console.log("[image-resize:swap-success]", {
-            signedReadUrlPrefix: result.signedReadUrl.slice(0, 50),
-            mediaAssetId: result.mediaAssetId,
-          });
-        }
-      } catch (err) {
-        if (typeof window !== "undefined") {
-          console.warn("[image-resize:upload-error]", err);
-        }
+      } catch {
+        // Swallow upload errors — see swap-failed comment above.
       } finally {
         URL.revokeObjectURL(blobUrl);
       }

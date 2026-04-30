@@ -32,7 +32,6 @@ export function usePinDrag(
 
   useEffect(() => {
     if (!enabled) {
-      console.log("[pin:drag:effect] skip — disabled", { pinId });
       return;
     }
     const el = pinRef.current;
@@ -43,11 +42,6 @@ export function usePinDrag(
       console.warn("[pin:drag:effect] skip — pinRef.current is NULL at effect run", { pinId });
       return;
     }
-    console.log("[pin:drag:effect] attach", {
-      pinId,
-      el: { tag: el.tagName.toLowerCase(), dataPinId: el.getAttribute("data-pin-id") },
-      enabled,
-    });
 
     let dragging = false;
     let startX = 0;
@@ -60,7 +54,6 @@ export function usePinDrag(
     function onDown(e: PointerEvent) {
       // Left-button only (button === 0 for primary; isPrimary === true for first contact)
       if (e.button !== 0 || !e.isPrimary) {
-        console.log("[pin:drag:down] ignored", { pinId, button: e.button, isPrimary: e.isPrimary });
         return;
       }
       cycle = ++DRAG_CYCLE;
@@ -79,10 +72,8 @@ export function usePinDrag(
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
-      console.log("[pin:drag:down]", { pinId, cycle, pointerId, startX, startY });
     }
 
-    let lastMoveLog = 0;
     function onMove(e: PointerEvent) {
       if (e.pointerId !== pointerId) return;
       const dx = e.clientX - startX;
@@ -90,18 +81,11 @@ export function usePinDrag(
       const dist2 = dx * dx + dy * dy;
       if (!dragging && dist2 > 9 /* 3px threshold — avoids mistaking click as drag */) {
         dragging = true;
-        console.log("[pin:drag:threshold]", { pinId, cycle, dx, dy, dist2 });
         handlersRef.current.onDragStart(pinId);
       }
       if (dragging) {
         lastDx = dx;
         lastDy = dy;
-        // Throttle move logs — log first frame and then every ~120ms.
-        const now = performance.now();
-        if (now - lastMoveLog > 120) {
-          lastMoveLog = now;
-          console.log("[pin:drag:move]", { pinId, cycle, dx, dy, clientX: e.clientX, clientY: e.clientY });
-        }
         handlersRef.current.onDragMove(pinId, dx, dy);
       }
     }
@@ -117,7 +101,6 @@ export function usePinDrag(
         console.warn("[pin:drag:up] releasePointerCapture failed", { pinId, cycle, err });
       }
       pointerId = null;
-      console.log("[pin:drag:up]", { pinId, cycle, dragging, lastDx, lastDy, eventType: e.type });
       if (dragging) {
         handlersRef.current.onDragEnd(pinId, lastDx, lastDy);
       }
@@ -126,7 +109,6 @@ export function usePinDrag(
 
     el.addEventListener("pointerdown", onDown);
     return () => {
-      console.log("[pin:drag:effect] detach", { pinId });
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);

@@ -70,7 +70,6 @@ const BUTTON_BOLD: ToolbarBtn = {
   isActive: (e) => e.isActive("bold"),
   onClick: (e) => {
     e.chain().focus().toggleBold().run();
-    if (typeof window !== "undefined") console.log("[toolbar:bold]");
   },
 };
 
@@ -82,7 +81,6 @@ const BUTTON_ITALIC: ToolbarBtn = {
   isActive: (e) => e.isActive("italic"),
   onClick: (e) => {
     e.chain().focus().toggleItalic().run();
-    if (typeof window !== "undefined") console.log("[toolbar:italic]");
   },
 };
 
@@ -94,7 +92,6 @@ const BUTTON_UNDERLINE: ToolbarBtn = {
   isActive: (e) => e.isActive("underline"),
   onClick: (e) => {
     e.chain().focus().toggleUnderline().run();
-    if (typeof window !== "undefined") console.log("[toolbar:underline]");
   },
 };
 
@@ -106,7 +103,6 @@ const BUTTON_STRIKE: ToolbarBtn = {
   isActive: (e) => e.isActive("strike"),
   onClick: (e) => {
     e.chain().focus().toggleStrike().run();
-    if (typeof window !== "undefined") console.log("[toolbar:strike]");
   },
 };
 
@@ -118,7 +114,6 @@ const BUTTON_HIGHLIGHT: ToolbarBtn = {
   isActive: (e) => e.isActive("highlight"),
   onClick: (e) => {
     e.chain().focus().toggleHighlight().run();
-    if (typeof window !== "undefined") console.log("[toolbar:highlight]");
   },
 };
 
@@ -130,7 +125,6 @@ const BUTTON_ALIGN_LEFT: ToolbarBtn = {
   isActive: (e) => e.isActive({ textAlign: "left" }),
   onClick: (e) => {
     e.chain().focus().setTextAlign("left").run();
-    if (typeof window !== "undefined") console.log("[toolbar:align-left]");
   },
 };
 
@@ -142,7 +136,6 @@ const BUTTON_ALIGN_CENTER: ToolbarBtn = {
   isActive: (e) => e.isActive({ textAlign: "center" }),
   onClick: (e) => {
     e.chain().focus().setTextAlign("center").run();
-    if (typeof window !== "undefined") console.log("[toolbar:align-center]");
   },
 };
 
@@ -154,7 +147,6 @@ const BUTTON_ALIGN_RIGHT: ToolbarBtn = {
   isActive: (e) => e.isActive({ textAlign: "right" }),
   onClick: (e) => {
     e.chain().focus().setTextAlign("right").run();
-    if (typeof window !== "undefined") console.log("[toolbar:align-right]");
   },
 };
 
@@ -166,7 +158,6 @@ const BUTTON_ALIGN_JUSTIFY: ToolbarBtn = {
   isActive: (e) => e.isActive({ textAlign: "justify" }),
   onClick: (e) => {
     e.chain().focus().setTextAlign("justify").run();
-    if (typeof window !== "undefined") console.log("[toolbar:align-justify]");
   },
 };
 
@@ -176,14 +167,12 @@ function bulletListClick(e: Editor) {
   const inBullet = e.isActive("bulletList");
   if (!inBullet) {
     e.chain().focus().toggleBulletList().run();
-    if (typeof window !== "undefined") console.log("[toolbar:bullet-list]", { action: "toggleOn" });
     return;
   }
   // Cycle the listStyle attribute on the active bulletList node.
   const current = (e.getAttributes("bulletList").listStyle as BulletListStyle | undefined) ?? "disc";
   const next: BulletListStyle = current === "disc" ? "dash" : "disc";
   e.chain().focus().updateAttributes("bulletList", { listStyle: next }).run();
-  if (typeof window !== "undefined") console.log("[toolbar:bullet-list]", { action: "cycle", from: current, to: next });
 }
 
 const BUTTON_BULLET_LIST: ToolbarBtn = {
@@ -208,14 +197,12 @@ function orderedListClick(e: Editor) {
   const inOrdered = e.isActive("orderedList");
   if (!inOrdered) {
     e.chain().focus().toggleOrderedList().run();
-    if (typeof window !== "undefined") console.log("[toolbar:ordered-list]", { action: "toggleOn" });
     return;
   }
   const current = (e.getAttributes("orderedList").listStyle as OrderedListStyle | undefined) ?? "decimal";
   const idx = ORDERED_CYCLE.indexOf(current);
   const next = ORDERED_CYCLE[(idx + 1) % ORDERED_CYCLE.length];
   e.chain().focus().updateAttributes("orderedList", { listStyle: next }).run();
-  if (typeof window !== "undefined") console.log("[toolbar:ordered-list]", { action: "cycle", from: current, to: next });
 }
 
 const BUTTON_ORDERED_LIST: ToolbarBtn = {
@@ -235,7 +222,6 @@ const BUTTON_TASK_LIST: ToolbarBtn = {
   isActive: (e) => e.isActive("taskList"),
   onClick: (e) => {
     e.chain().focus().toggleList("taskList", "taskItem").run();
-    if (typeof window !== "undefined") console.log("[toolbar:task-list]");
   },
 };
 
@@ -247,7 +233,6 @@ const BUTTON_INSERT_TABLE: ToolbarBtn = {
   isActive: () => false,
   onClick: (e) => {
     e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
-    if (typeof window !== "undefined") console.log("[toolbar:insert-table]");
   },
 };
 
@@ -298,7 +283,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().addColumnBefore().run();
-      if (typeof window !== "undefined") console.log("[toolbar:add-col-before]");
     },
   },
   {
@@ -309,7 +293,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().addColumnAfter().run();
-      if (typeof window !== "undefined") console.log("[toolbar:add-col-after]");
     },
   },
   {
@@ -320,7 +303,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().addRowBefore().run();
-      if (typeof window !== "undefined") console.log("[toolbar:add-row-above]");
     },
   },
   {
@@ -331,7 +313,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().addRowAfter().run();
-      if (typeof window !== "undefined") console.log("[toolbar:add-row-below]");
     },
   },
   {
@@ -342,7 +323,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().deleteColumn().run();
-      if (typeof window !== "undefined") console.log("[toolbar:del-col]");
     },
   },
   {
@@ -353,7 +333,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().deleteRow().run();
-      if (typeof window !== "undefined") console.log("[toolbar:del-row]");
     },
   },
   {
@@ -364,7 +343,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().deleteTable().run();
-      if (typeof window !== "undefined") console.log("[toolbar:del-table]");
     },
   },
   {
@@ -375,7 +353,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().toggleHeaderRow().run();
-      if (typeof window !== "undefined") console.log("[toolbar:toggle-header-row]");
     },
   },
   {
@@ -386,7 +363,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().mergeCells().run();
-      if (typeof window !== "undefined") console.log("[toolbar:merge-cells]");
     },
   },
   {
@@ -397,7 +373,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: () => false,
     onClick: (e) => {
       e.chain().focus().splitCell().run();
-      if (typeof window !== "undefined") console.log("[toolbar:split-cell]");
     },
   },
   // D-05: vertical-align top / middle / bottom — only meaningful inside table cells.
@@ -410,7 +385,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: (e) => e.getAttributes("tableCell").verticalAlign === "top",
     onClick: (e) => {
       e.chain().focus().updateAttributes("tableCell", { verticalAlign: "top" }).run();
-      if (typeof window !== "undefined") console.log("[toolbar:valign-top]");
     },
   },
   {
@@ -421,7 +395,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: (e) => e.getAttributes("tableCell").verticalAlign === "middle",
     onClick: (e) => {
       e.chain().focus().updateAttributes("tableCell", { verticalAlign: "middle" }).run();
-      if (typeof window !== "undefined") console.log("[toolbar:valign-middle]");
     },
   },
   {
@@ -432,7 +405,6 @@ const TABLE_BUTTONS: ToolbarBtn[] = [
     isActive: (e) => e.getAttributes("tableCell").verticalAlign === "bottom",
     onClick: (e) => {
       e.chain().focus().updateAttributes("tableCell", { verticalAlign: "bottom" }).run();
-      if (typeof window !== "undefined") console.log("[toolbar:valign-bottom]");
     },
   },
 ];
@@ -498,15 +470,9 @@ export function TipTapToolbar({
     const url = videoUrl.trim();
     if (!isValidYoutubeUrl(url)) {
       setVideoError("Please paste a valid YouTube URL.");
-      if (typeof window !== "undefined") {
-        console.log("[tiptap:video-insert]", { url, ok: false });
-      }
       return;
     }
     const ok = editor.chain().focus().setYoutubeVideo({ src: url }).run();
-    if (typeof window !== "undefined") {
-      console.log("[tiptap:video-insert]", { url, ok });
-    }
     if (!ok) {
       setVideoError("Could not insert video. Try a different URL.");
       return;
@@ -534,11 +500,9 @@ export function TipTapToolbar({
       const inTable = editor.isActive("tableCell") || editor.isActive("tableHeader");
       if (inTable && loadout !== "table") {
         dispatch({ type: "TOOLBAR_LOADOUT_SET", loadout: "table", bySelection: true });
-        if (typeof window !== "undefined") console.log("[toolbar:auto-swap]", { from: loadout, to: "table" });
       } else if (!inTable && loadout === "table" && !loadoutLockedByUser) {
         // Cursor left a cell while auto-swap was active → return to default.
         dispatch({ type: "TOOLBAR_LOADOUT_SET", loadout: "default", bySelection: true });
-        if (typeof window !== "undefined") console.log("[toolbar:auto-swap]", { from: "table", to: "default" });
       }
     };
     editor.on("selectionUpdate", handler);
@@ -549,7 +513,6 @@ export function TipTapToolbar({
 
   const onDone = () => {
     if (!dispatch) return;
-    if (typeof window !== "undefined") console.log("[toolbar:done]", { from: loadout });
     dispatch({ type: "TOOLBAR_LOADOUT_DONE" });
   };
 
@@ -614,7 +577,7 @@ export function TipTapToolbar({
     <div
       data-testid={`tiptap-toolbar-${density}`}
       data-loadout="default"
-      className={`${TIPTAP_TOOLBAR_CLASS} ${heightClass} ${TIPTAP_TOOLBAR_LOADOUT_DEFAULT_CLASS}`.trim()}
+      className={`${TIPTAP_TOOLBAR_CLASS} ${heightClass} ${density === "compact" ? "justify-center" : ""} ${TIPTAP_TOOLBAR_LOADOUT_DEFAULT_CLASS}`.trim()}
     >
       {defaultButtons.map((b) => renderButton(b, editor))}
       {/* Image / Video / Draw slot buttons.
@@ -652,9 +615,6 @@ export function TipTapToolbar({
               // Reset value so the same file(s) can be picked again next time.
               e.target.value = "";
               if (files.length === 0) return;
-              if (typeof window !== "undefined") {
-                console.log("[toolbar:image]", { count: files.length });
-              }
               void imageUploadHandler(editor, files);
             }}
             className="hidden"
@@ -674,9 +634,6 @@ export function TipTapToolbar({
           aria-expanded={videoPopoverOpen}
           aria-haspopup="dialog"
           onClick={() => {
-            if (typeof window !== "undefined") {
-              console.log("[tiptap:video-button]", { open: !videoPopoverOpen });
-            }
             setVideoError(null);
             setVideoPopoverOpen((prev) => !prev);
           }}
@@ -750,10 +707,6 @@ export function TipTapToolbar({
         title="Draw"
         onClick={() => {
           if (!dispatch) return;
-          if (typeof window !== "undefined") {
-            console.log("[draw:button-click]", { from: loadout });
-            console.log("[toolbar:draw]", { from: loadout });
-          }
           // Plan 03.5-07: insert a fresh drawingCanvas node at the cursor AND
           // swap the toolbar to the Draw loadout. The canvas's own toolrow
           // owns pen/highlighter/eraser + color + opacity (per-NodeView local

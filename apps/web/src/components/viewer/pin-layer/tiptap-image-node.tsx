@@ -74,29 +74,7 @@ function ImageWithWidthInputView({
     const containerWidth = containerEl?.getBoundingClientRect().width ?? 1;
     const derived = derivePctFromPx(width, containerWidth);
     updateAttributes({ widthPct: derived, width: null });
-    if (typeof window !== "undefined") {
-      console.log("[image-resize:drag-derive]", {
-        committedPx: width,
-        containerWidth,
-        widthPct: derived,
-      });
-    }
   }, [width, updateAttributes]);
-
-  // ── Selected log seam (Plan 04 Task 2 step 3) ───────────────────────────
-  const selectedLoggedRef = useRef(false);
-  useEffect(() => {
-    if (!selected) {
-      selectedLoggedRef.current = false;
-      return;
-    }
-    if (selectedLoggedRef.current) return;
-    selectedLoggedRef.current = true;
-    if (typeof window !== "undefined") {
-      const src = (node.attrs.src as string | undefined) ?? "";
-      console.log("[image-resize:selected]", { srcPrefix: src.slice(0, 80) });
-    }
-  }, [selected, node.attrs.src]);
 
   function commitInput(rawValue: string) {
     const parsed = Number(rawValue);
@@ -107,9 +85,6 @@ function ImageWithWidthInputView({
     const clamped = clampWidthPct(parsed);
     updateAttributes({ widthPct: clamped, width: null });
     setEditing(false);
-    if (typeof window !== "undefined") {
-      console.log("[image-resize:width-pct-set]", { widthPct: clamped });
-    }
   }
 
   return (

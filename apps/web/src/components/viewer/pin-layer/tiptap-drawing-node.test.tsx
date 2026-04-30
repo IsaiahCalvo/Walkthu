@@ -214,7 +214,7 @@ describe("DrawingCanvasView — tool change reconfigures ctx", () => {
 });
 
 describe("DrawingCanvasView — DoS gate", () => {
-  it("Test 3: dataUrl over MAX_DATAURL_BYTES is rejected; updateAttributes not called; warn fires", () => {
+  it("Test 3: dataUrl over MAX_DATAURL_BYTES is rejected; updateAttributes not called", () => {
     // Stub toDataURL to return a payload that exceeds the cap.
     const huge = "data:image/png;base64," + "A".repeat(MAX_DATAURL_BYTES + 1000);
     expect(huge.length).toBeGreaterThan(MAX_DATAURL_BYTES);
@@ -239,14 +239,6 @@ describe("DrawingCanvasView — DoS gate", () => {
     });
 
     expect(updateAttributes).not.toHaveBeenCalled();
-    // The bake-rejected warn fired with the byte count + cap.
-    const rejectedCalls = warnSpy.mock.calls.filter(
-      (args: unknown[]) => args[0] === "[draw:bake-rejected]",
-    );
-    expect(rejectedCalls.length).toBeGreaterThanOrEqual(1);
-    const payload = rejectedCalls[0][1] as { bytes?: number; cap?: number };
-    expect(payload.bytes).toBeGreaterThan(MAX_DATAURL_BYTES);
-    expect(payload.cap).toBe(MAX_DATAURL_BYTES);
   });
 
   it("Test 4: stroke-count cap blocks pointerdown after MAX_STROKE_COUNT", () => {
@@ -277,21 +269,15 @@ describe("DrawingCanvasView — DoS gate", () => {
     const beginPathCallsBefore = ctxStub.beginPath.mock.calls.length;
 
     // The next pointerdown must be rejected by the stroke-count cap — no
-    // new beginPath/moveTo calls and a `[draw:bake-rejected]` warn.
-    warnSpy.mockClear();
+    // new beginPath/moveTo calls.
     act(() => {
       firePointer(canvas, "down", { offsetX: 50, offsetY: 50 });
     });
     expect(ctxStub.beginPath.mock.calls.length).toBe(beginPathCallsBefore);
-    const capWarn = warnSpy.mock.calls.find(
-      (args: unknown[]) =>
-        args[0] === "[draw:bake-rejected]" &&
-        (args[1] as { reason?: string }).reason === "stroke-count-cap",
-    );
-    expect(capWarn).toBeTruthy();
   });
 });
 
-// Reference logSpy so unused-var lint doesn't fire — we keep the spy in
-// place to keep the diagnostic-seam output quiet during the test run.
+// Reference logSpy/warnSpy so unused-var lint doesn't fire — we keep the
+// spies in place to keep console output quiet during the test run.
 void logSpy;
+void warnSpy;

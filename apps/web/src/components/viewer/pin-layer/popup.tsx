@@ -328,9 +328,6 @@ export function Popup({
   const portalRoot = useMemo<HTMLElement | undefined>(() => {
     if (typeof document === "undefined") return undefined;
     const el = document.querySelector<HTMLElement>("[data-popup-portal]") ?? undefined;
-    if (typeof window !== "undefined") {
-      console.log("[popup:portal-root]", { found: !!el, nodeId: node.id });
-    }
     return el;
   }, [node.id]);
 
@@ -402,19 +399,6 @@ export function Popup({
         ? "100% 50%"
         : "0% 50%";
 
-  if (typeof window !== "undefined") {
-    console.log("[popup:scale]", {
-      nodeId: node.id,
-      zoom: Number(safeZoom.toFixed(3)),
-      pinVisualScale: Number(pinVisualScale.toFixed(3)),
-      popupScale: Number(popupScale.toFixed(3)),
-      placement,
-      transformOrigin,
-      offsetPx: Number(pinGapPx.toFixed(1)),
-    });
-  }
-
-
   // D-25: notes section state.
   // initialNotes: prefer localStorage draft (POP-08 / D-36), then in-session cache
   // (Plan 03-09 — see PopupProps.recentNoteText), then notes.text from DB.
@@ -442,31 +426,6 @@ export function Popup({
   // carousel; sidebar has its own.
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  // Plan 03-09: log notes-init exactly once per popup mount so we can prove,
-  // on every refresh, whether the notes prop arrived from the server, whether
-  // a draft was preferred, and whether the editor opens to "Add notes" or
-  // direct edit mode. This is what surfaces "notes don't show up" bugs.
-  const notesInitLoggedRef = useRef(false);
-  if (!notesInitLoggedRef.current && typeof window !== "undefined") {
-    notesInitLoggedRef.current = true;
-    const draft = readDraft(notesKey);
-    const dbText = notes?.text ?? null;
-    console.log("[notes:popup:init]", {
-      nodeId: node.id,
-      notesKey,
-      hasDraft: draft !== null,
-      draftLen: draft?.length ?? 0,
-      hasDbNotes: notes !== null,
-      dbNotesLen: dbText?.length ?? 0,
-      chosenSource: draft !== null ? "draft" : dbText !== null ? "db" : "null",
-      hasExistingNotes,
-      activeTab: hasAnyExistingContent ? pickDefaultTab({
-        hasMedia: nodeMedia.length > 0,
-        hasAudio: nodeAudio.length > 0,
-        hasNotes: hasExistingNotes,
-      }) : null,
-    });
-  }
   const [, startNotesSave] = useTransition();
   const notesDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -537,13 +496,10 @@ export function Popup({
     // Plan 03-09: cache in PinLayer state so close+reopen retains the edit
     // even before the debounced save fires.
     dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: node.id, text: json });
-    console.log("[notes:popup:change]", { nodeId: node.id, len: json.length });
     if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
     notesDebounceTimer.current = setTimeout(() => {
       startNotesSave(async () => {
-        console.log("[notes:popup:save:start]", { nodeId: node.id, len: json.length });
         const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
-        console.log("[notes:popup:save:result]", { nodeId: node.id, ok: result.ok, reason: result.ok ? null : result.reason });
         if (result.ok) {
           clearDraft(notesKey);
           window.dispatchEvent(
@@ -569,7 +525,6 @@ export function Popup({
     void (async () => {
       const result = await uploadPinMedia({ nodeId: node.id, file });
       if (!result.ok) {
-        if (typeof window !== "undefined") console.warn("[upload:failed]", { localId, code: result.code, reason: result.reason });
         dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
         return;
       }
@@ -577,7 +532,6 @@ export function Popup({
         mediaAssetId: result.mediaAssetId,
       });
       if (!urlRes.ok) {
-        if (typeof window !== "undefined") console.warn("[upload:no-signed-url]", { localId, mediaAssetId: result.mediaAssetId, reason: urlRes.reason });
         dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
         return;
       }
@@ -589,9 +543,6 @@ export function Popup({
         storage_path: "",
         signedUrl: urlRes.signedReadUrl,
       };
-      if (typeof window !== "undefined") {
-        console.log("[upload:confirmed]", { localId, mediaAssetId: record.id, kind });
-      }
       dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: node.id, localId, record });
     })();
   }
@@ -603,10 +554,6 @@ export function Popup({
       const localId = `optimistic-${node.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const isVideo = file.type.startsWith("video/");
       const kind: "photo" | "video" = isVideo ? "video" : "photo";
-
-      if (typeof window !== "undefined") {
-        console.log("[upload:start]", { localId, fileName: file.name, fileSize: file.size, fileType: file.type, kind, nodeId: node.id });
-      }
 
       dispatch({
         type: "MEDIA_UPLOAD_STARTED",
@@ -625,13 +572,7 @@ export function Popup({
   function onRetryMediaUpload(localId: string) {
     const pending = pendingMediaUploads.find((u) => u.localId === localId);
     if (!pending || !pending.file) {
-      if (typeof window !== "undefined") {
-        console.warn("[upload:retry-missing-file]", { localId, hasPending: !!pending });
-      }
       return;
-    }
-    if (typeof window !== "undefined") {
-      console.log("[upload:retry-clicked]", { localId, fileName: pending.file.name });
     }
     dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: node.id, localId });
     startUpload(localId, pending.file, pending.kind);
@@ -755,38 +696,6 @@ export function Popup({
     activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
   const tabBodyClass = "h-[168px] overflow-hidden flex flex-col";
 
-  if (typeof window !== "undefined") {
-    console.log("[popup:stage]", {
-      nodeId: node.id,
-      stage,
-      titleEmpty,
-      hasMedia,
-      hasAudio,
-      hasNotes,
-      activeTab,
-      effectiveTab,
-    });
-  }
-
-  // [popup:stage-transition] — log only on stage change to keep dump readable.
-  // Ref + useEffect (not in-render mutation) so we don't trip the
-  // react-hooks/refs lint rule. Prev value is recorded in commit phase, so
-  // the diff between prev and current always reflects an actual transition.
-  const prevStageRef = useRef<PopupStage>(stage);
-  useEffect(() => {
-    const prev = prevStageRef.current;
-    if (prev !== stage) {
-      if (typeof window !== "undefined") {
-        console.log("[popup:stage-transition]", {
-          nodeId: node.id,
-          from: prev,
-          to: stage,
-        });
-      }
-      prevStageRef.current = stage;
-    }
-  }, [stage, node.id]);
-
   return (
     <FloatingPortal root={portalRoot}>
       <div
@@ -814,7 +723,6 @@ export function Popup({
             initialTitle={node.title}
             freshFocus={freshFocus}
             onPlusClick={() => {
-              if (typeof window !== "undefined") console.log("[popup:icon-notes]", { source: "pill-plus" });
               setActiveTab("notes");
             }}
           />

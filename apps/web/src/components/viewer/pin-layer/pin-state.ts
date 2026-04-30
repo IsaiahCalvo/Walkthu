@@ -197,49 +197,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   deletedMediaIds: new Set<string>(),
 };
 
-// Plan 03-09 manual verification: log drag-relevant transitions only.
-// Other reducer actions (TOOL_CHANGED, POPUP_*) are quiet to avoid log spam.
-const LOGGED_ACTIONS: ReadonlySet<PinLayerAction["type"]> = new Set([
-  "DRAG_STARTED",
-  "DRAG_ENDED",
-  "NODE_POSITION_OPTIMISTIC",
-  "PIN_SELECTED",
-  "POPUPS_ALL_CLOSED",
-  // 03.5-01: log sidebar open/close so the manual mutex walk (Phase 03 ACs #9/#10/#11)
-  // can root-cause from the Ctrl+Shift+L dump per feedback_debug_when_asking_test.md.
-  // Stripped at 03.5-close by Plan 10 along with the rest of LOGGED_ACTIONS.
-  "SIDEBAR_OPENED",
-  "SIDEBAR_CLOSED",
-  // 03.5-03: log toolbar loadout transitions so manual smoke tests of D-11
-  // (auto-swap to Table on tableCell entry, Done returns to Default, Draw
-  // user-lock) can root-cause from the Ctrl+Shift+L dump per
-  // feedback_debug_when_asking_test.md. Stripped at 03.5-close by Plan 10.
-  "TOOLBAR_LOADOUT_SET",
-  "TOOLBAR_LOADOUT_DONE",
-]);
-
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
-  if (typeof window !== "undefined" && LOGGED_ACTIONS.has(action.type)) {
-    console.log("[pin:reducer]", {
-      type: action.type,
-      action,
-      prev: {
-        dragPinId: state.dragPinId,
-        selectedPinId: state.selectedPinId,
-        selectedPinIds: Array.from(state.selectedPinIds),
-        sidebarPinId: state.sidebarPinId,
-        drawerOpen: state.drawerOpen,
-        openPopupIds: Array.from(state.openPopupIds),
-        toolbarLoadout: state.toolbarLoadout,
-        toolbarLoadoutLockedByUser: state.toolbarLoadoutLockedByUser,
-        optimisticPositions: Array.from(state.optimisticPositions.entries()).map(([id, p]) => ({
-          id: id.slice(0, 6),
-          xPct: Number(p.xPct.toFixed(4)),
-          yPct: Number(p.yPct.toFixed(4)),
-        })),
-      },
-    });
-  }
   switch (action.type) {
     case "PIN_SELECTED":
       return { ...state, selectedPinId: action.pinId, selectedPinIds: new Set([action.pinId]) };

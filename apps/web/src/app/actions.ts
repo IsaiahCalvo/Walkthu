@@ -1017,12 +1017,6 @@ export async function createSignedUploadUrlForPinMediaAction(
       captured_at_ms: Date.now(),
     });
   if (insertErr) {
-    console.warn("[media-action:db-insert-failed]", {
-      reason: insertErr.message,
-      storagePath,
-      kind: input.kind,
-      userId: user.id.slice(0, 8),
-    });
     return { ok: false, reason: insertErr.message };
   }
 
@@ -1032,22 +1026,10 @@ export async function createSignedUploadUrlForPinMediaAction(
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
-    console.warn("[media-action:signed-url-failed]", {
-      reason: signErr?.message,
-      storagePath,
-      kind: input.kind,
-      userId: user.id.slice(0, 8),
-    });
     // Roll back the inserted row before returning (per planner-locked decision: delete on signed-URL error).
     await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
     return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }
-
-  console.log("[media-action:prep-ok]", {
-    storagePath,
-    kind: input.kind,
-    mediaAssetId: mediaAssetId.slice(0, 8),
-  });
 
   return { ok: true, uploadUrl: signed.signedUrl, mediaAssetId, storagePath };
 }

@@ -237,7 +237,6 @@ export function PinSidebar({
               aria-label="Close sidebar"
               title="Close"
               onClick={() => {
-                console.log("[sidebar:close]", { nodeId: node.id, willReopenPopup: true });
                 dispatch({ type: "SIDEBAR_CLOSED" });
                 dispatch({ type: "POPUP_OPENED", pinId: node.id });
               }}

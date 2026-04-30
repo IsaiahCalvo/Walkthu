@@ -72,21 +72,6 @@ export function NotesDrawer({
     const dbText = notes?.text ?? null;
     const sessionText = recentText ?? null;
     const chosen = draft ?? sessionText ?? dbText ?? null;
-    if (typeof window !== "undefined") {
-      console.log("[notes:drawer:init]", {
-        walkthroughId,
-        drawerKey,
-        hasDraft: draft !== null,
-        draftLen: draft?.length ?? 0,
-        hasSession: sessionText !== null,
-        sessionLen: sessionText?.length ?? 0,
-        hasDbNotes: notes !== null,
-        dbNotesLen: dbText?.length ?? 0,
-        chosenSource:
-          draft !== null ? "draft" : sessionText !== null ? "session" : dbText !== null ? "db" : "null",
-        chosenLen: chosen?.length ?? 0,
-      });
-    }
     return chosen;
   });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
@@ -101,16 +86,12 @@ export function NotesDrawer({
     // cycle (which unmounts the inner TipTap editor) retains edits even before
     // the debounced save fires.
     dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
-    console.log("[notes:drawer:change]", { drawerKey, len: json.length });
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       startSave(async () => {
-        console.log("[notes:drawer:save:start]", { drawerKey, len: json.length });
         const result = await upsertWalkthroughNotesAction({ walkthroughId, text: json });
-        console.log("[notes:drawer:save:result]", { drawerKey, ok: result.ok, reason: result.ok ? null : result.reason });
         if (result.ok) {
           clearDraft(drawerKey);
-          console.log("[notes:drawer:draft:cleared]", { drawerKey });
           window.dispatchEvent(
             new CustomEvent("walkthrough.notes.saved", {
               detail: { walkthroughId, scope: "walkthrough", id: walkthroughId },

@@ -14,10 +14,6 @@
  * via StarterKit.configure({ bulletList: false, orderedList: false }), the
  * keyboard shortcuts (Cmd+Shift+8 / Cmd+Shift+7) defined on the parent extension
  * are lost. We re-export them via `addKeyboardShortcuts() { return this.parent?.() ?? {}; }`.
- *
- * Diagnostic seam: `console.log("[tiptap:list-style]", ...)` fires in
- * non-production renderHTML calls so the Ctrl+Shift+L dump shows which list
- * style was applied during testing. Stripped at Phase 03.5 close (Plan 10).
  */
 
 import BulletList from "@tiptap/extension-bullet-list";
@@ -34,8 +30,6 @@ export type OrderedListStyle =
   | "upper-roman"
   | "lower-roman";
 
-const isDev = process.env.NODE_ENV !== "production";
-
 export const CustomBulletList = BulletList.extend({
   addAttributes() {
     return {
@@ -46,9 +40,6 @@ export const CustomBulletList = BulletList.extend({
           (el.getAttribute("data-list-style") ?? "disc") as BulletListStyle,
         renderHTML: (attrs: { listStyle?: BulletListStyle }) => {
           const listStyle = attrs.listStyle ?? "disc";
-          if (isDev && typeof window !== "undefined") {
-            console.log("[tiptap:list-style]", { type: "bulletList", listStyle });
-          }
           return {
             "data-list-style": listStyle,
             // Inline style intentionally redundant with CSS — keeps JSON-only
@@ -77,9 +68,6 @@ export const CustomOrderedList = OrderedList.extend({
           (el.getAttribute("data-list-style") ?? "decimal") as OrderedListStyle,
         renderHTML: (attrs: { listStyle?: OrderedListStyle }) => {
           const listStyle = attrs.listStyle ?? "decimal";
-          if (isDev && typeof window !== "undefined") {
-            console.log("[tiptap:list-style]", { type: "orderedList", listStyle });
-          }
           return {
             "data-list-style": listStyle,
             style: `list-style-type: ${listStyle};`,

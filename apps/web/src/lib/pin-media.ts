@@ -114,13 +114,6 @@ async function prepAndUpload(args: {
 
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
-    if (typeof window !== "undefined") {
-      console.log("[upload:cleanup]", {
-        mediaAssetId: prep.mediaAssetId,
-        reason: put.reason,
-        transient: put.transient,
-      });
-    }
     // Best-effort soft-delete of the orphaned row. If the cleanup itself fails
     // (rare), proceed — we've already failed once and a sweeper can mop up.
     await deleteMediaAction({ mediaAssetId: prep.mediaAssetId }).catch(() => {});
@@ -141,15 +134,6 @@ export async function uploadPinMedia(args: {
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadPinMediaResult> {
   const { nodeId, file, onProgress } = args;
-
-  if (typeof window !== "undefined") {
-    console.log("[upload:lib-start]", {
-      nodeId,
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type,
-    });
-  }
 
   // 1. Pre-validate extension + MIME
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -183,13 +167,6 @@ export async function uploadPinMedia(args: {
   // on a real outage.
   let attempt = await prepAndUpload({ nodeId, kind, file, onProgress });
   if (!attempt.ok && attempt.transient) {
-    if (typeof window !== "undefined") {
-      console.warn("[upload:retry]", {
-        nodeId,
-        fileName: file.name,
-        reason: attempt.reason,
-      });
-    }
     attempt = await prepAndUpload({ nodeId, kind, file, onProgress });
   }
   if (!attempt.ok) {
@@ -244,20 +221,8 @@ export async function uploadPinMediaForEditor(args: {
 }): Promise<UploadPinMediaForEditorResult> {
   const { nodeId, file, onProgress } = args;
 
-  if (typeof window !== "undefined") {
-    console.log("[image-resize:upload-start]", {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      nodeId,
-    });
-  }
-
   const result = await uploadPinMedia({ nodeId, file, onProgress });
   if (!result.ok) {
-    if (typeof window !== "undefined") {
-      console.warn("[image-resize:upload-failed]", { reason: result.reason, code: result.code });
-    }
     return { ok: false, reason: result.reason, code: result.code };
   }
 
@@ -267,23 +232,7 @@ export async function uploadPinMediaForEditor(args: {
     mediaAssetId: result.mediaAssetId,
   });
   if (!urlRes.ok) {
-    if (typeof window !== "undefined") {
-      console.warn("[image-resize:upload-failed]", {
-        reason: urlRes.reason,
-        code: "no_signed_url",
-        mediaAssetId: result.mediaAssetId,
-      });
-    }
     return { ok: false, reason: urlRes.reason, code: "no_signed_url" };
-  }
-
-  if (typeof window !== "undefined") {
-    console.log("[image-resize:upload-success]", {
-      name: file.name,
-      size: file.size,
-      mediaAssetId: result.mediaAssetId,
-      signedReadUrlPrefix: urlRes.signedReadUrl.slice(0, 80),
-    });
   }
 
   return {

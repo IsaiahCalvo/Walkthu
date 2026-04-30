@@ -3,11 +3,6 @@
 // Order matches mockup-B stage 2 (minus delete — removed in 03.5-09 polish):
 // Notes / Audio / Media. Icons match the left ViewerToolbar style (1.5px
 // stroke, currentColor, round line caps + line joins).
-//
-// Each button logs a scoped diagnostic seam ([popup:icon-*]) per
-// feedback_debug_when_asking_test.md so the Ctrl+Shift+L dump can root-cause
-// "icon click did nothing" reports during 03.5 manual smoke. Stripped at
-// 03.5-close by Plan 10.
 
 import { ICON_ROW_CLASS, ICON_BTN_CLASS } from "./popup-icon-row-styles";
 
@@ -75,7 +70,6 @@ export function PopupIconRow({
         title="Add notes"
         className={ICON_BTN_CLASS}
         onClick={() => {
-          if (typeof window !== "undefined") console.log("[popup:icon-notes]");
           onNotes();
         }}
       >
@@ -87,7 +81,6 @@ export function PopupIconRow({
         title="Add audio"
         className={ICON_BTN_CLASS}
         onClick={() => {
-          if (typeof window !== "undefined") console.log("[popup:icon-audio]");
           onAudio();
         }}
       >
@@ -99,7 +92,6 @@ export function PopupIconRow({
         title="Add media"
         className={ICON_BTN_CLASS}
         onClick={() => {
-          if (typeof window !== "undefined") console.log("[popup:icon-media]");
           onMedia();
         }}
       >

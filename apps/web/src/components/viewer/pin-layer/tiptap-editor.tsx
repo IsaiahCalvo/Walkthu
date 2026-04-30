@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type Dispatch } from "react";
+import { useEffect, useMemo, type Dispatch } from "react";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import type { Extension } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
@@ -116,17 +116,6 @@ export function TipTapEditor({
     density === "compact" ? "min-h-0" : TIPTAP_EDITOR_FULL_MIN_H;
   const proseDensityOverride = "";
 
-  // Plan 03-09: trace mount + initial-content. With immediatelyRender:false the
-  // editor is null on the first render and resolves on a later commit, so we
-  // log both the construction-time content and the editor-ready state below.
-  if (typeof window !== "undefined") {
-    console.log("[tiptap:render]", {
-      density,
-      hasContent: content !== null,
-      contentLen: content?.length ?? 0,
-    });
-  }
-
   // Build extensions array once per mount so we can also log it (diagnostic seam).
   // `placeholder` is closed over via Placeholder.configure — if the prop changes
   // after mount, TipTap doesn't reconfigure live; that's fine for our call sites.
@@ -230,15 +219,6 @@ export function TipTapEditor({
     [placeholder, imageUploadHandler],
   );
 
-  // Diagnostic seam: log the full extension list per editor instantiation
-  // (popup + sidebar + drawer all mount this component). Plan 10 strips.
-  if (typeof window !== "undefined") {
-    console.log("[tiptap:editor-init]", {
-      density,
-      extensions: extensions.map((e) => e.name ?? e.constructor?.name),
-    });
-  }
-
   const editor = useEditor({
     immediatelyRender: false,               // RESEARCH.md Pitfall 1 — SSR hydration safety
     extensions,
@@ -256,21 +236,6 @@ export function TipTapEditor({
     },
   });
 
-  // Editor-ready log fires once when the deferred editor instance becomes available.
-  const editorReadyLoggedRef = useRef(false);
-  useEffect(() => {
-    if (!editor || editorReadyLoggedRef.current) return;
-    editorReadyLoggedRef.current = true;
-    const current = JSON.stringify(editor.getJSON());
-    console.log("[tiptap:ready]", {
-      density,
-      hasIncomingContent: content !== null,
-      incomingContentLen: content?.length ?? 0,
-      editorJsonLen: current.length,
-      isDestroyed: editor.isDestroyed,
-    });
-  }, [editor, content, density]);
-
   // RESEARCH.md Pitfall 10 / T-03-07-01: sync external content changes (popup ↔ sidebar).
   // When the `content` prop changes (e.g. the user edited notes in the sidebar and the
   // popup's content prop is refreshed), update the editor without emitting onUpdate.
@@ -278,13 +243,6 @@ export function TipTapEditor({
     if (!editor || editor.isDestroyed) return;
     const current = JSON.stringify(editor.getJSON());
     if (current !== content) {
-      console.log("[tiptap:setContent]", {
-        density,
-        currentLen: current.length,
-        incomingLen: content?.length ?? 0,
-        currentPreview: current.slice(0, 80),
-        incomingPreview: content?.slice(0, 80) ?? null,
-      });
       editor.commands.setContent(content ? (JSON.parse(content) as object) : null, { emitUpdate: false });
     }
     // Deliberately omit `editor` from deps — editor identity is stable for the component lifetime.
@@ -317,7 +275,7 @@ export function TipTapEditor({
   const layoutClass =
     density === "full"
       ? "flex h-full flex-col cursor-text"
-      : "py-[6px]";
+      : "flex h-full min-h-0 flex-col cursor-text py-[6px]";
 
   return (
     <div
@@ -341,7 +299,11 @@ export function TipTapEditor({
       />
       <EditorContent
         editor={editor}
-        className={density === "full" ? "min-h-full flex-1" : undefined}
+        className={
+          density === "full"
+            ? "min-h-full flex-1"
+            : "min-h-0 flex-1 overflow-y-auto app-scrollbar notes-scrollbar"
+        }
       />
     </div>
   );

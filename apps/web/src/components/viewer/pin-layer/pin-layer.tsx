@@ -91,52 +91,6 @@ export function PinLayer({
     dispatch({ type: "TOOL_CHANGED", tool: activeTool });
   }, [activeTool, dispatch]);
 
-  // DIAG: in place-node mode, log every pointerdown/up that reaches the window.
-  useEffect(() => {
-    if (activeTool !== "place-node") return;
-    function describe(t: EventTarget | null): string {
-      if (!(t instanceof Element)) return String(t);
-      const tag = t.tagName.toLowerCase();
-      const id = t.id ? `#${t.id}` : "";
-      const cls = t.className && typeof t.className === "string" ? `.${t.className.split(/\s+/).slice(0, 4).join(".")}` : "";
-      const dpk = (t as HTMLElement).dataset?.pageKey ? `[data-page-key=${(t as HTMLElement).dataset.pageKey}]` : "";
-      const dti = t.getAttribute("data-testid");
-      return `${tag}${id}${cls}${dpk}${dti ? `[testid=${dti}]` : ""}`;
-    }
-    function onDown(e: PointerEvent) {
-      const overlays = document.querySelectorAll<HTMLElement>('[data-testid="pin-overlay"]');
-      const probes: unknown[] = [];
-      for (const ov of overlays) {
-        const r = ov.getBoundingClientRect();
-        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-          const cs = window.getComputedStyle(ov);
-          probes.push({
-            parent: ov.parentElement?.id,
-            rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
-            pe: cs.pointerEvents,
-            zi: cs.zIndex,
-            opacity: cs.opacity,
-            visibility: cs.visibility,
-            elFromPoint: (() => {
-              const el = document.elementFromPoint(e.clientX, e.clientY);
-              return el ? `${el.tagName.toLowerCase()}.${(el.className||'').toString().split(/\s+/).slice(0,3).join('.')}` : null;
-            })(),
-          });
-        }
-      }
-      console.log("[diag:window:down]", { target: describe(e.target), overlaysAtPoint: probes.length, probes });
-    }
-    function onUp(e: PointerEvent) {
-      console.log("[diag:window:up]", { target: describe(e.target) });
-    }
-    window.addEventListener("pointerdown", onDown, true); // capture phase
-    window.addEventListener("pointerup", onUp, true);
-    return () => {
-      window.removeEventListener("pointerdown", onDown, true);
-      window.removeEventListener("pointerup", onUp, true);
-    };
-  }, [activeTool]);
-
   // D-04: dispatch FRESH_NODE_CONSUMED after passing freshFocus=true to a fresh popup
   // so the focus only fires once. We do this via a useEffect that runs when freshNodeId
   // transitions to a non-null value.
@@ -256,10 +210,9 @@ export function PinLayer({
     return map;
   }, [effectiveNodes]);
 
-  // 03.5-09c: merge `state.confirmedMedia` (just-uploaded MediaRecords waiting
-  // for the next route revalidate) into the server-provided `nodeMedia` so the
-  // popup + sidebar carousels see new uploads immediately. Server wins on
-  // duplicate id (revalidate eventually replaces optimistic entries).
+  // 03.5-09c: merge just-uploaded rows waiting for the next route revalidate.
+  // Keep gallery media and audio split so a new recording never appears in the
+  // photo/video carousel.
   const effectiveNodeMedia = useMemo(() => {
     const tombstones = state.deletedMediaIds;
     const noChanges =
@@ -277,28 +230,37 @@ export function PinLayer({
       const existing = merged[pinId] ?? [];
       const existingIds = new Set(existing.map((m) => m.id));
       const additions = optimistic.filter(
-        (m) => !existingIds.has(m.id) && !tombstones.has(m.id),
+        (m) => m.kind !== "audio" && !existingIds.has(m.id) && !tombstones.has(m.id),
       );
       if (additions.length > 0) merged[pinId] = [...existing, ...additions];
     }
     return merged;
   }, [nodeMedia, state.confirmedMedia, state.deletedMediaIds]);
 
+  const effectiveNodeAudio = useMemo(() => {
+    const tombstones = state.deletedMediaIds;
+    const noChanges =
+      state.confirmedMedia.size === 0 && tombstones.size === 0;
+    if (noChanges) return nodeAudio;
+    const merged: Record<string, MediaRecord[]> = {};
+    for (const [pinId, list] of Object.entries(nodeAudio)) {
+      const filtered =
+        tombstones.size > 0 ? list.filter((m) => !tombstones.has(m.id)) : list;
+      merged[pinId] = filtered;
+    }
+    for (const [pinId, optimistic] of state.confirmedMedia) {
+      const existing = merged[pinId] ?? [];
+      const existingIds = new Set(existing.map((m) => m.id));
+      const additions = optimistic.filter(
+        (m) => m.kind === "audio" && !existingIds.has(m.id) && !tombstones.has(m.id),
+      );
+      if (additions.length > 0) merged[pinId] = [...existing, ...additions];
+    }
+    return merged;
+  }, [nodeAudio, state.confirmedMedia, state.deletedMediaIds]);
+
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
   // wrapper found in the DOM.
-  if (typeof window !== "undefined") {
-    console.log("[pin:layer:render]", {
-      activeTool,
-      totalNodes: nodes.length,
-      pageBuckets: pages.map((p) => ({
-        page: `${p.floorId.slice(0, 4)}:${p.pageIndex}`,
-        matched: nodes.filter((n) => n.floor_id === p.floorId && n.pageIndex === p.pageIndex).length,
-      })),
-      sampleNode: nodes[0]
-        ? { id: nodes[0].id.slice(0, 6), floor_id: nodes[0].floor_id?.slice(0, 4), pageIndex: nodes[0].pageIndex, xPct: nodes[0].xPct, yPct: nodes[0].yPct, title: nodes[0].title }
-        : null,
-    });
-  }
   return (
     <>
       {pages.map(({ floorId, pageIndex }) => (
@@ -350,7 +312,7 @@ export function PinLayer({
             notes={nodeNotes[pinId] ?? null}
             recentNoteText={recentText}
             nodeMedia={effectiveNodeMedia[pinId] ?? []}
-            nodeAudio={nodeAudio[pinId] ?? []}
+            nodeAudio={effectiveNodeAudio[pinId] ?? []}
             pendingMediaUploads={state.pendingMediaUploads.get(pinId) ?? []}
             zoom={zoom}
             toolbarLoadout={state.toolbarLoadout}
@@ -393,19 +355,13 @@ export function PinLayer({
       />
 
       {/* D-21: per-pin sidebar (380px) — mutex with drawer (D-35); restored 03.5-01. */}
-      {(() => {
-        if (typeof window !== "undefined" && state.sidebarPinId !== null) {
-          console.log("[sidebar:render]", { sidebarPinId: state.sidebarPinId, drawerOpen: state.drawerOpen });
-        }
-        return null;
-      })()}
       <PinSidebar
         walkthroughId={walkthroughId}
         open={state.sidebarPinId !== null}
         node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
         nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
-        nodeAudio={state.sidebarPinId ? (nodeAudio[state.sidebarPinId] ?? []) : []}
+        nodeAudio={state.sidebarPinId ? (effectiveNodeAudio[state.sidebarPinId] ?? []) : []}
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
         toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}

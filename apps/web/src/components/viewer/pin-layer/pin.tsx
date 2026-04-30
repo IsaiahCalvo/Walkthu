@@ -114,7 +114,6 @@ export function Pin({
     onDragEnd: async (_id, dx, dy) => {
       const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
       if (!wrapper) {
-        console.warn("[pin:drag:end] no [data-page-key] ancestor — bailing", { pinId });
         dispatch({ type: "DRAG_ENDED" });
         clearInlineStyles();
         return;
@@ -129,16 +128,6 @@ export function Pin({
       const rawYPct = clamp01(yPct + dy / rect.height);
       const newXPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, rawXPct));
       const newYPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, rawYPct));
-      console.log("[pin:drag:end] computed", {
-        pinId,
-        priorXPct: xPct,
-        priorYPct: yPct,
-        dx,
-        dy,
-        newXPct,
-        newYPct,
-        rect: { w: Math.round(rect.width), h: Math.round(rect.height) },
-      });
 
       // Plan 03-09: dispatch optimistic position BEFORE the await so the next
       // render of <PinOverlay> passes the new xPct/yPct as props. Without this,
@@ -149,8 +138,7 @@ export function Pin({
       dispatch({ type: "DRAG_ENDED" });
       clearInlineStyles(newXPct, newYPct);
 
-      const result = await updateNodeAction({ nodeId: pinId, xPct: newXPct, yPct: newYPct, pageIndex, floorId });
-      console.log("[pin:drag:end] server result", { pinId, ok: result.ok, reason: result.ok ? null : (result as { reason?: string }).reason });
+      await updateNodeAction({ nodeId: pinId, xPct: newXPct, yPct: newYPct, pageIndex, floorId });
     },
   });
 
@@ -237,23 +225,6 @@ export function Pin({
     boxShadow,
     transform: composedTransform,
   };
-
-  if (typeof window !== "undefined") {
-    console.log("[pin:render]", {
-      pinId,
-      xPct,
-      yPct,
-      isSelected,
-      isPopupOpen,
-      isDragging,
-      isHovered,
-      zoom: Number(safeZoom.toFixed(3)),
-      zoomCompensation: Number(zoomCompensation.toFixed(3)),
-      composedScale: Number(composedScale.toFixed(3)),
-      // Visual on-screen size (CSS box × composedScale × outer-zoom).
-      visualPx: Math.round(22 * composedScale * safeZoom),
-    });
-  }
 
   return (
     <div
