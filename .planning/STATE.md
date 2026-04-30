@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03.5 Plan 04 complete (block-level images: ResizableImage NodeView + FileHandler + drawer hides slot)
-last_updated: "2026-04-29T19:35:00.000Z"
+stopped_at: Phase 03.5 Plan 07 complete (custom drawing canvas NodeView: pen/highlighter/eraser + color picker + opacity slider; raster bake-in + DoS gates)
+last_updated: "2026-04-29T20:00:00.000Z"
 last_activity: 2026-04-29
 progress:
   total_phases: 6
@@ -98,6 +98,10 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03.5 Plan 04: Drawer image upload deferred per RESEARCH §B Risk #2 / A1 — walkthrough-scoped notes have no nodeId for `pin-media.ts`. Drawer's `<TipTapEditor>` mounts WITHOUT `imageUploadHandler`, which conditionally hides the toolbar image button AND skips FileHandler registration entirely.
 - Phase 03.5 Plan 04: `ImageUploadHandler` accepts `(editor, files, pos)` instead of `(files, pos)` — editor instance supplied per-invocation by TipTapEditor (toolbar) or FileHandler (paste/drop), avoiding the lifecycle race where `useEditor({immediatelyRender:false})` returns null on first render.
 - Phase 03.5 Plan 04: New Server Action `getSignedReadUrlForMediaAssetAction({mediaAssetId})` returns 24h signed-read URL for a media asset; does NOT call `revalidatePath` (Phase 03 optimistic chassis). Used by the new `uploadPinMediaForEditor` helper in `pin-media.ts`.
+- Phase 03.5 Plan 07 (D-13, D-16b, D-17): Custom drawing canvas NodeView ships pen/highlighter/eraser with native color picker + opacity slider (defaults yellow #fde047 @ 40%); strokes persist as raster bake-in via `canvas.toDataURL("image/png")` → `node.attrs.dataUrl`, debounced 250ms on pointerup (Pitfall 4). Tool controls live INSIDE the NodeView card per RESEARCH A3 — Plan 03's placeholder Draw-loadout controls were deleted; toolbar Draw row reduces to a single Done button.
+- Phase 03.5 Plan 07: DoS gates are two-axis — 200KB dataURL byte cap (`MAX_DATAURL_BYTES`) plus 500-stroke per-canvas cap (`MAX_STROKE_COUNT`); both surface via `[draw:bake-rejected]` warns with `bytes/cap` or `reason:"stroke-count-cap"` payloads. Plan 11 should consider widening the notes.text column if real drawings approach the byte cap (RESEARCH A7 follow-up).
+- Phase 03.5 Plan 07: TipTap Commands module augmentation pattern (`declare module "@tiptap/core"`) used to declare `insertDrawingCanvas` so the toolbar Draw button calls `editor.chain().focus().insertDrawingCanvas().run()` cleanly without handcrafting the insertContent payload.
+- Phase 03.5 Plan 07: Pointerleave wired to the same `up` handler as pointerup so a stroke ending outside the canvas still settles. Without this, dragging off the edge leaves drawing=true and a stale path extends on the next pointermove inside the canvas.
 
 ### Pending Todos
 
@@ -126,6 +130,6 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Phase 03.5 Plan 04 complete (block-level images — D-14/D-15 wired in popup + sidebar; drawer image button hidden)
-Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-04-block-images-SUMMARY.md
-Next: Phase 03.5 Plan 05 (inline video URL embed) — Wave 4, parallel to 04 in plan DAG
+Stopped at: Phase 03.5 Plan 07 complete (custom drawing canvas NodeView — D-13/D-16b/D-17 wired; pen/highlighter/eraser + color picker + opacity slider live inside the NodeView card; toolbar Draw loadout reduced to Done-only; DoS gates in place)
+Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-07-drawing-canvas-SUMMARY.md
+Next: Phase 03.5 Plan 08 (drawio extension flag-on spike) — Wave 6, depends on 02 + 07
