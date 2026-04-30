@@ -1,7 +1,14 @@
 // PinSidebar slide-in panel styles — light surface, 380px from right edge.
 
+// 03.5-09 polish: switched from `fixed top-0 right-0 h-full` to
+// `absolute inset-y-0 right-0` so the sidebar inherits the canvas
+// viewport's vertical bounds (it portals into #viewer-pin-sidebar-root,
+// which is `absolute inset-y-0 right-0` inside the canvas container).
+// `pointer-events-auto` is required because the portal parent is
+// `pointer-events-none` (so the canvas underneath the strip stays
+// clickable when the sidebar is closed/translated off-screen).
 export const SIDEBAR_OUTER_CLASS =
-  "fixed top-0 right-0 z-[50] h-full w-[380px] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[250ms] ease-out flex flex-col";
+  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[250ms] ease-out flex flex-col";
 
 export const SIDEBAR_OPEN_CLASS = "translate-x-0";
 export const SIDEBAR_CLOSED_CLASS = "translate-x-full";

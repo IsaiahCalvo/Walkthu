@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isClickOutsideDialog } from "./share-modal-behavior";
 import { SHARE_MODAL_CLASS } from "./share-modal-styles";
 import { VIEWER_TOOLS } from "./viewer-toolbar";
-import { FIT_OPTIONS } from "./zoom-controls";
+import { FIT_OPTIONS, normalizePageNumberInput } from "./zoom-controls";
 import {
   VIEWER_TOOL_HOTKEYS,
   getViewerToolHotkey,
@@ -30,6 +30,13 @@ describe("viewer toolbar icon contract", () => {
       { id: "fit-width", label: "Fit Width" },
       { id: "fit-height", label: "Fit Height" },
     ]);
+  });
+
+  it("keeps the page indicator input inside the available page range", () => {
+    expect(normalizePageNumberInput("A12B", 20)).toBe("12");
+    expect(normalizePageNumberInput("999", 20)).toBe("20");
+    expect(normalizePageNumberInput("0", 20)).toBe("");
+    expect(normalizePageNumberInput("", 20)).toBe("");
   });
 
   it("uses the requested viewer tool hotkeys", () => {

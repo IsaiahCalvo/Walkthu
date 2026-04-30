@@ -15,6 +15,7 @@ export type ToolbarLoadout = "default" | "table" | "draw";
 
 export type PinLayerState = {
   selectedPinId: string | null;
+  selectedPinIds: ReadonlySet<string>;
   openPopupIds: ReadonlySet<string>;     // Plan 05 dispatches POPUP_OPENED/CLOSED
   drawerOpen: boolean;                   // Plan 07 dispatches DRAWER_TOGGLED
   sidebarPinId: string | null;           // Plan 07: per-pin expanded sidebar; mutex with drawer (D-35)
@@ -65,6 +66,7 @@ export type PinLayerState = {
 export type PinLayerAction =
   | { type: "PIN_SELECTED"; pinId: string }
   | { type: "PIN_DESELECTED" }
+  | { type: "MARQUEE_SELECTION_REPLACED"; pinIds: string[] }
   | { type: "DRAG_STARTED"; pinId: string }
   | { type: "DRAG_ENDED" }
   | { type: "TOOL_CHANGED"; tool: ToolId }
@@ -111,6 +113,7 @@ export type PinLayerAction =
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
+  selectedPinIds: new Set<string>(),
   openPopupIds: new Set<string>(),
   drawerOpen: false,
   sidebarPinId: null,
@@ -158,6 +161,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       prev: {
         dragPinId: state.dragPinId,
         selectedPinId: state.selectedPinId,
+        selectedPinIds: Array.from(state.selectedPinIds),
         sidebarPinId: state.sidebarPinId,
         drawerOpen: state.drawerOpen,
         openPopupIds: Array.from(state.openPopupIds),
@@ -173,13 +177,25 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
   }
   switch (action.type) {
     case "PIN_SELECTED":
-      return { ...state, selectedPinId: action.pinId };
+      return { ...state, selectedPinId: action.pinId, selectedPinIds: new Set([action.pinId]) };
     case "PIN_DESELECTED":
       // D-23: empty-canvas click clears selection but does NOT close sidebar/drawer here;
       // popup-close is dispatched separately by Plan 05's overlay handler via POPUPS_ALL_CLOSED.
-      return { ...state, selectedPinId: null };
+      return { ...state, selectedPinId: null, selectedPinIds: new Set<string>() };
+    case "MARQUEE_SELECTION_REPLACED":
+      return {
+        ...state,
+        selectedPinId: action.pinIds[0] ?? null,
+        selectedPinIds: new Set(action.pinIds),
+        openPopupIds: new Set<string>(),
+      };
     case "DRAG_STARTED":
-      return { ...state, dragPinId: action.pinId, selectedPinId: action.pinId };
+      return {
+        ...state,
+        dragPinId: action.pinId,
+        selectedPinId: action.pinId,
+        selectedPinIds: new Set([action.pinId]),
+      };
     case "DRAG_ENDED":
       return { ...state, dragPinId: null };
     case "TOOL_CHANGED":
@@ -190,6 +206,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         ...state,
         openPopupIds: new Set<string>([action.pinId]),
         selectedPinId: action.pinId,
+        selectedPinIds: new Set([action.pinId]),
       };
     case "POPUP_CLOSED": {
       const next = new Set(state.openPopupIds);
@@ -201,7 +218,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, openPopupIds: new Set<string>() };
     case "PIN_CREATED_OPEN_POPUP": {
       const next = new Set<string>([action.nodeId]);   // D-04: closes other popups
-      return { ...state, openPopupIds: next, selectedPinId: action.nodeId, freshNodeId: action.nodeId };
+      return {
+        ...state,
+        openPopupIds: next,
+        selectedPinId: action.nodeId,
+        selectedPinIds: new Set([action.nodeId]),
+        freshNodeId: action.nodeId,
+      };
     }
     case "FRESH_NODE_CONSUMED":
       return { ...state, freshNodeId: null };

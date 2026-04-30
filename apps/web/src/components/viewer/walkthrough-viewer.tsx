@@ -25,7 +25,7 @@ import {
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 import { PinLayer } from "./pin-layer";
-import type { RailSearchResult } from "./floor-rail-model";
+import { deriveSheetEntries, type RailSearchResult } from "./floor-rail-model";
 
 type Props = { initialData: WalkthroughDetails };
 
@@ -259,6 +259,12 @@ export function WalkthroughViewer({ initialData }: Props) {
     }
     return grouped;
   }, [searchResults]);
+  const sheetEntries = useMemo(
+    () => deriveSheetEntries(initialData.floors, initialData.nodes, pdfPageCounts),
+    [initialData.floors, initialData.nodes, pdfPageCounts],
+  );
+  const activeSheetEntry =
+    sheetEntries.find((entry) => entry.key === activePageKey) ?? sheetEntries[0] ?? null;
 
   // Plan 02-06 FIX 3 + Plan 02-07 FIX 3: hidden file input feeds the empty-
   // state Add-floor button. We submit a real <form action={addFloorPlanAction}>;
@@ -429,6 +435,14 @@ export function WalkthroughViewer({ initialData }: Props) {
       setZoomMode("custom");
     },
     [handleJump],
+  );
+
+  const handlePageNumberChange = useCallback(
+    (pageNumber: number) => {
+      const entry = sheetEntries.find((item) => item.sheetNumber === pageNumber);
+      if (entry) handleJump(entry.floorId, entry.pageIndex);
+    },
+    [handleJump, sheetEntries],
   );
 
   useEffect(() => {
@@ -978,7 +992,7 @@ export function WalkthroughViewer({ initialData }: Props) {
     });
   }, []);
 
-  usePanDrag(viewportRef, activeTool !== "place-node", onPan);
+  usePanDrag(viewportRef, activeTool === "pan", onPan);
 
   return (
     <div
@@ -1028,7 +1042,7 @@ export function WalkthroughViewer({ initialData }: Props) {
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           <div
             ref={viewportRef}
-            className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
+            className={`absolute inset-y-0 left-0 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
               activeTool === "pan" ? "cursor-grab" : "cursor-default"
             }`}
           >
@@ -1119,6 +1133,8 @@ export function WalkthroughViewer({ initialData }: Props) {
                         onPagesLoaded={handlePagesLoaded}
                         viewportRef={viewportRef}
                         onRendererReady={handleRendererReady}
+                        searchResultsByPage={searchResultsByPage}
+                        activeSearchResultId={activeSearchResultId}
                       />
                     );
                   })}
@@ -1153,13 +1169,25 @@ export function WalkthroughViewer({ initialData }: Props) {
             id="viewer-notes-rail-root"
             className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
           />
+          {/* 03.5-09 polish: portal target for the per-pin sidebar. Sibling
+              of viewer-notes-rail-root so PinSidebar inherits the same
+              vertical bounds (canvas viewport, NOT the full page including
+              top header bar). z-40 sits above the notes rail strip; the
+              two are mutex (D-35) so they never overlap simultaneously. */}
+          <div
+            id="viewer-pin-sidebar-root"
+            className="pointer-events-none absolute inset-y-0 right-0 z-40"
+          />
           {isEmpty ? null : (
             <ZoomControls
               scale={transform.scale}
               zoomMode={zoomMode}
+              activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+              pageCount={sheetEntries.length}
               onZoomIn={onZoomIn}
               onZoomOut={onZoomOut}
               onZoomPercentChange={onZoomPercentChange}
+              onPageNumberChange={handlePageNumberChange}
               onFitPage={onFitPage}
               onFitWidth={onFitWidth}
               onFitHeight={onFitHeight}

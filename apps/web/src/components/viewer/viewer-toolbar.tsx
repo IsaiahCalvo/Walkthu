@@ -95,61 +95,27 @@ function lineAttrs() {
   };
 }
 
+function MaskedToolIcon({ src }: { src: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="block h-5 w-5 bg-current"
+      style={{
+        mask: `url('${src}') center / contain no-repeat`,
+        WebkitMask: `url('${src}') center / contain no-repeat`,
+      }}
+    />
+  );
+}
+
 function ViewerToolIcon({ icon }: { icon: IconName }) {
   const stroke = lineAttrs();
 
   switch (icon) {
     case "select-option-1":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <path
-            d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M13 13l6 6"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-          />
-        </svg>
-      );
+      return <MaskedToolIcon src="/toolbar-select.svg" />;
     case "pan-option-2":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <path
-            d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M2 12h20M12 2v20"
-            fill="none"
-            opacity="0.2"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M12 2v20M2 12h20"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-          />
-        </svg>
-      );
+      return <MaskedToolIcon src="/toolbar-pan.svg" />;
     case "record-node":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -183,14 +149,7 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
       );
     case "survey-highlighter":
       return (
-        <span
-          aria-hidden="true"
-          className="block h-5 w-5 bg-white"
-          style={{
-            mask: "url('/highlighter-icon.svg') center / contain no-repeat",
-            WebkitMask: "url('/highlighter-icon.svg') center / contain no-repeat",
-          }}
-        />
+        <MaskedToolIcon src="/highlighter-icon.svg" />
       );
     case "survey-eraser-ccw":
       return (

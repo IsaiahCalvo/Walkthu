@@ -167,12 +167,31 @@ export function PinSidebar({
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
   }, []);
 
-  // Portal to document.body so `position: fixed` is scoped to the viewport,
-  // not the transformed zoomLayerRef ancestor (a parent with `transform`/
-  // `will-change: transform` makes `fixed` containing-block-relative to it,
-  // which would leave `right-0 translate-x-full` visible inside the canvas
-  // instead of off-screen).
-  if (typeof document === "undefined") return null;
+  // 03.5-09 polish: portal to #viewer-pin-sidebar-root (sibling of the canvas
+  // viewport, NOT document.body) so the sidebar inherits the canvas viewport's
+  // vertical bounds and never extends over the top header bar. Mirrors the
+  // notes-drawer portal-to-rail-root pattern.
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setPortalTarget(document.getElementById("viewer-pin-sidebar-root"));
+  }, []);
+
+  // 03.5-09 polish: drive --pin-sidebar-width on document.documentElement so
+  // the canvas viewport (right-[calc(max(--notes-rail-width,--pin-sidebar-width)
+  // + 1rem)]) and zoom-controls reflow when the sidebar opens, mirroring how
+  // notes-drawer pushes the canvas via --notes-rail-width.
+  useEffect(() => {
+    if (open) {
+      document.documentElement.style.setProperty("--pin-sidebar-width", "380px");
+    } else {
+      document.documentElement.style.removeProperty("--pin-sidebar-width");
+    }
+    return () => {
+      document.documentElement.style.removeProperty("--pin-sidebar-width");
+    };
+  }, [open]);
+
+  if (!portalTarget) return null;
   return createPortal(
     <aside
       data-testid="pin-sidebar"
@@ -290,6 +309,6 @@ export function PinSidebar({
         </>
       )}
     </aside>,
-    document.body,
+    portalTarget,
   );
 }

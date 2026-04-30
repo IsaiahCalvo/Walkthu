@@ -107,6 +107,7 @@ describe("pinReducer", () => {
   it("PIN_SELECTED sets selectedPinId", () => {
     const next = pinReducer(INITIAL_PIN_STATE, { type: "PIN_SELECTED", pinId: "a" });
     expect(next.selectedPinId).toBe("a");
+    expect(next.selectedPinIds.has("a")).toBe(true);
   });
 
   it("PIN_DESELECTED clears selectedPinId and leaves openPopupIds unchanged", () => {
@@ -115,7 +116,19 @@ describe("pinReducer", () => {
     const stateWithPopup = pinReducer(stateWithPin, { type: "POPUP_OPENED", pinId: "b" });
     const next = pinReducer(stateWithPopup, { type: "PIN_DESELECTED" });
     expect(next.selectedPinId).toBeNull();
+    expect(next.selectedPinIds.size).toBe(0);
     expect(next.openPopupIds.has("b")).toBe(true);
+  });
+
+  it("MARQUEE_SELECTION_REPLACED selects every hit pin and keeps the first as primary", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a", "b"],
+    });
+
+    expect(next.selectedPinId).toBe("a");
+    expect(Array.from(next.selectedPinIds)).toEqual(["a", "b"]);
+    expect(next.openPopupIds.size).toBe(0);
   });
 
   it("POPUP_OPENED enforces single-popup — opening b closes a", () => {

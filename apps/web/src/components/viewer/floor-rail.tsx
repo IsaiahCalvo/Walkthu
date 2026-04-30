@@ -90,6 +90,15 @@ const PDF_DPI_FACTOR = 96 / 72;
 const THUMBNAIL_SCALE = 0.18;
 const THUMBNAIL_JPEG_QUALITY = 0.72;
 const SEARCH_DEBOUNCE_MS = 200;
+const RAIL_PANEL_BG = "var(--bg-elev-1)";
+const RAIL_HOVER_BG = "var(--bg-elev-2)";
+const RAIL_STRONG_HOVER_BG = "var(--surface-hover-strong)";
+const RAIL_BORDER = "var(--border-1)";
+const RAIL_ACCENT = "var(--accent)";
+const RAIL_ACCENT_BG = "var(--accent-bg)";
+const RAIL_TEXT = "var(--text-primary)";
+const RAIL_TEXT_SECONDARY = "var(--text-secondary)";
+const RAIL_TEXT_MUTED = "var(--text-muted)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Sheets", icon: "pages" },
@@ -385,7 +394,7 @@ function highlightSnippet(text: string, matchIndex: number, queryLength: number)
   return (
     <>
       {text.slice(0, matchIndex)}
-      <strong className="rounded-[2px] bg-[#4A90E2] px-[2px] text-white">
+      <strong className="rounded-[2px] bg-[var(--accent)] px-[2px] text-white">
         {text.slice(matchIndex, matchIndex + queryLength)}
       </strong>
       {text.slice(matchIndex + queryLength)}
@@ -486,7 +495,7 @@ function SheetThumbnail({
           draggable={false}
         />
       ) : (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[#666]">
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">
           Loading...
         </div>
       )}
@@ -509,7 +518,7 @@ function SheetsPanel({
 }) {
   return (
     <div
-      className="flex h-full flex-col bg-[#252525]"
+      className="flex h-full flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
       <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar">
@@ -521,19 +530,19 @@ function SheetsPanel({
               type="button"
               draggable
               onClick={() => onJump(entry.floorId, entry.pageIndex)}
-              className="relative cursor-grab rounded border p-1 text-left transition-all active:cursor-grabbing"
+              className="relative cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing"
               style={{
-                background: isSelected ? "#3a3a3a" : "transparent",
-                borderColor: isSelected ? "#4A90E2" : "transparent",
+                background: isSelected ? RAIL_ACCENT_BG : "transparent",
+                borderColor: isSelected ? RAIL_ACCENT : "transparent",
               }}
               onMouseEnter={(event) => {
-                if (!isSelected) event.currentTarget.style.background = "#2b2b2b";
+                if (!isSelected) event.currentTarget.style.background = RAIL_PANEL_BG;
               }}
               onMouseLeave={(event) => {
                 if (!isSelected) event.currentTarget.style.background = "transparent";
               }}
             >
-              <div className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[#4a4a4a] text-[10px] font-semibold text-white shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              <div className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
                 {entry.sheetNumber}
               </div>
               <SheetThumbnail
@@ -703,11 +712,11 @@ function SearchPanel({
   }, [activeIndex, navigateToIndex]);
 
   return (
-    <div className="flex h-full flex-col bg-[#252525]" style={{ fontFamily: FONT_FAMILY }}>
-      <div className="border-b border-[#3a3a3a] bg-[#252525] p-3">
+    <div className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: FONT_FAMILY }}>
+      <div className="border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
         <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-[10px] text-[#999]">
-            <RailIcon name="search" size={16} color="#999" />
+          <span className="pointer-events-none absolute left-[10px] text-[var(--text-muted)]">
+            <RailIcon name="search" size={16} color={RAIL_TEXT_MUTED} />
           </span>
           <input
             ref={inputRef}
@@ -715,52 +724,52 @@ function SearchPanel({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search text in PDF..."
-            className="w-full rounded-md border border-[#3a3a3a] bg-[#2b2b2b] py-2 pl-9 pr-8 text-[13px] text-[#ddd] outline-none transition-colors focus:border-[#4A90E2]"
+            className="w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
           />
           {query ? (
             <button
               type="button"
               onClick={clearSearch}
-              className="absolute right-2 rounded p-1 hover:bg-[#333]"
+              className="absolute right-2 rounded p-1 hover:bg-[var(--bg-elev-2)]"
               aria-label="Clear search"
             >
-              <RailIcon name="close" size={14} color="#999" />
+              <RailIcon name="close" size={14} color={RAIL_TEXT_MUTED} />
             </button>
           ) : null}
         </div>
 
         {searchResults.length > 0 ? (
-          <div className="mt-[10px] flex items-center justify-between rounded-md border border-[#3a3a3a] bg-[#2b2b2b] px-2 py-[6px]">
-            <div className="text-[12px] font-medium text-[#ddd]">
-              <span className="text-[#4A90E2]">{activeIndex >= 0 ? activeIndex + 1 : 0}</span>
-              <span className="text-[#999]"> of </span>
-              <span className="text-[#4A90E2]">{searchResults.length}</span>
+          <div className="mt-[10px] flex items-center justify-between rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px]">
+            <div className="text-[12px] font-medium text-[var(--text-primary)]">
+              <span className="text-[var(--accent)]">{activeIndex >= 0 ? activeIndex + 1 : 0}</span>
+              <span className="text-[var(--text-muted)]"> of </span>
+              <span className="text-[var(--accent)]">{searchResults.length}</span>
             </div>
             <div className="flex gap-1">
               <button
                 type="button"
                 onClick={() => navigateToIndex(activeIndex - 1)}
-                className="rounded border border-[#3a3a3a] px-2 py-1 hover:bg-[#333]"
+                className="rounded border border-[var(--border-1)] px-2 py-1 hover:bg-[var(--bg-elev-2)]"
                 title="Previous match (Shift+Enter)"
               >
-                <RailIcon name="chevronUp" size={14} color="#ddd" />
+                <RailIcon name="chevronUp" size={14} color={RAIL_TEXT_SECONDARY} />
               </button>
               <button
                 type="button"
                 onClick={() => navigateToIndex(activeIndex + 1)}
-                className="rounded border border-[#3a3a3a] px-2 py-1 hover:bg-[#333]"
+                className="rounded border border-[var(--border-1)] px-2 py-1 hover:bg-[var(--bg-elev-2)]"
                 title="Next match (Enter)"
               >
-                <RailIcon name="chevronDown" size={14} color="#ddd" />
+                <RailIcon name="chevronDown" size={14} color={RAIL_TEXT_SECONDARY} />
               </button>
             </div>
           </div>
         ) : null}
 
         {isSearching && progress.total > 0 ? (
-          <div className="mt-2 h-[3px] overflow-hidden rounded-sm bg-[#3a3a3a]">
+          <div className="mt-2 h-[3px] overflow-hidden rounded-sm bg-[var(--bg-elev-2)]">
             <div
-              className="h-full bg-[#4A90E2] transition-[width] duration-100"
+              className="h-full bg-[var(--accent)] transition-[width] duration-100"
               style={{ width: `${(progress.current / progress.total) * 100}%` }}
             />
           </div>
@@ -769,15 +778,15 @@ function SearchPanel({
 
       <div ref={resultsRef} className="flex-1 overflow-y-auto p-2 app-scrollbar">
         {isSearching ? (
-          <div className="p-5 text-center text-[13px] text-[#999]">
+          <div className="p-5 text-center text-[13px] text-[var(--text-muted)]">
             Searching... ({progress.current}/{progress.total} sheets)
           </div>
         ) : null}
         {!isSearching && query && searchResults.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[#999]">No results found</div>
+          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">No results found</div>
         ) : null}
         {!isSearching && !query ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[#999]">
+          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">
             Enter a search term to find text in the PDF
           </div>
         ) : null}
@@ -794,30 +803,30 @@ function SearchPanel({
                     onActiveSearchResultChange(result.id);
                     onJumpToSearchResult(result);
                   }}
-                  className="rounded-md border p-[10px_12px] text-left text-[12px] text-[#ddd] transition-all"
+                  className="rounded-md border px-3 py-[10px] text-left text-[12px] text-[var(--text-primary)] transition-colors"
                   style={{
-                    background: isActive ? "#3a5070" : "#2b2b2b",
-                    borderColor: isActive ? "#4A90E2" : "#3a3a3a",
+                    background: isActive ? RAIL_ACCENT_BG : RAIL_PANEL_BG,
+                    borderColor: isActive ? RAIL_ACCENT : RAIL_BORDER,
                   }}
                   onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "#333";
+                    if (!isActive) event.currentTarget.style.background = RAIL_HOVER_BG;
                   }}
                   onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "#2b2b2b";
+                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
                   }}
                 >
                   <div className="mb-1 flex items-center gap-2">
                     <span
                       className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
-                      style={{ background: isActive ? "#4A90E2" : "#666" }}
+                      style={{ background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG }}
                     >
                       {index + 1}
                     </span>
-                    <span className="rounded bg-[#e8f0fe] px-[6px] py-[2px] text-[11px] font-semibold text-[#4A90E2]">
+                    <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
                       Sheet {result.sheetNumber}
                     </span>
                   </div>
-                  <div className="overflow-hidden text-[12px] leading-[1.4] text-[#999]">
+                  <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
                     {highlightSnippet(result.snippet, result.snippetMatchIndex, query.trim().length)}
                   </div>
                 </button>
@@ -872,11 +881,6 @@ function BookmarkRow({
   const isSelected = selectedBookmarkId === bookmark.id;
   const children = childrenByParent.get(bookmark.id) ?? [];
 
-  useEffect(() => setEditName(bookmark.name), [bookmark.name]);
-  useEffect(() => {
-    setEditSheet(bookmark.sheetNumber ? String(bookmark.sheetNumber) : "");
-  }, [bookmark.sheetNumber]);
-
   function saveSheet() {
     if (isFolder) return;
     const normalized = normalizeBookmarkSheetInput(editSheet, entries.length);
@@ -910,16 +914,16 @@ function BookmarkRow({
             onDropBefore(draggedBookmarkId, bookmark.id, bookmark.parentId ?? null);
           }
         }}
-        className="mb-px flex items-center rounded-md border border-transparent text-[13px] text-[#ddd] transition-colors"
+        className="mb-px flex items-center rounded-md border border-transparent text-[13px] text-[var(--text-primary)] transition-colors"
         style={{
           padding: isEditMode ? "3px 6px" : "5px 8px",
-          background: isSelected ? "#3a3a3a" : "transparent",
+          background: isSelected ? RAIL_ACCENT_BG : "transparent",
           opacity: draggedBookmarkId === bookmark.id ? 0.4 : 1,
           marginLeft: depth > 0 ? "16px" : "0",
           gap: isEditMode ? "6px" : "4px",
         }}
         onMouseEnter={(event) => {
-          if (!isSelected && !isEditMode) event.currentTarget.style.background = "#2b2b2b";
+          if (!isSelected && !isEditMode) event.currentTarget.style.background = RAIL_PANEL_BG;
         }}
         onMouseLeave={(event) => {
           if (!isSelected && !isEditMode) event.currentTarget.style.background = "transparent";
@@ -932,9 +936,9 @@ function BookmarkRow({
               event.stopPropagation();
               onToggleFolder(bookmark.id);
             }}
-            className="mr-[6px] flex w-4 shrink-0 items-center justify-center rounded p-[2px] text-[#999] hover:bg-[#333]"
+            className="mr-[6px] flex w-4 shrink-0 items-center justify-center rounded p-[2px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
           >
-            <RailIcon name={isExpanded ? "chevronDown" : "chevronRight"} size={12} color="#999" />
+            <RailIcon name={isExpanded ? "chevronDown" : "chevronRight"} size={12} color={RAIL_TEXT_MUTED} />
           </button>
         ) : (
           <span className="w-[27px] shrink-0" />
@@ -958,7 +962,7 @@ function BookmarkRow({
                   event.currentTarget.blur();
                 }
               }}
-              className="min-w-0 flex-1 rounded border border-[#3a3a3a] bg-[#2b2b2b] px-[3px] py-[3px] text-left text-[12px] text-[#ddd] outline-none focus:border-[#4A90E2]"
+              className="min-w-0 flex-1 rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-[3px] py-[3px] text-left text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
             />
             {!isFolder ? (
               <input
@@ -977,7 +981,7 @@ function BookmarkRow({
                     event.currentTarget.blur();
                   }
                 }}
-                className="w-[4.5ch] rounded border border-[#3a3a3a] bg-[#2b2b2b] px-[3px] py-[3px] text-center text-[12px] text-[#ddd] outline-none focus:border-[#4A90E2]"
+                className="w-[4.5ch] rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-[3px] py-[3px] text-center text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
               />
             ) : (
               <span className="w-[4.5ch]" />
@@ -985,7 +989,7 @@ function BookmarkRow({
             <button
               type="button"
               onClick={() => onDeleteBookmark(bookmark.id)}
-              className="rounded px-1 py-[2px] hover:bg-[#3a1f1f]"
+              className="rounded px-1 py-[2px] hover:bg-[var(--destructive-bg)]"
               aria-label="Delete bookmark"
             >
               <RailIcon name="trash" size={12} color="#ff6b6b" />
@@ -1003,14 +1007,14 @@ function BookmarkRow({
           >
             {isFolder ? (
               <span className="mr-2 mt-[1px] shrink-0">
-                <RailIcon name="folder" size={14} color="#999" />
+                <RailIcon name="folder" size={14} color={RAIL_TEXT_MUTED} />
               </span>
             ) : null}
-            <span className="min-w-0 flex-1 break-words leading-tight text-[#ddd]">
+            <span className="min-w-0 flex-1 break-words leading-tight text-[var(--text-primary)]">
               {bookmark.name}
             </span>
             {!isFolder && bookmark.sheetNumber ? (
-              <span className="ml-2 shrink-0 rounded bg-[#3a3a3a] px-[6px] py-[2px] text-[10px] font-semibold text-[#aaa]">
+              <span className="ml-2 shrink-0 rounded bg-[var(--bg-elev-2)] px-[6px] py-[2px] text-[10px] font-semibold text-[var(--text-muted)]">
                 {bookmark.sheetNumber}
               </span>
             ) : null}
@@ -1021,7 +1025,7 @@ function BookmarkRow({
       {isFolder && isExpanded
         ? children.map((child) => (
             <BookmarkRow
-              key={child.id}
+              key={`${child.id}:${child.name}:${child.sheetNumber ?? ""}`}
               bookmark={child}
               childrenByParent={childrenByParent}
               entries={entries}
@@ -1055,7 +1059,9 @@ function BookmarksPanel({
   activePageKey: string | null;
   onJump: (floorId: string, pageIndex: number) => void;
 }) {
-  const [bookmarks, setBookmarks] = useState<RailBookmark[]>([]);
+  const [bookmarks, setBookmarks] = useState<RailBookmark[]>(() =>
+    safeReadBookmarks(walkthroughId),
+  );
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [selectedBookmarkId, setSelectedBookmarkId] = useState<string | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -1070,10 +1076,6 @@ function BookmarksPanel({
     entries.find((entry) => entry.key === activePageKey) ?? entries[0] ?? null;
   const childrenByParent = useMemo(() => buildBookmarkTree(bookmarks), [bookmarks]);
   const rootBookmarks = childrenByParent.get(null) ?? [];
-
-  useEffect(() => {
-    setBookmarks(safeReadBookmarks(walkthroughId));
-  }, [walkthroughId]);
 
   useEffect(() => {
     try {
@@ -1205,14 +1207,14 @@ function BookmarksPanel({
   );
 
   return (
-    <div className="flex h-full flex-col bg-[#252525]" style={{ fontFamily: FONT_FAMILY }}>
-      <div className="flex items-center justify-between border-b border-[#3a3a3a] bg-[#252525] p-3">
-        <h3 className="m-0 text-[13px] font-semibold text-[#ddd]">Bookmarks</h3>
+    <div className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: FONT_FAMILY }}>
+      <div className="flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
+        <h3 className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">Bookmarks</h3>
         <button
           type="button"
           onClick={() => setIsEditMode((current) => !current)}
           className="flex items-center gap-1 rounded-md px-[10px] py-[6px] text-[12px] font-medium text-white"
-          style={{ background: isEditMode ? "#4A90E2" : "#3a3a3a" }}
+          style={{ background: isEditMode ? RAIL_ACCENT : RAIL_HOVER_BG }}
         >
           <RailIcon name="edit" size={12} color="#fff" />
           {isEditMode ? "Done" : "Edit"}
@@ -1221,13 +1223,13 @@ function BookmarksPanel({
 
       <div className="relative flex-1 overflow-y-auto p-2 app-scrollbar">
         {rootBookmarks.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[#999]">
+          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">
             No bookmarks yet. Create one to get started.
           </div>
         ) : (
           rootBookmarks.map((bookmark) => (
             <BookmarkRow
-              key={bookmark.id}
+              key={`${bookmark.id}:${bookmark.name}:${bookmark.sheetNumber ?? ""}`}
               bookmark={bookmark}
               childrenByParent={childrenByParent}
               entries={entries}
@@ -1254,7 +1256,7 @@ function BookmarksPanel({
         )}
       </div>
 
-      <div className="border-t border-[#3a3a3a] bg-[#252525] p-3">
+      <div className="border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
         <div ref={menuRef} className="relative">
           <button
             type="button"
@@ -1262,32 +1264,32 @@ function BookmarksPanel({
               setShowCreateMenu((current) => !current);
               if (activeEntry) setNewBookmarkSheet(String(activeEntry.sheetNumber));
             }}
-            className="flex w-full items-center justify-center gap-[6px] rounded-md bg-[#4A90E2] px-3 py-2 text-[13px] font-medium text-white hover:bg-[#357abd]"
+            className="flex w-full items-center justify-center gap-[6px] rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white hover:brightness-110"
           >
             <RailIcon name="plus" size={14} color="#fff" />
             Add Bookmark
           </button>
 
           {showCreateMenu ? (
-            <div className="absolute bottom-full left-0 right-0 z-[1000] mb-1 rounded-lg border border-[#444] bg-[#333] p-1 shadow-[0_4px_12px_rgba(0,0,0,0.15)]">
+            <div className="absolute bottom-full left-0 right-0 z-[1000] mb-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1 shadow-[0_4px_12px_rgba(0,0,0,0.28)]">
               <button
                 type="button"
                 onClick={() => {
                   setShowGroupModal(true);
                   setShowCreateMenu(false);
                 }}
-                className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-[13px] text-[#ddd] hover:bg-[#2b2b2b]"
+                className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
               >
-                <RailIcon name="folder" size={14} color="#999" />
+                <RailIcon name="folder" size={14} color={RAIL_TEXT_MUTED} />
                 New Bookmark Group
               </button>
-              <div className="border-t border-[#3a3a3a] px-3 py-2">
+              <div className="border-t border-[var(--border-1)] px-3 py-2">
                 <input
                   type="text"
                   placeholder="Bookmark name"
                   value={newBookmarkName}
                   onChange={(event) => setNewBookmarkName(event.target.value)}
-                  className="mb-2 w-full rounded-md border border-[#3a3a3a] bg-[#2b2b2b] px-[10px] py-2 text-[13px] text-[#ddd] outline-none focus:border-[#4A90E2]"
+                  className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                 />
                 <input
                   type="text"
@@ -1298,21 +1300,21 @@ function BookmarksPanel({
                   }
                   inputMode="numeric"
                   pattern="[0-9]*"
-                  className="mb-2 w-full rounded-md border border-[#3a3a3a] bg-[#2b2b2b] px-[10px] py-2 text-[13px] text-[#ddd] outline-none focus:border-[#4A90E2]"
+                  className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                 />
                 <button
                   type="button"
                   onClick={() => {
                     if (activeEntry) setNewBookmarkSheet(String(activeEntry.sheetNumber));
                   }}
-                  className="mb-2 w-full rounded-md border border-[#444] bg-[#3a3a3a] px-3 py-[6px] text-[12px] font-medium text-[#ddd] hover:bg-[#444]"
+                  className="mb-2 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-[6px] text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)]"
                 >
                   Current Sheet
                 </button>
                 <button
                   type="button"
                   onClick={createBookmark}
-                  className="w-full rounded bg-[#4A90E2] px-3 py-[6px] text-[12px] font-medium text-white hover:bg-[#357abd]"
+                  className="w-full rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-white hover:brightness-110"
                 >
                   Create Bookmark
                 </button>
@@ -1328,22 +1330,22 @@ function BookmarksPanel({
           onClick={() => setShowGroupModal(false)}
         >
           <div
-            className="w-[90%] max-w-[420px] rounded-xl border border-[#3a3a3a] bg-[#252525] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+            className="w-[90%] max-w-[420px] rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="m-0 text-[18px] font-semibold text-[#ddd]">
+              <h3 className="m-0 text-[18px] font-semibold text-[var(--text-primary)]">
                 Create Bookmark Group
               </h3>
               <button
                 type="button"
                 onClick={() => setShowGroupModal(false)}
-                className="rounded p-1 text-[#999] hover:bg-[#3a3a3a]"
+                className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
               >
-                <RailIcon name="close" size={18} color="#999" />
+                <RailIcon name="close" size={18} color={RAIL_TEXT_MUTED} />
               </button>
             </div>
-            <label className="mb-2 block text-[13px] font-medium text-[#aaa]">
+            <label className="mb-2 block text-[13px] font-medium text-[var(--text-muted)]">
               Group Name
             </label>
             <input
@@ -1352,20 +1354,20 @@ function BookmarksPanel({
               onChange={(event) => setGroupName(event.target.value)}
               placeholder="Enter bookmark group name"
               autoFocus
-              className="mb-5 w-full rounded-md border border-[#3a3a3a] bg-[#2b2b2b] px-3 py-[10px] text-[13px] text-[#ddd] outline-none focus:border-[#4A90E2]"
+              className="mb-5 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-[10px] text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowGroupModal(false)}
-                className="rounded-md border border-[#444] px-3 py-2 text-[13px] text-[#ddd] hover:bg-[#333]"
+                className="rounded-md border border-[var(--border-2)] px-3 py-2 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={createFolder}
-                className="rounded-md bg-[#4A90E2] px-3 py-2 text-[13px] font-medium text-white hover:bg-[#357abd]"
+                className="rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white hover:brightness-110"
               >
                 Create Group
               </button>
@@ -1399,21 +1401,26 @@ export function FloorRail({
   const [hoveredTabId, setHoveredTabId] = useState<RailTabId | null>(null);
   const [thumbnails, setThumbnails] = useState<Record<string, { src: string; width: number; height: number }>>({});
   const loadingThumbsRef = useRef<Set<string>>(new Set());
-  const pdfCacheRef = useRef<Map<string, Promise<PdfDocumentLike>>>(new Map());
-  const pageTextCacheRef = useRef<Map<string, Promise<PageTextData | null>>>(new Map());
+  const caches = useMemo(
+    () => ({
+      pdf: new Map<string, Promise<PdfDocumentLike>>(),
+      pageText: new Map<string, Promise<PageTextData | null>>(),
+    }),
+    [],
+  );
 
   useEffect(() => {
-    pageTextCacheRef.current.clear();
-    setThumbnails({});
+    caches.pageText.clear();
     loadingThumbsRef.current.clear();
-  }, [floors]);
+    queueMicrotask(() => setThumbnails({}));
+  }, [caches, floors]);
 
   const handleThumbnailVisible = useCallback(
     (entry: SheetEntry) => {
       if (entry.assetFormat !== "pdf") return;
       if (thumbnails[entry.key] || loadingThumbsRef.current.has(entry.key)) return;
       loadingThumbsRef.current.add(entry.key);
-      renderPdfThumbnail(entry, pdfCacheRef.current)
+      renderPdfThumbnail(entry, caches.pdf)
         .then((thumbnail) => {
           if (!thumbnail) return;
           setThumbnails((current) => ({ ...current, [entry.key]: thumbnail }));
@@ -1425,7 +1432,7 @@ export function FloorRail({
           loadingThumbsRef.current.delete(entry.key);
         });
     },
-    [thumbnails],
+    [caches.pdf, thumbnails],
   );
 
   if (entries.length === 0) return null;
@@ -1438,31 +1445,31 @@ export function FloorRail({
       // and lives in the sibling `[data-popup-portal]` container; the popup
       // is intentionally allowed to extend leftward into rail territory and
       // be visually covered).
-      className="relative z-50 flex h-full shrink-0 flex-col border-r border-[#3a3a3a] bg-[#252525] transition-[width] duration-200 ease-out"
+      className="relative z-50 flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
       style={{
         width: isCollapsed ? "48px" : "272px",
         fontFamily: FONT_FAMILY,
       }}
     >
-      <div className="flex justify-end border-b border-[#3a3a3a] bg-[#252525] p-2">
+      <div className="flex justify-end border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
         <button
           type="button"
           onClick={() => setIsCollapsed((current) => !current)}
-          className="flex items-center justify-center rounded p-1 text-[#999] hover:bg-[#333]"
+          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <RailIcon
             name={isCollapsed ? "chevronRight" : "chevronLeft"}
-            size={16}
-            color="#999"
+            size={isCollapsed ? 20 : 16}
+            color={RAIL_TEXT_MUTED}
           />
         </button>
       </div>
 
       {!isCollapsed ? (
         <>
-          <div className="flex overflow-x-auto border-b border-[#3a3a3a] bg-[#252525] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -1472,26 +1479,26 @@ export function FloorRail({
                   onClick={() => setActiveTab(tab.id)}
                   className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
                   style={{
-                    background: isActive ? "#2b2b2b" : "transparent",
-                    borderBottomColor: isActive ? "#4A90E2" : "transparent",
-                    color: isActive ? "#ddd" : "#999",
+                    background: isActive ? RAIL_PANEL_BG : "transparent",
+                    borderBottomColor: isActive ? RAIL_ACCENT : "transparent",
+                    color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
                     fontWeight: isActive ? 500 : 400,
                   }}
                   onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "#2b2b2b";
+                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
                   }}
                   onMouseLeave={(event) => {
                     if (!isActive) event.currentTarget.style.background = "transparent";
                   }}
                 >
-                  <RailIcon name={tab.icon} size={16} color={isActive ? "#4A90E2" : "#999"} />
+                  <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
                   <span>{tab.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#252525]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-chrome)]">
             <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <SheetsPanel
                 entries={entries}
@@ -1509,12 +1516,13 @@ export function FloorRail({
                 onSearchResultsChange={onSearchResultsChange}
                 onActiveSearchResultChange={onActiveSearchResultChange}
                 onJumpToSearchResult={onJumpToSearchResult}
-                pdfCache={pdfCacheRef.current}
-                pageTextCache={pageTextCacheRef.current}
+                pdfCache={caches.pdf}
+                pageTextCache={caches.pageText}
               />
             </div>
             <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <BookmarksPanel
+                key={walkthroughId}
                 walkthroughId={walkthroughId}
                 entries={entries}
                 activePageKey={activePageKey}
@@ -1524,7 +1532,7 @@ export function FloorRail({
           </div>
         </>
       ) : (
-        <div className="relative flex flex-col gap-1 bg-[#252525] p-2">
+        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
           {tabs.map((tab) => (
             <div
               key={tab.id}
@@ -1538,13 +1546,13 @@ export function FloorRail({
                   setIsCollapsed(false);
                   setActiveTab(tab.id);
                 }}
-                className="flex min-h-7 w-full min-w-7 items-center justify-center rounded-md p-[10px] hover:bg-[#2b2b2b]"
+                className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                 aria-label={tab.label}
               >
-                <RailIcon name={tab.icon} size={20} color="#999" />
+                <RailIcon name={tab.icon} size={23} color={RAIL_TEXT_MUTED} />
               </button>
               {hoveredTabId === tab.id ? (
-                <div className="pointer-events-none absolute left-full top-1/2 z-[1000] ml-2 -translate-y-1/2 whitespace-nowrap rounded border border-[#3a3a3a] bg-[#1a1a1a] px-[10px] py-[6px] text-[12px] text-[#ddd] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
+                <div className="pointer-events-none absolute left-full top-1/2 z-[1000] ml-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
                   {tab.label}
                 </div>
               ) : null}

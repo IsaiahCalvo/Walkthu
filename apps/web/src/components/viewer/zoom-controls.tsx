@@ -14,9 +14,12 @@ export const FIT_OPTIONS: Array<{ id: FitMode; label: string }> = [
 type Props = {
   scale: number;
   zoomMode: ZoomMode;
+  activePageNumber: number;
+  pageCount: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onZoomPercentChange: (percent: number) => void;
+  onPageNumberChange: (pageNumber: number) => void;
   onFitPage: () => void;
   onFitWidth: () => void;
   onFitHeight: () => void;
@@ -64,12 +67,41 @@ function getFitLabel(zoomMode: ZoomMode) {
   return FIT_OPTIONS.find((option) => option.id === zoomMode)?.label ?? "Fit Page";
 }
 
+function PageChevron({ direction }: { direction: "back" | "forward" }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      className="h-3 w-3"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+    >
+      {direction === "back" ? <path d="M7.5 2.5 4 6l3.5 3.5" /> : <path d="M4.5 2.5 8 6 4.5 9.5" />}
+    </svg>
+  );
+}
+
+export function normalizePageNumberInput(value: string, pageCount: number) {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
+  const numberValue = Number.parseInt(digits, 10);
+  if (!Number.isFinite(numberValue) || numberValue < 1) return "";
+  if (pageCount > 0 && numberValue > pageCount) return String(pageCount);
+  return String(numberValue);
+}
+
 export function ZoomControls({
   scale,
   zoomMode,
+  activePageNumber,
+  pageCount,
   onZoomIn,
   onZoomOut,
   onZoomPercentChange,
+  onPageNumberChange,
   onFitPage,
   onFitWidth,
   onFitHeight,
@@ -77,7 +109,10 @@ export function ZoomControls({
   const [fitOpen, setFitOpen] = useState(false);
   const [isEditingPercent, setIsEditingPercent] = useState(false);
   const [percentInput, setPercentInput] = useState("");
+  const [isEditingPage, setIsEditingPage] = useState(false);
+  const [pageInput, setPageInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const pageInputRef = useRef<HTMLInputElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const percentValue = Math.round(scale * 100);
   const percentLabel = `${percentValue}%`;
@@ -104,6 +139,13 @@ export function ZoomControls({
     inputRef.current?.select();
   }, [isEditingPercent]);
 
+  useEffect(() => {
+    if (!isEditingPage) return;
+
+    pageInputRef.current?.focus();
+    pageInputRef.current?.select();
+  }, [isEditingPage]);
+
   const fitHandlers: Record<FitMode, () => void> = {
     "fit-page": onFitPage,
     "fit-width": onFitWidth,
@@ -128,10 +170,23 @@ export function ZoomControls({
     return value;
   }
 
+  function beginPageEdit() {
+    setPageInput(String(activePageNumber));
+    setIsEditingPage(true);
+  }
+
+  function commitPageEdit(value: string) {
+    const nextValue = normalizePageNumberInput(value || "1", pageCount);
+    const nextPage = Number.parseInt(nextValue || "1", 10);
+    setPageInput(String(nextPage));
+    setIsEditingPage(false);
+    onPageNumberChange(nextPage);
+  }
+
   return (
     <div
       data-testid="zoom-controls"
-      className="absolute bottom-4 right-[calc(var(--notes-rail-width,0px)+2rem)] z-20 flex items-center gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-lg transition-[right] duration-200 ease-out"
+      className="absolute bottom-4 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+2rem)] z-20 flex items-center gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-lg transition-[right] duration-200 ease-out"
     >
       <button
         type="button"
@@ -187,6 +242,66 @@ export function ZoomControls({
       >
         <span aria-hidden="true">+</span>
       </button>
+      {pageCount > 0 ? (
+        <>
+          <div className="mx-0.5 h-4 w-px bg-[var(--border-2)]" />
+          <div className="flex h-7 items-center gap-0.5 rounded px-0.5 text-[11px] text-[var(--text-secondary)]">
+            <button
+              type="button"
+              onClick={() => onPageNumberChange(activePageNumber - 1)}
+              disabled={activePageNumber <= 1}
+              aria-label="Previous page"
+              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:pointer-events-none disabled:opacity-35"
+            >
+              <PageChevron direction="back" />
+            </button>
+            {isEditingPage ? (
+              <input
+                ref={pageInputRef}
+                value={pageInput}
+                onChange={(event) =>
+                  setPageInput(normalizePageNumberInput(event.target.value, pageCount))
+                }
+                onBlur={() => commitPageEdit(pageInput)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.currentTarget.blur();
+                  }
+                  if (event.key === "Escape") {
+                    setIsEditingPage(false);
+                  }
+                  if (event.key.length === 1 && !/\d/.test(event.key)) {
+                    event.preventDefault();
+                  }
+                }}
+                aria-label="Page number"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                className="w-[3ch] bg-transparent p-0 text-center text-[11px] tabular-nums text-[var(--text-secondary)] outline-none"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={beginPageEdit}
+                className="rounded px-0.5 text-[11px] tabular-nums text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+                aria-label="Edit page number"
+              >
+                {activePageNumber}
+              </button>
+            )}
+            <span className="tabular-nums text-[var(--text-muted)]">/{pageCount}</span>
+            <button
+              type="button"
+              onClick={() => onPageNumberChange(activePageNumber + 1)}
+              disabled={activePageNumber >= pageCount}
+              aria-label="Next page"
+              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:pointer-events-none disabled:opacity-35"
+            >
+              <PageChevron direction="forward" />
+            </button>
+          </div>
+        </>
+      ) : null}
       <div className="mx-0.5 h-4 w-px bg-[var(--border-2)]" />
       <div ref={menuRef} className="relative">
         {fitOpen ? (

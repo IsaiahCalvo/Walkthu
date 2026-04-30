@@ -51,6 +51,15 @@ const mockNode: NodeRecord = {
 describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in order", () => {
   beforeEach(() => {
     cleanup();
+    // 03.5-09 polish: PinSidebar portals to #viewer-pin-sidebar-root (a sibling
+    // of the canvas viewport in production). Inject one into the test DOM so
+    // the portal mounts; without it createPortal returns null and the sidebar
+    // never renders.
+    if (!document.getElementById("viewer-pin-sidebar-root")) {
+      const root = document.createElement("div");
+      root.id = "viewer-pin-sidebar-root";
+      document.body.appendChild(root);
+    }
   });
 
   it("clicks the × close button → dispatches SIDEBAR_CLOSED then POPUP_OPENED", () => {

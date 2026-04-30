@@ -1,8 +1,17 @@
 "use client";
-import { useTransition, type Dispatch } from "react";
+import { useRef, useState, useTransition, type Dispatch } from "react";
 import { Pin } from "./pin";
 import { tapToCanonical } from "./pin-coords";
 import { PIN_OVERLAY_CLASS, PIN_OVERLAY_PLACE_CURSOR_CLASS } from "./pin-layer-styles";
+import {
+  MARQUEE_MIN_DRAG_PX,
+  getMarqueeDirection,
+  getMarqueeRect,
+  resolveMarqueeHits,
+  type MarqueeDirection,
+  type MarqueeRect,
+  type MarqueeSelectable,
+} from "./marquee-selection";
 import { createNodeAction } from "@/app/actions";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import type { ToolId } from "../viewer-toolbar";
@@ -25,6 +34,15 @@ export type PinOverlayProps = {
 
 const PIN_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan", "place-node"] as ToolId[]);
 
+type MarqueeDragState = {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  pointerId: number;
+  active: boolean;
+};
+
 export function PinOverlay({
   walkthroughId,
   floorId,
@@ -37,6 +55,11 @@ export function PinOverlay({
   zoom = 1,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
+  const [marquee, setMarquee] = useState<{
+    rect: MarqueeRect;
+    direction: MarqueeDirection;
+  } | null>(null);
+  const marqueeDragRef = useRef<MarqueeDragState | null>(null);
   const isPlaceMode = state.activeTool === "place-node";
   const isEraserMode = state.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(state.activeTool);  // D-08
@@ -46,7 +69,60 @@ export function PinOverlay({
     ? PIN_OVERLAY_PLACE_CURSOR_CLASS                   // cursor-crosshair pointer-events-auto
     : isEraserMode
       ? "cursor-pointer pointer-events-auto"           // D-13: eraser clicks pins
+      : state.activeTool === "select"
+        ? "cursor-default pointer-events-auto"
       : "pointer-events-none";                         // other tools: pass through
+
+  function pointInOverlay(e: React.PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function buildNodeSelectables(overlay: HTMLElement): MarqueeSelectable[] {
+    const overlayRect = overlay.getBoundingClientRect();
+    return nodes.map((node) => {
+      const pinEl = overlay.querySelector<HTMLElement>(
+        `[data-pin-id="${CSS.escape(node.id)}"]`,
+      );
+      if (pinEl) {
+        const pinRect = pinEl.getBoundingClientRect();
+        return {
+          id: node.id,
+          bounds: {
+            left: pinRect.left - overlayRect.left,
+            top: pinRect.top - overlayRect.top,
+            right: pinRect.right - overlayRect.left,
+            bottom: pinRect.bottom - overlayRect.top,
+          },
+        };
+      }
+
+      const radius = 11 * (zoom > 1 ? Math.sqrt(zoom) : zoom);
+      const centerX = node.xPct * overlayRect.width;
+      const centerY = node.yPct * overlayRect.height;
+      return {
+        id: node.id,
+        bounds: {
+          left: centerX - radius,
+          top: centerY - radius,
+          right: centerX + radius,
+          bottom: centerY + radius,
+        },
+      };
+    });
+  }
+
+  function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
+    const marqueeRect = getMarqueeRect(drag);
+    const direction = getMarqueeDirection(drag);
+    const pinIds = resolveMarqueeHits({
+      marqueeRect,
+      direction,
+      items: buildNodeSelectables(overlay),
+    });
+    dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds });
+    dispatch({ type: "POPUPS_ALL_CLOSED" });
+  }
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     console.log("[pin:overlay:up]", {
@@ -60,6 +136,20 @@ export function PinOverlay({
       clientY: e.clientY,
     });
     if (e.button !== 0) return;
+    const activeMarquee = marqueeDragRef.current;
+    if (activeMarquee) {
+      marqueeDragRef.current = null;
+      setMarquee(null);
+      try {
+        e.currentTarget.releasePointerCapture(activeMarquee.pointerId);
+      } catch {
+        // Pointer capture is optional in older browser/test environments.
+      }
+      if (activeMarquee.active) {
+        commitMarqueeSelection(e.currentTarget, activeMarquee);
+        return;
+      }
+    }
     if (state.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
 
     // D-07: if landing on existing pin while place-node is active, open that pin's popup.
@@ -174,8 +264,68 @@ export function PinOverlay({
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
         console.log("[pin:overlay:down]", { activeTool: state.activeTool, button: e.button, clientX: e.clientX, clientY: e.clientY });
+        if (e.button !== 0) return;
+        if (state.activeTool !== "select") return;
+        if ((e.target as Element).closest("[data-pin-id]")) return;
+
+        const start = pointInOverlay(e);
+        marqueeDragRef.current = {
+          startX: start.x,
+          startY: start.y,
+          endX: start.x,
+          endY: start.y,
+          pointerId: e.pointerId,
+          active: false,
+        };
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Pointer capture is optional in older browser/test environments.
+        }
+      }}
+      onPointerMove={(e) => {
+        const drag = marqueeDragRef.current;
+        if (!drag || drag.pointerId !== e.pointerId) return;
+        const end = pointInOverlay(e);
+        const rect = e.currentTarget.getBoundingClientRect();
+        const next = {
+          ...drag,
+          endX: Math.max(0, Math.min(rect.width, end.x)),
+          endY: Math.max(0, Math.min(rect.height, end.y)),
+          active:
+            drag.active ||
+            Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX ||
+            Math.abs(end.y - drag.startY) >= MARQUEE_MIN_DRAG_PX,
+        };
+        marqueeDragRef.current = next;
+        if (next.active) {
+          setMarquee({
+            rect: getMarqueeRect(next),
+            direction: getMarqueeDirection(next),
+          });
+        }
       }}
     >
+      {marquee ? (
+        <div
+          data-testid="marquee-selection"
+          className="pointer-events-none absolute"
+          style={{
+            left: marquee.rect.left,
+            top: marquee.rect.top,
+            width: marquee.rect.width,
+            height: marquee.rect.height,
+            background:
+              marquee.direction === "window"
+                ? "rgba(0, 100, 255, 0.15)"
+                : "rgba(0, 200, 100, 0.15)",
+            border:
+              marquee.direction === "window"
+                ? "1px solid rgba(0, 100, 255, 0.8)"
+                : "1px dashed rgba(0, 200, 100, 0.8)",
+          }}
+        />
+      ) : null}
       {nodes.map((n) => {
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only
@@ -190,7 +340,7 @@ export function PinOverlay({
             yPct={optimistic?.yPct ?? n.yPct}
             pageIndex={n.pageIndex}
             floorId={n.floor_id}
-            isSelected={state.selectedPinId === n.id}
+            isSelected={state.selectedPinIds.has(n.id)}
             isPopupOpen={state.openPopupIds.has(n.id)}
             isDragging={state.dragPinId === n.id}
             dragEnabled={dragEnabled}
