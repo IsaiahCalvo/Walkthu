@@ -22,10 +22,10 @@ export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-pill" | "compact-mid" | "full",
   string
 > = {
-  // 03.5-09 polish: 200 → 180, 280 → 240. Tighter compact card.
-  "compact-pill": "w-[180px] rounded-full",
-  "compact-mid": "w-[240px] rounded-[12px]",
-  "full": "w-[240px] rounded-[12px]",
+  // 03.5-09 polish round 5: pill 180 → 160, mid/full 240 → 220.
+  "compact-pill": "w-[160px] rounded-full",
+  "compact-mid": "w-[220px] rounded-[12px]",
+  "full": "w-[220px] rounded-[12px]",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
@@ -38,14 +38,15 @@ export const POPUP_PILL_HEAD_CLASS =
 export const POPUP_PILL_PLUS_BTN_CLASS =
   "flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
-// 03.5-09 polish: tighter vertical padding (py-3 → py-1.5) per user feedback —
-// header was wasting vertical real estate on stage 2 where the icon row sits
-// directly under it.
+// 03.5-09 polish round 5: even tighter — px-3 → px-2, py-1.5 → py-1,
+// gap-2 → gap-1. Buttons (h-7) still anchor the row height; only padding
+// shrinks.
 export const POPUP_HEAD_CLASS =
-  "flex items-center gap-2 px-3 py-1.5 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "flex items-center gap-1 px-2 py-1 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
+// 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
-  "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
+  "flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
 // 03.5-09 polish round 4: head btn h-6 → h-7 to give the inline SVG icons
 // more rendering pixels (h-4 → h-5 inside) without bumping stroke weight
