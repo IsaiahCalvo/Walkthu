@@ -21,6 +21,48 @@ import { uploadPinAudio } from "@/lib/pin-audio";
 
 const ACCEPT_AUDIO = "audio/mpeg,audio/mp4,audio/wav";
 
+const MIC_METER_BARS = 7;
+
+/**
+ * Segmented mic-level meter — 7 vertical bars that light up in sequence as
+ * `level` (0..1) rises. Mirrors the look of Discord/Zoom mic indicators so
+ * users see at a glance that their voice is reaching the recorder.
+ *
+ * `level` is read from `recorderRef.current.getLevel()` on every animation
+ * frame; cheap to render because each bar is just two color states.
+ */
+function MicLevelMeter({ level }: { level: number }) {
+  return (
+    <div
+      className="flex h-5 items-end gap-[2px]"
+      role="meter"
+      aria-label="Microphone input level"
+      aria-valuenow={Math.round(level * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      data-testid="mic-level-meter"
+    >
+      {Array.from({ length: MIC_METER_BARS }, (_, i) => {
+        const threshold = (i + 1) / MIC_METER_BARS;
+        const lit = level >= threshold;
+        // Earlier bars are green, last two amber/red for "you're loud".
+        const color = i < 4 ? "#22c55e" : i < 6 ? "#f59e0b" : "#ef4444";
+        return (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="block w-[3px] rounded-sm transition-colors duration-75"
+            style={{
+              height: `${30 + i * 10}%`,
+              background: lit ? color : "rgba(255,255,255,0.18)",
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 const PERMISSION_BLOCKED_COPY =
   "Microphone access blocked. Allow it in your browser settings to record here.";
 const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
@@ -56,6 +98,7 @@ export function AudioAttachModal({
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
   const [, startUpload] = useTransition();
 
   // showModal / close lifecycle — mirrors share-modal.tsx pattern.
@@ -73,6 +116,24 @@ export function AudioAttachModal({
       setElapsedMs(recorderRef.current?.getElapsedMs() ?? 0);
     }, 250);
     return () => clearInterval(t);
+  }, [recording]);
+
+  // 03.5-09 polish: live mic-level sampling. rAF tick because the meter is
+  // visual feedback at display refresh — the level itself is sampled from a
+  // Web Audio AnalyserNode tap that the recorder owns.
+  useEffect(() => {
+    if (!recording) {
+      setMicLevel(0);
+      return;
+    }
+    let raf = 0;
+    const tick = () => {
+      const lvl = recorderRef.current?.getLevel() ?? 0;
+      setMicLevel(lvl);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [recording]);
 
   async function handleStartRecording() {
@@ -207,6 +268,7 @@ export function AudioAttachModal({
           {recording && (
             <div className="flex items-center gap-3">
               <span className={RECORDING_DOT_CLASS} aria-hidden />
+              <MicLevelMeter level={micLevel} />
               <span className={RECORDING_ELAPSED_CLASS}>
                 {formatDuration(elapsedMs)}
               </span>

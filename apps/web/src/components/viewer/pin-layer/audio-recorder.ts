@@ -4,6 +4,13 @@ export type AudioRecorderHandle = {
   stop: () => Promise<{ blob: Blob; mimeType: string; fileExtension: string; durationMs: number }>;
   cancel: () => void;
   getElapsedMs: () => number;
+  /**
+   * 03.5-09 polish: instantaneous mic-input level for the recording UI's level
+   * meter — 0 = silence, 1 = clipping. Computed from a Web Audio AnalyserNode
+   * tapped off the same MediaStream the recorder is consuming. Cheap to call
+   * on every animation frame; returns the time-domain RMS scaled to 0..1.
+   */
+  getLevel: () => number;
 };
 
 /**
@@ -33,6 +40,67 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
     if (e.data.size > 0) chunks.push(e.data);
   });
 
+  // 03.5-09 polish: AnalyserNode for the live level meter. Time-domain bytes
+  // are cheap to sample on every animation frame; we compute RMS once per
+  // call and return 0..1 so the UI can render bars without owning Web Audio
+  // state itself. AudioContext is created lazily and torn down with the
+  // stream so the mic indicator clears on stop/cancel.
+  type LevelTap = { ctx: AudioContext; analyser: AnalyserNode; data: Uint8Array<ArrayBuffer> };
+  let levelTap: LevelTap | null = null;
+  try {
+    const AudioCtor: typeof AudioContext | undefined =
+      typeof window !== "undefined"
+        ? window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        : undefined;
+    if (AudioCtor) {
+      const ctx = new AudioCtor();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.4;
+      source.connect(analyser);
+      levelTap = {
+        ctx,
+        analyser,
+        // Explicit ArrayBuffer backing so the Uint8Array type matches
+        // `getByteTimeDomainData`'s strict `Uint8Array<ArrayBuffer>` parameter
+        // (TS lib.dom.d.ts narrowed in recent versions).
+        data: new Uint8Array(new ArrayBuffer(analyser.fftSize)),
+      };
+    }
+  } catch {
+    // AudioContext unsupported (legacy browsers) — meter just stays flat.
+    levelTap = null;
+  }
+
+  function readLevel(): number {
+    if (!levelTap) return 0;
+    levelTap.analyser.getByteTimeDomainData(levelTap.data);
+    // Time-domain values are 0..255 centred on 128; compute RMS deviation
+    // from centre, normalize so a typical speaking voice lands ~0.2..0.5
+    // and shouts approach 1.
+    let sumSq = 0;
+    for (let i = 0; i < levelTap.data.length; i++) {
+      const v = (levelTap.data[i] - 128) / 128;
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / levelTap.data.length);
+    // Scale up — RMS rarely exceeds ~0.3 for normal speech.
+    return Math.min(1, rms * 3);
+  }
+
+  function teardownLevelTap() {
+    if (!levelTap) return;
+    try {
+      levelTap.analyser.disconnect();
+    } catch {
+      /* noop */
+    }
+    void levelTap.ctx.close().catch(() => {});
+    levelTap = null;
+  }
+
   const startedAt = performance.now();
 
   // stoppedPromise resolves once the "stop" event fires and all tracks are released.
@@ -41,6 +109,7 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
       // RESEARCH.md pitfall: stop the tracks on the stream so the browser mic
       // indicator clears immediately after recording ends.
       stream.getTracks().forEach((t) => t.stop());
+      teardownLevelTap();
       resolve(new Blob(chunks, { type: recorder.mimeType }));
     });
   });
@@ -63,8 +132,10 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
       if (recorder.state !== "inactive") recorder.stop();
       // Release mic indicator immediately on cancel (RESEARCH.md pitfall).
       stream.getTracks().forEach((t) => t.stop());
+      teardownLevelTap();
     },
     getElapsedMs: () => performance.now() - startedAt,
+    getLevel: readLevel,
   };
 }
 
