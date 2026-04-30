@@ -719,47 +719,6 @@ export function Popup({
                 })}
               </div>
 
-              {/* In-flight upload status — visible across tabs since uploads
-                  fire-and-forget and the user might switch tabs while one
-                  is in progress. */}
-              {pendingMediaUploads.length > 0 && (
-                <ul className="m-0 list-none p-0 text-[11px] text-[var(--text-secondary)]">
-                  {pendingMediaUploads.map((u) => (
-                    <li
-                      key={u.localId}
-                      className="flex items-center gap-2 py-0.5"
-                      data-testid="popup-upload-row"
-                      data-upload-status={u.status}
-                    >
-                      {u.status === "uploading" ? (
-                        <>
-                          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent" />
-                          <span className="truncate">Uploading {u.fileName}…</span>
-                        </>
-                      ) : (
-                        <>
-                          <span aria-hidden="true" className="text-[var(--accent-danger,#dc2626)]">!</span>
-                          <span className="truncate">Upload failed — {u.error ?? "unknown error"}</span>
-                          <button
-                            type="button"
-                            className="ml-auto rounded px-1 text-[10px] hover:bg-[var(--bg-elev-2)]"
-                            onClick={() =>
-                              dispatch({
-                                type: "MEDIA_UPLOAD_DISMISSED",
-                                pinId: node.id,
-                                localId: u.localId,
-                              })
-                            }
-                          >
-                            Dismiss
-                          </button>
-                        </>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
               {/* 03.5-09h: fixed-height tab body so the popup's lower
                   expanded portion never resizes when the user switches
                   tabs. Sized to the largest tab (Notes editor); smaller
@@ -833,21 +792,15 @@ export function Popup({
                   </section>
                 )}
 
-                {/* ── MEDIA tab — empty state has no copy; the affordance
-                    is the lone "Add photo or video" button. */}
+                {/* ── MEDIA tab — order top-to-bottom (per 03.5-09j user
+                    feedback): "Add" affordance, in-flight upload list,
+                    then the carousel. */}
                 {effectiveTab === "media" && (
                   <section
                     role="tabpanel"
                     aria-labelledby="popup-tab-media"
                     className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
                   >
-                    {hasMedia && (
-                      <MediaCarousel
-                        items={nodeMedia}
-                        thumbSize="compact"
-                        onItemClick={(idx) => setLightboxIndex(idx)}
-                      />
-                    )}
                     <button
                       type="button"
                       className={POPUP_BTN_GHOST_CLASS}
@@ -855,6 +808,60 @@ export function Popup({
                     >
                       {hasMedia ? "Add more" : "Add photo or video"}
                     </button>
+                    {/* In-flight upload status — sits BELOW the Add button so
+                        the user sees uploads accumulating where they expect
+                        their items to land (03.5-09j feedback). */}
+                    {pendingMediaUploads.length > 0 && (
+                      <ul className="m-0 list-none p-0 text-[11px] text-[var(--text-secondary)]">
+                        {pendingMediaUploads.map((u) => (
+                          <li
+                            key={u.localId}
+                            className="flex items-center gap-2 py-0.5"
+                            data-testid="popup-upload-row"
+                            data-upload-status={u.status}
+                          >
+                            {u.status === "uploading" ? (
+                              <>
+                                <span aria-hidden="true" className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent" />
+                                <span className="truncate">Uploading {u.fileName}…</span>
+                              </>
+                            ) : (
+                              <>
+                                <span aria-hidden="true" className="text-[var(--accent-danger,#dc2626)]">!</span>
+                                <span className="truncate">Upload failed — {u.error ?? "unknown error"}</span>
+                                <button
+                                  type="button"
+                                  className="ml-auto rounded px-1 text-[10px] hover:bg-[var(--bg-elev-2)]"
+                                  onClick={() =>
+                                    dispatch({
+                                      type: "MEDIA_UPLOAD_DISMISSED",
+                                      pinId: node.id,
+                                      localId: u.localId,
+                                    })
+                                  }
+                                >
+                                  Dismiss
+                                </button>
+                              </>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {hasMedia && (
+                      <MediaCarousel
+                        items={nodeMedia}
+                        thumbSize="compact"
+                        onItemClick={(idx) => setLightboxIndex(idx)}
+                        onDeleted={(mediaId) =>
+                          dispatch({
+                            type: "MEDIA_DELETED",
+                            pinId: node.id,
+                            mediaId,
+                          })
+                        }
+                      />
+                    )}
                   </section>
                 )}
               </div>

@@ -160,7 +160,7 @@ export function MediaLightbox({
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
-      className="m-0 h-full w-full max-h-none max-w-none bg-black/85 backdrop-blur-sm p-0 text-white"
+      className="m-0 h-full w-full max-h-none max-w-none bg-neutral-900 p-0 text-white"
     >
       {/* Stage area — clicking the dialog backdrop closes; clicking the
           centered content does NOT. */}
@@ -205,12 +205,27 @@ export function MediaLightbox({
         {/* Media stage — image or video at ~80% of the viewport. */}
         <div className="flex max-h-[80vh] max-w-[80vw] flex-col items-center justify-center gap-3">
           {isImage && (
-            <img
-              src={item.signedUrl ?? ""}
-              alt=""
-              className="max-h-[80vh] max-w-[80vw] rounded-md object-contain"
-              data-testid="lightbox-image"
-            />
+            // 03.5-09j: checkerboard backing so transparent images (SVG /
+            // PNG with alpha) are legible — without it the dark backdrop
+            // bled through and the user couldn't tell the foreground from
+            // the wash. Standard image-viewer pattern.
+            <div
+              className="rounded-md p-1"
+              style={{
+                backgroundImage:
+                  "linear-gradient(45deg, #4b5563 25%, transparent 25%), linear-gradient(-45deg, #4b5563 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #4b5563 75%), linear-gradient(-45deg, transparent 75%, #4b5563 75%)",
+                backgroundSize: "16px 16px",
+                backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0",
+                backgroundColor: "#374151",
+              }}
+            >
+              <img
+                src={item.signedUrl ?? ""}
+                alt=""
+                className="max-h-[78vh] max-w-[78vw] block object-contain"
+                data-testid="lightbox-image"
+              />
+            </div>
           )}
           {isVideo && (
             <>

@@ -83,6 +83,12 @@ export type PinLayerState = {
   // so we hold the freshly-confirmed record here and merge it into
   // effectiveNodeMedia so the carousel updates instantly. Cleared by reload.
   confirmedMedia: ReadonlyMap<string, ReadonlyArray<MediaRecord>>;
+  // 03.5-09j: client-side tombstones for optimistic delete. Server actions no
+  // longer call revalidatePath (full RSC restream causes pin shift bugs), so
+  // when the user deletes a node or media item we keep the id here and
+  // pin-layer / carousel filter it out. Cleared by reload.
+  deletedNodeIds: ReadonlySet<string>;
+  deletedMediaIds: ReadonlySet<string>;
 };
 
 export type PinLayerAction =
@@ -152,7 +158,10 @@ export type PinLayerAction =
       pinId: string;
       localId: string;
       record: MediaRecord;
-    };
+    }
+  // 03.5-09j: optimistic tombstones for delete (replaces revalidatePath flow).
+  | { type: "NODE_DELETED"; nodeId: string }
+  | { type: "MEDIA_DELETED"; pinId: string; mediaId: string };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
@@ -175,6 +184,8 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   toolbarLoadoutLockedByUser: false,
   pendingMediaUploads: new Map<string, ReadonlyArray<PendingMediaUpload>>(),
   confirmedMedia: new Map<string, ReadonlyArray<MediaRecord>>(),
+  deletedNodeIds: new Set<string>(),
+  deletedMediaIds: new Set<string>(),
 };
 
 // Plan 03-09 manual verification: log drag-relevant transitions only.
@@ -352,6 +363,37 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       if (updated.length === 0) next.delete(action.pinId);
       else next.set(action.pinId, updated);
       return { ...state, pendingMediaUploads: next };
+    }
+    case "NODE_DELETED": {
+      const next = new Set(state.deletedNodeIds);
+      next.add(action.nodeId);
+      return {
+        ...state,
+        deletedNodeIds: next,
+        // Also clear any UI state pointing at the deleted node.
+        selectedPinId: state.selectedPinId === action.nodeId ? null : state.selectedPinId,
+        sidebarPinId: state.sidebarPinId === action.nodeId ? null : state.sidebarPinId,
+        deleteDialogPinId:
+          state.deleteDialogPinId === action.nodeId ? null : state.deleteDialogPinId,
+      };
+    }
+    case "MEDIA_DELETED": {
+      const next = new Set(state.deletedMediaIds);
+      next.add(action.mediaId);
+      // Also drop the row from confirmedMedia so we don't reintroduce a
+      // just-deleted optimistic entry on the next render.
+      const confirmedNext = new Map(state.confirmedMedia);
+      const arr = confirmedNext.get(action.pinId);
+      if (arr) {
+        const filtered = arr.filter((m) => m.id !== action.mediaId);
+        if (filtered.length === 0) confirmedNext.delete(action.pinId);
+        else confirmedNext.set(action.pinId, filtered);
+      }
+      return {
+        ...state,
+        deletedMediaIds: next,
+        confirmedMedia: confirmedNext,
+      };
     }
     case "MEDIA_UPLOAD_CONFIRMED": {
       const pendingNext = new Map(state.pendingMediaUploads);

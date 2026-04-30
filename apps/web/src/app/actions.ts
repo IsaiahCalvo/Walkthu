@@ -819,7 +819,10 @@ export async function deleteNodeAction(input: { nodeId: string }): Promise<Delet
     }
   }
 
-  revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+  // 03.5-09j: no revalidatePath — full RSC restream re-mounts the asset-canvas
+  // and PDF page wrappers, which causes pins to visually shift (the same
+  // failure mode Plan 03-09 fixed for create). The client dispatches
+  // NODE_DELETED to mark the row as locally tombstoned.
   return { ok: true };
 }
 
@@ -1081,7 +1084,9 @@ export async function attachMediaAction(input: AttachMediaInput): Promise<Attach
     .eq("id", input.mediaAssetId).eq("node_id", input.nodeId).eq("owner_id", user.id);
   if (error) return { ok: false, reason: error.message };
 
-  revalidatePath(`/walkthroughs/${node.walkthrough_id}`);
+  // 03.5-09j: no revalidatePath — popup MEDIA_UPLOAD_CONFIRMED already
+  // pushes the new MediaRecord into client state via the optimistic
+  // chassis so the carousel updates without a full page reload.
   return { ok: true };
 }
 
@@ -1171,7 +1176,10 @@ export async function deleteMediaAction(input: DeleteMediaInput): Promise<Delete
     console.warn("[deleteMediaAction] storage removal failed", rmErr.message);
   }
 
-  revalidatePath(`/walkthroughs/${row.walkthrough_id}`);
+  // 03.5-09j: no revalidatePath — the carousel dispatches MEDIA_DELETED on
+  // success so the row tombstones in client state and the carousel re-renders
+  // without a full RSC restream (which would re-mount asset-canvas / pin
+  // overlays — see Plan 03-09 D-32).
   return { ok: true };
 }
 

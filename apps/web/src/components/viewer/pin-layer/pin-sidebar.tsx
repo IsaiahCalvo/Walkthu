@@ -275,6 +275,13 @@ export function PinSidebar({
                   items={nodeMedia}
                   thumbSize="full"
                   onItemClick={(idx) => setLightboxIndex(idx)}
+                  onDeleted={(mediaId) =>
+                    node && dispatch({
+                      type: "MEDIA_DELETED",
+                      pinId: node.id,
+                      mediaId,
+                    })
+                  }
                 />
               </section>
             )}

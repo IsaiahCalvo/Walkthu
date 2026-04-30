@@ -167,7 +167,11 @@ export function PinLayer({
         // With-content path: show confirm dialog (D-15).
         dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
       } else {
-        // Silent path (D-15): cascade-delete immediately, no dialog.
+        // Silent path (D-15): cascade-delete immediately, no dialog. Dispatch
+        // NODE_DELETED before the round-trip so the pin disappears instantly;
+        // if the server fails we re-add via reload (next session's
+        // initialData.nodes is the source of truth).
+        dispatch({ type: "NODE_DELETED", nodeId: pinId });
         void deleteNodeAction({ nodeId: pinId }).then((result) => {
           if (result.ok) {
             window.dispatchEvent(
@@ -225,7 +229,8 @@ export function PinLayer({
     const titleOverrides = state.optimisticTitles;
     const hasTitleOverrides = titleOverrides.size > 0;
     const hasOptimisticAdds = state.optimisticNodes.size > 0;
-    if (!hasTitleOverrides && !hasOptimisticAdds) return nodes;
+    const hasTombstones = state.deletedNodeIds.size > 0;
+    if (!hasTitleOverrides && !hasOptimisticAdds && !hasTombstones) return nodes;
 
     const apply = (n: NodeRecord): NodeRecord => {
       const t = titleOverrides.get(n.id);
@@ -233,14 +238,16 @@ export function PinLayer({
     };
 
     const serverIds = new Set(nodes.map((n) => n.id));
-    const merged = nodes.map(apply);
+    const merged = nodes
+      .filter((n) => !state.deletedNodeIds.has(n.id))
+      .map(apply);
     if (hasOptimisticAdds) {
       for (const [id, n] of state.optimisticNodes) {
-        if (!serverIds.has(id)) merged.push(apply(n));
+        if (!serverIds.has(id) && !state.deletedNodeIds.has(id)) merged.push(apply(n));
       }
     }
     return merged;
-  }, [nodes, state.optimisticNodes, state.optimisticTitles]);
+  }, [nodes, state.optimisticNodes, state.optimisticTitles, state.deletedNodeIds]);
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => {
@@ -254,16 +261,28 @@ export function PinLayer({
   // popup + sidebar carousels see new uploads immediately. Server wins on
   // duplicate id (revalidate eventually replaces optimistic entries).
   const effectiveNodeMedia = useMemo(() => {
-    if (state.confirmedMedia.size === 0) return nodeMedia;
-    const merged: Record<string, MediaRecord[]> = { ...nodeMedia };
+    const tombstones = state.deletedMediaIds;
+    const noChanges =
+      state.confirmedMedia.size === 0 && tombstones.size === 0;
+    if (noChanges) return nodeMedia;
+    const merged: Record<string, MediaRecord[]> = {};
+    // Filter server-side rows by tombstones first.
+    for (const [pinId, list] of Object.entries(nodeMedia)) {
+      const filtered =
+        tombstones.size > 0 ? list.filter((m) => !tombstones.has(m.id)) : list;
+      merged[pinId] = filtered;
+    }
+    // Then merge in confirmed-but-not-yet-revalidated uploads.
     for (const [pinId, optimistic] of state.confirmedMedia) {
       const existing = merged[pinId] ?? [];
       const existingIds = new Set(existing.map((m) => m.id));
-      const additions = optimistic.filter((m) => !existingIds.has(m.id));
+      const additions = optimistic.filter(
+        (m) => !existingIds.has(m.id) && !tombstones.has(m.id),
+      );
       if (additions.length > 0) merged[pinId] = [...existing, ...additions];
     }
     return merged;
-  }, [nodeMedia, state.confirmedMedia]);
+  }, [nodeMedia, state.confirmedMedia, state.deletedMediaIds]);
 
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
   // wrapper found in the DOM.
@@ -367,6 +386,9 @@ export function PinLayer({
           dispatch({ type: "DELETE_DIALOG_CLOSED" });
           dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
           if (state.selectedPinId === nodeId) dispatch({ type: "PIN_DESELECTED" });
+          // 03.5-09j: tombstone the node client-side so the pin disappears
+          // immediately without waiting for a route revalidate.
+          dispatch({ type: "NODE_DELETED", nodeId });
         }}
       />
 
