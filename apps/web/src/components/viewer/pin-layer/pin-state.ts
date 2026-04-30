@@ -1,7 +1,18 @@
 "use client";
 import { useReducer, type Dispatch } from "react";
 import type { ToolId } from "../viewer-toolbar";
-import type { NodeRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, MediaRecord } from "@/lib/walkthroughs";
+
+// 03.5-09c: per-pin in-flight upload entries surfaced as a status line in the
+// popup. Distinct from `confirmedMedia` (which carries already-uploaded
+// MediaRecords waiting for a route revalidate).
+export type PendingMediaUpload = {
+  localId: string;
+  fileName: string;
+  kind: "photo" | "video";
+  status: "uploading" | "error";
+  error?: string;
+};
 
 export type OptimisticPosition = { xPct: number; yPct: number };
 
@@ -61,6 +72,17 @@ export type PinLayerState = {
   // (e.g. clicked Draw). While true, auto-swap from selectionUpdate must NOT
   // override the user's choice. Cleared by TOOLBAR_LOADOUT_DONE.
   toolbarLoadoutLockedByUser: boolean;
+  // 03.5-09c: per-pin pending photo/video uploads. Drives the popup "Uploading
+  // N…" status line + inline error rows. Cleared per-entry on confirm/dismiss;
+  // not persisted across reload. Surfaces only photo + video — audio uploads
+  // already flow through the AUDIO modal which has its own progress UI.
+  pendingMediaUploads: ReadonlyMap<string, ReadonlyArray<PendingMediaUpload>>;
+  // 03.5-09c: per-pin successfully-finalized MediaRecords waiting for the next
+  // route revalidate. `attachMediaAction` calls revalidatePath which often
+  // doesn't re-fetch the carousel data in time (server cache + RSC payload),
+  // so we hold the freshly-confirmed record here and merge it into
+  // effectiveNodeMedia so the carousel updates instantly. Cleared by reload.
+  confirmedMedia: ReadonlyMap<string, ReadonlyArray<MediaRecord>>;
 };
 
 export type PinLayerAction =
@@ -109,7 +131,28 @@ export type PinLayerAction =
   // bySelection=false / undefined → user-initiated (clicked Draw); locks the loadout.
   | { type: "TOOLBAR_LOADOUT_SET"; loadout: ToolbarLoadout; bySelection?: boolean }
   // Returns to "default" and clears the user-lock so future auto-swaps work.
-  | { type: "TOOLBAR_LOADOUT_DONE" };
+  | { type: "TOOLBAR_LOADOUT_DONE" }
+  // 03.5-09c: photo/video upload lifecycle.
+  | {
+      type: "MEDIA_UPLOAD_STARTED";
+      pinId: string;
+      upload: PendingMediaUpload; // localId/fileName/kind/status:"uploading"
+    }
+  | {
+      type: "MEDIA_UPLOAD_FAILED";
+      pinId: string;
+      localId: string;
+      error: string;
+    }
+  | { type: "MEDIA_UPLOAD_DISMISSED"; pinId: string; localId: string }
+  // Confirmed: remove the pending entry AND push the real MediaRecord into
+  // confirmedMedia so the carousel sees it instantly.
+  | {
+      type: "MEDIA_UPLOAD_CONFIRMED";
+      pinId: string;
+      localId: string;
+      record: MediaRecord;
+    };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
@@ -130,6 +173,8 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   // Phase 03.5-03 (D-11): start in default loadout; no user lock.
   toolbarLoadout: "default",
   toolbarLoadoutLockedByUser: false,
+  pendingMediaUploads: new Map<string, ReadonlyArray<PendingMediaUpload>>(),
+  confirmedMedia: new Map<string, ReadonlyArray<MediaRecord>>(),
 };
 
 // Plan 03-09 manual verification: log drag-relevant transitions only.
@@ -283,6 +328,52 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "TOOLBAR_LOADOUT_DONE":
       return { ...state, toolbarLoadout: "default", toolbarLoadoutLockedByUser: false };
+    case "MEDIA_UPLOAD_STARTED": {
+      const next = new Map(state.pendingMediaUploads);
+      const existing = next.get(action.pinId) ?? [];
+      next.set(action.pinId, [...existing, action.upload]);
+      return { ...state, pendingMediaUploads: next };
+    }
+    case "MEDIA_UPLOAD_FAILED": {
+      const next = new Map(state.pendingMediaUploads);
+      const existing = next.get(action.pinId) ?? [];
+      const updated = existing.map((u) =>
+        u.localId === action.localId
+          ? { ...u, status: "error" as const, error: action.error }
+          : u,
+      );
+      next.set(action.pinId, updated);
+      return { ...state, pendingMediaUploads: next };
+    }
+    case "MEDIA_UPLOAD_DISMISSED": {
+      const next = new Map(state.pendingMediaUploads);
+      const existing = next.get(action.pinId) ?? [];
+      const updated = existing.filter((u) => u.localId !== action.localId);
+      if (updated.length === 0) next.delete(action.pinId);
+      else next.set(action.pinId, updated);
+      return { ...state, pendingMediaUploads: next };
+    }
+    case "MEDIA_UPLOAD_CONFIRMED": {
+      const pendingNext = new Map(state.pendingMediaUploads);
+      const pending = pendingNext.get(action.pinId) ?? [];
+      const remaining = pending.filter((u) => u.localId !== action.localId);
+      if (remaining.length === 0) pendingNext.delete(action.pinId);
+      else pendingNext.set(action.pinId, remaining);
+
+      const confirmedNext = new Map(state.confirmedMedia);
+      const confirmed = confirmedNext.get(action.pinId) ?? [];
+      // Dedupe in case the same MediaRecord arrives twice (server replay etc.).
+      const alreadyPresent = confirmed.some((m) => m.id === action.record.id);
+      confirmedNext.set(
+        action.pinId,
+        alreadyPresent ? confirmed : [...confirmed, action.record],
+      );
+      return {
+        ...state,
+        pendingMediaUploads: pendingNext,
+        confirmedMedia: confirmedNext,
+      };
+    }
     default:
       return state;
   }

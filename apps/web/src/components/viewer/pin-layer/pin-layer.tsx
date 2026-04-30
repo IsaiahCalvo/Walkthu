@@ -249,6 +249,22 @@ export function PinLayer({
     return map;
   }, [effectiveNodes]);
 
+  // 03.5-09c: merge `state.confirmedMedia` (just-uploaded MediaRecords waiting
+  // for the next route revalidate) into the server-provided `nodeMedia` so the
+  // popup + sidebar carousels see new uploads immediately. Server wins on
+  // duplicate id (revalidate eventually replaces optimistic entries).
+  const effectiveNodeMedia = useMemo(() => {
+    if (state.confirmedMedia.size === 0) return nodeMedia;
+    const merged: Record<string, MediaRecord[]> = { ...nodeMedia };
+    for (const [pinId, optimistic] of state.confirmedMedia) {
+      const existing = merged[pinId] ?? [];
+      const existingIds = new Set(existing.map((m) => m.id));
+      const additions = optimistic.filter((m) => !existingIds.has(m.id));
+      if (additions.length > 0) merged[pinId] = [...existing, ...additions];
+    }
+    return merged;
+  }, [nodeMedia, state.confirmedMedia]);
+
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
   // wrapper found in the DOM.
   if (typeof window !== "undefined") {
@@ -314,8 +330,9 @@ export function PinLayer({
             dispatch={dispatch}
             notes={nodeNotes[pinId] ?? null}
             recentNoteText={recentText}
-            nodeMedia={nodeMedia[pinId] ?? []}
+            nodeMedia={effectiveNodeMedia[pinId] ?? []}
             nodeAudio={nodeAudio[pinId] ?? []}
+            pendingMediaUploads={state.pendingMediaUploads.get(pinId) ?? []}
             zoom={zoom}
             toolbarLoadout={state.toolbarLoadout}
             toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
@@ -365,7 +382,7 @@ export function PinLayer({
         open={state.sidebarPinId !== null}
         node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
-        nodeMedia={state.sidebarPinId ? (nodeMedia[state.sidebarPinId] ?? []) : []}
+        nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
         nodeAudio={state.sidebarPinId ? (nodeAudio[state.sidebarPinId] ?? []) : []}
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}

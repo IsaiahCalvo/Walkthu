@@ -32,8 +32,9 @@ import { upsertNodeNotesAction, updateNodeAction } from "@/app/actions";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
-import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import type { PinLayerAction, ToolbarLoadout, PendingMediaUpload } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
+import { getSignedReadUrlForMediaAssetAction } from "@/app/actions";
 
 const NOTES_DEBOUNCE_MS = 750;
 const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
@@ -193,6 +194,14 @@ export type PopupProps = {
   /** Per-pin audio assets — renders AUDIO carousel when non-empty (D-29). */
   nodeAudio: MediaRecord[];
   /**
+   * Per-pin in-flight upload entries (03.5-09c). Drives the popup status line:
+   *   "Uploading photo.jpg…" / "Upload failed — too large [Dismiss]".
+   * Server-confirmed records flow through state.confirmedMedia → nodeMedia
+   * (merged in pin-layer.tsx), so the carousel updates instantly on success
+   * without revalidatePath.
+   */
+  pendingMediaUploads?: ReadonlyArray<PendingMediaUpload>;
+  /**
    * Canvas zoom (matches the value used by Pin). Popup scales itself with the
    * same sub-linear formula as the pin — proportional on zoom-out, sqrt on
    * zoom-in — so it stays visually balanced relative to the pin (user
@@ -216,6 +225,7 @@ export function Popup({
   recentNoteText,
   nodeMedia,
   nodeAudio,
+  pendingMediaUploads = [],
   zoom = 1,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
@@ -442,16 +452,60 @@ export function Popup({
 
   // Add media file picker handler (D-26).
   // Uploads up to MAX_MEDIA_FILES files via uploadPinMedia (Plan 03 helper).
+  // 03.5-09c: dispatch MEDIA_UPLOAD_STARTED before the upload so the popup
+  // shows "Uploading…"; on success dispatch MEDIA_UPLOAD_CONFIRMED with the
+  // freshly-fetched signed read URL so the MediaCarousel updates instantly
+  // without waiting for revalidatePath; on failure dispatch
+  // MEDIA_UPLOAD_FAILED so the user sees an inline error with a Dismiss button.
   function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
     // Reset so the same files can be re-selected if needed.
     e.target.value = "";
     for (const file of files) {
-      void uploadPinMedia({ nodeId: node.id, file }).then((result) => {
-        if (!result.ok && process.env.NODE_ENV !== "production") {
-          console.warn("[uploadPinMedia]", result.reason);
-        }
+      const localId = `optimistic-${node.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const isVideo = file.type.startsWith("video/");
+      const kind: "photo" | "video" = isVideo ? "video" : "photo";
+
+      if (typeof window !== "undefined") {
+        console.log("[upload:start]", { localId, fileName: file.name, fileSize: file.size, fileType: file.type, kind, nodeId: node.id });
+      }
+
+      dispatch({
+        type: "MEDIA_UPLOAD_STARTED",
+        pinId: node.id,
+        upload: { localId, fileName: file.name, kind, status: "uploading" },
       });
+
+      void (async () => {
+        const result = await uploadPinMedia({ nodeId: node.id, file });
+        if (!result.ok) {
+          if (typeof window !== "undefined") console.warn("[upload:failed]", { localId, code: result.code, reason: result.reason });
+          dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
+          return;
+        }
+        // Fetch the signed read URL so the carousel can render the new item
+        // without waiting for the route revalidate.
+        const urlRes = await getSignedReadUrlForMediaAssetAction({
+          mediaAssetId: result.mediaAssetId,
+        });
+        if (!urlRes.ok) {
+          if (typeof window !== "undefined") console.warn("[upload:no-signed-url]", { localId, mediaAssetId: result.mediaAssetId, reason: urlRes.reason });
+          dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
+          return;
+        }
+        const record: MediaRecord = {
+          id: result.mediaAssetId,
+          kind,
+          node_id: node.id,
+          captured_at_ms: Date.now(),
+          storage_path: "", // Server is the source of truth; carousel only reads signedUrl.
+          signedUrl: urlRes.signedReadUrl,
+        };
+        if (typeof window !== "undefined") {
+          console.log("[upload:confirmed]", { localId, mediaAssetId: record.id, kind });
+        }
+        dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: node.id, localId, record });
+      })();
     }
   }
 
@@ -569,6 +623,52 @@ export function Popup({
               >
                 Add media
               </button>
+
+              {/* 03.5-09c: in-flight upload status. Renders one row per pending
+                  file — uploading rows show a spinner, error rows show the
+                  reason + a Dismiss button that fires MEDIA_UPLOAD_DISMISSED. */}
+              {pendingMediaUploads.length > 0 && (
+                <ul className="m-0 list-none p-0 text-[11px] text-[var(--text-secondary)]">
+                  {pendingMediaUploads.map((u) => (
+                    <li
+                      key={u.localId}
+                      className="flex items-center gap-2 py-0.5"
+                      data-testid="popup-upload-row"
+                      data-upload-status={u.status}
+                    >
+                      {u.status === "uploading" ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent"
+                          />
+                          <span className="truncate">Uploading {u.fileName}…</span>
+                        </>
+                      ) : (
+                        <>
+                          <span aria-hidden="true" className="text-[var(--accent-danger,#dc2626)]">!</span>
+                          <span className="truncate">
+                            Upload failed — {u.error ?? "unknown error"}
+                          </span>
+                          <button
+                            type="button"
+                            className="ml-auto rounded px-1 text-[10px] hover:bg-[var(--bg-elev-2)]"
+                            onClick={() =>
+                              dispatch({
+                                type: "MEDIA_UPLOAD_DISMISSED",
+                                pinId: node.id,
+                                localId: u.localId,
+                              })
+                            }
+                          >
+                            Dismiss
+                          </button>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {/* MEDIA section — D-03/D-29: only render when items exist */}
               {hasMedia && (

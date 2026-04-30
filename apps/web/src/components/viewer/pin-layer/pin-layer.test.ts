@@ -254,6 +254,101 @@ describe("pinReducer", () => {
     expect(INITIAL_PIN_STATE.toolbarLoadout).toBe("default");
     expect(INITIAL_PIN_STATE.toolbarLoadoutLockedByUser).toBe(false);
   });
+
+  // ============================================================================
+  // 03.5-09c: photo/video upload lifecycle (MEDIA_UPLOAD_*).
+  // ============================================================================
+
+  it("MEDIA_UPLOAD_STARTED appends a pending entry under the pinId", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    });
+    expect(next.pendingMediaUploads.get("pin-1")).toEqual([
+      { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    ]);
+  });
+
+  it("MEDIA_UPLOAD_FAILED flips the matching entry to status='error' with the reason", () => {
+    const started = pinReducer(INITIAL_PIN_STATE, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    });
+    const failed = pinReducer(started, {
+      type: "MEDIA_UPLOAD_FAILED",
+      pinId: "pin-1",
+      localId: "L1",
+      error: "too large",
+    });
+    expect(failed.pendingMediaUploads.get("pin-1")).toEqual([
+      { localId: "L1", fileName: "a.jpg", kind: "photo", status: "error", error: "too large" },
+    ]);
+  });
+
+  it("MEDIA_UPLOAD_DISMISSED removes the matching entry; map key is dropped when last entry leaves", () => {
+    const started = pinReducer(INITIAL_PIN_STATE, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    });
+    const dismissed = pinReducer(started, {
+      type: "MEDIA_UPLOAD_DISMISSED",
+      pinId: "pin-1",
+      localId: "L1",
+    });
+    expect(dismissed.pendingMediaUploads.has("pin-1")).toBe(false);
+  });
+
+  it("MEDIA_UPLOAD_CONFIRMED removes pending entry AND pushes the MediaRecord into confirmedMedia", () => {
+    const started = pinReducer(INITIAL_PIN_STATE, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    });
+    const record = {
+      id: "media-99",
+      kind: "photo" as const,
+      node_id: "pin-1",
+      captured_at_ms: 123,
+      storage_path: "",
+      signedUrl: "https://example.test/sig",
+    };
+    const confirmed = pinReducer(started, {
+      type: "MEDIA_UPLOAD_CONFIRMED",
+      pinId: "pin-1",
+      localId: "L1",
+      record,
+    });
+    expect(confirmed.pendingMediaUploads.has("pin-1")).toBe(false);
+    expect(confirmed.confirmedMedia.get("pin-1")).toEqual([record]);
+  });
+
+  it("MEDIA_UPLOAD_CONFIRMED dedupes by record.id (replay safety)", () => {
+    const record = {
+      id: "media-99",
+      kind: "photo" as const,
+      node_id: "pin-1",
+      captured_at_ms: 123,
+      storage_path: "",
+      signedUrl: "https://example.test/sig",
+    };
+    let s = INITIAL_PIN_STATE;
+    s = pinReducer(s, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    });
+    s = pinReducer(s, { type: "MEDIA_UPLOAD_CONFIRMED", pinId: "pin-1", localId: "L1", record });
+    s = pinReducer(s, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L2", fileName: "b.jpg", kind: "photo", status: "uploading" },
+    });
+    s = pinReducer(s, { type: "MEDIA_UPLOAD_CONFIRMED", pinId: "pin-1", localId: "L2", record });
+    expect(s.confirmedMedia.get("pin-1")).toEqual([record]);
+  });
 });
 
 // ----- Tests 8-11: pin-layer-styles -----

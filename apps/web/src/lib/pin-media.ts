@@ -31,6 +31,15 @@ export async function uploadPinMedia(args: {
 }): Promise<UploadPinMediaResult> {
   const { nodeId, file, onProgress } = args;
 
+  if (typeof window !== "undefined") {
+    console.log("[upload:lib-start]", {
+      nodeId,
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+    });
+  }
+
   // 1. Pre-validate extension + MIME
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const isImage =
