@@ -614,8 +614,14 @@ export function Popup({
                       scrollable so the popup never grows with content.
                       User must expand to the per-node sidebar for the
                       full editor surface. */}
+                  {/* 03.5-09 polish round 6: max-h sized for ~6 prose lines
+                      (18px toolbar + 6 × ~20px line-height + ~16px prose
+                      padding ≈ 152px). Uses .app-scrollbar for the thin
+                      themed scrollbar (defined in globals.css) so the bar
+                      matches the rest of the app instead of the platform
+                      default. */}
                   <div
-                    className={`${TIPTAP_EDITOR_COMPACT_MIN_H} max-h-[160px] overflow-y-auto`}
+                    className={`${TIPTAP_EDITOR_COMPACT_MIN_H} max-h-[152px] overflow-y-auto app-scrollbar w-[215px] px-0 -mx-[10px]`}
                   >
                     <TipTapEditor
                       content={notesContent}

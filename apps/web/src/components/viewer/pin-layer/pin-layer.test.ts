@@ -607,7 +607,7 @@ describe("popup-styles", () => {
   });
 
   it("POPUP_BTN_GHOST_CLASS contains required fragments (Test 3)", () => {
-    expect(POPUP_BTN_GHOST_CLASS).toContain("text-[13px]");
+    expect(POPUP_BTN_GHOST_CLASS).toContain("text-[12px]");
     expect(POPUP_BTN_GHOST_CLASS).toContain("text-[var(--text-on-surface)]");
     expect(POPUP_BTN_GHOST_CLASS).toContain("hover:bg-[var(--surface-hover)]");
   });

@@ -7,6 +7,8 @@ import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type { BulletListStyle, OrderedListStyle } from "./tiptap-list-styles";
 import {
   TIPTAP_TOOLBAR_CLASS,
+  TIPTAP_TOOLBAR_HEIGHT_COMPACT,
+  TIPTAP_TOOLBAR_HEIGHT_FULL,
   TIPTAP_TOOLBAR_BTN_CLASS,
   TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS,
   TIPTAP_TOOLBAR_BTN_SLOT_CLASS,
@@ -551,13 +553,18 @@ export function TipTapToolbar({
     dispatch({ type: "TOOLBAR_LOADOUT_DONE" });
   };
 
+  // Density-aware height fragment. Full density keeps the original 32px row
+  // (sidebar/drawer); compact (popup) shrinks to 18px per 03.5-09 popup polish.
+  const heightClass =
+    density === "compact" ? TIPTAP_TOOLBAR_HEIGHT_COMPACT : TIPTAP_TOOLBAR_HEIGHT_FULL;
+
   // ── Render the loadout ───────────────────────────────────────────────────
   if (loadout === "table") {
     return (
       <div
         data-testid={`tiptap-toolbar-${density}`}
         data-loadout="table"
-        className={`${TIPTAP_TOOLBAR_CLASS} ${TIPTAP_TOOLBAR_LOADOUT_TABLE_CLASS}`.trim()}
+        className={`${TIPTAP_TOOLBAR_CLASS} ${heightClass} ${TIPTAP_TOOLBAR_LOADOUT_TABLE_CLASS}`.trim()}
       >
         {TABLE_BUTTONS.map((b) => renderButton(b, editor))}
         <button
@@ -585,7 +592,7 @@ export function TipTapToolbar({
       <div
         data-testid={`tiptap-toolbar-${density}`}
         data-loadout="draw"
-        className={`${TIPTAP_TOOLBAR_CLASS} ${TIPTAP_TOOLBAR_LOADOUT_DRAW_CLASS}`.trim()}
+        className={`${TIPTAP_TOOLBAR_CLASS} ${heightClass} ${TIPTAP_TOOLBAR_LOADOUT_DRAW_CLASS}`.trim()}
       >
         <button
           type="button"
@@ -607,7 +614,7 @@ export function TipTapToolbar({
     <div
       data-testid={`tiptap-toolbar-${density}`}
       data-loadout="default"
-      className={`${TIPTAP_TOOLBAR_CLASS} ${TIPTAP_TOOLBAR_LOADOUT_DEFAULT_CLASS}`.trim()}
+      className={`${TIPTAP_TOOLBAR_CLASS} ${heightClass} ${TIPTAP_TOOLBAR_LOADOUT_DEFAULT_CLASS}`.trim()}
     >
       {defaultButtons.map((b) => renderButton(b, editor))}
       {/* Image / Video / Draw slot buttons.

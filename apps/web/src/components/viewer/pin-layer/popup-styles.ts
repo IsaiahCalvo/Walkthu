@@ -55,23 +55,27 @@ export const POPUP_TITLE_INPUT_CLASS =
 export const POPUP_HEAD_BTN_CLASS =
   "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
+// 03.5-09 polish round 6: gap-2 → gap-1.5, px-3 py-2 → px-2 py-1, 13 → 12px.
 export const POPUP_BTN_GHOST_CLASS =
-  "flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";
+  "flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";
 
 export const POPUP_BODY_CLASS =
   "flex flex-col";
 
+// 03.5-09 polish round 6: tighter section + smaller eyebrow.
+// gap-2 → gap-1, px-3 py-3 → px-2 py-1.5; eyebrow 12 → 10px, tighter tracking.
 export const POPUP_SECTION_CLASS =
-  "flex flex-col gap-2 px-3 py-3 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+  "flex flex-col gap-1 px-2 py-1.5 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
 
 export const POPUP_SECTION_EYEBROW_CLASS =
-  "text-[12px] font-semibold uppercase tracking-[0.5px] text-[var(--text-on-surface-muted)]";
+  "text-[10px] font-semibold uppercase tracking-[0.3px] text-[var(--text-on-surface-muted)]";
 
 export const POPUP_TAIL_FILL = "var(--surface-card)";
 export const POPUP_TAIL_STROKE = "var(--divider-on-surface)";
 
+// 03.5-09 polish round 6: 12 → 10px, px-3 → px-2.
 export const POPUP_DRAFT_INDICATOR_CLASS =
-  "text-[12px] text-[var(--text-on-surface-muted)] px-3 pb-2";
+  "text-[10px] text-[var(--text-on-surface-muted)] px-2 pb-1";
 
 export const HOVER_TOOLTIP_CLASS =
   "z-[35] rounded-md bg-[var(--bg-elev-1)] border border-[var(--border-2)] px-2.5 py-1 text-[12px] leading-[1.4] text-[var(--text-secondary)] pointer-events-none whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.5)]";

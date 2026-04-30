@@ -304,10 +304,12 @@ export function TipTapEditor({
 
   // For "full" density (drawer / future per-pin sidebar) the wrapper fills its
   // parent so clicks below the text still land in the focusable area.
+  // Compact (popup) gets a small vertical padding so the toolbar + content
+  // don't sit flush against the focus underline border per 03.5-09 polish.
   const layoutClass =
     density === "full"
       ? "flex h-full flex-col cursor-text"
-      : "";
+      : "py-[6px]";
 
   return (
     <div

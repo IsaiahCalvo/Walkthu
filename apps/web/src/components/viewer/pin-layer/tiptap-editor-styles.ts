@@ -4,8 +4,15 @@
 // loadouts; loadout-specific layout differences (e.g. spacer that pushes Done
 // to the right edge in non-default loadouts) are achieved by per-button class
 // fragments below + the row's flex layout.
+// Density-aware height: full-density (sidebar/drawer) keeps the original 32px
+// row, compact (popup) drops to 18px per the 03.5-09 popup polish so the
+// notes section sits flush with the popup card. Both heights are appended by
+// `tiptap-toolbar.tsx` based on the `density` prop.
 export const TIPTAP_TOOLBAR_CLASS =
-  "flex items-center gap-1 h-8 px-1 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+  "flex items-center gap-1 px-1 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+
+export const TIPTAP_TOOLBAR_HEIGHT_FULL = "h-8";
+export const TIPTAP_TOOLBAR_HEIGHT_COMPACT = "h-[18px]";
 
 // Phase 03.5-03 (D-11): per-loadout modifier classes. They primarily exist so
 // the manual smoke can target the right toolbar via `[data-loadout="..."]` and
@@ -33,8 +40,11 @@ export const TIPTAP_TOOLBAR_BTN_SLOT_CLASS =
 export const TIPTAP_TOOLBAR_DONE_BTN_CLASS =
   "ml-auto flex h-6 items-center px-2 rounded text-[11px] font-semibold text-[var(--text-on-surface)] bg-[var(--surface-hover)] hover:bg-[var(--surface-hover-strong)]";
 
+// 03.5-09 polish round 6: tighter prose padding (px-3 py-2 → px-2 py-1).
+// Used by both compact (popup) and full (sidebar/drawer) — the few extra px
+// the sidebar loses in padding aren't noticeable on its 380px-wide canvas.
 export const TIPTAP_EDITOR_PROSE_CLASS =
-  "prose-sm max-w-none focus:outline-none px-3 py-2 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";
+  "prose-sm max-w-none focus:outline-none px-2 py-1 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";
 
 export const TIPTAP_EDITOR_COMPACT_MIN_H = "min-h-[80px]";    // popup
 // Plan 03-09: full-density expands to fill its parent's vertical space so the
