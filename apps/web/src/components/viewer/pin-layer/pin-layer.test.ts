@@ -504,17 +504,22 @@ describe("carousel-styles (Plan 08)", () => {
 import { TIPTAP_COMPACT_BUTTONS, TIPTAP_FULL_BUTTONS } from "./tiptap-toolbar";
 
 describe("TipTap toolbar — compact default-loadout buttons", () => {
-  it("TIPTAP_COMPACT_BUTTONS has exactly 5 buttons (D-04 reduced + insert-table)", () => {
-    expect(TIPTAP_COMPACT_BUTTONS.length).toBe(5);
+  // 03.5-09 polish: popup compact density is text-only — bold, italic,
+  // underline, strikethrough, bullet, numbered list. No table/image/
+  // video/draw/highlight/checklist/alignment in popup. User must expand
+  // to the per-node sidebar for richer features.
+  it("TIPTAP_COMPACT_BUTTONS has exactly 6 buttons (text-only spec)", () => {
+    expect(TIPTAP_COMPACT_BUTTONS.length).toBe(6);
   });
 
-  it("TIPTAP_COMPACT_BUTTONS ids are bold, italic, underline, bullet-list, insert-table", () => {
+  it("TIPTAP_COMPACT_BUTTONS ids are bold/italic/underline/strike/bullet/ordered (text-only)", () => {
     expect(TIPTAP_COMPACT_BUTTONS.map((b) => b.id)).toEqual([
       "bold",
       "italic",
       "underline",
+      "strike",
       "bullet-list",
-      "insert-table",
+      "ordered-list",
     ]);
   });
 
@@ -523,8 +528,9 @@ describe("TipTap toolbar — compact default-loadout buttons", () => {
     expect(byId["bold"].ariaLabel).toBe("Toggle bold");
     expect(byId["italic"].ariaLabel).toBe("Toggle italic");
     expect(byId["underline"].ariaLabel).toBe("Toggle underline");
+    expect(byId["strike"].ariaLabel).toBe("Toggle strikethrough");
     expect(byId["bullet-list"].ariaLabel).toBe("Toggle bullet list");
-    expect(byId["insert-table"].ariaLabel).toBe("Insert 3x3 table");
+    expect(byId["ordered-list"].ariaLabel).toBe("Toggle numbered list");
   });
 });
 
@@ -581,15 +587,16 @@ describe("popup-styles", () => {
     expect(POPUP_CARD_CLASS).toContain("transition-[width]");
   });
 
-  it("POPUP_CARD_STAGE_CLASS — compact-pill is 200px rounded-full (Plan 06)", () => {
-    expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("w-[200px]");
+  // 03.5-09 polish round 5: pill 200 → 160, mid/full 280 → 220.
+  it("POPUP_CARD_STAGE_CLASS — compact-pill is 160px rounded-full", () => {
+    expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("w-[160px]");
     expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("rounded-full");
   });
 
-  it("POPUP_CARD_STAGE_CLASS — compact-mid + full share 280px width (Pitfall 7 mitigation)", () => {
-    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("w-[280px]");
+  it("POPUP_CARD_STAGE_CLASS — compact-mid + full share 220px width (Pitfall 7 mitigation)", () => {
+    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("w-[220px]");
     expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("rounded-[12px]");
-    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("w-[280px]");
+    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("w-[220px]");
     expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("rounded-[12px]");
   });
 

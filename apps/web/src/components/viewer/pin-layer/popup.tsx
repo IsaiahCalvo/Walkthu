@@ -610,7 +610,13 @@ export function Popup({
               {notesEditing && (
                 <section className={POPUP_SECTION_CLASS}>
                   <h4 className={POPUP_SECTION_EYEBROW_CLASS}>NOTES</h4>
-                  <div className={TIPTAP_EDITOR_COMPACT_MIN_H}>
+                  {/* 03.5-09 polish: popup notes editor is height-capped +
+                      scrollable so the popup never grows with content.
+                      User must expand to the per-node sidebar for the
+                      full editor surface. */}
+                  <div
+                    className={`${TIPTAP_EDITOR_COMPACT_MIN_H} max-h-[160px] overflow-y-auto`}
+                  >
                     <TipTapEditor
                       content={notesContent}
                       placeholder="Type notes for this pin…"
@@ -619,7 +625,10 @@ export function Popup({
                       toolbarLoadout={toolbarLoadout}
                       toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                       dispatch={dispatch}
-                      imageUploadHandler={imageUploadHandler}
+                      // Compact density already strips image/video/draw via
+                      // the toolbar; not passing imageUploadHandler keeps
+                      // FileHandler unregistered too (no paste/drop image
+                      // insert in the popup either).
                     />
                   </div>
                 </section>

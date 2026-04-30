@@ -269,12 +269,18 @@ const DEFAULT_FULL_BUTTONS: ToolbarBtn[] = [
   BUTTON_INSERT_TABLE,
 ];
 
+// 03.5-09 polish: popup compact density is text-only — bold/italic/underline/
+// strikethrough + bullet/numbered list. No table, image, video, drawing,
+// highlight, checklist, or alignment. The user must expand into the per-node
+// sidebar (or global drawer) to access richer features. Per-spec UX: popup
+// stays minimal so it doesn't outgrow its compact card footprint.
 const DEFAULT_COMPACT_BUTTONS: ToolbarBtn[] = [
   BUTTON_BOLD,
   BUTTON_ITALIC,
   BUTTON_UNDERLINE,
+  BUTTON_STRIKE,
   BUTTON_BULLET_LIST,
-  BUTTON_INSERT_TABLE,
+  BUTTON_ORDERED_LIST,
 ];
 
 // ----------------------------------------------------------------------------
@@ -614,7 +620,10 @@ export function TipTapToolbar({
           Draw dispatches the loadout swap so the Plan 03 manual smoke can
           verify the user-lock + Done flow without Plan 07 yet shipping the
           canvas. */}
-      {imageUploadHandler && (
+      {/* 03.5-09 polish: image/video/draw slots ONLY render in full density.
+          Compact density (popup) is text-only by spec — user must expand to
+          the sidebar/drawer for rich media. */}
+      {density === "full" && imageUploadHandler && (
         <>
           <button
             type="button"
@@ -646,11 +655,9 @@ export function TipTapToolbar({
           />
         </>
       )}
-      {/* Plan 03.5-05 (D-10) — inline video via URL embed. The button is
-          enabled in all three surfaces (popup / sidebar / drawer) because
-          URL-only insert needs no nodeId; Phase 5 owns file-upload video.
-          The popover is rendered as a sibling absolute-positioned panel to
-          keep the toolbar row's flex layout intact. */}
+      {/* 03.5-09 polish: video slot ONLY in full density. Compact (popup) is
+          text-only; user must expand to access video insert. */}
+      {density === "full" && (
       <span className="relative inline-flex">
         <button
           type="button"
@@ -726,6 +733,9 @@ export function TipTapToolbar({
           </div>
         )}
       </span>
+      )}
+      {/* 03.5-09 polish: draw slot ONLY in full density. */}
+      {density === "full" && (
       <button
         type="button"
         data-tiptap-slot="draw"
@@ -751,6 +761,7 @@ export function TipTapToolbar({
       >
         ✎
       </button>
+      )}
     </div>
   );
 }
