@@ -21,45 +21,76 @@ import { uploadPinAudio } from "@/lib/pin-audio";
 
 const ACCEPT_AUDIO = "audio/mpeg,audio/mp4,audio/wav";
 
-const MIC_METER_BARS = 7;
+const WAVE_SAMPLES = 96;        // # of horizontal points in the waveform polyline
+const WAVE_VIEW_W = 160;
+const WAVE_VIEW_H = 32;
 
 /**
- * Segmented mic-level meter — 7 vertical bars that light up in sequence as
- * `level` (0..1) rises. Mirrors the look of Discord/Zoom mic indicators so
- * users see at a glance that their voice is reaching the recorder.
+ * Live mic waveform — SVG polyline driven by an AnalyserNode time-domain
+ * snapshot the recorder hands us every animation frame. Centred on
+ * y=WAVE_VIEW_H/2 with deflection scaled by `levelHint` so the line is
+ * visibly active even at low input volumes (silence still shows tiny jitter,
+ * speaking renders the classic oscilloscope wiggle).
  *
- * `level` is read from `recorderRef.current.getLevel()` on every animation
- * frame; cheap to render because each bar is just two color states.
+ * Stays cheap: 96 sample points → one <polyline> with a string of "x,y"
+ * pairs, recomputed via useMemo only when `samples` identity changes.
  */
-function MicLevelMeter({ level }: { level: number }) {
+function MicWaveform({
+  samples,
+  levelHint,
+}: {
+  samples: Uint8Array;
+  levelHint: number;
+}) {
+  // Recomputed every render (the parent forces a re-render via waveTick on
+  // every animation frame); 96 sample points is fast enough to skip useMemo.
+  const points = (() => {
+    const len = samples.length;
+    if (len === 0) return "";
+    const gain = 1 + Math.min(2.5, levelHint * 6);
+    const stride = Math.max(1, Math.floor(len / WAVE_SAMPLES));
+    const out: string[] = [];
+    for (let i = 0; i < WAVE_SAMPLES; i++) {
+      const s = samples[Math.min(len - 1, i * stride)];
+      const norm = ((s - 128) / 128) * gain;
+      const clamped = Math.max(-1, Math.min(1, norm));
+      const y = WAVE_VIEW_H / 2 + clamped * (WAVE_VIEW_H / 2 - 1);
+      const x = (i / (WAVE_SAMPLES - 1)) * WAVE_VIEW_W;
+      out.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    return out.join(" ");
+  })();
+
   return (
-    <div
-      className="flex h-5 items-end gap-[2px]"
+    <svg
+      viewBox={`0 0 ${WAVE_VIEW_W} ${WAVE_VIEW_H}`}
+      width={WAVE_VIEW_W}
+      height={WAVE_VIEW_H}
       role="meter"
-      aria-label="Microphone input level"
-      aria-valuenow={Math.round(level * 100)}
+      aria-label="Microphone input waveform"
+      aria-valuenow={Math.round(levelHint * 100)}
       aria-valuemin={0}
       aria-valuemax={100}
-      data-testid="mic-level-meter"
+      data-testid="mic-waveform"
+      className="block"
     >
-      {Array.from({ length: MIC_METER_BARS }, (_, i) => {
-        const threshold = (i + 1) / MIC_METER_BARS;
-        const lit = level >= threshold;
-        // Earlier bars are green, last two amber/red for "you're loud".
-        const color = i < 4 ? "#22c55e" : i < 6 ? "#f59e0b" : "#ef4444";
-        return (
-          <span
-            key={i}
-            aria-hidden="true"
-            className="block w-[3px] rounded-sm transition-colors duration-75"
-            style={{
-              height: `${30 + i * 10}%`,
-              background: lit ? color : "rgba(255,255,255,0.18)",
-            }}
-          />
-        );
-      })}
-    </div>
+      <line
+        x1={0}
+        x2={WAVE_VIEW_W}
+        y1={WAVE_VIEW_H / 2}
+        y2={WAVE_VIEW_H / 2}
+        stroke="rgba(255,255,255,0.12)"
+        strokeWidth={1}
+      />
+      <polyline
+        points={points}
+        fill="none"
+        stroke="#22c55e"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
@@ -99,6 +130,10 @@ export function AudioAttachModal({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [micLevel, setMicLevel] = useState(0);
+  // Waveform buffer: a fresh Uint8Array reference per tick so the SVG
+  // memoization recomputes even though the underlying data slot is reused.
+  const waveBufferRef = useRef<Uint8Array<ArrayBuffer>>(new Uint8Array(new ArrayBuffer(512)));
+  const [waveTick, setWaveTick] = useState(0);
   const [, startUpload] = useTransition();
 
   // showModal / close lifecycle — mirrors share-modal.tsx pattern.
@@ -118,9 +153,9 @@ export function AudioAttachModal({
     return () => clearInterval(t);
   }, [recording]);
 
-  // 03.5-09 polish: live mic-level sampling. rAF tick because the meter is
-  // visual feedback at display refresh — the level itself is sampled from a
-  // Web Audio AnalyserNode tap that the recorder owns.
+  // 03.5-09 polish: live mic-level + waveform sampling. rAF tick because the
+  // meter is visual feedback at display refresh — the level + waveform are
+  // sampled from a Web Audio AnalyserNode tap that the recorder owns.
   useEffect(() => {
     if (!recording) {
       setMicLevel(0);
@@ -128,8 +163,12 @@ export function AudioAttachModal({
     }
     let raf = 0;
     const tick = () => {
-      const lvl = recorderRef.current?.getLevel() ?? 0;
-      setMicLevel(lvl);
+      const r = recorderRef.current;
+      if (r) {
+        setMicLevel(r.getLevel());
+        r.readWaveform(waveBufferRef.current);
+        setWaveTick((t) => (t + 1) % 1_000_000);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -266,9 +305,9 @@ export function AudioAttachModal({
           )}
 
           {recording && (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3" data-wave-tick={waveTick}>
               <span className={RECORDING_DOT_CLASS} aria-hidden />
-              <MicLevelMeter level={micLevel} />
+              <MicWaveform samples={waveBufferRef.current} levelHint={micLevel} />
               <span className={RECORDING_ELAPSED_CLASS}>
                 {formatDuration(elapsedMs)}
               </span>

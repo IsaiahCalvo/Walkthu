@@ -11,6 +11,13 @@ export type AudioRecorderHandle = {
    * on every animation frame; returns the time-domain RMS scaled to 0..1.
    */
   getLevel: () => number;
+  /**
+   * 03.5-09d: live time-domain waveform samples (Uint8 byte values centred on
+   * 128). Caller passes in a Uint8Array of any size; the recorder fills it
+   * with the latest analyser snapshot. Returns the same buffer for chaining.
+   * Used by the UI to draw an oscilloscope-style waveform.
+   */
+  readWaveform: (out: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBuffer>;
 };
 
 /**
@@ -72,6 +79,16 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
   } catch {
     // AudioContext unsupported (legacy browsers) — meter just stays flat.
     levelTap = null;
+  }
+
+  function readWaveform(out: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+    if (!levelTap) {
+      // No analyser → fill with the centre line so the wave renders flat.
+      out.fill(128);
+      return out;
+    }
+    levelTap.analyser.getByteTimeDomainData(out);
+    return out;
   }
 
   function readLevel(): number {
@@ -136,6 +153,7 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
     },
     getElapsedMs: () => performance.now() - startedAt,
     getLevel: readLevel,
+    readWaveform,
   };
 }
 

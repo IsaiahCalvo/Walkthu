@@ -991,7 +991,12 @@ export async function createSignedUploadUrlForPinMediaAction(
   if (!ext) return { ok: false, reason: "Could not determine file extension." };
   const mediaAssetId = randomUUID();
   const folder = input.kind === "audio" ? "audio" : "media";
-  const storagePath = `walkthroughs/${node.walkthrough_id}/nodes/${node.id}/${folder}/${mediaAssetId}.${ext}`;
+  // Path MUST start with `${user.id}/` so the bucket's INSERT RLS policy
+  // (`walkthrough_assets_owner_insert`) accepts the signed-URL creation —
+  // it requires `(storage.foldername(name))[1] = auth.uid()::text` exactly,
+  // mirroring the Phase 2 floor_assets convention in
+  // packages/shared/src/storage.ts/walkthroughStoragePath.
+  const storagePath = `${user.id}/walkthroughs/${node.walkthrough_id}/nodes/${node.id}/${folder}/${mediaAssetId}.${ext}`;
 
   // 4. Pre-insert the media_assets row (captured_at_ms = Date.now() per planner-locked
   //    decision; deleteMediaAction is the rollback path for a failed upload).
@@ -1008,7 +1013,15 @@ export async function createSignedUploadUrlForPinMediaAction(
       client_id: randomUUID(),
       captured_at_ms: Date.now(),
     });
-  if (insertErr) return { ok: false, reason: insertErr.message };
+  if (insertErr) {
+    console.warn("[media-action:db-insert-failed]", {
+      reason: insertErr.message,
+      storagePath,
+      kind: input.kind,
+      userId: user.id.slice(0, 8),
+    });
+    return { ok: false, reason: insertErr.message };
+  }
 
   // 5. Generate the signed upload URL.
   const { data: signed, error: signErr } = await supabase
@@ -1016,10 +1029,22 @@ export async function createSignedUploadUrlForPinMediaAction(
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
+    console.warn("[media-action:signed-url-failed]", {
+      reason: signErr?.message,
+      storagePath,
+      kind: input.kind,
+      userId: user.id.slice(0, 8),
+    });
     // Roll back the inserted row before returning (per planner-locked decision: delete on signed-URL error).
     await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
     return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }
+
+  console.log("[media-action:prep-ok]", {
+    storagePath,
+    kind: input.kind,
+    mediaAssetId: mediaAssetId.slice(0, 8),
+  });
 
   return { ok: true, uploadUrl: signed.signedUrl, mediaAssetId, storagePath };
 }
