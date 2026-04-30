@@ -12,8 +12,8 @@ This milestone takes the existing brownfield monorepo (auth + upload-first home 
 
 - [ ] **Phase 1: Foundations & Spikes** - Lock the coordinate model, the typed outbox, and the two real-device spikes that gate everything downstream; visually confirm the legacy PDF preview still works before we replace it
 - [ ] **Phase 2: Web Viewer Shell + Format Support** - Replace the form-style detail page with a real full-screen viewer that natively renders multi-page PDFs and PNG/JPG/HEIC images, with auto-save and "saved Xm ago"
-- [ ] **Phase 3: Web Pin Layer, Popup, Sidebar & Notes Drawer** - Tap-to-place pins, drag, single/multi popup with shift+click, expand-to-sidebar, click-empty-closes, and a global notes drawer
-- [ ] **Phase 3.5: Notes Editor + Popup Polish (INSERTED)** - Rich-text TipTap editor (marks, lists, checklists, tables, images, drawing extension), default compact popup (mockup B stage 2), highlighter, and toolbar contextual loadouts before mobile parity locks the final shape
+- [x] **Phase 3: Web Pin Layer, Popup, Sidebar & Notes Drawer** - Tap-to-place pins, drag, single/multi popup with shift+click, expand-to-sidebar, click-empty-closes, and a global notes drawer
+- [x] **Phase 3.5: Notes Editor + Popup Polish (INSERTED)** - Rich-text TipTap editor (marks, lists, checklists, tables, images, drawing extension), default compact popup (mockup B stage 2), highlighter, and toolbar contextual loadouts before mobile parity locks the final shape
 - [ ] **Phase 4: Mobile Canvas & Pin Parity** - Render the active floor on mobile, tap-to-place at real coordinates, pinch/pan, and the same pin/popup behavior as web
 - [ ] **Phase 5: Audio Lifecycle, Sync Engine & File Uploads** - audio_recordings created at start (not stop), version-aware sync with conflict records, two-phase metadata-then-file uploads via tus with separate queues, and a minimal conflict UI
 - [ ] **Phase 6: Concerns Triage & Demo-Ready Gate** - Real-device background-audio QA on iOS and a non-Pixel Android, RLS rewrite + composite index + advisor in CI, and a coordinate-convention backfill so legacy `(50,50)` placeholder pins don't render in the wrong spot
@@ -81,7 +81,7 @@ Plans:
 - [x] 03-06-PLAN.md — Wave 5: Smart-delete dialog (eraser tool + keyboard Delete/Backspace; verbatim copy; backdrop disabled; cascade via deleteNodeAction) (DONE 2026-04-28)
 - [x] 03-07-PLAN.md — Wave 6: TipTap editor (compact + full toolbars); per-pin notes in popup + sidebar; PinSidebar slide-in (380px); NotesDrawer slide-in (360px); sidebar↔drawer mutex (POP-02 partial, POP-03, POP-04, POP-05, NOTE-01, NOTE-02) (DONE 2026-04-28)
 - [x] 03-08-PLAN.md — Wave 7: Add media (multi-file picker → uploadPinMedia → carousel); Add audio modal (record now + upload mp3 + greyed link-master); audio-recorder.ts; media-carousel + audio-carousel (POP-02 fully) (DONE 2026-04-28)
-- [ ] 03-09-PLAN.md — Wave 8: Verification (21 ACs from CONTEXT.md + traceability table for 19 reqs + boundary audit + manual checkpoint) → 03-VERIFICATION.md (autonomous: false — manual visual smoke required)
+- [x] 03-09-PLAN.md — Wave 8: Verification (21 ACs from CONTEXT.md + traceability table for 19 reqs + boundary audit + manual checkpoint) → 03-VERIFICATION.md (automated gates G1–G6 PASS at Phase 03 close 2026-04-28; formal manual checkpoint walk in 03-VERIFICATION-WALK.md was authored but not exhaustively executed — user confirmed functional behavior during 03.5-09a..09m polish work; see 03-RECONCILIATION.md DONE_WITH_CONCERNS)
 
 ### Phase 3.5: Notes Editor + Popup Polish (INSERTED)
 **Goal**: Land the rich notes editor and the popup-polish work the user discovered while exercising Phase 3 — TipTap marks (bold/italic/underline/strikethrough/highlight), bullet/numbered/checklist lists, rich tables with a contextual toolbar loadout, block-level resizable images, inline video, drawing via `radans/tiptap-drawio-extension` behind a feature flag with a custom-canvas pen/highlighter/eraser fallback, and a default popup that opens as stage-2 of `popup-mockup-B.html` (compact card, no forced title, grows section-by-section). Lock the final web shape *before* mobile parity in Phase 4 so mobile mirrors a stable target.
@@ -94,8 +94,21 @@ Plans:
   4. The user opens the drawing tool and either draws via the diagrams.net embed (when the extension flag is on) or via the custom canvas pen/highlighter/eraser fallback; the highlighter is also available on the canvas as a low-opacity pen stroke.
   5. The 17 outstanding manual UI checkpoints from `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION.md` are walked and signed off as part of this phase, and the diagnostic `console.log` seams ([pin:*], [popup:*], [diag:*], [notes:*], [tiptap:*]) are stripped at phase close.
 
-**Plans**: TBD
+**Plans**: 11 plans
 **UI hint**: yes
+
+Plans:
+- [x] 03.5-01-sidebar-restoration-PLAN.md — Wave 1: Restore per-node sidebar (D-21..D-25); re-wire popup ⤢ to expand-to-sidebar; sidebar↔drawer mutex tests; D-24 × reopens popup
+- [x] 03.5-02-tiptap-extensions-PLAN.md — Wave 2: Install + wire TipTap Highlight, Underline, TaskList, TaskItem, TableKit, CustomBulletList/OrderedList listStyle (D-04..D-09)
+- [x] 03.5-03-toolbar-loadouts-PLAN.md — Wave 3: Loadout-aware toolbar (Default/Table/Draw); auto-swap on cell-enter; Done returns; reducer TOOLBAR_LOADOUT_SET / DONE (D-11)
+- [x] 03.5-04-block-images-PLAN.md — Wave 4: Block-level resizable images via ResizableImage NodeView (TipTap 3.22 native); strict widthPct sizing model; FileHandler paste/drop; drawer image button hidden (D-14, D-15, A1)
+- [x] 03.5-05-inline-video-PLAN.md — Wave 5: Inline video URL embed via @tiptap/extension-youtube; toolbar URL prompt; responsive iframe CSS (D-10)
+- [x] 03.5-06-compact-popup-PLAN.md — Wave 5: Three-stage popup rendering — compact-mid (stage 2) is the new D-01 default; computeStage helper; PopupIconRow; section-by-section reveal (D-01, D-02, D-03)
+- [x] 03.5-07-drawing-canvas-PLAN.md — Wave 6: Custom drawing canvas TipTap NodeView; pen/highlighter/eraser; color picker + opacity slider; raster bake-in to dataURL; DoS gates (D-13, D-16b, D-17)
+- [x] 03.5-08-drawio-flag-spike-PLAN.md — Wave 6: Gated dynamic-import wrapper for radans/tiptap-drawio-extension (NEXT_PUBLIC_ENABLE_DRAWIO=1); spike-and-bail (D-12)
+- [x] 03.5-09-phase03-checkpoint-walk-PLAN.md — Wave 8: Author 17-checkpoint walk script + execute against assembled Phase 03.5 surface (walked informally during 09a..09m polish; 13 fix-patch commits shipped — pin-sidebar viewport binding, captured_at_ms bigint, audio mic-meter, Floating UI flip, tabbed popup stage-3, lightbox, audio scrubber, upload retry, in-carousel synthetic slides) (D-18)
+- [x] 03.5-10-strip-diagnostic-logs-PLAN.md — Wave 9: Strip diagnostic console.log seams + allocation blocks at phase close (D-19)
+- [x] 03.5-11-combined-reconciliation-PLAN.md — Wave 9: Combined Phase 03 + Phase 03.5 reconciliation (D-20); STATE + ROADMAP advance past Phase 03.5
 
 ### Phase 4: Mobile Canvas & Pin Parity
 **Goal**: Replace the placeholder mobile canvas with the real one — render the active floor (PDF page or image) using native rendering, support pinch + pan + tap-to-place at exact page coordinates using the same shared coordinate math as web, and reach pin/popup behavior parity (drag, click-to-popup, multi-popup equivalent, click-empty-closes, conditional media/audio/notes sections sized for touch).
@@ -142,8 +155,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phases 2/3 (we
 |-------|----------------|--------|-----------|
 | 1. Foundations & Spikes | 0/TBD | Not started | - |
 | 2. Web Viewer Shell + Format Support | 0/5 | Planned | - |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 8/9 | In Progress|  |
-| 3.5. Notes Editor + Popup Polish (INSERTED) | 4/11 | In Progress | - |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 9/9 | Complete | 2026-04-30 |
+| 3.5. Notes Editor + Popup Polish (INSERTED) | 11/11 | Complete | 2026-04-30 |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | Not started | - |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | Not started | - |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | Not started | - |

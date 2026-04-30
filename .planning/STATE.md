@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 03.5 Plan 07 complete (custom drawing canvas NodeView: pen/highlighter/eraser + color picker + opacity slider; raster bake-in + DoS gates)
-last_updated: "2026-04-29T20:00:00.000Z"
-last_activity: 2026-04-29
+stopped_at: Phase 03.5 closed (combined Phase 03 + 03.5 reconciliation; both phases marked DONE_WITH_CONCERNS — formal Plan 09 checkpoint walk not exhaustively executed; one new migration added for a Phase 1 captured_at_ms bigint widening surfaced during 03.5-09d audio testing). Next: Phase 4 (Mobile Canvas + Pin Parity).
+last_updated: "2026-04-30T00:00:00.000Z"
+last_activity: 2026-04-30
 progress:
   total_phases: 6
-  completed_phases: 1
-  total_plans: 15
-  completed_plans: 37
-  percent: 100
+  completed_phases: 3
+  total_plans: 25
+  completed_plans: 25
+  percent: 50
 ---
 
 # Project State
@@ -21,22 +21,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-25)
 
 **Core value:** Stand in a building, drop a pin on a floor plan exactly where you are looking, and have audio + media + notes attached to that exact spot — without breaking the live conversation and without needing perfect connectivity.
-**Current focus:** Phase 3 — Web Pin Layer, Popup, Sidebar & Notes Drawer
+**Current focus:** Phase 4 — Mobile Canvas & Pin Parity
 
 ## Current Position
 
-Phase: 3 (Web Pin Layer, Popup, Sidebar & Notes Drawer) — EXECUTING
-Plan: 9 of 9 (Plans 01–08 complete)
-Status: Executing Phase 3
-Last activity: 2026-04-28 -- Phase 3 Plan 08 complete (media carousel + audio modal + POP-02 fully realized)
+Phase: 4 (Mobile Canvas & Pin Parity) — NOT STARTED
+Plan: 0 of TBD
+Status: Phase 03.5 complete (DONE_WITH_CONCERNS — see 03.5-RECONCILIATION.md); ready to open Phase 4
+Last activity: 2026-04-30 — Plan 03.5-11 complete (combined Phase 03 + 03.5 reconciliation; STATE + ROADMAP advanced)
 
-Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 8 of 9 Phase 3 plans done)
+Progress: [█████░░░░░] 50%  (3 of 6 phases complete; Phase 4 next)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 12 (6 in Phase 1 + 5 originals in Phase 2; 25 fix-plan addendums shipped on top of Phase 2 are tracked as deltas, not plan-count increments — consistent with how Phase 1 counted)
+- Total plans completed: 25 (Phase 1: 6, Phase 2: 5 + 25 fix-plan addendums tracked as deltas, Phase 3: 9, Phase 3.5: 11)
 - Average duration: —
 - Total execution time: —
 
@@ -46,15 +46,16 @@ Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 8 of 9 
 |-------|-------|-------|----------|
 | 1. Foundations & Spikes | 6/6 | — | — |
 | 2. Web Viewer Shell + Format Support | 5/5 (+ 25 fix-plan addendums) | — | — |
-| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 8/9 | — | — |
+| 3. Web Pin Layer, Popup, Sidebar & Notes Drawer | 9/9 | — | — |
+| 3.5. Notes Editor + Popup Polish (INSERTED) | 11/11 | — | — |
 | 4. Mobile Canvas & Pin Parity | 0/TBD | — | — |
 | 5. Audio Lifecycle, Sync Engine & File Uploads | 0/TBD | — | — |
 | 6. Concerns Triage & Demo-Ready Gate | 0/TBD | — | — |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-04, 03-05, 03-06, 03-07, 03-08 (pin-layer → popup → smart-delete → TipTap+sidebar+drawer → media carousel+audio modal)
-- Trend: Plan 03-08 complete. MediaRecorder wrapper + slide-deck carousels (56px popup / 80px sidebar) + 3-option audio modal (record/upload/greyed-Phase5) wired into popup + sidebar + pin-layer. POP-02 fully realized. 64 vitest tests pass. tsc --noEmit clean.
+- Last 5 plans: 03.5-07, 03.5-08, 03.5-09 (informal walk + 13 fix-patch commits 09a..09m), 03.5-10, 03.5-11
+- Trend: Phase 03.5 closed at HEAD `897445d` (Plan 10 strip) + this commit (Plan 11 reconciliation). Phase 03 reconciled at the same close per D-20 — both phases marked DONE_WITH_CONCERNS (formal Plan 09 checkpoint walk not exhaustively executed; functional behavior confirmed by user during 09a..09m polish work).
 
 *Updated after each plan completion*
 
@@ -63,6 +64,7 @@ Progress: [████░░░░░░] 50%  (2 of 6 phases complete; 8 of 9 
 ### Roadmap Evolution
 
 - 2026-04-29: Phase 3.5 (Notes Editor + Popup Polish) inserted after Phase 3 (URGENT — discovered while exercising Phase 3 popup/notes; locks final web shape before mobile parity in Phase 4 mirrors it).
+- 2026-04-30: Phase 3 + Phase 3.5 closed together at Plan 03.5-11 per D-20 (combined reconciliation). Both DONE_WITH_CONCERNS — see RECONCILIATION files.
 
 ### Decisions
 
@@ -102,16 +104,18 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Phase 03.5 Plan 07: DoS gates are two-axis — 200KB dataURL byte cap (`MAX_DATAURL_BYTES`) plus 500-stroke per-canvas cap (`MAX_STROKE_COUNT`); both surface via `[draw:bake-rejected]` warns with `bytes/cap` or `reason:"stroke-count-cap"` payloads. Plan 11 should consider widening the notes.text column if real drawings approach the byte cap (RESEARCH A7 follow-up).
 - Phase 03.5 Plan 07: TipTap Commands module augmentation pattern (`declare module "@tiptap/core"`) used to declare `insertDrawingCanvas` so the toolbar Draw button calls `editor.chain().focus().insertDrawingCanvas().run()` cleanly without handcrafting the insertContent payload.
 - Phase 03.5 Plan 07: Pointerleave wired to the same `up` handler as pointerup so a stroke ending outside the canvas still settles. Without this, dragging off the edge leaves drawing=true and a stale path extends on the next pointermove inside the canvas.
+- Phase 03.5 Plan 11 (D-20): Combined Phase 03 + Phase 03.5 reconciliation written together at 03.5 close. Both phases marked DONE_WITH_CONCERNS — formal Plan 09 checkpoint walk in `03-VERIFICATION-WALK.md` was authored but not executed checkpoint-by-checkpoint; user confirmed functional behavior during 03.5-09a..09m polish work and at HEAD `897445d`. One unauthorized boundary touch: net-new migration `20260430132038_widen_captured_at_ms_to_bigint.sql` (Phase 1 schema bug surfaced during 09d audio testing).
 
 ### Pending Todos
 
-None — Plan 08 complete. Next: Plan 09 (acceptance verification).
+None — Phase 03.5 closed. Next: Phase 4 (Mobile Canvas & Pin Parity) discussion + plan.
 
 ### Blockers/Concerns
 
 - Phase 1 Spike A (mobile gesture overlay on `react-native-pdf`) is MEDIUM-confidence and gates Phase 4. If the overlay strategy fails on real devices, mobile pin UX needs a redesign — flag as a real go/no-go before opening Phase 4.
 - Phase 1 Spike B (tus-js-client + RN + Supabase resumable endpoint, custom SQLite `urlStorage`) gates Phase 5 file-upload work. Vendor-claimed RN support but Supabase docs are silent — verify on real device before the rest of Phase 5 builds on it.
 - Phase 3 D-46 typecheck concern RESOLVED: `npx tsc --noEmit` exits 0 after Plan 03-02. The reported error at walkthrough-viewer.tsx:1004 was already resolved in a prior Phase 2 fix-plan addendum; Plan 03-02 confirmed clean.
+- Phase 03.5 close concern: formal Plan 09 checkpoint walk in `03-VERIFICATION-WALK.md` was authored but NOT executed checkpoint-by-checkpoint. Functional confirmation only. If a stricter audit is later required, the walk script is intact and can be executed against the HEAD surface.
 
 ## Deferred Items
 
@@ -119,17 +123,21 @@ Items acknowledged and carried forward (out of scope for this milestone per PROJ
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| Drawing | Pen + highlighter strokes actually drawing (toolbar buttons exist as stubs in v1) | v2 | Roadmap creation |
+| Drawing | Pen + highlighter strokes saving as vector data with edit-after-place | v2 | Phase 03.5 (raster bake-in shipped as v1 in Plan 07) |
 | Notes | Stylus / freehand input in notes drawer | v2 | Roadmap creation |
 | Sync | Periodic background sync + exponential-backoff retries | v2 | Roadmap creation |
 | Sharing | Public share links, expiry, access logs | v2 | Roadmap creation |
 | Product | Transcription, action items, playback timeline, movement tracking, templates, AI smart linking, billing, multi-tenant polish | Out of scope | PROJECT.md |
 | Brownfield | 0-floor walkthrough cleanup migration | Phase 6 (alongside CONC-04) | Phase 02 close |
 | Perf | Real-device PDF render perf gate | Phase 6 | Phase 02 close |
+| UI | Dark-gray surface tokens (`feedback_dark_gray_ui.md`) | Later UI-polish phase or Phase 6 | Phase 03.5 close |
+| Notes | Drawer image upload (no nodeId for walkthrough-scoped notes) | Follow-up plan | Phase 03.5 Plan 04 (RESEARCH §A1) |
+| Notes | Inline video FILE upload (vs URL embed) | Phase 5 | Phase 03.5 Plan 05 (D-10) |
+| Drawing | Drawio extension flag-ON full diagrams.net parity | v2 (or never per demo signal) | Phase 03.5 Plan 08 |
 
 ## Session Continuity
 
-Last session: 2026-04-29
-Stopped at: Phase 03.5 Plan 07 complete (custom drawing canvas NodeView — D-13/D-16b/D-17 wired; pen/highlighter/eraser + color picker + opacity slider live inside the NodeView card; toolbar Draw loadout reduced to Done-only; DoS gates in place)
-Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-07-drawing-canvas-SUMMARY.md
-Next: Phase 03.5 Plan 08 (drawio extension flag-on spike) — Wave 6, depends on 02 + 07
+Last session: 2026-04-30
+Stopped at: Plan 03.5-11 complete (combined Phase 03 + 03.5 reconciliation; STATE + ROADMAP advanced past Phase 03.5; both phases marked DONE_WITH_CONCERNS — formal Plan 09 checkpoint walk not exhaustively executed; one new migration `20260430132038_widen_captured_at_ms_to_bigint.sql` surfaced during 09d audio testing as concern documented in 03.5-RECONCILIATION.md)
+Resume file: .planning/phases/03.5-notes-editor-popup-polish/03.5-RECONCILIATION.md
+Next: Phase 4 (Mobile Canvas & Pin Parity) — open a new phase via `/gsd:discuss-phase` against `.planning/phases/04-mobile-canvas-pin-parity/` (does not exist yet). Mirror the restored sidebar (D-22) + tabbed compact popup (D-01 + 03.5-09g pivot) shapes; preserve sub-linear pin scaling + popupScale = min(zoom,1) math.
