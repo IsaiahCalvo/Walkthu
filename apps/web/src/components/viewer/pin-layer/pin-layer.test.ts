@@ -613,8 +613,8 @@ describe("carousel-styles (Plan 08)", () => {
     expect(CAROUSEL_THUMB_COMPACT_CLASS).toContain("56px");
   });
 
-  it("CAROUSEL_THUMB_FULL_CLASS contains 80px", () => {
-    expect(CAROUSEL_THUMB_FULL_CLASS).toContain("80px");
+  it("CAROUSEL_THUMB_FULL_CLASS contains 93px", () => {
+    expect(CAROUSEL_THUMB_FULL_CLASS).toContain("93px");
   });
 });
 

@@ -3,6 +3,7 @@
 import {
   createSignedUploadUrlForPinMediaAction,
   attachMediaAction,
+  deleteMediaAction,
   getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions";
 
@@ -23,6 +24,116 @@ export type UploadPinMediaResult =
       reason: string;
       code: "unsupported_format" | "too_large" | "empty" | "server" | "transport";
     };
+
+type PutResult =
+  | { ok: true }
+  | { ok: false; reason: string; transient: boolean };
+
+// 03.5-09l: PUT to a signed URL. `transient=true` means a retry-with-fresh-URL
+// might succeed (HTTP 5xx, 408, 429, network error, timeout). `transient=false`
+// means the failure won't recover on retry (HTTP 4xx — signed URL expired,
+// permission denied, etc).
+async function putToSignedUrl(
+  uploadUrl: string,
+  file: File,
+  onProgress?: (p: UploadProgress) => void,
+): Promise<PutResult> {
+  return new Promise<PutResult>((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", uploadUrl, true);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) {
+        onProgress({
+          percent: Math.round((e.loaded / e.total) * 100),
+          bytesUploaded: e.loaded,
+          bytesTotal: e.total,
+        });
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ ok: true });
+        return;
+      }
+      const reason = `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim();
+      const transient =
+        xhr.status >= 500 || xhr.status === 408 || xhr.status === 429;
+      resolve({ ok: false, reason, transient });
+    };
+    xhr.onerror = () =>
+      resolve({
+        ok: false,
+        reason: "Upload failed — check your connection.",
+        transient: true,
+      });
+    xhr.ontimeout = () =>
+      resolve({
+        ok: false,
+        reason: "Upload session expired — try again.",
+        transient: true,
+      });
+    xhr.send(file);
+  });
+}
+
+type PrepAndUploadResult =
+  | { ok: true; mediaAssetId: string }
+  | {
+      ok: false;
+      reason: string;
+      transient: boolean;
+      code: "server" | "transport";
+    };
+
+// 03.5-09l: full prep + PUT cycle for one attempt. Pre-inserts the media_assets
+// row, requests a signed upload URL, PUTs the file. On any failure (server prep
+// or transport), the orphan row is soft-deleted before returning so the bucket
+// doesn't accumulate zombies and the row never surfaces in a future fetch.
+async function prepAndUpload(args: {
+  nodeId: string;
+  kind: "photo" | "video";
+  file: File;
+  onProgress?: (p: UploadProgress) => void;
+}): Promise<PrepAndUploadResult> {
+  const prep = await createSignedUploadUrlForPinMediaAction({
+    nodeId: args.nodeId,
+    kind: args.kind,
+    fileName: args.file.name,
+    fileSize: args.file.size,
+    fileType: args.file.type,
+  });
+  if (!prep.ok) {
+    return {
+      ok: false,
+      reason: prep.reason,
+      transient: false,
+      code: "server",
+    };
+  }
+
+  const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
+  if (!put.ok) {
+    if (typeof window !== "undefined") {
+      console.log("[upload:cleanup]", {
+        mediaAssetId: prep.mediaAssetId,
+        reason: put.reason,
+        transient: put.transient,
+      });
+    }
+    // Best-effort soft-delete of the orphaned row. If the cleanup itself fails
+    // (rare), proceed — we've already failed once and a sweeper can mop up.
+    await deleteMediaAction({ mediaAssetId: prep.mediaAssetId }).catch(() => {});
+    return {
+      ok: false,
+      reason: put.reason,
+      transient: put.transient,
+      code: "transport",
+    };
+  }
+
+  return { ok: true, mediaAssetId: prep.mediaAssetId };
+}
 
 export async function uploadPinMedia(args: {
   nodeId: string;
@@ -65,62 +176,36 @@ export async function uploadPinMedia(args: {
     return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
   }
 
-  // 2. Server Action prep — pre-insert media_assets row + returns signed PUT URL
-  const prep = await createSignedUploadUrlForPinMediaAction({
-    nodeId,
-    kind,
-    fileName: file.name,
-    fileSize: file.size,
-    fileType: file.type,
-  });
-  if (!prep.ok) {
-    return { ok: false, reason: prep.reason, code: "server" };
+  // 2 + 3 (bundled): prep + PUT with a one-shot retry on transient failures.
+  // The pre-inserted media_assets row + signed URL are single-use, so the
+  // retry requests a fresh pair (the previous one is soft-deleted inside
+  // prepAndUpload before this returns). Cap retries at 1 to avoid looping
+  // on a real outage.
+  let attempt = await prepAndUpload({ nodeId, kind, file, onProgress });
+  if (!attempt.ok && attempt.transient) {
+    if (typeof window !== "undefined") {
+      console.warn("[upload:retry]", {
+        nodeId,
+        fileName: file.name,
+        reason: attempt.reason,
+      });
+    }
+    attempt = await prepAndUpload({ nodeId, kind, file, onProgress });
+  }
+  if (!attempt.ok) {
+    return { ok: false, reason: attempt.reason, code: attempt.code };
   }
 
-  // 3. Browser XHR PUT to Storage with progress callback (mirrors upload-flow.ts pattern)
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open("PUT", prep.uploadUrl, true);
-      xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable && onProgress) {
-          onProgress({
-            percent: Math.round((e.loaded / e.total) * 100),
-            bytesUploaded: e.loaded,
-            bytesTotal: e.total,
-          });
-        }
-      };
-      xhr.onload = () =>
-        xhr.status >= 200 && xhr.status < 300
-          ? resolve()
-          : reject(
-              new Error(
-                `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
-              ),
-            );
-      xhr.onerror = () =>
-        reject(new Error("Upload failed — check your connection."));
-      xhr.ontimeout = () =>
-        reject(new Error("Upload session expired — try again."));
-      xhr.send(file);
-    });
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : "Upload failed";
-    return { ok: false, reason, code: "transport" };
-  }
-
-  // 4. Server Action register — marks the media_assets row as visible to the viewer
+  // 4. Server Action register — marks the media_assets row as visible.
   const finalize = await attachMediaAction({
     nodeId,
-    mediaAssetId: prep.mediaAssetId,
+    mediaAssetId: attempt.mediaAssetId,
   });
   if (!finalize.ok) {
     return { ok: false, reason: finalize.reason, code: "server" };
   }
 
-  return { ok: true, mediaAssetId: prep.mediaAssetId };
+  return { ok: true, mediaAssetId: attempt.mediaAssetId };
 }
 
 // ============================================================================
