@@ -34,7 +34,7 @@ export const PIN_HOVER_CLASS = "hover:scale-[1.15]";
 // pointer-events utility (none vs auto) so we never end up with conflicting
 // pointer-events rules in the same className (which would be resolved by CSS
 // stylesheet order rather than className order, and `none` would win).
-export const PIN_OVERLAY_CLASS = "absolute inset-0 z-[5]";
+export const PIN_OVERLAY_CLASS = "absolute inset-0 z-[50]";
 
 // Cursor mode classes — applied to the overlay div based on activeTool.
 export const PIN_OVERLAY_PLACE_CURSOR_CLASS = "cursor-crosshair pointer-events-auto";

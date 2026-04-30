@@ -306,26 +306,6 @@ export function PinOverlay({
         }
       }}
     >
-      {marquee ? (
-        <div
-          data-testid="marquee-selection"
-          className="pointer-events-none absolute"
-          style={{
-            left: marquee.rect.left,
-            top: marquee.rect.top,
-            width: marquee.rect.width,
-            height: marquee.rect.height,
-            background:
-              marquee.direction === "window"
-                ? "rgba(0, 100, 255, 0.15)"
-                : "rgba(0, 200, 100, 0.15)",
-            border:
-              marquee.direction === "window"
-                ? "1px solid rgba(0, 100, 255, 0.8)"
-                : "1px dashed rgba(0, 200, 100, 0.8)",
-          }}
-        />
-      ) : null}
       {nodes.map((n) => {
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only
@@ -352,6 +332,26 @@ export function PinOverlay({
           />
         );
       })}
+      {marquee ? (
+        <div
+          data-testid="marquee-selection"
+          className="pointer-events-none absolute z-[9999]"
+          style={{
+            left: marquee.rect.left,
+            top: marquee.rect.top,
+            width: marquee.rect.width,
+            height: marquee.rect.height,
+            background:
+              marquee.direction === "window"
+                ? "rgba(0, 100, 255, 0.15)"
+                : "rgba(0, 200, 100, 0.15)",
+            border:
+              marquee.direction === "window"
+                ? "1px solid rgba(0, 100, 255, 0.8)"
+                : "1px dashed rgba(0, 200, 100, 0.8)",
+          }}
+        />
+      ) : null}
     </div>
   );
 }
