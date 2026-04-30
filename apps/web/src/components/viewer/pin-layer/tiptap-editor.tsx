@@ -26,47 +26,24 @@ import {
 } from "./tiptap-editor-styles";
 
 // ---------------------------------------------------------------------------
-// Phase 03.5-08 (D-12) — drawio extension gated dynamic import (spike-and-bail).
+// Phase 03.5-08 (D-12) — drawio extension flag-gated import: REMOVED in 03.5-09.
 //
-// Default OFF. The custom drawing canvas (`tiptap-drawing-node.tsx`, Plan 07)
-// is the real shipping experience. Flag-on path is opt-in only and unverified
-// at runtime: `@rcode-link/tiptap-drawio@1.0.21` declares peerDeps
-// `@tiptap/core ^2.0.0-beta.220` while we ship 3.22.5 (RESEARCH §C / Pitfall
-// 6 / A8). On any failure we fall back silently to the custom canvas — that
-// graceful fallback is the deliverable, not the drawio surface working.
+// Original Plan 08 wired a module-scope `require("@rcode-link/tiptap-drawio")`
+// inside a `process.env.NEXT_PUBLIC_ENABLE_DRAWIO === "1"` guard. Under Next 16
+// / Turbopack the bundler still walks the static `require(...)` literal at
+// compile time and crashes the worker pool when the package isn't installed
+// (default state — drawio is opt-in), 500-ing every walkthrough page even
+// with the flag OFF. Runtime guards do NOT prevent static bundler resolution.
 //
-// `useEditor` is synchronous, so we resolve the extension at module scope via
-// a try/catch require() instead of `await`-ing `loadDrawioExtension` (the
-// async helper in `./tiptap-drawio-extension.ts`). This keeps the editor
-// factory synchronous and avoids remounting after an async resolve. The
-// trade-off: users must hard-reload after flipping the flag (Next bakes
-// `NEXT_PUBLIC_*` env vars at build time anyway, so this is consistent).
-//
-// The two console statements below are INTENTIONAL — they use the `[drawio:*]`
-// prefix which is OUTSIDE Plan 03.5-10's strip alternation
-// (`pin|popup|diag|notes|tiptap|sidebar|draw|image-resize|toolbar|popup-icon`).
-// They are the only runtime signal a user gets when flipping the flag; do
-// NOT strip them.
+// Plan 08 was always a "spike-and-bail" optional integration — the custom
+// drawing canvas in `tiptap-drawing-node.tsx` (Plan 07) is the real shipping
+// experience. The flag-on path is removed so flag-OFF (default) ships
+// cleanly. Re-enabling drawio later needs a true dynamic-import pattern
+// (e.g. next/dynamic with ssr:false) or installing the package
+// unconditionally — left as a v2 follow-up. README still documents the
+// historical flag.
 // ---------------------------------------------------------------------------
-let DrawioExt: Extension | null = null;
-if (
-  typeof process !== "undefined" &&
-  process.env.NEXT_PUBLIC_ENABLE_DRAWIO === "1"
-) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require("@rcode-link/tiptap-drawio") as { default: Extension };
-    DrawioExt = mod.default;
-    // INTENTIONAL — see header comment. Distinct [drawio:*] prefix.
-    console.log("[drawio:editor] loaded at module scope — flag-on path engaged");
-  } catch (e) {
-    // INTENTIONAL — see header comment. Distinct [drawio:*] prefix.
-    console.warn(
-      "[drawio:editor] failed at module scope, falling back to custom canvas (Plan 07)",
-      e,
-    );
-  }
-}
+const DrawioExt: Extension | null = null;
 
 export type TipTapEditorDensity = "compact" | "full";
 
