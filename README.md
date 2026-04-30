@@ -60,3 +60,46 @@ npx supabase db lint --local
 Background audio must be validated with a standalone or development build on
 real devices. Expo Go is not sufficient for final lock-screen/background
 recording verification.
+
+## Optional: Drawio Extension (experimental, default OFF)
+
+Phase 03.5 ships a custom drawing canvas (pen / highlighter / eraser) as the
+real drawing experience. To experiment with the
+[`@rcode-link/tiptap-drawio`](https://github.com/radans/tiptap-drawio-extension)
+diagrams.net embed instead, behind a feature flag:
+
+1. **Install the package** (it is intentionally NOT a default dependency):
+
+   ```bash
+   npm install --workspace @walkthrough/web @rcode-link/tiptap-drawio@1.0.21
+   ```
+
+2. **Enable the flag** in `apps/web/.env.local`:
+
+   ```bash
+   NEXT_PUBLIC_ENABLE_DRAWIO=1
+   ```
+
+3. **Rebuild and restart** the web app (Next bakes `NEXT_PUBLIC_*` at build
+   time):
+
+   ```bash
+   cd apps/web && npm run build && npm run dev
+   ```
+
+**Known risk — spike-and-bail.** `@rcode-link/tiptap-drawio@1.0.21` declares
+peer-dep `@tiptap/core ^2.0.0-beta.220` and the project ships TipTap 3.22.5.
+The package was last published 2024-03-09, before TipTap 3 stable. Whether the
+extension actually registers at runtime is unverified. The flag-on path is a
+spike: if the dynamic load or schema registration throws, the editor silently
+falls back to the custom canvas (the Draw button still works).
+
+Watch the browser console for one of:
+
+- `[drawio:editor] loaded at module scope — flag-on path engaged` — extension
+  loaded successfully (does not guarantee the surface renders correctly).
+- `[drawio:editor] failed at module scope, falling back to custom canvas
+  (Plan 07)` — expected fallback path; package missing or peer-dep
+  incompatibility tripped registration.
+
+Leave the flag unset (or `0`) for the supported shipping experience.
