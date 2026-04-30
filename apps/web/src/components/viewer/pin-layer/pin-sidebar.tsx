@@ -187,8 +187,14 @@ export function PinSidebar({
               data-testid="sidebar-title"
               value={titleVal}
               onChange={(e) => {
-                setTitleVal(e.target.value);
-                if (titleKey) writeDraft(titleKey, e.target.value);
+                const v = e.target.value;
+                setTitleVal(v);
+                if (titleKey) writeDraft(titleKey, v);
+                // 03.5-09 polish: keep optimisticTitles in sync so sidebar→
+                // close→popup-reopen reflects the latest typed title
+                // before the server round-trip lands. node is non-null
+                // here because we're inside `showInner && node && (…)`.
+                if (node) dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: v });
               }}
               onBlur={handleTitleBlur}
               onKeyDown={(e) => {

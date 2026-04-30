@@ -47,6 +47,11 @@ export type PinLayerState = {
   // immediately at the click coords with no route restream. Cleared by full
   // page reload (state resets) — matches the optimisticPositions pattern.
   optimisticNodes: ReadonlyMap<string, NodeRecord>;
+  // 03.5-09 polish: per-pin optimistic title. Set on every keystroke in
+  // popup-header / pin-sidebar title inputs; merged into effectiveNodes
+  // by pin-layer.tsx so popup ↔ sidebar ↔ reopen all see fresh titles
+  // without waiting for the (revalidatePath-skipping) server round trip.
+  optimisticTitles: ReadonlyMap<string, string>;
   // Phase 03.5-03 (D-11): active toolbar loadout. "default" on first mount; auto-swaps
   // to "table" when the cursor enters a tableCell/tableHeader (selectionUpdate handler
   // in tiptap-toolbar.tsx); swaps to "draw" when the user clicks the Draw button.
@@ -90,6 +95,12 @@ export type PinLayerAction =
   // server-side revalidatePath route restream can be skipped (which was
   // causing all pins to visually shift on first place + mouse move).
   | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord }
+  // 03.5-09 polish: optimistic title update — fires on every title-input
+  // keystroke so popup-close + reopen, popup → sidebar expand, and
+  // sidebar → close + popup reopen all reflect the latest typed title
+  // without waiting for the server round-trip. Server save still fires
+  // on blur via updateNodeAction; this just keeps the local view in sync.
+  | { type: "NODE_TITLE_OPTIMISTIC"; pinId: string; title: string }
   // Phase 03.5-03 (D-11): toolbar loadout transitions.
   // bySelection=true → automatic swap from selectionUpdate (cursor entered a table cell);
   //   ignored when toolbarLoadoutLockedByUser is true so user choice (Draw) wins.
@@ -112,6 +123,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   recentNoteText: new Map<string, string>(),
   recentWalkthroughNoteText: null,
   optimisticNodes: new Map<string, NodeRecord>(),
+  optimisticTitles: new Map<string, string>(),
   // Phase 03.5-03 (D-11): start in default loadout; no user lock.
   toolbarLoadout: "default",
   toolbarLoadoutLockedByUser: false,
@@ -227,6 +239,11 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       const next = new Map(state.optimisticNodes);
       next.set(action.node.id, action.node);
       return { ...state, optimisticNodes: next };
+    }
+    case "NODE_TITLE_OPTIMISTIC": {
+      const next = new Map(state.optimisticTitles);
+      next.set(action.pinId, action.title);
+      return { ...state, optimisticTitles: next };
     }
     // Phase 03.5-03 (D-11): toolbar loadout transitions.
     case "TOOLBAR_LOADOUT_SET": {

@@ -219,15 +219,28 @@ export function PinLayer({
   // Merge server-fetched nodes with client-side optimistic adds (newly-placed
   // pins). Server wins on duplicate id — when revalidatePath does eventually
   // fire (or the user reloads), the server node replaces the optimistic entry.
+  // 03.5-09 polish: also overlay state.optimisticTitles so popup ↔ sidebar ↔
+  // reopen all reflect the latest typed title before the server round-trip.
   const effectiveNodes = useMemo(() => {
-    if (state.optimisticNodes.size === 0) return nodes;
+    const titleOverrides = state.optimisticTitles;
+    const hasTitleOverrides = titleOverrides.size > 0;
+    const hasOptimisticAdds = state.optimisticNodes.size > 0;
+    if (!hasTitleOverrides && !hasOptimisticAdds) return nodes;
+
+    const apply = (n: NodeRecord): NodeRecord => {
+      const t = titleOverrides.get(n.id);
+      return t !== undefined && t !== n.title ? { ...n, title: t } : n;
+    };
+
     const serverIds = new Set(nodes.map((n) => n.id));
-    const merged = [...nodes];
-    for (const [id, n] of state.optimisticNodes) {
-      if (!serverIds.has(id)) merged.push(n);
+    const merged = nodes.map(apply);
+    if (hasOptimisticAdds) {
+      for (const [id, n] of state.optimisticNodes) {
+        if (!serverIds.has(id)) merged.push(apply(n));
+      }
     }
     return merged;
-  }, [nodes, state.optimisticNodes]);
+  }, [nodes, state.optimisticNodes, state.optimisticTitles]);
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => {

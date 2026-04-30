@@ -54,6 +54,11 @@ export function PopupHeader({
     const v = e.target.value;
     setName(v);
     writeDraft(titleKey, v);
+    // 03.5-09 polish: optimistic title update on every keystroke so popup
+    // close/expand + reopen, and sidebar swap, all reflect the latest typed
+    // title before the server round-trip completes. Server save still
+    // fires on blur via updateNodeAction below.
+    dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: v });
   }
 
   function handleBlur() {
