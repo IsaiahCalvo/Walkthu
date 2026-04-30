@@ -788,64 +788,65 @@ export function Popup({
                   </section>
                 )}
 
-                {/* ── AUDIO tab — Record / Upload / Timestamp options.
-                    Timestamp is greyed/disabled until Phase 5 ships the
-                    walkthrough-master audio sync engine. */}
+                {/* ── AUDIO tab — single-row header with three actions
+                    (Record / Upload / Timestamp). Mirrors the Notes tab's
+                    rich-text toolbar shape: one line of controls at the
+                    top, content below. Timestamp stays disabled until
+                    Phase 5 ships walkthrough-master audio sync. */}
                 {effectiveTab === "audio" && (
                   <section
                     role="tabpanel"
                     aria-labelledby="popup-tab-audio"
                     className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
                   >
+                    <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
+                      <button
+                        type="button"
+                        className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+                        onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                        data-testid="popup-audio-record"
+                      >
+                        Record
+                      </button>
+                      <button
+                        type="button"
+                        className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+                        onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                        data-testid="popup-audio-upload"
+                      >
+                        Upload
+                      </button>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        title="Available after Phase 5 — link to walkthrough audio timestamps"
+                        className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] opacity-40 cursor-not-allowed"
+                        data-testid="popup-audio-timestamp"
+                      >
+                        Timestamp
+                      </button>
+                    </div>
                     {hasAudio && (
                       <AudioCarousel items={nodeAudio} thumbSize="compact" />
                     )}
-                    <button
-                      type="button"
-                      className={POPUP_BTN_GHOST_CLASS}
-                      onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-                      data-testid="popup-audio-record"
-                    >
-                      Record audio
-                    </button>
-                    <button
-                      type="button"
-                      className={POPUP_BTN_GHOST_CLASS}
-                      onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-                      data-testid="popup-audio-upload"
-                    >
-                      Upload audio
-                    </button>
-                    <button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      title="Available after Phase 5 — link to walkthrough audio timestamps"
-                      className={`${POPUP_BTN_GHOST_CLASS} opacity-40 cursor-not-allowed`}
-                      data-testid="popup-audio-timestamp"
-                    >
-                      Timestamp <span className="ml-1 text-[10px] opacity-70">(soon)</span>
-                    </button>
                   </section>
                 )}
 
-                {/* ── MEDIA tab ── */}
+                {/* ── MEDIA tab — empty state has no copy; the affordance
+                    is the lone "Add photo or video" button. */}
                 {effectiveTab === "media" && (
                   <section
                     role="tabpanel"
                     aria-labelledby="popup-tab-media"
                     className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
                   >
-                    {hasMedia ? (
+                    {hasMedia && (
                       <MediaCarousel
                         items={nodeMedia}
                         thumbSize="compact"
                         onItemClick={(idx) => setLightboxIndex(idx)}
                       />
-                    ) : (
-                      <p className="m-0 px-1 py-2 text-[12px] text-[var(--text-secondary)]">
-                        No photos or videos yet.
-                      </p>
                     )}
                     <button
                       type="button"
