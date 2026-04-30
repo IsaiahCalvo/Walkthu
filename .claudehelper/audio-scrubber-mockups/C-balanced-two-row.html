@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>C — Balanced two-row</title>
+<link rel="stylesheet" href="_shared.css" />
+</head>
+<body>
+  <div class="frame">
+    <div class="label">Audio</div>
+
+    <!-- Top row: prev | scrubber-with-times | next -->
+    <div class="row" style="gap: 6px;">
+      <button class="icon-btn" aria-label="Previous audio">‹</button>
+      <div style="flex: 1;">
+        <div class="scrub-rail">
+          <div class="fill"></div>
+          <div class="thumb"></div>
+        </div>
+        <div class="row between" style="margin-top: 4px;">
+          <span class="time">0:23</span>
+          <span class="time">15:49</span>
+        </div>
+      </div>
+      <button class="icon-btn" aria-label="Next audio">›</button>
+    </div>
+
+    <!-- Bottom row: play | speed | counter -->
+    <div class="row between" style="margin-top: 8px;">
+      <button class="icon-btn primary" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+      </button>
+      <button class="chip active" aria-label="Speed 1x">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v6l4 2" /><circle cx="12" cy="12" r="9" /></svg>
+        1×
+      </button>
+      <span class="time">2 / 3</span>
+    </div>
+  </div>
+</body>
+</html>

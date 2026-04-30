@@ -1,0 +1,85 @@
+:root {
+  --bg: #1a1d23;
+  --surface: #232730;
+  --divider: #2a2f37;
+  --text: #e6e8eb;
+  --text-mute: #a3a8b3;
+  --accent: #4d8dff;
+  --rail: #3a4250;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0f1115;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  font-size: 13px;
+}
+.frame {
+  width: 280px;
+  margin: 24px auto;
+  padding: 14px 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+}
+.label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+button {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:hover { color: var(--accent); }
+
+/* Minimal play glyph — no background, no circle. Just the icon. */
+.play-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--text);
+}
+.play-glyph:hover { color: var(--accent); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--text-mute);
+}
+.icon-btn:hover { color: var(--text); }
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--text-mute);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  font-size: 11px;
+  color: var(--text-mute);
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); background: rgba(255,255,255,0.1); }
+.chip.active { color: var(--text); background: rgba(77, 141, 255, 0.18); }
+
+.row { display: flex; align-items: center; gap: 8px; }
+.row.between { justify-content: space-between; }

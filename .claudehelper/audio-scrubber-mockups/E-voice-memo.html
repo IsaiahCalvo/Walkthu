@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>E — Voice-memo waveform</title>
+<link rel="stylesheet" href="_shared.css" />
+<style>
+  .wave {
+    flex: 1;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 1.5px;
+    cursor: pointer;
+  }
+  .wave .bar {
+    flex: 1;
+    border-radius: 1px;
+    background: var(--rail);
+  }
+  .wave .bar.played { background: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="label">Audio</div>
+
+    <!-- Top row: play | waveform | time -->
+    <div class="row" style="gap: 8px;">
+      <button class="icon-btn primary" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+      </button>
+
+      <div class="wave" id="wave"></div>
+
+      <span class="time" style="min-width: 36px; text-align: right;">0:23</span>
+    </div>
+
+    <!-- Total time + speed -->
+    <div class="row between" style="margin-top: 4px;">
+      <span class="time">15:49 total</span>
+      <button class="chip active" aria-label="Speed 1x">1×</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Carousel -->
+    <div class="row between">
+      <button class="icon-btn" aria-label="Previous audio">‹</button>
+      <span class="time">2 / 3</span>
+      <button class="icon-btn" aria-label="Next audio">›</button>
+    </div>
+  </div>
+
+  <script>
+    // Generate ~64 waveform bars with random heights, mark first 25% as "played".
+    const wave = document.getElementById('wave');
+    const N = 64;
+    const PLAYED = Math.floor(N * 0.25);
+    for (let i = 0; i < N; i++) {
+      const bar = document.createElement('span');
+      bar.className = 'bar' + (i < PLAYED ? ' played' : '');
+      // Pseudo-natural amplitude: alternate tall/short with sin envelope.
+      const env = 0.3 + 0.7 * Math.abs(Math.sin((i / N) * Math.PI * 3));
+      const jitter = 0.2 + Math.random() * 0.8;
+      bar.style.height = `${Math.max(3, env * jitter * 28)}px`;
+      wave.appendChild(bar);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>D — Radial play</title>
+<link rel="stylesheet" href="_shared.css" />
+</head>
+<body>
+  <div class="frame">
+    <div class="label">Audio</div>
+
+    <!-- Big circular play with progress ring -->
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
+      <div style="position: relative; width: 84px; height: 84px;">
+        <svg viewBox="0 0 100 100" width="84" height="84" style="transform: rotate(-90deg);">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="var(--rail)" stroke-width="4" />
+          <!-- 25% progress: stroke-dasharray=circumference, dashoffset=circumference*(1-progress) -->
+          <circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-dasharray="289.03" stroke-dashoffset="216.77" />
+        </svg>
+        <button aria-label="Play"
+                style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px;">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--text)"><path d="M8 5v14l11-7z" /></svg>
+        </button>
+      </div>
+
+      <!-- Times split across the ring -->
+      <div class="row between" style="width: 100%;">
+        <span class="time">0:23</span>
+        <span class="time">15:49</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Carousel + speed chips -->
+    <div class="row between">
+      <div class="row" style="gap: 4px;">
+        <button class="icon-btn" aria-label="Previous audio">‹</button>
+        <span class="time">2 / 3</span>
+        <button class="icon-btn" aria-label="Next audio">›</button>
+      </div>
+      <button class="chip active" aria-label="Speed 1x">1×</button>
+    </div>
+  </div>
+</body>
+</html>

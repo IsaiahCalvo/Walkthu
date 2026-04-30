@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>A — Faithful to sketch</title>
+<link rel="stylesheet" href="_shared.css" />
+</head>
+<body>
+  <div class="frame">
+    <div class="label">Audio</div>
+
+    <!-- Row 1: scrubber with start/end timestamps at each end -->
+    <div class="row" style="gap: 6px;">
+      <span class="time">0:23</span>
+      <div class="scrub-rail">
+        <div class="fill"></div>
+        <div class="thumb"></div>
+      </div>
+      <span class="time">15:49</span>
+    </div>
+
+    <!-- Row 2: play + speed centered -->
+    <div class="row" style="justify-content: center; gap: 16px; margin-top: 12px;">
+      <button class="icon-btn primary" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+      </button>
+      <button class="chip active" aria-label="Speed 1x">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2" /><circle cx="12" cy="12" r="9" /></svg>
+        1×
+      </button>
+    </div>
+
+    <!-- Row 3: prev | counter | next -->
+    <div class="row between" style="margin-top: 10px;">
+      <button class="icon-btn" aria-label="Previous audio">‹</button>
+      <span class="time">2 / 3</span>
+      <button class="icon-btn" aria-label="Next audio">›</button>
+    </div>
+  </div>
+</body>
+</html>

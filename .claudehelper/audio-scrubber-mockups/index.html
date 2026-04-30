@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Audio scrubber — 5 mockups</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: #0f1115;
+    color: #e6e8eb;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 { font-size: 18px; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .grid > a {
+    display: block;
+    padding: 16px;
+    border-radius: 10px;
+    background: #1a1d23;
+    border: 1px solid #2a2f37;
+    color: #e6e8eb;
+    text-decoration: none;
+  }
+  .grid > a:hover { border-color: #4d8dff; }
+  .grid h2 { font-size: 14px; margin: 0 0 6px; }
+  .grid p { font-size: 12px; color: #a3a8b3; margin: 0; line-height: 1.4; }
+  iframe {
+    width: 100%;
+    height: 220px;
+    border: 0;
+    margin-top: 12px;
+    border-radius: 6px;
+    background: #232730;
+  }
+</style>
+</head>
+<body>
+  <h1>Audio scrubber — pick a mockup</h1>
+  <div class="grid">
+    <a href="A-faithful-sketch.html">
+      <h2>A · Faithful to sketch (3 rows)</h2>
+      <p>Scrubber on top with start/end timestamps, play + speed in the middle row, prev/counter/next at the bottom. Closest to your hand-drawn sketch.</p>
+      <iframe src="A-faithful-sketch.html"></iframe>
+    </a>
+    <a href="B-compact-row.html">
+      <h2>B · Compact single row</h2>
+      <p>Everything on one line: prev | play | scrubber | speed | next. Time labels float just under the scrubber. Most space-efficient.</p>
+      <iframe src="B-compact-row.html"></iframe>
+    </a>
+    <a href="C-balanced-two-row.html">
+      <h2>C · Balanced two-row</h2>
+      <p>Top: prev | scrubber-with-times | next. Bottom: play | speed | counter. Splits navigation from playback controls.</p>
+      <iframe src="C-balanced-two-row.html"></iframe>
+    </a>
+    <a href="D-radial-play.html">
+      <h2>D · Radial play (circular)</h2>
+      <p>Big circular play button in the center with the scrubber wrapped as a progress ring. Speed + carousel as small chips. Most distinctive.</p>
+      <iframe src="D-radial-play.html"></iframe>
+    </a>
+    <a href="E-voice-memo.html">
+      <h2>E · Voice-memo (waveform)</h2>
+      <p>Waveform replaces the bare scrubber line so you can see silence vs speech. iOS Voice Memos vibe — play on left, time + speed on right, carousel below.</p>
+      <iframe src="E-voice-memo.html"></iframe>
+    </a>
+  </div>
+</body>
+</html>

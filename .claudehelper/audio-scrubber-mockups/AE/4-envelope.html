@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AE-4 — Smooth envelope polyline</title>
+<link rel="stylesheet" href="_shared.css" />
+</head>
+<body>
+  <div class="frame">
+    <div class="label">Audio</div>
+
+    <div class="row" style="gap: 6px;">
+      <span class="time">0:23</span>
+      <div style="flex: 1; height: 32px; position: relative; cursor: pointer;">
+        <svg id="env" viewBox="0 0 200 32" preserveAspectRatio="none" width="100%" height="32">
+          <!-- centerline (subtle) -->
+          <line x1="0" x2="200" y1="16" y2="16" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" />
+          <!-- played envelope (filled) -->
+          <path id="played" fill="var(--accent)" fill-opacity="0.85" />
+          <!-- remaining envelope (filled, muted) -->
+          <path id="rest" fill="var(--rail)" fill-opacity="0.9" />
+          <!-- outline polyline on top for clarity -->
+          <path id="outline" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.5" />
+        </svg>
+        <!-- progress thumb -->
+        <span style="position: absolute; left: 25%; top: 0; bottom: 0; width: 1.5px; background: white; transform: translateX(-50%);"></span>
+      </div>
+      <span class="time">15:49</span>
+    </div>
+
+    <div class="row" style="justify-content: center; gap: 18px; margin-top: 12px;">
+      <button class="play-glyph" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+      </button>
+      <button class="chip active" aria-label="Speed 1x">1×</button>
+    </div>
+
+    <div class="row between" style="margin-top: 10px;">
+      <button class="icon-btn" aria-label="Previous audio">‹</button>
+      <span class="time">2 / 3</span>
+      <button class="icon-btn" aria-label="Next audio">›</button>
+    </div>
+  </div>
+
+  <script>
+    // Sample N points then build TWO closed paths split at progress=25%.
+    const N = 80;
+    const W = 200, H = 32, MID = 16;
+    const PROGRESS = 0.25;
+    const splitIdx = Math.floor(N * PROGRESS);
+
+    function ampAt(i) {
+      const t = i / (N - 1);
+      const env = 0.35 + 0.65 * Math.abs(Math.sin(t * Math.PI * 3));
+      // Stable pseudo-random per-point so re-renders look the same.
+      const jitter = 0.4 + 0.6 * (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) / 2;
+      return Math.min(1, env * jitter);
+    }
+
+    function buildPath(from, to) {
+      // Filled polygon between the top + bottom envelopes.
+      const top = [];
+      const bot = [];
+      for (let i = from; i <= to; i++) {
+        const x = (i / (N - 1)) * W;
+        const a = ampAt(i) * (MID - 1);
+        top.push([x, MID - a]);
+        bot.push([x, MID + a]);
+      }
+      const ptsTop = top.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
+      const ptsBot = bot.reverse().map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
+      return `M${ptsTop} L${ptsBot} Z`;
+    }
+
+    function buildOutline() {
+      const top = [];
+      for (let i = 0; i < N; i++) {
+        const x = (i / (N - 1)) * W;
+        const a = ampAt(i) * (MID - 1);
+        top.push([x, MID - a]);
+      }
+      return "M" + top.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
+    }
+
+    document.getElementById('played').setAttribute('d', buildPath(0, splitIdx));
+    document.getElementById('rest').setAttribute('d', buildPath(splitIdx, N - 1));
+    document.getElementById('outline').setAttribute('d', buildOutline());
+  </script>
+</body>
+</html>
