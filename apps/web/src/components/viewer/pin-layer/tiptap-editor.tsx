@@ -107,6 +107,17 @@ export function TipTapEditor({
 }: TipTapEditorProps): React.ReactElement | null {
   const minHeightClass =
     density === "compact" ? TIPTAP_EDITOR_COMPACT_MIN_H : TIPTAP_EDITOR_FULL_MIN_H;
+  // 03.5-09 polish round 7: in compact (popup) density, override prose
+  // font + line-height + vertical padding so 6 lines of text fit inside
+  // the existing default footprint instead of growing the popup. Sidebar
+  // and drawer keep the standard prose density (13px / leading-1.5).
+  // Math: 11px font × leading-1.2 = 13.2px line; 6 lines = ~79px; plus
+  // py-0.5 (4px×2 = 8px) ≈ 87px — comfortably inside the existing
+  // min-h-[80px] floor with a few px of headroom.
+  const proseDensityOverride =
+    density === "compact"
+      ? "[&_.ProseMirror]:text-[11px] [&_.ProseMirror]:leading-[1.2] [&_.ProseMirror]:py-0.5"
+      : "";
 
   // Plan 03-09: trace mount + initial-content. With immediatelyRender:false the
   // editor is null on the first render and resolves on a later commit, so we
@@ -313,7 +324,7 @@ export function TipTapEditor({
 
   return (
     <div
-      className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${layoutClass}`.trim()}
+      className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${layoutClass} ${proseDensityOverride}`.trim()}
       onClick={handleWrapperClick}
     >
       <TipTapToolbar
