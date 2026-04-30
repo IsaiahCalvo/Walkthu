@@ -301,6 +301,29 @@ describe("pinReducer", () => {
     expect(dismissed.pendingMediaUploads.has("pin-1")).toBe(false);
   });
 
+  it("MEDIA_UPLOAD_RETRY flips a failed entry back to status='uploading' and clears the error", () => {
+    let s = INITIAL_PIN_STATE;
+    s = pinReducer(s, {
+      type: "MEDIA_UPLOAD_STARTED",
+      pinId: "pin-1",
+      upload: { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading" },
+    });
+    s = pinReducer(s, {
+      type: "MEDIA_UPLOAD_FAILED",
+      pinId: "pin-1",
+      localId: "L1",
+      error: "Upload failed: 502",
+    });
+    s = pinReducer(s, {
+      type: "MEDIA_UPLOAD_RETRY",
+      pinId: "pin-1",
+      localId: "L1",
+    });
+    expect(s.pendingMediaUploads.get("pin-1")).toEqual([
+      { localId: "L1", fileName: "a.jpg", kind: "photo", status: "uploading", error: undefined },
+    ]);
+  });
+
   it("MEDIA_UPLOAD_CONFIRMED removes pending entry AND pushes the MediaRecord into confirmedMedia", () => {
     const started = pinReducer(INITIAL_PIN_STATE, {
       type: "MEDIA_UPLOAD_STARTED",
@@ -613,8 +636,8 @@ describe("carousel-styles (Plan 08)", () => {
     expect(CAROUSEL_THUMB_COMPACT_CLASS).toContain("56px");
   });
 
-  it("CAROUSEL_THUMB_FULL_CLASS contains 93px", () => {
-    expect(CAROUSEL_THUMB_FULL_CLASS).toContain("93px");
+  it("CAROUSEL_THUMB_FULL_CLASS contains 80px", () => {
+    expect(CAROUSEL_THUMB_FULL_CLASS).toContain("80px");
   });
 });
 

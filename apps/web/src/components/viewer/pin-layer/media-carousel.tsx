@@ -1,55 +1,81 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
-  CAROUSEL_VIEWPORT_CLASS,
-  CAROUSEL_THUMB_COMPACT_CLASS,
   CAROUSEL_THUMB_FULL_CLASS,
-  CAROUSEL_CHEVRON_CLASS,
-  CAROUSEL_CHEVRON_PREV_CLASS,
-  CAROUSEL_CHEVRON_NEXT_CLASS,
-  CAROUSEL_PAGINATION_CLASS,
   CAROUSEL_THUMB_DELETE_X_CLASS,
 } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import type { PendingMediaUpload } from "./pin-state";
 
 export type MediaCarouselProps = {
   items: MediaRecord[];
   thumbSize: "compact" | "full";
   onDeleted?: (id: string) => void;
-  /**
-   * 03.5-09g: when provided, clicking a thumbnail opens the parent's
-   * lightbox at the current carousel index. Lifting state up keeps the
-   * lightbox a single instance shared across popup + sidebar.
-   */
   onItemClick?: (index: number) => void;
+  // 03.5-09l: in-flight uploads rendered as synthetic slides at indexes
+  // [items.length .. items.length + pendingUploads.length - 1]. Mirrors the
+  // audio-carousel "in-carousel uploading slide" pattern so concurrent uploads
+  // don't push the carousel down with stacked status rows. Default [].
+  pendingUploads?: ReadonlyArray<PendingMediaUpload>;
+  onRetryUpload?: (localId: string) => void;
+  onDismissUpload?: (localId: string) => void;
 };
 
-/**
- * Slide-deck carousel for photo + video media items attached to a pin.
- *
- * - Chevrons `‹` / `›` shown only when items.length > 1.
- * - Pagination counter `{i+1} / {N}` shown when items.length > 1.
- * - Hover `×` delete via deleteMediaAction. D-29: returns null when items is empty.
- * - thumbSize "compact" = 56×56px (popup), "full" = 80×80px (sidebar). UI-SPEC §Spacing.
- */
-export function MediaCarousel({ items, thumbSize, onDeleted, onItemClick }: MediaCarouselProps) {
+export function MediaCarousel({
+  items,
+  thumbSize,
+  onDeleted,
+  onItemClick,
+  pendingUploads = [],
+  onRetryUpload,
+  onDismissUpload,
+}: MediaCarouselProps) {
   const [index, setIndex] = useState(0);
   const [, startDelete] = useTransition();
 
-  if (items.length === 0) return null;
+  const totalCount = items.length + pendingUploads.length;
+  const safeIndex = totalCount > 0 ? Math.min(index, totalCount - 1) : 0;
+  const isPendingSlide = safeIndex >= items.length;
+  const item = !isPendingSlide ? items[safeIndex] : undefined;
+  const pendingEntry = isPendingSlide
+    ? pendingUploads[safeIndex - items.length]
+    : undefined;
 
-  const safeIndex = Math.min(index, items.length - 1);
-  const item = items[safeIndex];
   const thumbClass =
-    thumbSize === "compact" ? CAROUSEL_THUMB_COMPACT_CLASS : CAROUSEL_THUMB_FULL_CLASS;
+    thumbSize === "compact"
+      ? "h-[72px] w-[72px] rounded-md object-cover bg-[var(--surface-section)]"
+      : CAROUSEL_THUMB_FULL_CLASS;
+
+  // Auto-jump to the latest pending slide whenever pendingUploads grows. Mirrors
+  // audio-carousel's "always show the in-flight item" behavior — when the user
+  // drops 5 photos in, they want to see those 5 uploading, not the 2 they had
+  // before. Fires only on count change, so manual scrolling within existing
+  // items isn't yanked.
+  const pendingCount = pendingUploads.length;
+  useEffect(() => {
+    if (pendingCount > 0) setIndex(items.length + pendingCount - 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingCount]);
+
+  useEffect(() => {
+    for (const preloadIndex of [safeIndex - 1, safeIndex, safeIndex + 1]) {
+      const media = items[preloadIndex];
+      if (!media?.signedUrl || media.kind !== "photo") continue;
+      const img = new Image();
+      img.decoding = "async";
+      img.src = media.signedUrl;
+    }
+  }, [items, safeIndex]);
+
+  if (totalCount === 0) return null;
 
   function handleDelete() {
+    if (!item) return;
     startDelete(async () => {
       const result = await deleteMediaAction({ mediaAssetId: item.id });
       if (result.ok) {
         onDeleted?.(item.id);
-        // Move index back if we deleted the last item.
         if (safeIndex >= items.length - 1 && safeIndex > 0) {
           setIndex(safeIndex - 1);
         }
@@ -57,104 +83,193 @@ export function MediaCarousel({ items, thumbSize, onDeleted, onItemClick }: Medi
     });
   }
 
+  return (
+    <div data-testid="media-carousel" className="-my-[10px] w-full py-0">
+      <div className="relative flex items-center justify-center">
+        {isPendingSlide && pendingEntry ? (
+          <PendingMediaSlide
+            entry={pendingEntry}
+            thumbClass={thumbClass}
+            onRetry={onRetryUpload}
+            onDismiss={onDismissUpload}
+          />
+        ) : item ? (
+          <RealMediaSlide
+            item={item}
+            thumbClass={thumbClass}
+            safeIndex={safeIndex}
+            onItemClick={onItemClick}
+            onDelete={handleDelete}
+          />
+        ) : null}
+      </div>
+
+      <div className="mt-2 flex items-center justify-between">
+        <button
+          type="button"
+          aria-label="Previous item"
+          disabled={safeIndex === 0}
+          onClick={() => setIndex((i) => Math.max(0, i - 1))}
+          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+        >
+          &lsaquo;
+        </button>
+        <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
+          {safeIndex + 1} / {totalCount}
+        </span>
+        <button
+          type="button"
+          aria-label="Next item"
+          disabled={safeIndex === totalCount - 1}
+          onClick={() => setIndex((i) => Math.min(totalCount - 1, i + 1))}
+          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+        >
+          &rsaquo;
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RealMediaSlide({
+  item,
+  thumbClass,
+  safeIndex,
+  onItemClick,
+  onDelete,
+}: {
+  item: MediaRecord;
+  thumbClass: string;
+  safeIndex: number;
+  onItemClick?: (index: number) => void;
+  onDelete: () => void;
+}) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
 
+  const mediaNode = (
+    <>
+      {isImage && (
+        <img
+          key={item.id}
+          src={item.signedUrl ?? ""}
+          alt=""
+          className={thumbClass}
+          loading="eager"
+          decoding="async"
+        />
+      )}
+      {isVideo && (
+        <video
+          src={item.signedUrl ?? ""}
+          className={thumbClass}
+          muted
+          playsInline
+          preload="metadata"
+        />
+      )}
+    </>
+  );
+
   return (
-    <div data-testid="media-carousel">
-      <div className={CAROUSEL_VIEWPORT_CLASS}>
-        {items.length > 1 && (
-          <button
-            type="button"
-            aria-label="Previous item"
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            disabled={safeIndex === 0}
-            className={`${CAROUSEL_CHEVRON_CLASS} ${CAROUSEL_CHEVRON_PREV_CLASS}`}
-          >
-            ‹
-          </button>
-        )}
+    <div key={item.id} className="group relative">
+      {onItemClick ? (
+        <button
+          type="button"
+          onClick={() => onItemClick(safeIndex)}
+          aria-label={isVideo ? "Open video" : "Open photo"}
+          className="block cursor-zoom-in border-0 bg-transparent p-0"
+        >
+          {mediaNode}
+        </button>
+      ) : (
+        mediaNode
+      )}
 
-        <div className="group relative">
-          {/* 03.5-09g: clicking the thumbnail opens the parent's lightbox at
-              this carousel index. Wrapping in a button (not just onClick on
-              the media element) keeps the surface keyboard-focusable and
-              gives the user the standard cursor + accessibility affordance.
-              When `onItemClick` is not provided (e.g. legacy callers), the
-              thumbnail stays inert. */}
-          {onItemClick ? (
-            <button
-              type="button"
-              onClick={() => onItemClick(safeIndex)}
-              aria-label={isVideo ? "Open video" : "Open photo"}
-              className="block cursor-zoom-in p-0 bg-transparent border-0"
+      <button
+        type="button"
+        aria-label="Remove item"
+        title="Remove"
+        onClick={onDelete}
+        className={CAROUSEL_THUMB_DELETE_X_CLASS}
+      >
+        &times;
+      </button>
+    </div>
+  );
+}
+
+// 03.5-09l: synthetic slide for an in-flight (or failed) upload. Same outer
+// dimensions as a real thumb so the carousel chrome doesn't reflow when an
+// upload settles into a real photo.
+function PendingMediaSlide({
+  entry,
+  thumbClass,
+  onRetry,
+  onDismiss,
+}: {
+  entry: PendingMediaUpload;
+  thumbClass: string;
+  onRetry?: (localId: string) => void;
+  onDismiss?: (localId: string) => void;
+}) {
+  const isUploading = entry.status === "uploading";
+  return (
+    <div
+      className="group relative"
+      data-testid="media-pending-slide"
+      data-upload-status={entry.status}
+    >
+      <div
+        className={`${thumbClass} flex flex-col items-center justify-center gap-1 px-1 text-center`}
+      >
+        {isUploading ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--text-secondary)] border-t-transparent"
+            />
+            <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--text-secondary)]">
+              {entry.fileName}
+            </span>
+          </>
+        ) : (
+          <>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-danger,#dc2626)] text-[12px] font-semibold text-white"
             >
-              {isImage && (
-                <img
-                  src={item.signedUrl ?? ""}
-                  alt=""
-                  className={thumbClass}
-                />
-              )}
-              {isVideo && (
-                <video
-                  src={item.signedUrl ?? ""}
-                  className={thumbClass}
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
-              )}
-            </button>
-          ) : (
-            <>
-              {isImage && (
-                <img
-                  src={item.signedUrl ?? ""}
-                  alt=""
-                  className={thumbClass}
-                />
-              )}
-              {isVideo && (
-                <video
-                  src={item.signedUrl ?? ""}
-                  className={thumbClass}
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
-              )}
-            </>
-          )}
-
-          {/* Hover × delete (UI-SPEC §Carousel states) */}
-          <button
-            type="button"
-            aria-label="Remove item"
-            title="Remove"
-            onClick={handleDelete}
-            className={CAROUSEL_THUMB_DELETE_X_CLASS}
-          >
-            ×
-          </button>
-        </div>
-
-        {items.length > 1 && (
-          <button
-            type="button"
-            aria-label="Next item"
-            onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
-            disabled={safeIndex === items.length - 1}
-            className={`${CAROUSEL_CHEVRON_CLASS} ${CAROUSEL_CHEVRON_NEXT_CLASS}`}
-          >
-            ›
-          </button>
+              !
+            </span>
+            <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--accent-danger,#dc2626)]">
+              {entry.error ?? "Upload failed"}
+            </span>
+          </>
         )}
       </div>
 
-      {items.length > 1 && (
-        <div className={CAROUSEL_PAGINATION_CLASS}>
-          {safeIndex + 1} / {items.length}
+      {!isUploading && (
+        <div className="mt-1 flex items-center justify-center gap-1">
+          {onRetry && (
+            <button
+              type="button"
+              onClick={() => onRetry(entry.localId)}
+              className="rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-white hover:brightness-110"
+              data-testid="media-pending-retry"
+            >
+              Retry
+            </button>
+          )}
+          {onDismiss && (
+            <button
+              type="button"
+              onClick={() => onDismiss(entry.localId)}
+              className="rounded px-2 py-0.5 text-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+              data-testid="media-pending-dismiss"
+            >
+              Dismiss
+            </button>
+          )}
         </div>
       )}
     </div>

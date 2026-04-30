@@ -34,9 +34,16 @@ import { uploadPinMedia } from "@/lib/pin-media";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
 import { MediaLightbox } from "./media-lightbox";
+import {
+  ACCEPT_AUDIO,
+  PERMISSION_BLOCKED_COPY,
+  RECORD_FAILED_COPY,
+} from "./audio-attach-modal";
+import { startAudioRecording, type AudioRecorderHandle } from "./audio-recorder";
 import type { PinLayerAction, ToolbarLoadout, PendingMediaUpload } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions";
+import { uploadPinAudio } from "@/lib/pin-audio";
 
 const NOTES_DEBOUNCE_MS = 750;
 const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
@@ -465,6 +472,15 @@ export function Popup({
 
   // Hidden file input ref for Add media (D-26).
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const audioFileInputRef = useRef<HTMLInputElement>(null);
+  const audioRecorderRef = useRef<AudioRecorderHandle | null>(null);
+  const audioWaveBufferRef = useRef<Uint8Array<ArrayBuffer>>(new Uint8Array(new ArrayBuffer(512)));
+  const [audioRecording, setAudioRecording] = useState(false);
+  const [audioElapsedMs, setAudioElapsedMs] = useState(0);
+  const [audioMicLevel, setAudioMicLevel] = useState(0);
+  const [audioWaveTick, setAudioWaveTick] = useState(0);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [audioUploading, startAudioUpload] = useTransition();
 
   // Phase 03.5-04 (D-14): editor-flavor image upload handler. Built once per
   // mount per nodeId — captures nodeId in the closure for pin-media uploads;
@@ -480,6 +496,40 @@ export function Popup({
   useEffect(() => () => {
     if (notesDebounceTimer.current) clearTimeout(notesDebounceTimer.current);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (audioRecorderRef.current) audioRecorderRef.current.cancel();
+      audioRecorderRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!audioRecording) return;
+    const t = setInterval(() => {
+      setAudioElapsedMs(audioRecorderRef.current?.getElapsedMs() ?? 0);
+    }, 250);
+    return () => clearInterval(t);
+  }, [audioRecording]);
+
+  useEffect(() => {
+    if (!audioRecording) {
+      setAudioMicLevel(0);
+      return;
+    }
+    let raf = 0;
+    const tick = () => {
+      const recorder = audioRecorderRef.current;
+      if (recorder) {
+        setAudioMicLevel(recorder.getLevel());
+        recorder.readWaveform(audioWaveBufferRef.current);
+        setAudioWaveTick((v) => (v + 1) % 1_000_000);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [audioRecording]);
 
   function handleNotesChange(json: string) {
     setNotesContent(json);
@@ -513,9 +563,41 @@ export function Popup({
   // freshly-fetched signed read URL so the MediaCarousel updates instantly
   // without waiting for revalidatePath; on failure dispatch
   // MEDIA_UPLOAD_FAILED so the user sees an inline error with a Dismiss button.
+  // 03.5-09l: the in-flight File is retained on the pending entry so the
+  // in-carousel Retry button can re-fire uploadPinMedia without a re-pick.
+  function startUpload(localId: string, file: File, kind: "photo" | "video") {
+    void (async () => {
+      const result = await uploadPinMedia({ nodeId: node.id, file });
+      if (!result.ok) {
+        if (typeof window !== "undefined") console.warn("[upload:failed]", { localId, code: result.code, reason: result.reason });
+        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
+        return;
+      }
+      const urlRes = await getSignedReadUrlForMediaAssetAction({
+        mediaAssetId: result.mediaAssetId,
+      });
+      if (!urlRes.ok) {
+        if (typeof window !== "undefined") console.warn("[upload:no-signed-url]", { localId, mediaAssetId: result.mediaAssetId, reason: urlRes.reason });
+        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
+        return;
+      }
+      const record: MediaRecord = {
+        id: result.mediaAssetId,
+        kind,
+        node_id: node.id,
+        captured_at_ms: Date.now(),
+        storage_path: "",
+        signedUrl: urlRes.signedReadUrl,
+      };
+      if (typeof window !== "undefined") {
+        console.log("[upload:confirmed]", { localId, mediaAssetId: record.id, kind });
+      }
+      dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: node.id, localId, record });
+    })();
+  }
+
   function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
-    // Reset so the same files can be re-selected if needed.
     e.target.value = "";
     for (const file of files) {
       const localId = `optimistic-${node.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -529,40 +611,130 @@ export function Popup({
       dispatch({
         type: "MEDIA_UPLOAD_STARTED",
         pinId: node.id,
-        upload: { localId, fileName: file.name, kind, status: "uploading" },
+        upload: { localId, fileName: file.name, kind, status: "uploading", file },
       });
 
-      void (async () => {
-        const result = await uploadPinMedia({ nodeId: node.id, file });
-        if (!result.ok) {
-          if (typeof window !== "undefined") console.warn("[upload:failed]", { localId, code: result.code, reason: result.reason });
-          dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
-          return;
-        }
-        // Fetch the signed read URL so the carousel can render the new item
-        // without waiting for the route revalidate.
-        const urlRes = await getSignedReadUrlForMediaAssetAction({
-          mediaAssetId: result.mediaAssetId,
-        });
-        if (!urlRes.ok) {
-          if (typeof window !== "undefined") console.warn("[upload:no-signed-url]", { localId, mediaAssetId: result.mediaAssetId, reason: urlRes.reason });
-          dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
-          return;
-        }
-        const record: MediaRecord = {
-          id: result.mediaAssetId,
-          kind,
+      startUpload(localId, file, kind);
+    }
+  }
+
+  // 03.5-09l: in-carousel Retry — flips the entry back to "uploading" and
+  // re-fires uploadPinMedia with the captured File. uploadPinMedia already
+  // requests a fresh signed URL each call, so the previously-burned URL is
+  // not reused.
+  function onRetryMediaUpload(localId: string) {
+    const pending = pendingMediaUploads.find((u) => u.localId === localId);
+    if (!pending || !pending.file) {
+      if (typeof window !== "undefined") {
+        console.warn("[upload:retry-missing-file]", { localId, hasPending: !!pending });
+      }
+      return;
+    }
+    if (typeof window !== "undefined") {
+      console.log("[upload:retry-clicked]", { localId, fileName: pending.file.name });
+    }
+    dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: node.id, localId });
+    startUpload(localId, pending.file, pending.kind);
+  }
+
+  function onDismissMediaUpload(localId: string) {
+    dispatch({ type: "MEDIA_UPLOAD_DISMISSED", pinId: node.id, localId });
+  }
+
+  async function handlePopupStartRecording() {
+    setAudioError(null);
+    try {
+      audioRecorderRef.current = await startAudioRecording();
+      setAudioElapsedMs(0);
+      setAudioRecording(true);
+    } catch (e: unknown) {
+      const name = (e as Error)?.name ?? "";
+      setAudioError(
+        name === "NotAllowedError" || name === "PermissionDeniedError"
+          ? PERMISSION_BLOCKED_COPY
+          : RECORD_FAILED_COPY,
+      );
+    }
+  }
+
+  async function handlePopupStopRecording() {
+    const recorder = audioRecorderRef.current;
+    if (!recorder) return;
+    const { blob, mimeType, fileExtension } = await recorder.stop();
+    audioRecorderRef.current = null;
+    setAudioRecording(false);
+    startAudioUpload(async () => {
+      const ts = Date.now();
+      const result = await uploadPinAudio({
+        nodeId: node.id,
+        blob,
+        fileName: `recording-${ts}.${fileExtension}`,
+        fileType: mimeType,
+      });
+      if (!result.ok) {
+        setAudioError(result.reason);
+        return;
+      }
+      const urlRes = await getSignedReadUrlForMediaAssetAction({
+        mediaAssetId: result.audioId,
+      });
+      if (!urlRes.ok) {
+        setAudioError(urlRes.reason);
+        return;
+      }
+      dispatch({
+        type: "MEDIA_UPLOAD_CONFIRMED",
+        pinId: node.id,
+        localId: `audio-${result.audioId}`,
+        record: {
+          id: result.audioId,
+          kind: "audio",
+          node_id: node.id,
+          captured_at_ms: ts,
+          storage_path: "",
+          signedUrl: urlRes.signedReadUrl,
+        },
+      });
+    });
+  }
+
+  function handleAudioFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setAudioError(null);
+    startAudioUpload(async () => {
+      const result = await uploadPinAudio({
+        nodeId: node.id,
+        blob: file,
+        fileName: file.name,
+        fileType: file.type,
+      });
+      if (!result.ok) {
+        setAudioError(result.reason);
+        return;
+      }
+      const urlRes = await getSignedReadUrlForMediaAssetAction({
+        mediaAssetId: result.audioId,
+      });
+      if (!urlRes.ok) {
+        setAudioError(urlRes.reason);
+        return;
+      }
+      dispatch({
+        type: "MEDIA_UPLOAD_CONFIRMED",
+        pinId: node.id,
+        localId: `audio-${result.audioId}`,
+        record: {
+          id: result.audioId,
+          kind: "audio",
           node_id: node.id,
           captured_at_ms: Date.now(),
-          storage_path: "", // Server is the source of truth; carousel only reads signedUrl.
+          storage_path: "",
           signedUrl: urlRes.signedReadUrl,
-        };
-        if (typeof window !== "undefined") {
-          console.log("[upload:confirmed]", { localId, mediaAssetId: record.id, kind });
-        }
-        dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: node.id, localId, record });
-      })();
-    }
+        },
+      });
+    });
   }
 
   // ── Phase 03.5-06 (D-01, D-03): three-stage rendering ────────────────────
@@ -581,6 +753,7 @@ export function Popup({
   // chosen yet (e.g. content reopen).
   const effectiveTab: PopupTab =
     activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
+  const tabBodyClass = "h-[168px] overflow-hidden flex flex-col";
 
   if (typeof window !== "undefined") {
     console.log("[popup:stage]", {
@@ -719,11 +892,9 @@ export function Popup({
                 })}
               </div>
 
-              {/* 03.5-09h: fixed-height tab body so the popup's lower
-                  expanded portion never resizes when the user switches
-                  tabs. Sized to the largest tab (Notes editor); smaller
-                  tabs (Audio/Media) get stable trailing whitespace. */}
-              <div className="h-[240px] overflow-hidden flex flex-col">
+              {/* Fixed shared tab body. Notes may scroll inside its editor;
+                  Audio and Media stay fixed because their carousels page items. */}
+              <div className={tabBodyClass}>
                 {/* ── NOTES tab ── */}
                 {effectiveTab === "notes" && (
                   <section
@@ -732,7 +903,7 @@ export function Popup({
                     className={`${POPUP_SECTION_CLASS} flex-1 min-h-0`}
                   >
                     <div
-                      className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full overflow-y-auto app-scrollbar w-[215px] px-0 -mx-[10px]`}
+                      className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full w-[215px] px-0 -mx-[10px]`}
                     >
                       <TipTapEditor
                         content={notesContent}
@@ -756,21 +927,23 @@ export function Popup({
                   <section
                     role="tabpanel"
                     aria-labelledby="popup-tab-audio"
-                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
+                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
                   >
                     <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
                       <button
                         type="button"
                         className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
-                        onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                        onClick={audioRecording ? handlePopupStopRecording : handlePopupStartRecording}
+                        disabled={audioUploading}
                         data-testid="popup-audio-record"
                       >
-                        Record
+                        {audioRecording ? "Stop" : "Record"}
                       </button>
                       <button
                         type="button"
                         className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
-                        onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                        onClick={() => audioFileInputRef.current?.click()}
+                        disabled={audioRecording || audioUploading}
                         data-testid="popup-audio-upload"
                       >
                         Upload
@@ -786,8 +959,26 @@ export function Popup({
                         Timestamp
                       </button>
                     </div>
-                    {hasAudio && (
-                      <AudioCarousel items={nodeAudio} thumbSize="compact" />
+                    {audioError && !audioRecording && (
+                      <div className="flex min-h-[24px] items-center justify-center px-1 text-[11px] text-[var(--accent-danger,#f87171)]" role="alert">
+                        {audioError}
+                      </div>
+                    )}
+                    {(hasAudio || audioRecording || audioUploading) && (
+                      <AudioCarousel
+                        items={nodeAudio}
+                        thumbSize="compact"
+                        uploading={audioUploading && !audioRecording}
+                        recording={
+                          audioRecording
+                            ? {
+                                elapsedMs: audioElapsedMs,
+                                level: audioMicLevel,
+                                samples: audioWaveBufferRef.current,
+                              }
+                            : undefined
+                        }
+                      />
                     )}
                   </section>
                 )}
@@ -799,59 +990,24 @@ export function Popup({
                   <section
                     role="tabpanel"
                     aria-labelledby="popup-tab-media"
-                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
+                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
                   >
                     <button
                       type="button"
-                      className={POPUP_BTN_GHOST_CLASS}
+                      className={`${POPUP_BTN_GHOST_CLASS} justify-center`}
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      {hasMedia ? "Add more" : "Add photo or video"}
+                      Add photo or video
                     </button>
-                    {/* In-flight upload status — sits BELOW the Add button so
-                        the user sees uploads accumulating where they expect
-                        their items to land (03.5-09j feedback). */}
-                    {pendingMediaUploads.length > 0 && (
-                      <ul className="m-0 list-none p-0 text-[11px] text-[var(--text-secondary)]">
-                        {pendingMediaUploads.map((u) => (
-                          <li
-                            key={u.localId}
-                            className="flex items-center gap-2 py-0.5"
-                            data-testid="popup-upload-row"
-                            data-upload-status={u.status}
-                          >
-                            {u.status === "uploading" ? (
-                              <>
-                                <span aria-hidden="true" className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent" />
-                                <span className="truncate">Uploading {u.fileName}…</span>
-                              </>
-                            ) : (
-                              <>
-                                <span aria-hidden="true" className="text-[var(--accent-danger,#dc2626)]">!</span>
-                                <span className="truncate">Upload failed — {u.error ?? "unknown error"}</span>
-                                <button
-                                  type="button"
-                                  className="ml-auto rounded px-1 text-[10px] hover:bg-[var(--bg-elev-2)]"
-                                  onClick={() =>
-                                    dispatch({
-                                      type: "MEDIA_UPLOAD_DISMISSED",
-                                      pinId: node.id,
-                                      localId: u.localId,
-                                    })
-                                  }
-                                >
-                                  Dismiss
-                                </button>
-                              </>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {hasMedia && (
+                    {/* 03.5-09l: in-flight uploads now ride INSIDE the carousel
+                        as synthetic slides at the end of the deck. The earlier
+                        <ul> approach pushed the carousel down with a stacked
+                        status row per concurrent upload. */}
+                    <div className="flex min-h-0 flex-1 items-center justify-center">
                       <MediaCarousel
                         items={nodeMedia}
                         thumbSize="compact"
+                        pendingUploads={pendingMediaUploads}
                         onItemClick={(idx) => setLightboxIndex(idx)}
                         onDeleted={(mediaId) =>
                           dispatch({
@@ -860,8 +1016,10 @@ export function Popup({
                             mediaId,
                           })
                         }
+                        onRetryUpload={onRetryMediaUpload}
+                        onDismissUpload={onDismissMediaUpload}
                       />
-                    )}
+                    </div>
                   </section>
                 )}
               </div>
@@ -880,6 +1038,14 @@ export function Popup({
           accept="image/*,video/*"
           multiple
           onChange={onFilesSelected}
+          className="hidden"
+          aria-hidden
+        />
+        <input
+          ref={audioFileInputRef}
+          type="file"
+          accept={ACCEPT_AUDIO}
+          onChange={handleAudioFilePicked}
           className="hidden"
           aria-hidden
         />

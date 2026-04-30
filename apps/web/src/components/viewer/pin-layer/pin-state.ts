@@ -12,6 +12,11 @@ export type PendingMediaUpload = {
   kind: "photo" | "video";
   status: "uploading" | "error";
   error?: string;
+  // 03.5-09l: retained on the pending entry so the in-carousel Retry button
+  // can re-fire uploadPinMedia without the user re-picking the file. Lost on
+  // page reload (state is in-memory pinReducer state — fine for transient
+  // retry within a session).
+  file?: File;
 };
 
 export type OptimisticPosition = { xPct: number; yPct: number };
@@ -151,6 +156,10 @@ export type PinLayerAction =
       error: string;
     }
   | { type: "MEDIA_UPLOAD_DISMISSED"; pinId: string; localId: string }
+  // 03.5-09l: flip a failed entry back to "uploading" — fired by the
+  // in-carousel Retry button before re-firing uploadPinMedia. The popup
+  // listens for the next FAILED/CONFIRMED to settle the entry.
+  | { type: "MEDIA_UPLOAD_RETRY"; pinId: string; localId: string }
   // Confirmed: remove the pending entry AND push the real MediaRecord into
   // confirmedMedia so the carousel sees it instantly.
   | {
@@ -362,6 +371,17 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       const updated = existing.filter((u) => u.localId !== action.localId);
       if (updated.length === 0) next.delete(action.pinId);
       else next.set(action.pinId, updated);
+      return { ...state, pendingMediaUploads: next };
+    }
+    case "MEDIA_UPLOAD_RETRY": {
+      const next = new Map(state.pendingMediaUploads);
+      const existing = next.get(action.pinId) ?? [];
+      const updated = existing.map((u) =>
+        u.localId === action.localId
+          ? { ...u, status: "uploading" as const, error: undefined }
+          : u,
+      );
+      next.set(action.pinId, updated);
       return { ...state, pendingMediaUploads: next };
     }
     case "NODE_DELETED": {
