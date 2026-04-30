@@ -19,6 +19,14 @@ const ALLOWED_AUDIO_MIME = new Set([
   "audio/aac",
 ]);
 
+// MediaRecorder emits codec-tagged MIMEs like "audio/webm;codecs=opus" — the
+// allow-list is keyed on the bare type. Strip the `;codecs=...` suffix (and any
+// other parameters) before validation, and pass the normalized form to the
+// server + Storage Content-Type so the round-trip stays consistent.
+export function normalizeAudioMime(mime: string): string {
+  return (mime ?? "").split(";")[0].trim().toLowerCase();
+}
+
 export type UploadPinAudioResult =
   | { ok: true; audioId: string } // audioId === mediaAssetId (audio stored as media_assets per Plan 01)
   | {
@@ -43,10 +51,11 @@ export async function uploadPinAudio(args: {
   fileType: string; // MIME, e.g. "audio/webm" or "audio/mpeg"
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadPinAudioResult> {
-  const { nodeId, blob, fileName, fileType, onProgress } = args;
+  const { nodeId, blob, fileName, onProgress } = args;
+  const normalizedType = normalizeAudioMime(args.fileType);
 
   // 1. Pre-validate MIME + size
-  if (!ALLOWED_AUDIO_MIME.has(fileType)) {
+  if (!ALLOWED_AUDIO_MIME.has(normalizedType)) {
     return {
       ok: false,
       reason: "Audio must be mp3, mp4/m4a, wav, or webm.",
@@ -66,7 +75,7 @@ export async function uploadPinAudio(args: {
     kind: "audio",
     fileName,
     fileSize: blob.size,
-    fileType,
+    fileType: normalizedType,
   });
   if (!prep.ok) {
     return { ok: false, reason: prep.reason, code: "server" };
@@ -78,7 +87,7 @@ export async function uploadPinAudio(args: {
     await new Promise<void>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("PUT", prep.uploadUrl, true);
-      xhr.setRequestHeader("Content-Type", fileType || "application/octet-stream");
+      xhr.setRequestHeader("Content-Type", normalizedType || "application/octet-stream");
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable && onProgress) {
           onProgress({
