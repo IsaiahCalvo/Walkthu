@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { createPortal } from "react-dom";
 import { TipTapEditor } from "./tiptap-editor";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { POPUP_BTN_GHOST_CLASS } from "./popup-styles";
@@ -166,7 +167,13 @@ export function PinSidebar({
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
   }, []);
 
-  return (
+  // Portal to document.body so `position: fixed` is scoped to the viewport,
+  // not the transformed zoomLayerRef ancestor (a parent with `transform`/
+  // `will-change: transform` makes `fixed` containing-block-relative to it,
+  // which would leave `right-0 translate-x-full` visible inside the canvas
+  // instead of off-screen).
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <aside
       data-testid="pin-sidebar"
       data-open={open}
@@ -276,6 +283,7 @@ export function PinSidebar({
           </div>
         </>
       )}
-    </aside>
+    </aside>,
+    document.body,
   );
 }

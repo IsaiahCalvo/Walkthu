@@ -545,7 +545,6 @@ export function Popup({
               onNotes={() => setNotesEditing(true)}
               onAudio={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
               onMedia={() => fileInputRef.current?.click()}
-              onDelete={() => dispatch({ type: "DELETE_DIALOG_OPENED", pinId: node.id })}
             />
           </>
         )}

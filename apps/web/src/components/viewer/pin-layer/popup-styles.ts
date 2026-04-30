@@ -37,8 +37,11 @@ export const POPUP_PILL_HEAD_CLASS =
 export const POPUP_PILL_PLUS_BTN_CLASS =
   "flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
+// 03.5-09 polish: tighter vertical padding (py-3 → py-1.5) per user feedback —
+// header was wasting vertical real estate on stage 2 where the icon row sits
+// directly under it.
 export const POPUP_HEAD_CLASS =
-  "flex items-center gap-2 px-3 py-3 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "flex items-center gap-2 px-3 py-1.5 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 export const POPUP_TITLE_INPUT_CLASS =
   "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
