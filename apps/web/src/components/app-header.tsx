@@ -7,7 +7,7 @@ export function AppHeader({ user }: { user: CurrentUser }) {
     <header className="border-b border-[#d8dde8] bg-white">
       <div className="mx-auto flex min-h-14 w-full max-w-7xl items-center justify-between gap-4 px-4">
         <Link href="/" className="text-sm font-semibold text-[#111827]">
-          Walkthrough
+          Walk<span className="text-[var(--accent)]">through</span>
         </Link>
         <div className="flex items-center gap-3 text-sm">
           <span className="hidden text-[#667085] sm:inline">{user.email}</span>
