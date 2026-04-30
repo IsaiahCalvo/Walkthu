@@ -17,6 +17,12 @@ export type MediaCarouselProps = {
   items: MediaRecord[];
   thumbSize: "compact" | "full";
   onDeleted?: (id: string) => void;
+  /**
+   * 03.5-09g: when provided, clicking a thumbnail opens the parent's
+   * lightbox at the current carousel index. Lifting state up keeps the
+   * lightbox a single instance shared across popup + sidebar.
+   */
+  onItemClick?: (index: number) => void;
 };
 
 /**
@@ -27,7 +33,7 @@ export type MediaCarouselProps = {
  * - Hover `×` delete via deleteMediaAction. D-29: returns null when items is empty.
  * - thumbSize "compact" = 56×56px (popup), "full" = 80×80px (sidebar). UI-SPEC §Spacing.
  */
-export function MediaCarousel({ items, thumbSize, onDeleted }: MediaCarouselProps) {
+export function MediaCarousel({ items, thumbSize, onDeleted, onItemClick }: MediaCarouselProps) {
   const [index, setIndex] = useState(0);
   const [, startDelete] = useTransition();
 
@@ -70,21 +76,55 @@ export function MediaCarousel({ items, thumbSize, onDeleted }: MediaCarouselProp
         )}
 
         <div className="group relative">
-          {isImage && (
-            <img
-              src={item.signedUrl ?? ""}
-              alt=""
-              className={thumbClass}
-            />
-          )}
-          {isVideo && (
-            <video
-              src={item.signedUrl ?? ""}
-              className={thumbClass}
-              muted
-              playsInline
-              preload="metadata"
-            />
+          {/* 03.5-09g: clicking the thumbnail opens the parent's lightbox at
+              this carousel index. Wrapping in a button (not just onClick on
+              the media element) keeps the surface keyboard-focusable and
+              gives the user the standard cursor + accessibility affordance.
+              When `onItemClick` is not provided (e.g. legacy callers), the
+              thumbnail stays inert. */}
+          {onItemClick ? (
+            <button
+              type="button"
+              onClick={() => onItemClick(safeIndex)}
+              aria-label={isVideo ? "Open video" : "Open photo"}
+              className="block cursor-zoom-in p-0 bg-transparent border-0"
+            >
+              {isImage && (
+                <img
+                  src={item.signedUrl ?? ""}
+                  alt=""
+                  className={thumbClass}
+                />
+              )}
+              {isVideo && (
+                <video
+                  src={item.signedUrl ?? ""}
+                  className={thumbClass}
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              )}
+            </button>
+          ) : (
+            <>
+              {isImage && (
+                <img
+                  src={item.signedUrl ?? ""}
+                  alt=""
+                  className={thumbClass}
+                />
+              )}
+              {isVideo && (
+                <video
+                  src={item.signedUrl ?? ""}
+                  className={thumbClass}
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              )}
+            </>
           )}
 
           {/* Hover × delete (UI-SPEC §Carousel states) */}

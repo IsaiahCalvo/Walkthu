@@ -33,6 +33,7 @@ import { upsertNodeNotesAction, updateNodeAction } from "@/app/actions";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
+import { MediaLightbox } from "./media-lightbox";
 import type { PinLayerAction, ToolbarLoadout, PendingMediaUpload } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions";
@@ -40,35 +41,59 @@ import { getSignedReadUrlForMediaAssetAction } from "@/app/actions";
 const NOTES_DEBOUNCE_MS = 750;
 const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
-// Phase 03.5-06 (D-01, D-03): three-stage popup model.
+// Phase 03.5-06 / 03.5-09g: three-stage popup model.
 //   "compact-pill" — title input + lone "+" button. Stage 1, 200px wide,
 //                    rounded-full. Used when title is empty AND no content.
 //   "compact-mid"  — PopupHeader (title + ⤢ + ✕) + 4-icon row. Stage 2,
 //                    280px wide. The new D-01 default for fresh pins.
-//   "full"         — PopupHeader + structured body (Add media / Add audio /
-//                    Add notes / carousels / TipTap editor). Stage 3, 280px.
+//   "full"         — PopupHeader + tab strip (Notes / Audio / Media) + tab
+//                    body. Stage 3, 280px. Replaces the old stacked layout
+//                    so each medium gets full real estate without growing
+//                    the popup vertically.
 // Pure function — no React, no DOM, no globals. Asserted by pin-layer.test.ts.
 export type PopupStage = "compact-pill" | "compact-mid" | "full";
+export type PopupTab = "notes" | "audio" | "media";
+
 export function computeStage({
   titleEmpty,
   hasMedia,
   hasAudio,
   hasNotes,
-  notesEditing,
+  activeTab,
 }: {
   titleEmpty: boolean;
   hasMedia: boolean;
   hasAudio: boolean;
   hasNotes: boolean;
-  notesEditing: boolean;
+  activeTab: PopupTab | null;
 }): PopupStage {
-  // Notes editor open OR notes/audio/media exist → full structured popup.
-  // notesEditing flips true the moment the user clicks the Notes icon, so
-  // the editor section appears even before any text is typed.
-  const hasAnyContent = hasMedia || hasAudio || hasNotes || notesEditing;
+  // A tab open OR any persisted content → full tabbed popup.
+  const hasAnyContent = hasMedia || hasAudio || hasNotes || activeTab !== null;
   if (hasAnyContent) return "full";
   if (titleEmpty) return "compact-pill";
   return "compact-mid";
+}
+
+/**
+ * 03.5-09g: pick the default active tab when stage-3 is entered without an
+ * explicit tab choice (e.g. reopening a popup that already has content). Per
+ * product decision: always default to Notes on reopen — that's where the
+ * highest-density information lives. If notes are empty, fall back through
+ * media → audio so the tab body has something to show.
+ */
+export function pickDefaultTab({
+  hasMedia,
+  hasAudio,
+  hasNotes,
+}: {
+  hasMedia: boolean;
+  hasAudio: boolean;
+  hasNotes: boolean;
+}): PopupTab {
+  if (hasNotes) return "notes";
+  if (hasMedia) return "media";
+  if (hasAudio) return "audio";
+  return "notes";
 }
 
 // Phase 03.5-06 (PLAN-CHECK note 5): inline minimal header for stage 1
@@ -390,9 +415,25 @@ export function Popup({
   const initialNotes = readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
   const hasExistingNotes = !isNotesEmpty(initialNotes);
 
-  // notesEditing starts true if there are already notes (D-25: "editor stays" once notes exist).
-  const [notesEditing, setNotesEditing] = useState(hasExistingNotes);
+  // 03.5-09g: replaces the old `notesEditing` boolean. activeTab=null means
+  // stage-2 (compact-mid icon row); any non-null value forces stage-3 with
+  // that tab open. Default tab on reopen with content is always "notes" per
+  // product decision (pickDefaultTab).
+  const hasAnyExistingContent =
+    hasExistingNotes || nodeMedia.length > 0 || nodeAudio.length > 0;
+  const [activeTab, setActiveTab] = useState<PopupTab | null>(
+    hasAnyExistingContent
+      ? pickDefaultTab({
+          hasMedia: nodeMedia.length > 0,
+          hasAudio: nodeAudio.length > 0,
+          hasNotes: hasExistingNotes,
+        })
+      : null,
+  );
   const [notesContent, setNotesContent] = useState<string | null>(initialNotes);
+  // 03.5-09g: lightbox state — single instance shared by the popup's media
+  // carousel; sidebar has its own.
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Plan 03-09: log notes-init exactly once per popup mount so we can prove,
   // on every refresh, whether the notes prop arrived from the server, whether
@@ -412,7 +453,11 @@ export function Popup({
       dbNotesLen: dbText?.length ?? 0,
       chosenSource: draft !== null ? "draft" : dbText !== null ? "db" : "null",
       hasExistingNotes,
-      notesEditing: hasExistingNotes,
+      activeTab: hasAnyExistingContent ? pickDefaultTab({
+        hasMedia: nodeMedia.length > 0,
+        hasAudio: nodeAudio.length > 0,
+        hasNotes: hasExistingNotes,
+      }) : null,
     });
   }
   const [, startNotesSave] = useTransition();
@@ -530,7 +575,12 @@ export function Popup({
   const hasMedia = nodeMedia.length > 0;
   const hasAudio = nodeAudio.length > 0;
   const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
-  const stage = computeStage({ titleEmpty, hasMedia, hasAudio, hasNotes, notesEditing });
+  const stage = computeStage({ titleEmpty, hasMedia, hasAudio, hasNotes, activeTab });
+  // 03.5-09g: in stage-3, derive an `effectiveTab` so the body always knows
+  // which surface to render — defaults to "notes" if no explicit tab was
+  // chosen yet (e.g. content reopen).
+  const effectiveTab: PopupTab =
+    activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
 
   if (typeof window !== "undefined") {
     console.log("[popup:stage]", {
@@ -540,7 +590,8 @@ export function Popup({
       hasMedia,
       hasAudio,
       hasNotes,
-      notesEditing,
+      activeTab,
+      effectiveTab,
     });
   }
 
@@ -591,7 +642,7 @@ export function Popup({
             freshFocus={freshFocus}
             onPlusClick={() => {
               if (typeof window !== "undefined") console.log("[popup:icon-notes]", { source: "pill-plus" });
-              setNotesEditing(true);
+              setActiveTab("notes");
             }}
           />
         )}
@@ -607,9 +658,9 @@ export function Popup({
               dispatch={dispatch}
             />
             <PopupIconRow
-              onNotes={() => setNotesEditing(true)}
-              onAudio={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-              onMedia={() => fileInputRef.current?.click()}
+              onNotes={() => setActiveTab("notes")}
+              onAudio={() => setActiveTab("audio")}
+              onMedia={() => setActiveTab("media")}
             />
           </>
         )}
@@ -625,19 +676,42 @@ export function Popup({
               dispatch={dispatch}
             />
 
+            {/* 03.5-09g: tabbed body. Tab strip swaps the body between the
+                Notes editor, the Audio scrubber/uploader, and the Media
+                gallery. The popup width stays fixed; only the active tab's
+                surface gets vertical room (no more stacked scroll). */}
             <div className={POPUP_BODY_CLASS}>
-              {/* ── Add media button (persistent per D-24) ── */}
-              <button
-                type="button"
-                className={POPUP_BTN_GHOST_CLASS}
-                onClick={() => fileInputRef.current?.click()}
+              <div
+                role="tablist"
+                aria-label="Pin content"
+                className="flex items-stretch gap-0 border-b border-[var(--divider-on-surface)]"
               >
-                Add media
-              </button>
+                {(["notes", "audio", "media"] as const).map((tab) => {
+                  const selected = effectiveTab === tab;
+                  const label = tab === "notes" ? "Notes" : tab === "audio" ? "Audio" : "Media";
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveTab(tab)}
+                      data-testid={`popup-tab-${tab}`}
+                      className={`flex-1 px-2 py-1.5 text-[11px] font-medium uppercase tracking-wide transition-colors ${
+                        selected
+                          ? "text-[var(--text-primary)] border-b-2 border-[var(--accent)]"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
 
-              {/* 03.5-09c: in-flight upload status. Renders one row per pending
-                  file — uploading rows show a spinner, error rows show the
-                  reason + a Dismiss button that fires MEDIA_UPLOAD_DISMISSED. */}
+              {/* In-flight upload status — visible across tabs since uploads
+                  fire-and-forget and the user might switch tabs while one
+                  is in progress. */}
               {pendingMediaUploads.length > 0 && (
                 <ul className="m-0 list-none p-0 text-[11px] text-[var(--text-secondary)]">
                   {pendingMediaUploads.map((u) => (
@@ -649,18 +723,13 @@ export function Popup({
                     >
                       {u.status === "uploading" ? (
                         <>
-                          <span
-                            aria-hidden="true"
-                            className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent"
-                          />
+                          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent" />
                           <span className="truncate">Uploading {u.fileName}…</span>
                         </>
                       ) : (
                         <>
                           <span aria-hidden="true" className="text-[var(--accent-danger,#dc2626)]">!</span>
-                          <span className="truncate">
-                            Upload failed — {u.error ?? "unknown error"}
-                          </span>
+                          <span className="truncate">Upload failed — {u.error ?? "unknown error"}</span>
                           <button
                             type="button"
                             className="ml-auto rounded px-1 text-[10px] hover:bg-[var(--bg-elev-2)]"
@@ -681,59 +750,15 @@ export function Popup({
                 </ul>
               )}
 
-              {/* MEDIA section — D-03/D-29: only render when items exist */}
-              {hasMedia && (
-                <section className={POPUP_SECTION_CLASS}>
-                  <h4 className={POPUP_SECTION_EYEBROW_CLASS}>MEDIA</h4>
-                  <MediaCarousel items={nodeMedia} thumbSize="compact" />
-                </section>
-              )}
-
-              {/* ── Add audio button (persistent per D-24) ── */}
-              <button
-                type="button"
-                className={POPUP_BTN_GHOST_CLASS}
-                onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-              >
-                Add audio
-              </button>
-
-              {/* AUDIO section — D-03/D-29: only render when items exist */}
-              {hasAudio && (
-                <section className={POPUP_SECTION_CLASS}>
-                  <h4 className={POPUP_SECTION_EYEBROW_CLASS}>AUDIO</h4>
-                  <AudioCarousel items={nodeAudio} thumbSize="compact" />
-                </section>
-              )}
-
-              {/* ── Add notes / NOTES section (D-25) ──
-                  Section ordering per UI-SPEC §"Asset & Layout Contracts": MEDIA → AUDIO → NOTES. */}
-              {!notesEditing && (
-                <button
-                  type="button"
-                  className={POPUP_BTN_GHOST_CLASS}
-                  onClick={() => setNotesEditing(true)}
+              {/* ── NOTES tab ── */}
+              {effectiveTab === "notes" && (
+                <section
+                  role="tabpanel"
+                  aria-labelledby="popup-tab-notes"
+                  className={POPUP_SECTION_CLASS}
                 >
-                  Add notes
-                </button>
-              )}
-
-              {notesEditing && (
-                <section className={POPUP_SECTION_CLASS}>
-                  <h4 className={POPUP_SECTION_EYEBROW_CLASS}>NOTES</h4>
-                  {/* 03.5-09 polish: popup notes editor is height-capped +
-                      scrollable so the popup never grows with content.
-                      User must expand to the per-node sidebar for the
-                      full editor surface. */}
-                  {/* 03.5-09 polish round 9: cap at 3 prose lines so the
-                      popup never grows vertically past its default
-                      footprint. 3 × 19.5px line + 8px py-1 padding +
-                      18px toolbar ≈ 85px. After line 3 the prose
-                      scrolls inside the .app-scrollbar; the popup
-                      itself stays put. min-h-[80px] keeps the visual
-                      presence on the empty "Add notes" state. */}
                   <div
-                    className={`${TIPTAP_EDITOR_COMPACT_MIN_H} max-h-[85px] overflow-y-auto app-scrollbar w-[215px] px-0 -mx-[10px]`}
+                    className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-[200px] overflow-y-auto app-scrollbar w-[215px] px-0 -mx-[10px]`}
                   >
                     <TipTapEditor
                       content={notesContent}
@@ -743,12 +768,60 @@ export function Popup({
                       toolbarLoadout={toolbarLoadout}
                       toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                       dispatch={dispatch}
-                      // Compact density already strips image/video/draw via
-                      // the toolbar; not passing imageUploadHandler keeps
-                      // FileHandler unregistered too (no paste/drop image
-                      // insert in the popup either).
                     />
                   </div>
+                </section>
+              )}
+
+              {/* ── AUDIO tab ── */}
+              {effectiveTab === "audio" && (
+                <section
+                  role="tabpanel"
+                  aria-labelledby="popup-tab-audio"
+                  className={POPUP_SECTION_CLASS}
+                >
+                  {hasAudio ? (
+                    <AudioCarousel items={nodeAudio} thumbSize="compact" />
+                  ) : (
+                    <p className="m-0 px-1 py-2 text-[12px] text-[var(--text-secondary)]">
+                      No audio yet — record one or upload an mp3 below.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className={POPUP_BTN_GHOST_CLASS}
+                    onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                  >
+                    {hasAudio ? "Add another" : "Record or upload"}
+                  </button>
+                </section>
+              )}
+
+              {/* ── MEDIA tab ── */}
+              {effectiveTab === "media" && (
+                <section
+                  role="tabpanel"
+                  aria-labelledby="popup-tab-media"
+                  className={POPUP_SECTION_CLASS}
+                >
+                  {hasMedia ? (
+                    <MediaCarousel
+                      items={nodeMedia}
+                      thumbSize="compact"
+                      onItemClick={(idx) => setLightboxIndex(idx)}
+                    />
+                  ) : (
+                    <p className="m-0 px-1 py-2 text-[12px] text-[var(--text-secondary)]">
+                      No photos or videos yet.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className={POPUP_BTN_GHOST_CLASS}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {hasMedia ? "Add more" : "Add photo or video"}
+                  </button>
                 </section>
               )}
             </div>
@@ -778,6 +851,18 @@ export function Popup({
           strokeWidth={1}
         />
       </div>
+
+      {/* 03.5-09g: lightbox lives outside the popup card so it isn't clipped
+          by the popup's overflow + transform; rendered into the same
+          FloatingPortal root (which is the [data-popup-portal] container —
+          it has overflow-hidden but the lightbox uses fixed inset-0 / 100%
+          width to fill the viewport regardless). */}
+      <MediaLightbox
+        open={lightboxIndex !== null}
+        items={nodeMedia}
+        initialIndex={lightboxIndex ?? 0}
+        onClose={() => setLightboxIndex(null)}
+      />
     </FloatingPortal>
   );
 }

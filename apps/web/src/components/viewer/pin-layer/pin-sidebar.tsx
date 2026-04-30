@@ -22,6 +22,7 @@ import { uploadPinMedia } from "@/lib/pin-media";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
+import { MediaLightbox } from "./media-lightbox";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
 
@@ -68,6 +69,9 @@ export function PinSidebar({
   const [notesContent, setNotesContent] = useState<string | null>(
     node ? (readDraft(draftKey.node(walkthroughId, node?.id ?? "", "notes")) ?? notes?.text ?? null) : null
   );
+
+  // 03.5-09g: lightbox state — reused on every nodeId; reset on node change.
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const currentNodeId = node?.id ?? null;
   if (currentNodeId !== lastSeenNodeId) {
@@ -267,7 +271,11 @@ export function PinSidebar({
             {nodeMedia.length > 0 && (
               <section className={SIDEBAR_SECTION_CLASS}>
                 <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>MEDIA</h3>
-                <MediaCarousel items={nodeMedia} thumbSize="full" />
+                <MediaCarousel
+                  items={nodeMedia}
+                  thumbSize="full"
+                  onItemClick={(idx) => setLightboxIndex(idx)}
+                />
               </section>
             )}
 
@@ -308,6 +316,12 @@ export function PinSidebar({
           </div>
         </>
       )}
+      <MediaLightbox
+        open={lightboxIndex !== null}
+        items={nodeMedia}
+        initialIndex={lightboxIndex ?? 0}
+        onClose={() => setLightboxIndex(null)}
+      />
     </aside>,
     portalTarget,
   );

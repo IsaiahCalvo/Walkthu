@@ -378,37 +378,37 @@ describe("pin-layer-styles", () => {
 });
 
 // ============================================================================
-// Phase 03.5-06 NEW TESTS — computeStage helper (D-01, D-03)
-// 5 tests per Plan 06 Task 3. Pure function — no React/DOM. Asserts the
-// three-stage transition rules:
-//   - title empty + no content → "compact-pill" (stage 1, 200px pill)
-//   - title non-empty + no content → "compact-mid" (stage 2, the new D-01 default)
-//   - any content (media OR audio OR notes OR notesEditing) → "full" (stage 3)
+// Phase 03.5-06 / 03.5-09g — computeStage + pickDefaultTab helpers
+// Pure functions — no React/DOM. Asserts the three-stage transition rules:
+//   - title empty + no content + no activeTab → "compact-pill"
+//   - title non-empty + no content + no activeTab → "compact-mid"
+//   - any content OR activeTab !== null → "full"
+// Plus the default-tab rule: notes wins on reopen with content.
 // ============================================================================
 
-import { computeStage } from "./popup";
+import { computeStage, pickDefaultTab } from "./popup";
 
 describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
-  it("title empty + no content → 'compact-pill' (stage 1)", () => {
+  it("title empty + no content + no activeTab → 'compact-pill' (stage 1)", () => {
     expect(
       computeStage({
         titleEmpty: true,
         hasMedia: false,
         hasAudio: false,
         hasNotes: false,
-        notesEditing: false,
+        activeTab: null,
       })
     ).toBe("compact-pill");
   });
 
-  it("title non-empty + no content → 'compact-mid' (stage 2 — D-01 default)", () => {
+  it("title non-empty + no content + no activeTab → 'compact-mid' (stage 2 — D-01 default)", () => {
     expect(
       computeStage({
         titleEmpty: false,
         hasMedia: false,
         hasAudio: false,
         hasNotes: false,
-        notesEditing: false,
+        activeTab: null,
       })
     ).toBe("compact-mid");
   });
@@ -420,19 +420,19 @@ describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
         hasMedia: true,
         hasAudio: false,
         hasNotes: false,
-        notesEditing: false,
+        activeTab: null,
       })
     ).toBe("full");
   });
 
-  it("title empty + notesEditing=true → 'full' (clicking the Notes icon flips stage even before typing)", () => {
+  it("title empty + activeTab='notes' → 'full' (any tab choice forces full even before typing)", () => {
     expect(
       computeStage({
         titleEmpty: true,
         hasMedia: false,
         hasAudio: false,
         hasNotes: false,
-        notesEditing: true,
+        activeTab: "notes",
       })
     ).toBe("full");
   });
@@ -444,9 +444,27 @@ describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
         hasMedia: false,
         hasAudio: false,
         hasNotes: true,
-        notesEditing: false,
+        activeTab: null,
       })
     ).toBe("full");
+  });
+});
+
+describe("Phase 03.5-09g pickDefaultTab — reopen-with-content default", () => {
+  it("hasNotes=true → 'notes' (always notes when notes exist)", () => {
+    expect(pickDefaultTab({ hasNotes: true, hasMedia: true, hasAudio: true })).toBe("notes");
+  });
+
+  it("hasNotes=false + hasMedia=true → 'media'", () => {
+    expect(pickDefaultTab({ hasNotes: false, hasMedia: true, hasAudio: true })).toBe("media");
+  });
+
+  it("hasNotes=false + hasMedia=false + hasAudio=true → 'audio'", () => {
+    expect(pickDefaultTab({ hasNotes: false, hasMedia: false, hasAudio: true })).toBe("audio");
+  });
+
+  it("no content → 'notes' (Notes is the default landing tab)", () => {
+    expect(pickDefaultTab({ hasNotes: false, hasMedia: false, hasAudio: false })).toBe("notes");
   });
 });
 
