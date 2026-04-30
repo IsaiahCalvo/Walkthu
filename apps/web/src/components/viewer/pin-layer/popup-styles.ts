@@ -22,9 +22,10 @@ export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-pill" | "compact-mid" | "full",
   string
 > = {
-  "compact-pill": "w-[200px] rounded-full",
-  "compact-mid": "w-[280px] rounded-[12px]",
-  "full": "w-[280px] rounded-[12px]",
+  // 03.5-09 polish: 200 → 180, 280 → 240. Tighter compact card.
+  "compact-pill": "w-[180px] rounded-full",
+  "compact-mid": "w-[240px] rounded-[12px]",
+  "full": "w-[240px] rounded-[12px]",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
@@ -46,8 +47,9 @@ export const POPUP_HEAD_CLASS =
 export const POPUP_TITLE_INPUT_CLASS =
   "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
+// 03.5-09 polish: head btn h-7 w-7 → h-6 w-6 to pair with tighter py-1.5 header.
 export const POPUP_HEAD_BTN_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+  "flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
 export const POPUP_BTN_GHOST_CLASS =
   "flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";

@@ -126,7 +126,37 @@ export function PopupHeader({
           }}
           className={POPUP_HEAD_BTN_CLASS}
         >
-          {"⤢"}
+          {/* 03.5-09 polish: replaced ⤢ glyph (unicode rendered with line
+              overshooting arrowheads on Windows) with a panel-right-open
+              SVG matching the toolbar's 1.5px-stroke / round-cap aesthetic. */}
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+            <rect
+              x="3"
+              y="4"
+              width="18"
+              height="16"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+            />
+            <path
+              d="M14 4v16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+            />
+            <path
+              d="m17 9 3 3-3 3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
         <button
           type="button"
@@ -135,7 +165,16 @@ export function PopupHeader({
           onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}
           className={POPUP_HEAD_BTN_CLASS}
         >
-          ×
+          {/* 03.5-09 polish: matched-style × glyph swapped for stroke SVG. */}
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+            <path
+              d="M6 6l12 12M6 18 18 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+            />
+          </svg>
         </button>
       </header>
       {showDraftIndicator && (
