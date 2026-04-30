@@ -5,6 +5,7 @@ import {
   autoUpdate,
   arrow,
   offset,
+  flip,
   FloatingPortal,
   FloatingArrow,
 } from "@floating-ui/react";
@@ -319,7 +320,18 @@ export function Popup({
     [],
   );
   const middleware = useMemo(
-    () => [offset(pinGapPx), arrow({ element: arrowRef })],
+    () => [
+      offset(pinGapPx),
+      // 03.5-09f: flip to placement="bottom" when the tall full-stage popup
+      // (media + audio + notes) would overflow the portal-root's top edge
+      // and disappear behind the TabStrip / AppHeader. `padding: 8` keeps a
+      // little breathing room between the popup head and the portal-root
+      // top so the flip triggers a few pixels before strict clipping. We
+      // still don't add shift() — horizontal chrome (FloorRail, ZoomControls)
+      // is allowed to paint over the popup edge per the prior design.
+      flip({ padding: 8 }),
+      arrow({ element: arrowRef }),
+    ],
     [pinGapPx],
   );
 
@@ -330,11 +342,10 @@ export function Popup({
     // default resize+scroll watchers don't see those). RESEARCH.md Pitfall 5.
     whileElementsMounted,
     placement: "top",
-    // No flip / shift: the popup is intentionally allowed to extend past
-    // the canvas edges. Chrome layers paint over via z-index, the portal
-    // root's overflow-hidden clips the rest. User explicitly does NOT want
-    // the popup to react to chrome (no flipping below the pin when crowded
-    // against the top, no horizontal shifting when near the rails).
+    // flip() is enabled (03.5-09f) so the popup snaps below the pin when
+    // the tall stage-3 layout would clip behind chrome at the top. shift()
+    // is still intentionally NOT used — horizontal chrome paints over the
+    // popup via z-index instead of pushing it.
     middleware,
   });
 
