@@ -23,7 +23,7 @@ import {
   POPUP_TITLE_INPUT_CLASS,
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
-import { PopupIconRow } from "./popup-icon-row";
+import { PopupIconRow, NotesIcon, AudioIcon, MediaIcon } from "./popup-icon-row";
 import { TipTapEditor } from "./tiptap-editor";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import { createImageUploadHandler } from "./tiptap-image-upload";
@@ -681,29 +681,39 @@ export function Popup({
                 gallery. The popup width stays fixed; only the active tab's
                 surface gets vertical room (no more stacked scroll). */}
             <div className={POPUP_BODY_CLASS}>
+              {/* 03.5-09h: icon-only tab strip. Hover tooltip (title attr)
+                  surfaces the label. Selected tab is marked by an underline
+                  bar so the row stays compact even with three icons. */}
               <div
                 role="tablist"
                 aria-label="Pin content"
                 className="flex items-stretch gap-0 border-b border-[var(--divider-on-surface)]"
               >
-                {(["notes", "audio", "media"] as const).map((tab) => {
+                {(
+                  [
+                    { tab: "notes", label: "Notes", Icon: NotesIcon },
+                    { tab: "audio", label: "Audio", Icon: AudioIcon },
+                    { tab: "media", label: "Media", Icon: MediaIcon },
+                  ] as const
+                ).map(({ tab, label, Icon }) => {
                   const selected = effectiveTab === tab;
-                  const label = tab === "notes" ? "Notes" : tab === "audio" ? "Audio" : "Media";
                   return (
                     <button
                       key={tab}
                       type="button"
                       role="tab"
                       aria-selected={selected}
+                      aria-label={label}
+                      title={label}
                       onClick={() => setActiveTab(tab)}
                       data-testid={`popup-tab-${tab}`}
-                      className={`flex-1 px-2 py-1.5 text-[11px] font-medium uppercase tracking-wide transition-colors ${
+                      className={`flex flex-1 items-center justify-center px-2 py-1.5 transition-colors ${
                         selected
                           ? "text-[var(--text-primary)] border-b-2 border-[var(--accent)]"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      {label}
+                      <Icon />
                     </button>
                   );
                 })}
@@ -750,80 +760,103 @@ export function Popup({
                 </ul>
               )}
 
-              {/* ── NOTES tab ── */}
-              {effectiveTab === "notes" && (
-                <section
-                  role="tabpanel"
-                  aria-labelledby="popup-tab-notes"
-                  className={POPUP_SECTION_CLASS}
-                >
-                  <div
-                    className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-[200px] overflow-y-auto app-scrollbar w-[215px] px-0 -mx-[10px]`}
+              {/* 03.5-09h: fixed-height tab body so the popup's lower
+                  expanded portion never resizes when the user switches
+                  tabs. Sized to the largest tab (Notes editor); smaller
+                  tabs (Audio/Media) get stable trailing whitespace. */}
+              <div className="h-[240px] overflow-hidden flex flex-col">
+                {/* ── NOTES tab ── */}
+                {effectiveTab === "notes" && (
+                  <section
+                    role="tabpanel"
+                    aria-labelledby="popup-tab-notes"
+                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0`}
                   >
-                    <TipTapEditor
-                      content={notesContent}
-                      placeholder="Type notes for this pin…"
-                      density="compact"
-                      onChange={handleNotesChange}
-                      toolbarLoadout={toolbarLoadout}
-                      toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
-                      dispatch={dispatch}
-                    />
-                  </div>
-                </section>
-              )}
+                    <div
+                      className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full overflow-y-auto app-scrollbar w-[215px] px-0 -mx-[10px]`}
+                    >
+                      <TipTapEditor
+                        content={notesContent}
+                        placeholder="Type notes for this pin…"
+                        density="compact"
+                        onChange={handleNotesChange}
+                        toolbarLoadout={toolbarLoadout}
+                        toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+                        dispatch={dispatch}
+                      />
+                    </div>
+                  </section>
+                )}
 
-              {/* ── AUDIO tab ── */}
-              {effectiveTab === "audio" && (
-                <section
-                  role="tabpanel"
-                  aria-labelledby="popup-tab-audio"
-                  className={POPUP_SECTION_CLASS}
-                >
-                  {hasAudio ? (
-                    <AudioCarousel items={nodeAudio} thumbSize="compact" />
-                  ) : (
-                    <p className="m-0 px-1 py-2 text-[12px] text-[var(--text-secondary)]">
-                      No audio yet — record one or upload an mp3 below.
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    className={POPUP_BTN_GHOST_CLASS}
-                    onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                {/* ── AUDIO tab — Record / Upload / Timestamp options.
+                    Timestamp is greyed/disabled until Phase 5 ships the
+                    walkthrough-master audio sync engine. */}
+                {effectiveTab === "audio" && (
+                  <section
+                    role="tabpanel"
+                    aria-labelledby="popup-tab-audio"
+                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
                   >
-                    {hasAudio ? "Add another" : "Record or upload"}
-                  </button>
-                </section>
-              )}
+                    {hasAudio && (
+                      <AudioCarousel items={nodeAudio} thumbSize="compact" />
+                    )}
+                    <button
+                      type="button"
+                      className={POPUP_BTN_GHOST_CLASS}
+                      onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                      data-testid="popup-audio-record"
+                    >
+                      Record audio
+                    </button>
+                    <button
+                      type="button"
+                      className={POPUP_BTN_GHOST_CLASS}
+                      onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+                      data-testid="popup-audio-upload"
+                    >
+                      Upload audio
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      title="Available after Phase 5 — link to walkthrough audio timestamps"
+                      className={`${POPUP_BTN_GHOST_CLASS} opacity-40 cursor-not-allowed`}
+                      data-testid="popup-audio-timestamp"
+                    >
+                      Timestamp <span className="ml-1 text-[10px] opacity-70">(soon)</span>
+                    </button>
+                  </section>
+                )}
 
-              {/* ── MEDIA tab ── */}
-              {effectiveTab === "media" && (
-                <section
-                  role="tabpanel"
-                  aria-labelledby="popup-tab-media"
-                  className={POPUP_SECTION_CLASS}
-                >
-                  {hasMedia ? (
-                    <MediaCarousel
-                      items={nodeMedia}
-                      thumbSize="compact"
-                      onItemClick={(idx) => setLightboxIndex(idx)}
-                    />
-                  ) : (
-                    <p className="m-0 px-1 py-2 text-[12px] text-[var(--text-secondary)]">
-                      No photos or videos yet.
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    className={POPUP_BTN_GHOST_CLASS}
-                    onClick={() => fileInputRef.current?.click()}
+                {/* ── MEDIA tab ── */}
+                {effectiveTab === "media" && (
+                  <section
+                    role="tabpanel"
+                    aria-labelledby="popup-tab-media"
+                    className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto app-scrollbar`}
                   >
-                    {hasMedia ? "Add more" : "Add photo or video"}
-                  </button>
-                </section>
-              )}
+                    {hasMedia ? (
+                      <MediaCarousel
+                        items={nodeMedia}
+                        thumbSize="compact"
+                        onItemClick={(idx) => setLightboxIndex(idx)}
+                      />
+                    ) : (
+                      <p className="m-0 px-1 py-2 text-[12px] text-[var(--text-secondary)]">
+                        No photos or videos yet.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className={POPUP_BTN_GHOST_CLASS}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {hasMedia ? "Add more" : "Add photo or video"}
+                    </button>
+                  </section>
+                )}
+              </div>
             </div>
           </>
         )}

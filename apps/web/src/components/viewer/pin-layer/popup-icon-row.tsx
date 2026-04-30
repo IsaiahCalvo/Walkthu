@@ -25,7 +25,7 @@ const STROKE = {
   strokeWidth: 1.5,
 };
 
-function NotesIcon() {
+export function NotesIcon() {
   // Mirrors viewer-toolbar.tsx `notes-option-1` (document with header + lines).
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -35,7 +35,7 @@ function NotesIcon() {
   );
 }
 
-function AudioIcon() {
+export function AudioIcon() {
   // Custom microphone matching the left toolbar's stroke style — pill body
   // (mic capsule), arc stand, and base bar. No counterpart in viewer-toolbar
   // so this one is hand-rolled to the same 1.5px / round-cap aesthetic.
@@ -47,7 +47,7 @@ function AudioIcon() {
   );
 }
 
-function MediaIcon() {
+export function MediaIcon() {
   // Mirrors viewer-toolbar.tsx `photo-option-1` (camera body + circle lens).
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
