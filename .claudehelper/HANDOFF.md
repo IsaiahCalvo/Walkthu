@@ -1,59 +1,95 @@
-# Handoff — Phase 03 wrap-up → Phase 03.5 scoping
+# Handoff — Phase 03.5 walk paused mid-Plan 09
 
-**Last session:** 2026-04-29
+**Last session:** 2026-04-30
 **Branch:** master
-**HEAD:** 720c928 (`wip: phase-03 paused at plan 9/9 task 2`)
-**Status:** Phase 03 functionally complete (1 task remaining — see below). Phase 03.5 ready to scope.
+**HEAD:** `8a6a02e` (`fix(03.5-09a): optimistic title sync — popup ↔ sidebar ↔ reopen`)
+**Status:** Plans 01–08 DONE + committed; Plan 09 (manual UI walk) IN PROGRESS, paused after surfacing 2 real bugs and 1 deferred-feature scope question. Plan 10 (strip diagnostic seams) is BLOCKED until walk completes.
 
-## What just got resolved
+## Where we are in /gsd-execute-phase 03.5
 
-- Pin focus-outline / "blue ring turns white on spacebar-hold" — **CONFIRMED FIXED** by user. Update `.planning/HANDOFF.json` task 16 to `done`.
-- Open question: phase numbering for the Notes Editor + Popup Polish work. **DECIDED: Phase 03.5** (decimal insert before mobile parity). Reasoning: directly extends Phase 3's TipTap + popup work; mobile parity in Phase 4 should mirror final web shape, not a moving target.
+| Plan | Wave | Status | Notes |
+|------|------|--------|-------|
+| 01 sidebar restoration | 1 | ✅ DONE | 6 commits, tests 55→61 |
+| 02 TipTap extensions | 2 | ✅ DONE | 5 commits, tests →99 |
+| 03 toolbar loadouts | 3 | ✅ DONE | 4 commits, tests →104 |
+| 04 block images | 4 | ✅ DONE | 4 commits, tests →109 |
+| 05 inline video | 4 | ✅ DONE | 3 commits, tests →109 |
+| 06 compact popup | 5 | ✅ DONE | 4 commits, tests →116 |
+| 07 drawing canvas | 5 | ✅ DONE | 5 commits, tests →120 |
+| 08 drawio flag | 6 | ✅ DONE w/ FOLLOWUP FIX | drawio require crashed Turbopack on flag-OFF; fixed in `10ac084` by removing the broken module-scope require. Plan 08's "spike-and-bail" intent preserved. |
+| **09 walk** | 7 | 🟡 IN PROGRESS | Walk doc at `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION-WALK.md`. Walked partway; 2 bugs found, 1 feature deferred — see below. |
+| 10 strip seams | 8 | ⏸ BLOCKED | Per Plan 09 §"Open Issues" #1 — does NOT run until 09 walk passes. |
+| 11 reconciliation | 9 | ⏸ BLOCKED | Depends on 09 + 10. |
 
-## Phase 03.5 — Notes Editor + Popup Polish — locked decisions
+Plan-09 walk also picked up substantial polish work that landed as `fix(03.5-09a)` commits (a separate fix-plan series that the executor was asked to run inline rather than as a spawned plan):
 
-User answered the 5 substantive open questions from the prior handoff:
+- Pin-sidebar portal fix (was visible in closed state due to transformed-ancestor `position: fixed` scoping bug — `17ad5c6`).
+- Popup icon row icon set (notes/audio/media match left-toolbar SVG style; delete button removed).
+- Header rearrange: close-left / centered title / expand-right with user-supplied panel-right-open SVG (`fbaa775`, `aee5f6d`, `6da8be3`).
+- Tighter popup card width (220px), header padding, 11px ghost button text, 10px section eyebrow.
+- Popup notes section: text-only toolbar (B/I/U/S/bullet/numbered), no image/video/draw in compact density, 3-line cap with `.app-scrollbar` thin themed bar.
+- Optimistic title sync (popup/sidebar/reopen via new `NODE_TITLE_OPTIMISTIC` reducer action — `8a6a02e`).
 
-1. **No "Layout" toolbar tab.** Alignment merges into the formatting cluster (bold/italic/underline/strike/align). Horizontal alignment (left/center/right/justify) on regular paragraphs; vertical alignment (top/middle/bottom) only when cursor is inside a table cell.
-2. **Drawing — no paid extensions.** Try `radans/tiptap-drawio-extension` first (MIT, free, uses public diagrams.net embed). Caveat: only 31 stars, no published releases — wrap behind a feature flag, fall back to a custom canvas pen/highlighter/eraser if it gets flaky in real use. If neither works dependably, ship without drawing rather than ship something janky.
-3. **Default popup view = stage 2 of mockup B.** See `.claudehelper/popup-mockup-B.html`. Compact card with title input + a row of 4 action icons (notes / audio / media / delete). NO forced title — empty title falls back to the existing auto-name (e.g. "Node 7"). Popup grows section-by-section as content is added (notes section appears once notes exist, audio section appears once audio is recorded/uploaded, etc.).
-4. **Images = block-level, resizable.** Paste / drop / upload via Supabase. No inline (emoji-sized) variant.
-5. **Highlighter = two things.** (a) Real text highlight via TipTap `<mark>` extension for prose. (b) Pen-stroke drawing tool with adjustable opacity slider — at low opacity it acts as a highlighter on the canvas.
+All 120 vitest tests still green at the current HEAD.
 
-## Other Phase 03.5 scope (carried from prior handoff)
+## Outstanding Plan 09 walk items (BUGS — fix before Plan 10)
 
-- Marks: bold, italic, underline (install `@tiptap/extension-underline`), strikethrough.
-- Lists: bullet (dot, dash); numbered (1, A, a, I, i — extend BulletList/OrderedList with a `listStyle` attribute); interactive checklists (`@tiptap/extension-task-list` + `@tiptap/extension-task-item`).
-- Rich tables: `@tiptap/extension-table*`. Toolbar swaps to Table loadout when cursor enters a table.
-- Inline video on web AND mobile.
-- Toolbar contextual loadouts: Default / Table / Draw with Done buttons.
-- Compact-when-empty popup mode → handled by the stage-2-default decision above.
+Both have full root-cause + fix-shape notes in `.planning/phases/03.5-notes-editor-popup-polish/deferred-items.md`. **Two fix-plans needed.**
 
-## Phase 03 leftover (do this in 03.5 wrap or fold into 03 close)
+### 1. Audio recording rejected — `audio/webm;codecs=opus` MIME mismatch (HIGH)
 
-- Walk user through the remaining 17 of 19 manual UI checkpoints in `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION.md`.
-- Strip diagnostic console.log statements at phase-close: `[pin:*]`, `[popup:*]`, `[diag:*]`, `[notes:*]`, `[tiptap:*]`, `[popup:portal-root]`, `[popup:scale]`. Keep them while live verification is ongoing per `feedback_debug_when_asking_test.md`.
-- Write `03-RECONCILIATION.md` per project GSD discipline rules.
-- Run `gsd-verifier` agent and `gsd-code-review` skill.
-- Mark Phase 3 complete via `phase.complete 3` and update ROADMAP / STATE.
+User clicks RECORD on the audio modal → mic permission accepted → MM:SS timer runs → on Stop, `uploadPinAudio` returns `unsupported_format` and rejects silently from the user's POV.
 
-## Mockups
+**Root cause:** `audio-recorder.ts:23` returns `audio/webm;codecs=opus`; `pin-audio.ts:13-20` `ALLOWED_AUDIO_MIME` only contains `audio/webm` (no codec suffix). One-line normalize fix.
 
-- `.claudehelper/popup-mockup-A.html` — full popup with placeholder rows (current behavior, REJECTED).
-- `.claudehelper/popup-mockup-B.html` — three states: tiny pill / compact icon row / full structured popup. Stage 2 = the new default.
+**Fix-plan suggestion:** `03.5-09b-fix-audio-mime-PLAN.md` — strip codecs suffix before MIME validation in `pin-audio.ts`, also defensively in the server `createSignedUploadUrlForPinMediaAction`. Add a vitest covering both `audio/webm` and `audio/webm;codecs=opus` accept paths.
 
-## How to resume in a fresh session
+### 2. Photo upload — no UI feedback, possibly silent failure (HIGH)
 
-1. `/clear`
-2. Read this file.
-3. Read `.planning/STATE.md` and `.planning/HANDOFF.json`.
-4. Run `/gsd-add-phase` to slot Phase 03.5 into ROADMAP.md (or `/gsd-insert-phase 03.5` if that's the right command for decimal inserts).
-5. Then `/gsd-discuss-phase 03.5` — most context is already locked, but discuss-phase will flush out remaining gray areas (toolbar layout, contextual swap mechanics, drawing-extension fallback strategy, image-resize handle UX).
-6. Then `/gsd-plan-phase 03.5`.
+User picks a photo via the popup's media icon → nothing visible happens. `attachMediaAction` does call `revalidatePath`, but `popup.tsx onFilesSelected` (line 445) is fire-and-forget with no optimistic insert, no spinner, no toast. Either revalidation isn't actually re-rendering or the popup closes before it lands.
 
-## Phase 03.5 scope NOT to drift into
+**Fix-plan suggestion:** `03.5-09c-fix-photo-upload-feedback-PLAN.md` — add `[upload:*]` diagnostic seams; add visible upload state on the popup; optimistic-insert into the media carousel mirroring the image NodeView pattern from Plan 04; verify carousel re-renders after `revalidatePath`. Also surface per-file success/failure toasts.
 
-- Mobile parity (Phase 4 owns).
-- Audio sync engine + uploads (Phase 5 owns).
-- Public share / billing / multi-tenant polish (out of scope per PROJECT.md).
-- The 6 deferred items in `.planning/STATE.md` "Deferred Items" table.
+## Outstanding Plan 09 walk items (DEFERRED — out of scope, do NOT block phase close)
+
+### OneNote-style infinite canvas notes (sidebar/drawer rich editor)
+
+User asked whether the sidebar's notes editor (and global drawer's editor) could behave like Microsoft OneNote — true 2-D infinite canvas where text blocks AND freehand strokes can be placed anywhere. **Deferred to a future phase** — Phase 03.5 ships a linear TipTap editor; OneNote-style needs:
+
+- Different document model (positioned text + stroke groups, not linear ProseMirror).
+- New persistence schema (positioned blocks + strokes, not the existing `node.notes.text` JSON blob).
+- Pan/zoom viewport on the canvas itself.
+- New input routing.
+- Mobile parity rethink (Phase 4 currently mirrors web's TipTap surface).
+
+Captured in full in `deferred-items.md` with carry-forward instructions for the next milestone. Flag as a v2 candidate before opening Phase 4.
+
+## Verified during Plan 09 walk
+
+- **Multi-popup feature is removed.** No `shiftKey` references anywhere in `pin-layer/`. `pinReducer` POPUP_OPENED case (`pin-state.ts:191`) creates `new Set<string>([action.pinId])` — single-popup invariant unconditional. The walk doc's AC#1 step "shift+click a third pin → second popup stays open" is OBSOLETE; mark PASS-with-modification.
+
+## Resume next session — concrete next steps
+
+1. Spawn `gsd-executor` to run **fix-plan `03.5-09b-fix-audio-mime`** (audio bug). Or, if the user wants tighter scope first, just edit `pin-audio.ts` directly — it's literally one line.
+2. Spawn `gsd-executor` to run **fix-plan `03.5-09c-fix-photo-upload-feedback`** (photo bug). This one needs more — diagnostic seams + UI feedback + optimistic insert.
+3. Re-walk AC #13 (media insertion) and the audio modal in `03-VERIFICATION-WALK.md`. Mark PASS once both bugs are resolved.
+4. Walk the remaining checkpoints — sidebar full editor (tables / images / video / drawing / highlight / alignment / checklists), sidebar↔drawer mutex, popup-section-reveal, drawing canvas inside sidebar, Phase 03 ACs #2–#8 (positioning, edge-flip, single-popup invariant).
+5. Sign the walk file footer.
+6. Run **Plan 10** (strip diagnostic `[pin:*] [popup:*] [tiptap:*] [sidebar:*] [draw:*] [image-resize:*] [toolbar:*] [notes:*]` seams). The `[drawio:*]` seams are EXEMPT and stay (they're load-bearing for the historical flag, even though the require itself was removed in `10ac084`). Plan 10 file at `.planning/phases/03.5-notes-editor-popup-polish/03.5-10-strip-diagnostic-logs-PLAN.md`.
+7. Run **Plan 11** (combined Phase 03 + 03.5 reconciliation, `03.5-11-combined-reconciliation-PLAN.md`). Phase close.
+
+## Files to read before resuming
+
+- `.planning/phases/03.5-notes-editor-popup-polish/deferred-items.md` — full bug + deferred-feature writeups.
+- `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION-WALK.md` — the walk script + checkboxes.
+- `.planning/phases/03.5-notes-editor-popup-polish/03.5-CONTEXT.md` — phase decisions D-01..D-25.
+- `.planning/phases/03.5-notes-editor-popup-polish/03.5-PLAN-CHECK.md` — plan integrity audit; still PASS_WITH_NOTES.
+- All `03.5-NN-*-SUMMARY.md` files — what each completed plan delivered.
+
+## Tree state
+
+- Working tree CLEAN at HEAD `8a6a02e`.
+- All vitest 120/120 green.
+- `npx tsc --noEmit` clean.
+- Dev server runnable from `apps/web` via `npm run dev` (background ID was `bh7bciaaf` last session — may have died; restart with `cd apps/web && npm run dev`).
+- Ctrl+Shift+L still captures console + network + dev-server log into `Logs/<timestamp>/`.
