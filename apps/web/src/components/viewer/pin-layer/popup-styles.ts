@@ -47,9 +47,12 @@ export const POPUP_HEAD_CLASS =
 export const POPUP_TITLE_INPUT_CLASS =
   "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
-// 03.5-09 polish: head btn h-7 w-7 → h-6 w-6 to pair with tighter py-1.5 header.
+// 03.5-09 polish round 4: head btn h-6 → h-7 to give the inline SVG icons
+// more rendering pixels (h-4 → h-5 inside) without bumping stroke weight
+// (which would make the expand chevron tip collide with the vertical
+// divider line — only ~2 units of clearance at viewBox-scale).
 export const POPUP_HEAD_BTN_CLASS =
-  "flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
 export const POPUP_BTN_GHOST_CLASS =
   "flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";

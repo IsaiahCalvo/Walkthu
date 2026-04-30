@@ -108,7 +108,7 @@ export function PopupHeader({
           onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}
           className={POPUP_HEAD_BTN_CLASS}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
             <path
               d="M6 6l12 12M6 18 18 6"
               fill="none"
@@ -154,7 +154,7 @@ export function PopupHeader({
           <svg
             viewBox="20 17 124 84"
             aria-hidden="true"
-            className="h-4 w-4"
+            className="h-5 w-5"
             fill="none"
           >
             <rect
