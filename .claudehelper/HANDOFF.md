@@ -2,8 +2,13 @@
 
 **Last session:** 2026-04-30
 **Branch:** master
-**HEAD:** `8a6a02e` (`fix(03.5-09a): optimistic title sync — popup ↔ sidebar ↔ reopen`)
+**HEAD:** `8731375` (`Add toolbar icon assets` — user commit on top of the 03.5-09a polish chain)
 **Status:** Plans 01–08 DONE + committed; Plan 09 (manual UI walk) IN PROGRESS, paused after surfacing 2 real bugs and 1 deferred-feature scope question. Plan 10 (strip diagnostic seams) is BLOCKED until walk completes.
+
+**Additional polish landed AFTER the original handoff (still 03.5-09a fix-plan series):**
+- `4dedb18` — pin sidebar bound to canvas viewport (no longer covers top bar) + pushes canvas left like the global drawer (new `--pin-sidebar-width` CSS var, portals to `#viewer-pin-sidebar-root` sibling of the notes-rail-root). Vitest 127/127.
+- `4e82eb1` — AutoCAD-style marquee selection overlay (user commit).
+- `8731375` — toolbar icon assets (user commit).
 
 ## Where we are in /gsd-execute-phase 03.5
 
