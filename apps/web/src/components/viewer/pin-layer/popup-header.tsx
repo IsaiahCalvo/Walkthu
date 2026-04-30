@@ -99,6 +99,25 @@ export function PopupHeader({
   return (
     <>
       <header className={POPUP_HEAD_CLASS}>
+        {/* 03.5-09 polish: header rearranged — close on the LEFT, title
+            centered (text-center on a flex-1 input), expand on the RIGHT. */}
+        <button
+          type="button"
+          aria-label="Close popup"
+          title="Close"
+          onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}
+          className={POPUP_HEAD_BTN_CLASS}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+            <path
+              d="M6 6l12 12M6 18 18 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
         <input
           ref={inputRef}
           data-testid="popup-title"
@@ -113,7 +132,7 @@ export function PopupHeader({
           }}
           disabled={pending}
           aria-label="Pin title"
-          className={POPUP_TITLE_INPUT_CLASS}
+          className={`${POPUP_TITLE_INPUT_CLASS} text-center`}
         />
         <button
           type="button"
@@ -126,53 +145,48 @@ export function PopupHeader({
           }}
           className={POPUP_HEAD_BTN_CLASS}
         >
-          {/* 03.5-09 polish: replaced ⤢ glyph (unicode rendered with line
-              overshooting arrowheads on Windows) with a panel-right-open
-              SVG matching the toolbar's 1.5px-stroke / round-cap aesthetic. */}
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+          {/* 03.5-09 polish: user-supplied panel-right-open icon
+              (Downloads/expand_icon.svg). Original viewBox 180x117 preserved
+              verbatim so geometry matches; stroke="currentColor" so the icon
+              inherits the muted-text token; strokeWidth bumped to 6 so it
+              reads at the 16px / 24px button display size. */}
+          <svg
+            viewBox="0 0 180 117"
+            aria-hidden="true"
+            className="h-4 w-4"
+            fill="none"
+          >
             <rect
-              x="3"
-              y="4"
-              width="18"
-              height="16"
-              rx="2"
-              fill="none"
+              x="27"
+              y="24"
+              width="110"
+              height="90"
+              rx="13"
               stroke="currentColor"
-              strokeWidth={1.5}
+              strokeWidth={6}
+            />
+            <line
+              x1="107"
+              y1="25"
+              x2="107"
+              y2="113"
+              stroke="currentColor"
+              strokeWidth={6}
+              strokeLinecap="round"
+            />
+            <path
+              d="M61 69H96"
+              stroke="currentColor"
+              strokeWidth={6}
+              strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
-              d="M14 4v16"
-              fill="none"
+              d="M83 56L96 69L83 82"
               stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-            />
-            <path
-              d="m17 9 3 3-3 3"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
+              strokeWidth={6}
               strokeLinecap="round"
               strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        <button
-          type="button"
-          aria-label="Close popup"
-          title="Close"
-          onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}
-          className={POPUP_HEAD_BTN_CLASS}
-        >
-          {/* 03.5-09 polish: matched-style × glyph swapped for stroke SVG. */}
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-            <path
-              d="M6 6l12 12M6 18 18 6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
             />
           </svg>
         </button>
