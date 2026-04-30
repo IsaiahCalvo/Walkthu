@@ -105,12 +105,15 @@ export function TipTapEditor({
   dispatch,
   imageUploadHandler,
 }: TipTapEditorProps): React.ReactElement | null {
+  // 03.5-09 polish round 9: in compact (popup) density, drop the
+  // prose's internal min-h so the prose only takes the height of its
+  // actual content. The wrapper in popup.tsx enforces both the
+  // "default visual size" floor (min-h-[80px]) and the 3-line ceiling
+  // (max-h tuned + overflow-y-auto). Without this, the prose would
+  // claim 80px even when empty, pushing the wrapper to scroll
+  // prematurely. Sidebar / drawer keep the original min-h floor.
   const minHeightClass =
-    density === "compact" ? TIPTAP_EDITOR_COMPACT_MIN_H : TIPTAP_EDITOR_FULL_MIN_H;
-  // 03.5-09 polish round 8: revert prose-density override per user
-  // feedback — keep the standard 13px / leading-1.5 prose in the popup
-  // (matches sidebar/drawer). Cap is now enforced at the wrapper level
-  // (max-h tuned for 5 prose lines + toolbar in popup.tsx).
+    density === "compact" ? "min-h-0" : TIPTAP_EDITOR_FULL_MIN_H;
   const proseDensityOverride = "";
 
   // Plan 03-09: trace mount + initial-content. With immediatelyRender:false the
