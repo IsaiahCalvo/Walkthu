@@ -145,13 +145,14 @@ export function PopupHeader({
           }}
           className={POPUP_HEAD_BTN_CLASS}
         >
-          {/* 03.5-09 polish: user-supplied panel-right-open icon
-              (Downloads/expand_icon.svg). Original viewBox 180x117 preserved
-              verbatim so geometry matches; stroke="currentColor" so the icon
-              inherits the muted-text token; strokeWidth bumped to 6 so it
-              reads at the 16px / 24px button display size. */}
+          {/* 03.5-09 polish round 3: same panel-right-open geometry as
+              user-supplied Downloads/expand_icon.svg, but viewBox tightened
+              to the content's actual bounding box (was 180x117 with ~40%
+              empty padding — that's why it looked smaller than the close
+              button) and stroke bumped to 9 so the rendered weight matches
+              the close × at 16x16. */}
           <svg
-            viewBox="0 0 180 117"
+            viewBox="20 17 124 84"
             aria-hidden="true"
             className="h-4 w-4"
             fill="none"
@@ -163,7 +164,7 @@ export function PopupHeader({
               height="90"
               rx="13"
               stroke="currentColor"
-              strokeWidth={6}
+              strokeWidth={9}
             />
             <line
               x1="107"
@@ -171,20 +172,20 @@ export function PopupHeader({
               x2="107"
               y2="113"
               stroke="currentColor"
-              strokeWidth={6}
+              strokeWidth={9}
               strokeLinecap="round"
             />
             <path
               d="M61 69H96"
               stroke="currentColor"
-              strokeWidth={6}
+              strokeWidth={9}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d="M83 56L96 69L83 82"
               stroke="currentColor"
-              strokeWidth={6}
+              strokeWidth={9}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
