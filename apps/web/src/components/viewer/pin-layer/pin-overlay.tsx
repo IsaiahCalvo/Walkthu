@@ -15,7 +15,7 @@ import {
 import { createNodeAction } from "@/app/actions";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import type { ToolId } from "../viewer-toolbar";
-import type { NodeRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 
 export type PinOverlayProps = {
   walkthroughId: string;
@@ -24,6 +24,8 @@ export type PinOverlayProps = {
   nodes: NodeRecord[];       // already filtered to (floorId, pageIndex) by parent
   state: PinLayerState;
   dispatch: Dispatch<PinLayerAction>;
+  selectedNodeTypeId?: string | null;
+  nodeTypeById?: ReadonlyMap<string, NodeTypeRecord>;
   /** Callback for pin DOM element mount/unmount — passed through to each <Pin>. */
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
   /** Called when activeTool === "eraser" and user clicks a pin. Routes to smart-delete in PinLayer. */
@@ -52,6 +54,8 @@ export function PinOverlay({
   nodes,
   state,
   dispatch,
+  selectedNodeTypeId = null,
+  nodeTypeById,
   onPinMount,
   onEraserClick,
   onPlaybackSeek,
@@ -216,6 +220,7 @@ export function PinOverlay({
         pageIndex: coord.pageIndex,
         xPct: coord.xPct,
         yPct: coord.yPct,
+        nodeTypeId: selectedNodeTypeId,
       });
       if (result.ok) {
         // createNodeAction no longer revalidates the route. Add the node to
@@ -227,6 +232,7 @@ export function PinOverlay({
             id: result.node.id,
             floor_id: result.node.floorId,
             title: result.node.title,
+            nodeTypeId: result.node.nodeTypeId,
             pageIndex: result.node.pageIndex,
             xPct: result.node.xPct,
             yPct: result.node.yPct,
@@ -312,6 +318,7 @@ export function PinOverlay({
             onPlaybackSeek={onPlaybackSeek}
             dragEnabled={dragEnabled}
             activeTool={state.activeTool}
+            nodeType={n.nodeTypeId ? nodeTypeById?.get(n.nodeTypeId) : undefined}
             dispatch={dispatch}
             onPinMount={onPinMount}
             onEraserClick={onEraserClick}

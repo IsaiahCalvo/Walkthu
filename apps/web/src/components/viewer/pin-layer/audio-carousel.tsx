@@ -34,7 +34,22 @@ function deterministicEnvelope(id: string, n: number): number[] {
   return out;
 }
 
-export function AudioCarousel({ items, onDeleted, recording, uploading = false }: AudioCarouselProps) {
+/**
+ * Slide-deck carousel for audio items attached to a pin.
+ *
+ * 03.5-09k UX (mockup AE/3): three stacked rows in a single tight column —
+ *   Row 1: start-time · waveform (24 chunky bars, click-to-seek) · end-time
+ *   Row 2: minimal play glyph · 1×/1.5×/2×/0.5× speed chip
+ *   Row 3: ‹ prev · `i / N` counter · next ›
+ * No big play-button circle, no hidden chrome — every control is one row deep.
+ * D-29: returns null when items is empty.
+ */
+export function AudioCarousel({
+  items,
+  uploading = false,
+  recording,
+  onDeleted,
+}: AudioCarouselProps) {
   const [index, setIndex] = useState(0);
   const [, startDelete] = useTransition();
   const pendingSlide = recording || uploading;
