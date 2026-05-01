@@ -94,6 +94,7 @@ describe("pinReducer", () => {
   it("has correct initial state", () => {
     const state = INITIAL_PIN_STATE;
     expect(state.selectedPinId).toBeNull();
+    expect(state.selectedAnnotationIds.size).toBe(0);
     expect(state.openPopupIds.size).toBe(0);
     expect(state.drawerOpen).toBe(false);
     expect(state.dragPinId).toBeNull();
@@ -108,6 +109,7 @@ describe("pinReducer", () => {
     const next = pinReducer(INITIAL_PIN_STATE, { type: "PIN_SELECTED", pinId: "a" });
     expect(next.selectedPinId).toBe("a");
     expect(next.selectedPinIds.has("a")).toBe(true);
+    expect(next.selectedAnnotationIds.size).toBe(0);
   });
 
   it("PIN_DESELECTED clears selectedPinId and leaves openPopupIds unchanged", () => {
@@ -117,6 +119,7 @@ describe("pinReducer", () => {
     const next = pinReducer(stateWithPopup, { type: "PIN_DESELECTED" });
     expect(next.selectedPinId).toBeNull();
     expect(next.selectedPinIds.size).toBe(0);
+    expect(next.selectedAnnotationIds.size).toBe(0);
     expect(next.openPopupIds.has("b")).toBe(true);
   });
 
@@ -129,6 +132,45 @@ describe("pinReducer", () => {
     expect(next.selectedPinId).toBe("a");
     expect(Array.from(next.selectedPinIds)).toEqual(["a", "b"]);
     expect(next.openPopupIds.size).toBe(0);
+  });
+
+  it("MARQUEE_SELECTION_REPLACED can select pins and annotations together", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a", "b"],
+      annotationIds: ["stroke-1", "stroke-2"],
+    });
+
+    expect(Array.from(next.selectedPinIds)).toEqual(["a", "b"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1", "stroke-2"]);
+  });
+
+  it("NODE_DELETED removes only that node from a multi-selection", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a", "b"],
+      annotationIds: ["stroke-1"],
+    });
+    const next = pinReducer(selected, { type: "NODE_DELETED", nodeId: "a" });
+
+    expect(next.selectedPinId).toBeNull();
+    expect(Array.from(next.selectedPinIds)).toEqual(["b"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1"]);
+  });
+
+  it("ANNOTATION_DELETED removes only that annotation from a multi-selection", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a"],
+      annotationIds: ["stroke-1", "stroke-2"],
+    });
+    const next = pinReducer(selected, {
+      type: "ANNOTATION_DELETED",
+      annotationId: "stroke-1",
+    });
+
+    expect(Array.from(next.selectedPinIds)).toEqual(["a"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-2"]);
   });
 
   it("POPUP_OPENED enforces single-popup — opening b closes a", () => {
@@ -371,6 +413,51 @@ describe("pinReducer", () => {
     });
     s = pinReducer(s, { type: "MEDIA_UPLOAD_CONFIRMED", pinId: "pin-1", localId: "L2", record });
     expect(s.confirmedMedia.get("pin-1")).toEqual([record]);
+  });
+
+  // ============================================================================
+  // Phase 5 Plan 02 — playback highlight transitions
+  // ============================================================================
+
+  it("Initial state: playbackHighlightedNodeId is null", () => {
+    expect(INITIAL_PIN_STATE.playbackHighlightedNodeId).toBeNull();
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_NODE sets playbackHighlightedNodeId to the given nodeId", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-42",
+    });
+    expect(next.playbackHighlightedNodeId).toBe("node-42");
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_NODE is a no-op when the same nodeId is already highlighted", () => {
+    const first = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-42",
+    });
+    const second = pinReducer(first, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-42",
+    });
+    // Identity preserved — reducer returns the same state object.
+    expect(second).toBe(first);
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_CLEARED resets playbackHighlightedNodeId to null", () => {
+    const highlighted = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-7",
+    });
+    const cleared = pinReducer(highlighted, { type: "PLAYBACK_HIGHLIGHTING_CLEARED" });
+    expect(cleared.playbackHighlightedNodeId).toBeNull();
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_CLEARED is a no-op when already cleared", () => {
+    const cleared = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_CLEARED",
+    });
+    expect(cleared).toBe(INITIAL_PIN_STATE);
   });
 });
 

@@ -24,7 +24,14 @@ import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
 import { MediaLightbox } from "./media-lightbox";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
-import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
+import type {
+  NodeRecord,
+  NoteRecord,
+  MediaRecord,
+  AudioRangeRecord,
+  AudioRecordingRecord,
+} from "@/lib/walkthroughs";
+import { AudioRangeControls } from "./audio-range-controls";
 
 const NOTES_DEBOUNCE_MS = 750;
 const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
@@ -43,6 +50,11 @@ export type PinSidebarProps = {
   // → TipTapToolbar so the auto-swap effect (cursor-in-cell) and Done dispatch work.
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
+  // Phase 5 Plan 02 — playback / range state for the Audio section.
+  activeRecording?: AudioRecordingRecord | null;
+  latestCompletedRecording?: AudioRecordingRecord | null;
+  audioRanges?: ReadonlyArray<AudioRangeRecord>;
+  playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
 };
 
 export function PinSidebar({
@@ -55,6 +67,10 @@ export function PinSidebar({
   dispatch,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
+  activeRecording = null,
+  latestCompletedRecording = null,
+  audioRanges = [],
+  playbackSeekRef,
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
@@ -301,6 +317,21 @@ export function PinSidebar({
                 <AudioCarousel items={nodeAudio} />
               </section>
             )}
+
+            {/* Phase 5 Plan 02 — per-node range marking + chips. Always
+                rendered (controls itself decide whether to show empty hint
+                vs Mark/End vs chip list) so users have a discoverable
+                affordance even before any per-pin attached audio exists. */}
+            <section className={SIDEBAR_SECTION_CLASS}>
+              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>WALKTHROUGH AUDIO RANGE</h3>
+              <AudioRangeControls
+                nodeId={node.id}
+                activeRecording={activeRecording}
+                latestCompletedRecording={latestCompletedRecording}
+                audioRanges={audioRanges}
+                onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
+              />
+            </section>
 
             {/* Notes section — full TipTap toolbar (D-30 / D-31).
                 Section ordering per UI-SPEC: MEDIA → AUDIO → NOTES. */}

@@ -35,7 +35,7 @@ const WAVE_VIEW_H = 32;
  * Stays cheap: 96 sample points → one <polyline> with a string of "x,y"
  * pairs, recomputed via useMemo only when `samples` identity changes.
  */
-function MicWaveform({
+export function MicWaveform({
   samples,
   levelHint,
 }: {

@@ -18,7 +18,12 @@ export type UploadProgress = {
 };
 
 export type UploadPinMediaResult =
-  | { ok: true; mediaAssetId: string }
+  | {
+      ok: true;
+      mediaAssetId: string;
+      createdDuringRecordingId: string | null;
+      createdDuringRecordingStartedAt: string | null;
+    }
   | {
       ok: false;
       reason: string;
@@ -78,7 +83,12 @@ async function putToSignedUrl(
 }
 
 type PrepAndUploadResult =
-  | { ok: true; mediaAssetId: string }
+  | {
+      ok: true;
+      mediaAssetId: string;
+      createdDuringRecordingId: string | null;
+      createdDuringRecordingStartedAt: string | null;
+    }
   | {
       ok: false;
       reason: string;
@@ -125,7 +135,12 @@ async function prepAndUpload(args: {
     };
   }
 
-  return { ok: true, mediaAssetId: prep.mediaAssetId };
+  return {
+    ok: true,
+    mediaAssetId: prep.mediaAssetId,
+    createdDuringRecordingId: prep.createdDuringRecordingId,
+    createdDuringRecordingStartedAt: prep.createdDuringRecordingStartedAt,
+  };
 }
 
 export async function uploadPinMedia(args: {
@@ -182,7 +197,12 @@ export async function uploadPinMedia(args: {
     return { ok: false, reason: finalize.reason, code: "server" };
   }
 
-  return { ok: true, mediaAssetId: attempt.mediaAssetId };
+  return {
+    ok: true,
+    mediaAssetId: attempt.mediaAssetId,
+    createdDuringRecordingId: attempt.createdDuringRecordingId,
+    createdDuringRecordingStartedAt: attempt.createdDuringRecordingStartedAt,
+  };
 }
 
 // ============================================================================

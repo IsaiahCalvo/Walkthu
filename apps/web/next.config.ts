@@ -8,6 +8,15 @@ const config: NextConfig = {
       // upload URL + XHR (see plan 02), NOT through Server Actions.
       bodySizeLimit: "2mb",
     },
+    // Next 16 default for client-side route cache (`dynamic`) is 0s — every
+    // back-nav refetches the route, which re-mounts the walkthrough viewer
+    // and forces the PDF to re-rasterize. Bump to 30 min so Home → Walkthrough
+    // → Home → Walkthrough cycles reuse the client-side route cache instead of
+    // doing a full reload.
+    staleTimes: {
+      dynamic: 1800,
+      static: 1800,
+    },
   },
 };
 

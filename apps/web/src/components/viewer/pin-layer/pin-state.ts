@@ -32,6 +32,7 @@ export type ToolbarLoadout = "default" | "table" | "draw";
 export type PinLayerState = {
   selectedPinId: string | null;
   selectedPinIds: ReadonlySet<string>;
+  selectedAnnotationIds: ReadonlySet<string>;
   openPopupIds: ReadonlySet<string>;     // Plan 05 dispatches POPUP_OPENED/CLOSED
   drawerOpen: boolean;                   // Plan 07 dispatches DRAWER_TOGGLED
   sidebarPinId: string | null;           // Plan 07: per-pin expanded sidebar; mutex with drawer (D-35)
@@ -94,12 +95,17 @@ export type PinLayerState = {
   // pin-layer / carousel filter it out. Cleared by reload.
   deletedNodeIds: ReadonlySet<string>;
   deletedMediaIds: ReadonlySet<string>;
+  // Phase 5 Plan 02 — node id currently highlighted by playback because the
+  // master-audio playhead is inside its audio_ranges window. Null when no
+  // recording is playing or the playhead is in a gap. Drives a visual
+  // accent ring on the matching pin (see pin.tsx).
+  playbackHighlightedNodeId: string | null;
 };
 
 export type PinLayerAction =
   | { type: "PIN_SELECTED"; pinId: string }
   | { type: "PIN_DESELECTED" }
-  | { type: "MARQUEE_SELECTION_REPLACED"; pinIds: string[] }
+  | { type: "MARQUEE_SELECTION_REPLACED"; pinIds: string[]; annotationIds?: string[] }
   | { type: "DRAG_STARTED"; pinId: string }
   | { type: "DRAG_ENDED" }
   | { type: "TOOL_CHANGED"; tool: ToolId }
@@ -170,11 +176,18 @@ export type PinLayerAction =
     }
   // 03.5-09j: optimistic tombstones for delete (replaces revalidatePath flow).
   | { type: "NODE_DELETED"; nodeId: string }
-  | { type: "MEDIA_DELETED"; pinId: string; mediaId: string };
+  | { type: "ANNOTATION_DELETED"; annotationId: string }
+  | { type: "MEDIA_DELETED"; pinId: string; mediaId: string }
+  // Phase 5 Plan 02 — playback timeline crossing an audio_ranges window.
+  // Dispatched by playback-timeline.tsx on the rAF tick when the playhead
+  // enters a range; cleared when it leaves all ranges (or when playback pauses).
+  | { type: "PLAYBACK_HIGHLIGHTING_NODE"; nodeId: string }
+  | { type: "PLAYBACK_HIGHLIGHTING_CLEARED" };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
   selectedPinIds: new Set<string>(),
+  selectedAnnotationIds: new Set<string>(),
   openPopupIds: new Set<string>(),
   drawerOpen: false,
   sidebarPinId: null,
@@ -195,21 +208,33 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   confirmedMedia: new Map<string, ReadonlyArray<MediaRecord>>(),
   deletedNodeIds: new Set<string>(),
   deletedMediaIds: new Set<string>(),
+  playbackHighlightedNodeId: null,
 };
 
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
   switch (action.type) {
     case "PIN_SELECTED":
-      return { ...state, selectedPinId: action.pinId, selectedPinIds: new Set([action.pinId]) };
+      return {
+        ...state,
+        selectedPinId: action.pinId,
+        selectedPinIds: new Set([action.pinId]),
+        selectedAnnotationIds: new Set<string>(),
+      };
     case "PIN_DESELECTED":
       // D-23: empty-canvas click clears selection but does NOT close sidebar/drawer here;
       // popup-close is dispatched separately by Plan 05's overlay handler via POPUPS_ALL_CLOSED.
-      return { ...state, selectedPinId: null, selectedPinIds: new Set<string>() };
+      return {
+        ...state,
+        selectedPinId: null,
+        selectedPinIds: new Set<string>(),
+        selectedAnnotationIds: new Set<string>(),
+      };
     case "MARQUEE_SELECTION_REPLACED":
       return {
         ...state,
         selectedPinId: action.pinIds[0] ?? null,
         selectedPinIds: new Set(action.pinIds),
+        selectedAnnotationIds: new Set(action.annotationIds ?? []),
         openPopupIds: new Set<string>(),
       };
     case "DRAG_STARTED":
@@ -218,6 +243,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         dragPinId: action.pinId,
         selectedPinId: action.pinId,
         selectedPinIds: new Set([action.pinId]),
+        selectedAnnotationIds: new Set<string>(),
       };
     case "DRAG_ENDED":
       return { ...state, dragPinId: null };
@@ -230,6 +256,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         openPopupIds: new Set<string>([action.pinId]),
         selectedPinId: action.pinId,
         selectedPinIds: new Set([action.pinId]),
+        selectedAnnotationIds: new Set<string>(),
       };
     case "POPUP_CLOSED": {
       const next = new Set(state.openPopupIds);
@@ -246,6 +273,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         openPopupIds: next,
         selectedPinId: action.nodeId,
         selectedPinIds: new Set([action.nodeId]),
+        selectedAnnotationIds: new Set<string>(),
         freshNodeId: action.nodeId,
       };
     }
@@ -345,15 +373,23 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "NODE_DELETED": {
       const next = new Set(state.deletedNodeIds);
       next.add(action.nodeId);
+      const selectedNext = new Set(state.selectedPinIds);
+      selectedNext.delete(action.nodeId);
       return {
         ...state,
         deletedNodeIds: next,
         // Also clear any UI state pointing at the deleted node.
         selectedPinId: state.selectedPinId === action.nodeId ? null : state.selectedPinId,
+        selectedPinIds: selectedNext,
         sidebarPinId: state.sidebarPinId === action.nodeId ? null : state.sidebarPinId,
         deleteDialogPinId:
           state.deleteDialogPinId === action.nodeId ? null : state.deleteDialogPinId,
       };
+    }
+    case "ANNOTATION_DELETED": {
+      const selectedNext = new Set(state.selectedAnnotationIds);
+      selectedNext.delete(action.annotationId);
+      return { ...state, selectedAnnotationIds: selectedNext };
     }
     case "MEDIA_DELETED": {
       const next = new Set(state.deletedMediaIds);
@@ -373,6 +409,14 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         confirmedMedia: confirmedNext,
       };
     }
+    case "PLAYBACK_HIGHLIGHTING_NODE":
+      // No-op when the same node is already highlighted — keeps reducer
+      // dispatches idempotent so the rAF tick path doesn't burn renders.
+      if (state.playbackHighlightedNodeId === action.nodeId) return state;
+      return { ...state, playbackHighlightedNodeId: action.nodeId };
+    case "PLAYBACK_HIGHLIGHTING_CLEARED":
+      if (state.playbackHighlightedNodeId === null) return state;
+      return { ...state, playbackHighlightedNodeId: null };
     case "MEDIA_UPLOAD_CONFIRMED": {
       const pendingNext = new Map(state.pendingMediaUploads);
       const pending = pendingNext.get(action.pinId) ?? [];

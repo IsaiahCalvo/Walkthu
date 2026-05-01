@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   calculateSearchBounds,
@@ -118,7 +126,15 @@ type RailIconName =
   | "close"
   | "plus"
   | "edit"
-  | "trash";
+  | "trash"
+  | "grip";
+
+type BookmarkDropPosition = "before" | "after" | "inside";
+
+type BookmarkDropTarget = {
+  id: string;
+  position: BookmarkDropPosition;
+};
 
 function clampFinite(value: number, fallback = 0) {
   return Number.isFinite(value) ? value : fallback;
@@ -247,6 +263,17 @@ function RailIcon({
         <svg {...common}>
           <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
           <path d="M10 11v6M14 11v6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "grip":
+      return (
+        <svg {...common}>
+          <path
+            d="M9 5.5h.01M15 5.5h.01M9 12h.01M15 12h.01M9 18.5h.01M15 18.5h.01"
+            stroke={color}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
         </svg>
       );
   }
@@ -444,6 +471,41 @@ function safeReadBookmarks(walkthroughId: string): RailBookmark[] {
   } catch {
     return [];
   }
+}
+
+function getBookmarkDropPosition(event: DragEvent<HTMLElement>, isFolder: boolean): BookmarkDropPosition {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return getBookmarkDropPositionFromRect(rect, event.clientY, isFolder);
+}
+
+function getBookmarkDropPositionFromRect(
+  rect: DOMRect,
+  clientY: number,
+  isFolder: boolean,
+): BookmarkDropPosition {
+  const relativeY = rect.height > 0 ? (clientY - rect.top) / rect.height : 0;
+  if (relativeY < 0.28) return "before";
+  if (relativeY > 0.72) return "after";
+  return isFolder ? "inside" : "after";
+}
+
+function collectDescendantBookmarkIds(bookmarks: RailBookmark[], parentId: string) {
+  const descendants = new Set<string>();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const bookmark of bookmarks) {
+      if (
+        bookmark.parentId &&
+        (bookmark.parentId === parentId || descendants.has(bookmark.parentId)) &&
+        !descendants.has(bookmark.id)
+      ) {
+        descendants.add(bookmark.id);
+        changed = true;
+      }
+    }
+  }
+  return descendants;
 }
 
 function SheetThumbnail({
@@ -847,13 +909,16 @@ function BookmarkRow({
   isEditMode,
   selectedBookmarkId,
   draggedBookmarkId,
+  dropTarget,
   onToggleFolder,
   onSelectBookmark,
   onNavigate,
   onUpdateBookmark,
   onDeleteBookmark,
   onDragStart,
-  onDropBefore,
+  onDragOverBookmark,
+  onDropBookmark,
+  onClearDropTarget,
   depth = 0,
 }: {
   bookmark: RailBookmark;
@@ -863,13 +928,19 @@ function BookmarkRow({
   isEditMode: boolean;
   selectedBookmarkId: string | null;
   draggedBookmarkId: string | null;
+  dropTarget: BookmarkDropTarget | null;
   onToggleFolder: (id: string) => void;
   onSelectBookmark: (id: string) => void;
   onNavigate: (bookmark: RailBookmark) => void;
   onUpdateBookmark: (id: string, updates: Partial<RailBookmark>) => void;
   onDeleteBookmark: (id: string) => void;
-  onDragStart: (id: string) => void;
-  onDropBefore: (draggedId: string, targetId: string, parentId: string | null) => void;
+  onDragStart: (
+    id: string,
+    event: ReactMouseEvent<HTMLElement>,
+  ) => void;
+  onDragOverBookmark: (id: string, position: BookmarkDropPosition) => void;
+  onDropBookmark: (targetId: string, position: BookmarkDropPosition) => void;
+  onClearDropTarget: () => void;
   depth?: number;
 }) {
   const [editName, setEditName] = useState(bookmark.name);
@@ -880,6 +951,7 @@ function BookmarkRow({
   const isExpanded = expandedFolders.has(bookmark.id);
   const isSelected = selectedBookmarkId === bookmark.id;
   const children = childrenByParent.get(bookmark.id) ?? [];
+  const activeDropPosition = dropTarget?.id === bookmark.id ? dropTarget.position : null;
 
   function saveSheet() {
     if (isFolder) return;
@@ -901,23 +973,36 @@ function BookmarkRow({
   return (
     <div>
       <div
-        draggable={isEditMode}
-        onDragStart={() => onDragStart(bookmark.id)}
         onDragOver={(event) => {
           if (isEditMode && draggedBookmarkId && draggedBookmarkId !== bookmark.id) {
             event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            onDragOverBookmark(bookmark.id, getBookmarkDropPosition(event, isFolder));
+          }
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            onClearDropTarget();
           }
         }}
         onDrop={(event) => {
           event.preventDefault();
           if (draggedBookmarkId && draggedBookmarkId !== bookmark.id) {
-            onDropBefore(draggedBookmarkId, bookmark.id, bookmark.parentId ?? null);
+            onDropBookmark(bookmark.id, getBookmarkDropPosition(event, isFolder));
           }
         }}
-        className="mb-px flex items-center rounded-md border border-transparent text-[13px] text-[var(--text-primary)] transition-colors"
+        data-bookmark-row-id={bookmark.id}
+        data-bookmark-type={bookmark.type}
+        className="relative mb-px flex items-center rounded-md border border-transparent text-[13px] text-[var(--text-primary)] transition-colors"
         style={{
           padding: isEditMode ? "3px 6px" : "5px 8px",
-          background: isSelected ? RAIL_ACCENT_BG : "transparent",
+          background:
+            activeDropPosition === "inside"
+              ? RAIL_ACCENT_BG
+              : isSelected
+                ? RAIL_ACCENT_BG
+                : "transparent",
+          borderColor: activeDropPosition === "inside" ? RAIL_ACCENT : "transparent",
           opacity: draggedBookmarkId === bookmark.id ? 0.4 : 1,
           marginLeft: depth > 0 ? "16px" : "0",
           gap: isEditMode ? "6px" : "4px",
@@ -929,6 +1014,29 @@ function BookmarkRow({
           if (!isSelected && !isEditMode) event.currentTarget.style.background = "transparent";
         }}
       >
+        {activeDropPosition === "before" || activeDropPosition === "after" ? (
+          <span
+            className="pointer-events-none absolute left-1 right-1 h-[2px] rounded-full"
+            style={{
+              background: RAIL_ACCENT,
+              top: activeDropPosition === "before" ? "-2px" : "auto",
+              bottom: activeDropPosition === "after" ? "-2px" : "auto",
+            }}
+          />
+        ) : null}
+
+        {isEditMode ? (
+          <button
+            type="button"
+            onMouseDown={(event) => onDragStart(bookmark.id, event)}
+            className="flex h-7 w-5 shrink-0 cursor-grab items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:cursor-grabbing"
+            aria-label={`Drag ${bookmark.name}`}
+            title="Drag to reorder"
+          >
+            <RailIcon name="grip" size={15} color="currentColor" />
+          </button>
+        ) : null}
+
         {isFolder ? (
           <button
             type="button"
@@ -1033,13 +1141,16 @@ function BookmarkRow({
               isEditMode={isEditMode}
               selectedBookmarkId={selectedBookmarkId}
               draggedBookmarkId={draggedBookmarkId}
+              dropTarget={dropTarget}
               onToggleFolder={onToggleFolder}
               onSelectBookmark={onSelectBookmark}
               onNavigate={onNavigate}
               onUpdateBookmark={onUpdateBookmark}
               onDeleteBookmark={onDeleteBookmark}
               onDragStart={onDragStart}
-              onDropBefore={onDropBefore}
+              onDragOverBookmark={onDragOverBookmark}
+              onDropBookmark={onDropBookmark}
+              onClearDropTarget={onClearDropTarget}
               depth={depth + 1}
             />
           ))
@@ -1071,6 +1182,7 @@ function BookmarksPanel({
   const [newBookmarkSheet, setNewBookmarkSheet] = useState("");
   const [groupName, setGroupName] = useState("");
   const [draggedBookmarkId, setDraggedBookmarkId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<BookmarkDropTarget | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const activeEntry =
     entries.find((entry) => entry.key === activePageKey) ?? entries[0] ?? null;
@@ -1166,17 +1278,34 @@ function BookmarksPanel({
     setShowGroupModal(false);
   }, [groupName]);
 
-  const moveBefore = useCallback(
-    (draggedId: string, targetId: string, parentId: string | null) => {
+  const moveBookmark = useCallback(
+    (draggedId: string, targetId: string, position: BookmarkDropPosition) => {
       setBookmarks((current) => {
+        if (!draggedId || draggedId === targetId) return current;
         const dragged = current.find((bookmark) => bookmark.id === draggedId);
-        if (!dragged) return current;
+        const target = current.find((bookmark) => bookmark.id === targetId);
+        if (!dragged || !target) return current;
+
+        if (dragged.type === "folder") {
+          const descendantIds = collectDescendantBookmarkIds(current, dragged.id);
+          if (descendantIds.has(target.id)) return current;
+        }
+
+        const parentId = position === "inside" ? target.id : target.parentId ?? null;
+        if (position === "inside" && target.type !== "folder") return current;
+
         const siblings = current
           .filter((bookmark) => (bookmark.parentId ?? null) === parentId && bookmark.id !== draggedId)
           .sort((a, b) => a.order - b.order);
-        const targetIndex = siblings.findIndex((bookmark) => bookmark.id === targetId);
+        const targetIndex =
+          position === "inside"
+            ? siblings.length
+            : siblings.findIndex((bookmark) => bookmark.id === targetId);
         if (targetIndex === -1) return current;
-        siblings.splice(targetIndex, 0, { ...dragged, parentId });
+        siblings.splice(position === "after" ? targetIndex + 1 : targetIndex, 0, {
+          ...dragged,
+          parentId,
+        });
         const orderById = new Map<string, number>();
         siblings.forEach((bookmark, index) => orderById.set(bookmark.id, index));
         return current.map((bookmark) => {
@@ -1190,9 +1319,62 @@ function BookmarksPanel({
         });
       });
       setDraggedBookmarkId(null);
+      setDropTarget(null);
+      if (position === "inside") {
+        setExpandedFolders((current) => new Set(current).add(targetId));
+      }
     },
     [],
   );
+
+  const startBookmarkDrag = useCallback((
+    draggedId: string,
+    event: ReactMouseEvent<HTMLElement>,
+  ) => {
+    event.preventDefault();
+    setDraggedBookmarkId(draggedId);
+    setDropTarget(null);
+
+    function updateDropTarget(clientX: number, clientY: number): BookmarkDropTarget | null {
+      const element = document.elementFromPoint(clientX, clientY);
+      const row = element?.closest<HTMLElement>("[data-bookmark-row-id]");
+      const id = row?.dataset.bookmarkRowId;
+      if (!row || !id || id === draggedId) {
+        setDropTarget(null);
+        return null;
+      }
+      const position = getBookmarkDropPositionFromRect(
+        row.getBoundingClientRect(),
+        clientY,
+        row.dataset.bookmarkType === "folder",
+      );
+      const nextTarget = { id, position };
+      setDropTarget(nextTarget);
+      return nextTarget;
+    }
+
+    function finishDrag(target: BookmarkDropTarget | null) {
+      if (target) moveBookmark(draggedId, target.id, target.position);
+      else {
+        setDraggedBookmarkId(null);
+        setDropTarget(null);
+      }
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    }
+
+    function handleMouseMove(moveEvent: globalThis.MouseEvent) {
+      moveEvent.preventDefault();
+      updateDropTarget(moveEvent.clientX, moveEvent.clientY);
+    }
+
+    function handleMouseUp(upEvent: globalThis.MouseEvent) {
+      finishDrag(updateDropTarget(upEvent.clientX, upEvent.clientY));
+    }
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp, { once: true });
+  }, [moveBookmark]);
 
   const navigateBookmark = useCallback(
     (bookmark: RailBookmark) => {
@@ -1237,6 +1419,7 @@ function BookmarksPanel({
               isEditMode={isEditMode}
               selectedBookmarkId={selectedBookmarkId}
               draggedBookmarkId={draggedBookmarkId}
+              dropTarget={dropTarget}
               onToggleFolder={(id) =>
                 setExpandedFolders((current) => {
                   const next = new Set(current);
@@ -1249,8 +1432,12 @@ function BookmarksPanel({
               onNavigate={navigateBookmark}
               onUpdateBookmark={updateBookmark}
               onDeleteBookmark={deleteBookmark}
-              onDragStart={setDraggedBookmarkId}
-              onDropBefore={moveBefore}
+              onDragStart={startBookmarkDrag}
+              onDragOverBookmark={(id, position) => setDropTarget({ id, position })}
+              onDropBookmark={(targetId, position) => {
+                if (draggedBookmarkId) moveBookmark(draggedBookmarkId, targetId, position);
+              }}
+              onClearDropTarget={() => setDropTarget(null)}
             />
           ))
         )}

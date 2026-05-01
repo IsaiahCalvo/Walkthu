@@ -78,6 +78,30 @@ body {
   background: rgba(154, 160, 166, 0.42);
 }
 
+.notes-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(154, 160, 166, 0.32) transparent;
+}
+
+.notes-scrollbar::-webkit-scrollbar {
+  width: 3px;
+}
+
+.notes-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+.notes-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notes-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(154, 160, 166, 0.3);
+  border-radius: 999px;
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    Phase 03.5-02 — TipTap extension surfaces
    Scoped to .ProseMirror so they only apply inside the editor.

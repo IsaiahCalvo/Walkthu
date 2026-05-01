@@ -28,7 +28,12 @@ export function normalizeAudioMime(mime: string): string {
 }
 
 export type UploadPinAudioResult =
-  | { ok: true; audioId: string } // audioId === mediaAssetId (audio stored as media_assets per Plan 01)
+  | {
+      ok: true;
+      audioId: string; // audioId === mediaAssetId (audio stored as media_assets per Plan 01)
+      createdDuringRecordingId: string | null;
+      createdDuringRecordingStartedAt: string | null;
+    }
   | {
       ok: false;
       reason: string;
@@ -125,5 +130,10 @@ export async function uploadPinAudio(args: {
     return { ok: false, reason: finalize.reason, code: "server" };
   }
 
-  return { ok: true, audioId: prep.mediaAssetId };
+  return {
+    ok: true,
+    audioId: prep.mediaAssetId,
+    createdDuringRecordingId: prep.createdDuringRecordingId,
+    createdDuringRecordingStartedAt: prep.createdDuringRecordingStartedAt,
+  };
 }

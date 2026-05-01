@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsReadonly } from "./viewer-mode";
+
 export type ToolId =
   | "select"
   | "pan"
@@ -95,13 +97,20 @@ function lineAttrs() {
   };
 }
 
-function MaskedToolIcon({ src }: { src: string }) {
+function MaskedToolIcon({
+  src,
+  className = "h-5 w-5",
+}: {
+  src: string;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden="true"
-      className="block h-5 w-5 bg-current"
+      className={`block bg-white ${className}`}
       style={{
         mask: `url('${src}') center / contain no-repeat`,
+        maskMode: "alpha",
         WebkitMask: `url('${src}') center / contain no-repeat`,
       }}
     />
@@ -113,9 +122,9 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
 
   switch (icon) {
     case "select-option-1":
-      return <MaskedToolIcon src="/toolbar-select.svg" />;
+      return <MaskedToolIcon src="/toolbar-select.svg" className="h-[22px] w-[22px]" />;
     case "pan-option-2":
-      return <MaskedToolIcon src="/toolbar-pan.svg" />;
+      return <MaskedToolIcon src="/toolbar-pan.svg" className="h-[22px] w-[22px]" />;
     case "record-node":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -179,8 +188,25 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
   }
 }
 
+// SHARE-01 — Tools available in readonly share-link view. Owner-only mutation
+// tools (place-node, notes, pen, highlighter, eraser, photo, video) are hidden.
+// Diagnostic seam `[share:readonly-mutation-blocked]` covers the unlikely case
+// of a programmatic dispatch slipping through.
+const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
+
 export function ViewerToolbar({ activeTool, onToolChange, onNotesClick }: Props) {
+  const isReadonly = useIsReadonly();
+  const visibleTools = isReadonly
+    ? VIEWER_TOOLS.filter((t) => READONLY_VISIBLE_TOOLS.has(t.id))
+    : VIEWER_TOOLS;
+
   function handleClick(toolId: ToolId) {
+    if (isReadonly && !READONLY_VISIBLE_TOOLS.has(toolId)) {
+      console.warn("[share:readonly-mutation-blocked]", {
+        attemptedAction: `tool:${toolId}`,
+      });
+      return;
+    }
     if (toolId === "notes") {
       // Notes is a momentary action — toggle the drawer, do NOT change activeTool (NOTE-01).
       onNotesClick?.();
@@ -192,9 +218,10 @@ export function ViewerToolbar({ activeTool, onToolChange, onNotesClick }: Props)
   return (
     <div
       data-testid="viewer-toolbar"
+      data-readonly={isReadonly ? "true" : "false"}
       className="absolute left-4 top-4 z-20 flex flex-col gap-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-lg"
     >
-      {VIEWER_TOOLS.map((tool) => {
+      {visibleTools.map((tool) => {
         const isActive = tool.id === activeTool;
         return (
           <button

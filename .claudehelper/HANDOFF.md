@@ -1,100 +1,166 @@
-# Handoff — Phase 03.5 walk paused mid-Plan 09
+# Handoff — End of session 2026-04-30
 
-**Last session:** 2026-04-30
-**Branch:** master
-**HEAD:** `8731375` (`Add toolbar icon assets` — user commit on top of the 03.5-09a polish chain)
-**Status:** Plans 01–08 DONE + committed; Plan 09 (manual UI walk) IN PROGRESS, paused after surfacing 2 real bugs and 1 deferred-feature scope question. Plan 10 (strip diagnostic seams) is BLOCKED until walk completes.
+**Branch:** `codex/audio-transcription-mvp` (HEAD: `4704322`).
+**Master:** at `3ee9d6f` — only Tracks A/B/C are on master. Tracks D/E/F + the share-links split-fix + the staleTimes fix are AHEAD of master on the codex branch alongside Codex's transcription work.
 
-**Additional polish landed AFTER the original handoff (still 03.5-09a fix-plan series):**
-- `4dedb18` — pin sidebar bound to canvas viewport (no longer covers top bar) + pushes canvas left like the global drawer (new `--pin-sidebar-width` CSS var, portals to `#viewer-pin-sidebar-root` sibling of the notes-rail-root). Vitest 127/127.
-- `4e82eb1` — AutoCAD-style marquee selection overlay (user commit).
-- `8731375` — toolbar icon assets (user commit).
+## What shipped this session
 
-## Where we are in /gsd-execute-phase 03.5
+| SHA       | Commit                                                                  | Branch  |
+|-----------|-------------------------------------------------------------------------|---------|
+| `cc144db` | feat(home): split-color "Walk"/"through" brand mark on home topbar       | master  |
+| `a6a213c` | chore(phase-6): RLS perf rewrite + advisor CI + coord backfill           | master  |
+| `3ee9d6f` | feat(05-01): audio lifecycle scaffolding + Start Walkthrough button      | master  |
+| `130b429` | feat(view-08): floor-plan canvas pen + highlighter (annotations table)   | codex   |
+| `cdad06c` | feat(share-01/02): public share links with expiry + read-only viewer    | codex   |
+| `56e194d` | feat(05-02): playback timeline + per-node audio range UI                 | codex   |
+| `57f546f` | fix(share): split share-links into server + browser-safe halves          | codex   |
+| `4704322` | fix(viewer): cache walkthrough route on tab switch (staleTimes)          | codex   |
 
-| Plan | Wave | Status | Notes |
-|------|------|--------|-------|
-| 01 sidebar restoration | 1 | ✅ DONE | 6 commits, tests 55→61 |
-| 02 TipTap extensions | 2 | ✅ DONE | 5 commits, tests →99 |
-| 03 toolbar loadouts | 3 | ✅ DONE | 4 commits, tests →104 |
-| 04 block images | 4 | ✅ DONE | 4 commits, tests →109 |
-| 05 inline video | 4 | ✅ DONE | 3 commits, tests →109 |
-| 06 compact popup | 5 | ✅ DONE | 4 commits, tests →116 |
-| 07 drawing canvas | 5 | ✅ DONE | 5 commits, tests →120 |
-| 08 drawio flag | 6 | ✅ DONE w/ FOLLOWUP FIX | drawio require crashed Turbopack on flag-OFF; fixed in `10ac084` by removing the broken module-scope require. Plan 08's "spike-and-bail" intent preserved. |
-| **09 walk** | 7 | 🟡 IN PROGRESS | Walk doc at `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION-WALK.md`. Walked partway; 2 bugs found, 1 feature deferred — see below. |
-| 10 strip seams | 8 | ⏸ BLOCKED | Per Plan 09 §"Open Issues" #1 — does NOT run until 09 walk passes. |
-| 11 reconciliation | 9 | ⏸ BLOCKED | Depends on 09 + 10. |
+Plus migrations applied to the linked Supabase project:
+- `20260430195800_audio_lifecycle` (Track B — actually ALTERed pre-existing audio_recordings/audio_ranges)
+- `20260430200000_rls_perf_rewrite` (Track C)
+- `20260430200100_coord_convention_backfill` (Track C)
+- `20260430210000_share_links` (Track F — share_links table + SECURITY DEFINER RPC)
+- `20260430213000_canvas_annotations` (Track E — annotations table)
 
-Plan-09 walk also picked up substantial polish work that landed as `fix(03.5-09a)` commits (a separate fix-plan series that the executor was asked to run inline rather than as a spawned plan):
+## What you need to test in the next session
 
-- Pin-sidebar portal fix (was visible in closed state due to transformed-ancestor `position: fixed` scoping bug — `17ad5c6`).
-- Popup icon row icon set (notes/audio/media match left-toolbar SVG style; delete button removed).
-- Header rearrange: close-left / centered title / expand-right with user-supplied panel-right-open SVG (`fbaa775`, `aee5f6d`, `6da8be3`).
-- Tighter popup card width (220px), header padding, 11px ghost button text, 10px section eyebrow.
-- Popup notes section: text-only toolbar (B/I/U/S/bullet/numbered), no image/video/draw in compact density, 3-line cap with `.app-scrollbar` thin themed bar.
-- Optimistic title sync (popup/sidebar/reopen via new `NODE_TITLE_OPTIMISTIC` reducer action — `8a6a02e`).
+Start the dev server (`cd apps/web && npm run dev`), then walk these in order. Diagnostic console seams are in place (Ctrl+Shift+L dump). They get stripped at the next phase close.
 
-All 120 vitest tests still green at the current HEAD.
+### 1. Tab switch reload bug — should be fixed
 
-## Outstanding Plan 09 walk items (BUGS — fix before Plan 10)
+**Test:** Open a walkthrough → switch to Home tab → switch back to the walkthrough tab.
+**Expected:** Walkthrough surfaces instantly (no spinner, no PDF re-rasterize). Pins stay where they were, popups stay open.
+**If it still reloads:** the `experimental.staleTimes` config in `apps/web/next.config.ts` may need a higher value or Next 16 may have changed the API name; report back with the symptom.
 
-Both have full root-cause + fix-shape notes in `.planning/phases/03.5-notes-editor-popup-polish/deferred-items.md`. **Two fix-plans needed.**
+### 2. Split-color logo (Track A)
 
-### 1. Audio recording rejected — `audio/webm;codecs=opus` MIME mismatch (HIGH)
+**Test:** Visit Home page.
+**Expected:** Topbar reads "Walk" in default text color and "through" in accent blue (`var(--accent)` = `#3b82f6`).
 
-User clicks RECORD on the audio modal → mic permission accepted → MM:SS timer runs → on Stop, `uploadPinAudio` returns `unsupported_format` and rejects silently from the user's POV.
+### 3. Audio lifecycle + Start Walkthrough button (Track B)
 
-**Root cause:** `audio-recorder.ts:23` returns `audio/webm;codecs=opus`; `pin-audio.ts:13-20` `ALLOWED_AUDIO_MIME` only contains `audio/webm` (no codec suffix). One-line normalize fix.
+**Test:** Open any walkthrough. Click the "Start Walkthrough" button on the top bar.
+**Expected:**
+- Button toggles to "Stop Walkthrough" (red) with a pulsing red recording dot.
+- A row exists in `public.audio_recordings` with `started_at` set, `ended_at` null.
+- Click again → button reverts; row gets `ended_at` + `duration_ms` populated.
+- Refresh the page mid-recording → state reflects the active recording (idempotent fetch).
 
-**Fix-plan suggestion:** `03.5-09b-fix-audio-mime-PLAN.md` — strip codecs suffix before MIME validation in `pin-audio.ts`, also defensively in the server `createSignedUploadUrlForPinMediaAction`. Add a vitest covering both `audio/webm` and `audio/webm;codecs=opus` accept paths.
+**No actual audio bytes are captured on web yet** — that's mobile capture (Phase 4, blocked on iPhone signing decision). This is just the lifecycle plumbing.
 
-### 2. Photo upload — no UI feedback, possibly silent failure (HIGH)
+### 4. Phase 6 server work (Track C)
 
-User picks a photo via the popup's media icon → nothing visible happens. `attachMediaAction` does call `revalidatePath`, but `popup.tsx onFilesSelected` (line 445) is fire-and-forget with no optimistic insert, no spinner, no toast. Either revalidation isn't actually re-rendering or the popup closes before it lands.
+Mostly invisible — should NOT regress anything.
 
-**Fix-plan suggestion:** `03.5-09c-fix-photo-upload-feedback-PLAN.md` — add `[upload:*]` diagnostic seams; add visible upload state on the popup; optimistic-insert into the media carousel mirroring the image NodeView pattern from Plan 04; verify carousel re-renders after `revalidatePath`. Also surface per-file success/failure toasts.
+**Test:**
+- Open a walkthrough that has shared invitees (if any) → still works.
+- Browse pins → no spurious pins floating in the bottom-right corner (CONC-04 zeroed out legacy `(50,50)` placeholder pins).
 
-## Outstanding Plan 09 walk items (DEFERRED — out of scope, do NOT block phase close)
+**To activate the advisor CI workflow:** in GitHub → Settings → Secrets and variables → Actions, add:
+- `SUPABASE_PROJECT_REF` (your project ref, e.g. `xxxxxxxxxxxxx`)
+- `SUPABASE_ACCESS_TOKEN` (generate at https://supabase.com/dashboard/account/tokens)
 
-### OneNote-style infinite canvas notes (sidebar/drawer rich editor)
+Without these the workflow will fail on PRs with a clear "missing secret" error.
 
-User asked whether the sidebar's notes editor (and global drawer's editor) could behave like Microsoft OneNote — true 2-D infinite canvas where text blocks AND freehand strokes can be placed anywhere. **Deferred to a future phase** — Phase 03.5 ships a linear TipTap editor; OneNote-style needs:
+### 5. Floor-plan pen + highlighter (Track E)
 
-- Different document model (positioned text + stroke groups, not linear ProseMirror).
-- New persistence schema (positioned blocks + strokes, not the existing `node.notes.text` JSON blob).
-- Pan/zoom viewport on the canvas itself.
-- New input routing.
-- Mobile parity rethink (Phase 4 currently mirrors web's TipTap surface).
+**Test:** In a walkthrough, click the pen tool in the floating toolbar → draw a stroke directly on the floor plan canvas.
+**Expected:** Stroke renders as solid black line. Refresh the page → stroke persists (it's in `public.annotations`).
+**Test:** Switch to highlighter → draw → expect translucent yellow strokes.
+**Test:** Switch to eraser → click on a stroke → it disappears (soft-deleted).
 
-Captured in full in `deferred-items.md` with carry-forward instructions for the next milestone. Flag as a v2 candidate before opening Phase 4.
+Diagnostic seams: `[draw:canvas:tool-active]`, `[draw:canvas:stroke-start]`, `[draw:canvas:stroke-end]`, `[draw:canvas:stroke-saved]`, `[draw:canvas:erase-clicked]`, `[draw:canvas:hydrate]`.
 
-## Verified during Plan 09 walk
+### 6. Public share links (Track F + share-links split fix)
 
-- **Multi-popup feature is removed.** No `shiftKey` references anywhere in `pin-layer/`. `pinReducer` POPUP_OPENED case (`pin-state.ts:191`) creates `new Set<string>([action.pinId])` — single-popup invariant unconditional. The walk doc's AC#1 step "shift+click a third pin → second popup stays open" is OBSOLETE; mark PASS-with-modification.
+**Test:** In the viewer top bar → click Share → in the modal, switch to the Public link section → choose "7 days" → click Create.
+**Expected:** Modal shows a copy-able URL like `https://your-domain/shared/<32-char-token>`. View count = 0.
+**Test:** Open the URL in an incognito window.
+**Expected:** Walkthrough renders in read-only mode — toolbar shows only Select/Pan and Zoom; no place-node, no recording toggle, no share button. Pins clickable but popups are read-only (no edit, no delete). Banner at top says "Read-only share view — created [date], expires [date]".
+**Test:** Back in the owner window → revoke the link → reload the incognito tab → 404.
 
-## Resume next session — concrete next steps
+Diagnostic seams: `[share:link-created]`, `[share:link-revoked]`, `[share:public-resolve-attempt|success|not-found|expired]`, `[share:readonly-mutation-blocked]`.
 
-1. Spawn `gsd-executor` to run **fix-plan `03.5-09b-fix-audio-mime`** (audio bug). Or, if the user wants tighter scope first, just edit `pin-audio.ts` directly — it's literally one line.
-2. Spawn `gsd-executor` to run **fix-plan `03.5-09c-fix-photo-upload-feedback`** (photo bug). This one needs more — diagnostic seams + UI feedback + optimistic insert.
-3. Re-walk AC #13 (media insertion) and the audio modal in `03-VERIFICATION-WALK.md`. Mark PASS once both bugs are resolved.
-4. Walk the remaining checkpoints — sidebar full editor (tables / images / video / drawing / highlight / alignment / checklists), sidebar↔drawer mutex, popup-section-reveal, drawing canvas inside sidebar, Phase 03 ACs #2–#8 (positioning, edge-flip, single-popup invariant).
-5. Sign the walk file footer.
-6. Run **Plan 10** (strip diagnostic `[pin:*] [popup:*] [tiptap:*] [sidebar:*] [draw:*] [image-resize:*] [toolbar:*] [notes:*]` seams). The `[drawio:*]` seams are EXEMPT and stay (they're load-bearing for the historical flag, even though the require itself was removed in `10ac084`). Plan 10 file at `.planning/phases/03.5-notes-editor-popup-polish/03.5-10-strip-diagnostic-logs-PLAN.md`.
-7. Run **Plan 11** (combined Phase 03 + 03.5 reconciliation, `03.5-11-combined-reconciliation-PLAN.md`). Phase close.
+**Known limitation:** without `SUPABASE_SERVICE_ROLE_KEY` configured server-side, the public read-only viewer may show only walkthrough header (not nodes/media). Track F flagged this as `SHARE-03` for a follow-up SECURITY DEFINER bundle RPC.
 
-## Files to read before resuming
+### 7. Playback timeline + per-node audio range UI (Track D)
 
-- `.planning/phases/03.5-notes-editor-popup-polish/deferred-items.md` — full bug + deferred-feature writeups.
-- `.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-VERIFICATION-WALK.md` — the walk script + checkboxes.
-- `.planning/phases/03.5-notes-editor-popup-polish/03.5-CONTEXT.md` — phase decisions D-01..D-25.
-- `.planning/phases/03.5-notes-editor-popup-polish/03.5-PLAN-CHECK.md` — plan integrity audit; still PASS_WITH_NOTES.
-- All `03.5-NN-*-SUMMARY.md` files — what each completed plan delivered.
+**Important:** without real audio bytes, the playback timeline can only render "No audio recorded yet" placeholders. To smoke-test playback you'd need to manually upload an audio file via the existing pin-audio path and patch a row in `audio_recordings` to point `storage_path` at it. **Probably skip this test unless you want to manually backfill.**
 
-## Tree state
+What you CAN test on the per-node range UI side:
+- Start a walkthrough recording (Track B button).
+- Open a pin's popup → Audio tab → click "Mark Audio Range" → wait a few seconds → click again to close the range.
+- Expected: a chip appears showing `0:03 → 0:08 ✕` (or whatever timestamps).
+- Tap the ✕ → chip disappears (soft-delete).
 
-- Working tree CLEAN at HEAD `8a6a02e`.
-- All vitest 120/120 green.
-- `npx tsc --noEmit` clean.
-- Dev server runnable from `apps/web` via `npm run dev` (background ID was `bh7bciaaf` last session — may have died; restart with `cd apps/web && npm run dev`).
-- Ctrl+Shift+L still captures console + network + dev-server log into `Logs/<timestamp>/`.
+Diagnostic seams: `[playback:start|pause|seek|tick|node-enter|node-leave|signed-url-fetched|signed-url-failed]`, `[audio-range:open|close|saved|save-failed|deleted|chip-clicked]`.
+
+### 8. share-links split fix (build error fix)
+
+**Already verified by tsc + vitest 188/188 green.** Just confirms `npm run dev` and `npm run build` both succeed without the `next/headers` Pages Router error.
+
+## What was deliberately NOT done (or punted)
+
+- **iPhone EAS dev client** — the free Apple ID Personal Team doesn't bridge to EAS's Apple Developer Portal API. Plan 04-01 (`3a64ed0`) is the runbook; the user borrowed a Mac and bootstrapped the team but EAS still rejects. Real options: pay $99/year, build on the Mac and sideload via AltStore (weekly Mac dance), or pivot to Android.
+- **Codex's transcription work** is on the same `codex/audio-transcription-mvp` branch. Track D's playback timeline anticipates a transcript scroll surface but we didn't wire it because Codex owned the schema/ingest side. Reconcile in next session.
+- **Action items extraction, templates** — Codex is doing those (separate branches `codex/templates-mvp` and possibly more).
+
+## Branch reconciliation needed in the next session
+
+`master` is at `3ee9d6f`. Five commits live ahead on `codex/audio-transcription-mvp`:
+
+```
+4704322 fix(viewer): cache walkthrough route on tab switch
+57f546f fix(share): split share-links into server + browser-safe halves
+56e194d feat(05-02): playback timeline + per-node audio range UI
+cdad06c feat(share-01/02): public share links with expiry
+130b429 feat(view-08): floor-plan canvas pen + highlighter
+```
+
+Codex's transcription commits live on the same branch. Once Codex finishes:
+1. Decide whether to merge the whole codex branch into master, OR
+2. Cherry-pick only the five commits above onto master and let Codex's branch land separately.
+
+Cherry-pick is cleaner if you want to review Codex's work as its own PR. Merge is simpler if you trust the whole branch.
+
+## Followup: lift viewer out of route into always-mounted TabShell (HIGH PRIORITY)
+
+The `staleTimes` fix at `4704322` shortened the route refetch but did NOT prevent the React tree from unmounting. User confirmed: switching Home → walkthrough → Home → walkthrough still wipes zoom level + scroll position + open popups + drag-just-placed pin focus, etc. Their explicit ask: "It shouldn't refresh at all. If I were to scroll in that tab or zoom in and then go back to the home and go back, it should remember exactly where I was, my zoom."
+
+The fix is architectural, not config:
+
+1. Move the heavy `<WalkthroughViewer>` mount OUT of `apps/web/src/app/walkthroughs/[id]/page.tsx` and INTO `apps/web/src/components/tab-shell/tab-shell.tsx` (which is rendered in the root layout and never unmounts).
+2. TabShell holds an array of `{walkthroughId, walkthroughDetails}` for every open tab. Render ALL of them simultaneously; only the active tab is `display: block`, the rest are `display: none` (NOT conditionally rendered — the React tree must stay alive).
+3. The `/walkthroughs/[id]/page.tsx` route becomes a thin trigger: it fetches walkthrough details server-side, dispatches a `walkthrough.open` event with the data, and renders nothing (or a tiny loading placeholder for the brief moment before TabShell mounts the viewer). The page's job is just to put the right tab in focus + carry the URL.
+4. Closing a tab in TabShell removes it from the array (component unmounts at that point — that's intentional, freeing memory).
+
+Edge cases to handle:
+- Cold-load with `/walkthroughs/<id>` URL: TabShell needs to seed itself with that one tab + active state on first render.
+- Multiple browser tabs / sessions: existing tab-state localStorage already handles this; just make sure the new mount-in-TabShell flow doesn't duplicate.
+- Heavy memory: 5 walkthroughs each with a multi-page PDF kept mounted is meaningful RAM. Maybe cap to ~3 mounted, evict LRU. v2 concern; ignore for first cut.
+- The page route currently calls `getWalkthroughDetails` server-side and passes details as props. After the move, TabShell will need to call the same lib helper from a Server Component context (or expose a Server Action).
+
+Estimated scope: ~200 lines across `tab-shell.tsx`, `walkthroughs/[id]/page.tsx`, `walkthrough-viewer.tsx` (no internal changes — just where it mounts), `tab-state.ts` (extend tab payload to carry full walkthrough details). Re-verify all 188 vitest tests + add a tab-shell remount test ("switching tabs does not unmount the viewer").
+
+Stopgap if the user wants something now: persist zoom + scroll + open popup ids to sessionStorage and restore on remount. Brief flash, but most state preserved. ~30 min. Skipped this session per user choice.
+
+## Working tree state
+
+DIRTY — many uncommitted edits across `apps/web/src/components/viewer/pin-layer/` and elsewhere. These pre-date this session (user's intentional in-progress edits) and were preserved through every track. **Do NOT stash, reset, or `git checkout --` them — they're load-bearing for ongoing UI tweaks.**
+
+## Tests + build state at session end
+
+- `npx tsc --noEmit` — clean.
+- `npx vitest run` — 188/188 green.
+- `npm run build` — not run end-to-end this session; the share-links split fix was the last build-blocker. User reported `next/headers` error before the fix; fix is at `57f546f`. Verify build clean in next session before merging to master.
+- Supabase migrations on remote — synced through `20260430213000_canvas_annotations`.
+
+## Diagnostic seam prefixes (Ctrl+Shift+L dump filters)
+
+- `[upload:*]`, `[media-action:*]` — Phase 03.5 media upload path (still in place from earlier sessions).
+- `[playback:*]`, `[audio-range:*]` — Track D.
+- `[draw:canvas:*]` — Track E.
+- `[share:*]` — Track F.
+
+All of these will be stripped at the next phase close (Plan 10 pattern for the prior phase). Keep them in for the upcoming manual walk.

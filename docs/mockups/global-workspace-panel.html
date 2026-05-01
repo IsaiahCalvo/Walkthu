@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Walkthrough Right Rail Mockup</title>
+  <style>
+    :root {
+      --bg: #11151c;
+      --chrome: #181e27;
+      --panel: #202734;
+      --panel-2: #273142;
+      --border: #354052;
+      --text: #edf3f8;
+      --muted: #9aa8ba;
+      --accent: #4d8dff;
+      --accent-soft: rgba(77, 141, 255, .16);
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .danger { background: #b4232e; border-color: #d73743; }
+    .ghost { background: transparent; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      background: #0f131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.28);
+      z-index: 30;
+    }
+
+    .app { height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--chrome);
+    }
+    .name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .rec-dot { width: 9px; height: 9px; border-radius: 99px; background: var(--red); box-shadow: 0 0 0 5px rgba(239,68,68,.15); }
+
+    .body { flex: 1; min-height: 0; display: flex; position: relative; }
+
+    .left-rail {
+      width: 272px;
+      border-right: 1px solid var(--border);
+      background: var(--chrome);
+      display: flex;
+      flex-direction: column;
+    }
+    .rail-collapse {
+      height: 38px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rail-tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .rail-tabs div {
+      flex: 1;
+      padding: 11px 6px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      border-bottom: 2px solid transparent;
+    }
+    .rail-tabs .active { color: var(--text); border-bottom-color: var(--accent); background: var(--panel); }
+    .sheet-list { padding: 8px; overflow: auto; display: grid; gap: 8px; }
+    .sheet { border: 1px solid transparent; border-radius: 6px; padding: 6px; }
+    .sheet.active { background: var(--accent-soft); border-color: var(--accent); }
+    .thumb { height: 128px; border-radius: 3px; background: #f3f4f6; position: relative; overflow: hidden; }
+    .thumb::before, .canvas-page::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      background:
+        linear-gradient(#d5dae2 0 0) 0 0 / 72% 2px no-repeat,
+        linear-gradient(#d5dae2 0 0) 0 22px / 58% 2px no-repeat,
+        linear-gradient(#d5dae2 0 0) 0 44px / 82% 2px no-repeat,
+        linear-gradient(90deg, #d5dae2 2px, transparent 2px) 0 0 / 38px 38px,
+        linear-gradient(#d5dae2 2px, transparent 2px) 0 0 / 38px 38px;
+      opacity: .75;
+    }
+    .sheet-label { margin-top: 6px; font-size: 12px; }
+
+    .canvas {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #171d26, #11151c);
+    }
+    .toolbar {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      z-index: 2;
+      display: grid;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      background: var(--chrome);
+      border-radius: 10px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.28);
+    }
+    .tool {
+      width: 40px;
+      height: 40px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .tool.active { background: var(--accent); color: white; }
+    .page-wrap { height: 100%; display: grid; place-items: center; padding: 58px 400px 40px 80px; }
+    .canvas-page {
+      position: relative;
+      width: min(720px, 78%);
+      aspect-ratio: 8.5 / 11;
+      border-radius: 4px;
+      background: white;
+      box-shadow: 0 24px 70px rgba(0,0,0,.38);
+    }
+    .pin {
+      position: absolute;
+      left: 46%;
+      top: 42%;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid #2563eb;
+      background: white;
+      box-shadow: 0 0 0 5px rgba(37,99,235,.18);
+    }
+    .pin::after {
+      content: "Node 3";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #111827;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .right-rail {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 358px;
+      border-left: 1px solid var(--border);
+      background: var(--chrome);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -18px 0 40px rgba(0,0,0,.24);
+      transition: width .2s ease;
+    }
+    .right-rail.collapsed { width: 52px; }
+    .right-collapse {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .right-stack {
+      display: grid;
+      gap: 7px;
+      padding: 8px 6px;
+    }
+    .right-stack button {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .right-stack button.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .right-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      background: #171d25;
+    }
+    .right-tabs button {
+      padding: 8px 4px;
+      color: var(--muted);
+      background: transparent;
+      border-color: transparent;
+      font-size: 12px;
+    }
+    .right-tabs button.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .panel-head {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 { margin: 0; font-size: 14px; }
+    .panel-body { flex: 1; min-height: 0; overflow: auto; padding: 14px; display: grid; gap: 12px; align-content: start; }
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .card-title {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+    }
+    .audio-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .segment {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #151b23;
+    }
+    .segment button {
+      min-width: 84px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 9px;
+    }
+    .segment button.active { background: var(--accent); color: white; }
+    .audio-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+    .play { width: 34px; height: 34px; border-radius: 50%; padding: 0; }
+    .wave { display: flex; align-items: center; gap: 2px; height: 34px; cursor: pointer; }
+    .bar { width: 4px; border-radius: 4px; background: rgba(255,255,255,.22); }
+    .bar.live { background: var(--accent); }
+    .status { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin-top: 9px; }
+    .pill { border-radius: 99px; padding: 3px 8px; background: rgba(34,197,94,.16); color: #86efac; font-weight: 700; }
+    .transcribe-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .transcript {
+      max-height: 230px;
+      overflow: auto;
+      color: #dbe5f0;
+      font-size: 13px;
+      line-height: 1.75;
+      padding-right: 4px;
+    }
+    .word {
+      border-radius: 4px;
+      padding: 1px 2px;
+      cursor: pointer;
+    }
+    .word.active { background: var(--accent); color: white; }
+    .word.polished { background: rgba(34,197,94,.18); color: #bbf7d0; }
+    .note-box {
+      min-height: 310px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #151b23;
+      padding: 12px;
+      color: #dbe5f0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .actions { display: grid; gap: 8px; }
+    .action { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #dbe5f0; }
+    .checkbox { width: 15px; height: 15px; border: 1px solid var(--border); border-radius: 4px; margin-top: 2px; }
+    .empty {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="name">Collier NYC - 120 East 23rd Street</div>
+        <div class="meta">PDF · 4 sheets · 18 nodes · saved 2 min ago</div>
+      </div>
+      <div class="top-actions">
+        <span class="rec-dot"></span>
+        <button class="danger">Stop Walkthrough</button>
+        <button>Share</button>
+      </div>
+    </header>
+
+    <main class="body">
+      <aside class="left-rail">
+        <div class="rail-collapse"><button class="ghost">‹</button></div>
+        <div class="rail-tabs">
+          <div class="active">Sheets</div>
+          <div>Search Text</div>
+          <div>Bookmarks</div>
+        </div>
+        <div class="sheet-list">
+          <div class="sheet active"><div class="thumb"></div><div class="sheet-label">Sheet 1</div></div>
+          <div class="sheet"><div class="thumb"></div><div class="sheet-label">Sheet 2</div></div>
+        </div>
+      </aside>
+
+      <section class="canvas">
+        <div class="toolbar">
+          <div class="tool active">↖</div>
+          <div class="tool">✋</div>
+          <div class="tool">◎</div>
+          <div class="tool">📝</div>
+          <div class="tool">✎</div>
+          <div class="tool">▰</div>
+          <div class="tool">⌫</div>
+        </div>
+
+        <div class="page-wrap">
+          <div class="canvas-page"><div class="pin"></div></div>
+        </div>
+
+        <aside id="rightRail" class="right-rail">
+          <div class="right-collapse">
+            <button id="toggleRail" class="ghost">›</button>
+          </div>
+
+          <div id="collapsedButtons" class="right-stack hidden">
+            <button data-tab="notes" title="Notes">📝</button>
+            <button data-tab="audio" class="active" title="Audio">◉</button>
+            <button data-tab="actions" title="Action Items">☑</button>
+          </div>
+
+          <div id="expandedRail">
+            <div class="panel-head">
+              <h2>Walkthrough</h2>
+              <span class="meta">global workspace</span>
+            </div>
+
+            <nav class="right-tabs">
+              <button data-tab="notes">Notes</button>
+              <button data-tab="audio" class="active">Audio</button>
+              <button data-tab="actions">Action Items</button>
+            </nav>
+
+            <div class="panel-body">
+              <section data-panel="notes" class="hidden">
+                <div class="card">
+                  <div class="card-title">Global Notes</div>
+                  <div class="note-box">
+                    Type walkthrough-wide notes here. This is separate from node notes and stays with the full walkthrough session.
+                  </div>
+                </div>
+              </section>
+
+              <section data-panel="audio">
+                <div class="card">
+                  <div class="audio-toolbar">
+                    <div id="versionSegment" class="segment">
+                      <button data-version="original" class="active">Original</button>
+                      <button data-version="polished">Polished</button>
+                    </div>
+                    <button class="icon-btn primary" data-tip="Polish" aria-label="Polish">✦</button>
+                  </div>
+
+                  <div class="card-title">Global Audio</div>
+                  <div class="audio-row">
+                    <button class="play">▶</button>
+                    <div class="wave" id="wave">
+                      <span class="bar live" style="height:12px"></span><span class="bar live" style="height:25px"></span>
+                      <span class="bar live" style="height:18px"></span><span class="bar live" style="height:30px"></span>
+                      <span class="bar" style="height:14px"></span><span class="bar" style="height:24px"></span>
+                      <span class="bar" style="height:20px"></span><span class="bar" style="height:28px"></span>
+                      <span class="bar" style="height:17px"></span><span class="bar" style="height:23px"></span>
+                      <span class="bar" style="height:13px"></span><span class="bar" style="height:28px"></span>
+                      <span class="bar" style="height:18px"></span><span class="bar" style="height:22px"></span>
+                      <span class="bar" style="height:15px"></span><span class="bar" style="height:27px"></span>
+                    </div>
+                    <span class="meta">42:18</span>
+                  </div>
+                  <div class="status">
+                    <span id="audioModeLabel">Original recording</span>
+                    <span class="pill">Ready</span>
+                  </div>
+
+                  <div class="transcribe-row">
+                    <span class="meta">Transcript: synced word-by-word</span>
+                    <button class="primary">Transcribe</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-title" id="transcriptTitle">Original Transcript</div>
+                  <div class="transcript" id="transcript">
+                    <span class="word active">Um</span>,
+                    <span class="word">we</span>
+                    <span class="word">need</span>
+                    <span class="word">to</span>
+                    <span class="word">follow</span>
+                    <span class="word">up</span>
+                    <span class="word">with</span>
+                    <span class="word">the</span>
+                    <span class="word">electrician</span>
+                    <span class="word">about</span>
+                    <span class="word">panel</span>
+                    <span class="word">access</span>.
+                    <span class="word">Like</span>,
+                    <span class="word">schedule</span>
+                    <span class="word">ceiling</span>
+                    <span class="word">repair</span>
+                    <span class="word">for</span>
+                    <span class="word">the</span>
+                    <span class="word">lobby</span>.
+                  </div>
+                </div>
+              </section>
+
+              <section data-panel="actions" class="hidden">
+                <div class="card">
+                  <div class="card-title">Action Items</div>
+                  <div class="actions">
+                    <div class="action"><span class="checkbox"></span><span>Follow up with electrician about panel access.</span></div>
+                    <div class="action"><span class="checkbox"></span><span>Schedule ceiling repair for the lobby.</span></div>
+                    <div class="action"><span class="checkbox"></span><span>Send updated walkthrough notes to the owner.</span></div>
+                  </div>
+                </div>
+                <div class="empty">If no action items are found, this panel should simply say no action items identified.</div>
+              </section>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const rightRail = document.getElementById("rightRail");
+    const toggleRail = document.getElementById("toggleRail");
+    const expandedRail = document.getElementById("expandedRail");
+    const collapsedButtons = document.getElementById("collapsedButtons");
+    const tabButtons = [...document.querySelectorAll("[data-tab]")];
+    const panels = [...document.querySelectorAll("[data-panel]")];
+    const versionButtons = [...document.querySelectorAll("[data-version]")];
+    const transcript = document.getElementById("transcript");
+    const transcriptTitle = document.getElementById("transcriptTitle");
+    const audioModeLabel = document.getElementById("audioModeLabel");
+
+    function setCollapsed(collapsed) {
+      rightRail.classList.toggle("collapsed", collapsed);
+      expandedRail.classList.toggle("hidden", collapsed);
+      collapsedButtons.classList.toggle("hidden", !collapsed);
+      toggleRail.textContent = collapsed ? "‹" : "›";
+    }
+
+    function setTab(tab) {
+      setCollapsed(false);
+      tabButtons.forEach((button) => button.classList.toggle("active", button.dataset.tab === tab));
+      panels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.panel !== tab));
+    }
+
+    function setVersion(version) {
+      versionButtons.forEach((button) => button.classList.toggle("active", button.dataset.version === version));
+      const polished = version === "polished";
+      transcriptTitle.textContent = polished ? "Polished Transcript" : "Original Transcript";
+      audioModeLabel.textContent = polished ? "Polished audio" : "Original recording";
+      transcript.innerHTML = polished
+        ? `<span class="word active polished">Follow</span> <span class="word polished">up</span> <span class="word polished">with</span> <span class="word polished">the</span> <span class="word polished">electrician</span> <span class="word polished">about</span> <span class="word polished">panel</span> <span class="word polished">access</span>. <span class="word polished">Schedule</span> <span class="word polished">ceiling</span> <span class="word polished">repair</span> <span class="word polished">for</span> <span class="word polished">the</span> <span class="word polished">lobby</span>.`
+        : `<span class="word active">Um</span>, <span class="word">we</span> <span class="word">need</span> <span class="word">to</span> <span class="word">follow</span> <span class="word">up</span> <span class="word">with</span> <span class="word">the</span> <span class="word">electrician</span> <span class="word">about</span> <span class="word">panel</span> <span class="word">access</span>. <span class="word">Like</span>, <span class="word">schedule</span> <span class="word">ceiling</span> <span class="word">repair</span> <span class="word">for</span> <span class="word">the</span> <span class="word">lobby</span>.`;
+    }
+
+    toggleRail.addEventListener("click", () => setCollapsed(!rightRail.classList.contains("collapsed")));
+    tabButtons.forEach((button) => button.addEventListener("click", () => setTab(button.dataset.tab)));
+    versionButtons.forEach((button) => button.addEventListener("click", () => setVersion(button.dataset.version)));
+    transcript.addEventListener("click", (event) => {
+      if (!event.target.classList.contains("word")) return;
+      transcript.querySelectorAll(".word").forEach((word) => word.classList.remove("active"));
+      event.target.classList.add("active");
+    });
+    document.getElementById("wave").addEventListener("click", () => {
+      const words = [...transcript.querySelectorAll(".word")];
+      words.forEach((word) => word.classList.remove("active"));
+      const index = Math.min(words.length - 1, Math.floor(Math.random() * words.length));
+      words[index].classList.add("active");
+      words[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+  </script>
+</body>
+</html>

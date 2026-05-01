@@ -1,0 +1,233 @@
+"use client";
+
+// Phase 5 Plan 02 — per-node audio range marking UI.
+//
+// Shared between the popup Audio tab and the sidebar Audio section. Two
+// affordances:
+//
+// 1. While `activeRecording !== null`, expose a "Mark Audio Range" toggle.
+//    First click captures the current `(now - started_at)` ms as the open
+//    range's start_ms (held in local state). Second click captures end_ms
+//    and writes the range via `attachNodeAudioRangeAction`. While the
+//    range is open the button reads "End Audio Range" with a small red
+//    recording dot.
+//
+// 2. When `latestCompletedRecording` exists OR `activeRecording` exists with
+//    closed ranges, render the existing `audio_ranges` rows for this pin as
+//    chips: "0:42 → 1:15 ✕". Tapping the chip calls `onSeekToMs`. The ✕
+//    soft-deletes via `deleteAudioRangeAction`.
+//
+// 3. When neither active nor completed recording exists, show a small
+//    disabled hint: "Start a walkthrough to attach audio to this pin."
+//
+// All meaningful state changes emit `[audio-range:*]` console seams per
+// `feedback_debug_when_asking_test.md` so the next Ctrl+Shift+L dump can
+// root-cause if the flow is still broken.
+
+import { useState, useTransition } from "react";
+import {
+  attachNodeAudioRangeAction,
+  deleteAudioRangeAction,
+} from "@/app/actions";
+import type {
+  AudioRangeRecord,
+  AudioRecordingRecord,
+} from "@/lib/walkthroughs";
+
+function formatMmSs(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return "0:00";
+  const totalSeconds = Math.floor(ms / 1000);
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+export type AudioRangeControlsProps = {
+  nodeId: string;
+  activeRecording: AudioRecordingRecord | null;
+  latestCompletedRecording: AudioRecordingRecord | null;
+  /** All audio_ranges rows for this walkthrough (pre-filtered to playback target). */
+  audioRanges: ReadonlyArray<AudioRangeRecord>;
+  /** Optional seek hook — chip click forwards the start_ms here. */
+  onSeekToMs?: (ms: number) => void;
+};
+
+export function AudioRangeControls({
+  nodeId,
+  activeRecording,
+  latestCompletedRecording,
+  audioRanges,
+  onSeekToMs,
+}: AudioRangeControlsProps) {
+  // Local "open range" — held in component state because a range that's open
+  // but not yet ended has NO row in audio_ranges yet (we only insert on
+  // close). This is a single value (per pin instance) — a node can hold at
+  // most one open range at a time.
+  const [openRangeStartMs, setOpenRangeStartMs] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const recordingForRanges =
+    latestCompletedRecording ?? activeRecording ?? null;
+  const pinRanges = audioRanges.filter((r) => r.node_id === nodeId);
+
+  const startedAt = activeRecording?.started_at;
+  const recordingId = activeRecording?.id;
+
+  function nowOffsetMs(): number {
+    if (!startedAt) return 0;
+    const t = Date.parse(startedAt);
+    if (!Number.isFinite(t)) return 0;
+    return Math.max(0, Date.now() - t);
+  }
+
+  function handleMarkOrEnd() {
+    setError(null);
+    if (!recordingId) return;
+
+    if (openRangeStartMs === null) {
+      const startMs = nowOffsetMs();
+      setOpenRangeStartMs(startMs);
+      console.log("[audio-range:open]", { nodeId, recordingId, startMs });
+      return;
+    }
+
+    const endMs = nowOffsetMs();
+    const startMs = openRangeStartMs;
+    console.log("[audio-range:close]", { nodeId, recordingId, startMs, endMs });
+    setOpenRangeStartMs(null);
+    startTransition(async () => {
+      const result = await attachNodeAudioRangeAction({
+        recordingId,
+        nodeId,
+        startMs,
+        endMs,
+      });
+      if (result.ok) {
+          console.log("[audio-range:saved]", {
+          nodeId,
+          recordingId,
+          rangeId: result.rangeId,
+          startMs,
+          endMs,
+        });
+      } else {
+        setError(result.reason);
+          console.warn("[audio-range:save-failed]", {
+          nodeId,
+          recordingId,
+          reason: result.reason,
+        });
+      }
+    });
+  }
+
+  function handleDeleteRange(rangeId: string) {
+    startTransition(async () => {
+      const result = await deleteAudioRangeAction({ rangeId });
+      if (result.ok) {
+          console.log("[audio-range:deleted]", { nodeId, rangeId });
+      } else {
+        setError(result.reason);
+          console.warn("[audio-range:save-failed]", {
+          nodeId,
+          rangeId,
+          reason: result.reason,
+        });
+      }
+    });
+  }
+
+  function handleChipClick(range: AudioRangeRecord) {
+    console.log("[audio-range:chip-clicked]", {
+      nodeId,
+      rangeId: range.id,
+      startMs: range.start_ms,
+    });
+    onSeekToMs?.(range.start_ms);
+  }
+
+  // ── Empty state — no recording at all ───────────────────────────────────
+  if (!activeRecording && !latestCompletedRecording) {
+    return (
+      <div
+        data-testid="audio-range-controls-empty"
+        className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+      >
+        Start a walkthrough to attach audio to this pin.
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-testid="audio-range-controls"
+      className="flex flex-col gap-1 px-1 py-1"
+    >
+      {recordingId ? (
+        <button
+          type="button"
+          onClick={handleMarkOrEnd}
+          data-testid="audio-range-toggle"
+          className={`inline-flex items-center justify-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+            openRangeStartMs !== null
+              ? "bg-red-500/15 text-red-400 hover:bg-red-500/25"
+              : "text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          }`}
+        >
+          {openRangeStartMs !== null ? (
+            <>
+              <span
+                aria-hidden
+                className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-red-500"
+              />
+              End Audio Range
+            </>
+          ) : (
+            "Mark Audio Range"
+          )}
+        </button>
+      ) : null}
+
+      {pinRanges.length > 0 && recordingForRanges ? (
+        <div className="flex flex-wrap items-center gap-1" data-testid="audio-range-chips">
+          {pinRanges.map((r) => (
+            <span
+              key={r.id}
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] px-2 py-0.5 text-[10px] tabular-nums text-[var(--text-primary)]"
+              data-testid="audio-range-chip"
+            >
+              <button
+                type="button"
+                onClick={() => handleChipClick(r)}
+                className="inline-flex items-center gap-1 hover:text-[var(--accent)]"
+                data-testid="audio-range-chip-seek"
+              >
+                {formatMmSs(r.start_ms)} →{" "}
+                {r.end_ms === null ? "…" : formatMmSs(r.end_ms)}
+              </button>
+              <button
+                type="button"
+                aria-label="Delete range"
+                onClick={() => handleDeleteRange(r.id)}
+                data-testid="audio-range-chip-delete"
+                className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      {error ? (
+        <span
+          role="alert"
+          className="text-[10px] text-[var(--accent-danger,#f87171)]"
+        >
+          {error}
+        </span>
+      ) : null}
+    </div>
+  );
+}

@@ -37,6 +37,8 @@ export type WalkthroughDetails = WalkthroughSummary & {
   mediaAssets: MediaRecord[];
   notes: NoteRecord[];
   audioRecordings: AudioRecordingRecord[];
+  transcripts: TranscriptRecord[];
+  actionItems: ActionItemRecord[];
   // Phase 3 additions — per-node and per-walkthrough derived views.
   nodeMedia: Record<string, MediaRecord[]>;      // nodeId → photo+video assets (oldest first)
   nodeAudio: Record<string, MediaRecord[]>;      // nodeId → audio assets (oldest first)
@@ -47,6 +49,34 @@ export type WalkthroughDetails = WalkthroughSummary & {
   // top bar renders "Start Walkthrough". Otherwise it renders "Stop
   // Walkthrough" with the recording id pre-bound.
   activeRecording: AudioRecordingRecord | null;
+  latestCompletedRecording: AudioRecordingRecord | null;
+  hasCleanedTranscript: boolean;
+  // Phase 5 Plan 02 (AUD-04 + playback) — `audio_ranges` rows for the latest
+  // completed recording (or active recording if no completed one). Drives the
+  // PlaybackTimeline highlight integration and the per-node range chips in
+  // popup/sidebar Audio tabs. Empty list when no recording exists.
+  audioRanges: AudioRangeRecord[];
+  // VIEW-08 — floor-plan canvas annotations (pen + highlighter strokes),
+  // grouped by `${floorId}:${pageIndex}` so StrokeLayer can splat them per-page.
+  annotationsByPage: Record<string, AnnotationRecord[]>;
+};
+
+// VIEW-08 — pen / highlighter stroke captured on the floor-plan canvas.
+// `stroke` is JSONB: { points: [{xPct, yPct}, ...], color, opacity, widthPx }.
+export type AnnotationStrokeShape = {
+  points: Array<{ xPct: number; yPct: number }>;
+  color: string;
+  opacity: number;
+  widthPx: number;
+};
+export type AnnotationRecord = {
+  id: string;
+  walkthrough_id: string;
+  floor_id: string | null;
+  pageIndex: number;
+  kind: "pen" | "highlighter";
+  stroke: AnnotationStrokeShape;
+  updated_at: string;
 };
 
 export type FloorRecord = {
@@ -84,6 +114,8 @@ export type NodeRecord = {
   xPct: number;        // Plan 01 column (x_pct)
   yPct: number;        // Plan 01 column (y_pct)
   updated_at: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
   // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
 };
 
@@ -111,6 +143,8 @@ export type MediaRecord = {
   node_id: string | null;
   captured_at_ms: number;
   storage_path: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
   signedUrl?: string | null;
 };
 
@@ -122,6 +156,8 @@ export type NoteRecord = {
   input_kind: string;
   text: string | null;
   updated_at: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
 };
 
 // Phase 5 Plan 01 (AUD-01/02) — `storage_path` is nullable: a lifecycle row
@@ -132,6 +168,38 @@ export type AudioRecordingRecord = {
   storage_path: string | null;
   started_at: string;
   ended_at: string | null;
+  paused_at: string | null;
+  paused_duration_ms: number;
+};
+
+// Phase 5 Plan 02 — per-node range stamp inside a master recording (AUD-04).
+// `end_ms` is nullable for the "open range" state (range started but not
+// ended yet). `node_id` is nullable in the schema but for playback purposes
+// we only fetch / use rows with a non-null node_id (a range linked to a pin).
+export type AudioRangeRecord = {
+  id: string;
+  recording_id: string;
+  node_id: string;
+  start_ms: number;
+  end_ms: number | null;
+  duration_ms: number | null;
+};
+
+export type TranscriptRecord = {
+  id: string;
+  recording_id: string | null;
+  kind: "raw" | "cleaned";
+  storage_path: string;
+  text?: string | null;
+  created_at: string;
+};
+
+export type ActionItemRecord = {
+  id: string;
+  transcript_id: string | null;
+  title: string;
+  status: "open" | "done";
+  created_at: string;
 };
 
 export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
@@ -233,6 +301,8 @@ export async function getWalkthroughDetails(
     { data: mediaAssets, error: mediaErr },
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
+    { data: transcripts, error: transcriptsErr },
+    { data: actionItems, error: actionItemsErr },
   ] = await Promise.all([
     supabase
       .from("floors")
@@ -253,7 +323,7 @@ export async function getWalkthroughDetails(
       .from("nodes")
       // Plan 03-03: added page_index, x_pct, y_pct (Plan 01 columns). Legacy x/y kept for
       // transition — TODO Plan 04: switch all rendering to xPct/yPct and drop x/y from select.
-      .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,x,y,updated_at")
+      .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,x,y,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
@@ -269,7 +339,7 @@ export async function getWalkthroughDetails(
       .order("created_at", { ascending: true }),
     supabase
       .from("media_assets")
-      .select("id,kind,node_id,captured_at_ms,storage_path")
+      .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("captured_at_ms", { ascending: true }),
@@ -278,17 +348,29 @@ export async function getWalkthroughDetails(
       // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
       // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
       // Belt-and-suspenders: re-filter by owner_id (walkthrough.owner_id already confirmed above).
-      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at")
+      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .eq("owner_id", walkthrough.owner_id)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
     supabase
       .from("audio_recordings")
-      .select("id,duration_ms,storage_path,started_at,ended_at")
+      .select("id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("started_at", { ascending: false }),
+    supabase
+      .from("transcripts")
+      .select("id,recording_id,kind,storage_path,created_at")
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("action_items")
+      .select("id,transcript_id,title,status,created_at")
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false }),
   ]);
 
   // Plan 02-09 FIX 1 — pipe each error through pgrErrorFields so the captured
@@ -343,6 +425,18 @@ export async function getWalkthroughDetails(
       ...pgrErrorFields(audioErr),
     });
   }
+  if (transcriptsErr) {
+    console.error("[getWalkthroughDetails:transcripts]", {
+      walkthroughId,
+      ...pgrErrorFields(transcriptsErr),
+    });
+  }
+  if (actionItemsErr) {
+    console.error("[getWalkthroughDetails:actionItems]", {
+      walkthroughId,
+      ...pgrErrorFields(actionItemsErr),
+    });
+  }
 
   const floorsWithUrls = await Promise.all(
     ((floors as FloorRecord[] | null) ?? []).map(async (floor) => ({
@@ -356,8 +450,15 @@ export async function getWalkthroughDetails(
     })),
   );
 
+  const recordingStartedAtById = new Map(
+    ((audioRecordings as AudioRecordingRecord[] | null) ?? []).map((recording) => [
+      recording.id,
+      recording.started_at,
+    ]),
+  );
+
   // Plan 03-03: map raw node rows to NodeRecord (canonical xPct/yPct/pageIndex).
-  type RawNode = { id: string; floor_id: string; node_type_id: string | null; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string };
+  type RawNode = { id: string; floor_id: string; node_type_id: string | null; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string; created_during_recording_id: string | null };
   const mappedNodes: NodeRecord[] = ((nodes as RawNode[] | null) ?? []).map((row) => ({
     id: row.id,
     floor_id: row.floor_id,
@@ -367,6 +468,10 @@ export async function getWalkthroughDetails(
     xPct: Number(row.x_pct ?? 0),
     yPct: Number(row.y_pct ?? 0),
     updated_at: row.updated_at,
+    created_during_recording_id: row.created_during_recording_id,
+    createdDuringRecordingStartedAt: row.created_during_recording_id
+      ? recordingStartedAtById.get(row.created_during_recording_id) ?? null
+      : null,
   }));
 
   const nodeTypeRows = ((nodeTypes as NodeTypeRecord[] | null) ?? []).filter(
@@ -379,7 +484,7 @@ export async function getWalkthroughDetails(
   }));
 
   // Plan 03-03: resolve signed read URLs for all per-node media + audio assets.
-  type RawMedia = { id: string; kind: string; node_id: string | null; captured_at_ms: number; storage_path: string };
+  type RawMedia = { id: string; kind: string; node_id: string | null; captured_at_ms: number; storage_path: string; created_during_recording_id: string | null };
   const allMedia: MediaRecord[] = await Promise.all(
     ((mediaAssets as RawMedia[] | null) ?? []).map(async (m) => ({
       id: m.id,
@@ -387,6 +492,10 @@ export async function getWalkthroughDetails(
       node_id: m.node_id,
       captured_at_ms: m.captured_at_ms,
       storage_path: m.storage_path,
+      created_during_recording_id: m.created_during_recording_id,
+      createdDuringRecordingStartedAt: m.created_during_recording_id
+        ? recordingStartedAtById.get(m.created_during_recording_id) ?? null
+        : null,
       signedUrl: await signedMediaUrl(m.storage_path),
     })),
   );
@@ -404,7 +513,7 @@ export async function getWalkthroughDetails(
   }
 
   // Plan 03-03: partition notes into per-pin map and walkthrough-level single row.
-  type RawNote = { id: string; node_id: string | null; floor_id: string | null; walkthrough_id: string; input_kind: string; text: string | null; updated_at: string };
+  type RawNote = { id: string; node_id: string | null; floor_id: string | null; walkthrough_id: string; input_kind: string; text: string | null; updated_at: string; created_during_recording_id: string | null };
   const allNotes: NoteRecord[] = ((notes as RawNote[] | null) ?? []).map((n) => ({
     id: n.id,
     node_id: n.node_id,
@@ -413,6 +522,10 @@ export async function getWalkthroughDetails(
     input_kind: n.input_kind,
     text: n.text,
     updated_at: n.updated_at,
+    created_during_recording_id: n.created_during_recording_id,
+    createdDuringRecordingStartedAt: n.created_during_recording_id
+      ? recordingStartedAtById.get(n.created_during_recording_id) ?? null
+      : null,
   }));
 
   const nodeNotes: Record<string, NoteRecord> = {};
@@ -457,6 +570,8 @@ export async function getWalkthroughDetails(
         mediaErr: pgrErrorFields(mediaErr),
         notesErr: pgrErrorFields(notesErr),
         audioErr: pgrErrorFields(audioErr),
+        transcriptsErr: pgrErrorFields(transcriptsErr),
+        actionItemsErr: pgrErrorFields(actionItemsErr),
       },
     });
   }
@@ -466,9 +581,129 @@ export async function getWalkthroughDetails(
   // `audio_recordings_one_master_per_walkthrough_idx` makes this list at most
   // one row per walkthrough, but we still pick `[0]` defensively in case
   // older fixture data violates the unique partial index.
-  const recordingsList = (audioRecordings as AudioRecordingRecord[] | null) ?? [];
+  const recordingsList = ((audioRecordings as AudioRecordingRecord[] | null) ?? []).map(
+    (recording) => ({
+      ...recording,
+      paused_at: recording.paused_at ?? null,
+      paused_duration_ms:
+        recording.paused_duration_ms === null ||
+        recording.paused_duration_ms === undefined
+          ? 0
+          : Number(recording.paused_duration_ms),
+    }),
+  );
   const activeRecording =
     recordingsList.find((r) => r.ended_at === null) ?? null;
+  const latestCompletedRecording =
+    recordingsList.find((r) => r.ended_at !== null) ?? null;
+
+  // Phase 5 Plan 02 (AUD-04 + playback) — fetch all `audio_ranges` rows tied
+  // to the playback target recording (latest completed; falls back to the
+  // active recording so per-node range marking can land while still rolling).
+  // We only care about node-linked ranges for now — media-asset ranges are
+  // out of scope for the playback timeline.
+  const playbackRecordingId =
+    latestCompletedRecording?.id ?? activeRecording?.id ?? null;
+  let audioRanges: AudioRangeRecord[] = [];
+  if (playbackRecordingId) {
+    const { data: rangeRows, error: rangeErr } = await supabase
+      .from("audio_ranges")
+      .select("id,recording_id,node_id,start_ms,end_ms,duration_ms")
+      .eq("recording_id", playbackRecordingId)
+      .eq("owner_id", walkthrough.owner_id)
+      .is("deleted_at", null)
+      .not("node_id", "is", null)
+      .order("start_ms", { ascending: true });
+    if (rangeErr) {
+      console.error("[getWalkthroughDetails:audioRanges]", {
+        walkthroughId,
+        ...pgrErrorFields(rangeErr),
+      });
+    }
+    type RawRange = {
+      id: string;
+      recording_id: string;
+      node_id: string | null;
+      start_ms: number | string;
+      end_ms: number | string | null;
+      duration_ms: number | string | null;
+    };
+    audioRanges = ((rangeRows as RawRange[] | null) ?? [])
+      .filter((r): r is RawRange & { node_id: string } => r.node_id !== null)
+      .map((r) => ({
+        id: r.id,
+        recording_id: r.recording_id,
+        node_id: r.node_id,
+        start_ms: Number(r.start_ms),
+        end_ms: r.end_ms === null ? null : Number(r.end_ms),
+        duration_ms: r.duration_ms === null ? null : Number(r.duration_ms),
+      }));
+  }
+  const transcriptRows = (transcripts as TranscriptRecord[] | null) ?? [];
+  const transcriptList = await Promise.all(
+    transcriptRows.map(async (transcript) => {
+      const { data: blob, error: transcriptDownloadErr } = await supabase.storage
+        .from("walkthrough-assets")
+        .download(transcript.storage_path);
+      if (transcriptDownloadErr || !blob) {
+        return { ...transcript, text: null };
+      }
+      return { ...transcript, text: await blob.text() };
+    }),
+  );
+  const actionItemList = (actionItems as ActionItemRecord[] | null) ?? [];
+  const hasCleanedTranscript = transcriptList.some(
+    (t) =>
+      t.kind === "cleaned" &&
+      (!latestCompletedRecording ||
+        t.recording_id === latestCompletedRecording.id),
+  );
+
+  // VIEW-08 — fetch floor-plan canvas annotations (pen + highlighter strokes).
+  // Server-side filter by walkthrough_id; RLS enforces owner scope. Group into
+  // Record<`${floorId}:${pageIndex}`, AnnotationRecord[]> so StrokeLayer can
+  // splat per-page without scanning the whole list per render.
+  const annotationsByPage: Record<string, AnnotationRecord[]> = {};
+  const { data: annotationRows, error: annotationsErr } = await supabase
+    .from("annotations")
+    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at")
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+  if (annotationsErr) {
+    console.error("[getWalkthroughDetails:annotations]", {
+      walkthroughId,
+      ...pgrErrorFields(annotationsErr),
+    });
+  }
+  type RawAnnotation = {
+    id: string;
+    walkthrough_id: string;
+    floor_id: string | null;
+    page_index: number;
+    kind: string;
+    stroke: unknown;
+    updated_at: string;
+  };
+  for (const row of (annotationRows as RawAnnotation[] | null) ?? []) {
+    if (row.kind !== "pen" && row.kind !== "highlighter") continue;
+    const stroke = row.stroke as AnnotationRecord["stroke"] | null;
+    if (!stroke || !Array.isArray(stroke.points)) continue;
+    const record: AnnotationRecord = {
+      id: row.id,
+      walkthrough_id: row.walkthrough_id,
+      floor_id: row.floor_id,
+      pageIndex: row.page_index,
+      kind: row.kind,
+      stroke,
+      updated_at: row.updated_at,
+    };
+    // Annotations created before a floor binding (legacy / shared scope) keep
+    // floor_id=null; key those off "all:pageIndex" so they don't collide with
+    // floor-specific keys. StrokeLayer ignores those for now.
+    const key = `${row.floor_id ?? "all"}:${row.page_index}`;
+    (annotationsByPage[key] ??= []).push(record);
+  }
 
   return {
     ...walkthrough,
@@ -480,6 +715,8 @@ export async function getWalkthroughDetails(
     mediaAssets: allMedia,
     notes: allNotes,
     audioRecordings: recordingsList,
+    transcripts: transcriptList,
+    actionItems: actionItemList,
     // Phase 3 derived views
     nodeMedia,
     nodeAudio,
@@ -487,6 +724,11 @@ export async function getWalkthroughDetails(
     walkthroughNotes,
     // Phase 5 Plan 01 — initial state for the Start/Stop Walkthrough toggle.
     activeRecording,
+    latestCompletedRecording,
+    hasCleanedTranscript,
+    audioRanges,
+    // VIEW-08 — floor-plan canvas annotations grouped per page.
+    annotationsByPage,
   };
 }
 

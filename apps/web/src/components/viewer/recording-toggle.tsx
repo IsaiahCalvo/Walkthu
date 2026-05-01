@@ -1,94 +1,243 @@
 "use client";
 
-// Phase 5 Plan 01 (AUD-01 / AUD-02 + user-asked Start Walkthrough button).
-// Drives the audio_recordings lifecycle row from the viewer top bar. NO audio
-// data is captured here — Phase 5 mobile (AUD-03) owns the actual recording
-// of bytes. This button only flips the lifecycle row's started_at / ended_at
-// state and surfaces the recording-status indicator (red pulsing dot).
-
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  startWalkthroughRecordingAction,
   endWalkthroughRecordingAction,
+  pauseWalkthroughRecordingAction,
+  resumeWalkthroughRecordingAction,
+  startWalkthroughRecordingAction,
 } from "@/app/actions";
 
 type Props = {
   walkthroughId: string;
-  initialActiveRecordingId: string | null;
+  activeRecordingId: string | null;
+  activeRecordingPausedAt: string | null;
+  onActiveRecordingChange: (recordingId: string | null) => void;
+  onActiveRecordingPausedChange: (paused: boolean) => void;
 };
 
 export function RecordingToggle({
   walkthroughId,
-  initialActiveRecordingId,
+  activeRecordingId,
+  activeRecordingPausedAt,
+  onActiveRecordingChange,
+  onActiveRecordingPausedChange,
 }: Props) {
-  // Local optimistic state so the user sees the toggle flip immediately even
-  // before `router.refresh()` re-streams the page. Initial value comes from
-  // the server-rendered `WalkthroughDetails.activeRecording` so the shape is
-  // correct on load (per the user-asked spec).
-  const [activeRecordingId, setActiveRecordingId] = useState<string | null>(
-    initialActiveRecordingId,
-  );
   const [error, setError] = useState<string | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const [micReady, setMicReady] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   const isRecording = activeRecordingId !== null;
+  const isPaused = isRecording && activeRecordingPausedAt !== null;
+  const shouldMonitorMic = isRecording && !isPaused;
 
-  const handleClick = () => {
+  useEffect(() => {
+    let cancelled = false;
+
+    function stopMonitor() {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      void audioContextRef.current?.close().catch(() => {});
+      audioContextRef.current = null;
+      setMicLevel(0);
+      setMicReady(false);
+    }
+
+    if (!shouldMonitorMic) {
+      stopMonitor();
+      return stopMonitor;
+    }
+
+    async function startMonitor() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        const context = new AudioContext();
+        audioContextRef.current = context;
+        const source = context.createMediaStreamSource(stream);
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.82;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        setMicReady(true);
+
+        function tick() {
+          analyser.getByteTimeDomainData(data);
+          let sum = 0;
+          for (const sample of data) {
+            const centered = (sample - 128) / 128;
+            sum += centered * centered;
+          }
+          const rms = Math.sqrt(sum / data.length);
+          setMicLevel(Math.min(1, rms * 5));
+          rafRef.current = requestAnimationFrame(tick);
+        }
+
+        tick();
+      } catch {
+        setMicReady(false);
+        setMicLevel(0);
+      }
+    }
+
+    void startMonitor();
+    return () => {
+      cancelled = true;
+      stopMonitor();
+    };
+  }, [shouldMonitorMic]);
+
+  function refreshAfterMutation() {
+    router.refresh();
+  }
+
+  function handleStart() {
     setError(null);
     startTransition(async () => {
-      if (isRecording && activeRecordingId) {
-        const result = await endWalkthroughRecordingAction({
-          recordingId: activeRecordingId,
-        });
-        if (!result.ok) {
-          setError(result.reason);
-          return;
-        }
-        setActiveRecordingId(null);
-      } else {
-        const result = await startWalkthroughRecordingAction({
-          walkthroughId,
-        });
-        if (!result.ok) {
-          setError(result.reason);
-          return;
-        }
-        setActiveRecordingId(result.recordingId);
+      const result = await startWalkthroughRecordingAction({ walkthroughId });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
       }
-      // Pull fresh server state so other components reading
-      // `WalkthroughDetails.activeRecording` (and the audioRecordings list)
-      // see the new lifecycle row. router.refresh() re-streams the RSC tree
-      // without remounting client components — pin layer / canvas state are
-      // preserved.
-      router.refresh();
+      onActiveRecordingChange(result.recordingId);
+      onActiveRecordingPausedChange(false);
+      refreshAfterMutation();
     });
-  };
+  }
+
+  function handlePause() {
+    if (!activeRecordingId) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await pauseWalkthroughRecordingAction({
+        recordingId: activeRecordingId,
+      });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      onActiveRecordingPausedChange(true);
+      refreshAfterMutation();
+    });
+  }
+
+  function handleResume() {
+    if (!activeRecordingId) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await resumeWalkthroughRecordingAction({
+        recordingId: activeRecordingId,
+      });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      onActiveRecordingPausedChange(false);
+      refreshAfterMutation();
+    });
+  }
+
+  function handleStop() {
+    if (!activeRecordingId) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await endWalkthroughRecordingAction({
+        recordingId: activeRecordingId,
+      });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      onActiveRecordingChange(null);
+      onActiveRecordingPausedChange(false);
+      refreshAfterMutation();
+    });
+  }
 
   return (
     <div className="flex items-center gap-2" data-testid="recording-toggle">
       {isRecording ? (
         <span
-          aria-label="Recording"
-          title="Recording"
+          aria-label={isPaused ? "Walkthrough paused" : "Recording"}
+          title={isPaused ? "Paused" : "Recording"}
           data-testid="recording-indicator"
-          className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-red-500"
+          className={`inline-block h-2.5 w-2.5 rounded-full ${
+            isPaused ? "bg-amber-400" : "animate-pulse bg-red-500"
+          }`}
         />
       ) : null}
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={isPending}
-        aria-pressed={isRecording}
-        className={`rounded-md border px-3 py-1.5 text-[13px] font-medium transition-colors ${
-          isRecording
-            ? "border-red-500 bg-red-500 text-white hover:bg-red-600"
-            : "border-[var(--accent)] bg-[var(--accent)] text-white hover:opacity-90"
-        } disabled:opacity-60`}
-      >
-        {isRecording ? "Stop Walkthrough" : "Start Walkthrough"}
-      </button>
+
+      {isRecording ? (
+        <div
+          aria-label={micReady ? "Microphone level" : "Microphone waiting"}
+          title={isPaused ? "Paused" : micReady ? "Microphone active" : "Allow microphone access"}
+          className={`flex h-8 w-[92px] items-center justify-center gap-[3px] rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 transition-opacity ${
+            isPaused ? "opacity-45" : "opacity-100"
+          }`}
+        >
+          {Array.from({ length: 9 }, (_, index) => {
+            const centerWeight = 1 - Math.abs(index - 4) / 5;
+            const animatedLevel = isPaused ? 0.08 : Math.max(0.08, micLevel * (0.45 + centerWeight));
+            return (
+              <span
+                key={index}
+                aria-hidden="true"
+                className="w-[3px] rounded-full bg-[var(--accent)] transition-[height,opacity] duration-100 ease-out"
+                style={{
+                  height: `${6 + animatedLevel * 20}px`,
+                  opacity: micReady ? 0.45 + animatedLevel * 0.55 : 0.22,
+                }}
+              />
+            );
+          })}
+        </div>
+      ) : null}
+
+      {!isRecording ? (
+        <button
+          type="button"
+          onClick={handleStart}
+          disabled={isPending}
+          className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
+        >
+          Start Walkthrough
+        </button>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={isPaused ? handleResume : handlePause}
+            disabled={isPending}
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] disabled:opacity-60"
+          >
+            {isPaused ? "Resume" : "Pause"}
+          </button>
+          <button
+            type="button"
+            onClick={handleStop}
+            disabled={isPending}
+            className="rounded-md border border-red-500 bg-red-500 px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-60"
+          >
+            Stop Walkthrough
+          </button>
+        </>
+      )}
+
       {error ? (
         <span
           role="alert"

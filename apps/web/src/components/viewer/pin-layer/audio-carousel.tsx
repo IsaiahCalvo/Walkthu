@@ -3,36 +3,31 @@ import { useRef, useState, useEffect, useTransition, useMemo } from "react";
 import { formatDuration } from "./audio-recorder";
 import { deleteAudioAction } from "@/app/actions";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
 
 export type AudioCarouselProps = {
   items: MediaRecord[];
   thumbSize?: "compact" | "full";
-  uploading?: boolean;
+  onDeleted?: (id: string) => void;
   recording?: {
     elapsedMs: number;
     level: number;
-    samples: Uint8Array;
+    samples: Uint8Array<ArrayBuffer>;
   };
-  onDeleted?: (id: string) => void;
+  uploading?: boolean;
 };
 
-const WAVE_BARS = 24;
+const WAVE_BARS = 44;
 const PLAYBACK_RATES = [1, 1.5, 2, 0.5] as const;
 type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
-/**
- * Stable pseudo-random envelope keyed by audio id, used as the per-bar
- * amplitude when the real waveform isn't decoded yet (Phase 5 can swap in
- * `AudioContext.decodeAudioData` peak-detection without touching this UI).
- * Deterministic so the bars don't reshuffle across re-renders.
- */
 function deterministicEnvelope(id: string, n: number): number[] {
   let seed = 0;
   for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
-    const r = (seed & 0xffff) / 0xffff; // 0..1
+    const r = (seed & 0xffff) / 0xffff;
     const env = 0.4 + 0.6 * Math.abs(Math.sin((i / n) * Math.PI * 2.5));
     out.push(Math.max(0.15, env * (0.4 + r * 0.6)));
   }
@@ -57,25 +52,22 @@ export function AudioCarousel({
 }: AudioCarouselProps) {
   const [index, setIndex] = useState(0);
   const [, startDelete] = useTransition();
+  const pendingSlide = recording || uploading;
+  const totalCount = items.length + (pendingSlide ? 1 : 0);
 
-  if (items.length === 0) {
-    if (!uploading && !recording) return null;
-    return (
-      <div
-        data-testid="audio-carousel"
-        className="px-1 text-[11px] text-[var(--text-secondary)]"
-      >
-        {recording
-          ? `Recording ${formatDuration(recording.elapsedMs)}`
-          : "Uploading audio..."}
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (pendingSlide) setIndex(Math.max(0, totalCount - 1));
+  }, [pendingSlide, totalCount]);
 
-  const safeIndex = Math.min(index, items.length - 1);
+  if (totalCount === 0) return null;
+
+  const safeIndex = Math.min(index, totalCount - 1);
+  const recordingIndex = items.length;
+  const isPendingSlide = pendingSlide && safeIndex === recordingIndex;
   const item = items[safeIndex];
 
   function handleDelete() {
+    if (!item) return;
     startDelete(async () => {
       const result = await deleteAudioAction({ audioId: item.id });
       if (result.ok) {
@@ -89,33 +81,134 @@ export function AudioCarousel({
 
   return (
     <div data-testid="audio-carousel" className="px-1">
-      <AudioPlayer item={item} onDelete={handleDelete} />
+      {isPendingSlide ? (
+        recording ? (
+          <RecordingPlayer
+            elapsedMs={recording.elapsedMs}
+            level={recording.level}
+            samples={recording.samples}
+          />
+        ) : (
+          <UploadingPlayer />
+        )
+      ) : (
+        <AudioPlayer item={item} onDelete={handleDelete} />
+      )}
 
-      {/* Row 3 — prev | counter | next. Always rendered (even when items.length === 1
-          counter still tells the user "1 / 1") so the layout doesn't shift between
-          single-audio and multi-audio nodes. */}
       <div className="mt-2 flex items-center justify-between">
         <button
           type="button"
           aria-label="Previous audio"
           disabled={safeIndex === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="inline-flex h-6 w-6 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
         >
-          ‹
+          &lsaquo;
         </button>
         <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
-          {safeIndex + 1} / {items.length}
+          {safeIndex + 1} / {totalCount}
         </span>
         <button
           type="button"
           aria-label="Next audio"
-          disabled={safeIndex === items.length - 1}
-          onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
-          className="inline-flex h-6 w-6 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          disabled={safeIndex === totalCount - 1}
+          onClick={() => setIndex((i) => Math.min(totalCount - 1, i + 1))}
+          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
         >
-          ›
+          &rsaquo;
         </button>
+      </div>
+    </div>
+  );
+}
+
+function UploadingPlayer() {
+  const barAmps = useMemo(() => deterministicEnvelope("uploading-recording", WAVE_BARS), []);
+  return (
+    <div className="relative -my-1 flex flex-col gap-1 px-1 py-0" data-testid="audio-uploading-slide">
+      <div className="flex h-5 items-center justify-end">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent,#4d8dff)]" aria-hidden />
+      </div>
+      <div className="flex items-center gap-1">
+        <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
+          --:--
+        </span>
+        <div className="flex h-7 flex-1 items-center gap-[2px]" data-testid="audio-uploading-waveform">
+          {barAmps.map((amp, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="flex-1 animate-pulse rounded-sm bg-[var(--accent,#4d8dff)]"
+              style={{
+                height: `${Math.max(4, amp * 28)}px`,
+                opacity: 0.22 + ((i % 5) / 10),
+              }}
+            />
+          ))}
+        </div>
+        <span className="min-w-[31px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
+          --:--
+        </span>
+      </div>
+      <div className="relative flex h-7 items-center justify-center text-[11px] text-[var(--text-secondary)]">
+        Uploading recording
+      </div>
+    </div>
+  );
+}
+
+function RecordingPlayer({
+  elapsedMs,
+  level,
+  samples,
+}: {
+  elapsedMs: number;
+  level: number;
+  samples: Uint8Array<ArrayBuffer>;
+}) {
+  const barAmps = useMemo(() => {
+    if (samples.length === 0) return Array.from({ length: WAVE_BARS }, () => 0.2);
+    const stride = Math.max(1, Math.floor(samples.length / WAVE_BARS));
+    return Array.from({ length: WAVE_BARS }, (_, i) => {
+      const s = samples[Math.min(samples.length - 1, i * stride)];
+      const centered = Math.abs((s - 128) / 128);
+      return Math.max(0.12, Math.min(1, centered * 4 + level * 0.45));
+    });
+  }, [samples, level]);
+
+  return (
+    <div className="relative -my-1 flex flex-col gap-1 px-1 py-0" data-testid="audio-recording-slide">
+      <div className="flex h-5 items-center justify-end">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />
+      </div>
+      <div className="flex items-center gap-1">
+        <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
+          {formatDuration(elapsedMs)}
+        </span>
+        <div
+          role="meter"
+          aria-label="Recording microphone level"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(level * 100)}
+          className="flex h-7 flex-1 items-center gap-[2px]"
+          data-testid="audio-recording-waveform"
+        >
+          {barAmps.map((amp, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="flex-1 rounded-sm bg-[var(--accent,#4d8dff)]"
+              style={{ height: `${Math.max(4, amp * 28)}px`, opacity: 0.45 + amp * 0.55 }}
+            />
+          ))}
+        </div>
+        <span className="min-w-[31px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
+          REC
+        </span>
+      </div>
+      <div className="relative flex h-7 items-center justify-center text-[11px] text-[var(--text-secondary)]">
+        Recording
       </div>
     </div>
   );
@@ -126,38 +219,27 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
   const rafRef = useRef<number | null>(null);
   const waveRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0); // 0..1
+  const [progress, setProgress] = useState(0);
   const [currentMs, setCurrentMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const [rate, setRate] = useState<PlaybackRate>(1);
+  const [rateOpen, setRateOpen] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const barAmps = useMemo(() => deterministicEnvelope(item.id, WAVE_BARS), [item.id]);
 
-  // 03.5-09k: WebM blobs from MediaRecorder ship without a duration in their
-  // metadata, so HTMLMediaElement.duration returns Infinity until you seek
-  // past the end. The standard fix: jump to a huge currentTime, wait for the
-  // browser to recompute duration, then seek back to 0. This is harmless for
-  // mp3 / mp4 / wav (their duration is already finite) — the branch is taken
-  // only when needed.
   function fixInfinityDuration() {
     const audio = audioRef.current;
     if (!audio || isFinite(audio.duration)) return;
     const onSeek = () => {
       audio.removeEventListener("durationchange", onSeek);
       audio.currentTime = 0;
-      if (typeof window !== "undefined") {
-        console.log("[audio:duration-fixed]", {
-          id: item.id,
-          duration: audio.duration,
-        });
-      }
       setDurationMs(Math.floor((audio.duration || 0) * 1000));
     };
     audio.addEventListener("durationchange", onSeek);
     audio.currentTime = 1e9;
   }
 
-  // Stop playback when the item changes (carousel navigation).
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -167,14 +249,14 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
     setProgress(0);
     setCurrentMs(0);
     setDurationMs(0);
+    setRateOpen(false);
+    setConfirmDeleteOpen(false);
   }, [item.id]);
 
-  // Apply playback rate when it changes.
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
   }, [rate, item.id]);
 
-  // Cancel any pending rAF on unmount.
   useEffect(() => {
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -201,22 +283,12 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
       void audio.play();
       setPlaying(true);
       startProgressLoop();
-      if (typeof window !== "undefined") {
-        console.log("[audio:play]", {
-          id: item.id,
-          rate,
-          duration: audio.duration,
-        });
-      }
     } else {
       audio.pause();
       setPlaying(false);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
-      }
-      if (typeof window !== "undefined") {
-        console.log("[audio:pause]", { id: item.id, currentMs });
       }
     }
   }
@@ -234,17 +306,12 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
     const audio = audioRef.current;
     if (!audio) return;
     if (!isFinite(audio.duration)) {
-      if (typeof window !== "undefined") {
-        console.log("[audio:duration-infinite]", { id: item.id });
-      }
       fixInfinityDuration();
       return;
     }
     setDurationMs(Math.floor(audio.duration * 1000));
   }
 
-  // Click-to-scrub on the waveform: convert clientX → ratio of waveform width
-  // → audio.currentTime. Works for both the bars and any space between them.
   function handleScrubClick(e: React.MouseEvent<HTMLDivElement>) {
     const audio = audioRef.current;
     if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
@@ -253,32 +320,19 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
     audio.currentTime = ratio * audio.duration;
     setProgress(ratio);
     setCurrentMs(Math.floor(audio.currentTime * 1000));
-    if (typeof window !== "undefined") {
-      console.log("[audio:scrub]", { id: item.id, ratio: Number(ratio.toFixed(3)) });
-    }
   }
 
-  function cycleRate() {
-    setRate((prev) => {
-      const i = PLAYBACK_RATES.indexOf(prev);
-      const next = PLAYBACK_RATES[(i + 1) % PLAYBACK_RATES.length];
-      if (typeof window !== "undefined") {
-        console.log("[audio:rate]", { id: item.id, from: prev, to: next });
-      }
-      return next;
-    });
+  function chooseRate(next: PlaybackRate) {
+    setRate(next);
+    setRateOpen(false);
   }
 
-  // Format `MM:SS` — the elapsed time gets the remaining-seconds-rounded-down
-  // treatment (so the counter doesn't tick past the displayed total).
-  const totalLabel = durationMs > 0 ? formatDuration(durationMs) : "—:—";
+  const totalLabel = durationMs > 0 ? formatDuration(durationMs) : "--:--";
   const elapsedLabel = formatDuration(currentMs);
-
-  // Played-bar count — bars whose left edge is within the played fraction.
   const playedThreshold = progress * WAVE_BARS;
 
   return (
-    <div className="group flex flex-col gap-2 px-1 py-1">
+    <div className="relative -my-1 flex flex-col gap-1 px-1 py-0">
       <audio
         ref={audioRef}
         src={item.signedUrl ?? ""}
@@ -289,9 +343,25 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
         aria-hidden
       />
 
-      {/* Row 1 — start time | chunky waveform | end time */}
-      <div className="flex items-center gap-2">
-        <span className="min-w-[34px] text-[11px] tabular-nums text-[var(--text-secondary)]">
+      <div className="flex h-5 items-center justify-end">
+        <WalkthroughSessionBadge
+          startedAt={item.createdDuringRecordingStartedAt}
+          className="mr-auto"
+        />
+        <button
+          type="button"
+          aria-label="Remove audio"
+          title="Remove audio"
+          onClick={() => setConfirmDeleteOpen(true)}
+          className="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+          data-testid="audio-delete"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
           {elapsedLabel}
         </span>
         <div
@@ -303,33 +373,36 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
           tabIndex={0}
-          className="flex flex-1 items-center gap-[3px] h-7 cursor-pointer"
+          className="flex h-7 flex-1 cursor-pointer items-center gap-[2px]"
           data-testid="audio-waveform"
         >
           {barAmps.map((amp, i) => {
-            const lit = i < playedThreshold;
+            const fill = Math.max(0, Math.min(1, playedThreshold - i));
+            const fillPct = Math.round(fill * 100);
             return (
               <span
                 key={i}
                 aria-hidden="true"
-                className="flex-1 rounded-sm transition-colors duration-75"
+                className="flex-1 rounded-sm"
                 style={{
                   height: `${Math.max(4, amp * 28)}px`,
-                  background: lit
-                    ? "var(--accent, #4d8dff)"
-                    : "rgba(255,255,255,0.18)",
+                  background:
+                    fillPct <= 0
+                      ? "rgba(255,255,255,0.18)"
+                      : fillPct >= 100
+                        ? "var(--accent, #4d8dff)"
+                        : `linear-gradient(to right, var(--accent, #4d8dff) ${fillPct}%, rgba(255,255,255,0.18) ${fillPct}%)`,
                 }}
               />
             );
           })}
         </div>
-        <span className="min-w-[34px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
+        <span className="min-w-[31px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
           {totalLabel}
         </span>
       </div>
 
-      {/* Row 2 — minimal play glyph + speed chip + hover delete (right-aligned) */}
-      <div className="flex items-center justify-center gap-4">
+      <div className="relative flex h-7 items-center justify-center">
         <button
           type="button"
           aria-label={playing ? "Pause" : "Play"}
@@ -348,26 +421,76 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
             </svg>
           )}
         </button>
-        <button
-          type="button"
-          aria-label={`Playback speed ${rate}x`}
-          onClick={cycleRate}
-          className="rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3,rgba(255,255,255,0.1))]"
-          data-testid="audio-rate"
-        >
-          {rate}×
-        </button>
-        <button
-          type="button"
-          aria-label="Remove audio"
-          title="Remove"
-          onClick={onDelete}
-          className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded text-[var(--text-secondary)] opacity-0 transition-opacity hover:text-[var(--text-primary)] group-hover:opacity-100"
-          data-testid="audio-delete"
-        >
-          ×
-        </button>
+
+        <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
+          {rateOpen && (
+            <div
+              className="flex items-center gap-1 rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]"
+              data-testid="audio-rate-options"
+            >
+              {PLAYBACK_RATES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-label={`Set playback speed ${option}x`}
+                  onClick={() => chooseRate(option)}
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                    option === rate
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {option}&times;
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            aria-label={`Playback speed ${rate}x`}
+            aria-expanded={rateOpen}
+            onClick={() => setRateOpen((open) => !open)}
+            className="rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3,rgba(255,255,255,0.1))]"
+            data-testid="audio-rate"
+          >
+            {rate}&times;
+          </button>
+        </div>
       </div>
+
+      {confirmDeleteOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete audio confirmation"
+          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card,#1f2430)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+          data-testid="audio-delete-confirm"
+        >
+          <p className="m-0 text-center text-[13px] font-medium text-[var(--text-primary)]">
+            Are you sure you want to delete this audio?
+          </p>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteOpen(false)}
+              className="rounded px-3 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmDeleteOpen(false);
+                onDelete();
+              }}
+              className="rounded bg-[var(--accent-danger,#dc2626)] px-3 py-1 text-[11px] font-medium text-white hover:brightness-110"
+              data-testid="audio-delete-confirm-button"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

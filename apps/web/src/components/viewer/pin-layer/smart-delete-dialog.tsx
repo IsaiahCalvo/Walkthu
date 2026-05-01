@@ -15,18 +15,27 @@ import { deleteNodeAction } from "@/app/actions";
 export type SmartDeleteDialogProps = {
   open: boolean;
   nodeId: string | null;
+  nodeTitle?: string | null;
+  attachedContent?: string[];
   onClose: () => void;          // called on Keep pin / Escape / × / after successful delete
   onDeleted?: (nodeId: string) => void;
 };
 
-const TITLE_COPY = "Delete pin?";
-const BODY_COPY = "Deleting this pin will delete any and all content linked to it.";
+const TITLE_COPY = "Are you sure you want to delete";
 const KEEP_COPY = "Keep pin";
 const DELETE_COPY = "Delete pin";
 
-export function SmartDeleteDialog({ open, nodeId, onClose, onDeleted }: SmartDeleteDialogProps) {
+export function SmartDeleteDialog({
+  open,
+  nodeId,
+  nodeTitle,
+  attachedContent = [],
+  onClose,
+  onDeleted,
+}: SmartDeleteDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, startTransition] = useTransition();
+  const displayName = nodeTitle?.trim() || "Untitled node";
 
   // showModal/close lifecycle (matches share-modal.tsx pattern).
   useEffect(() => {
@@ -45,7 +54,6 @@ export function SmartDeleteDialog({ open, nodeId, onClose, onDeleted }: SmartDel
         window.dispatchEvent(
           new CustomEvent("walkthrough.node.deleted", { detail: { nodeId } })
         );
-        onClose();
       }
       // On failure: leave dialog open; user can retry or cancel.
     });
@@ -75,7 +83,14 @@ export function SmartDeleteDialog({ open, nodeId, onClose, onDeleted }: SmartDel
           ×
         </button>
       </header>
-      <div className={CONFIRM_BODY_CLASS}>{BODY_COPY}</div>
+      <div className={CONFIRM_BODY_CLASS}>
+        <p className="font-semibold">&quot;{displayName}&quot;?</p>
+        {attachedContent.length > 0 ? (
+          <p className="mt-2">
+            This node has {attachedContent.join(", ")} attached to it.
+          </p>
+        ) : null}
+      </div>
       <footer className={CONFIRM_FOOTER_CLASS}>
         <button
           type="button"
