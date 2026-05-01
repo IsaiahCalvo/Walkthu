@@ -344,6 +344,8 @@ async function fetchWalkthroughForShare(
     floors: floorsWithUrls,
     shares: [],
     nodes: mappedNodes,
+    nodeTypes: [],
+    templates: [],
     mediaAssets: allMedia,
     notes: allNotes,
     audioRecordings: recordingsList,
