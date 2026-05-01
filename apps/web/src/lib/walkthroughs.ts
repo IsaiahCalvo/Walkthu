@@ -32,6 +32,8 @@ export type WalkthroughDetails = WalkthroughSummary & {
   floors: FloorRecord[];
   shares: ShareRecord[];
   nodes: NodeRecord[];
+  nodeTypes: NodeTypeRecord[];
+  templates: TemplateRecord[];
   mediaAssets: MediaRecord[];
   notes: NoteRecord[];
   audioRecordings: AudioRecordingRecord[];
@@ -76,12 +78,31 @@ export type ShareRecord = {
 export type NodeRecord = {
   id: string;
   floor_id: string;
+  nodeTypeId?: string | null;
   title: string;
   pageIndex: number;   // Plan 01 column (page_index)
   xPct: number;        // Plan 01 column (x_pct)
   yPct: number;        // Plan 01 column (y_pct)
   updated_at: string;
   // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
+};
+
+export type NodeTypeRecord = {
+  id: string;
+  template_id: string | null;
+  walkthrough_id: string | null;
+  name: string;
+  color: string | null;
+  fill_color: string | null;
+  icon_storage_path: string | null;
+  iconSignedUrl?: string | null;
+};
+
+export type TemplateRecord = {
+  id: string;
+  name: string;
+  description: string | null;
+  nodeTypes: NodeTypeRecord[];
 };
 
 export type MediaRecord = {
@@ -129,6 +150,45 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
   return data ?? [];
 }
 
+export async function getTemplates(): Promise<TemplateRecord[]> {
+  const supabase = await createClient();
+  const [
+    { data: templates, error: templatesErr },
+    { data: nodeTypes, error: nodeTypesErr },
+  ] = await Promise.all([
+    supabase
+      .from("templates")
+      .select("id,name,description")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("node_types")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
+      .is("deleted_at", null)
+      .is("walkthrough_id", null)
+      .order("created_at", { ascending: true }),
+  ]);
+
+  if (templatesErr) console.error("[getTemplates:templates]", pgrErrorFields(templatesErr));
+  if (nodeTypesErr) console.error("[getTemplates:nodeTypes]", pgrErrorFields(nodeTypesErr));
+
+  const nodeTypeRows = (nodeTypes as NodeTypeRecord[] | null) ?? [];
+  await attachNodeTypeIconUrls(nodeTypeRows);
+
+  const typesByTemplate = new Map<string, NodeTypeRecord[]>();
+  for (const nodeType of nodeTypeRows) {
+    if (!nodeType.template_id) continue;
+    const existing = typesByTemplate.get(nodeType.template_id) ?? [];
+    existing.push(nodeType);
+    typesByTemplate.set(nodeType.template_id, existing);
+  }
+
+  return ((templates as Omit<TemplateRecord, "nodeTypes">[] | null) ?? []).map((template) => ({
+    ...template,
+    nodeTypes: typesByTemplate.get(template.id) ?? [],
+  }));
+}
+
 export async function getWalkthroughDetails(
   walkthroughId: string,
 ): Promise<WalkthroughDetails | null> {
@@ -168,6 +228,8 @@ export async function getWalkthroughDetails(
     { data: floors, error: floorsErr },
     { data: shares, error: sharesErr },
     { data: nodes, error: nodesErr },
+    { data: nodeTypes, error: nodeTypesErr },
+    { data: templates, error: templatesErr },
     { data: mediaAssets, error: mediaErr },
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
@@ -191,10 +253,20 @@ export async function getWalkthroughDetails(
       .from("nodes")
       // Plan 03-03: added page_index, x_pct, y_pct (Plan 01 columns). Legacy x/y kept for
       // transition — TODO Plan 04: switch all rendering to xPct/yPct and drop x/y from select.
-      .select("id,floor_id,title,page_index,x_pct,y_pct,x,y,updated_at")
+      .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,x,y,updated_at")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
+    supabase
+      .from("node_types")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("templates")
+      .select("id,name,description")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true }),
     supabase
       .from("media_assets")
       .select("id,kind,node_id,captured_at_ms,storage_path")
@@ -241,6 +313,18 @@ export async function getWalkthroughDetails(
       ...pgrErrorFields(nodesErr),
     });
   }
+  if (nodeTypesErr) {
+    console.error("[getWalkthroughDetails:nodeTypes]", {
+      walkthroughId,
+      ...pgrErrorFields(nodeTypesErr),
+    });
+  }
+  if (templatesErr) {
+    console.error("[getWalkthroughDetails:templates]", {
+      walkthroughId,
+      ...pgrErrorFields(templatesErr),
+    });
+  }
   if (mediaErr) {
     console.error("[getWalkthroughDetails:mediaAssets]", {
       walkthroughId,
@@ -273,15 +357,25 @@ export async function getWalkthroughDetails(
   );
 
   // Plan 03-03: map raw node rows to NodeRecord (canonical xPct/yPct/pageIndex).
-  type RawNode = { id: string; floor_id: string; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string };
+  type RawNode = { id: string; floor_id: string; node_type_id: string | null; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string };
   const mappedNodes: NodeRecord[] = ((nodes as RawNode[] | null) ?? []).map((row) => ({
     id: row.id,
     floor_id: row.floor_id,
+    nodeTypeId: row.node_type_id ?? null,
     title: row.title,
     pageIndex: row.page_index ?? 0,
     xPct: Number(row.x_pct ?? 0),
     yPct: Number(row.y_pct ?? 0),
     updated_at: row.updated_at,
+  }));
+
+  const nodeTypeRows = ((nodeTypes as NodeTypeRecord[] | null) ?? []).filter(
+    (type) => type.walkthrough_id === walkthroughId || type.walkthrough_id === null,
+  );
+  await attachNodeTypeIconUrls(nodeTypeRows);
+  const templateRows = ((templates as Omit<TemplateRecord, "nodeTypes">[] | null) ?? []).map((template) => ({
+    ...template,
+    nodeTypes: nodeTypeRows.filter((type) => type.template_id === template.id),
   }));
 
   // Plan 03-03: resolve signed read URLs for all per-node media + audio assets.
@@ -358,6 +452,8 @@ export async function getWalkthroughDetails(
         floorsErr: pgrErrorFields(floorsErr),
         sharesErr: pgrErrorFields(sharesErr),
         nodesErr: pgrErrorFields(nodesErr),
+        nodeTypesErr: pgrErrorFields(nodeTypesErr),
+        templatesErr: pgrErrorFields(templatesErr),
         mediaErr: pgrErrorFields(mediaErr),
         notesErr: pgrErrorFields(notesErr),
         audioErr: pgrErrorFields(audioErr),
@@ -379,6 +475,8 @@ export async function getWalkthroughDetails(
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
     nodes: mappedNodes,
+    nodeTypes: nodeTypeRows,
+    templates: templateRows,
     mediaAssets: allMedia,
     notes: allNotes,
     audioRecordings: recordingsList,
@@ -409,4 +507,14 @@ async function signedMediaUrl(storagePath: string) {
     .createSignedUrl(storagePath, 60 * 60 * 24);
 
   return data?.signedUrl ?? null;
+}
+
+async function attachNodeTypeIconUrls(nodeTypes: NodeTypeRecord[]) {
+  await Promise.all(
+    nodeTypes.map(async (nodeType) => {
+      nodeType.iconSignedUrl = nodeType.icon_storage_path
+        ? await signedMediaUrl(nodeType.icon_storage_path)
+        : null;
+    }),
+  );
 }

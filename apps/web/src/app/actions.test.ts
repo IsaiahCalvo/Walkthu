@@ -88,6 +88,23 @@ const mockAssetsSelectEq = vi.fn(() => ({
 const mockAssetsSelectIn = vi.fn(() => ({ eq: mockAssetsSelectEq }));
 const mockAssetsSelect = vi.fn(() => ({ in: mockAssetsSelectIn }));
 
+const mockMaybeSingleResult = vi.fn(async () => ({
+  data: { id: "type-camera" },
+  error: null,
+}));
+const mockMaybeSingle = vi.fn(() => mockMaybeSingleResult());
+const mockIsAfterEq = vi.fn(() => ({ maybeSingle: mockMaybeSingle }));
+const mockEqAfterLookupEq = vi.fn(() => ({ is: mockIsAfterEq }));
+const mockEqAfterLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupEq }));
+const mockLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupSelect }));
+
+const mockInsertSingle = vi.fn(async () => ({
+  data: { id: "template-1" },
+  error: null,
+}));
+const mockInsertSelect = vi.fn(() => ({ single: mockInsertSingle }));
+const mockInsert = vi.fn(() => ({ select: mockInsertSelect }));
+
 const mockDeleteEqResult = vi.fn(
   async (): Promise<{ error: { message: string } | null }> => ({ error: null }),
 );
@@ -102,6 +119,20 @@ const mockStorageRemove = vi.fn(
   async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
 );
 const mockStorageFrom = vi.fn(() => ({ remove: mockStorageRemove }));
+const mockRpc = vi.fn(async () => ({
+  data: [{
+    id: "node-1",
+    title: "Node 1",
+    page_index: 0,
+    x_pct: 0.25,
+    y_pct: 0.75,
+    floor_id: "floor-1",
+    walkthrough_id: "wt-1",
+    node_type_id: "type-camera",
+    updated_at: "2026-04-30T00:00:00Z",
+  }],
+  error: null,
+}));
 
 // Dispatch on .from(table) — return the chain shape relevant to that table.
 // renameWalkthroughAction always calls .update() first (doesn't conflict with
@@ -117,6 +148,14 @@ const mockFrom = vi.fn((table: string) => {
   if (table === "floor_assets") {
     return { select: mockAssetsSelect };
   }
+  if (table === "node_types" || table === "templates") {
+    return {
+      insert: mockInsert,
+      select: mockLookupSelect,
+      update: mockUpdate,
+      delete: mockDelete,
+    };
+  }
   return {
     update: mockUpdate,
     select: mockOwnedSelect,
@@ -127,11 +166,18 @@ const mockFrom = vi.fn((table: string) => {
 vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(async () => ({
     from: mockFrom,
+    rpc: mockRpc,
     storage: { from: mockStorageFrom },
   })),
 }));
 
-import { renameWalkthroughAction, deleteWalkthroughsAction } from "./actions";
+import {
+  createNodeAction,
+  createTemplateAction,
+  createTemplateNodeTypeAction,
+  deleteWalkthroughsAction,
+  renameWalkthroughAction,
+} from "./actions";
 import { storagePathForFloorUpload } from "@/lib/floor-assets";
 
 describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)", () => {
@@ -329,5 +375,88 @@ describe("storagePathForFloorUpload — multi-word filename safety (Plan 02-07 F
       kind: "source",
     });
     expect(out).toBe("user-1/wt-1/source/asset-1/v1/floor.pdf");
+  });
+});
+
+describe("templates MVP actions", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockRpc.mockResolvedValue({
+      data: [{
+        id: "node-1",
+        title: "Node 1",
+        page_index: 0,
+        x_pct: 0.25,
+        y_pct: 0.75,
+        floor_id: "floor-1",
+        walkthrough_id: "wt-1",
+        node_type_id: "type-camera",
+        updated_at: "2026-04-30T00:00:00Z",
+      }],
+      error: null,
+    });
+  });
+
+  it("creates templates using the actual templates schema", async () => {
+    const out = await createTemplateAction({ name: "Camera survey" });
+
+    expect(out).toEqual({ ok: true, templateId: "template-1" });
+    expect(mockFrom).toHaveBeenCalledWith("templates");
+    expect(mockInsert).toHaveBeenCalledWith({
+      owner_id: "user-1",
+      name: "Camera survey",
+      description: null,
+    });
+    expect(mockInsert).not.toHaveBeenCalledWith(
+      expect.objectContaining({ client_id: expect.anything() }),
+    );
+  });
+
+  it("passes the selected node type into node creation", async () => {
+    const out = await createNodeAction({
+      walkthroughId: "wt-1",
+      floorId: "floor-1",
+      pageIndex: 0,
+      xPct: 0.25,
+      yPct: 0.75,
+      nodeTypeId: "type-camera",
+    });
+
+    expect(out.ok).toBe(true);
+    expect(mockRpc).toHaveBeenCalledWith("create_node_with_auto_name", expect.objectContaining({
+      p_node_type_id: "type-camera",
+    }));
+    if (out.ok) expect(out.node.nodeTypeId).toBe("type-camera");
+  });
+
+  it("rejects invalid node type colors before insert", async () => {
+    const out = await createTemplateNodeTypeAction({
+      templateId: "template-1",
+      name: "Camera",
+      color: "blue",
+    });
+
+    expect(out).toEqual({ ok: false, reason: "Use a hex color like #2563eb." });
+    expect(mockFrom).not.toHaveBeenCalledWith("node_types");
+  });
+
+  it("creates template categories with outer and inner node colors", async () => {
+    const out = await createTemplateNodeTypeAction({
+      templateId: "template-1",
+      name: "Door",
+      color: "#111111",
+      fillColor: "#eeeeee",
+    });
+
+    expect(out.ok).toBe(true);
+    expect(mockInsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        template_id: "template-1",
+        walkthrough_id: null,
+        name: "Door",
+        color: "#111111",
+        fill_color: "#eeeeee",
+      }),
+    );
   });
 });

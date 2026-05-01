@@ -159,6 +159,12 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
+    initialData.templates[0]?.id ?? null,
+  );
+  const [selectedNodeTypeId, setSelectedNodeTypeId] = useState<string | null>(
+    initialData.templates[0]?.nodeTypes[0]?.id ?? initialData.nodeTypes[0]?.id ?? null,
+  );
   const activeToolRef = useRef<ToolId>("select");
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
 
@@ -308,8 +314,39 @@ export function WalkthroughViewer({ initialData }: Props) {
   const isEmpty = floorCount === 0;
 
   useEffect(() => {
+    if (initialData.templates.length === 0) {
+      if (selectedNodeTypeId || initialData.nodeTypes.length === 0) return;
+      setSelectedNodeTypeId(initialData.nodeTypes[0]?.id ?? null);
+      return;
+    }
+
+    const template =
+      initialData.templates.find((item) => item.id === selectedTemplateId) ??
+      initialData.templates[0] ??
+      null;
+    if (!template) return;
+    if (template.id !== selectedTemplateId) setSelectedTemplateId(template.id);
+    if (
+      selectedNodeTypeId &&
+      template.nodeTypes.some((type) => type.id === selectedNodeTypeId)
+    ) {
+      return;
+    }
+    setSelectedNodeTypeId(template.nodeTypes[0]?.id ?? null);
+  }, [initialData.nodeTypes, initialData.templates, selectedNodeTypeId, selectedTemplateId]);
+
+  useEffect(() => {
     activeToolRef.current = activeTool;
   }, [activeTool]);
+
+  const selectedTemplate = useMemo(
+    () =>
+      initialData.templates.find((template) => template.id === selectedTemplateId) ??
+      initialData.templates[0] ??
+      null,
+    [initialData.templates, selectedTemplateId],
+  );
+  const categoryNodeTypes = selectedTemplate?.nodeTypes ?? initialData.nodeTypes;
 
   const handleTitleSaved = useCallback((newName: string, ts: number) => {
     setName(newName);
@@ -1147,6 +1184,8 @@ export function WalkthroughViewer({ initialData }: Props) {
                   walkthroughId={initialData.id}
                   floors={initialData.floors}
                   nodes={initialData.nodes}
+                  nodeTypes={initialData.nodeTypes}
+                  selectedNodeTypeId={selectedNodeTypeId}
                   pageCount={pdfPageCounts}
                   activeTool={activeTool}
                   nodeNotes={initialData.nodeNotes}
@@ -1166,6 +1205,70 @@ export function WalkthroughViewer({ initialData }: Props) {
             onToolChange={setActiveTool}
             onNotesClick={() => pinLayerDispatchRef.current?.({ type: "DRAWER_TOGGLED" })}
           />
+          {activeTool === "place-node" && initialData.nodeTypes.length > 0 ? (
+            <div className="absolute left-16 top-4 z-20 grid gap-2 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 shadow-lg">
+              <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--text-muted)]">
+                <span>Node</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5">
+                  <path d="M5 7.5 10 12l5-4.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                </svg>
+              </div>
+              {initialData.templates.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="grid gap-1 text-[11px] text-[var(--text-muted)]">
+                    Template
+                    <select
+                      value={selectedTemplate?.id ?? ""}
+                      onChange={(e) => {
+                        const nextTemplate =
+                          initialData.templates.find((template) => template.id === e.target.value) ??
+                          null;
+                        setSelectedTemplateId(nextTemplate?.id ?? null);
+                        setSelectedNodeTypeId(nextTemplate?.nodeTypes[0]?.id ?? null);
+                      }}
+                      className="min-w-[150px] rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none"
+                    >
+                      {initialData.templates.map((template) => (
+                        <option key={template.id} value={template.id}>
+                          {template.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="grid gap-1 text-[11px] text-[var(--text-muted)]">
+                    Category
+                    <select
+                      value={selectedNodeTypeId ?? ""}
+                      onChange={(e) => setSelectedNodeTypeId(e.target.value || null)}
+                      disabled={categoryNodeTypes.length === 0}
+                      className="min-w-[150px] rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none disabled:opacity-50"
+                    >
+                      {categoryNodeTypes.map((type) => (
+                        <option key={type.id} value={type.id}>
+                          {type.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              ) : (
+                <label className="grid gap-1 text-[11px] text-[var(--text-muted)]">
+                  Type
+                  <select
+                    value={selectedNodeTypeId ?? ""}
+                    onChange={(e) => setSelectedNodeTypeId(e.target.value || null)}
+                    className="min-w-[150px] rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none"
+                  >
+                    {initialData.nodeTypes.map((type) => (
+                      <option key={type.id} value={type.id}>
+                        {type.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          ) : null}
           <div
             id="viewer-notes-rail-root"
             className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"

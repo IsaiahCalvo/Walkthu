@@ -14,7 +14,7 @@
 // when I hold space". The pin stays accessible (tabIndex=-1 still allows
 // programmatic focus).
 export const PIN_CIRCLE_CLASS =
-  "absolute w-[22px] h-[22px] rounded-full bg-white border-[3px] border-[var(--accent)] shadow-[0_2px_8px_rgba(0,0,0,0.3)] cursor-pointer pointer-events-auto transition-transform outline-none focus:outline-none focus-visible:outline-none select-none";
+  "absolute w-[22px] h-[22px] overflow-hidden rounded-full bg-white border-[3px] border-[var(--accent)] shadow-[0_2px_8px_rgba(0,0,0,0.3)] cursor-pointer pointer-events-auto transition-transform outline-none focus:outline-none focus-visible:outline-none select-none";
 
 export const PIN_LABEL_CLASS =
   "absolute left-1/2 top-full -translate-x-1/2 mt-[14px] whitespace-nowrap text-[12px] leading-[1.4] text-[#1a1a1a] bg-[rgba(255,255,255,0.85)] rounded-[3px] px-2 py-1 pointer-events-none select-none";
