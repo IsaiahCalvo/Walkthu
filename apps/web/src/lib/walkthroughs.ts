@@ -40,6 +40,11 @@ export type WalkthroughDetails = WalkthroughSummary & {
   nodeAudio: Record<string, MediaRecord[]>;      // nodeId → audio assets (oldest first)
   nodeNotes: Record<string, NoteRecord>;         // nodeId → single TipTap-JSON notes row per pin
   walkthroughNotes: NoteRecord | null;           // walkthrough-wide notes (nodeId=null, floorId=null)
+  // Phase 5 Plan 01 (AUD-01/02) — server-rendered initial state for the
+  // Start/Stop Walkthrough toggle. `null` means no active recording; the
+  // top bar renders "Start Walkthrough". Otherwise it renders "Stop
+  // Walkthrough" with the recording id pre-bound.
+  activeRecording: AudioRecordingRecord | null;
 };
 
 export type FloorRecord = {
@@ -98,10 +103,12 @@ export type NoteRecord = {
   updated_at: string;
 };
 
+// Phase 5 Plan 01 (AUD-01/02) — `storage_path` is nullable: a lifecycle row
+// created at "Start walkthrough" exists before any bytes are uploaded.
 export type AudioRecordingRecord = {
   id: string;
   duration_ms: number | null;
-  storage_path: string;
+  storage_path: string | null;
   started_at: string;
   ended_at: string | null;
 };
@@ -358,6 +365,15 @@ export async function getWalkthroughDetails(
     });
   }
 
+  // Phase 5 Plan 01 (AUD-01/02) — pick the most recent NON-deleted recording
+  // with `ended_at IS NULL`. The Phase 1 schema's
+  // `audio_recordings_one_master_per_walkthrough_idx` makes this list at most
+  // one row per walkthrough, but we still pick `[0]` defensively in case
+  // older fixture data violates the unique partial index.
+  const recordingsList = (audioRecordings as AudioRecordingRecord[] | null) ?? [];
+  const activeRecording =
+    recordingsList.find((r) => r.ended_at === null) ?? null;
+
   return {
     ...walkthrough,
     floors: floorsWithUrls,
@@ -365,12 +381,14 @@ export async function getWalkthroughDetails(
     nodes: mappedNodes,
     mediaAssets: allMedia,
     notes: allNotes,
-    audioRecordings: (audioRecordings as AudioRecordingRecord[] | null) ?? [],
+    audioRecordings: recordingsList,
     // Phase 3 derived views
     nodeMedia,
     nodeAudio,
     nodeNotes,
     walkthroughNotes,
+    // Phase 5 Plan 01 — initial state for the Start/Stop Walkthrough toggle.
+    activeRecording,
   };
 }
 

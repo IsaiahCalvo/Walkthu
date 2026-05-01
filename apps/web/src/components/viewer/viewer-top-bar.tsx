@@ -4,6 +4,7 @@ import { useState } from "react";
 import { InlineTitle } from "./inline-title";
 import { SavedIndicator } from "./saved-indicator";
 import { ShareModal } from "./share-modal";
+import { RecordingToggle } from "./recording-toggle";
 
 type Props = {
   walkthroughId: string;
@@ -12,6 +13,10 @@ type Props = {
   floorCount: number;
   nodeCount: number;
   savedAt: number | null;
+  // Phase 5 Plan 01 (AUD-01/02) — id of the active audio_recordings row
+  // (ended_at IS NULL), or null if no recording is currently active. Drives
+  // the Start/Stop Walkthrough toggle's initial server-rendered state.
+  initialActiveRecordingId: string | null;
   onTitleSaved: (name: string, savedAtMs: number) => void;
   onTitleError: (reason: string) => void;
 };
@@ -23,6 +28,7 @@ export function ViewerTopBar({
   floorCount,
   nodeCount,
   savedAt,
+  initialActiveRecordingId,
   onTitleSaved,
   onTitleError,
 }: Props) {
@@ -60,8 +66,14 @@ export function ViewerTopBar({
       </div>
 
       <div className="flex items-center gap-2">
-        {/* Recording dot HIDDEN per D-14 — no placeholder element ships in Phase 2.
-            Phase 5 will add <RecordingIndicator /> here with real recording state. */}
+        {/* Phase 5 Plan 01 — Start/Stop Walkthrough toggle + recording-status
+            indicator (red pulsing dot when active). Owns the audio_recordings
+            lifecycle row. NO audio data captured here — Phase 5 mobile owns
+            byte capture (AUD-03). */}
+        <RecordingToggle
+          walkthroughId={walkthroughId}
+          initialActiveRecordingId={initialActiveRecordingId}
+        />
         <button
           type="button"
           onClick={() => setShareOpen(true)}

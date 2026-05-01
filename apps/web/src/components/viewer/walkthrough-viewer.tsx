@@ -1006,6 +1006,7 @@ export function WalkthroughViewer({ initialData }: Props) {
         floorCount={floorCount}
         nodeCount={nodeCount}
         savedAt={savedAt}
+        initialActiveRecordingId={initialData.activeRecording?.id ?? null}
         onTitleSaved={handleTitleSaved}
         onTitleError={handleTitleError}
       />

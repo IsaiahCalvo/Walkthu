@@ -74,15 +74,26 @@ export type MediaAsset = SyncableEntity & {
   durationMs: number | null;
 };
 
+// Phase 5 Plan 01 (AUD-01/02) — `storagePath` is nullable so a lifecycle row
+// created at "Start walkthrough" can exist before any bytes are uploaded;
+// `durationMs` and `endedAt` are filled in by `endWalkthroughRecordingAction`.
 export type AudioRecording = SyncableEntity & {
   walkthroughId: EntityId;
-  storagePath: string;
+  storagePath: string | null;
   localPath: string | null;
   durationMs: number | null;
   startedAt: IsoTimestamp;
   endedAt: IsoTimestamp | null;
 };
 
+// Phase 5 Plan 01 — alias used by the web layer for parity with NodeRecord /
+// MediaRecord naming. Same shape as `AudioRecording`.
+export type AudioRecordingRecord = AudioRecording;
+
+// Phase 5 Plan 01 (AUD-04) — `endMs` is nullable for "open" ranges captured
+// while the user is still at a pin. `durationMs` is plain bigint (was a
+// generated stored column in the Phase 1 schema; the lifecycle migration
+// dropped GENERATED so mobile can pre-fill it from a more accurate clock).
 export type AudioRange = {
   id: EntityId;
   walkthroughId: EntityId;
@@ -90,9 +101,12 @@ export type AudioRange = {
   nodeId: EntityId | null;
   mediaAssetId: EntityId | null;
   startMs: number;
-  endMs: number;
-  durationMs: number;
+  endMs: number | null;
+  durationMs: number | null;
 };
+
+// Phase 5 Plan 01 — alias for parity with NodeRecord / MediaRecord naming.
+export type AudioRangeRecord = AudioRange;
 
 export type NoteInputKind = "typed" | "freehand";
 

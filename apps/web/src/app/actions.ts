@@ -1214,6 +1214,218 @@ export async function deleteAudioAction(input: DeleteAudioInput): Promise<Delete
   return deleteMediaAction({ mediaAssetId: input.audioId });
 }
 
+// =============================================================================
+// PHASE 5 PLAN 01 — Audio lifecycle Server Actions (AUD-01 / AUD-02 / AUD-04).
+// All return discriminated unions; never call redirect() — Phase 2 CONC-01
+// lesson. Mobile (Phase 5 / AUD-03) owns actual audio capture; these actions
+// only manage the *lifecycle row* + per-node range stamps.
+// =============================================================================
+
+export type StartWalkthroughRecordingInput = { walkthroughId: string };
+export type StartWalkthroughRecordingResult =
+  | { ok: true; recordingId: string }
+  | { ok: false; reason: string };
+
+export async function startWalkthroughRecordingAction(
+  input: StartWalkthroughRecordingInput,
+): Promise<StartWalkthroughRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId) {
+    return { ok: false, reason: "Missing walkthrough reference." };
+  }
+
+  // Ownership check — also lets us bail with a clear message if the
+  // walkthrough was deleted or doesn't belong to the caller.
+  const { data: wt, error: wtErr } = await supabase
+    .from("walkthroughs")
+    .select("id")
+    .eq("id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (wtErr || !wt) {
+    return { ok: false, reason: wtErr?.message ?? "Walkthrough not found." };
+  }
+
+  // AUD-01 idempotency: if there's already an active (ended_at IS NULL,
+  // deleted_at IS NULL) recording for this walkthrough, return its id rather
+  // than creating a second. The Phase 1 schema's
+  // `audio_recordings_one_master_per_walkthrough_idx` enforces this at the
+  // DB level too — but pre-checking gives us a clean `{ ok: true }` instead
+  // of a unique-violation error in the common "user double-clicks Start" path.
+  const { data: existing } = await supabase
+    .from("audio_recordings")
+    .select("id")
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("ended_at", null)
+    .is("deleted_at", null)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (existing) {
+    return { ok: true, recordingId: existing.id };
+  }
+
+  const recordingId = randomUUID();
+  const { data, error } = await supabase
+    .from("audio_recordings")
+    .insert({
+      id: recordingId,
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      client_id: randomUUID(),
+      started_at: new Date().toISOString(),
+      // storage_path stays NULL — bytes are owned by Phase 5 mobile (AUD-03).
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Could not start recording." };
+  }
+
+  // The viewer top bar uses `router.refresh()` to pick up the new state, so
+  // a `revalidatePath` here would just bounce the entire RSC stream and
+  // remount the canvas/pin layers (Phase 03 lesson). Skip it.
+  return { ok: true, recordingId: data.id };
+}
+
+export type EndWalkthroughRecordingInput = { recordingId: string };
+export type EndWalkthroughRecordingResult =
+  | { ok: true; durationMs: number }
+  | { ok: false; reason: string };
+
+export async function endWalkthroughRecordingAction(
+  input: EndWalkthroughRecordingInput,
+): Promise<EndWalkthroughRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.recordingId) {
+    return { ok: false, reason: "Missing recording reference." };
+  }
+
+  // Look up started_at + ended_at so we can compute duration AND bail if the
+  // recording is already ended (idempotent end is a no-op success).
+  const { data: row, error: lookupErr } = await supabase
+    .from("audio_recordings")
+    .select("id, started_at, ended_at, duration_ms")
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupErr || !row) {
+    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+  }
+
+  if (row.ended_at) {
+    // Already ended — return the stored duration without overwriting.
+    return { ok: true, durationMs: row.duration_ms ?? 0 };
+  }
+
+  const endedAt = new Date();
+  const startedAt = new Date(row.started_at);
+  const durationMs = Math.max(0, endedAt.getTime() - startedAt.getTime());
+
+  const { error: updateErr } = await supabase
+    .from("audio_recordings")
+    .update({
+      ended_at: endedAt.toISOString(),
+      duration_ms: durationMs,
+    })
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id);
+  if (updateErr) {
+    return { ok: false, reason: updateErr.message };
+  }
+
+  return { ok: true, durationMs };
+}
+
+export type AttachNodeAudioRangeInput = {
+  recordingId: string;
+  nodeId: string;
+  startMs: number;
+  endMs?: number | null;
+};
+export type AttachNodeAudioRangeResult =
+  | { ok: true; rangeId: string }
+  | { ok: false; reason: string };
+
+export async function attachNodeAudioRangeAction(
+  input: AttachNodeAudioRangeInput,
+): Promise<AttachNodeAudioRangeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.recordingId || !input.nodeId) {
+    return { ok: false, reason: "Missing recording or node reference." };
+  }
+  if (!Number.isFinite(input.startMs) || input.startMs < 0) {
+    return { ok: false, reason: "Invalid startMs." };
+  }
+  if (
+    input.endMs !== undefined &&
+    input.endMs !== null &&
+    (!Number.isFinite(input.endMs) || input.endMs < input.startMs)
+  ) {
+    return { ok: false, reason: "Invalid endMs." };
+  }
+
+  // Resolve the recording's walkthrough_id (also enforces ownership).
+  const { data: rec, error: recErr } = await supabase
+    .from("audio_recordings")
+    .select("id, walkthrough_id")
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (recErr || !rec) {
+    return { ok: false, reason: recErr?.message ?? "Recording not found." };
+  }
+
+  // Sanity-check the node belongs to the same walkthrough + same owner.
+  const { data: node, error: nodeErr } = await supabase
+    .from("nodes")
+    .select("id, walkthrough_id")
+    .eq("id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (nodeErr || !node) {
+    return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+  }
+  if (node.walkthrough_id !== rec.walkthrough_id) {
+    return { ok: false, reason: "Node and recording belong to different walkthroughs." };
+  }
+
+  const endMs = input.endMs ?? null;
+  const durationMs = endMs === null ? null : Math.max(0, endMs - input.startMs);
+  const rangeId = randomUUID();
+
+  const { data, error } = await supabase
+    .from("audio_ranges")
+    .insert({
+      id: rangeId,
+      owner_id: user.id,
+      walkthrough_id: rec.walkthrough_id,
+      recording_id: input.recordingId,
+      node_id: input.nodeId,
+      start_ms: input.startMs,
+      end_ms: endMs,
+      duration_ms: durationMs,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Could not attach range." };
+  }
+
+  return { ok: true, rangeId: data.id };
+}
+
 // ---------------------------------------------------------------------------
 // LEGACY HELPER — used only by createWalkthroughAction and addFloorPlanAction
 // (form-driven flows). The new dropzone uses the signed-URL flow above and
