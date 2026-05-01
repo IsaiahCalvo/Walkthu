@@ -26,6 +26,15 @@ export type WalkthroughSummary = {
   status: string;
   updated_at: string;
   owner_id: string;
+  // Aggregate stats for the home Index card. Optional so existing call sites
+  // (e.g. WalkthroughDetails extension) continue to compile.
+  stats?: {
+    floors: number;
+    nodes: number;
+    photos: number;
+    audioMs: number;
+    fileFormat: string | null;
+  };
 };
 
 export type WalkthroughDetails = WalkthroughSummary & {
@@ -204,7 +213,7 @@ export type ActionItemRecord = {
 
 export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data: walkthroughs, error } = await supabase
     .from("walkthroughs")
     .select("id,name,address,status,updated_at,owner_id")
     .is("deleted_at", null)
@@ -215,7 +224,98 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
     return [];
   }
 
-  return data ?? [];
+  const rows = (walkthroughs as Omit<WalkthroughSummary, "stats">[] | null) ?? [];
+  if (rows.length === 0) return [];
+  const ids = rows.map((w) => w.id);
+
+  // Aggregate stats for the home Index cards. Four lightweight reads in
+  // parallel, then bucketed into Maps so the merge step is O(rows). All
+  // queries respect RLS — owner_id check + deleted_at filter — so the
+  // numbers match what `getWalkthroughDetails` returns for each id.
+  const [floorsRes, nodesRes, photosRes, audioRes] = await Promise.all([
+    supabase
+      .from("floors")
+      .select(
+        "id,walkthrough_id,floor_assets!floor_assets_floor_id_fkey(format)",
+      )
+      .in("walkthrough_id", ids)
+      .is("deleted_at", null),
+    supabase
+      .from("nodes")
+      .select("id,walkthrough_id")
+      .in("walkthrough_id", ids)
+      .is("deleted_at", null),
+    supabase
+      .from("media_assets")
+      .select("id,walkthrough_id,kind")
+      .in("walkthrough_id", ids)
+      .eq("kind", "photo")
+      .is("deleted_at", null),
+    supabase
+      .from("audio_recordings")
+      .select("walkthrough_id,duration_ms")
+      .in("walkthrough_id", ids)
+      .is("deleted_at", null)
+      .not("ended_at", "is", null),
+  ]);
+
+  if (floorsRes.error) {
+    console.error("[getWalkthroughs:floors]", pgrErrorFields(floorsRes.error));
+  }
+  if (nodesRes.error) {
+    console.error("[getWalkthroughs:nodes]", pgrErrorFields(nodesRes.error));
+  }
+  if (photosRes.error) {
+    console.error("[getWalkthroughs:photos]", pgrErrorFields(photosRes.error));
+  }
+  if (audioRes.error) {
+    console.error("[getWalkthroughs:audio]", pgrErrorFields(audioRes.error));
+  }
+
+  const floorCounts = new Map<string, number>();
+  const fileFormats = new Map<string, string>();
+  type FloorAggregateRow = {
+    id: string;
+    walkthrough_id: string;
+    floor_assets: Array<{ format: string | null }> | null;
+  };
+  for (const f of (floorsRes.data ?? []) as FloorAggregateRow[]) {
+    floorCounts.set(f.walkthrough_id, (floorCounts.get(f.walkthrough_id) ?? 0) + 1);
+    const fmt = f.floor_assets?.[0]?.format ?? null;
+    if (fmt && !fileFormats.has(f.walkthrough_id)) {
+      fileFormats.set(f.walkthrough_id, fmt);
+    }
+  }
+
+  const nodeCounts = new Map<string, number>();
+  for (const n of (nodesRes.data ?? []) as Array<{ walkthrough_id: string }>) {
+    nodeCounts.set(n.walkthrough_id, (nodeCounts.get(n.walkthrough_id) ?? 0) + 1);
+  }
+  const photoCounts = new Map<string, number>();
+  for (const m of (photosRes.data ?? []) as Array<{ walkthrough_id: string }>) {
+    photoCounts.set(m.walkthrough_id, (photoCounts.get(m.walkthrough_id) ?? 0) + 1);
+  }
+  const audioTotals = new Map<string, number>();
+  for (const a of (audioRes.data ?? []) as Array<{
+    walkthrough_id: string;
+    duration_ms: number | null;
+  }>) {
+    audioTotals.set(
+      a.walkthrough_id,
+      (audioTotals.get(a.walkthrough_id) ?? 0) + (a.duration_ms ?? 0),
+    );
+  }
+
+  return rows.map((w) => ({
+    ...w,
+    stats: {
+      floors: floorCounts.get(w.id) ?? 0,
+      nodes: nodeCounts.get(w.id) ?? 0,
+      photos: photoCounts.get(w.id) ?? 0,
+      audioMs: audioTotals.get(w.id) ?? 0,
+      fileFormat: fileFormats.get(w.id) ?? null,
+    },
+  }));
 }
 
 export async function getTemplates(): Promise<TemplateRecord[]> {

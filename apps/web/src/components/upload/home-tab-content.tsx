@@ -2,19 +2,24 @@
 
 import {
   type CSSProperties,
+  useEffect,
   useMemo,
   useRef,
   useState,
   useTransition,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { TemplatesPanel } from "./templates-panel";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
-import { deleteWalkthroughsAction } from "@/app/actions";
+import {
+  deleteWalkthroughsAction,
+  updateAccountSettingsAction,
+} from "@/app/actions";
 import type { TemplateRecord } from "@/lib/walkthroughs";
+import type { UserPreferences } from "@/lib/user-preferences";
 
 type Walkthrough = {
   id: string;
@@ -22,6 +27,20 @@ type Walkthrough = {
   address: string | null;
   status: string;
   updated_at: string;
+  stats?: {
+    floors: number;
+    nodes: number;
+    photos: number;
+    audioMs: number;
+    fileFormat: string | null;
+  };
+};
+
+type SettingsUser = {
+  id: string;
+  email: string | null;
+  displayName: string | null;
+  preferences: UserPreferences;
 };
 
 // Editorial "ink" palette from Walkthrough Redesign v1c.
@@ -63,11 +82,36 @@ function fmtUpdated(iso: string) {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
+// Walkthroughs can hold several recording sessions. Sum across all completed
+// recordings to give a single "total field time" reading on the index card —
+// matches what users intuitively read off a walkthrough card.
+function fmtDuration(ms: number): string {
+  if (!ms || ms < 1000) return "—";
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function fmtFileType(fmt: string | null | undefined): string {
+  if (!fmt) return "—";
+  const m = fmt.match(/[a-z0-9]+/i);
+  return (m?.[0] ?? "").slice(0, 4).toUpperCase() || "—";
+}
+
+function statOrDash(n: number | undefined | null): string {
+  if (n === undefined || n === null || n === 0) return "—";
+  return String(n);
+}
+
 export function HomeTabContent({
+  user,
   walkthroughs,
   templates,
 }: {
-  user: { id: string; email: string | null };
+  user: SettingsUser;
   walkthroughs: Walkthrough[];
   templates: TemplateRecord[];
 }) {
@@ -85,7 +129,21 @@ export function HomeTabContent({
   const [, startDeleteTransition] = useTransition();
   const router = useRouter();
 
-  const [homeSection, setHomeSection] = useState<"home" | "templates">("home");
+  const searchParams = useSearchParams();
+  const [homeSection, setHomeSection] = useState<
+    "home" | "templates" | "settings"
+  >(() => {
+    const initial = searchParams?.get("section");
+    if (initial === "settings" || initial === "templates") return initial;
+    return "home";
+  });
+
+  useEffect(() => {
+    const next = searchParams?.get("section");
+    if (next === "settings" || next === "templates" || next === "home") {
+      setHomeSection(next);
+    }
+  }, [searchParams]);
 
   function openWalkthroughTab(id: string, name: string) {
     window.dispatchEvent(
@@ -187,9 +245,17 @@ export function HomeTabContent({
         <main className="min-h-0 flex-1 overflow-y-auto">
           <TemplatesPanel templates={templates} />
         </main>
+      ) : homeSection === "settings" ? (
+        <main className="min-h-0 flex-1 overflow-y-auto">
+          <SettingsView
+            user={user}
+            onJumpToTemplates={() => setHomeSection("templates")}
+          />
+        </main>
       ) : (
         <HomeIndex
           walkthroughs={walkthroughs}
+          templates={templates}
           selectMode={selectMode}
           selectedIds={selectedIds}
           deleteError={deleteError}
@@ -198,6 +264,7 @@ export function HomeTabContent({
           onEnterSelectMode={() => setSelectMode(true)}
           onExitSelectMode={exitSelectMode}
           onDeleteSelected={handleDeleteSelected}
+          onJumpToTemplates={() => setHomeSection("templates")}
           onUpload={(f) => {
             startTransition(() => {
               void handleUpload(f);
@@ -234,8 +301,8 @@ function EditorialSidebar({
   templateCount,
   walkthroughCount,
 }: {
-  section: "home" | "templates";
-  onChange: (s: "home" | "templates") => void;
+  section: "home" | "templates" | "settings";
+  onChange: (s: "home" | "templates" | "settings") => void;
   templateCount: number;
   walkthroughCount: number;
 }) {
@@ -247,6 +314,7 @@ function EditorialSidebar({
     { id: "home", label: "Index", count: walkthroughCount },
     { id: "templates", label: "Templates", count: templateCount },
   ];
+  const settingsActive = section === "settings";
 
   return (
     <nav
@@ -291,12 +359,52 @@ function EditorialSidebar({
           </button>
         );
       })}
+
+      <div
+        className="mt-auto border-t pt-3"
+        style={{ borderColor: "var(--rule)" }}
+      >
+        <button
+          type="button"
+          onClick={() => onChange("settings")}
+          data-active={settingsActive}
+          aria-label="Settings"
+          className="group relative flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2.5 text-left transition-colors"
+          style={{
+            background: settingsActive ? "var(--paper)" : "transparent",
+            borderLeft: settingsActive
+              ? "2px solid var(--ink)"
+              : "2px solid transparent",
+            color: settingsActive ? "var(--ink)" : "var(--ink-muted)",
+          }}
+        >
+          <svg
+            viewBox="0 0 16 16"
+            className="h-4 w-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          >
+            <circle cx="8" cy="8" r="2.4" />
+            <path
+              d="M8 1.5v2M8 12.5v2M14.5 8h-2M3.5 8h-2M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4M12.6 12.6l-1.4-1.4M4.8 4.8L3.4 3.4"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span
+            className={`text-[13.5px] ${settingsActive ? "font-medium" : ""}`}
+          >
+            Settings
+          </span>
+        </button>
+      </div>
     </nav>
   );
 }
 
 function HomeIndex({
   walkthroughs,
+  templates,
   selectMode,
   selectedIds,
   deleteError,
@@ -305,12 +413,14 @@ function HomeIndex({
   onEnterSelectMode,
   onExitSelectMode,
   onDeleteSelected,
+  onJumpToTemplates,
   onUpload,
   uploadDisabled,
   uploadError,
   onRetryUpload,
 }: {
   walkthroughs: Walkthrough[];
+  templates: TemplateRecord[];
   selectMode: boolean;
   selectedIds: Set<string>;
   deleteError: string | null;
@@ -319,6 +429,7 @@ function HomeIndex({
   onEnterSelectMode: () => void;
   onExitSelectMode: () => void;
   onDeleteSelected: () => void;
+  onJumpToTemplates: () => void;
   onUpload: (f: File) => void;
   uploadDisabled: boolean;
   uploadError: string | null;
@@ -343,6 +454,22 @@ function HomeIndex({
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
+
+  // First-run experience — replaces the populated index with an editorial
+  // hero, three-step explainer, and templates teaser. Reuses the same
+  // upload pipeline so a dropped file still routes through `handleUpload`.
+  if (isEmpty) {
+    return (
+      <EmptyHomeHero
+        templates={templates}
+        onUpload={onUpload}
+        uploadDisabled={uploadDisabled}
+        uploadError={uploadError}
+        onRetryUpload={onRetryUpload}
+        onJumpToTemplates={onJumpToTemplates}
+      />
+    );
+  }
 
   return (
     <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10">
@@ -600,7 +727,11 @@ function WalkthroughCard({
   const isSynced = w.status === "synced";
   const statusLabel = isSynced ? "Synced" : "Draft";
   const kind = kindForId(w.id);
-  const fileType = "—"; // unknown until floor-plan asset surfaces it
+  const fileType = fmtFileType(w.stats?.fileFormat);
+  const floors = statOrDash(w.stats?.floors);
+  const nodes = statOrDash(w.stats?.nodes);
+  const photos = statOrDash(w.stats?.photos);
+  const audio = fmtDuration(w.stats?.audioMs ?? 0);
 
   if (layout === "grid") {
     return (
@@ -668,9 +799,10 @@ function WalkthroughCard({
             className="mt-3 flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.06em]"
             style={{ color: "var(--ink-quiet)" }}
           >
-            <span>—fl</span>
-            <span>—n</span>
-            <span>—px</span>
+            <span>{floors}fl</span>
+            <span>{nodes}n</span>
+            <span>{photos}px</span>
+            <span>{audio}</span>
             <span
               className="ml-auto lowercase tracking-normal"
               style={{ color: "var(--ink-muted)" }}
@@ -732,10 +864,10 @@ function WalkthroughCard({
           className="mt-3 flex items-center gap-6 font-mono text-[11px]"
           style={{ color: "var(--ink-muted)" }}
         >
-          <Stat label="floors" value="—" />
-          <Stat label="nodes" value="—" />
-          <Stat label="photos" value="—" />
-          <Stat label="audio" value="—" />
+          <Stat label="floors" value={floors} />
+          <Stat label="nodes" value={nodes} />
+          <Stat label="photos" value={photos} />
+          <Stat label="audio" value={audio} />
         </dl>
       </div>
       <div className="flex flex-col items-end gap-2">
@@ -1085,5 +1217,1060 @@ function NewWalkthroughPanel({
         </div>
       </div>
     </aside>
+  );
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Settings
+// ───────────────────────────────────────────────────────────────────────────
+
+type SettingsSection =
+  | "account"
+  | "sharing"
+  | "capture"
+  | "mobile"
+  | "templates"
+  | "notifications"
+  | "billing";
+
+function SettingsView({
+  user,
+  onJumpToTemplates,
+}: {
+  user: SettingsUser;
+  onJumpToTemplates: () => void;
+}) {
+  const [section, setSection] = useState<SettingsSection>("account");
+
+  const sections: Array<{ id: SettingsSection; label: string }> = [
+    { id: "account", label: "Account" },
+    { id: "sharing", label: "Sharing defaults" },
+    { id: "capture", label: "Capture & audio" },
+    { id: "mobile", label: "Mobile sync" },
+    { id: "templates", label: "Templates" },
+    { id: "notifications", label: "Notifications" },
+    { id: "billing", label: "Billing" },
+  ];
+  const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
+
+  function handleNavClick(id: SettingsSection) {
+    if (id === "templates") {
+      onJumpToTemplates();
+      return;
+    }
+    setSection(id);
+  }
+
+  return (
+    <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr]">
+      <aside
+        className="border-r py-14 pr-6"
+        style={{ borderColor: "var(--rule)" }}
+      >
+        <p
+          className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          Settings
+        </p>
+        <div className="grid">
+          {sections.map((s) => {
+            const active = section === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => handleNavClick(s.id)}
+                className="text-left text-[13.5px] transition-colors"
+                style={{
+                  padding: "9px 16px",
+                  borderLeft: active
+                    ? "2px solid var(--ink)"
+                    : "2px solid transparent",
+                  color: active ? "var(--ink)" : "var(--ink-muted)",
+                  fontWeight: active ? 500 : 400,
+                }}
+              >
+                {s.label}
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      <main className="max-w-[760px] px-14 py-14">
+        <p
+          className="font-mono text-[11px] uppercase tracking-[0.18em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          Settings · {currentLabel}
+        </p>
+        <h1
+          className="mb-3 mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em]"
+          style={{ color: "var(--ink)" }}
+        >
+          {currentLabel}
+        </h1>
+
+        {section === "account" ? (
+          <AccountSection user={user} />
+        ) : (
+          <PlaceholderSection label={currentLabel} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function PlaceholderSection({ label }: { label: string }) {
+  return (
+    <>
+      <p
+        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        {label} settings will live here.
+      </p>
+      <div
+        className="rounded-[2px] border border-dashed py-16 text-center text-[14px]"
+        style={{
+          borderColor: "var(--rule-strong)",
+          color: "var(--ink-muted)",
+        }}
+      >
+        Coming soon.
+      </div>
+    </>
+  );
+}
+
+function AccountSection({ user }: { user: SettingsUser }) {
+  // Display name + preferences persist to Supabase Auth `user_metadata` via
+  // `updateAccountSettingsAction`. Sessions and "Delete account" are still
+  // stubs — neither has a concrete back-end story yet.
+  const initialName = user.displayName ?? "";
+  const initialPrefs = user.preferences;
+  const [displayName, setDisplayName] = useState(initialName);
+  const email = user.email ?? "";
+
+  const [studio, setStudio] = useState(initialPrefs.studio);
+  const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
+  const [watermark, setWatermark] = useState(initialPrefs.watermark);
+  const [download, setDownload] = useState(initialPrefs.download);
+
+  const [audioQuality, setAudioQuality] = useState(initialPrefs.audioQuality);
+  const [autoPause, setAutoPause] = useState(initialPrefs.autoPause);
+  const [photoSize, setPhotoSize] = useState(initialPrefs.photoSize);
+
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savePending, startSaveTransition] = useTransition();
+  const router = useRouter();
+
+  function markDirty<T>(setter: (v: T) => void) {
+    return (v: T) => {
+      setter(v);
+      setDirty(true);
+    };
+  }
+
+  function currentPrefs(): UserPreferences {
+    return {
+      shareExpiry,
+      watermark,
+      download,
+      audioQuality,
+      autoPause,
+      photoSize,
+      studio,
+    };
+  }
+
+  function handleSave() {
+    setSaveError(null);
+    const prefs = currentPrefs();
+    console.log("[settings] save:start", { displayName, ...prefs });
+    startSaveTransition(async () => {
+      const result = await updateAccountSettingsAction({
+        displayName,
+        preferences: prefs,
+      });
+      if (!result.ok) {
+        console.error("[settings] save:failed", { reason: result.reason });
+        setSaveError(result.reason);
+        return;
+      }
+      console.log("[settings] save:ok", {
+        displayName: result.displayName,
+        preferences: result.preferences,
+      });
+      setDisplayName(result.displayName);
+      setStudio(result.preferences.studio);
+      setShareExpiry(result.preferences.shareExpiry);
+      setWatermark(result.preferences.watermark);
+      setDownload(result.preferences.download);
+      setAudioQuality(result.preferences.audioQuality);
+      setAutoPause(result.preferences.autoPause);
+      setPhotoSize(result.preferences.photoSize);
+      setSavedAt(new Date());
+      setDirty(false);
+      router.refresh();
+    });
+  }
+
+  function handleDiscard() {
+    setDisplayName(initialName);
+    setStudio(initialPrefs.studio);
+    setShareExpiry(initialPrefs.shareExpiry);
+    setWatermark(initialPrefs.watermark);
+    setDownload(initialPrefs.download);
+    setAudioQuality(initialPrefs.audioQuality);
+    setAutoPause(initialPrefs.autoPause);
+    setPhotoSize(initialPrefs.photoSize);
+    setSaveError(null);
+    setDirty(false);
+  }
+
+  return (
+    <>
+      <p
+        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        Identity, signed-in devices, and the few preferences that follow you
+        everywhere.
+      </p>
+
+      <SettingsBlock
+        title="Identity"
+        sub="Your name and email are visible on shared walkthroughs and in audit logs."
+      >
+        <FieldRow label="Display name" hint="Shown on shares">
+          <TextInput
+            value={displayName}
+            onChange={markDirty(setDisplayName)}
+            placeholder="—"
+          />
+        </FieldRow>
+        <FieldRow label="Email" hint="Used to sign in">
+          <TextInput value={email} onChange={() => {}} type="email" readOnly />
+          <FieldDesc>
+            Managed by Supabase Auth — change requires a verification flow.
+          </FieldDesc>
+        </FieldRow>
+        <FieldRow label="Studio" hint="Workspace label">
+          <SelectInput
+            value={studio}
+            onChange={markDirty(setStudio)}
+            options={["Personal", "Carter Studio"]}
+          />
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title="Sharing defaults"
+        sub="Apply to every new share link unless you override at send time."
+      >
+        <FieldRow label="Default expiry" hint="Per share">
+          <Segment
+            value={shareExpiry}
+            onChange={markDirty(setShareExpiry)}
+            options={[
+              { id: "24h", label: "24h" },
+              { id: "3d", label: "3d" },
+              { id: "7d", label: "7d" },
+              { id: "30d", label: "30d" },
+              { id: "never", label: "Never" },
+            ]}
+          />
+        </FieldRow>
+        <FieldRow label="Watermark" hint="On shared canvas">
+          <Toggle
+            checked={watermark}
+            onChange={markDirty(setWatermark)}
+            label="Show recipient email + walkthrough name"
+          />
+        </FieldRow>
+        <FieldRow label="Download" hint="Recipient permission">
+          <Segment
+            value={download}
+            onChange={markDirty(setDownload)}
+            options={[
+              { id: "off", label: "Off" },
+              { id: "pdf", label: "PDF only" },
+              { id: "pdf+img", label: "PDF + images" },
+            ]}
+          />
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title="Capture & audio"
+        sub="Defaults for the field app — overridable per walkthrough."
+      >
+        <FieldRow label="Audio quality" hint="Per second">
+          <Segment
+            value={audioQuality}
+            onChange={markDirty(setAudioQuality)}
+            options={[
+              { id: "low", label: "Low (32 kbps)" },
+              { id: "std", label: "Standard (64 kbps)" },
+              { id: "high", label: "High (128 kbps)" },
+            ]}
+          />
+          <FieldDesc>
+            Standard is right for voice memos in noisy rooms. High doubles file
+            size.
+          </FieldDesc>
+        </FieldRow>
+        <FieldRow label="Auto-pause recording" hint="When inactive">
+          <Toggle
+            checked={autoPause}
+            onChange={markDirty(setAutoPause)}
+            label="Pause after 90 seconds of silence"
+          />
+        </FieldRow>
+        <FieldRow label="Photo size" hint="On upload">
+          <Segment
+            value={photoSize}
+            onChange={markDirty(setPhotoSize)}
+            options={[
+              { id: "orig", label: "Original" },
+              { id: "2400", label: "Resized 2400px" },
+              { id: "1200", label: "Resized 1200px" },
+            ]}
+          />
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title="Sessions"
+        sub="Devices currently signed in to this account."
+      >
+        <SessionRow
+          device="This browser"
+          meta={user.email ?? "—"}
+          when="Active now"
+          current
+        />
+      </SettingsBlock>
+
+      <SettingsBlock title="Danger zone" tone="accent">
+        <p
+          className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          These actions can&rsquo;t be undone. Please read carefully.
+        </p>
+        <div className="p-6" style={{ border: "1px solid var(--accent)" }}>
+          <h4
+            className="mb-1 text-[14px] font-medium"
+            style={{ color: "var(--accent)" }}
+          >
+            Delete account
+          </h4>
+          <p
+            className="mb-4 max-w-[56ch] text-[13px] leading-[1.5]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            Permanently removes your account, all walkthroughs, all recordings,
+            and any active share links. Files already downloaded by recipients
+            are not affected.
+          </p>
+          <button
+            type="button"
+            disabled
+            title="Account deletion isn’t wired yet"
+            className="px-4 py-2 text-[13px]"
+            style={{
+              border: "1px solid var(--accent)",
+              color: "var(--accent)",
+              background: "transparent",
+              opacity: 0.6,
+              cursor: "not-allowed",
+            }}
+          >
+            Delete this account
+          </button>
+        </div>
+      </SettingsBlock>
+
+      {saveError ? (
+        <div
+          role="alert"
+          className="mt-6 px-3 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--accent)",
+            background: "var(--accent-tint)",
+            color: "var(--ink)",
+          }}
+        >
+          Couldn&rsquo;t save: {saveError}
+        </div>
+      ) : null}
+
+      <div
+        className="sticky bottom-0 z-10 mt-12 flex items-center gap-3 py-5"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent, var(--paper) 40%)",
+        }}
+      >
+        <span
+          className="mr-auto font-mono text-[11px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {savePending
+            ? "Saving…"
+            : dirty
+              ? "Unsaved changes"
+              : savedAt
+                ? `Saved ${fmtUpdated(savedAt.toISOString())}`
+                : "No changes"}
+        </span>
+        <button
+          type="button"
+          onClick={handleDiscard}
+          disabled={!dirty || savePending}
+          className="px-4 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--rule)",
+            background: "var(--paper-deep)",
+            color: "var(--ink)",
+            opacity: dirty && !savePending ? 1 : 0.5,
+            cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Discard
+        </button>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={!dirty || savePending}
+          className="px-4 py-2 text-[13px] font-medium"
+          style={{
+            border: "1px solid var(--ink)",
+            background: "var(--ink)",
+            color: "var(--paper)",
+            opacity: dirty && !savePending ? 1 : 0.5,
+            cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Save changes
+        </button>
+      </div>
+    </>
+  );
+}
+
+function SettingsBlock({
+  title,
+  sub,
+  tone,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  tone?: "accent";
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-t py-8" style={{ borderColor: "var(--rule)" }}>
+      <h3
+        className="mb-1.5 text-[18px] font-medium tracking-[-0.005em]"
+        style={{ color: tone === "accent" ? "var(--accent)" : "var(--ink)" }}
+      >
+        {title}
+      </h3>
+      {sub ? (
+        <p
+          className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          {sub}
+        </p>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+function FieldRow({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="grid items-start gap-6 py-5"
+      style={{
+        gridTemplateColumns: "200px 1fr",
+        borderBottom: "1px solid var(--rule)",
+      }}
+    >
+      <div className="pt-1">
+        <div
+          className="text-[13.5px] font-medium"
+          style={{ color: "var(--ink)" }}
+        >
+          {label}
+        </div>
+        <div
+          className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.06em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {hint}
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+function FieldDesc({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      className="text-[12.5px] leading-[1.5]"
+      style={{ color: "var(--ink-muted)" }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function TextInput({
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  readOnly,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  type?: "text" | "email";
+  placeholder?: string;
+  readOnly?: boolean;
+}) {
+  return (
+    <input
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      readOnly={readOnly}
+      className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+        color: readOnly ? "var(--ink-muted)" : "var(--ink)",
+        cursor: readOnly ? "default" : "text",
+      }}
+    />
+  );
+}
+
+function SelectInput({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+        color: "var(--ink)",
+      }}
+    >
+      {options.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function Segment<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: Array<{ id: T; label: string }>;
+}) {
+  return (
+    <div
+      className="inline-flex"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+      }}
+    >
+      {options.map((o, i) => {
+        const active = o.id === value;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            className="px-3.5 py-2 text-[13px]"
+            style={{
+              borderRight:
+                i < options.length - 1 ? "1px solid var(--rule)" : "0",
+              background: active ? "var(--ink)" : "transparent",
+              color: active ? "var(--paper-deep)" : "var(--ink-muted)",
+              cursor: "pointer",
+            }}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="hidden"
+      />
+      <span
+        className="relative inline-block"
+        style={{
+          width: 36,
+          height: 20,
+          background: checked ? "var(--ink)" : "var(--paper-deep)",
+          border: `1px solid ${checked ? "var(--ink)" : "var(--rule-strong)"}`,
+        }}
+      >
+        <span
+          className="absolute"
+          style={{
+            top: 2,
+            left: 2,
+            width: 14,
+            height: 14,
+            background: checked ? "var(--paper-deep)" : "var(--ink-muted)",
+            transform: checked ? "translateX(16px)" : "translateX(0)",
+            transition: "transform .12s, background .12s",
+          }}
+        />
+      </span>
+      <span className="text-[13px]" style={{ color: "var(--ink)" }}>
+        {label}
+      </span>
+    </label>
+  );
+}
+
+function SessionRow({
+  device,
+  meta,
+  when,
+  current = false,
+  onRevoke,
+}: {
+  device: string;
+  meta: string;
+  when: string;
+  current?: boolean;
+  onRevoke?: () => void;
+}) {
+  return (
+    <div
+      className="grid items-center gap-5 py-3.5"
+      style={{
+        gridTemplateColumns: "1fr auto auto",
+        borderBottom: "1px solid var(--rule)",
+      }}
+    >
+      <div>
+        <div
+          className="text-[13.5px] font-medium"
+          style={{ color: "var(--ink)" }}
+        >
+          {device}
+        </div>
+        <div
+          className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.06em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {meta}
+        </div>
+      </div>
+      {current ? (
+        <span
+          className="font-mono text-[10.5px] uppercase tracking-[0.1em]"
+          style={{ color: "var(--accent)" }}
+        >
+          This device
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={onRevoke}
+          className="px-2.5 py-1 text-[12px]"
+          style={{
+            border: "1px solid var(--rule)",
+            color: "var(--ink-muted)",
+            background: "var(--paper-deep)",
+          }}
+        >
+          Revoke
+        </button>
+      )}
+      <span
+        className="font-mono text-[11px]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        {when}
+      </span>
+    </div>
+  );
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Empty home — first-run hero
+// ───────────────────────────────────────────────────────────────────────────
+
+function EmptyHomeHero({
+  templates,
+  onUpload,
+  uploadDisabled,
+  uploadError,
+  onRetryUpload,
+  onJumpToTemplates,
+}: {
+  templates: TemplateRecord[];
+  onUpload: (f: File) => void;
+  uploadDisabled: boolean;
+  uploadError: string | null;
+  onRetryUpload: () => void;
+  onJumpToTemplates: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const teaser = templates.slice(0, 3);
+
+  function pick(file: File | null | undefined) {
+    if (!file) return;
+    onUpload(file);
+  }
+
+  return (
+    <main
+      className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-10 py-10"
+      style={{ minHeight: 0 }}
+    >
+      <section className="grid items-end gap-12 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <p
+            className="font-mono text-[10.5px] uppercase tracking-[0.18em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            First walkthrough · let&rsquo;s begin
+          </p>
+          <h1
+            className="mt-2.5 text-[44px] font-medium leading-[1.04] tracking-[-0.025em]"
+            style={{ color: "var(--ink)" }}
+          >
+            Drop in a plan,
+            <br />
+            pin what{" "}
+            <em
+              style={{
+                fontStyle: "italic",
+                color: "var(--accent)",
+                fontWeight: 400,
+              }}
+            >
+              matters
+            </em>
+            .
+          </h1>
+          <p
+            className="mt-2.5 max-w-[50ch] text-[14.5px] leading-[1.5]"
+            style={{ color: "var(--ink-soft)" }}
+          >
+            Walkthrough turns a floor plan into a working surface. Pin
+            observations where you saw them, attach photos and audio, hand it
+            off as a clean record.
+          </p>
+        </div>
+
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            pick(e.dataTransfer.files?.[0]);
+          }}
+          className="relative flex min-h-0 flex-col items-center justify-center px-7 py-8 text-center transition-all"
+          style={{
+            border: `2px dashed ${over ? "var(--accent)" : "var(--rule-strong)"}`,
+            background: over ? "var(--accent-tint)" : "var(--paper-deep)",
+            cursor: uploadDisabled ? "not-allowed" : "pointer",
+            opacity: uploadDisabled ? 0.6 : 1,
+          }}
+          data-testid="dropzone"
+          data-variant="empty-home"
+          data-state={over ? "dragging-over" : "idle"}
+        >
+          <div
+            className="mb-3 flex h-11 w-11 items-center justify-center"
+            style={{
+              border: "1px solid var(--rule-strong)",
+              color: "var(--ink-soft)",
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[22px] w-[22px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 16V4M12 4l-5 5M12 4l5 5" />
+              <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+            </svg>
+          </div>
+          <h2
+            className="mb-1 text-[18px] font-medium tracking-[-0.01em]"
+            style={{ color: "var(--ink)" }}
+          >
+            Drop a floor plan to start
+          </h2>
+          <p
+            className="m-0 text-[12.5px]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            or click anywhere to choose from your device
+          </p>
+          <div
+            className="mt-3.5 flex w-full justify-center gap-5 border-t pt-3.5 font-mono text-[10px] uppercase tracking-[0.1em]"
+            style={{
+              borderColor: "var(--rule)",
+              color: "var(--ink-muted)",
+            }}
+          >
+            <span>PDF</span>
+            <span>PNG / JPG</span>
+            <span>HEIC</span>
+            <span>Multi-page</span>
+          </div>
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif"
+            className="hidden"
+            disabled={uploadDisabled}
+            onChange={(e) => pick(e.target.files?.[0])}
+          />
+        </div>
+      </section>
+
+      {uploadError ? (
+        <div
+          role="alert"
+          className="px-3 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--accent)",
+            background: "var(--accent-tint)",
+            color: "var(--ink)",
+          }}
+        >
+          <span className="mr-2">{uploadError}</span>
+          <button
+            type="button"
+            onClick={onRetryUpload}
+            className="font-mono text-[11px] uppercase tracking-[0.08em]"
+            style={{ color: "var(--accent)" }}
+          >
+            Retry →
+          </button>
+        </div>
+      ) : null}
+
+      <section
+        className="grid gap-8 lg:grid-cols-[1.4fr_1fr]"
+        style={{ minHeight: 0 }}
+      >
+        <div
+          className="grid"
+          style={{
+            gridTemplateRows: "repeat(3, 1fr)",
+            borderTop: "1px solid var(--rule)",
+            borderBottom: "1px solid var(--rule)",
+          }}
+        >
+          {[
+            {
+              num: "01 · Upload",
+              title: "Drop a plan",
+              body: "Single file or multi-page PDF. Each page becomes a sheet in the rail.",
+            },
+            {
+              num: "02 · Walk",
+              title: "Pin in place",
+              body: "On the field app, tap where you are. Photos, audio, and notes attach to that spot. Works offline.",
+            },
+            {
+              num: "03 · Hand off",
+              title: "Share the record",
+              body: "Read-only link with expiry, or export the full report as PDF.",
+            },
+          ].map((step, i) => (
+            <div
+              key={step.num}
+              className="grid items-start gap-4 py-3.5"
+              style={{
+                gridTemplateColumns: "120px 1fr",
+                borderBottom: i < 2 ? "1px solid var(--rule)" : "0",
+              }}
+            >
+              <span
+                className="pt-0.5 font-mono text-[10.5px] uppercase tracking-[0.14em]"
+                style={{ color: "var(--accent)" }}
+              >
+                {step.num}
+              </span>
+              <div>
+                <h3
+                  className="mb-0.5 text-[14px] font-medium tracking-[-0.005em]"
+                  style={{ color: "var(--ink)" }}
+                >
+                  {step.title}
+                </h3>
+                <p
+                  className="m-0 text-[12.5px] leading-[1.45]"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  {step.body}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex min-h-0 flex-col gap-2.5">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3
+              className="m-0 text-[14px] font-medium tracking-[-0.005em]"
+              style={{ color: "var(--ink)" }}
+            >
+              Or start from a template
+            </h3>
+            <button
+              type="button"
+              onClick={onJumpToTemplates}
+              className="font-mono text-[10.5px] uppercase tracking-[0.12em]"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              All templates →
+            </button>
+          </div>
+
+          {teaser.length === 0 ? (
+            <div
+              className="border border-dashed py-10 text-center text-[13px]"
+              style={{
+                borderColor: "var(--rule-strong)",
+                color: "var(--ink-muted)",
+              }}
+            >
+              No templates yet — make one in the Templates tab.
+            </div>
+          ) : (
+            <div
+              className="grid gap-2"
+              style={{
+                gridTemplateRows: `repeat(${teaser.length}, 1fr)`,
+              }}
+            >
+              {teaser.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={onJumpToTemplates}
+                  className="grid items-center gap-3.5 px-3.5 py-3 text-left transition-colors"
+                  style={{
+                    gridTemplateColumns: "90px 1fr auto",
+                    border: "1px solid var(--rule)",
+                    background: "var(--paper)",
+                  }}
+                >
+                  <span
+                    className="font-mono text-[9.5px] uppercase tracking-[0.14em]"
+                    style={{ color: "var(--ink-quiet)" }}
+                  >
+                    {t.description?.split(" ")[0] ?? "Template"}
+                  </span>
+                  <h4
+                    className="m-0 truncate text-[13.5px] font-medium"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {t.name}
+                  </h4>
+                  <span
+                    className="font-mono text-[10.5px]"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    {t.nodeTypes.length === 0
+                      ? "Empty"
+                      : `${t.nodeTypes.length} nodes`}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }

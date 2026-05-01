@@ -13,7 +13,7 @@ import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 type Props = {
-  user: { id: string; email: string | null };
+  user: { id: string; email: string | null; displayName: string | null };
   children: React.ReactNode;
 };
 

@@ -1,0 +1,70 @@
+// Account preferences live on Supabase Auth `user_metadata.preferences`.
+// We keep the shape thin and serializable — Supabase stores user_metadata as
+// JSON, so anything not on this whitelist is dropped on read.
+
+export type UserPreferences = {
+  shareExpiry: "24h" | "3d" | "7d" | "30d" | "never";
+  watermark: boolean;
+  download: "off" | "pdf" | "pdf+img";
+  audioQuality: "low" | "std" | "high";
+  autoPause: boolean;
+  photoSize: "orig" | "2400" | "1200";
+  studio: string;
+};
+
+export const DEFAULT_USER_PREFERENCES: UserPreferences = {
+  shareExpiry: "7d",
+  watermark: true,
+  download: "pdf",
+  audioQuality: "std",
+  autoPause: true,
+  photoSize: "2400",
+  studio: "Personal",
+};
+
+const SHARE_EXPIRY = new Set(["24h", "3d", "7d", "30d", "never"] as const);
+const DOWNLOAD = new Set(["off", "pdf", "pdf+img"] as const);
+const AUDIO_QUALITY = new Set(["low", "std", "high"] as const);
+const PHOTO_SIZE = new Set(["orig", "2400", "1200"] as const);
+
+// Defensive parse — anything stored on the JWT can be tampered with. Drop
+// unknown fields, fall back to defaults for missing or out-of-range values.
+export function parseUserPreferences(raw: unknown): UserPreferences {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_USER_PREFERENCES };
+  const r = raw as Record<string, unknown>;
+
+  const shareExpiry = SHARE_EXPIRY.has(r.shareExpiry as never)
+    ? (r.shareExpiry as UserPreferences["shareExpiry"])
+    : DEFAULT_USER_PREFERENCES.shareExpiry;
+  const download = DOWNLOAD.has(r.download as never)
+    ? (r.download as UserPreferences["download"])
+    : DEFAULT_USER_PREFERENCES.download;
+  const audioQuality = AUDIO_QUALITY.has(r.audioQuality as never)
+    ? (r.audioQuality as UserPreferences["audioQuality"])
+    : DEFAULT_USER_PREFERENCES.audioQuality;
+  const photoSize = PHOTO_SIZE.has(r.photoSize as never)
+    ? (r.photoSize as UserPreferences["photoSize"])
+    : DEFAULT_USER_PREFERENCES.photoSize;
+  const watermark =
+    typeof r.watermark === "boolean"
+      ? r.watermark
+      : DEFAULT_USER_PREFERENCES.watermark;
+  const autoPause =
+    typeof r.autoPause === "boolean"
+      ? r.autoPause
+      : DEFAULT_USER_PREFERENCES.autoPause;
+  const studio =
+    typeof r.studio === "string" && r.studio.trim()
+      ? r.studio.trim().slice(0, 80)
+      : DEFAULT_USER_PREFERENCES.studio;
+
+  return {
+    shareExpiry,
+    watermark,
+    download,
+    audioQuality,
+    autoPause,
+    photoSize,
+    studio,
+  };
+}

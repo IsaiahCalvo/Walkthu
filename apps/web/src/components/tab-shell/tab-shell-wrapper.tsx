@@ -8,7 +8,13 @@ type Props = {
 
 export function TabShellWrapper({ user, children }: Props) {
   return (
-    <TabShell user={{ id: user.id, email: user.email ?? null }}>
+    <TabShell
+      user={{
+        id: user.id,
+        email: user.email ?? null,
+        displayName: user.displayName,
+      }}
+    >
       {children}
     </TabShell>
   );

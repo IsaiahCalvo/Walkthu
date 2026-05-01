@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUserProfile } from "@/lib/auth";
 import { getTemplates, getWalkthroughs } from "@/lib/walkthroughs";
 
 export default async function Home() {
-  const user = await getCurrentUser();
+  const user = await getCurrentUserProfile();
 
   if (!user) {
     return (
@@ -50,7 +50,12 @@ export default async function Home() {
 
   return (
     <HomeTabContent
-      user={{ id: user.id, email: user.email ?? null }}
+      user={{
+        id: user.id,
+        email: user.email ?? null,
+        displayName: user.displayName,
+        preferences: user.preferences,
+      }}
       walkthroughs={walkthroughs}
       templates={templates}
     />

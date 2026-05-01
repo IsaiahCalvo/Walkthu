@@ -7,7 +7,7 @@ import { TabPill } from "./tab-pill";
 type Props = {
   state: TabState;
   actions: TabActions;
-  user: { id: string; email: string | null };
+  user: { id: string; email: string | null; displayName: string | null };
   onActivateHome: () => void;
   onActivateWalkthrough: (walkthroughId: string, index: number) => void;
 };

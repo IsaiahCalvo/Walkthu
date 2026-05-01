@@ -2716,3 +2716,63 @@ export async function deleteAnnotationAction(input: {
   if (error) return { ok: false, reason: error.message };
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// Settings — display name + account preferences persist to Supabase Auth
+// `user_metadata`. Cheaper than adding a profile table, and the fields are
+// already shown on shares; reads come back via `getCurrentUserProfile`.
+// ---------------------------------------------------------------------------
+
+export type UpdateDisplayNameResult =
+  | { ok: true; displayName: string }
+  | { ok: false; reason: string };
+
+export async function updateDisplayNameAction(
+  rawDisplayName: string,
+): Promise<UpdateDisplayNameResult> {
+  await requireUser();
+  const supabase = await createClient();
+  const trimmed = (rawDisplayName ?? "").trim().slice(0, 80);
+  const { data, error } = await supabase.auth.updateUser({
+    data: { display_name: trimmed },
+  });
+  if (error) return { ok: false, reason: error.message };
+  const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
+  const value =
+    typeof meta.display_name === "string" ? meta.display_name : trimmed;
+  return { ok: true, displayName: value };
+}
+
+export type UpdateAccountSettingsInput = {
+  displayName: string;
+  preferences: import("@/lib/user-preferences").UserPreferences;
+};
+
+export type UpdateAccountSettingsResult =
+  | {
+      ok: true;
+      displayName: string;
+      preferences: import("@/lib/user-preferences").UserPreferences;
+    }
+  | { ok: false; reason: string };
+
+export async function updateAccountSettingsAction(
+  input: UpdateAccountSettingsInput,
+): Promise<UpdateAccountSettingsResult> {
+  await requireUser();
+  const { parseUserPreferences } = await import("@/lib/user-preferences");
+  const supabase = await createClient();
+  const trimmedName = (input.displayName ?? "").trim().slice(0, 80);
+  // Re-parse prefs server-side so a tampered client can't write garbage into
+  // user_metadata (defensive — RLS doesn't apply to auth.user_metadata).
+  const cleanPrefs = parseUserPreferences(input.preferences);
+  const { data, error } = await supabase.auth.updateUser({
+    data: { display_name: trimmedName, preferences: cleanPrefs },
+  });
+  if (error) return { ok: false, reason: error.message };
+  const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
+  const savedName =
+    typeof meta.display_name === "string" ? meta.display_name : trimmedName;
+  const savedPrefs = parseUserPreferences(meta.preferences);
+  return { ok: true, displayName: savedName, preferences: savedPrefs };
+}
