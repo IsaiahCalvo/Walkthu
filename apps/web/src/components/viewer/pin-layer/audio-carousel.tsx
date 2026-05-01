@@ -7,6 +7,12 @@ import type { MediaRecord } from "@/lib/walkthroughs";
 export type AudioCarouselProps = {
   items: MediaRecord[];
   thumbSize?: "compact" | "full";
+  uploading?: boolean;
+  recording?: {
+    elapsedMs: number;
+    level: number;
+    samples: Uint8Array;
+  };
   onDeleted?: (id: string) => void;
 };
 
@@ -43,11 +49,28 @@ function deterministicEnvelope(id: string, n: number): number[] {
  * No big play-button circle, no hidden chrome — every control is one row deep.
  * D-29: returns null when items is empty.
  */
-export function AudioCarousel({ items, onDeleted }: AudioCarouselProps) {
+export function AudioCarousel({
+  items,
+  uploading = false,
+  recording,
+  onDeleted,
+}: AudioCarouselProps) {
   const [index, setIndex] = useState(0);
   const [, startDelete] = useTransition();
 
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    if (!uploading && !recording) return null;
+    return (
+      <div
+        data-testid="audio-carousel"
+        className="px-1 text-[11px] text-[var(--text-secondary)]"
+      >
+        {recording
+          ? `Recording ${formatDuration(recording.elapsedMs)}`
+          : "Uploading audio..."}
+      </div>
+    );
+  }
 
   const safeIndex = Math.min(index, items.length - 1);
   const item = items[safeIndex];
