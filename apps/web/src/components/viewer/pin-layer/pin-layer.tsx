@@ -12,7 +12,14 @@ import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
 import { deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
-import type { NodeRecord, FloorRecord, MediaRecord, NoteRecord } from "@/lib/walkthroughs";
+import type {
+  NodeRecord,
+  FloorRecord,
+  MediaRecord,
+  NoteRecord,
+  AudioRangeRecord,
+  AudioRecordingRecord,
+} from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
 
 export type PinLayerProps = {
@@ -44,6 +51,18 @@ export type PinLayerProps = {
    * "pins blurry on zoom in" report. Default 1 keeps the no-zoom case sharp.
    */
   zoom?: number;
+  /**
+   * Phase 5 Plan 02 — ref into the PlaybackTimeline's seek-by-node-id
+   * callback. PinLayer wires it onto each Pin so a click during playback
+   * jumps the playhead. Null until the timeline is mounted.
+   */
+  playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
+  /** Phase 5 Plan 02 — active recording (if any). Drives "Mark Range" UI. */
+  activeRecording?: AudioRecordingRecord | null;
+  /** Phase 5 Plan 02 — latest completed recording. Drives "show range chips" UI. */
+  latestCompletedRecording?: AudioRecordingRecord | null;
+  /** Phase 5 Plan 02 — all audio_ranges for the playback target recording. */
+  audioRanges?: ReadonlyArray<AudioRangeRecord>;
 };
 
 export function PinLayer({
@@ -59,6 +78,10 @@ export function PinLayer({
   walkthroughNotes = null,
   dispatchRef,
   zoom = 1,
+  playbackSeekRef,
+  activeRecording = null,
+  latestCompletedRecording = null,
+  audioRanges = [],
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
 
@@ -278,6 +301,7 @@ export function PinLayer({
             dispatch={dispatch}
             onPinMount={onPinMount}
             onEraserClick={handleSmartDelete}
+            onPlaybackSeek={(pinId) => playbackSeekRef?.current?.(pinId)}
             zoom={zoom}
           />
         </PortalToPageWrapper>
@@ -317,6 +341,10 @@ export function PinLayer({
             zoom={zoom}
             toolbarLoadout={state.toolbarLoadout}
             toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
+            activeRecording={activeRecording}
+            latestCompletedRecording={latestCompletedRecording}
+            audioRanges={audioRanges}
+            playbackSeekRef={playbackSeekRef}
           />
         );
       })}
@@ -365,6 +393,10 @@ export function PinLayer({
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
         toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
+        activeRecording={activeRecording}
+        latestCompletedRecording={latestCompletedRecording}
+        audioRanges={audioRanges}
+        playbackSeekRef={playbackSeekRef}
       />
 
       {/* Plan 07 / D-35 mutex: walkthrough-wide notes drawer (360px) — mutually exclusive with PinSidebar. */}

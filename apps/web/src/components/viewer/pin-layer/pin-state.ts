@@ -94,6 +94,11 @@ export type PinLayerState = {
   // pin-layer / carousel filter it out. Cleared by reload.
   deletedNodeIds: ReadonlySet<string>;
   deletedMediaIds: ReadonlySet<string>;
+  // Phase 5 Plan 02 — node id currently highlighted by playback because the
+  // master-audio playhead is inside its audio_ranges window. Null when no
+  // recording is playing or the playhead is in a gap. Drives a visual
+  // accent ring on the matching pin (see pin.tsx).
+  playbackHighlightedNodeId: string | null;
 };
 
 export type PinLayerAction =
@@ -170,7 +175,12 @@ export type PinLayerAction =
     }
   // 03.5-09j: optimistic tombstones for delete (replaces revalidatePath flow).
   | { type: "NODE_DELETED"; nodeId: string }
-  | { type: "MEDIA_DELETED"; pinId: string; mediaId: string };
+  | { type: "MEDIA_DELETED"; pinId: string; mediaId: string }
+  // Phase 5 Plan 02 — playback timeline crossing an audio_ranges window.
+  // Dispatched by playback-timeline.tsx on the rAF tick when the playhead
+  // enters a range; cleared when it leaves all ranges (or when playback pauses).
+  | { type: "PLAYBACK_HIGHLIGHTING_NODE"; nodeId: string }
+  | { type: "PLAYBACK_HIGHLIGHTING_CLEARED" };
 
 export const INITIAL_PIN_STATE: PinLayerState = {
   selectedPinId: null,
@@ -195,6 +205,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   confirmedMedia: new Map<string, ReadonlyArray<MediaRecord>>(),
   deletedNodeIds: new Set<string>(),
   deletedMediaIds: new Set<string>(),
+  playbackHighlightedNodeId: null,
 };
 
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
@@ -373,6 +384,14 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         confirmedMedia: confirmedNext,
       };
     }
+    case "PLAYBACK_HIGHLIGHTING_NODE":
+      // No-op when the same node is already highlighted — keeps reducer
+      // dispatches idempotent so the rAF tick path doesn't burn renders.
+      if (state.playbackHighlightedNodeId === action.nodeId) return state;
+      return { ...state, playbackHighlightedNodeId: action.nodeId };
+    case "PLAYBACK_HIGHLIGHTING_CLEARED":
+      if (state.playbackHighlightedNodeId === null) return state;
+      return { ...state, playbackHighlightedNodeId: null };
     case "MEDIA_UPLOAD_CONFIRMED": {
       const pendingNext = new Map(state.pendingMediaUploads);
       const pending = pendingNext.get(action.pinId) ?? [];

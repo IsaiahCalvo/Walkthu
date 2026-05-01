@@ -15,20 +15,15 @@ import {
 
 type Props = {
   walkthroughId: string;
-  initialActiveRecordingId: string | null;
+  activeRecordingId: string | null;
+  onActiveRecordingChange: (recordingId: string | null) => void;
 };
 
 export function RecordingToggle({
   walkthroughId,
-  initialActiveRecordingId,
+  activeRecordingId,
+  onActiveRecordingChange,
 }: Props) {
-  // Local optimistic state so the user sees the toggle flip immediately even
-  // before `router.refresh()` re-streams the page. Initial value comes from
-  // the server-rendered `WalkthroughDetails.activeRecording` so the shape is
-  // correct on load (per the user-asked spec).
-  const [activeRecordingId, setActiveRecordingId] = useState<string | null>(
-    initialActiveRecordingId,
-  );
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -46,7 +41,7 @@ export function RecordingToggle({
           setError(result.reason);
           return;
         }
-        setActiveRecordingId(null);
+        onActiveRecordingChange(null);
       } else {
         const result = await startWalkthroughRecordingAction({
           walkthroughId,
@@ -55,7 +50,7 @@ export function RecordingToggle({
           setError(result.reason);
           return;
         }
-        setActiveRecordingId(result.recordingId);
+        onActiveRecordingChange(result.recordingId);
       }
       // Pull fresh server state so other components reading
       // `WalkthroughDetails.activeRecording` (and the audioRecordings list)

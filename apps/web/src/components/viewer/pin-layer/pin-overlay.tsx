@@ -28,6 +28,8 @@ export type PinOverlayProps = {
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
   /** Called when activeTool === "eraser" and user clicks a pin. Routes to smart-delete in PinLayer. */
   onEraserClick?: (pinId: string) => void;
+  /** Phase 5 Plan 02 — pin-click playback-seek hook (jumps playhead to the pin's range start). */
+  onPlaybackSeek?: (pinId: string) => void;
   /** Canvas zoom passed to <Pin> for counter-scale (keeps pins sharp at any zoom). */
   zoom?: number;
 };
@@ -52,6 +54,7 @@ export function PinOverlay({
   dispatch,
   onPinMount,
   onEraserClick,
+  onPlaybackSeek,
   zoom = 1,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
@@ -276,6 +279,8 @@ export function PinOverlay({
             isSelected={state.selectedPinIds.has(n.id)}
             isPopupOpen={state.openPopupIds.has(n.id)}
             isDragging={state.dragPinId === n.id}
+            isPlaybackHighlighted={state.playbackHighlightedNodeId === n.id}
+            onPlaybackSeek={onPlaybackSeek}
             dragEnabled={dragEnabled}
             activeTool={state.activeTool}
             dispatch={dispatch}

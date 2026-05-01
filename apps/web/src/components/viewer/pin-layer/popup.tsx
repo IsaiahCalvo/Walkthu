@@ -41,7 +41,14 @@ import {
 } from "./audio-attach-modal";
 import { startAudioRecording, type AudioRecorderHandle } from "./audio-recorder";
 import type { PinLayerAction, ToolbarLoadout, PendingMediaUpload } from "./pin-state";
-import type { NodeRecord, NoteRecord, MediaRecord } from "@/lib/walkthroughs";
+import type {
+  NodeRecord,
+  NoteRecord,
+  MediaRecord,
+  AudioRangeRecord,
+  AudioRecordingRecord,
+} from "@/lib/walkthroughs";
+import { AudioRangeControls } from "./audio-range-controls";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions";
 import { uploadPinAudio } from "@/lib/pin-audio";
 
@@ -246,6 +253,11 @@ export type PopupProps = {
   // to TipTapEditor → TipTapToolbar so the auto-swap effect can dispatch.
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
+  // Phase 5 Plan 02 — playback / range state for the Audio tab affordances.
+  activeRecording?: AudioRecordingRecord | null;
+  latestCompletedRecording?: AudioRecordingRecord | null;
+  audioRanges?: ReadonlyArray<AudioRangeRecord>;
+  playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
 };
 
 export function Popup({
@@ -262,6 +274,10 @@ export function Popup({
   zoom = 1,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
+  activeRecording = null,
+  latestCompletedRecording = null,
+  audioRanges = [],
+  playbackSeekRef,
 }: PopupProps) {
   const arrowRef = useRef<SVGSVGElement>(null);
 
@@ -888,6 +904,22 @@ export function Popup({
                         }
                       />
                     )}
+                    {/* Phase 5 Plan 02 — per-node range marking + chips. Renders
+                        regardless of whether the per-pin AudioCarousel has
+                        items because ranges live in audio_ranges (master
+                        recording timestamps), not in media_assets. */}
+                    <AudioRangeControls
+                      nodeId={node.id}
+                      activeRecording={activeRecording}
+                      latestCompletedRecording={latestCompletedRecording}
+                      audioRanges={audioRanges}
+                      onSeekToMs={() => {
+                        // Chip click on the popup's range list seeks the
+                        // master playback timeline by the node id (the timeline
+                        // resolves the pin's own range start_ms internally).
+                        playbackSeekRef?.current?.(node.id);
+                      }}
+                    />
                   </section>
                 )}
 

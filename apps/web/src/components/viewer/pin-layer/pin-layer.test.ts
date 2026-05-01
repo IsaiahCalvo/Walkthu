@@ -372,6 +372,51 @@ describe("pinReducer", () => {
     s = pinReducer(s, { type: "MEDIA_UPLOAD_CONFIRMED", pinId: "pin-1", localId: "L2", record });
     expect(s.confirmedMedia.get("pin-1")).toEqual([record]);
   });
+
+  // ============================================================================
+  // Phase 5 Plan 02 — playback highlight transitions
+  // ============================================================================
+
+  it("Initial state: playbackHighlightedNodeId is null", () => {
+    expect(INITIAL_PIN_STATE.playbackHighlightedNodeId).toBeNull();
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_NODE sets playbackHighlightedNodeId to the given nodeId", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-42",
+    });
+    expect(next.playbackHighlightedNodeId).toBe("node-42");
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_NODE is a no-op when the same nodeId is already highlighted", () => {
+    const first = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-42",
+    });
+    const second = pinReducer(first, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-42",
+    });
+    // Identity preserved — reducer returns the same state object.
+    expect(second).toBe(first);
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_CLEARED resets playbackHighlightedNodeId to null", () => {
+    const highlighted = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_NODE",
+      nodeId: "node-7",
+    });
+    const cleared = pinReducer(highlighted, { type: "PLAYBACK_HIGHLIGHTING_CLEARED" });
+    expect(cleared.playbackHighlightedNodeId).toBeNull();
+  });
+
+  it("PLAYBACK_HIGHLIGHTING_CLEARED is a no-op when already cleared", () => {
+    const cleared = pinReducer(INITIAL_PIN_STATE, {
+      type: "PLAYBACK_HIGHLIGHTING_CLEARED",
+    });
+    expect(cleared).toBe(INITIAL_PIN_STATE);
+  });
 });
 
 // ----- Tests 8-11: pin-layer-styles -----

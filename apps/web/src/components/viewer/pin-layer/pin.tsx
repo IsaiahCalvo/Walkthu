@@ -23,6 +23,19 @@ export type PinProps = {
   isSelected: boolean;
   isPopupOpen: boolean;
   isDragging: boolean;
+  /**
+   * Phase 5 Plan 02 — true when the master-audio playhead is currently inside
+   * an audio_ranges window for this pin. Drives an accent ring distinct from
+   * the selected/popup halos so the user can see which pin is "speaking" as
+   * playback advances.
+   */
+  isPlaybackHighlighted?: boolean;
+  /**
+   * Phase 5 Plan 02 — called when the user clicks the pin while a playback
+   * recording exists. Lets the parent jump the playhead to this pin's
+   * audio_ranges start (no-op when no range is bound).
+   */
+  onPlaybackSeek?: (pinId: string) => void;
   dragEnabled: boolean; // (activeTool in select|pan|place-node) per D-08
   activeTool: import("../viewer-toolbar").ToolId;
   dispatch: Dispatch<PinLayerAction>;
@@ -51,6 +64,8 @@ export function Pin({
   isSelected,
   isPopupOpen,
   isDragging,
+  isPlaybackHighlighted = false,
+  onPlaybackSeek,
   dragEnabled,
   activeTool,
   dispatch,
@@ -173,6 +188,11 @@ export function Pin({
       return;
     }
 
+    // Phase 5 Plan 02 — also fire the playback seek hook on every click so a
+    // pin click during playback jumps the playhead to that pin's audio_ranges
+    // start. The parent decides whether the seek is a no-op (no range bound).
+    onPlaybackSeek?.(pinId);
+
     // RESEARCH.md Pitfall 4: suppress the post-dblclick single-click action for 350ms.
     if (justDoubleClickedRef.current) return;
     if (isPopupOpen) {
@@ -204,7 +224,16 @@ export function Pin({
       ? "0 0 0 4px rgba(59,130,246,0.35)"
       : null;
   const dragRing = isDragging ? "0 4px 16px rgba(59,130,246,0.4)" : null;
-  const boxShadow = [baseShadow, haloRing, dragRing].filter(Boolean).join(", ");
+  // Phase 5 Plan 02 — distinct accent ring for playback highlight. Warmer hue
+  // (amber) so it never reads as the user-selected/open-popup blue halo. The
+  // ring composes ON TOP of any selection/popup halo so a user clicking a
+  // highlighted pin still sees the blue ring after selection lands.
+  const playbackRing = isPlaybackHighlighted
+    ? "0 0 0 5px rgba(245,158,11,0.65)"
+    : null;
+  const boxShadow = [baseShadow, haloRing, dragRing, playbackRing]
+    .filter(Boolean)
+    .join(", ");
   const dragClass = isDragging ? PIN_DRAG_CLASS : "";
 
   // Sub-linear counter-scale: identity on zoom-out (zoom <= 1) so the pin
