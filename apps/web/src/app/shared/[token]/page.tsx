@@ -14,7 +14,7 @@
 // memory/feedback_debug_when_asking_test.md. Stripped at next phase close.
 
 import { notFound } from "next/navigation";
-import { resolveShareLink } from "@/lib/share-links";
+import { resolveShareLink } from "@/lib/share-links-server";
 import { createClient } from "@/utils/supabase/server";
 import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
 import type {

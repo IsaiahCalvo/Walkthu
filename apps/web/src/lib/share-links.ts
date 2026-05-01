@@ -1,23 +1,8 @@
-// SHARE-01 / SHARE-02 — Public share link helpers.
+// SHARE-01 / SHARE-02 — Public share link pure helpers (browser-safe).
 //
-// Token generation: 32-char URL-safe random (24 bytes base64url ⇒ 32 chars).
-// Tokens are unguessable but NOT auth-bound — anyone with the link is in.
-//
-// Expiry policy: '7d' | '30d' | { customExpiresAt } | 'never'. Translated to
-// an absolute timestamptz here so the DB sees a single column.
-//
-// Resolution: thin wrapper around the SECURITY DEFINER `resolve_share_link`
-// RPC defined in supabase/migrations/20260430210000_share_links.sql.
-
-import { randomBytes } from "node:crypto";
-import { createClient } from "@/utils/supabase/server";
-
-export const SHARE_TOKEN_BYTES = 24;
-export const SHARE_TOKEN_LENGTH = 32;
-
-export function generateShareToken(): string {
-  return randomBytes(SHARE_TOKEN_BYTES).toString("base64url");
-}
+// Server-only helpers (token generation, RPC resolution) live in
+// `share-links-server.ts` so this file can be imported from client
+// components without dragging `next/headers` into the browser bundle.
 
 export type ExpiryPolicy =
   | "7d"
@@ -69,28 +54,4 @@ export function formatExpiryLabel(
   }
   const days = Math.floor(hours / 24);
   return `Expires in ${days} day${days === 1 ? "" : "s"}`;
-}
-
-/**
- * Resolves a public share link token to its walkthrough_id via the
- * SECURITY DEFINER `resolve_share_link` RPC. Returns null on miss / expired
- * / revoked. Increments view_count + stamps last_viewed_at as a side effect.
- */
-export async function resolveShareLink(
-  token: string,
-): Promise<string | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("resolve_share_link", {
-    p_token: token,
-  });
-  if (error) {
-    console.warn("[share:public-resolve-error]", {
-      tokenPrefix: token.slice(0, 8),
-      message: error.message,
-    });
-    return null;
-  }
-  // RPC returns a uuid scalar OR null.
-  if (typeof data === "string" && data.length > 0) return data;
-  return null;
 }

@@ -4,10 +4,12 @@
 import { describe, it, expect } from "vitest";
 import {
   formatExpiryLabel,
-  generateShareToken,
   expiryPolicyToTimestamp,
-  SHARE_TOKEN_LENGTH,
 } from "./share-links";
+import {
+  generateShareToken,
+  SHARE_TOKEN_LENGTH,
+} from "./share-links-server";
 
 describe("generateShareToken", () => {
   it("returns a 32-char URL-safe base64url string", () => {

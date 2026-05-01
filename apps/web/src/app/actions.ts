@@ -15,9 +15,9 @@ import {
 } from "@/lib/floor-assets";
 import {
   expiryPolicyToTimestamp,
-  generateShareToken,
   type ExpiryPolicy,
 } from "@/lib/share-links";
+import { generateShareToken } from "@/lib/share-links-server";
 import { createClient } from "@/utils/supabase/server";
 
 // ---------------------------------------------------------------------------
