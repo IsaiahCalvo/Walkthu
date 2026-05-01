@@ -12,13 +12,15 @@ import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
 import { deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
-import type { NodeRecord, FloorRecord, MediaRecord, NoteRecord } from "@/lib/walkthroughs";
+import type { NodeRecord, FloorRecord, MediaRecord, NoteRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
 
 export type PinLayerProps = {
   walkthroughId: string;
   floors: FloorRecord[];
   nodes: NodeRecord[];
+  nodeTypes?: NodeTypeRecord[];
+  selectedNodeTypeId?: string | null;
   pageCount: Record<string, number>;    // floorId → number of pages (PDF) or 1 (image)
   activeTool: ToolId;                    // lifted from WalkthroughViewer
   /** Per-node media count for hover tooltip (nodeId → count). */
@@ -50,6 +52,8 @@ export function PinLayer({
   walkthroughId,
   floors,
   nodes,
+  nodeTypes = [],
+  selectedNodeTypeId = null,
   pageCount,
   activeTool,
   nodeMediaCount = {},
@@ -210,6 +214,12 @@ export function PinLayer({
     return map;
   }, [effectiveNodes]);
 
+  const nodeTypeById = useMemo(() => {
+    const map = new Map<string, NodeTypeRecord>();
+    for (const type of nodeTypes) map.set(type.id, type);
+    return map;
+  }, [nodeTypes]);
+
   // 03.5-09c: merge just-uploaded rows waiting for the next route revalidate.
   // Keep gallery media and audio split so a new recording never appears in the
   // photo/video carousel.
@@ -276,6 +286,8 @@ export function PinLayer({
             nodes={effectiveNodes.filter((n) => n.floor_id === floorId && n.pageIndex === pageIndex)}
             state={state}
             dispatch={dispatch}
+            selectedNodeTypeId={selectedNodeTypeId}
+            nodeTypeById={nodeTypeById}
             onPinMount={onPinMount}
             onEraserClick={handleSmartDelete}
             zoom={zoom}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUser } from "@/lib/auth";
-import { getWalkthroughs } from "@/lib/walkthroughs";
+import { getTemplates, getWalkthroughs } from "@/lib/walkthroughs";
 
 export default async function Home() {
   const user = await getCurrentUser();
@@ -43,12 +43,16 @@ export default async function Home() {
     );
   }
 
-  const walkthroughs = await getWalkthroughs();
+  const [walkthroughs, templates] = await Promise.all([
+    getWalkthroughs(),
+    getTemplates(),
+  ]);
 
   return (
     <HomeTabContent
       user={{ id: user.id, email: user.email ?? null }}
       walkthroughs={walkthroughs}
+      templates={templates}
     />
   );
 }

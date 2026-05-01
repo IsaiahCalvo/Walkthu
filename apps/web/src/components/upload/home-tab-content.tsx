@@ -6,8 +6,10 @@ import { deriveWalkthroughName } from "@walkthrough/shared";
 import { Dropzone } from "./dropzone";
 import { UploadBanner } from "./upload-banner";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
+import { TemplatesPanel } from "./templates-panel";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import { deleteWalkthroughsAction } from "@/app/actions";
+import type { TemplateRecord } from "@/lib/walkthroughs";
 
 type Walkthrough = {
   id: string;
@@ -19,9 +21,11 @@ type Walkthrough = {
 
 export function HomeTabContent({
   walkthroughs,
+  templates,
 }: {
   user: { id: string; email: string | null };
   walkthroughs: Walkthrough[];
+  templates: TemplateRecord[];
 }) {
   const [selected, setSelected] = useState<File | null>(null);
   const [phase, setPhase] = useState<
@@ -270,7 +274,9 @@ export function HomeTabContent({
           </div>
         </section>
 
-        <aside className="min-w-0 rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+        <aside className="grid min-w-0 content-start gap-4">
+          <TemplatesPanel templates={templates} />
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
           <h2 className="text-[15px] font-semibold">Start a new walkthrough</h2>
           <p className="mt-2 text-[13px] text-[var(--text-muted)]">
             Just upload your floor plan. We&rsquo;ll name it from the file and
@@ -314,6 +320,7 @@ export function HomeTabContent({
             <li>{"• "}Open it like a PDF and start placing pins</li>
             <li>{"• "}Rename or add an address anytime</li>
           </ul>
+          </section>
         </aside>
       </main>
 

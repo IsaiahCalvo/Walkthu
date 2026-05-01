@@ -12,6 +12,7 @@ import { PIN_CIRCLE_CLASS, PIN_DRAG_CLASS } from "./pin-layer-styles";
 import { pinScreenStyle } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { updateNodeAction } from "@/app/actions";
+import type { NodeTypeRecord } from "@/lib/walkthroughs";
 
 export type PinProps = {
   pinId: string;
@@ -25,6 +26,7 @@ export type PinProps = {
   isDragging: boolean;
   dragEnabled: boolean; // (activeTool in select|pan|place-node) per D-08
   activeTool: import("../viewer-toolbar").ToolId;
+  nodeType?: NodeTypeRecord;
   dispatch: Dispatch<PinLayerAction>;
   /** Called when the pin's DOM element mounts/unmounts so <PinLayer> can anchor popups and tooltips. */
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
@@ -53,6 +55,7 @@ export function Pin({
   isDragging,
   dragEnabled,
   activeTool,
+  nodeType,
   dispatch,
   onPinMount,
   onEraserClick,
@@ -222,6 +225,8 @@ export function Pin({
 
   const circleStyle = {
     ...pinScreenStyle({ xPct, yPct }),
+    borderColor: nodeType?.color ?? undefined,
+    backgroundColor: isSelected || isPopupOpen ? (nodeType?.color ?? undefined) : undefined,
     boxShadow,
     transform: composedTransform,
   };

@@ -43,6 +43,7 @@ export type FloorAsset = SyncableEntity & {
 };
 
 export type NodeType = SyncableEntity & {
+  templateId: EntityId | null;
   walkthroughId: EntityId | null;
   name: string;
   color: string | null;

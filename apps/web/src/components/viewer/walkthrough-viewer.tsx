@@ -159,6 +159,9 @@ export function WalkthroughViewer({ initialData }: Props) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
+  const [selectedNodeTypeId, setSelectedNodeTypeId] = useState<string | null>(
+    initialData.nodeTypes[0]?.id ?? null,
+  );
   const activeToolRef = useRef<ToolId>("select");
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
 
@@ -306,6 +309,11 @@ export function WalkthroughViewer({ initialData }: Props) {
   const floorCount = initialData.floors.length;
   const nodeCount = initialData.nodes.length;
   const isEmpty = floorCount === 0;
+
+  useEffect(() => {
+    if (selectedNodeTypeId || initialData.nodeTypes.length === 0) return;
+    setSelectedNodeTypeId(initialData.nodeTypes[0]?.id ?? null);
+  }, [initialData.nodeTypes, selectedNodeTypeId]);
 
   useEffect(() => {
     activeToolRef.current = activeTool;
@@ -1147,6 +1155,8 @@ export function WalkthroughViewer({ initialData }: Props) {
                   walkthroughId={initialData.id}
                   floors={initialData.floors}
                   nodes={initialData.nodes}
+                  nodeTypes={initialData.nodeTypes}
+                  selectedNodeTypeId={selectedNodeTypeId}
                   pageCount={pdfPageCounts}
                   activeTool={activeTool}
                   nodeNotes={initialData.nodeNotes}
@@ -1166,6 +1176,24 @@ export function WalkthroughViewer({ initialData }: Props) {
             onToolChange={setActiveTool}
             onNotesClick={() => pinLayerDispatchRef.current?.({ type: "DRAWER_TOGGLED" })}
           />
+          {activeTool === "place-node" && initialData.nodeTypes.length > 0 ? (
+            <div className="absolute left-16 top-4 z-20 flex items-center gap-2 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 shadow-lg">
+              <span className="text-[12px] font-medium text-[var(--text-muted)]">
+                Type
+              </span>
+              <select
+                value={selectedNodeTypeId ?? ""}
+                onChange={(e) => setSelectedNodeTypeId(e.target.value || null)}
+                className="rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none"
+              >
+                {initialData.nodeTypes.map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {type.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <div
             id="viewer-notes-rail-root"
             className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"

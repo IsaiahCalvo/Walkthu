@@ -50,9 +50,32 @@ export type DeleteWalkthroughsResult =
   | { ok: true; deleted: number }
   | { ok: false; reason: string };
 
+export type CreateTemplateResult =
+  | { ok: true; templateId: string }
+  | { ok: false; reason: string };
+
+export type CreateTemplateNodeTypeResult =
+  | { ok: true; nodeTypeId: string }
+  | { ok: false; reason: string };
+
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function cleanName(value: string, label: string): string | { reason: string } {
+  const trimmed = value.trim();
+  if (!trimmed) return { reason: `${label} cannot be blank.` };
+  if (trimmed.length > 80) return { reason: `${label} is too long (max 80 chars).` };
+  return trimmed;
+}
+
+function cleanOptionalColor(value: string | null | undefined): string | null | { reason: string } {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return null;
+  if (!HEX_COLOR_RE.test(trimmed)) return { reason: "Use a hex color like #2563eb." };
+  return trimmed.toLowerCase();
+}
 
 // ---------------------------------------------------------------------------
 // FORM-DRIVEN ACTIONS (legacy callers still use <form action={...}>).
@@ -565,6 +588,78 @@ export async function renameWalkthroughAction(input: {
   return { ok: true, updatedAt: data.updated_at };
 }
 
+export async function createTemplateAction(input: {
+  name: string;
+  description?: string | null;
+}): Promise<CreateTemplateResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const name = cleanName(input.name, "Template name");
+  if (typeof name !== "string") return { ok: false, reason: name.reason };
+
+  const description = (input.description ?? "").trim() || null;
+  const { data, error } = await supabase
+    .from("templates")
+    .insert({
+      owner_id: user.id,
+      client_id: randomUUID(),
+      name,
+      description,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return { ok: false, reason: error?.message ?? "Create failed." };
+
+  revalidatePath("/");
+  return { ok: true, templateId: data.id };
+}
+
+export async function createTemplateNodeTypeAction(input: {
+  templateId: string;
+  name: string;
+  color?: string | null;
+}): Promise<CreateTemplateNodeTypeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.templateId) return { ok: false, reason: "Missing template." };
+  const name = cleanName(input.name, "Node type name");
+  if (typeof name !== "string") return { ok: false, reason: name.reason };
+  const color = cleanOptionalColor(input.color);
+  if (color && typeof color !== "string") return { ok: false, reason: color.reason };
+
+  const { data: template, error: templateErr } = await supabase
+    .from("templates")
+    .select("id")
+    .eq("id", input.templateId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (templateErr || !template) {
+    return { ok: false, reason: templateErr?.message ?? "Template not found." };
+  }
+
+  const { data, error } = await supabase
+    .from("node_types")
+    .insert({
+      owner_id: user.id,
+      template_id: input.templateId,
+      walkthrough_id: null,
+      client_id: randomUUID(),
+      name,
+      color,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return { ok: false, reason: error?.message ?? "Create failed." };
+
+  revalidatePath("/");
+  return { ok: true, nodeTypeId: data.id };
+}
+
 // ---------------------------------------------------------------------------
 // Plan 02-06 FIX 2: bulk delete from Home tab.
 // Schema (20260425153252_phase1_capture_schema.sql) declares ON DELETE CASCADE
@@ -662,9 +757,10 @@ export type CreateNodeInput = {
   pageIndex: number;
   xPct: number;
   yPct: number;
+  nodeTypeId?: string | null;
 };
 export type CreateNodeResult =
-  | { ok: true; node: { id: string; title: string; pageIndex: number; xPct: number; yPct: number; floorId: string; walkthroughId: string; updatedAt: string } }
+  | { ok: true; node: { id: string; title: string; pageIndex: number; xPct: number; yPct: number; floorId: string; walkthroughId: string; nodeTypeId: string | null; updatedAt: string } }
   | { ok: false; reason: string };
 
 export async function createNodeAction(input: CreateNodeInput): Promise<CreateNodeResult> {
@@ -677,6 +773,19 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
   if (!Number.isFinite(input.xPct) || input.xPct < 0 || input.xPct > 1) return { ok: false, reason: "Invalid x position." };
   if (!Number.isFinite(input.yPct) || input.yPct < 0 || input.yPct > 1) return { ok: false, reason: "Invalid y position." };
 
+  if (input.nodeTypeId) {
+    const { data: nodeType, error: nodeTypeErr } = await supabase
+      .from("node_types")
+      .select("id")
+      .eq("id", input.nodeTypeId)
+      .eq("owner_id", user.id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (nodeTypeErr || !nodeType) {
+      return { ok: false, reason: nodeTypeErr?.message ?? "Node type not found." };
+    }
+  }
+
   const { data, error } = await supabase.rpc("create_node_with_auto_name", {
     p_walkthrough_id: input.walkthroughId,
     p_floor_id: input.floorId,
@@ -685,6 +794,7 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
     p_page_index: input.pageIndex,
     p_x_pct: input.xPct,
     p_y_pct: input.yPct,
+    p_node_type_id: input.nodeTypeId ?? null,
   });
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
     return { ok: false, reason: error?.message ?? "Create failed." };
@@ -707,6 +817,7 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
       yPct: Number(row.y_pct),
       floorId: row.floor_id,
       walkthroughId: row.walkthrough_id,
+      nodeTypeId: row.node_type_id ?? null,
       updatedAt: row.updated_at,
     },
   };
@@ -719,6 +830,7 @@ export type UpdateNodeInput = {
   xPct?: number;
   yPct?: number;
   floorId?: string;
+  nodeTypeId?: string | null;
 };
 export type UpdateNodeResult =
   | { ok: true; updatedAt: string }
@@ -747,6 +859,21 @@ export async function updateNodeAction(input: UpdateNodeInput): Promise<UpdateNo
     patch.y_pct = input.yPct;
   }
   if (input.floorId) patch.floor_id = input.floorId;
+  if (input.nodeTypeId !== undefined) {
+    if (input.nodeTypeId) {
+      const { data: nodeType, error: nodeTypeErr } = await supabase
+        .from("node_types")
+        .select("id")
+        .eq("id", input.nodeTypeId)
+        .eq("owner_id", user.id)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (nodeTypeErr || !nodeType) {
+        return { ok: false, reason: nodeTypeErr?.message ?? "Node type not found." };
+      }
+    }
+    patch.node_type_id = input.nodeTypeId || null;
+  }
   if (Object.keys(patch).length === 0) return { ok: false, reason: "No fields to update." };
 
   const { data, error } = await supabase
