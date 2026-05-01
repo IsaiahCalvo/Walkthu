@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   cleanTranscriptText,
+  computePausedDurationMs,
+  computeRecordingDurationMs,
   deriveWalkthroughName,
   extractActionItemTitles,
 } from "@walkthrough/shared";
@@ -62,6 +64,25 @@ export type DeleteWalkthroughsResult =
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
+
+async function findActiveRecordingId(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  ownerId: string,
+  walkthroughId: string,
+): Promise<{ id: string; started_at: string } | null> {
+  const { data } = await supabase
+    .from("audio_recordings")
+    .select("id,started_at")
+    .eq("walkthrough_id", walkthroughId)
+    .eq("owner_id", ownerId)
+    .is("ended_at", null)
+    .is("deleted_at", null)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return data ?? null;
+}
 
 // ---------------------------------------------------------------------------
 // FORM-DRIVEN ACTIONS (legacy callers still use <form action={...}>).
@@ -884,7 +905,7 @@ export type CreateNodeInput = {
   yPct: number;
 };
 export type CreateNodeResult =
-  | { ok: true; node: { id: string; title: string; pageIndex: number; xPct: number; yPct: number; floorId: string; walkthroughId: string; updatedAt: string } }
+  | { ok: true; node: { id: string; title: string; pageIndex: number; xPct: number; yPct: number; floorId: string; walkthroughId: string; updatedAt: string; createdDuringRecordingId: string | null } }
   | { ok: false; reason: string };
 
 export async function createNodeAction(input: CreateNodeInput): Promise<CreateNodeResult> {
@@ -910,6 +931,14 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
     return { ok: false, reason: error?.message ?? "Create failed." };
   }
   const row = Array.isArray(data) ? data[0] : data;
+  const activeRecording = await findActiveRecordingId(supabase, user.id, row.walkthrough_id);
+  if (activeRecording) {
+    await supabase
+      .from("nodes")
+      .update({ created_during_recording_id: activeRecording.id })
+      .eq("id", row.id)
+      .eq("owner_id", user.id);
+  }
 
   // No revalidatePath: a full RSC restream re-mounts the asset-canvas / PDF
   // page wrappers, which can change wrapper dimensions by a pixel or two and
@@ -928,6 +957,7 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
       floorId: row.floor_id,
       walkthroughId: row.walkthrough_id,
       updatedAt: row.updated_at,
+      createdDuringRecordingId: activeRecording?.id ?? null,
     },
   };
 }
@@ -1083,9 +1113,14 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
     .maybeSingle();
 
   if (existing) {
+    const activeRecording = await findActiveRecordingId(supabase, user.id, node.walkthrough_id);
     const { data, error } = await supabase
       .from("notes")
-      .update({ text: input.text, input_kind: input.inputKind ?? "typed" })
+      .update({
+        text: input.text,
+        input_kind: input.inputKind ?? "typed",
+        ...(activeRecording ? { created_during_recording_id: activeRecording.id } : {}),
+      })
       .eq("id", existing.id)
       .eq("owner_id", user.id)
       .select("updated_at")
@@ -1094,6 +1129,7 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
     // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
     return { ok: true, updatedAt: data.updated_at };
   } else {
+    const activeRecording = await findActiveRecordingId(supabase, user.id, node.walkthrough_id);
     const { data, error } = await supabase
       .from("notes")
       .insert({
@@ -1104,6 +1140,7 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
         client_id: randomUUID(),
         input_kind: input.inputKind ?? "typed",
         text: input.text,
+        created_during_recording_id: activeRecording?.id ?? null,
       })
       .select("updated_at")
       .single();
@@ -1140,19 +1177,26 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
     .maybeSingle();
 
   if (existing) {
+    const activeRecording = await findActiveRecordingId(supabase, user.id, input.walkthroughId);
     const { data, error } = await supabase
-      .from("notes").update({ text: input.text, input_kind: "typed" })
+      .from("notes").update({
+        text: input.text,
+        input_kind: "typed",
+        ...(activeRecording ? { created_during_recording_id: activeRecording.id } : {}),
+      })
       .eq("id", existing.id).eq("owner_id", user.id)
       .select("updated_at").single();
     if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
     // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
     return { ok: true, updatedAt: data.updated_at };
   } else {
+    const activeRecording = await findActiveRecordingId(supabase, user.id, input.walkthroughId);
     const { data, error } = await supabase
       .from("notes").insert({
         owner_id: user.id, walkthrough_id: input.walkthroughId,
         floor_id: null, node_id: null, client_id: randomUUID(),
         input_kind: "typed", text: input.text,
+        created_during_recording_id: activeRecording?.id ?? null,
       })
       .select("updated_at").single();
     if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
@@ -1169,7 +1213,14 @@ export type CreateSignedUploadUrlForPinMediaInput = {
   fileType: string;
 };
 export type CreateSignedUploadUrlForPinMediaResult =
-  | { ok: true; uploadUrl: string; mediaAssetId: string; storagePath: string }
+  | {
+      ok: true;
+      uploadUrl: string;
+      mediaAssetId: string;
+      storagePath: string;
+      createdDuringRecordingId: string | null;
+      createdDuringRecordingStartedAt: string | null;
+    }
   | { ok: false; reason: string };
 
 const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;   // 100 MB cap, matches Phase 2.
@@ -1223,6 +1274,7 @@ export async function createSignedUploadUrlForPinMediaAction(
 
   // 4. Pre-insert the media_assets row (captured_at_ms = Date.now() per planner-locked
   //    decision; deleteMediaAction is the rollback path for a failed upload).
+  const activeRecording = await findActiveRecordingId(supabase, user.id, node.walkthrough_id);
   const { error: insertErr } = await supabase
     .from("media_assets")
     .insert({
@@ -1235,6 +1287,7 @@ export async function createSignedUploadUrlForPinMediaAction(
       storage_path: storagePath,
       client_id: randomUUID(),
       captured_at_ms: Date.now(),
+      created_during_recording_id: activeRecording?.id ?? null,
     });
   if (insertErr) {
     return { ok: false, reason: insertErr.message };
@@ -1251,7 +1304,14 @@ export async function createSignedUploadUrlForPinMediaAction(
     return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }
 
-  return { ok: true, uploadUrl: signed.signedUrl, mediaAssetId, storagePath };
+  return {
+    ok: true,
+    uploadUrl: signed.signedUrl,
+    mediaAssetId,
+    storagePath,
+    createdDuringRecordingId: activeRecording?.id ?? null,
+    createdDuringRecordingStartedAt: activeRecording?.started_at ?? null,
+  };
 }
 
 // Local helper — keep alongside the action body, NOT exported.
@@ -1531,7 +1591,7 @@ export async function endWalkthroughRecordingAction(
   // recording is already ended (idempotent end is a no-op success).
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, started_at, ended_at, duration_ms")
+    .select("id, started_at, ended_at, duration_ms, paused_at, paused_duration_ms")
     .eq("id", input.recordingId)
     .eq("owner_id", user.id)
     .is("deleted_at", null)
@@ -1546,14 +1606,24 @@ export async function endWalkthroughRecordingAction(
   }
 
   const endedAt = new Date();
-  const startedAt = new Date(row.started_at);
-  const durationMs = Math.max(0, endedAt.getTime() - startedAt.getTime());
+  const pausedDurationMs = computePausedDurationMs({
+    existingPausedDurationMs: row.paused_duration_ms ?? 0,
+    pausedAt: row.paused_at ?? null,
+    now: endedAt,
+  });
+  const durationMs = computeRecordingDurationMs({
+    startedAt: row.started_at,
+    endedAt,
+    pausedDurationMs,
+  });
 
   const { error: updateErr } = await supabase
     .from("audio_recordings")
     .update({
       ended_at: endedAt.toISOString(),
       duration_ms: durationMs,
+      paused_at: null,
+      paused_duration_ms: pausedDurationMs,
     })
     .eq("id", input.recordingId)
     .eq("owner_id", user.id);
@@ -1562,6 +1632,88 @@ export async function endWalkthroughRecordingAction(
   }
 
   return { ok: true, durationMs };
+}
+
+export type PauseWalkthroughRecordingInput = { recordingId: string };
+export type PauseWalkthroughRecordingResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
+export async function pauseWalkthroughRecordingAction(
+  input: PauseWalkthroughRecordingInput,
+): Promise<PauseWalkthroughRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.recordingId) {
+    return { ok: false, reason: "Missing recording reference." };
+  }
+
+  const { data: row, error: lookupErr } = await supabase
+    .from("audio_recordings")
+    .select("id, ended_at, paused_at")
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupErr || !row) {
+    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+  }
+  if (row.ended_at) return { ok: false, reason: "Recording has already ended." };
+  if (row.paused_at) return { ok: true };
+
+  const { error: updateErr } = await supabase
+    .from("audio_recordings")
+    .update({ paused_at: new Date().toISOString() })
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id);
+  if (updateErr) return { ok: false, reason: updateErr.message };
+  return { ok: true };
+}
+
+export type ResumeWalkthroughRecordingInput = { recordingId: string };
+export type ResumeWalkthroughRecordingResult =
+  | { ok: true; pausedDurationMs: number }
+  | { ok: false; reason: string };
+
+export async function resumeWalkthroughRecordingAction(
+  input: ResumeWalkthroughRecordingInput,
+): Promise<ResumeWalkthroughRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.recordingId) {
+    return { ok: false, reason: "Missing recording reference." };
+  }
+
+  const { data: row, error: lookupErr } = await supabase
+    .from("audio_recordings")
+    .select("id, ended_at, paused_at, paused_duration_ms")
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupErr || !row) {
+    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+  }
+  if (row.ended_at) return { ok: false, reason: "Recording has already ended." };
+
+  const pausedDurationMs = computePausedDurationMs({
+    existingPausedDurationMs: row.paused_duration_ms ?? 0,
+    pausedAt: row.paused_at ?? null,
+    now: new Date(),
+  });
+
+  const { error: updateErr } = await supabase
+    .from("audio_recordings")
+    .update({
+      paused_at: null,
+      paused_duration_ms: pausedDurationMs,
+    })
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id);
+  if (updateErr) return { ok: false, reason: updateErr.message };
+  return { ok: true, pausedDurationMs };
 }
 
 export type AttachNodeAudioRangeInput = {

@@ -19,7 +19,7 @@ import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
 import { uploadPinAudio } from "@/lib/pin-audio";
 
-const ACCEPT_AUDIO = "audio/mpeg,audio/mp4,audio/wav";
+export const ACCEPT_AUDIO = "audio/mpeg,audio/mp4,audio/wav";
 
 const WAVE_SAMPLES = 96;        // # of horizontal points in the waveform polyline
 const WAVE_VIEW_W = 160;
@@ -35,7 +35,7 @@ const WAVE_VIEW_H = 32;
  * Stays cheap: 96 sample points → one <polyline> with a string of "x,y"
  * pairs, recomputed via useMemo only when `samples` identity changes.
  */
-function MicWaveform({
+export function MicWaveform({
   samples,
   levelHint,
 }: {
@@ -94,9 +94,9 @@ function MicWaveform({
   );
 }
 
-const PERMISSION_BLOCKED_COPY =
+export const PERMISSION_BLOCKED_COPY =
   "Microphone access blocked. Allow it in your browser settings to record here.";
-const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
+export const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
 const PHASE_5_GREYED_COPY = "Available after Phase 5.";
 
 export type AudioAttachModalProps = {

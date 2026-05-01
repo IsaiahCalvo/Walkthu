@@ -275,13 +275,19 @@ export function PlaybackTimeline({
     return null;
   }
   if (!latestCompletedRecording && activeRecording) {
+    const isPaused = activeRecording.paused_at !== null;
     return (
       <div
         data-testid="playback-timeline-rolling"
         className="pointer-events-auto absolute bottom-3 left-1/2 z-30 flex h-9 -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 text-[12px] text-[var(--text-secondary)] shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
       >
-        <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />
-        Recording in progress…
+        <span
+          className={`h-2 w-2 rounded-full ${
+            isPaused ? "bg-amber-400" : "animate-pulse bg-red-500"
+          }`}
+          aria-hidden
+        />
+        {isPaused ? "Walkthrough paused" : "Recording in progress..."}
       </div>
     );
   }

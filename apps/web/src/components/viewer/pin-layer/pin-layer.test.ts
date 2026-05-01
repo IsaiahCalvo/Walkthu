@@ -94,6 +94,7 @@ describe("pinReducer", () => {
   it("has correct initial state", () => {
     const state = INITIAL_PIN_STATE;
     expect(state.selectedPinId).toBeNull();
+    expect(state.selectedAnnotationIds.size).toBe(0);
     expect(state.openPopupIds.size).toBe(0);
     expect(state.drawerOpen).toBe(false);
     expect(state.dragPinId).toBeNull();
@@ -108,6 +109,7 @@ describe("pinReducer", () => {
     const next = pinReducer(INITIAL_PIN_STATE, { type: "PIN_SELECTED", pinId: "a" });
     expect(next.selectedPinId).toBe("a");
     expect(next.selectedPinIds.has("a")).toBe(true);
+    expect(next.selectedAnnotationIds.size).toBe(0);
   });
 
   it("PIN_DESELECTED clears selectedPinId and leaves openPopupIds unchanged", () => {
@@ -117,6 +119,7 @@ describe("pinReducer", () => {
     const next = pinReducer(stateWithPopup, { type: "PIN_DESELECTED" });
     expect(next.selectedPinId).toBeNull();
     expect(next.selectedPinIds.size).toBe(0);
+    expect(next.selectedAnnotationIds.size).toBe(0);
     expect(next.openPopupIds.has("b")).toBe(true);
   });
 
@@ -129,6 +132,45 @@ describe("pinReducer", () => {
     expect(next.selectedPinId).toBe("a");
     expect(Array.from(next.selectedPinIds)).toEqual(["a", "b"]);
     expect(next.openPopupIds.size).toBe(0);
+  });
+
+  it("MARQUEE_SELECTION_REPLACED can select pins and annotations together", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a", "b"],
+      annotationIds: ["stroke-1", "stroke-2"],
+    });
+
+    expect(Array.from(next.selectedPinIds)).toEqual(["a", "b"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1", "stroke-2"]);
+  });
+
+  it("NODE_DELETED removes only that node from a multi-selection", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a", "b"],
+      annotationIds: ["stroke-1"],
+    });
+    const next = pinReducer(selected, { type: "NODE_DELETED", nodeId: "a" });
+
+    expect(next.selectedPinId).toBeNull();
+    expect(Array.from(next.selectedPinIds)).toEqual(["b"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1"]);
+  });
+
+  it("ANNOTATION_DELETED removes only that annotation from a multi-selection", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a"],
+      annotationIds: ["stroke-1", "stroke-2"],
+    });
+    const next = pinReducer(selected, {
+      type: "ANNOTATION_DELETED",
+      annotationId: "stroke-1",
+    });
+
+    expect(Array.from(next.selectedPinIds)).toEqual(["a"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-2"]);
   });
 
   it("POPUP_OPENED enforces single-popup — opening b closes a", () => {

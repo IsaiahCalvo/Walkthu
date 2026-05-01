@@ -7,3 +7,4 @@ export * from "./types";
 export * from "./coords";
 export * from "./outbox";
 export * from "./transcription";
+export * from "./recording-lifecycle";

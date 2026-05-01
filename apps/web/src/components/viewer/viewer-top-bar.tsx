@@ -5,7 +5,6 @@ import { InlineTitle } from "./inline-title";
 import { SavedIndicator } from "./saved-indicator";
 import { ShareModal } from "./share-modal";
 import { RecordingToggle } from "./recording-toggle";
-import { TranscriptionControl } from "./transcription-control";
 import { useViewerMode } from "./viewer-mode";
 import { formatExpiryLabel } from "@/lib/share-links";
 
@@ -16,12 +15,10 @@ type Props = {
   floorCount: number;
   nodeCount: number;
   savedAt: number | null;
-  // Phase 5 Plan 01 (AUD-01/02) — id of the active audio_recordings row
-  // (ended_at IS NULL), or null if no recording is currently active. Drives
-  // the Start/Stop Walkthrough toggle's initial server-rendered state.
-  initialActiveRecordingId: string | null;
-  latestCompletedRecordingId: string | null;
-  hasCleanedTranscript: boolean;
+  activeRecordingId: string | null;
+  activeRecordingPausedAt: string | null;
+  onActiveRecordingChange: (recordingId: string | null) => void;
+  onActiveRecordingPausedChange: (paused: boolean) => void;
   onTitleSaved: (name: string, savedAtMs: number) => void;
   onTitleError: (reason: string) => void;
 };
@@ -33,16 +30,14 @@ export function ViewerTopBar({
   floorCount,
   nodeCount,
   savedAt,
-  initialActiveRecordingId,
-  latestCompletedRecordingId,
-  hasCleanedTranscript,
+  activeRecordingId,
+  activeRecordingPausedAt,
+  onActiveRecordingChange,
+  onActiveRecordingPausedChange,
   onTitleSaved,
   onTitleError,
 }: Props) {
   const [shareOpen, setShareOpen] = useState(false);
-  const [activeRecordingId, setActiveRecordingId] = useState(
-    initialActiveRecordingId,
-  );
   const { mode, shareCreatedAt, shareExpiresAt } = useViewerMode();
   const isReadonly = mode === "readonly";
   const floorWord = floorCount === 1 ? "floor" : "floors";
@@ -122,13 +117,9 @@ export function ViewerTopBar({
           <RecordingToggle
             walkthroughId={walkthroughId}
             activeRecordingId={activeRecordingId}
-            onActiveRecordingChange={setActiveRecordingId}
-          />
-          <TranscriptionControl
-            walkthroughId={walkthroughId}
-            latestCompletedRecordingId={latestCompletedRecordingId}
-            hasActiveRecording={activeRecordingId !== null}
-            hasCleanedTranscript={hasCleanedTranscript}
+            activeRecordingPausedAt={activeRecordingPausedAt}
+            onActiveRecordingChange={onActiveRecordingChange}
+            onActiveRecordingPausedChange={onActiveRecordingPausedChange}
           />
           <button
             type="button"

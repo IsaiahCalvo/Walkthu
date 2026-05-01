@@ -44,14 +44,14 @@ export const TIPTAP_TOOLBAR_DONE_BTN_CLASS =
 // Used by both compact (popup) and full (sidebar/drawer) — the few extra px
 // the sidebar loses in padding aren't noticeable on its 380px-wide canvas.
 export const TIPTAP_EDITOR_PROSE_CLASS =
-  "prose-sm max-w-none focus:outline-none px-2 py-1 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";
+  "prose-sm max-w-none focus:outline-none px-2 pt-0 pb-1 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";
 
 export const TIPTAP_EDITOR_COMPACT_MIN_H = "min-h-[80px]";    // popup
 // Plan 03-09: full-density expands to fill its parent's vertical space so the
 // 1-note experience (click-anywhere-to-type) covers the whole drawer body.
 // `h-full` ensures the editor's contenteditable is the click target everywhere
 // below the toolbar, not just where the text lives.
-export const TIPTAP_EDITOR_FULL_MIN_H = "min-h-[160px] h-full";       // sidebar / drawer
+export const TIPTAP_EDITOR_FULL_MIN_H = "min-h-[160px] h-[359px]";       // sidebar / drawer
 
 export const TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS =
   "border-b-[1px] border-transparent focus-within:border-[var(--accent)]";

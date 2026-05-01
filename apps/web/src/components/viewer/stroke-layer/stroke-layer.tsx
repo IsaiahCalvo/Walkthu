@@ -93,6 +93,9 @@ export function StrokeLayer({
   const [optimisticDeleted, setOptimisticDeleted] = useState<ReadonlySet<string>>(
     new Set(),
   );
+  const [selectedAnnotationIds, setSelectedAnnotationIds] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   // The active in-progress stroke. Single one at a time; pointerup commits.
   const [liveStroke, setLiveStroke] = useState<LiveStroke | null>(null);
 
@@ -124,6 +127,45 @@ export function StrokeLayer({
       console.log("[draw:canvas:tool-active]", { tool: activeTool });
     }
   }, [activeTool]);
+
+  useEffect(() => {
+    function onSelectionChanged(e: Event) {
+      const detail = (e as CustomEvent<{ annotationIds?: string[] }>).detail;
+      setSelectedAnnotationIds(new Set(detail?.annotationIds ?? []));
+    }
+
+    function onAnnotationsDeleted(e: Event) {
+      const detail = (e as CustomEvent<{ annotationIds?: string[] }>).detail;
+      const annotationIds = detail?.annotationIds ?? [];
+      if (annotationIds.length === 0) return;
+      setSelectedAnnotationIds((prev) => {
+        const next = new Set(prev);
+        for (const id of annotationIds) next.delete(id);
+        return next;
+      });
+      setOptimisticDeleted((prev) => {
+        const next = new Set(prev);
+        for (const id of annotationIds) next.add(id);
+        return next;
+      });
+    }
+
+    window.addEventListener(
+      "walkthrough.annotations.selection.changed",
+      onSelectionChanged,
+    );
+    window.addEventListener("walkthrough.annotations.deleted", onAnnotationsDeleted);
+    return () => {
+      window.removeEventListener(
+        "walkthrough.annotations.selection.changed",
+        onSelectionChanged,
+      );
+      window.removeEventListener(
+        "walkthrough.annotations.deleted",
+        onAnnotationsDeleted,
+      );
+    };
+  }, []);
 
   // Enumerate all (floorId, pageIndex) pairs. Same as PinLayer.
   const pages = useMemo(() => {
@@ -285,6 +327,7 @@ export function StrokeLayer({
             pageKey={pageKey}
             activeTool={activeTool}
             annotations={effectiveByPage[pageKey] ?? []}
+            selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null
             }
@@ -319,6 +362,7 @@ type PageStrokeOverlayProps = {
   pageKey: string;
   activeTool: ToolId;
   annotations: AnnotationRecord[];
+  selectedAnnotationIds: ReadonlySet<string>;
   liveStroke: LiveStroke | null;
   onStrokeStart: (stroke: LiveStroke) => void;
   onStrokePoint: (point: StrokePoint, pointerId: number) => void;
@@ -332,6 +376,7 @@ function PageStrokeOverlay({
   pageKey,
   activeTool,
   annotations,
+  selectedAnnotationIds,
   liveStroke,
   onStrokeStart,
   onStrokePoint,
@@ -513,13 +558,17 @@ function PageStrokeOverlay({
       {annotations.map((a) => (
         <path
           key={a.id}
+          data-annotation-id={a.id}
           d={pointsToSvgPath(a.stroke.points, pageRect.w, pageRect.h)}
           stroke={a.stroke.color}
           strokeOpacity={a.stroke.opacity}
-          strokeWidth={a.stroke.widthPx}
+          strokeWidth={
+            selectedAnnotationIds.has(a.id) ? a.stroke.widthPx + 4 : a.stroke.widthPx
+          }
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
+          strokeDasharray={selectedAnnotationIds.has(a.id) ? "6 4" : undefined}
           // Non-scaling stroke keeps the visual width steady regardless of
           // the outer zoom transform — matches how the user expects ink to
           // look at any zoom level.

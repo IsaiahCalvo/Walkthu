@@ -6,11 +6,11 @@ import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
 import { SmartDeleteDialog } from "./smart-delete-dialog";
 import { PinSidebar } from "./pin-sidebar";
-import { NotesDrawer } from "./notes-drawer";
+import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
 import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
-import { deleteNodeAction } from "@/app/actions";
+import { deleteAnnotationAction, deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
 import type {
   NodeRecord,
@@ -19,6 +19,8 @@ import type {
   NoteRecord,
   AudioRangeRecord,
   AudioRecordingRecord,
+  TranscriptRecord,
+  ActionItemRecord,
 } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
 
@@ -59,10 +61,14 @@ export type PinLayerProps = {
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   /** Phase 5 Plan 02 — active recording (if any). Drives "Mark Range" UI. */
   activeRecording?: AudioRecordingRecord | null;
+  hasActiveRecording?: boolean;
+  audioRecordings?: ReadonlyArray<AudioRecordingRecord>;
   /** Phase 5 Plan 02 — latest completed recording. Drives "show range chips" UI. */
   latestCompletedRecording?: AudioRecordingRecord | null;
   /** Phase 5 Plan 02 — all audio_ranges for the playback target recording. */
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
+  transcripts?: ReadonlyArray<TranscriptRecord>;
+  actionItems?: ReadonlyArray<ActionItemRecord>;
 };
 
 export function PinLayer({
@@ -80,10 +86,15 @@ export function PinLayer({
   zoom = 1,
   playbackSeekRef,
   activeRecording = null,
+  hasActiveRecording = activeRecording !== null,
+  audioRecordings = [],
   latestCompletedRecording = null,
   audioRanges = [],
+  transcripts = [],
+  actionItems = [],
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
+  const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
 
   // Expose dispatch to parent (walkthrough-viewer) via a ref so the notes toolbar
   // button can dispatch DRAWER_TOGGLED without coupling viewer to the reducer (NOTE-01).
@@ -126,6 +137,42 @@ export function PinLayer({
     return () => clearTimeout(t);
   }, [state.freshNodeId, dispatch]);
 
+  const getNodeContentDetails = useCallback(
+    (pinId: string) => {
+      const confirmed = state.confirmedMedia.get(pinId) ?? [];
+      const deleted = state.deletedMediaIds;
+      const mediaIds = new Set((nodeMedia[pinId] ?? []).map((m) => m.id));
+      const audioIds = new Set((nodeAudio[pinId] ?? []).map((m) => m.id));
+      for (const item of confirmed) {
+        if (item.kind === "audio") audioIds.add(item.id);
+        else mediaIds.add(item.id);
+      }
+
+      const mediaCount = Array.from(mediaIds).filter((id) => !deleted.has(id)).length;
+      const audioCount = Array.from(audioIds).filter((id) => !deleted.has(id)).length;
+      const effectiveNotes = state.recentNoteText.get(pinId) ?? nodeNotes[pinId]?.text;
+      const hasNotes = !isNotesEmpty(effectiveNotes);
+      const attachedContent = [
+        hasNotes ? "notes" : null,
+        audioCount > 0 ? `${audioCount} audio ${audioCount === 1 ? "file" : "files"}` : null,
+        mediaCount > 0 ? `${mediaCount} media ${mediaCount === 1 ? "item" : "items"}` : null,
+      ].filter((item): item is string => item !== null);
+
+      return {
+        hasContent: hasAnyContent({ mediaCount, audioCount, hasNotes }),
+        attachedContent,
+      };
+    },
+    [
+      nodeAudio,
+      nodeMedia,
+      nodeNotes,
+      state.confirmedMedia,
+      state.deletedMediaIds,
+      state.recentNoteText,
+    ],
+  );
+
   // D-13 / D-15: smart-delete handler. Decides silent vs confirm based on pin content.
   const handleSmartDelete = useCallback(
     (pinId: string) => {
@@ -134,14 +181,10 @@ export function PinLayer({
       // Plan 03-09: prefer in-session note text over the stale initialData
       // snapshot — otherwise just-saved notes wouldn't trigger the confirm
       // dialog and the pin would be silent-deleted.
-      const effectiveNotes = state.recentNoteText.get(pinId) ?? nodeNotes[pinId]?.text;
-      const audit = {
-        mediaCount: (nodeMedia[pinId] ?? []).length,
-        audioCount: (nodeAudio[pinId] ?? []).length,
-        hasNotes: !isNotesEmpty(effectiveNotes),
-      };
-      if (hasAnyContent(audit)) {
+      const contentDetails = getNodeContentDetails(pinId);
+      if (contentDetails.hasContent) {
         // With-content path: show confirm dialog (D-15).
+        setConfirmDeleteQueue([pinId]);
         dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
       } else {
         // Silent path (D-15): cascade-delete immediately, no dialog. Dispatch
@@ -158,15 +201,77 @@ export function PinLayer({
         });
       }
     },
-    [nodes, nodeMedia, nodeAudio, nodeNotes, state.recentNoteText, dispatch]
+    [nodes, getNodeContentDetails, dispatch]
+  );
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.annotations.selection.changed", {
+        detail: { annotationIds: Array.from(state.selectedAnnotationIds) },
+      }),
+    );
+  }, [state.selectedAnnotationIds]);
+
+  const deletePinsNow = useCallback(
+    (pinIds: string[]) => {
+      for (const pinId of pinIds) {
+        dispatch({ type: "NODE_DELETED", nodeId: pinId });
+        void deleteNodeAction({ nodeId: pinId }).then((result) => {
+          if (result.ok) {
+            window.dispatchEvent(
+              new CustomEvent("walkthrough.node.deleted", { detail: { nodeId: pinId } }),
+            );
+          }
+        });
+      }
+    },
+    [dispatch],
+  );
+
+  const deleteAnnotationsNow = useCallback(
+    (annotationIds: string[]) => {
+      if (annotationIds.length === 0) return;
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.annotations.deleted", {
+          detail: { annotationIds },
+        }),
+      );
+      for (const annotationId of annotationIds) {
+        dispatch({ type: "ANNOTATION_DELETED", annotationId });
+        void deleteAnnotationAction({ annotationId });
+      }
+    },
+    [dispatch],
   );
 
   // D-14: keyboard Delete/Backspace on selected pin → smart-delete.
   // Skipped when focus is inside an editable element (avoids intercepting user typing).
+  const handleDeleteSelection = useCallback(
+    (pinIds: string[], annotationIds: string[]) => {
+      const pinsWithContent: string[] = [];
+      const pinsWithoutContent: string[] = [];
+      for (const pinId of pinIds) {
+        if (getNodeContentDetails(pinId).hasContent) pinsWithContent.push(pinId);
+        else pinsWithoutContent.push(pinId);
+      }
+
+      deletePinsNow(pinsWithoutContent);
+      deleteAnnotationsNow(annotationIds);
+
+      if (pinsWithContent.length > 0) {
+        setConfirmDeleteQueue(pinsWithContent);
+        dispatch({ type: "DELETE_DIALOG_OPENED", pinId: pinsWithContent[0] });
+      }
+    },
+    [deleteAnnotationsNow, deletePinsNow, dispatch, getNodeContentDetails],
+  );
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Delete" && e.key !== "Backspace") return;
-      if (!state.selectedPinId) return;
+      const selectedPinIds = Array.from(state.selectedPinIds);
+      const selectedAnnotationIds = Array.from(state.selectedAnnotationIds);
+      if (selectedPinIds.length === 0 && selectedAnnotationIds.length === 0) return;
       // Skip if focus is inside an editable element — TipTap uses contenteditable (Plan 07).
       const a = document.activeElement;
       if (
@@ -179,11 +284,21 @@ export function PinLayer({
       // D-08 + D-14: restrict to pin-interaction tools only.
       if (!["select", "pan", "place-node", "eraser"].includes(state.activeTool)) return;
       e.preventDefault();
-      handleSmartDelete(state.selectedPinId);
+      if (selectedPinIds.length === 1 && selectedAnnotationIds.length === 0) {
+        handleSmartDelete(selectedPinIds[0]);
+        return;
+      }
+      handleDeleteSelection(selectedPinIds, selectedAnnotationIds);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [state.selectedPinId, state.activeTool, handleSmartDelete]);
+  }, [
+    state.selectedPinIds,
+    state.selectedAnnotationIds,
+    state.activeTool,
+    handleSmartDelete,
+    handleDeleteSelection,
+  ]);
 
   // Enumerate all (floorId, pageIndex) pairs we need an overlay for.
   const pages = useMemo(() => {
@@ -282,6 +397,13 @@ export function PinLayer({
     return merged;
   }, [nodeAudio, state.confirmedMedia, state.deletedMediaIds]);
 
+  const deleteDialogNode = state.deleteDialogPinId
+    ? (nodeById.get(state.deleteDialogPinId) ?? null)
+    : null;
+  const deleteDialogContent = state.deleteDialogPinId
+    ? getNodeContentDetails(state.deleteDialogPinId).attachedContent
+    : [];
+
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
   // wrapper found in the DOM.
   return (
@@ -371,14 +493,24 @@ export function PinLayer({
       <SmartDeleteDialog
         open={state.deleteDialogPinId !== null}
         nodeId={state.deleteDialogPinId}
-        onClose={() => dispatch({ type: "DELETE_DIALOG_CLOSED" })}
-        onDeleted={(nodeId) => {
+        nodeTitle={deleteDialogNode?.title ?? null}
+        attachedContent={deleteDialogContent}
+        onClose={() => {
+          setConfirmDeleteQueue([]);
           dispatch({ type: "DELETE_DIALOG_CLOSED" });
+        }}
+        onDeleted={(nodeId) => {
           dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
-          if (state.selectedPinId === nodeId) dispatch({ type: "PIN_DESELECTED" });
           // 03.5-09j: tombstone the node client-side so the pin disappears
           // immediately without waiting for a route revalidate.
           dispatch({ type: "NODE_DELETED", nodeId });
+          const remaining = confirmDeleteQueue.filter((id) => id !== nodeId);
+          setConfirmDeleteQueue(remaining);
+          if (remaining.length > 0) {
+            dispatch({ type: "DELETE_DIALOG_OPENED", pinId: remaining[0] });
+          } else {
+            dispatch({ type: "DELETE_DIALOG_CLOSED" });
+          }
         }}
       />
 
@@ -399,8 +531,8 @@ export function PinLayer({
         playbackSeekRef={playbackSeekRef}
       />
 
-      {/* Plan 07 / D-35 mutex: walkthrough-wide notes drawer (360px) — mutually exclusive with PinSidebar. */}
-      <NotesDrawer
+      {/* Walkthrough-wide right rail: Notes, global Audio, and Action Items. */}
+      <GlobalWorkspacePanel
         walkthroughId={walkthroughId}
         open={state.drawerOpen}
         notes={walkthroughNotes}
@@ -408,6 +540,11 @@ export function PinLayer({
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
         toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
+        audioRecordings={[...audioRecordings]}
+        latestCompletedRecording={latestCompletedRecording}
+        hasActiveRecording={hasActiveRecording}
+        transcripts={[...transcripts]}
+        actionItems={[...actionItems]}
       />
 
       {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}

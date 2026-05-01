@@ -12,7 +12,7 @@ export function RestorePrompt({ tabCount, onAccept, onDecline }: Props) {
   return (
     <div
       data-testid="restore-prompt"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,17,21,0.92)] backdrop-blur-md"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[rgba(15,17,21,0.92)] backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="restore-prompt-heading"

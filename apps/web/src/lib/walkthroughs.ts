@@ -111,6 +111,8 @@ export type NodeRecord = {
   xPct: number;        // Plan 01 column (x_pct)
   yPct: number;        // Plan 01 column (y_pct)
   updated_at: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
   // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
 };
 
@@ -120,6 +122,8 @@ export type MediaRecord = {
   node_id: string | null;
   captured_at_ms: number;
   storage_path: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
   signedUrl?: string | null;
 };
 
@@ -131,6 +135,8 @@ export type NoteRecord = {
   input_kind: string;
   text: string | null;
   updated_at: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
 };
 
 // Phase 5 Plan 01 (AUD-01/02) — `storage_path` is nullable: a lifecycle row
@@ -141,6 +147,8 @@ export type AudioRecordingRecord = {
   storage_path: string | null;
   started_at: string;
   ended_at: string | null;
+  paused_at: string | null;
+  paused_duration_ms: number;
 };
 
 // Phase 5 Plan 02 — per-node range stamp inside a master recording (AUD-04).
@@ -161,6 +169,7 @@ export type TranscriptRecord = {
   recording_id: string | null;
   kind: "raw" | "cleaned";
   storage_path: string;
+  text?: string | null;
   created_at: string;
 };
 
@@ -252,13 +261,13 @@ export async function getWalkthroughDetails(
       .from("nodes")
       // Plan 03-03: added page_index, x_pct, y_pct (Plan 01 columns). Legacy x/y kept for
       // transition — TODO Plan 04: switch all rendering to xPct/yPct and drop x/y from select.
-      .select("id,floor_id,title,page_index,x_pct,y_pct,x,y,updated_at")
+      .select("id,floor_id,title,page_index,x_pct,y_pct,x,y,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
     supabase
       .from("media_assets")
-      .select("id,kind,node_id,captured_at_ms,storage_path")
+      .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("captured_at_ms", { ascending: true }),
@@ -267,14 +276,14 @@ export async function getWalkthroughDetails(
       // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
       // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
       // Belt-and-suspenders: re-filter by owner_id (walkthrough.owner_id already confirmed above).
-      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at")
+      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .eq("owner_id", walkthrough.owner_id)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
     supabase
       .from("audio_recordings")
-      .select("id,duration_ms,storage_path,started_at,ended_at")
+      .select("id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("started_at", { ascending: false }),
@@ -357,8 +366,15 @@ export async function getWalkthroughDetails(
     })),
   );
 
+  const recordingStartedAtById = new Map(
+    ((audioRecordings as AudioRecordingRecord[] | null) ?? []).map((recording) => [
+      recording.id,
+      recording.started_at,
+    ]),
+  );
+
   // Plan 03-03: map raw node rows to NodeRecord (canonical xPct/yPct/pageIndex).
-  type RawNode = { id: string; floor_id: string; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string };
+  type RawNode = { id: string; floor_id: string; title: string; page_index: number | null; x_pct: number | null; y_pct: number | null; x: number | null; y: number | null; updated_at: string; created_during_recording_id: string | null };
   const mappedNodes: NodeRecord[] = ((nodes as RawNode[] | null) ?? []).map((row) => ({
     id: row.id,
     floor_id: row.floor_id,
@@ -367,10 +383,14 @@ export async function getWalkthroughDetails(
     xPct: Number(row.x_pct ?? 0),
     yPct: Number(row.y_pct ?? 0),
     updated_at: row.updated_at,
+    created_during_recording_id: row.created_during_recording_id,
+    createdDuringRecordingStartedAt: row.created_during_recording_id
+      ? recordingStartedAtById.get(row.created_during_recording_id) ?? null
+      : null,
   }));
 
   // Plan 03-03: resolve signed read URLs for all per-node media + audio assets.
-  type RawMedia = { id: string; kind: string; node_id: string | null; captured_at_ms: number; storage_path: string };
+  type RawMedia = { id: string; kind: string; node_id: string | null; captured_at_ms: number; storage_path: string; created_during_recording_id: string | null };
   const allMedia: MediaRecord[] = await Promise.all(
     ((mediaAssets as RawMedia[] | null) ?? []).map(async (m) => ({
       id: m.id,
@@ -378,6 +398,10 @@ export async function getWalkthroughDetails(
       node_id: m.node_id,
       captured_at_ms: m.captured_at_ms,
       storage_path: m.storage_path,
+      created_during_recording_id: m.created_during_recording_id,
+      createdDuringRecordingStartedAt: m.created_during_recording_id
+        ? recordingStartedAtById.get(m.created_during_recording_id) ?? null
+        : null,
       signedUrl: await signedMediaUrl(m.storage_path),
     })),
   );
@@ -395,7 +419,7 @@ export async function getWalkthroughDetails(
   }
 
   // Plan 03-03: partition notes into per-pin map and walkthrough-level single row.
-  type RawNote = { id: string; node_id: string | null; floor_id: string | null; walkthrough_id: string; input_kind: string; text: string | null; updated_at: string };
+  type RawNote = { id: string; node_id: string | null; floor_id: string | null; walkthrough_id: string; input_kind: string; text: string | null; updated_at: string; created_during_recording_id: string | null };
   const allNotes: NoteRecord[] = ((notes as RawNote[] | null) ?? []).map((n) => ({
     id: n.id,
     node_id: n.node_id,
@@ -404,6 +428,10 @@ export async function getWalkthroughDetails(
     input_kind: n.input_kind,
     text: n.text,
     updated_at: n.updated_at,
+    created_during_recording_id: n.created_during_recording_id,
+    createdDuringRecordingStartedAt: n.created_during_recording_id
+      ? recordingStartedAtById.get(n.created_during_recording_id) ?? null
+      : null,
   }));
 
   const nodeNotes: Record<string, NoteRecord> = {};
@@ -457,7 +485,17 @@ export async function getWalkthroughDetails(
   // `audio_recordings_one_master_per_walkthrough_idx` makes this list at most
   // one row per walkthrough, but we still pick `[0]` defensively in case
   // older fixture data violates the unique partial index.
-  const recordingsList = (audioRecordings as AudioRecordingRecord[] | null) ?? [];
+  const recordingsList = ((audioRecordings as AudioRecordingRecord[] | null) ?? []).map(
+    (recording) => ({
+      ...recording,
+      paused_at: recording.paused_at ?? null,
+      paused_duration_ms:
+        recording.paused_duration_ms === null ||
+        recording.paused_duration_ms === undefined
+          ? 0
+          : Number(recording.paused_duration_ms),
+    }),
+  );
   const activeRecording =
     recordingsList.find((r) => r.ended_at === null) ?? null;
   const latestCompletedRecording =
@@ -505,7 +543,18 @@ export async function getWalkthroughDetails(
         duration_ms: r.duration_ms === null ? null : Number(r.duration_ms),
       }));
   }
-  const transcriptList = (transcripts as TranscriptRecord[] | null) ?? [];
+  const transcriptRows = (transcripts as TranscriptRecord[] | null) ?? [];
+  const transcriptList = await Promise.all(
+    transcriptRows.map(async (transcript) => {
+      const { data: blob, error: transcriptDownloadErr } = await supabase.storage
+        .from("walkthrough-assets")
+        .download(transcript.storage_path);
+      if (transcriptDownloadErr || !blob) {
+        return { ...transcript, text: null };
+      }
+      return { ...transcript, text: await blob.text() };
+    }),
+  );
   const actionItemList = (actionItems as ActionItemRecord[] | null) ?? [];
   const hasCleanedTranscript = transcriptList.some(
     (t) =>

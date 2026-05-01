@@ -115,6 +115,29 @@ export function PinOverlay({
     });
   }
 
+  function buildAnnotationSelectables(overlay: HTMLElement): MarqueeSelectable[] {
+    const pageWrapper = overlay.parentElement;
+    if (!pageWrapper) return [];
+    const overlayRect = overlay.getBoundingClientRect();
+    return Array.from(pageWrapper.querySelectorAll<SVGGraphicsElement>("[data-annotation-id]"))
+      .map((annotationEl) => {
+        const id = annotationEl.dataset.annotationId;
+        if (!id || id.startsWith("optimistic-")) return null;
+        const rect = annotationEl.getBoundingClientRect();
+        if (rect.width <= 0 && rect.height <= 0) return null;
+        return {
+          id,
+          bounds: {
+            left: rect.left - overlayRect.left,
+            top: rect.top - overlayRect.top,
+            right: rect.right - overlayRect.left,
+            bottom: rect.bottom - overlayRect.top,
+          },
+        } satisfies MarqueeSelectable;
+      })
+      .filter((item): item is MarqueeSelectable => item !== null);
+  }
+
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
     const marqueeRect = getMarqueeRect(drag);
     const direction = getMarqueeDirection(drag);
@@ -123,7 +146,12 @@ export function PinOverlay({
       direction,
       items: buildNodeSelectables(overlay),
     });
-    dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds });
+    const annotationIds = resolveMarqueeHits({
+      marqueeRect,
+      direction,
+      items: buildAnnotationSelectables(overlay),
+    });
+    dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds, annotationIds });
     dispatch({ type: "POPUPS_ALL_CLOSED" });
   }
 
@@ -203,6 +231,7 @@ export function PinOverlay({
             xPct: result.node.xPct,
             yPct: result.node.yPct,
             updated_at: result.node.updatedAt,
+            created_during_recording_id: result.node.createdDuringRecordingId,
           },
         });
         dispatch({ type: "PIN_CREATED_OPEN_POPUP", nodeId: result.node.id });

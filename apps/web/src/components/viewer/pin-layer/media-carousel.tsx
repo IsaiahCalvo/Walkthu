@@ -7,6 +7,7 @@ import {
 import { deleteMediaAction } from "@/app/actions";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import type { PendingMediaUpload } from "./pin-state";
+import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
 
 export type MediaCarouselProps = {
   items: MediaRecord[];
@@ -173,6 +174,10 @@ function RealMediaSlide({
 
   return (
     <div key={item.id} className="group relative">
+      <WalkthroughSessionBadge
+        startedAt={item.createdDuringRecordingStartedAt}
+        className="absolute right-5 top-0.5 z-10"
+      />
       {onItemClick ? (
         <button
           type="button"

@@ -178,6 +178,12 @@ export function WalkthroughViewer({
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolId>("select");
+  const [activeRecordingId, setActiveRecordingId] = useState<string | null>(
+    initialData.activeRecording?.id ?? null,
+  );
+  const [activeRecordingPausedAt, setActiveRecordingPausedAt] = useState<string | null>(
+    initialData.activeRecording?.paused_at ?? null,
+  );
   const activeToolRef = useRef<ToolId>("select");
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
 
@@ -332,6 +338,20 @@ export function WalkthroughViewer({
   const floorCount = initialData.floors.length;
   const nodeCount = initialData.nodes.length;
   const isEmpty = floorCount === 0;
+  const activeRecordingForUi =
+    activeRecordingId === null
+      ? null
+      : {
+          ...(initialData.activeRecording ?? {
+            id: activeRecordingId,
+            duration_ms: null,
+            storage_path: null,
+            started_at: "",
+            ended_at: null,
+            paused_duration_ms: 0,
+          }),
+          paused_at: activeRecordingPausedAt,
+        };
 
   useEffect(() => {
     activeToolRef.current = activeTool;
@@ -1034,9 +1054,12 @@ export function WalkthroughViewer({
         floorCount={floorCount}
         nodeCount={nodeCount}
         savedAt={savedAt}
-        initialActiveRecordingId={initialData.activeRecording?.id ?? null}
-        latestCompletedRecordingId={initialData.latestCompletedRecording?.id ?? null}
-        hasCleanedTranscript={initialData.hasCleanedTranscript}
+        activeRecordingId={activeRecordingId}
+        activeRecordingPausedAt={activeRecordingPausedAt}
+        onActiveRecordingChange={setActiveRecordingId}
+        onActiveRecordingPausedChange={(paused) => {
+          setActiveRecordingPausedAt(paused ? new Date().toISOString() : null);
+        }}
         onTitleSaved={handleTitleSaved}
         onTitleError={handleTitleError}
       />
@@ -1179,14 +1202,20 @@ export function WalkthroughViewer({
                   nodes={initialData.nodes}
                   pageCount={pdfPageCounts}
                   activeTool={activeTool}
+                  nodeMedia={initialData.nodeMedia}
+                  nodeAudio={initialData.nodeAudio}
                   nodeNotes={initialData.nodeNotes}
                   walkthroughNotes={initialData.walkthroughNotes}
                   dispatchRef={pinLayerDispatchRef}
                   zoom={transform.scale}
                   playbackSeekRef={playbackSeekRef}
-                  activeRecording={initialData.activeRecording}
+                  activeRecording={activeRecordingForUi}
+                  hasActiveRecording={activeRecordingId !== null}
+                  audioRecordings={initialData.audioRecordings}
                   latestCompletedRecording={initialData.latestCompletedRecording}
                   audioRanges={initialData.audioRanges}
+                  transcripts={initialData.transcripts}
+                  actionItems={initialData.actionItems}
                 />
                 {/* VIEW-08 — pen + highlighter strokes drawn directly on
                     the floor-plan canvas. Mounts portal-style into each
@@ -1250,7 +1279,7 @@ export function WalkthroughViewer({
           {!isEmpty ? (
             <PlaybackTimeline
               latestCompletedRecording={initialData.latestCompletedRecording}
-              activeRecording={initialData.activeRecording}
+              activeRecording={activeRecordingForUi}
               audioRanges={initialData.audioRanges}
               dispatch={(action) => pinLayerDispatchRef.current?.(action)}
               seekHandleRef={playbackSeekRef}

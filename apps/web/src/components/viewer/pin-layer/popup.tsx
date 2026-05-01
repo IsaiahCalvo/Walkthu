@@ -557,6 +557,8 @@ export function Popup({
         node_id: node.id,
         captured_at_ms: Date.now(),
         storage_path: "",
+        created_during_recording_id: result.createdDuringRecordingId,
+        createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
         signedUrl: urlRes.signedReadUrl,
       };
       dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: node.id, localId, record });
@@ -649,6 +651,8 @@ export function Popup({
           node_id: node.id,
           captured_at_ms: ts,
           storage_path: "",
+          created_during_recording_id: result.createdDuringRecordingId,
+          createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
           signedUrl: urlRes.signedReadUrl,
         },
       });
@@ -688,6 +692,8 @@ export function Popup({
           node_id: node.id,
           captured_at_ms: Date.now(),
           storage_path: "",
+          created_during_recording_id: result.createdDuringRecordingId,
+          createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
           signedUrl: urlRes.signedReadUrl,
         },
       });
