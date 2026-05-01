@@ -10,7 +10,7 @@ import {
   type Dispatch,
 } from "react";
 import type { PinLayerAction } from "./pin-layer/pin-state";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AudioRecordingRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
@@ -26,7 +26,6 @@ import {
 } from "./viewer-hotkeys";
 import { PinLayer } from "./pin-layer";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
-import { PlaybackTimeline } from "./playback-timeline";
 import { deriveSheetEntries, type RailSearchResult } from "./floor-rail-model";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 
@@ -190,6 +189,55 @@ export function WalkthroughViewer({
   const [activeRecordingPausedAt, setActiveRecordingPausedAt] = useState<string | null>(
     initialData.activeRecording?.paused_at ?? null,
   );
+  // Recordings completed by RecordingToggle since the viewer mounted. Merged
+  // with `initialData.audioRecordings` when feeding GlobalWorkspacePanel so a
+  // freshly-stopped session appears in the right-rail Audio tab without
+  // needing a route refresh (the TabShell lift means the viewer never
+  // re-mounts on tab switch, so the server-fetched initial list is frozen).
+  const [completedRecordingsThisSession, setCompletedRecordingsThisSession] =
+    useState<AudioRecordingRecord[]>([]);
+  // Recordings the user has soft-deleted via the global Audio panel. The
+  // server-fetched `initialData.audioRecordings` is read-only, so we filter
+  // by id when we hand it down to GlobalWorkspacePanel + PlaybackTimeline.
+  const [deletedRecordingIds, setDeletedRecordingIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const mergedAudioRecordings = useMemo(() => {
+    const merged = [
+      ...initialData.audioRecordings,
+      ...completedRecordingsThisSession,
+    ];
+    if (deletedRecordingIds.size === 0) return merged;
+    return merged.filter((rec) => !deletedRecordingIds.has(rec.id));
+  }, [
+    initialData.audioRecordings,
+    completedRecordingsThisSession,
+    deletedRecordingIds,
+  ]);
+  const latestCompletedRecording = useMemo(() => {
+    // Most recent ended_at wins. The server's initial latestCompletedRecording
+    // could be older than what the user just finished this session, AND the
+    // user could have deleted whichever was previously latest.
+    const initialLatest = initialData.latestCompletedRecording;
+    const candidates: AudioRecordingRecord[] = [
+      ...(initialLatest && !deletedRecordingIds.has(initialLatest.id)
+        ? [initialLatest]
+        : []),
+      ...completedRecordingsThisSession.filter(
+        (rec) => !deletedRecordingIds.has(rec.id),
+      ),
+    ];
+    return candidates.reduce((latest, rec) => {
+      if (!latest || (rec.ended_at && rec.ended_at > (latest.ended_at ?? ""))) {
+        return rec;
+      }
+      return latest;
+    }, null as AudioRecordingRecord | null);
+  }, [
+    initialData.latestCompletedRecording,
+    completedRecordingsThisSession,
+    deletedRecordingIds,
+  ]);
   const activeToolRef = useRef<ToolId>("select");
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
 
@@ -1097,6 +1145,16 @@ export function WalkthroughViewer({
         onActiveRecordingPausedChange={(paused) => {
           setActiveRecordingPausedAt(paused ? new Date().toISOString() : null);
         }}
+        onRecordingCompleted={(record) => {
+          setCompletedRecordingsThisSession((prev) => {
+            // De-dup by id in case the toggle ever fires twice for one
+            // recording (defensive — current code path emits exactly once
+            // per Stop click, but we don't want a double-render to insert
+            // a duplicate Audio panel entry either).
+            if (prev.some((r) => r.id === record.id)) return prev;
+            return [...prev, record];
+          });
+        }}
         onTitleSaved={handleTitleSaved}
         onTitleError={handleTitleError}
       />
@@ -1250,11 +1308,27 @@ export function WalkthroughViewer({
                   playbackSeekRef={playbackSeekRef}
                   activeRecording={activeRecordingForUi}
                   hasActiveRecording={activeRecordingId !== null}
-                  audioRecordings={initialData.audioRecordings}
-                  latestCompletedRecording={initialData.latestCompletedRecording}
+                  audioRecordings={mergedAudioRecordings}
+                  latestCompletedRecording={latestCompletedRecording}
                   audioRanges={initialData.audioRanges}
                   transcripts={initialData.transcripts}
                   actionItems={initialData.actionItems}
+                  onDeleteRecording={(recordingId) => {
+                    setDeletedRecordingIds((prev) => {
+                      if (prev.has(recordingId)) return prev;
+                      const next = new Set(prev);
+                      next.add(recordingId);
+                      return next;
+                    });
+                    // If the user deleted their currently-active recording
+                    // (rare — server would normally block but defensive),
+                    // clear the toggle's active id too so the UI stays
+                    // coherent.
+                    if (recordingId === activeRecordingId) {
+                      setActiveRecordingId(null);
+                      setActiveRecordingPausedAt(null);
+                    }
+                  }}
                 />
                 {/* VIEW-08 — pen + highlighter strokes drawn directly on
                     the floor-plan canvas. Mounts portal-style into each
@@ -1379,15 +1453,10 @@ export function WalkthroughViewer({
               dispatch ref; clicking a pin during playback can call
               `playbackSeekRef.current?.(nodeId)` to jump to that pin's
               range start. */}
-          {!isEmpty ? (
-            <PlaybackTimeline
-              latestCompletedRecording={initialData.latestCompletedRecording}
-              activeRecording={activeRecordingForUi}
-              audioRanges={initialData.audioRanges}
-              dispatch={(action) => pinLayerDispatchRef.current?.(action)}
-              seekHandleRef={playbackSeekRef}
-            />
-          ) : null}
+          {/* Bottom playback timeline removed — global Audio panel in the
+              right rail owns playback now. PinLayer can still call
+              playbackSeekRef.current?.(nodeId), but with no timeline mounted
+              the ref stays null and pin clicks during playback are no-ops. */}
         </div>
       </div>
     </div>

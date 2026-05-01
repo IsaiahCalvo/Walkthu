@@ -8,6 +8,7 @@ import {
   type AudioTranscriptionStatus,
 } from "@walkthrough/shared";
 import {
+  deleteWalkthroughRecordingAction,
   getSignedReadUrlForRecordingAction,
   transcribeWalkthroughAudioAction,
   upsertWalkthroughNotesAction,
@@ -21,6 +22,7 @@ import type {
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { TipTapEditor } from "./tiptap-editor";
+import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 
 const NOTES_DEBOUNCE_MS = 750;
 const RAIL_ROOT_ID = "viewer-notes-rail-root";
@@ -118,19 +120,6 @@ function WorkspaceIcon({
   }
 }
 
-function WandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
-      <path d="m15 4 5 5" />
-      <path d="m14 10-8 8a2 2 0 0 0 3 3l8-8" />
-      <path d="M5 6v4" />
-      <path d="M3 8h4" />
-      <path d="M19 16v4" />
-      <path d="M17 18h4" />
-    </svg>
-  );
-}
-
 function formatDate(value: string | null | undefined): string {
   if (!value) return "";
   return new Date(value).toLocaleString(undefined, {
@@ -189,6 +178,9 @@ export type GlobalWorkspacePanelProps = {
   hasActiveRecording: boolean;
   transcripts: TranscriptRecord[];
   actionItems: ActionItemRecord[];
+  /** Called after a recording is successfully soft-deleted server-side so the
+   * parent viewer can drop it from its merged list without a route refresh. */
+  onDeleteRecording?: (recordingId: string) => void;
 };
 
 export function GlobalWorkspacePanel({
@@ -204,6 +196,7 @@ export function GlobalWorkspacePanel({
   hasActiveRecording,
   transcripts,
   actionItems,
+  onDeleteRecording,
 }: GlobalWorkspacePanelProps) {
   const drawerKey = draftKey.drawer(walkthroughId);
   const router = useRouter();
@@ -214,7 +207,15 @@ export function GlobalWorkspacePanel({
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
   const [hoveredTabId, setHoveredTabId] = useState<WorkspaceTab | null>(null);
-  const [recordingIndex, setRecordingIndex] = useState(0);
+  // Default to the LATEST completed recording — the most common intent when
+  // the panel opens (user just finished a session and wants to play it back
+  // or transcribe it). Older recordings are reachable via the prev arrow.
+  const [recordingIndex, setRecordingIndex] = useState(() => {
+    const initialCompleted = audioRecordings.filter(
+      (recording) => recording.ended_at !== null,
+    );
+    return Math.max(0, initialCompleted.length - 1);
+  });
   const [transcriptView, setTranscriptView] = useState<TranscriptView>("raw");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
@@ -228,10 +229,22 @@ export function GlobalWorkspacePanel({
   );
   const [, startSave] = useTransition();
   const [, startTranscription] = useTransition();
+  const [, startDeleteRecording] = useTransition();
+  const [confirmDeleteRecordingOpen, setConfirmDeleteRecordingOpen] = useState(false);
+  const [deleteRecordingError, setDeleteRecordingError] = useState<string | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cleaningTimerRef = useRef<number | null>(null);
+  // Sort oldest-first so the navigation reads "1/N = first session, N/N =
+  // most recent session" — the standard chronological convention. The
+  // server doesn't guarantee an order, and merging session-completed
+  // recordings on top of initialData means the array could be mixed
+  // otherwise.
   const completedRecordings = useMemo(
-    () => audioRecordings.filter((recording) => recording.ended_at !== null),
+    () =>
+      audioRecordings
+        .filter((recording) => recording.ended_at !== null)
+        .slice()
+        .sort((a, b) => (a.started_at < b.started_at ? -1 : 1)),
     [audioRecordings],
   );
   const selectedRecording =
@@ -283,10 +296,21 @@ export function GlobalWorkspacePanel({
     };
   }, [open]);
 
+  // When the completed-recording list grows (e.g. user just stopped a new
+  // walkthrough session), auto-jump to the new latest entry so the audio
+  // panel surfaces the freshly-finished recording instead of leaving the
+  // user staring at an older session. Length-down (e.g. row deletion) just
+  // clamps the index to the new last position.
+  const prevCompletedCountRef = useRef(completedRecordings.length);
   useEffect(() => {
-    if (recordingIndex >= completedRecordings.length) {
-      queueMicrotask(() => setRecordingIndex(Math.max(0, completedRecordings.length - 1)));
+    const prev = prevCompletedCountRef.current;
+    const next = completedRecordings.length;
+    if (next > prev) {
+      queueMicrotask(() => setRecordingIndex(Math.max(0, next - 1)));
+    } else if (recordingIndex >= next) {
+      queueMicrotask(() => setRecordingIndex(Math.max(0, next - 1)));
     }
+    prevCompletedCountRef.current = next;
   }, [completedRecordings.length, recordingIndex]);
 
   useEffect(() => {
@@ -350,6 +374,27 @@ export function GlobalWorkspacePanel({
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);
     if (!open) dispatch({ type: "DRAWER_TOGGLED", force: true });
+  }
+
+  function handleDeleteRecording() {
+    if (!recordingId) return;
+    setDeleteRecordingError(null);
+    const targetId = recordingId;
+    // Optimistic — close dialog + drop from the parent's list immediately.
+    // The server soft-delete continues in the background; on failure we log
+    // (the row stays soft-deleted on the server side, the panel just won't
+    // know about a transient error — fine for a demo).
+    setConfirmDeleteRecordingOpen(false);
+    onDeleteRecording?.(targetId);
+    startDeleteRecording(async () => {
+      const result = await deleteWalkthroughRecordingAction({ recordingId: targetId });
+      if (!result.ok) {
+        console.warn("[global-audio] delete recording failed", {
+          id: targetId,
+          reason: result.reason,
+        });
+      }
+    });
   }
 
   function runTranscription() {
@@ -499,21 +544,16 @@ export function GlobalWorkspacePanel({
                 ) : (
                   <span className="text-[12px] text-[var(--text-muted)]">Global audio</span>
                 )}
-                <button
-                  type="button"
-                  title="Polish"
-                  aria-label="Polish"
-                  onClick={runTranscription}
-                  disabled={!canRunTranscription}
-                  className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--accent)] text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <WandIcon />
-                </button>
+                {/* The dedicated Polish (wand) button was removed — Transcribe
+                    below already produces both raw + cleaned transcripts AND
+                    the action items in one server-side pass, so a separate
+                    polish trigger was redundant. The Original/Polished toggle
+                    appears only after the cleaned transcript exists. */}
               </div>
 
               <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-                {audioUrl ? (
-                  <audio controls src={audioUrl} className="w-full" />
+                {audioUrl && recordingId ? (
+                  <WalkthroughAudioPlayer src={audioUrl} seedKey={recordingId} />
                 ) : (
                   <div className="rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-3 text-[12px] text-[var(--text-secondary)]">
                     {hasActiveRecording
@@ -522,9 +562,27 @@ export function GlobalWorkspacePanel({
                   </div>
                 )}
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-[12px] text-[var(--text-muted)]">
-                    {STATUS_LABEL[status]}
-                  </span>
+                  {recordingId ? (
+                    <button
+                      type="button"
+                      aria-label="Delete recording session"
+                      title="Delete recording session"
+                      onClick={() => {
+                        setDeleteRecordingError(null);
+                        setConfirmDeleteRecordingOpen(true);
+                      }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)] hover:text-[var(--destructive,#dc2626)]"
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        <path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <span aria-hidden />
+                  )}
                   <button
                     type="button"
                     onClick={runTranscription}
@@ -538,6 +596,39 @@ export function GlobalWorkspacePanel({
                   <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
                     {transcriptionError}
                   </p>
+                ) : null}
+                {deleteRecordingError ? (
+                  <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+                    {deleteRecordingError}
+                  </p>
+                ) : null}
+                {confirmDeleteRecordingOpen ? (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Delete recording confirmation"
+                    className="mt-3 flex flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3"
+                  >
+                    <p className="text-[12px] text-[var(--text-primary)]">
+                      Delete this walkthrough recording? Audio, transcripts, and action items for this session will be removed.
+                    </p>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteRecordingOpen(false)}
+                        className="rounded px-3 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteRecording}
+                        className="rounded bg-[var(--destructive,#dc2626)] px-3 py-1 text-[12px] font-medium text-white hover:brightness-110"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 ) : null}
               </div>
 

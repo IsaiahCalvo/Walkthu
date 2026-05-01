@@ -7,6 +7,7 @@ import { ShareModal } from "./share-modal";
 import { RecordingToggle } from "./recording-toggle";
 import { useViewerMode } from "./viewer-mode";
 import { formatExpiryLabel } from "@/lib/share-links";
+import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 
 type Props = {
   walkthroughId: string;
@@ -19,6 +20,7 @@ type Props = {
   activeRecordingPausedAt: string | null;
   onActiveRecordingChange: (recordingId: string | null) => void;
   onActiveRecordingPausedChange: (paused: boolean) => void;
+  onRecordingCompleted?: (record: AudioRecordingRecord) => void;
   onTitleSaved: (name: string, savedAtMs: number) => void;
   onTitleError: (reason: string) => void;
 };
@@ -34,6 +36,7 @@ export function ViewerTopBar({
   activeRecordingPausedAt,
   onActiveRecordingChange,
   onActiveRecordingPausedChange,
+  onRecordingCompleted,
   onTitleSaved,
   onTitleError,
 }: Props) {
@@ -120,6 +123,7 @@ export function ViewerTopBar({
             activeRecordingPausedAt={activeRecordingPausedAt}
             onActiveRecordingChange={onActiveRecordingChange}
             onActiveRecordingPausedChange={onActiveRecordingPausedChange}
+            onRecordingCompleted={onRecordingCompleted}
           />
           <button
             type="button"

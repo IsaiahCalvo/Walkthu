@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   loadTabsFromStorage,
@@ -9,6 +9,8 @@ import {
 } from "./tab-state";
 import { RestorePrompt } from "./restore-prompt";
 import { TabStrip } from "./tab-strip";
+import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 type Props = {
   user: { id: string; email: string | null };
@@ -32,6 +34,21 @@ declare global {
 export function TabShell({ user, children }: Props) {
   const tab = useTabState();
   const router = useRouter();
+
+  // Registry of mounted walkthrough viewers, keyed by walkthroughId. The
+  // payload is delivered by `<WalkthroughMount>` (rendered by the route) via
+  // the `walkthrough.payload` event. Once a viewer is registered, its tree
+  // stays alive until the tab is closed — switching tabs only toggles
+  // visibility (display: none / block), never unmounts. Subsequent payloads
+  // for the same id are ignored so the user's in-memory view state (zoom,
+  // scroll, open popups) survives tab cycling.
+  const [viewerRegistry, setViewerRegistry] = useState<
+    Map<string, WalkthroughDetails>
+  >(() => new Map());
+
+  const activeTab = tab.tabs[tab.activeIndex];
+  const activeWalkthroughId =
+    activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
 
   // Disable Chrome's native zoom (Ctrl/Cmd + wheel, Ctrl/Cmd + +/-/0,
   // pinch-to-zoom). The walkthrough viewer has its own zoom layer; native
@@ -91,22 +108,27 @@ export function TabShell({ user, children }: Props) {
     const stored = loadTabsFromStorage();
     const path = window.location.pathname;
     const match = path.match(/^\/walkthroughs\/([^/?#]+)/);
-    if (match) {
-      const id = match[1];
+    const urlActiveWalkthroughId = match?.[1] ?? null;
+    if (urlActiveWalkthroughId) {
       if (
         !stored.some(
-          (t) => t.kind === "walkthrough" && t.walkthroughId === id,
+          (t) =>
+            t.kind === "walkthrough" &&
+            t.walkthroughId === urlActiveWalkthroughId,
         )
       ) {
         stored.push({
           kind: "walkthrough",
-          walkthroughId: id,
+          walkthroughId: urlActiveWalkthroughId,
           name: "Walkthrough",
         });
       }
     }
     hydratedTabsRef.current = stored;
-    tab.applyHydratedTabs(stored);
+    // Pass the URL-active id so the hook can skip the restore prompt and
+    // jump straight to the deep-linked walkthrough — otherwise a refresh on
+    // /walkthroughs/<id> shows a blank screen until the user clicks the tab.
+    tab.applyHydratedTabs(stored, urlActiveWalkthroughId);
 
     // Only flip the global flag AFTER the storage read has been applied.
     // HomeTabContent's fallback (`window.__walkthroughTabShellMounted`)
@@ -142,14 +164,36 @@ export function TabShell({ user, children }: Props) {
           t.kind === "walkthrough" && t.walkthroughId === e.detail.walkthroughId,
       );
       if (idx >= 0) tab.closeTab(idx);
+      // Drop the mounted viewer for this walkthrough — closing the tab is the
+      // one place we DO want the React tree to unmount and free its memory
+      // (PDF page bitmaps, audio elements, pin layer state).
+      setViewerRegistry((prev) => {
+        if (!prev.has(e.detail.walkthroughId)) return prev;
+        const next = new Map(prev);
+        next.delete(e.detail.walkthroughId);
+        return next;
+      });
+    }
+    function onPayload(e: CustomEvent<WalkthroughDetails>) {
+      setViewerRegistry((prev) => {
+        // Skip re-registering an already-mounted viewer. Replacing the entry
+        // would change `initialData` by reference and remount the tree, which
+        // is exactly what this lift was designed to prevent.
+        if (prev.has(e.detail.id)) return prev;
+        const next = new Map(prev);
+        next.set(e.detail.id, e.detail);
+        return next;
+      });
     }
     window.addEventListener("walkthrough.open", onOpen);
     window.addEventListener("walkthrough.renamed", onRenamed);
     window.addEventListener("walkthrough.close", onClose);
+    window.addEventListener("walkthrough.payload", onPayload);
     return () => {
       window.removeEventListener("walkthrough.open", onOpen);
       window.removeEventListener("walkthrough.renamed", onRenamed);
       window.removeEventListener("walkthrough.close", onClose);
+      window.removeEventListener("walkthrough.payload", onPayload);
     };
   }, [tab, router]);
 
@@ -198,7 +242,33 @@ export function TabShell({ user, children }: Props) {
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
       />
-      <div className="flex-1 min-h-0">{children}</div>
+      <div className="flex-1 min-h-0 flex flex-col">
+        {/* Route-rendered content (Home page when active, the
+            `<WalkthroughMount>` trigger which renders null when a
+            walkthrough is the active route). Hidden whenever a walkthrough
+            tab is active so the route's loading skeleton can't briefly
+            flash over the already-mounted viewer during navigation. */}
+        <div
+          className="flex-1 min-h-0 flex flex-col"
+          style={{ display: activeWalkthroughId ? "none" : "flex" }}
+          aria-hidden={activeWalkthroughId ? true : undefined}
+        >
+          {children}
+        </div>
+        {/* Walkthrough viewers — one tree per open walkthrough tab, all kept
+            mounted so tab switches preserve zoom, scroll, popup state, and
+            the PDF rasterization. Only the active one is visible. */}
+        {Array.from(viewerRegistry.entries()).map(([id, details]) => (
+          <div
+            key={id}
+            className="flex-1 min-h-0 flex flex-col"
+            style={{ display: id === activeWalkthroughId ? "flex" : "none" }}
+            aria-hidden={id === activeWalkthroughId ? undefined : true}
+          >
+            <WalkthroughViewer initialData={details} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

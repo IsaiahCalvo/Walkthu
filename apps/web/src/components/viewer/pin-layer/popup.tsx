@@ -908,6 +908,13 @@ export function Popup({
                               }
                             : undefined
                         }
+                        onDeleted={(audioId) =>
+                          dispatch({
+                            type: "MEDIA_DELETED",
+                            pinId: node.id,
+                            mediaId: audioId,
+                          })
+                        }
                       />
                     )}
                     {/* Phase 5 Plan 02 — per-node range marking + chips. Renders

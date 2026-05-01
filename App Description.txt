@@ -152,6 +152,50 @@ Triggered by the Notes tool in the toolbar.
 - Has its own × close button.
 
 
+--- Audio, transcription, and action items ---
+
+Product rule: transcription is manual only.
+
+- The app records audio during the walkthrough.
+- The app must not transcribe live during recording.
+- The app must not run cleanup or action-item extraction while recording.
+- User finishes recording first, then chooses "Transcribe audio."
+
+Right-side workspace:
+
+- Mirrors the left rail behavior.
+- Collapsed state shows icon buttons.
+- Expanded state shows tabs for Notes, Audio, and Action Items.
+- Audio tab contains global walkthrough audio, transcript controls, and transcript text.
+- Action Items tab shows extracted action items for the selected walkthrough session.
+- Audio and action items can be flipped through by walkthrough session/date.
+
+Offline transcription:
+
+- Recording works for everyone without installing anything extra.
+- Offline transcription is an optional "Offline Transcription Pack" installed from settings.
+- The pack downloads local speech-to-text and local cleanup/action-item models once.
+- After download, transcription can run without internet.
+- This path is free/local/private, but requires device storage, RAM, battery, and device support.
+
+Cloud transcription:
+
+- If the device cannot store or run the local pack, the user still needs a transcription option.
+- Cloud transcription is the paid/pro fallback.
+- User manually requests transcription after recording.
+- Audio uploads to a backend or managed transcription service.
+- The backend transcribes audio, cleans the transcript, extracts action items, and saves results back to Supabase.
+- This path may cost money to operate, so it belongs behind a paid feature.
+
+Storage/output:
+
+- Preserve raw audio as source of truth.
+- Save raw transcript.
+- Save polished transcript.
+- Save action items.
+- Tie audio, transcripts, and action items to the walkthrough session timestamp.
+
+
 ================================================================
 PRIORITIZED BUILD PLAN (next steps for the real app)
 ================================================================
@@ -496,6 +540,30 @@ Manual trigger only:
 
 generate raw transcript
 generate cleaned transcript
+
+Transcription architecture:
+
+Recording works for all users. Transcription is optional and happens only after
+recording is complete.
+
+Free/offline path:
+
+user installs an Offline Transcription Pack from settings
+pack downloads local models once
+after download, transcription can run without internet
+requires available storage, RAM, battery, and device support
+
+Paid/cloud fallback:
+
+for users who cannot or do not want to install the local pack
+audio uploads after recording
+backend or managed transcription service processes it
+results save back to Supabase
+paid/pro feature because cloud processing costs money
+
+Do not assume transcription can be written directly into app code without a
+model. Speech-to-text requires a trained model running either on the user's
+device or on a server/service.
 
 Action Items
 Extract from transcript:

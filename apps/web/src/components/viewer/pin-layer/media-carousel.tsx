@@ -32,7 +32,9 @@ export function MediaCarousel({
   onRetryUpload,
   onDismissUpload,
 }: MediaCarouselProps) {
-  const [index, setIndex] = useState(0);
+  // Default to the LATEST item — most users want to see the freshest photo
+  // or video, not the oldest. Older items remain reachable via prev arrow.
+  const [index, setIndex] = useState(() => Math.max(0, items.length - 1));
   const [, startDelete] = useTransition();
 
   const totalCount = items.length + pendingUploads.length;
@@ -73,13 +75,16 @@ export function MediaCarousel({
 
   function handleDelete() {
     if (!item) return;
+    // Optimistic — drop from the UI immediately so the click feels instant.
+    const targetId = item.id;
+    onDeleted?.(targetId);
+    if (safeIndex >= items.length - 1 && safeIndex > 0) {
+      setIndex(safeIndex - 1);
+    }
     startDelete(async () => {
-      const result = await deleteMediaAction({ mediaAssetId: item.id });
-      if (result.ok) {
-        onDeleted?.(item.id);
-        if (safeIndex >= items.length - 1 && safeIndex > 0) {
-          setIndex(safeIndex - 1);
-        }
+      const result = await deleteMediaAction({ mediaAssetId: targetId });
+      if (!result.ok) {
+        console.warn("[media-carousel] delete failed", { id: targetId, reason: result.reason });
       }
     });
   }
@@ -147,6 +152,9 @@ function RealMediaSlide({
 }) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
+  // Match the audio carousel's confirm-then-delete UX so a misclick on the
+  // X doesn't permanently remove the photo / video.
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const mediaNode = (
     <>
@@ -195,11 +203,45 @@ function RealMediaSlide({
         type="button"
         aria-label="Remove item"
         title="Remove"
-        onClick={onDelete}
+        onClick={() => setConfirmOpen(true)}
         className={CAROUSEL_THUMB_DELETE_X_CLASS}
       >
         &times;
       </button>
+
+      {confirmOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isVideo ? "Delete video confirmation" : "Delete photo confirmation"}
+          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card,#1f2430)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+          data-testid="media-delete-confirm"
+        >
+          <p className="m-0 text-center text-[13px] font-medium text-[var(--text-primary)]">
+            Delete this {isVideo ? "video" : "photo"}?
+          </p>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(false)}
+              className="rounded px-3 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmOpen(false);
+                onDelete();
+              }}
+              className="rounded bg-[var(--accent-danger,#dc2626)] px-3 py-1 text-[11px] font-medium text-white hover:brightness-110"
+              data-testid="media-delete-confirm-button"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

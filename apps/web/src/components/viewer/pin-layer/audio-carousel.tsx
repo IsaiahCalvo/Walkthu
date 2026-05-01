@@ -4,6 +4,7 @@ import { formatDuration } from "./audio-recorder";
 import { deleteAudioAction } from "@/app/actions";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
+import { WalkthroughWave } from "../walkthrough-wave";
 
 export type AudioCarouselProps = {
   items: MediaRecord[];
@@ -17,8 +18,11 @@ export type AudioCarouselProps = {
   uploading?: boolean;
 };
 
-const WAVE_BARS = 44;
-const PLAYBACK_RATES = [1, 1.5, 2, 0.5] as const;
+// Reduced from 44 → 24 so each bar is wider in the per-pin carousel's
+// narrower container. The global Audio panel uses its own component (44
+// bars in a wider card); the chunkier-bar look reads as cleaner here.
+const WAVE_BARS = 24;
+const PLAYBACK_RATES = [0.5, 1, 1.5, 2] as const;
 type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
 function deterministicEnvelope(id: string, n: number): number[] {
@@ -50,7 +54,10 @@ export function AudioCarousel({
   recording,
   onDeleted,
 }: AudioCarouselProps) {
-  const [index, setIndex] = useState(0);
+  // Default to the LATEST item — most users want to play back the most
+  // recently captured audio, not the oldest. Older items are reachable via
+  // the prev arrow.
+  const [index, setIndex] = useState(() => Math.max(0, items.length - 1));
   const [, startDelete] = useTransition();
   const pendingSlide = recording || uploading;
   const totalCount = items.length + (pendingSlide ? 1 : 0);
@@ -68,13 +75,19 @@ export function AudioCarousel({
 
   function handleDelete() {
     if (!item) return;
+    // Optimistic — drop from the UI immediately so the click feels instant.
+    // Server roundtrip continues in the background; if it fails we log a
+    // warning (the soft-delete is best-effort idempotent so a retry on
+    // next page load is fine).
+    const targetId = item.id;
+    onDeleted?.(targetId);
+    if (safeIndex >= items.length - 1 && safeIndex > 0) {
+      setIndex(safeIndex - 1);
+    }
     startDelete(async () => {
-      const result = await deleteAudioAction({ audioId: item.id });
-      if (result.ok) {
-        onDeleted?.(item.id);
-        if (safeIndex >= items.length - 1 && safeIndex > 0) {
-          setIndex(safeIndex - 1);
-        }
+      const result = await deleteAudioAction({ audioId: targetId });
+      if (!result.ok) {
+        console.warn("[audio-carousel] delete failed", { id: targetId, reason: result.reason });
       }
     });
   }
@@ -160,22 +173,14 @@ function UploadingPlayer() {
 function RecordingPlayer({
   elapsedMs,
   level,
-  samples,
 }: {
   elapsedMs: number;
   level: number;
-  samples: Uint8Array<ArrayBuffer>;
+  // `samples` is still accepted by the carousel parent for compat — the
+  // Siri-style WalkthroughWave only needs the smoothed `level` (0..1) so we
+  // don't read the raw waveform bytes here anymore.
+  samples?: Uint8Array<ArrayBuffer>;
 }) {
-  const barAmps = useMemo(() => {
-    if (samples.length === 0) return Array.from({ length: WAVE_BARS }, () => 0.2);
-    const stride = Math.max(1, Math.floor(samples.length / WAVE_BARS));
-    return Array.from({ length: WAVE_BARS }, (_, i) => {
-      const s = samples[Math.min(samples.length - 1, i * stride)];
-      const centered = Math.abs((s - 128) / 128);
-      return Math.max(0.12, Math.min(1, centered * 4 + level * 0.45));
-    });
-  }, [samples, level]);
-
   return (
     <div className="relative -my-1 flex flex-col gap-1 px-1 py-0" data-testid="audio-recording-slide">
       <div className="flex h-5 items-center justify-end">
@@ -191,17 +196,10 @@ function RecordingPlayer({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(level * 100)}
-          className="flex h-7 flex-1 items-center gap-[2px]"
+          className="flex h-7 min-w-0 flex-1 items-center"
           data-testid="audio-recording-waveform"
         >
-          {barAmps.map((amp, i) => (
-            <span
-              key={i}
-              aria-hidden="true"
-              className="flex-1 rounded-sm bg-[var(--accent,#4d8dff)]"
-              style={{ height: `${Math.max(4, amp * 28)}px`, opacity: 0.45 + amp * 0.55 }}
-            />
-          ))}
+          <WalkthroughWave level={level} paused={false} width={160} height={24} />
         </div>
         <span className="min-w-[31px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
           REC
@@ -407,7 +405,7 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
           type="button"
           aria-label={playing ? "Pause" : "Play"}
           onClick={handlePlayPause}
-          className="inline-flex h-5 w-5 items-center justify-center text-[var(--text-primary)] hover:text-[var(--accent)]"
+          className="inline-flex h-5 w-5 items-center justify-center text-[var(--text-primary)] outline-none hover:text-[var(--accent)] focus:outline-none focus-visible:outline-none"
           data-testid="audio-play"
         >
           {playing ? (

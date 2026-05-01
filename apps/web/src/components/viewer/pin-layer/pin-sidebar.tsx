@@ -314,7 +314,16 @@ export function PinSidebar({
             {nodeAudio.length > 0 && (
               <section className={SIDEBAR_SECTION_CLASS}>
                 <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
-                <AudioCarousel items={nodeAudio} />
+                <AudioCarousel
+                  items={nodeAudio}
+                  onDeleted={(audioId) =>
+                    node && dispatch({
+                      type: "MEDIA_DELETED",
+                      pinId: node.id,
+                      mediaId: audioId,
+                    })
+                  }
+                />
               </section>
             )}
 

@@ -72,6 +72,9 @@ export type PinLayerProps = {
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   transcripts?: ReadonlyArray<TranscriptRecord>;
   actionItems?: ReadonlyArray<ActionItemRecord>;
+  /** Forwarded to the global Audio panel — fires after a successful soft-delete
+   * so the viewer can drop the recording from its merged list. */
+  onDeleteRecording?: (recordingId: string) => void;
 };
 
 export function PinLayer({
@@ -97,6 +100,7 @@ export function PinLayer({
   audioRanges = [],
   transcripts = [],
   actionItems = [],
+  onDeleteRecording,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
   const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
@@ -558,6 +562,7 @@ export function PinLayer({
         hasActiveRecording={hasActiveRecording}
         transcripts={[...transcripts]}
         actionItems={[...actionItems]}
+        onDeleteRecording={onDeleteRecording}
       />
 
       {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}

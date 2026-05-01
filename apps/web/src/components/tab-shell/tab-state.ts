@@ -89,10 +89,18 @@ export type UseTabStateReturn = TabState &
      * restore prompt is shown; otherwise the candidate becomes the active
      * state immediately (the home-only no-op case).
      *
+     * If `urlActiveWalkthroughId` is provided, the restore prompt is SKIPPED
+     * and the matching walkthrough tab is activated directly — the URL is
+     * the user's explicit intent, no need to ask. Saved tabs are still
+     * adopted so the user keeps their other open tabs.
+     *
      * Idempotent — calling it twice is a no-op (an internal "applied" ref
      * latches after the first call).
      */
-    applyHydratedTabs(initialTabs: TabId[]): void;
+    applyHydratedTabs(
+      initialTabs: TabId[],
+      urlActiveWalkthroughId?: string | null,
+    ): void;
   };
 
 /**
@@ -128,9 +136,25 @@ export function useTabState(): UseTabStateReturn {
   // Latch — true once `applyHydratedTabs` has been called (idempotent).
   const appliedRef = useRef(false);
 
-  function applyHydratedTabs(initialTabs: TabId[]) {
+  function applyHydratedTabs(
+    initialTabs: TabId[],
+    urlActiveWalkthroughId?: string | null,
+  ) {
     if (appliedRef.current) return;
     appliedRef.current = true;
+
+    // Cold-load on a /walkthroughs/<id> URL — adopt all tabs immediately
+    // and activate the URL-matched walkthrough. The user's URL is their
+    // explicit intent; no restore prompt needed.
+    if (urlActiveWalkthroughId) {
+      const idx = initialTabs.findIndex(
+        (t) =>
+          t.kind === "walkthrough" && t.walkthroughId === urlActiveWalkthroughId,
+      );
+      const activeIndex = idx >= 0 ? idx : 0;
+      setState({ tabs: initialTabs, activeIndex });
+      return;
+    }
 
     const walkthroughCount = initialTabs.filter(
       (t) => t.kind === "walkthrough",
