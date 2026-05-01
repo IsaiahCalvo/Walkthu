@@ -1,5 +1,41 @@
 # Handoff — 03.5-09 walk session, paused for next-session pickup
 
+## Public share link manual test (SHARE-01 / SHARE-02)
+
+5-step smoke test for the new public share-link feature. Run from a freshly
+booted dev server (`cd apps/web && npm run dev`).
+
+1. **Create**: log in as the owner, open any walkthrough, click **Share** in
+   the top bar → "Public link" tab → pick "Expires in 7 days" → click
+   **Create link**. The link auto-copies to clipboard; the row appears under
+   "Active links" with view count 0.
+2. **Open in incognito**: paste the URL into a private/incognito window.
+   Verify the viewer renders (floor plan + pins visible) and:
+   - Top bar shows the lock-icon **Read-only share view** banner with the
+     creation date + "expires in 7 days".
+   - Toolbar shows **only Select + Pan** (no place-node, no pen, no
+     highlighter, no eraser, no photo, no recording).
+   - Recording toggle / transcribe button / Share button are all GONE from
+     the top bar.
+   - Click a pin → popup opens read-only (title input disabled, audio
+     scrubber works for playback). Add buttons hidden.
+3. **Verify readonly is real**: try to drag a pin (should not move) and
+   try to type a hotkey like `n` for place-node (should be a no-op — toolbar
+   has no place-node button). Confirm `[share:readonly-mutation-blocked]`
+   warning fires in the console for any blocked attempt.
+4. **Revoke**: back in the owner browser, refresh the share modal, click
+   **Revoke** on the active link. Row moves to "Show revoked / expired".
+5. **Verify 404**: refresh the incognito tab — should now show the standard
+   Next.js `notFound()` 404 page. Console has
+   `[share:public-resolve-not-found]` for the dead token.
+
+Expected diagnostic seams (all `[share:*]`, all stripped at next phase
+close): `link-created`, `link-revoked`, `public-resolve-attempt`,
+`public-resolve-success`, `public-resolve-not-found`,
+`public-resolve-expired`, `readonly-mutation-blocked`.
+
+---
+
 **Last session:** 2026-04-30 (evening)
 **Branch:** master
 **HEAD:** `7d8ead4` — `feat(03.5-09k): blocky-waveform audio scrubber + WebM Infinity duration fix`
