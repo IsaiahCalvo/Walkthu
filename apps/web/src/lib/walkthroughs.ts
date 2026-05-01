@@ -260,7 +260,6 @@ export async function getWalkthroughDetails(
     supabase
       .from("node_types")
       .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
-      .or(`walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null`)
       .is("deleted_at", null)
       .order("created_at", { ascending: true }),
     supabase
@@ -370,7 +369,9 @@ export async function getWalkthroughDetails(
     updated_at: row.updated_at,
   }));
 
-  const nodeTypeRows = (nodeTypes as NodeTypeRecord[] | null) ?? [];
+  const nodeTypeRows = ((nodeTypes as NodeTypeRecord[] | null) ?? []).filter(
+    (type) => type.walkthrough_id === walkthroughId || type.walkthrough_id === null,
+  );
   await attachNodeTypeIconUrls(nodeTypeRows);
   const templateRows = ((templates as Omit<TemplateRecord, "nodeTypes">[] | null) ?? []).map((template) => ({
     ...template,
