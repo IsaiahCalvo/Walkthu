@@ -226,7 +226,7 @@ export function Pin({
   const circleStyle = {
     ...pinScreenStyle({ xPct, yPct }),
     borderColor: nodeType?.color ?? undefined,
-    backgroundColor: isSelected || isPopupOpen ? (nodeType?.color ?? undefined) : undefined,
+    backgroundColor: nodeType?.fill_color ?? undefined,
     boxShadow,
     transform: composedTransform,
   };
@@ -245,7 +245,17 @@ export function Pin({
       onMouseLeave={() => setIsHovered(false)}
       className={`${PIN_CIRCLE_CLASS} ${dragClass}`.trim()}
       style={circleStyle}
-    />
+    >
+      {nodeType?.iconSignedUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data.
+        <img
+          src={nodeType.iconSignedUrl}
+          alt=""
+          className="h-full w-full rounded-full object-cover"
+          draggable={false}
+        />
+      ) : null}
+    </div>
   );
 }
 

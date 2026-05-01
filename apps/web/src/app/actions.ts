@@ -58,10 +58,25 @@ export type CreateTemplateNodeTypeResult =
   | { ok: true; nodeTypeId: string }
   | { ok: false; reason: string };
 
+export type UpdateTemplateNodeTypeResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
+export type CreateSignedUploadUrlForNodeTypeIconResult =
+  | { ok: true; uploadUrl: string; storagePath: string }
+  | { ok: false; reason: string };
+
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+const MAX_NODE_TYPE_ICON_BYTES = 5 * 1024 * 1024;
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const ALLOWED_NODE_TYPE_ICON_MIME = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+]);
 
 function cleanName(value: string, label: string): string | { reason: string } {
   const trimmed = value.trim();
@@ -619,6 +634,7 @@ export async function createTemplateNodeTypeAction(input: {
   templateId: string;
   name: string;
   color?: string | null;
+  fillColor?: string | null;
 }): Promise<CreateTemplateNodeTypeResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -628,6 +644,8 @@ export async function createTemplateNodeTypeAction(input: {
   if (typeof name !== "string") return { ok: false, reason: name.reason };
   const color = cleanOptionalColor(input.color);
   if (color && typeof color !== "string") return { ok: false, reason: color.reason };
+  const fillColor = cleanOptionalColor(input.fillColor);
+  if (fillColor && typeof fillColor !== "string") return { ok: false, reason: fillColor.reason };
 
   const { data: template, error: templateErr } = await supabase
     .from("templates")
@@ -649,6 +667,7 @@ export async function createTemplateNodeTypeAction(input: {
       client_id: randomUUID(),
       name,
       color,
+      fill_color: fillColor ?? "#ffffff",
     })
     .select("id")
     .single();
@@ -657,6 +676,96 @@ export async function createTemplateNodeTypeAction(input: {
 
   revalidatePath("/");
   return { ok: true, nodeTypeId: data.id };
+}
+
+export async function updateTemplateNodeTypeAction(input: {
+  nodeTypeId: string;
+  name?: string;
+  color?: string | null;
+  fillColor?: string | null;
+  iconStoragePath?: string | null;
+}): Promise<UpdateTemplateNodeTypeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
+  const patch: Record<string, string | null> = {};
+
+  if (input.name !== undefined) {
+    const name = cleanName(input.name, "Category name");
+    if (typeof name !== "string") return { ok: false, reason: name.reason };
+    patch.name = name;
+  }
+  if (input.color !== undefined) {
+    const color = cleanOptionalColor(input.color);
+    if (color && typeof color !== "string") return { ok: false, reason: color.reason };
+    patch.color = color ?? "#2563eb";
+  }
+  if (input.fillColor !== undefined) {
+    const fillColor = cleanOptionalColor(input.fillColor);
+    if (fillColor && typeof fillColor !== "string") return { ok: false, reason: fillColor.reason };
+    patch.fill_color = fillColor ?? "#ffffff";
+  }
+  if (input.iconStoragePath !== undefined) {
+    patch.icon_storage_path = input.iconStoragePath;
+  }
+  if (Object.keys(patch).length === 0) return { ok: true };
+
+  const { error } = await supabase
+    .from("node_types")
+    .update(patch)
+    .eq("id", input.nodeTypeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+
+  if (error) return { ok: false, reason: error.message };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function createSignedUploadUrlForNodeTypeIconAction(input: {
+  nodeTypeId: string;
+  fileName: string;
+  fileSize: number;
+  fileType: string;
+}): Promise<CreateSignedUploadUrlForNodeTypeIconResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
+  if (input.fileSize <= 0) return { ok: false, reason: "Image is empty." };
+  if (input.fileSize > MAX_NODE_TYPE_ICON_BYTES) {
+    return { ok: false, reason: "Image is too large. Use 5 MB or less." };
+  }
+  if (!ALLOWED_NODE_TYPE_ICON_MIME.has(input.fileType)) {
+    return { ok: false, reason: "Use PNG, JPG, WebP, or GIF." };
+  }
+
+  const { data: nodeType, error: lookupErr } = await supabase
+    .from("node_types")
+    .select("id")
+    .eq("id", input.nodeTypeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupErr || !nodeType) {
+    return { ok: false, reason: lookupErr?.message ?? "Category not found." };
+  }
+
+  const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
+  if (!["png", "jpg", "jpeg", "webp", "gif"].includes(ext)) {
+    return { ok: false, reason: "Use PNG, JPG, WebP, or GIF." };
+  }
+  const storagePath = `${user.id}/templates/node-types/${input.nodeTypeId}/${randomUUID()}.${ext}`;
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("walkthrough-assets")
+    .createSignedUploadUrl(storagePath);
+
+  if (signErr || !signed) {
+    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+  }
+
+  return { ok: true, uploadUrl: signed.signedUrl, storagePath };
 }
 
 // ---------------------------------------------------------------------------

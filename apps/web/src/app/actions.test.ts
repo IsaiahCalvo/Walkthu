@@ -439,4 +439,24 @@ describe("templates MVP actions", () => {
     expect(out).toEqual({ ok: false, reason: "Use a hex color like #2563eb." });
     expect(mockFrom).not.toHaveBeenCalledWith("node_types");
   });
+
+  it("creates template categories with outer and inner node colors", async () => {
+    const out = await createTemplateNodeTypeAction({
+      templateId: "template-1",
+      name: "Door",
+      color: "#111111",
+      fillColor: "#eeeeee",
+    });
+
+    expect(out.ok).toBe(true);
+    expect(mockInsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        template_id: "template-1",
+        walkthrough_id: null,
+        name: "Door",
+        color: "#111111",
+        fill_color: "#eeeeee",
+      }),
+    );
+  });
 });

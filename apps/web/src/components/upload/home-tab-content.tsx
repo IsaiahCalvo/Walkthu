@@ -151,13 +151,74 @@ export function HomeTabContent({
     ? "Drop a floor plan to start your first one."
     : "Open one to keep working, or start a new one on the right.";
   const selectedCount = selectedIds.size;
+  const [homeSection, setHomeSection] = useState<"home" | "templates">("home");
 
   return (
     <div
       data-testid="home-tab-content"
-      className="h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      className="flex h-full min-h-0 bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
-      <main className="mx-auto grid w-full max-w-[1200px] gap-6 px-8 py-8 lg:grid-cols-[1fr_380px]">
+      <nav className="flex w-[88px] shrink-0 flex-col items-center gap-2 border-r border-[var(--border-1)] bg-[var(--bg-chrome)] py-3">
+        <button
+          type="button"
+          aria-label="Home"
+          title="Home"
+          onClick={() => setHomeSection("home")}
+          data-active={homeSection === "home"}
+          className={`flex h-12 w-12 items-center justify-center rounded-md text-[20px] ${
+            homeSection === "home"
+              ? "bg-[var(--accent)] text-white"
+              : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+            <path
+              d="M4 11.5 12 5l8 6.5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+            />
+            <path
+              d="M7 10.5V19h10v-8.5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          aria-label="Templates"
+          title="Templates"
+          onClick={() => setHomeSection("templates")}
+          data-active={homeSection === "templates"}
+          className={`flex h-12 w-12 items-center justify-center rounded-md ${
+            homeSection === "templates"
+              ? "bg-[var(--accent)] text-white"
+              : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+            <rect x="4" y="4" width="6" height="6" rx="1.2" fill="currentColor" opacity="0.9" />
+            <rect x="14" y="4" width="6" height="6" rx="1.2" fill="currentColor" opacity="0.55" />
+            <rect x="4" y="14" width="6" height="6" rx="1.2" fill="currentColor" opacity="0.55" />
+            <rect x="14" y="14" width="6" height="6" rx="1.2" fill="currentColor" opacity="0.9" />
+          </svg>
+        </button>
+      </nav>
+
+      {homeSection === "templates" ? (
+        <main className="min-h-0 flex-1 overflow-y-auto px-8 py-8">
+          <div className="mx-auto w-full max-w-[1200px]">
+            <TemplatesPanel templates={templates} />
+          </div>
+        </main>
+      ) : (
+        <main className="mx-auto grid min-h-0 w-full max-w-[1200px] flex-1 overflow-y-auto gap-6 px-8 py-8 lg:grid-cols-[1fr_380px]">
         <section className="min-w-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -275,7 +336,6 @@ export function HomeTabContent({
         </section>
 
         <aside className="grid min-w-0 content-start gap-4">
-          <TemplatesPanel templates={templates} />
           <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
           <h2 className="text-[15px] font-semibold">Start a new walkthrough</h2>
           <p className="mt-2 text-[13px] text-[var(--text-muted)]">
@@ -323,6 +383,7 @@ export function HomeTabContent({
           </section>
         </aside>
       </main>
+      )}
 
       {(phase === "in-flight" || phase === "opening") && selected ? (
         <UploadProgressOverlay

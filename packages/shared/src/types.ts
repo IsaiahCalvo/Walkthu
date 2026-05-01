@@ -47,6 +47,7 @@ export type NodeType = SyncableEntity & {
   walkthroughId: EntityId | null;
   name: string;
   color: string | null;
+  fillColor: string | null;
   iconStoragePath: string | null;
 };
 

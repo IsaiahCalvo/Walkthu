@@ -33,6 +33,7 @@ export type WalkthroughDetails = WalkthroughSummary & {
   shares: ShareRecord[];
   nodes: NodeRecord[];
   nodeTypes: NodeTypeRecord[];
+  templates: TemplateRecord[];
   mediaAssets: MediaRecord[];
   notes: NoteRecord[];
   audioRecordings: AudioRecordingRecord[];
@@ -92,7 +93,9 @@ export type NodeTypeRecord = {
   walkthrough_id: string | null;
   name: string;
   color: string | null;
+  fill_color: string | null;
   icon_storage_path: string | null;
+  iconSignedUrl?: string | null;
 };
 
 export type TemplateRecord = {
@@ -160,7 +163,7 @@ export async function getTemplates(): Promise<TemplateRecord[]> {
       .order("created_at", { ascending: true }),
     supabase
       .from("node_types")
-      .select("id,template_id,walkthrough_id,name,color,icon_storage_path")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
       .is("deleted_at", null)
       .is("walkthrough_id", null)
       .order("created_at", { ascending: true }),
@@ -169,8 +172,11 @@ export async function getTemplates(): Promise<TemplateRecord[]> {
   if (templatesErr) console.error("[getTemplates:templates]", pgrErrorFields(templatesErr));
   if (nodeTypesErr) console.error("[getTemplates:nodeTypes]", pgrErrorFields(nodeTypesErr));
 
+  const nodeTypeRows = (nodeTypes as NodeTypeRecord[] | null) ?? [];
+  await attachNodeTypeIconUrls(nodeTypeRows);
+
   const typesByTemplate = new Map<string, NodeTypeRecord[]>();
-  for (const nodeType of (nodeTypes as NodeTypeRecord[] | null) ?? []) {
+  for (const nodeType of nodeTypeRows) {
     if (!nodeType.template_id) continue;
     const existing = typesByTemplate.get(nodeType.template_id) ?? [];
     existing.push(nodeType);
@@ -223,6 +229,7 @@ export async function getWalkthroughDetails(
     { data: shares, error: sharesErr },
     { data: nodes, error: nodesErr },
     { data: nodeTypes, error: nodeTypesErr },
+    { data: templates, error: templatesErr },
     { data: mediaAssets, error: mediaErr },
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
@@ -252,8 +259,13 @@ export async function getWalkthroughDetails(
       .order("updated_at", { ascending: false }),
     supabase
       .from("node_types")
-      .select("id,template_id,walkthrough_id,name,color,icon_storage_path")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
       .or(`walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null`)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("templates")
+      .select("id,name,description")
       .is("deleted_at", null)
       .order("created_at", { ascending: true }),
     supabase
@@ -308,6 +320,12 @@ export async function getWalkthroughDetails(
       ...pgrErrorFields(nodeTypesErr),
     });
   }
+  if (templatesErr) {
+    console.error("[getWalkthroughDetails:templates]", {
+      walkthroughId,
+      ...pgrErrorFields(templatesErr),
+    });
+  }
   if (mediaErr) {
     console.error("[getWalkthroughDetails:mediaAssets]", {
       walkthroughId,
@@ -350,6 +368,13 @@ export async function getWalkthroughDetails(
     xPct: Number(row.x_pct ?? 0),
     yPct: Number(row.y_pct ?? 0),
     updated_at: row.updated_at,
+  }));
+
+  const nodeTypeRows = (nodeTypes as NodeTypeRecord[] | null) ?? [];
+  await attachNodeTypeIconUrls(nodeTypeRows);
+  const templateRows = ((templates as Omit<TemplateRecord, "nodeTypes">[] | null) ?? []).map((template) => ({
+    ...template,
+    nodeTypes: nodeTypeRows.filter((type) => type.template_id === template.id),
   }));
 
   // Plan 03-03: resolve signed read URLs for all per-node media + audio assets.
@@ -427,6 +452,7 @@ export async function getWalkthroughDetails(
         sharesErr: pgrErrorFields(sharesErr),
         nodesErr: pgrErrorFields(nodesErr),
         nodeTypesErr: pgrErrorFields(nodeTypesErr),
+        templatesErr: pgrErrorFields(templatesErr),
         mediaErr: pgrErrorFields(mediaErr),
         notesErr: pgrErrorFields(notesErr),
         audioErr: pgrErrorFields(audioErr),
@@ -448,7 +474,8 @@ export async function getWalkthroughDetails(
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
     nodes: mappedNodes,
-    nodeTypes: (nodeTypes as NodeTypeRecord[] | null) ?? [],
+    nodeTypes: nodeTypeRows,
+    templates: templateRows,
     mediaAssets: allMedia,
     notes: allNotes,
     audioRecordings: recordingsList,
@@ -479,4 +506,14 @@ async function signedMediaUrl(storagePath: string) {
     .createSignedUrl(storagePath, 60 * 60 * 24);
 
   return data?.signedUrl ?? null;
+}
+
+async function attachNodeTypeIconUrls(nodeTypes: NodeTypeRecord[]) {
+  await Promise.all(
+    nodeTypes.map(async (nodeType) => {
+      nodeType.iconSignedUrl = nodeType.icon_storage_path
+        ? await signedMediaUrl(nodeType.icon_storage_path)
+        : null;
+    }),
+  );
 }
