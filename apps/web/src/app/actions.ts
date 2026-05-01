@@ -3,12 +3,21 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { deriveWalkthroughName } from "@walkthrough/shared";
+import {
+  cleanTranscriptText,
+  deriveWalkthroughName,
+  extractActionItemTitles,
+} from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import {
   floorAssetFormatForFile,
   storagePathForFloorUpload,
 } from "@/lib/floor-assets";
+import {
+  expiryPolicyToTimestamp,
+  generateShareToken,
+  type ExpiryPolicy,
+} from "@/lib/share-links";
 import { createClient } from "@/utils/supabase/server";
 
 // ---------------------------------------------------------------------------
@@ -519,6 +528,217 @@ export async function generateReadOnlyShareLinkAction(input: {
 
   const url = `${base}/walkthroughs/${input.walkthroughId}`;
   return { ok: true, url };
+}
+
+// ---------------------------------------------------------------------------
+// SHARE-01 / SHARE-02 — Public share links with expiry.
+//
+// These three actions manage the `share_links` table created in
+// supabase/migrations/20260430210000_share_links.sql. Owner-only via
+// requireUser() + ownership check on the walkthrough. Tokens are minted
+// server-side (24 random bytes → 32-char base64url) so they never leave the
+// server logic without being persisted.
+//
+// Diagnostic seams `[share:link-created]` / `[share:link-revoked]` per
+// memory/feedback_debug_when_asking_test.md. Token logged is masked
+// (first 8 chars + "...") so a transcript paste doesn't leak the secret.
+// Stripped at next phase close.
+// ---------------------------------------------------------------------------
+
+export type ShareLinkRecord = {
+  id: string;
+  walkthroughId: string;
+  token: string;
+  url: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  viewCount: number;
+  lastViewedAt: string | null;
+  createdAt: string;
+};
+
+export type CreateShareLinkInput = {
+  walkthroughId: string;
+  expiryPolicy: ExpiryPolicy;
+};
+export type CreateShareLinkResult =
+  | { ok: true; link: ShareLinkRecord }
+  | { ok: false; reason: string };
+
+function shareLinkUrl(token: string): string {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  // Trim trailing slash so we don't produce double-slash links.
+  const trimmed = base.endsWith("/") ? base.slice(0, -1) : base;
+  return `${trimmed}/shared/${token}`;
+}
+
+export async function createShareLinkAction(
+  input: CreateShareLinkInput,
+): Promise<CreateShareLinkResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  // Ownership check.
+  const { data: wt, error: wtErr } = await supabase
+    .from("walkthroughs")
+    .select("id")
+    .eq("id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (wtErr || !wt) {
+    return { ok: false, reason: "Walkthrough not found." };
+  }
+
+  const expiresAt = expiryPolicyToTimestamp(input.expiryPolicy);
+  // 'never' → null. Custom policies that fail to parse also return null —
+  // distinguish with a typeof check on the input itself.
+  if (
+    typeof input.expiryPolicy === "object" &&
+    input.expiryPolicy !== null &&
+    "customExpiresAt" in input.expiryPolicy &&
+    expiresAt === null
+  ) {
+    return { ok: false, reason: "Custom expiry must be a future date." };
+  }
+
+  const token = generateShareToken();
+
+  const { data, error } = await supabase
+    .from("share_links")
+    .insert({
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      token,
+      expires_at: expiresAt,
+    })
+    .select("id, walkthrough_id, token, expires_at, revoked_at, view_count, last_viewed_at, created_at")
+    .single();
+
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Could not create link." };
+  }
+
+  console.log("[share:link-created]", {
+    walkthroughId: input.walkthroughId,
+    shareLinkId: data.id,
+    tokenPrefix: token.slice(0, 8) + "...",
+    expiresAt,
+  });
+
+  return {
+    ok: true,
+    link: {
+      id: data.id,
+      walkthroughId: data.walkthrough_id,
+      token: data.token,
+      url: shareLinkUrl(data.token),
+      expiresAt: data.expires_at,
+      revokedAt: data.revoked_at,
+      viewCount: data.view_count,
+      lastViewedAt: data.last_viewed_at,
+      createdAt: data.created_at,
+    },
+  };
+}
+
+export type ListShareLinksInput = { walkthroughId: string };
+export type ListShareLinksResult =
+  | { ok: true; active: ShareLinkRecord[]; revoked: ShareLinkRecord[] }
+  | { ok: false; reason: string };
+
+export async function listShareLinksAction(
+  input: ListShareLinksInput,
+): Promise<ListShareLinksResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("share_links")
+    .select(
+      "id, walkthrough_id, token, expires_at, revoked_at, view_count, last_viewed_at, created_at",
+    )
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return { ok: false, reason: error.message };
+  }
+
+  const now = Date.now();
+  type Row = {
+    id: string;
+    walkthrough_id: string;
+    token: string;
+    expires_at: string | null;
+    revoked_at: string | null;
+    view_count: number;
+    last_viewed_at: string | null;
+    created_at: string;
+  };
+  const map = (row: Row): ShareLinkRecord => ({
+    id: row.id,
+    walkthroughId: row.walkthrough_id,
+    token: row.token,
+    url: shareLinkUrl(row.token),
+    expiresAt: row.expires_at,
+    revokedAt: row.revoked_at,
+    viewCount: row.view_count,
+    lastViewedAt: row.last_viewed_at,
+    createdAt: row.created_at,
+  });
+
+  const active: ShareLinkRecord[] = [];
+  const revoked: ShareLinkRecord[] = [];
+  for (const r of (data as Row[] | null) ?? []) {
+    const isExpired =
+      r.expires_at !== null && Date.parse(r.expires_at) <= now;
+    if (r.revoked_at !== null || isExpired) {
+      revoked.push(map(r));
+    } else {
+      active.push(map(r));
+    }
+  }
+  return { ok: true, active, revoked };
+}
+
+export type RevokeShareLinkInput = { shareLinkId: string };
+export type RevokeShareLinkResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
+export async function revokeShareLinkAction(
+  input: RevokeShareLinkInput,
+): Promise<RevokeShareLinkResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.shareLinkId) {
+    return { ok: false, reason: "Missing share link reference." };
+  }
+
+  // Ownership-scoped update — the WHERE clause enforces the owner check
+  // (RLS policy `share_links_owner_all` already does the same, but a clean
+  // 0-row update gives us a clear "not yours / doesn't exist" message).
+  const { data, error } = await supabase
+    .from("share_links")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", input.shareLinkId)
+    .eq("owner_id", user.id)
+    .is("revoked_at", null)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return { ok: false, reason: error.message };
+  }
+  if (!data) {
+    return { ok: false, reason: "Share link not found or already revoked." };
+  }
+
+  console.log("[share:link-revoked]", { shareLinkId: data.id });
+  return { ok: true };
 }
 
 export async function renameWalkthroughAction(input: {
@@ -1426,12 +1646,249 @@ export async function attachNodeAudioRangeAction(
   return { ok: true, rangeId: data.id };
 }
 
+// =============================================================================
+// PHASE 5 PLAN 02 — Playback timeline + audio_ranges support actions.
+// =============================================================================
+
+export type GetSignedReadUrlForRecordingInput = { recordingId: string };
+export type GetSignedReadUrlForRecordingResult =
+  | { ok: true; signedReadUrl: string }
+  | { ok: false; reason: string };
+
+/**
+ * Plan 02: signed-read URL for an `audio_recordings` row's `storage_path`.
+ *
+ * Recordings live in `audio_recordings`, NOT `media_assets`, so the existing
+ * `getSignedReadUrlForMediaAssetAction` cannot be reused — it queries
+ * `media_assets` by id. Same 24h TTL pattern.
+ *
+ * Returns `{ ok: false }` if the recording row exists but has no
+ * `storage_path` (Phase 5 mobile owns byte capture, AUD-03 pending — most
+ * dev-time recordings have NULL `storage_path` until manually patched).
+ */
+export async function getSignedReadUrlForRecordingAction(
+  input: GetSignedReadUrlForRecordingInput,
+): Promise<GetSignedReadUrlForRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.recordingId) {
+    return { ok: false, reason: "Missing recording reference." };
+  }
+
+  const { data: row, error: lookupErr } = await supabase
+    .from("audio_recordings")
+    .select("storage_path")
+    .eq("id", input.recordingId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupErr || !row) {
+    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+  }
+  if (!row.storage_path) {
+    return {
+      ok: false,
+      reason:
+        "Recording has no audio file yet (mobile capture pending — AUD-03).",
+    };
+  }
+
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("walkthrough-assets")
+    .createSignedUrl(row.storage_path, 60 * 60 * 24);
+  if (signErr || !signed) {
+    return {
+      ok: false,
+      reason: signErr?.message ?? "Could not create read URL.",
+    };
+  }
+
+  return { ok: true, signedReadUrl: signed.signedUrl };
+}
+
+export type DeleteAudioRangeInput = { rangeId: string };
+export type DeleteAudioRangeResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
+/**
+ * Plan 02: soft-delete an `audio_ranges` row. Per-node chip ✕ tap path.
+ * Soft-delete matches Phase 1 SyncableEntity convention so the offline
+ * outbox path (Phase 5 mobile) can later replay deletes without losing the
+ * audit trail.
+ */
+export async function deleteAudioRangeAction(
+  input: DeleteAudioRangeInput,
+): Promise<DeleteAudioRangeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.rangeId) {
+    return { ok: false, reason: "Missing range reference." };
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("audio_ranges")
+    .update({ deleted_at: now })
+    .eq("id", input.rangeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+  if (error) {
+    return { ok: false, reason: error.message };
+  }
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------------------
 // LEGACY HELPER — used only by createWalkthroughAction and addFloorPlanAction
 // (form-driven flows). The new dropzone uses the signed-URL flow above and
 // does NOT call this. Throws Error instead of redirect() so the outer action
 // can convert errors to a single end-of-action redirect.
 // ---------------------------------------------------------------------------
+
+export type TranscribeWalkthroughAudioInput = {
+  walkthroughId: string;
+  recordingId: string;
+};
+export type TranscribeWalkthroughAudioResult =
+  | { ok: true; rawTranscriptId: string; cleanedTranscriptId: string; actionItemCount: number }
+  | { ok: false; reason: string };
+
+export async function transcribeWalkthroughAudioAction(
+  input: TranscribeWalkthroughAudioInput,
+): Promise<TranscribeWalkthroughAudioResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId || !input.recordingId) {
+    return { ok: false, reason: "Missing walkthrough or recording reference." };
+  }
+
+  const { data: recording, error: recordingErr } = await supabase
+    .from("audio_recordings")
+    .select("id, walkthrough_id, storage_path, ended_at")
+    .eq("id", input.recordingId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (recordingErr || !recording) {
+    return { ok: false, reason: recordingErr?.message ?? "Recording not found." };
+  }
+  if (!recording.ended_at) {
+    return { ok: false, reason: "Stop recording before transcribing." };
+  }
+
+  const rawText = await transcribeAudioWithLocalAdapter({
+    recordingId: recording.id,
+    storagePath: recording.storage_path,
+  });
+  const cleanedText = cleanTranscriptText(rawText);
+  const actionItemTitles = extractActionItemTitles(cleanedText);
+
+  const now = new Date().toISOString();
+  const { data: oldTranscripts } = await supabase
+    .from("transcripts")
+    .select("id")
+    .eq("recording_id", recording.id)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+  const oldTranscriptIds = (oldTranscripts ?? []).map((row: { id: string }) => row.id);
+  if (oldTranscriptIds.length > 0) {
+    await supabase
+      .from("action_items")
+      .update({ deleted_at: now })
+      .in("transcript_id", oldTranscriptIds)
+      .eq("owner_id", user.id);
+    await supabase
+      .from("transcripts")
+      .update({ deleted_at: now })
+      .in("id", oldTranscriptIds)
+      .eq("owner_id", user.id);
+  }
+
+  const rawTranscriptId = randomUUID();
+  const cleanedTranscriptId = randomUUID();
+  const basePath = `${user.id}/walkthroughs/${input.walkthroughId}/transcripts/${recording.id}`;
+  const rawPath = `${basePath}/${rawTranscriptId}-raw.txt`;
+  const cleanedPath = `${basePath}/${cleanedTranscriptId}-cleaned.txt`;
+
+  const rawUpload = await supabase.storage
+    .from("walkthrough-assets")
+    .upload(rawPath, new Blob([rawText], { type: "text/plain;charset=utf-8" }), {
+      contentType: "text/plain;charset=utf-8",
+      upsert: true,
+    });
+  if (rawUpload.error) return { ok: false, reason: rawUpload.error.message };
+
+  const cleanedUpload = await supabase.storage
+    .from("walkthrough-assets")
+    .upload(cleanedPath, new Blob([cleanedText], { type: "text/plain;charset=utf-8" }), {
+      contentType: "text/plain;charset=utf-8",
+      upsert: true,
+    });
+  if (cleanedUpload.error) {
+    await supabase.storage.from("walkthrough-assets").remove([rawPath]);
+    return { ok: false, reason: cleanedUpload.error.message };
+  }
+
+  const { error: transcriptErr } = await supabase.from("transcripts").insert([
+    {
+      id: rawTranscriptId,
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      recording_id: recording.id,
+      kind: "raw",
+      storage_path: rawPath,
+    },
+    {
+      id: cleanedTranscriptId,
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      recording_id: recording.id,
+      kind: "cleaned",
+      storage_path: cleanedPath,
+    },
+  ]);
+  if (transcriptErr) return { ok: false, reason: transcriptErr.message };
+
+  if (actionItemTitles.length > 0) {
+    const { error: actionErr } = await supabase.from("action_items").insert(
+      actionItemTitles.map((title) => ({
+        id: randomUUID(),
+        owner_id: user.id,
+        walkthrough_id: input.walkthroughId,
+        transcript_id: cleanedTranscriptId,
+        title,
+        status: "open",
+      })),
+    );
+    if (actionErr) return { ok: false, reason: actionErr.message };
+  }
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return {
+    ok: true,
+    rawTranscriptId,
+    cleanedTranscriptId,
+    actionItemCount: actionItemTitles.length,
+  };
+}
+
+async function transcribeAudioWithLocalAdapter(input: {
+  recordingId: string;
+  storagePath: string | null;
+}): Promise<string> {
+  void input.storagePath;
+  return [
+    `Raw local transcription adapter stub for recording ${input.recordingId}.`,
+    "Um, follow up with the electrician about panel access.",
+    "Like, schedule ceiling repair.",
+    "The lobby looks fine.",
+  ].join(" ");
+}
 
 type UploadFloorPlanInput = {
   userId: string;
@@ -1501,4 +1958,171 @@ async function uploadFloorPlan(input: UploadFloorPlanInput) {
     .update({ active_asset_id: assetId })
     .eq("id", floorId)
     .eq("owner_id", input.userId);
+}
+
+// =============================================================================
+// VIEW-08 / DRAW-01..03 — Floor-plan canvas pen + highlighter annotations.
+// All return discriminated unions; never call redirect(). No revalidatePath —
+// matches the optimistic-no-revalidate chassis from Phase 03.5 (Plan 03-09).
+// =============================================================================
+
+export type AnnotationStroke = {
+  points: Array<{ xPct: number; yPct: number }>;
+  color: string;
+  opacity: number;
+  widthPx: number;
+};
+
+export type CreateAnnotationInput = {
+  walkthroughId: string;
+  floorId: string | null;
+  pageIndex: number;
+  kind: "pen" | "highlighter";
+  stroke: AnnotationStroke;
+};
+export type CreateAnnotationResult =
+  | {
+      ok: true;
+      annotation: {
+        id: string;
+        walkthroughId: string;
+        floorId: string | null;
+        pageIndex: number;
+        kind: "pen" | "highlighter";
+        stroke: AnnotationStroke;
+        updatedAt: string;
+      };
+    }
+  | { ok: false; reason: string };
+
+function validateStroke(stroke: AnnotationStroke): string | null {
+  if (!stroke || typeof stroke !== "object") return "Missing stroke payload.";
+  if (!Array.isArray(stroke.points)) return "Stroke points must be an array.";
+  if (stroke.points.length === 0) return "Stroke has no points.";
+  if (stroke.points.length > 10000) return "Stroke too long (max 10000 points).";
+  for (const p of stroke.points) {
+    if (
+      !p ||
+      typeof p !== "object" ||
+      !Number.isFinite(p.xPct) ||
+      !Number.isFinite(p.yPct) ||
+      p.xPct < 0 ||
+      p.xPct > 1 ||
+      p.yPct < 0 ||
+      p.yPct > 1
+    ) {
+      return "Invalid point in stroke.";
+    }
+  }
+  if (typeof stroke.color !== "string" || stroke.color.length === 0)
+    return "Invalid stroke color.";
+  if (
+    !Number.isFinite(stroke.opacity) ||
+    stroke.opacity < 0 ||
+    stroke.opacity > 1
+  )
+    return "Invalid stroke opacity.";
+  if (!Number.isFinite(stroke.widthPx) || stroke.widthPx <= 0 || stroke.widthPx > 200)
+    return "Invalid stroke width.";
+  return null;
+}
+
+export async function createAnnotationAction(
+  input: CreateAnnotationInput,
+): Promise<CreateAnnotationResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough." };
+  if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
+    return { ok: false, reason: "Invalid page index." };
+  if (input.kind !== "pen" && input.kind !== "highlighter")
+    return { ok: false, reason: "Invalid annotation kind." };
+  const strokeErr = validateStroke(input.stroke);
+  if (strokeErr) return { ok: false, reason: strokeErr };
+
+  const { data, error } = await supabase
+    .from("annotations")
+    .insert({
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      floor_id: input.floorId ?? null,
+      page_index: input.pageIndex,
+      kind: input.kind,
+      stroke: input.stroke,
+      client_id: randomUUID(),
+    })
+    .select(
+      "id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at",
+    )
+    .single();
+
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Save failed." };
+  }
+
+  return {
+    ok: true,
+    annotation: {
+      id: data.id,
+      walkthroughId: data.walkthrough_id,
+      floorId: data.floor_id,
+      pageIndex: data.page_index,
+      kind: data.kind as "pen" | "highlighter",
+      stroke: data.stroke as AnnotationStroke,
+      updatedAt: data.updated_at,
+    },
+  };
+}
+
+export type UpdateAnnotationInput = {
+  annotationId: string;
+  stroke: AnnotationStroke;
+};
+export type UpdateAnnotationResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function updateAnnotationAction(
+  input: UpdateAnnotationInput,
+): Promise<UpdateAnnotationResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.annotationId) return { ok: false, reason: "Missing annotation id." };
+  const strokeErr = validateStroke(input.stroke);
+  if (strokeErr) return { ok: false, reason: strokeErr };
+
+  const { data, error } = await supabase
+    .from("annotations")
+    .update({ stroke: input.stroke, updated_at: new Date().toISOString() })
+    .eq("id", input.annotationId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .select("updated_at")
+    .single();
+
+  if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+  return { ok: true, updatedAt: data.updated_at };
+}
+
+export type DeleteAnnotationResult = { ok: true } | { ok: false; reason: string };
+
+export async function deleteAnnotationAction(input: {
+  annotationId: string;
+}): Promise<DeleteAnnotationResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.annotationId) return { ok: false, reason: "Missing annotation id." };
+
+  const { error } = await supabase
+    .from("annotations")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", input.annotationId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+
+  if (error) return { ok: false, reason: error.message };
+  return { ok: true };
 }

@@ -25,9 +25,23 @@ import {
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 import { PinLayer } from "./pin-layer";
+import { StrokeLayer } from "./stroke-layer/stroke-layer";
+import { PlaybackTimeline } from "./playback-timeline";
 import { deriveSheetEntries, type RailSearchResult } from "./floor-rail-model";
+import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 
-type Props = { initialData: WalkthroughDetails };
+type Props = {
+  initialData: WalkthroughDetails;
+  /**
+   * SHARE-01 — viewer rendering mode. Defaults to "edit" so existing call
+   * sites (the owner /walkthroughs/[id] page) don't have to opt in. The
+   * /shared/<token> public route passes "readonly" along with share-link
+   * metadata so the top bar can render the lock banner with expiry text.
+   */
+  mode?: ViewerMode;
+  shareCreatedAt?: string | null;
+  shareExpiresAt?: string | null;
+};
 
 const MIN_SCALE = 0.25;
 // Plan 02-26 — raised 4 → 5 so the user can zoom up to 500% (was 400%).
@@ -154,7 +168,12 @@ function deriveFormatLabel(details: WalkthroughDetails): string {
   return "Mixed";
 }
 
-export function WalkthroughViewer({ initialData }: Props) {
+export function WalkthroughViewer({
+  initialData,
+  mode = "edit",
+  shareCreatedAt = null,
+  shareExpiresAt = null,
+}: Props) {
   const [name, setName] = useState(initialData.name);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
@@ -165,6 +184,13 @@ export function WalkthroughViewer({ initialData }: Props) {
   // Plan 07 — ref that PinLayer populates with its dispatch function.
   // walkthrough-viewer uses it to dispatch DRAWER_TOGGLED when the notes toolbar button is clicked.
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
+
+  // Phase 5 Plan 02 — ref that <PlaybackTimeline> populates with a seek-by-
+  // node-id callback. PinLayer reads this via PIN_PLAYBACK_SEEK requests so
+  // the user can click a pin during playback to jump the playhead to that
+  // pin's audio_ranges start. Null until the timeline mounts (e.g. when no
+  // recording exists yet).
+  const playbackSeekRef = useRef<((nodeId: string) => void) | null>(null);
 
   // Plan 02-23 — virtual canvas. The viewer is a fixed-overflow viewport
   // (no native scroll, no scrollbars) that hosts a single zoom layer. All
@@ -995,8 +1021,10 @@ export function WalkthroughViewer({ initialData }: Props) {
   usePanDrag(viewportRef, activeTool === "pan", onPan);
 
   return (
+    <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
     <div
       data-testid="walkthrough-viewer"
+      data-mode={mode}
       className="flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
     >
       <ViewerTopBar
@@ -1007,6 +1035,8 @@ export function WalkthroughViewer({ initialData }: Props) {
         nodeCount={nodeCount}
         savedAt={savedAt}
         initialActiveRecordingId={initialData.activeRecording?.id ?? null}
+        latestCompletedRecordingId={initialData.latestCompletedRecording?.id ?? null}
+        hasCleanedTranscript={initialData.hasCleanedTranscript}
         onTitleSaved={handleTitleSaved}
         onTitleError={handleTitleError}
       />
@@ -1153,6 +1183,20 @@ export function WalkthroughViewer({ initialData }: Props) {
                   walkthroughNotes={initialData.walkthroughNotes}
                   dispatchRef={pinLayerDispatchRef}
                   zoom={transform.scale}
+                  playbackSeekRef={playbackSeekRef}
+                  activeRecording={initialData.activeRecording}
+                  latestCompletedRecording={initialData.latestCompletedRecording}
+                  audioRanges={initialData.audioRanges}
+                />
+                {/* VIEW-08 — pen + highlighter strokes drawn directly on
+                    the floor-plan canvas. Mounts portal-style into each
+                    [data-page-key] wrapper, same as PinLayer. */}
+                <StrokeLayer
+                  walkthroughId={initialData.id}
+                  floors={initialData.floors}
+                  pageCount={pdfPageCounts}
+                  activeTool={activeTool}
+                  annotationsByPage={initialData.annotationsByPage}
                 />
               </div>
             )}
@@ -1194,8 +1238,27 @@ export function WalkthroughViewer({ initialData }: Props) {
               onFitHeight={onFitHeight}
             />
           )}
+
+          {/* Phase 5 Plan 02 — master-audio playback bar. Bottom-of-canvas
+              placement so it doesn't compete with the top bar's title /
+              Start/Stop / Share / Done cluster. Renders nothing if there's
+              no recording at all. The timeline writes
+              PLAYBACK_HIGHLIGHTING_NODE / CLEARED through the pin layer
+              dispatch ref; clicking a pin during playback can call
+              `playbackSeekRef.current?.(nodeId)` to jump to that pin's
+              range start. */}
+          {!isEmpty ? (
+            <PlaybackTimeline
+              latestCompletedRecording={initialData.latestCompletedRecording}
+              activeRecording={initialData.activeRecording}
+              audioRanges={initialData.audioRanges}
+              dispatch={(action) => pinLayerDispatchRef.current?.(action)}
+              seekHandleRef={playbackSeekRef}
+            />
+          ) : null}
         </div>
       </div>
     </div>
+    </ViewerModeProvider>
   );
 }
