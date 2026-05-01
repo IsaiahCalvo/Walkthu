@@ -98,6 +98,13 @@ const mockEqAfterLookupEq = vi.fn(() => ({ is: mockIsAfterEq }));
 const mockEqAfterLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupEq }));
 const mockLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupSelect }));
 
+const mockInsertSingle = vi.fn(async () => ({
+  data: { id: "template-1" },
+  error: null,
+}));
+const mockInsertSelect = vi.fn(() => ({ single: mockInsertSingle }));
+const mockInsert = vi.fn(() => ({ select: mockInsertSelect }));
+
 const mockDeleteEqResult = vi.fn(
   async (): Promise<{ error: { message: string } | null }> => ({ error: null }),
 );
@@ -143,6 +150,7 @@ const mockFrom = vi.fn((table: string) => {
   }
   if (table === "node_types" || table === "templates") {
     return {
+      insert: mockInsert,
       select: mockLookupSelect,
       update: mockUpdate,
       delete: mockDelete,
@@ -165,6 +173,7 @@ vi.mock("@/utils/supabase/server", () => ({
 
 import {
   createNodeAction,
+  createTemplateAction,
   createTemplateNodeTypeAction,
   deleteWalkthroughsAction,
   renameWalkthroughAction,
@@ -386,6 +395,21 @@ describe("templates MVP actions", () => {
       }],
       error: null,
     });
+  });
+
+  it("creates templates using the actual templates schema", async () => {
+    const out = await createTemplateAction({ name: "Camera survey" });
+
+    expect(out).toEqual({ ok: true, templateId: "template-1" });
+    expect(mockFrom).toHaveBeenCalledWith("templates");
+    expect(mockInsert).toHaveBeenCalledWith({
+      owner_id: "user-1",
+      name: "Camera survey",
+      description: null,
+    });
+    expect(mockInsert).not.toHaveBeenCalledWith(
+      expect.objectContaining({ client_id: expect.anything() }),
+    );
   });
 
   it("passes the selected node type into node creation", async () => {

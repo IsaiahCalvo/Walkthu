@@ -603,7 +603,6 @@ export async function createTemplateAction(input: {
     .from("templates")
     .insert({
       owner_id: user.id,
-      client_id: randomUUID(),
       name,
       description,
     })
