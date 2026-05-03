@@ -32,9 +32,14 @@ export type WalkthroughAudioPlayerProps = {
   // renders with the same waveform shape across re-mounts. Recording id is a
   // good fit (one envelope per recording).
   seedKey: string;
+  onTimeUpdateMs?: (currentMs: number) => void;
 };
 
-export function WalkthroughAudioPlayer({ src, seedKey }: WalkthroughAudioPlayerProps) {
+export function WalkthroughAudioPlayer({
+  src,
+  seedKey,
+  onTimeUpdateMs,
+}: WalkthroughAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -90,6 +95,7 @@ export function WalkthroughAudioPlayer({ src, seedKey }: WalkthroughAudioPlayerP
       if (!audio || audio.paused) return;
       const dur = isFinite(audio.duration) ? audio.duration : 0;
       const cur = audio.currentTime;
+      onTimeUpdateMs?.(Math.floor(cur * 1000));
       setProgress(dur > 0 ? cur / dur : 0);
       setCurrentMs(Math.floor(cur * 1000));
       rafRef.current = requestAnimationFrame(tick);
@@ -141,6 +147,7 @@ export function WalkthroughAudioPlayer({ src, seedKey }: WalkthroughAudioPlayerP
     audio.currentTime = ratio * audio.duration;
     setProgress(ratio);
     setCurrentMs(Math.floor(audio.currentTime * 1000));
+    onTimeUpdateMs?.(Math.floor(audio.currentTime * 1000));
   }
 
   function chooseRate(next: PlaybackRate) {

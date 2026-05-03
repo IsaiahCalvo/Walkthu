@@ -21,6 +21,7 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
   TranscriptRecord,
+  TranscriptCueRecord,
   TranscriptInsightRecord,
   ActionItemRecord,
 } from "@/lib/walkthroughs";
@@ -74,6 +75,7 @@ export type PinLayerProps = {
   /** Phase 5 Plan 02 — all audio_ranges for the playback target recording. */
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   transcripts?: ReadonlyArray<TranscriptRecord>;
+  transcriptCues?: ReadonlyArray<TranscriptCueRecord>;
   transcriptInsights?: ReadonlyArray<TranscriptInsightRecord>;
   actionItems?: ReadonlyArray<ActionItemRecord>;
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
@@ -104,6 +106,7 @@ export function PinLayer({
   latestCompletedRecording = null,
   audioRanges = [],
   transcripts = [],
+  transcriptCues = [],
   transcriptInsights = [],
   actionItems = [],
   onDeleteRecording,
@@ -586,6 +589,7 @@ export function PinLayer({
         latestCompletedRecording={latestCompletedRecording}
         hasActiveRecording={hasActiveRecording}
         transcripts={[...transcripts]}
+        transcriptCues={[...transcriptCues]}
         transcriptInsights={[...transcriptInsights]}
         actionItems={[...actionItems]}
         onDeleteRecording={onDeleteRecording}

@@ -1328,6 +1328,7 @@ export function WalkthroughViewer({
                   latestCompletedRecording={latestCompletedRecording}
                   audioRanges={initialData.audioRanges}
                   transcripts={initialData.transcripts}
+                  transcriptCues={initialData.transcriptCues}
                   transcriptInsights={initialData.transcriptInsights}
                   actionItems={initialData.actionItems}
                   onDeleteRecording={(recordingId) => {

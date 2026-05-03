@@ -4,13 +4,17 @@ import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } fr
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
+  buildEvenTranscriptCues,
   deriveAudioTranscriptionStatus,
+  normalizeTranscriptCues,
   type AudioTranscriptionStatus,
+  type TranscriptCue,
 } from "@walkthrough/shared";
 import {
   deleteWalkthroughRecordingAction,
   getSignedReadUrlForRecordingAction,
   transcribeWalkthroughAudioAction,
+  updateTranscriptCuesAction,
   upsertWalkthroughNotesAction,
 } from "@/app/actions";
 import type {
@@ -18,6 +22,7 @@ import type {
   AudioRecordingRecord,
   NoteRecord,
   TranscriptRecord,
+  TranscriptCueRecord,
   TranscriptInsightRecord,
 } from "@/lib/walkthroughs";
 import {
@@ -148,29 +153,71 @@ function getTranscriptText(transcripts: TranscriptRecord[], recordingId: string 
   return match?.text ?? null;
 }
 
-function TranscriptWords({ text }: { text: string }) {
-  const words = useMemo(() => text.split(/(\s+)/), [text]);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+function TimedTranscript({
+  cues,
+  currentMs,
+  editing,
+  onChange,
+}: {
+  cues: TranscriptCue[];
+  currentMs: number;
+  editing: boolean;
+  onChange: (cues: TranscriptCue[]) => void;
+}) {
+  const activeIndex = cues.findIndex(
+    (cue) => currentMs >= cue.startMs && currentMs < cue.endMs,
+  );
+
+  if (editing) {
+    return (
+      <div className="grid gap-2">
+        {cues.map((cue, index) => (
+          <div key={`${cue.startMs}-${index}`} className="grid gap-1">
+            <div className="text-[10px] tabular-nums text-[var(--text-muted)]">
+              {formatCueTime(cue.startMs)} - {formatCueTime(cue.endMs)}
+            </div>
+            <textarea
+              value={cue.text}
+              onChange={(event) => {
+                const next = cues.slice();
+                next[index] = { ...cue, text: event.target.value };
+                onChange(next);
+              }}
+              className="min-h-[58px] resize-y rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] px-2 py-1.5 text-[13px] leading-5 text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <p className="text-[13px] leading-6 text-[var(--text-primary)]">
-      {words.map((word, index) => {
-        if (/^\s+$/.test(word)) return word;
-        return (
-          <button
-            key={`${word}-${index}`}
-            type="button"
-            onClick={() => setActiveIndex(index)}
-            className={`rounded px-0.5 text-left hover:bg-[var(--accent-bg)] ${
-              activeIndex === index ? "bg-[var(--accent)] text-white" : ""
-            }`}
-          >
-            {word}
-          </button>
-        );
-      })}
-    </p>
+    <div className="grid gap-1.5 text-[13px] leading-5 text-[var(--text-primary)]">
+      {cues.map((cue, index) => (
+        <button
+          key={`${cue.startMs}-${index}`}
+          type="button"
+          className={`rounded-md px-2 py-1 text-left transition-colors ${
+            index === activeIndex
+              ? "bg-[var(--accent)] text-white"
+              : "hover:bg-[var(--bg-elev-2)]"
+          }`}
+        >
+          <span className="mr-2 text-[10px] tabular-nums opacity-70">
+            {formatCueTime(cue.startMs)}
+          </span>
+          {cue.text}
+        </button>
+      ))}
+    </div>
   );
+}
+
+function formatCueTime(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 function formatMeetingNotesForCopy(input: {
@@ -218,6 +265,7 @@ export type GlobalWorkspacePanelProps = {
   latestCompletedRecording: AudioRecordingRecord | null;
   hasActiveRecording: boolean;
   transcripts: TranscriptRecord[];
+  transcriptCues: TranscriptCueRecord[];
   transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
   /** Called after a recording is successfully soft-deleted server-side so the
@@ -238,6 +286,7 @@ export function GlobalWorkspacePanel({
   latestCompletedRecording,
   hasActiveRecording,
   transcripts,
+  transcriptCues,
   transcriptInsights,
   actionItems,
   onDeleteRecording,
@@ -270,11 +319,21 @@ export function GlobalWorkspacePanel({
   const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [localTranscripts, setLocalTranscripts] = useState<TranscriptRecord[]>([]);
+  const [localTranscriptCues, setLocalTranscriptCues] = useState<TranscriptCueRecord[]>([]);
   const [localActionItems, setLocalActionItems] = useState<ActionItemRecord[]>([]);
   const [localTranscriptInsights, setLocalTranscriptInsights] = useState<TranscriptInsightRecord[]>([]);
+  const [audioCurrentMs, setAudioCurrentMs] = useState(0);
+  const [editingTranscriptId, setEditingTranscriptId] = useState<string | null>(null);
+  const [editableCues, setEditableCues] = useState<TranscriptCue[]>([]);
+  const [transcriptEditError, setTranscriptEditError] = useState<string | null>(null);
+  const [transcriptEditStatus, setTranscriptEditStatus] = useState<"idle" | "saved">("idle");
   const allTranscripts = useMemo(
     () => [...transcripts, ...localTranscripts],
     [transcripts, localTranscripts],
+  );
+  const allTranscriptCues = useMemo(
+    () => [...transcriptCues, ...localTranscriptCues],
+    [transcriptCues, localTranscriptCues],
   );
   const allActionItems = useMemo(
     () => [...actionItems, ...localActionItems],
@@ -294,6 +353,7 @@ export function GlobalWorkspacePanel({
   const [, startSave] = useTransition();
   const [, startTranscription] = useTransition();
   const [, startDeleteRecording] = useTransition();
+  const [savingTranscript, startTranscriptSave] = useTransition();
   const [confirmDeleteRecordingOpen, setConfirmDeleteRecordingOpen] = useState(false);
   const [deleteRecordingError, setDeleteRecordingError] = useState<string | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -319,7 +379,34 @@ export function GlobalWorkspacePanel({
   const recordingId = selectedRecording?.id ?? null;
   const rawTranscript = getTranscriptText(allTranscripts, recordingId, "raw");
   const cleanedTranscript = getTranscriptText(allTranscripts, recordingId, "cleaned");
+  const visibleTranscriptRecord =
+    allTranscripts.find(
+      (transcript) =>
+        transcript.kind === transcriptView &&
+        (!recordingId || transcript.recording_id === recordingId),
+    ) ?? null;
   const visibleTranscript = transcriptView === "cleaned" ? cleanedTranscript : rawTranscript;
+  const visibleTranscriptCues = useMemo(() => {
+    if (!visibleTranscriptRecord || !visibleTranscript) return [];
+    const stored = allTranscriptCues
+      .filter((cue) => cue.transcript_id === visibleTranscriptRecord.id)
+      .sort((a, b) => a.cue_index - b.cue_index)
+      .map((cue) => ({
+        startMs: cue.start_ms,
+        endMs: cue.end_ms,
+        text: cue.text,
+      }));
+    if (stored.length > 0) return stored;
+    return buildEvenTranscriptCues({
+      text: visibleTranscript,
+      durationMs: selectedRecording?.duration_ms,
+    });
+  }, [
+    allTranscriptCues,
+    selectedRecording?.duration_ms,
+    visibleTranscript,
+    visibleTranscriptRecord,
+  ]);
   const hasCleanedTranscript = cleanedTranscript !== null;
   const selectedTranscriptIds = useMemo(
     () =>
@@ -436,6 +523,14 @@ export function GlobalWorkspacePanel({
   }, [recordingId]);
 
   useEffect(() => {
+    setAudioCurrentMs(0);
+    setEditingTranscriptId(null);
+    setEditableCues([]);
+    setTranscriptEditError(null);
+    setTranscriptEditStatus("idle");
+  }, [recordingId, transcriptView]);
+
+  useEffect(() => {
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
@@ -547,6 +642,35 @@ export function GlobalWorkspacePanel({
           created_at: createdAt,
         },
       ]);
+      const rawCues = buildEvenTranscriptCues({
+        text: result.rawText,
+        durationMs: selectedRecording?.duration_ms,
+      });
+      const cleanedCues = buildEvenTranscriptCues({
+        text: result.cleanedText,
+        durationMs: selectedRecording?.duration_ms,
+      });
+      setLocalTranscriptCues((prev) => [
+        ...prev.filter((cue) => cue.recording_id !== recordingId),
+        ...rawCues.map((cue, index) => ({
+          id: `local-${result.rawTranscriptId}-${index}`,
+          recording_id: recordingId,
+          transcript_id: result.rawTranscriptId,
+          cue_index: index,
+          start_ms: cue.startMs,
+          end_ms: cue.endMs,
+          text: cue.text,
+        })),
+        ...cleanedCues.map((cue, index) => ({
+          id: `local-${result.cleanedTranscriptId}-${index}`,
+          recording_id: recordingId,
+          transcript_id: result.cleanedTranscriptId,
+          cue_index: index,
+          start_ms: cue.startMs,
+          end_ms: cue.endMs,
+          text: cue.text,
+        })),
+      ]);
       setLocalActionItems((prev) => [
         ...prev.filter((item) => item.transcript_id !== result.cleanedTranscriptId),
         ...result.actionItems.map((item) => ({
@@ -574,6 +698,61 @@ export function GlobalWorkspacePanel({
       setStatus("done");
       setTranscriptView("cleaned");
       router.refresh();
+    });
+  }
+
+  function startTranscriptEdit() {
+    if (!visibleTranscriptRecord || visibleTranscriptCues.length === 0) return;
+    setTranscriptEditError(null);
+    setTranscriptEditStatus("idle");
+    setEditingTranscriptId(visibleTranscriptRecord.id);
+    setEditableCues(visibleTranscriptCues);
+  }
+
+  function cancelTranscriptEdit() {
+    setEditingTranscriptId(null);
+    setEditableCues([]);
+    setTranscriptEditError(null);
+    setTranscriptEditStatus("idle");
+  }
+
+  function saveTranscriptEdit() {
+    if (!visibleTranscriptRecord || editingTranscriptId !== visibleTranscriptRecord.id) return;
+    const normalized = normalizeTranscriptCues(editableCues);
+    if (normalized.length === 0) {
+      setTranscriptEditError("Transcript cannot be blank.");
+      return;
+    }
+    setTranscriptEditError(null);
+    startTranscriptSave(async () => {
+      const result = await updateTranscriptCuesAction({
+        walkthroughId,
+        transcriptId: visibleTranscriptRecord.id,
+        cues: normalized,
+      });
+      if (!result.ok) {
+        setTranscriptEditError(result.reason);
+        return;
+      }
+      setLocalTranscripts((prev) => [
+        ...prev.filter((transcript) => transcript.id !== visibleTranscriptRecord.id),
+        { ...visibleTranscriptRecord, text: result.text },
+      ]);
+      setLocalTranscriptCues((prev) => [
+        ...prev.filter((cue) => cue.transcript_id !== visibleTranscriptRecord.id),
+        ...normalized.map((cue, index) => ({
+          id: `local-${visibleTranscriptRecord.id}-${index}`,
+          recording_id: visibleTranscriptRecord.recording_id,
+          transcript_id: visibleTranscriptRecord.id,
+          cue_index: index,
+          start_ms: cue.startMs,
+          end_ms: cue.endMs,
+          text: cue.text,
+        })),
+      ]);
+      setEditingTranscriptId(null);
+      setEditableCues([]);
+      setTranscriptEditStatus("saved");
     });
   }
 
@@ -720,7 +899,11 @@ export function GlobalWorkspacePanel({
 
               <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
                 {audioUrl && recordingId ? (
-                  <WalkthroughAudioPlayer src={audioUrl} seedKey={recordingId} />
+                  <WalkthroughAudioPlayer
+                    src={audioUrl}
+                    seedKey={recordingId}
+                    onTimeUpdateMs={setAudioCurrentMs}
+                  />
                 ) : (
                   <div className="rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-3 text-[12px] text-[var(--text-secondary)]">
                     {hasActiveRecording
@@ -824,16 +1007,69 @@ export function GlobalWorkspacePanel({
               </div>
 
               <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
-                  {transcriptView === "cleaned" ? "Polished transcript" : "Original transcript"}
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+                    {transcriptView === "cleaned" ? "Polished transcript" : "Original transcript"}
+                  </div>
+                  {visibleTranscriptRecord && visibleTranscriptCues.length > 0 ? (
+                    editingTranscriptId === visibleTranscriptRecord.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={cancelTranscriptEdit}
+                          className="rounded px-2 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={saveTranscriptEdit}
+                          disabled={savingTranscript}
+                          className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-white disabled:opacity-60"
+                        >
+                          {savingTranscript ? "Saving" : "Save"}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={startTranscriptEdit}
+                        className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+                      >
+                        Edit
+                      </button>
+                    )
+                  ) : null}
                 </div>
-                {visibleTranscript ? (
-                  <TranscriptWords text={visibleTranscript} />
+                {visibleTranscript && visibleTranscriptCues.length > 0 ? (
+                  <TimedTranscript
+                    cues={
+                      editingTranscriptId === visibleTranscriptRecord?.id
+                        ? editableCues
+                        : visibleTranscriptCues
+                    }
+                    currentMs={audioCurrentMs}
+                    editing={editingTranscriptId === visibleTranscriptRecord?.id}
+                    onChange={(next) => {
+                      setEditableCues(next);
+                      setTranscriptEditStatus("idle");
+                    }}
+                  />
                 ) : (
                   <p className="text-[13px] text-[var(--text-secondary)]">
                     Transcribe the audio to see the transcript here.
                   </p>
                 )}
+                {transcriptEditError ? (
+                  <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+                    {transcriptEditError}
+                  </p>
+                ) : null}
+                {transcriptEditStatus === "saved" ? (
+                  <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+                    Transcript saved. Use Copy meeting notes or regenerate later if the summary needs to change.
+                  </p>
+                ) : null}
               </section>
               {selectedInsight ? (
                 <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">

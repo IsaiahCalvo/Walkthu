@@ -48,6 +48,7 @@ export type WalkthroughDetails = WalkthroughSummary & {
   notes: NoteRecord[];
   audioRecordings: AudioRecordingRecord[];
   transcripts: TranscriptRecord[];
+  transcriptCues: TranscriptCueRecord[];
   transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
   // Phase 3 additions — per-node and per-walkthrough derived views.
@@ -221,6 +222,16 @@ export type TranscriptInsightRecord = {
   talking_points: string[];
   next_steps: string[];
   created_at: string;
+};
+
+export type TranscriptCueRecord = {
+  id: string;
+  recording_id: string | null;
+  transcript_id: string;
+  cue_index: number;
+  start_ms: number;
+  end_ms: number;
+  text: string;
 };
 
 export type ActionItemRecord = {
@@ -798,6 +809,29 @@ export async function getWalkthroughDetails(
       return { ...transcript, text: await blob.text() };
     }),
   );
+  let transcriptCueList: TranscriptCueRecord[] = [];
+  const transcriptIds = transcriptList.map((transcript) => transcript.id);
+  if (transcriptIds.length > 0) {
+    const { data: cueRows, error: cuesErr } = await supabase
+      .from("transcript_cues")
+      .select("id,recording_id,transcript_id,cue_index,start_ms,end_ms,text")
+      .in("transcript_id", transcriptIds)
+      .eq("owner_id", walkthrough.owner_id)
+      .is("deleted_at", null)
+      .order("cue_index", { ascending: true });
+    if (cuesErr) {
+      console.error("[getWalkthroughDetails:transcriptCues]", {
+        walkthroughId,
+        ...pgrErrorFields(cuesErr),
+      });
+    }
+    transcriptCueList = ((cueRows as TranscriptCueRecord[] | null) ?? []).map((cue) => ({
+      ...cue,
+      start_ms: Number(cue.start_ms),
+      end_ms: Number(cue.end_ms),
+      cue_index: Number(cue.cue_index),
+    }));
+  }
   const actionItemList = (actionItems as ActionItemRecord[] | null) ?? [];
   type RawTranscriptInsight = {
     id: string;
@@ -894,6 +928,7 @@ export async function getWalkthroughDetails(
     notes: allNotes,
     audioRecordings: recordingsList,
     transcripts: transcriptList,
+    transcriptCues: transcriptCueList,
     transcriptInsights: transcriptInsightList,
     actionItems: actionItemList,
     // Phase 3 derived views

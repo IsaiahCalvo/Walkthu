@@ -350,6 +350,7 @@ async function fetchWalkthroughForShare(
     notes: allNotes,
     audioRecordings: recordingsList,
     transcripts: transcriptList,
+    transcriptCues: [],
     transcriptInsights: [],
     actionItems: actionItemList,
     nodeMedia,

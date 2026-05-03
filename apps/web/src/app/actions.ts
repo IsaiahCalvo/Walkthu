@@ -4,11 +4,15 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  buildEvenTranscriptCues,
   cleanTranscriptText,
   computePausedDurationMs,
   computeRecordingDurationMs,
   deriveWalkthroughName,
+  normalizeTranscriptCues,
+  textFromTranscriptCues,
   type MeetingIntelligence,
+  type TranscriptCue,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import {
@@ -2357,6 +2361,11 @@ export async function deleteWalkthroughRecordingAction(
       .in("transcript_id", transcriptIds)
       .eq("owner_id", user.id);
     await supabase
+      .from("transcript_cues")
+      .update({ deleted_at: now })
+      .in("transcript_id", transcriptIds)
+      .eq("owner_id", user.id);
+    await supabase
       .from("transcripts")
       .update({ deleted_at: now })
       .in("id", transcriptIds)
@@ -2672,6 +2681,11 @@ export async function transcribeWalkthroughAudioAction(
       .in("transcript_id", oldTranscriptIds)
       .eq("owner_id", user.id);
     await supabase
+      .from("transcript_cues")
+      .update({ deleted_at: now })
+      .in("transcript_id", oldTranscriptIds)
+      .eq("owner_id", user.id);
+    await supabase
       .from("transcripts")
       .update({ deleted_at: now })
       .in("id", oldTranscriptIds)
@@ -2722,6 +2736,41 @@ export async function transcribeWalkthroughAudioAction(
     },
   ]);
   if (transcriptErr) return { ok: false, reason: transcriptErr.message };
+
+  const rawCues = buildEvenTranscriptCues({
+    text: rawText,
+    durationMs: recording.duration_ms,
+  });
+  const cleanedCues = buildEvenTranscriptCues({
+    text: cleanedText,
+    durationMs: recording.duration_ms,
+  });
+  const cueRows = [
+    ...rawCues.map((cue, index) => ({
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      recording_id: recording.id,
+      transcript_id: rawTranscriptId,
+      cue_index: index,
+      start_ms: cue.startMs,
+      end_ms: cue.endMs,
+      text: cue.text,
+    })),
+    ...cleanedCues.map((cue, index) => ({
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      recording_id: recording.id,
+      transcript_id: cleanedTranscriptId,
+      cue_index: index,
+      start_ms: cue.startMs,
+      end_ms: cue.endMs,
+      text: cue.text,
+    })),
+  ];
+  if (cueRows.length > 0) {
+    const { error: cueErr } = await supabase.from("transcript_cues").insert(cueRows);
+    if (cueErr) return { ok: false, reason: cueErr.message };
+  }
 
   const actionItems = meeting.insight.actionItems.map((item) => ({
     id: randomUUID(),
@@ -2790,6 +2839,82 @@ export async function transcribeWalkthroughAudioAction(
     transcriptionProvider: transcription.provider,
     transcriptionModel: transcription.model,
   };
+}
+
+export type UpdateTranscriptCuesInput = {
+  walkthroughId: string;
+  transcriptId: string;
+  cues: TranscriptCue[];
+};
+export type UpdateTranscriptCuesResult =
+  | { ok: true; text: string; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function updateTranscriptCuesAction(
+  input: UpdateTranscriptCuesInput,
+): Promise<UpdateTranscriptCuesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  if (!input.walkthroughId || !input.transcriptId) {
+    return { ok: false, reason: "Missing transcript reference." };
+  }
+
+  const cues = normalizeTranscriptCues(input.cues);
+  if (cues.length === 0) return { ok: false, reason: "Transcript cannot be blank." };
+  const text = textFromTranscriptCues(cues);
+  if (text.length > 200_000) return { ok: false, reason: "Transcript is too long." };
+
+  const { data: transcript, error: transcriptErr } = await supabase
+    .from("transcripts")
+    .select("id,walkthrough_id,recording_id,storage_path")
+    .eq("id", input.transcriptId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (transcriptErr || !transcript) {
+    return { ok: false, reason: transcriptErr?.message ?? "Transcript not found." };
+  }
+
+  const now = new Date().toISOString();
+  const upload = await supabase.storage
+    .from("walkthrough-assets")
+    .upload(transcript.storage_path, new Blob([text], { type: "text/plain;charset=utf-8" }), {
+      contentType: "text/plain;charset=utf-8",
+      upsert: true,
+    });
+  if (upload.error) return { ok: false, reason: upload.error.message };
+
+  await supabase
+    .from("transcript_cues")
+    .update({ deleted_at: now })
+    .eq("transcript_id", input.transcriptId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+
+  const { error: cueErr } = await supabase.from("transcript_cues").insert(
+    cues.map((cue, index) => ({
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      recording_id: transcript.recording_id,
+      transcript_id: input.transcriptId,
+      cue_index: index,
+      start_ms: cue.startMs,
+      end_ms: cue.endMs,
+      text: cue.text,
+    })),
+  );
+  if (cueErr) return { ok: false, reason: cueErr.message };
+
+  const { error: touchErr } = await supabase
+    .from("transcripts")
+    .update({ updated_at: now })
+    .eq("id", input.transcriptId)
+    .eq("owner_id", user.id);
+  if (touchErr) return { ok: false, reason: touchErr.message };
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return { ok: true, text, updatedAt: now };
 }
 
 async function assertCloudTranscriptionUsageAvailable(input: {
