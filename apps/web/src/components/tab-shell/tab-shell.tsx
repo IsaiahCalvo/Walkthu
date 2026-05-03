@@ -12,6 +12,7 @@ import { TabStrip } from "./tab-strip";
 import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
 import { recordWalkthroughStatDelta } from "@/components/upload/home-stats";
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
     displayName: string | null;
     accountPlan: AccountPlan;
     billingPlanId: BillingPlanId;
+    preferences: UserPreferences;
   };
   children: React.ReactNode;
 };
@@ -410,6 +412,7 @@ export function TabShell({ user, children }: Props) {
             <WalkthroughViewer
               initialData={details}
               accountPlan={user.accountPlan}
+              transcriptionMode={user.preferences.transcriptionMode}
             />
           </div>
         ))}

@@ -12,6 +12,7 @@ import {
 import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { AudioRecordingRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import type { AccountPlan } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
@@ -34,6 +35,7 @@ import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 type Props = {
   initialData: WalkthroughDetails;
   accountPlan?: AccountPlan;
+  transcriptionMode?: UserPreferences["transcriptionMode"];
   /**
    * SHARE-01 — viewer rendering mode. Defaults to "edit" so existing call
    * sites (the owner /walkthroughs/[id] page) don't have to opt in. The
@@ -173,6 +175,7 @@ function deriveFormatLabel(details: WalkthroughDetails): string {
 export function WalkthroughViewer({
   initialData,
   accountPlan = "free",
+  transcriptionMode = "auto",
   mode = "edit",
   shareCreatedAt = null,
   shareExpiresAt = null,
@@ -1315,6 +1318,7 @@ export function WalkthroughViewer({
                   pageCount={pdfPageCounts}
                   activeTool={activeTool}
                   accountPlan={accountPlan}
+                  transcriptionMode={transcriptionMode}
                   nodeMedia={initialData.nodeMedia}
                   nodeAudio={initialData.nodeAudio}
                   nodeNotes={initialData.nodeNotes}

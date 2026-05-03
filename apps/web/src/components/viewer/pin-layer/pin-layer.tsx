@@ -26,6 +26,7 @@ import type {
   ActionItemRecord,
 } from "@/lib/walkthroughs";
 import type { AccountPlan } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
 import type { PinLayerAction } from "./pin-state";
 
 export type PinLayerProps = {
@@ -37,6 +38,7 @@ export type PinLayerProps = {
   pageCount: Record<string, number>;    // floorId → number of pages (PDF) or 1 (image)
   activeTool: ToolId;                    // lifted from WalkthroughViewer
   accountPlan?: AccountPlan;
+  transcriptionMode?: UserPreferences["transcriptionMode"];
   /** Per-node media count for hover tooltip (nodeId → count). */
   nodeMediaCount?: Record<string, number>;
   /** Per-node photo+video assets — used by smart-delete to decide silent vs confirm. */
@@ -92,6 +94,7 @@ export function PinLayer({
   pageCount,
   activeTool,
   accountPlan = "free",
+  transcriptionMode = "auto",
   nodeMediaCount = {},
   nodeMedia = {},
   nodeAudio = {},
@@ -585,6 +588,7 @@ export function PinLayer({
         toolbarLoadout={state.toolbarLoadout}
         toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
         accountPlan={accountPlan}
+        transcriptionMode={transcriptionMode}
         audioRecordings={[...audioRecordings]}
         latestCompletedRecording={latestCompletedRecording}
         hasActiveRecording={hasActiveRecording}

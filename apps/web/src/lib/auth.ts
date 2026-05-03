@@ -19,6 +19,7 @@ export type CurrentUser = {
   displayName: string | null;
   accountPlan: AccountPlan;
   billingPlanId: BillingPlanId;
+  preferences: UserPreferences;
 };
 
 export type CurrentUserProfile = CurrentUser & {
@@ -45,6 +46,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: data.claims.sub,
     email,
     displayName,
+    preferences: parseUserPreferences(meta.preferences),
     accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
     billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
   };

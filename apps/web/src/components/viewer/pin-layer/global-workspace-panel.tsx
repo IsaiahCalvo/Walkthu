@@ -30,6 +30,7 @@ import {
   labelForAccountPlan,
   type AccountPlan,
 } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
@@ -47,7 +48,6 @@ const RAIL_ACCENT = "var(--accent)";
 
 type WorkspaceTab = "notes" | "audio" | "actions";
 type TranscriptView = "raw" | "cleaned";
-type TranscriptionMode = "auto" | "offline" | "cloud";
 type WorkspaceIconName =
   | "notes"
   | "audio"
@@ -261,6 +261,7 @@ export type GlobalWorkspacePanelProps = {
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
   accountPlan?: AccountPlan;
+  transcriptionMode?: UserPreferences["transcriptionMode"];
   audioRecordings: AudioRecordingRecord[];
   latestCompletedRecording: AudioRecordingRecord | null;
   hasActiveRecording: boolean;
@@ -282,6 +283,7 @@ export function GlobalWorkspacePanel({
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
   accountPlan = "free",
+  transcriptionMode = "auto",
   audioRecordings,
   latestCompletedRecording,
   hasActiveRecording,
@@ -313,7 +315,6 @@ export function GlobalWorkspacePanel({
     return Math.max(0, initialCompleted.length - 1);
   });
   const [transcriptView, setTranscriptView] = useState<TranscriptView>("raw");
-  const [transcriptionMode, setTranscriptionMode] = useState<TranscriptionMode>("auto");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
@@ -537,15 +538,6 @@ export function GlobalWorkspacePanel({
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
-
-  function chooseTranscriptionMode(next: TranscriptionMode) {
-    if (next === "cloud" && !cloudAllowed) {
-      setTranscriptionError("Cloud transcription is available on Pro, Enterprise, and Developer accounts.");
-      return;
-    }
-    setTranscriptionError(null);
-    setTranscriptionMode(next);
-  }
 
   function handleNotesChange(json: string) {
     const hasNotesNow = !isNotesEmpty(json);
@@ -933,32 +925,16 @@ export function GlobalWorkspacePanel({
                   ) : (
                     <span aria-hidden />
                   )}
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={transcriptionMode}
-                      onChange={(event) =>
-                        chooseTranscriptionMode(event.target.value as TranscriptionMode)
-                      }
-                      className="h-8 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 text-[12px] text-[var(--text-primary)]"
-                      aria-label="Transcription mode"
-                    >
-                      <option value="auto">Auto</option>
-                      <option value="offline">Offline</option>
-                      <option value="cloud" disabled={!cloudAllowed}>
-                        {cloudAllowed ? "Cloud" : "Cloud (Pro)"}
-                      </option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={runTranscription}
-                      disabled={!canRunTranscription}
-                      className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {status === "transcribing" || status === "cleaning"
-                        ? STATUS_LABEL[status]
-                        : "Transcribe"}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={runTranscription}
+                    disabled={!canRunTranscription}
+                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {status === "transcribing" || status === "cleaning"
+                      ? STATUS_LABEL[status]
+                      : "Transcribe"}
+                  </button>
                 </div>
                 {transcriptionError ? (
                   <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
