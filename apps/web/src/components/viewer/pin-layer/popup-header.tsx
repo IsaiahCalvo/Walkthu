@@ -26,6 +26,7 @@ export function PopupHeader({
   dispatch,
 }: PopupHeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const focusedPreviousTitleRef = useRef<string | null>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
 
   // React-19 idiomatic prop sync (inline-title.tsx pattern).
@@ -38,8 +39,16 @@ export function PopupHeader({
   const [pending, startTransition] = useTransition();
 
   if (initialTitle !== lastSeenInitial) {
+    const previousInitial = lastSeenInitial;
+    const inputIsFocused =
+      typeof document !== "undefined" && inputRef.current === document.activeElement;
     setLastSeenInitial(initialTitle);
-    setName(initialTitle);
+    if (inputIsFocused) {
+      focusedPreviousTitleRef.current = previousInitial;
+    } else {
+      focusedPreviousTitleRef.current = null;
+      setName(readDraft(titleKey) ?? initialTitle);
+    }
   }
 
   // Hide the "unsaved draft restored" indicator after 3s (D-38 / UI-SPEC).
@@ -52,6 +61,7 @@ export function PopupHeader({
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const v = e.target.value;
+    focusedPreviousTitleRef.current = null;
     setName(v);
     writeDraft(titleKey, v);
     // 03.5-09 polish: optimistic title update on every keystroke so popup
@@ -63,15 +73,23 @@ export function PopupHeader({
 
   function handleBlur() {
     const trimmed = name.trim();
+    const focusedPreviousTitle = focusedPreviousTitleRef.current;
+    focusedPreviousTitleRef.current = null;
+    if (focusedPreviousTitle !== null && trimmed === focusedPreviousTitle.trim()) {
+      setName(initialTitle);
+      clearDraft(titleKey);
+      return;
+    }
     if (trimmed === initialTitle.trim()) {
       // No change — clear the draft (it equals the saved value).
       clearDraft(titleKey);
       return;
     }
     if (trimmed.length === 0) {
-      // Don't save empty title — revert and clear.
+      // Don't allow untitled nodes. Revert to the server auto-name.
       setName(initialTitle);
       clearDraft(titleKey);
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: initialTitle });
       return;
     }
 

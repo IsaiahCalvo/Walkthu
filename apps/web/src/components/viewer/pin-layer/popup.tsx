@@ -122,6 +122,7 @@ type PopupPillHeadProps = {
   initialTitle: string;
   freshFocus: boolean;
   onPlusClick: () => void;
+  dispatch: Dispatch<PinLayerAction>;
 };
 
 function PopupPillHead({
@@ -130,27 +131,47 @@ function PopupPillHead({
   initialTitle,
   freshFocus,
   onPlusClick,
+  dispatch,
 }: PopupPillHeadProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const focusedPreviousTitleRef = useRef<string | null>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const [lastSeenInitial, setLastSeenInitial] = useState(initialTitle);
   const [name, setName] = useState(() => readDraft(titleKey) ?? initialTitle);
   const [pending, startTransition] = useTransition();
 
   if (initialTitle !== lastSeenInitial) {
+    const previousInitial = lastSeenInitial;
+    const inputIsFocused =
+      typeof document !== "undefined" && inputRef.current === document.activeElement;
     setLastSeenInitial(initialTitle);
-    setName(initialTitle);
+    if (inputIsFocused) {
+      focusedPreviousTitleRef.current = previousInitial;
+    } else {
+      focusedPreviousTitleRef.current = null;
+      setName(readDraft(titleKey) ?? initialTitle);
+    }
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const v = e.target.value;
+    focusedPreviousTitleRef.current = null;
     setName(v);
     writeDraft(titleKey, v);
+    dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: v });
   }
 
   // D-02: empty title falls back to initialTitle (the auto-name from
   // create_node_with_auto_name). Same shape as PopupHeader.handleBlur.
   function handleBlur() {
     const trimmed = name.trim();
+    const focusedPreviousTitle = focusedPreviousTitleRef.current;
+    focusedPreviousTitleRef.current = null;
+    if (focusedPreviousTitle !== null && trimmed === focusedPreviousTitle.trim()) {
+      setName(initialTitle);
+      clearDraft(titleKey);
+      return;
+    }
     if (trimmed === initialTitle.trim()) {
       clearDraft(titleKey);
       return;
@@ -158,6 +179,7 @@ function PopupPillHead({
     if (trimmed.length === 0) {
       setName(initialTitle);
       clearDraft(titleKey);
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: initialTitle });
       return;
     }
     startTransition(async () => {
@@ -188,6 +210,7 @@ function PopupPillHead({
   return (
     <div className={POPUP_PILL_HEAD_CLASS}>
       <input
+        ref={inputRef}
         data-testid="popup-title"
         value={name}
         onChange={handleChange}
@@ -421,6 +444,7 @@ export function Popup({
   const notesKey = draftKey.node(walkthroughId, node.id, "notes");
   const initialNotes = readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
   const hasExistingNotes = !isNotesEmpty(initialNotes);
+  const noteCountedRef = useRef(hasExistingNotes);
 
   // 03.5-09g: replaces the old `notesEditing` boolean. activeTab=null means
   // stage-2 (compact-mid icon row); any non-null value forces stage-3 with
@@ -437,6 +461,7 @@ export function Popup({
         })
       : null,
   );
+  const [notesFocusRequestId, setNotesFocusRequestId] = useState(0);
   const [notesContent, setNotesContent] = useState<string | null>(initialNotes);
   // 03.5-09g: lightbox state — single instance shared by the popup's media
   // carousel; sidebar has its own.
@@ -455,6 +480,14 @@ export function Popup({
   const [audioMicLevel, setAudioMicLevel] = useState(0);
   const [audioWaveTick, setAudioWaveTick] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [pendingAudioPreview, setPendingAudioPreview] = useState<{
+    id: string;
+    fileName: string;
+    url: string;
+    status: "uploading" | "uploaded" | "error";
+    mediaId?: string;
+  } | null>(null);
+  const pendingAudioUrlRef = useRef<string | null>(null);
   const [audioUploading, startAudioUpload] = useTransition();
 
   // Phase 03.5-04 (D-14): editor-flavor image upload handler. Built once per
@@ -463,8 +496,8 @@ export function Popup({
   // (toolbar click or FileHandler paste/drop), avoiding the lifecycle race
   // around useEditor({ immediatelyRender: false }).
   const imageUploadHandler = useMemo(
-    () => createImageUploadHandler({ nodeId: node.id }),
-    [node.id],
+    () => createImageUploadHandler({ walkthroughId, nodeId: node.id }),
+    [node.id, walkthroughId],
   );
 
   // Cleanup debounce timer on unmount.
@@ -478,6 +511,37 @@ export function Popup({
       audioRecorderRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pendingAudioUrlRef.current) URL.revokeObjectURL(pendingAudioUrlRef.current);
+      pendingAudioUrlRef.current = null;
+    };
+  }, []);
+
+  function showPendingAudioPreview(blob: Blob, fileName: string) {
+    let url: string;
+    try {
+      url = URL.createObjectURL(blob);
+    } catch {
+      setPendingAudioPreview(null);
+      return;
+    }
+    if (pendingAudioUrlRef.current) URL.revokeObjectURL(pendingAudioUrlRef.current);
+    pendingAudioUrlRef.current = url;
+    setPendingAudioPreview((prev) => {
+      return {
+        id: `local-audio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fileName,
+        url,
+        status: "uploading",
+      };
+    });
+  }
+
+  function setPendingAudioStatus(status: "uploaded" | "error", mediaId?: string) {
+    setPendingAudioPreview((prev) => (prev ? { ...prev, status, mediaId } : prev));
+  }
 
   useEffect(() => {
     if (!audioRecording) return;
@@ -507,6 +571,15 @@ export function Popup({
   }, [audioRecording]);
 
   function handleNotesChange(json: string) {
+    const hasNotesNow = !isNotesEmpty(json);
+    if (hasNotesNow !== noteCountedRef.current) {
+      noteCountedRef.current = hasNotesNow;
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.notes.changed", {
+          detail: { walkthroughId, scope: "node", id: node.id, delta: hasNotesNow ? 1 : -1 },
+        }),
+      );
+    }
     setNotesContent(json);
     writeDraft(notesKey, json);
     // Plan 03-09: cache in PinLayer state so close+reopen retains the edit
@@ -542,6 +615,11 @@ export function Popup({
       const result = await uploadPinMedia({ nodeId: node.id, file });
       if (!result.ok) {
         dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.media.failed", {
+            detail: { walkthroughId, nodeId: node.id, localId, kind, counted: true },
+          }),
+        );
         return;
       }
       const urlRes = await getSignedReadUrlForMediaAssetAction({
@@ -549,6 +627,11 @@ export function Popup({
       });
       if (!urlRes.ok) {
         dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.media.failed", {
+            detail: { walkthroughId, nodeId: node.id, localId, kind, counted: true },
+          }),
+        );
         return;
       }
       const record: MediaRecord = {
@@ -562,6 +645,11 @@ export function Popup({
         signedUrl: urlRes.signedReadUrl,
       };
       dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: node.id, localId, record });
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.media.confirmed", {
+          detail: { walkthroughId, nodeId: node.id, mediaId: record.id, kind: record.kind, counted: true },
+        }),
+      );
     })();
   }
 
@@ -573,6 +661,11 @@ export function Popup({
       const isVideo = file.type.startsWith("video/");
       const kind: "photo" | "video" = isVideo ? "video" : "photo";
 
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.media.started", {
+          detail: { walkthroughId, nodeId: node.id, localId, kind },
+        }),
+      );
       dispatch({
         type: "MEDIA_UPLOAD_STARTED",
         pinId: node.id,
@@ -592,6 +685,11 @@ export function Popup({
     if (!pending || !pending.file) {
       return;
     }
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.media.started", {
+        detail: { walkthroughId, nodeId: node.id, localId, kind: pending.kind },
+      }),
+    );
     dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: node.id, localId });
     startUpload(localId, pending.file, pending.kind);
   }
@@ -622,15 +720,18 @@ export function Popup({
     const { blob, mimeType, fileExtension } = await recorder.stop();
     audioRecorderRef.current = null;
     setAudioRecording(false);
+    const ts = Date.now();
+    const fileName = `recording-${ts}.${fileExtension}`;
+    showPendingAudioPreview(blob, fileName);
     startAudioUpload(async () => {
-      const ts = Date.now();
       const result = await uploadPinAudio({
         nodeId: node.id,
         blob,
-        fileName: `recording-${ts}.${fileExtension}`,
+        fileName,
         fileType: mimeType,
       });
       if (!result.ok) {
+        setPendingAudioStatus("error");
         setAudioError(result.reason);
         return;
       }
@@ -638,9 +739,11 @@ export function Popup({
         mediaAssetId: result.audioId,
       });
       if (!urlRes.ok) {
+        setPendingAudioStatus("error");
         setAudioError(urlRes.reason);
         return;
       }
+      setPendingAudioStatus("uploaded", result.audioId);
       dispatch({
         type: "MEDIA_UPLOAD_CONFIRMED",
         pinId: node.id,
@@ -664,6 +767,7 @@ export function Popup({
     e.target.value = "";
     if (!file) return;
     setAudioError(null);
+    showPendingAudioPreview(file, file.name);
     startAudioUpload(async () => {
       const result = await uploadPinAudio({
         nodeId: node.id,
@@ -672,6 +776,7 @@ export function Popup({
         fileType: file.type,
       });
       if (!result.ok) {
+        setPendingAudioStatus("error");
         setAudioError(result.reason);
         return;
       }
@@ -679,9 +784,11 @@ export function Popup({
         mediaAssetId: result.audioId,
       });
       if (!urlRes.ok) {
+        setPendingAudioStatus("error");
         setAudioError(urlRes.reason);
         return;
       }
+      setPendingAudioStatus("uploaded", result.audioId);
       dispatch({
         type: "MEDIA_UPLOAD_CONFIRMED",
         pinId: node.id,
@@ -718,6 +825,18 @@ export function Popup({
     activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
   const tabBodyClass = "h-[168px] overflow-hidden flex flex-col";
 
+  function selectPopupTab(next: PopupTab) {
+    dispatch({ type: "FRESH_NODE_CONSUMED" });
+    if (effectiveTab === "audio" && next !== "audio" && pendingAudioPreview?.status === "uploaded") {
+      setPendingAudioPreview(null);
+    }
+    if (effectiveTab === "media" && next !== "media") {
+      dispatch({ type: "MEDIA_UPLOADED_PENDING_CLEARED", pinId: node.id });
+    }
+    if (next === "notes") setNotesFocusRequestId((v) => v + 1);
+    setActiveTab(next);
+  }
+
   return (
     <FloatingPortal root={portalRoot}>
       <div
@@ -745,8 +864,11 @@ export function Popup({
             initialTitle={node.title}
             freshFocus={freshFocus}
             onPlusClick={() => {
+              dispatch({ type: "FRESH_NODE_CONSUMED" });
+              setNotesFocusRequestId((v) => v + 1);
               setActiveTab("notes");
             }}
+            dispatch={dispatch}
           />
         )}
 
@@ -761,9 +883,9 @@ export function Popup({
               dispatch={dispatch}
             />
             <PopupIconRow
-              onNotes={() => setActiveTab("notes")}
-              onAudio={() => setActiveTab("audio")}
-              onMedia={() => setActiveTab("media")}
+              onNotes={() => selectPopupTab("notes")}
+              onAudio={() => selectPopupTab("audio")}
+              onMedia={() => selectPopupTab("media")}
             />
           </>
         )}
@@ -808,7 +930,7 @@ export function Popup({
                       aria-selected={selected}
                       aria-label={label}
                       title={label}
-                      onClick={() => setActiveTab(tab)}
+                      onClick={() => selectPopupTab(tab)}
                       data-testid={`popup-tab-${tab}`}
                       className={`flex flex-1 items-center justify-center px-2 py-1.5 transition-colors ${
                         selected
@@ -840,6 +962,7 @@ export function Popup({
                         placeholder="Type notes for this pin…"
                         density="compact"
                         onChange={handleNotesChange}
+                        focusRequestId={notesFocusRequestId}
                         toolbarLoadout={toolbarLoadout}
                         toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                         dispatch={dispatch}
@@ -894,11 +1017,13 @@ export function Popup({
                         {audioError}
                       </div>
                     )}
-                    {(hasAudio || audioRecording || audioUploading) && (
+                    {(hasAudio || audioRecording || audioUploading || pendingAudioPreview) && (
                       <AudioCarousel
                         items={nodeAudio}
                         thumbSize="compact"
                         uploading={audioUploading && !audioRecording}
+                        pendingAudio={pendingAudioPreview}
+                        onPendingAudioUnavailable={() => setPendingAudioPreview(null)}
                         recording={
                           audioRecording
                             ? {

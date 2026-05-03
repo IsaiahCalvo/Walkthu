@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { usePinDrag } from "./pin-drag";
 import { PIN_CIRCLE_CLASS, PIN_DRAG_CLASS } from "./pin-layer-styles";
 // Pin sizing strategy: proportional with the outer zoom layer on zoom-out
@@ -13,6 +13,21 @@ import { pinScreenStyle } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { updateNodeAction } from "@/app/actions";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
+
+// YIQ luminance → black or white. Mirrors the helper in templates-panel
+// so a transparent-fill node renders a glyph that contrasts against the
+// ring color. Inlined (not imported) to keep templates-panel free of
+// canvas-side imports.
+function pickContrastTextColor(bgHex: string): "#000000" | "#ffffff" {
+  const m = bgHex.trim().replace("#", "");
+  if (m.length !== 6) return "#000000";
+  const r = parseInt(m.slice(0, 2), 16);
+  const g = parseInt(m.slice(2, 4), 16);
+  const b = parseInt(m.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return "#000000";
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 128 ? "#000000" : "#ffffff";
+}
 
 export type PinProps = {
   pinId: string;
@@ -252,12 +267,48 @@ export function Pin({
   const composedScale = hoverFactor * zoomCompensation;
   const composedTransform = `translate(-50%, -50%) scale(${composedScale})`;
 
+  const isFullbleed =
+    nodeType?.icon_mode === "fullbleed" && Boolean(nodeType?.iconSignedUrl);
+  const iconOffX = nodeType?.icon_offset_x ?? 0;
+  const iconOffY = nodeType?.icon_offset_y ?? 0;
+  const iconScale = nodeType?.icon_scale ?? 1;
+  const iconTransform = `translate(${iconOffX * 50}%, ${iconOffY * 50}%) scale(${iconScale})`;
+
+  // Fullbleed: no border, no background, no clip, no rounding — the uploaded
+  // image IS the node, displayed at the same diameter every other node uses.
+  // We override the PIN_CIRCLE_CLASS Tailwind defaults via inline style so a
+  // transparent-PNG icon (e.g. a camera-shaped PNG) shows as-is.
+  // null on `color` / `fill_color` from the DB now means "explicitly
+  // transparent" (set via the templates editor's clear-color buttons) —
+  // no border / no fill. Only fall back to defaults if the field is
+  // genuinely missing (e.g. a row predating the templates editor).
+  const ringTransparent = nodeType?.color === null;
+  const fillTransparent = nodeType?.fill_color === null;
   const circleStyle = {
     ...pinScreenStyle({ xPct, yPct }),
-    borderColor: nodeType?.color ?? undefined,
-    backgroundColor: nodeType?.fill_color ?? undefined,
-    boxShadow,
+    borderColor: isFullbleed
+      ? "transparent"
+      : ringTransparent
+        ? "transparent"
+        : (nodeType?.color ?? "var(--accent)"),
+    backgroundColor: isFullbleed
+      ? "transparent"
+      : fillTransparent
+        ? "transparent"
+        : (nodeType?.fill_color ?? "#ffffff"),
+    boxShadow: isFullbleed || ringTransparent ? "none" : boxShadow,
     transform: composedTransform,
+    ...(isFullbleed || ringTransparent
+      ? {
+          borderWidth: 0,
+        }
+      : {}),
+    ...(isFullbleed
+      ? {
+          borderRadius: 0,
+          overflow: "visible" as const,
+        }
+      : {}),
   };
 
   return (
@@ -280,12 +331,53 @@ export function Pin({
         <img
           src={nodeType.iconSignedUrl}
           alt=""
-          className="h-full w-full rounded-full object-cover"
+          className={
+            isFullbleed
+              ? "h-full w-full object-contain"
+              : "h-full w-full rounded-full object-cover"
+          }
+          style={{ transform: iconTransform, transformOrigin: "center center" }}
           draggable={false}
         />
+      ) : nodeType ? (
+        <span
+          aria-hidden="true"
+          className="flex h-full w-full select-none items-center justify-center font-mono font-bold leading-none"
+          style={(() => {
+            const computedTextColor =
+              nodeType.text_color ??
+              (fillTransparent
+                ? nodeType.color
+                  ? pickContrastTextColor(nodeType.color)
+                  : "#ffffff"
+                : (nodeType.color ?? undefined));
+            // Vector-crisp outline for white glyphs on transparent fill.
+            // -webkit-text-stroke + paint-order beats text-shadow at this
+            // tiny size — no antialiasing fringe.
+            const needsOutline =
+              fillTransparent &&
+              typeof computedTextColor === "string" &&
+              computedTextColor.toLowerCase() === "#ffffff";
+            return {
+              color: computedTextColor,
+              fontSize: "9px",
+              letterSpacing: 0,
+              WebkitTextStroke: needsOutline ? "1px #000" : undefined,
+              paintOrder: needsOutline ? "stroke fill" : undefined,
+            } as CSSProperties;
+          })()}
+        >
+          {(nodeType.glyph?.trim() || firstLetter(nodeType.name)) ?? ""}
+        </span>
       ) : null}
     </div>
   );
+}
+
+function firstLetter(name: string | null | undefined): string {
+  if (!name) return "";
+  // Case-preserving — "alarms" stays "a", "Door" stays "D".
+  return name.trim().charAt(0);
 }
 
 function clamp01(n: number): number {

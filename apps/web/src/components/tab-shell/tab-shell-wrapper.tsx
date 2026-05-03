@@ -13,6 +13,8 @@ export function TabShellWrapper({ user, children }: Props) {
         id: user.id,
         email: user.email ?? null,
         displayName: user.displayName,
+        accountPlan: user.accountPlan,
+        billingPlanId: user.billingPlanId,
       }}
     >
       {children}

@@ -17,13 +17,18 @@ import {
   SIDEBAR_SECTION_EYEBROW_CLASS,
 } from "./pin-sidebar-styles";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
-import { updateNodeAction, upsertNodeNotesAction } from "@/app/actions";
+import {
+  getSignedReadUrlForMediaAssetAction,
+  updateNodeAction,
+  upsertNodeNotesAction,
+} from "@/app/actions";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
 import { MediaCarousel } from "./media-carousel";
 import { AudioCarousel } from "./audio-carousel";
 import { MediaLightbox } from "./media-lightbox";
-import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import { isNotesEmpty } from "./smart-delete-behavior";
+import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
   NodeRecord,
   NoteRecord,
@@ -43,6 +48,7 @@ export type PinSidebarProps = {
   notes: NoteRecord | null;
   /** Per-pin photo + video assets — renders MEDIA carousel when non-empty (D-29). */
   nodeMedia: MediaRecord[];
+  pendingMediaUploads?: ReadonlyArray<PendingMediaUpload>;
   /** Per-pin audio assets — renders AUDIO carousel when non-empty (D-29). */
   nodeAudio: MediaRecord[];
   dispatch: Dispatch<PinLayerAction>;
@@ -63,6 +69,7 @@ export function PinSidebar({
   node,
   notes,
   nodeMedia,
+  pendingMediaUploads = [],
   nodeAudio,
   dispatch,
   toolbarLoadout,
@@ -85,6 +92,7 @@ export function PinSidebar({
   const [notesContent, setNotesContent] = useState<string | null>(
     node ? (readDraft(draftKey.node(walkthroughId, node?.id ?? "", "notes")) ?? notes?.text ?? null) : null
   );
+  const noteCountedRef = useRef(!isNotesEmpty(notesContent));
 
   // 03.5-09g: lightbox state — reused on every nodeId; reset on node change.
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -98,6 +106,9 @@ export function PinSidebar({
       node
         ? (readDraft(draftKey.node(walkthroughId, node.id, "notes")) ?? notes?.text ?? null)
         : null
+    );
+    noteCountedRef.current = !isNotesEmpty(
+      node ? (readDraft(draftKey.node(walkthroughId, node.id, "notes")) ?? notes?.text ?? null) : null,
     );
   }
 
@@ -116,9 +127,9 @@ export function PinSidebar({
   const imageUploadHandler = useMemo(
     () =>
       handlerNodeId
-        ? createImageUploadHandler({ nodeId: handlerNodeId })
+        ? createImageUploadHandler({ walkthroughId, nodeId: handlerNodeId })
         : undefined,
-    [handlerNodeId],
+    [handlerNodeId, walkthroughId],
   );
 
   function handleTitleBlur() {
@@ -150,6 +161,15 @@ export function PinSidebar({
 
   function handleNotesChange(json: string) {
     if (!node || !notesKey) return;
+    const hasNotesNow = !isNotesEmpty(json);
+    if (hasNotesNow !== noteCountedRef.current) {
+      noteCountedRef.current = hasNotesNow;
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.notes.changed", {
+          detail: { walkthroughId, scope: "node", id: node.id, delta: hasNotesNow ? 1 : -1 },
+        }),
+      );
+    }
     setNotesContent(json);
     writeDraft(notesKey, json);
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
@@ -168,17 +188,68 @@ export function PinSidebar({
     }, NOTES_DEBOUNCE_MS);
   }
 
+  function startUpload(localId: string, file: File, kind: "photo" | "video") {
+    if (!node) return;
+    void (async () => {
+      const result = await uploadPinMedia({ nodeId: node.id, file });
+      if (!result.ok) {
+        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.media.failed", {
+            detail: { walkthroughId, nodeId: node.id, localId, kind, counted: true },
+          }),
+        );
+        return;
+      }
+      const urlRes = await getSignedReadUrlForMediaAssetAction({
+        mediaAssetId: result.mediaAssetId,
+      });
+      if (!urlRes.ok) {
+        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.media.failed", {
+            detail: { walkthroughId, nodeId: node.id, localId, kind, counted: true },
+          }),
+        );
+        return;
+      }
+      dispatch({
+        type: "MEDIA_UPLOAD_CONFIRMED",
+        pinId: node.id,
+        localId,
+        record: {
+          id: result.mediaAssetId,
+          kind,
+          node_id: node.id,
+          captured_at_ms: Date.now(),
+          storage_path: "",
+          created_during_recording_id: result.createdDuringRecordingId,
+          createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
+          signedUrl: urlRes.signedReadUrl,
+        },
+      });
+    })();
+  }
+
   // Add media file picker handler (D-26) — same as popup but sidebar uses thumbSize="full".
   function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
     if (!node) return;
     const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
     e.target.value = "";
     for (const file of files) {
-      void uploadPinMedia({ nodeId: node.id, file }).then((result) => {
-        if (!result.ok && process.env.NODE_ENV !== "production") {
-          console.warn("[uploadPinMedia sidebar]", result.reason);
-        }
+      const localId = `sidebar-${node.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const kind = file.type.startsWith("video/") ? "video" : "photo";
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.media.started", {
+          detail: { walkthroughId, nodeId: node.id, localId, kind },
+        }),
+      );
+      dispatch({
+        type: "MEDIA_UPLOAD_STARTED",
+        pinId: node.id,
+        upload: { localId, fileName: file.name, kind, status: "uploading", file },
       });
+      startUpload(localId, file, kind);
     }
   }
 
@@ -283,12 +354,13 @@ export function PinSidebar({
             />
 
             {/* MEDIA section — D-29: only render when items exist; thumbSize="full" = 80×80px */}
-            {nodeMedia.length > 0 && (
+            {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
               <section className={SIDEBAR_SECTION_CLASS}>
                 <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>MEDIA</h3>
                 <MediaCarousel
                   items={nodeMedia}
                   thumbSize="full"
+                  pendingUploads={pendingMediaUploads}
                   onItemClick={(idx) => setLightboxIndex(idx)}
                   onDeleted={(mediaId) =>
                     node && dispatch({

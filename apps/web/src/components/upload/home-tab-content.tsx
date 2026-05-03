@@ -9,17 +9,37 @@ import {
   useTransition,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  EmbeddedCheckout,
+  EmbeddedCheckoutProvider,
+} from "@stripe/react-stripe-js";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { TemplatesPanel } from "./templates-panel";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import {
+  applyWalkthroughStatDeltas,
+  applyWalkthroughStatEvent,
+  consumeWalkthroughStatDeltas,
+  type WalkthroughStats,
+} from "./home-stats";
+import {
   deleteWalkthroughsAction,
   updateAccountSettingsAction,
 } from "@/app/actions";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { UserPreferences } from "@/lib/user-preferences";
+import {
+  canUseCloudTranscription,
+  labelForAccountPlan,
+  labelForBillingPlan,
+  PLAN_CONFIGS,
+  PRO_CLOUD_TIERS,
+  type AccountPlan,
+  type BillingPlanId,
+} from "@/lib/account-plan";
 
 type Walkthrough = {
   id: string;
@@ -30,6 +50,7 @@ type Walkthrough = {
   stats?: {
     floors: number;
     nodes: number;
+    notes: number;
     photos: number;
     audioMs: number;
     fileFormat: string | null;
@@ -41,6 +62,8 @@ type SettingsUser = {
   email: string | null;
   displayName: string | null;
   preferences: UserPreferences;
+  accountPlan: AccountPlan;
+  billingPlanId: BillingPlanId;
 };
 
 // Editorial "ink" palette from Walkthrough Redesign v1c.
@@ -63,6 +86,10 @@ const editorialVars: CSSProperties & Record<`--${string}`, string> = {
   background: "var(--paper)",
   color: "var(--ink)",
 };
+
+const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+  : null;
 
 function fmtBytes(n: number) {
   if (n < 1024) return `${n} B`;
@@ -122,6 +149,7 @@ export function HomeTabContent({
   const [percent, setPercent] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(walkthroughs);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -144,6 +172,123 @@ export function HomeTabContent({
       setHomeSection(next);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    const deltas = consumeWalkthroughStatDeltas();
+    setVisibleWalkthroughs(
+      walkthroughs.map((walkthrough) => ({
+        ...walkthrough,
+        stats: walkthrough.stats
+          ? applyWalkthroughStatDeltas(walkthrough.stats, deltas[walkthrough.id])
+          : walkthrough.stats,
+      })),
+    );
+  }, [walkthroughs]);
+
+  useEffect(() => {
+    function updateStats(
+      walkthroughId: string,
+      updater: (stats: WalkthroughStats) => WalkthroughStats,
+    ) {
+      setVisibleWalkthroughs((prev) =>
+        prev.map((walkthrough) => {
+          if (walkthrough.id !== walkthroughId) return walkthrough;
+          const current = walkthrough.stats ?? {
+            floors: 0,
+            nodes: 0,
+            notes: 0,
+            photos: 0,
+            audioMs: 0,
+            fileFormat: null,
+          };
+          return { ...walkthrough, stats: updater(current) };
+        }),
+      );
+    }
+
+    function onNodePlaced(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (!detail?.walkthroughId) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { nodesDelta: 1 }),
+      );
+    }
+
+    function onNodeCreateFailed(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (!detail?.walkthroughId) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { nodesDelta: -1 }),
+      );
+    }
+
+    function onNodeDeleted(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (!detail?.walkthroughId) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { nodesDelta: -1 }),
+      );
+    }
+
+    function onNotesChanged(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; delta?: number }>).detail;
+      if (!detail?.walkthroughId || !detail.delta) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { notesDelta: detail.delta }),
+      );
+    }
+
+    function onMediaStarted(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; kind?: string }>).detail;
+      if (!detail?.walkthroughId || detail.kind !== "photo") return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { photosDelta: 1 }),
+      );
+    }
+
+    function onMediaConfirmed(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; kind?: string; counted?: boolean }>).detail;
+      if (!detail?.walkthroughId || detail.kind !== "photo" || detail.counted) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { photosDelta: 1 }),
+      );
+    }
+
+    function onMediaFailed(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; kind?: string; counted?: boolean }>).detail;
+      if (!detail?.walkthroughId || detail.kind !== "photo" || !detail.counted) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { photosDelta: -1 }),
+      );
+    }
+
+    function onRecordingCompleted(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; durationMs?: number | null }>).detail;
+      if (!detail?.walkthroughId || !detail.durationMs) return;
+      updateStats(detail.walkthroughId, (stats) =>
+        applyWalkthroughStatEvent(stats, { audioMsDelta: detail.durationMs ?? 0 }),
+      );
+    }
+
+    window.addEventListener("walkthrough.node.placed", onNodePlaced);
+    window.addEventListener("walkthrough.node.createFailed", onNodeCreateFailed);
+    window.addEventListener("walkthrough.node.deleted", onNodeDeleted);
+    window.addEventListener("walkthrough.notes.changed", onNotesChanged);
+    window.addEventListener("walkthrough.media.started", onMediaStarted);
+    window.addEventListener("walkthrough.media.confirmed", onMediaConfirmed);
+    window.addEventListener("walkthrough.media.failed", onMediaFailed);
+    window.addEventListener("walkthrough.recording.completed", onRecordingCompleted);
+    return () => {
+      window.removeEventListener("walkthrough.node.placed", onNodePlaced);
+      window.removeEventListener("walkthrough.node.createFailed", onNodeCreateFailed);
+      window.removeEventListener("walkthrough.node.deleted", onNodeDeleted);
+      window.removeEventListener("walkthrough.notes.changed", onNotesChanged);
+      window.removeEventListener("walkthrough.media.started", onMediaStarted);
+      window.removeEventListener("walkthrough.media.confirmed", onMediaConfirmed);
+      window.removeEventListener("walkthrough.media.failed", onMediaFailed);
+      window.removeEventListener("walkthrough.recording.completed", onRecordingCompleted);
+    };
+  }, []);
 
   function openWalkthroughTab(id: string, name: string) {
     window.dispatchEvent(
@@ -238,7 +383,7 @@ export function HomeTabContent({
         section={homeSection}
         onChange={setHomeSection}
         templateCount={templates.length}
-        walkthroughCount={walkthroughs.length}
+        walkthroughCount={visibleWalkthroughs.length}
       />
 
       {homeSection === "templates" ? (
@@ -247,14 +392,11 @@ export function HomeTabContent({
         </main>
       ) : homeSection === "settings" ? (
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <SettingsView
-            user={user}
-            onJumpToTemplates={() => setHomeSection("templates")}
-          />
+          <SettingsView user={user} />
         </main>
       ) : (
         <HomeIndex
-          walkthroughs={walkthroughs}
+          walkthroughs={visibleWalkthroughs}
           templates={templates}
           selectMode={selectMode}
           selectedIds={selectedIds}
@@ -368,8 +510,7 @@ function EditorialSidebar({
           type="button"
           onClick={() => onChange("settings")}
           data-active={settingsActive}
-          aria-label="Settings"
-          className="group relative flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2.5 text-left transition-colors"
+          className="group relative flex w-full items-center justify-between rounded-[2px] px-3 py-2.5 text-left transition-colors"
           style={{
             background: settingsActive ? "var(--paper)" : "transparent",
             borderLeft: settingsActive
@@ -378,23 +519,16 @@ function EditorialSidebar({
             color: settingsActive ? "var(--ink)" : "var(--ink-muted)",
           }}
         >
-          <svg
-            viewBox="0 0 16 16"
-            className="h-4 w-4 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          >
-            <circle cx="8" cy="8" r="2.4" />
-            <path
-              d="M8 1.5v2M8 12.5v2M14.5 8h-2M3.5 8h-2M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4M12.6 12.6l-1.4-1.4M4.8 4.8L3.4 3.4"
-              strokeLinecap="round"
-            />
-          </svg>
           <span
             className={`text-[13.5px] ${settingsActive ? "font-medium" : ""}`}
           >
             Settings
+          </span>
+          <span
+            className="font-mono text-[10px] uppercase tracking-[0.08em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            --
           </span>
         </button>
       </div>
@@ -1226,40 +1360,24 @@ function NewWalkthroughPanel({
 
 type SettingsSection =
   | "account"
+  | "manage-account"
   | "sharing"
   | "capture"
   | "mobile"
-  | "templates"
-  | "notifications"
-  | "billing";
+  | "notifications";
 
-function SettingsView({
-  user,
-  onJumpToTemplates,
-}: {
-  user: SettingsUser;
-  onJumpToTemplates: () => void;
-}) {
+function SettingsView({ user }: { user: SettingsUser }) {
   const [section, setSection] = useState<SettingsSection>("account");
 
   const sections: Array<{ id: SettingsSection; label: string }> = [
     { id: "account", label: "Account" },
+    { id: "manage-account", label: "Manage Account" },
     { id: "sharing", label: "Sharing defaults" },
     { id: "capture", label: "Capture & audio" },
     { id: "mobile", label: "Mobile sync" },
-    { id: "templates", label: "Templates" },
     { id: "notifications", label: "Notifications" },
-    { id: "billing", label: "Billing" },
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
-
-  function handleNavClick(id: SettingsSection) {
-    if (id === "templates") {
-      onJumpToTemplates();
-      return;
-    }
-    setSection(id);
-  }
 
   return (
     <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr]">
@@ -1280,7 +1398,7 @@ function SettingsView({
               <button
                 key={s.id}
                 type="button"
-                onClick={() => handleNavClick(s.id)}
+                onClick={() => setSection(s.id)}
                 className="text-left text-[13.5px] transition-colors"
                 style={{
                   padding: "9px 16px",
@@ -1314,6 +1432,10 @@ function SettingsView({
 
         {section === "account" ? (
           <AccountSection user={user} />
+        ) : section === "manage-account" ? (
+          <ManageAccountSection user={user} />
+        ) : section === "capture" ? (
+          <CaptureAudioSection user={user} />
         ) : (
           <PlaceholderSection label={currentLabel} />
         )}
@@ -1344,6 +1466,778 @@ function PlaceholderSection({ label }: { label: string }) {
   );
 }
 
+function CaptureAudioSection({ user }: { user: SettingsUser }) {
+  const initialPrefs = user.preferences;
+  const [audioQuality, setAudioQuality] = useState(initialPrefs.audioQuality);
+  const [autoPause, setAutoPause] = useState(initialPrefs.autoPause);
+  const [photoSize, setPhotoSize] = useState(initialPrefs.photoSize);
+  const [transcriptionMode, setTranscriptionMode] = useState(
+    initialPrefs.transcriptionMode,
+  );
+  const [offlineTranscriptionPack, setOfflineTranscriptionPack] = useState(
+    initialPrefs.offlineTranscriptionPack,
+  );
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savePending, startSaveTransition] = useTransition();
+  const router = useRouter();
+  const cloudAllowed = canUseCloudTranscription(user.accountPlan);
+
+  function markDirty<T>(setter: (v: T) => void) {
+    return (v: T) => {
+      setter(v);
+      setDirty(true);
+    };
+  }
+
+  function setMode(next: UserPreferences["transcriptionMode"]) {
+    if (next === "cloud" && !cloudAllowed) {
+      setSaveError("Cloud transcription is included with Pro, Enterprise, and Developer accounts.");
+      return;
+    }
+    setTranscriptionMode(next);
+    setDirty(true);
+  }
+
+  function handleSave() {
+    setSaveError(null);
+    startSaveTransition(async () => {
+      const result = await updateAccountSettingsAction({
+        displayName: user.displayName ?? "",
+        preferences: {
+          ...initialPrefs,
+          audioQuality,
+          autoPause,
+          photoSize,
+          transcriptionMode,
+          offlineTranscriptionPack,
+        },
+      });
+      if (!result.ok) {
+        setSaveError(result.reason);
+        return;
+      }
+      setAudioQuality(result.preferences.audioQuality);
+      setAutoPause(result.preferences.autoPause);
+      setPhotoSize(result.preferences.photoSize);
+      setTranscriptionMode(result.preferences.transcriptionMode);
+      setOfflineTranscriptionPack(result.preferences.offlineTranscriptionPack);
+      setSavedAt(new Date());
+      setDirty(false);
+      router.refresh();
+    });
+  }
+
+  function handleDiscard() {
+    setAudioQuality(initialPrefs.audioQuality);
+    setAutoPause(initialPrefs.autoPause);
+    setPhotoSize(initialPrefs.photoSize);
+    setTranscriptionMode(initialPrefs.transcriptionMode);
+    setOfflineTranscriptionPack(initialPrefs.offlineTranscriptionPack);
+    setSaveError(null);
+    setDirty(false);
+  }
+
+  return (
+    <>
+      <p
+        className="mb-12 max-w-[62ch] text-[16px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        Recording, upload, and transcription defaults for walkthrough capture.
+        Transcription still runs only after recording stops.
+      </p>
+
+      <SettingsBlock
+        title="Capture & audio"
+        sub="Defaults for the field app — overridable per walkthrough."
+      >
+        <FieldRow label="Audio quality" hint="Per second">
+          <Segment
+            value={audioQuality}
+            onChange={markDirty(setAudioQuality)}
+            options={[
+              { id: "low", label: "Low (32 kbps)" },
+              { id: "std", label: "Standard (64 kbps)" },
+              { id: "high", label: "High (128 kbps)" },
+            ]}
+          />
+          <FieldDesc>
+            Standard is right for voice memos in noisy rooms. High doubles file
+            size.
+          </FieldDesc>
+        </FieldRow>
+        <FieldRow label="Auto-pause recording" hint="When inactive">
+          <Toggle
+            checked={autoPause}
+            onChange={markDirty(setAutoPause)}
+            label="Pause after 90 seconds of silence"
+          />
+        </FieldRow>
+        <FieldRow label="Photo size" hint="On upload">
+          <Segment
+            value={photoSize}
+            onChange={markDirty(setPhotoSize)}
+            options={[
+              { id: "orig", label: "Original" },
+              { id: "2400", label: "Resized 2400px" },
+              { id: "1200", label: "Resized 1200px" },
+            ]}
+          />
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title="Transcription"
+        sub={`${labelForAccountPlan(user.accountPlan)} account. Free accounts get 5 cloud transcriptions; Pro and Enterprise unlock higher cloud limits and offline packs.`}
+      >
+        <FieldRow label="Mode" hint="After recording">
+          <TranscriptionModePicker
+            value={transcriptionMode}
+            onChange={setMode}
+            cloudAllowed={cloudAllowed}
+          />
+          <FieldDesc>
+            Auto tries the offline pack first. Cloud fallback only runs for Pro,
+            Enterprise, and Developer accounts.
+          </FieldDesc>
+        </FieldRow>
+        <FieldRow label="Offline pack" hint="Whisper + Gemma">
+          <OfflinePackStatus status={offlineTranscriptionPack} />
+          <FieldDesc>
+            Install the offline pack from the mobile app. The web app shows the
+            status here, but it cannot install native AI files from the browser.
+          </FieldDesc>
+        </FieldRow>
+        <FieldRow label="Cloud fallback" hint="Optional">
+          <FieldDesc>
+            Cloud mode uses the configured hosted speech-to-text model for
+            higher quality or faster processing, then the configured cloud LLM
+            for meeting notes.
+          </FieldDesc>
+        </FieldRow>
+      </SettingsBlock>
+
+      {saveError ? (
+        <div
+          role="alert"
+          className="mt-6 px-3 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--accent)",
+            background: "var(--accent-tint)",
+            color: "var(--ink)",
+          }}
+        >
+          Couldn&rsquo;t save: {saveError}
+        </div>
+      ) : null}
+
+      <div
+        className="sticky bottom-0 z-10 mt-12 flex items-center gap-3 py-5"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent, var(--paper) 40%)",
+        }}
+      >
+        <span
+          className="mr-auto font-mono text-[11px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {savePending
+            ? "Saving..."
+            : dirty
+              ? "Unsaved changes"
+              : savedAt
+                ? `Saved ${fmtUpdated(savedAt.toISOString())}`
+                : "No changes"}
+        </span>
+        <button
+          type="button"
+          onClick={handleDiscard}
+          disabled={!dirty || savePending}
+          className="px-4 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--rule)",
+            background: "var(--paper-deep)",
+            color: "var(--ink)",
+            opacity: dirty && !savePending ? 1 : 0.5,
+            cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Discard
+        </button>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={!dirty || savePending}
+          className="px-4 py-2 text-[13px] font-medium"
+          style={{
+            border: "1px solid var(--ink)",
+            background: "var(--ink)",
+            color: "var(--paper)",
+            opacity: dirty && !savePending ? 1 : 0.5,
+            cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Save changes
+        </button>
+      </div>
+    </>
+  );
+}
+
+function ManageAccountSection({ user }: { user: SettingsUser }) {
+  const [pending, startBillingTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [checkoutClientSecret, setCheckoutClientSecret] = useState<string | null>(null);
+  const [planView, setPlanView] = useState<"tiers" | "pro" | "enterprise">(
+    "tiers",
+  );
+  const canManageBilling =
+    user.accountPlan === "pro" || user.accountPlan === "enterprise";
+  const isDeveloper = user.accountPlan === "developer";
+
+  async function openBillingEndpoint(
+    endpoint: "checkout" | "portal",
+    billingPlanId: BillingPlanId = "pro_50",
+  ) {
+    setError(null);
+    startBillingTransition(async () => {
+      const response = await fetch(`/api/billing/${endpoint}`, {
+        method: "POST",
+        headers:
+          endpoint === "checkout"
+            ? { "Content-Type": "application/json" }
+            : undefined,
+        body:
+          endpoint === "checkout"
+            ? JSON.stringify({ billingPlanId, embedded: true })
+            : undefined,
+      });
+      const body = (await response.json()) as
+        | { ok: true; url?: string; clientSecret?: string }
+        | { ok: false; reason: string };
+      if (!body.ok) {
+        setError(body.reason);
+        return;
+      }
+      if (body.clientSecret) {
+        setCheckoutClientSecret(body.clientSecret);
+        return;
+      }
+      if (body.url) window.location.href = body.url;
+    });
+  }
+
+  const planOrder: Array<"free" | "pro" | "enterprise"> = [
+    "free",
+    "pro",
+    "enterprise",
+  ];
+
+  return (
+    <>
+      <p
+        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        Manage your plan, cloud transcription access, and billing. Offline
+        transcription stays free when the offline pack is installed.
+      </p>
+
+      {isDeveloper ? (
+        <div
+          className="mb-8 p-4"
+          style={{
+            border: "1px solid var(--ok)",
+            background: "color-mix(in srgb, var(--ok) 14%, transparent)",
+            color: "var(--ink)",
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-[14px] font-semibold">
+                Developer account active
+              </div>
+              <div
+                className="mt-1 text-[12.5px] leading-[1.45]"
+                style={{ color: "var(--ink-soft)" }}
+              >
+                This account can test every paid feature without Stripe billing.
+              </div>
+            </div>
+            <span
+              className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
+              style={{
+                border: "1px solid var(--ok)",
+                background: "var(--paper-deep)",
+                color: "var(--ink-soft)",
+              }}
+            >
+              Developer
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      <SettingsBlock
+        title="Current plan"
+        sub="Stripe manages paid subscriptions. Developer accounts bypass billing for testing."
+      >
+        <FieldRow label="Plan" hint="Access">
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
+              style={{
+                border: "1px solid var(--rule)",
+                background: "var(--paper-deep)",
+                color: "var(--ink-soft)",
+              }}
+            >
+              {labelForBillingPlan(user.billingPlanId)}
+            </span>
+            <FieldDesc>
+              {user.accountPlan === "free"
+                ? "Free includes 5 cloud transcriptions total."
+                : "Cloud transcription is available for this account."}
+            </FieldDesc>
+          </div>
+        </FieldRow>
+        <FieldRow label="Billing" hint="Stripe">
+          <div className="flex flex-wrap gap-3">
+            {canManageBilling ? (
+              <button
+                type="button"
+                onClick={() => openBillingEndpoint("portal")}
+                disabled={pending}
+                className="px-4 py-2 text-[13px] font-medium"
+                style={{
+                  border: "1px solid var(--rule)",
+                  background: "var(--paper-deep)",
+                  color: "var(--ink)",
+                  opacity: pending ? 0.55 : 1,
+                  cursor: pending ? "wait" : "pointer",
+                }}
+              >
+                {pending ? "Opening..." : "Manage billing"}
+              </button>
+            ) : null}
+            {user.accountPlan === "developer" ? (
+              <FieldDesc>Developer accounts do not use Stripe billing.</FieldDesc>
+            ) : null}
+          </div>
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title={
+          planView === "pro"
+            ? "Choose Pro"
+            : planView === "enterprise"
+              ? "Enterprise seats"
+              : "Tier list"
+        }
+        sub={
+          planView === "pro"
+            ? "Pick the monthly cloud transcription amount that fits your work."
+            : planView === "enterprise"
+              ? "Enterprise is billed per seat with a three-seat minimum."
+              : "A visual breakdown of what each account level unlocks."
+        }
+      >
+        {planView !== "tiers" ? (
+          <button
+            type="button"
+            onClick={() => setPlanView("tiers")}
+            className="mb-5 px-3 py-1.5 text-[13px]"
+            style={{
+              border: "1px solid var(--rule)",
+              background: "var(--paper-deep)",
+              color: "var(--ink)",
+            }}
+          >
+            Back to plans
+          </button>
+        ) : null}
+        {planView === "tiers" ? (
+          <div
+            className="grid gap-4"
+            style={{
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              width: "100%",
+            }}
+          >
+          {planOrder.map((plan) => {
+            const config = PLAN_CONFIGS[plan];
+            const current = user.accountPlan === plan;
+            const canUpgrade =
+              plan === "pro" || plan === "enterprise"
+                ? user.accountPlan !== "developer"
+                : false;
+            const dimmed = isDeveloper || (user.accountPlan === "enterprise" && plan !== "enterprise");
+            const featureLimit =
+              plan === "free"
+                ? "2 walks / 1 template"
+                : plan === "pro"
+                  ? "Unlimited personal"
+                  : "Unlimited team";
+            const transcription =
+              plan === "free"
+                ? "5 cloud transcriptions"
+                : plan === "pro"
+                  ? "Cloud + offline"
+                  : "Team cloud + offline";
+            const storage =
+              plan === "free"
+                ? "2 GB"
+                : plan === "pro"
+                  ? "100 GB"
+                  : "Scales with team";
+            const features =
+              plan === "free"
+                ? [
+                    "Create walkthroughs",
+                    "Floor plans and images",
+                    "Default node placement",
+                    "Photos, video, notes, audio",
+                    "Basic playback",
+                    "One template",
+                  ]
+                : plan === "pro"
+                  ? [
+                      "Unlimited walkthroughs",
+                      "Templates + node styles",
+                      "Cloud transcription",
+                      "Transcript + summary",
+                      "Actions + next steps",
+                      "Playback + exports",
+                    ]
+                  : [
+                      "Everything in Pro",
+                      "Team workspace",
+                      "Collaboration + roles",
+                      "Central projects",
+                      "Audit logs",
+                      "Branding + support",
+                    ];
+            return (
+              <div
+                key={plan}
+                className="flex min-h-[440px] min-w-0 flex-col gap-4 p-4"
+                style={{
+                  border: current
+                    ? "1px solid var(--accent)"
+                    : "1px solid var(--rule)",
+                  background: "var(--paper-deep)",
+                  opacity: dimmed ? 0.72 : 1,
+                }}
+              >
+                <div className="min-h-[118px]">
+                  <div className="flex min-h-[28px] items-center justify-between gap-3">
+                    <h3 className="whitespace-nowrap text-[15px] font-semibold">
+                      {config.name}
+                    </h3>
+                    {current ? (
+                      <span
+                        className="px-2 py-1 font-mono text-[10px] uppercase"
+                        style={{
+                          border: "1px solid var(--accent)",
+                          color: "var(--ink-soft)",
+                        }}
+                      >
+                        Current
+                      </span>
+                    ) : null}
+                    {plan === "pro" && user.accountPlan === "free" ? (
+                      <span
+                        className="px-2 py-1 font-mono text-[10px] uppercase"
+                        style={{
+                          border: "1px solid var(--rule)",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        Recommended
+                      </span>
+                    ) : null}
+                  </div>
+                  {config.audience ? (
+                    <p
+                      className="mt-1 text-[13px] leading-[1.45]"
+                      style={{ color: "var(--ink-muted)" }}
+                    >
+                      {config.audience}
+                    </p>
+                  ) : null}
+                  <p className="mt-4 whitespace-nowrap text-[18px] font-semibold leading-none">
+                    {config.priceLabel}
+                  </p>
+                </div>
+                <ul
+                  className="flex-1 space-y-2 text-[12px] leading-[1.45]"
+                  style={{ color: "var(--ink-soft)" }}
+                >
+                  {[
+                    `Limits: ${featureLimit}`,
+                    `Transcription: ${transcription}`,
+                    `Storage: ${storage}`,
+                    ...features,
+                  ].map((feature) => (
+                    <li key={feature} className="flex min-w-0 gap-2">
+                      <span style={{ color: "var(--ink-quiet)" }}>-</span>
+                      <span className="min-w-0">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                {isDeveloper ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="px-4 py-2 text-[13px] font-medium"
+                    style={{
+                      border: "1px solid var(--rule)",
+                      background: "var(--paper)",
+                      color: "var(--ink-muted)",
+                      cursor: "not-allowed",
+                    }}
+                  >
+                    Developer Account
+                  </button>
+                ) : current && plan === "free" ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="px-4 py-2 text-[13px] font-medium"
+                    style={{
+                      border: "1px solid var(--ok)",
+                      background: "transparent",
+                      color: "var(--ink-soft)",
+                      cursor: "default",
+                    }}
+                  >
+                    Current Plan
+                  </button>
+                ) : canUpgrade ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPlanView(plan === "enterprise" ? "enterprise" : "pro")
+                    }
+                    disabled={pending}
+                    className="px-4 py-2 text-[13px] font-medium"
+                    style={{
+                      border: "1px solid var(--ink)",
+                      background: "var(--ink)",
+                      color: "var(--paper)",
+                      opacity: pending ? 0.55 : 1,
+                      cursor: pending ? "wait" : "pointer",
+                    }}
+                  >
+                    {pending
+                      ? "Opening..."
+                      : plan === "enterprise"
+                        ? current
+                          ? "Manage Enterprise"
+                          : "Start Enterprise"
+                        : current
+                          ? "Adjust Pro"
+                          : "Upgrade to Pro"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="px-4 py-2 text-[13px] font-medium"
+                    style={{
+                      border: "1px solid var(--rule)",
+                      background: "transparent",
+                      color: "var(--ink-quiet)",
+                      cursor: "not-allowed",
+                    }}
+                  >
+                    Included
+                  </button>
+                )}
+              </div>
+            );
+          })}
+          </div>
+        ) : planView === "pro" ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {PRO_CLOUD_TIERS.map((tier) => {
+              const current = user.billingPlanId === tier.id;
+              return (
+                <div
+                  key={tier.id}
+                  className="flex min-h-[260px] flex-col gap-4 p-4"
+                  style={{
+                    border: current
+                      ? "1px solid var(--accent)"
+                      : "1px solid var(--rule)",
+                    background: "var(--paper-deep)",
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-[15px] font-semibold">{tier.name}</h3>
+                      <p
+                        className="mt-2 text-[18px] font-semibold leading-none"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {tier.priceLabel}
+                      </p>
+                    </div>
+                    {current ? (
+                      <span
+                        className="px-2 py-1 font-mono text-[10px] uppercase"
+                        style={{
+                          border: "1px solid var(--accent)",
+                          color: "var(--ink-soft)",
+                        }}
+                      >
+                        Current
+                      </span>
+                    ) : null}
+                  </div>
+                  <ul
+                    className="flex-1 space-y-2 text-[12px] leading-[1.45]"
+                    style={{ color: "var(--ink-soft)" }}
+                  >
+                    {[
+                      `${tier.cloudHours} cloud transcription hours per month`,
+                      `${tier.maxTranscriptionHours} hour max per transcription`,
+                      "Offline transcription pack included",
+                      "Summaries, talking points, action items, and next steps",
+                    ].map((feature) => (
+                      <li key={feature} className="flex gap-2">
+                        <span style={{ color: "var(--ink-quiet)" }}>-</span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => openBillingEndpoint("checkout", tier.id)}
+                    disabled={pending || isDeveloper || current}
+                    className="px-4 py-2 text-[13px] font-medium"
+                    style={{
+                      border: "1px solid var(--ink)",
+                      background: current ? "transparent" : "var(--ink)",
+                      color: current ? "var(--ink-soft)" : "var(--paper)",
+                      opacity: pending || isDeveloper ? 0.55 : 1,
+                      cursor:
+                        pending || isDeveloper || current ? "default" : "pointer",
+                    }}
+                  >
+                    {current ? "Current Plan" : pending ? "Opening..." : "Select"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            className="p-5"
+            style={{
+              border: "1px solid var(--rule)",
+              background: "var(--paper-deep)",
+            }}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h3 className="text-[15px] font-semibold">Enterprise</h3>
+                <p className="mt-2 text-[18px] font-semibold leading-none">
+                  $20/user/month
+                </p>
+                <p
+                  className="mt-3 max-w-[56ch] text-[13px] leading-[1.5]"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  Starts at 3 seats. Stripe handles the seat quantity at checkout;
+                  team invites and seat assignment come from the Enterprise team
+                  workspace flow.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openBillingEndpoint("checkout", "enterprise")}
+                disabled={pending || isDeveloper}
+                className="px-4 py-2 text-[13px] font-medium"
+                style={{
+                  border: "1px solid var(--ink)",
+                  background: "var(--ink)",
+                  color: "var(--paper)",
+                  opacity: pending || isDeveloper ? 0.55 : 1,
+                  cursor: pending || isDeveloper ? "wait" : "pointer",
+                }}
+              >
+                {pending ? "Opening..." : "Start Enterprise"}
+              </button>
+            </div>
+          </div>
+        )}
+      </SettingsBlock>
+
+      {error ? (
+        <div
+          role="alert"
+          className="mt-6 px-3 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--accent)",
+            background: "var(--accent-tint)",
+            color: "var(--ink)",
+          }}
+        >
+          {error}
+        </div>
+      ) : null}
+      {checkoutClientSecret && stripePromise ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-6"
+          style={{ background: "rgba(0,0,0,0.72)" }}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto"
+            style={{
+              border: "1px solid var(--rule)",
+              background: "var(--paper)",
+            }}
+          >
+            <div
+              className="flex items-center justify-between gap-3 px-5 py-4"
+              style={{ borderBottom: "1px solid var(--rule)" }}
+            >
+              <h3 className="text-[15px] font-semibold">Checkout</h3>
+              <button
+                type="button"
+                onClick={() => setCheckoutClientSecret(null)}
+                className="px-3 py-1.5 text-[13px]"
+                style={{
+                  border: "1px solid var(--rule)",
+                  background: "var(--paper-deep)",
+                  color: "var(--ink)",
+                }}
+              >
+                Close
+              </button>
+            </div>
+            <div className="p-4">
+              <EmbeddedCheckoutProvider
+                stripe={stripePromise}
+                options={{ clientSecret: checkoutClientSecret }}
+              >
+                <EmbeddedCheckout />
+              </EmbeddedCheckoutProvider>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function AccountSection({ user }: { user: SettingsUser }) {
   // Display name + preferences persist to Supabase Auth `user_metadata` via
   // `updateAccountSettingsAction`. Sessions and "Delete account" are still
@@ -1357,10 +2251,6 @@ function AccountSection({ user }: { user: SettingsUser }) {
   const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
   const [watermark, setWatermark] = useState(initialPrefs.watermark);
   const [download, setDownload] = useState(initialPrefs.download);
-
-  const [audioQuality, setAudioQuality] = useState(initialPrefs.audioQuality);
-  const [autoPause, setAutoPause] = useState(initialPrefs.autoPause);
-  const [photoSize, setPhotoSize] = useState(initialPrefs.photoSize);
 
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -1380,10 +2270,12 @@ function AccountSection({ user }: { user: SettingsUser }) {
       shareExpiry,
       watermark,
       download,
-      audioQuality,
-      autoPause,
-      photoSize,
+      audioQuality: initialPrefs.audioQuality,
+      autoPause: initialPrefs.autoPause,
+      photoSize: initialPrefs.photoSize,
       studio,
+      transcriptionMode: initialPrefs.transcriptionMode,
+      offlineTranscriptionPack: initialPrefs.offlineTranscriptionPack,
     };
   }
 
@@ -1410,9 +2302,6 @@ function AccountSection({ user }: { user: SettingsUser }) {
       setShareExpiry(result.preferences.shareExpiry);
       setWatermark(result.preferences.watermark);
       setDownload(result.preferences.download);
-      setAudioQuality(result.preferences.audioQuality);
-      setAutoPause(result.preferences.autoPause);
-      setPhotoSize(result.preferences.photoSize);
       setSavedAt(new Date());
       setDirty(false);
       router.refresh();
@@ -1425,9 +2314,6 @@ function AccountSection({ user }: { user: SettingsUser }) {
     setShareExpiry(initialPrefs.shareExpiry);
     setWatermark(initialPrefs.watermark);
     setDownload(initialPrefs.download);
-    setAudioQuality(initialPrefs.audioQuality);
-    setAutoPause(initialPrefs.autoPause);
-    setPhotoSize(initialPrefs.photoSize);
     setSaveError(null);
     setDirty(false);
   }
@@ -1500,45 +2386,6 @@ function AccountSection({ user }: { user: SettingsUser }) {
               { id: "off", label: "Off" },
               { id: "pdf", label: "PDF only" },
               { id: "pdf+img", label: "PDF + images" },
-            ]}
-          />
-        </FieldRow>
-      </SettingsBlock>
-
-      <SettingsBlock
-        title="Capture & audio"
-        sub="Defaults for the field app — overridable per walkthrough."
-      >
-        <FieldRow label="Audio quality" hint="Per second">
-          <Segment
-            value={audioQuality}
-            onChange={markDirty(setAudioQuality)}
-            options={[
-              { id: "low", label: "Low (32 kbps)" },
-              { id: "std", label: "Standard (64 kbps)" },
-              { id: "high", label: "High (128 kbps)" },
-            ]}
-          />
-          <FieldDesc>
-            Standard is right for voice memos in noisy rooms. High doubles file
-            size.
-          </FieldDesc>
-        </FieldRow>
-        <FieldRow label="Auto-pause recording" hint="When inactive">
-          <Toggle
-            checked={autoPause}
-            onChange={markDirty(setAutoPause)}
-            label="Pause after 90 seconds of silence"
-          />
-        </FieldRow>
-        <FieldRow label="Photo size" hint="On upload">
-          <Segment
-            value={photoSize}
-            onChange={markDirty(setPhotoSize)}
-            options={[
-              { id: "orig", label: "Original" },
-              { id: "2400", label: "Resized 2400px" },
-              { id: "1200", label: "Resized 1200px" },
             ]}
           />
         </FieldRow>
@@ -1800,6 +2647,96 @@ function SelectInput({
         </option>
       ))}
     </select>
+  );
+}
+
+function TranscriptionModePicker({
+  value,
+  onChange,
+  cloudAllowed,
+}: {
+  value: UserPreferences["transcriptionMode"];
+  onChange: (v: UserPreferences["transcriptionMode"]) => void;
+  cloudAllowed: boolean;
+}) {
+  const options: Array<{
+    id: UserPreferences["transcriptionMode"];
+    label: string;
+    disabled?: boolean;
+  }> = [
+    { id: "auto", label: "Auto" },
+    { id: "offline", label: "Offline" },
+    { id: "cloud", label: cloudAllowed ? "Cloud" : "Cloud (Pro)", disabled: !cloudAllowed },
+  ];
+
+  return (
+    <div
+      className="inline-flex"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+      }}
+    >
+      {options.map((o, i) => {
+        const active = o.id === value;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => {
+              if (!o.disabled) onChange(o.id);
+            }}
+            disabled={o.disabled}
+            className="px-3.5 py-2 text-[13px]"
+            title={o.disabled ? "Cloud transcription requires Pro." : undefined}
+            style={{
+              borderRight:
+                i < options.length - 1 ? "1px solid var(--rule)" : "0",
+              background: active ? "var(--ink)" : "transparent",
+              color: active
+                ? "var(--paper-deep)"
+                : o.disabled
+                  ? "var(--ink-quiet)"
+                  : "var(--ink-muted)",
+              cursor: o.disabled ? "not-allowed" : "pointer",
+              opacity: o.disabled ? 0.6 : 1,
+            }}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function OfflinePackStatus({
+  status,
+}: {
+  status: UserPreferences["offlineTranscriptionPack"];
+}) {
+  const installed = status === "installed";
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span
+        className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
+        style={{
+          border: "1px solid var(--rule)",
+          background: "var(--paper-deep)",
+          color: installed ? "var(--ink-soft)" : "var(--ink-quiet)",
+        }}
+      >
+        {installed ? "Installed on a device" : "Not installed"}
+      </span>
+      <span
+        className="text-[12.5px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        {installed
+          ? "Offline transcription can run on the device that has the pack."
+          : "Use the mobile app to install the offline pack."}
+      </span>
+    </div>
   );
 }
 

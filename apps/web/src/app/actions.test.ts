@@ -18,12 +18,19 @@ vi.mock("next/navigation", () => ({
 
 // Mock requireUser — every action calls it first.
 vi.mock("@/lib/auth", () => ({
-  requireUser: vi.fn(async () => ({ id: "user-1", email: "test@example.com" })),
-  getCurrentUser: vi.fn(async () => ({
-    id: "user-1",
-    email: "test@example.com",
-  })),
-}));
+    requireUser: vi.fn(async () => ({
+      id: "user-1",
+      email: "test@example.com",
+      accountPlan: "developer",
+      billingPlanId: "developer",
+    })),
+    getCurrentUser: vi.fn(async () => ({
+      id: "user-1",
+      email: "test@example.com",
+      accountPlan: "developer",
+      billingPlanId: "developer",
+    })),
+  }));
 
 // ---------------------------------------------------------------------------
 // Supabase client mock.
@@ -98,6 +105,15 @@ const mockEqAfterLookupEq = vi.fn(() => ({ is: mockIsAfterEq }));
 const mockEqAfterLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupEq }));
 const mockLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupSelect }));
 
+const mockActiveRecordingMaybeSingle = vi.fn(async () => ({ data: null, error: null }));
+const mockActiveRecordingLimit = vi.fn(() => ({ maybeSingle: mockActiveRecordingMaybeSingle }));
+const mockActiveRecordingOrder = vi.fn(() => ({ limit: mockActiveRecordingLimit }));
+const mockActiveRecordingIsDeleted = vi.fn(() => ({ order: mockActiveRecordingOrder }));
+const mockActiveRecordingIsEnded = vi.fn(() => ({ is: mockActiveRecordingIsDeleted }));
+const mockActiveRecordingEqOwner = vi.fn(() => ({ is: mockActiveRecordingIsEnded }));
+const mockActiveRecordingEqWalkthrough = vi.fn(() => ({ eq: mockActiveRecordingEqOwner }));
+const mockActiveRecordingSelect = vi.fn(() => ({ eq: mockActiveRecordingEqWalkthrough }));
+
 const mockInsertSingle = vi.fn(async () => ({
   data: { id: "template-1" },
   error: null,
@@ -147,6 +163,9 @@ const mockFrom = vi.fn((table: string) => {
   }
   if (table === "floor_assets") {
     return { select: mockAssetsSelect };
+  }
+  if (table === "audio_recordings") {
+    return { select: mockActiveRecordingSelect };
   }
   if (table === "node_types" || table === "templates") {
     return {

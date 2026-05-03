@@ -10,7 +10,8 @@ export type PendingMediaUpload = {
   localId: string;
   fileName: string;
   kind: "photo" | "video";
-  status: "uploading" | "error";
+  status: "uploading" | "uploaded" | "error";
+  mediaId?: string;
   error?: string;
   // 03.5-09l: retained on the pending entry so the in-carousel Retry button
   // can re-fire uploadPinMedia without the user re-picking the file. Lost on
@@ -136,6 +137,8 @@ export type PinLayerAction =
   // server-side revalidatePath route restream can be skipped (which was
   // causing all pins to visually shift on first place + mouse move).
   | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord }
+  | { type: "OPTIMISTIC_NODE_CONFIRMED"; tempId: string; node: NodeRecord }
+  | { type: "OPTIMISTIC_NODE_REMOVED"; nodeId: string }
   // 03.5-09 polish: optimistic title update — fires on every title-input
   // keystroke so popup-close + reopen, popup → sidebar expand, and
   // sidebar → close + popup reopen all reflect the latest typed title
@@ -162,6 +165,7 @@ export type PinLayerAction =
       error: string;
     }
   | { type: "MEDIA_UPLOAD_DISMISSED"; pinId: string; localId: string }
+  | { type: "MEDIA_UPLOADED_PENDING_CLEARED"; pinId: string }
   // 03.5-09l: flip a failed entry back to "uploading" — fired by the
   // in-carousel Retry button before re-firing uploadPinMedia. The popup
   // listens for the next FAILED/CONFIRMED to settle the entry.
@@ -261,11 +265,23 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "POPUP_CLOSED": {
       const next = new Set(state.openPopupIds);
       next.delete(action.pinId);
-      return { ...state, openPopupIds: next };
+      const pendingNext = new Map(state.pendingMediaUploads);
+      const pending = pendingNext.get(action.pinId);
+      if (pending) {
+        const stillPending = pending.filter((u) => u.status !== "uploaded");
+        if (stillPending.length === 0) pendingNext.delete(action.pinId);
+        else pendingNext.set(action.pinId, stillPending);
+      }
+      return {
+        ...state,
+        openPopupIds: next,
+        pendingMediaUploads: pendingNext,
+        freshNodeId: state.freshNodeId === action.pinId ? null : state.freshNodeId,
+      };
     }
     case "POPUPS_ALL_CLOSED":
       // Phase 03 AC #10: closing popups must not affect the per-node sidebar.
-      return { ...state, openPopupIds: new Set<string>() };
+      return { ...state, openPopupIds: new Set<string>(), freshNodeId: null };
     case "PIN_CREATED_OPEN_POPUP": {
       const next = new Set<string>([action.nodeId]);   // D-04: closes other popups
       return {
@@ -288,7 +304,17 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       // D-35 mutex: opening the sidebar closes the drawer.
       return { ...state, sidebarPinId: action.pinId, drawerOpen: false };
     case "SIDEBAR_CLOSED":
-      return { ...state, sidebarPinId: null };
+      if (!state.sidebarPinId) return { ...state, sidebarPinId: null };
+      {
+        const pendingNext = new Map(state.pendingMediaUploads);
+        const pending = pendingNext.get(state.sidebarPinId);
+        if (pending) {
+          const stillPending = pending.filter((u) => u.status !== "uploaded");
+          if (stillPending.length === 0) pendingNext.delete(state.sidebarPinId);
+          else pendingNext.set(state.sidebarPinId, stillPending);
+        }
+        return { ...state, sidebarPinId: null, pendingMediaUploads: pendingNext };
+      }
     case "DELETE_DIALOG_OPENED":
       return { ...state, deleteDialogPinId: action.pinId };
     case "DELETE_DIALOG_CLOSED":
@@ -314,10 +340,59 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       next.set(action.node.id, action.node);
       return { ...state, optimisticNodes: next };
     }
+    case "OPTIMISTIC_NODE_CONFIRMED": {
+      const pendingTitle = state.optimisticTitles.get(action.tempId);
+      const popupWasTemp = state.openPopupIds.has(action.tempId);
+      const selectedWasTemp = state.selectedPinId === action.tempId;
+      const confirmedNode =
+        pendingTitle !== undefined
+          ? { ...action.node, title: pendingTitle }
+          : action.node;
+      const next = new Map(state.optimisticNodes);
+      next.delete(action.tempId);
+      next.set(action.node.id, confirmedNode);
+      const nextTitles = new Map(state.optimisticTitles);
+      nextTitles.delete(action.tempId);
+      if (pendingTitle !== undefined) nextTitles.set(action.node.id, pendingTitle);
+      const selectedNext = new Set(state.selectedPinIds);
+      selectedNext.delete(action.tempId);
+      selectedNext.add(action.node.id);
+      return {
+        ...state,
+        optimisticNodes: next,
+        optimisticTitles: nextTitles,
+        openPopupIds: popupWasTemp
+          ? new Set<string>([action.node.id])
+          : state.openPopupIds,
+        selectedPinId: selectedWasTemp ? action.node.id : state.selectedPinId,
+        selectedPinIds: selectedWasTemp ? selectedNext : state.selectedPinIds,
+        freshNodeId: state.freshNodeId === action.tempId ? action.node.id : state.freshNodeId,
+      };
+    }
+    case "OPTIMISTIC_NODE_REMOVED": {
+      const next = new Map(state.optimisticNodes);
+      next.delete(action.nodeId);
+      const openNext = new Set(state.openPopupIds);
+      openNext.delete(action.nodeId);
+      const selectedNext = new Set(state.selectedPinIds);
+      selectedNext.delete(action.nodeId);
+      return {
+        ...state,
+        optimisticNodes: next,
+        openPopupIds: openNext,
+        selectedPinId: state.selectedPinId === action.nodeId ? null : state.selectedPinId,
+        selectedPinIds: selectedNext,
+        freshNodeId: state.freshNodeId === action.nodeId ? null : state.freshNodeId,
+      };
+    }
     case "NODE_TITLE_OPTIMISTIC": {
       const next = new Map(state.optimisticTitles);
       next.set(action.pinId, action.title);
-      return { ...state, optimisticTitles: next };
+      return {
+        ...state,
+        optimisticTitles: next,
+        freshNodeId: state.freshNodeId === action.pinId ? null : state.freshNodeId,
+      };
     }
     // Phase 03.5-03 (D-11): toolbar loadout transitions.
     case "TOOLBAR_LOADOUT_SET": {
@@ -355,6 +430,14 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       const next = new Map(state.pendingMediaUploads);
       const existing = next.get(action.pinId) ?? [];
       const updated = existing.filter((u) => u.localId !== action.localId);
+      if (updated.length === 0) next.delete(action.pinId);
+      else next.set(action.pinId, updated);
+      return { ...state, pendingMediaUploads: next };
+    }
+    case "MEDIA_UPLOADED_PENDING_CLEARED": {
+      const next = new Map(state.pendingMediaUploads);
+      const existing = next.get(action.pinId) ?? [];
+      const updated = existing.filter((u) => u.status !== "uploaded");
       if (updated.length === 0) next.delete(action.pinId);
       else next.set(action.pinId, updated);
       return { ...state, pendingMediaUploads: next };
@@ -420,7 +503,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "MEDIA_UPLOAD_CONFIRMED": {
       const pendingNext = new Map(state.pendingMediaUploads);
       const pending = pendingNext.get(action.pinId) ?? [];
-      const remaining = pending.filter((u) => u.localId !== action.localId);
+      const remaining = pending
+        .map((u) =>
+          u.localId === action.localId && u.file
+            ? { ...u, status: "uploaded" as const, mediaId: action.record.id }
+            : u,
+        )
+        .filter((u) => u.localId !== action.localId || u.file);
       if (remaining.length === 0) pendingNext.delete(action.pinId);
       else pendingNext.set(action.pinId, remaining);
 

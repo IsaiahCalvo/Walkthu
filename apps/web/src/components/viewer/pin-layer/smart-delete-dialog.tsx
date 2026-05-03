@@ -17,13 +17,13 @@ export type SmartDeleteDialogProps = {
   nodeId: string | null;
   nodeTitle?: string | null;
   attachedContent?: string[];
-  onClose: () => void;          // called on Keep pin / Escape / × / after successful delete
+  onClose: () => void;
   onDeleted?: (nodeId: string) => void;
 };
 
 const TITLE_COPY = "Are you sure you want to delete";
-const KEEP_COPY = "Keep pin";
-const DELETE_COPY = "Delete pin";
+const KEEP_COPY = "Keep Node";
+const DELETE_COPY = "Delete Node";
 
 export function SmartDeleteDialog({
   open,
@@ -34,10 +34,9 @@ export function SmartDeleteDialog({
   onDeleted,
 }: SmartDeleteDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const displayName = nodeTitle?.trim() || "Untitled node";
 
-  // showModal/close lifecycle (matches share-modal.tsx pattern).
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -47,15 +46,19 @@ export function SmartDeleteDialog({
 
   function handleConfirm() {
     if (!nodeId) return;
+    onDeleted?.(nodeId);
     startTransition(async () => {
       const result = await deleteNodeAction({ nodeId });
       if (result.ok) {
-        onDeleted?.(nodeId);
         window.dispatchEvent(
-          new CustomEvent("walkthrough.node.deleted", { detail: { nodeId } })
+          new CustomEvent("walkthrough.node.deleted", { detail: { nodeId } }),
         );
+      } else {
+        console.warn("[smart-delete] delete failed", {
+          nodeId,
+          reason: result.reason,
+        });
       }
-      // On failure: leave dialog open; user can retry or cancel.
     });
   }
 
@@ -67,8 +70,7 @@ export function SmartDeleteDialog({
       onCancel={(e) => {
         e.preventDefault();
         onClose();
-      }} // Escape → cancel ("Keep pin")
-      // NO onClick → no backdrop-click close. Per UI-SPEC: destructive confirmations require explicit action.
+      }}
       className={CONFIRM_DIALOG_CLASS}
     >
       <header className={CONFIRM_HEAD_CLASS}>
@@ -80,7 +82,7 @@ export function SmartDeleteDialog({
           onClick={onClose}
           className={CONFIRM_CLOSE_BTN_CLASS}
         >
-          ×
+          &times;
         </button>
       </header>
       <div className={CONFIRM_BODY_CLASS}>
@@ -95,7 +97,6 @@ export function SmartDeleteDialog({
         <button
           type="button"
           onClick={onClose}
-          disabled={pending}
           className={CONFIRM_KEEP_BTN_CLASS}
         >
           {KEEP_COPY}
@@ -103,7 +104,6 @@ export function SmartDeleteDialog({
         <button
           type="button"
           onClick={handleConfirm}
-          disabled={pending}
           className={CONFIRM_DELETE_BTN_CLASS}
           data-testid="smart-delete-confirm"
         >

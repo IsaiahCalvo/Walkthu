@@ -11,6 +11,14 @@ export function hasAnyContent(audit: ContentAudit): boolean {
   return audit.mediaCount > 0 || audit.audioCount > 0 || audit.hasNotes;
 }
 
+export function advanceDeleteQueue(queue: readonly string[], handledNodeId: string) {
+  const remaining = queue.filter((id) => id !== handledNodeId);
+  return {
+    remaining,
+    nextPinId: remaining[0] ?? null,
+  };
+}
+
 /**
  * TipTap JSON empty-doc detection. Returns true for:
  *   - null / empty string

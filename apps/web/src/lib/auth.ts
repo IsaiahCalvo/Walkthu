@@ -4,6 +4,12 @@ import {
   parseUserPreferences,
   type UserPreferences,
 } from "@/lib/user-preferences";
+import {
+  accountPlanFromMetadata,
+  billingPlanIdFromMetadata,
+  type AccountPlan,
+  type BillingPlanId,
+} from "@/lib/account-plan";
 
 export type CurrentUser = {
   id: string;
@@ -11,6 +17,8 @@ export type CurrentUser = {
   // Pulled from the JWT's `user_metadata.display_name` claim — no extra DB
   // round-trip. May be `null` until the user saves a display name in Settings.
   displayName: string | null;
+  accountPlan: AccountPlan;
+  billingPlanId: BillingPlanId;
 };
 
 export type CurrentUserProfile = CurrentUser & {
@@ -28,13 +36,17 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const claims = data.claims as Record<string, unknown>;
   const emailClaim = claims.email;
   const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
+  const appMeta = (claims.app_metadata ?? {}) as Record<string, unknown>;
   const displayName =
     typeof meta.display_name === "string" ? meta.display_name : null;
+  const email = typeof emailClaim === "string" ? emailClaim : null;
 
   return {
     id: data.claims.sub,
-    email: typeof emailClaim === "string" ? emailClaim : null,
+    email,
     displayName,
+    accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
+    billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
   };
 }
 
@@ -46,14 +58,18 @@ export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) return null;
   const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+  const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
   const displayName =
     typeof meta.display_name === "string" ? meta.display_name : null;
   const preferences = parseUserPreferences(meta.preferences);
+  const email = data.user.email ?? null;
   return {
     id: data.user.id,
-    email: data.user.email ?? null,
+    email,
     displayName,
     preferences,
+    accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
+    billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
   };
 }
 

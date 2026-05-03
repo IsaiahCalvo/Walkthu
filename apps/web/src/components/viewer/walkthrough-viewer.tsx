@@ -11,9 +11,11 @@ import {
 } from "react";
 import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { AudioRecordingRecord, WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AccountPlan } from "@/lib/account-plan";
 import { addFloorPlanAction } from "@/app/actions";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
+import { NodeDock } from "./node-dock";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ZoomControls, type ZoomMode } from "./zoom-controls";
 import { AssetCanvas } from "./asset-canvas";
@@ -31,6 +33,7 @@ import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 
 type Props = {
   initialData: WalkthroughDetails;
+  accountPlan?: AccountPlan;
   /**
    * SHARE-01 — viewer rendering mode. Defaults to "edit" so existing call
    * sites (the owner /walkthroughs/[id] page) don't have to opt in. The
@@ -169,6 +172,7 @@ function deriveFormatLabel(details: WalkthroughDetails): string {
 
 export function WalkthroughViewer({
   initialData,
+  accountPlan = "free",
   mode = "edit",
   shareCreatedAt = null,
   shareExpiresAt = null,
@@ -180,9 +184,11 @@ export function WalkthroughViewer({
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
     initialData.templates[0]?.id ?? null,
   );
-  const [selectedNodeTypeId, setSelectedNodeTypeId] = useState<string | null>(
-    initialData.templates[0]?.nodeTypes[0]?.id ?? initialData.nodeTypes[0]?.id ?? null,
-  );
+  // Default state is `null` — meaning "Default node" is the active dock tile.
+  // The user explicitly picks a template category to override; we never auto-
+  // switch them off Default (was a bug — the auto-pick effect re-selected the
+  // first category on every render, making Default unselectable).
+  const [selectedNodeTypeId, setSelectedNodeTypeId] = useState<string | null>(null);
   const [activeRecordingId, setActiveRecordingId] = useState<string | null>(
     initialData.activeRecording?.id ?? null,
   );
@@ -407,27 +413,27 @@ export function WalkthroughViewer({
           paused_at: activeRecordingPausedAt,
         };
 
+  // If the active template selection is invalid (e.g. template was deleted),
+  // fall back to the first available template. We DO NOT auto-pick a
+  // category — `selectedNodeTypeId === null` means "Default node" is active,
+  // which is a legitimate user choice surfaced by the dock's Default tile.
   useEffect(() => {
-    if (initialData.templates.length === 0) {
-      if (selectedNodeTypeId || initialData.nodeTypes.length === 0) return;
-      setSelectedNodeTypeId(initialData.nodeTypes[0]?.id ?? null);
-      return;
-    }
+    if (initialData.templates.length === 0) return;
+    const stillValid = initialData.templates.some((t) => t.id === selectedTemplateId);
+    if (stillValid) return;
+    setSelectedTemplateId(initialData.templates[0]?.id ?? null);
+    setSelectedNodeTypeId(null);
+  }, [initialData.templates, selectedTemplateId]);
 
-    const template =
-      initialData.templates.find((item) => item.id === selectedTemplateId) ??
-      initialData.templates[0] ??
-      null;
-    if (!template) return;
-    if (template.id !== selectedTemplateId) setSelectedTemplateId(template.id);
-    if (
-      selectedNodeTypeId &&
-      template.nodeTypes.some((type) => type.id === selectedNodeTypeId)
-    ) {
-      return;
-    }
-    setSelectedNodeTypeId(template.nodeTypes[0]?.id ?? null);
-  }, [initialData.nodeTypes, initialData.templates, selectedNodeTypeId, selectedTemplateId]);
+  // If the active category was deleted server-side, fall back to Default.
+  useEffect(() => {
+    if (!selectedNodeTypeId) return;
+    const found =
+      initialData.templates.some((t) =>
+        t.nodeTypes.some((nt) => nt.id === selectedNodeTypeId),
+      ) || initialData.nodeTypes.some((nt) => nt.id === selectedNodeTypeId);
+    if (!found) setSelectedNodeTypeId(null);
+  }, [initialData.nodeTypes, initialData.templates, selectedNodeTypeId]);
 
   useEffect(() => {
     activeToolRef.current = activeTool;
@@ -1154,6 +1160,15 @@ export function WalkthroughViewer({
             if (prev.some((r) => r.id === record.id)) return prev;
             return [...prev, record];
           });
+          window.dispatchEvent(
+            new CustomEvent("walkthrough.recording.completed", {
+              detail: {
+                walkthroughId: initialData.id,
+                recordingId: record.id,
+                durationMs: record.duration_ms,
+              },
+            }),
+          );
         }}
         onTitleSaved={handleTitleSaved}
         onTitleError={handleTitleError}
@@ -1299,6 +1314,7 @@ export function WalkthroughViewer({
                   selectedNodeTypeId={selectedNodeTypeId}
                   pageCount={pdfPageCounts}
                   activeTool={activeTool}
+                  accountPlan={accountPlan}
                   nodeMedia={initialData.nodeMedia}
                   nodeAudio={initialData.nodeAudio}
                   nodeNotes={initialData.nodeNotes}
@@ -1312,6 +1328,7 @@ export function WalkthroughViewer({
                   latestCompletedRecording={latestCompletedRecording}
                   audioRanges={initialData.audioRanges}
                   transcripts={initialData.transcripts}
+                  transcriptInsights={initialData.transcriptInsights}
                   actionItems={initialData.actionItems}
                   onDeleteRecording={(recordingId) => {
                     setDeletedRecordingIds((prev) => {
@@ -1352,69 +1369,15 @@ export function WalkthroughViewer({
             onToolChange={setActiveTool}
             onNotesClick={() => pinLayerDispatchRef.current?.({ type: "DRAWER_TOGGLED" })}
           />
-          {activeTool === "place-node" && initialData.nodeTypes.length > 0 ? (
-            <div className="absolute left-16 top-4 z-20 grid gap-2 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 shadow-lg">
-              <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--text-muted)]">
-                <span>Node</span>
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5">
-                  <path d="M5 7.5 10 12l5-4.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                </svg>
-              </div>
-              {initialData.templates.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="grid gap-1 text-[11px] text-[var(--text-muted)]">
-                    Template
-                    <select
-                      value={selectedTemplate?.id ?? ""}
-                      onChange={(e) => {
-                        const nextTemplate =
-                          initialData.templates.find((template) => template.id === e.target.value) ??
-                          null;
-                        setSelectedTemplateId(nextTemplate?.id ?? null);
-                        setSelectedNodeTypeId(nextTemplate?.nodeTypes[0]?.id ?? null);
-                      }}
-                      className="min-w-[150px] rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none"
-                    >
-                      {initialData.templates.map((template) => (
-                        <option key={template.id} value={template.id}>
-                          {template.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="grid gap-1 text-[11px] text-[var(--text-muted)]">
-                    Category
-                    <select
-                      value={selectedNodeTypeId ?? ""}
-                      onChange={(e) => setSelectedNodeTypeId(e.target.value || null)}
-                      disabled={categoryNodeTypes.length === 0}
-                      className="min-w-[150px] rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none disabled:opacity-50"
-                    >
-                      {categoryNodeTypes.map((type) => (
-                        <option key={type.id} value={type.id}>
-                          {type.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              ) : (
-                <label className="grid gap-1 text-[11px] text-[var(--text-muted)]">
-                  Type
-                  <select
-                    value={selectedNodeTypeId ?? ""}
-                    onChange={(e) => setSelectedNodeTypeId(e.target.value || null)}
-                    className="min-w-[150px] rounded-md border border-[var(--border-1)] bg-[var(--bg-canvas)] px-2 py-1 text-[13px] text-[var(--text-primary)] outline-none"
-                  >
-                    {initialData.nodeTypes.map((type) => (
-                      <option key={type.id} value={type.id}>
-                        {type.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
+          {activeTool === "place-node" ? (
+            <NodeDock
+              templates={initialData.templates}
+              fallbackNodeTypes={initialData.nodeTypes}
+              selectedTemplateId={selectedTemplateId}
+              selectedNodeTypeId={selectedNodeTypeId}
+              onTemplateChange={setSelectedTemplateId}
+              onNodeTypeChange={setSelectedNodeTypeId}
+            />
           ) : null}
           <div
             id="viewer-notes-rail-root"

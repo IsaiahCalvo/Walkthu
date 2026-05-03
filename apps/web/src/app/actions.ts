@@ -8,7 +8,7 @@ import {
   computePausedDurationMs,
   computeRecordingDurationMs,
   deriveWalkthroughName,
-  extractActionItemTitles,
+  type MeetingIntelligence,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import {
@@ -21,6 +21,13 @@ import {
 } from "@/lib/share-links";
 import { generateShareToken } from "@/lib/share-links-server";
 import { createClient } from "@/utils/supabase/server";
+import {
+  canUseCloudTranscription,
+  cloudTranscriptionLimitSecondsForBillingPlan,
+  includedCloudTranscriptionCountForBillingPlan,
+  maxCloudTranscriptionSecondsForBillingPlan,
+  planConfigFor,
+} from "@/lib/account-plan";
 
 // ---------------------------------------------------------------------------
 // Type exports for the new client-orchestrator-driven Server Actions.
@@ -65,6 +72,10 @@ export type CreateTemplateResult =
   | { ok: true; templateId: string }
   | { ok: false; reason: string };
 
+export type UpdateTemplateResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
 export type CreateTemplateNodeTypeResult =
   | { ok: true; nodeTypeId: string }
   | { ok: false; reason: string };
@@ -86,7 +97,22 @@ const ALLOWED_NODE_TYPE_ICON_MIME = new Set([
   "image/png",
   "image/jpeg",
   "image/webp",
-  "image/gif",
+  // GIF deliberately omitted — animated GIFs would loop inside the node
+  // circle and distract from the walkthrough.
+  // SVG + AVIF: vector + modern-format icons. Both honor transparency
+  // the same way PNG/WebP do. SVGs render via <img src>, so any embedded
+  // <script>/<foreignObject> is inert (browsers treat <img>-loaded SVG
+  // as a static image). The 5 MB cap on MAX_NODE_TYPE_ICON_BYTES still
+  // applies as the abuse guard.
+  "image/svg+xml",
+  "image/avif",
+  // HEIC / HEIF: iPhone + iPad native format. The client decodes these
+  // to PNG before upload (see uploadIcon in templates-panel.tsx) so the
+  // stored asset is always a universally-renderable PNG. We accept the
+  // original mime here because the signed-URL request fires BEFORE the
+  // decode rewrites the file — the actual PUT body carries the PNG.
+  "image/heic",
+  "image/heif",
 ]);
 
 function cleanName(value: string, label: string): string | { reason: string } {
@@ -101,6 +127,80 @@ function cleanOptionalColor(value: string | null | undefined): string | null | {
   if (!trimmed) return null;
   if (!HEX_COLOR_RE.test(trimmed)) return { reason: "Use a hex color like #2563eb." };
   return trimmed.toLowerCase();
+}
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n));
+}
+
+async function assertCanCreateWalkthrough(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  plan: import("@/lib/account-plan").AccountPlan;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const limit = planConfigFor(input.plan ?? "free").activeWalkthroughLimit;
+  if (limit === null) return { ok: true };
+  const { count, error } = await input.supabase
+    .from("walkthroughs")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", input.userId)
+    .is("deleted_at", null);
+  if (error) return { ok: false, reason: error.message };
+  if ((count ?? 0) >= limit) {
+    return {
+      ok: false,
+      reason: `Free accounts are limited to ${limit} active walkthroughs. Upgrade to Pro for unlimited walkthroughs.`,
+    };
+  }
+  return { ok: true };
+}
+
+async function assertCanCreateTemplate(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  plan: import("@/lib/account-plan").AccountPlan;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const limit = planConfigFor(input.plan ?? "free").templateLimit;
+  if (limit === null) return { ok: true };
+  const { count, error } = await input.supabase
+    .from("templates")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", input.userId)
+    .is("deleted_at", null);
+  if (error) return { ok: false, reason: error.message };
+  if ((count ?? 0) >= limit) {
+    return {
+      ok: false,
+      reason: `Free accounts are limited to ${limit} template. Upgrade to Pro for unlimited templates.`,
+    };
+  }
+  return { ok: true };
+}
+
+async function assertStorageAvailable(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  plan: import("@/lib/account-plan").AccountPlan;
+  additionalBytes: number;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const storageGb = planConfigFor(input.plan ?? "free").storageGb;
+  if (storageGb === null) return { ok: true };
+  const limitBytes = storageGb * 1024 * 1024 * 1024;
+  const { data, error } = await input.supabase.storage
+    .from("walkthrough-assets")
+    .list(input.userId, { limit: 1000, sortBy: { column: "name", order: "asc" } });
+  if (error) return { ok: false, reason: error.message };
+  const usedBytes = (data ?? []).reduce(
+    (sum, item) => sum + Number(item.metadata?.size ?? 0),
+    0,
+  );
+  if (usedBytes + input.additionalBytes > limitBytes) {
+    return {
+      ok: false,
+      reason: `This upload would exceed the ${storageGb} GB storage limit for your plan.`,
+    };
+  }
+  return { ok: true };
 }
 
 async function findActiveRecordingId(
@@ -146,6 +246,20 @@ export async function createWalkthroughAction(formData: FormData) {
   }
 
   try {
+    const walkthroughQuota = await assertCanCreateWalkthrough({
+      supabase,
+      userId: user.id,
+      plan: user.accountPlan,
+    });
+    if (!walkthroughQuota.ok) throw new Error(walkthroughQuota.reason);
+    const storageQuota = await assertStorageAvailable({
+      supabase,
+      userId: user.id,
+      plan: user.accountPlan,
+      additionalBytes: floorPlan.size,
+    });
+    if (!storageQuota.ok) throw new Error(storageQuota.reason);
+
     const name = deriveWalkthroughName({ fileName: floorPlan.name });
 
     const { data: walkthrough, error } = await supabase
@@ -292,6 +406,19 @@ export async function createSignedUploadUrlAction(
   if (input.fileSize > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 100 MB max." };
   }
+  const walkthroughQuota = await assertCanCreateWalkthrough({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+  });
+  if (!walkthroughQuota.ok) return walkthroughQuota;
+  const storageQuota = await assertStorageAvailable({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+    additionalBytes: input.fileSize,
+  });
+  if (!storageQuota.ok) return storageQuota;
 
   // (d) Re-derive format SERVER-SIDE — never trust input.fileType for routing.
   const lowerName = input.fileName.toLowerCase();
@@ -853,6 +980,12 @@ export async function createTemplateAction(input: {
 
   const name = cleanName(input.name, "Template name");
   if (typeof name !== "string") return { ok: false, reason: name.reason };
+  const templateQuota = await assertCanCreateTemplate({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+  });
+  if (!templateQuota.ok) return templateQuota;
 
   const description = (input.description ?? "").trim() || null;
   const { data, error } = await supabase
@@ -869,6 +1002,39 @@ export async function createTemplateAction(input: {
 
   revalidatePath("/");
   return { ok: true, templateId: data.id };
+}
+
+export async function updateTemplateAction(input: {
+  templateId: string;
+  name?: string;
+  description?: string | null;
+}): Promise<UpdateTemplateResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.templateId) return { ok: false, reason: "Missing template." };
+  const patch: Record<string, string | null> = {};
+  if (input.name !== undefined) {
+    const name = cleanName(input.name, "Template name");
+    if (typeof name !== "string") return { ok: false, reason: name.reason };
+    patch.name = name;
+  }
+  if (input.description !== undefined) {
+    const trimmed = (input.description ?? "").trim();
+    patch.description = trimmed.length === 0 ? null : trimmed;
+  }
+  if (Object.keys(patch).length === 0) return { ok: true };
+
+  const { error } = await supabase
+    .from("templates")
+    .update(patch)
+    .eq("id", input.templateId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+
+  if (error) return { ok: false, reason: error.message };
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 export async function createTemplateNodeTypeAction(input: {
@@ -924,13 +1090,19 @@ export async function updateTemplateNodeTypeAction(input: {
   name?: string;
   color?: string | null;
   fillColor?: string | null;
+  textColor?: string | null;
+  glyph?: string | null;
   iconStoragePath?: string | null;
+  iconMode?: "inset" | "fullbleed";
+  iconOffsetX?: number;
+  iconOffsetY?: number;
+  iconScale?: number;
 }): Promise<UpdateTemplateNodeTypeResult> {
   const user = await requireUser();
   const supabase = await createClient();
 
   if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
-  const patch: Record<string, string | null> = {};
+  const patch: Record<string, string | number | null> = {};
 
   if (input.name !== undefined) {
     const name = cleanName(input.name, "Category name");
@@ -940,15 +1112,51 @@ export async function updateTemplateNodeTypeAction(input: {
   if (input.color !== undefined) {
     const color = cleanOptionalColor(input.color);
     if (color && typeof color !== "string") return { ok: false, reason: color.reason };
-    patch.color = color ?? "#2563eb";
+    // null = explicit "transparent / no ring" — persisted as null so the
+    // render side knows to drop the border entirely.
+    patch.color = color;
   }
   if (input.fillColor !== undefined) {
     const fillColor = cleanOptionalColor(input.fillColor);
     if (fillColor && typeof fillColor !== "string") return { ok: false, reason: fillColor.reason };
-    patch.fill_color = fillColor ?? "#ffffff";
+    patch.fill_color = fillColor;
+  }
+  if (input.textColor !== undefined) {
+    if (input.textColor === null) {
+      // Explicit clear → fall back to ring color at render time.
+      patch.text_color = null;
+    } else {
+      const textColor = cleanOptionalColor(input.textColor);
+      if (textColor && typeof textColor !== "string") {
+        return { ok: false, reason: textColor.reason };
+      }
+      patch.text_color = textColor ?? null;
+    }
+  }
+  if (input.glyph !== undefined) {
+    const trimmed = (input.glyph ?? "").trim();
+    patch.glyph = trimmed.length === 0 ? null : trimmed.slice(0, 2);
   }
   if (input.iconStoragePath !== undefined) {
     patch.icon_storage_path = input.iconStoragePath;
+  }
+  if (input.iconMode !== undefined) {
+    if (input.iconMode !== "inset" && input.iconMode !== "fullbleed") {
+      return { ok: false, reason: "Invalid icon mode." };
+    }
+    patch.icon_mode = input.iconMode;
+  }
+  if (input.iconOffsetX !== undefined) {
+    if (!Number.isFinite(input.iconOffsetX)) return { ok: false, reason: "Invalid icon offset." };
+    patch.icon_offset_x = clamp(input.iconOffsetX, -1, 1);
+  }
+  if (input.iconOffsetY !== undefined) {
+    if (!Number.isFinite(input.iconOffsetY)) return { ok: false, reason: "Invalid icon offset." };
+    patch.icon_offset_y = clamp(input.iconOffsetY, -1, 1);
+  }
+  if (input.iconScale !== undefined) {
+    if (!Number.isFinite(input.iconScale)) return { ok: false, reason: "Invalid icon scale." };
+    patch.icon_scale = clamp(input.iconScale, 0.1, 4);
   }
   if (Object.keys(patch).length === 0) return { ok: true };
 
@@ -960,7 +1168,12 @@ export async function updateTemplateNodeTypeAction(input: {
     .is("deleted_at", null);
 
   if (error) return { ok: false, reason: error.message };
-  revalidatePath("/");
+  // Broad invalidation: template appearance changes are read by the home
+  // page (templates list) AND every walkthrough detail page (node_types
+  // join). Without the layout-scoped revalidate, an already-loaded
+  // /walkthroughs/<id> would keep serving stale node_type rows on next
+  // visit until a hard reload.
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -979,7 +1192,7 @@ export async function createSignedUploadUrlForNodeTypeIconAction(input: {
     return { ok: false, reason: "Image is too large. Use 5 MB or less." };
   }
   if (!ALLOWED_NODE_TYPE_ICON_MIME.has(input.fileType)) {
-    return { ok: false, reason: "Use PNG, JPG, WebP, or GIF." };
+    return { ok: false, reason: "Use PNG, JPG, WebP, SVG, AVIF, or HEIC." };
   }
 
   const { data: nodeType, error: lookupErr } = await supabase
@@ -994,8 +1207,8 @@ export async function createSignedUploadUrlForNodeTypeIconAction(input: {
   }
 
   const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
-  if (!["png", "jpg", "jpeg", "webp", "gif"].includes(ext)) {
-    return { ok: false, reason: "Use PNG, JPG, WebP, or GIF." };
+  if (!["png", "jpg", "jpeg", "webp", "svg", "avif", "heic", "heif"].includes(ext)) {
+    return { ok: false, reason: "Use PNG, JPG, WebP, SVG, AVIF, or HEIC." };
   }
   const storagePath = `${user.id}/templates/node-types/${input.nodeTypeId}/${randomUUID()}.${ext}`;
   const { data: signed, error: signErr } = await supabase.storage
@@ -1470,6 +1683,13 @@ export async function createSignedUploadUrlForPinMediaAction(
   // 1. Validate file type / kind alignment.
   if (!input.fileName || input.fileSize <= 0) return { ok: false, reason: "Empty or unnamed file." };
   if (input.fileSize > MAX_PIN_UPLOAD_BYTES) return { ok: false, reason: "File too large (max 100 MB)." };
+  const storageQuota = await assertStorageAvailable({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+    additionalBytes: input.fileSize,
+  });
+  if (!storageQuota.ok) return storageQuota;
   if (input.kind === "photo") {
     if (!input.fileType.startsWith("image/")) return { ok: false, reason: "Photo must be an image file." };
   } else if (input.kind === "video") {
@@ -1555,6 +1775,10 @@ function mimeToExt(mime: string): string {
   if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac") return "m4a";
   if (mime === "audio/wav") return "wav";
   if (mime === "audio/webm") return "webm";
+  // SVG carries a "+xml" suffix on its image mime — strip it so the
+  // extension allowlist sees the bare "svg".
+  if (mime === "image/svg+xml") return "svg";
+  if (mime === "image/jpeg") return "jpg";
   if (mime.startsWith("image/")) return mime.slice("image/".length);
   if (mime.startsWith("video/")) return mime.slice("video/".length);
   return "";
@@ -1983,6 +2207,13 @@ export async function createWalkthroughRecordingUploadUrlAction(
   if (input.sizeBytes > MAX_PIN_UPLOAD_BYTES) {
     return { ok: false, reason: "Audio too large (max 100 MB)." };
   }
+  const storageQuota = await assertStorageAvailable({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+    additionalBytes: input.sizeBytes,
+  });
+  if (!storageQuota.ok) return storageQuota;
 
   const bareType = (input.mimeType ?? "").split(";")[0].trim().toLowerCase();
   if (!ALLOWED_WALKTHROUGH_AUDIO_MIME.has(bareType)) {
@@ -2341,9 +2572,23 @@ export async function deleteAudioRangeAction(
 export type TranscribeWalkthroughAudioInput = {
   walkthroughId: string;
   recordingId: string;
+  mode?: "auto" | "offline" | "cloud";
 };
 export type TranscribeWalkthroughAudioResult =
-  | { ok: true; rawTranscriptId: string; cleanedTranscriptId: string; actionItemCount: number }
+  | {
+      ok: true;
+      rawTranscriptId: string;
+      cleanedTranscriptId: string;
+      rawText: string;
+      cleanedText: string;
+      actionItems: Array<{ id: string; title: string; status: "open"; createdAt: string }>;
+      actionItemCount: number;
+      insight: MeetingIntelligence;
+      insightProvider: "offline" | "cloud" | "fallback";
+      insightModel: string | null;
+      transcriptionProvider: "offline" | "cloud";
+      transcriptionModel: string;
+    }
   | { ok: false; reason: string };
 
 export async function transcribeWalkthroughAudioAction(
@@ -2358,7 +2603,7 @@ export async function transcribeWalkthroughAudioAction(
 
   const { data: recording, error: recordingErr } = await supabase
     .from("audio_recordings")
-    .select("id, walkthrough_id, storage_path, ended_at")
+    .select("id, walkthrough_id, storage_path, ended_at, duration_ms")
     .eq("id", input.recordingId)
     .eq("walkthrough_id", input.walkthroughId)
     .eq("owner_id", user.id)
@@ -2371,12 +2616,46 @@ export async function transcribeWalkthroughAudioAction(
     return { ok: false, reason: "Stop recording before transcribing." };
   }
 
-  const rawText = await transcribeAudioWithLocalAdapter({
+  const requestedMode = input.mode ?? "auto";
+  if (requestedMode === "cloud" && !canUseCloudTranscription(user.accountPlan)) {
+    return {
+      ok: false,
+      reason: "Cloud transcription is a Pro feature. Install the Offline Transcription Pack to transcribe for free.",
+    };
+  }
+  const effectiveMode =
+    requestedMode === "auto" && !canUseCloudTranscription(user.accountPlan)
+      ? "offline"
+      : requestedMode;
+
+  const estimatedSeconds = Math.max(
+    1,
+    Math.ceil(Number(recording.duration_ms ?? 0) / 1000),
+  );
+  if (effectiveMode !== "offline") {
+    const usage = await assertCloudTranscriptionUsageAvailable({
+      userId: user.id,
+      billingPlanId: user.billingPlanId,
+      requestedSeconds: estimatedSeconds,
+    });
+    if (!usage.ok) return usage;
+  }
+
+  const transcription = await transcribeAudioWithLocalAdapter({
     recordingId: recording.id,
     storagePath: recording.storage_path,
+    mode: effectiveMode,
   });
+  if (!transcription.ok) {
+    return transcription;
+  }
+  const rawText = transcription.text;
   const cleanedText = cleanTranscriptText(rawText);
-  const actionItemTitles = extractActionItemTitles(cleanedText);
+  const { generateMeetingIntelligence } = await import("@/lib/meeting-intelligence-server");
+  const meeting = await generateMeetingIntelligence({
+    transcript: cleanedText,
+    mode: effectiveMode,
+  });
 
   const now = new Date().toISOString();
   const { data: oldTranscripts } = await supabase
@@ -2444,18 +2723,56 @@ export async function transcribeWalkthroughAudioAction(
   ]);
   if (transcriptErr) return { ok: false, reason: transcriptErr.message };
 
-  if (actionItemTitles.length > 0) {
+  const actionItems = meeting.insight.actionItems.map((item) => ({
+    id: randomUUID(),
+    title: titleForActionItem(item),
+    status: "open" as const,
+    createdAt: now,
+  }));
+
+  if (actionItems.length > 0) {
     const { error: actionErr } = await supabase.from("action_items").insert(
-      actionItemTitles.map((title) => ({
-        id: randomUUID(),
+      actionItems.map((item) => ({
+        id: item.id,
         owner_id: user.id,
         walkthrough_id: input.walkthroughId,
         transcript_id: cleanedTranscriptId,
-        title,
-        status: "open",
+        title: item.title,
+        status: item.status,
       })),
     );
     if (actionErr) return { ok: false, reason: actionErr.message };
+  }
+
+  const { error: insightErr } = await supabase.from("transcript_insights").insert({
+    owner_id: user.id,
+    walkthrough_id: input.walkthroughId,
+    recording_id: recording.id,
+    transcript_id: cleanedTranscriptId,
+    provider: meeting.provider,
+    model: meeting.model,
+    summary: meeting.insight.summary,
+    talking_points: meeting.insight.talkingPoints,
+    next_steps: meeting.insight.nextSteps,
+    raw_output: meeting.rawOutput,
+  });
+  if (insightErr) return { ok: false, reason: insightErr.message };
+
+  if (transcription.provider === "cloud") {
+    await recordBillingUsageEvent({
+      userId: user.id,
+      feature: "cloud_transcription",
+      quantity: estimatedSeconds,
+      unit: "seconds",
+      sourceId: recording.id,
+      sourceTable: "audio_recordings",
+      metadata: {
+        walkthroughId: input.walkthroughId,
+        transcriptionModel: transcription.model,
+        insightProvider: meeting.provider,
+        insightModel: meeting.model,
+      },
+    });
   }
 
   revalidatePath(`/walkthroughs/${input.walkthroughId}`);
@@ -2463,21 +2780,136 @@ export async function transcribeWalkthroughAudioAction(
     ok: true,
     rawTranscriptId,
     cleanedTranscriptId,
-    actionItemCount: actionItemTitles.length,
+    rawText,
+    cleanedText,
+    actionItems,
+    actionItemCount: actionItems.length,
+    insight: meeting.insight,
+    insightProvider: meeting.provider,
+    insightModel: meeting.model,
+    transcriptionProvider: transcription.provider,
+    transcriptionModel: transcription.model,
   };
+}
+
+async function assertCloudTranscriptionUsageAvailable(input: {
+  userId: string;
+  billingPlanId: import("@/lib/account-plan").BillingPlanId;
+  requestedSeconds: number;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const maxPerTranscription = maxCloudTranscriptionSecondsForBillingPlan(
+    input.billingPlanId,
+  );
+  if (
+    maxPerTranscription !== null &&
+    input.requestedSeconds > maxPerTranscription
+  ) {
+    return {
+      ok: false,
+      reason: "This recording is longer than the cloud transcription limit for this plan.",
+    };
+  }
+
+  const monthlyLimit = cloudTranscriptionLimitSecondsForBillingPlan(
+    input.billingPlanId,
+  );
+  if (monthlyLimit === null) return { ok: true };
+  if (monthlyLimit <= 0) {
+    return { ok: false, reason: "Cloud transcription is not included on this plan." };
+  }
+
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("billing_usage_events")
+    .select("quantity")
+    .eq("owner_id", input.userId)
+    .eq("feature", "cloud_transcription")
+    .gte("created_at", monthStart.toISOString());
+  if (error) {
+    return { ok: false, reason: error.message };
+  }
+  const countLimit = includedCloudTranscriptionCountForBillingPlan(
+    input.billingPlanId,
+  );
+  if (countLimit !== null && (data ?? []).length >= countLimit) {
+    return {
+      ok: false,
+      reason: `Free accounts include ${countLimit} cloud transcriptions total.`,
+    };
+  }
+  const usedSeconds = (data ?? []).reduce(
+    (sum: number, row: { quantity: number | null }) => sum + Number(row.quantity ?? 0),
+    0,
+  );
+  if (usedSeconds + input.requestedSeconds > monthlyLimit) {
+    return {
+      ok: false,
+      reason: "Monthly cloud transcription limit reached for this plan.",
+    };
+  }
+  return { ok: true };
+}
+
+async function recordBillingUsageEvent(input: {
+  userId: string;
+  feature: string;
+  quantity: number;
+  unit: string;
+  sourceId: string | null;
+  sourceTable: string;
+  metadata: Record<string, unknown>;
+}) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("billing_usage_events").insert({
+    owner_id: input.userId,
+    feature: input.feature,
+    quantity: input.quantity,
+    unit: input.unit,
+    source_id: input.sourceId,
+    source_table: input.sourceTable,
+    metadata: input.metadata,
+  });
+  if (error) {
+    console.warn("[billing_usage_events] insert failed", error.message);
+  }
 }
 
 async function transcribeAudioWithLocalAdapter(input: {
   recordingId: string;
   storagePath: string | null;
-}): Promise<string> {
-  void input.storagePath;
-  return [
-    `Raw local transcription adapter stub for recording ${input.recordingId}.`,
-    "Um, follow up with the electrician about panel access.",
-    "Like, schedule ceiling repair.",
-    "The lobby looks fine.",
-  ].join(" ");
+  mode: "auto" | "offline" | "cloud";
+}): Promise<
+  | { ok: true; text: string; provider: "offline" | "cloud"; model: string }
+  | { ok: false; reason: string }
+> {
+  if (!input.storagePath) {
+    return { ok: false, reason: "Recording audio is still uploading." };
+  }
+
+  const supabase = await createClient();
+  const { data: blob, error } = await supabase.storage
+    .from("walkthrough-assets")
+    .download(input.storagePath);
+  if (error || !blob) {
+    return { ok: false, reason: error?.message ?? "Could not read recording audio." };
+  }
+
+  const { transcribeAudioBlob } = await import("@/lib/audio-transcription-server");
+  return transcribeAudioBlob({
+    recordingId: input.recordingId,
+    storagePath: input.storagePath,
+    blob,
+    mode: input.mode,
+  });
+}
+
+function titleForActionItem(item: { owner: string | null; title: string; due: string | null }): string {
+  const owner = item.owner ? `${item.owner}: ` : "";
+  const due = item.due ? ` (${item.due})` : "";
+  return `${owner}${item.title}${due}`;
 }
 
 type UploadFloorPlanInput = {
@@ -2759,13 +3191,19 @@ export type UpdateAccountSettingsResult =
 export async function updateAccountSettingsAction(
   input: UpdateAccountSettingsInput,
 ): Promise<UpdateAccountSettingsResult> {
-  await requireUser();
+  const user = await requireUser();
   const { parseUserPreferences } = await import("@/lib/user-preferences");
   const supabase = await createClient();
   const trimmedName = (input.displayName ?? "").trim().slice(0, 80);
   // Re-parse prefs server-side so a tampered client can't write garbage into
   // user_metadata (defensive — RLS doesn't apply to auth.user_metadata).
   const cleanPrefs = parseUserPreferences(input.preferences);
+  if (
+    cleanPrefs.transcriptionMode === "cloud" &&
+    !canUseCloudTranscription(user.accountPlan)
+  ) {
+    cleanPrefs.transcriptionMode = "auto";
+  }
   const { data, error } = await supabase.auth.updateUser({
     data: { display_name: trimmedName, preferences: cleanPrefs },
   });

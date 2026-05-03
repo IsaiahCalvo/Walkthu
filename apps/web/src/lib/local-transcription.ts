@@ -1,0 +1,162 @@
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
+import { extname, join } from "node:path";
+
+const MISSING_PACK_REASON =
+  "Offline Transcription Pack is not installed. Set WALKTHROUGH_WHISPER_BIN and WALKTHROUGH_WHISPER_MODEL to enable local transcription.";
+
+type SpawnProcessInput = {
+  command: string;
+  args: string[];
+  timeoutMs: number;
+};
+
+type SpawnProcessOutput = {
+  code: number | null;
+  stdout: string;
+  stderr: string;
+};
+
+type Env = Record<string, string | undefined>;
+
+export type LocalTranscriptionResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: string };
+
+export type TranscribeAudioFileInput = {
+  audioPath: string;
+  outputBasePath: string;
+  env?: Env;
+  spawnProcess?: (input: SpawnProcessInput) => Promise<SpawnProcessOutput>;
+};
+
+export type TranscribeAudioBlobInput = {
+  recordingId: string;
+  storagePath: string;
+  blob: Blob;
+};
+
+export async function transcribeAudioBlobWithLocalWhisper(
+  input: TranscribeAudioBlobInput,
+): Promise<LocalTranscriptionResult> {
+  const tempDir = await mkdtemp(join(tmpdir(), "walkthrough-transcription-"));
+  const extension = extname(input.storagePath) || ".webm";
+  const audioPath = join(tempDir, `${input.recordingId}${extension}`);
+  const outputBasePath = join(tempDir, input.recordingId);
+
+  try {
+    await writeFile(audioPath, Buffer.from(await input.blob.arrayBuffer()));
+    return transcribeAudioFileWithLocalWhisper({ audioPath, outputBasePath });
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+}
+
+export async function transcribeAudioFileWithLocalWhisper(
+  input: TranscribeAudioFileInput,
+): Promise<LocalTranscriptionResult> {
+  const env = input.env ?? process.env;
+  const command = env.WALKTHROUGH_WHISPER_BIN ?? env.WHISPER_CPP_BIN;
+  const modelPath = env.WALKTHROUGH_WHISPER_MODEL ?? env.WHISPER_CPP_MODEL;
+
+  if (!command || !modelPath) {
+    return { ok: false, reason: MISSING_PACK_REASON };
+  }
+
+  const args = buildWhisperArgs({
+    audioPath: input.audioPath,
+    modelPath,
+    outputBasePath: input.outputBasePath,
+    template: env.WALKTHROUGH_WHISPER_ARGS,
+  });
+  const run = input.spawnProcess ?? spawnProcess;
+  const result = await run({
+    command,
+    args,
+    timeoutMs: Number(env.WALKTHROUGH_WHISPER_TIMEOUT_MS ?? 30 * 60 * 1000),
+  });
+
+  if (result.code !== 0) {
+    const reason = result.stderr.trim() || result.stdout.trim() || "Local transcription failed.";
+    return { ok: false, reason };
+  }
+
+  const fileText = await readTranscriptOutput(`${input.outputBasePath}.txt`);
+  const text = (fileText ?? result.stdout).trim();
+  if (!text) {
+    return { ok: false, reason: "Local transcription finished but returned no text." };
+  }
+
+  return { ok: true, text };
+}
+
+function buildWhisperArgs(input: {
+  audioPath: string;
+  modelPath: string;
+  outputBasePath: string;
+  template?: string;
+}): string[] {
+  if (input.template) {
+    return input.template
+      .split(" ")
+      .filter(Boolean)
+      .map((part) =>
+        part
+          .replaceAll("{audio}", input.audioPath)
+          .replaceAll("{model}", input.modelPath)
+          .replaceAll("{output}", input.outputBasePath),
+      );
+  }
+
+  return [
+    "-m",
+    input.modelPath,
+    "-f",
+    input.audioPath,
+    "-otxt",
+    "-of",
+    input.outputBasePath,
+    "-nt",
+  ];
+}
+
+async function readTranscriptOutput(path: string): Promise<string | null> {
+  if (!existsSync(path)) return null;
+  return readFile(path, "utf8");
+}
+
+function spawnProcess(input: SpawnProcessInput): Promise<SpawnProcessOutput> {
+  return new Promise((resolve) => {
+    const child = spawn(input.command, input.args, {
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    const timeout = setTimeout(() => {
+      child.kill();
+      resolve({
+        code: 124,
+        stdout,
+        stderr: stderr || "Local transcription timed out.",
+      });
+    }, input.timeoutMs);
+
+    child.stdout.on("data", (chunk) => {
+      stdout += String(chunk);
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on("error", (error) => {
+      clearTimeout(timeout);
+      resolve({ code: 1, stdout, stderr: error.message });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timeout);
+      resolve({ code, stdout, stderr });
+    });
+  });
+}

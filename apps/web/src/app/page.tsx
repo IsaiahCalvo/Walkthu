@@ -55,6 +55,8 @@ export default async function Home() {
         email: user.email ?? null,
         displayName: user.displayName,
         preferences: user.preferences,
+        accountPlan: user.accountPlan,
+        billingPlanId: user.billingPlanId,
       }}
       walkthroughs={walkthroughs}
       templates={templates}

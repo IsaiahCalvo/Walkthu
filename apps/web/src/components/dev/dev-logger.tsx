@@ -73,6 +73,7 @@ export default function DevLogger() {
   const networkBuf = useRef<NetworkEntry[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -279,9 +280,9 @@ export default function DevLogger() {
     window.addEventListener("error", onErrorHandler);
     window.addEventListener("unhandledrejection", onRejectionHandler);
 
-    // ----- Keydown listener: Ctrl+Shift+L -------------------------------
+    // ----- Keydown listener: Ctrl/Cmd+Shift+L ---------------------------
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l")) return;
+      if (!((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l")) return;
       e.preventDefault();
       void (async () => {
         try {
@@ -345,15 +346,34 @@ export default function DevLogger() {
     };
   }, []);
 
-  if (!toast) return null;
+  useEffect(() => {
+    const dialog = toastDialogRef.current;
+    if (!dialog) return;
+    if (toast) {
+      if (!dialog.open) {
+        try {
+          dialog.show();
+        } catch {
+          // A normal fixed-position render still works if the browser refuses show().
+        }
+      }
+      return;
+    }
+    if (dialog.open) dialog.close();
+  }, [toast]);
 
   return (
-    <div
+    <dialog
+      ref={toastDialogRef}
       data-testid="dev-logger-toast"
+      aria-live="polite"
       style={{
         position: "fixed",
         right: 16,
         bottom: 16,
+        left: "auto",
+        top: "auto",
+        margin: 0,
         zIndex: 99999,
         padding: "10px 14px",
         background: "rgba(17, 24, 39, 0.92)",
@@ -362,11 +382,12 @@ export default function DevLogger() {
         fontFamily:
           'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
         borderRadius: 6,
+        border: "none",
         boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
         pointerEvents: "none",
       }}
     >
       {toast}
-    </div>
+    </dialog>
   );
 }

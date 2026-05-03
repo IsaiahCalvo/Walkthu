@@ -2,6 +2,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { parsePageKey, tapToCanonical, pinScreenStyle } from "./pin-coords";
 import { pinReducer, INITIAL_PIN_STATE } from "./pin-state";
+import { advanceDeleteQueue } from "./smart-delete-behavior";
+import { nextDefaultNodeTitle } from "./node-default-title";
 import {
   PIN_CIRCLE_CLASS,
   PIN_LABEL_CLASS,
@@ -180,6 +182,138 @@ describe("pinReducer", () => {
     expect(withB.openPopupIds.has("a")).toBe(false);
     expect(withB.openPopupIds.has("b")).toBe(true);
     expect(withB.openPopupIds.size).toBe(1);
+  });
+
+  it("OPTIMISTIC_NODE_CONFIRMED swaps a temp node for the saved node and keeps the popup open", () => {
+    const tempNode = {
+      id: "temp-1",
+      floor_id: "floor-1",
+      title: "New node",
+      pageIndex: 0,
+      xPct: 0.25,
+      yPct: 0.5,
+      updated_at: "now",
+      nodeTypeId: null,
+      created_during_recording_id: null,
+    };
+    const savedNode = { ...tempNode, id: "real-1", title: "Node 10" };
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: tempNode,
+    });
+    state = pinReducer(state, { type: "PIN_CREATED_OPEN_POPUP", nodeId: tempNode.id });
+
+    const next = pinReducer(state, {
+      type: "OPTIMISTIC_NODE_CONFIRMED",
+      tempId: tempNode.id,
+      node: savedNode,
+    });
+
+    expect(next.optimisticNodes.has(tempNode.id)).toBe(false);
+    expect(next.optimisticNodes.get(savedNode.id)).toEqual(savedNode);
+    expect(next.openPopupIds.has(savedNode.id)).toBe(true);
+    expect(next.selectedPinId).toBe(savedNode.id);
+    expect(next.freshNodeId).toBe(savedNode.id);
+  });
+
+  it("OPTIMISTIC_NODE_CONFIRMED keeps an in-progress title from the temp node", () => {
+    const tempNode = {
+      id: "temp-1",
+      floor_id: "floor-1",
+      title: "New node",
+      pageIndex: 0,
+      xPct: 0.25,
+      yPct: 0.5,
+      updated_at: "now",
+      nodeTypeId: null,
+      created_during_recording_id: null,
+    };
+    const savedNode = { ...tempNode, id: "real-1", title: "Node 10" };
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: tempNode,
+    });
+    state = pinReducer(state, {
+      type: "NODE_TITLE_OPTIMISTIC",
+      pinId: tempNode.id,
+      title: "Kitchen RFI",
+    });
+
+    const next = pinReducer(state, {
+      type: "OPTIMISTIC_NODE_CONFIRMED",
+      tempId: tempNode.id,
+      node: savedNode,
+    });
+
+    expect(next.optimisticNodes.get(savedNode.id)?.title).toBe("Kitchen RFI");
+    expect(next.optimisticTitles.has(tempNode.id)).toBe(false);
+    expect(next.optimisticTitles.get(savedNode.id)).toBe("Kitchen RFI");
+  });
+
+  it("NODE_TITLE_OPTIMISTIC clears fresh rename focus after the user types", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "PIN_CREATED_OPEN_POPUP",
+      nodeId: "node-1",
+    });
+
+    const next = pinReducer(state, {
+      type: "NODE_TITLE_OPTIMISTIC",
+      pinId: "node-1",
+      title: "Kitchen",
+    });
+
+    expect(next.freshNodeId).toBeNull();
+  });
+
+  it("POPUP_CLOSED clears fresh rename focus when the user dismisses the popup", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "PIN_CREATED_OPEN_POPUP",
+      nodeId: "node-1",
+    });
+
+    const next = pinReducer(state, { type: "POPUP_CLOSED", pinId: "node-1" });
+
+    expect(next.freshNodeId).toBeNull();
+  });
+
+  it("POPUPS_ALL_CLOSED clears fresh rename focus when Escape closes the popup", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "PIN_CREATED_OPEN_POPUP",
+      nodeId: "node-1",
+    });
+
+    const next = pinReducer(state, { type: "POPUPS_ALL_CLOSED" });
+
+    expect(next.freshNodeId).toBeNull();
+  });
+
+  it("OPTIMISTIC_NODE_REMOVED clears temp node UI state when create fails", () => {
+    const tempNode = {
+      id: "temp-1",
+      floor_id: "floor-1",
+      title: "New node",
+      pageIndex: 0,
+      xPct: 0.25,
+      yPct: 0.5,
+      updated_at: "now",
+      nodeTypeId: null,
+      created_during_recording_id: null,
+    };
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: tempNode,
+    });
+    state = pinReducer(state, { type: "PIN_CREATED_OPEN_POPUP", nodeId: tempNode.id });
+
+    const next = pinReducer(state, {
+      type: "OPTIMISTIC_NODE_REMOVED",
+      nodeId: tempNode.id,
+    });
+
+    expect(next.optimisticNodes.has(tempNode.id)).toBe(false);
+    expect(next.openPopupIds.size).toBe(0);
+    expect(next.selectedPinId).toBeNull();
+    expect(next.freshNodeId).toBeNull();
   });
 
   it("DRAG_STARTED sets dragPinId; DRAG_ENDED clears it", () => {
@@ -461,6 +595,16 @@ describe("pinReducer", () => {
   });
 });
 
+describe("nextDefaultNodeTitle", () => {
+  it("uses Node 1 for the first optimistic node", () => {
+    expect(nextDefaultNodeTitle([])).toBe("Node 1");
+  });
+
+  it("uses the next walkthrough-wide node number", () => {
+    expect(nextDefaultNodeTitle([{ id: "a" }, { id: "b" }])).toBe("Node 3");
+  });
+});
+
 // ----- Tests 8-11: pin-layer-styles -----
 describe("pin-layer-styles", () => {
   it("PIN_CIRCLE_CLASS contains required Tailwind fragments", () => {
@@ -666,6 +810,22 @@ describe("pinReducer — delete dialog actions (Tests 34-35)", () => {
     const withOpen = pinReducer(INITIAL_PIN_STATE, { type: "DELETE_DIALOG_OPENED", pinId: "a" });
     const next = pinReducer(withOpen, { type: "DELETE_DIALOG_CLOSED" });
     expect(next.deleteDialogPinId).toBeNull();
+  });
+});
+
+describe("advanceDeleteQueue", () => {
+  it("removes the handled node and opens the next content node", () => {
+    expect(advanceDeleteQueue(["a", "b", "c"], "a")).toEqual({
+      remaining: ["b", "c"],
+      nextPinId: "b",
+    });
+  });
+
+  it("returns no next pin after the final queued node is handled", () => {
+    expect(advanceDeleteQueue(["c"], "c")).toEqual({
+      remaining: [],
+      nextPinId: null,
+    });
   });
 });
 

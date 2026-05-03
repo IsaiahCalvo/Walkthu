@@ -55,6 +55,7 @@ export type TipTapEditorProps = {
   /** Receives the updated TipTap JSON string; debounce upstream before saving. */
   onChange: (json: string) => void;
   onFocus?: () => void;
+  focusRequestId?: number;
   // Phase 03.5-03 (D-11) — toolbar loadout state. Optional so existing call sites
   // that don't yet pass the reducer surface (Plan 04+ may add new callers) keep
   // working: when omitted the toolbar falls back to "default" + no-op dispatch.
@@ -100,6 +101,7 @@ export function TipTapEditor({
   density,
   onChange,
   onFocus,
+  focusRequestId = 0,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
   dispatch,
@@ -248,6 +250,11 @@ export function TipTapEditor({
     // Deliberately omit `editor` from deps — editor identity is stable for the component lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content]);
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || focusRequestId <= 0) return;
+    editor.chain().focus("end").run();
+  }, [editor, focusRequestId]);
 
   if (!editor) return null;
 

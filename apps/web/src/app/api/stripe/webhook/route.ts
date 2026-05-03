@@ -1,0 +1,179 @@
+import { NextResponse } from "next/server";
+import Stripe from "stripe";
+import {
+  parseAccountPlan,
+  parseBillingPlanId,
+  type AccountPlan,
+  type BillingPlanId,
+} from "@/lib/account-plan";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { getStripe, getStripeWebhookSecret } from "@/lib/stripe-server";
+
+export const runtime = "nodejs";
+
+type UserPatch = {
+  account_plan: AccountPlan;
+  billing_plan_id: BillingPlanId;
+  stripe_customer_id?: string;
+  stripe_subscription_id?: string | null;
+  cloud_transcription_minutes?: number | null;
+  max_transcription_minutes?: number | null;
+};
+
+async function updateUserBillingMetadata(userId: string, patch: UserPatch) {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.auth.admin.getUserById(userId);
+  if (error || !data.user) {
+    throw new Error(error?.message ?? "Supabase user not found.");
+  }
+
+  const current = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+  const { error: updateError } = await supabase.auth.admin.updateUserById(
+    userId,
+    {
+      app_metadata: {
+        ...current,
+        ...patch,
+      },
+    },
+  );
+  if (updateError) throw new Error(updateError.message);
+}
+
+function userIdFromSubscription(subscription: Stripe.Subscription): string | null {
+  const metadata = subscription.metadata ?? {};
+  return typeof metadata.supabase_user_id === "string"
+    ? metadata.supabase_user_id
+    : null;
+}
+
+function numberFromMetadata(value: string | undefined): number | null {
+  if (!value || value === "unlimited") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function planPatchFromMetadata(metadata: Stripe.Metadata | undefined): Pick<
+  UserPatch,
+  | "account_plan"
+  | "billing_plan_id"
+  | "cloud_transcription_minutes"
+  | "max_transcription_minutes"
+> {
+  const accountPlan = parseAccountPlan(metadata?.account_plan);
+  const billingPlanId = parseBillingPlanId(metadata?.billing_plan_id);
+  if (accountPlan === "enterprise" || billingPlanId === "enterprise") {
+    return {
+      account_plan: "enterprise",
+      billing_plan_id: "enterprise",
+      cloud_transcription_minutes: numberFromMetadata(
+        metadata?.cloud_transcription_minutes,
+      ),
+      max_transcription_minutes: numberFromMetadata(
+        metadata?.max_transcription_minutes,
+      ),
+    };
+  }
+  return {
+    account_plan: "pro",
+    billing_plan_id: billingPlanId.startsWith("pro_") ? billingPlanId : "pro_50",
+    cloud_transcription_minutes: numberFromMetadata(
+      metadata?.cloud_transcription_minutes,
+    ),
+    max_transcription_minutes: numberFromMetadata(
+      metadata?.max_transcription_minutes,
+    ),
+  };
+}
+
+async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
+  const userId =
+    typeof session.client_reference_id === "string"
+      ? session.client_reference_id
+      : typeof session.metadata?.supabase_user_id === "string"
+        ? session.metadata.supabase_user_id
+        : null;
+  if (!userId) return;
+
+  const planPatch = planPatchFromMetadata(session.metadata ?? undefined);
+
+  await updateUserBillingMetadata(userId, {
+    ...planPatch,
+    stripe_customer_id:
+      typeof session.customer === "string" ? session.customer : undefined,
+    stripe_subscription_id:
+      typeof session.subscription === "string" ? session.subscription : null,
+  });
+}
+
+async function handleSubscriptionChanged(subscription: Stripe.Subscription) {
+  const userId = userIdFromSubscription(subscription);
+  if (!userId) return;
+
+  const active = ["active", "trialing"].includes(subscription.status);
+  const planPatch = active
+    ? planPatchFromMetadata(subscription.metadata ?? undefined)
+    : {
+        account_plan: "free" as AccountPlan,
+        billing_plan_id: "free" as BillingPlanId,
+        cloud_transcription_minutes: 0,
+        max_transcription_minutes: 30,
+      };
+  await updateUserBillingMetadata(userId, {
+    ...planPatch,
+    stripe_customer_id:
+      typeof subscription.customer === "string"
+        ? subscription.customer
+        : undefined,
+    stripe_subscription_id: active ? subscription.id : null,
+  });
+}
+
+export async function POST(request: Request) {
+  const stripe = getStripe();
+  const body = await request.text();
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) {
+    return NextResponse.json(
+      { ok: false, reason: "Missing Stripe signature." },
+      { status: 400 },
+    );
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(
+      body,
+      signature,
+      getStripeWebhookSecret(),
+    );
+  } catch (error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        reason:
+          error instanceof Error ? error.message : "Invalid webhook signature.",
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    if (event.type === "checkout.session.completed") {
+      await handleCheckoutCompleted(event.data.object);
+    } else if (
+      event.type === "customer.subscription.updated" ||
+      event.type === "customer.subscription.deleted"
+    ) {
+      await handleSubscriptionChanged(event.data.object);
+    }
+  } catch (error) {
+    console.error("[stripe-webhook]", error);
+    return NextResponse.json(
+      { ok: false, reason: "Webhook handling failed." },
+      { status: 500 },
+    );
+  }
+
+  return NextResponse.json({ received: true });
+}

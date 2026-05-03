@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* App accent — used for text selection highlight everywhere and for the
+   hover state of double-click-to-rename targets in the templates editor. */
+::selection {
+  background: #d37c4b;
+  color: #ffffff;
+}
+::-moz-selection {
+  background: #d37c4b;
+  color: #ffffff;
+}
+
+/* Hover affordance for inline-rename targets (template H2 + category
+   identity-row name in templates-panel.tsx). The element grows slightly and
+   shifts to the app accent so the user discovers it's clickable. The solid
+   underline is permanent so the target reads as editable at rest, too. */
+.rename-target:hover {
+  color: #d37c4b !important;
+  border-bottom-color: #d37c4b !important;
+  text-decoration-color: #d37c4b !important;
+  transform: scale(1.04);
+}
+
 :root {
   /* Surfaces (dark palette extracted from docs/mockups/walkthrough-screen.html
      + home-screen.html, locked by 02-UI-SPEC.md §Color) */

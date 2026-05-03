@@ -10,6 +10,8 @@ export type UserPreferences = {
   autoPause: boolean;
   photoSize: "orig" | "2400" | "1200";
   studio: string;
+  transcriptionMode: "auto" | "offline" | "cloud";
+  offlineTranscriptionPack: "not-installed" | "installed";
 };
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
@@ -20,12 +22,16 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   autoPause: true,
   photoSize: "2400",
   studio: "Personal",
+  transcriptionMode: "auto",
+  offlineTranscriptionPack: "not-installed",
 };
 
 const SHARE_EXPIRY = new Set(["24h", "3d", "7d", "30d", "never"] as const);
 const DOWNLOAD = new Set(["off", "pdf", "pdf+img"] as const);
 const AUDIO_QUALITY = new Set(["low", "std", "high"] as const);
 const PHOTO_SIZE = new Set(["orig", "2400", "1200"] as const);
+const TRANSCRIPTION_MODE = new Set(["auto", "offline", "cloud"] as const);
+const OFFLINE_PACK = new Set(["not-installed", "installed"] as const);
 
 // Defensive parse — anything stored on the JWT can be tampered with. Drop
 // unknown fields, fall back to defaults for missing or out-of-range values.
@@ -45,6 +51,12 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
   const photoSize = PHOTO_SIZE.has(r.photoSize as never)
     ? (r.photoSize as UserPreferences["photoSize"])
     : DEFAULT_USER_PREFERENCES.photoSize;
+  const transcriptionMode = TRANSCRIPTION_MODE.has(r.transcriptionMode as never)
+    ? (r.transcriptionMode as UserPreferences["transcriptionMode"])
+    : DEFAULT_USER_PREFERENCES.transcriptionMode;
+  const offlineTranscriptionPack = OFFLINE_PACK.has(r.offlineTranscriptionPack as never)
+    ? (r.offlineTranscriptionPack as UserPreferences["offlineTranscriptionPack"])
+    : DEFAULT_USER_PREFERENCES.offlineTranscriptionPack;
   const watermark =
     typeof r.watermark === "boolean"
       ? r.watermark
@@ -66,5 +78,7 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
     autoPause,
     photoSize,
     studio,
+    transcriptionMode,
+    offlineTranscriptionPack,
   };
 }

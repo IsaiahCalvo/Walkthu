@@ -18,9 +18,16 @@ import type {
   AudioRecordingRecord,
   NoteRecord,
   TranscriptRecord,
+  TranscriptInsightRecord,
 } from "@/lib/walkthroughs";
+import {
+  canUseCloudTranscription,
+  labelForAccountPlan,
+  type AccountPlan,
+} from "@/lib/account-plan";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import { isNotesEmpty } from "./smart-delete-behavior";
 import { TipTapEditor } from "./tiptap-editor";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 
@@ -35,6 +42,7 @@ const RAIL_ACCENT = "var(--accent)";
 
 type WorkspaceTab = "notes" | "audio" | "actions";
 type TranscriptView = "raw" | "cleaned";
+type TranscriptionMode = "auto" | "offline" | "cloud";
 type WorkspaceIconName =
   | "notes"
   | "audio"
@@ -165,6 +173,38 @@ function TranscriptWords({ text }: { text: string }) {
   );
 }
 
+function formatMeetingNotesForCopy(input: {
+  summary: string | null;
+  talkingPoints: string[];
+  actionItems: ActionItemRecord[];
+  nextSteps: string[];
+  transcript: string | null;
+}): string {
+  const lines: string[] = [];
+  if (input.summary) {
+    lines.push("Summary", input.summary, "");
+  }
+  if (input.talkingPoints.length > 0) {
+    lines.push("Talking points");
+    input.talkingPoints.forEach((point) => lines.push(`- ${point}`));
+    lines.push("");
+  }
+  if (input.actionItems.length > 0) {
+    lines.push("Action items");
+    input.actionItems.forEach((item) => lines.push(`- ${item.title}`));
+    lines.push("");
+  }
+  if (input.nextSteps.length > 0) {
+    lines.push("Next steps");
+    input.nextSteps.forEach((step) => lines.push(`- ${step}`));
+    lines.push("");
+  }
+  if (input.transcript) {
+    lines.push("Transcript", input.transcript);
+  }
+  return lines.join("\n").trim();
+}
+
 export type GlobalWorkspacePanelProps = {
   walkthroughId: string;
   open: boolean;
@@ -173,10 +213,12 @@ export type GlobalWorkspacePanelProps = {
   dispatch: Dispatch<PinLayerAction>;
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
+  accountPlan?: AccountPlan;
   audioRecordings: AudioRecordingRecord[];
   latestCompletedRecording: AudioRecordingRecord | null;
   hasActiveRecording: boolean;
   transcripts: TranscriptRecord[];
+  transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
   /** Called after a recording is successfully soft-deleted server-side so the
    * parent viewer can drop it from its merged list without a route refresh. */
@@ -191,10 +233,12 @@ export function GlobalWorkspacePanel({
   dispatch,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
+  accountPlan = "free",
   audioRecordings,
   latestCompletedRecording,
   hasActiveRecording,
   transcripts,
+  transcriptInsights,
   actionItems,
   onDeleteRecording,
 }: GlobalWorkspacePanelProps) {
@@ -204,6 +248,9 @@ export function GlobalWorkspacePanel({
     const draft = readDraft(drawerKey);
     return draft ?? recentText ?? notes?.text ?? null;
   });
+  const noteCountedRef = useRef(
+    !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
+  );
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
   const [hoveredTabId, setHoveredTabId] = useState<WorkspaceTab | null>(null);
@@ -217,14 +264,31 @@ export function GlobalWorkspacePanel({
     return Math.max(0, initialCompleted.length - 1);
   });
   const [transcriptView, setTranscriptView] = useState<TranscriptView>("raw");
+  const [transcriptionMode, setTranscriptionMode] = useState<TranscriptionMode>("auto");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [localTranscripts, setLocalTranscripts] = useState<TranscriptRecord[]>([]);
+  const [localActionItems, setLocalActionItems] = useState<ActionItemRecord[]>([]);
+  const [localTranscriptInsights, setLocalTranscriptInsights] = useState<TranscriptInsightRecord[]>([]);
+  const allTranscripts = useMemo(
+    () => [...transcripts, ...localTranscripts],
+    [transcripts, localTranscripts],
+  );
+  const allActionItems = useMemo(
+    () => [...actionItems, ...localActionItems],
+    [actionItems, localActionItems],
+  );
+  const allTranscriptInsights = useMemo(
+    () => [...transcriptInsights, ...localTranscriptInsights],
+    [transcriptInsights, localTranscriptInsights],
+  );
   const [status, setStatus] = useState<AudioTranscriptionStatus>(() =>
     deriveAudioTranscriptionStatus({
       hasRecording: latestCompletedRecording !== null,
       hasActiveRecording,
-      hasCleanedTranscript: getTranscriptText(transcripts, latestCompletedRecording?.id ?? null, "cleaned") !== null,
+      hasCleanedTranscript: getTranscriptText(allTranscripts, latestCompletedRecording?.id ?? null, "cleaned") !== null,
     }),
   );
   const [, startSave] = useTransition();
@@ -234,6 +298,8 @@ export function GlobalWorkspacePanel({
   const [deleteRecordingError, setDeleteRecordingError] = useState<string | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cleaningTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const cloudAllowed = canUseCloudTranscription(accountPlan);
   // Sort oldest-first so the navigation reads "1/N = first session, N/N =
   // most recent session" — the standard chronological convention. The
   // server doesn't guarantee an order, and merging session-completed
@@ -251,27 +317,45 @@ export function GlobalWorkspacePanel({
     completedRecordings[Math.min(recordingIndex, Math.max(0, completedRecordings.length - 1))] ??
     latestCompletedRecording;
   const recordingId = selectedRecording?.id ?? null;
-  const rawTranscript = getTranscriptText(transcripts, recordingId, "raw");
-  const cleanedTranscript = getTranscriptText(transcripts, recordingId, "cleaned");
+  const rawTranscript = getTranscriptText(allTranscripts, recordingId, "raw");
+  const cleanedTranscript = getTranscriptText(allTranscripts, recordingId, "cleaned");
   const visibleTranscript = transcriptView === "cleaned" ? cleanedTranscript : rawTranscript;
   const hasCleanedTranscript = cleanedTranscript !== null;
   const selectedTranscriptIds = useMemo(
     () =>
       new Set(
-        transcripts
+        allTranscripts
           .filter((transcript) => transcript.recording_id === recordingId)
           .map((transcript) => transcript.id),
       ),
-    [transcripts, recordingId],
+    [allTranscripts, recordingId],
   );
   const selectedActionItems = useMemo(
     () =>
       recordingId
-        ? actionItems.filter(
+        ? allActionItems.filter(
             (item) => item.transcript_id !== null && selectedTranscriptIds.has(item.transcript_id),
           )
-        : actionItems,
-    [actionItems, recordingId, selectedTranscriptIds],
+        : allActionItems,
+    [allActionItems, recordingId, selectedTranscriptIds],
+  );
+  const selectedInsight = useMemo(
+    () =>
+      (recordingId
+        ? allTranscriptInsights.find((insight) => insight.recording_id === recordingId)
+        : allTranscriptInsights[0]) ?? null,
+    [allTranscriptInsights, recordingId],
+  );
+  const copyText = useMemo(
+    () =>
+      formatMeetingNotesForCopy({
+        summary: selectedInsight?.summary ?? null,
+        talkingPoints: selectedInsight?.talking_points ?? [],
+        actionItems: selectedActionItems,
+        nextSteps: selectedInsight?.next_steps ?? [],
+        transcript: cleanedTranscript ?? rawTranscript,
+      }),
+    [selectedInsight, selectedActionItems, cleanedTranscript, rawTranscript],
   );
   const showOriginalPolished = rawTranscript !== null && cleanedTranscript !== null;
   const canRunTranscription =
@@ -355,10 +439,29 @@ export function GlobalWorkspacePanel({
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
 
+  function chooseTranscriptionMode(next: TranscriptionMode) {
+    if (next === "cloud" && !cloudAllowed) {
+      setTranscriptionError("Cloud transcription is available on Pro, Enterprise, and Developer accounts.");
+      return;
+    }
+    setTranscriptionError(null);
+    setTranscriptionMode(next);
+  }
+
   function handleNotesChange(json: string) {
+    const hasNotesNow = !isNotesEmpty(json);
+    if (hasNotesNow !== noteCountedRef.current) {
+      noteCountedRef.current = hasNotesNow;
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.notes.changed", {
+          detail: { walkthroughId, scope: "walkthrough", id: walkthroughId, delta: hasNotesNow ? 1 : -1 },
+        }),
+      );
+    }
     setContent(json);
     writeDraft(drawerKey, json);
     dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
@@ -399,6 +502,10 @@ export function GlobalWorkspacePanel({
 
   function runTranscription() {
     if (!recordingId || !canRunTranscription) return;
+    if (transcriptionMode === "cloud" && !cloudAllowed) {
+      setTranscriptionError("Cloud transcription is available on Pro, Enterprise, and Developer accounts.");
+      return;
+    }
     setTranscriptionError(null);
     setStatus("transcribing");
     if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
@@ -406,7 +513,11 @@ export function GlobalWorkspacePanel({
       setStatus((current) => (current === "transcribing" ? "cleaning" : current));
     }, 350);
     startTranscription(async () => {
-      const result = await transcribeWalkthroughAudioAction({ walkthroughId, recordingId });
+      const result = await transcribeWalkthroughAudioAction({
+        walkthroughId,
+        recordingId,
+        mode: transcriptionMode,
+      });
       if (cleaningTimerRef.current !== null) {
         window.clearTimeout(cleaningTimerRef.current);
         cleaningTimerRef.current = null;
@@ -416,10 +527,66 @@ export function GlobalWorkspacePanel({
         setTranscriptionError(result.reason);
         return;
       }
+      const createdAt = new Date().toISOString();
+      setLocalTranscripts((prev) => [
+        ...prev.filter((transcript) => transcript.recording_id !== recordingId),
+        {
+          id: result.rawTranscriptId,
+          recording_id: recordingId,
+          kind: "raw",
+          storage_path: "",
+          text: result.rawText,
+          created_at: createdAt,
+        },
+        {
+          id: result.cleanedTranscriptId,
+          recording_id: recordingId,
+          kind: "cleaned",
+          storage_path: "",
+          text: result.cleanedText,
+          created_at: createdAt,
+        },
+      ]);
+      setLocalActionItems((prev) => [
+        ...prev.filter((item) => item.transcript_id !== result.cleanedTranscriptId),
+        ...result.actionItems.map((item) => ({
+          id: item.id,
+          transcript_id: result.cleanedTranscriptId,
+          title: item.title,
+          status: item.status,
+          created_at: item.createdAt,
+        })),
+      ]);
+      setLocalTranscriptInsights((prev) => [
+        ...prev.filter((insight) => insight.recording_id !== recordingId),
+        {
+          id: `local-insight-${result.cleanedTranscriptId}`,
+          recording_id: recordingId,
+          transcript_id: result.cleanedTranscriptId,
+          provider: result.insightProvider,
+          model: result.insightModel,
+          summary: result.insight.summary,
+          talking_points: result.insight.talkingPoints,
+          next_steps: result.insight.nextSteps,
+          created_at: createdAt,
+        },
+      ]);
       setStatus("done");
       setTranscriptView("cleaned");
       router.refresh();
     });
+  }
+
+  function copyMeetingNotes() {
+    if (!copyText) return;
+    void navigator.clipboard
+      .writeText(copyText)
+      .then(() => setCopyState("copied"))
+      .catch(() => setCopyState("failed"))
+      .finally(() => {
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => setCopyState("idle"), 1600);
+      });
   }
 
   const rail = (
@@ -583,18 +750,42 @@ export function GlobalWorkspacePanel({
                   ) : (
                     <span aria-hidden />
                   )}
-                  <button
-                    type="button"
-                    onClick={runTranscription}
-                    disabled={!canRunTranscription}
-                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    Transcribe
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={transcriptionMode}
+                      onChange={(event) =>
+                        chooseTranscriptionMode(event.target.value as TranscriptionMode)
+                      }
+                      className="h-8 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 text-[12px] text-[var(--text-primary)]"
+                      aria-label="Transcription mode"
+                    >
+                      <option value="auto">Auto</option>
+                      <option value="offline">Offline</option>
+                      <option value="cloud" disabled={!cloudAllowed}>
+                        {cloudAllowed ? "Cloud" : "Cloud (Pro)"}
+                      </option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={runTranscription}
+                      disabled={!canRunTranscription}
+                      className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {status === "transcribing" || status === "cleaning"
+                        ? STATUS_LABEL[status]
+                        : "Transcribe"}
+                    </button>
+                  </div>
                 </div>
                 {transcriptionError ? (
                   <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
                     {transcriptionError}
+                  </p>
+                ) : null}
+                {!cloudAllowed ? (
+                  <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
+                    {labelForAccountPlan(accountPlan)} accounts use offline transcription from a device pack.
+                    Cloud transcription is unlocked for Pro, Enterprise, and Developer accounts.
                   </p>
                 ) : null}
                 {deleteRecordingError ? (
@@ -644,6 +835,34 @@ export function GlobalWorkspacePanel({
                   </p>
                 )}
               </section>
+              {selectedInsight ? (
+                <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+                      Summary
+                    </div>
+                    <span className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                      {selectedInsight.provider}
+                      {selectedInsight.model ? ` / ${selectedInsight.model}` : ""}
+                    </span>
+                  </div>
+                  <p className="text-[13px] leading-5 text-[var(--text-primary)]">
+                    {selectedInsight.summary}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={copyMeetingNotes}
+                    disabled={!copyText}
+                    className="mt-3 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
+                  >
+                    {copyState === "copied"
+                      ? "Copied"
+                      : copyState === "failed"
+                        ? "Copy failed"
+                        : "Copy meeting notes"}
+                  </button>
+                </section>
+              ) : null}
             </div>
           ) : null}
 
@@ -679,8 +898,39 @@ export function GlobalWorkspacePanel({
                   </button>
                 </div>
               ) : null}
-              {selectedActionItems.length > 0 ? (
-                selectedActionItems.map((item) => (
+              {selectedActionItems.length > 0 || selectedInsight ? (
+                <>
+                <div className="flex items-center justify-between rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                  <div>
+                    <div className="text-[12px] font-medium text-[var(--text-primary)]">
+                      Meeting output
+                    </div>
+                    <div className="mt-1 text-[11px] text-[var(--text-muted)]">
+                      Summary, talking points, actions, next steps, and transcript.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={copyMeetingNotes}
+                    disabled={!copyText}
+                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
+                  >
+                    {copyState === "copied" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                {selectedInsight?.talking_points.length ? (
+                  <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+                      Talking points
+                    </div>
+                    <ul className="grid gap-2 text-[13px] leading-5 text-[var(--text-primary)]">
+                      {selectedInsight.talking_points.map((point, index) => (
+                        <li key={`${point}-${index}`}>- {point}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+                {selectedActionItems.map((item) => (
                   <div
                     key={item.id}
                     className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
@@ -703,7 +953,20 @@ export function GlobalWorkspacePanel({
                       </div>
                     </div>
                   </div>
-                ))
+                ))}
+                {selectedInsight?.next_steps.length ? (
+                  <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+                      Next steps
+                    </div>
+                    <ul className="grid gap-2 text-[13px] leading-5 text-[var(--text-primary)]">
+                      {selectedInsight.next_steps.map((step, index) => (
+                        <li key={`${step}-${index}`}>- {step}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+                </>
               ) : (
                 <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[13px] text-[var(--text-secondary)]">
                   No action items identified yet.

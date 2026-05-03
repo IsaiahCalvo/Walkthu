@@ -7,6 +7,7 @@ import type { NoteRecord } from "@/lib/walkthroughs";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { TipTapEditor } from "./tiptap-editor";
+import { isNotesEmpty } from "./smart-delete-behavior";
 import {
   DRAWER_BODY_CLASS,
   DRAWER_CLOSED_CLASS,
@@ -74,12 +75,24 @@ export function NotesDrawer({
     const chosen = draft ?? sessionText ?? dbText ?? null;
     return chosen;
   });
+  const noteCountedRef = useRef(
+    !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
+  );
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, startSave] = useTransition();
 
   function handleChange(json: string) {
+    const hasNotesNow = !isNotesEmpty(json);
+    if (hasNotesNow !== noteCountedRef.current) {
+      noteCountedRef.current = hasNotesNow;
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.notes.changed", {
+          detail: { walkthroughId, scope: "walkthrough", id: walkthroughId, delta: hasNotesNow ? 1 : -1 },
+        }),
+      );
+    }
     setContent(json);
     writeDraft(drawerKey, json);
     // Plan 03-09: cache in PinLayer state so the chevron-collapse + chevron-expand

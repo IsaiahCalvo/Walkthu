@@ -10,6 +10,14 @@ export type AudioCarouselProps = {
   items: MediaRecord[];
   thumbSize?: "compact" | "full";
   onDeleted?: (id: string) => void;
+  pendingAudio?: {
+    id: string;
+    fileName: string;
+    url: string;
+    status: "uploading" | "uploaded" | "error";
+    mediaId?: string;
+  } | null;
+  onPendingAudioUnavailable?: () => void;
   recording?: {
     elapsedMs: number;
     level: number;
@@ -51,16 +59,21 @@ function deterministicEnvelope(id: string, n: number): number[] {
 export function AudioCarousel({
   items,
   uploading = false,
+  pendingAudio = null,
   recording,
   onDeleted,
+  onPendingAudioUnavailable,
 }: AudioCarouselProps) {
+  const visibleItems = pendingAudio?.mediaId
+    ? items.filter((item) => item.id !== pendingAudio.mediaId)
+    : items;
   // Default to the LATEST item — most users want to play back the most
   // recently captured audio, not the oldest. Older items are reachable via
   // the prev arrow.
-  const [index, setIndex] = useState(() => Math.max(0, items.length - 1));
+  const [index, setIndex] = useState(() => Math.max(0, visibleItems.length - 1));
   const [, startDelete] = useTransition();
-  const pendingSlide = recording || uploading;
-  const totalCount = items.length + (pendingSlide ? 1 : 0);
+  const pendingSlide = recording || uploading || pendingAudio !== null;
+  const totalCount = visibleItems.length + (pendingSlide ? 1 : 0);
 
   useEffect(() => {
     if (pendingSlide) setIndex(Math.max(0, totalCount - 1));
@@ -69,9 +82,9 @@ export function AudioCarousel({
   if (totalCount === 0) return null;
 
   const safeIndex = Math.min(index, totalCount - 1);
-  const recordingIndex = items.length;
+  const recordingIndex = visibleItems.length;
   const isPendingSlide = pendingSlide && safeIndex === recordingIndex;
-  const item = items[safeIndex];
+  const item = visibleItems[safeIndex];
 
   function handleDelete() {
     if (!item) return;
@@ -81,7 +94,7 @@ export function AudioCarousel({
     // next page load is fine).
     const targetId = item.id;
     onDeleted?.(targetId);
-    if (safeIndex >= items.length - 1 && safeIndex > 0) {
+    if (safeIndex >= visibleItems.length - 1 && safeIndex > 0) {
       setIndex(safeIndex - 1);
     }
     startDelete(async () => {
@@ -100,6 +113,19 @@ export function AudioCarousel({
             elapsedMs={recording.elapsedMs}
             level={recording.level}
             samples={recording.samples}
+          />
+        ) : pendingAudio ? (
+          <AudioPlayer
+            item={{
+              id: pendingAudio.id,
+              kind: "audio",
+              node_id: null,
+              captured_at_ms: Date.now(),
+              storage_path: "",
+              signedUrl: pendingAudio.url,
+            }}
+            onDelete={() => {}}
+            onSourceUnavailable={onPendingAudioUnavailable}
           />
         ) : (
           <UploadingPlayer />
@@ -138,7 +164,10 @@ export function AudioCarousel({
 function UploadingPlayer() {
   const barAmps = useMemo(() => deterministicEnvelope("uploading-recording", WAVE_BARS), []);
   return (
-    <div className="relative -my-1 flex flex-col gap-1 px-1 py-0" data-testid="audio-uploading-slide">
+    <div
+      className="relative -my-1 flex flex-col gap-1 px-1 py-0"
+      data-testid="audio-uploading-slide"
+    >
       <div className="flex h-5 items-center justify-end">
         <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent,#4d8dff)]" aria-hidden />
       </div>
@@ -146,7 +175,10 @@ function UploadingPlayer() {
         <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
           --:--
         </span>
-        <div className="flex h-7 flex-1 items-center gap-[2px]" data-testid="audio-uploading-waveform">
+        <div
+          className="flex h-7 flex-1 items-center gap-[2px]"
+          data-testid="audio-uploading-waveform"
+        >
           {barAmps.map((amp, i) => (
             <span
               key={i}
@@ -182,7 +214,10 @@ function RecordingPlayer({
   samples?: Uint8Array<ArrayBuffer>;
 }) {
   return (
-    <div className="relative -my-1 flex flex-col gap-1 px-1 py-0" data-testid="audio-recording-slide">
+    <div
+      className="relative -my-1 flex flex-col gap-1 px-1 py-0"
+      data-testid="audio-recording-slide"
+    >
       <div className="flex h-5 items-center justify-end">
         <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />
       </div>
@@ -212,7 +247,15 @@ function RecordingPlayer({
   );
 }
 
-function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => void }) {
+function AudioPlayer({
+  item,
+  onDelete,
+  onSourceUnavailable,
+}: {
+  item: MediaRecord;
+  onDelete: () => void;
+  onSourceUnavailable?: () => void;
+}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
   const waveRef = useRef<HTMLDivElement>(null);
@@ -336,6 +379,7 @@ function AudioPlayer({ item, onDelete }: { item: MediaRecord; onDelete: () => vo
         src={item.signedUrl ?? ""}
         preload="metadata"
         onLoadedMetadata={handleLoadedMetadata}
+        onError={onSourceUnavailable}
         onEnded={handleEnded}
         className="hidden"
         aria-hidden

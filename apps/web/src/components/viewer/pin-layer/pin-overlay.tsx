@@ -2,6 +2,7 @@
 import { useRef, useState, useTransition, type Dispatch } from "react";
 import { Pin } from "./pin";
 import { tapToCanonical } from "./pin-coords";
+import { nextDefaultNodeTitle } from "./node-default-title";
 import { PIN_OVERLAY_CLASS, PIN_OVERLAY_PLACE_CURSOR_CLASS } from "./pin-layer-styles";
 import {
   MARQUEE_MIN_DRAG_PX,
@@ -34,6 +35,8 @@ export type PinOverlayProps = {
   onPlaybackSeek?: (pinId: string) => void;
   /** Canvas zoom passed to <Pin> for counter-scale (keeps pins sharp at any zoom). */
   zoom?: number;
+  /** All current walkthrough nodes, used to match the server's default Node N name immediately. */
+  allNodes?: readonly NodeRecord[];
 };
 
 const PIN_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan", "place-node"] as ToolId[]);
@@ -60,6 +63,7 @@ export function PinOverlay({
   onEraserClick,
   onPlaybackSeek,
   zoom = 1,
+  allNodes = nodes,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
   const [marquee, setMarquee] = useState<{
@@ -83,6 +87,103 @@ export function PinOverlay({
   function pointInOverlay(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function createTempNodeId(): string {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return `optimistic-${crypto.randomUUID()}`;
+    }
+    return `optimistic-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function placeNodeAt(clientX: number, clientY: number) {
+    const coord = tapToCanonical(clientX, clientY);
+    if (!coord) return;
+    if (coord.floorId !== floorId || coord.pageIndex !== pageIndex) return;
+
+    const wrapper = document.querySelector<HTMLElement>(
+      `[data-page-key="${CSS.escape(`${floorId}:${pageIndex}`)}"]`,
+    );
+    if (wrapper && wrapper.offsetWidth > 0 && wrapper.offsetHeight > 0) {
+      const halfXFrac = 11 / wrapper.offsetWidth;
+      const halfYFrac = 11 / wrapper.offsetHeight;
+      coord.xPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, coord.xPct));
+      coord.yPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, coord.yPct));
+    }
+
+    const tempId = createTempNodeId();
+    const selectedNodeType = selectedNodeTypeId
+      ? nodeTypeById?.get(selectedNodeTypeId)
+      : undefined;
+    console.log("[node-dock] place", {
+      tempId,
+      selectedNodeTypeId,
+      hasNodeTypeRecord: Boolean(selectedNodeType),
+      color: selectedNodeType?.color ?? null,
+      fillColor: selectedNodeType?.fill_color ?? null,
+      iconStoragePath: selectedNodeType?.icon_storage_path ?? null,
+      hasIconSignedUrl: Boolean(selectedNodeType?.iconSignedUrl),
+    });
+    dispatch({
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: {
+        id: tempId,
+        floor_id: coord.floorId,
+        title: nextDefaultNodeTitle(allNodes),
+        nodeTypeId: selectedNodeTypeId,
+        pageIndex: coord.pageIndex,
+        xPct: coord.xPct,
+        yPct: coord.yPct,
+        updated_at: new Date().toISOString(),
+        created_during_recording_id: null,
+      },
+    });
+    dispatch({ type: "PIN_CREATED_OPEN_POPUP", nodeId: tempId });
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.node.placed", {
+        detail: { walkthroughId, nodeId: tempId },
+      }),
+    );
+
+    startTransition(async () => {
+      const result = await createNodeAction({
+        walkthroughId,
+        floorId: coord.floorId,
+        pageIndex: coord.pageIndex,
+        xPct: coord.xPct,
+        yPct: coord.yPct,
+        nodeTypeId: selectedNodeTypeId,
+      });
+      if (result.ok) {
+        dispatch({
+          type: "OPTIMISTIC_NODE_CONFIRMED",
+          tempId,
+          node: {
+            id: result.node.id,
+            floor_id: result.node.floorId,
+            title: result.node.title,
+            nodeTypeId: result.node.nodeTypeId,
+            pageIndex: result.node.pageIndex,
+            xPct: result.node.xPct,
+            yPct: result.node.yPct,
+            updated_at: result.node.updatedAt,
+            created_during_recording_id: result.node.createdDuringRecordingId,
+          },
+        });
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.node.created", {
+            detail: { walkthroughId, nodeId: result.node.id, counted: true },
+          }),
+        );
+      } else {
+        dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.node.createFailed", {
+            detail: { walkthroughId, nodeId: tempId },
+          }),
+        );
+      }
+    });
   }
 
   function buildNodeSelectables(overlay: HTMLElement): MarqueeSelectable[] {
@@ -186,63 +287,14 @@ export function PinOverlay({
     // D-13: eraser tool empty-canvas clicks do nothing.
     if (state.activeTool === "eraser") return;
 
+    if (isPlaceMode) return;
+
     // D-23 partial: empty-canvas click clears any selection and closes all popups.
     if (!isPlaceMode) {
       dispatch({ type: "PIN_DESELECTED" });
       dispatch({ type: "POPUPS_ALL_CLOSED" });
       return;
     }
-
-    // place-node + empty canvas: place a new pin via D-03 (pointerup, not pointerdown).
-    const coord = tapToCanonical(e.clientX, e.clientY);
-    if (!coord) return;
-    if (coord.floorId !== floorId || coord.pageIndex !== pageIndex) {
-      return;
-    }
-
-    // Clamp coords so the pin's full circle stays within the page bounds.
-    // Pin radius is 11 CSS-px; offsetWidth/offsetHeight give the wrapper's
-    // pre-transform size, so 11/offsetWidth is the radius as an xPct fraction.
-    const wrapper = document.querySelector<HTMLElement>(
-      `[data-page-key="${CSS.escape(`${floorId}:${pageIndex}`)}"]`,
-    );
-    if (wrapper && wrapper.offsetWidth > 0 && wrapper.offsetHeight > 0) {
-      const halfXFrac = 11 / wrapper.offsetWidth;
-      const halfYFrac = 11 / wrapper.offsetHeight;
-      coord.xPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, coord.xPct));
-      coord.yPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, coord.yPct));
-    }
-
-    startTransition(async () => {
-      const result = await createNodeAction({
-        walkthroughId,
-        floorId: coord.floorId,
-        pageIndex: coord.pageIndex,
-        xPct: coord.xPct,
-        yPct: coord.yPct,
-        nodeTypeId: selectedNodeTypeId,
-      });
-      if (result.ok) {
-        // createNodeAction no longer revalidates the route. Add the node to
-        // client-side state so the pin appears immediately at the click coord
-        // without a route restream that shifts every other pin by a pixel.
-        dispatch({
-          type: "OPTIMISTIC_NODE_ADDED",
-          node: {
-            id: result.node.id,
-            floor_id: result.node.floorId,
-            title: result.node.title,
-            nodeTypeId: result.node.nodeTypeId,
-            pageIndex: result.node.pageIndex,
-            xPct: result.node.xPct,
-            yPct: result.node.yPct,
-            updated_at: result.node.updatedAt,
-            created_during_recording_id: result.node.createdDuringRecordingId,
-          },
-        });
-        dispatch({ type: "PIN_CREATED_OPEN_POPUP", nodeId: result.node.id });
-      }
-    });
   }
 
   return (
@@ -256,6 +308,13 @@ export function PinOverlay({
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
+        if (isPlaceMode) {
+          if ((e.target as Element).closest("[data-pin-id]")) return;
+          e.preventDefault();
+          e.stopPropagation();
+          placeNodeAt(e.clientX, e.clientY);
+          return;
+        }
         if (state.activeTool !== "select") return;
         if ((e.target as Element).closest("[data-pin-id]")) return;
 

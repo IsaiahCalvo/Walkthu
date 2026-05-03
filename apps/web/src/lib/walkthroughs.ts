@@ -31,6 +31,7 @@ export type WalkthroughSummary = {
   stats?: {
     floors: number;
     nodes: number;
+    notes: number;
     photos: number;
     audioMs: number;
     fileFormat: string | null;
@@ -47,6 +48,7 @@ export type WalkthroughDetails = WalkthroughSummary & {
   notes: NoteRecord[];
   audioRecordings: AudioRecordingRecord[];
   transcripts: TranscriptRecord[];
+  transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
   // Phase 3 additions — per-node and per-walkthrough derived views.
   nodeMedia: Record<string, MediaRecord[]>;      // nodeId → photo+video assets (oldest first)
@@ -135,7 +137,13 @@ export type NodeTypeRecord = {
   name: string;
   color: string | null;
   fill_color: string | null;
+  text_color: string | null;
+  glyph: string | null;
   icon_storage_path: string | null;
+  icon_mode: "inset" | "fullbleed" | null;
+  icon_offset_x: number | null;
+  icon_offset_y: number | null;
+  icon_scale: number | null;
   iconSignedUrl?: string | null;
 };
 
@@ -203,6 +211,18 @@ export type TranscriptRecord = {
   created_at: string;
 };
 
+export type TranscriptInsightRecord = {
+  id: string;
+  recording_id: string | null;
+  transcript_id: string | null;
+  provider: "offline" | "cloud" | "fallback";
+  model: string | null;
+  summary: string;
+  talking_points: string[];
+  next_steps: string[];
+  created_at: string;
+};
+
 export type ActionItemRecord = {
   id: string;
   transcript_id: string | null;
@@ -232,7 +252,7 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
   // parallel, then bucketed into Maps so the merge step is O(rows). All
   // queries respect RLS — owner_id check + deleted_at filter — so the
   // numbers match what `getWalkthroughDetails` returns for each id.
-  const [floorsRes, nodesRes, photosRes, audioRes] = await Promise.all([
+  const [floorsRes, nodesRes, notesRes, photosRes, audioRes] = await Promise.all([
     supabase
       .from("floors")
       .select(
@@ -242,6 +262,11 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
       .is("deleted_at", null),
     supabase
       .from("nodes")
+      .select("id,walkthrough_id")
+      .in("walkthrough_id", ids)
+      .is("deleted_at", null),
+    supabase
+      .from("notes")
       .select("id,walkthrough_id")
       .in("walkthrough_id", ids)
       .is("deleted_at", null),
@@ -264,6 +289,9 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
   }
   if (nodesRes.error) {
     console.error("[getWalkthroughs:nodes]", pgrErrorFields(nodesRes.error));
+  }
+  if (notesRes.error) {
+    console.error("[getWalkthroughs:notes]", pgrErrorFields(notesRes.error));
   }
   if (photosRes.error) {
     console.error("[getWalkthroughs:photos]", pgrErrorFields(photosRes.error));
@@ -291,6 +319,10 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
   for (const n of (nodesRes.data ?? []) as Array<{ walkthrough_id: string }>) {
     nodeCounts.set(n.walkthrough_id, (nodeCounts.get(n.walkthrough_id) ?? 0) + 1);
   }
+  const noteCounts = new Map<string, number>();
+  for (const n of (notesRes.data ?? []) as Array<{ walkthrough_id: string }>) {
+    noteCounts.set(n.walkthrough_id, (noteCounts.get(n.walkthrough_id) ?? 0) + 1);
+  }
   const photoCounts = new Map<string, number>();
   for (const m of (photosRes.data ?? []) as Array<{ walkthrough_id: string }>) {
     photoCounts.set(m.walkthrough_id, (photoCounts.get(m.walkthrough_id) ?? 0) + 1);
@@ -311,6 +343,7 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
     stats: {
       floors: floorCounts.get(w.id) ?? 0,
       nodes: nodeCounts.get(w.id) ?? 0,
+      notes: noteCounts.get(w.id) ?? 0,
       photos: photoCounts.get(w.id) ?? 0,
       audioMs: audioTotals.get(w.id) ?? 0,
       fileFormat: fileFormats.get(w.id) ?? null,
@@ -331,7 +364,7 @@ export async function getTemplates(): Promise<TemplateRecord[]> {
       .order("created_at", { ascending: true }),
     supabase
       .from("node_types")
-      .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale")
       .is("deleted_at", null)
       .is("walkthrough_id", null)
       .order("created_at", { ascending: true }),
@@ -402,6 +435,7 @@ export async function getWalkthroughDetails(
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
     { data: transcripts, error: transcriptsErr },
+    { data: transcriptInsights, error: transcriptInsightsErr },
     { data: actionItems, error: actionItemsErr },
   ] = await Promise.all([
     supabase
@@ -429,7 +463,7 @@ export async function getWalkthroughDetails(
       .order("updated_at", { ascending: false }),
     supabase
       .from("node_types")
-      .select("id,template_id,walkthrough_id,name,color,fill_color,icon_storage_path")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale")
       .is("deleted_at", null)
       .order("created_at", { ascending: true }),
     supabase
@@ -462,6 +496,12 @@ export async function getWalkthroughDetails(
     supabase
       .from("transcripts")
       .select("id,recording_id,kind,storage_path,created_at")
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("transcript_insights")
+      .select("id,recording_id,transcript_id,provider,model,summary,talking_points,next_steps,created_at")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),
@@ -529,6 +569,12 @@ export async function getWalkthroughDetails(
     console.error("[getWalkthroughDetails:transcripts]", {
       walkthroughId,
       ...pgrErrorFields(transcriptsErr),
+    });
+  }
+  if (transcriptInsightsErr) {
+    console.error("[getWalkthroughDetails:transcriptInsights]", {
+      walkthroughId,
+      ...pgrErrorFields(transcriptInsightsErr),
     });
   }
   if (actionItemsErr) {
@@ -671,6 +717,7 @@ export async function getWalkthroughDetails(
         notesErr: pgrErrorFields(notesErr),
         audioErr: pgrErrorFields(audioErr),
         transcriptsErr: pgrErrorFields(transcriptsErr),
+        transcriptInsightsErr: pgrErrorFields(transcriptInsightsErr),
         actionItemsErr: pgrErrorFields(actionItemsErr),
       },
     });
@@ -752,6 +799,37 @@ export async function getWalkthroughDetails(
     }),
   );
   const actionItemList = (actionItems as ActionItemRecord[] | null) ?? [];
+  type RawTranscriptInsight = {
+    id: string;
+    recording_id: string | null;
+    transcript_id: string | null;
+    provider: string;
+    model: string | null;
+    summary: string;
+    talking_points: unknown;
+    next_steps: unknown;
+    created_at: string;
+  };
+  const transcriptInsightList: TranscriptInsightRecord[] = (
+    (transcriptInsights as RawTranscriptInsight[] | null) ?? []
+  ).map((insight) => ({
+    id: insight.id,
+    recording_id: insight.recording_id,
+    transcript_id: insight.transcript_id,
+    provider:
+      insight.provider === "offline" || insight.provider === "cloud"
+        ? insight.provider
+        : "fallback",
+    model: insight.model,
+    summary: insight.summary,
+    talking_points: Array.isArray(insight.talking_points)
+      ? insight.talking_points.filter((item): item is string => typeof item === "string")
+      : [],
+    next_steps: Array.isArray(insight.next_steps)
+      ? insight.next_steps.filter((item): item is string => typeof item === "string")
+      : [],
+    created_at: insight.created_at,
+  }));
   const hasCleanedTranscript = transcriptList.some(
     (t) =>
       t.kind === "cleaned" &&
@@ -816,6 +894,7 @@ export async function getWalkthroughDetails(
     notes: allNotes,
     audioRecordings: recordingsList,
     transcripts: transcriptList,
+    transcriptInsights: transcriptInsightList,
     actionItems: actionItemList,
     // Phase 3 derived views
     nodeMedia,

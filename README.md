@@ -55,6 +55,12 @@ npx supabase db reset
 npx supabase db lint --local
 ```
 
+## Final Deployment
+
+Before going public, run through `docs/final-deployment-checklist.md`. It tracks
+the items that are easy to forget: Supabase production setup, Stripe live price
+IDs, webhooks, AI keys, plan limits, Vercel env vars, and final test passes.
+
 ## Mobile Notes
 
 Background audio must be validated with a standalone or development build on

@@ -32,17 +32,18 @@ export function MediaCarousel({
   onRetryUpload,
   onDismissUpload,
 }: MediaCarouselProps) {
+  const visibleItems = items.filter((item) => !pendingUploads.some((u) => u.mediaId === item.id));
   // Default to the LATEST item — most users want to see the freshest photo
   // or video, not the oldest. Older items remain reachable via prev arrow.
-  const [index, setIndex] = useState(() => Math.max(0, items.length - 1));
+  const [index, setIndex] = useState(() => Math.max(0, visibleItems.length - 1));
   const [, startDelete] = useTransition();
 
-  const totalCount = items.length + pendingUploads.length;
+  const totalCount = visibleItems.length + pendingUploads.length;
   const safeIndex = totalCount > 0 ? Math.min(index, totalCount - 1) : 0;
-  const isPendingSlide = safeIndex >= items.length;
-  const item = !isPendingSlide ? items[safeIndex] : undefined;
+  const isPendingSlide = safeIndex >= visibleItems.length;
+  const item = !isPendingSlide ? visibleItems[safeIndex] : undefined;
   const pendingEntry = isPendingSlide
-    ? pendingUploads[safeIndex - items.length]
+    ? pendingUploads[safeIndex - visibleItems.length]
     : undefined;
 
   const thumbClass =
@@ -57,19 +58,19 @@ export function MediaCarousel({
   // items isn't yanked.
   const pendingCount = pendingUploads.length;
   useEffect(() => {
-    if (pendingCount > 0) setIndex(items.length + pendingCount - 1);
+    if (pendingCount > 0) setIndex(visibleItems.length + pendingCount - 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingCount]);
 
   useEffect(() => {
     for (const preloadIndex of [safeIndex - 1, safeIndex, safeIndex + 1]) {
-      const media = items[preloadIndex];
+      const media = visibleItems[preloadIndex];
       if (!media?.signedUrl || media.kind !== "photo") continue;
       const img = new Image();
       img.decoding = "async";
       img.src = media.signedUrl;
     }
-  }, [items, safeIndex]);
+  }, [visibleItems, safeIndex]);
 
   if (totalCount === 0) return null;
 
@@ -78,7 +79,7 @@ export function MediaCarousel({
     // Optimistic — drop from the UI immediately so the click feels instant.
     const targetId = item.id;
     onDeleted?.(targetId);
-    if (safeIndex >= items.length - 1 && safeIndex > 0) {
+    if (safeIndex >= visibleItems.length - 1 && safeIndex > 0) {
       setIndex(safeIndex - 1);
     }
     startDelete(async () => {
@@ -261,6 +262,25 @@ function PendingMediaSlide({
   onDismiss?: (localId: string) => void;
 }) {
   const isUploading = entry.status === "uploading";
+  const isUploaded = entry.status === "uploaded";
+  const [localUrl, setLocalUrl] = useState<string | null>(null);
+  const isPendingImage = entry.kind === "photo";
+  const isPendingVideo = entry.kind === "video";
+
+  useEffect(() => {
+    if (!entry.file) {
+      setLocalUrl(null);
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(entry.file);
+      setLocalUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } catch {
+      setLocalUrl(null);
+    }
+  }, [entry.file]);
+
   return (
     <div
       className="group relative"
@@ -270,7 +290,26 @@ function PendingMediaSlide({
       <div
         className={`${thumbClass} flex flex-col items-center justify-center gap-1 px-1 text-center`}
       >
-        {isUploading ? (
+        {(isUploading || isUploaded) && localUrl && isPendingImage ? (
+          <img
+            src={localUrl}
+            alt=""
+            className={thumbClass}
+            loading="eager"
+            decoding="async"
+            onError={() => setLocalUrl(null)}
+          />
+        ) : (isUploading || isUploaded) && localUrl && isPendingVideo ? (
+          <video
+            src={localUrl}
+            className={thumbClass}
+            muted
+            playsInline
+            controls
+            preload="metadata"
+            onError={() => setLocalUrl(null)}
+          />
+        ) : isUploading ? (
           <>
             <span
               aria-hidden="true"
@@ -280,6 +319,10 @@ function PendingMediaSlide({
               {entry.fileName}
             </span>
           </>
+        ) : isUploaded ? (
+          <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--text-secondary)]">
+            {entry.fileName}
+          </span>
         ) : (
           <>
             <span
@@ -295,7 +338,7 @@ function PendingMediaSlide({
         )}
       </div>
 
-      {!isUploading && (
+      {entry.status === "error" && (
         <div className="mt-1 flex items-center justify-center gap-1">
           {onRetry && (
             <button

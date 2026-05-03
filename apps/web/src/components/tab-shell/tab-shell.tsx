@@ -11,9 +11,17 @@ import { RestorePrompt } from "./restore-prompt";
 import { TabStrip } from "./tab-strip";
 import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
+import { recordWalkthroughStatDelta } from "@/components/upload/home-stats";
 
 type Props = {
-  user: { id: string; email: string | null; displayName: string | null };
+  user: {
+    id: string;
+    email: string | null;
+    displayName: string | null;
+    accountPlan: AccountPlan;
+    billingPlanId: BillingPlanId;
+  };
   children: React.ReactNode;
 };
 
@@ -28,6 +36,22 @@ declare global {
       name: string;
     }>;
     "walkthrough.close": CustomEvent<{ walkthroughId: string }>;
+    // Optimistic broadcast from the Templates panel — the canvas + dock
+    // patch the matching nodeType inline without waiting for a server
+    // round-trip.
+    "walkthrough.nodeType.updated": CustomEvent<{
+      id: string;
+      color?: string | null;
+      fill_color?: string | null;
+      text_color?: string | null;
+      glyph?: string | null;
+      icon_mode?: "inset" | "fullbleed" | null;
+      icon_offset_x?: number | null;
+      icon_offset_y?: number | null;
+      icon_scale?: number | null;
+      icon_storage_path?: string | null;
+      iconSignedUrl?: string | null;
+    }>;
   }
 }
 
@@ -176,12 +200,69 @@ export function TabShell({ user, children }: Props) {
     }
     function onPayload(e: CustomEvent<WalkthroughDetails>) {
       setViewerRegistry((prev) => {
-        // Skip re-registering an already-mounted viewer. Replacing the entry
-        // would change `initialData` by reference and remount the tree, which
-        // is exactly what this lift was designed to prevent.
-        if (prev.has(e.detail.id)) return prev;
+        const existing = prev.get(e.detail.id);
+        if (!existing) {
+          // First registration — full payload becomes initialData.
+          const next = new Map(prev);
+          next.set(e.detail.id, e.detail);
+          return next;
+        }
+        // Already mounted — merge ONLY the slices that template/icon edits
+        // touch (templates, nodeTypes). Keeping the floor + node + media
+        // refs stable avoids re-rasterizing the PDF and re-mounting heavy
+        // children. The viewer's <Pin> + <NodeDock> read templates +
+        // nodeTypes at render time, so a new array ref is enough for the
+        // updated icon / glyph / colors to appear without a full remount.
         const next = new Map(prev);
-        next.set(e.detail.id, e.detail);
+        next.set(e.detail.id, {
+          ...existing,
+          templates: e.detail.templates,
+          nodeTypes: e.detail.nodeTypes,
+        });
+        return next;
+      });
+    }
+    function onNodeTypeUpdated(
+      e: CustomEvent<{
+        id: string;
+        color?: string | null;
+        fill_color?: string | null;
+        text_color?: string | null;
+        glyph?: string | null;
+        icon_mode?: "inset" | "fullbleed" | null;
+        icon_offset_x?: number | null;
+        icon_offset_y?: number | null;
+        icon_scale?: number | null;
+        icon_storage_path?: string | null;
+        iconSignedUrl?: string | null;
+      }>,
+    ) {
+      const patch = e.detail;
+      console.log("[tab-shell] nodeType:patch", { id: patch.id });
+      setViewerRegistry((prev) => {
+        const next = new Map(prev);
+        for (const [id, details] of prev.entries()) {
+          // Apply the patch to every walkthrough that already references this
+          // node-type — the canvas + dock pick up the new appearance on the
+          // very next render with no server round-trip.
+          const idx = details.nodeTypes.findIndex((nt) => nt.id === patch.id);
+          if (idx === -1) continue;
+          const updatedTypes = [...details.nodeTypes];
+          updatedTypes[idx] = { ...updatedTypes[idx], ...patch };
+          // Also update inside templates[].nodeTypes so the dock's per-template
+          // tile row re-renders identically.
+          const updatedTemplates = details.templates.map((t) => ({
+            ...t,
+            nodeTypes: t.nodeTypes.map((nt) =>
+              nt.id === patch.id ? { ...nt, ...patch } : nt,
+            ),
+          }));
+          next.set(id, {
+            ...details,
+            nodeTypes: updatedTypes,
+            templates: updatedTemplates,
+          });
+        }
         return next;
       });
     }
@@ -189,13 +270,74 @@ export function TabShell({ user, children }: Props) {
     window.addEventListener("walkthrough.renamed", onRenamed);
     window.addEventListener("walkthrough.close", onClose);
     window.addEventListener("walkthrough.payload", onPayload);
+    window.addEventListener("walkthrough.nodeType.updated", onNodeTypeUpdated);
     return () => {
       window.removeEventListener("walkthrough.open", onOpen);
       window.removeEventListener("walkthrough.renamed", onRenamed);
       window.removeEventListener("walkthrough.close", onClose);
       window.removeEventListener("walkthrough.payload", onPayload);
+      window.removeEventListener(
+        "walkthrough.nodeType.updated",
+        onNodeTypeUpdated,
+      );
     };
   }, [tab, router]);
+
+  useEffect(() => {
+    function shouldRecordHomeDelta() {
+      return window.location.pathname !== "/";
+    }
+    function onNodePlaced(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (detail?.walkthroughId && shouldRecordHomeDelta()) {
+        recordWalkthroughStatDelta(detail.walkthroughId, { nodesDelta: 1 });
+      }
+    }
+    function onNodeCreateFailed(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (detail?.walkthroughId && shouldRecordHomeDelta()) {
+        recordWalkthroughStatDelta(detail.walkthroughId, { nodesDelta: -1 });
+      }
+    }
+    function onNodeDeleted(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (detail?.walkthroughId && shouldRecordHomeDelta()) {
+        recordWalkthroughStatDelta(detail.walkthroughId, { nodesDelta: -1 });
+      }
+    }
+    function onMediaStarted(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; kind?: string }>).detail;
+      if (detail?.walkthroughId && detail.kind === "photo" && shouldRecordHomeDelta()) {
+        recordWalkthroughStatDelta(detail.walkthroughId, { photosDelta: 1 });
+      }
+    }
+    function onMediaFailed(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; kind?: string; counted?: boolean }>).detail;
+      if (detail?.walkthroughId && detail.kind === "photo" && detail.counted && shouldRecordHomeDelta()) {
+        recordWalkthroughStatDelta(detail.walkthroughId, { photosDelta: -1 });
+      }
+    }
+    function onRecordingCompleted(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string; durationMs?: number | null }>).detail;
+      if (detail?.walkthroughId && detail.durationMs && shouldRecordHomeDelta()) {
+        recordWalkthroughStatDelta(detail.walkthroughId, { audioMsDelta: detail.durationMs });
+      }
+    }
+    window.addEventListener("walkthrough.node.placed", onNodePlaced);
+    window.addEventListener("walkthrough.node.createFailed", onNodeCreateFailed);
+    window.addEventListener("walkthrough.node.deleted", onNodeDeleted);
+    window.addEventListener("walkthrough.media.started", onMediaStarted);
+    window.addEventListener("walkthrough.media.failed", onMediaFailed);
+    window.addEventListener("walkthrough.recording.completed", onRecordingCompleted);
+    return () => {
+      window.removeEventListener("walkthrough.node.placed", onNodePlaced);
+      window.removeEventListener("walkthrough.node.createFailed", onNodeCreateFailed);
+      window.removeEventListener("walkthrough.node.deleted", onNodeDeleted);
+      window.removeEventListener("walkthrough.media.started", onMediaStarted);
+      window.removeEventListener("walkthrough.media.failed", onMediaFailed);
+      window.removeEventListener("walkthrough.recording.completed", onRecordingCompleted);
+    };
+  }, []);
 
   function activateHome() {
     router.push("/");
@@ -265,7 +407,10 @@ export function TabShell({ user, children }: Props) {
             style={{ display: id === activeWalkthroughId ? "flex" : "none" }}
             aria-hidden={id === activeWalkthroughId ? undefined : true}
           >
-            <WalkthroughViewer initialData={details} />
+            <WalkthroughViewer
+              initialData={details}
+              accountPlan={user.accountPlan}
+            />
           </div>
         ))}
       </div>

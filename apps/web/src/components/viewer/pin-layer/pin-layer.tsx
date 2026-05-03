@@ -8,7 +8,7 @@ import { SmartDeleteDialog } from "./smart-delete-dialog";
 import { PinSidebar } from "./pin-sidebar";
 import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
-import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
+import { advanceDeleteQueue, hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
 import { usePinReducer } from "./pin-state";
 import { deleteAnnotationAction, deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
@@ -21,8 +21,10 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
   TranscriptRecord,
+  TranscriptInsightRecord,
   ActionItemRecord,
 } from "@/lib/walkthroughs";
+import type { AccountPlan } from "@/lib/account-plan";
 import type { PinLayerAction } from "./pin-state";
 
 export type PinLayerProps = {
@@ -33,6 +35,7 @@ export type PinLayerProps = {
   selectedNodeTypeId?: string | null;
   pageCount: Record<string, number>;    // floorId → number of pages (PDF) or 1 (image)
   activeTool: ToolId;                    // lifted from WalkthroughViewer
+  accountPlan?: AccountPlan;
   /** Per-node media count for hover tooltip (nodeId → count). */
   nodeMediaCount?: Record<string, number>;
   /** Per-node photo+video assets — used by smart-delete to decide silent vs confirm. */
@@ -71,6 +74,7 @@ export type PinLayerProps = {
   /** Phase 5 Plan 02 — all audio_ranges for the playback target recording. */
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   transcripts?: ReadonlyArray<TranscriptRecord>;
+  transcriptInsights?: ReadonlyArray<TranscriptInsightRecord>;
   actionItems?: ReadonlyArray<ActionItemRecord>;
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
    * so the viewer can drop the recording from its merged list. */
@@ -85,6 +89,7 @@ export function PinLayer({
   selectedNodeTypeId = null,
   pageCount,
   activeTool,
+  accountPlan = "free",
   nodeMediaCount = {},
   nodeMedia = {},
   nodeAudio = {},
@@ -99,6 +104,7 @@ export function PinLayer({
   latestCompletedRecording = null,
   audioRanges = [],
   transcripts = [],
+  transcriptInsights = [],
   actionItems = [],
   onDeleteRecording,
 }: PinLayerProps) {
@@ -133,18 +139,6 @@ export function PinLayer({
   useEffect(() => {
     dispatch({ type: "TOOL_CHANGED", tool: activeTool });
   }, [activeTool, dispatch]);
-
-  // D-04: dispatch FRESH_NODE_CONSUMED after passing freshFocus=true to a fresh popup
-  // so the focus only fires once. We do this via a useEffect that runs when freshNodeId
-  // transitions to a non-null value.
-  useEffect(() => {
-    if (state.freshNodeId === null) return;
-    // Give the popup one render cycle to mount with freshFocus=true before clearing.
-    const t = setTimeout(() => {
-      dispatch({ type: "FRESH_NODE_CONSUMED" });
-    }, 0);
-    return () => clearTimeout(t);
-  }, [state.freshNodeId, dispatch]);
 
   const getNodeContentDetails = useCallback(
     (pinId: string) => {
@@ -204,13 +198,15 @@ export function PinLayer({
         void deleteNodeAction({ nodeId: pinId }).then((result) => {
           if (result.ok) {
             window.dispatchEvent(
-              new CustomEvent("walkthrough.node.deleted", { detail: { nodeId: pinId } })
+              new CustomEvent("walkthrough.node.deleted", {
+                detail: { walkthroughId, nodeId: pinId },
+              })
             );
           }
         });
       }
     },
-    [nodes, getNodeContentDetails, dispatch]
+    [nodes, getNodeContentDetails, dispatch, walkthroughId]
   );
 
   useEffect(() => {
@@ -228,13 +224,15 @@ export function PinLayer({
         void deleteNodeAction({ nodeId: pinId }).then((result) => {
           if (result.ok) {
             window.dispatchEvent(
-              new CustomEvent("walkthrough.node.deleted", { detail: { nodeId: pinId } }),
+              new CustomEvent("walkthrough.node.deleted", {
+                detail: { walkthroughId, nodeId: pinId },
+              }),
             );
           }
         });
       }
     },
-    [dispatch],
+    [dispatch, walkthroughId],
   );
 
   const deleteAnnotationsNow = useCallback(
@@ -251,6 +249,24 @@ export function PinLayer({
       }
     },
     [dispatch],
+  );
+
+  const advanceContentDeleteDialog = useCallback(
+    (nodeId: string | null) => {
+      if (!nodeId) {
+        setConfirmDeleteQueue([]);
+        dispatch({ type: "DELETE_DIALOG_CLOSED" });
+        return;
+      }
+      const next = advanceDeleteQueue(confirmDeleteQueue, nodeId);
+      setConfirmDeleteQueue(next.remaining);
+      if (next.nextPinId) {
+        dispatch({ type: "DELETE_DIALOG_OPENED", pinId: next.nextPinId });
+      } else {
+        dispatch({ type: "DELETE_DIALOG_CLOSED" });
+      }
+    },
+    [confirmDeleteQueue, dispatch],
   );
 
   // D-14: keyboard Delete/Backspace on selected pin → smart-delete.
@@ -277,6 +293,11 @@ export function PinLayer({
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && state.openPopupIds.size > 0) {
+        e.preventDefault();
+        dispatch({ type: "POPUPS_ALL_CLOSED" });
+        return;
+      }
       if (e.key !== "Delete" && e.key !== "Backspace") return;
       const selectedPinIds = Array.from(state.selectedPinIds);
       const selectedAnnotationIds = Array.from(state.selectedAnnotationIds);
@@ -304,6 +325,7 @@ export function PinLayer({
   }, [
     state.selectedPinIds,
     state.selectedAnnotationIds,
+    state.openPopupIds,
     state.activeTool,
     handleSmartDelete,
     handleDeleteSelection,
@@ -434,6 +456,7 @@ export function PinLayer({
             floorId={floorId}
             pageIndex={pageIndex}
             nodes={effectiveNodes.filter((n) => n.floor_id === floorId && n.pageIndex === pageIndex)}
+            allNodes={effectiveNodes}
             state={state}
             dispatch={dispatch}
             selectedNodeTypeId={selectedNodeTypeId}
@@ -513,21 +536,19 @@ export function PinLayer({
         nodeTitle={deleteDialogNode?.title ?? null}
         attachedContent={deleteDialogContent}
         onClose={() => {
-          setConfirmDeleteQueue([]);
-          dispatch({ type: "DELETE_DIALOG_CLOSED" });
+          advanceContentDeleteDialog(state.deleteDialogPinId);
         }}
         onDeleted={(nodeId) => {
           dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
           // 03.5-09j: tombstone the node client-side so the pin disappears
           // immediately without waiting for a route revalidate.
           dispatch({ type: "NODE_DELETED", nodeId });
-          const remaining = confirmDeleteQueue.filter((id) => id !== nodeId);
-          setConfirmDeleteQueue(remaining);
-          if (remaining.length > 0) {
-            dispatch({ type: "DELETE_DIALOG_OPENED", pinId: remaining[0] });
-          } else {
-            dispatch({ type: "DELETE_DIALOG_CLOSED" });
-          }
+          window.dispatchEvent(
+            new CustomEvent("walkthrough.node.deleted", {
+              detail: { walkthroughId, nodeId },
+            }),
+          );
+          advanceContentDeleteDialog(nodeId);
         }}
       />
 
@@ -538,6 +559,9 @@ export function PinLayer({
         node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
         nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
+        pendingMediaUploads={
+          state.sidebarPinId ? (state.pendingMediaUploads.get(state.sidebarPinId) ?? []) : []
+        }
         nodeAudio={state.sidebarPinId ? (effectiveNodeAudio[state.sidebarPinId] ?? []) : []}
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
@@ -557,10 +581,12 @@ export function PinLayer({
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
         toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
+        accountPlan={accountPlan}
         audioRecordings={[...audioRecordings]}
         latestCompletedRecording={latestCompletedRecording}
         hasActiveRecording={hasActiveRecording}
         transcripts={[...transcripts]}
+        transcriptInsights={[...transcriptInsights]}
         actionItems={[...actionItems]}
         onDeleteRecording={onDeleteRecording}
       />

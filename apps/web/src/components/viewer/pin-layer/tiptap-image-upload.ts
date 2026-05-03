@@ -38,6 +38,7 @@ export type ImageUploadHandler = (
 ) => Promise<void>;
 
 export type CreateImageUploadHandlerArgs = {
+  walkthroughId?: string;
   nodeId: string;
 };
 
@@ -52,7 +53,7 @@ export type CreateImageUploadHandlerArgs = {
 export function createImageUploadHandler(
   args: CreateImageUploadHandlerArgs,
 ): ImageUploadHandler {
-  const { nodeId } = args;
+  const { nodeId, walkthroughId } = args;
   return async function handleImageFiles(
     editor: Editor,
     files: File[],
@@ -62,6 +63,14 @@ export function createImageUploadHandler(
     for (const file of files) {
       if (!file.type.startsWith("image/")) continue;
       const blobUrl = URL.createObjectURL(file);
+      const localId = `editor-${nodeId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      if (walkthroughId) {
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.media.started", {
+            detail: { walkthroughId, nodeId, localId, kind: "photo" },
+          }),
+        );
+      }
 
       // 1. Optimistic insert — blob: URL src gives the user instant feedback.
       //    We pass widthPct: null so the image renders at natural size until
@@ -82,12 +91,26 @@ export function createImageUploadHandler(
       try {
         const result = await uploadPinMediaForEditor({ nodeId, file });
         if (!result.ok) {
+          if (walkthroughId) {
+            window.dispatchEvent(
+              new CustomEvent("walkthrough.media.failed", {
+                detail: { walkthroughId, nodeId, localId, kind: "photo", counted: true },
+              }),
+            );
+          }
           // Leave the blob: src in place — the user still sees the image.
           // A future edit/save cycle won't persist a working URL, but that's
           // the same failure mode as a network error in Phase 03's media
           // carousel. Swap-failed is a known caveat; further hardening
           // (auto-retry, toast) is deferred.
           continue;
+        }
+        if (walkthroughId) {
+          window.dispatchEvent(
+            new CustomEvent("walkthrough.media.confirmed", {
+              detail: { walkthroughId, nodeId, mediaId: result.mediaAssetId, kind: "photo", counted: true },
+            }),
+          );
         }
 
         // 3. Walk the doc, find the image node with src === blobUrl, swap.
@@ -103,6 +126,13 @@ export function createImageUploadHandler(
           return true;
         });
       } catch {
+        if (walkthroughId) {
+          window.dispatchEvent(
+            new CustomEvent("walkthrough.media.failed", {
+              detail: { walkthroughId, nodeId, localId, kind: "photo", counted: true },
+            }),
+          );
+        }
         // Swallow upload errors — see swap-failed comment above.
       } finally {
         URL.revokeObjectURL(blobUrl);
