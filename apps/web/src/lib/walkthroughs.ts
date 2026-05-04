@@ -62,6 +62,13 @@ export type WalkthroughSummary = {
   status: string;
   updated_at: string;
   owner_id: string;
+  thumbnail?: {
+    format: string;
+    signedUrl: string | null;
+    originalFilename: string | null;
+    width: number | null;
+    height: number | null;
+  };
   // Aggregate stats for the home Index card. Optional so existing call sites
   // (e.g. WalkthroughDetails extension) continue to compile.
   stats?: {
@@ -293,7 +300,7 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
     return [];
   }
 
-  const rows = (walkthroughs as Omit<WalkthroughSummary, "stats">[] | null) ?? [];
+  const rows = (walkthroughs as Omit<WalkthroughSummary, "stats" | "thumbnail">[] | null) ?? [];
   if (rows.length === 0) return [];
   const ids = rows.map((w) => w.id);
 
@@ -305,10 +312,11 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
     supabase
       .from("floors")
       .select(
-        "id,walkthrough_id,floor_assets!floor_assets_floor_id_fkey(format)",
+        "id,walkthrough_id,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height)",
       )
       .in("walkthrough_id", ids)
-      .is("deleted_at", null),
+      .is("deleted_at", null)
+      .order("level_index", { ascending: true }),
     supabase
       .from("nodes")
       .select("id,walkthrough_id")
@@ -351,16 +359,27 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
 
   const floorCounts = new Map<string, number>();
   const fileFormats = new Map<string, string>();
+  const thumbnailAssets = new Map<string, FloorAssetRecord>();
   type FloorAggregateRow = {
     id: string;
     walkthrough_id: string;
-    floor_assets: Array<{ format: string | null }> | null;
+    active_asset_id: string | null;
+    floor_assets: FloorAssetRecord[] | null;
   };
   for (const f of (floorsRes.data ?? []) as FloorAggregateRow[]) {
     floorCounts.set(f.walkthrough_id, (floorCounts.get(f.walkthrough_id) ?? 0) + 1);
     const fmt = f.floor_assets?.[0]?.format ?? null;
     if (fmt && !fileFormats.has(f.walkthrough_id)) {
       fileFormats.set(f.walkthrough_id, fmt);
+    }
+    if (!thumbnailAssets.has(f.walkthrough_id)) {
+      const asset =
+        f.floor_assets?.find((candidate) => candidate.id === f.active_asset_id) ??
+        f.floor_assets?.[0] ??
+        null;
+      if (asset) {
+        thumbnailAssets.set(f.walkthrough_id, asset);
+      }
     }
   }
 
@@ -387,17 +406,31 @@ export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
     );
   }
 
-  return rows.map((w) => ({
-    ...w,
-    stats: {
-      floors: floorCounts.get(w.id) ?? 0,
-      nodes: nodeCounts.get(w.id) ?? 0,
-      notes: noteCounts.get(w.id) ?? 0,
-      photos: photoCounts.get(w.id) ?? 0,
-      audioMs: audioTotals.get(w.id) ?? 0,
-      fileFormat: fileFormats.get(w.id) ?? null,
-    },
-  }));
+  return Promise.all(
+    rows.map(async (w) => {
+      const thumbnailAsset = thumbnailAssets.get(w.id) ?? null;
+      return {
+        ...w,
+        thumbnail: thumbnailAsset
+          ? {
+              format: thumbnailAsset.format,
+              signedUrl: await signedAssetUrl(thumbnailAsset),
+              originalFilename: thumbnailAsset.original_filename,
+              width: thumbnailAsset.width,
+              height: thumbnailAsset.height,
+            }
+          : undefined,
+        stats: {
+          floors: floorCounts.get(w.id) ?? 0,
+          nodes: nodeCounts.get(w.id) ?? 0,
+          notes: noteCounts.get(w.id) ?? 0,
+          photos: photoCounts.get(w.id) ?? 0,
+          audioMs: audioTotals.get(w.id) ?? 0,
+          fileFormat: fileFormats.get(w.id) ?? null,
+        },
+      };
+    }),
+  );
 }
 
 export async function getTemplates(): Promise<TemplateRecord[]> {

@@ -143,19 +143,19 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       className={SHARE_MODAL_CLASS}
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">Share walkthrough</h2>
+        <h2 className="text-[15px] font-medium">Share walkthrough</h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close share dialog"
-          className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-1)]"
+          className="rounded-[2px] px-1 text-[18px] leading-none text-[var(--ink-muted,#8c8c8a)] hover:bg-[var(--paper-deep,#131315)] hover:text-[var(--ink,#e8e7e2)]"
         >
           ×
         </button>
       </div>
 
       {/* Tab strip */}
-      <div className="mt-4 flex gap-1 border-b border-[var(--border-1)]">
+      <div className="mt-4 flex gap-1 border-b border-[var(--rule,#2c2c2f)]">
         {(
           [
             ["public-link", "Public link"],
@@ -167,10 +167,10 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
             type="button"
             onClick={() => setSection(id)}
             data-active={section === id}
-            className={`-mb-px rounded-t-md border border-b-0 px-3 py-1.5 text-[12px] font-medium ${
+            className={`-mb-px rounded-t-[2px] border border-b-0 px-3 py-1.5 text-[12px] font-medium ${
               section === id
-                ? "border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-primary)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] text-[var(--ink,#e8e7e2)]"
+                : "border-transparent text-[var(--ink-muted,#8c8c8a)] hover:text-[var(--ink,#e8e7e2)]"
             }`}
           >
             {label}
@@ -181,7 +181,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       {section === "public-link" ? (
         <section className="mt-4 space-y-4">
           <div>
-            <h3 className="text-[12px] uppercase tracking-[0.5px] text-[var(--text-muted)]">
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet,#5c5c5a)]">
               Create new link
             </h3>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -189,7 +189,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
                 aria-label="Expiry"
                 value={expiryChoice}
                 onChange={(e) => setExpiryChoice(e.target.value as ExpiryChoice)}
-                className="rounded-md border border-[var(--border-2)] bg-[var(--bg-canvas)] px-2 py-1.5 text-[13px] text-[var(--text-primary)]"
+                className="rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] px-2 py-1.5 text-[13px] text-[var(--ink,#e8e7e2)] outline-none"
               >
                 <option value="7d">Expires in 7 days</option>
                 <option value="30d">Expires in 30 days</option>
@@ -201,36 +201,36 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
                   type="date"
                   value={customExpiry}
                   onChange={(e) => setCustomExpiry(e.target.value)}
-                  className="rounded-md border border-[var(--border-2)] bg-[var(--bg-canvas)] px-2 py-1.5 text-[13px] text-[var(--text-primary)]"
+                  className="rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] px-2 py-1.5 text-[13px] text-[var(--ink,#e8e7e2)] outline-none"
                 />
               ) : null}
               <button
                 type="button"
                 onClick={handleCreate}
                 disabled={busy}
-                className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-[13px] font-semibold text-white disabled:opacity-50"
+                className="rounded-[2px] border border-[var(--accent,#e07a5e)] bg-[var(--accent,#e07a5e)] px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
               >
                 Create link
               </button>
             </div>
             {copyFeedback ? (
-              <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+              <p className="mt-2 text-[12px] text-[var(--ink-muted,#8c8c8a)]">
                 {copyFeedback}
               </p>
             ) : null}
             {error ? (
-              <p className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+              <p className="mt-2 text-[12px] text-[var(--accent,#e07a5e)]">
                 {error}
               </p>
             ) : null}
           </div>
 
           <div>
-            <h3 className="text-[12px] uppercase tracking-[0.5px] text-[var(--text-muted)]">
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet,#5c5c5a)]">
               Active links ({active.length})
             </h3>
             {active.length === 0 ? (
-              <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+              <p className="mt-2 text-[12px] text-[var(--ink-muted,#8c8c8a)]">
                 No active links yet.
               </p>
             ) : (
@@ -239,19 +239,19 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
                   <li
                     key={link.id}
                     data-testid="share-link-row"
-                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-2 text-[12px]"
+                    className="rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] p-2 text-[12px]"
                   >
                     <div className="flex items-center gap-2">
                       <input
                         readOnly
                         value={link.url}
                         onFocus={(e) => e.currentTarget.select()}
-                        className="flex-1 rounded border border-[var(--border-2)] bg-[var(--bg-canvas)] px-2 py-1 text-[12px] text-[var(--text-primary)]"
+                        className="flex-1 rounded-[2px] border border-[var(--rule-strong,#3f3f43)] bg-[var(--paper,#1c1c1e)] px-2 py-1 text-[12px] text-[var(--ink,#e8e7e2)] outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleCopy(link.url)}
-                        className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] hover:bg-[var(--bg-elev-1)]"
+                        className="rounded-[2px] border border-[var(--rule-strong,#3f3f43)] bg-[var(--paper,#1c1c1e)] px-2 py-1 text-[12px] text-[var(--ink,#e8e7e2)] hover:border-[var(--accent,#e07a5e)]"
                       >
                         Copy
                       </button>
@@ -259,12 +259,12 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
                         type="button"
                         onClick={() => handleRevoke(link.id)}
                         disabled={busy}
-                        className="rounded border border-[var(--destructive,#dc2626)] px-2 py-1 text-[12px] text-[var(--destructive,#dc2626)] hover:bg-[var(--destructive,#dc2626)]/10 disabled:opacity-50"
+                        className="rounded-[2px] border border-[var(--accent,#e07a5e)] px-2 py-1 text-[12px] text-[var(--accent,#e07a5e)] hover:bg-[var(--accent-tint,rgba(224,122,94,0.15))] disabled:opacity-50"
                       >
                         Revoke
                       </button>
                     </div>
-                    <div className="mt-1 flex items-center gap-3 text-[var(--text-muted)]">
+                    <div className="mt-1 flex items-center gap-3 text-[var(--ink-muted,#8c8c8a)]">
                       <span>{formatExpiryLabel(link.expiresAt)}</span>
                       <span>· {link.viewCount} view{link.viewCount === 1 ? "" : "s"}</span>
                       {link.lastViewedAt ? (
@@ -282,16 +282,16 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setShowRevoked((v) => !v)}
-                className="text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="text-[12px] text-[var(--ink-muted,#8c8c8a)] hover:text-[var(--ink,#e8e7e2)]"
               >
                 {showRevoked ? "Hide" : "Show"} revoked / expired ({revoked.length})
               </button>
               {showRevoked ? (
-                <ul className="mt-2 space-y-1 text-[12px] text-[var(--text-muted)]">
+                <ul className="mt-2 space-y-1 text-[12px] text-[var(--ink-muted,#8c8c8a)]">
                   {revoked.map((link) => (
                     <li
                       key={link.id}
-                      className="truncate rounded border border-[var(--border-2)] bg-[var(--bg-canvas)] px-2 py-1 line-through"
+                      className="truncate rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] px-2 py-1 line-through"
                       title={link.url}
                     >
                       {link.url}
@@ -304,7 +304,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         </section>
       ) : (
         <section className="mt-4">
-          <h3 className="text-[12px] uppercase tracking-[0.5px] text-[var(--text-muted)]">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet,#5c5c5a)]">
             Invite by email
           </h3>
           <form
@@ -317,11 +317,11 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
               type="email"
               required
               placeholder="name@example.com"
-              className="flex-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+              className="flex-1 rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] px-3 py-2 text-[13px] text-[var(--ink,#e8e7e2)] outline-none placeholder:text-[var(--ink-quiet,#5c5c5a)] focus:border-[var(--accent,#e07a5e)]"
             />
             <button
               type="submit"
-              className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white"
+              className="rounded-[2px] border border-[var(--accent,#e07a5e)] bg-[var(--accent,#e07a5e)] px-4 py-2 text-[13px] font-medium text-white"
             >
               Send invite
             </button>

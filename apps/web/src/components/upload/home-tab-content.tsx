@@ -17,7 +17,8 @@ import {
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { TemplatesPanel } from "./templates-panel";
-import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
+import { WalkthroughThumbnail } from "./walkthrough-thumbnail";
+import { ShareModal } from "@/components/viewer/share-modal";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import {
   applyWalkthroughStatDeltas,
@@ -51,6 +52,13 @@ type Walkthrough = {
   address: string | null;
   status: string;
   updated_at: string;
+  thumbnail?: {
+    format: string;
+    signedUrl: string | null;
+    originalFilename: string | null;
+    width: number | null;
+    height: number | null;
+  };
   stats?: {
     floors: number;
     nodes: number;
@@ -157,6 +165,7 @@ export function HomeTabContent({
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [shareTargetId, setShareTargetId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [, startDeleteTransition] = useTransition();
   const router = useRouter();
@@ -399,6 +408,11 @@ export function HomeTabContent({
     });
   }
 
+  function handleShareSelected() {
+    if (selectedIds.size !== 1) return;
+    setShareTargetId([...selectedIds][0] ?? null);
+  }
+
   return (
     <div
       data-testid="home-tab-content"
@@ -446,6 +460,7 @@ export function HomeTabContent({
           onEnterSelectMode={() => setSelectMode(true)}
           onExitSelectMode={exitSelectMode}
           onDeleteSelected={handleDeleteSelected}
+          onShareSelected={handleShareSelected}
           onJumpToTemplates={() => setHomeSection("templates")}
           onUpload={(f) => {
             startTransition(() => {
@@ -471,6 +486,14 @@ export function HomeTabContent({
           derivedName={deriveWalkthroughName({ fileName: selected.name })}
           percent={percent}
           phase={phase === "opening" ? "opening" : "uploading"}
+        />
+      ) : null}
+
+      {shareTargetId ? (
+        <ShareModal
+          walkthroughId={shareTargetId}
+          open
+          onClose={() => setShareTargetId(null)}
         />
       ) : null}
     </div>
@@ -587,6 +610,7 @@ function HomeIndex({
   onEnterSelectMode,
   onExitSelectMode,
   onDeleteSelected,
+  onShareSelected,
   onJumpToTemplates,
   onUpload,
   uploadDisabled,
@@ -603,6 +627,7 @@ function HomeIndex({
   onEnterSelectMode: () => void;
   onExitSelectMode: () => void;
   onDeleteSelected: () => void;
+  onShareSelected: () => void;
   onJumpToTemplates: () => void;
   onUpload: (f: File) => void;
   uploadDisabled: boolean;
@@ -677,19 +702,41 @@ function HomeIndex({
         {!isEmpty ? (
           <div className="flex shrink-0 items-center gap-2">
             {selectMode && selectedCount > 0 ? (
-              <button
-                type="button"
-                data-testid="delete-selected-button"
-                onClick={onDeleteSelected}
-                className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium"
-                style={{
-                  background: "var(--accent-tint)",
-                  color: "var(--accent)",
-                  border: "1px solid var(--accent)",
-                }}
-              >
-                Delete ({selectedCount})
-              </button>
+              <>
+                <button
+                  type="button"
+                  data-testid="share-selected-button"
+                  onClick={onShareSelected}
+                  disabled={selectedCount !== 1}
+                  title={
+                    selectedCount === 1
+                      ? "Share selected walkthrough"
+                      : "Select one walkthrough to share"
+                  }
+                  className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium transition-opacity disabled:opacity-45"
+                  style={{
+                    background: "var(--paper)",
+                    color: "var(--ink)",
+                    border: "1px solid var(--rule-strong)",
+                  }}
+                >
+                  Share
+                </button>
+                <button
+                  type="button"
+                  data-testid="delete-selected-button"
+                  onClick={onDeleteSelected}
+                  className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium"
+                  style={{
+                    background: "var(--accent-tint)",
+                    color: "var(--accent)",
+                    border: "1px solid var(--accent)",
+                    boxShadow: "0 0 18px rgba(224, 122, 94, 0.18)",
+                  }}
+                >
+                  Delete ({selectedCount})
+                </button>
+              </>
             ) : null}
             <button
               type="button"
@@ -900,12 +947,12 @@ function WalkthroughCard({
 }) {
   const isSynced = w.status === "synced";
   const statusLabel = isSynced ? "Synced" : "Draft";
-  const kind = kindForId(w.id);
   const fileType = fmtFileType(w.stats?.fileFormat);
   const floors = statOrDash(w.stats?.floors);
   const nodes = statOrDash(w.stats?.nodes);
   const photos = statOrDash(w.stats?.photos);
   const audio = fmtDuration(w.stats?.audioMs ?? 0);
+  const isSelected = selectMode && selected;
 
   if (layout === "grid") {
     return (
@@ -917,22 +964,22 @@ function WalkthroughCard({
         className="group relative flex flex-col overflow-hidden rounded-[2px] border text-left transition-colors"
         style={{
           background: "var(--paper)",
-          borderColor: selected ? "var(--ink)" : "var(--rule)",
+          borderColor: isSelected ? "var(--accent)" : "var(--rule)",
         }}
       >
-        {selectMode ? <SelectCheckbox checked={selected} /> : null}
+        {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
         <div
-          className="relative aspect-[4/3] overflow-hidden border-b"
+          className="relative overflow-hidden border-b"
           style={{
             background: "var(--paper-deep)",
             borderColor: "var(--rule)",
           }}
         >
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ color: "var(--rule-strong)" }}
-          >
-            <FloorPlanThumb kind={kind} className="h-[80%] w-[60%]" />
+          <div className="w-full">
+            <WalkthroughThumbnail
+              walkthroughId={w.id}
+              thumbnail={w.thumbnail}
+            />
           </div>
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
             <span
@@ -996,22 +1043,24 @@ function WalkthroughCard({
       onClick={onClick}
       data-walkthrough-card={w.id}
       aria-pressed={selectMode ? selected : undefined}
-      className="group relative grid grid-cols-[88px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors"
+      className="group relative grid grid-cols-[128px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors"
       style={{
         background: "var(--paper)",
-        borderColor: selected ? "var(--ink)" : "var(--rule)",
+        borderColor: isSelected ? "var(--accent)" : "var(--rule)",
       }}
     >
-      {selectMode ? <SelectCheckbox checked={selected} inline /> : null}
+      {selectMode ? <SelectCheckbox checked={isSelected} inline /> : null}
       <div
-        className="relative flex h-[110px] w-[88px] items-center justify-center overflow-hidden rounded-[2px] border"
+        className="relative flex w-[128px] items-center justify-center overflow-hidden rounded-[2px] border"
         style={{
           background: "var(--paper-deep)",
           borderColor: "var(--rule)",
-          color: "var(--rule-strong)",
         }}
       >
-        <FloorPlanThumb kind={kind} className="h-[88%] w-[78%]" />
+        <WalkthroughThumbnail
+          walkthroughId={w.id}
+          thumbnail={w.thumbnail}
+        />
       </div>
       <div className="min-w-0">
         <div className="flex items-baseline gap-3">
@@ -1093,9 +1142,12 @@ function SelectCheckbox({
       aria-hidden="true"
       className={`absolute left-3 top-3 z-10 inline-flex h-5 w-5 items-center justify-center rounded-[2px] border text-[11px]`}
       style={{
-        borderColor: checked ? "var(--ink)" : "var(--rule-strong)",
-        background: checked ? "var(--ink)" : "var(--paper)",
-        color: checked ? "var(--paper)" : "transparent",
+        borderColor: checked ? "var(--accent)" : "var(--rule-strong)",
+        background: checked ? "var(--accent)" : "var(--paper)",
+        color: checked ? "white" : "transparent",
+        boxShadow: checked
+          ? "0 0 0 2px rgba(224, 122, 94, 0.22), 0 0 18px rgba(224, 122, 94, 0.5)"
+          : "none",
         // inline left/top tweak for the list layout's thumb position
         ...(inline ? { left: 8, top: 8 } : {}),
       }}
@@ -1352,43 +1404,6 @@ function NewWalkthroughPanel({
           ) : null}
         </div>
 
-        <div
-          className="border-t px-5 py-4"
-          style={{
-            background: "var(--paper-deep)",
-            borderColor: "var(--rule)",
-          }}
-        >
-          <p
-            className="font-mono text-[10px] uppercase tracking-[0.12em]"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            What happens next
-          </p>
-          <ol
-            className="mt-2 space-y-1 text-[12.5px]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            <li className="flex gap-2">
-              <span className="font-mono" style={{ color: "var(--ink-quiet)" }}>
-                1.
-              </span>
-              <span>Walkthrough is named from your file.</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="font-mono" style={{ color: "var(--ink-quiet)" }}>
-                2.
-              </span>
-              <span>Open it like a PDF and start placing pins.</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="font-mono" style={{ color: "var(--ink-quiet)" }}>
-                3.
-              </span>
-              <span>Rename or add an address anytime.</span>
-            </li>
-          </ol>
-        </div>
       </div>
     </aside>
   );
