@@ -50,7 +50,7 @@ export default async function RootLayout({
         ) : (
           children
         )}
-        {process.env.NODE_ENV !== "production" ? <DevLogger /> : null}
+        {user?.accountPlan === "developer" ? <DevLogger /> : null}
       </body>
     </html>
   );

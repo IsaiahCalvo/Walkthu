@@ -68,6 +68,25 @@ function pushBounded<T>(buf: T[], entry: T, max: number) {
   if (buf.length > max) buf.shift();
 }
 
+function downloadLogs(payload: unknown): string {
+  const slug = new Date()
+    .toISOString()
+    .replace(/[:.]/g, "-")
+    .replace(/Z$/, "");
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `walkthrough-logs-${slug}.json`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  return anchor.download;
+}
+
 export default function DevLogger() {
   const consoleBuf = useRef<ConsoleEntry[]>([]);
   const networkBuf = useRef<NetworkEntry[]>([]);
@@ -305,6 +324,10 @@ export default function DevLogger() {
               "[DevLogger] save failed",
               { status: res.status, body },
             );
+            const file = downloadLogs(payload);
+            setToast(`Logs downloaded -> ${file}`);
+            if (toastTimer.current) clearTimeout(toastTimer.current);
+            toastTimer.current = setTimeout(() => setToast(null), 2500);
             return;
           }
           const json = (await res.json().catch(() => null)) as
@@ -325,6 +348,25 @@ export default function DevLogger() {
           }
         } catch (err) {
           origConsole.error.call(console, "[DevLogger] save failed (throw)", err);
+          try {
+            const payload = {
+              console: consoleBuf.current,
+              network: networkBuf.current,
+              userAgent: navigator.userAgent,
+              href: location.href,
+              capturedAt: new Date().toISOString(),
+            };
+            const file = downloadLogs(payload);
+            setToast(`Logs downloaded -> ${file}`);
+            if (toastTimer.current) clearTimeout(toastTimer.current);
+            toastTimer.current = setTimeout(() => setToast(null), 2500);
+          } catch (downloadErr) {
+            origConsole.error.call(
+              console,
+              "[DevLogger] download failed",
+              downloadErr,
+            );
+          }
         }
       })();
     };
