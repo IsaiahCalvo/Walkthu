@@ -1188,6 +1188,11 @@ export async function updateTemplateNodeTypeAction(input: {
       return { ok: false, reason: "Invalid icon mode." };
     }
     patch.icon_mode = input.iconMode;
+    if (input.iconMode === "fullbleed") {
+      patch.color = null;
+      patch.fill_color = null;
+      patch.text_color = null;
+    }
   }
   if (input.iconOffsetX !== undefined) {
     if (!Number.isFinite(input.iconOffsetX)) return { ok: false, reason: "Invalid icon offset." };

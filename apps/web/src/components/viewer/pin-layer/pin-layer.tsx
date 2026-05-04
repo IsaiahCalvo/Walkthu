@@ -12,7 +12,12 @@ import { advanceDeleteQueue, hasAnyContent, isNotesEmpty } from "./smart-delete-
 import { usePinReducer } from "./pin-state";
 import { deleteAnnotationAction, deleteNodeAction } from "@/app/actions";
 import type { ToolId } from "../viewer-toolbar";
+import {
+  isSelectAllHotkey,
+  shouldIgnoreViewerHotkeyTarget,
+} from "../viewer-hotkeys";
 import type {
+  AnnotationRecord,
   NodeRecord,
   FloorRecord,
   MediaRecord,
@@ -80,6 +85,7 @@ export type PinLayerProps = {
   transcriptCues?: ReadonlyArray<TranscriptCueRecord>;
   transcriptInsights?: ReadonlyArray<TranscriptInsightRecord>;
   actionItems?: ReadonlyArray<ActionItemRecord>;
+  annotationsByPage?: Record<string, AnnotationRecord[]>;
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
    * so the viewer can drop the recording from its merged list. */
   onDeleteRecording?: (recordingId: string) => void;
@@ -112,10 +118,16 @@ export function PinLayer({
   transcriptCues = [],
   transcriptInsights = [],
   actionItems = [],
+  annotationsByPage = {},
   onDeleteRecording,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
   const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
+  const availableAnnotationIdsRef = useRef<string[]>(
+    Object.values(annotationsByPage).flatMap((annotations) =>
+      annotations.map((annotation) => annotation.id),
+    ),
+  );
 
   // Expose dispatch to parent (walkthrough-viewer) via a ref so the notes toolbar
   // button can dispatch DRAWER_TOGGLED without coupling viewer to the reducer (NOTE-01).
@@ -125,6 +137,30 @@ export function PinLayer({
   }, [dispatch, dispatchRef]);
 
   // Map from pinId → the pin's DOM element (set by Pin via onPinMount callback).
+  useEffect(() => {
+    availableAnnotationIdsRef.current = Object.values(annotationsByPage).flatMap(
+      (annotations) => annotations.map((annotation) => annotation.id),
+    );
+  }, [annotationsByPage]);
+
+  useEffect(() => {
+    function onAvailableAnnotationsChanged(e: Event) {
+      const detail = (e as CustomEvent<{ annotationIds?: string[] }>).detail;
+      availableAnnotationIdsRef.current = detail?.annotationIds ?? [];
+    }
+
+    window.addEventListener(
+      "walkthrough.annotations.available.changed",
+      onAvailableAnnotationsChanged,
+    );
+    return () => {
+      window.removeEventListener(
+        "walkthrough.annotations.available.changed",
+        onAvailableAnnotationsChanged,
+      );
+    };
+  }, []);
+
   // Used to anchor <Popup> and <PinHoverTooltip> via Floating UI.
   const pinElementRefsMap = useRef<Map<string, HTMLElement>>(new Map());
   // Force a re-render when the map changes so popups pick up new refs.
@@ -384,6 +420,22 @@ export function PinLayer({
     for (const n of effectiveNodes) map.set(n.id, n);
     return map;
   }, [effectiveNodes]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
+      if (!isSelectAllHotkey(e)) return;
+      e.preventDefault();
+      dispatch({
+        type: "MARQUEE_SELECTION_REPLACED",
+        pinIds: effectiveNodes.map((node) => node.id),
+        annotationIds: availableAnnotationIdsRef.current,
+      });
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [dispatch, effectiveNodes]);
 
   const nodeTypeById = useMemo(() => {
     const map = new Map<string, NodeTypeRecord>();

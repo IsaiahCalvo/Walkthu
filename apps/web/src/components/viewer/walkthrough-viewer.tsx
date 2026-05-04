@@ -1335,6 +1335,7 @@ export function WalkthroughViewer({
                   transcriptCues={initialData.transcriptCues}
                   transcriptInsights={initialData.transcriptInsights}
                   actionItems={initialData.actionItems}
+                  annotationsByPage={initialData.annotationsByPage}
                   onDeleteRecording={(recordingId) => {
                     setDeletedRecordingIds((prev) => {
                       if (prev.has(recordingId)) return prev;

@@ -1,7 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { usePinDrag } from "./pin-drag";
-import { PIN_CIRCLE_CLASS, PIN_DRAG_CLASS } from "./pin-layer-styles";
+import {
+  PIN_CIRCLE_CLASS,
+  PIN_DRAG_CLASS,
+  PIN_SELECTED_ORBIT_CLASS,
+  composePinBoxShadow,
+} from "./pin-layer-styles";
 // Pin sizing strategy: proportional with the outer zoom layer on zoom-out
 // (counterScale = 1, pin shrinks naturally with the floor plan); sub-linear
 // on zoom-in (counterScale = 1/sqrt(zoom), pin grows by sqrt(zoom) instead
@@ -235,23 +240,6 @@ export function Pin({
   // Bypass Tailwind shadow-utility conflict (base shadow vs halo shadow share the
   // same property; cascade order — not className order — picks the winner). Build
   // the box-shadow inline so the chosen halo always wins.
-  const baseShadow = "0 2px 8px rgba(0,0,0,0.3)";
-  const haloRing = isPopupOpen
-    ? "0 0 0 4px rgba(59,130,246,0.45)"
-    : isSelected
-      ? "0 0 0 4px rgba(59,130,246,0.35)"
-      : null;
-  const dragRing = isDragging ? "0 4px 16px rgba(59,130,246,0.4)" : null;
-  // Phase 5 Plan 02 — distinct accent ring for playback highlight. Warmer hue
-  // (amber) so it never reads as the user-selected/open-popup blue halo. The
-  // ring composes ON TOP of any selection/popup halo so a user clicking a
-  // highlighted pin still sees the blue ring after selection lands.
-  const playbackRing = isPlaybackHighlighted
-    ? "0 0 0 5px rgba(245,158,11,0.65)"
-    : null;
-  const boxShadow = [baseShadow, haloRing, dragRing, playbackRing]
-    .filter(Boolean)
-    .join(", ");
   const dragClass = isDragging ? PIN_DRAG_CLASS : "";
 
   // Sub-linear counter-scale: identity on zoom-out (zoom <= 1) so the pin
@@ -284,6 +272,14 @@ export function Pin({
   // genuinely missing (e.g. a row predating the templates editor).
   const ringTransparent = nodeType?.color === null;
   const fillTransparent = nodeType?.fill_color === null;
+  const bodyBoxShadow = isFullbleed || ringTransparent
+    ? "none"
+    : "0 2px 8px rgba(0,0,0,0.3)";
+  const ringBoxShadow = composePinBoxShadow({
+    isDragging,
+    isPlaybackHighlighted,
+  });
+  const showSelectedOrbit = isSelected || isPopupOpen;
   const circleStyle = {
     ...pinScreenStyle({ xPct, yPct }),
     borderColor: isFullbleed
@@ -296,8 +292,9 @@ export function Pin({
       : fillTransparent
         ? "transparent"
         : (nodeType?.fill_color ?? "#ffffff"),
-    boxShadow: isFullbleed || ringTransparent ? "none" : boxShadow,
+    boxShadow: bodyBoxShadow,
     transform: composedTransform,
+    overflow: "visible" as const,
     ...(isFullbleed || ringTransparent
       ? {
           borderWidth: 0,
@@ -306,7 +303,6 @@ export function Pin({
     ...(isFullbleed
       ? {
           borderRadius: 0,
-          overflow: "visible" as const,
         }
       : {}),
   };
@@ -326,19 +322,41 @@ export function Pin({
       className={`${PIN_CIRCLE_CLASS} ${dragClass}`.trim()}
       style={circleStyle}
     >
+      {showSelectedOrbit ? (
+        <span
+          aria-hidden="true"
+          className={PIN_SELECTED_ORBIT_CLASS}
+          style={{ inset: "-6px" }}
+        />
+      ) : null}
+      {ringBoxShadow !== "none" ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{ boxShadow: ringBoxShadow }}
+        />
+      ) : null}
       {nodeType?.iconSignedUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data.
-        <img
-          src={nodeType.iconSignedUrl}
-          alt=""
-          className={
-            isFullbleed
-              ? "h-full w-full object-contain"
-              : "h-full w-full rounded-full object-cover"
-          }
-          style={{ transform: iconTransform, transformOrigin: "center center" }}
-          draggable={false}
-        />
+        isFullbleed ? (
+          <img
+            src={nodeType.iconSignedUrl}
+            alt=""
+            className="h-full w-full object-contain"
+            style={{ transform: iconTransform, transformOrigin: "center center" }}
+            draggable={false}
+          />
+        ) : (
+          <span className="absolute inset-0 overflow-hidden rounded-full">
+            <img
+              src={nodeType.iconSignedUrl}
+              alt=""
+              className="h-full w-full rounded-full object-cover"
+              style={{ transform: iconTransform, transformOrigin: "center center" }}
+              draggable={false}
+            />
+          </span>
+        )
       ) : nodeType ? (
         <span
           aria-hidden="true"

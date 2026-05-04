@@ -199,6 +199,18 @@ export function StrokeLayer({
     return merged;
   }, [annotationsByPage, optimisticAdded, optimisticDeleted]);
 
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.annotations.available.changed", {
+        detail: {
+          annotationIds: Object.values(effectiveByPage).flatMap((annotations) =>
+            annotations.map((annotation) => annotation.id),
+          ),
+        },
+      }),
+    );
+  }, [effectiveByPage]);
+
   const handleStrokeFinalized = useCallback(
     async (stroke: LiveStroke) => {
       const style = stroke.kind === "pen" ? PEN_DEFAULT : HIGHLIGHTER_DEFAULT;

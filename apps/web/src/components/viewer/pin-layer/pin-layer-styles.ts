@@ -30,6 +30,24 @@ export const PIN_DRAG_CLASS =
 
 export const PIN_HOVER_CLASS = "hover:scale-[1.15]";
 
+export const PIN_SELECTED_ORBIT_CLASS =
+  "pointer-events-none absolute rounded-full border-2 border-dashed border-[#3B82F6]";
+
+export function composePinBoxShadow({
+  isDragging,
+  isPlaybackHighlighted,
+}: {
+  isDragging: boolean;
+  isPlaybackHighlighted: boolean;
+}): string {
+  const dragRing = isDragging ? "0 4px 16px rgba(59,130,246,0.4)" : null;
+  const playbackRing = isPlaybackHighlighted
+    ? "0 0 0 5px rgba(245,158,11,0.65)"
+    : null;
+
+  return [dragRing, playbackRing].filter(Boolean).join(", ") || "none";
+}
+
 // Base class — no pointer-events here. Cursor-mode class below contributes the
 // pointer-events utility (none vs auto) so we never end up with conflicting
 // pointer-events rules in the same className (which would be resolved by CSS

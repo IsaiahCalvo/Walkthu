@@ -17,6 +17,19 @@ export function isSpacePanHotkey(key: string, code: string): boolean {
   return key === " " || code === "Space";
 }
 
+export function isSelectAllHotkey(event: {
+  key: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+}): boolean {
+  return (
+    event.key.toLowerCase() === "a" &&
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey
+  );
+}
+
 export function shouldIgnoreViewerHotkeyTarget(
   target: EventTarget | null,
 ): boolean {

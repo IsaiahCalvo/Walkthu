@@ -6,6 +6,7 @@ import { FIT_OPTIONS, normalizePageNumberInput } from "./zoom-controls";
 import {
   VIEWER_TOOL_HOTKEYS,
   getViewerToolHotkey,
+  isSelectAllHotkey,
   isSpacePanHotkey,
 } from "./viewer-hotkeys";
 
@@ -50,6 +51,21 @@ describe("viewer toolbar icon contract", () => {
     expect(getViewerToolHotkey("V")).toBe("select");
     expect(getViewerToolHotkey("n")).toBe("place-node");
     expect(isSpacePanHotkey(" ", "Space")).toBe(true);
+  });
+
+  it("recognizes ctrl/cmd+a as select all without stealing plain a", () => {
+    expect(
+      isSelectAllHotkey({ key: "a", ctrlKey: true, metaKey: false, altKey: false }),
+    ).toBe(true);
+    expect(
+      isSelectAllHotkey({ key: "A", ctrlKey: false, metaKey: true, altKey: false }),
+    ).toBe(true);
+    expect(
+      isSelectAllHotkey({ key: "a", ctrlKey: false, metaKey: false, altKey: false }),
+    ).toBe(false);
+    expect(
+      isSelectAllHotkey({ key: "a", ctrlKey: true, metaKey: false, altKey: true }),
+    ).toBe(false);
   });
 
   it("centers the share modal over the blurred viewer", () => {

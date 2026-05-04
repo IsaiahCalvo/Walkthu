@@ -379,17 +379,35 @@ function ColorEditor({
   );
 }
 
+function ColorPreviewSwatch({ value }: { value: string }) {
+  const isTransparent = value.trim() === "";
+  return (
+    <span
+      className="h-4 w-4 rounded-full border"
+      style={{
+        background: isTransparent
+          ? "linear-gradient(45deg, transparent 46%, var(--accent) 46%, var(--accent) 54%, transparent 54%)"
+          : value,
+        borderColor: isTransparent ? "var(--rule-strong)" : "var(--paper)",
+        outline: "1px solid var(--rule-strong)",
+      }}
+    />
+  );
+}
+
 function CollapsibleSection({
   label,
   open,
   onToggle,
   preview,
+  disabled = false,
   children,
 }: {
   label: string;
   open: boolean;
   onToggle: () => void;
   preview?: React.ReactNode;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -398,6 +416,7 @@ function CollapsibleSection({
         type="button"
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-[var(--paper-deep)]"
+        aria-disabled={disabled}
       >
         <span
           className="font-mono text-[10px] uppercase tracking-[0.12em]"
@@ -413,6 +432,7 @@ function CollapsibleSection({
             className="h-3 w-3 transition-transform"
             style={{
               color: "var(--ink-muted)",
+              opacity: disabled ? 0.35 : 1,
               transform: open ? "rotate(180deg)" : "rotate(0deg)",
             }}
           >
@@ -709,6 +729,7 @@ export function TemplatesPanel({ templates }: Props) {
   const [iconOffsetY, setIconOffsetY] = useState(0);
   const [iconScale, setIconScale] = useState(1);
   const [framingOpen, setFramingOpen] = useState(false);
+  const [iconOnlyNotice, setIconOnlyNotice] = useState(false);
   // Collapsible color sections — closed by default to keep the panel short.
   const [openSection, setOpenSection] = useState<"ring" | "fill" | "text" | null>(null);
 
@@ -806,6 +827,44 @@ export function TemplatesPanel({ templates }: Props) {
       null,
     [selectedTemplate, selectedTypeId],
   );
+  const selectedTypeHasIcon = Boolean(selectedType?.iconSignedUrl);
+  const iconOnlyMode = selectedTypeHasIcon && iconMode === "fullbleed";
+
+  function showIconOnlyNotice() {
+    setIconOnlyNotice(true);
+  }
+
+  function setIconModeAndSync(nextMode: "inset" | "fullbleed") {
+    setIconMode(nextMode);
+    if (nextMode === "fullbleed") {
+      setRingColor("");
+      setFillColor("");
+      setTextColor("");
+      setOpenSection(null);
+    }
+  }
+
+  function toggleColorSection(section: "ring" | "fill" | "text") {
+    if (iconOnlyMode) {
+      showIconOnlyNotice();
+      return;
+    }
+    setOpenSection(openSection === section ? null : section);
+  }
+
+  useEffect(() => {
+    if (!iconOnlyNotice) return;
+    const timeout = window.setTimeout(() => setIconOnlyNotice(false), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [iconOnlyNotice]);
+
+  useEffect(() => {
+    if (!iconOnlyMode) return;
+    setRingColor("");
+    setFillColor("");
+    setTextColor("");
+    setOpenSection(null);
+  }, [iconOnlyMode]);
 
   useEffect(() => {
     if (selectedTemplateId || templates.length === 0) return;
@@ -1044,7 +1103,10 @@ export function TemplatesPanel({ templates }: Props) {
     if (selectedType.id.startsWith("temp-")) return;
     const id = selectedType.id;
     const trimmedGlyph = glyph.trim();
-    const trimmedTextColor = textColor.trim();
+    const effectiveRingColor = iconOnlyMode ? "" : ringColor;
+    const effectiveFillColor = iconOnlyMode ? "" : fillColor;
+    const effectiveTextColor = iconOnlyMode ? "" : textColor;
+    const trimmedTextColor = effectiveTextColor.trim();
     const patchedTextColor =
       trimmedTextColor.length === 0 ? null : trimmedTextColor;
     const patchedGlyph = trimmedGlyph.length === 0 ? null : trimmedGlyph;
@@ -1055,8 +1117,8 @@ export function TemplatesPanel({ templates }: Props) {
       ...prev,
       [id]: {
         ...(prev[id] ?? {}),
-        color: ringColor,
-        fill_color: fillColor,
+        color: effectiveRingColor,
+        fill_color: effectiveFillColor,
         text_color: patchedTextColor,
         glyph: patchedGlyph,
         icon_mode: iconMode,
@@ -1069,8 +1131,8 @@ export function TemplatesPanel({ templates }: Props) {
       new CustomEvent("walkthrough.nodeType.updated", {
         detail: {
           id,
-          color: ringColor,
-          fill_color: fillColor,
+          color: effectiveRingColor,
+          fill_color: effectiveFillColor,
           text_color: patchedTextColor,
           glyph: patchedGlyph,
           icon_mode: iconMode,
@@ -1088,8 +1150,8 @@ export function TemplatesPanel({ templates }: Props) {
       setError(null);
       const result = await updateTemplateNodeTypeAction({
         nodeTypeId: id,
-        color: ringColor,
-        fillColor,
+        color: effectiveRingColor,
+        fillColor: effectiveFillColor,
         textColor: patchedTextColor,
         glyph: patchedGlyph,
         iconMode,
@@ -1444,6 +1506,22 @@ export function TemplatesPanel({ templates }: Props) {
           {error}
         </div>
       ) : null}
+
+      <div
+        aria-live="polite"
+        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[2px] border px-4 py-2 text-[12px] shadow-lg transition-all duration-200 ${
+          iconOnlyNotice
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-3 opacity-0"
+        }`}
+        style={{
+          background: "var(--paper)",
+          borderColor: "var(--accent)",
+          color: "var(--ink)",
+        }}
+      >
+        Node set to icon only
+      </div>
 
       {creating ? (
         <div
@@ -1954,13 +2032,18 @@ export function TemplatesPanel({ templates }: Props) {
                           <button
                             type="button"
                             onClick={() => setFramingOpen(true)}
-                            className="rounded-[2px] border px-3 py-1.5 text-[12px]"
+                            className={`rounded-[2px] border px-3 py-1.5 text-[12px] ${
+                              iconOnlyMode ? "animate-pulse" : ""
+                            }`}
                             style={{
-                              borderColor: "var(--rule)",
+                              borderColor: iconOnlyMode ? "var(--accent)" : "var(--rule)",
+                              boxShadow: iconOnlyMode
+                                ? "0 0 0 2px var(--accent-tint)"
+                                : "none",
                               color: "var(--ink)",
                             }}
                           >
-                            Adjust icon · {iconMode === "fullbleed" ? "full-bleed" : "inset"}
+                            Adjust icon · {iconMode === "fullbleed" ? "no ring" : "inset"}
                           </button>
                           <p
                             className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em]"
@@ -1993,13 +2076,13 @@ export function TemplatesPanel({ templates }: Props) {
                         type="button"
                         onClick={() => {
                           if (!selectedType) return;
-                          setRingColor(selectedType.color ?? DEFAULT_RING);
-                          setFillColor(selectedType.fill_color ?? DEFAULT_FILL);
+                          setRingColor(selectedType.color ?? "");
+                          setFillColor(selectedType.fill_color ?? "");
                           setTextColor(selectedType.text_color ?? "");
                           setGlyph(
                             selectedType.glyph?.trim() || glyphFor(selectedType.name),
                           );
-                          setIconMode(
+                          setIconModeAndSync(
                             selectedType.icon_mode === "fullbleed" ? "fullbleed" : "inset",
                           );
                           setIconOffsetX(selectedType.icon_offset_x ?? 0);
@@ -2017,18 +2100,10 @@ export function TemplatesPanel({ templates }: Props) {
                     <CollapsibleSection
                       label="Ring"
                       open={openSection === "ring"}
-                      onToggle={() =>
-                        setOpenSection(openSection === "ring" ? null : "ring")
-                      }
+                      disabled={iconOnlyMode}
+                      onToggle={() => toggleColorSection("ring")}
                       preview={
-                        <span
-                          className="h-4 w-4 rounded-full border"
-                          style={{
-                            background: "transparent",
-                            borderColor: ringColor,
-                            borderWidth: 2,
-                          }}
-                        />
+                        <ColorPreviewSwatch value={ringColor} />
                       }
                     >
                       <ColorEditor
@@ -2047,17 +2122,10 @@ export function TemplatesPanel({ templates }: Props) {
                     <CollapsibleSection
                       label="Fill"
                       open={openSection === "fill"}
-                      onToggle={() =>
-                        setOpenSection(openSection === "fill" ? null : "fill")
-                      }
+                      disabled={iconOnlyMode}
+                      onToggle={() => toggleColorSection("fill")}
                       preview={
-                        <span
-                          className="h-4 w-4 rounded-full border"
-                          style={{
-                            background: fillColor,
-                            borderColor: "var(--rule-strong)",
-                          }}
-                        />
+                        <ColorPreviewSwatch value={fillColor} />
                       }
                     >
                       <ColorEditor
@@ -2075,22 +2143,17 @@ export function TemplatesPanel({ templates }: Props) {
                     />
                     <CollapsibleSection
                       label={
-                        selectedType?.iconSignedUrl
+                        iconOnlyMode
+                          ? "Text color · transparent"
+                          : selectedType?.iconSignedUrl
                           ? "Text color · N/A while icon active"
                           : "Text color"
                       }
                       open={openSection === "text"}
-                      onToggle={() =>
-                        setOpenSection(openSection === "text" ? null : "text")
-                      }
+                      disabled={iconOnlyMode}
+                      onToggle={() => toggleColorSection("text")}
                       preview={
-                        <span
-                          className="h-4 w-4 rounded-full border"
-                          style={{
-                            background: textColor.trim() || ringColor,
-                            borderColor: "var(--rule-strong)",
-                          }}
-                        />
+                        <ColorPreviewSwatch value={textColor.trim() || ringColor} />
                       }
                     >
                       <ColorEditor
@@ -2158,7 +2221,7 @@ export function TemplatesPanel({ templates }: Props) {
                     ringColor={ringColor}
                     fillColor={fillColor}
                     iconMode={iconMode}
-                    setIconMode={setIconMode}
+                    setIconMode={setIconModeAndSync}
                     offsetX={iconOffsetX}
                     offsetY={iconOffsetY}
                     setOffsetX={setIconOffsetX}

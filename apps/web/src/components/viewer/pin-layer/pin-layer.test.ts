@@ -9,6 +9,8 @@ import {
   PIN_LABEL_CLASS,
   PIN_HALO_SELECTED_CLASS,
   PIN_HALO_POPUP_CLASS,
+  PIN_SELECTED_ORBIT_CLASS,
+  composePinBoxShadow,
 } from "./pin-layer-styles";
 
 // ----- Test 2: parsePageKey -----
@@ -628,6 +630,21 @@ describe("pin-layer-styles", () => {
   it("PIN_HALO_POPUP_CLASS contains popup shadow value", () => {
     // Tailwind arbitrary values encode spaces as underscores; assert either form.
     expect(PIN_HALO_POPUP_CLASS).toMatch(/0.0.0.4px.rgba\(59,130,246,0\.45\)/);
+  });
+
+  it("uses a dashed circular orbit for selected icon-only nodes", () => {
+    expect(PIN_SELECTED_ORBIT_CLASS).toContain("rounded-full");
+    expect(PIN_SELECTED_ORBIT_CLASS).toContain("border-dashed");
+    expect(PIN_SELECTED_ORBIT_CLASS).toContain("border-[#3B82F6]");
+  });
+
+  it("does not use the old blue glow ring for selection", () => {
+    const shadow = composePinBoxShadow({
+      isDragging: false,
+      isPlaybackHighlighted: false,
+    });
+
+    expect(shadow).toBe("none");
   });
 });
 

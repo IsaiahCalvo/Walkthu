@@ -2,6 +2,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type FloorAssetRow = {
   id: string;
@@ -10,21 +12,22 @@ type FloorAssetRow = {
   original_filename: string | null;
 };
 
-function copyHeader(source: Headers, target: Headers, name: string) {
-  const value = source.get(name);
-  if (value) target.set(name, value);
+function pdfHeaders(row: FloorAssetRow, fileSize?: number) {
+  const headers = new Headers();
+  headers.set("Content-Type", "application/pdf");
+  headers.set("Accept-Ranges", "none");
+  headers.set("Cache-Control", "private, no-store");
+  headers.set(
+    "Content-Disposition",
+    `inline; filename="${(row.original_filename ?? "floor-plan.pdf").replace(/"/g, "")}"`,
+  );
+  if (typeof fileSize === "number") {
+    headers.set("Content-Length", String(fileSize));
+  }
+  return headers;
 }
 
-export async function GET(
-  request: Request,
-  ctx: { params: Promise<{ assetId: string }> },
-): Promise<Response> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
-  const { assetId } = await ctx.params;
+async function getPdfAsset(assetId: string) {
   const supabase = await createClient();
   const { data: asset, error } = await supabase
     .from("floor_assets")
@@ -35,64 +38,109 @@ export async function GET(
     .maybeSingle();
 
   if (error) {
-    console.error("[floor-asset-file] lookup failed", {
+    console.error("[floor-asset-file] lookup failed", JSON.stringify({
       assetId,
       message: error.message,
       code: error.code,
-    });
-    return new Response("Could not load PDF", { status: 500 });
+    }));
+    return { row: null, response: new Response("Could not load PDF", { status: 500 }) };
   }
 
   if (!asset) {
-    return new Response("PDF not found", { status: 404 });
+    return { row: null, response: new Response("PDF not found", { status: 404 }) };
   }
 
-  const row = asset as FloorAssetRow;
-  const { data: signed, error: signError } = await supabase.storage
-    .from("walkthrough-assets")
-    .createSignedUrl(row.storage_path, 60 * 10);
+  return { row: asset as FloorAssetRow, response: null };
+}
 
-  if (signError || !signed?.signedUrl) {
-    console.error("[floor-asset-file] signing failed", {
+export async function GET(
+  request: Request,
+  ctx: { params: Promise<{ assetId: string }> },
+): Promise<Response> {
+  const user = await getCurrentUser();
+  if (!user) {
+    console.error("[floor-asset-file] unauthorized request", JSON.stringify({
+      method: request.method,
+      url: request.url,
+    }));
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const { assetId } = await ctx.params;
+  const { row, response } = await getPdfAsset(assetId);
+  if (response || !row) return response!;
+
+  const supabase = await createClient();
+  const { data: file, error: downloadError } = await supabase.storage
+    .from("walkthrough-assets")
+    .download(row.storage_path);
+
+  if (downloadError || !file) {
+    console.error("[floor-asset-file] storage download failed", JSON.stringify({
       assetId,
-      message: signError?.message ?? "no signed URL returned",
-    });
+      storagePath: row.storage_path,
+      message: downloadError?.message ?? "no file returned",
+    }));
     return new Response("Could not load PDF", { status: 500 });
   }
 
-  const upstreamHeaders = new Headers();
-  copyHeader(request.headers, upstreamHeaders, "range");
-  copyHeader(request.headers, upstreamHeaders, "if-range");
+  const headers = pdfHeaders(row, file.size);
 
-  const upstream = await fetch(signed.signedUrl, {
-    headers: upstreamHeaders,
-    cache: "no-store",
-  });
-
-  if (!upstream.ok && upstream.status !== 206) {
-    console.error("[floor-asset-file] storage fetch failed", {
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[floor-asset-file] serving PDF", JSON.stringify({
       assetId,
-      status: upstream.status,
-      statusText: upstream.statusText,
+      storagePath: row.storage_path,
+      method: request.method,
+      range: request.headers.get("range"),
+      fileType: file.type,
+      fileSize: file.size,
+      contentType: headers.get("Content-Type"),
+      disposition: headers.get("Content-Disposition"),
+    }));
+  }
+
+  return new Response(file, {
+    status: 200,
+    headers,
+  });
+}
+
+export async function HEAD(
+  request: Request,
+  ctx: { params: Promise<{ assetId: string }> },
+): Promise<Response> {
+  const user = await getCurrentUser();
+  if (!user) {
+    console.error("[floor-asset-file] unauthorized request", JSON.stringify({
+      method: request.method,
+      url: request.url,
+    }));
+    return new Response(null, { status: 401 });
+  }
+
+  const { assetId } = await ctx.params;
+  const { row, response } = await getPdfAsset(assetId);
+  if (response || !row) {
+    return new Response(null, {
+      status: response?.status ?? 404,
+      headers: response?.headers,
     });
   }
 
-  const headers = new Headers();
-  headers.set("Content-Type", upstream.headers.get("content-type") ?? "application/pdf");
-  headers.set("Accept-Ranges", upstream.headers.get("accept-ranges") ?? "bytes");
-  headers.set("Cache-Control", "private, no-store");
-  headers.set(
-    "Content-Disposition",
-    `inline; filename="${(row.original_filename ?? "floor-plan.pdf").replace(/"/g, "")}"`,
-  );
-  copyHeader(upstream.headers, headers, "content-length");
-  copyHeader(upstream.headers, headers, "content-range");
-  copyHeader(upstream.headers, headers, "etag");
-  copyHeader(upstream.headers, headers, "last-modified");
+  const headers = pdfHeaders(row);
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[floor-asset-file] serving PDF HEAD", JSON.stringify({
+      assetId,
+      storagePath: row.storage_path,
+      method: request.method,
+      range: request.headers.get("range"),
+      contentType: headers.get("Content-Type"),
+      disposition: headers.get("Content-Disposition"),
+    }));
+  }
 
-  return new Response(upstream.body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
+  return new Response(null, {
+    status: 200,
     headers,
   });
 }

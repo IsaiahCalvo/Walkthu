@@ -58,7 +58,11 @@ const mockSingle = vi.fn(async () => ({
   error: null,
 }));
 const mockSelectAfterUpdate = vi.fn(() => ({ single: mockSingle }));
-const mockEqAfterEqUpdate = vi.fn(() => ({ select: mockSelectAfterUpdate }));
+const mockIsAfterUpdate = vi.fn(async () => ({ error: null }));
+const mockEqAfterEqUpdate = vi.fn(() => ({
+  select: mockSelectAfterUpdate,
+  is: mockIsAfterUpdate,
+}));
 const mockEqAfterUpdate = vi.fn(() => ({ eq: mockEqAfterEqUpdate }));
 const mockUpdate = vi.fn(() => ({ eq: mockEqAfterUpdate }));
 
@@ -198,6 +202,7 @@ import {
   createTemplateNodeTypeAction,
   deleteWalkthroughsAction,
   renameWalkthroughAction,
+  updateTemplateNodeTypeAction,
 } from "./actions";
 import { storagePathForFloorUpload } from "@/lib/floor-assets";
 
@@ -477,6 +482,26 @@ describe("templates MVP actions", () => {
         name: "Door",
         color: "#111111",
         fill_color: "#eeeeee",
+      }),
+    );
+  });
+
+  it("forces icon-only node types to transparent colors", async () => {
+    const out = await updateTemplateNodeTypeAction({
+      nodeTypeId: "type-camera",
+      color: "#111111",
+      fillColor: "#eeeeee",
+      textColor: "#ffffff",
+      iconMode: "fullbleed",
+    });
+
+    expect(out.ok).toBe(true);
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        color: null,
+        fill_color: null,
+        text_color: null,
+        icon_mode: "fullbleed",
       }),
     );
   });
