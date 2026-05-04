@@ -36,6 +36,7 @@ Why second: auth, plans, storage, and server permissions depend on Supabase bein
 - [ ] Recreate or copy test Stripe products/prices into live mode.
 - [ ] Create live Pro 50, Pro 75, Pro 100, and Pro 150 monthly prices.
 - [ ] Create live Enterprise monthly per-seat price.
+- [ ] Create live Enterprise dynamic AI usage meter and $0.01/unit metered price.
 - [ ] Confirm Enterprise checkout enforces minimum 3 seats.
 - [ ] Add all live Stripe price IDs to Vercel.
 - [ ] Create the production Stripe webhook endpoint.
@@ -55,9 +56,9 @@ Why third: paid access depends on Stripe and Supabase agreeing on the same plan.
 - [ ] Confirm cloud meeting intelligence uses the selected server model.
 - [ ] Test noisy walkthrough audio end-to-end.
 - [ ] Confirm output includes raw transcript, cleaned transcript, summary, talking points, action items, and next steps.
-- [ ] Confirm Free cloud transcription limit: 5 total, 30 minutes max each.
+- [ ] Confirm Free cloud transcription limit: 60 minutes/month, 30 minutes max each.
 - [ ] Confirm Pro tier cloud limits match the selected tier.
-- [ ] Confirm Enterprise cloud limits match the Enterprise rule.
+- [ ] Confirm Enterprise cloud transcription is contract/unlimited in the app and dynamic AI usage is metered separately.
 
 Why fourth: AI is valuable, but it depends on production auth, billing tier, and plan limits first.
 
@@ -121,12 +122,12 @@ Why last: this proves the whole product works as one workflow.
 
 ## Current Pricing Model
 
-- Free: 2 active walkthroughs, 1 template, 2 GB storage, 5 cloud transcriptions total, 30 minutes max per transcription.
+- Free: 2 active walkthroughs, 1 template, 2 GB storage, 60 cloud transcription minutes/month, 30 minutes max per transcription.
 - Pro 50: $9.99/month, 50 cloud transcription hours/month, 2 hours max per transcription.
 - Pro 75: $14.99/month, 75 cloud transcription hours/month, 2.5 hours max per transcription.
 - Pro 100: $19.99/month, 100 cloud transcription hours/month, 3 hours max per transcription.
 - Pro 150: $24.99/month, 150 cloud transcription hours/month, 3 hours max per transcription.
-- Enterprise: $20/user/month, minimum 3 seats, team features, 3 hours max per transcription.
+- Enterprise: $20/user/month, minimum 3 seats, team features, contract/unlimited cloud transcription, dynamic AI usage metered separately.
 - Developer: internal test account, paid gates unlocked, no Stripe subscription required.
 
 ## Supabase
@@ -152,9 +153,11 @@ Why last: this proves the whole product works as one workflow.
   - `STRIPE_PRO_100_PRICE_ID`
   - `STRIPE_PRO_150_PRICE_ID`
   - `STRIPE_ENTERPRISE_PRICE_ID`
+  - `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID`
   - `STRIPE_WEBHOOK_SECRET`
 - Confirm Pro prices are monthly recurring flat-rate prices.
 - Confirm Enterprise is a monthly recurring per-seat price.
+- Confirm Enterprise dynamic AI usage is a monthly recurring metered price backed by the `walkthrough_enterprise_ai_usage_cents` Stripe meter.
 - Confirm checkout enforces Enterprise adjustable quantity minimum 3.
 - Create a production webhook endpoint:
   - `https://<production-domain>/api/stripe/webhook`
@@ -182,7 +185,7 @@ Why last: this proves the whole product works as one workflow.
   - `WHISPER_CPP_MODEL`
   - `WALKTHROUGH_LOCAL_LLM_URL`
   - `WALKTHROUGH_LOCAL_LLM_MODEL`
-- Confirm Free usage gate: 5 total cloud transcriptions, 30 minutes max each.
+- Confirm Free usage gate: 60 cloud transcription minutes/month, 30 minutes max each.
 - Confirm Pro usage gates match the selected Pro tier.
 - Confirm offline pack install/uninstall UI does not pretend to install unless the native/local installer is actually wired.
 - Test with noisy audio and confirm output includes:
@@ -222,7 +225,7 @@ Why last: this proves the whole product works as one workflow.
   - Active walkthrough count
   - Template count
   - Storage limit
-  - Cloud transcription count
+  - Cloud transcription monthly minutes
   - Max transcription length
 - Pro and Enterprise transcription limits must be enforced server-side.
 - Do not rely on frontend-only restrictions for paid features.

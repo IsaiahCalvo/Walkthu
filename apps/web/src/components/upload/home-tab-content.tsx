@@ -1493,7 +1493,7 @@ function CaptureAudioSection({ user }: { user: SettingsUser }) {
 
   function setMode(next: UserPreferences["transcriptionMode"]) {
     if (next === "cloud" && !cloudAllowed) {
-      setSaveError("Cloud transcription is included with Pro, Enterprise, and Developer accounts.");
+      setSaveError("Cloud transcription is not available on this account.");
       return;
     }
     setTranscriptionMode(next);
@@ -1590,7 +1590,7 @@ function CaptureAudioSection({ user }: { user: SettingsUser }) {
 
       <SettingsBlock
         title="Transcription"
-        sub={`${labelForAccountPlan(user.accountPlan)} account. Free accounts get 5 cloud transcriptions; Pro and Enterprise unlock higher cloud limits and offline packs.`}
+        sub={`${labelForAccountPlan(user.accountPlan)} account. Free includes 60 cloud minutes/month; Pro and Enterprise unlock higher limits and offline packs.`}
       >
         <FieldRow label="Mode" hint="After recording">
           <TranscriptionModePicker
@@ -1599,8 +1599,8 @@ function CaptureAudioSection({ user }: { user: SettingsUser }) {
             cloudAllowed={cloudAllowed}
           />
           <FieldDesc>
-            Auto tries the offline pack first. Cloud fallback only runs for Pro,
-            Enterprise, and Developer accounts.
+            Auto tries the offline pack first, then uses cloud transcription
+            within your monthly allowance.
           </FieldDesc>
         </FieldRow>
         <FieldRow label="Offline pack" hint="Whisper + Gemma">
@@ -1799,7 +1799,7 @@ function ManageAccountSection({ user }: { user: SettingsUser }) {
             </span>
             <FieldDesc>
               {user.accountPlan === "free"
-                ? "Free includes 5 cloud transcriptions total."
+                ? "Free includes 60 cloud transcription minutes per month."
                 : "Cloud transcription is available for this account."}
             </FieldDesc>
           </div>
@@ -1842,7 +1842,7 @@ function ManageAccountSection({ user }: { user: SettingsUser }) {
           planView === "pro"
             ? "Pick the monthly cloud transcription amount that fits your work."
             : planView === "enterprise"
-              ? "Enterprise is billed per seat with a three-seat minimum."
+              ? "Enterprise is billed per seat, with dynamic AI usage metered separately."
               : "A visual breakdown of what each account level unlocks."
         }
       >
@@ -1884,7 +1884,7 @@ function ManageAccountSection({ user }: { user: SettingsUser }) {
                   : "Unlimited team";
             const transcription =
               plan === "free"
-                ? "5 cloud transcriptions"
+                ? "60 cloud minutes/month"
                 : plan === "pro"
                   ? "Cloud + offline"
                   : "Team cloud + offline";
@@ -2154,8 +2154,8 @@ function ManageAccountSection({ user }: { user: SettingsUser }) {
                   style={{ color: "var(--ink-muted)" }}
                 >
                   Starts at 3 seats. Stripe handles the seat quantity at checkout;
-                  team invites and seat assignment come from the Enterprise team
-                  workspace flow.
+                  Claude/OpenAI overages are metered separately for Enterprise
+                  only.
                 </p>
               </div>
               <button
@@ -2666,7 +2666,7 @@ function TranscriptionModePicker({
   }> = [
     { id: "auto", label: "Auto" },
     { id: "offline", label: "Offline" },
-    { id: "cloud", label: cloudAllowed ? "Cloud" : "Cloud (Pro)", disabled: !cloudAllowed },
+    { id: "cloud", label: cloudAllowed ? "Cloud" : "Cloud", disabled: !cloudAllowed },
   ];
 
   return (
@@ -2688,7 +2688,7 @@ function TranscriptionModePicker({
             }}
             disabled={o.disabled}
             className="px-3.5 py-2 text-[13px]"
-            title={o.disabled ? "Cloud transcription requires Pro." : undefined}
+            title={o.disabled ? "Cloud transcription is not available." : undefined}
             style={{
               borderRight:
                 i < options.length - 1 ? "1px solid var(--rule)" : "0",

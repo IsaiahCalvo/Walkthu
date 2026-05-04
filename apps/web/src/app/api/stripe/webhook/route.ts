@@ -113,10 +113,10 @@ async function handleSubscriptionChanged(subscription: Stripe.Subscription) {
   const active = ["active", "trialing"].includes(subscription.status);
   const planPatch = active
     ? planPatchFromMetadata(subscription.metadata ?? undefined)
-    : {
+      : {
         account_plan: "free" as AccountPlan,
         billing_plan_id: "free" as BillingPlanId,
-        cloud_transcription_minutes: 0,
+        cloud_transcription_minutes: 60,
         max_transcription_minutes: 30,
       };
   await updateUserBillingMetadata(userId, {

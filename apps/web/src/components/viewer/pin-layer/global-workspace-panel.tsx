@@ -590,7 +590,7 @@ export function GlobalWorkspacePanel({
   function runTranscription() {
     if (!recordingId || !canRunTranscription) return;
     if (transcriptionMode === "cloud" && !cloudAllowed) {
-      setTranscriptionError("Cloud transcription is available on Pro, Enterprise, and Developer accounts.");
+      setTranscriptionError("Cloud transcription is not available on this account.");
       return;
     }
     setTranscriptionError(null);
@@ -944,7 +944,7 @@ export function GlobalWorkspacePanel({
                 {!cloudAllowed ? (
                   <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
                     {labelForAccountPlan(accountPlan)} accounts use offline transcription from a device pack.
-                    Cloud transcription is unlocked for Pro, Enterprise, and Developer accounts.
+                    Cloud transcription is not available for this account.
                   </p>
                 ) : null}
                 {deleteRecordingError ? (

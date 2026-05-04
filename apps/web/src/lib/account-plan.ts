@@ -17,6 +17,7 @@ export type PlanConfig = {
   templateLimit: number | null;
   cloudTranscriptionMinutes: number | null;
   storageGb: number | null;
+  dynamicAiUsageBilling: boolean;
   minimumSeats?: number;
   features: string[];
 };
@@ -94,7 +95,12 @@ export function billingPlanIdFromMetadata(
 }
 
 export function canUseCloudTranscription(plan: AccountPlan): boolean {
-  return plan === "free" || plan === "pro" || plan === "enterprise" || plan === "developer";
+  return (
+    plan === "free" ||
+    plan === "pro" ||
+    plan === "enterprise" ||
+    plan === "developer"
+  );
 }
 
 export type ProCloudTier = {
@@ -153,13 +159,15 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
     audience: "",
     activeWalkthroughLimit: 2,
     templateLimit: 1,
-    cloudTranscriptionMinutes: 0,
+    cloudTranscriptionMinutes: 60,
     storageGb: 2,
+    dynamicAiUsageBilling: false,
     features: [
       "Create walkthroughs",
       "Upload floor plans and images",
       "Default node placement",
       "Photos, videos, notes, and audio recording",
+      "60 cloud transcription minutes/month",
       "Basic playback",
       "Limited rich text",
     ],
@@ -173,6 +181,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
     templateLimit: null,
     cloudTranscriptionMinutes: 3000,
     storageGb: 100,
+    dynamicAiUsageBilling: false,
     features: [
       "Unlimited walkthroughs",
       "Templates and custom node styles",
@@ -195,6 +204,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
     templateLimit: null,
     cloudTranscriptionMinutes: null,
     storageGb: null,
+    dynamicAiUsageBilling: true,
     features: [
       "Everything in Pro",
       "Team workspace",
@@ -204,6 +214,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
       "Audit logs",
       "Custom branding",
       "Priority support",
+      "Dynamic AI usage billed by contract",
       "Future CRM and project management integrations",
     ],
   },
@@ -216,6 +227,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
     templateLimit: null,
     cloudTranscriptionMinutes: null,
     storageGb: null,
+    dynamicAiUsageBilling: false,
     features: [
       "All Pro and Enterprise gates unlocked for testing",
       "No Stripe subscription required",
@@ -237,11 +249,11 @@ export function cloudTranscriptionLimitSecondsForBillingPlan(
   billingPlanId: BillingPlanId,
 ): number | null {
   if (billingPlanId === "developer") return null;
-  if (billingPlanId === "enterprise") return 150 * 60 * 60;
+  if (billingPlanId === "enterprise") return null;
   if (billingPlanId.startsWith("pro_")) {
     return proCloudTierFor(billingPlanId).cloudHours * 60 * 60;
   }
-  if (billingPlanId === "free") return 5 * 30 * 60;
+  if (billingPlanId === "free") return 60 * 60;
   return 0;
 }
 
@@ -249,7 +261,7 @@ export function maxCloudTranscriptionSecondsForBillingPlan(
   billingPlanId: BillingPlanId,
 ): number | null {
   if (billingPlanId === "developer") return null;
-  if (billingPlanId === "enterprise") return 3 * 60 * 60;
+  if (billingPlanId === "enterprise") return null;
   if (billingPlanId.startsWith("pro_")) {
     return proCloudTierFor(billingPlanId).maxTranscriptionHours * 60 * 60;
   }
@@ -260,8 +272,12 @@ export function maxCloudTranscriptionSecondsForBillingPlan(
 export function includedCloudTranscriptionCountForBillingPlan(
   billingPlanId: BillingPlanId,
 ): number | null {
-  if (billingPlanId === "free") return 5;
+  if (billingPlanId === "free") return null;
   return null;
+}
+
+export function usesDynamicAiUsageBilling(plan: AccountPlan): boolean {
+  return plan === "enterprise";
 }
 
 export function labelForBillingPlan(id: BillingPlanId): string {

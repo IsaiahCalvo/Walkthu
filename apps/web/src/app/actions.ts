@@ -2629,25 +2629,32 @@ export async function transcribeWalkthroughAudioAction(
   if (requestedMode === "cloud" && !canUseCloudTranscription(user.accountPlan)) {
     return {
       ok: false,
-      reason: "Cloud transcription is a Pro feature. Install the Offline Transcription Pack to transcribe for free.",
+      reason: "Cloud transcription is not available on this account.",
     };
   }
-  const effectiveMode =
-    requestedMode === "auto" && !canUseCloudTranscription(user.accountPlan)
-      ? "offline"
-      : requestedMode;
-
   const estimatedSeconds = Math.max(
     1,
     Math.ceil(Number(recording.duration_ms ?? 0) / 1000),
   );
-  if (effectiveMode !== "offline") {
+  let effectiveMode = requestedMode;
+  let autoCloudUnavailable: { ok: false; reason: string } | null = null;
+  if (requestedMode === "cloud") {
     const usage = await assertCloudTranscriptionUsageAvailable({
       userId: user.id,
       billingPlanId: user.billingPlanId,
       requestedSeconds: estimatedSeconds,
     });
     if (!usage.ok) return usage;
+  } else if (requestedMode === "auto") {
+    const usage = await assertCloudTranscriptionUsageAvailable({
+      userId: user.id,
+      billingPlanId: user.billingPlanId,
+      requestedSeconds: estimatedSeconds,
+    });
+    if (!usage.ok) {
+      effectiveMode = "offline";
+      autoCloudUnavailable = usage;
+    }
   }
 
   const transcription = await transcribeAudioWithLocalAdapter({
@@ -2656,6 +2663,7 @@ export async function transcribeWalkthroughAudioAction(
     mode: effectiveMode,
   });
   if (!transcription.ok) {
+    if (autoCloudUnavailable) return autoCloudUnavailable;
     return transcription;
   }
   const rawText = transcription.text;

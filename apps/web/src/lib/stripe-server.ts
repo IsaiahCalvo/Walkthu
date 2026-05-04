@@ -1,7 +1,14 @@
 import "server-only";
 
+import { randomUUID } from "crypto";
 import Stripe from "stripe";
-import type { BillingPlanId } from "@/lib/account-plan";
+import {
+  parseAccountPlan,
+  parseBillingPlanId,
+  usesDynamicAiUsageBilling,
+  type BillingPlanId,
+} from "@/lib/account-plan";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
 const STRIPE_API_VERSION = "2026-04-22.dahlia";
 
@@ -45,6 +52,83 @@ export function getStripeEnterprisePriceId(): string {
     throw new Error("STRIPE_ENTERPRISE_PRICE_ID is not configured.");
   }
   return priceId;
+}
+
+export function getStripeEnterpriseClaudeUsagePriceId(): string {
+  const priceId = process.env.STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID;
+  if (!priceId) {
+    throw new Error("STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID is not configured.");
+  }
+  return priceId;
+}
+
+export function getStripeEnterpriseAiUsageEventName(): string {
+  return (
+    process.env.STRIPE_ENTERPRISE_AI_USAGE_EVENT_NAME ??
+    "walkthrough_enterprise_ai_usage_cents"
+  );
+}
+
+export async function recordEnterpriseDynamicAiUsage(input: {
+  userId: string;
+  costCents: number;
+  sourceId: string | null;
+  sourceTable: string;
+  metadata?: Record<string, unknown>;
+}): Promise<{ ok: true; billed: boolean } | { ok: false; reason: string }> {
+  const costCents = Math.ceil(input.costCents);
+  if (!Number.isFinite(costCents) || costCents <= 0) {
+    return { ok: false, reason: "AI usage cost must be a positive cent amount." };
+  }
+
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.auth.admin.getUserById(input.userId);
+  if (error || !data.user) {
+    return { ok: false, reason: error?.message ?? "Supabase user not found." };
+  }
+
+  const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+  const accountPlan = parseAccountPlan(appMeta.account_plan ?? appMeta.accountPlan);
+  const billingPlanId = parseBillingPlanId(
+    appMeta.billing_plan_id ?? appMeta.billingPlanId,
+  );
+  if (!usesDynamicAiUsageBilling(accountPlan) || billingPlanId !== "enterprise") {
+    return { ok: true, billed: false };
+  }
+
+  const stripeCustomerId = appMeta.stripe_customer_id;
+  if (typeof stripeCustomerId !== "string" || !stripeCustomerId) {
+    return { ok: false, reason: "Enterprise Stripe customer is not configured." };
+  }
+
+  const stripe = getStripe();
+  const identifier = randomUUID();
+  const meterEvent = await stripe.billing.meterEvents.create({
+    event_name: getStripeEnterpriseAiUsageEventName(),
+    identifier,
+    payload: {
+      stripe_customer_id: stripeCustomerId,
+      value: String(costCents),
+    },
+  });
+
+  const { error: insertError } = await supabase.from("billing_usage_events").insert({
+    owner_id: input.userId,
+    feature: "enterprise_dynamic_ai_usage",
+    quantity: costCents,
+    unit: "cents",
+    source_id: input.sourceId,
+    source_table: input.sourceTable,
+    metadata: {
+      ...(input.metadata ?? {}),
+      stripeCustomerId,
+      stripeMeterEventIdentifier: meterEvent.identifier,
+      stripeEventName: meterEvent.event_name,
+    },
+  });
+  if (insertError) return { ok: false, reason: insertError.message };
+
+  return { ok: true, billed: true };
 }
 
 export function getStripeWebhookSecret(): string {

@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import {
   getAppUrl,
   getStripe,
+  getStripeEnterpriseClaudeUsagePriceId,
   getStripeEnterprisePriceId,
   getStripePriceIdForBillingPlan,
 } from "@/lib/stripe-server";
@@ -27,7 +28,7 @@ function normalizeCheckoutBillingPlan(plan: unknown, billingPlanId: unknown): Bi
 }
 
 function includedCloudMinutes(planId: BillingPlanId): string {
-  if (planId === "enterprise") return String(150 * 60);
+  if (planId === "enterprise") return "unlimited";
   const tier = proCloudTierFor(planId);
   return String(tier.cloudHours * 60);
 }
@@ -59,28 +60,35 @@ export async function POST(request: Request) {
     max_transcription_minutes: maxTranscriptionMinutes(billingPlanId),
   };
 
+  const lineItems =
+    plan === "enterprise"
+      ? [
+          {
+            price: getStripeEnterprisePriceId(),
+            quantity,
+            adjustable_quantity: {
+              enabled: true,
+              minimum: PLAN_CONFIGS.enterprise.minimumSeats ?? 3,
+              maximum: 999,
+            },
+          },
+          {
+            price: getStripeEnterpriseClaudeUsagePriceId(),
+          },
+        ]
+      : [
+          {
+            price: getStripePriceIdForBillingPlan(billingPlanId),
+            quantity,
+          },
+        ];
+
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     ...(embedded ? { ui_mode: "embedded_page" as const } : {}),
     customer_email: user.email ?? undefined,
     client_reference_id: user.id,
-    line_items: [
-      {
-        price:
-          plan === "enterprise"
-            ? getStripeEnterprisePriceId()
-            : getStripePriceIdForBillingPlan(billingPlanId),
-        quantity,
-        adjustable_quantity:
-          plan === "enterprise"
-            ? {
-                enabled: true,
-                minimum: PLAN_CONFIGS.enterprise.minimumSeats ?? 3,
-                maximum: 999,
-              }
-            : undefined,
-      },
-    ],
+    line_items: lineItems,
     ...(embedded
       ? { return_url: `${appUrl}/?billing=success&session_id={CHECKOUT_SESSION_ID}` }
       : {
