@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   loadTabsFromStorage,
   useTabState,
@@ -60,6 +60,7 @@ declare global {
 export function TabShell({ user, children }: Props) {
   const tab = useTabState();
   const router = useRouter();
+  const pathname = usePathname();
 
   // Registry of mounted walkthrough viewers, keyed by walkthroughId. The
   // payload is delivered by `<WalkthroughMount>` (rendered by the route) via
@@ -71,10 +72,23 @@ export function TabShell({ user, children }: Props) {
   const [viewerRegistry, setViewerRegistry] = useState<
     Map<string, WalkthroughDetails>
   >(() => new Map());
+  const [cachedHomeChildren, setCachedHomeChildren] =
+    useState<React.ReactNode | null>(() => (pathname === "/" ? children : null));
 
   const activeTab = tab.tabs[tab.activeIndex];
   const activeWalkthroughId =
     activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
+  const hasActiveWalkthroughViewer =
+    activeWalkthroughId !== null && viewerRegistry.has(activeWalkthroughId);
+
+  useEffect(() => {
+    if (pathname === "/") {
+      // Cache the loaded Home route so switching back from an open walkthrough
+      // can show it immediately instead of waiting on another server fetch.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCachedHomeChildren(children);
+    }
+  }, [children, pathname]);
 
   // Disable Chrome's native zoom (Ctrl/Cmd + wheel, Ctrl/Cmd + +/-/0,
   // pinch-to-zoom). The walkthrough viewer has its own zoom layer; native
@@ -176,7 +190,9 @@ export function TabShell({ user, children }: Props) {
       e: CustomEvent<{ walkthroughId: string; name: string }>,
     ) {
       tab.openWalkthrough(e.detail.walkthroughId, e.detail.name);
-      router.push(`/walkthroughs/${e.detail.walkthroughId}`);
+      router.push(`/walkthroughs/${e.detail.walkthroughId}`, {
+        scroll: false,
+      });
     }
     function onRenamed(
       e: CustomEvent<{ walkthroughId: string; name: string }>,
@@ -342,10 +358,10 @@ export function TabShell({ user, children }: Props) {
   }, []);
 
   function activateHome() {
-    router.push("/");
+    router.push("/", { scroll: false });
   }
   function activateWalkthrough(walkthroughId: string) {
-    router.push(`/walkthroughs/${walkthroughId}`);
+    router.push(`/walkthroughs/${walkthroughId}`, { scroll: false });
   }
 
   return (
@@ -357,16 +373,23 @@ export function TabShell({ user, children }: Props) {
         <RestorePrompt
           tabCount={tab.restoreTabCount}
           onAccept={() => {
-            tab.acceptRestore();
             // After restore, jump to the leftmost walkthrough tab if any.
-            const firstWalkthrough = hydratedTabsRef.current.find(
+            const firstWalkthroughIndex = hydratedTabsRef.current.findIndex(
               (t) => t.kind === "walkthrough",
             );
+            const firstWalkthrough =
+              firstWalkthroughIndex >= 0
+                ? hydratedTabsRef.current[firstWalkthroughIndex]
+                : null;
+            tab.acceptRestore();
             if (
               firstWalkthrough &&
               firstWalkthrough.kind === "walkthrough"
             ) {
-              router.push(`/walkthroughs/${firstWalkthrough.walkthroughId}`);
+              tab.setActive(firstWalkthroughIndex);
+              router.push(`/walkthroughs/${firstWalkthrough.walkthroughId}`, {
+                scroll: false,
+              });
             }
           }}
           onDecline={() => {
@@ -394,10 +417,21 @@ export function TabShell({ user, children }: Props) {
             flash over the already-mounted viewer during navigation. */}
         <div
           className="flex-1 min-h-0 flex flex-col"
-          style={{ display: activeWalkthroughId ? "none" : "flex" }}
-          aria-hidden={activeWalkthroughId ? true : undefined}
+          style={{
+            display:
+              activeWalkthroughId && hasActiveWalkthroughViewer
+                ? "none"
+                : "flex",
+          }}
+          aria-hidden={
+            activeWalkthroughId && hasActiveWalkthroughViewer
+              ? true
+              : undefined
+          }
         >
-          {children}
+          {activeWalkthroughId && hasActiveWalkthroughViewer
+            ? cachedHomeChildren
+            : children}
         </div>
         {/* Walkthrough viewers — one tree per open walkthrough tab, all kept
             mounted so tab switches preserve zoom, scroll, popup state, and

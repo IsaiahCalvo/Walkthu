@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   transpilePackages: ["@walkthrough/shared"],
+  devIndicators:
+    process.env.NODE_ENV === "development" ? { position: "bottom-left" } : false,
   experimental: {
     serverActions: {
       // Defensive headroom for metadata Server Actions. File bytes go via signed

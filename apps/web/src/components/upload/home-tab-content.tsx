@@ -141,12 +141,12 @@ export function HomeTabContent({
   user,
   walkthroughs,
   templates,
-  workspace,
+  initialWorkspace,
 }: {
   user: SettingsUser;
   walkthroughs: Walkthrough[];
   templates: TemplateRecord[];
-  workspace: OrganizationWorkspace | null;
+  initialWorkspace: OrganizationWorkspace | null;
 }) {
   const [selected, setSelected] = useState<File | null>(null);
   const [phase, setPhase] = useState<
@@ -156,6 +156,8 @@ export function HomeTabContent({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(walkthroughs);
+  const [workspace, setWorkspace] =
+    useState<OrganizationWorkspace | null>(initialWorkspace);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -178,6 +180,28 @@ export function HomeTabContent({
       setHomeSection(next);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadWorkspace() {
+      try {
+        const response = await fetch("/api/workspace");
+        if (!response.ok) return;
+        const body = (await response.json()) as
+          | { ok: true; workspace: OrganizationWorkspace | null }
+          | { ok: false; reason?: string };
+        if (!cancelled && body.ok) {
+          setWorkspace(body.workspace);
+        }
+      } catch {
+        // Settings can still render account controls without workspace data.
+      }
+    }
+    void loadWorkspace();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const deltas = consumeWalkthroughStatDeltas();
@@ -392,15 +416,29 @@ export function HomeTabContent({
         walkthroughCount={visibleWalkthroughs.length}
       />
 
-      {homeSection === "templates" ? (
-        <main className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        className="min-h-0 flex-1"
+        style={{ display: homeSection === "templates" ? "block" : "none" }}
+        aria-hidden={homeSection === "templates" ? undefined : true}
+      >
+        <main className="min-h-0 h-full overflow-y-auto">
           <TemplatesPanel templates={templates} />
         </main>
-      ) : homeSection === "settings" ? (
-        <main className="min-h-0 flex-1 overflow-y-auto">
+      </div>
+      <div
+        className="min-h-0 flex-1"
+        style={{ display: homeSection === "settings" ? "block" : "none" }}
+        aria-hidden={homeSection === "settings" ? undefined : true}
+      >
+        <main className="min-h-0 h-full overflow-y-auto">
           <SettingsView user={user} workspace={workspace} />
         </main>
-      ) : (
+      </div>
+      <div
+        className="min-h-0 flex-1"
+        style={{ display: homeSection === "home" ? "flex" : "none" }}
+        aria-hidden={homeSection === "home" ? undefined : true}
+      >
         <HomeIndex
           walkthroughs={visibleWalkthroughs}
           templates={templates}
@@ -430,7 +468,7 @@ export function HomeTabContent({
             }
           }}
         />
-      )}
+      </div>
 
       {(phase === "in-flight" || phase === "opening") && selected ? (
         <UploadProgressOverlay

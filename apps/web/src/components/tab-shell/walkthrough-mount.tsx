@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useEffect } from "react";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 declare global {
@@ -14,14 +14,23 @@ declare global {
 // the always-mounted `<TabShell>` via a custom event so the heavy viewer tree
 // can live in the layout — never unmounted on tab switch. Returns null.
 //
-// useLayoutEffect (not useEffect) so the dispatch happens before the browser
-// paints — the parent registers the payload synchronously and the active
-// viewer is visible on the very first paint after navigation, with no flash.
+// Dispatch once immediately and once after the current effect batch. That makes
+// refresh/deep-link loads resilient if the parent listener mounts a tick later.
 export function WalkthroughMount({ details }: { details: WalkthroughDetails }) {
-  useLayoutEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent("walkthrough.payload", { detail: details }),
-    );
+  useEffect(() => {
+    let cancelled = false;
+    const deliver = () => {
+      if (cancelled) return;
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.payload", { detail: details }),
+      );
+    };
+    deliver();
+    const id = window.setTimeout(deliver, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
   }, [details]);
   return null;
 }
