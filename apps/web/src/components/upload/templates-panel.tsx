@@ -9,6 +9,7 @@ import {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
+import { shouldPulseAdjustIconButton } from "./templates-panel-behavior";
 import {
   createSignedUploadUrlForNodeTypeIconAction,
   createTemplateAction,
@@ -829,6 +830,10 @@ export function TemplatesPanel({ templates }: Props) {
   );
   const selectedTypeHasIcon = Boolean(selectedType?.iconSignedUrl);
   const iconOnlyMode = selectedTypeHasIcon && iconMode === "fullbleed";
+  const pulseAdjustIconButton = shouldPulseAdjustIconButton({
+    iconOnlyMode,
+    rejectedDropdownPulse: iconOnlyNotice,
+  });
 
   function showIconOnlyNotice() {
     setIconOnlyNotice(true);
@@ -854,7 +859,7 @@ export function TemplatesPanel({ templates }: Props) {
 
   useEffect(() => {
     if (!iconOnlyNotice) return;
-    const timeout = window.setTimeout(() => setIconOnlyNotice(false), 1800);
+    const timeout = window.setTimeout(() => setIconOnlyNotice(false), 2200);
     return () => window.clearTimeout(timeout);
   }, [iconOnlyNotice]);
 
@@ -1509,7 +1514,7 @@ export function TemplatesPanel({ templates }: Props) {
 
       <div
         aria-live="polite"
-        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[2px] border px-4 py-2 text-[12px] shadow-lg transition-all duration-200 ${
+        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[2px] border px-4 py-2 text-[12px] shadow-lg transition-all duration-700 ease-out ${
           iconOnlyNotice
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"
@@ -2032,14 +2037,12 @@ export function TemplatesPanel({ templates }: Props) {
                           <button
                             type="button"
                             onClick={() => setFramingOpen(true)}
-                            className={`rounded-[2px] border px-3 py-1.5 text-[12px] ${
-                              iconOnlyMode ? "animate-pulse" : ""
-                            }`}
+                            className="rounded-[2px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow] duration-700 ease-out"
                             style={{
-                              borderColor: iconOnlyMode ? "var(--accent)" : "var(--rule)",
-                              boxShadow: iconOnlyMode
-                                ? "0 0 0 2px var(--accent-tint)"
-                                : "none",
+                              borderColor: pulseAdjustIconButton ? "var(--accent)" : "var(--rule)",
+                              boxShadow: pulseAdjustIconButton
+                                ? "0 0 0 4px var(--accent-tint), 0 0 18px var(--accent-tint)"
+                                : "0 0 0 0 transparent, 0 0 0 transparent",
                               color: "var(--ink)",
                             }}
                           >
