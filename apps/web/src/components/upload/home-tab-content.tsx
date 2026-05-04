@@ -91,10 +91,6 @@ const editorialVars: CSSProperties & Record<`--${string}`, string> = {
   color: "var(--ink)",
 };
 
-const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
-  : null;
-
 function fmtBytes(n: number) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -1747,6 +1743,8 @@ function ManageAccountSection({
   const [pending, startBillingTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [checkoutClientSecret, setCheckoutClientSecret] = useState<string | null>(null);
+  const [stripePromise, setStripePromise] =
+    useState<ReturnType<typeof loadStripe> | null>(null);
   const [planView, setPlanView] = useState<"tiers" | "pro" | "enterprise">(
     "tiers",
   );
@@ -1784,6 +1782,12 @@ function ManageAccountSection({
         return;
       }
       if (body.clientSecret) {
+        const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+        if (!publishableKey) {
+          setError("Stripe is not configured for checkout.");
+          return;
+        }
+        setStripePromise(loadStripe(publishableKey));
         setCheckoutClientSecret(body.clientSecret);
         return;
       }
