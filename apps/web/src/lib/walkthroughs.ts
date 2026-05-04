@@ -989,6 +989,10 @@ export async function getWalkthroughDetails(
 }
 
 async function signedAssetUrl(asset: FloorAssetRecord) {
+  if (asset.format === "pdf") {
+    return `/api/floor-assets/${asset.id}/file`;
+  }
+
   const supabase = await createClient();
   const { data } = await supabase.storage
     .from("walkthrough-assets")
