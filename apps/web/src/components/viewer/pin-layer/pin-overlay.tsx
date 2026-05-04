@@ -9,6 +9,8 @@ import {
   getMarqueeDirection,
   getMarqueeRect,
   resolveMarqueeHits,
+  screenBoundsToLocalBounds,
+  screenPointToLocalPoint,
   type MarqueeDirection,
   type MarqueeRect,
   type MarqueeSelectable,
@@ -85,8 +87,13 @@ export function PinOverlay({
       : "pointer-events-none";                         // other tools: pass through
 
   function pointInOverlay(e: React.PointerEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    return screenPointToLocalPoint({
+      clientX: e.clientX,
+      clientY: e.clientY,
+      overlayRect: e.currentTarget.getBoundingClientRect(),
+      localWidth: e.currentTarget.offsetWidth,
+      localHeight: e.currentTarget.offsetHeight,
+    });
   }
 
   function createTempNodeId(): string {
@@ -188,6 +195,8 @@ export function PinOverlay({
 
   function buildNodeSelectables(overlay: HTMLElement): MarqueeSelectable[] {
     const overlayRect = overlay.getBoundingClientRect();
+    const localWidth = overlay.offsetWidth;
+    const localHeight = overlay.offsetHeight;
     return nodes.map((node) => {
       const pinEl = overlay.querySelector<HTMLElement>(
         `[data-pin-id="${CSS.escape(node.id)}"]`,
@@ -196,18 +205,23 @@ export function PinOverlay({
         const pinRect = pinEl.getBoundingClientRect();
         return {
           id: node.id,
-          bounds: {
-            left: pinRect.left - overlayRect.left,
-            top: pinRect.top - overlayRect.top,
-            right: pinRect.right - overlayRect.left,
-            bottom: pinRect.bottom - overlayRect.top,
-          },
+          bounds: screenBoundsToLocalBounds({
+            bounds: {
+              left: pinRect.left,
+              top: pinRect.top,
+              right: pinRect.right,
+              bottom: pinRect.bottom,
+            },
+            overlayRect,
+            localWidth,
+            localHeight,
+          }),
         };
       }
 
-      const radius = 11 * (zoom > 1 ? Math.sqrt(zoom) : zoom);
-      const centerX = node.xPct * overlayRect.width;
-      const centerY = node.yPct * overlayRect.height;
+      const radius = zoom > 1 ? 11 / Math.sqrt(zoom) : 11;
+      const centerX = node.xPct * localWidth;
+      const centerY = node.yPct * localHeight;
       return {
         id: node.id,
         bounds: {
@@ -224,6 +238,8 @@ export function PinOverlay({
     const pageWrapper = overlay.parentElement;
     if (!pageWrapper) return [];
     const overlayRect = overlay.getBoundingClientRect();
+    const localWidth = overlay.offsetWidth;
+    const localHeight = overlay.offsetHeight;
     return Array.from(pageWrapper.querySelectorAll<SVGGraphicsElement>("[data-annotation-id]"))
       .map((annotationEl) => {
         const id = annotationEl.dataset.annotationId;
@@ -232,12 +248,17 @@ export function PinOverlay({
         if (rect.width <= 0 && rect.height <= 0) return null;
         return {
           id,
-          bounds: {
-            left: rect.left - overlayRect.left,
-            top: rect.top - overlayRect.top,
-            right: rect.right - overlayRect.left,
-            bottom: rect.bottom - overlayRect.top,
-          },
+          bounds: screenBoundsToLocalBounds({
+            bounds: {
+              left: rect.left,
+              top: rect.top,
+              right: rect.right,
+              bottom: rect.bottom,
+            },
+            overlayRect,
+            localWidth,
+            localHeight,
+          }),
         } satisfies MarqueeSelectable;
       })
       .filter((item): item is MarqueeSelectable => item !== null);
@@ -337,11 +358,10 @@ export function PinOverlay({
         const drag = marqueeDragRef.current;
         if (!drag || drag.pointerId !== e.pointerId) return;
         const end = pointInOverlay(e);
-        const rect = e.currentTarget.getBoundingClientRect();
         const next = {
           ...drag,
-          endX: Math.max(0, Math.min(rect.width, end.x)),
-          endY: Math.max(0, Math.min(rect.height, end.y)),
+          endX: Math.max(0, Math.min(e.currentTarget.offsetWidth, end.x)),
+          endY: Math.max(0, Math.min(e.currentTarget.offsetHeight, end.y)),
           active:
             drag.active ||
             Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX ||

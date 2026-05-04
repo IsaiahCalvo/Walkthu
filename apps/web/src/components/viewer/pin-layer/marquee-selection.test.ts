@@ -75,5 +75,15 @@ describe("marquee selection", () => {
         localHeight: 800,
       }),
     ).toEqual({ left: 200, top: 100, right: 400, bottom: 200 });
+
+    expect(
+      screenPointToLocalPoint({
+        clientX: 300,
+        clientY: 250,
+        overlayRect: { left: 100, top: 50, width: 2000, height: 1600 },
+        localWidth: 1000,
+        localHeight: 800,
+      }),
+    ).toEqual({ x: 100, y: 100 });
   });
 });
