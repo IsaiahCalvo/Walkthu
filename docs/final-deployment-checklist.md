@@ -155,6 +155,7 @@ Why last: this proves the whole product works as one workflow.
   - `STRIPE_ENTERPRISE_PRICE_ID`
   - `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID`
   - `STRIPE_WEBHOOK_SECRET`
+- `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID` was added to local `.env.local` for test mode, but `.env.local` is intentionally not committed. Add the matching live/test value to Vercel before deploying.
 - Confirm Pro prices are monthly recurring flat-rate prices.
 - Confirm Enterprise is a monthly recurring per-seat price.
 - Confirm Enterprise dynamic AI usage is a monthly recurring metered price backed by the `walkthrough_enterprise_ai_usage_cents` Stripe meter.

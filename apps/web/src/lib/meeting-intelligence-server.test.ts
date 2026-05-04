@@ -10,6 +10,19 @@ describe("generateMeetingIntelligence", () => {
           response: JSON.stringify({
             summary: "Reviewed the camera upgrade.",
             talkingPoints: ["Confirm coax type"],
+            sections: [
+              {
+                title: "Key Outcomes",
+                kind: "key_outcomes",
+                body: "Reviewed the camera upgrade.",
+                items: [],
+              },
+              {
+                title: "Action Items",
+                kind: "action_items",
+                items: ["Isaiah: Call Lisa"],
+              },
+            ],
             actionItems: [{ owner: "Isaiah", title: "Call Lisa", due: null }],
             nextSteps: ["Schedule customer meeting"],
           }),
@@ -29,6 +42,8 @@ describe("generateMeetingIntelligence", () => {
     expect(result.provider).toBe("offline");
     expect(result.model).toBe("gemma4:e4b");
     expect(result.insight.actionItems[0]?.title).toBe("Call Lisa");
+    expect(result.insight.sections[0]?.title).toBe("Key Outcomes");
+    expect(result.insight.documentJson).toEqual(expect.objectContaining({ type: "doc" }));
   });
 
   it("falls back to deterministic notes when no model is configured", async () => {

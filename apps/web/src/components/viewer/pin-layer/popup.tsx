@@ -476,6 +476,7 @@ export function Popup({
   const audioRecorderRef = useRef<AudioRecorderHandle | null>(null);
   const audioWaveBufferRef = useRef<Uint8Array<ArrayBuffer>>(new Uint8Array(new ArrayBuffer(512)));
   const [audioRecording, setAudioRecording] = useState(false);
+  const [audioPaused, setAudioPaused] = useState(false);
   const [audioElapsedMs, setAudioElapsedMs] = useState(0);
   const [audioMicLevel, setAudioMicLevel] = useState(0);
   const [audioWaveTick, setAudioWaveTick] = useState(0);
@@ -703,6 +704,7 @@ export function Popup({
     try {
       audioRecorderRef.current = await startAudioRecording();
       setAudioElapsedMs(0);
+      setAudioPaused(false);
       setAudioRecording(true);
     } catch (e: unknown) {
       const name = (e as Error)?.name ?? "";
@@ -714,12 +716,25 @@ export function Popup({
     }
   }
 
+  function handlePopupTogglePauseRecording() {
+    const recorder = audioRecorderRef.current;
+    if (!recorder) return;
+    if (recorder.isPaused()) {
+      recorder.resume();
+      setAudioPaused(false);
+    } else {
+      recorder.pause();
+      setAudioPaused(true);
+    }
+  }
+
   async function handlePopupStopRecording() {
     const recorder = audioRecorderRef.current;
     if (!recorder) return;
     const { blob, mimeType, fileExtension } = await recorder.stop();
     audioRecorderRef.current = null;
     setAudioRecording(false);
+    setAudioPaused(false);
     const ts = Date.now();
     const fileName = `recording-${ts}.${fileExtension}`;
     showPendingAudioPreview(blob, fileName);
@@ -985,7 +1000,11 @@ export function Popup({
                     <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
                       <button
                         type="button"
-                        className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+                        className={`flex-1 rounded px-2 py-1 text-[11px] hover:bg-[var(--bg-elev-2)] ${
+                          audioRecording
+                            ? "text-[var(--accent-danger,#ef4444)]"
+                            : "text-[var(--text-primary)]"
+                        }`}
                         onClick={audioRecording ? handlePopupStopRecording : handlePopupStartRecording}
                         disabled={audioUploading}
                         data-testid="popup-audio-record"
@@ -1030,6 +1049,8 @@ export function Popup({
                                 elapsedMs: audioElapsedMs,
                                 level: audioMicLevel,
                                 samples: audioWaveBufferRef.current,
+                                paused: audioPaused,
+                                onPauseToggle: handlePopupTogglePauseRecording,
                               }
                             : undefined
                         }

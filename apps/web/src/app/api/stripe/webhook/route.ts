@@ -6,6 +6,10 @@ import {
   type AccountPlan,
   type BillingPlanId,
 } from "@/lib/account-plan";
+import {
+  enterpriseSeatQuantityFromSubscription,
+  stripeStatusToOrganizationBillingStatus,
+} from "@/lib/enterprise-billing";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getStripe, getStripeWebhookSecret } from "@/lib/stripe-server";
 
@@ -45,6 +49,10 @@ function userIdFromSubscription(subscription: Stripe.Subscription): string | nul
   return typeof metadata.supabase_user_id === "string"
     ? metadata.supabase_user_id
     : null;
+}
+
+function organizationIdFromMetadata(metadata: Stripe.Metadata | undefined): string | null {
+  return typeof metadata?.organization_id === "string" ? metadata.organization_id : null;
 }
 
 function numberFromMetadata(value: string | undefined): number | null {
@@ -95,6 +103,43 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         : null;
   if (!userId) return;
 
+  const organizationId = organizationIdFromMetadata(session.metadata ?? undefined);
+  if (organizationId) {
+    const supabase = createSupabaseAdminClient();
+    const customerId = typeof session.customer === "string" ? session.customer : null;
+    const subscriptionId =
+      typeof session.subscription === "string" ? session.subscription : null;
+    const { data: userData } = await supabase.auth.admin.getUserById(userId);
+    const { error: orgErr } = await supabase
+      .from("organizations")
+      .update({
+        billing_status: "active",
+        stripe_customer_id: customerId,
+        stripe_subscription_id: subscriptionId,
+        seat_count: Number(session.metadata?.minimum_seats ?? 3),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", organizationId);
+    if (orgErr) throw new Error(orgErr.message);
+
+    const { error: memberErr } = await supabase
+      .from("organization_members")
+      .upsert(
+        {
+          organization_id: organizationId,
+          user_id: userId,
+          email: userData.user?.email ?? null,
+          role: "owner",
+          status: "active",
+          joined_at: new Date().toISOString(),
+          removed_at: null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "organization_id,user_id" },
+      );
+    if (memberErr) throw new Error(memberErr.message);
+  }
+
   const planPatch = planPatchFromMetadata(session.metadata ?? undefined);
 
   await updateUserBillingMetadata(userId, {
@@ -107,6 +152,25 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 }
 
 async function handleSubscriptionChanged(subscription: Stripe.Subscription) {
+  const organizationId = organizationIdFromMetadata(subscription.metadata ?? undefined);
+  if (organizationId) {
+    const supabase = createSupabaseAdminClient();
+    const active = ["active", "trialing"].includes(subscription.status);
+    const { error } = await supabase
+      .from("organizations")
+      .update({
+        billing_status: stripeStatusToOrganizationBillingStatus(subscription.status),
+        stripe_customer_id:
+          typeof subscription.customer === "string" ? subscription.customer : null,
+        stripe_subscription_id: active ? subscription.id : null,
+        seat_count: enterpriseSeatQuantityFromSubscription(subscription),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", organizationId);
+    if (error) throw new Error(error.message);
+    return;
+  }
+
   const userId = userIdFromSubscription(subscription);
   if (!userId) return;
 

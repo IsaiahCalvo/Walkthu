@@ -3,6 +3,8 @@ import {
   getMarqueeDirection,
   getMarqueeRect,
   resolveMarqueeHits,
+  screenBoundsToLocalBounds,
+  screenPointToLocalPoint,
   type MarqueeSelectable,
 } from "./marquee-selection";
 
@@ -50,5 +52,28 @@ describe("marquee selection", () => {
     });
 
     expect(selected).toEqual(["inside", "touching"]);
+  });
+
+  it("converts screen coordinates into the unzoomed page space", () => {
+    const overlayRect = { left: 100, top: 50, width: 500, height: 400 };
+
+    expect(
+      screenPointToLocalPoint({
+        clientX: 350,
+        clientY: 250,
+        overlayRect,
+        localWidth: 1000,
+        localHeight: 800,
+      }),
+    ).toEqual({ x: 500, y: 400 });
+
+    expect(
+      screenBoundsToLocalBounds({
+        bounds: { left: 200, top: 100, right: 300, bottom: 150 },
+        overlayRect,
+        localWidth: 1000,
+        localHeight: 800,
+      }),
+    ).toEqual({ left: 200, top: 100, right: 400, bottom: 200 });
   });
 });

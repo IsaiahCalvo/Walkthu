@@ -28,6 +28,68 @@ export type MarqueeSelectable = {
 
 export const MARQUEE_MIN_DRAG_PX = 5;
 
+type ScreenRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+function localScale({
+  overlayRect,
+  localWidth,
+  localHeight,
+}: {
+  overlayRect: ScreenRect;
+  localWidth: number;
+  localHeight: number;
+}) {
+  return {
+    x: overlayRect.width > 0 && localWidth > 0 ? overlayRect.width / localWidth : 1,
+    y: overlayRect.height > 0 && localHeight > 0 ? overlayRect.height / localHeight : 1,
+  };
+}
+
+export function screenPointToLocalPoint({
+  clientX,
+  clientY,
+  overlayRect,
+  localWidth,
+  localHeight,
+}: {
+  clientX: number;
+  clientY: number;
+  overlayRect: ScreenRect;
+  localWidth: number;
+  localHeight: number;
+}) {
+  const scale = localScale({ overlayRect, localWidth, localHeight });
+  return {
+    x: (clientX - overlayRect.left) / scale.x,
+    y: (clientY - overlayRect.top) / scale.y,
+  };
+}
+
+export function screenBoundsToLocalBounds({
+  bounds,
+  overlayRect,
+  localWidth,
+  localHeight,
+}: {
+  bounds: MarqueeSelectable["bounds"];
+  overlayRect: ScreenRect;
+  localWidth: number;
+  localHeight: number;
+}): MarqueeSelectable["bounds"] {
+  const scale = localScale({ overlayRect, localWidth, localHeight });
+  return {
+    left: (bounds.left - overlayRect.left) / scale.x,
+    top: (bounds.top - overlayRect.top) / scale.y,
+    right: (bounds.right - overlayRect.left) / scale.x,
+    bottom: (bounds.bottom - overlayRect.top) / scale.y,
+  };
+}
+
 export function getMarqueeDirection({ startX, endX }: MarqueePoint): MarqueeDirection {
   return endX >= startX ? "window" : "crossing";
 }

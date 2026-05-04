@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { buildEnterpriseCheckoutMetadata } from "@/lib/enterprise-billing";
+import { createPendingEnterpriseOrganization } from "@/lib/organizations";
 import {
   getAppUrl,
   getStripe,
@@ -14,6 +16,7 @@ import {
   proCloudTierFor,
   type BillingPlanId,
 } from "@/lib/account-plan";
+import { createClient } from "@/utils/supabase/server";
 
 type CheckoutPlan = "pro" | "enterprise";
 
@@ -45,20 +48,43 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as {
     plan?: unknown;
     billingPlanId?: unknown;
+    companyName?: unknown;
     embedded?: unknown;
   };
   const billingPlanId = normalizeCheckoutBillingPlan(body.plan, body.billingPlanId);
   const plan = accountPlanForBillingPlan(billingPlanId);
   const quantity = PLAN_CONFIGS[plan].minimumSeats ?? 1;
   const embedded = body.embedded === true;
-  const metadata = {
-    supabase_user_id: user.id,
-    account_plan: plan,
-    billing_plan_id: billingPlanId,
-    minimum_seats: String(quantity),
-    cloud_transcription_minutes: includedCloudMinutes(billingPlanId),
-    max_transcription_minutes: maxTranscriptionMinutes(billingPlanId),
-  };
+  let organizationId: string | null = null;
+  if (billingPlanId === "enterprise") {
+    const companyName =
+      typeof body.companyName === "string" ? body.companyName.trim() : "";
+    const supabase = await createClient();
+    const organization = await createPendingEnterpriseOrganization({
+      supabase,
+      userId: user.id,
+      companyName,
+    });
+    if (!organization.ok) {
+      return NextResponse.json(organization, { status: 400 });
+    }
+    organizationId = organization.organizationId;
+  }
+  const metadata =
+    billingPlanId === "enterprise" && organizationId
+      ? buildEnterpriseCheckoutMetadata({
+          userId: user.id,
+          organizationId,
+          minimumSeats: quantity,
+        })
+      : {
+          supabase_user_id: user.id,
+          account_plan: plan,
+          billing_plan_id: billingPlanId,
+          minimum_seats: String(quantity),
+          cloud_transcription_minutes: includedCloudMinutes(billingPlanId),
+          max_transcription_minutes: maxTranscriptionMinutes(billingPlanId),
+        };
 
   const lineItems =
     plan === "enterprise"

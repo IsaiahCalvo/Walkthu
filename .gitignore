@@ -59,3 +59,5 @@ apps/mobile/android/
 
 # Local diagnostic dumps from Ctrl+Shift+L (Plan 02-08)
 /Logs/
+
+.vercel

@@ -113,6 +113,20 @@ async function tryCloudOpenAi(input: {
               properties: {
                 summary: { type: "string" },
                 talkingPoints: { type: "array", items: { type: "string" } },
+                sections: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                      title: { type: "string" },
+                      kind: { type: "string" },
+                      body: { type: "string" },
+                      items: { type: "array", items: { type: "string" } },
+                    },
+                    required: ["title", "kind", "body", "items"],
+                  },
+                },
                 actionItems: {
                   type: "array",
                   items: {
@@ -128,7 +142,7 @@ async function tryCloudOpenAi(input: {
                 },
                 nextSteps: { type: "array", items: { type: "string" } },
               },
-              required: ["summary", "talkingPoints", "actionItems", "nextSteps"],
+              required: ["summary", "talkingPoints", "sections", "actionItems", "nextSteps"],
             },
           },
         },

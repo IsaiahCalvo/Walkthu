@@ -5,15 +5,19 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   buildEvenTranscriptCues,
+  buildMeetingDocumentJson,
   deriveAudioTranscriptionStatus,
   normalizeTranscriptCues,
   type AudioTranscriptionStatus,
+  type MeetingDocumentJson,
+  type MeetingNoteSection,
   type TranscriptCue,
 } from "@walkthrough/shared";
 import {
   deleteWalkthroughRecordingAction,
   getSignedReadUrlForRecordingAction,
   transcribeWalkthroughAudioAction,
+  updateMeetingNotesDocumentAction,
   updateTranscriptCuesAction,
   upsertWalkthroughNotesAction,
 } from "@/app/actions";
@@ -66,7 +70,7 @@ const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
 const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> = [
   { id: "notes", label: "Notes", icon: "notes" },
   { id: "audio", label: "Audio", icon: "audio" },
-  { id: "actions", label: "Action Items", icon: "actions" },
+  { id: "actions", label: "Summary", icon: "actions" },
 ];
 
 function WorkspaceIcon({
@@ -223,33 +227,146 @@ function formatCueTime(ms: number): string {
 function formatMeetingNotesForCopy(input: {
   summary: string | null;
   talkingPoints: string[];
+  sections: MeetingNoteSection[];
   actionItems: ActionItemRecord[];
   nextSteps: string[];
   transcript: string | null;
 }): string {
   const lines: string[] = [];
-  if (input.summary) {
-    lines.push("Summary", input.summary, "");
-  }
-  if (input.talkingPoints.length > 0) {
-    lines.push("Talking points");
-    input.talkingPoints.forEach((point) => lines.push(`- ${point}`));
-    lines.push("");
-  }
-  if (input.actionItems.length > 0) {
-    lines.push("Action items");
-    input.actionItems.forEach((item) => lines.push(`- ${item.title}`));
-    lines.push("");
-  }
-  if (input.nextSteps.length > 0) {
-    lines.push("Next steps");
-    input.nextSteps.forEach((step) => lines.push(`- ${step}`));
+  const sections =
+    input.sections.length > 0
+      ? input.sections
+      : fallbackMeetingSections({
+          summary: input.summary,
+          talkingPoints: input.talkingPoints,
+          actionItems: input.actionItems,
+          nextSteps: input.nextSteps,
+        });
+  for (const section of sections) {
+    lines.push(section.title);
+    if (section.body) lines.push(section.body);
+    if (section.items.length > 0) {
+      section.items.forEach((item) => lines.push(`- ${item}`));
+    } else if (section.kind === "action_items") {
+      lines.push("No action items identified.");
+    }
     lines.push("");
   }
   if (input.transcript) {
     lines.push("Transcript", input.transcript);
   }
   return lines.join("\n").trim();
+}
+
+function fallbackMeetingSections(input: {
+  summary: string | null;
+  talkingPoints: string[];
+  actionItems: ActionItemRecord[];
+  nextSteps: string[];
+}): MeetingNoteSection[] {
+  const sections: MeetingNoteSection[] = [];
+  if (input.summary) {
+    sections.push({
+      title: "Key Outcomes",
+      kind: "key_outcomes",
+      body: input.summary,
+      items: [],
+    });
+  }
+  if (input.talkingPoints.length > 0) {
+    sections.push({
+      title: "Discussion Notes",
+      kind: "discussion_notes",
+      items: input.talkingPoints,
+    });
+  }
+  sections.push({
+    title: "Action Items",
+    kind: "action_items",
+    items: input.actionItems.map((item) => item.title),
+  });
+  if (input.nextSteps.length > 0) {
+    sections.push({
+      title: "Next Steps",
+      kind: "next_steps",
+      items: input.nextSteps,
+    });
+  }
+  return sections;
+}
+
+function documentJsonForInsight(
+  insight: TranscriptInsightRecord | null,
+  actionItems: ActionItemRecord[],
+): MeetingDocumentJson {
+  if (insight?.document_json?.content?.length) return insight.document_json;
+  return buildMeetingDocumentJson(
+    insight?.sections?.length
+      ? insight.sections
+      : fallbackMeetingSections({
+          summary: insight?.summary ?? null,
+          talkingPoints: insight?.talking_points ?? [],
+          actionItems,
+          nextSteps: insight?.next_steps ?? [],
+        }),
+  );
+}
+
+function sectionsForMeetingNotes(
+  documentJson: MeetingDocumentJson,
+  fallbackSections: MeetingNoteSection[],
+): MeetingNoteSection[] {
+  const fromDocument = sectionsFromDocumentJson(documentJson);
+  return fromDocument.length > 0 ? fromDocument : fallbackSections;
+}
+
+function sectionsFromDocumentJson(documentJson: MeetingDocumentJson): MeetingNoteSection[] {
+  const sections: MeetingNoteSection[] = [];
+  let current: MeetingNoteSection | null = null;
+
+  for (const node of documentJson.content) {
+    if (node.type === "heading") {
+      const title = textFromTipTapNode(node).trim();
+      if (!title) continue;
+      current = {
+        title,
+        kind: title.toLowerCase() === "action items" ? "action_items" : "document_section",
+        items: [],
+      };
+      sections.push(current);
+      continue;
+    }
+    if (!current) continue;
+    if (node.type === "paragraph") {
+      const text = textFromTipTapNode(node).trim();
+      if (!text) continue;
+      if (current.body) current.items.push(text);
+      else current.body = text;
+      continue;
+    }
+    if (node.type === "bulletList" || node.type === "orderedList") {
+      const items = Array.isArray(node.content) ? node.content : [];
+      items.forEach((item) => {
+        const text = textFromTipTapNode(item as Record<string, unknown>).trim();
+        if (text) current?.items.push(text);
+      });
+    }
+  }
+
+  return sections;
+}
+
+function textFromTipTapNode(node: Record<string, unknown>): string {
+  if (typeof node.text === "string") return node.text;
+  const content = Array.isArray(node.content) ? node.content : [];
+  return content
+    .map((child) =>
+      child && typeof child === "object"
+        ? textFromTipTapNode(child as Record<string, unknown>)
+        : "",
+    )
+    .filter(Boolean)
+    .join(" ");
 }
 
 export type GlobalWorkspacePanelProps = {
@@ -328,6 +445,10 @@ export function GlobalWorkspacePanel({
   const [editableCues, setEditableCues] = useState<TranscriptCue[]>([]);
   const [transcriptEditError, setTranscriptEditError] = useState<string | null>(null);
   const [transcriptEditStatus, setTranscriptEditStatus] = useState<"idle" | "saved">("idle");
+  const [editingMeetingNotes, setEditingMeetingNotes] = useState(false);
+  const [meetingNotesDraft, setMeetingNotesDraft] = useState<string | null>(null);
+  const [meetingNotesError, setMeetingNotesError] = useState<string | null>(null);
+  const [meetingNotesSaveStatus, setMeetingNotesSaveStatus] = useState<"idle" | "saved">("idle");
   const allTranscripts = useMemo(
     () => [...transcripts, ...localTranscripts],
     [transcripts, localTranscripts],
@@ -341,7 +462,7 @@ export function GlobalWorkspacePanel({
     [actionItems, localActionItems],
   );
   const allTranscriptInsights = useMemo(
-    () => [...transcriptInsights, ...localTranscriptInsights],
+    () => [...localTranscriptInsights, ...transcriptInsights],
     [transcriptInsights, localTranscriptInsights],
   );
   const [status, setStatus] = useState<AudioTranscriptionStatus>(() =>
@@ -355,6 +476,7 @@ export function GlobalWorkspacePanel({
   const [, startTranscription] = useTransition();
   const [, startDeleteRecording] = useTransition();
   const [savingTranscript, startTranscriptSave] = useTransition();
+  const [savingMeetingNotes, startMeetingNotesSave] = useTransition();
   const [confirmDeleteRecordingOpen, setConfirmDeleteRecordingOpen] = useState(false);
   const [deleteRecordingError, setDeleteRecordingError] = useState<string | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -434,16 +556,35 @@ export function GlobalWorkspacePanel({
         : allTranscriptInsights[0]) ?? null,
     [allTranscriptInsights, recordingId],
   );
+  const fallbackSections = useMemo(
+    () =>
+      fallbackMeetingSections({
+        summary: selectedInsight?.summary ?? null,
+        talkingPoints: selectedInsight?.talking_points ?? [],
+        actionItems: selectedActionItems,
+        nextSteps: selectedInsight?.next_steps ?? [],
+      }),
+    [selectedInsight, selectedActionItems],
+  );
+  const meetingDocumentJson = useMemo(
+    () => documentJsonForInsight(selectedInsight, selectedActionItems),
+    [selectedInsight, selectedActionItems],
+  );
+  const meetingSections = useMemo(
+    () => sectionsForMeetingNotes(meetingDocumentJson, fallbackSections),
+    [meetingDocumentJson, fallbackSections],
+  );
   const copyText = useMemo(
     () =>
       formatMeetingNotesForCopy({
         summary: selectedInsight?.summary ?? null,
         talkingPoints: selectedInsight?.talking_points ?? [],
+        sections: meetingSections,
         actionItems: selectedActionItems,
         nextSteps: selectedInsight?.next_steps ?? [],
         transcript: cleanedTranscript ?? rawTranscript,
       }),
-    [selectedInsight, selectedActionItems, cleanedTranscript, rawTranscript],
+    [selectedInsight, meetingSections, selectedActionItems, cleanedTranscript, rawTranscript],
   );
   const showOriginalPolished = rawTranscript !== null && cleanedTranscript !== null;
   const canRunTranscription =
@@ -524,11 +665,13 @@ export function GlobalWorkspacePanel({
   }, [recordingId]);
 
   useEffect(() => {
-    setAudioCurrentMs(0);
-    setEditingTranscriptId(null);
-    setEditableCues([]);
-    setTranscriptEditError(null);
-    setTranscriptEditStatus("idle");
+    queueMicrotask(() => {
+      setAudioCurrentMs(0);
+      setEditingTranscriptId(null);
+      setEditableCues([]);
+      setTranscriptEditError(null);
+      setTranscriptEditStatus("idle");
+    });
   }, [recordingId, transcriptView]);
 
   useEffect(() => {
@@ -683,7 +826,9 @@ export function GlobalWorkspacePanel({
           model: result.insightModel,
           summary: result.insight.summary,
           talking_points: result.insight.talkingPoints,
+          sections: result.insight.sections,
           next_steps: result.insight.nextSteps,
+          document_json: result.insight.documentJson,
           created_at: createdAt,
         },
       ]);
@@ -757,7 +902,63 @@ export function GlobalWorkspacePanel({
       .finally(() => {
         if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = window.setTimeout(() => setCopyState("idle"), 1600);
+    });
+  }
+
+  function startMeetingNotesEdit() {
+    setMeetingNotesDraft(JSON.stringify(meetingDocumentJson));
+    setMeetingNotesError(null);
+    setMeetingNotesSaveStatus("idle");
+    setEditingMeetingNotes(true);
+  }
+
+  function cancelMeetingNotesEdit() {
+    setMeetingNotesDraft(JSON.stringify(meetingDocumentJson));
+    setMeetingNotesError(null);
+    setMeetingNotesSaveStatus("idle");
+    setEditingMeetingNotes(false);
+  }
+
+  function saveMeetingNotesEdit() {
+    if (!selectedInsight || !meetingNotesDraft) return;
+    let parsed: MeetingDocumentJson;
+    try {
+      const raw = JSON.parse(meetingNotesDraft) as unknown;
+      if (!raw || typeof raw !== "object" || (raw as Record<string, unknown>).type !== "doc") {
+        setMeetingNotesError("Meeting notes document is invalid.");
+        return;
+      }
+      parsed = raw as MeetingDocumentJson;
+    } catch {
+      setMeetingNotesError("Meeting notes document is invalid.");
+      return;
+    }
+    setMeetingNotesError(null);
+    startMeetingNotesSave(async () => {
+      const result = await updateMeetingNotesDocumentAction({
+        walkthroughId,
+        insightId: selectedInsight.id,
+        documentJson: parsed,
       });
+      if (!result.ok) {
+        setMeetingNotesError(result.reason);
+        return;
+      }
+      setLocalTranscriptInsights((prev) => {
+        const withoutCurrent = prev.filter((insight) => insight.id !== selectedInsight.id);
+        return [
+          {
+            ...selectedInsight,
+            document_json: result.documentJson,
+          },
+          ...withoutCurrent,
+        ];
+      });
+      setMeetingNotesDraft(JSON.stringify(result.documentJson));
+      setMeetingNotesSaveStatus("saved");
+      setEditingMeetingNotes(false);
+      router.refresh();
+    });
   }
 
   const rail = (
@@ -960,7 +1161,7 @@ export function GlobalWorkspacePanel({
                     className="mt-3 flex flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3"
                   >
                     <p className="text-[12px] text-[var(--text-primary)]">
-                      Delete this walkthrough recording? Audio, transcripts, and action items for this session will be removed.
+                      Delete this walkthrough recording? Audio, transcripts, and meeting notes for this session will be removed.
                     </p>
                     <div className="flex justify-end gap-2">
                       <button
@@ -1084,7 +1285,7 @@ export function GlobalWorkspacePanel({
                 <div className="flex items-center justify-between rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-1.5">
                   <button
                     type="button"
-                    aria-label="Previous walkthrough actions"
+                    aria-label="Previous meeting notes"
                     disabled={recordingIndex <= 0}
                     onClick={() => setRecordingIndex((index) => Math.max(0, index - 1))}
                     className="h-7 w-7 rounded text-[18px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-30"
@@ -1101,7 +1302,7 @@ export function GlobalWorkspacePanel({
                   </div>
                   <button
                     type="button"
-                    aria-label="Next walkthrough actions"
+                    aria-label="Next meeting notes"
                     disabled={recordingIndex >= completedRecordings.length - 1}
                     onClick={() => setRecordingIndex((index) => Math.min(completedRecordings.length - 1, index + 1))}
                     className="h-7 w-7 rounded text-[18px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-30"
@@ -1110,78 +1311,115 @@ export function GlobalWorkspacePanel({
                   </button>
                 </div>
               ) : null}
-              {selectedActionItems.length > 0 || selectedInsight ? (
+              {selectedInsight ? (
                 <>
-                <div className="flex items-center justify-between rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-                  <div>
-                    <div className="text-[12px] font-medium text-[var(--text-primary)]">
-                      Meeting output
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                  <div className="min-w-0">
+                    <div className="truncate text-[12px] font-medium text-[var(--text-primary)]">
+                      Summary
                     </div>
                     <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                      Summary, talking points, actions, next steps, and transcript.
+                      Scrollable recap, editable after transcription.
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={copyMeetingNotes}
-                    disabled={!copyText}
-                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
-                  >
-                    {copyState === "copied" ? "Copied" : "Copy"}
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {editingMeetingNotes ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={cancelMeetingNotesEdit}
+                          className="rounded px-2 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={saveMeetingNotesEdit}
+                          disabled={savingMeetingNotes}
+                          className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-white disabled:opacity-60"
+                        >
+                          {savingMeetingNotes ? "Saving" : "Save"}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={startMeetingNotesEdit}
+                          className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={copyMeetingNotes}
+                          disabled={!copyText}
+                          className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
+                        >
+                          {copyState === "copied" ? "Copied" : "Copy"}
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-                {selectedInsight?.talking_points.length ? (
-                  <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
-                      Talking points
-                    </div>
-                    <ul className="grid gap-2 text-[13px] leading-5 text-[var(--text-primary)]">
-                      {selectedInsight.talking_points.map((point, index) => (
-                        <li key={`${point}-${index}`}>- {point}</li>
-                      ))}
-                    </ul>
-                  </section>
+                {meetingNotesError ? (
+                  <p role="alert" className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--destructive,#dc2626)]">
+                    {meetingNotesError}
+                  </p>
                 ) : null}
-                {selectedActionItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
-                  >
-                    <div className="flex items-start gap-2">
-                      <span
-                        className={`mt-1 h-2.5 w-2.5 rounded-full ${
-                          item.status === "done" ? "bg-emerald-500" : "bg-[var(--accent)]"
-                        }`}
-                        aria-hidden
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-medium text-[var(--text-primary)]">
-                          {item.title}
-                        </p>
-                        <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                          {item.status === "done" ? "Done" : "Open"}
-                          {item.created_at ? ` - ${formatDate(item.created_at)}` : ""}
-                        </p>
+                {meetingNotesSaveStatus === "saved" ? (
+                  <p className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--text-muted)]">
+                    Meeting notes saved.
+                  </p>
+                ) : null}
+                {editingMeetingNotes ? (
+                  <section className="min-h-[420px] rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                    <TipTapEditor
+                      content={meetingNotesDraft}
+                      placeholder="Edit the meeting notes document."
+                      density="full"
+                      onChange={(json) => {
+                        setMeetingNotesDraft(json);
+                        setMeetingNotesSaveStatus("idle");
+                        setMeetingNotesError(null);
+                      }}
+                      toolbarLoadout={toolbarLoadout}
+                      toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+                      dispatch={dispatch}
+                    />
+                  </section>
+                ) : (
+                  meetingSections.map((section) => (
+                    <section
+                      key={`${section.title}-${section.kind}`}
+                      className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
+                    >
+                      <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+                        {section.title}
                       </div>
-                    </div>
-                  </div>
-                ))}
-                {selectedInsight?.next_steps.length ? (
-                  <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
-                      Next steps
-                    </div>
-                    <ul className="grid gap-2 text-[13px] leading-5 text-[var(--text-primary)]">
-                      {selectedInsight.next_steps.map((step, index) => (
-                        <li key={`${step}-${index}`}>- {step}</li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
+                      {section.body ? (
+                        <p className="mb-2 text-[13px] leading-5 text-[var(--text-primary)]">
+                          {section.body}
+                        </p>
+                      ) : null}
+                      {section.items.length > 0 ? (
+                        <ul className="grid gap-2 text-[13px] leading-5 text-[var(--text-primary)]">
+                          {section.items.map((item, index) => (
+                            <li key={`${item}-${index}`}>- {item}</li>
+                          ))}
+                        </ul>
+                      ) : section.kind === "action_items" ? (
+                        <p className="text-[13px] text-[var(--text-secondary)]">
+                          No action items identified.
+                        </p>
+                      ) : null}
+                    </section>
+                  ))
+                )}
                 </>
               ) : (
                 <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[13px] text-[var(--text-secondary)]">
-                  No action items identified yet.
+                    Transcribe the audio to generate a Summary.
                 </div>
               )}
             </div>

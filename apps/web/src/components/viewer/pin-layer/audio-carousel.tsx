@@ -22,6 +22,8 @@ export type AudioCarouselProps = {
     elapsedMs: number;
     level: number;
     samples: Uint8Array<ArrayBuffer>;
+    paused?: boolean;
+    onPauseToggle?: () => void;
   };
   uploading?: boolean;
 };
@@ -113,6 +115,8 @@ export function AudioCarousel({
             elapsedMs={recording.elapsedMs}
             level={recording.level}
             samples={recording.samples}
+            paused={recording.paused ?? false}
+            onPauseToggle={recording.onPauseToggle}
           />
         ) : pendingAudio ? (
           <AudioPlayer
@@ -205,6 +209,8 @@ function UploadingPlayer() {
 function RecordingPlayer({
   elapsedMs,
   level,
+  paused,
+  onPauseToggle,
 }: {
   elapsedMs: number;
   level: number;
@@ -212,6 +218,8 @@ function RecordingPlayer({
   // Siri-style WalkthroughWave only needs the smoothed `level` (0..1) so we
   // don't read the raw waveform bytes here anymore.
   samples?: Uint8Array<ArrayBuffer>;
+  paused: boolean;
+  onPauseToggle?: () => void;
 }) {
   return (
     <div
@@ -219,7 +227,10 @@ function RecordingPlayer({
       data-testid="audio-recording-slide"
     >
       <div className="flex h-5 items-center justify-end">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />
+        <span
+          className={`h-2 w-2 rounded-full bg-red-500 ${paused ? "" : "animate-pulse"}`}
+          aria-hidden
+        />
       </div>
       <div className="flex items-center gap-1">
         <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
@@ -234,14 +245,23 @@ function RecordingPlayer({
           className="flex h-7 min-w-0 flex-1 items-center"
           data-testid="audio-recording-waveform"
         >
-          <WalkthroughWave level={level} paused={false} width={160} height={24} />
+          <WalkthroughWave level={paused ? 0 : level} paused={paused} width={160} height={24} />
         </div>
         <span className="min-w-[31px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
-          REC
+          {paused ? "PAUSED" : "REC"}
         </span>
       </div>
-      <div className="relative flex h-7 items-center justify-center text-[11px] text-[var(--text-secondary)]">
-        Recording
+      <div className="relative flex h-7 items-center justify-center">
+        <button
+          type="button"
+          onClick={onPauseToggle}
+          disabled={!onPauseToggle}
+          aria-label={paused ? "Resume recording" : "Pause recording"}
+          className="rounded px-2 py-0.5 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-40"
+          data-testid="audio-recording-pause-toggle"
+        >
+          {paused ? "Resume" : "Pause"}
+        </button>
       </div>
     </div>
   );

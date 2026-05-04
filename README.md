@@ -27,6 +27,15 @@ The web app expects Supabase public env vars in `apps/web/.env.local`:
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+Enterprise invite emails are optional. If these are missing, the app still
+creates invite links in the workspace admin page:
+
+```bash
+RESEND_API_KEY=...
+INVITE_EMAIL_FROM="Walkthrough <invites@yourdomain.com>"
 ```
 
 The mobile app expects the same values with Expo public names:
@@ -48,9 +57,11 @@ npx supabase link --project-ref <project-ref>
 npx supabase db push
 ```
 
-Local validation needs Docker running:
+Local validation needs Docker running because the Supabase local DB is a Docker
+container on `127.0.0.1:54322`:
 
 ```bash
+npx supabase start
 npx supabase db reset
 npx supabase db lint --local
 ```

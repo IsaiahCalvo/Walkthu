@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
+import type { MeetingDocumentJson, MeetingNoteSection } from "@walkthrough/shared";
 
 // Plan 02-09 FIX 1 — Supabase / PostgREST error objects have non-enumerable
 // own properties. `JSON.stringify(err)` (used by DevLogger.safeStringify and
@@ -16,6 +17,41 @@ function pgrErrorFields(err: unknown): Record<string, unknown> | null {
     details: e.details ?? null,
     hint: e.hint ?? null,
     name: e.name ?? null,
+  };
+}
+
+function cleanMeetingSections(raw: unknown): MeetingNoteSection[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((section) => {
+      if (!section || typeof section !== "object") return null;
+      const record = section as Record<string, unknown>;
+      const title = typeof record.title === "string" ? record.title.trim() : "";
+      if (!title) return null;
+      const body = typeof record.body === "string" ? record.body.trim() : "";
+      return {
+        title,
+        kind: typeof record.kind === "string" && record.kind.trim() ? record.kind.trim() : "adaptive",
+        ...(body ? { body } : {}),
+        items: Array.isArray(record.items)
+          ? record.items.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+          : [],
+      };
+    })
+    .filter((section): section is MeetingNoteSection => section !== null);
+}
+
+function cleanMeetingDocumentJson(raw: unknown): MeetingDocumentJson {
+  if (!raw || typeof raw !== "object") return { type: "doc", content: [] };
+  const record = raw as Record<string, unknown>;
+  if (record.type !== "doc" || !Array.isArray(record.content)) {
+    return { type: "doc", content: [] };
+  }
+  return {
+    type: "doc",
+    content: record.content.filter(
+      (item): item is Record<string, unknown> => !!item && typeof item === "object",
+    ),
   };
 }
 
@@ -220,7 +256,9 @@ export type TranscriptInsightRecord = {
   model: string | null;
   summary: string;
   talking_points: string[];
+  sections: MeetingNoteSection[];
   next_steps: string[];
+  document_json: MeetingDocumentJson;
   created_at: string;
 };
 
@@ -512,7 +550,7 @@ export async function getWalkthroughDetails(
       .order("created_at", { ascending: false }),
     supabase
       .from("transcript_insights")
-      .select("id,recording_id,transcript_id,provider,model,summary,talking_points,next_steps,created_at")
+      .select("id,recording_id,transcript_id,provider,model,summary,talking_points,sections,next_steps,document_json,created_at")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),
@@ -841,7 +879,9 @@ export async function getWalkthroughDetails(
     model: string | null;
     summary: string;
     talking_points: unknown;
+    sections: unknown;
     next_steps: unknown;
+    document_json: unknown;
     created_at: string;
   };
   const transcriptInsightList: TranscriptInsightRecord[] = (
@@ -859,9 +899,11 @@ export async function getWalkthroughDetails(
     talking_points: Array.isArray(insight.talking_points)
       ? insight.talking_points.filter((item): item is string => typeof item === "string")
       : [],
+    sections: cleanMeetingSections(insight.sections),
     next_steps: Array.isArray(insight.next_steps)
       ? insight.next_steps.filter((item): item is string => typeof item === "string")
       : [],
+    document_json: cleanMeetingDocumentJson(insight.document_json),
     created_at: insight.created_at,
   }));
   const hasCleanedTranscript = transcriptList.some(

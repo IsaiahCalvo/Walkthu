@@ -3,6 +3,9 @@
 export type AudioRecorderHandle = {
   stop: () => Promise<{ blob: Blob; mimeType: string; fileExtension: string; durationMs: number }>;
   cancel: () => void;
+  pause: () => void;
+  resume: () => void;
+  isPaused: () => boolean;
   getElapsedMs: () => number;
   /**
    * 03.5-09 polish: instantaneous mic-input level for the recording UI's level
@@ -119,6 +122,12 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
   }
 
   const startedAt = performance.now();
+  // Pause-aware elapsed accounting. `pausedAccumMs` is the total wall-time
+  // spent paused across all pause/resume cycles in this session; `pausedAt`
+  // is the timestamp of the current pause (null while running). getElapsedMs
+  // subtracts both so the UI clock freezes during pause.
+  let pausedAccumMs = 0;
+  let pausedAt: number | null = null;
 
   // stoppedPromise resolves once the "stop" event fires and all tracks are released.
   const stoppedPromise = new Promise<Blob>((resolve) => {
@@ -127,31 +136,62 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
       // indicator clears immediately after recording ends.
       stream.getTracks().forEach((t) => t.stop());
       teardownLevelTap();
+      console.log("[audio-recorder] stop:complete", { mimeType: recorder.mimeType });
       resolve(new Blob(chunks, { type: recorder.mimeType }));
     });
   });
 
   // Emit a chunk every 1s — gives incremental data for future streaming (RESEARCH.md).
   recorder.start(1000);
+  console.log("[audio-recorder] start", { mimeType: recorder.mimeType, fileExtension });
+
+  function getElapsedMs(): number {
+    const now = performance.now();
+    const liveSpan = (pausedAt ?? now) - startedAt;
+    return liveSpan - pausedAccumMs;
+  }
 
   return {
     stop: async () => {
+      // If we're paused, MediaRecorder.stop() still fires "stop" and yields
+      // the chunks captured before pause — exactly what we want. No resume
+      // needed. Capture the elapsed BEFORE the recorder state changes so the
+      // duration reflects only live recording time, not the post-pause gap.
+      const elapsedAtStop = getElapsedMs();
+      console.log("[audio-recorder] stop:requested", { elapsedMs: elapsedAtStop, paused: pausedAt !== null });
       if (recorder.state !== "inactive") recorder.stop();
       const blob = await stoppedPromise;
       return {
         blob,
         mimeType: recorder.mimeType,
         fileExtension,
-        durationMs: performance.now() - startedAt,
+        durationMs: elapsedAtStop,
       };
     },
     cancel: () => {
+      console.log("[audio-recorder] cancel");
       if (recorder.state !== "inactive") recorder.stop();
       // Release mic indicator immediately on cancel (RESEARCH.md pitfall).
       stream.getTracks().forEach((t) => t.stop());
       teardownLevelTap();
     },
-    getElapsedMs: () => performance.now() - startedAt,
+    pause: () => {
+      if (recorder.state !== "recording") return;
+      recorder.pause();
+      pausedAt = performance.now();
+      console.log("[audio-recorder] pause", { elapsedMs: getElapsedMs() });
+    },
+    resume: () => {
+      if (recorder.state !== "paused") return;
+      if (pausedAt !== null) {
+        pausedAccumMs += performance.now() - pausedAt;
+        pausedAt = null;
+      }
+      recorder.resume();
+      console.log("[audio-recorder] resume", { elapsedMs: getElapsedMs(), pausedAccumMs });
+    },
+    isPaused: () => recorder.state === "paused",
+    getElapsedMs,
     getLevel: readLevel,
     readWaveform,
   };

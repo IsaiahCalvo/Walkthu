@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 // Mock next/cache.revalidatePath — the real one only works inside Next runtime.
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUserProfile } from "@/lib/auth";
+import { getActiveOrganizationWorkspace } from "@/lib/organizations";
 import { getTemplates, getWalkthroughs } from "@/lib/walkthroughs";
+import { createClient } from "@/utils/supabase/server";
 
 export default async function Home() {
   const user = await getCurrentUserProfile();
@@ -43,9 +45,11 @@ export default async function Home() {
     );
   }
 
-  const [walkthroughs, templates] = await Promise.all([
+  const supabase = await createClient();
+  const [walkthroughs, templates, workspace] = await Promise.all([
     getWalkthroughs(),
     getTemplates(),
+    getActiveOrganizationWorkspace({ supabase, userId: user.id }),
   ]);
 
   return (
@@ -60,6 +64,7 @@ export default async function Home() {
       }}
       walkthroughs={walkthroughs}
       templates={templates}
+      workspace={workspace}
     />
   );
 }

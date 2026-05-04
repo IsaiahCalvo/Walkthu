@@ -12,6 +12,7 @@ import {
   normalizeTranscriptCues,
   textFromTranscriptCues,
   type MeetingIntelligence,
+  type MeetingDocumentJson,
   type TranscriptCue,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
@@ -25,6 +26,7 @@ import {
 } from "@/lib/share-links";
 import { generateShareToken } from "@/lib/share-links-server";
 import { createClient } from "@/utils/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
   canUseCloudTranscription,
   cloudTranscriptionLimitSecondsForBillingPlan,
@@ -32,6 +34,17 @@ import {
   maxCloudTranscriptionSecondsForBillingPlan,
   planConfigFor,
 } from "@/lib/account-plan";
+import {
+  canManageWorkspace,
+  canRemoveMember,
+  createInviteToken,
+  isValidInviteEmail,
+  normalizeInviteEmail,
+  normalizeOrganizationRole,
+  seatAvailability,
+  type OrganizationRole,
+} from "@/lib/organizations";
+import { sendOrganizationInviteEmail } from "@/lib/email-server";
 
 // ---------------------------------------------------------------------------
 // Type exports for the new client-orchestrator-driven Server Actions.
@@ -240,6 +253,21 @@ function isNextRedirectError(err: unknown): boolean {
   return err instanceof Error && err.message.includes("NEXT_REDIRECT");
 }
 
+async function activeOrganizationIdForUser(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("organization_members")
+    .select("organization_id")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+  if (error) return null;
+  return data?.organization_id ?? null;
+}
+
 export async function createWalkthroughAction(formData: FormData) {
   const user = await requireUser();
   const supabase = await createClient();
@@ -250,6 +278,7 @@ export async function createWalkthroughAction(formData: FormData) {
   }
 
   try {
+    const organizationId = await activeOrganizationIdForUser(supabase, user.id);
     const walkthroughQuota = await assertCanCreateWalkthrough({
       supabase,
       userId: user.id,
@@ -270,6 +299,7 @@ export async function createWalkthroughAction(formData: FormData) {
       .from("walkthroughs")
       .insert({
         owner_id: user.id,
+        organization_id: organizationId,
         client_id: randomUUID(),
         name,
         address: null,
@@ -284,6 +314,7 @@ export async function createWalkthroughAction(formData: FormData) {
 
     await supabase.from("node_types").insert({
       owner_id: user.id,
+      organization_id: organizationId,
       walkthrough_id: walkthrough.id,
       client_id: randomUUID(),
       name: "Default",
@@ -292,6 +323,7 @@ export async function createWalkthroughAction(formData: FormData) {
 
     await uploadFloorPlan({
       userId: user.id,
+      organizationId,
       walkthroughId: walkthrough.id,
       floorName: name,
       file: floorPlan,
@@ -345,8 +377,11 @@ export async function addFloorPlanAction(formData: FormData) {
   }
 
   try {
+    const supabase = await createClient();
+    const organizationId = await activeOrganizationIdForUser(supabase, user.id);
     await uploadFloorPlan({
       userId: user.id,
+      organizationId,
       walkthroughId,
       floorName,
       file: floorPlan,
@@ -449,6 +484,7 @@ export async function createSignedUploadUrlAction(
   const walkthroughId = randomUUID();
   const floorId = randomUUID();
   const assetId = randomUUID();
+  const organizationId = await activeOrganizationIdForUser(supabase, user.id);
 
   const storagePath = storagePathForFloorUpload({
     ownerId: user.id,
@@ -467,6 +503,7 @@ export async function createSignedUploadUrlAction(
     .insert({
       id: walkthroughId,
       owner_id: user.id,
+      organization_id: organizationId,
       client_id: randomUUID(),
       name,
       address: null,
@@ -484,6 +521,7 @@ export async function createSignedUploadUrlAction(
   const { error: floorErr } = await supabase.from("floors").insert({
     id: floorId,
     owner_id: user.id,
+    organization_id: organizationId,
     walkthrough_id: walkthroughId,
     client_id: randomUUID(),
     name,
@@ -506,6 +544,7 @@ export async function createSignedUploadUrlAction(
   const { error: assetErr } = await supabase.from("floor_assets").insert({
     id: assetId,
     owner_id: user.id,
+    organization_id: organizationId,
     walkthrough_id: walkthroughId,
     floor_id: floorId,
     client_id: randomUUID(),
@@ -2699,6 +2738,12 @@ export async function transcribeWalkthroughAudioAction(
       .in("id", oldTranscriptIds)
       .eq("owner_id", user.id);
   }
+  await supabase
+    .from("transcript_insights")
+    .update({ deleted_at: now })
+    .eq("recording_id", recording.id)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
 
   const rawTranscriptId = randomUUID();
   const cleanedTranscriptId = randomUUID();
@@ -2810,7 +2855,9 @@ export async function transcribeWalkthroughAudioAction(
     model: meeting.model,
     summary: meeting.insight.summary,
     talking_points: meeting.insight.talkingPoints,
+    sections: meeting.insight.sections,
     next_steps: meeting.insight.nextSteps,
+    document_json: meeting.insight.documentJson,
     raw_output: meeting.rawOutput,
   });
   if (insightErr) return { ok: false, reason: insightErr.message };
@@ -2923,6 +2970,61 @@ export async function updateTranscriptCuesAction(
 
   revalidatePath(`/walkthroughs/${input.walkthroughId}`);
   return { ok: true, text, updatedAt: now };
+}
+
+export type UpdateMeetingNotesDocumentInput = {
+  walkthroughId: string;
+  insightId: string;
+  documentJson: MeetingDocumentJson;
+};
+export type UpdateMeetingNotesDocumentResult =
+  | { ok: true; documentJson: MeetingDocumentJson; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function updateMeetingNotesDocumentAction(
+  input: UpdateMeetingNotesDocumentInput,
+): Promise<UpdateMeetingNotesDocumentResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  if (!input.walkthroughId || !input.insightId) {
+    return { ok: false, reason: "Missing meeting notes reference." };
+  }
+  if (!isMeetingDocumentJson(input.documentJson)) {
+    return { ok: false, reason: "Meeting notes document is invalid." };
+  }
+  const serialized = JSON.stringify(input.documentJson);
+  if (serialized.length > 1_000_000) {
+    return { ok: false, reason: "Meeting notes document is too large." };
+  }
+
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("transcript_insights")
+    .update({ document_json: input.documentJson, updated_at: now })
+    .eq("id", input.insightId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .select("document_json,updated_at")
+    .maybeSingle();
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Meeting notes not found." };
+  }
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return {
+    ok: true,
+    documentJson: isMeetingDocumentJson(data.document_json)
+      ? data.document_json
+      : input.documentJson,
+    updatedAt: data.updated_at ?? now,
+  };
+}
+
+function isMeetingDocumentJson(raw: unknown): raw is MeetingDocumentJson {
+  if (!raw || typeof raw !== "object") return false;
+  const record = raw as Record<string, unknown>;
+  return record.type === "doc" && Array.isArray(record.content);
 }
 
 async function assertCloudTranscriptionUsageAvailable(input: {
@@ -3047,6 +3149,7 @@ function titleForActionItem(item: { owner: string | null; title: string; due: st
 
 type UploadFloorPlanInput = {
   userId: string;
+  organizationId: string | null;
   walkthroughId: string;
   floorName: string;
   file: File;
@@ -3080,6 +3183,7 @@ async function uploadFloorPlan(input: UploadFloorPlanInput) {
   const { error: floorError } = await supabase.from("floors").insert({
     id: floorId,
     owner_id: input.userId,
+    organization_id: input.organizationId,
     walkthrough_id: input.walkthroughId,
     client_id: randomUUID(),
     name: input.floorName,
@@ -3093,6 +3197,7 @@ async function uploadFloorPlan(input: UploadFloorPlanInput) {
   const { error: assetError } = await supabase.from("floor_assets").insert({
     id: assetId,
     owner_id: input.userId,
+    organization_id: input.organizationId,
     walkthrough_id: input.walkthroughId,
     floor_id: floorId,
     client_id: randomUUID(),
@@ -3346,4 +3451,273 @@ export async function updateAccountSettingsAction(
     typeof meta.display_name === "string" ? meta.display_name : trimmedName;
   const savedPrefs = parseUserPreferences(meta.preferences);
   return { ok: true, displayName: savedName, preferences: savedPrefs };
+}
+
+export type InviteOrganizationMemberResult =
+  | {
+      ok: true;
+      inviteUrl: string;
+      email: string;
+      emailSent: boolean;
+      emailReason?: string;
+    }
+  | { ok: false; reason: string };
+
+async function requireOrganizationRole(input: {
+  organizationId: string;
+  userId: string;
+}): Promise<
+  | { ok: true; role: OrganizationRole }
+  | { ok: false; reason: string; status?: number }
+> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("organization_members")
+    .select("role,status")
+    .eq("organization_id", input.organizationId)
+    .eq("user_id", input.userId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) return { ok: false, reason: error.message, status: 500 };
+  if (!data) return { ok: false, reason: "Workspace not found.", status: 404 };
+  return { ok: true, role: normalizeOrganizationRole(data.role) };
+}
+
+async function assertOrganizationSeatAvailable(
+  supabase: ReturnType<typeof createSupabaseAdminClient>,
+  organizationId: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const [{ data: organization, error: orgErr }, { count: activeMembers, error: memberErr }, { count: pendingInvites, error: inviteErr }] =
+    await Promise.all([
+      supabase
+        .from("organizations")
+        .select("seat_count")
+        .eq("id", organizationId)
+        .maybeSingle(),
+      supabase
+        .from("organization_members")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId)
+        .eq("status", "active"),
+      supabase
+        .from("organization_invites")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId)
+        .eq("status", "pending"),
+    ]);
+  if (orgErr) return { ok: false, reason: orgErr.message };
+  if (memberErr) return { ok: false, reason: memberErr.message };
+  if (inviteErr) return { ok: false, reason: inviteErr.message };
+  const seats = seatAvailability({
+    activeMembers: activeMembers ?? 0,
+    pendingInvites: pendingInvites ?? 0,
+    paidSeats: organization?.seat_count ?? 0,
+  });
+  if (!seats.hasOpenSeat) {
+    return {
+      ok: false,
+      reason: "No open Enterprise seats. Add seats in billing before inviting another user.",
+    };
+  }
+  return { ok: true };
+}
+
+export async function inviteOrganizationMemberAction(input: {
+  organizationId: string;
+  email: string;
+  role: "admin" | "member";
+}): Promise<InviteOrganizationMemberResult> {
+  const user = await requireUser();
+  const actor = await requireOrganizationRole({
+    organizationId: input.organizationId,
+    userId: user.id,
+  });
+  if (!actor.ok) return { ok: false, reason: actor.reason };
+  if (!canManageWorkspace(actor.role)) {
+    return { ok: false, reason: "Only workspace owners and admins can invite users." };
+  }
+
+  const email = normalizeInviteEmail(input.email);
+  if (!isValidInviteEmail(email)) return { ok: false, reason: "Enter a valid email." };
+
+  const supabase = createSupabaseAdminClient();
+  const { data: organization, error: organizationError } = await supabase
+    .from("organizations")
+    .select("name")
+    .eq("id", input.organizationId)
+    .maybeSingle();
+  if (organizationError) return { ok: false, reason: organizationError.message };
+  if (!organization) return { ok: false, reason: "Workspace not found." };
+
+  const seatCheck = await assertOrganizationSeatAvailable(supabase, input.organizationId);
+  if (!seatCheck.ok) return seatCheck;
+
+  const token = createInviteToken();
+  const { error } = await supabase.from("organization_invites").upsert(
+    {
+      organization_id: input.organizationId,
+      invited_email: email,
+      role: input.role === "admin" ? "admin" : "member",
+      token,
+      status: "pending",
+      invited_by: user.id,
+      accepted_by: null,
+      accepted_at: null,
+      expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "organization_id,invited_email" },
+  );
+  if (error) return { ok: false, reason: error.message };
+  const invitePath = `/invites/${token}`;
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const emailResult = await sendOrganizationInviteEmail({
+    to: email,
+    organizationName: organization.name,
+    inviteUrl: `${appUrl}${invitePath}`,
+  });
+  revalidatePath("/");
+  return {
+    ok: true,
+    email,
+    inviteUrl: invitePath,
+    emailSent: emailResult.sent,
+    emailReason: emailResult.sent ? undefined : emailResult.reason,
+  };
+}
+
+export async function updateOrganizationMemberRoleAction(input: {
+  organizationId: string;
+  memberId: string;
+  role: "admin" | "member";
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const user = await requireUser();
+  const actor = await requireOrganizationRole({
+    organizationId: input.organizationId,
+    userId: user.id,
+  });
+  if (!actor.ok) return { ok: false, reason: actor.reason };
+  if (!canManageWorkspace(actor.role)) {
+    return { ok: false, reason: "Only workspace owners and admins can change roles." };
+  }
+  const supabase = createSupabaseAdminClient();
+  const { data: target, error: targetErr } = await supabase
+    .from("organization_members")
+    .select("role")
+    .eq("id", input.memberId)
+    .eq("organization_id", input.organizationId)
+    .maybeSingle();
+  if (targetErr) return { ok: false, reason: targetErr.message };
+  if (!target) return { ok: false, reason: "Member not found." };
+  if (normalizeOrganizationRole(target.role) === "owner") {
+    return { ok: false, reason: "The workspace owner role cannot be changed." };
+  }
+  const { error } = await supabase
+    .from("organization_members")
+    .update({ role: input.role, updated_at: new Date().toISOString() })
+    .eq("id", input.memberId)
+    .eq("organization_id", input.organizationId);
+  if (error) return { ok: false, reason: error.message };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function removeOrganizationMemberAction(input: {
+  organizationId: string;
+  memberId: string;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const user = await requireUser();
+  const actor = await requireOrganizationRole({
+    organizationId: input.organizationId,
+    userId: user.id,
+  });
+  if (!actor.ok) return { ok: false, reason: actor.reason };
+  const supabase = createSupabaseAdminClient();
+  const { data: target, error: targetErr } = await supabase
+    .from("organization_members")
+    .select("role")
+    .eq("id", input.memberId)
+    .eq("organization_id", input.organizationId)
+    .maybeSingle();
+  if (targetErr) return { ok: false, reason: targetErr.message };
+  if (!target) return { ok: false, reason: "Member not found." };
+  if (!canRemoveMember(actor.role, normalizeOrganizationRole(target.role))) {
+    return { ok: false, reason: "This member cannot be removed." };
+  }
+  const { error } = await supabase
+    .from("organization_members")
+    .update({
+      status: "removed",
+      removed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", input.memberId)
+    .eq("organization_id", input.organizationId);
+  if (error) return { ok: false, reason: error.message };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function acceptOrganizationInviteAction(
+  token: string,
+): Promise<{ ok: true; organizationName: string } | { ok: false; reason: string }> {
+  const user = await requireUser();
+  if (!user.email) return { ok: false, reason: "Your account needs an email address." };
+  const supabase = createSupabaseAdminClient();
+  const { data: invite, error: inviteErr } = await supabase
+    .from("organization_invites")
+    .select("id,organization_id,invited_email,role,status,expires_at,organizations(name)")
+    .eq("token", token)
+    .maybeSingle();
+  if (inviteErr) return { ok: false, reason: inviteErr.message };
+  if (!invite || invite.status !== "pending") {
+    return { ok: false, reason: "This invite is no longer available." };
+  }
+  if (new Date(invite.expires_at).getTime() < Date.now()) {
+    await supabase
+      .from("organization_invites")
+      .update({ status: "expired", updated_at: new Date().toISOString() })
+      .eq("id", invite.id);
+    return { ok: false, reason: "This invite has expired." };
+  }
+  if (normalizeInviteEmail(invite.invited_email) !== normalizeInviteEmail(user.email)) {
+    return { ok: false, reason: "This invite was sent to a different email." };
+  }
+
+  const seatCheck = await assertOrganizationSeatAvailable(
+    supabase,
+    invite.organization_id,
+  );
+  if (!seatCheck.ok) return seatCheck;
+
+  const { error: memberErr } = await supabase.from("organization_members").upsert(
+    {
+      organization_id: invite.organization_id,
+      user_id: user.id,
+      email: user.email,
+      role: invite.role === "admin" ? "admin" : "member",
+      status: "active",
+      joined_at: new Date().toISOString(),
+      removed_at: null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "organization_id,user_id" },
+  );
+  if (memberErr) return { ok: false, reason: memberErr.message };
+
+  const { error: inviteUpdateErr } = await supabase
+    .from("organization_invites")
+    .update({
+      status: "accepted",
+      accepted_by: user.id,
+      accepted_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", invite.id);
+  if (inviteUpdateErr) return { ok: false, reason: inviteUpdateErr.message };
+  revalidatePath("/");
+  const organization = Array.isArray(invite.organizations)
+    ? invite.organizations[0]
+    : invite.organizations;
+  return { ok: true, organizationName: organization?.name ?? "workspace" };
 }

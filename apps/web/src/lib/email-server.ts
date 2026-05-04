@@ -1,0 +1,84 @@
+export type InviteEmailResult =
+  | { ok: true; sent: true }
+  | { ok: true; sent: false; reason: string };
+
+type EnvLike = Record<string, string | undefined>;
+
+type SendInviteEmailInput = {
+  to: string;
+  organizationName: string;
+  inviteUrl: string;
+  env?: EnvLike;
+  fetchImpl?: typeof fetch;
+};
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+async function readResendError(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: unknown; error?: unknown };
+    const message = typeof body.message === "string" ? body.message : body.error;
+    if (typeof message === "string" && message.trim()) return message.trim();
+  } catch {
+    // Fall through to status text.
+  }
+  return response.statusText || `Resend returned ${response.status}.`;
+}
+
+export async function sendOrganizationInviteEmail({
+  to,
+  organizationName,
+  inviteUrl,
+  env = process.env,
+  fetchImpl = fetch,
+}: SendInviteEmailInput): Promise<InviteEmailResult> {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return { ok: true, sent: false, reason: "RESEND_API_KEY is not configured." };
+  }
+
+  const from = env.INVITE_EMAIL_FROM?.trim();
+  if (!from) {
+    return { ok: true, sent: false, reason: "INVITE_EMAIL_FROM is not configured." };
+  }
+
+  const safeOrganizationName = escapeHtml(organizationName);
+  const safeInviteUrl = escapeHtml(inviteUrl);
+  const response = await fetchImpl("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to,
+      subject: `You're invited to ${organizationName} on Walkthrough`,
+      text: [
+        `You've been invited to ${organizationName} on Walkthrough.`,
+        "",
+        "Accept the invite:",
+        inviteUrl,
+      ].join("\n"),
+      html: [
+        `<p>You've been invited to <strong>${safeOrganizationName}</strong> on Walkthrough.</p>`,
+        `<p><a href="${safeInviteUrl}">Accept invite</a></p>`,
+        `<p>If the button does not work, open this link: ${safeInviteUrl}</p>`,
+      ].join(""),
+    }),
+  });
+
+  if (!response.ok) {
+    const reason = await readResendError(response);
+    return { ok: true, sent: false, reason: `Email was not sent: ${reason}` };
+  }
+
+  return { ok: true, sent: true };
+}

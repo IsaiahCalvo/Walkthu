@@ -92,11 +92,23 @@ export async function recordEnterpriseDynamicAiUsage(input: {
   const billingPlanId = parseBillingPlanId(
     appMeta.billing_plan_id ?? appMeta.billingPlanId,
   );
-  if (!usesDynamicAiUsageBilling(accountPlan) || billingPlanId !== "enterprise") {
+  const { data: organizationMember, error: organizationErr } = await supabase
+    .from("organization_members")
+    .select("organization_id, organizations(id, stripe_customer_id, billing_status)")
+    .eq("user_id", input.userId)
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+  if (organizationErr) return { ok: false, reason: organizationErr.message };
+
+  const organization = Array.isArray(organizationMember?.organizations)
+    ? organizationMember?.organizations[0]
+    : organizationMember?.organizations;
+  if (!organization && (!usesDynamicAiUsageBilling(accountPlan) || billingPlanId !== "enterprise")) {
     return { ok: true, billed: false };
   }
 
-  const stripeCustomerId = appMeta.stripe_customer_id;
+  const stripeCustomerId = organization?.stripe_customer_id ?? appMeta.stripe_customer_id;
   if (typeof stripeCustomerId !== "string" || !stripeCustomerId) {
     return { ok: false, reason: "Enterprise Stripe customer is not configured." };
   }
@@ -112,21 +124,43 @@ export async function recordEnterpriseDynamicAiUsage(input: {
     },
   });
 
+  const organizationId =
+    typeof organization?.id === "string" ? organization.id : null;
+  const metadata = {
+    ...(input.metadata ?? {}),
+    stripeCustomerId,
+    stripeMeterEventIdentifier: meterEvent.identifier,
+    stripeEventName: meterEvent.event_name,
+    organizationId,
+  };
+
   const { error: insertError } = await supabase.from("billing_usage_events").insert({
     owner_id: input.userId,
+    organization_id: organizationId,
     feature: "enterprise_dynamic_ai_usage",
     quantity: costCents,
     unit: "cents",
     source_id: input.sourceId,
     source_table: input.sourceTable,
-    metadata: {
-      ...(input.metadata ?? {}),
-      stripeCustomerId,
-      stripeMeterEventIdentifier: meterEvent.identifier,
-      stripeEventName: meterEvent.event_name,
-    },
+    metadata,
   });
   if (insertError) return { ok: false, reason: insertError.message };
+
+  if (organizationId) {
+    const { error: orgUsageError } = await supabase
+      .from("organization_usage_events")
+      .insert({
+        organization_id: organizationId,
+        created_by: input.userId,
+        feature: "enterprise_dynamic_ai_usage",
+        quantity: costCents,
+        unit: "cents",
+        source_id: input.sourceId,
+        source_table: input.sourceTable,
+        metadata,
+      });
+    if (orgUsageError) return { ok: false, reason: orgUsageError.message };
+  }
 
   return { ok: true, billed: true };
 }
