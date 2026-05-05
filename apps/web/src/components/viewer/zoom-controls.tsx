@@ -195,13 +195,14 @@ export function ZoomControls({
   };
 
   function beginPercentEdit() {
-    setPercentInput(String(percentValue));
+    setPercentInput(`${percentValue}%`);
     setIsEditingPercent(true);
   }
 
   function commitPercentEdit(value: string) {
-    const nextPercent = clampPercent(Number(value || MIN_ZOOM_PERCENT));
-    setPercentInput(String(nextPercent));
+    const digits = value.replace(/\D/g, "");
+    const nextPercent = clampPercent(Number(digits || MIN_ZOOM_PERCENT));
+    setPercentInput(`${nextPercent}%`);
     setIsEditingPercent(false);
     onZoomPercentChange(nextPercent);
   }
@@ -246,7 +247,7 @@ export function ZoomControls({
         <span aria-hidden="true">−</span>
       </button>
       {isEditingPercent ? (
-        <span className="flex w-[5ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
+        <span className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
           <input
             ref={inputRef}
             value={percentInput}
@@ -254,7 +255,7 @@ export function ZoomControls({
               const digits = event.target.value.replace(/\D/g, "");
               const nextValue =
                 Number(digits) > MAX_ZOOM_PERCENT ? String(MAX_ZOOM_PERCENT) : digits;
-              setPercentInput(nextValue);
+              setPercentInput(nextValue ? `${nextValue}%` : "");
             }}
             onBlur={() => commitPercentEdit(percentInput)}
             onKeyDown={(event) => {
@@ -271,14 +272,13 @@ export function ZoomControls({
             aria-label="Zoom percentage"
             inputMode="numeric"
             pattern="[0-9]*"
-            className="w-[4ch] bg-transparent p-0 text-right text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
+            className="h-4 w-[6ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
           />
-          <span aria-hidden="true">%</span>
         </span>
       ) : (
         <span
           onDoubleClick={beginPercentEdit}
-          className="inline-flex w-[5ch] justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
+          className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
         >
           {percentLabel}
         </span>
@@ -339,7 +339,7 @@ export function ZoomControls({
                 {activePageNumber}
               </button>
             )}
-            <span className="text-[10px] tabular-nums text-[var(--text-muted)]">.</span>
+            <span className="text-[14px] leading-none tabular-nums text-[var(--text-muted)]">.</span>
             <span className="text-[10px] tabular-nums text-[var(--text-muted)]">{pageCount}</span>
             <button
               type="button"
