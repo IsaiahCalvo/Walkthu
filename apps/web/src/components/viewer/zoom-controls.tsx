@@ -305,42 +305,48 @@ export function ZoomControls({
             >
               <PageChevron direction="back" />
             </button>
-            {isEditingPage ? (
-              <input
-                ref={pageInputRef}
-                value={pageInput}
-                onChange={(event) =>
-                  setPageInput(normalizePageNumberInput(event.target.value, pageCount))
-                }
-                onBlur={() => commitPageEdit(pageInput)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.currentTarget.blur();
+            <div className={`flex ${railOpen ? "items-center gap-0.5" : "flex-col items-center gap-0"}`}>
+              {isEditingPage ? (
+                <input
+                  ref={pageInputRef}
+                  value={pageInput}
+                  onChange={(event) =>
+                    setPageInput(normalizePageNumberInput(event.target.value, pageCount))
                   }
-                  if (event.key === "Escape") {
-                    setIsEditingPage(false);
-                  }
-                  if (event.key.length === 1 && !/\d/.test(event.key)) {
-                    event.preventDefault();
-                  }
-                }}
-                aria-label="Page number"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                className="w-[3ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--accent)] outline-none"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={beginPageEdit}
-                className="rounded px-0.5 text-[10px] tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]"
-                aria-label="Edit page number"
-              >
-                {activePageNumber}
-              </button>
-            )}
-            <span className="text-[14px] leading-none tabular-nums text-[var(--text-muted)]">.</span>
-            <span className="text-[10px] tabular-nums text-[var(--text-muted)]">{pageCount}</span>
+                  onBlur={() => commitPageEdit(pageInput)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.currentTarget.blur();
+                    }
+                    if (event.key === "Escape") {
+                      setIsEditingPage(false);
+                    }
+                    if (event.key.length === 1 && !/\d/.test(event.key)) {
+                      event.preventDefault();
+                    }
+                  }}
+                  aria-label="Page number"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  className={`${railOpen ? "h-4" : "h-[15px]"} w-[3ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--accent)] outline-none`}
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={beginPageEdit}
+                  className={`${railOpen ? "h-4" : "h-[15px]"} rounded px-0.5 text-[10px] leading-[15px] tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]`}
+                  aria-label="Edit page number"
+                >
+                  {activePageNumber}
+                </button>
+              )}
+              <span className={`${railOpen ? "h-4" : "h-3"} flex items-center justify-center text-[14px] leading-none tabular-nums text-[var(--text-muted)]`}>
+                .
+              </span>
+              <span className={`${railOpen ? "h-4" : "h-[15px]"} text-[10px] leading-[15px] tabular-nums text-[var(--text-muted)]`}>
+                {pageCount}
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => onPageNumberChange(activePageNumber + 1)}
