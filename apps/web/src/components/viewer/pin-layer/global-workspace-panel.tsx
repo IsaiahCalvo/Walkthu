@@ -436,7 +436,11 @@ export function GlobalWorkspacePanel({
   );
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
-  const [hoveredTabId, setHoveredTabId] = useState<WorkspaceTab | null>(null);
+  const [hoveredTabTooltip, setHoveredTabTooltip] = useState<{
+    label: string;
+    left: number;
+    top: number;
+  } | null>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const [pendingMediaUploads, setPendingMediaUploads] = useState<PendingMediaUpload[]>([]);
   const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>([]);
@@ -1073,7 +1077,7 @@ export function GlobalWorkspacePanel({
     <aside
       data-testid="global-workspace-panel"
       data-open={open}
-      className="pointer-events-auto absolute inset-y-0 right-0 z-[50] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
+      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
       style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
     >
       <div className="flex justify-start border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
@@ -1592,23 +1596,24 @@ export function GlobalWorkspacePanel({
             <div
               key={tab.id}
               className="relative"
-              onMouseEnter={() => setHoveredTabId(tab.id)}
-              onMouseLeave={() => setHoveredTabId(null)}
+              onMouseEnter={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setHoveredTabTooltip({
+                  label: tab.label,
+                  left: rect.left - 8,
+                  top: rect.top + rect.height / 2,
+                });
+              }}
+              onMouseLeave={() => setHoveredTabTooltip(null)}
             >
               <button
                 type="button"
                 onClick={() => openTab(tab.id)}
                 className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                 aria-label={tab.label}
-                title={tab.label}
               >
                 <WorkspaceIcon name={tab.icon} size={23} color={RAIL_TEXT_MUTED} />
               </button>
-              {hoveredTabId === tab.id ? (
-                <div className="pointer-events-none absolute right-full top-1/2 z-[1000] mr-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-                  {tab.label}
-                </div>
-              ) : null}
             </div>
           ))}
         </div>
@@ -1625,6 +1630,17 @@ export function GlobalWorkspacePanel({
   return createPortal(
     <>
       {rail}
+      {!open && hoveredTabTooltip ? (
+        <div
+          className="pointer-events-none fixed z-[2000] -translate-x-full -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
+          style={{
+            left: hoveredTabTooltip.left,
+            top: hoveredTabTooltip.top,
+          }}
+        >
+          {hoveredTabTooltip.label}
+        </div>
+      ) : null}
       <MediaLightbox
         open={mediaLightboxIndex !== null}
         items={visibleGlobalMedia}

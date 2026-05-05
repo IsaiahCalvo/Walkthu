@@ -246,7 +246,7 @@ export function ZoomControls({
         <span aria-hidden="true">−</span>
       </button>
       {isEditingPercent ? (
-        <span className="flex items-center px-1.5 text-[10px] tabular-nums text-[var(--text-secondary)]">
+        <span className="flex w-[5ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
           <input
             ref={inputRef}
             value={percentInput}
@@ -278,7 +278,7 @@ export function ZoomControls({
       ) : (
         <span
           onDoubleClick={beginPercentEdit}
-          className="px-1.5 text-[10px] tabular-nums text-[var(--text-secondary)]"
+          className="inline-flex w-[5ch] justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
         >
           {percentLabel}
         </span>
@@ -327,19 +327,20 @@ export function ZoomControls({
                 aria-label="Page number"
                 inputMode="numeric"
                 pattern="[0-9]*"
-                className="w-[3ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
+                className="w-[3ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--accent)] outline-none"
               />
             ) : (
               <button
                 type="button"
                 onClick={beginPageEdit}
-                className="rounded px-0.5 text-[10px] tabular-nums text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+                className="rounded px-0.5 text-[10px] tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]"
                 aria-label="Edit page number"
               >
                 {activePageNumber}
               </button>
             )}
-            <span className="text-[10px] tabular-nums text-[var(--text-muted)]">/{pageCount}</span>
+            <span className="text-[10px] tabular-nums text-[var(--text-muted)]">.</span>
+            <span className="text-[10px] tabular-nums text-[var(--text-muted)]">{pageCount}</span>
             <button
               type="button"
               onClick={() => onPageNumberChange(activePageNumber + 1)}
