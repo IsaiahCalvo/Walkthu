@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 export type ZoomMode = "custom" | "fit-page" | "fit-width" | "fit-height";
 type FitMode = Exclude<ZoomMode, "custom">;
@@ -23,6 +23,8 @@ type Props = {
   onFitPage: () => void;
   onFitWidth: () => void;
   onFitHeight: () => void;
+  placement?: "floating" | "rail";
+  railOpen?: boolean;
 };
 
 const MIN_ZOOM_PERCENT = 25;
@@ -84,6 +86,19 @@ function PageChevron({ direction }: { direction: "back" | "forward" }) {
   );
 }
 
+function RailDivider({ railOpen }: { railOpen: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={
+        railOpen
+          ? "h-8 w-px bg-[var(--border-2)]"
+          : "h-px w-8 bg-[var(--border-2)]"
+      }
+    />
+  );
+}
+
 export function normalizePageNumberInput(value: string, pageCount: number) {
   const digits = value.replace(/\D/g, "");
   if (!digits) return "";
@@ -105,6 +120,8 @@ export function ZoomControls({
   onFitPage,
   onFitWidth,
   onFitHeight,
+  placement = "floating",
+  railOpen = true,
 }: Props) {
   const [fitOpen, setFitOpen] = useState(false);
   const [isEditingPercent, setIsEditingPercent] = useState(false);
@@ -113,7 +130,9 @@ export function ZoomControls({
   const [pageInput, setPageInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pageInputRef = useRef<HTMLInputElement | null>(null);
+  const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
   const percentValue = Math.round(scale * 100);
   const percentLabel = `${percentValue}%`;
   const selectedFitMode: FitMode =
@@ -131,6 +150,29 @@ export function ZoomControls({
     window.addEventListener("pointerdown", onPointerDown);
     return () => window.removeEventListener("pointerdown", onPointerDown);
   }, [fitOpen]);
+
+  useLayoutEffect(() => {
+    if (!fitOpen || placement !== "rail") {
+      setMenuStyle(null);
+      return;
+    }
+
+    const buttonRect = fitButtonRef.current?.getBoundingClientRect();
+    if (!buttonRect) return;
+
+    const menuWidth = railOpen ? buttonRect.width : 144;
+    const menuHeight = 102;
+    const left = railOpen ? buttonRect.left : buttonRect.left - menuWidth - 6;
+    const top = railOpen ? buttonRect.top - menuHeight - 6 : buttonRect.bottom - menuHeight;
+
+    setMenuStyle({
+      position: "fixed",
+      left: Math.max(8, left),
+      top: Math.max(96, top),
+      width: menuWidth,
+      zIndex: 1000,
+    });
+  }, [fitOpen, placement, railOpen]);
 
   useEffect(() => {
     if (!isEditingPercent) return;
@@ -186,18 +228,25 @@ export function ZoomControls({
   return (
     <div
       data-testid="zoom-controls"
-      className="absolute bottom-4 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+2rem)] z-20 flex items-center gap-0.5 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-[right] duration-200 ease-out"
+      data-placement={placement}
+      data-open={railOpen}
+      className={
+        placement === "floating"
+          ? "absolute bottom-4 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+2rem)] z-20 flex items-center gap-0.5 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-[right] duration-200 ease-out"
+          : `flex ${railOpen ? "w-full items-center justify-center gap-1 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1" : "flex-col items-center gap-1"}`
+      }
     >
+      <div className={`flex ${railOpen ? "h-8 min-w-[92px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-0.5"}`}>
       <button
         type="button"
         onClick={onZoomOut}
         aria-label="Zoom out"
-        className="flex h-7 w-7 items-center justify-center rounded text-[14px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        className="flex h-7 w-7 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
         <span aria-hidden="true">−</span>
       </button>
       {isEditingPercent ? (
-        <span className="flex items-center px-1.5 text-[11px] tabular-nums text-[var(--text-secondary)]">
+        <span className="flex items-center px-1.5 text-[10px] tabular-nums text-[var(--text-secondary)]">
           <input
             ref={inputRef}
             value={percentInput}
@@ -222,14 +271,14 @@ export function ZoomControls({
             aria-label="Zoom percentage"
             inputMode="numeric"
             pattern="[0-9]*"
-            className="w-[4ch] bg-transparent p-0 text-right text-[11px] tabular-nums text-[var(--text-secondary)] outline-none"
+            className="w-[4ch] bg-transparent p-0 text-right text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
           />
           <span aria-hidden="true">%</span>
         </span>
       ) : (
         <span
           onDoubleClick={beginPercentEdit}
-          className="px-1.5 text-[11px] tabular-nums text-[var(--text-secondary)]"
+          className="px-1.5 text-[10px] tabular-nums text-[var(--text-secondary)]"
         >
           {percentLabel}
         </span>
@@ -238,14 +287,15 @@ export function ZoomControls({
         type="button"
         onClick={onZoomIn}
         aria-label="Zoom in"
-        className="flex h-7 w-7 items-center justify-center rounded text-[14px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        className="flex h-7 w-7 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
         <span aria-hidden="true">+</span>
       </button>
+      </div>
       {pageCount > 0 ? (
         <>
-          <div className="mx-0.5 h-4 w-px bg-[var(--border-2)]" />
-          <div className="flex h-7 items-center gap-0.5 rounded px-0.5 text-[11px] text-[var(--text-secondary)]">
+        <RailDivider railOpen={railOpen} />
+        <div className={`flex ${railOpen ? "h-8 min-w-[104px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-0.5"}`}>
             <button
               type="button"
               onClick={() => onPageNumberChange(activePageNumber - 1)}
@@ -277,19 +327,19 @@ export function ZoomControls({
                 aria-label="Page number"
                 inputMode="numeric"
                 pattern="[0-9]*"
-                className="w-[3ch] bg-transparent p-0 text-center text-[11px] tabular-nums text-[var(--text-secondary)] outline-none"
+                className="w-[3ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
               />
             ) : (
               <button
                 type="button"
                 onClick={beginPageEdit}
-                className="rounded px-0.5 text-[11px] tabular-nums text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+                className="rounded px-0.5 text-[10px] tabular-nums text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
                 aria-label="Edit page number"
               >
                 {activePageNumber}
               </button>
             )}
-            <span className="tabular-nums text-[var(--text-muted)]">/{pageCount}</span>
+            <span className="text-[10px] tabular-nums text-[var(--text-muted)]">/{pageCount}</span>
             <button
               type="button"
               onClick={() => onPageNumberChange(activePageNumber + 1)}
@@ -299,15 +349,32 @@ export function ZoomControls({
             >
               <PageChevron direction="forward" />
             </button>
-          </div>
+        </div>
         </>
       ) : null}
-      <div className="mx-0.5 h-4 w-px bg-[var(--border-2)]" />
-      <div ref={menuRef} className="relative">
+      <RailDivider railOpen={railOpen} />
+      <div ref={menuRef} className={`relative ${railOpen ? "h-8 min-w-[104px]" : ""}`}>
         {fitOpen ? (
           <div
             data-testid="fit-menu"
-            className="absolute bottom-full left-0 mb-1.5 w-full rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+            className="absolute z-[200] rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+            style={
+              menuStyle ??
+              (railOpen
+                ? {
+                    bottom: "100%",
+                    left: 0,
+                    width: "100%",
+                    marginBottom: 6,
+                  }
+                : {
+                    bottom: 0,
+                    right: "100%",
+                    width: 144,
+                    marginRight: 4,
+                  }
+              )
+            }
           >
             {FIT_OPTIONS.map((option) => (
               <button
@@ -318,7 +385,7 @@ export function ZoomControls({
                   setFitOpen(false);
                 }}
                 data-active={zoomMode === option.id}
-                className="flex h-7 w-full items-center gap-1.5 rounded px-1.5 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
+                className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
               >
                 <FitIcon mode={option.id} />
                 <span>{option.label}</span>
@@ -327,15 +394,16 @@ export function ZoomControls({
           </div>
         ) : null}
         <button
+          ref={fitButtonRef}
           type="button"
           onClick={() => setFitOpen((open) => !open)}
           aria-label="Fit options"
           aria-expanded={fitOpen}
           data-active={zoomMode !== "custom"}
-          className="flex h-7 w-24 items-center justify-between gap-1 rounded px-1.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
+          className={`flex h-8 items-center gap-1 rounded-[2px] px-1.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "w-full justify-between" : "w-9 justify-center"}`}
         >
           <FitIcon mode={selectedFitMode} />
-          <span>{getFitLabel(zoomMode)}</span>
+          {railOpen ? <span>{getFitLabel(zoomMode)}</span> : null}
           <svg
             viewBox="0 0 12 12"
             aria-hidden="true"
@@ -346,7 +414,13 @@ export function ZoomControls({
             strokeLinejoin="round"
             strokeWidth="1.8"
           >
-            {fitOpen ? <path d="M2.5 4.5 6 8 9.5 4.5" /> : <path d="M2.5 7.5 6 4 9.5 7.5" />}
+            {!railOpen ? (
+              <path d="M7.5 2.5 4 6l3.5 3.5" />
+            ) : fitOpen ? (
+              <path d="M2.5 4.5 6 8 9.5 4.5" />
+            ) : (
+              <path d="M2.5 7.5 6 4 9.5 7.5" />
+            )}
           </svg>
         </button>
       </div>

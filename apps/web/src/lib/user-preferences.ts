@@ -12,6 +12,7 @@ export type UserPreferences = {
   studio: string;
   transcriptionMode: "auto" | "offline" | "cloud";
   offlineTranscriptionPack: "not-installed" | "installed";
+  nodeToolbarVisibleCount: number;
 };
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
@@ -24,6 +25,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   studio: "Personal",
   transcriptionMode: "auto",
   offlineTranscriptionPack: "not-installed",
+  nodeToolbarVisibleCount: 6,
 };
 
 const SHARE_EXPIRY = new Set(["24h", "3d", "7d", "30d", "never"] as const);
@@ -69,6 +71,11 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
     typeof r.studio === "string" && r.studio.trim()
       ? r.studio.trim().slice(0, 80)
       : DEFAULT_USER_PREFERENCES.studio;
+  const nodeToolbarVisibleCount =
+    typeof r.nodeToolbarVisibleCount === "number" &&
+    Number.isFinite(r.nodeToolbarVisibleCount)
+      ? Math.min(10, Math.max(5, Math.round(r.nodeToolbarVisibleCount)))
+      : DEFAULT_USER_PREFERENCES.nodeToolbarVisibleCount;
 
   return {
     shareExpiry,
@@ -80,5 +87,6 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
     studio,
     transcriptionMode,
     offlineTranscriptionPack,
+    nodeToolbarVisibleCount,
   };
 }

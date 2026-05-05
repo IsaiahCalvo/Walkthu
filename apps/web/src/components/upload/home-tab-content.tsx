@@ -1415,6 +1415,7 @@ function NewWalkthroughPanel({
 
 type SettingsSection =
   | "account"
+  | "appearance"
   | "manage-account"
   | "sharing"
   | "capture"
@@ -1432,6 +1433,7 @@ function SettingsView({
 
   const sections: Array<{ id: SettingsSection; label: string }> = [
     { id: "account", label: "Account" },
+    { id: "appearance", label: "Appearance" },
     { id: "manage-account", label: "Manage Account" },
     { id: "sharing", label: "Sharing defaults" },
     { id: "capture", label: "Capture & audio" },
@@ -1493,6 +1495,8 @@ function SettingsView({
 
         {section === "account" ? (
           <AccountSection user={user} />
+        ) : section === "appearance" ? (
+          <AppearanceSection user={user} />
         ) : section === "manage-account" ? (
           <ManageAccountSection user={user} workspace={workspace} />
         ) : section === "capture" ? (
@@ -1502,6 +1506,90 @@ function SettingsView({
         )}
       </main>
     </div>
+  );
+}
+
+function AppearanceSection({ user }: { user: SettingsUser }) {
+  const initialPrefs = user.preferences;
+  const [visibleCount, setVisibleCount] = useState(initialPrefs.nodeToolbarVisibleCount);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savePending, startSaveTransition] = useTransition();
+  const router = useRouter();
+
+  function handleSave() {
+    setSaveError(null);
+    startSaveTransition(async () => {
+      const result = await updateAccountSettingsAction({
+        displayName: user.displayName ?? "",
+        preferences: {
+          ...initialPrefs,
+          nodeToolbarVisibleCount: visibleCount,
+        },
+      });
+      if (!result.ok) {
+        setSaveError(result.reason);
+        return;
+      }
+      setVisibleCount(result.preferences.nodeToolbarVisibleCount);
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.preferences.updated", {
+          detail: { preferences: result.preferences },
+        }),
+      );
+      setSavedAt(new Date());
+      setDirty(false);
+      router.refresh();
+    });
+  }
+
+  return (
+    <>
+      <p
+        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        Control how much of the viewer interface is shown by default.
+      </p>
+
+      <SettingsBlock
+        title="Node toolbar"
+        sub="Choose how many node categories stay visible before the rest move into + more."
+      >
+        <FieldRow label="Visible categories" hint="Node tool">
+          <Segment
+            value={String(visibleCount)}
+            onChange={(value) => {
+              setVisibleCount(Number(value));
+              setDirty(true);
+            }}
+            options={[
+              { id: "5", label: "5" },
+              { id: "6", label: "6" },
+              { id: "8", label: "8" },
+              { id: "10", label: "10" },
+            ]}
+          />
+          <FieldDesc>
+            Anything after this number appears in the plus section.
+          </FieldDesc>
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsActions
+        dirty={dirty}
+        pending={savePending}
+        savedAt={savedAt}
+        error={saveError}
+        onSave={handleSave}
+        onDiscard={() => {
+          setVisibleCount(initialPrefs.nodeToolbarVisibleCount);
+          setSaveError(null);
+          setDirty(false);
+        }}
+      />
+    </>
   );
 }
 
@@ -2644,6 +2732,7 @@ function AccountSection({ user }: { user: SettingsUser }) {
       studio,
       transcriptionMode: initialPrefs.transcriptionMode,
       offlineTranscriptionPack: initialPrefs.offlineTranscriptionPack,
+      nodeToolbarVisibleCount: initialPrefs.nodeToolbarVisibleCount,
     };
   }
 
@@ -2870,6 +2959,73 @@ function AccountSection({ user }: { user: SettingsUser }) {
             color: "var(--paper)",
             opacity: dirty && !savePending ? 1 : 0.5,
             cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Save changes
+        </button>
+      </div>
+    </>
+  );
+}
+
+function SettingsActions({
+  dirty,
+  pending,
+  savedAt,
+  error,
+  onSave,
+  onDiscard,
+}: {
+  dirty: boolean;
+  pending: boolean;
+  savedAt: Date | null;
+  error: string | null;
+  onSave: () => void;
+  onDiscard: () => void;
+}) {
+  return (
+    <>
+      {error ? (
+        <p role="alert" className="mt-4 text-[13px]" style={{ color: "var(--accent)" }}>
+          {error}
+        </p>
+      ) : null}
+      <div className="mt-8 flex items-center gap-3 border-t pt-5" style={{ borderColor: "var(--rule)" }}>
+        <span className="mr-auto font-mono text-[10.5px] uppercase tracking-[0.1em]" style={{ color: "var(--ink-quiet)" }}>
+          {pending
+            ? "Saving..."
+            : dirty
+              ? "Unsaved changes"
+              : savedAt
+                ? `Saved ${fmtUpdated(savedAt.toISOString())}`
+                : "No changes"}
+        </span>
+        <button
+          type="button"
+          onClick={onDiscard}
+          disabled={!dirty || pending}
+          className="px-4 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--rule)",
+            background: "var(--paper-deep)",
+            color: "var(--ink)",
+            opacity: dirty && !pending ? 1 : 0.5,
+            cursor: dirty && !pending ? "pointer" : "not-allowed",
+          }}
+        >
+          Discard
+        </button>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={!dirty || pending}
+          className="px-4 py-2 text-[13px] font-medium"
+          style={{
+            border: "1px solid var(--ink)",
+            background: "var(--ink)",
+            color: "var(--paper)",
+            opacity: dirty && !pending ? 1 : 0.5,
+            cursor: dirty && !pending ? "pointer" : "not-allowed",
           }}
         >
           Save changes

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
@@ -88,6 +88,7 @@ export type PinLayerProps = {
   transcriptInsights?: ReadonlyArray<TranscriptInsightRecord>;
   actionItems?: ReadonlyArray<ActionItemRecord>;
   annotationsByPage?: Record<string, AnnotationRecord[]>;
+  railControls?: ReactElement<{ railOpen?: boolean }> | null;
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
    * so the viewer can drop the recording from its merged list. */
   onDeleteRecording?: (recordingId: string) => void;
@@ -122,6 +123,7 @@ export function PinLayer({
   transcriptInsights = [],
   actionItems = [],
   annotationsByPage = {},
+  railControls = null,
   onDeleteRecording,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
@@ -652,6 +654,7 @@ export function PinLayer({
         transcriptCues={[...transcriptCues]}
         transcriptInsights={[...transcriptInsights]}
         actionItems={[...actionItems]}
+        railControls={railControls}
         onDeleteRecording={onDeleteRecording}
       />
 

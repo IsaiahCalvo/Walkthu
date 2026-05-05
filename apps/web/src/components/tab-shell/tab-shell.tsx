@@ -37,6 +37,9 @@ declare global {
       walkthroughId: string;
       name: string;
     }>;
+    "walkthrough.preferences.updated": CustomEvent<{
+      preferences: UserPreferences;
+    }>;
     "walkthrough.close": CustomEvent<{ walkthroughId: string }>;
     // Optimistic broadcast from the Templates panel — the canvas + dock
     // patch the matching nodeType inline without waiting for a server
@@ -61,6 +64,7 @@ export function TabShell({ user, children }: Props) {
   const tab = useTabState();
   const router = useRouter();
   const pathname = usePathname();
+  const [preferences, setPreferences] = useState(user.preferences);
 
   // Registry of mounted walkthrough viewers, keyed by walkthroughId. The
   // payload is delivered by `<WalkthroughMount>` (rendered by the route) via
@@ -80,6 +84,28 @@ export function TabShell({ user, children }: Props) {
     activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
   const hasActiveWalkthroughViewer =
     activeWalkthroughId !== null && viewerRegistry.has(activeWalkthroughId);
+
+  useEffect(() => {
+    setPreferences(user.preferences);
+  }, [user.preferences]);
+
+  useEffect(() => {
+    function onPreferencesUpdated(
+      event: CustomEvent<{ preferences: UserPreferences }>,
+    ) {
+      setPreferences(event.detail.preferences);
+    }
+    window.addEventListener(
+      "walkthrough.preferences.updated",
+      onPreferencesUpdated,
+    );
+    return () => {
+      window.removeEventListener(
+        "walkthrough.preferences.updated",
+        onPreferencesUpdated,
+      );
+    };
+  }, []);
 
   useEffect(() => {
     if (pathname === "/") {
@@ -446,7 +472,8 @@ export function TabShell({ user, children }: Props) {
             <WalkthroughViewer
               initialData={details}
               accountPlan={user.accountPlan}
-              transcriptionMode={user.preferences.transcriptionMode}
+              transcriptionMode={preferences.transcriptionMode}
+              nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
             />
           </div>
         ))}

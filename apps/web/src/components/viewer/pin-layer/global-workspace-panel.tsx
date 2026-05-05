@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type ChangeEvent, type Dispatch } from "react";
+import { cloneElement, useEffect, useMemo, useRef, useState, useTransition, type ChangeEvent, type Dispatch, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
@@ -401,6 +401,7 @@ export type GlobalWorkspacePanelProps = {
   /** Called after a recording is successfully soft-deleted server-side so the
    * parent viewer can drop it from its merged list without a route refresh. */
   onDeleteRecording?: (recordingId: string) => void;
+  railControls?: ReactElement<{ railOpen?: boolean }> | null;
 };
 
 export function GlobalWorkspacePanel({
@@ -422,6 +423,7 @@ export function GlobalWorkspacePanel({
   transcriptInsights,
   actionItems,
   onDeleteRecording,
+  railControls,
 }: GlobalWorkspacePanelProps) {
   const drawerKey = draftKey.drawer(walkthroughId);
   const router = useRouter();
@@ -1071,7 +1073,7 @@ export function GlobalWorkspacePanel({
     <aside
       data-testid="global-workspace-panel"
       data-open={open}
-      className="pointer-events-auto absolute inset-y-0 right-0 z-[50] flex flex-col overflow-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
+      className="pointer-events-auto absolute inset-y-0 right-0 z-[50] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
       style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
     >
       <div className="flex justify-start border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
@@ -1611,6 +1613,11 @@ export function GlobalWorkspacePanel({
           ))}
         </div>
       )}
+      {railControls ? (
+        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
+          {cloneElement(railControls, { railOpen: open })}
+        </div>
+      ) : null}
     </aside>
   );
 

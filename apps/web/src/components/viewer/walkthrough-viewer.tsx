@@ -37,6 +37,7 @@ type Props = {
   initialData: WalkthroughDetails;
   accountPlan?: AccountPlan;
   transcriptionMode?: UserPreferences["transcriptionMode"];
+  nodeToolbarVisibleCount?: number;
   /**
    * SHARE-01 — viewer rendering mode. Defaults to "edit" so existing call
    * sites (the owner /walkthroughs/[id] page) don't have to opt in. The
@@ -181,6 +182,7 @@ export function WalkthroughViewer({
   initialData,
   accountPlan = "free",
   transcriptionMode = "auto",
+  nodeToolbarVisibleCount = 6,
   mode = "edit",
   shareCreatedAt = null,
   shareExpiresAt = null,
@@ -1343,6 +1345,25 @@ export function WalkthroughViewer({
                   transcriptInsights={initialData.transcriptInsights}
                   actionItems={initialData.actionItems}
                   annotationsByPage={initialData.annotationsByPage}
+                  railControls={
+                    isEmpty ? null : (
+                      <ZoomControls
+                        scale={transform.scale}
+                        zoomMode={zoomMode}
+                        activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+                        pageCount={sheetEntries.length}
+                        onZoomIn={onZoomIn}
+                        onZoomOut={onZoomOut}
+                        onZoomPercentChange={onZoomPercentChange}
+                        onPageNumberChange={handlePageNumberChange}
+                        onFitPage={onFitPage}
+                        onFitWidth={onFitWidth}
+                        onFitHeight={onFitHeight}
+                        placement="rail"
+                        railOpen={false}
+                      />
+                    )
+                  }
                   onDeleteRecording={(recordingId) => {
                     setDeletedRecordingIds((prev) => {
                       if (prev.has(recordingId)) return prev;
@@ -1389,6 +1410,7 @@ export function WalkthroughViewer({
               selectedNodeTypeId={selectedNodeTypeId}
               onTemplateChange={setSelectedTemplateId}
               onNodeTypeChange={setSelectedNodeTypeId}
+              visibleTileLimit={nodeToolbarVisibleCount}
             />
           ) : null}
           <div
@@ -1404,22 +1426,6 @@ export function WalkthroughViewer({
             id="viewer-pin-sidebar-root"
             className="pointer-events-none absolute inset-y-0 right-0 z-40"
           />
-          {isEmpty ? null : (
-            <ZoomControls
-              scale={transform.scale}
-              zoomMode={zoomMode}
-              activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
-              pageCount={sheetEntries.length}
-              onZoomIn={onZoomIn}
-              onZoomOut={onZoomOut}
-              onZoomPercentChange={onZoomPercentChange}
-              onPageNumberChange={handlePageNumberChange}
-              onFitPage={onFitPage}
-              onFitWidth={onFitWidth}
-              onFitHeight={onFitHeight}
-            />
-          )}
-
           {/* Phase 5 Plan 02 — master-audio playback bar. Bottom-of-canvas
               placement so it doesn't compete with the top bar's title /
               Start/Stop / Share / Done cluster. Renders nothing if there's

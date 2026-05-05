@@ -22,12 +22,13 @@
 // Diagnostic seam: `[node-dock]` — fires on tile selection, template change,
 // dropdown open/close, and the (currently no-op) "+N more" click.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 
 const DEFAULT_RING = "var(--accent)";
 const DEFAULT_FILL = "#ffffff";
-const VISIBLE_TILE_LIMIT = 6;
+const DEFAULT_VISIBLE_TILE_LIMIT = 6;
+const LONG_PRESS_MS = 550;
 
 type Props = {
   templates: TemplateRecord[];
@@ -36,6 +37,7 @@ type Props = {
   selectedNodeTypeId: string | null;
   onTemplateChange: (templateId: string | null) => void;
   onNodeTypeChange: (nodeTypeId: string | null) => void;
+  visibleTileLimit?: number;
 };
 
 export function NodeDock({
@@ -45,13 +47,35 @@ export function NodeDock({
   selectedNodeTypeId,
   onTemplateChange,
   onNodeTypeChange,
+  visibleTileLimit = DEFAULT_VISIBLE_TILE_LIMIT,
 }: Props) {
   const activeTemplate =
     templates.find((t) => t.id === selectedTemplateId) ?? templates[0] ?? null;
-  const categoryNodeTypes: NodeTypeRecord[] = activeTemplate?.nodeTypes ?? fallbackNodeTypes;
-  const visibleCategories = categoryNodeTypes.slice(0, VISIBLE_TILE_LIMIT);
-  const overflowCategories = categoryNodeTypes.slice(VISIBLE_TILE_LIMIT);
+  const baseCategoryNodeTypes: NodeTypeRecord[] = activeTemplate?.nodeTypes ?? fallbackNodeTypes;
+  const orderKey = `walkthrough.nodeDock.order.${activeTemplate?.id ?? "fallback"}`;
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragSuppressed, setDragSuppressed] = useState(false);
+  const longPressTimerRef = useRef<number | null>(null);
+  const dragPointerIdRef = useRef<number | null>(null);
+  const activeCategoryIds = useMemo(
+    () => baseCategoryNodeTypes.map((nodeType) => nodeType.id),
+    [baseCategoryNodeTypes],
+  );
+  const categoryNodeTypes = useMemo(() => {
+    const byId = new Map(baseCategoryNodeTypes.map((nodeType) => [nodeType.id, nodeType]));
+    const ordered = orderedIds
+      .map((id) => byId.get(id))
+      .filter((nodeType): nodeType is NodeTypeRecord => Boolean(nodeType));
+    const remaining = baseCategoryNodeTypes.filter((nodeType) => !orderedIds.includes(nodeType.id));
+    return [...ordered, ...remaining];
+  }, [baseCategoryNodeTypes, orderedIds]);
+  const clampedVisibleLimit = Math.min(10, Math.max(5, Math.round(visibleTileLimit)));
+  const visibleCategories = categoryNodeTypes.slice(0, clampedVisibleLimit);
+  const overflowCategories = categoryNodeTypes.slice(clampedVisibleLimit);
   const overflowCount = Math.max(0, categoryNodeTypes.length - visibleCategories.length);
+  const overflowColumns = Math.max(1, Math.min(3, overflowCategories.length));
+  const overflowWidth = overflowColumns * 76 + 8;
   const [overflowOpen, setOverflowOpen] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
 
@@ -63,9 +87,67 @@ export function NodeDock({
   }
 
   function handlePickCategory(nodeType: NodeTypeRecord) {
+    if (dragSuppressed) {
+      setDragSuppressed(false);
+      return;
+    }
     console.log("[node-dock] pick category", { id: nodeType.id, name: nodeType.name });
     onNodeTypeChange(nodeType.id);
     setOverflowOpen(false);
+  }
+
+  function saveOrder(nextIds: string[]) {
+    setOrderedIds(nextIds);
+    try {
+      window.localStorage.setItem(orderKey, JSON.stringify(nextIds));
+    } catch {
+      // ignore local preference persistence failures
+    }
+  }
+
+  function moveDraggedNode(targetId: string) {
+    if (!draggingId || draggingId === targetId) return;
+    const current = categoryNodeTypes.map((nodeType) => nodeType.id);
+    const from = current.indexOf(draggingId);
+    const to = current.indexOf(targetId);
+    if (from === -1 || to === -1) return;
+    const next = current.slice();
+    next.splice(from, 1);
+    next.splice(to, 0, draggingId);
+    saveOrder(next);
+  }
+
+  function startLongPress(nodeTypeId: string, event: ReactPointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    const target = event.currentTarget;
+    dragPointerIdRef.current = event.pointerId;
+    longPressTimerRef.current = window.setTimeout(() => {
+      setDraggingId(nodeTypeId);
+      setDragSuppressed(true);
+      target.setPointerCapture(event.pointerId);
+    }, LONG_PRESS_MS);
+  }
+
+  function clearLongPress() {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }
+
+  function handleDragMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!draggingId || event.pointerId !== dragPointerIdRef.current) return;
+    const element = document.elementFromPoint(event.clientX, event.clientY);
+    const target = element?.closest<HTMLElement>("[data-node-dock-node-id]");
+    const targetId = target?.dataset.nodeDockNodeId;
+    if (targetId) moveDraggedNode(targetId);
+  }
+
+  function endDrag() {
+    clearLongPress();
+    setDraggingId(null);
+    dragPointerIdRef.current = null;
+    window.setTimeout(() => setDragSuppressed(false), 0);
   }
 
   function handleTemplateChange(nextId: string | null) {
@@ -82,6 +164,24 @@ export function NodeDock({
     console.log("[node-dock] more clicked", { overflowCount });
     if (overflowCount > 0) setOverflowOpen((value) => !value);
   }
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(orderKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        setOrderedIds(parsed.filter((id): id is string => activeCategoryIds.includes(id)));
+      } else {
+        setOrderedIds([]);
+      }
+    } catch {
+      setOrderedIds([]);
+    }
+  }, [orderKey, activeCategoryIds]);
+
+  useEffect(() => {
+    return () => clearLongPress();
+  }, []);
 
   useEffect(() => {
     if (!overflowOpen) return;
@@ -104,7 +204,7 @@ export function NodeDock({
     <div
       ref={dockRef}
       data-testid="node-dock"
-      className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] px-0.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+      className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-0.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
       style={{ maxWidth: "calc(100% - 28px)" }}
     >
       <DockTile
@@ -126,6 +226,7 @@ export function NodeDock({
       {visibleCategories.map((nodeType) => (
         <DockTile
           key={nodeType.id}
+          nodeId={nodeType.id}
           label={nodeType.name}
           // null = explicit transparent; let DockTile decide what to do.
           // We do NOT fall back to default ring/fill here.
@@ -141,6 +242,11 @@ export function NodeDock({
           active={selectedNodeTypeId === nodeType.id}
           onClick={() => handlePickCategory(nodeType)}
           title={nodeType.name}
+          dragging={draggingId === nodeType.id}
+          onPointerDown={(event) => startLongPress(nodeType.id, event)}
+          onPointerMove={handleDragMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
         />
       ))}
 
@@ -148,11 +254,16 @@ export function NodeDock({
         {overflowOpen && overflowCategories.length > 0 ? (
           <div
             role="menu"
-            className="absolute bottom-full right-0 z-40 mb-1 grid max-h-[240px] w-[236px] grid-cols-3 gap-0.5 overflow-y-auto rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+            className="absolute bottom-full right-0 z-40 mb-1 grid max-h-[240px] w-[236px] grid-cols-3 gap-0.5 overflow-y-auto rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+            style={{
+              width: `${overflowWidth}px`,
+              gridTemplateColumns: `repeat(${overflowColumns}, minmax(0, 1fr))`,
+            }}
           >
             {overflowCategories.map((nodeType) => (
               <DockTile
                 key={nodeType.id}
+                nodeId={nodeType.id}
                 label={nodeType.name}
                 ringColor={nodeType.color}
                 fillColor={nodeType.fill_color}
@@ -166,6 +277,11 @@ export function NodeDock({
                 active={selectedNodeTypeId === nodeType.id}
                 onClick={() => handlePickCategory(nodeType)}
                 title={nodeType.name}
+                dragging={draggingId === nodeType.id}
+                onPointerDown={(event) => startLongPress(nodeType.id, event)}
+                onPointerMove={handleDragMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
               />
             ))}
           </div>
@@ -187,6 +303,7 @@ export function NodeDock({
 
 type DockTileProps = {
   label: string;
+  nodeId?: string;
   // null/empty = explicit "transparent / no ring or fill". Distinct from
   // a hex value, so the dock can drop the border / drop the substrate.
   ringColor: string | null;
@@ -201,6 +318,11 @@ type DockTileProps = {
   active: boolean;
   onClick: () => void;
   title: string;
+  dragging?: boolean;
+  onPointerDown?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPointerMove?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPointerUp?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPointerCancel?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
 };
 
 // YIQ luminance picker — mirrors the helper in templates-panel + pin so
@@ -218,6 +340,7 @@ function pickContrastTextColor(bgHex: string): "#000000" | "#ffffff" {
 
 function DockTile({
   label,
+  nodeId,
   ringColor,
   fillColor,
   textColor,
@@ -230,6 +353,11 @@ function DockTile({
   active,
   onClick,
   title,
+  dragging = false,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
 }: DockTileProps) {
   const isFullbleed = iconMode === "fullbleed" && Boolean(iconUrl);
   const offX = iconOffsetX ?? 0;
@@ -263,10 +391,17 @@ function DockTile({
     <button
       type="button"
       onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
       title={title}
       data-active={active}
+      data-node-dock-node-id={nodeId}
       className={`relative flex min-w-[36px] max-w-[56px] flex-col items-center justify-center gap-0.5 rounded-sm border border-transparent px-1 py-0.5 transition-colors ${
-        active
+        dragging
+          ? "scale-[1.03] cursor-grabbing border-[var(--accent)] bg-[var(--bg-elev-1)] shadow-[0_8px_18px_rgba(0,0,0,0.35)]"
+          : active
           ? "after:absolute after:bottom-0 after:left-1 after:right-1 after:h-[2px] after:bg-[var(--accent)]"
           : "border-transparent hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)]"
       }`}
@@ -423,7 +558,7 @@ function TemplateDropup({ templates, activeTemplateId, onChange }: TemplateDropu
       {open && templates.length > 0 ? (
         <div
           role="menu"
-          className="absolute bottom-full left-1/2 z-40 mb-1 w-[160px] max-w-[calc(100vw-40px)] -translate-x-1/2 overflow-hidden rounded-md border border-[var(--border-2)] bg-[rgba(22,25,32,0.98)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.55)] backdrop-blur"
+          className="absolute bottom-full left-1/2 z-40 mb-1 w-[160px] max-w-[calc(100vw-40px)] -translate-x-1/2 overflow-hidden rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.55)] backdrop-blur"
         >
           {templates.map((t) => {
             const isActive = t.id === activeTemplateId;
