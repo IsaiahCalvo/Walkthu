@@ -341,7 +341,7 @@ export function ZoomControls({
                 </button>
               )}
               <span className={`${railOpen ? "h-4" : "h-3"} flex items-center justify-center text-[14px] leading-none tabular-nums text-[var(--text-muted)]`}>
-                .
+                ·
               </span>
               <span className={`${railOpen ? "h-4" : "h-[15px]"} text-[10px] leading-[15px] tabular-nums text-[var(--text-muted)]`}>
                 {pageCount}
