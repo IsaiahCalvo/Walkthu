@@ -97,6 +97,7 @@ export type WalkthroughDetails = WalkthroughSummary & {
   // Phase 3 additions — per-node and per-walkthrough derived views.
   nodeMedia: Record<string, MediaRecord[]>;      // nodeId → photo+video assets (oldest first)
   nodeAudio: Record<string, MediaRecord[]>;      // nodeId → audio assets (oldest first)
+  globalMedia: MediaRecord[];
   nodeNotes: Record<string, NoteRecord>;         // nodeId → single TipTap-JSON notes row per pin
   walkthroughNotes: NoteRecord | null;           // walkthrough-wide notes (nodeId=null, floorId=null)
   // Phase 5 Plan 01 (AUD-01/02) — server-rendered initial state for the
@@ -731,8 +732,12 @@ export async function getWalkthroughDetails(
   // Partition media into nodeMedia (photo+video) and nodeAudio (audio), keyed by nodeId.
   const nodeMedia: Record<string, MediaRecord[]> = {};
   const nodeAudio: Record<string, MediaRecord[]> = {};
+  const globalMedia: MediaRecord[] = [];
   for (const m of allMedia) {
-    if (!m.node_id) continue;
+    if (!m.node_id) {
+      if (m.kind !== "audio") globalMedia.push(m);
+      continue;
+    }
     if (m.kind === "audio") {
       (nodeAudio[m.node_id] ??= []).push(m);
     } else {
@@ -1009,6 +1014,7 @@ export async function getWalkthroughDetails(
     // Phase 3 derived views
     nodeMedia,
     nodeAudio,
+    globalMedia,
     nodeNotes,
     walkthroughNotes,
     // Phase 5 Plan 01 — initial state for the Start/Stop Walkthrough toggle.

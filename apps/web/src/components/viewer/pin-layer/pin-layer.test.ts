@@ -624,18 +624,18 @@ describe("pin-layer-styles", () => {
 
   it("PIN_HALO_SELECTED_CLASS contains selected shadow value", () => {
     // Tailwind arbitrary values encode spaces as underscores; assert either form.
-    expect(PIN_HALO_SELECTED_CLASS).toMatch(/0.0.0.4px.rgba\(59,130,246,0\.35\)/);
+    expect(PIN_HALO_SELECTED_CLASS).toContain("rgba(var(--viewer-accent-rgb),0.35)");
   });
 
   it("PIN_HALO_POPUP_CLASS contains popup shadow value", () => {
     // Tailwind arbitrary values encode spaces as underscores; assert either form.
-    expect(PIN_HALO_POPUP_CLASS).toMatch(/0.0.0.4px.rgba\(59,130,246,0\.45\)/);
+    expect(PIN_HALO_POPUP_CLASS).toContain("rgba(var(--viewer-accent-rgb),0.45)");
   });
 
   it("uses a dashed circular orbit for selected icon-only nodes", () => {
     expect(PIN_SELECTED_ORBIT_CLASS).toContain("rounded-full");
     expect(PIN_SELECTED_ORBIT_CLASS).toContain("border-dashed");
-    expect(PIN_SELECTED_ORBIT_CLASS).toContain("border-[#3B82F6]");
+    expect(PIN_SELECTED_ORBIT_CLASS).toContain("border-[var(--accent)]");
   });
 
   it("does not use the old blue glow ring for selection", () => {
@@ -1008,9 +1008,9 @@ describe("popup-styles", () => {
 
   it("POPUP_CARD_STAGE_CLASS — compact-mid + full share 220px width (Pitfall 7 mitigation)", () => {
     expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("w-[220px]");
-    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("rounded-[12px]");
+    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("rounded-[2px]");
     expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("w-[220px]");
-    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("rounded-[12px]");
+    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("rounded-[2px]");
   });
 
   it("POPUP_HEAD_CLASS contains required fragments (Test 2)", () => {

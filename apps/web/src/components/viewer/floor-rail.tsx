@@ -1398,7 +1398,7 @@ function BookmarksPanel({
           className="flex items-center gap-1 rounded-md px-[10px] py-[6px] text-[12px] font-medium text-white"
           style={{ background: isEditMode ? RAIL_ACCENT : RAIL_HOVER_BG }}
         >
-          <RailIcon name="edit" size={12} color="#fff" />
+          <RailIcon name="edit" size={12} color={RAIL_TEXT_MUTED} />
           {isEditMode ? "Done" : "Edit"}
         </button>
       </div>
@@ -1453,7 +1453,7 @@ function BookmarksPanel({
             }}
             className="flex w-full items-center justify-center gap-[6px] rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white hover:brightness-110"
           >
-            <RailIcon name="plus" size={14} color="#fff" />
+            <RailIcon name="plus" size={14} color={RAIL_TEXT_MUTED} />
             Add Bookmark
           </button>
 
@@ -1678,7 +1678,7 @@ export function FloorRail({
                     if (!isActive) event.currentTarget.style.background = "transparent";
                   }}
                 >
-                  <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                  <RailIcon name={tab.icon} size={16} color={RAIL_TEXT_MUTED} />
                   <span>{tab.label}</span>
                 </button>
               );

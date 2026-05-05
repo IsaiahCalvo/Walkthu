@@ -17,7 +17,7 @@ export default function WalkthroughLoading() {
       data-testid="walkthrough-loading"
       aria-busy="true"
       aria-label="Loading walkthrough"
-      className="flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"
+      className="viewer-editorial flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"
     >
       {/* Top bar shimmer — title + meta line */}
       <div className="flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-4 py-3">
@@ -36,7 +36,7 @@ export default function WalkthroughLoading() {
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="rounded-md border border-[var(--border-1)] p-2"
+                className="rounded-[2px] border border-[var(--border-1)] p-2"
               >
                 <div className={`${SHIMMER} aspect-[4/3] w-full`} />
                 <div className={`${SHIMMER} mt-2 h-3 w-[110px]`} />

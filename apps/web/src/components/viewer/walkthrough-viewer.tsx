@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type Dispatch,
+  type CSSProperties,
 } from "react";
 import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { AudioRecordingRecord, WalkthroughDetails } from "@/lib/walkthroughs";
@@ -102,6 +103,10 @@ const PAGE_LAYOUT_SCALE = 1;
 // `commitSettle(targetScale)` via an `onReady` registration callback;
 // the viewer's settle effect calls into the registered handles.
 const RASTERIZE_SETTLE_MS = 150;
+
+const viewerEditorialStyle = {
+  color: "var(--text-primary)",
+} satisfies CSSProperties;
 
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
@@ -1139,7 +1144,8 @@ export function WalkthroughViewer({
     <div
       data-testid="walkthrough-viewer"
       data-mode={mode}
-      className="flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
+      className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
+      style={viewerEditorialStyle}
     >
       <ViewerTopBar
         walkthroughId={initialData.id}
@@ -1321,6 +1327,7 @@ export function WalkthroughViewer({
                   transcriptionMode={transcriptionMode}
                   nodeMedia={initialData.nodeMedia}
                   nodeAudio={initialData.nodeAudio}
+                  globalMedia={initialData.globalMedia}
                   nodeNotes={initialData.nodeNotes}
                   walkthroughNotes={initialData.walkthroughNotes}
                   dispatchRef={pinLayerDispatchRef}
@@ -1373,7 +1380,6 @@ export function WalkthroughViewer({
           <ViewerToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}
-            onNotesClick={() => pinLayerDispatchRef.current?.({ type: "DRAWER_TOGGLED" })}
           />
           {activeTool === "place-node" ? (
             <NodeDock

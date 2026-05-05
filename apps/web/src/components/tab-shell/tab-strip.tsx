@@ -22,9 +22,9 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="flex h-9 items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
+      className="viewer-editorial flex h-10 items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
     >
-      <div className="flex h-9 min-w-0 items-stretch overflow-x-auto">
+      <div className="flex h-10 min-w-0 items-stretch overflow-x-auto">
         {state.tabs.map((tab, i) => {
           const isActive = i === state.activeIndex;
           const onActivate = () => {

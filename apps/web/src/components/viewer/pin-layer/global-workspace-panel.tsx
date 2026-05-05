@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ChangeEvent, type Dispatch } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
@@ -15,15 +15,18 @@ import {
 } from "@walkthrough/shared";
 import {
   deleteWalkthroughRecordingAction,
+  getSignedReadUrlForMediaAssetAction,
   getSignedReadUrlForRecordingAction,
   transcribeWalkthroughAudioAction,
   updateMeetingNotesDocumentAction,
   updateTranscriptCuesAction,
   upsertWalkthroughNotesAction,
 } from "@/app/actions";
+import { uploadWalkthroughMedia } from "@/lib/pin-media";
 import type {
   ActionItemRecord,
   AudioRecordingRecord,
+  MediaRecord,
   NoteRecord,
   TranscriptRecord,
   TranscriptCueRecord,
@@ -36,12 +39,16 @@ import {
 } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
-import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
+import { MediaCarousel } from "./media-carousel";
+import { MediaLightbox } from "./media-lightbox";
+import { MediaIcon } from "./popup-icon-row";
 import { TipTapEditor } from "./tiptap-editor";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 
 const NOTES_DEBOUNCE_MS = 750;
+const MAX_MEDIA_FILES = 10;
 const RAIL_ROOT_ID = "viewer-notes-rail-root";
 const RAIL_OPEN_WIDTH = "340px";
 const RAIL_CLOSED_WIDTH = "48px";
@@ -50,10 +57,11 @@ const RAIL_TEXT = "var(--text-primary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 const RAIL_ACCENT = "var(--accent)";
 
-type WorkspaceTab = "notes" | "audio" | "actions";
+type WorkspaceTab = "notes" | "media" | "audio" | "actions";
 type TranscriptView = "raw" | "cleaned";
 type WorkspaceIconName =
   | "notes"
+  | "media"
   | "audio"
   | "actions"
   | "chevronLeft"
@@ -69,6 +77,7 @@ const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
 
 const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> = [
   { id: "notes", label: "Notes", icon: "notes" },
+  { id: "media", label: "Media", icon: "media" },
   { id: "audio", label: "Audio", icon: "audio" },
   { id: "actions", label: "Summary", icon: "actions" },
 ];
@@ -110,6 +119,8 @@ function WorkspaceIcon({
           <path d="M4 13v-2M8 17V7M12 20V4M16 17V7M20 13v-2" stroke={color} strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       );
+    case "media":
+      return <MediaIcon size={size} color={color} />;
     case "actions":
       return (
         <svg {...common}>
@@ -373,6 +384,7 @@ export type GlobalWorkspacePanelProps = {
   walkthroughId: string;
   open: boolean;
   notes: NoteRecord | null;
+  globalMedia: MediaRecord[];
   recentText?: string | null;
   dispatch: Dispatch<PinLayerAction>;
   toolbarLoadout?: ToolbarLoadout;
@@ -395,6 +407,7 @@ export function GlobalWorkspacePanel({
   walkthroughId,
   open,
   notes,
+  globalMedia,
   recentText,
   dispatch,
   toolbarLoadout,
@@ -422,6 +435,11 @@ export function GlobalWorkspacePanel({
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
   const [hoveredTabId, setHoveredTabId] = useState<WorkspaceTab | null>(null);
+  const mediaInputRef = useRef<HTMLInputElement>(null);
+  const [pendingMediaUploads, setPendingMediaUploads] = useState<PendingMediaUpload[]>([]);
+  const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>([]);
+  const [deletedMediaIds, setDeletedMediaIds] = useState<Set<string>>(() => new Set());
+  const [mediaLightboxIndex, setMediaLightboxIndex] = useState<number | null>(null);
   // Default to the LATEST completed recording — the most common intent when
   // the panel opens (user just finished a session and wants to play it back
   // or transcribe it). Older recordings are reachable via the prev arrow.
@@ -465,6 +483,14 @@ export function GlobalWorkspacePanel({
     () => [...localTranscriptInsights, ...transcriptInsights],
     [transcriptInsights, localTranscriptInsights],
   );
+  const visibleGlobalMedia = useMemo(() => {
+    const base = globalMedia.filter((item) => !deletedMediaIds.has(item.id));
+    const seen = new Set(base.map((item) => item.id));
+    const additions = confirmedMedia.filter(
+      (item) => !seen.has(item.id) && !deletedMediaIds.has(item.id),
+    );
+    return [...base, ...additions];
+  }, [confirmedMedia, deletedMediaIds, globalMedia]);
   const [status, setStatus] = useState<AudioTranscriptionStatus>(() =>
     deriveAudioTranscriptionStatus({
       hasRecording: latestCompletedRecording !== null,
@@ -600,6 +626,20 @@ export function GlobalWorkspacePanel({
   }, []);
 
   useEffect(() => {
+    function handleOpenGlobalMedia(event: Event) {
+      const detail = (event as CustomEvent<{ walkthroughId?: string }>).detail;
+      if (detail?.walkthroughId && detail.walkthroughId !== walkthroughId) return;
+      setActiveTab("media");
+      dispatch({ type: "DRAWER_TOGGLED", force: true });
+    }
+
+    window.addEventListener("walkthrough.global-media.open", handleOpenGlobalMedia);
+    return () => {
+      window.removeEventListener("walkthrough.global-media.open", handleOpenGlobalMedia);
+    };
+  }, [dispatch, walkthroughId]);
+
+  useEffect(() => {
     document.documentElement.style.setProperty(
       "--notes-rail-width",
       open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
@@ -707,6 +747,72 @@ export function GlobalWorkspacePanel({
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);
     if (!open) dispatch({ type: "DRAWER_TOGGLED", force: true });
+  }
+
+  function setMediaPending(localId: string, patch: Partial<PendingMediaUpload>) {
+    setPendingMediaUploads((prev) =>
+      prev.map((entry) => (entry.localId === localId ? { ...entry, ...patch } : entry)),
+    );
+  }
+
+  function uploadMediaFile(localId: string, file: File, kind: "photo" | "video") {
+    void (async () => {
+      const result = await uploadWalkthroughMedia({ walkthroughId, file });
+      if (!result.ok) {
+        setMediaPending(localId, { status: "error", error: result.reason });
+        return;
+      }
+
+      const urlResult = await getSignedReadUrlForMediaAssetAction({
+        mediaAssetId: result.mediaAssetId,
+      });
+      if (!urlResult.ok) {
+        setMediaPending(localId, { status: "error", error: urlResult.reason });
+        return;
+      }
+
+      const record: MediaRecord = {
+        id: result.mediaAssetId,
+        kind,
+        node_id: null,
+        captured_at_ms: Date.now(),
+        storage_path: "",
+        created_during_recording_id: result.createdDuringRecordingId,
+        createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
+        signedUrl: urlResult.signedReadUrl,
+      };
+      setConfirmedMedia((prev) => [...prev, record]);
+      setPendingMediaUploads((prev) =>
+        prev.filter((entry) => entry.localId !== localId),
+      );
+    })();
+  }
+
+  function onMediaFilesSelected(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []).slice(0, MAX_MEDIA_FILES);
+    event.target.value = "";
+    for (const file of files) {
+      const kind = file.type.startsWith("video/") ? "video" : "photo";
+      const localId = `global-${walkthroughId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      setPendingMediaUploads((prev) => [
+        ...prev,
+        {
+          localId,
+          fileName: file.name,
+          kind,
+          status: "uploading",
+          file,
+        },
+      ]);
+      uploadMediaFile(localId, file, kind);
+    }
+  }
+
+  function retryMediaUpload(localId: string) {
+    const entry = pendingMediaUploads.find((item) => item.localId === localId);
+    if (!entry?.file) return;
+    setMediaPending(localId, { status: "uploading", error: undefined });
+    uploadMediaFile(localId, entry.file, entry.kind);
   }
 
   function handleDeleteRecording() {
@@ -1008,7 +1114,7 @@ export function GlobalWorkspacePanel({
                   if (!isActive) event.currentTarget.style.background = "transparent";
                 }}
               >
-                <WorkspaceIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                <WorkspaceIcon name={tab.icon} size={16} color={RAIL_TEXT_MUTED} />
                 {tab.label}
               </button>
               );
@@ -1027,6 +1133,58 @@ export function GlobalWorkspacePanel({
                 toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                 dispatch={dispatch}
               />
+            </div>
+          ) : null}
+
+          {activeTab === "media" ? (
+            <div className="flex flex-col gap-3 p-3">
+              <button
+                type="button"
+                className="flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+                onClick={() => mediaInputRef.current?.click()}
+              >
+                Add media
+              </button>
+              <input
+                ref={mediaInputRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                onChange={onMediaFilesSelected}
+                className="hidden"
+                aria-hidden
+              />
+
+              {visibleGlobalMedia.length > 0 || pendingMediaUploads.length > 0 ? (
+                <section className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+                  <div className="mb-3 text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+                    Media
+                  </div>
+                  <MediaCarousel
+                    items={visibleGlobalMedia}
+                    thumbSize="full"
+                    pendingUploads={pendingMediaUploads}
+                    onItemClick={(index) => setMediaLightboxIndex(index)}
+                    onDeleted={(mediaId) => {
+                      setDeletedMediaIds((prev) => {
+                        const next = new Set(prev);
+                        next.add(mediaId);
+                        return next;
+                      });
+                    }}
+                    onRetryUpload={retryMediaUpload}
+                    onDismissUpload={(localId) =>
+                      setPendingMediaUploads((prev) =>
+                        prev.filter((entry) => entry.localId !== localId),
+                      )
+                    }
+                  />
+                </section>
+              ) : (
+                <div className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[12px] text-[var(--text-secondary)]">
+                  No global media yet.
+                </div>
+              )}
             </div>
           ) : null}
 
@@ -1457,5 +1615,16 @@ export function GlobalWorkspacePanel({
   );
 
   if (!portalTarget) return null;
-  return createPortal(rail, portalTarget);
+  return createPortal(
+    <>
+      {rail}
+      <MediaLightbox
+        open={mediaLightboxIndex !== null}
+        items={visibleGlobalMedia}
+        initialIndex={mediaLightboxIndex ?? 0}
+        onClose={() => setMediaLightboxIndex(null)}
+      />
+    </>,
+    portalTarget,
+  );
 }

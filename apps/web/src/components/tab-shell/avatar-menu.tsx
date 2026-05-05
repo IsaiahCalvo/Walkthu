@@ -42,14 +42,14 @@ export function AvatarMenu({ user }: Props) {
         onClick={() => setOpen((o) => !o)}
         aria-label="User menu"
         aria-expanded={open}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-elev-1)] text-[13px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
       >
         {initial}
       </button>
       {open ? (
         <div
           data-testid="avatar-menu-panel"
-          className="absolute right-0 top-10 w-56 rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-lg"
+          className="absolute right-0 top-10 w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
           role="menu"
         >
           <div className="px-3 py-2">
@@ -66,14 +66,14 @@ export function AvatarMenu({ user }: Props) {
           <button
             type="button"
             onClick={openSettings}
-            className="block w-full rounded-md px-3 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"
+            className="block w-full rounded-[2px] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
           >
             Settings
           </button>
           <form action={signOutAction}>
             <button
               type="submit"
-              className="block w-full rounded-md px-3 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"
+              className="block w-full rounded-[2px] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
             >
               Sign out
             </button>

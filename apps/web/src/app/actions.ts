@@ -1719,6 +1719,24 @@ export type CreateSignedUploadUrlForPinMediaResult =
     }
   | { ok: false; reason: string };
 
+export type CreateSignedUploadUrlForWalkthroughMediaInput = {
+  walkthroughId: string;
+  kind: "photo" | "video";
+  fileName: string;
+  fileSize: number;
+  fileType: string;
+};
+export type CreateSignedUploadUrlForWalkthroughMediaResult =
+  | {
+      ok: true;
+      uploadUrl: string;
+      mediaAssetId: string;
+      storagePath: string;
+      createdDuringRecordingId: string | null;
+      createdDuringRecordingStartedAt: string | null;
+    }
+  | { ok: false; reason: string };
+
 const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;   // 100 MB cap, matches Phase 2.
 const ALLOWED_AUDIO_MIME = new Set(["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/x-m4a", "audio/aac"]);
 
@@ -1803,6 +1821,82 @@ export async function createSignedUploadUrlForPinMediaAction(
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
     // Roll back the inserted row before returning (per planner-locked decision: delete on signed-URL error).
+    await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
+    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+  }
+
+  return {
+    ok: true,
+    uploadUrl: signed.signedUrl,
+    mediaAssetId,
+    storagePath,
+    createdDuringRecordingId: activeRecording?.id ?? null,
+    createdDuringRecordingStartedAt: activeRecording?.started_at ?? null,
+  };
+}
+
+export async function createSignedUploadUrlForWalkthroughMediaAction(
+  input: CreateSignedUploadUrlForWalkthroughMediaInput,
+): Promise<CreateSignedUploadUrlForWalkthroughMediaResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough." };
+  if (!input.fileName || input.fileSize <= 0) return { ok: false, reason: "Empty or unnamed file." };
+  if (input.fileSize > MAX_PIN_UPLOAD_BYTES) return { ok: false, reason: "File too large (max 100 MB)." };
+  const storageQuota = await assertStorageAvailable({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+    additionalBytes: input.fileSize,
+  });
+  if (!storageQuota.ok) return storageQuota;
+  if (input.kind === "photo") {
+    if (!input.fileType.startsWith("image/")) return { ok: false, reason: "Photo must be an image file." };
+  } else if (input.kind === "video") {
+    if (!input.fileType.startsWith("video/")) return { ok: false, reason: "Video must be a video file." };
+  } else {
+    return { ok: false, reason: "Unsupported media kind." };
+  }
+
+  const { data: walkthrough, error: walkthroughErr } = await supabase
+    .from("walkthroughs")
+    .select("id")
+    .eq("id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .single();
+  if (walkthroughErr || !walkthrough) {
+    return { ok: false, reason: walkthroughErr?.message ?? "Walkthrough not found." };
+  }
+
+  const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
+  if (!ext) return { ok: false, reason: "Could not determine file extension." };
+  const mediaAssetId = randomUUID();
+  const storagePath = `${user.id}/walkthroughs/${walkthrough.id}/global-media/${mediaAssetId}.${ext}`;
+  const activeRecording = await findActiveRecordingId(supabase, user.id, walkthrough.id);
+
+  const { error: insertErr } = await supabase
+    .from("media_assets")
+    .insert({
+      id: mediaAssetId,
+      owner_id: user.id,
+      walkthrough_id: walkthrough.id,
+      floor_id: null,
+      node_id: null,
+      kind: input.kind,
+      storage_path: storagePath,
+      client_id: randomUUID(),
+      captured_at_ms: Date.now(),
+      created_during_recording_id: activeRecording?.id ?? null,
+    });
+  if (insertErr) return { ok: false, reason: insertErr.message };
+
+  const { data: signed, error: signErr } = await supabase
+    .storage
+    .from("walkthrough-assets")
+    .createSignedUploadUrl(storagePath);
+  if (signErr || !signed) {
     await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
     return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }

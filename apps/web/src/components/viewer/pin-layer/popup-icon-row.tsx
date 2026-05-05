@@ -42,10 +42,20 @@ export function AudioIcon() {
   );
 }
 
-export function MediaIcon() {
+export function MediaIcon({
+  size = 20,
+  color = "currentColor",
+}: {
+  size?: number;
+  color?: string;
+} = {}) {
   // Mirrors viewer-toolbar.tsx `photo-option-1` (camera body + circle lens).
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      style={{ width: size, height: size, color }}
+    >
       <path d="m14.5 4 1.6 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.9l1.6-2Z" {...STROKE} />
       <circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth={1.8} />
     </svg>

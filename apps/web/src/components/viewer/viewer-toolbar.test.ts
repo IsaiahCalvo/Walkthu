@@ -16,12 +16,9 @@ describe("viewer toolbar icon contract", () => {
       ["select", "Select", "select-option-1"],
       ["pan", "Pan", "pan-option-2"],
       ["place-node", "Node", "record-node"],
-      ["notes", "Notes", "notes-option-1"],
       ["pen", "Pen", "survey-pen"],
       ["highlighter", "Highlighter", "survey-highlighter"],
       ["eraser", "Eraser", "survey-eraser-ccw"],
-      ["photo", "Photo", "photo-option-1"],
-      ["video", "Recording", "recording-option-2"],
     ]);
   });
 

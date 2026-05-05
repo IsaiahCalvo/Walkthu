@@ -9,7 +9,7 @@
 //
 // Per design notes:
 // - Every tile shows its label underneath the glyph (no inline labels, no kbd badge).
-// - Active tile gets accent border + soft glow.
+// - Active tile gets a thin accent underline.
 // - Hover gets a subtle background/border tint — no vertical-lift transform.
 // - Template selector and "+N more" chip are always visible, never hidden.
 // - Template selector is a custom drop-up menu that matches the app's dark
@@ -50,7 +50,10 @@ export function NodeDock({
     templates.find((t) => t.id === selectedTemplateId) ?? templates[0] ?? null;
   const categoryNodeTypes: NodeTypeRecord[] = activeTemplate?.nodeTypes ?? fallbackNodeTypes;
   const visibleCategories = categoryNodeTypes.slice(0, VISIBLE_TILE_LIMIT);
+  const overflowCategories = categoryNodeTypes.slice(VISIBLE_TILE_LIMIT);
   const overflowCount = Math.max(0, categoryNodeTypes.length - visibleCategories.length);
+  const [overflowOpen, setOverflowOpen] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   const isDefaultActive = selectedNodeTypeId === null;
 
@@ -62,6 +65,7 @@ export function NodeDock({
   function handlePickCategory(nodeType: NodeTypeRecord) {
     console.log("[node-dock] pick category", { id: nodeType.id, name: nodeType.name });
     onNodeTypeChange(nodeType.id);
+    setOverflowOpen(false);
   }
 
   function handleTemplateChange(nextId: string | null) {
@@ -71,14 +75,34 @@ export function NodeDock({
     });
     onTemplateChange(nextId);
     onNodeTypeChange(null);
+    setOverflowOpen(false);
   }
 
   function handleMoreClick() {
     console.log("[node-dock] more clicked", { overflowCount });
+    if (overflowCount > 0) setOverflowOpen((value) => !value);
   }
+
+  useEffect(() => {
+    if (!overflowOpen) return;
+    function onDocPointer(event: PointerEvent) {
+      if (!dockRef.current) return;
+      if (!dockRef.current.contains(event.target as Node)) setOverflowOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOverflowOpen(false);
+    }
+    document.addEventListener("pointerdown", onDocPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDocPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [overflowOpen]);
 
   return (
     <div
+      ref={dockRef}
       data-testid="node-dock"
       className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] px-0.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
       style={{ maxWidth: "calc(100% - 28px)" }}
@@ -120,16 +144,43 @@ export function NodeDock({
         />
       ))}
 
-      <button
-        type="button"
-        onClick={handleMoreClick}
-        className="flex min-w-[28px] flex-col items-center justify-center rounded-sm border border-transparent px-1 text-[var(--text-muted)] transition-colors hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
-        title={overflowCount > 0 ? `${overflowCount} more categories` : "More categories"}
-      >
-        <span className="text-[10px] font-semibold leading-none">
-          {overflowCount > 0 ? `+${overflowCount}` : "•••"}
-        </span>
-      </button>
+      <div className="relative flex">
+        {overflowOpen && overflowCategories.length > 0 ? (
+          <div
+            role="menu"
+            className="absolute bottom-full right-0 z-40 mb-1 grid max-h-[240px] w-[236px] grid-cols-3 gap-0.5 overflow-y-auto rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+          >
+            {overflowCategories.map((nodeType) => (
+              <DockTile
+                key={nodeType.id}
+                label={nodeType.name}
+                ringColor={nodeType.color}
+                fillColor={nodeType.fill_color}
+                textColor={nodeType.text_color ?? null}
+                iconUrl={nodeType.iconSignedUrl ?? null}
+                iconMode={nodeType.icon_mode}
+                iconOffsetX={nodeType.icon_offset_x}
+                iconOffsetY={nodeType.icon_offset_y}
+                iconScale={nodeType.icon_scale}
+                glyphText={nodeType.glyph?.trim() || firstLetter(nodeType.name)}
+                active={selectedNodeTypeId === nodeType.id}
+                onClick={() => handlePickCategory(nodeType)}
+                title={nodeType.name}
+              />
+            ))}
+          </div>
+        ) : null}
+        <button
+          type="button"
+          onClick={handleMoreClick}
+          className="flex min-w-[28px] flex-col items-center justify-center rounded-sm border border-transparent px-1 text-[var(--text-muted)] transition-colors hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+          title={overflowCount > 0 ? `${overflowCount} more categories` : "More categories"}
+        >
+          <span className="text-[10px] font-semibold leading-none">
+            {overflowCount > 0 ? `+${overflowCount}` : "•••"}
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -214,9 +265,9 @@ function DockTile({
       onClick={onClick}
       title={title}
       data-active={active}
-      className={`flex min-w-[36px] max-w-[56px] flex-col items-center justify-center gap-0.5 rounded-sm border px-1 py-0.5 transition-colors ${
+      className={`relative flex min-w-[36px] max-w-[56px] flex-col items-center justify-center gap-0.5 rounded-sm border border-transparent px-1 py-0.5 transition-colors ${
         active
-          ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_28%,transparent)]"
+          ? "after:absolute after:bottom-0 after:left-1 after:right-1 after:h-[2px] after:bg-[var(--accent)]"
           : "border-transparent hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)]"
       }`}
     >

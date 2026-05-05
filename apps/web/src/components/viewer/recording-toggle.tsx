@@ -362,7 +362,7 @@ export function RecordingToggle({
           disabled={isPending || isUploading}
           className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
         >
-          {isUploading ? "Saving…" : "Start Walkthrough"}
+          {isUploading ? "Saving…" : "Start"}
         </button>
       ) : (
         <>

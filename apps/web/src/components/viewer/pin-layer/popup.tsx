@@ -677,6 +677,14 @@ export function Popup({
     }
   }
 
+  function openGlobalMediaLinkPanel() {
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.global-media.open", {
+        detail: { walkthroughId, nodeId: node.id },
+      }),
+    );
+  }
+
   // 03.5-09l: in-carousel Retry — flips the entry back to "uploading" and
   // re-fires uploadPinMedia with the captured File. uploadPinMedia already
   // requests a fresh signed URL each call, so the previously-burned URL is
@@ -1091,13 +1099,22 @@ export function Popup({
                     aria-labelledby="popup-tab-media"
                     className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
                   >
-                    <button
-                      type="button"
-                      className={`${POPUP_BTN_GHOST_CLASS} justify-center`}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      Add photo or video
-                    </button>
+                    <div className="grid grid-cols-2 gap-1">
+                      <button
+                        type="button"
+                        className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        Upload
+                      </button>
+                      <button
+                        type="button"
+                        className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+                        onClick={openGlobalMediaLinkPanel}
+                      >
+                        Link
+                      </button>
+                    </div>
                     {/* 03.5-09l: in-flight uploads now ride INSIDE the carousel
                         as synthetic slides at the end of the deck. The earlier
                         <ul> approach pushed the carousel down with a stacked

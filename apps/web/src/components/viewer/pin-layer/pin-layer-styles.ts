@@ -20,18 +20,18 @@ export const PIN_LABEL_CLASS =
   "absolute left-1/2 top-full -translate-x-1/2 mt-[14px] whitespace-nowrap text-[12px] leading-[1.4] text-[#1a1a1a] bg-[rgba(255,255,255,0.85)] rounded-[3px] px-2 py-1 pointer-events-none select-none";
 
 export const PIN_HALO_SELECTED_CLASS =
-  "shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_4px_rgba(59,130,246,0.35)]";
+  "shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_4px_rgba(var(--viewer-accent-rgb),0.35)]";
 
 export const PIN_HALO_POPUP_CLASS =
-  "shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_4px_rgba(59,130,246,0.45)]";
+  "shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_4px_rgba(var(--viewer-accent-rgb),0.45)]";
 
 export const PIN_DRAG_CLASS =
-  "opacity-[0.85] shadow-[0_2px_8px_rgba(0,0,0,0.3),0_4px_16px_rgba(59,130,246,0.4)] scale-105";
+  "opacity-[0.85] shadow-[0_2px_8px_rgba(0,0,0,0.3),0_4px_16px_rgba(var(--viewer-accent-rgb),0.4)] scale-105";
 
 export const PIN_HOVER_CLASS = "hover:scale-[1.15]";
 
 export const PIN_SELECTED_ORBIT_CLASS =
-  "pointer-events-none absolute rounded-full border-2 border-dashed border-[#3B82F6]";
+  "pointer-events-none absolute rounded-full border-2 border-dashed border-[var(--accent)]";
 
 export function composePinBoxShadow({
   isDragging,
@@ -40,7 +40,7 @@ export function composePinBoxShadow({
   isDragging: boolean;
   isPlaybackHighlighted: boolean;
 }): string {
-  const dragRing = isDragging ? "0 4px 16px rgba(59,130,246,0.4)" : null;
+  const dragRing = isDragging ? "0 4px 16px rgba(224,122,94,0.4)" : null;
   const playbackRing = isPlaybackHighlighted
     ? "0 0 0 5px rgba(245,158,11,0.65)"
     : null;

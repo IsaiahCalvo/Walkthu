@@ -2,6 +2,7 @@
 
 import {
   createSignedUploadUrlForPinMediaAction,
+  createSignedUploadUrlForWalkthroughMediaAction,
   attachMediaAction,
   deleteMediaAction,
   getSignedReadUrlForMediaAssetAction,
@@ -29,6 +30,8 @@ export type UploadPinMediaResult =
       reason: string;
       code: "unsupported_format" | "too_large" | "empty" | "server" | "transport";
     };
+
+export type UploadWalkthroughMediaResult = UploadPinMediaResult;
 
 type PutResult =
   | { ok: true }
@@ -143,6 +146,47 @@ async function prepAndUpload(args: {
   };
 }
 
+async function prepAndUploadWalkthrough(args: {
+  walkthroughId: string;
+  kind: "photo" | "video";
+  file: File;
+  onProgress?: (p: UploadProgress) => void;
+}): Promise<PrepAndUploadResult> {
+  const prep = await createSignedUploadUrlForWalkthroughMediaAction({
+    walkthroughId: args.walkthroughId,
+    kind: args.kind,
+    fileName: args.file.name,
+    fileSize: args.file.size,
+    fileType: args.file.type,
+  });
+  if (!prep.ok) {
+    return {
+      ok: false,
+      reason: prep.reason,
+      transient: false,
+      code: "server",
+    };
+  }
+
+  const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
+  if (!put.ok) {
+    await deleteMediaAction({ mediaAssetId: prep.mediaAssetId }).catch(() => {});
+    return {
+      ok: false,
+      reason: put.reason,
+      transient: put.transient,
+      code: "transport",
+    };
+  }
+
+  return {
+    ok: true,
+    mediaAssetId: prep.mediaAssetId,
+    createdDuringRecordingId: prep.createdDuringRecordingId,
+    createdDuringRecordingStartedAt: prep.createdDuringRecordingStartedAt,
+  };
+}
+
 export async function uploadPinMedia(args: {
   nodeId: string;
   file: File;
@@ -195,6 +239,51 @@ export async function uploadPinMedia(args: {
   });
   if (!finalize.ok) {
     return { ok: false, reason: finalize.reason, code: "server" };
+  }
+
+  return {
+    ok: true,
+    mediaAssetId: attempt.mediaAssetId,
+    createdDuringRecordingId: attempt.createdDuringRecordingId,
+    createdDuringRecordingStartedAt: attempt.createdDuringRecordingStartedAt,
+  };
+}
+
+export async function uploadWalkthroughMedia(args: {
+  walkthroughId: string;
+  file: File;
+  onProgress?: (p: UploadProgress) => void;
+}): Promise<UploadWalkthroughMediaResult> {
+  const { walkthroughId, file, onProgress } = args;
+
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const isImage =
+    SUPPORTED_IMAGE_EXT.includes(ext) || file.type.startsWith("image/");
+  const isVideo =
+    SUPPORTED_VIDEO_EXT.includes(ext) || file.type.startsWith("video/");
+  const kind: "photo" | "video" | null = isImage
+    ? "photo"
+    : isVideo
+      ? "video"
+      : null;
+  if (!kind) {
+    return {
+      ok: false,
+      reason: "That file type isn't supported â€” try a photo or video.",
+      code: "unsupported_format",
+    };
+  }
+  if (file.size <= 0) return { ok: false, reason: "Empty file.", code: "empty" };
+  if (file.size > MAX_BYTES) {
+    return { ok: false, reason: "File too large â€” 100 MB max.", code: "too_large" };
+  }
+
+  let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file, onProgress });
+  if (!attempt.ok && attempt.transient) {
+    attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file, onProgress });
+  }
+  if (!attempt.ok) {
+    return { ok: false, reason: attempt.reason, code: attempt.code };
   }
 
   return {

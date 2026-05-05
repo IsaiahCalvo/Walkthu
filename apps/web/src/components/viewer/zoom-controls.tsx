@@ -186,7 +186,7 @@ export function ZoomControls({
   return (
     <div
       data-testid="zoom-controls"
-      className="absolute bottom-4 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+2rem)] z-20 flex items-center gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-lg transition-[right] duration-200 ease-out"
+      className="absolute bottom-4 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+2rem)] z-20 flex items-center gap-0.5 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-[right] duration-200 ease-out"
     >
       <button
         type="button"
@@ -307,7 +307,7 @@ export function ZoomControls({
         {fitOpen ? (
           <div
             data-testid="fit-menu"
-            className="absolute bottom-full left-0 mb-1.5 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-lg"
+            className="absolute bottom-full left-0 mb-1.5 w-full rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
           >
             {FIT_OPTIONS.map((option) => (
               <button
@@ -318,7 +318,7 @@ export function ZoomControls({
                   setFitOpen(false);
                 }}
                 data-active={zoomMode === option.id}
-                className="flex h-7 w-full items-center gap-1.5 rounded px-1.5 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:bg-[var(--accent-bg)] data-[active=true]:text-[var(--text-primary)]"
+                className="flex h-7 w-full items-center gap-1.5 rounded px-1.5 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
               >
                 <FitIcon mode={option.id} />
                 <span>{option.label}</span>
@@ -332,7 +332,7 @@ export function ZoomControls({
           aria-label="Fit options"
           aria-expanded={fitOpen}
           data-active={zoomMode !== "custom"}
-          className="flex h-7 w-24 items-center justify-between gap-1 rounded px-1.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:bg-[var(--accent-bg)] data-[active=true]:text-[var(--text-primary)]"
+          className="flex h-7 w-24 items-center justify-between gap-1 rounded px-1.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
         >
           <FitIcon mode={selectedFitMode} />
           <span>{getFitLabel(zoomMode)}</span>

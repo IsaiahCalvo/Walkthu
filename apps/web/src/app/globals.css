@@ -64,6 +64,57 @@
   --surface-hover-strong: #343a47;
 }
 
+.viewer-editorial {
+  --bg-canvas: #1c1c1e;
+  --bg-canvas-deep: #131315;
+  --bg-chrome: #131315;
+  --bg-tab-active: #1c1c1e;
+  --bg-elev-1: #1c1c1e;
+  --bg-elev-2: #242426;
+
+  --border-1: #2c2c2f;
+  --border-2: #3f3f43;
+
+  --text-primary: #e8e7e2;
+  --text-secondary: #d2d1cc;
+  --text-muted: #8c8c8a;
+
+  --accent: #e07a5e;
+  --accent-bg: #e07a5e26;
+  --accent-bg-hover: #e07a5e33;
+
+  --surface-card: #1c1c1e;
+  --surface-section: #131315;
+  --text-on-surface: #e8e7e2;
+  --text-on-surface-muted: #d2d1cc;
+  --text-on-surface-quiet: #8c8c8a;
+  --divider-on-surface: #2c2c2f;
+  --divider-on-surface-quiet: #242426;
+  --surface-hover: #242426;
+  --surface-hover-strong: #2c2c2f;
+
+  --viewer-accent-rgb: 224, 122, 94;
+  --viewer-font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --viewer-font-mono: var(--font-geist-mono), "SFMono-Regular", Consolas, monospace;
+  font-family: var(--viewer-font-sans);
+  font-feature-settings: "kern" 1, "liga" 1;
+  letter-spacing: 0;
+}
+
+.viewer-editorial *,
+.viewer-editorial button,
+.viewer-editorial input,
+.viewer-editorial textarea,
+.viewer-editorial select {
+  font-family: var(--viewer-font-sans) !important;
+  letter-spacing: 0 !important;
+}
+
+.viewer-editorial .font-mono {
+  font-family: var(--viewer-font-mono) !important;
+  letter-spacing: 0.08em !important;
+}
+
 /* Plan 02-10 FIX 1: lock body height + suppress page-level scroll so the
    canvas's overflow-auto becomes the only scroll surface. Without this the
    flex height chain falls through (intrinsic content size wins) and the

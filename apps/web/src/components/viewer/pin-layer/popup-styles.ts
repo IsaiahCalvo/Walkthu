@@ -24,8 +24,8 @@ export const POPUP_CARD_STAGE_CLASS: Record<
 > = {
   // 03.5-09 polish round 5: pill 180 → 160, mid/full 240 → 220.
   "compact-pill": "w-[160px] rounded-full",
-  "compact-mid": "w-[220px] rounded-[12px]",
-  "full": "w-[220px] rounded-[12px]",
+  "compact-mid": "w-[220px] rounded-[2px]",
+  "full": "w-[220px] rounded-[2px]",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so

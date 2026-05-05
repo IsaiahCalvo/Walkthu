@@ -6,12 +6,9 @@ export type ToolId =
   | "select"
   | "pan"
   | "place-node"
-  | "notes"
   | "pen"
   | "highlighter"
-  | "eraser"
-  | "photo"
-  | "video";
+  | "eraser";
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -19,12 +16,9 @@ export const VIEWER_TOOLS: Array<{
     | "select-option-1"
     | "pan-option-2"
     | "record-node"
-    | "notes-option-1"
     | "survey-pen"
     | "survey-highlighter"
-    | "survey-eraser-ccw"
-    | "photo-option-1"
-    | "recording-option-2";
+    | "survey-eraser-ccw";
   label: string;
   ariaLabel: string;
 }> = [
@@ -41,12 +35,6 @@ export const VIEWER_TOOLS: Array<{
     label: "Node",
     ariaLabel: "Node tool",
   },
-  {
-    id: "notes",
-    icon: "notes-option-1",
-    label: "Notes",
-    ariaLabel: "Notes tool",
-  },
   { id: "pen", icon: "survey-pen", label: "Pen", ariaLabel: "Pen tool" },
   {
     id: "highlighter",
@@ -60,29 +48,11 @@ export const VIEWER_TOOLS: Array<{
     label: "Eraser",
     ariaLabel: "Eraser tool",
   },
-  {
-    id: "photo",
-    icon: "photo-option-1",
-    label: "Photo",
-    ariaLabel: "Add photo tool",
-  },
-  {
-    id: "video",
-    icon: "recording-option-2",
-    label: "Recording",
-    ariaLabel: "Recording tool",
-  },
 ];
 
 type Props = {
   activeTool: ToolId;
   onToolChange: (tool: ToolId) => void;
-  /**
-   * Called when the notes button is clicked, BYPASSING onToolChange.
-   * The notes button is a momentary action (toggles the drawer) not a persistent
-   * tool selection — activeTool must NOT change when notes is clicked (NOTE-01 / D-35).
-   */
-  onNotesClick?: () => void;
 };
 
 type IconName = (typeof VIEWER_TOOLS)[number]["icon"];
@@ -107,7 +77,7 @@ function MaskedToolIcon({
   return (
     <span
       aria-hidden="true"
-      className={`block bg-white ${className}`}
+      className={`block bg-current ${className}`}
       style={{
         mask: `url('${src}') center / contain no-repeat`,
         maskMode: "alpha",
@@ -130,13 +100,6 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
           <circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
           <circle cx="12" cy="12" r="3.4" fill="currentColor" />
-        </svg>
-      );
-    case "notes-option-1":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <path d="M16 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" {...stroke} />
-          <path d="M16 3v5a2 2 0 0 0 2 2h2M8 13h7M8 17h4" {...stroke} />
         </svg>
       );
     case "survey-pen":
@@ -171,30 +134,16 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
           </g>
         </svg>
       );
-    case "photo-option-1":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <path d="m14.5 4 1.6 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.9l1.6-2Z" {...stroke} />
-          <circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        </svg>
-      );
-    case "recording-option-2":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <rect x="3" y="6" width="12.5" height="12" rx="2" {...stroke} />
-          <path d="m15.5 10 5-3v10l-5-3Z" {...stroke} />
-        </svg>
-      );
   }
 }
 
 // SHARE-01 — Tools available in readonly share-link view. Owner-only mutation
-// tools (place-node, notes, pen, highlighter, eraser, photo, video) are hidden.
+// tools (place-node, pen, highlighter, eraser) are hidden.
 // Diagnostic seam `[share:readonly-mutation-blocked]` covers the unlikely case
 // of a programmatic dispatch slipping through.
 const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 
-export function ViewerToolbar({ activeTool, onToolChange, onNotesClick }: Props) {
+export function ViewerToolbar({ activeTool, onToolChange }: Props) {
   const isReadonly = useIsReadonly();
   const visibleTools = isReadonly
     ? VIEWER_TOOLS.filter((t) => READONLY_VISIBLE_TOOLS.has(t.id))
@@ -207,11 +156,6 @@ export function ViewerToolbar({ activeTool, onToolChange, onNotesClick }: Props)
       });
       return;
     }
-    if (toolId === "notes") {
-      // Notes is a momentary action — toggle the drawer, do NOT change activeTool (NOTE-01).
-      onNotesClick?.();
-      return;
-    }
     onToolChange(toolId);
   }
 
@@ -219,7 +163,7 @@ export function ViewerToolbar({ activeTool, onToolChange, onNotesClick }: Props)
     <div
       data-testid="viewer-toolbar"
       data-readonly={isReadonly ? "true" : "false"}
-      className="absolute left-4 top-4 z-20 flex flex-col gap-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-lg"
+      className="absolute left-4 top-4 z-20 flex flex-col gap-1 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
     >
       {visibleTools.map((tool) => {
         const isActive = tool.id === activeTool;
@@ -232,9 +176,9 @@ export function ViewerToolbar({ activeTool, onToolChange, onNotesClick }: Props)
             data-active={isActive}
             aria-label={tool.ariaLabel}
             title={tool.label}
-            className={`flex h-10 w-10 items-center justify-center rounded-md transition-colors ${
+            className={`flex h-10 w-10 items-center justify-center rounded-[2px] transition-colors ${
               isActive
-                ? "bg-[var(--accent)] text-white"
+                ? "bg-[var(--accent)] text-[var(--text-secondary)]"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
             }`}
           >

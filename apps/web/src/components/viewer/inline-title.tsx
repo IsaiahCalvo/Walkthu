@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { renameWalkthroughAction } from "@/app/actions";
 
 type Props = {
@@ -20,6 +20,16 @@ export function InlineTitle({
   const [lastSeenInitial, setLastSeenInitial] = useState(initialName);
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
+  const titleMeasureRef = useRef<HTMLSpanElement>(null);
+  const [inputWidthPx, setInputWidthPx] = useState<number | null>(null);
+  const measuredTitle = name || "Untitled walkthrough";
+
+  useLayoutEffect(() => {
+    if (!editing) return;
+    const node = titleMeasureRef.current;
+    if (!node) return;
+    setInputWidthPx(Math.ceil(node.getBoundingClientRect().width) + 2);
+  }, [editing, measuredTitle]);
 
   // React 19 idiomatic "reset state when prop changes" pattern: detect the
   // change during render and call setState immediately (React handles this as
@@ -62,25 +72,35 @@ export function InlineTitle({
 
   if (editing) {
     return (
-      <input
-        data-testid="inline-title"
-        data-state="editing"
-        autoFocus
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            (e.currentTarget as HTMLInputElement).blur();
-          } else if (e.key === "Escape") {
-            setName(initialName);
-            setEditing(false);
-          }
-        }}
-        placeholder="Untitled walkthrough"
-        disabled={pending}
-        className="w-full bg-transparent text-[15px] font-semibold text-[var(--text-primary)] outline-none border-b border-[var(--accent)] py-0.5"
-      />
+      <>
+        <span
+          ref={titleMeasureRef}
+          aria-hidden="true"
+          className="fixed left-[-9999px] top-0 whitespace-pre text-[15px] font-semibold py-0.5"
+        >
+          {measuredTitle}
+        </span>
+        <input
+          data-testid="inline-title"
+          data-state="editing"
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              (e.currentTarget as HTMLInputElement).blur();
+            } else if (e.key === "Escape") {
+              setName(initialName);
+              setEditing(false);
+            }
+          }}
+          placeholder="Untitled walkthrough"
+          disabled={pending}
+          className="max-w-full bg-transparent text-[15px] font-semibold text-[var(--text-primary)] outline-none border-b border-[var(--accent)] py-0.5"
+          style={{ width: inputWidthPx ? `${inputWidthPx}px` : undefined }}
+        />
+      </>
     );
   }
 

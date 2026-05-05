@@ -256,8 +256,12 @@ async function fetchWalkthroughForShare(
 
   const nodeMedia: Record<string, MediaRecord[]> = {};
   const nodeAudio: Record<string, MediaRecord[]> = {};
+  const globalMedia: MediaRecord[] = [];
   for (const m of allMedia) {
-    if (!m.node_id) continue;
+    if (!m.node_id) {
+      if (m.kind !== "audio") globalMedia.push(m);
+      continue;
+    }
     if (m.kind === "audio") {
       (nodeAudio[m.node_id] ??= []).push(m);
     } else {
@@ -355,6 +359,7 @@ async function fetchWalkthroughForShare(
     actionItems: actionItemList,
     nodeMedia,
     nodeAudio,
+    globalMedia,
     nodeNotes,
     walkthroughNotes,
     activeRecording,

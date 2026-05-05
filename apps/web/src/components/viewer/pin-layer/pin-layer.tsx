@@ -50,6 +50,8 @@ export type PinLayerProps = {
   nodeMedia?: Record<string, MediaRecord[]>;
   /** Per-node audio assets — used by smart-delete to decide silent vs confirm. */
   nodeAudio?: Record<string, MediaRecord[]>;
+  /** Walkthrough-wide photo/video assets. */
+  globalMedia?: MediaRecord[];
   /** Per-node notes — used by smart-delete to decide silent vs confirm. */
   nodeNotes?: Record<string, NoteRecord>;
   /** Walkthrough-wide notes row — walkthroughId set, nodeId/floorId null (D-33). */
@@ -104,6 +106,7 @@ export function PinLayer({
   nodeMediaCount = {},
   nodeMedia = {},
   nodeAudio = {},
+  globalMedia = [],
   nodeNotes = {},
   walkthroughNotes = null,
   dispatchRef,
@@ -635,6 +638,7 @@ export function PinLayer({
         walkthroughId={walkthroughId}
         open={state.drawerOpen}
         notes={walkthroughNotes}
+        globalMedia={globalMedia}
         recentText={state.recentWalkthroughNoteText}
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
