@@ -407,14 +407,18 @@ export function ZoomControls({
           aria-label="Fit options"
           aria-expanded={fitOpen}
           data-active={zoomMode !== "custom"}
-          className={`flex h-8 items-center gap-1 rounded-[2px] px-1.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "w-full justify-between" : "w-9 justify-center"}`}
+          className={`h-8 rounded-[2px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
         >
-          <FitIcon mode={selectedFitMode} />
-          {railOpen ? <span>{getFitLabel(zoomMode)}</span> : null}
+          {railOpen ? (
+            <>
+              <FitIcon mode={selectedFitMode} />
+              <span>{getFitLabel(zoomMode)}</span>
+            </>
+          ) : null}
           <svg
             viewBox="0 0 12 12"
             aria-hidden="true"
-            className="h-3 w-3"
+            className={railOpen ? "h-3 w-3" : "absolute left-0.5 top-1/2 h-3 w-3 -translate-y-1/2"}
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"
@@ -429,6 +433,11 @@ export function ZoomControls({
               <path d="M2.5 7.5 6 4 9.5 7.5" />
             )}
           </svg>
+          {!railOpen ? (
+            <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
+              <FitIcon mode={selectedFitMode} />
+            </span>
+          ) : null}
         </button>
       </div>
     </div>
