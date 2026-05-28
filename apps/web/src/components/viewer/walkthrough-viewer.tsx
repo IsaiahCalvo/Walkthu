@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  memo,
   useMemo,
   useRef,
   useState,
@@ -32,9 +33,11 @@ import { PinLayer } from "./pin-layer";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import { deriveSheetEntries, type RailSearchResult } from "./floor-rail-model";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 
 type Props = {
   initialData: WalkthroughDetails;
+  isActive?: boolean;
   accountPlan?: AccountPlan;
   transcriptionMode?: UserPreferences["transcriptionMode"];
   nodeToolbarVisibleCount?: number;
@@ -48,6 +51,18 @@ type Props = {
   shareCreatedAt?: string | null;
   shareExpiresAt?: string | null;
 };
+
+type ViewerTransform = { tx: number; ty: number; scale: number };
+
+type ViewerSessionSnapshot = {
+  activeTool?: ToolId;
+  zoomMode?: ZoomMode;
+  activePageKey?: string | null;
+  transform?: ViewerTransform;
+  updatedAt?: number;
+};
+
+const VIEWER_SESSION_STORAGE_PREFIX = "walkthrough.viewerSession.v1:";
 
 const MIN_SCALE = 0.25;
 // Plan 02-26 — raised 4 → 5 so the user can zoom up to 500% (was 400%).
@@ -68,6 +83,7 @@ const MIN_SCALE = 0.25;
 // Drawboard tops out at 1250% so 1400% gives ≈ 1.5× their headroom.
 // Direct typed zoom now supports the requested 1400% ceiling.
 const MAX_SCALE = 14;
+const MAX_SETTLED_RASTER_SCALE = MAX_SCALE;
 // Plan 02-25 — split sensitivity by gesture. Mouse-wheel notches send
 // `deltaY ≈ 100` per click; trackpad pinch fires many small events with
 // `|deltaY| ∈ [5, 35]`. Plan 02-18's single `0.001` constant was tuned
@@ -76,8 +92,8 @@ const MAX_SCALE = 14;
 // pinch constant is 10× the mouse constant so a typical pinch
 // trajectory maps to roughly the same total zoom multiplier as a
 // mouse-wheel session moving the same distance.
-const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.001;
-const WHEEL_ZOOM_SENSITIVITY_PINCH = 0.01;
+const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.00145;
+const WHEEL_ZOOM_SENSITIVITY_PINCH = 0.0125;
 // |deltaY| < 50 → pinch. |deltaY| ≥ 50 → mouse-wheel. Per-event (not
 // per-session) so a user alternating between trackpad and mouse routes
 // each event correctly.
@@ -103,7 +119,22 @@ const PAGE_LAYOUT_SCALE = 1;
 // renderer (pdf-renderer.tsx) owns per-page state and exposes
 // `commitSettle(targetScale)` via an `onReady` registration callback;
 // the viewer's settle effect calls into the registered handles.
-const RASTERIZE_SETTLE_MS = 150;
+// Keep fidelity catch-up out of the active wheel-zoom window so the
+// compositor-scaled old bitmap stays visible until the gesture has settled.
+const RASTERIZE_SETTLE_MS = 180;
+
+// Thin PDF linework can look broken at fit-page / zoomed-out sizes because
+// the browser is shrinking a rasterized canvas into fewer screen pixels.
+// Keep this modest: it only bumps visible PDF pages at <= 100% zoom, so the
+// viewer gets better floor-plan readability without making every page heavy.
+const LOW_ZOOM_DETAIL_RASTER_SCALE = 2.2;
+const WHEEL_PAN_SPEED = 1.35;
+const WHEEL_SHIFT_PAN_SPEED = 1.6;
+const WHEEL_DELTA_LINE_PX = 40;
+const VIEWER_INTERACTION_EVENT = "walkthrough:viewer-interaction";
+const PAN_FRAME_MONITOR_IDLE_MS = 250;
+const ENABLE_VIEWER_DEBUG_LOGS = false;
+let viewerInteractionRafId: number | null = null;
 
 const viewerEditorialStyle = {
   color: "var(--text-primary)",
@@ -113,6 +144,106 @@ function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
   if (value > max) return max;
   return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isToolId(value: unknown): value is ToolId {
+  return (
+    value === "select" ||
+    value === "pan" ||
+    value === "place-node" ||
+    value === "pen" ||
+    value === "highlighter" ||
+    value === "eraser"
+  );
+}
+
+function isZoomMode(value: unknown): value is ZoomMode {
+  return (
+    value === "fit-page" ||
+    value === "fit-width" ||
+    value === "fit-height" ||
+    value === "custom"
+  );
+}
+
+function readViewerSession(walkthroughId: string): ViewerSessionSnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(
+      `${VIEWER_SESSION_STORAGE_PREFIX}${walkthroughId}`,
+    );
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isRecord(parsed)) return null;
+    const snapshot: ViewerSessionSnapshot = {};
+    if (isToolId(parsed.activeTool)) snapshot.activeTool = parsed.activeTool;
+    if (isZoomMode(parsed.zoomMode)) snapshot.zoomMode = parsed.zoomMode;
+    if (typeof parsed.activePageKey === "string" || parsed.activePageKey === null) {
+      snapshot.activePageKey = parsed.activePageKey;
+    }
+    if (isRecord(parsed.transform)) {
+      const { tx, ty, scale } = parsed.transform;
+      if (isFiniteNumber(tx) && isFiniteNumber(ty) && isFiniteNumber(scale)) {
+        snapshot.transform = {
+          tx,
+          ty,
+          scale: clamp(scale, MIN_SCALE, MAX_SCALE),
+        };
+      }
+    }
+    if (isFiniteNumber(parsed.updatedAt)) snapshot.updatedAt = parsed.updatedAt;
+    return Object.keys(snapshot).length ? snapshot : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeViewerSession(
+  walkthroughId: string,
+  snapshot: ViewerSessionSnapshot,
+) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      `${VIEWER_SESSION_STORAGE_PREFIX}${walkthroughId}`,
+      JSON.stringify({ ...snapshot, updatedAt: Date.now() }),
+    );
+  } catch {
+    // Session cache is an optimization; private mode / quota should not break viewing.
+  }
+}
+
+function rasterTargetForDisplayScale(displayScale: number): number {
+  if (displayScale <= 1) {
+    return Math.max(displayScale, LOW_ZOOM_DETAIL_RASTER_SCALE);
+  }
+  return Math.min(displayScale, MAX_SETTLED_RASTER_SCALE);
+}
+
+function normalizeWheelDelta(delta: number, deltaMode: number, pageSize: number): number {
+  if (deltaMode === WheelEvent.DOM_DELTA_LINE) return delta * WHEEL_DELTA_LINE_PX;
+  if (deltaMode === WheelEvent.DOM_DELTA_PAGE) return delta * pageSize;
+  return delta;
+}
+
+function roundMetric(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function notifyViewerInteraction() {
+  if (viewerInteractionRafId !== null) return;
+  viewerInteractionRafId = window.requestAnimationFrame(() => {
+    viewerInteractionRafId = null;
+    window.dispatchEvent(new Event(VIEWER_INTERACTION_EVENT));
+  });
 }
 
 // Plan 02-25 — pan bounds. Centralized clamp applied by every transform
@@ -178,8 +309,9 @@ function deriveFormatLabel(details: WalkthroughDetails): string {
   return "Mixed";
 }
 
-export function WalkthroughViewer({
+export const WalkthroughViewer = memo(function WalkthroughViewer({
   initialData,
+  isActive = true,
   accountPlan = "free",
   transcriptionMode = "auto",
   nodeToolbarVisibleCount = 6,
@@ -187,10 +319,19 @@ export function WalkthroughViewer({
   shareCreatedAt = null,
   shareExpiresAt = null,
 }: Props) {
+  const initialViewerSessionRef = useRef<ViewerSessionSnapshot | null | undefined>(
+    undefined,
+  );
+  if (initialViewerSessionRef.current === undefined) {
+    initialViewerSessionRef.current = readViewerSession(initialData.id);
+  }
+  const initialViewerSession = initialViewerSessionRef.current;
   const [name, setName] = useState(initialData.name);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [titleError, setTitleError] = useState<string | null>(null);
-  const [activeTool, setActiveTool] = useState<ToolId>("select");
+  const [activeTool, setActiveTool] = useState<ToolId>(
+    () => initialViewerSession?.activeTool ?? "select",
+  );
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
     initialData.templates[0]?.id ?? null,
   );
@@ -254,8 +395,10 @@ export function WalkthroughViewer({
     completedRecordingsThisSession,
     deletedRecordingIds,
   ]);
-  const activeToolRef = useRef<ToolId>("select");
+  const activeToolRef = useRef<ToolId>(activeTool);
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
+  const notesRailRootId = `viewer-notes-rail-root-${initialData.id}`;
+  const pinSidebarRootId = `viewer-pin-sidebar-root-${initialData.id}`;
 
   // Plan 07 — ref that PinLayer populates with its dispatch function.
   // walkthrough-viewer uses it to dispatch DRAWER_TOGGLED when the notes toolbar button is clicked.
@@ -306,11 +449,29 @@ export function WalkthroughViewer({
     tx: number;
     ty: number;
     scale: number;
-  }>({ tx: 0, ty: 0, scale: 1 });
+  }>(() => initialViewerSession?.transform ?? { tx: 0, ty: 0, scale: 1 });
 
   // Mirror for the rAF wheel handler so it reads fresh state without
   // stale-closure drift. Updated in the SAME setState batch.
   const transformRef = useRef(transform);
+  const panFrameMonitorRef = useRef<{
+    rafId: number | null;
+    idleTimer: number | null;
+    lastAt: number;
+    worstFrameMs: number;
+  }>({
+    rafId: null,
+    idleTimer: null,
+    lastAt: 0,
+    worstFrameMs: 0,
+  });
+  const zoomPerfRef = useRef({
+    lastAt: 0,
+    lastScale: transform.scale,
+  });
+  const scrollPerfRef = useRef({
+    lastAt: 0,
+  });
 
   // Plan 02-24 — committed PDF rasterization fidelity. Drawboard pattern.
   // Each PDF page rasterizes its bitmap at `naturalW × naturalH ×
@@ -340,18 +501,31 @@ export function WalkthroughViewer({
   const handleRendererReady = useCallback(
     (floorId: string, handle: PdfRendererHandle | null) => {
       const map = pdfRendererHandlesRef.current;
-      if (handle) map.set(floorId, handle);
-      else map.delete(floorId);
+      if (handle) {
+        map.set(floorId, handle);
+        handle.commitSettle(
+          Math.min(
+            rasterTargetForDisplayScale(transformRef.current.scale),
+            MAX_SCALE,
+          ),
+        );
+      } else {
+        map.delete(floorId);
+      }
     },
     [],
   );
 
-  const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-page");
+  const [zoomMode, setZoomMode] = useState<ZoomMode>(
+    () => initialViewerSession?.zoomMode ?? "fit-page",
+  );
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>(
     {},
   );
   // Tracks the visible sheet for rail selection and bookmark defaults.
-  const [activePageKey, setActivePageKey] = useState<string | null>(null);
+  const [activePageKey, setActivePageKey] = useState<string | null>(
+    () => initialViewerSession?.activePageKey ?? null,
+  );
   const [searchResults, setSearchResults] = useState<RailSearchResult[]>([]);
   const [activeSearchResultId, setActiveSearchResultId] = useState<string | null>(null);
   const searchResultsByPage = useMemo(() => {
@@ -383,6 +557,7 @@ export function WalkthroughViewer({
   // wheel-zoom attaches to the viewport.
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomLayerRef = useRef<HTMLDivElement | null>(null);
+  const transformSyncTimerRef = useRef<number | null>(null);
 
   // Initial-centering bookkeeping. Centers the zoom layer horizontally
   // inside the viewport once the layer measures non-zero width (e.g.,
@@ -391,7 +566,35 @@ export function WalkthroughViewer({
   // centering. Once the user manipulates the transform (pan, wheel,
   // button), centering becomes "sticky" — we set a flag so we don't
   // fight user input.
-  const userMovedRef = useRef(false);
+  const userMovedRef = useRef(Boolean(initialViewerSession?.transform));
+
+  const applyLiveTransform = useCallback((next: ViewerTransform) => {
+    transformRef.current = next;
+    userMovedRef.current = true;
+    const layer = zoomLayerRef.current;
+    if (layer) {
+      layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
+    }
+    if (transformSyncTimerRef.current !== null) {
+      window.clearTimeout(transformSyncTimerRef.current);
+    }
+    transformSyncTimerRef.current = window.setTimeout(() => {
+      transformSyncTimerRef.current = null;
+      setTransform((prev) =>
+        prev.tx === next.tx && prev.ty === next.ty && prev.scale === next.scale
+          ? prev
+          : next,
+      );
+    }, 800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (transformSyncTimerRef.current !== null) {
+        window.clearTimeout(transformSyncTimerRef.current);
+      }
+    };
+  }, []);
 
   // Plan 02-25 — natural (pre-transform) size of the zoom layer's
   // content. Read inside transform mutators so `clampTransform` knows
@@ -449,14 +652,59 @@ export function WalkthroughViewer({
     activeToolRef.current = activeTool;
   }, [activeTool]);
 
-  const selectedTemplate = useMemo(
-    () =>
-      initialData.templates.find((template) => template.id === selectedTemplateId) ??
-      initialData.templates[0] ??
-      null,
-    [initialData.templates, selectedTemplateId],
-  );
-  const categoryNodeTypes = selectedTemplate?.nodeTypes ?? initialData.nodeTypes;
+  const stopPanFrameMonitor = useCallback(() => {
+    const monitor = panFrameMonitorRef.current;
+    if (monitor.rafId !== null) {
+      cancelAnimationFrame(monitor.rafId);
+      monitor.rafId = null;
+    }
+    if (monitor.idleTimer !== null) {
+      window.clearTimeout(monitor.idleTimer);
+      monitor.idleTimer = null;
+    }
+    if (ENABLE_VIEWER_DEBUG_LOGS) {
+      console.log("[pan:fps]", {
+        worstFrameMs: Math.round(monitor.worstFrameMs * 10) / 10,
+        inputBlockedOrDelayed: monitor.worstFrameMs > 80,
+        scale: transformRef.current.scale,
+      });
+    }
+    monitor.lastAt = 0;
+    monitor.worstFrameMs = 0;
+  }, []);
+
+  const startPanFrameMonitor = useCallback(() => {
+    const monitor = panFrameMonitorRef.current;
+    if (monitor.idleTimer !== null) window.clearTimeout(monitor.idleTimer);
+    monitor.idleTimer = window.setTimeout(
+      stopPanFrameMonitor,
+      PAN_FRAME_MONITOR_IDLE_MS,
+    );
+    if (monitor.rafId !== null) return;
+    monitor.lastAt = performance.now();
+    const tick = (now: number) => {
+      monitor.worstFrameMs = Math.max(monitor.worstFrameMs, now - monitor.lastAt);
+      monitor.lastAt = now;
+      monitor.rafId = requestAnimationFrame(tick);
+    };
+    monitor.rafId = requestAnimationFrame(tick);
+  }, [stopPanFrameMonitor]);
+
+  useEffect(() => {
+    return () => stopPanFrameMonitor();
+  }, [stopPanFrameMonitor]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      writeViewerSession(initialData.id, {
+        activeTool,
+        zoomMode,
+        activePageKey,
+        transform,
+      });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [activeTool, activePageKey, initialData.id, transform, zoomMode]);
 
   const handleTitleSaved = useCallback((newName: string, ts: number) => {
     setName(newName);
@@ -484,12 +732,21 @@ export function WalkthroughViewer({
   // transform's `(tx, ty)` to position that offset at the viewport's
   // top-left (with a small top inset). User can then pan/zoom from
   // there. Falls back to a no-op if the target node isn't mounted.
+  const preparePdfPage = useCallback((floorId: string, pageIndex: number) => {
+    const target = Math.min(
+      rasterTargetForDisplayScale(transformRef.current.scale),
+      MAX_SCALE,
+    );
+    pdfRendererHandlesRef.current.get(floorId)?.preparePage(pageIndex, target);
+  }, []);
+
   const handleJump = useCallback((floorId: string, pageIndex: number) => {
     const layer = zoomLayerRef.current;
     const viewport = viewportRef.current;
     if (!layer || !viewport) return;
 
     setActivePageKey(`${floorId}:${pageIndex}`);
+    preparePdfPage(floorId, pageIndex);
     const target =
       (document.querySelector(
         `[data-page-key="${floorId}:${pageIndex}"]`,
@@ -529,12 +786,14 @@ export function WalkthroughViewer({
       userMovedRef.current = true;
       return next;
     });
-  }, []);
+    notifyViewerInteraction();
+  }, [preparePdfPage]);
 
   const handleJumpToSearchResult = useCallback(
     (result: RailSearchResult) => {
       setActiveSearchResultId(result.id);
       setActivePageKey(result.sheetKey);
+      preparePdfPage(result.floorId, result.pageIndex);
       if (!result.bounds) {
         handleJump(result.floorId, result.pageIndex);
         return;
@@ -559,7 +818,7 @@ export function WalkthroughViewer({
         node = node.offsetParent as HTMLElement | null;
       }
 
-      setTransform((prev) => {
+      const prev = transformRef.current;
         const nextScale = clamp(Math.max(prev.scale, 1.5), MIN_SCALE, MAX_SCALE);
         const matchCenterX = offsetLeft + result.bounds!.centerX;
         const matchCenterY = offsetTop + result.bounds!.centerY;
@@ -575,13 +834,10 @@ export function WalkthroughViewer({
           layerNaturalRef.current.w,
           layerNaturalRef.current.h,
         );
-        transformRef.current = next;
-        userMovedRef.current = true;
-        return next;
-      });
+      applyLiveTransform(next);
       setZoomMode("custom");
     },
-    [handleJump],
+    [applyLiveTransform, handleJump, preparePdfPage],
   );
 
   const handlePageNumberChange = useCallback(
@@ -695,7 +951,7 @@ export function WalkthroughViewer({
   // Plan 02-23 — telemetry: log every transform state change in dev so
   // we can audit pan/zoom behavior without instrumenting each call site.
   useEffect(() => {
-    if (process.env.NODE_ENV === "production") return;
+    if (!ENABLE_VIEWER_DEBUG_LOGS) return;
     console.log("[zoom:state]", {
       tx: transform.tx,
       ty: transform.ty,
@@ -719,7 +975,11 @@ export function WalkthroughViewer({
   // `targetScale` are no-ops (Plan 02-26 ratchet-up logic). So zooming
   // OUT also fires here but produces no rasterize work.
   useEffect(() => {
-    const target = Math.min(transform.scale, MAX_SCALE);
+    if (!isActive) return;
+    const target = Math.min(
+      rasterTargetForDisplayScale(transform.scale),
+      MAX_SCALE,
+    );
     const timer = setTimeout(() => {
       const handles = pdfRendererHandlesRef.current;
       for (const handle of handles.values()) {
@@ -727,7 +987,7 @@ export function WalkthroughViewer({
       }
     }, RASTERIZE_SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [transform.scale]);
+  }, [isActive, transform.scale]);
 
   // Plan 02-23 — button zoom path (+, −, fit). Anchors at viewport
   // center — same UX as Plans 02-19/20/22. Cursor-anchor formula
@@ -742,13 +1002,13 @@ export function WalkthroughViewer({
       const cx = cw / 2;
       const cy = ch / 2;
 
-      setTransform((prev) => {
-        const newScale = clamp(
-          computeNext(prev.scale),
-          MIN_SCALE,
-          MAX_SCALE,
-        );
-        if (newScale === prev.scale) return prev;
+      const prev = transformRef.current;
+      const newScale = clamp(
+        computeNext(prev.scale),
+        MIN_SCALE,
+        MAX_SCALE,
+      );
+      if (newScale === prev.scale) return;
         // Cursor-anchor at viewport center. Doc-coord under center =
         // (cx - tx) / scale; new tx places that doc-coord back under
         // center at newScale: newTx = cx - docX * newScale.
@@ -767,7 +1027,7 @@ export function WalkthroughViewer({
         const lh = layerNaturalRef.current.h;
         const next = clampTransform(raw, cw, ch, lw, lh);
         if (
-          process.env.NODE_ENV !== "production" &&
+          ENABLE_VIEWER_DEBUG_LOGS &&
           (next.tx !== raw.tx || next.ty !== raw.ty)
         ) {
           console.log("[pan:clamp]", {
@@ -781,21 +1041,33 @@ export function WalkthroughViewer({
             viewportW: cw,
             viewportH: ch,
           });
-        }
-        transformRef.current = next;
-        userMovedRef.current = true;
-        return next;
+      }
+      notifyViewerInteraction();
+      applyLiveTransform(next);
+      const now = performance.now();
+      const elapsedMs = Math.max(1, now - (zoomPerfRef.current.lastAt || now));
+      const previousSampleScale = zoomPerfRef.current.lastScale;
+      zoomPerfRef.current = { lastAt: now, lastScale: newScale };
+      recordViewerPerfEvent("zoom", {
+        source: "button-or-typed",
+        percentZoom: Math.round(newScale * 100),
+        scale: roundMetric(newScale),
+        previousScale: roundMetric(prev.scale),
+        deltaPercent: roundMetric((newScale - prev.scale) * 100),
+        zoomSpeedPercentPerSecond: roundMetric(
+          ((newScale - previousSampleScale) * 100) / (elapsedMs / 1000),
+        ),
       });
     },
-    [],
+    [applyLiveTransform],
   );
 
   const onZoomIn = useCallback(() => {
-    applyZoomButton((s) => s * 1.1);
+    applyZoomButton((s) => s * 1.2);
     setZoomMode("custom");
   }, [applyZoomButton]);
   const onZoomOut = useCallback(() => {
-    applyZoomButton((s) => s * 0.9);
+    applyZoomButton((s) => s / 1.2);
     setZoomMode("custom");
   }, [applyZoomButton]);
   const onZoomPercentChange = useCallback(
@@ -893,13 +1165,47 @@ export function WalkthroughViewer({
     let pendingFactor = 1;
     let pendingClientX = 0;
     let pendingClientY = 0;
+    let pendingEventAt = 0;
     let zoomRafId: number | null = null;
     let applyLogCounter = 0;
+    let zoomFrameRafId: number | null = null;
+    let zoomFrameLastAt = 0;
+    let zoomWorstFrameMs = 0;
+    let zoomIdleTimer: number | null = null;
 
     // Plan 02-24 — pan accumulator (wheel without ctrl/meta).
     let pendingPanDx = 0;
     let pendingPanDy = 0;
     let panRafId: number | null = null;
+
+    const stopZoomFrameMonitor = () => {
+      if (zoomFrameRafId !== null) {
+        cancelAnimationFrame(zoomFrameRafId);
+        zoomFrameRafId = null;
+      }
+      if (ENABLE_VIEWER_DEBUG_LOGS) {
+        console.log("[zoom:fps]", {
+          worstFrameMs: Math.round(zoomWorstFrameMs * 10) / 10,
+          inputBlockedOrDelayed: zoomWorstFrameMs > 80,
+          scale: transformRef.current.scale,
+        });
+      }
+      zoomFrameLastAt = 0;
+      zoomWorstFrameMs = 0;
+    };
+
+    const startZoomFrameMonitor = () => {
+      if (zoomIdleTimer !== null) window.clearTimeout(zoomIdleTimer);
+      zoomIdleTimer = window.setTimeout(stopZoomFrameMonitor, 650);
+      if (zoomFrameRafId !== null) return;
+      zoomFrameLastAt = performance.now();
+      const tick = (now: number) => {
+        zoomWorstFrameMs = Math.max(zoomWorstFrameMs, now - zoomFrameLastAt);
+        zoomFrameLastAt = now;
+        zoomFrameRafId = requestAnimationFrame(tick);
+      };
+      zoomFrameRafId = requestAnimationFrame(tick);
+    };
 
     const applyPending = () => {
       zoomRafId = null;
@@ -908,6 +1214,9 @@ export function WalkthroughViewer({
       pendingFactor = 1;
       const cx = pendingClientX;
       const cy = pendingClientY;
+      const inputDelayMs = pendingEventAt
+        ? Math.round((performance.now() - pendingEventAt) * 10) / 10
+        : 0;
 
       const viewport = viewportRef.current;
       if (!viewport) return;
@@ -918,13 +1227,9 @@ export function WalkthroughViewer({
       const localX = cx - rect.left;
       const localY = cy - rect.top;
 
-      setTransform((prev) => {
-        const newScale = clamp(
-          prev.scale * factor,
-          MIN_SCALE,
-          MAX_SCALE,
-        );
-        if (newScale === prev.scale) return prev;
+      const prev = transformRef.current;
+      const newScale = clamp(prev.scale * factor, MIN_SCALE, MAX_SCALE);
+      if (newScale !== prev.scale) {
         // Doc-coord under the cursor BEFORE zoom (in pre-transform
         // pixel coords): docX = (localX - tx) / scale.
         const docX = (localX - prev.tx) / prev.scale;
@@ -944,7 +1249,7 @@ export function WalkthroughViewer({
         const lh = layerNaturalRef.current.h;
         const next = clampTransform(raw, vw, vh, lw, lh);
         if (
-          process.env.NODE_ENV !== "production" &&
+          ENABLE_VIEWER_DEBUG_LOGS &&
           (next.tx !== raw.tx || next.ty !== raw.ty)
         ) {
           console.log("[pan:clamp]", {
@@ -959,11 +1264,29 @@ export function WalkthroughViewer({
             viewportH: vh,
           });
         }
-        transformRef.current = next;
-        userMovedRef.current = true;
+        applyLiveTransform(next);
+        const now = performance.now();
+        const previousSampleAt = zoomPerfRef.current.lastAt || now;
+        const elapsedMs = Math.max(1, now - previousSampleAt);
+        const previousSampleScale = zoomPerfRef.current.lastScale;
+        const zoomSpeedPercentPerSecond =
+          ((newScale - previousSampleScale) * 100) / (elapsedMs / 1000);
+        zoomPerfRef.current = { lastAt: now, lastScale: newScale };
+        recordViewerPerfEvent("zoom", {
+          source: "wheel",
+          gesture: Math.abs(factor - 1) < 0.05 ? "pinch-or-small-wheel" : "wheel",
+          percentZoom: Math.round(newScale * 100),
+          scale: roundMetric(newScale),
+          previousScale: roundMetric(prev.scale),
+          deltaPercent: roundMetric((newScale - prev.scale) * 100),
+          zoomSpeedPercentPerSecond: roundMetric(zoomSpeedPercentPerSecond),
+          inputDelayMs,
+          worstFrameMs: roundMetric(zoomWorstFrameMs),
+          inputBlockedOrDelayed: inputDelayMs > 80 || zoomWorstFrameMs > 80,
+        });
 
         if (
-          process.env.NODE_ENV !== "production" &&
+          ENABLE_VIEWER_DEBUG_LOGS &&
           applyLogCounter++ % 10 === 0
         ) {
           // Plan 02-25 — log clamped (final) tx/ty rather than raw so
@@ -976,11 +1299,12 @@ export function WalkthroughViewer({
             cursorClientY: cy,
             cursorLocalX: localX,
             cursorLocalY: localY,
+            inputDelayMs,
+            inputBlockedOrDelayed: inputDelayMs > 80,
           });
         }
 
-        return next;
-      });
+      }
       setZoomMode("custom");
     };
 
@@ -995,21 +1319,21 @@ export function WalkthroughViewer({
       const dy = pendingPanDy;
       pendingPanDx = 0;
       pendingPanDy = 0;
-      setTransform((prev) => {
+      const prev = transformRef.current;
         // Plan 02-25 — clamp the additive result so wheel-pan can't
         // push content past the viewport edges.
-        const raw = {
-          tx: prev.tx + dx,
-          ty: prev.ty + dy,
-          scale: prev.scale,
-        };
+      const raw = {
+        tx: prev.tx + dx,
+        ty: prev.ty + dy,
+        scale: prev.scale,
+      };
         const vw = viewportSizeRef.current.w;
         const vh = viewportSizeRef.current.h;
         const lw = layerNaturalRef.current.w;
         const lh = layerNaturalRef.current.h;
         const next = clampTransform(raw, vw, vh, lw, lh);
         if (
-          process.env.NODE_ENV !== "production" &&
+          ENABLE_VIEWER_DEBUG_LOGS &&
           (next.tx !== raw.tx || next.ty !== raw.ty)
         ) {
           console.log("[pan:clamp]", {
@@ -1024,15 +1348,28 @@ export function WalkthroughViewer({
             viewportH: vh,
           });
         }
-        transformRef.current = next;
-        userMovedRef.current = true;
-        return next;
+      applyLiveTransform(next);
+      const now = performance.now();
+      const elapsedMs = Math.max(1, now - (scrollPerfRef.current.lastAt || now));
+      scrollPerfRef.current.lastAt = now;
+      const distancePx = Math.hypot(dx, dy);
+      recordViewerPerfEvent("scroll", {
+        source: "wheel-pan",
+        percentZoom: Math.round(next.scale * 100),
+        scale: roundMetric(next.scale),
+        dx: roundMetric(dx),
+        dy: roundMetric(dy),
+        distancePx: roundMetric(distancePx),
+        scrollSpeedPxPerSecond: roundMetric(distancePx / (elapsedMs / 1000)),
+        worstFrameMs: roundMetric(panFrameMonitorRef.current.worstFrameMs),
+        inputBlockedOrDelayed: panFrameMonitorRef.current.worstFrameMs > 80,
       });
     };
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
+        notifyViewerInteraction();
         // Plan 02-25 — per-event sensitivity routing. Trackpad pinch
         // events fire with small `|deltaY|` (typically 5–35); mouse
         // wheel notches fire with large `|deltaY|` (typically 100). We
@@ -1043,7 +1380,7 @@ export function WalkthroughViewer({
           ? WHEEL_ZOOM_SENSITIVITY_PINCH
           : WHEEL_ZOOM_SENSITIVITY_MOUSE;
         const eventFactor = Math.exp(-e.deltaY * sensitivity);
-        if (process.env.NODE_ENV !== "production") {
+        if (ENABLE_VIEWER_DEBUG_LOGS) {
           console.log("[zoom:wheel]", {
             mode: "zoom",
             gesture: isPinch ? "pinch" : "wheel",
@@ -1056,9 +1393,11 @@ export function WalkthroughViewer({
             ty: transformRef.current.ty,
           });
         }
+        startZoomFrameMonitor();
         pendingFactor *= eventFactor;
         pendingClientX = e.clientX;
         pendingClientY = e.clientY;
+        pendingEventAt = performance.now();
         if (zoomRafId === null) {
           zoomRafId = requestAnimationFrame(applyPending);
         }
@@ -1070,20 +1409,32 @@ export function WalkthroughViewer({
       // native scroll to fall back to, and not preventing default lets
       // the browser try to scroll the *page* outside the viewer.
       e.preventDefault();
+      notifyViewerInteraction();
+      const wheelDeltaX = normalizeWheelDelta(
+        e.deltaX,
+        e.deltaMode,
+        el.clientWidth,
+      );
+      const wheelDeltaY = normalizeWheelDelta(
+        e.deltaY,
+        e.deltaMode,
+        el.clientHeight,
+      );
       // Sign convention: a positive deltaY (wheel scrolled down) should
       // move content UP under the viewport, i.e. ty DECREASES. Same for
       // horizontal: positive deltaX (scrolled right) should shift
       // content LEFT under the viewport, i.e. tx DECREASES.
+      startPanFrameMonitor();
       if (e.shiftKey) {
         // Shift+wheel → horizontal pan (route deltaY to x-axis).
-        pendingPanDx -= e.deltaY;
+        pendingPanDx -= wheelDeltaY * WHEEL_SHIFT_PAN_SPEED;
       } else {
-        pendingPanDy -= e.deltaY;
+        pendingPanDy -= wheelDeltaY * WHEEL_PAN_SPEED;
         // Trackpad horizontal swipe arrives as deltaX even without
         // shift. Apply uniformly.
-        if (e.deltaX !== 0) pendingPanDx -= e.deltaX;
+        if (e.deltaX !== 0) pendingPanDx -= wheelDeltaX * WHEEL_PAN_SPEED;
       }
-      if (process.env.NODE_ENV !== "production") {
+      if (ENABLE_VIEWER_DEBUG_LOGS) {
         console.log("[zoom:wheel]", {
           mode: "pan",
           deltaX: e.deltaX,
@@ -1101,8 +1452,10 @@ export function WalkthroughViewer({
       el.removeEventListener("wheel", onWheel);
       if (zoomRafId !== null) cancelAnimationFrame(zoomRafId);
       if (panRafId !== null) cancelAnimationFrame(panRafId);
+      if (zoomIdleTimer !== null) window.clearTimeout(zoomIdleTimer);
+      if (zoomFrameRafId !== null) cancelAnimationFrame(zoomFrameRafId);
     };
-  }, []);
+  }, [applyLiveTransform, startPanFrameMonitor]);
 
   // Plan 02-23 — pan-drag. The hook calls onPan(dx, dy) per mousemove
   // tick with the cursor delta; we apply it 1:1 to (tx, ty). Disabled
@@ -1110,15 +1463,17 @@ export function WalkthroughViewer({
   // Plan 02-25 — clamp on every tick so the user can't drag content
   // past the viewport edges.
   const onPan = useCallback((dx: number, dy: number) => {
-    setTransform((prev) => {
-      const raw = { tx: prev.tx + dx, ty: prev.ty + dy, scale: prev.scale };
+    notifyViewerInteraction();
+    startPanFrameMonitor();
+    const prev = transformRef.current;
+    const raw = { tx: prev.tx + dx, ty: prev.ty + dy, scale: prev.scale };
       const vw = viewportSizeRef.current.w;
       const vh = viewportSizeRef.current.h;
       const lw = layerNaturalRef.current.w;
       const lh = layerNaturalRef.current.h;
       const next = clampTransform(raw, vw, vh, lw, lh);
       if (
-        process.env.NODE_ENV !== "production" &&
+        ENABLE_VIEWER_DEBUG_LOGS &&
         (next.tx !== raw.tx || next.ty !== raw.ty)
       ) {
         console.log("[pan:clamp]", {
@@ -1133,11 +1488,23 @@ export function WalkthroughViewer({
           viewportH: vh,
         });
       }
-      transformRef.current = next;
-      userMovedRef.current = true;
-      return next;
+    applyLiveTransform(next);
+    const now = performance.now();
+    const elapsedMs = Math.max(1, now - (scrollPerfRef.current.lastAt || now));
+    scrollPerfRef.current.lastAt = now;
+    const distancePx = Math.hypot(dx, dy);
+    recordViewerPerfEvent("scroll", {
+      source: "drag-pan",
+      percentZoom: Math.round(next.scale * 100),
+      scale: roundMetric(next.scale),
+      dx: roundMetric(dx),
+      dy: roundMetric(dy),
+      distancePx: roundMetric(distancePx),
+      scrollSpeedPxPerSecond: roundMetric(distancePx / (elapsedMs / 1000)),
+      worstFrameMs: roundMetric(panFrameMonitorRef.current.worstFrameMs),
+      inputBlockedOrDelayed: panFrameMonitorRef.current.worstFrameMs > 80,
     });
-  }, []);
+  }, [applyLiveTransform, startPanFrameMonitor]);
 
   usePanDrag(viewportRef, activeTool === "pan", onPan);
 
@@ -1217,8 +1584,9 @@ export function WalkthroughViewer({
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           <div
             ref={viewportRef}
+            data-testid="viewer-viewport"
             className={`absolute inset-y-0 left-0 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
-              activeTool === "pan" ? "cursor-grab" : "cursor-default"
+              activeTool === "pan" ? "cursor-grab active:cursor-grabbing" : "cursor-default"
             }`}
           >
             {/* Phase 3 D-11: place-node banner removed. Crosshair cursor is the only mode signal. */}
@@ -1304,7 +1672,9 @@ export function WalkthroughViewer({
                         key={floor.id}
                         floorId={floor.id}
                         asset={activeAsset}
+                        isActive={isActive}
                         scale={PAGE_LAYOUT_SCALE}
+                        activeTool={activeTool}
                         onPagesLoaded={handlePagesLoaded}
                         viewportRef={viewportRef}
                         onRendererReady={handleRendererReady}
@@ -1345,6 +1715,8 @@ export function WalkthroughViewer({
                   transcriptInsights={initialData.transcriptInsights}
                   actionItems={initialData.actionItems}
                   annotationsByPage={initialData.annotationsByPage}
+                  notesRailRootId={notesRailRootId}
+                  pinSidebarRootId={pinSidebarRootId}
                   railControls={
                     isEmpty ? null : (
                       <ZoomControls
@@ -1414,7 +1786,7 @@ export function WalkthroughViewer({
             />
           ) : null}
           <div
-            id="viewer-notes-rail-root"
+            id={notesRailRootId}
             className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
           />
           {/* 03.5-09 polish: portal target for the per-pin sidebar. Sibling
@@ -1423,7 +1795,7 @@ export function WalkthroughViewer({
               top header bar). z-40 sits above the notes rail strip; the
               two are mutex (D-35) so they never overlap simultaneously. */}
           <div
-            id="viewer-pin-sidebar-root"
+            id={pinSidebarRootId}
             className="pointer-events-none absolute inset-y-0 right-0 z-40"
           />
           {/* Phase 5 Plan 02 — master-audio playback bar. Bottom-of-canvas
@@ -1443,4 +1815,6 @@ export function WalkthroughViewer({
     </div>
     </ViewerModeProvider>
   );
-}
+});
+
+WalkthroughViewer.displayName = "WalkthroughViewer";

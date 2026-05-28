@@ -7,6 +7,9 @@ declare global {
   interface WindowEventMap {
     "walkthrough.payload": CustomEvent<WalkthroughDetails>;
   }
+  interface Window {
+    __walkthroughPayloadRegistry?: Map<string, WalkthroughDetails>;
+  }
 }
 
 // Server-rendered route component (`/walkthroughs/[id]/page.tsx`) renders this
@@ -21,6 +24,10 @@ export function WalkthroughMount({ details }: { details: WalkthroughDetails }) {
     let cancelled = false;
     const deliver = () => {
       if (cancelled) return;
+      (window.__walkthroughPayloadRegistry ??= new Map()).set(
+        details.id,
+        details,
+      );
       window.dispatchEvent(
         new CustomEvent("walkthrough.payload", { detail: details }),
       );

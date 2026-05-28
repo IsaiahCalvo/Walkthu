@@ -104,6 +104,7 @@ Why seventh: Stripe can bill Enterprise now, but real Enterprise value needs tea
 
 ### 8. Final End-To-End Launch Test
 
+- [ ] Before any public launch, test every billing tier end-to-end: Free, Pro 50, Pro 75, Pro 100, Pro 150, Enterprise, and Developer.
 - [ ] Sign up as a new Free user.
 - [ ] Confirm Free limits work.
 - [ ] Upgrade to each Pro tier in Stripe test mode.
@@ -236,6 +237,7 @@ Why last: this proves the whole product works as one workflow.
 - `npm run typecheck -w @walkthrough/web`
 - `npx vitest run src/app/actions.test.ts src/lib/meeting-intelligence-server.test.ts src/lib/local-transcription.test.ts`
 - `npm run build -w @walkthrough/web`
+- Confirm every tier works before public deployment: Free, Pro 50, Pro 75, Pro 100, Pro 150, Enterprise, and Developer.
 - Sign in as Developer and confirm paid features are available.
 - Sign in as Free and confirm paid features are blocked or limited correctly.
 - Complete Stripe test checkout for each Pro tier.

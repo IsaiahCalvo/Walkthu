@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getViewerPerfSnapshot } from "../viewer/viewer-perf-telemetry";
 
 // Plan 02-08 FIX 2 — Ctrl+Shift+L log capture.
 //
@@ -39,6 +40,10 @@ type NetworkEntry = {
 const CONSOLE_BUF_MAX = 500;
 const NETWORK_BUF_MAX = 200;
 
+type DevDiagnosticsWindow = Window & {
+  __walkthroughEmbedPdfPerf?: unknown;
+};
+
 function safeStringify(value: unknown): string {
   try {
     if (typeof value === "string") return value;
@@ -68,6 +73,13 @@ function pushBounded<T>(buf: T[], entry: T, max: number) {
   if (buf.length > max) buf.shift();
 }
 
+function collectDiagnostics() {
+  return {
+    embedPdfPerf: (window as DevDiagnosticsWindow).__walkthroughEmbedPdfPerf ?? null,
+    viewerPerf: getViewerPerfSnapshot(),
+  };
+}
+
 function downloadLogs(payload: unknown): string {
   const slug = new Date()
     .toISOString()
@@ -93,6 +105,7 @@ export default function DevLogger() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastDialogRef = useRef<HTMLDialogElement>(null);
+  const lastLogSaveAt = useRef(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -300,14 +313,24 @@ export default function DevLogger() {
     window.addEventListener("unhandledrejection", onRejectionHandler);
 
     // ----- Keydown listener: Ctrl/Cmd+Shift+L ---------------------------
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l")) return;
+    const onLogHotkey = (e: KeyboardEvent) => {
+      const isLogHotkey =
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        (e.key.toLowerCase() === "l" || e.code === "KeyL");
+      if (!isLogHotkey) return;
       e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      const now = performance.now();
+      if (now - lastLogSaveAt.current < 1000) return;
+      lastLogSaveAt.current = now;
       void (async () => {
         try {
           const payload = {
             console: consoleBuf.current,
             network: networkBuf.current,
+            diagnostics: collectDiagnostics(),
             userAgent: navigator.userAgent,
             href: location.href,
             capturedAt: new Date().toISOString(),
@@ -352,6 +375,7 @@ export default function DevLogger() {
             const payload = {
               console: consoleBuf.current,
               network: networkBuf.current,
+              diagnostics: collectDiagnostics(),
               userAgent: navigator.userAgent,
               href: location.href,
               capturedAt: new Date().toISOString(),
@@ -370,7 +394,10 @@ export default function DevLogger() {
         }
       })();
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onLogHotkey, { capture: true });
+    window.addEventListener("keyup", onLogHotkey, { capture: true });
+    document.addEventListener("keydown", onLogHotkey, { capture: true });
+    document.addEventListener("keyup", onLogHotkey, { capture: true });
 
     return () => {
       console.log = origConsole.log;
@@ -380,7 +407,10 @@ export default function DevLogger() {
       window.fetch = origFetch;
       XMLHttpRequest.prototype.open = origOpen;
       XMLHttpRequest.prototype.send = origSend;
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onLogHotkey, { capture: true });
+      window.removeEventListener("keyup", onLogHotkey, { capture: true });
+      document.removeEventListener("keydown", onLogHotkey, { capture: true });
+      document.removeEventListener("keyup", onLogHotkey, { capture: true });
       // Plan 02-09 FIX 2 — tear down the new global error listeners.
       window.removeEventListener("error", onErrorHandler);
       window.removeEventListener("unhandledrejection", onRejectionHandler);

@@ -402,6 +402,7 @@ export type GlobalWorkspacePanelProps = {
    * parent viewer can drop it from its merged list without a route refresh. */
   onDeleteRecording?: (recordingId: string) => void;
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
+  portalRootId?: string;
 };
 
 export function GlobalWorkspacePanel({
@@ -424,6 +425,7 @@ export function GlobalWorkspacePanel({
   actionItems,
   onDeleteRecording,
   railControls,
+  portalRootId = RAIL_ROOT_ID,
 }: GlobalWorkspacePanelProps) {
   const drawerKey = draftKey.drawer(walkthroughId);
   const router = useRouter();
@@ -627,9 +629,9 @@ export function GlobalWorkspacePanel({
 
   useEffect(() => {
     queueMicrotask(() => {
-      setPortalTarget(document.getElementById(RAIL_ROOT_ID));
+      setPortalTarget(document.getElementById(portalRootId));
     });
-  }, []);
+  }, [portalRootId]);
 
   useEffect(() => {
     function handleOpenGlobalMedia(event: Event) {
@@ -751,6 +753,7 @@ export function GlobalWorkspacePanel({
   }
 
   function openTab(tabId: WorkspaceTab) {
+    setHoveredTabTooltip(null);
     setActiveTab(tabId);
     if (!open) dispatch({ type: "DRAWER_TOGGLED", force: true });
   }
@@ -1085,7 +1088,10 @@ export function GlobalWorkspacePanel({
           type="button"
           aria-label={open ? "Collapse workspace" : "Expand workspace"}
           title={open ? "Collapse workspace" : "Expand workspace"}
-          onClick={() => dispatch({ type: "DRAWER_TOGGLED", force: !open })}
+          onClick={() => {
+            setHoveredTabTooltip(null);
+            dispatch({ type: "DRAWER_TOGGLED", force: !open });
+          }}
           className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
         >
           <WorkspaceIcon
@@ -1108,8 +1114,8 @@ export function GlobalWorkspacePanel({
                 onClick={() => setActiveTab(tab.id)}
                 className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
                 style={{
-                  background: isActive ? RAIL_PANEL_BG : "transparent",
-                  borderBottomColor: isActive ? RAIL_ACCENT : "transparent",
+                  background: "transparent",
+                  borderBottomColor: "transparent",
                   color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
                   fontWeight: isActive ? 500 : 400,
                 }}
@@ -1120,7 +1126,7 @@ export function GlobalWorkspacePanel({
                   if (!isActive) event.currentTarget.style.background = "transparent";
                 }}
               >
-                <WorkspaceIcon name={tab.icon} size={16} color={RAIL_TEXT_MUTED} />
+                <WorkspaceIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
                 {tab.label}
               </button>
               );
@@ -1592,7 +1598,9 @@ export function GlobalWorkspacePanel({
         </>
       ) : (
         <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
-          {TABS.map((tab) => (
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
             <div
               key={tab.id}
               className="relative"
@@ -1612,10 +1620,11 @@ export function GlobalWorkspacePanel({
                 className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                 aria-label={tab.label}
               >
-                <WorkspaceIcon name={tab.icon} size={23} color={RAIL_TEXT_MUTED} />
+                <WorkspaceIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
       {railControls ? (
@@ -1625,6 +1634,10 @@ export function GlobalWorkspacePanel({
       ) : null}
     </aside>
   );
+
+  useEffect(() => {
+    setHoveredTabTooltip(null);
+  }, [activeTab, open]);
 
   if (!portalTarget) return null;
   return createPortal(

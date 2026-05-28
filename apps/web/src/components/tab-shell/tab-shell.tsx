@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   loadTabsFromStorage,
@@ -14,6 +14,67 @@ import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { recordWalkthroughStatDelta } from "@/components/upload/home-stats";
+
+function nodeTypeSignature(details: WalkthroughDetails): string {
+  return details.nodeTypes
+    .map((type) =>
+      [
+        type.id,
+        type.template_id ?? "",
+        type.walkthrough_id ?? "",
+        type.name,
+        type.color ?? "",
+        type.fill_color ?? "",
+        type.text_color ?? "",
+        type.glyph ?? "",
+        type.icon_storage_path ?? "",
+        type.icon_mode ?? "",
+        type.icon_offset_x ?? "",
+        type.icon_offset_y ?? "",
+        type.icon_scale ?? "",
+        type.iconSignedUrl ?? "",
+      ].join(":"),
+    )
+    .join("|");
+}
+
+function templateSignature(details: WalkthroughDetails): string {
+  return details.templates
+    .map((template) =>
+      [
+        template.id,
+        template.name,
+        template.description ?? "",
+        template.nodeTypes.map((type) => type.id).join(","),
+      ].join(":"),
+    )
+    .join("|");
+}
+
+function mergeWalkthroughPayload(
+  prev: Map<string, WalkthroughDetails>,
+  details: WalkthroughDetails,
+): Map<string, WalkthroughDetails> {
+  const existing = prev.get(details.id);
+  if (!existing) {
+    const next = new Map(prev);
+    next.set(details.id, details);
+    return next;
+  }
+  if (
+    templateSignature(existing) === templateSignature(details) &&
+    nodeTypeSignature(existing) === nodeTypeSignature(details)
+  ) {
+    return prev;
+  }
+  const next = new Map(prev);
+  next.set(details.id, {
+    ...existing,
+    templates: details.templates,
+    nodeTypes: details.nodeTypes,
+  });
+  return next;
+}
 
 type Props = {
   user: {
@@ -30,6 +91,7 @@ type Props = {
 declare global {
   interface Window {
     __walkthroughTabShellMounted?: boolean;
+    __walkthroughPayloadRegistry?: Map<string, WalkthroughDetails>;
   }
   interface WindowEventMap {
     "walkthrough.open": CustomEvent<{ walkthroughId: string; name: string }>;
@@ -41,6 +103,12 @@ declare global {
       preferences: UserPreferences;
     }>;
     "walkthrough.close": CustomEvent<{ walkthroughId: string }>;
+    "walkthrough.tab.activated": CustomEvent<{
+      kind: "home" | "walkthrough";
+      walkthroughId?: string;
+      cached: boolean;
+      path: string;
+    }>;
     // Optimistic broadcast from the Templates panel — the canvas + dock
     // patch the matching nodeType inline without waiting for a server
     // round-trip.
@@ -62,6 +130,7 @@ declare global {
 
 export function TabShell({ user, children }: Props) {
   const tab = useTabState();
+  const tabRef = useRef(tab);
   const router = useRouter();
   const pathname = usePathname();
   const [preferences, setPreferences] = useState(user.preferences);
@@ -76,6 +145,8 @@ export function TabShell({ user, children }: Props) {
   const [viewerRegistry, setViewerRegistry] = useState<
     Map<string, WalkthroughDetails>
   >(() => new Map());
+  const warmingWalkthroughIdsRef = useRef<Set<string>>(new Set());
+  const failedWarmWalkthroughIdsRef = useRef<Set<string>>(new Set());
   const [cachedHomeChildren, setCachedHomeChildren] =
     useState<React.ReactNode | null>(() => (pathname === "/" ? children : null));
 
@@ -86,7 +157,57 @@ export function TabShell({ user, children }: Props) {
     activeWalkthroughId !== null && viewerRegistry.has(activeWalkthroughId);
 
   useEffect(() => {
-    setPreferences(user.preferences);
+    tabRef.current = tab;
+  }, [tab]);
+
+  const warmWalkthrough = useCallback(
+    async (walkthroughId: string) => {
+      if (viewerRegistry.has(walkthroughId)) return;
+      if (warmingWalkthroughIdsRef.current.has(walkthroughId)) return;
+      if (failedWarmWalkthroughIdsRef.current.has(walkthroughId)) return;
+      warmingWalkthroughIdsRef.current.add(walkthroughId);
+      console.log("[tab-shell:warm-start]", { walkthroughId });
+      try {
+        const res = await fetch(`/api/walkthroughs/${walkthroughId}/details`, {
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          failedWarmWalkthroughIdsRef.current.add(walkthroughId);
+          console.warn("[tab-shell:warm-failed]", {
+            walkthroughId,
+            status: res.status,
+          });
+          return;
+        }
+        const payload = (await res.json()) as { details?: WalkthroughDetails };
+        if (!payload.details) {
+          failedWarmWalkthroughIdsRef.current.add(walkthroughId);
+          console.warn("[tab-shell:warm-failed]", {
+            walkthroughId,
+            status: "missing-details",
+          });
+          return;
+        }
+        window.__walkthroughPayloadRegistry ??= new Map();
+        window.__walkthroughPayloadRegistry.set(walkthroughId, payload.details);
+        setViewerRegistry((prev) => mergeWalkthroughPayload(prev, payload.details!));
+        failedWarmWalkthroughIdsRef.current.delete(walkthroughId);
+        console.log("[tab-shell:warm-ready]", { walkthroughId });
+      } catch (err) {
+        failedWarmWalkthroughIdsRef.current.add(walkthroughId);
+        console.warn("[tab-shell:warm-failed]", { walkthroughId, err });
+      } finally {
+        warmingWalkthroughIdsRef.current.delete(walkthroughId);
+      }
+    },
+    [viewerRegistry],
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPreferences(user.preferences);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [user.preferences]);
 
   useEffect(() => {
@@ -115,6 +236,22 @@ export function TabShell({ user, children }: Props) {
       setCachedHomeChildren(children);
     }
   }, [children, pathname]);
+
+  useEffect(() => {
+    const timers: number[] = [];
+    for (const openTab of tab.tabs) {
+      if (openTab.kind !== "walkthrough") continue;
+      if (viewerRegistry.has(openTab.walkthroughId)) continue;
+      timers.push(
+        window.setTimeout(() => {
+          void warmWalkthrough(openTab.walkthroughId);
+        }, 0),
+      );
+    }
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [tab.tabs, viewerRegistry, warmWalkthrough]);
 
   // Disable Chrome's native zoom (Ctrl/Cmd + wheel, Ctrl/Cmd + +/-/0,
   // pinch-to-zoom). The walkthrough viewer has its own zoom layer; native
@@ -215,7 +352,7 @@ export function TabShell({ user, children }: Props) {
     function onOpen(
       e: CustomEvent<{ walkthroughId: string; name: string }>,
     ) {
-      tab.openWalkthrough(e.detail.walkthroughId, e.detail.name);
+      tabRef.current.openWalkthrough(e.detail.walkthroughId, e.detail.name);
       router.push(`/walkthroughs/${e.detail.walkthroughId}`, {
         scroll: false,
       });
@@ -224,14 +361,15 @@ export function TabShell({ user, children }: Props) {
       e: CustomEvent<{ walkthroughId: string; name: string }>,
     ) {
       // openWalkthrough focuses-existing per D-02 and updates the cached label.
-      tab.openWalkthrough(e.detail.walkthroughId, e.detail.name);
+      tabRef.current.openWalkthrough(e.detail.walkthroughId, e.detail.name);
     }
     function onClose(e: CustomEvent<{ walkthroughId: string }>) {
-      const idx = tab.tabs.findIndex(
+      const currentTab = tabRef.current;
+      const idx = currentTab.tabs.findIndex(
         (t) =>
           t.kind === "walkthrough" && t.walkthroughId === e.detail.walkthroughId,
       );
-      if (idx >= 0) tab.closeTab(idx);
+      if (idx >= 0) currentTab.closeTab(idx);
       // Drop the mounted viewer for this walkthrough — closing the tab is the
       // one place we DO want the React tree to unmount and free its memory
       // (PDF page bitmaps, audio elements, pin layer state).
@@ -250,6 +388,12 @@ export function TabShell({ user, children }: Props) {
           const next = new Map(prev);
           next.set(e.detail.id, e.detail);
           return next;
+        }
+        if (
+          templateSignature(existing) === templateSignature(e.detail) &&
+          nodeTypeSignature(existing) === nodeTypeSignature(e.detail)
+        ) {
+          return prev;
         }
         // Already mounted — merge ONLY the slices that template/icon edits
         // touch (templates, nodeTypes). Keeping the floor + node + media
@@ -315,6 +459,9 @@ export function TabShell({ user, children }: Props) {
     window.addEventListener("walkthrough.close", onClose);
     window.addEventListener("walkthrough.payload", onPayload);
     window.addEventListener("walkthrough.nodeType.updated", onNodeTypeUpdated);
+    for (const details of window.__walkthroughPayloadRegistry?.values() ?? []) {
+      onPayload(new CustomEvent("walkthrough.payload", { detail: details }));
+    }
     return () => {
       window.removeEventListener("walkthrough.open", onOpen);
       window.removeEventListener("walkthrough.renamed", onRenamed);
@@ -325,7 +472,7 @@ export function TabShell({ user, children }: Props) {
         onNodeTypeUpdated,
       );
     };
-  }, [tab, router]);
+  }, [router]);
 
   useEffect(() => {
     function shouldRecordHomeDelta() {
@@ -384,11 +531,73 @@ export function TabShell({ user, children }: Props) {
   }, []);
 
   function activateHome() {
+    if (cachedHomeChildren && window.location.pathname !== "/") {
+      window.history.pushState(null, "", "/");
+      console.log("[tab-shell:activate]", {
+        kind: "home",
+        cached: true,
+        path: "/",
+      });
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.tab.activated", {
+          detail: { kind: "home", cached: true, path: "/" },
+        }),
+      );
+      return;
+    }
+    console.log("[tab-shell:activate]", {
+      kind: "home",
+      cached: false,
+      path: "/",
+    });
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.tab.activated", {
+        detail: { kind: "home", cached: false, path: "/" },
+      }),
+    );
     router.push("/", { scroll: false });
   }
   function activateWalkthrough(walkthroughId: string) {
-    router.push(`/walkthroughs/${walkthroughId}`, { scroll: false });
+    const path = `/walkthroughs/${walkthroughId}`;
+    const cached = viewerRegistry.has(walkthroughId);
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, "", path);
+      console.log("[tab-shell:activate]", {
+        kind: "walkthrough",
+        walkthroughId,
+        cached,
+        path,
+      });
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.tab.activated", {
+          detail: { kind: "walkthrough", walkthroughId, cached, path },
+        }),
+      );
+      if (!cached) void warmWalkthrough(walkthroughId);
+      return;
+    }
+    console.log("[tab-shell:activate]", {
+      kind: "walkthrough",
+      walkthroughId,
+      cached,
+      path,
+    });
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.tab.activated", {
+        detail: {
+          kind: "walkthrough",
+          walkthroughId,
+          cached,
+          path,
+        },
+      }),
+    );
+    if (!cached) void warmWalkthrough(walkthroughId);
   }
+
+  const orderedViewerEntries = useMemo(() => {
+    return Array.from(viewerRegistry.entries());
+  }, [viewerRegistry]);
 
   return (
     <div
@@ -435,19 +644,21 @@ export function TabShell({ user, children }: Props) {
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
       />
-      <div className="flex-1 min-h-0 flex flex-col">
+      <div className="relative flex-1 min-h-0 overflow-hidden">
         {/* Route-rendered content (Home page when active, the
             `<WalkthroughMount>` trigger which renders null when a
             walkthrough is the active route). Hidden whenever a walkthrough
             tab is active so the route's loading skeleton can't briefly
             flash over the already-mounted viewer during navigation. */}
         <div
-          className="flex-1 min-h-0 flex flex-col"
+          className="absolute inset-0 min-h-0 flex flex-col"
           style={{
-            display:
+            visibility:
               activeWalkthroughId && hasActiveWalkthroughViewer
-                ? "none"
-                : "flex",
+                ? "hidden"
+                : "visible",
+            pointerEvents:
+              activeWalkthroughId && hasActiveWalkthroughViewer ? "none" : "auto",
           }}
           aria-hidden={
             activeWalkthroughId && hasActiveWalkthroughViewer
@@ -462,15 +673,19 @@ export function TabShell({ user, children }: Props) {
         {/* Walkthrough viewers — one tree per open walkthrough tab, all kept
             mounted so tab switches preserve zoom, scroll, popup state, and
             the PDF rasterization. Only the active one is visible. */}
-        {Array.from(viewerRegistry.entries()).map(([id, details]) => (
+        {orderedViewerEntries.map(([id, details]) => (
           <div
             key={id}
-            className="flex-1 min-h-0 flex flex-col"
-            style={{ display: id === activeWalkthroughId ? "flex" : "none" }}
+            className="absolute inset-0 min-h-0 flex flex-col"
+            style={{
+              visibility: id === activeWalkthroughId ? "visible" : "hidden",
+              pointerEvents: id === activeWalkthroughId ? "auto" : "none",
+            }}
             aria-hidden={id === activeWalkthroughId ? undefined : true}
           >
             <WalkthroughViewer
               initialData={details}
+              isActive={id === activeWalkthroughId}
               accountPlan={user.accountPlan}
               transcriptionMode={preferences.transcriptionMode}
               nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}

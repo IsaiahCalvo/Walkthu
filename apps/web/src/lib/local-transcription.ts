@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
-import { extname, join } from "node:path";
+import { dirname, extname, join } from "node:path";
 
 const MISSING_PACK_REASON =
   "Offline Transcription Pack is not installed. Set WALKTHROUGH_WHISPER_BIN and WALKTHROUGH_WHISPER_MODEL to enable local transcription.";
@@ -65,13 +65,21 @@ export async function transcribeAudioFileWithLocalWhisper(
     return { ok: false, reason: MISSING_PACK_REASON };
   }
 
-  const args = buildWhisperArgs({
+  const run = input.spawnProcess ?? spawnProcess;
+  const normalized = await normalizeAudioForTranscription({
     audioPath: input.audioPath,
+    outputBasePath: input.outputBasePath,
+    env,
+    spawnProcess: run,
+  });
+  const audioPath = normalized.ok ? normalized.audioPath : input.audioPath;
+
+  const args = buildWhisperArgs({
+    audioPath,
     modelPath,
     outputBasePath: input.outputBasePath,
     template: env.WALKTHROUGH_WHISPER_ARGS,
   });
-  const run = input.spawnProcess ?? spawnProcess;
   const result = await run({
     command,
     args,
@@ -90,6 +98,38 @@ export async function transcribeAudioFileWithLocalWhisper(
   }
 
   return { ok: true, text };
+}
+
+async function normalizeAudioForTranscription(input: {
+  audioPath: string;
+  outputBasePath: string;
+  env: Env;
+  spawnProcess: (input: SpawnProcessInput) => Promise<SpawnProcessOutput>;
+}): Promise<{ ok: true; audioPath: string } | { ok: false }> {
+  const command = input.env.WALKTHROUGH_FFMPEG_BIN ?? input.env.FFMPEG_BIN;
+  if (!command) return { ok: false };
+
+  const normalizedPath = join(
+    dirname(input.outputBasePath),
+    `${input.outputBasePath.split(/[\\/]/).pop() ?? "recording"}-normalized.wav`,
+  );
+  const result = await input.spawnProcess({
+    command,
+    args: [
+      "-y",
+      "-i",
+      input.audioPath,
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-vn",
+      normalizedPath,
+    ],
+    timeoutMs: Number(input.env.WALKTHROUGH_FFMPEG_TIMEOUT_MS ?? 10 * 60 * 1000),
+  });
+
+  return result.code === 0 ? { ok: true, audioPath: normalizedPath } : { ok: false };
 }
 
 function buildWhisperArgs(input: {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { generateMeetingIntelligence } from "./meeting-intelligence-server";
 
 describe("generateMeetingIntelligence", () => {
-  it("uses Gemma through the local LLM endpoint when offline is selected", async () => {
+  it("uses qwen through the local Ollama endpoint when offline is selected", async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,
       text: async () =>
@@ -35,15 +35,105 @@ describe("generateMeetingIntelligence", () => {
       fetchImpl,
       env: {
         WALKTHROUGH_LOCAL_LLM_URL: "http://localhost:11434/api/generate",
-        WALKTHROUGH_LOCAL_LLM_MODEL: "gemma4:e4b",
+        WALKTHROUGH_LOCAL_LLM_MODEL: "qwen3:8b",
       },
     });
 
     expect(result.provider).toBe("offline");
-    expect(result.model).toBe("gemma4:e4b");
+    expect(result.model).toBe("qwen3:8b");
     expect(result.insight.actionItems[0]?.title).toBe("Call Lisa");
     expect(result.insight.sections[0]?.title).toBe("Key Outcomes");
     expect(result.insight.documentJson).toEqual(expect.objectContaining({ type: "doc" }));
+  });
+
+  it("uses Gemini for cloud notes when a Gemini key is configured", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    summary: "Reviewed panel access.",
+                    talkingPoints: ["Panel is locked"],
+                    sections: [],
+                    actionItems: [
+                      {
+                        owner: "Isaiah",
+                        title: "Confirm panel access",
+                        due: null,
+                        evidenceQuote: "Confirm panel access before Tuesday.",
+                      },
+                    ],
+                    nextSteps: ["Confirm access"],
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    })) as unknown as typeof fetch;
+
+    const result = await generateMeetingIntelligence({
+      transcript: "Confirm panel access before Tuesday.",
+      mode: "cloud",
+      fetchImpl,
+      env: { GEMINI_API_KEY: "gem_test" },
+    });
+
+    expect(result.provider).toBe("cloud");
+    expect(result.model).toBe("gemini-2.5-flash");
+    expect(result.insight.actionItems[0]?.evidenceQuote).toBe(
+      "Confirm panel access before Tuesday.",
+    );
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.stringContaining("generativelanguage.googleapis.com"),
+      expect.any(Object),
+    );
+  });
+
+  it("falls back to GPT strict JSON when Gemini returns malformed JSON", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: "not-json" }] } }],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          output_text: JSON.stringify({
+            summary: "Reviewed access.",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [
+              {
+                owner: null,
+                title: "Confirm access",
+                due: null,
+                evidenceQuote: "Confirm access.",
+              },
+            ],
+            nextSteps: ["Confirm access"],
+          }),
+        }),
+      }) as unknown as typeof fetch;
+
+    const result = await generateMeetingIntelligence({
+      transcript: "Confirm access.",
+      mode: "cloud",
+      fetchImpl,
+      env: { GEMINI_API_KEY: "gem_test", OPENAI_API_KEY: "openai_test" },
+    });
+
+    expect(result.provider).toBe("cloud");
+    expect(result.model).toBe("gpt-4.1-mini");
+    expect(result.insight.actionItems[0]?.evidenceQuote).toBe("Confirm access.");
   });
 
   it("falls back to deterministic notes when no model is configured", async () => {

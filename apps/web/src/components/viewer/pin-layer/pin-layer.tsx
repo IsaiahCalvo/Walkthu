@@ -89,6 +89,8 @@ export type PinLayerProps = {
   actionItems?: ReadonlyArray<ActionItemRecord>;
   annotationsByPage?: Record<string, AnnotationRecord[]>;
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
+  notesRailRootId?: string;
+  pinSidebarRootId?: string;
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
    * so the viewer can drop the recording from its merged list. */
   onDeleteRecording?: (recordingId: string) => void;
@@ -124,6 +126,8 @@ export function PinLayer({
   actionItems = [],
   annotationsByPage = {},
   railControls = null,
+  notesRailRootId,
+  pinSidebarRootId,
   onDeleteRecording,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
@@ -633,6 +637,7 @@ export function PinLayer({
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
         playbackSeekRef={playbackSeekRef}
+        portalRootId={pinSidebarRootId}
       />
 
       {/* Walkthrough-wide right rail: Notes, global Audio, and Action Items. */}
@@ -655,6 +660,7 @@ export function PinLayer({
         transcriptInsights={[...transcriptInsights]}
         actionItems={[...actionItems]}
         railControls={railControls}
+        portalRootId={notesRailRootId}
         onDeleteRecording={onDeleteRecording}
       />
 

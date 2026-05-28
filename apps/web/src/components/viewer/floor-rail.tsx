@@ -1602,6 +1602,10 @@ export function FloorRail({
     queueMicrotask(() => setThumbnails({}));
   }, [caches, floors]);
 
+  useEffect(() => {
+    setHoveredTabId(null);
+  }, [activeTab, isCollapsed]);
+
   const handleThumbnailVisible = useCallback(
     (entry: SheetEntry) => {
       if (entry.assetFormat !== "pdf") return;
@@ -1641,7 +1645,10 @@ export function FloorRail({
       <div className="flex justify-end border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
         <button
           type="button"
-          onClick={() => setIsCollapsed((current) => !current)}
+          onClick={() => {
+            setHoveredTabId(null);
+            setIsCollapsed((current) => !current);
+          }}
           className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -1666,8 +1673,8 @@ export function FloorRail({
                   onClick={() => setActiveTab(tab.id)}
                   className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
                   style={{
-                    background: isActive ? RAIL_PANEL_BG : "transparent",
-                    borderBottomColor: isActive ? RAIL_ACCENT : "transparent",
+                    background: "transparent",
+                    borderBottomColor: "transparent",
                     color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
                     fontWeight: isActive ? 500 : 400,
                   }}
@@ -1678,7 +1685,7 @@ export function FloorRail({
                     if (!isActive) event.currentTarget.style.background = "transparent";
                   }}
                 >
-                  <RailIcon name={tab.icon} size={16} color={RAIL_TEXT_MUTED} />
+                  <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -1720,7 +1727,9 @@ export function FloorRail({
         </>
       ) : (
         <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
-          {tabs.map((tab) => (
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
             <div
               key={tab.id}
               className="relative"
@@ -1730,13 +1739,14 @@ export function FloorRail({
               <button
                 type="button"
                 onClick={() => {
+                  setHoveredTabId(null);
                   setIsCollapsed(false);
                   setActiveTab(tab.id);
                 }}
                 className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                 aria-label={tab.label}
               >
-                <RailIcon name={tab.icon} size={23} color={RAIL_TEXT_MUTED} />
+                <RailIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
               </button>
               {hoveredTabId === tab.id ? (
                 <div className="pointer-events-none absolute left-full top-1/2 z-[1000] ml-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
@@ -1744,7 +1754,8 @@ export function FloorRail({
                 </div>
               ) : null}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </aside>

@@ -1,5 +1,5 @@
 import type { CurrentUser } from "@/lib/auth";
-import { TabShell } from "./tab-shell";
+import { TabShellRouteGate } from "./tab-shell-route-gate";
 
 type Props = {
   user: CurrentUser;
@@ -7,18 +7,5 @@ type Props = {
 };
 
 export function TabShellWrapper({ user, children }: Props) {
-  return (
-    <TabShell
-      user={{
-        id: user.id,
-        email: user.email ?? null,
-        displayName: user.displayName,
-        accountPlan: user.accountPlan,
-        billingPlanId: user.billingPlanId,
-        preferences: user.preferences,
-      }}
-    >
-      {children}
-    </TabShell>
-  );
+  return <TabShellRouteGate user={user}>{children}</TabShellRouteGate>;
 }

@@ -61,6 +61,7 @@ export type PinSidebarProps = {
   latestCompletedRecording?: AudioRecordingRecord | null;
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
+  portalRootId?: string;
 };
 
 export function PinSidebar({
@@ -78,6 +79,7 @@ export function PinSidebar({
   latestCompletedRecording = null,
   audioRanges = [],
   playbackSeekRef,
+  portalRootId = "viewer-pin-sidebar-root",
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
@@ -264,8 +266,10 @@ export function PinSidebar({
   // notes-drawer portal-to-rail-root pattern.
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    setPortalTarget(document.getElementById("viewer-pin-sidebar-root"));
-  }, []);
+    queueMicrotask(() => {
+      setPortalTarget(document.getElementById(portalRootId));
+    });
+  }, [portalRootId]);
 
   // 03.5-09 polish: drive --pin-sidebar-width on document.documentElement so
   // the canvas viewport (right-[calc(max(--notes-rail-width,--pin-sidebar-width)

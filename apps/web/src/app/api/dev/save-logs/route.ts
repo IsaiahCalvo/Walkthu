@@ -14,6 +14,7 @@ import type { NextRequest } from "next/server";
 type SaveLogsPayload = {
   console?: unknown;
   network?: unknown;
+  diagnostics?: unknown;
   userAgent?: string;
   href?: string;
   capturedAt?: string;
@@ -140,6 +141,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           userAgent: body.userAgent,
           locationHref: body.href,
           capturedAt: body.capturedAt,
+          diagnostics: body.diagnostics ?? null,
         },
         null,
         2,

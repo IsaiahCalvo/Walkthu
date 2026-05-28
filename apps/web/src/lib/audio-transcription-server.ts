@@ -35,13 +35,20 @@ export async function transcribeAudioBlob(input: {
   }
 
   if (input.mode === "cloud" || input.mode === "auto") {
-    const cloud = await transcribeWithOpenAi({
+    const cloud = await transcribeWithDeepgram({
       blob: input.blob,
       env,
       fetchImpl: input.fetchImpl ?? fetch,
     });
     if (cloud.ok) return cloud;
-    if (input.mode === "cloud") return cloud;
+
+    const openAi = await transcribeWithOpenAi({
+      blob: input.blob,
+      env,
+      fetchImpl: input.fetchImpl ?? fetch,
+    });
+    if (openAi.ok) return openAi;
+    if (input.mode === "cloud") return cloud.reason === "Cloud transcription is not configured." ? openAi : cloud;
   }
 
   return {
@@ -49,6 +56,70 @@ export async function transcribeAudioBlob(input: {
     reason:
       "No transcription engine is available. Install the Offline Transcription Pack or configure cloud transcription.",
   };
+}
+
+async function transcribeWithDeepgram(input: {
+  blob: Blob;
+  env: Record<string, string | undefined>;
+  fetchImpl: typeof fetch;
+}): Promise<AudioTranscriptionOutput> {
+  const apiKey = input.env.DEEPGRAM_API_KEY ?? input.env.WALKTHROUGH_DEEPGRAM_API_KEY;
+  if (!apiKey) return { ok: false, reason: "Cloud transcription is not configured." };
+  const model = input.env.WALKTHROUGH_DEEPGRAM_MODEL ?? "nova-3";
+  const diarize = input.env.WALKTHROUGH_DEEPGRAM_DIARIZE === "true";
+  const url = new URL("https://api.deepgram.com/v1/listen");
+  url.searchParams.set("model", model);
+  url.searchParams.set("smart_format", "true");
+  url.searchParams.set("punctuate", "true");
+  url.searchParams.set("utterances", "true");
+  if (diarize) url.searchParams.set("diarize", "true");
+
+  try {
+    const response = await input.fetchImpl(url.toString(), {
+      method: "POST",
+      headers: {
+        Authorization: `Token ${apiKey}`,
+        "Content-Type": input.blob.type || "application/octet-stream",
+      },
+      body: input.blob,
+    });
+    const raw = (await response.json()) as Record<string, unknown>;
+    if (!response.ok) {
+      return { ok: false, reason: deepgramError(raw) ?? "Cloud transcription failed." };
+    }
+    const text = extractDeepgramTranscript(raw);
+    if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
+    return { ok: true, text, provider: "cloud", model };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : "Cloud transcription failed.",
+    };
+  }
+}
+
+function extractDeepgramTranscript(raw: Record<string, unknown>): string | null {
+  const results = raw.results as Record<string, unknown> | undefined;
+  const channels = results?.channels;
+  if (!Array.isArray(channels)) return null;
+  const transcriptParts: string[] = [];
+  for (const channel of channels) {
+    const alternatives = (channel as Record<string, unknown>).alternatives;
+    if (!Array.isArray(alternatives)) continue;
+    const transcript = (alternatives[0] as Record<string, unknown> | undefined)?.transcript;
+    if (typeof transcript === "string" && transcript.trim()) {
+      transcriptParts.push(transcript.trim());
+    }
+  }
+  return transcriptParts.join("\n").trim() || null;
+}
+
+function deepgramError(raw: Record<string, unknown>): string | null {
+  return typeof raw.err_msg === "string"
+    ? raw.err_msg
+    : typeof raw.message === "string"
+      ? raw.message
+      : null;
 }
 
 async function transcribeWithOpenAi(input: {

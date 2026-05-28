@@ -76,6 +76,8 @@ export function PinOverlay({
   const isPlaceMode = state.activeTool === "place-node";
   const isEraserMode = state.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(state.activeTool);  // D-08
+  const isMarqueeActive = marquee !== null;
+  const isPanMode = state.activeTool === "pan";
 
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
   const cursorClass = isPlaceMode
@@ -324,7 +326,15 @@ export function PinOverlay({
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
         pointerEvents: "auto",
-        cursor: isPlaceMode ? "crosshair" : isEraserMode ? "pointer" : "default",
+        cursor: isMarqueeActive
+          ? "crosshair"
+          : isPlaceMode
+            ? "crosshair"
+            : isEraserMode
+              ? "pointer"
+              : isPanMode
+                ? "grab"
+                : "default",
       }}
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
@@ -401,6 +411,7 @@ export function PinOverlay({
             dispatch={dispatch}
             onPinMount={onPinMount}
             onEraserClick={onEraserClick}
+            cursorOverride={isMarqueeActive ? "crosshair" : isPanMode ? "grab" : undefined}
             zoom={zoom}
           />
         );

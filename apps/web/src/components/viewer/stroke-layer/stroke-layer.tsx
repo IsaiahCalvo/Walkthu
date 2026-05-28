@@ -325,6 +325,25 @@ export function StrokeLayer({
     [],
   );
 
+  const handleSelectAnnotation = useCallback((annotationId: string) => {
+    setSelectedAnnotationIds(new Set([annotationId]));
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.annotations.selection.changed", {
+        detail: { annotationIds: [annotationId] },
+      }),
+    );
+    console.log("[draw:canvas:annotation-selected]", { annotationId });
+  }, []);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedAnnotationIds(new Set());
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.annotations.selection.changed", {
+        detail: { annotationIds: [] },
+      }),
+    );
+  }, []);
+
   return (
     <>
       {pages.map(({ floorId, pageIndex, pageKey }) => (
@@ -361,6 +380,8 @@ export function StrokeLayer({
               });
             }}
             onEraseAnnotation={handleEraseAnnotation}
+            onSelectAnnotation={handleSelectAnnotation}
+            onClearSelection={handleClearSelection}
           />
         </PortalToPageWrapper>
       ))}
@@ -380,6 +401,8 @@ type PageStrokeOverlayProps = {
   onStrokePoint: (point: StrokePoint, pointerId: number) => void;
   onStrokeEnd: (pointerId: number) => void;
   onEraseAnnotation: (annotationId: string) => void;
+  onSelectAnnotation: (annotationId: string) => void;
+  onClearSelection: () => void;
 };
 
 function PageStrokeOverlay({
@@ -394,6 +417,8 @@ function PageStrokeOverlay({
   onStrokePoint,
   onStrokeEnd,
   onEraseAnnotation,
+  onSelectAnnotation,
+  onClearSelection,
 }: PageStrokeOverlayProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   // Counter for rate-limited [draw:canvas:stroke-point] logging.
@@ -405,11 +430,14 @@ function PageStrokeOverlay({
     w: 0,
     h: 0,
   });
+  const [isNearViewport, setIsNearViewport] = useState(false);
 
   const isDrawingTool =
     activeTool === "pen" || activeTool === "highlighter";
   const isEraserTool = activeTool === "eraser";
-  const interactive = isDrawingTool || isEraserTool;
+  const isSelectTool = activeTool === "select";
+  const interactive = isDrawingTool || isEraserTool || isSelectTool;
+  const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
 
   // Re-measure when the wrapper's bbox changes — picks up zoom-driven
   // re-layouts. ResizeObserver follows the SVG's parent (the data-page-key
@@ -431,6 +459,22 @@ function PageStrokeOverlay({
     const ro = new ResizeObserver(measure);
     ro.observe(parent);
     return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const page = svg.parentElement;
+    if (!page) return;
+    const root = page.closest('[data-testid="viewer-viewport"]') as
+      | HTMLElement
+      | null;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsNearViewport(Boolean(entry?.isIntersecting)),
+      { root, rootMargin: "900px 0px", threshold: 0 },
+    );
+    observer.observe(page);
+    return () => observer.disconnect();
   }, []);
 
   const eventToPercent = useCallback(
@@ -545,7 +589,7 @@ function PageStrokeOverlay({
         // Drawing tools own pointer events on this layer; eraser too (so the
         // SVG receives the click on a path). Otherwise pass through to
         // PinLayer / smart-delete.
-        pointerEvents: interactive ? "auto" : "none",
+        pointerEvents: interactive && isNearViewport ? "auto" : "none",
         // Pen/highlighter: crosshair cursor matches place-node UX.
         cursor: isDrawingTool
           ? "crosshair"
@@ -560,6 +604,13 @@ function PageStrokeOverlay({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onClick={
+        isSelectTool
+          ? (e) => {
+              if (e.target === e.currentTarget) onClearSelection();
+            }
+          : undefined
+      }
       // touch-action: none so the browser doesn't treat the pen-drag as
       // a scroll/pan gesture on touch devices.
       // (CSS touch-action; the inline style key uses kebab via a stringly
@@ -567,7 +618,7 @@ function PageStrokeOverlay({
     >
       {/* Existing strokes — each <path> is its own click target so the
           eraser tool can soft-delete on click. */}
-      {annotations.map((a) => (
+      {shouldPaintAnnotations ? annotations.map((a) => (
         <path
           key={a.id}
           data-annotation-id={a.id}
@@ -589,13 +640,17 @@ function PageStrokeOverlay({
             // Each path needs its own pointer-events to be a click target
             // (the SVG container's pointer-events:auto isn't inherited by
             // children when the children are SVG paths drawing fill:none).
-            pointerEvents: isEraserTool ? "auto" : "none",
-            cursor: isEraserTool ? "pointer" : "default",
+            pointerEvents: isEraserTool || isSelectTool ? "auto" : "none",
+            cursor: isEraserTool || isSelectTool ? "pointer" : "default",
           }}
           onClick={
-            isEraserTool
+            isEraserTool || isSelectTool
               ? (e) => {
                   e.stopPropagation();
+                  if (isSelectTool) {
+                    onSelectAnnotation(a.id);
+                    return;
+                  }
                   // Synthetic optimistic-id paths can't be erased before
                   // they've persisted; safer to ignore until the temp id
                   // gets swapped for a real one.
@@ -605,7 +660,7 @@ function PageStrokeOverlay({
               : undefined
           }
         />
-      ))}
+      )) : null}
 
       {/* In-progress live stroke — rendered while the user holds pointer down. */}
       {liveStroke && pageRect.w > 0 ? (
@@ -626,9 +681,8 @@ function PageStrokeOverlay({
   );
 }
 
-// Same portal pattern as PinLayer's PortalToPageWrapper. Re-queries every frame
-// so PDF re-rasterize swaps don't leave us holding a detached node (Phase 2's
-// settle replaces the wrapper element in place).
+// Same portal pattern as PinLayer's PortalToPageWrapper. MutationObserver keeps
+// the target fresh without polling every animation frame for every PDF page.
 function PortalToPageWrapper({
   floorId,
   pageIndex,
@@ -644,23 +698,23 @@ function PortalToPageWrapper({
     const key = `${floorId}:${pageIndex}`;
     const selector = `[data-page-key="${CSS.escape(key)}"]`;
     let cancelled = false;
-    let rafId: number | null = null;
     let current: HTMLElement | null = null;
 
-    function tick() {
+    function syncTarget() {
       if (cancelled) return;
       const el = document.querySelector<HTMLElement>(selector);
       if (el !== current) {
         current = el;
         setTarget(el);
       }
-      rafId = requestAnimationFrame(tick);
     }
 
-    rafId = requestAnimationFrame(tick);
+    syncTarget();
+    const observer = new MutationObserver(syncTarget);
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       cancelled = true;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer.disconnect();
       setTarget(null);
     };
   }, [floorId, pageIndex]);

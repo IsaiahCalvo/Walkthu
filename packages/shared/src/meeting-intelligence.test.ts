@@ -30,7 +30,12 @@ describe("meeting intelligence", () => {
             },
           ],
           actionItems: [
-            { owner: "Isaiah", title: "Confirm coax type", due: "Monday" },
+            {
+              owner: "Isaiah",
+              title: "Confirm coax type",
+              due: "Monday",
+              evidenceQuote: "Confirm coax type.",
+            },
           ],
           nextSteps: ["Meet with customer"],
         }),
@@ -57,7 +62,12 @@ describe("meeting intelligence", () => {
         },
       ],
       actionItems: [
-        { owner: "Isaiah", title: "Confirm coax type", due: "Monday" },
+        {
+          owner: "Isaiah",
+          title: "Confirm coax type",
+          due: "Monday",
+          evidenceQuote: "Confirm coax type.",
+        },
       ],
       nextSteps: ["Meet with customer"],
       documentJson: expect.objectContaining({ type: "doc" }),

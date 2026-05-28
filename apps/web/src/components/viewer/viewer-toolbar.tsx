@@ -167,6 +167,12 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
     >
       {visibleTools.map((tool) => {
         const isActive = tool.id === activeTool;
+        const iconColorClass =
+          isActive
+            ? "text-[var(--accent)]"
+            : tool.id === "highlighter"
+              ? "text-[var(--text-secondary)]"
+              : "text-[var(--text-muted)]";
         return (
           <button
             key={tool.id}
@@ -176,13 +182,11 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
             data-active={isActive}
             aria-label={tool.ariaLabel}
             title={tool.label}
-            className={`flex h-10 w-10 items-center justify-center rounded-[2px] transition-colors ${
-              isActive
-                ? "bg-[var(--accent)] text-[var(--text-secondary)]"
-                : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
-            }`}
+            className="flex h-10 w-10 items-center justify-center rounded-[2px] transition-colors hover:bg-[var(--bg-elev-2)]"
           >
-            <ViewerToolIcon icon={tool.icon} />
+            <span className={iconColorClass}>
+              <ViewerToolIcon icon={tool.icon} />
+            </span>
           </button>
         );
       })}

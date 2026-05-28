@@ -65,6 +65,7 @@ export type PinProps = {
   onPinMount: (pinId: string, el: HTMLElement | null) => void;
   /** Called when activeTool === "eraser" and user clicks the pin. D-13 routing. */
   onEraserClick?: (pinId: string) => void;
+  cursorOverride?: CSSProperties["cursor"];
   /**
    * Current canvas zoom (transform.scale from the outer zoom layer). The pin
    * itself scales naturally with the zoom layer for proportional sizing.
@@ -94,6 +95,7 @@ export function Pin({
   dispatch,
   onPinMount,
   onEraserClick,
+  cursorOverride,
   zoom = 1,
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
@@ -305,6 +307,7 @@ export function Pin({
           borderRadius: 0,
         }
       : {}),
+    ...(cursorOverride ? { cursor: cursorOverride } : {}),
   };
 
   return (

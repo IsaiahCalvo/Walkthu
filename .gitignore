@@ -60,4 +60,10 @@ apps/mobile/android/
 # Local diagnostic dumps from Ctrl+Shift+L (Plan 02-08)
 /Logs/
 
+# Local browser/test captures and generated design fetches
+/.playwright-cli/
+/.claudehelper/
+/output/
+/tmp-*.png
+
 .vercel

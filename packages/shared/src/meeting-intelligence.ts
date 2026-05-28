@@ -4,6 +4,7 @@ export type MeetingActionItem = {
   owner: string | null;
   title: string;
   due: string | null;
+  evidenceQuote: string | null;
 };
 
 export type MeetingNoteSection = {
@@ -63,6 +64,7 @@ export function buildFallbackMeetingIntelligence(
     owner: null,
     title,
     due: null,
+    evidenceQuote: findEvidenceQuote(sentences, title),
   }));
   const nextSteps = actionTitles.slice(0, 5);
   const summary = sentences.slice(0, 2).join(" ") || "No summary generated.";
@@ -88,11 +90,12 @@ export function meetingIntelligencePrompt(transcript: string): string {
   return [
     "You are producing Zoom-style walkthrough notes for a field documentation app.",
     "Return only valid JSON with this shape:",
-    '{"summary":"short paragraph","talkingPoints":["point"],"sections":[{"title":"Key Outcomes","kind":"key_outcomes","body":"paragraph or empty","items":["bullet"]}],"actionItems":[{"owner":"name or null","title":"task","due":"date or null"}],"nextSteps":["step"]}',
+    '{"summary":"short paragraph","talkingPoints":["point"],"sections":[{"title":"Key Outcomes","kind":"key_outcomes","body":"paragraph or empty","items":["bullet"]}],"actionItems":[{"owner":"name or null","title":"task","due":"date or null","evidenceQuote":"short exact transcript quote or null"}],"nextSteps":["step"]}',
     "Always include sections for Key Outcomes, Decisions Made, Open Questions or Pending Confirmation, Action Items, Next Steps, and Transcript Notes if relevant.",
     "Add adaptive sections only when the transcript supports them, such as Technical Requirements & Constraints, Marketing Strategy, Budget, Risks, Customer Feedback, or Project Overview.",
     "Focus on concrete technical decisions, open questions, customer confirmations, risks, owners, due dates, and next steps.",
-    "Do not invent facts. If an owner or due date is not stated, use null.",
+    "Do not invent facts. If an owner, due date, or evidence quote is not stated, use null.",
+    "Every action item, decision, constraint, risk, or follow-up should include a short evidence quote in the item text or evidenceQuote field.",
     "If there are no real action items, return an empty actionItems array and keep an Action Items section with no items.",
     "",
     "Transcript:",
@@ -151,6 +154,7 @@ function cleanActionItems(raw: unknown): MeetingActionItem[] {
         owner: cleanString(record.owner) || null,
         title,
         due: cleanString(record.due) || null,
+        evidenceQuote: cleanString(record.evidenceQuote) || null,
       };
     })
     .filter((item): item is MeetingActionItem => item !== null);
@@ -252,7 +256,8 @@ function cleanDocumentJson(raw: unknown): MeetingDocumentJson | null {
 function formatActionItem(item: MeetingActionItem): string {
   const owner = item.owner ? `${item.owner}: ` : "";
   const due = item.due ? ` (${item.due})` : "";
-  return `${owner}${item.title}${due}`;
+  const evidence = item.evidenceQuote ? ` Evidence: "${item.evidenceQuote}"` : "";
+  return `${owner}${item.title}${due}${evidence}`;
 }
 
 function cleanStringArray(raw: unknown): string[] {
@@ -273,6 +278,15 @@ function splitSentences(text: string): string[] {
 
 function stripPunctuation(text: string): string {
   return text.replace(/[.!?]+$/g, "").trim();
+}
+
+function findEvidenceQuote(sentences: string[], title: string): string | null {
+  const normalizedTitle = stripPunctuation(title).toLowerCase();
+  return (
+    sentences.find(
+      (sentence) => stripPunctuation(sentence).toLowerCase() === normalizedTitle,
+    ) ?? null
+  );
 }
 
 function slugSectionTitle(title: string): string {

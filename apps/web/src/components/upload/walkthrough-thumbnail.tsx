@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { pdfjs } from "react-pdf";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
-
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 type Thumbnail = {
   format: string;
@@ -17,6 +14,17 @@ type Thumbnail = {
 type CachedPdfThumb = {
   dataUrl: string;
   aspect: string;
+};
+
+type PdfDocumentProxyLike = {
+  getPage(pageNumber: number): Promise<{
+    getViewport(options: { scale: number }): { width: number; height: number };
+    render(options: {
+      canvas: HTMLCanvasElement;
+      canvasContext: CanvasRenderingContext2D;
+      viewport: { width: number; height: number };
+    }): { promise: Promise<void> };
+  }>;
 };
 
 const pdfThumbMemoryCache = new Map<string, CachedPdfThumb>();
@@ -98,19 +106,29 @@ function PdfThumbnail({
   fallbackAspect: string;
 }) {
   const cacheKey = useMemo(() => `walkthrough:pdf-thumb:v2:${url}`, [url]);
-  const [thumb, setThumb] = useState<CachedPdfThumb | null>(() =>
-    readCachedPdfThumb(cacheKey),
-  );
+  const [thumb, setThumb] = useState<CachedPdfThumb | null>(null);
+
+  useEffect(() => {
+    const cached = readCachedPdfThumb(cacheKey);
+    if (cached) setThumb(cached);
+  }, [cacheKey]);
 
   useEffect(() => {
     if (thumb) return;
+    const cached = readCachedPdfThumb(cacheKey);
+    if (cached) {
+      setThumb(cached);
+      return;
+    }
     let cancelled = false;
-    let task: ReturnType<typeof pdfjs.getDocument> | null = null;
+    let task: { promise: Promise<unknown>; destroy: () => void } | null = null;
 
     async function renderThumb() {
       try {
+        const { pdfjs } = await import("react-pdf");
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         task = pdfjs.getDocument(url);
-        const pdf = await task.promise;
+        const pdf = (await task.promise) as PdfDocumentProxyLike;
         if (cancelled) return;
         const page = await pdf.getPage(1);
         if (cancelled) return;

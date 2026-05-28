@@ -31,26 +31,28 @@ export async function generateMeetingIntelligence(
   const prompt = meetingIntelligencePrompt(input.transcript);
 
   if (input.mode === "offline" || input.mode === "auto") {
-    const offline = await tryLocalGemma({ prompt, env, fetcher });
+    const offline = await tryLocalOllama({ prompt, env, fetcher });
     if (offline) return offline;
     if (input.mode === "offline") return fallback(input.transcript);
   }
 
   if (input.mode === "cloud" || input.mode === "auto") {
-    const cloud = await tryCloudOpenAi({ prompt, env, fetcher });
+    const cloud = await tryCloudGemini({ prompt, env, fetcher });
     if (cloud) return cloud;
+    const strictJsonFallback = await tryCloudOpenAi({ prompt, env, fetcher });
+    if (strictJsonFallback) return strictJsonFallback;
   }
 
   return fallback(input.transcript);
 }
 
-async function tryLocalGemma(input: {
+async function tryLocalOllama(input: {
   prompt: string;
   env: Record<string, string | undefined>;
   fetcher: typeof fetch;
 }): Promise<GenerateMeetingIntelligenceResult | null> {
   const url = input.env.WALKTHROUGH_LOCAL_LLM_URL;
-  const model = input.env.WALKTHROUGH_LOCAL_LLM_MODEL ?? "gemma4:e4b";
+  const model = input.env.WALKTHROUGH_LOCAL_LLM_MODEL ?? "qwen3:8b";
   if (!url) return null;
 
   try {
@@ -84,6 +86,52 @@ async function tryLocalGemma(input: {
   }
 }
 
+async function tryCloudGemini(input: {
+  prompt: string;
+  env: Record<string, string | undefined>;
+  fetcher: typeof fetch;
+}): Promise<GenerateMeetingIntelligenceResult | null> {
+  const apiKey = input.env.GEMINI_API_KEY ?? input.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (!apiKey) return null;
+  const model =
+    input.env.WALKTHROUGH_GEMINI_MODEL ??
+    (input.env.WALKTHROUGH_GEMINI_QUALITY === "pro"
+      ? "gemini-2.5-pro"
+      : "gemini-2.5-flash");
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  try {
+    const response = await input.fetcher(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: input.prompt }],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.1,
+        },
+      }),
+    });
+    if (!response.ok) return null;
+    const raw = (await response.json()) as Record<string, unknown>;
+    const content = extractGeminiText(raw);
+    if (!content) return null;
+    return {
+      provider: "cloud",
+      model,
+      insight: parseMeetingIntelligenceJson(content),
+      rawOutput: raw,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function tryCloudOpenAi(input: {
   prompt: string;
   env: Record<string, string | undefined>;
@@ -91,7 +139,7 @@ async function tryCloudOpenAi(input: {
 }): Promise<GenerateMeetingIntelligenceResult | null> {
   const apiKey = input.env.OPENAI_API_KEY;
   if (!apiKey) return null;
-  const model = input.env.WALKTHROUGH_CLOUD_LLM_MODEL ?? "gpt-4o-mini";
+  const model = input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ?? "gpt-4.1-mini";
 
   try {
     const response = await input.fetcher("https://api.openai.com/v1/responses", {
@@ -136,8 +184,9 @@ async function tryCloudOpenAi(input: {
                       owner: { type: ["string", "null"] },
                       title: { type: "string" },
                       due: { type: ["string", "null"] },
+                      evidenceQuote: { type: ["string", "null"] },
                     },
-                    required: ["owner", "title", "due"],
+                    required: ["owner", "title", "due", "evidenceQuote"],
                   },
                 },
                 nextSteps: { type: "array", items: { type: "string" } },
@@ -161,6 +210,23 @@ async function tryCloudOpenAi(input: {
   } catch {
     return null;
   }
+}
+
+function extractGeminiText(raw: Record<string, unknown>): string | null {
+  const candidates = raw.candidates;
+  if (!Array.isArray(candidates)) return null;
+  for (const candidate of candidates) {
+    const content = (candidate as Record<string, unknown>).content as
+      | Record<string, unknown>
+      | undefined;
+    const parts = content?.parts;
+    if (!Array.isArray(parts)) continue;
+    for (const part of parts) {
+      const text = (part as Record<string, unknown>).text;
+      if (typeof text === "string" && text.trim()) return text;
+    }
+  }
+  return null;
 }
 
 function extractOpenAiText(raw: Record<string, unknown>): string | null {

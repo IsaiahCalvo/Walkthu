@@ -7,6 +7,7 @@ import type { FloorAssetFormat } from "@walkthrough/shared";
 import { ImageRenderer } from "./image-renderer";
 import type { PdfRendererHandle } from "./pdf-renderer";
 import type { RailSearchResult } from "./floor-rail-model";
+import type { ToolId } from "./viewer-toolbar";
 
 const PdfRenderer = dynamic(
   () => import("./pdf-renderer").then((m) => m.PdfRenderer),
@@ -23,6 +24,7 @@ const PdfRenderer = dynamic(
 type Props = {
   floorId: string;
   asset: FloorAssetRecord;
+  isActive?: boolean;
   /**
    * Plan 02-23 — page CSS-box scale. Post Plan 02-23 the OUTER zoom layer
    * transform owns the user-visible scale; this prop is held at
@@ -30,6 +32,7 @@ type Props = {
    * natural width/height.
    */
   scale: number;
+  activeTool: ToolId;
   onPagesLoaded: (floorId: string, pageCount: number) => void;
   /**
    * Plan 02-26 — viewer viewport ref forwarded into the PDF renderer
@@ -53,7 +56,9 @@ type Props = {
 export function AssetCanvas({
   floorId,
   asset,
+  isActive = true,
   scale,
+  activeTool,
   onPagesLoaded,
   viewportRef,
   onRendererReady,
@@ -85,6 +90,8 @@ export function AssetCanvas({
         {format === "pdf" ? (
           <PdfRenderer
             signedUrl={asset.signedUrl}
+            isActive={isActive}
+            activeTool={activeTool}
             scale={scale}
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
             floorId={floorId}
