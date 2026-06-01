@@ -13,14 +13,13 @@ export async function GET(
   _request: Request,
   ctx: { params: Params },
 ): Promise<Response> {
-  const user = await requireUser();
+  await requireUser();
   const { id, recordingId } = await ctx.params;
   const supabase = await createClient();
   const context = await loadTranscriptRecordingContext({
     supabase,
     walkthroughId: id,
     recordingId,
-    ownerId: user.id,
   });
 
   return NextResponse.json(context);

@@ -23,12 +23,10 @@ type SupabaseClient = {
 export async function loadAudioRanges({
   supabase,
   walkthroughId,
-  ownerId,
   playbackRecordingId,
 }: {
   supabase: unknown;
   walkthroughId: string;
-  ownerId: string;
   playbackRecordingId: string | null;
 }): Promise<AudioRangeRecord[]> {
   if (!playbackRecordingId) return [];
@@ -38,7 +36,6 @@ export async function loadAudioRanges({
     .from<RawRange[]>("audio_ranges")
     .select("id,recording_id,node_id,start_ms,end_ms,duration_ms")
     .eq("recording_id", playbackRecordingId)
-    .eq("owner_id", ownerId)
     .is("deleted_at", null)
     .not("node_id", "is", null)
     .order("start_ms", { ascending: true });

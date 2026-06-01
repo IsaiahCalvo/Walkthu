@@ -39,7 +39,7 @@ describe("walkthrough asset URLs API", () => {
     vi.clearAllMocks();
   });
 
-  it("requires auth and refreshes owned asset storage paths", async () => {
+  it("requires auth and refreshes walkthrough-visible asset storage paths", async () => {
     const supabase = { from: vi.fn() };
     createClientMock.mockResolvedValueOnce(supabase as never);
 
@@ -70,7 +70,6 @@ describe("walkthrough asset URLs API", () => {
     expect(refreshWalkthroughAssetUrlsMock).toHaveBeenCalledWith({
       supabase,
       walkthroughId: "walkthrough-1",
-      ownerId: "user-1",
       storagePaths: ["media/photo.jpg"],
     });
   });

@@ -47,8 +47,8 @@ describe("walkthrough asset URL refresh", () => {
     });
   });
 
-  it("refreshes only storage paths owned by the walkthrough/user", async () => {
-    const { supabase, createSignedUrls } = mockSupabase({
+  it("refreshes only storage paths visible through the walkthrough read policy", async () => {
+    const { supabase, createSignedUrls, queries } = mockSupabase({
       floorAssetPaths: ["floors/plan.jpg"],
       mediaAssetPaths: ["media/photo.jpg"],
       nodeTypeIconPaths: ["icons/pin.svg"],
@@ -57,7 +57,6 @@ describe("walkthrough asset URL refresh", () => {
     const result = await refreshWalkthroughAssetUrls({
       supabase: supabase as never,
       walkthroughId: "walkthrough-1",
-      ownerId: "user-1",
       storagePaths: [
         "floors/plan.jpg",
         "media/photo.jpg",
@@ -93,6 +92,10 @@ describe("walkthrough asset URL refresh", () => {
         signedUrlExpiresAt: null,
       },
     ]);
+    for (const query of queries) {
+      const eqCalls = query.eq.mock.calls as unknown as Array<[string, unknown]>;
+      expect(eqCalls.some(([column]) => column === "owner_id")).toBe(false);
+    }
   });
 });
 
@@ -115,20 +118,23 @@ function mockSupabase({
   }));
   const storageBucket = { createSignedUrls };
 
+  const queries: ReturnType<typeof queryBuilderForRows>[] = [];
   const supabase = {
-    from: vi.fn((table: string) =>
-      queryBuilderForRows(rowsForTable(table, {
+    from: vi.fn((table: string) => {
+      const query = queryBuilderForRows(rowsForTable(table, {
         floorAssetPaths,
         mediaAssetPaths,
         nodeTypeIconPaths,
-      })),
-    ),
+      }));
+      queries.push(query);
+      return query;
+    }),
     storage: {
       from: vi.fn(() => storageBucket),
     },
   };
 
-  return { supabase, createSignedUrls };
+  return { supabase, createSignedUrls, queries };
 }
 
 function queryBuilderForRows(rows: Record<string, string | null>[]) {
