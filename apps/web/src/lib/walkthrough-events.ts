@@ -105,6 +105,19 @@ export type WalkthroughBrowserEventPayloads = {
 export type WalkthroughBrowserEventType =
   keyof WalkthroughBrowserEventPayloads;
 
+export const WALKTHROUGH_VIEWER_INTERACTION_EVENT =
+  "walkthrough:viewer-interaction" as const;
+export const WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT =
+  "walkthrough:node-dock-order-changed" as const;
+
+export const walkthroughBrowserSignalTypes = [
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT,
+] as const;
+
+export type WalkthroughBrowserSignalType =
+  (typeof walkthroughBrowserSignalTypes)[number];
+
 export type WalkthroughBrowserEvent<
   TType extends WalkthroughBrowserEventType = WalkthroughBrowserEventType,
 > = {
@@ -112,6 +125,12 @@ export type WalkthroughBrowserEvent<
     readonly type: TName;
   };
 }[TType];
+
+export type WalkthroughBrowserSignal<
+  TType extends WalkthroughBrowserSignalType = WalkthroughBrowserSignalType,
+> = Event & {
+  readonly type: TType;
+};
 
 export const walkthroughHomeStatDeltaEventTypes = [
   "walkthrough.node.placed",
@@ -137,15 +156,31 @@ export function createWalkthroughEvent<TType extends WalkthroughBrowserEventType
   return new CustomEvent(type, { detail }) as WalkthroughBrowserEvent<TType>;
 }
 
+export function createWalkthroughSignal<
+  TType extends WalkthroughBrowserSignalType,
+>(type: TType): WalkthroughBrowserSignal<TType> {
+  return new Event(type) as WalkthroughBrowserSignal<TType>;
+}
+
 export function dispatchWalkthroughEvent<
   TType extends WalkthroughBrowserEventType,
 >(
   type: TType,
   detail: WalkthroughBrowserEventPayloads[TType],
-  target: Window | undefined =
+  target: EventTarget | undefined =
     typeof window === "undefined" ? undefined : window,
 ) {
   return target?.dispatchEvent(createWalkthroughEvent(type, detail)) ?? false;
+}
+
+export function dispatchWalkthroughSignal<
+  TType extends WalkthroughBrowserSignalType,
+>(
+  type: TType,
+  target: EventTarget | undefined =
+    typeof window === "undefined" ? undefined : window,
+) {
+  return target?.dispatchEvent(createWalkthroughSignal(type)) ?? false;
 }
 
 export function addWalkthroughEventListener<
@@ -154,7 +189,22 @@ export function addWalkthroughEventListener<
   type: TType,
   listener: (event: WalkthroughBrowserEvent<TType>) => void,
   options?: boolean | AddEventListenerOptions,
-  target: Window | undefined =
+  target: EventTarget | undefined =
+    typeof window === "undefined" ? undefined : window,
+) {
+  if (!target) return () => {};
+  const eventListener = listener as EventListener;
+  target.addEventListener(type, eventListener, options);
+  return () => target.removeEventListener(type, eventListener, options);
+}
+
+export function addWalkthroughSignalListener<
+  TType extends WalkthroughBrowserSignalType,
+>(
+  type: TType,
+  listener: (event: WalkthroughBrowserSignal<TType>) => void,
+  options?: boolean | AddEventListenerOptions,
+  target: EventTarget | undefined =
     typeof window === "undefined" ? undefined : window,
 ) {
   if (!target) return () => {};

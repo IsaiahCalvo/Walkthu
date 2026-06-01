@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updateNodeAction } from "@/app/actions/node-actions";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { draftKey } from "./pin-draft-persistence";
 import { PopupPillHead } from "./popup-pill-head";
 
@@ -68,7 +69,10 @@ describe("PopupPillHead", () => {
 
   it("saves and clears the draft on blur", async () => {
     const nodeUpdated = vi.fn();
-    window.addEventListener("walkthrough.node.updated", nodeUpdated);
+    const removeNodeUpdated = addWalkthroughEventListener(
+      "walkthrough.node.updated",
+      nodeUpdated,
+    );
     renderPill();
 
     const input = screen.getByLabelText("Pin title");
@@ -83,7 +87,7 @@ describe("PopupPillHead", () => {
       expect(window.localStorage.getItem(titleDraftKey())).toBeNull();
       expect(nodeUpdated).toHaveBeenCalled();
     });
-    window.removeEventListener("walkthrough.node.updated", nodeUpdated);
+    removeNodeUpdated();
   });
 
   it("blurs from Enter to save the title", async () => {

@@ -1,4 +1,8 @@
 import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  addWalkthroughSignalListener,
+} from "@/lib/walkthrough-events";
+import {
   useCallback,
   useEffect,
   useRef,
@@ -35,8 +39,10 @@ export {
   replacePdfHighFidelityTiles,
   type PdfHighFidelityTile,
 } from "./pdf-high-fidelity-tiles-lifecycle";
+export {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT as VIEWER_INTERACTION_EVENT,
+} from "@/lib/walkthrough-events";
 
-export const VIEWER_INTERACTION_EVENT = "walkthrough:viewer-interaction";
 export const HIGH_FIDELITY_INTERACTION_IDLE_MS = 250;
 
 const HIGH_FIDELITY_TILE_DEBOUNCE_MS = 80;
@@ -421,13 +427,16 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
       }
     }
 
-    window.addEventListener(VIEWER_INTERACTION_EVENT, onViewerInteraction);
+    const removeViewerInteraction = addWalkthroughSignalListener(
+      WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+      onViewerInteraction,
+    );
     scheduler.schedule(HIGH_FIDELITY_TILE_DEBOUNCE_MS);
 
     return () => {
       disposed = true;
       scheduler.dispose();
-      window.removeEventListener(VIEWER_INTERACTION_EVENT, onViewerInteraction);
+      removeViewerInteraction();
       clearPdfHighFidelityTileWork({
         queuedRenders,
         renderTasks,

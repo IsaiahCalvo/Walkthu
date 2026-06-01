@@ -8,6 +8,10 @@ import {
   useState,
   type RefObject,
 } from "react";
+import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  addWalkthroughSignalListener,
+} from "@/lib/walkthrough-events";
 import { Document, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -20,7 +24,6 @@ import {
   PRELOAD_ROOT_MARGIN_PX,
   SHIMMER_HEIGHT_PX,
   SHIMMER_WIDTH_PX,
-  VIEWER_INTERACTION_EVENT,
 } from "./pdf-base-scale-page";
 import {
   boundedPageIndices,
@@ -266,15 +269,15 @@ export function PdfRenderer({
 
     scheduleRefresh();
     root?.addEventListener("scroll", scheduleRefresh, { passive: true });
-    window.addEventListener(VIEWER_INTERACTION_EVENT, scheduleInteractionRefresh);
+    const removeViewerInteraction = addWalkthroughSignalListener(
+      WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+      scheduleInteractionRefresh,
+    );
 
     return () => {
       observer.disconnect();
       root?.removeEventListener("scroll", scheduleRefresh);
-      window.removeEventListener(
-        VIEWER_INTERACTION_EVENT,
-        scheduleInteractionRefresh,
-      );
+      removeViewerInteraction();
       pageRegistry.clear();
       if (refreshRafId !== null) window.cancelAnimationFrame(refreshRafId);
       if (interactionRefreshTimer !== null) {

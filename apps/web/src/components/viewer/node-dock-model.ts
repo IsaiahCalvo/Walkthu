@@ -1,3 +1,8 @@
+import {
+  WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT,
+  addWalkthroughSignalListener,
+  dispatchWalkthroughSignal,
+} from "@/lib/walkthrough-events";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 
 export const DEFAULT_RING = "var(--accent)";
@@ -6,7 +11,6 @@ export const DEFAULT_VISIBLE_TILE_LIMIT = 6;
 export const LONG_PRESS_MS = 550;
 export const EMPTY_ORDER_SNAPSHOT = "[]";
 
-const ORDER_CHANGED_EVENT = "walkthrough:node-dock-order-changed";
 const ORDER_KEY_PREFIX = "walkthrough.nodeDock.order.";
 
 export function getNodeDockOrderKey(templateId: string | null): string {
@@ -25,7 +29,7 @@ export function readOrderSnapshot(orderKey: string): string {
 export function writeOrderSnapshot(orderKey: string, nextIds: string[]): void {
   try {
     window.localStorage.setItem(orderKey, JSON.stringify(nextIds));
-    window.dispatchEvent(new Event(ORDER_CHANGED_EVENT));
+    dispatchWalkthroughSignal(WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT);
   } catch {
     // ignore local preference persistence failures
   }
@@ -41,10 +45,13 @@ export function subscribeToOrderChanges(onStoreChange: () => void): () => void {
   }
 
   window.addEventListener("storage", handleStorage);
-  window.addEventListener(ORDER_CHANGED_EVENT, onStoreChange);
+  const removeOrderChanged = addWalkthroughSignalListener(
+    WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT,
+    onStoreChange,
+  );
   return () => {
     window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(ORDER_CHANGED_EVENT, onStoreChange);
+    removeOrderChanged();
   };
 }
 

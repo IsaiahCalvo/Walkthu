@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { useTemplateEditorActions } from "./use-template-editor-actions";
 
@@ -199,10 +200,10 @@ describe("useTemplateEditorActions", () => {
     const saveResult = deferred<{ ok: false; reason: string }>();
     mocks.updateTemplateNodeTypeAction.mockReturnValueOnce(saveResult.promise);
     const updates: unknown[] = [];
-    const onUpdate = (event: Event) => {
-      updates.push((event as CustomEvent).detail);
-    };
-    window.addEventListener("walkthrough.nodeType.updated", onUpdate);
+    const removeNodeTypeUpdated = addWalkthroughEventListener(
+      "walkthrough.nodeType.updated",
+      (event) => updates.push(event.detail),
+    );
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
@@ -242,6 +243,6 @@ describe("useTemplateEditorActions", () => {
       "type-1": { name: "Renamed" },
     });
     expect(mocks.refresh).not.toHaveBeenCalled();
-    window.removeEventListener("walkthrough.nodeType.updated", onUpdate);
+    removeNodeTypeUpdated();
   });
 });

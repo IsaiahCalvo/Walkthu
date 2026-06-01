@@ -3,6 +3,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { WalkthroughViewer } from "./walkthrough-viewer";
 
@@ -369,10 +370,10 @@ describe("Walkthrough viewer smoke", () => {
 
   it("renders a walkthrough-like viewer and opens a pin notes workflow", async () => {
     const noteEvents: CustomEvent[] = [];
-    const onNotesChanged = (event: Event) => {
-      noteEvents.push(event as CustomEvent);
-    };
-    window.addEventListener("walkthrough.notes.changed", onNotesChanged);
+    const removeNotesChanged = addWalkthroughEventListener(
+      "walkthrough.notes.changed",
+      (event) => noteEvents.push(event),
+    );
 
     render(<WalkthroughViewer initialData={walkthroughFixture()} />);
 
@@ -417,6 +418,6 @@ describe("Walkthrough viewer smoke", () => {
       delta: 1,
     });
 
-    window.removeEventListener("walkthrough.notes.changed", onNotesChanged);
+    removeNotesChanged();
   });
 });

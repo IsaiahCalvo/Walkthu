@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import { useViewerAudioSession } from "./use-viewer-audio-session";
 
@@ -151,7 +152,10 @@ describe("useViewerAudioSession", () => {
       duration_ms: 45_000,
     });
     const onCompleted = vi.fn();
-    window.addEventListener("walkthrough.recording.completed", onCompleted);
+    const removeCompleted = addWalkthroughEventListener(
+      "walkthrough.recording.completed",
+      onCompleted,
+    );
     render(<AudioSessionHarness completedRecording={completed} />);
 
     fireEvent.click(screen.getByText("Complete"));
@@ -165,6 +169,6 @@ describe("useViewerAudioSession", () => {
         },
       }),
     );
-    window.removeEventListener("walkthrough.recording.completed", onCompleted);
+    removeCompleted();
   });
 });

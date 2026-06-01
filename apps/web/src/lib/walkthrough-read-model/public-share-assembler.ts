@@ -134,13 +134,15 @@ export async function assemblePublicShareDetails({
 }): Promise<WalkthroughDetails> {
   const recordingsList = mapPublicAudioRecordings(rows.audioRecordings);
   const recordingStartedAtById = recordingStartedAtMap(recordingsList);
-  const floors = await signPublicShareFloors(rows.floors, signer);
   const nodes = mapNodes(toRawNodes(rows.nodes), recordingStartedAtById);
-  const mediaAssets = await mapMedia(
-    toRawMedia(rows.mediaAssets),
-    recordingStartedAtById,
-    signer.signedMediaUrl,
-  );
+  const [floors, mediaAssets] = await Promise.all([
+    signPublicShareFloors(rows.floors, signer),
+    mapMedia(
+      toRawMedia(rows.mediaAssets),
+      recordingStartedAtById,
+      signer.signedMediaUrl,
+    ),
+  ]);
   const notes = mapNotes(toRawNotes(rows.notes), recordingStartedAtById);
   const { nodeMedia, nodeAudio, globalMedia } = partitionMedia(mediaAssets);
   const { nodeNotes, walkthroughNotes } = partitionNotes(notes);

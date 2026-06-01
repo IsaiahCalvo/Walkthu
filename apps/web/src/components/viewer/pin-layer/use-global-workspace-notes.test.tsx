@@ -4,6 +4,7 @@ import type { Dispatch } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { draftKey } from "./pin-draft-persistence";
 import type { PinLayerAction } from "./pin-state";
 import {
@@ -91,10 +92,10 @@ describe("useGlobalWorkspaceNotes", () => {
   it("updates drafts, optimistic state, and note count events as content empties or fills", () => {
     const dispatch = vi.fn<(action: PinLayerAction) => void>();
     const events: CustomEvent[] = [];
-    const onNotesChanged = (event: Event) => {
-      events.push(event as CustomEvent);
-    };
-    window.addEventListener("walkthrough.notes.changed", onNotesChanged);
+    const removeNotesChanged = addWalkthroughEventListener(
+      "walkthrough.notes.changed",
+      (event) => events.push(event),
+    );
 
     render(<HookHarness dispatch={dispatch} />);
 
@@ -128,7 +129,7 @@ describe("useGlobalWorkspaceNotes", () => {
       },
     ]);
 
-    window.removeEventListener("walkthrough.notes.changed", onNotesChanged);
+    removeNotesChanged();
   });
 
   it("debounces saves and clears the local draft after a successful save", async () => {

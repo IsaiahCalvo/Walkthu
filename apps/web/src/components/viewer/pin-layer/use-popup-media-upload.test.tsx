@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { uploadPinMedia } from "@/lib/pin-media";
 import type { PendingMediaUpload, PinLayerAction } from "./pin-state";
 import { usePopupMediaUpload } from "./use-popup-media-upload";
@@ -68,11 +69,13 @@ describe("usePopupMediaUpload", () => {
   it("starts, uploads, signs, and confirms selected media files", async () => {
     const dispatch = vi.fn<(action: PinLayerAction) => void>();
     const events: CustomEvent[] = [];
-    window.addEventListener("walkthrough.media.started", (event) =>
-      events.push(event as CustomEvent),
+    const removeStarted = addWalkthroughEventListener(
+      "walkthrough.media.started",
+      (event) => events.push(event),
     );
-    window.addEventListener("walkthrough.media.confirmed", (event) =>
-      events.push(event as CustomEvent),
+    const removeConfirmed = addWalkthroughEventListener(
+      "walkthrough.media.confirmed",
+      (event) => events.push(event),
     );
     const file = new File(["image"], "photo.png", { type: "image/png" });
     uploadPinMediaMock.mockResolvedValue({
@@ -124,13 +127,16 @@ describe("usePopupMediaUpload", () => {
       "walkthrough.media.started",
       "walkthrough.media.confirmed",
     ]);
+    removeStarted();
+    removeConfirmed();
   });
 
   it("marks uploads failed and emits a counted failure event", async () => {
     const dispatch = vi.fn<(action: PinLayerAction) => void>();
     const failures: CustomEvent[] = [];
-    window.addEventListener("walkthrough.media.failed", (event) =>
-      failures.push(event as CustomEvent),
+    const removeFailed = addWalkthroughEventListener(
+      "walkthrough.media.failed",
+      (event) => failures.push(event),
     );
     const file = new File(["video"], "clip.mov", { type: "video/quicktime" });
     uploadPinMediaMock.mockResolvedValue({
@@ -161,13 +167,15 @@ describe("usePopupMediaUpload", () => {
         counted: true,
       }),
     );
+    removeFailed();
   });
 
   it("opens global media, retries pending uploads, and dismisses failures", async () => {
     const dispatch = vi.fn<(action: PinLayerAction) => void>();
     const globalEvents: CustomEvent[] = [];
-    window.addEventListener("walkthrough.global-media.open", (event) =>
-      globalEvents.push(event as CustomEvent),
+    const removeGlobalMediaOpen = addWalkthroughEventListener(
+      "walkthrough.global-media.open",
+      (event) => globalEvents.push(event),
     );
     const file = new File(["image"], "retry.png", { type: "image/png" });
     uploadPinMediaMock.mockResolvedValue({
@@ -213,5 +221,6 @@ describe("usePopupMediaUpload", () => {
       pinId: "node-1",
       localId: "local-1",
     });
+    removeGlobalMediaOpen();
   });
 });

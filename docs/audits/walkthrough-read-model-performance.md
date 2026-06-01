@@ -4,9 +4,31 @@ Date: 2026-05-30
 Issue: KAL-129
 Scope: read-only audit of walkthrough read-model, route loaders, server actions, Supabase helpers, and migrations. No runtime code changes.
 
+## Current Status Update
+
+Several high-priority items from this audit have since landed:
+
+- Home cards now read through the paginated `get_walkthrough_home_summary`
+  RPC instead of fetching raw child rows for every visible walkthrough.
+- Public share reads now use the token-bound `get_public_share_walkthrough`
+  RPC; public execute access was revoked from the old id-only
+  `get_walkthrough_for_share(uuid)` function.
+- Owner walkthrough detail now loads scoped node types and only template rows
+  referenced by those node types.
+- Storage signing now has request-scope batching, memoization, signed URL
+  expiry metadata, and viewer refresh helpers.
+- Transcript bodies, transcript cues, transcript insights, action items, and
+  annotations are no longer loaded into the initial owner detail payload.
+- Public share assembly starts floor-asset and media signed URL work together,
+  allowing the storage signer to batch both groups.
+
+Remaining database/read-model work should focus on measured query plans,
+schema/index work in its own branch, and larger product decisions such as
+owner-only versus organization-collaborative semantics.
+
 ## Executive Summary
 
-Opening an owner walkthrough currently costs up to 15 database/PostgREST reads before the viewer receives its payload, plus storage fanout proportional to floor assets, media assets, node-type icons, and transcript rows. The large-walkthrough risk is not one obvious per-node DB N+1. It is wide parallel reads, unbounded per-asset signed URL generation, transcript downloads per transcript, and "load everything up front" detail data for annotations, notes, media, templates, and historical recordings.
+At the time of the original audit, opening an owner walkthrough cost up to 15 database/PostgREST reads before the viewer received its payload, plus storage fanout proportional to floor assets, media assets, node-type icons, and transcript rows. The large-walkthrough risk was not one obvious per-node DB N+1. It was wide parallel reads, unbounded per-asset signed URL generation, transcript downloads per transcript, and "load everything up front" detail data for annotations, notes, media, templates, and historical recordings.
 
 Highest-risk correctness finding: `get_walkthrough_for_share(p_walkthrough_id)` is granted to `anon` and `authenticated`, but it accepts only a walkthrough id and does not validate a share token inside the database function. The app route calls it only after `resolve_share_link`, but the RPC itself can be called directly with any guessed UUID. Replace it with a token-bound full-share RPC and revoke the id-only public function.
 
@@ -220,20 +242,20 @@ Indexes that need review against actual query plans:
 
 ### App-code-only candidates
 
-- Replace per-row signed URL calls in `storage-urls.ts` with batch signing and request-scope memoization.
-- Add signed URL expiry metadata and refresh-on-expiry behavior for viewer payloads.
-- Filter detail `node_types` in SQL instead of loading all visible rows, then filtering in JavaScript.
-- Confirm whether walkthrough detail needs all templates. If not, remove templates from detail or lazy-load them.
-- Lazy-load transcript bodies, historical transcripts, and annotations by active recording/page.
+- Done: replace per-row signed URL behavior in `storage-urls.ts` with batch signing and request-scope memoization.
+- Done: add signed URL expiry metadata and refresh-on-expiry behavior for viewer payloads.
+- Done: filter detail `node_types` in SQL instead of loading all visible rows, then filtering in JavaScript.
+- Done: load only templates referenced by scoped detail node types.
+- Done: lazy-load transcript bodies, transcript detail data, and annotations outside the initial detail payload.
 - Fix `deleteNodeAction` storage prefix so cleanup matches uploaded paths.
 - Add bounded concurrency for any remaining per-asset storage work.
-- Add read-model tests that assert query shape where practical, using Supabase client mocks around `details.ts`, `list.ts`, and `templates.ts`.
+- Continue adding read-model tests that assert query shape where practical, using Supabase client mocks around `details.ts`, `list.ts`, and `templates.ts`.
 
 ### Migration or RLS candidates
 
-- Replace public `get_walkthrough_for_share(uuid)` with token-bound share RPCs and revoke the id-only function from public roles.
-- Add a bundled share read RPC that returns the same mapped data family as owner detail, or explicit smaller slices for share mode.
-- Add a SQL aggregate RPC/view for home cards: walkthrough row, counts, total audio duration, file format, and thumbnail asset.
+- Done: replace public `get_walkthrough_for_share(uuid)` with token-bound share RPCs and revoke the id-only function from public roles.
+- Done: add a bundled share read RPC with an explicit readonly slice for share mode.
+- Done: add a SQL aggregate RPC/view for home cards: walkthrough row, counts, total audio duration, file format, and thumbnail asset.
 - Add composite partial indexes listed above after checking `EXPLAIN` plans against representative data.
 - Decide owner-only versus org-collaborative semantics and align RLS, read model filters, and server actions.
 - Consider pending-upload schema fields such as `upload_status` or `bytes_verified_at`.

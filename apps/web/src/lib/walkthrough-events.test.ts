@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT,
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   addWalkthroughEventListener,
+  addWalkthroughSignalListener,
   createWalkthroughEvent,
+  createWalkthroughSignal,
   dispatchWalkthroughEvent,
+  dispatchWalkthroughSignal,
 } from "./walkthrough-events";
 
 describe("walkthrough browser events", () => {
@@ -67,5 +72,30 @@ describe("walkthrough browser events", () => {
     );
 
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("creates and dispatches typed payloadless signal events", () => {
+    const target = new EventTarget();
+    const listener = vi.fn();
+    const remove = addWalkthroughSignalListener(
+      WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+      listener,
+      undefined,
+      target,
+    );
+
+    const event = createWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
+    expect(event.type).toBe("walkthrough:viewer-interaction");
+
+    expect(dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT, target)).toBe(
+      true,
+    );
+    remove();
+    expect(
+      dispatchWalkthroughSignal(WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT, target),
+    ).toBe(true);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0]).toBeInstanceOf(Event);
   });
 });

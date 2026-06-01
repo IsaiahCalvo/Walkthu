@@ -4,6 +4,7 @@ import type { Dispatch } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { draftKey } from "./pin-draft-persistence";
 import type { PinLayerAction } from "./pin-state";
 import {
@@ -109,10 +110,10 @@ describe("usePopupNotes", () => {
   it("updates drafts, optimistic state, focus requests, and note count events", () => {
     const dispatch = vi.fn<(action: PinLayerAction) => void>();
     const events: CustomEvent[] = [];
-    const onNotesChanged = (event: Event) => {
-      events.push(event as CustomEvent);
-    };
-    window.addEventListener("walkthrough.notes.changed", onNotesChanged);
+    const removeNotesChanged = addWalkthroughEventListener(
+      "walkthrough.notes.changed",
+      (event) => events.push(event),
+    );
 
     render(<HookHarness dispatch={dispatch} />);
 
@@ -153,16 +154,16 @@ describe("usePopupNotes", () => {
       },
     ]);
 
-    window.removeEventListener("walkthrough.notes.changed", onNotesChanged);
+    removeNotesChanged();
   });
 
   it("debounces saves, clears the local draft, and emits saved events", async () => {
     vi.useFakeTimers();
     const events: CustomEvent[] = [];
-    const onNotesSaved = (event: Event) => {
-      events.push(event as CustomEvent);
-    };
-    window.addEventListener("walkthrough.notes.saved", onNotesSaved);
+    const removeNotesSaved = addWalkthroughEventListener(
+      "walkthrough.notes.saved",
+      (event) => events.push(event),
+    );
 
     render(<HookHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Write" }));
@@ -190,7 +191,7 @@ describe("usePopupNotes", () => {
       { walkthroughId: "walkthrough-1", scope: "node", id: "node-1" },
     ]);
 
-    window.removeEventListener("walkthrough.notes.saved", onNotesSaved);
+    removeNotesSaved();
   });
 
   it("cleans up the pending debounced save on unmount", () => {

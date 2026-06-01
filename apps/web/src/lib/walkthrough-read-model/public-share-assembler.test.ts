@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   assemblePublicShareDetails,
   rowsFromPublicShareBundle,
+  type PublicShareRows,
 } from "./public-share-assembler";
 import type { StorageUrlSigner } from "./storage-urls";
 
@@ -201,7 +202,73 @@ describe("public share read-model assembler", () => {
     expect(signedMediaUrl).toHaveBeenCalledWith("floors/plan.pdf");
     expect(signedMediaUrl).toHaveBeenCalledWith("media/photo.jpg");
   });
+
+  it("starts public floor and media signing together so storage can batch them", async () => {
+    const resolvers = new Map<string, (url: string) => void>();
+    const signedMediaUrl = vi.fn(
+      (path: string) =>
+        new Promise<string>((resolve) => {
+          resolvers.set(path, resolve);
+        }),
+    );
+
+    const promise = assemblePublicShareDetails({
+      rows: makeRows({
+        floors: [
+          {
+            id: "floor-1",
+            name: "Floor 1",
+            level_index: 0,
+            active_asset_id: "asset-1",
+            floor_assets: [makeFloorAsset("asset-1", "floors/plan.png", "png")],
+          },
+        ],
+        mediaAssets: [makeMedia("media-1", "photo", "node-1", "media/photo.jpg")],
+      }),
+      signer: { signedMediaUrl } satisfies Pick<StorageUrlSigner, "signedMediaUrl">,
+    });
+
+    await Promise.resolve();
+
+    expect(signedMediaUrl.mock.calls.map(([path]) => path).sort()).toEqual([
+      "floors/plan.png",
+      "media/photo.jpg",
+    ]);
+
+    for (const [path, resolve] of resolvers) {
+      resolve(`https://signed.test/${path}`);
+    }
+
+    const details = await promise;
+    expect(details.floors[0]?.floor_assets[0]?.signedUrl).toBe(
+      "https://signed.test/floors/plan.png",
+    );
+    expect(details.mediaAssets[0]?.signedUrl).toBe(
+      "https://signed.test/media/photo.jpg",
+    );
+  });
 });
+
+function makeRows(overrides: Partial<PublicShareRows> = {}): PublicShareRows {
+  return {
+    walkthrough: {
+      id: "walk-1",
+      name: "Shared walkthrough",
+      address: null,
+      status: "review",
+      updated_at: "2026-05-01T00:00:00Z",
+      owner_id: "owner-1",
+    },
+    floors: [],
+    nodes: [],
+    mediaAssets: [],
+    notes: [],
+    audioRecordings: [],
+    transcripts: [],
+    actionItems: [],
+    ...overrides,
+  };
+}
 
 function makeFloorAsset(id: string, storagePath: string, format: string) {
   return {

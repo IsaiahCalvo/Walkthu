@@ -231,6 +231,12 @@ the viewer shell, reducer-heavy pin state, or shared upload/settings shells.
   asset URL cache refresh helpers now live in `storage-urls.ts`,
   `asset-url-refresh.ts`, and
   `apps/web/src/components/tab-shell/walkthrough-viewer-registry-asset-urls.ts`.
+- App-level walkthrough browser events now go through typed helpers in
+  `apps/web/src/lib/walkthrough-events.ts`, including payloadless viewer and
+  node-dock signals. Do not add raw `window.addEventListener("walkthrough...")`
+  or `window.dispatchEvent(new Event("walkthrough..."))` call sites.
+- Public share read-model assembly starts floor-asset and media signed URL
+  work together so the shared storage signer can batch paths in one turn.
 - Runtime-only local transcription filesystem paths are marked so Turbopack no
   longer traces the whole project during production build.
 - The default handoff gate is `npm run verify`.
@@ -326,8 +332,8 @@ Do not run multiple agents at once on these until the hotspot is split:
    viewer registry, preference sync, native zoom suppression, and home-stat
    delta events are already isolated; only split further when two active issues
    would otherwise need the shell at the same time.
-6. Replace stringly typed `window.dispatchEvent` calls with one typed
-   `walkthrough-events` module.
+6. Keep all new app-level browser events in `walkthrough-events.ts`; add typed
+   payloads or signals there before wiring listeners.
 7. Keep build-health work isolated from feature refactors; production build
    should stay warning-free.
 8. Align mobile outbox operations with typed shared entities instead of

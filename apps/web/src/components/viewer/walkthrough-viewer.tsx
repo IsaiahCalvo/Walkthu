@@ -12,6 +12,10 @@ import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
+import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  dispatchWalkthroughSignal,
+} from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
@@ -52,7 +56,6 @@ type Props = {
   shareExpiresAt?: string | null;
 };
 
-const VIEWER_INTERACTION_EVENT = "walkthrough:viewer-interaction";
 const ENABLE_VIEWER_DEBUG_LOGS = false;
 let viewerInteractionRafId: number | null = null;
 
@@ -64,7 +67,7 @@ function notifyViewerInteraction() {
   if (viewerInteractionRafId !== null) return;
   viewerInteractionRafId = window.requestAnimationFrame(() => {
     viewerInteractionRafId = null;
-    window.dispatchEvent(new Event(VIEWER_INTERACTION_EVENT));
+    dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
   });
 }
 
