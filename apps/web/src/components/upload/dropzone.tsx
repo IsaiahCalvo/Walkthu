@@ -25,10 +25,19 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
     onFilePicked(file);
   }
 
+  function openFilePicker() {
+    if (disabled) return;
+    inputRef.current?.click();
+  }
+
   return (
     <div
       data-testid="dropzone"
       data-variant={variant}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled ? "true" : undefined}
+      aria-label="Choose walkthrough floor plan file"
       data-state={
         isDragging ? "dragging-over" : selected ? "file-selected" : "idle"
       }
@@ -51,7 +60,12 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
         const file = e.dataTransfer.files?.[0];
         if (file) handleFile(file);
       }}
-      onClick={() => inputRef.current?.click()}
+      onClick={openFilePicker}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        openFilePicker();
+      }}
       className={`
         relative cursor-pointer rounded-lg border-2 border-dashed
         px-4 py-8 text-center transition-colors

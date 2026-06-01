@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPluginRegistration, type PluginBatchRegistrations } from "@embedpdf/core";
 import { EmbedPDF, useCapability, useDocumentState } from "@embedpdf/core/react";
 import type { PdfEngine } from "@embedpdf/engines/pdfium";
-import { ignore, PdfErrorCode } from "@embedpdf/models";
+import { ignore } from "@embedpdf/models";
 import {
   DocumentContent,
   DocumentManagerPlugin,
@@ -16,11 +16,7 @@ import {
 } from "@embedpdf/plugin-interaction-manager/react";
 import { AnnotationLayer, AnnotationPlugin, AnnotationPluginPackage } from "@embedpdf/plugin-annotation/react";
 import { HistoryPluginPackage } from "@embedpdf/plugin-history/react";
-import {
-  RenderPlugin,
-  RenderPluginPackage,
-  type RenderCapability,
-} from "@embedpdf/plugin-render/react";
+import { RenderPlugin, RenderPluginPackage } from "@embedpdf/plugin-render/react";
 import { RotatePlugin, RotatePluginPackage } from "@embedpdf/plugin-rotate/react";
 import {
   Scroller,
@@ -37,6 +33,23 @@ import {
   ZoomPlugin,
   ZoomPluginPackage,
 } from "@embedpdf/plugin-zoom/react";
+import {
+  base64ToArrayBuffer,
+  clampNumber,
+  getPreviewRenderScale,
+  getRenderCacheKey,
+  renderErrorPayload,
+} from "./embedpdf-prototype-model";
+import {
+  enqueuePdfRender,
+  type PdfRenderTask,
+  type QueuedPdfRender,
+} from "./embedpdf-prototype-render-queue";
+import {
+  getPrototypeRenderCacheEntry,
+  getPrototypeRenderCacheSize,
+  setPrototypeRenderCacheEntry,
+} from "./embedpdf-prototype-render-cache";
 
 export type EmbedPdfPrototypeProps = {
   backLink?: React.ReactNode;
@@ -87,11 +100,6 @@ type EmbedPdfPerfWindow = Window & {
   };
 };
 
-type RenderCacheEntry = {
-  blob: Blob;
-  lastUsed: number;
-};
-
 type RenderImageQuality = "preview" | "full";
 type RenderImageState = {
   quality: RenderImageQuality;
@@ -103,13 +111,7 @@ type PrototypeStroke = {
   tool: Extract<PrototypeTool, "pen" | "highlight">;
   points: Array<{ xPct: number; yPct: number }>;
 };
-type PdfRenderTask = ReturnType<RenderCapability["renderPage"]>;
-type QueuedPdfRender = {
-  abort: (reason: { code: PdfErrorCode; message: string }) => void;
-  abortQueued: () => void;
-};
 
-const RENDER_CACHE_MAX = 80;
 const ACTIVE_PREVIEW_RENDER_DELAY_MS = 50;
 const INACTIVE_PREVIEW_RENDER_DELAY_MS = 650;
 const ACTIVE_HIGH_FIDELITY_RENDER_DELAY_MS = 120;
@@ -123,20 +125,8 @@ const PINCH_DELTA_THRESHOLD = 50;
 const ACTIVE_INTERACTION_PREVIEW_DELAY_MS = 260;
 const PREFETCH_PAGE_DISTANCE = 8;
 const SCROLLER_BUFFER_SIZE = 6;
-const MAX_PARALLEL_RENDER_TASKS = 1;
-const renderCache = new Map<string, RenderCacheEntry>();
 const prototypeStrokes = new Map<string, PrototypeStroke[]>();
 const zoomPageStabilization = new Map<string, { holdUntil: number }>();
-const renderQueue: Array<{
-  id: string;
-  documentId: string;
-  label: "preview" | "full";
-  pageIndex: number;
-  start: () => PdfRenderTask | null;
-  priority: number;
-  aborted: boolean;
-}> = [];
-const activeRenderTasks = new Map<string, PdfRenderTask>();
 
 function destroyPdfiumEngine(engine: PdfEngine<Blob> | null) {
   if (!engine) return;
@@ -204,131 +194,6 @@ function usePrototypePdfiumEngine({
   return { engine, isLoading, error };
 }
 
-function pumpRenderQueue() {
-  while (activeRenderTasks.size < MAX_PARALLEL_RENDER_TASKS) {
-    renderQueue.sort((a, b) => a.priority - b.priority);
-    const job = renderQueue.shift();
-    if (!job) return;
-    if (job.aborted) continue;
-
-    const task = job.start();
-    if (task) {
-      activeRenderTasks.set(job.id, task);
-      continue;
-    }
-  }
-}
-
-function enqueuePdfRender({
-  documentId,
-  id,
-  label,
-  pageIndex,
-  priority,
-  start,
-}: {
-  documentId: string;
-  id: string;
-  label: "preview" | "full";
-  pageIndex: number;
-  priority: number;
-  start: (finish: () => void) => PdfRenderTask | null;
-}): QueuedPdfRender {
-  if (label === "full") {
-    for (let index = renderQueue.length - 1; index >= 0; index -= 1) {
-      const queued = renderQueue[index];
-      if (
-        queued.documentId === documentId &&
-        queued.pageIndex === pageIndex &&
-        queued.label === "preview"
-      ) {
-        queued.aborted = true;
-        renderQueue.splice(index, 1);
-      }
-    }
-  }
-
-  for (let index = renderQueue.length - 1; index >= 0; index -= 1) {
-    if (renderQueue[index].id === id) {
-      renderQueue.splice(index, 1);
-    }
-  }
-
-  const job = {
-    id,
-    documentId,
-    label,
-    pageIndex,
-    priority,
-    aborted: false,
-    start: () => start(() => {
-      activeRenderTasks.delete(id);
-      queueMicrotask(pumpRenderQueue);
-    }),
-  };
-  renderQueue.push(job);
-  queueMicrotask(pumpRenderQueue);
-
-  return {
-    abortQueued: () => {
-      if (job.aborted) return;
-      const queuedIndex = renderQueue.findIndex((queuedJob) => queuedJob.id === id);
-      if (queuedIndex >= 0) {
-        job.aborted = true;
-        renderQueue.splice(queuedIndex, 1);
-      }
-    },
-    abort: (reason) => {
-      if (job.aborted) return;
-      job.aborted = true;
-      const queuedIndex = renderQueue.findIndex((queuedJob) => queuedJob.id === id);
-      if (queuedIndex >= 0) {
-        renderQueue.splice(queuedIndex, 1);
-        return;
-      }
-      activeRenderTasks.get(id)?.abort(reason);
-    },
-  };
-}
-
-function getRenderCacheKey({
-  documentId,
-  pageIndex,
-  rotation,
-  scale,
-  dpr,
-  withAnnotations,
-}: {
-  documentId: string;
-  pageIndex: number;
-  rotation: number;
-  scale: number;
-  dpr: number;
-  withAnnotations: boolean;
-}) {
-  return [
-    documentId,
-    pageIndex,
-    rotation,
-    Math.round(scale * 1000) / 1000,
-    Math.round(dpr * 100) / 100,
-    withAnnotations ? "ann" : "base",
-  ].join(":");
-}
-
-function pruneRenderCache() {
-  if (renderCache.size <= RENDER_CACHE_MAX) return;
-  const entries = Array.from(renderCache.entries())
-    .sort((a, b) => a[1].lastUsed - b[1].lastUsed);
-  for (const [key] of entries.slice(0, Math.max(0, renderCache.size - RENDER_CACHE_MAX))) {
-    renderCache.delete(key);
-  }
-}
-
-function getPreviewRenderScale(scale: number) {
-  return Math.max(0.1, Math.min(0.9, Math.floor(scale * 10) / 10));
-}
-
 function decodeImageUrl(url: string) {
   const image = new Image();
   image.src = url;
@@ -352,41 +217,6 @@ function getScrollableViewportElement(root: HTMLElement | null) {
 
 function logPrototype(event: string, payload: Record<string, unknown>) {
   console.log(`[embedpdf:${event}]`, JSON.stringify(payload));
-}
-
-function renderErrorPayload(error: unknown) {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      stack: error.stack ?? null,
-    };
-  }
-
-  if (error && typeof error === "object") {
-    const record = error as Record<string, unknown>;
-    let json: string | null = null;
-    try {
-      json = JSON.stringify(record);
-    } catch {
-      json = null;
-    }
-    return {
-      code: record.code ?? null,
-      name: record.name ? String(record.name) : null,
-      message: record.message ? String(record.message) : json ?? Object.prototype.toString.call(error),
-      details: json,
-    };
-  }
-
-  return {
-    code: null,
-    message: String(error),
-  };
-}
-
-function clampNumber(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
 }
 
 function stabilizePageDuringZoom(documentId: string, durationMs = 450) {
@@ -418,18 +248,6 @@ function countVisibleCompletePagePlaceholders() {
         Number(style.opacity) !== 0
       );
     }).length;
-}
-
-function base64ToArrayBuffer(value: string) {
-  const binary =
-    typeof window === "undefined"
-      ? Buffer.from(value, "base64").toString("binary")
-      : window.atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-  return bytes.buffer;
 }
 
 function PrototypeTelemetry({
@@ -787,7 +605,7 @@ function PrototypeTelemetry({
           rollingWorstFrameMs: roundedWorstFrameMs,
           sessionWorstFrameMs: sessionWorstFrameMsRef.current,
           frameSpikes: frameSpikesRef.current,
-          renderCacheEntries: renderCache.size,
+          renderCacheEntries: getPrototypeRenderCacheSize(),
           updatedAt: new Date().toISOString(),
         };
         const payload = {
@@ -799,7 +617,7 @@ function PrototypeTelemetry({
           currentPage: metrics?.currentPage ?? null,
           visiblePages: metrics?.visiblePages ?? [],
           renderedPages: metrics?.renderedPageIndexes.map((pageIndex) => pageIndex + 1) ?? [],
-          renderCacheEntries: renderCache.size,
+          renderCacheEntries: getPrototypeRenderCacheSize(),
         };
         logPrototype("fps", payload);
         onStatus({
@@ -1350,10 +1168,9 @@ function PrototypeRenderLayer({
         dpr,
         withAnnotations,
       });
-      const cached = renderCache.get(cacheKey);
+      const cached = getPrototypeRenderCacheEntry(cacheKey);
       const renderStartedAt = performance.now();
       if (cached) {
-        cached.lastUsed = performance.now();
         onDone(cached.blob, Math.round(performance.now() - renderStartedAt), true);
         if (withAnnotations) {
           logPrototype("complete-page-composite-ready", {
@@ -1488,11 +1305,7 @@ function PrototypeRenderLayer({
           task.wait(
             (blob) => {
               finish();
-              renderCache.set(cacheKey, {
-                blob,
-                lastUsed: performance.now(),
-              });
-              pruneRenderCache();
+              setPrototypeRenderCacheEntry(cacheKey, blob);
               const durationMs = Math.round(performance.now() - renderStartedAt);
               if (canceled) {
                 logPrototype("render-done-cached-after-effect-replaced", {

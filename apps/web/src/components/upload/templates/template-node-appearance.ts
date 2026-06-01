@@ -1,0 +1,64 @@
+export const DEFAULT_RING = "#e07a5e";
+
+// White fill matches the Default-node tile in the viewer dock so a freshly
+// created category looks the same as the Default node until the user picks.
+export const DEFAULT_FILL = "#ffffff";
+
+export const PRESET_COLORS = [
+  "#000000",
+  "#ffffff",
+  "#dc2626",
+  "#d97706",
+  "#ca8a04",
+  "#16a34a",
+  "#0891b2",
+  "#2563eb",
+  "#7c3aed",
+  "#db2777",
+  "#525252",
+];
+
+export function pickContrastTextColor(bgHex: string): "#000000" | "#ffffff" {
+  const m = bgHex.trim().replace("#", "");
+  if (m.length !== 6) return "#000000";
+  const r = parseInt(m.slice(0, 2), 16);
+  const g = parseInt(m.slice(2, 4), 16);
+  const b = parseInt(m.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return "#000000";
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 128 ? "#000000" : "#ffffff";
+}
+
+export function glyphFor(name: string | null | undefined) {
+  if (!name) return "·";
+  const c = name.trim().charAt(0);
+  return c || "·";
+}
+
+export function pickUniqueRingColor(
+  templateNodeTypes: ReadonlyArray<{ color: string | null }>,
+): string {
+  const used = new Set(
+    templateNodeTypes.map((t) => (t.color ?? "").toLowerCase()),
+  );
+  const available = PRESET_COLORS.filter((c) => !used.has(c.toLowerCase()));
+  const pool = available.length > 0 ? available : PRESET_COLORS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export function resolveNodeGlyph(
+  nodeType:
+    | {
+        name?: string | null;
+        glyph?: string | null;
+        iconSignedUrl?: string | null;
+      }
+    | null
+    | undefined,
+): { kind: "icon"; url: string } | { kind: "glyph"; text: string } {
+  const iconUrl = nodeType?.iconSignedUrl ?? null;
+  if (iconUrl) return { kind: "icon", url: iconUrl };
+  const customGlyph = nodeType?.glyph?.trim();
+  if (customGlyph) return { kind: "glyph", text: customGlyph.slice(0, 2) };
+  return { kind: "glyph", text: glyphFor(nodeType?.name) };
+}

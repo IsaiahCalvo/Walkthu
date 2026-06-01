@@ -24,6 +24,13 @@ export type RailBookmark = {
   order: number;
 };
 
+export type BookmarkDropPosition = "before" | "after" | "inside";
+
+export type BookmarkDropTarget = {
+  id: string;
+  position: BookmarkDropPosition;
+};
+
 export type SearchRectangle = {
   x: number;
   y: number;
@@ -52,6 +59,146 @@ export type RailSearchResult = {
 
 export function storageKeyForWalkthrough(walkthroughId: string) {
   return `walkthrough:leftRail:bookmarks:${walkthroughId}`;
+}
+
+export function generateBookmarkId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
+
+export function buildBookmarkTree(bookmarks: RailBookmark[]) {
+  const sorted = [...bookmarks].sort((a, b) => a.order - b.order);
+  const childrenByParent = new Map<string | null, RailBookmark[]>();
+  for (const bookmark of sorted) {
+    const parentId = bookmark.parentId ?? null;
+    const list = childrenByParent.get(parentId) ?? [];
+    list.push(bookmark);
+    childrenByParent.set(parentId, list);
+  }
+  return childrenByParent;
+}
+
+export function parseStoredBookmarks(
+  raw: string | null,
+  createId = generateBookmarkId,
+): RailBookmark[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item, index): RailBookmark | null => {
+        if (!item || typeof item !== "object") return null;
+        const record = item as Partial<RailBookmark>;
+        const id = typeof record.id === "string" ? record.id : createId();
+        const name = typeof record.name === "string" ? record.name.trim() : "";
+        if (!name) return null;
+        return {
+          id,
+          name,
+          type: record.type === "folder" ? "folder" : "bookmark",
+          sheetNumber: typeof record.sheetNumber === "number" ? record.sheetNumber : undefined,
+          sheetKey: typeof record.sheetKey === "string" ? record.sheetKey : undefined,
+          floorId: typeof record.floorId === "string" ? record.floorId : undefined,
+          pageIndex: typeof record.pageIndex === "number" ? record.pageIndex : undefined,
+          parentId: typeof record.parentId === "string" ? record.parentId : null,
+          order: typeof record.order === "number" ? record.order : index,
+        };
+      })
+      .filter((bookmark): bookmark is RailBookmark => bookmark !== null);
+  } catch {
+    return [];
+  }
+}
+
+export function safeReadBookmarks(walkthroughId: string): RailBookmark[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return parseStoredBookmarks(
+      window.localStorage.getItem(storageKeyForWalkthrough(walkthroughId)),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function getBookmarkDropPositionFromRect(
+  rect: Pick<DOMRect, "top" | "height">,
+  clientY: number,
+  isFolder: boolean,
+): BookmarkDropPosition {
+  const relativeY = rect.height > 0 ? (clientY - rect.top) / rect.height : 0;
+  if (relativeY < 0.28) return "before";
+  if (relativeY > 0.72) return "after";
+  return isFolder ? "inside" : "after";
+}
+
+export function collectDescendantBookmarkIds(
+  bookmarks: RailBookmark[],
+  parentId: string,
+) {
+  const descendants = new Set<string>();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const bookmark of bookmarks) {
+      if (
+        bookmark.parentId &&
+        (bookmark.parentId === parentId || descendants.has(bookmark.parentId)) &&
+        !descendants.has(bookmark.id)
+      ) {
+        descendants.add(bookmark.id);
+        changed = true;
+      }
+    }
+  }
+  return descendants;
+}
+
+export function moveBookmarkInTree(
+  bookmarks: RailBookmark[],
+  draggedId: string,
+  targetId: string,
+  position: BookmarkDropPosition,
+): RailBookmark[] {
+  if (!draggedId || draggedId === targetId) return bookmarks;
+  const dragged = bookmarks.find((bookmark) => bookmark.id === draggedId);
+  const target = bookmarks.find((bookmark) => bookmark.id === targetId);
+  if (!dragged || !target) return bookmarks;
+
+  if (dragged.type === "folder") {
+    const descendantIds = collectDescendantBookmarkIds(bookmarks, dragged.id);
+    if (descendantIds.has(target.id)) return bookmarks;
+  }
+
+  const parentId = position === "inside" ? target.id : target.parentId ?? null;
+  if (position === "inside" && target.type !== "folder") return bookmarks;
+
+  const siblings = bookmarks
+    .filter((bookmark) => (bookmark.parentId ?? null) === parentId && bookmark.id !== draggedId)
+    .sort((a, b) => a.order - b.order);
+  const targetIndex =
+    position === "inside"
+      ? siblings.length
+      : siblings.findIndex((bookmark) => bookmark.id === targetId);
+  if (targetIndex === -1) return bookmarks;
+  siblings.splice(position === "after" ? targetIndex + 1 : targetIndex, 0, {
+    ...dragged,
+    parentId,
+  });
+  const orderById = new Map<string, number>();
+  siblings.forEach((bookmark, index) => orderById.set(bookmark.id, index));
+  return bookmarks.map((bookmark) => {
+    if (bookmark.id === draggedId) {
+      return { ...bookmark, parentId, order: orderById.get(bookmark.id) ?? bookmark.order };
+    }
+    if ((bookmark.parentId ?? null) === parentId && orderById.has(bookmark.id)) {
+      return { ...bookmark, order: orderById.get(bookmark.id)! };
+    }
+    return bookmark;
+  });
 }
 
 export function deriveSheetEntries(

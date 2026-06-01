@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  CreateTemplateForm,
+  TemplateListSidebar,
+  TemplatesPanelHeader,
+} from "./template-navigation";
+import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
+
+function nodeType(id: string, name: string): NodeTypeRecord {
+  return {
+    id,
+    template_id: "template-1",
+    walkthrough_id: null,
+    name,
+    color: "#111111",
+    fill_color: "#ffffff",
+    text_color: "#000000",
+    glyph: name.slice(0, 1),
+    icon_storage_path: null,
+    icon_mode: "inset",
+    icon_offset_x: 0,
+    icon_offset_y: 0,
+    icon_scale: 1,
+  };
+}
+
+function template(
+  id: string,
+  name: string,
+  nodeTypes: NodeTypeRecord[] = [nodeType(`${id}-type`, "Door")],
+): TemplateRecord {
+  return {
+    id,
+    name,
+    description: `${name} description`,
+    nodeTypes,
+  };
+}
+
+describe("template navigation", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renders the header count and create callback", () => {
+    const onCreateClick = vi.fn();
+    render(
+      <TemplatesPanelHeader templateCount={3} onCreateClick={onCreateClick} />,
+    );
+
+    expect(screen.getByText("Templates · 3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "New template" }));
+    expect(onCreateClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("handles create form editing, cancel, and disabled create", () => {
+    const onNameChange = vi.fn();
+    const onCancel = vi.fn();
+    const onCreate = vi.fn();
+    const { rerender } = render(
+      <CreateTemplateForm
+        name=""
+        pending={false}
+        onNameChange={onNameChange}
+        onCancel={onCancel}
+        onCreate={onCreate}
+      />,
+    );
+
+    const createButton = screen.getByRole("button", { name: "Create" });
+    expect((createButton as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText("e.g. Lighting plan"), {
+      target: { value: "Lighting" },
+    });
+    expect(onNameChange).toHaveBeenCalledWith("Lighting");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <CreateTemplateForm
+        name="Lighting"
+        pending={false}
+        onNameChange={onNameChange}
+        onCancel={onCancel}
+        onCreate={onCreate}
+      />,
+    );
+    expect(
+      (screen.getByRole("button", { name: "Create" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders empty state and selects templates", () => {
+    const onSelectTemplate = vi.fn();
+    const { rerender } = render(
+      <TemplateListSidebar
+        templates={[]}
+        selectedTemplateId=""
+        onSelectTemplate={onSelectTemplate}
+      />,
+    );
+
+    expect(screen.getByText("No templates yet.")).toBeTruthy();
+
+    const first = template("template-1", "Electrical", [
+      nodeType("type-1", "Door"),
+      nodeType("type-2", "Window"),
+    ]);
+    const second = template("template-2", "Lighting");
+    rerender(
+      <TemplateListSidebar
+        templates={[first, second]}
+        selectedTemplateId={first.id}
+        onSelectTemplate={onSelectTemplate}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Lighting/i }));
+    expect(onSelectTemplate).toHaveBeenCalledWith(second);
+    expect(screen.getByText("02")).toBeTruthy();
+  });
+});

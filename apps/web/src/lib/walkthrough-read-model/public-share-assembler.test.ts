@@ -1,0 +1,248 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  assemblePublicShareDetails,
+  rowsFromPublicShareBundle,
+} from "./public-share-assembler";
+import type { StorageUrlSigner } from "./storage-urls";
+
+describe("public share read-model assembler", () => {
+  it("normalizes token-bound RPC bundle rows", () => {
+    const bundle = rowsFromPublicShareBundle({
+      link_created_at: "2026-05-30T00:00:00Z",
+      link_expires_at: null,
+      walkthrough: {
+        id: "walk-1",
+        name: "Shared walkthrough",
+        address: null,
+        status: "review",
+        updated_at: "2026-05-30T00:00:00Z",
+        owner_id: "owner-1",
+      },
+      floors: null,
+      nodes: null,
+      media_assets: null,
+      notes: null,
+      audio_recordings: null,
+      transcripts: null,
+      action_items: null,
+    });
+
+    expect(bundle).toEqual({
+      linkMeta: {
+        createdAt: "2026-05-30T00:00:00Z",
+        expiresAt: null,
+      },
+      rows: {
+        walkthrough: {
+          id: "walk-1",
+          name: "Shared walkthrough",
+          address: null,
+          status: "review",
+          updated_at: "2026-05-30T00:00:00Z",
+          owner_id: "owner-1",
+        },
+        floors: [],
+        nodes: [],
+        mediaAssets: [],
+        notes: [],
+        audioRecordings: [],
+        transcripts: [],
+        actionItems: [],
+      },
+    });
+  });
+
+  it("rejects empty public share bundle rows", () => {
+    expect(rowsFromPublicShareBundle(null)).toBeNull();
+    expect(
+      rowsFromPublicShareBundle({
+        link_created_at: null,
+        link_expires_at: null,
+        walkthrough: null,
+        floors: [],
+        nodes: [],
+        media_assets: [],
+        notes: [],
+        audio_recordings: [],
+        transcripts: [],
+        action_items: [],
+      }),
+    ).toBeNull();
+  });
+
+  it("assembles the readonly public payload and keeps unsupported fields empty", async () => {
+    const signedMediaUrl = vi.fn(async (path: string) => `https://signed.test/${path}`);
+    const details = await assemblePublicShareDetails({
+      rows: {
+        walkthrough: {
+          id: "walk-1",
+          name: "Shared walkthrough",
+          address: "100 Main St",
+          status: "review",
+          updated_at: "2026-05-01T00:00:00Z",
+          owner_id: "owner-1",
+        },
+        floors: [
+          {
+            id: "floor-1",
+            name: "Floor 1",
+            level_index: 0,
+            active_asset_id: "asset-1",
+            floor_assets: [
+              makeFloorAsset("asset-1", "floors/plan.pdf", "pdf"),
+              makeFloorAsset("asset-2", "floors/plan.png", "png"),
+            ],
+          },
+        ],
+        nodes: [
+          {
+            id: "node-1",
+            floor_id: "floor-1",
+            title: "Door",
+            page_index: 2,
+            x_pct: 0.25,
+            y_pct: 0.75,
+            x: null,
+            y: null,
+            updated_at: "2026-05-03T00:00:00Z",
+          },
+        ],
+        mediaAssets: [
+          makeMedia("media-1", "photo", "node-1", "media/photo.jpg"),
+          makeMedia("media-2", "audio", "node-1", "media/audio.m4a"),
+          makeMedia("media-3", "video", null, "media/global.mp4"),
+        ],
+        notes: [
+          makeNote("note-old", "node-1", "Old note", "2026-05-01T00:00:00Z"),
+          makeNote("note-new", "node-1", "New note", "2026-05-04T00:00:00Z"),
+          makeNote(
+            "walk-note",
+            null,
+            "Walkthrough note",
+            "2026-05-02T00:00:00Z",
+          ),
+        ],
+        audioRecordings: [
+          {
+            id: "recording-active",
+            duration_ms: null,
+            storage_path: null,
+            started_at: "2026-05-05T00:00:00Z",
+            ended_at: null,
+          },
+          {
+            id: "recording-complete",
+            duration_ms: 1200,
+            storage_path: "audio/complete.m4a",
+            started_at: "2026-05-04T00:00:00Z",
+            ended_at: "2026-05-04T00:02:00Z",
+            paused_at: null,
+            paused_duration_ms: 25,
+          },
+        ],
+        transcripts: [
+          {
+            id: "transcript-1",
+            recording_id: "recording-complete",
+            kind: "cleaned",
+            storage_path: "transcripts/cleaned.txt",
+            created_at: "2026-05-04T00:03:00Z",
+          },
+        ],
+        actionItems: [
+          {
+            id: "action-1",
+            transcript_id: "transcript-1",
+            title: "Follow up",
+            status: "open",
+            created_at: "2026-05-04T00:04:00Z",
+          },
+        ],
+      },
+      signer: { signedMediaUrl } satisfies Pick<StorageUrlSigner, "signedMediaUrl">,
+    });
+
+    expect(details.id).toBe("walk-1");
+    expect(details.floors[0]?.floor_assets.map((asset) => asset.signedUrl)).toEqual([
+      "https://signed.test/floors/plan.pdf",
+      "https://signed.test/floors/plan.png",
+    ]);
+    expect(details.nodes[0]).toMatchObject({
+      id: "node-1",
+      pageIndex: 2,
+      xPct: 0.25,
+      yPct: 0.75,
+    });
+    expect(details.nodeMedia["node-1"]?.map((media) => media.id)).toEqual([
+      "media-1",
+    ]);
+    expect(details.nodeAudio["node-1"]?.map((media) => media.id)).toEqual([
+      "media-2",
+    ]);
+    expect(details.globalMedia.map((media) => media.id)).toEqual(["media-3"]);
+    expect(details.nodeNotes["node-1"]?.id).toBe("note-new");
+    expect(details.walkthroughNotes?.id).toBe("walk-note");
+    expect(details.activeRecording?.id).toBe("recording-active");
+    expect(details.latestCompletedRecording?.id).toBe("recording-complete");
+    expect(details.audioRecordings[0]).toMatchObject({
+      id: "recording-active",
+      paused_at: null,
+      paused_duration_ms: 0,
+    });
+    expect(details.hasCleanedTranscript).toBe(true);
+    expect(details.actionItems).toHaveLength(1);
+    expect(details.shares).toEqual([]);
+    expect(details.nodeTypes).toEqual([]);
+    expect(details.templates).toEqual([]);
+    expect(details.transcriptCues).toEqual([]);
+    expect(details.transcriptInsights).toEqual([]);
+    expect(details.audioRanges).toEqual([]);
+    expect(details.annotationsByPage).toEqual({});
+    expect(signedMediaUrl).toHaveBeenCalledWith("floors/plan.pdf");
+    expect(signedMediaUrl).toHaveBeenCalledWith("media/photo.jpg");
+  });
+});
+
+function makeFloorAsset(id: string, storagePath: string, format: string) {
+  return {
+    id,
+    kind: "source",
+    format,
+    storage_path: storagePath,
+    original_filename: storagePath.split("/").at(-1) ?? storagePath,
+    width: 100,
+    height: 100,
+  };
+}
+
+function makeMedia(
+  id: string,
+  kind: "photo" | "video" | "audio",
+  nodeId: string | null,
+  storagePath: string,
+) {
+  return {
+    id,
+    kind,
+    node_id: nodeId,
+    captured_at_ms: 100,
+    storage_path: storagePath,
+  };
+}
+
+function makeNote(
+  id: string,
+  nodeId: string | null,
+  text: string,
+  updatedAt: string,
+) {
+  return {
+    id,
+    node_id: nodeId,
+    floor_id: null,
+    walkthrough_id: "walk-1",
+    input_kind: "typed",
+    text,
+    updated_at: updatedAt,
+  };
+}

@@ -1,0 +1,302 @@
+"use client";
+
+import { type AudioTranscriptionStatus } from "@walkthrough/shared";
+import { labelForAccountPlan } from "@/lib/account-plan";
+import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
+import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
+import { TimedTranscript } from "./global-workspace-transcript";
+import type { GlobalWorkspaceAudioTabState } from "./use-global-workspace-audio";
+
+const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
+  not_started: "Not started",
+  transcribing: "Transcribing",
+  cleaning: "Cleaning",
+  done: "Done",
+  failed: "Failed",
+};
+
+export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState;
+
+export function GlobalWorkspaceAudioTab({
+  accountPlan,
+  audioCurrentMs,
+  audioError,
+  audioUrl,
+  canRunTranscription,
+  cloudAllowed,
+  completedRecordings,
+  confirmDeleteRecordingOpen,
+  copyState,
+  copyText,
+  deleteRecordingError,
+  editableCues,
+  editingTranscriptId,
+  hasActiveRecording,
+  recordingId,
+  recordingIndex,
+  savingTranscript,
+  selectedInsight,
+  selectedRecording,
+  showOriginalPolished,
+  status,
+  transcriptEditError,
+  transcriptEditStatus,
+  transcriptTextError,
+  transcriptView,
+  transcriptionButtonLabel,
+  transcriptionError,
+  transcriptionJobMessage,
+  visibleTranscript,
+  visibleTranscriptCues,
+  visibleTranscriptRecord,
+  loadingTranscriptText,
+  onAudioTimeUpdate,
+  onCancelDeleteRecording,
+  onCancelTranscriptEdit,
+  onConfirmDeleteRecording,
+  onCopyMeetingNotes,
+  onDeleteRecordingRequest,
+  onNextRecording,
+  onPreviousRecording,
+  onRunTranscription,
+  onSaveTranscriptEdit,
+  onStartTranscriptEdit,
+  onTranscriptCuesChange,
+  onTranscriptViewChange,
+}: GlobalWorkspaceAudioTabProps) {
+  return (
+    <div className="flex flex-col gap-3 p-3">
+      {completedRecordings.length > 0 ? (
+        <GlobalWorkspaceRecordingPager
+          recordingIndex={recordingIndex}
+          recordingCount={completedRecordings.length}
+          startedAt={selectedRecording?.started_at}
+          previousAriaLabel="Previous walkthrough audio"
+          nextAriaLabel="Next walkthrough audio"
+          onPrevious={onPreviousRecording}
+          onNext={onNextRecording}
+        />
+      ) : null}
+      <div className="flex items-center justify-between gap-2">
+        {showOriginalPolished ? (
+          <div className="grid grid-cols-2 overflow-hidden rounded-md border border-[var(--border-2)] text-[12px]">
+            <button
+              type="button"
+              onClick={() => onTranscriptViewChange("raw")}
+              className={`px-3 py-1.5 ${transcriptView === "raw" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
+            >
+              Original
+            </button>
+            <button
+              type="button"
+              onClick={() => onTranscriptViewChange("cleaned")}
+              className={`px-3 py-1.5 ${transcriptView === "cleaned" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
+            >
+              Polished
+            </button>
+          </div>
+        ) : (
+          <span className="text-[12px] text-[var(--text-muted)]">Global audio</span>
+        )}
+        {/* The dedicated Polish (wand) button was removed because Transcribe
+            already creates raw transcripts, cleaned transcripts, and action
+            items in one server-side pass. */}
+      </div>
+
+      <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+        {audioUrl && recordingId ? (
+          <WalkthroughAudioPlayer
+            src={audioUrl}
+            seedKey={recordingId}
+            onTimeUpdateMs={onAudioTimeUpdate}
+          />
+        ) : (
+          <div className="rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-3 text-[12px] text-[var(--text-secondary)]">
+            {hasActiveRecording
+              ? "Recording in progress."
+              : audioError ?? "No global audio yet."}
+          </div>
+        )}
+        <div className="mt-3 flex items-center justify-between gap-2">
+          {recordingId ? (
+            <button
+              type="button"
+              aria-label="Delete recording session"
+              title="Delete recording session"
+              onClick={onDeleteRecordingRequest}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)] hover:text-[var(--destructive,#dc2626)]"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M3 6h18" />
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6M14 11v6" />
+              </svg>
+            </button>
+          ) : (
+            <span aria-hidden />
+          )}
+          <button
+            type="button"
+            onClick={onRunTranscription}
+            disabled={!canRunTranscription}
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {transcriptionButtonLabel ??
+            (status === "transcribing" || status === "cleaning"
+              ? STATUS_LABEL[status]
+              : "Transcribe")}
+          </button>
+        </div>
+        {transcriptionJobMessage ? (
+          <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+            {transcriptionJobMessage}
+          </p>
+        ) : null}
+        {transcriptionError ? (
+          <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+            {transcriptionError}
+          </p>
+        ) : null}
+        {!cloudAllowed ? (
+          <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
+            {labelForAccountPlan(accountPlan)} accounts use offline transcription from a device pack.
+            Cloud transcription is not available for this account.
+          </p>
+        ) : null}
+        {deleteRecordingError ? (
+          <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+            {deleteRecordingError}
+          </p>
+        ) : null}
+        {confirmDeleteRecordingOpen ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete recording confirmation"
+            className="mt-3 flex flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3"
+          >
+            <p className="text-[12px] text-[var(--text-primary)]">
+              Delete this walkthrough recording? Audio, transcripts, and meeting notes for this session will be removed.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={onCancelDeleteRecording}
+                className="rounded px-3 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={onConfirmDeleteRecording}
+                className="rounded bg-[var(--destructive,#dc2626)] px-3 py-1 text-[12px] font-medium text-white hover:brightness-110"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+            {transcriptView === "cleaned" ? "Polished transcript" : "Original transcript"}
+          </div>
+          {visibleTranscriptRecord && visibleTranscriptCues.length > 0 ? (
+            editingTranscriptId === visibleTranscriptRecord.id ? (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={onCancelTranscriptEdit}
+                  className="rounded px-2 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={onSaveTranscriptEdit}
+                  disabled={savingTranscript}
+                  className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-white disabled:opacity-60"
+                >
+                  {savingTranscript ? "Saving" : "Save"}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onStartTranscriptEdit}
+                className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+              >
+                Edit
+              </button>
+            )
+          ) : null}
+        </div>
+        {loadingTranscriptText ? (
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            Loading transcript...
+          </p>
+        ) : transcriptTextError ? (
+          <p role="alert" className="text-[13px] text-[var(--destructive,#dc2626)]">
+            {transcriptTextError}
+          </p>
+        ) : visibleTranscript && visibleTranscriptCues.length > 0 ? (
+          <TimedTranscript
+            cues={
+              editingTranscriptId === visibleTranscriptRecord?.id
+                ? editableCues
+                : visibleTranscriptCues
+            }
+            currentMs={audioCurrentMs}
+            editing={editingTranscriptId === visibleTranscriptRecord?.id}
+            onChange={onTranscriptCuesChange}
+          />
+        ) : (
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            Transcribe the audio to see the transcript here.
+          </p>
+        )}
+        {transcriptEditError ? (
+          <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+            {transcriptEditError}
+          </p>
+        ) : null}
+        {transcriptEditStatus === "saved" ? (
+          <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+            Transcript saved. Use Copy meeting notes or regenerate later if the summary needs to change.
+          </p>
+        ) : null}
+      </section>
+      {selectedInsight ? (
+        <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+              Summary
+            </div>
+            <span className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              {selectedInsight.provider}
+              {selectedInsight.model ? ` / ${selectedInsight.model}` : ""}
+            </span>
+          </div>
+          <p className="text-[13px] leading-5 text-[var(--text-primary)]">
+            {selectedInsight.summary}
+          </p>
+          <button
+            type="button"
+            onClick={onCopyMeetingNotes}
+            disabled={!copyText}
+            className="mt-3 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
+          >
+            {copyState === "copied"
+              ? "Copied"
+              : copyState === "failed"
+                ? "Copy failed"
+                : "Copy meeting notes"}
+          </button>
+        </section>
+      ) : null}
+    </div>
+  );
+}

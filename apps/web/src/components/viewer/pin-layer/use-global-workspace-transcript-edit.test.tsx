@@ -1,0 +1,156 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { updateTranscriptCuesAction } from "@/app/actions/transcript-actions";
+import type { TranscriptRecord } from "@/lib/walkthroughs";
+import { useGlobalWorkspaceTranscriptEdit } from "./use-global-workspace-transcript-edit";
+
+vi.mock("@/app/actions/transcript-actions", () => ({
+  updateTranscriptCuesAction: vi.fn(),
+}));
+
+const transcript: TranscriptRecord = {
+  id: "transcript-1",
+  recording_id: "recording-1",
+  kind: "raw",
+  storage_path: "raw.txt",
+  text: "Original cue",
+  created_at: "2026-05-29T12:01:00Z",
+};
+
+const updateTranscriptCuesMock = vi.mocked(updateTranscriptCuesAction);
+
+function HookHarness({
+  resetKey = "recording-1:raw",
+  onTranscriptSaved = vi.fn(),
+}: {
+  resetKey?: string;
+  onTranscriptSaved?: Parameters<typeof useGlobalWorkspaceTranscriptEdit>[0]["onTranscriptSaved"];
+}) {
+  const edit = useGlobalWorkspaceTranscriptEdit({
+    walkthroughId: "walkthrough-1",
+    resetKey,
+    visibleTranscriptRecord: transcript,
+    visibleTranscriptCues: [{ startMs: 0, endMs: 1_000, text: "Original cue" }],
+    onTranscriptSaved,
+  });
+
+  return (
+    <div>
+      <output data-testid="editing">{edit.editingTranscriptId ?? ""}</output>
+      <output data-testid="cue-text">{edit.editableCues[0]?.text ?? ""}</output>
+      <output data-testid="error">{edit.transcriptEditError ?? ""}</output>
+      <output data-testid="status">{edit.transcriptEditStatus}</output>
+      <button type="button" onClick={edit.onStartTranscriptEdit}>
+        Start
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          edit.onTranscriptCuesChange([
+            { startMs: 0.4, endMs: 999.7, text: "  Edited   cue  " },
+          ])
+        }
+      >
+        Change
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          edit.onTranscriptCuesChange([{ startMs: 0, endMs: 1_000, text: "   " }])
+        }
+      >
+        Blank
+      </button>
+      <button type="button" onClick={edit.onCancelTranscriptEdit}>
+        Cancel
+      </button>
+      <button type="button" onClick={edit.onSaveTranscriptEdit}>
+        Save
+      </button>
+    </div>
+  );
+}
+
+describe("useGlobalWorkspaceTranscriptEdit", () => {
+  beforeEach(() => {
+    updateTranscriptCuesMock.mockResolvedValue({
+      ok: true,
+      text: "Edited cue",
+      updatedAt: "2026-05-29T12:02:00Z",
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("starts, updates, and cancels transcript editing", () => {
+    render(<HookHarness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByTestId("editing").textContent).toBe("transcript-1");
+    expect(screen.getByTestId("cue-text").textContent).toBe("Original cue");
+
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    expect(screen.getByTestId("cue-text").textContent).toBe("  Edited   cue  ");
+    expect(screen.getByTestId("status").textContent).toBe("idle");
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByTestId("editing").textContent).toBe("");
+    expect(screen.getByTestId("cue-text").textContent).toBe("");
+  });
+
+  it("normalizes and saves edited transcript cues", async () => {
+    const onTranscriptSaved = vi.fn();
+
+    render(<HookHarness onTranscriptSaved={onTranscriptSaved} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(updateTranscriptCuesMock).toHaveBeenCalledWith({
+        walkthroughId: "walkthrough-1",
+        transcriptId: "transcript-1",
+        cues: [{ startMs: 0, endMs: 1000, text: "Edited cue" }],
+      });
+    });
+    await waitFor(() => {
+      expect(onTranscriptSaved).toHaveBeenCalledWith({
+        transcript,
+        cues: [{ startMs: 0, endMs: 1000, text: "Edited cue" }],
+        text: "Edited cue",
+      });
+    });
+    expect(screen.getByTestId("editing").textContent).toBe("");
+    expect(screen.getByTestId("status").textContent).toBe("saved");
+  });
+
+  it("keeps blank transcript edits local and reports an error", () => {
+    render(<HookHarness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Blank" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(updateTranscriptCuesMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("error").textContent).toBe("Transcript cannot be blank.");
+  });
+
+  it("resets edit state when the selected transcript context changes", async () => {
+    const { rerender } = render(<HookHarness resetKey="recording-1:raw" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByTestId("editing").textContent).toBe("transcript-1");
+
+    rerender(<HookHarness resetKey="recording-1:cleaned" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("editing").textContent).toBe("");
+    });
+  });
+});

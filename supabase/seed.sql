@@ -1,0 +1,5 @@
+-- Intentionally empty.
+--
+-- `supabase/config.toml` enables db.seed and points to this file so local
+-- `supabase db reset` has a stable seed target. Add deterministic local-only
+-- seed data here only when tests or documented smoke checks need it.

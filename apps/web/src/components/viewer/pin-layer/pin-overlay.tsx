@@ -1,8 +1,8 @@
 "use client";
-import { useRef, useState, useTransition, type Dispatch } from "react";
+import { memo, useRef, useState, useTransition, type Dispatch } from "react";
 import { Pin } from "./pin";
 import { tapToCanonical } from "./pin-coords";
-import { nextDefaultNodeTitle } from "./node-default-title";
+import { nextDefaultNodeTitleFromCount } from "./node-default-title";
 import { PIN_OVERLAY_CLASS, PIN_OVERLAY_PLACE_CURSOR_CLASS } from "./pin-layer-styles";
 import {
   MARQUEE_MIN_DRAG_PX,
@@ -15,8 +15,9 @@ import {
   type MarqueeRect,
   type MarqueeSelectable,
 } from "./marquee-selection";
-import { createNodeAction } from "@/app/actions";
-import type { PinLayerAction, PinLayerState } from "./pin-state";
+import { createNodeAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { OptimisticPosition, PinLayerAction } from "./pin-state";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 
@@ -24,8 +25,9 @@ export type PinOverlayProps = {
   walkthroughId: string;
   floorId: string;
   pageIndex: number;
-  nodes: NodeRecord[];       // already filtered to (floorId, pageIndex) by parent
-  state: PinLayerState;
+  nodes: readonly NodeRecord[];       // already filtered to (floorId, pageIndex) by parent
+  allNodeCount?: number;
+  overlayState: PinOverlayInteractionState;
   dispatch: Dispatch<PinLayerAction>;
   selectedNodeTypeId?: string | null;
   nodeTypeById?: ReadonlyMap<string, NodeTypeRecord>;
@@ -37,8 +39,15 @@ export type PinOverlayProps = {
   onPlaybackSeek?: (pinId: string) => void;
   /** Canvas zoom passed to <Pin> for counter-scale (keeps pins sharp at any zoom). */
   zoom?: number;
-  /** All current walkthrough nodes, used to match the server's default Node N name immediately. */
-  allNodes?: readonly NodeRecord[];
+};
+
+export type PinOverlayInteractionState = {
+  activeTool: ToolId;
+  dragPinId: string | null;
+  openPopupIds: ReadonlySet<string>;
+  optimisticPositions: ReadonlyMap<string, OptimisticPosition>;
+  playbackHighlightedNodeId: string | null;
+  selectedPinIds: ReadonlySet<string>;
 };
 
 const PIN_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan", "place-node"] as ToolId[]);
@@ -52,12 +61,13 @@ type MarqueeDragState = {
   active: boolean;
 };
 
-export function PinOverlay({
+function PinOverlayComponent({
   walkthroughId,
   floorId,
   pageIndex,
   nodes,
-  state,
+  allNodeCount = nodes.length,
+  overlayState,
   dispatch,
   selectedNodeTypeId = null,
   nodeTypeById,
@@ -65,7 +75,6 @@ export function PinOverlay({
   onEraserClick,
   onPlaybackSeek,
   zoom = 1,
-  allNodes = nodes,
 }: PinOverlayProps) {
   const [, startTransition] = useTransition();
   const [marquee, setMarquee] = useState<{
@@ -73,18 +82,18 @@ export function PinOverlay({
     direction: MarqueeDirection;
   } | null>(null);
   const marqueeDragRef = useRef<MarqueeDragState | null>(null);
-  const isPlaceMode = state.activeTool === "place-node";
-  const isEraserMode = state.activeTool === "eraser";
-  const dragEnabled = PIN_TOOLS.has(state.activeTool);  // D-08
+  const isPlaceMode = overlayState.activeTool === "place-node";
+  const isEraserMode = overlayState.activeTool === "eraser";
+  const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
   const isMarqueeActive = marquee !== null;
-  const isPanMode = state.activeTool === "pan";
+  const isPanMode = overlayState.activeTool === "pan";
 
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
   const cursorClass = isPlaceMode
     ? PIN_OVERLAY_PLACE_CURSOR_CLASS                   // cursor-crosshair pointer-events-auto
     : isEraserMode
       ? "cursor-pointer pointer-events-auto"           // D-13: eraser clicks pins
-      : state.activeTool === "select"
+      : overlayState.activeTool === "select"
         ? "cursor-default pointer-events-auto"
       : "pointer-events-none";                         // other tools: pass through
 
@@ -138,7 +147,7 @@ export function PinOverlay({
       node: {
         id: tempId,
         floor_id: coord.floorId,
-        title: nextDefaultNodeTitle(allNodes),
+        title: nextDefaultNodeTitleFromCount(allNodeCount),
         nodeTypeId: selectedNodeTypeId,
         pageIndex: coord.pageIndex,
         xPct: coord.xPct,
@@ -148,11 +157,10 @@ export function PinOverlay({
       },
     });
     dispatch({ type: "PIN_CREATED_OPEN_POPUP", nodeId: tempId });
-    window.dispatchEvent(
-      new CustomEvent("walkthrough.node.placed", {
-        detail: { walkthroughId, nodeId: tempId },
-      }),
-    );
+    dispatchWalkthroughEvent("walkthrough.node.placed", {
+      walkthroughId,
+      nodeId: tempId,
+    });
 
     startTransition(async () => {
       const result = await createNodeAction({
@@ -179,18 +187,17 @@ export function PinOverlay({
             created_during_recording_id: result.node.createdDuringRecordingId,
           },
         });
-        window.dispatchEvent(
-          new CustomEvent("walkthrough.node.created", {
-            detail: { walkthroughId, nodeId: result.node.id, counted: true },
-          }),
-        );
+        dispatchWalkthroughEvent("walkthrough.node.created", {
+          walkthroughId,
+          nodeId: result.node.id,
+          counted: true,
+        });
       } else {
         dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
-        window.dispatchEvent(
-          new CustomEvent("walkthrough.node.createFailed", {
-            detail: { walkthroughId, nodeId: tempId },
-          }),
-        );
+        dispatchWalkthroughEvent("walkthrough.node.createFailed", {
+          walkthroughId,
+          nodeId: tempId,
+        });
       }
     });
   }
@@ -299,7 +306,7 @@ export function PinOverlay({
         return;
       }
     }
-    if (state.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
+    if (overlayState.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
 
     // D-07: if landing on existing pin while place-node is active, open that pin's popup.
     const pinHit = (e.target as Element).closest("[data-pin-id]");
@@ -308,7 +315,7 @@ export function PinOverlay({
     }
 
     // D-13: eraser tool empty-canvas clicks do nothing.
-    if (state.activeTool === "eraser") return;
+    if (overlayState.activeTool === "eraser") return;
 
     if (isPlaceMode) return;
 
@@ -346,7 +353,7 @@ export function PinOverlay({
           placeNodeAt(e.clientX, e.clientY);
           return;
         }
-        if (state.activeTool !== "select") return;
+        if (overlayState.activeTool !== "select") return;
         if ((e.target as Element).closest("[data-pin-id]")) return;
 
         const start = pointInOverlay(e);
@@ -390,7 +397,7 @@ export function PinOverlay({
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only
         // refreshes on full reload; until then this map keeps the new coords visible.
-        const optimistic = state.optimisticPositions.get(n.id);
+        const optimistic = overlayState.optimisticPositions.get(n.id);
         return (
           <Pin
             key={n.id}
@@ -400,13 +407,13 @@ export function PinOverlay({
             yPct={optimistic?.yPct ?? n.yPct}
             pageIndex={n.pageIndex}
             floorId={n.floor_id}
-            isSelected={state.selectedPinIds.has(n.id)}
-            isPopupOpen={state.openPopupIds.has(n.id)}
-            isDragging={state.dragPinId === n.id}
-            isPlaybackHighlighted={state.playbackHighlightedNodeId === n.id}
+            isSelected={overlayState.selectedPinIds.has(n.id)}
+            isPopupOpen={overlayState.openPopupIds.has(n.id)}
+            isDragging={overlayState.dragPinId === n.id}
+            isPlaybackHighlighted={overlayState.playbackHighlightedNodeId === n.id}
             onPlaybackSeek={onPlaybackSeek}
             dragEnabled={dragEnabled}
-            activeTool={state.activeTool}
+            activeTool={overlayState.activeTool}
             nodeType={n.nodeTypeId ? nodeTypeById?.get(n.nodeTypeId) : undefined}
             dispatch={dispatch}
             onPinMount={onPinMount}
@@ -439,3 +446,119 @@ export function PinOverlay({
     </div>
   );
 }
+
+function samePageNodes(
+  previous: readonly NodeRecord[],
+  next: readonly NodeRecord[],
+): boolean {
+  if (previous === next) return true;
+  if (previous.length !== next.length) return false;
+  for (let index = 0; index < previous.length; index++) {
+    if (previous[index] !== next[index]) return false;
+  }
+  return true;
+}
+
+function pageContainsNodeId(nodes: readonly NodeRecord[], nodeId: string | null): boolean {
+  if (!nodeId) return false;
+  return nodes.some((node) => node.id === nodeId);
+}
+
+function samePageSetMembership({
+  nodes,
+  previous,
+  next,
+}: {
+  nodes: readonly NodeRecord[];
+  previous: ReadonlySet<string>;
+  next: ReadonlySet<string>;
+}): boolean {
+  if (previous === next) return true;
+  for (const node of nodes) {
+    if (previous.has(node.id) !== next.has(node.id)) return false;
+  }
+  return true;
+}
+
+function samePageOptimisticPositions({
+  nodes,
+  previous,
+  next,
+}: {
+  nodes: readonly NodeRecord[];
+  previous: ReadonlyMap<string, OptimisticPosition>;
+  next: ReadonlyMap<string, OptimisticPosition>;
+}): boolean {
+  if (previous === next) return true;
+  for (const node of nodes) {
+    const previousPosition = previous.get(node.id);
+    const nextPosition = next.get(node.id);
+    if (previousPosition === nextPosition) continue;
+    if (
+      previousPosition?.xPct !== nextPosition?.xPct ||
+      previousPosition?.yPct !== nextPosition?.yPct
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function arePinOverlayPropsEqual(
+  previous: Readonly<PinOverlayProps>,
+  next: Readonly<PinOverlayProps>,
+): boolean {
+  if (
+    previous.walkthroughId !== next.walkthroughId ||
+    previous.floorId !== next.floorId ||
+    previous.pageIndex !== next.pageIndex ||
+    previous.allNodeCount !== next.allNodeCount ||
+    previous.dispatch !== next.dispatch ||
+    previous.selectedNodeTypeId !== next.selectedNodeTypeId ||
+    previous.nodeTypeById !== next.nodeTypeById ||
+    previous.onPinMount !== next.onPinMount ||
+    previous.onEraserClick !== next.onEraserClick ||
+    previous.onPlaybackSeek !== next.onPlaybackSeek ||
+    previous.zoom !== next.zoom ||
+    !samePageNodes(previous.nodes, next.nodes)
+  ) {
+    return false;
+  }
+
+  const previousState = previous.overlayState;
+  const nextState = next.overlayState;
+  if (
+    previousState.activeTool !== nextState.activeTool ||
+    previousState.dragPinId !== nextState.dragPinId
+  ) {
+    return false;
+  }
+
+  if (
+    previousState.playbackHighlightedNodeId !== nextState.playbackHighlightedNodeId &&
+    (pageContainsNodeId(previous.nodes, previousState.playbackHighlightedNodeId) ||
+      pageContainsNodeId(next.nodes, nextState.playbackHighlightedNodeId))
+  ) {
+    return false;
+  }
+
+  return (
+    samePageSetMembership({
+      nodes: previous.nodes,
+      previous: previousState.openPopupIds,
+      next: nextState.openPopupIds,
+    }) &&
+    samePageSetMembership({
+      nodes: previous.nodes,
+      previous: previousState.selectedPinIds,
+      next: nextState.selectedPinIds,
+    }) &&
+    samePageOptimisticPositions({
+      nodes: previous.nodes,
+      previous: previousState.optimisticPositions,
+      next: nextState.optimisticPositions,
+    })
+  );
+}
+
+export const PinOverlay = memo(PinOverlayComponent, arePinOverlayPropsEqual);

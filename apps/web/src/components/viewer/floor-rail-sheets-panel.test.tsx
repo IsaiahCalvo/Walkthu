@@ -1,0 +1,120 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SheetsPanel } from "./floor-rail-sheets-panel";
+import type { SheetEntry } from "./floor-rail-model";
+
+function sheet(
+  overrides: Partial<SheetEntry> & Pick<SheetEntry, "key" | "floorId" | "sheetNumber">,
+): SheetEntry {
+  return {
+    key: overrides.key,
+    floorId: overrides.floorId,
+    pageIndex: overrides.pageIndex ?? 0,
+    sheetNumber: overrides.sheetNumber,
+    title: overrides.title ?? `Sheet ${overrides.sheetNumber}`,
+    nodeCount: overrides.nodeCount ?? 0,
+    thumbnailHint: overrides.thumbnailHint ?? "PDF",
+    assetFormat: overrides.assetFormat ?? "pdf",
+    signedUrl: overrides.signedUrl ?? "https://example.com/sheet.pdf",
+  };
+}
+
+describe("SheetsPanel", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("marks the active sheet and jumps to clicked sheets", () => {
+    const onJump = vi.fn();
+    const entries = [
+      sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 }),
+      sheet({ key: "floor-2:0", floorId: "floor-2", sheetNumber: 2 }),
+    ];
+
+    render(
+      <SheetsPanel
+        entries={entries}
+        activePageKey="floor-2:0"
+        thumbnails={{}}
+        onThumbnailVisible={vi.fn()}
+        onJump={onJump}
+      />,
+    );
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons[0].style.background).toBe("transparent");
+    expect(buttons[1].style.background).toBe("var(--accent-bg)");
+
+    fireEvent.click(buttons[1]);
+    expect(onJump).toHaveBeenCalledWith("floor-2", 0);
+  });
+
+  it("renders PDF thumbnails when available", () => {
+    render(
+      <SheetsPanel
+        entries={[sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })]}
+        activePageKey={null}
+        thumbnails={{
+          "floor-1:0": {
+            src: "data:image/jpeg;base64,thumb",
+            width: 180,
+            height: 120,
+          },
+        }}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByAltText("Sheet 1").getAttribute("src")).toBe(
+      "data:image/jpeg;base64,thumb",
+    );
+  });
+
+  it("renders image sheets directly from their signed URL", () => {
+    render(
+      <SheetsPanel
+        entries={[
+          sheet({
+            key: "floor-1:0",
+            floorId: "floor-1",
+            sheetNumber: 1,
+            assetFormat: "png",
+            signedUrl: "https://example.com/sheet.png",
+          }),
+        ]}
+        activePageKey={null}
+        thumbnails={{}}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByAltText("Sheet 1").getAttribute("src")).toBe(
+      "https://example.com/sheet.png",
+    );
+  });
+
+  it("reports thumbnail visibility when IntersectionObserver is unavailable", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const onThumbnailVisible = vi.fn();
+    const entry = sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 });
+
+    render(
+      <SheetsPanel
+        entries={[entry]}
+        activePageKey={null}
+        thumbnails={{}}
+        onThumbnailVisible={onThumbnailVisible}
+        onJump={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(onThumbnailVisible).toHaveBeenCalledWith(entry);
+    });
+  });
+});

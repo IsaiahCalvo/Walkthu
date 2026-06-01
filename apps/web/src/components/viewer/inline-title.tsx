@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
-import { renameWalkthroughAction } from "@/app/actions";
+import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 type Props = {
   walkthroughId: string;
@@ -62,11 +63,10 @@ export function InlineTitle({
       }
       onSaved(next, Date.now());
       // Update tab pill cached name (Plan 03 tab shell listens for this).
-      window.dispatchEvent(
-        new CustomEvent("walkthrough.renamed", {
-          detail: { walkthroughId, name: next },
-        }),
-      );
+      dispatchWalkthroughEvent("walkthrough.renamed", {
+        walkthroughId,
+        name: next,
+      });
     });
   }
 

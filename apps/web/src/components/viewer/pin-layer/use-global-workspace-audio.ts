@@ -1,0 +1,628 @@
+"use client";
+
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { useRouter } from "next/navigation";
+import {
+  buildEvenTranscriptCues,
+  type AudioTranscriptionStatus,
+  type MeetingDocumentJson,
+  type TranscriptCue,
+} from "@walkthrough/shared";
+import { canUseCloudTranscription, type AccountPlan } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
+import type {
+  ActionItemRecord,
+  AudioRecordingRecord,
+  TranscriptCueRecord,
+  TranscriptInsightRecord,
+  TranscriptRecord,
+} from "@/lib/walkthroughs";
+import {
+  completedAudioRecordings,
+  cueRecordsFromTranscriptEdit,
+  documentJsonForInsight,
+  fallbackMeetingSections,
+  formatMeetingNotesForCopy,
+  getTranscriptText,
+  initialRecordingIndex,
+  mergeRecordsById,
+  mergeTranscriptMetadata,
+  nextRecordingIndex,
+  previousRecordingIndex,
+  recordingIndexAfterCompletedCountChange,
+  sectionsForMeetingNotes,
+  selectedRecordingForIndex,
+  type TranscriptView,
+} from "./global-workspace-model";
+import { useGlobalWorkspaceAudioUrl } from "./use-global-workspace-audio-url";
+import { useGlobalWorkspaceRecordingDelete } from "./use-global-workspace-recording-delete";
+import {
+  useGlobalWorkspaceTranscriptEdit,
+  type TranscriptEditStatus,
+} from "./use-global-workspace-transcript-edit";
+import { useGlobalWorkspaceTranscription } from "./use-global-workspace-transcription";
+
+type CopyState = "idle" | "copied" | "failed";
+type ActiveWorkspaceAudioTab = "audio" | "actions" | null;
+
+const EMPTY_AUDIO_RECORDINGS: AudioRecordingRecord[] = [];
+const EMPTY_TRANSCRIPTS: TranscriptRecord[] = [];
+const EMPTY_TRANSCRIPT_CUES: TranscriptCueRecord[] = [];
+const EMPTY_TRANSCRIPT_INSIGHTS: TranscriptInsightRecord[] = [];
+const EMPTY_ACTION_ITEMS: ActionItemRecord[] = [];
+const EMPTY_MEETING_DOCUMENT_JSON: MeetingDocumentJson = { type: "doc", content: [] };
+
+export type GlobalWorkspaceAudioTabState = {
+  accountPlan: AccountPlan;
+  audioCurrentMs: number;
+  audioError: string | null;
+  audioUrl: string | null;
+  canRunTranscription: boolean;
+  cloudAllowed: boolean;
+  completedRecordings: AudioRecordingRecord[];
+  confirmDeleteRecordingOpen: boolean;
+  copyState: CopyState;
+  copyText: string;
+  deleteRecordingError: string | null;
+  editableCues: TranscriptCue[];
+  editingTranscriptId: string | null;
+  hasActiveRecording: boolean;
+  recordingId: string | null;
+  recordingIndex: number;
+  savingTranscript: boolean;
+  selectedInsight: TranscriptInsightRecord | null;
+  selectedRecording: AudioRecordingRecord | null;
+  showOriginalPolished: boolean;
+  status: AudioTranscriptionStatus;
+  transcriptEditError: string | null;
+  transcriptEditStatus: TranscriptEditStatus;
+  transcriptTextError: string | null;
+  transcriptView: TranscriptView;
+  transcriptionButtonLabel: string | null;
+  transcriptionError: string | null;
+  transcriptionJobMessage: string | null;
+  visibleTranscript: string | null;
+  visibleTranscriptCues: TranscriptCue[];
+  visibleTranscriptRecord: TranscriptRecord | null;
+  loadingTranscriptText: boolean;
+  onAudioTimeUpdate: (currentMs: number) => void;
+  onCancelDeleteRecording: () => void;
+  onCancelTranscriptEdit: () => void;
+  onConfirmDeleteRecording: () => void;
+  onCopyMeetingNotes: () => void;
+  onDeleteRecordingRequest: () => void;
+  onNextRecording: () => void;
+  onPreviousRecording: () => void;
+  onRunTranscription: () => void;
+  onSaveTranscriptEdit: () => void;
+  onStartTranscriptEdit: () => void;
+  onTranscriptCuesChange: (cues: TranscriptCue[]) => void;
+  onTranscriptViewChange: (view: TranscriptView) => void;
+};
+
+export type GlobalWorkspaceAudioState = {
+  audioTab: GlobalWorkspaceAudioTabState;
+  completedRecordings: AudioRecordingRecord[];
+  recordingIndex: number;
+  selectedActionItems: ActionItemRecord[];
+  selectedInsight: TranscriptInsightRecord | null;
+  selectedRecording: AudioRecordingRecord | null;
+  setRecordingIndex: Dispatch<SetStateAction<number>>;
+  transcriptText: string | null;
+  handleMeetingNotesSaved: (
+    insight: TranscriptInsightRecord,
+    documentJson: MeetingDocumentJson,
+  ) => void;
+};
+
+type UseGlobalWorkspaceAudioArgs = {
+  activeTab: ActiveWorkspaceAudioTab;
+  walkthroughId: string;
+  accountPlan: AccountPlan;
+  transcriptionMode: UserPreferences["transcriptionMode"];
+  audioRecordings: AudioRecordingRecord[];
+  latestCompletedRecording: AudioRecordingRecord | null;
+  hasActiveRecording: boolean;
+  transcripts: TranscriptRecord[];
+  transcriptCues: TranscriptCueRecord[];
+  transcriptInsights: TranscriptInsightRecord[];
+  actionItems: ActionItemRecord[];
+  onDeleteRecording?: (recordingId: string) => void;
+};
+
+export function useGlobalWorkspaceAudio({
+  activeTab,
+  walkthroughId,
+  accountPlan,
+  transcriptionMode,
+  audioRecordings,
+  latestCompletedRecording,
+  hasActiveRecording,
+  transcripts,
+  transcriptCues,
+  transcriptInsights,
+  actionItems,
+  onDeleteRecording,
+}: UseGlobalWorkspaceAudioArgs): GlobalWorkspaceAudioState {
+  const router = useRouter();
+  const workspaceAudioActive = activeTab !== null;
+  const audioTabActive = activeTab === "audio";
+  const transcriptTextLoadEnabled = workspaceAudioActive;
+  const activeAudioRecordings = workspaceAudioActive
+    ? audioRecordings
+    : EMPTY_AUDIO_RECORDINGS;
+  const activeTranscripts = workspaceAudioActive ? transcripts : EMPTY_TRANSCRIPTS;
+  const activeTranscriptCues = workspaceAudioActive
+    ? transcriptCues
+    : EMPTY_TRANSCRIPT_CUES;
+  const activeTranscriptInsights = workspaceAudioActive
+    ? transcriptInsights
+    : EMPTY_TRANSCRIPT_INSIGHTS;
+  const activeActionItems = workspaceAudioActive ? actionItems : EMPTY_ACTION_ITEMS;
+  const activeLatestCompletedRecording = workspaceAudioActive
+    ? latestCompletedRecording
+    : null;
+  // Default to the LATEST completed recording, since the common path is
+  // reviewing the session that just finished. Older recordings stay reachable
+  // through the pager.
+  const [recordingIndex, setRecordingIndex] = useState(() =>
+    initialRecordingIndex(activeAudioRecordings),
+  );
+  const [transcriptView, setTranscriptView] = useState<TranscriptView>("raw");
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const [localTranscripts, setLocalTranscripts] = useState<TranscriptRecord[]>([]);
+  const [localTranscriptCues, setLocalTranscriptCues] = useState<TranscriptCueRecord[]>([]);
+  const [localActionItems, setLocalActionItems] = useState<ActionItemRecord[]>([]);
+  const [localTranscriptInsights, setLocalTranscriptInsights] = useState<
+    TranscriptInsightRecord[]
+  >([]);
+  const [loadingTranscriptTextIds, setLoadingTranscriptTextIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [transcriptTextErrors, setTranscriptTextErrors] = useState<Record<string, string>>({});
+  const [audioCurrentMs, setAudioCurrentMs] = useState(0);
+  const copyTimerRef = useRef<number | null>(null);
+  const requestedTranscriptTextIdsRef = useRef<Set<string>>(new Set());
+  const requestedTranscriptContextRecordingIdsRef = useRef<Set<string>>(new Set());
+  const cloudAllowed = canUseCloudTranscription(accountPlan);
+
+  const allTranscripts = useMemo(
+    () =>
+      workspaceAudioActive
+        ? [...activeTranscripts, ...localTranscripts]
+        : EMPTY_TRANSCRIPTS,
+    [activeTranscripts, localTranscripts, workspaceAudioActive],
+  );
+  const allTranscriptCues = useMemo(
+    () =>
+      workspaceAudioActive
+        ? [...activeTranscriptCues, ...localTranscriptCues]
+        : EMPTY_TRANSCRIPT_CUES,
+    [activeTranscriptCues, localTranscriptCues, workspaceAudioActive],
+  );
+  const allActionItems = useMemo(
+    () =>
+      workspaceAudioActive
+        ? [...activeActionItems, ...localActionItems]
+        : EMPTY_ACTION_ITEMS,
+    [activeActionItems, localActionItems, workspaceAudioActive],
+  );
+  const allTranscriptInsights = useMemo(
+    () =>
+      workspaceAudioActive
+        ? [...localTranscriptInsights, ...activeTranscriptInsights]
+        : EMPTY_TRANSCRIPT_INSIGHTS,
+    [activeTranscriptInsights, localTranscriptInsights, workspaceAudioActive],
+  );
+  const completedRecordings = useMemo(
+    () =>
+      workspaceAudioActive
+        ? completedAudioRecordings(activeAudioRecordings)
+        : EMPTY_AUDIO_RECORDINGS,
+    [activeAudioRecordings, workspaceAudioActive],
+  );
+  const selectedRecording = selectedRecordingForIndex(
+    completedRecordings,
+    recordingIndex,
+    activeLatestCompletedRecording,
+  );
+  const recordingId = selectedRecording?.id ?? null;
+  const rawTranscriptRecord =
+    allTranscripts.find(
+      (transcript) =>
+        transcript.kind === "raw" &&
+        (!recordingId || transcript.recording_id === recordingId),
+    ) ?? null;
+  const cleanedTranscriptRecord =
+    allTranscripts.find(
+      (transcript) =>
+        transcript.kind === "cleaned" &&
+        (!recordingId || transcript.recording_id === recordingId),
+    ) ?? null;
+  const rawTranscript = getTranscriptText(allTranscripts, recordingId, "raw");
+  const cleanedTranscript = getTranscriptText(allTranscripts, recordingId, "cleaned");
+  const visibleTranscriptRecord =
+    transcriptView === "cleaned" ? cleanedTranscriptRecord : rawTranscriptRecord;
+  const visibleTranscript = transcriptView === "cleaned" ? cleanedTranscript : rawTranscript;
+  const visibleTranscriptId = visibleTranscriptRecord?.id ?? null;
+  const loadingTranscriptText =
+    visibleTranscriptId !== null && loadingTranscriptTextIds.has(visibleTranscriptId);
+  const transcriptTextError =
+    visibleTranscriptId !== null ? transcriptTextErrors[visibleTranscriptId] ?? null : null;
+  const visibleTranscriptCues = useMemo(() => {
+    if (!visibleTranscriptRecord || !visibleTranscript) return [];
+    const stored = allTranscriptCues
+      .filter((cue) => cue.transcript_id === visibleTranscriptRecord.id)
+      .sort((a, b) => a.cue_index - b.cue_index)
+      .map((cue) => ({
+        startMs: cue.start_ms,
+        endMs: cue.end_ms,
+        text: cue.text,
+      }));
+    if (stored.length > 0) return stored;
+    return buildEvenTranscriptCues({
+      text: visibleTranscript,
+      durationMs: selectedRecording?.duration_ms,
+    });
+  }, [
+    allTranscriptCues,
+    selectedRecording?.duration_ms,
+    visibleTranscript,
+    visibleTranscriptRecord,
+  ]);
+  const hasCleanedTranscript = cleanedTranscriptRecord !== null;
+  const selectedTranscriptIds = useMemo(
+    () =>
+      new Set(
+        allTranscripts
+          .filter((transcript) => transcript.recording_id === recordingId)
+          .map((transcript) => transcript.id),
+      ),
+    [allTranscripts, recordingId],
+  );
+  const selectedActionItems = useMemo(
+    () =>
+      recordingId
+        ? allActionItems.filter(
+            (item) =>
+              item.transcript_id !== null &&
+              selectedTranscriptIds.has(item.transcript_id),
+          )
+        : allActionItems,
+    [allActionItems, recordingId, selectedTranscriptIds],
+  );
+  const selectedInsight = useMemo(
+    () =>
+      (recordingId
+        ? allTranscriptInsights.find((insight) => insight.recording_id === recordingId)
+        : allTranscriptInsights[0]) ?? null,
+    [allTranscriptInsights, recordingId],
+  );
+  const fallbackSections = useMemo(
+    () => {
+      if (!workspaceAudioActive) return [];
+      return fallbackMeetingSections({
+        summary: selectedInsight?.summary ?? null,
+        talkingPoints: selectedInsight?.talking_points ?? [],
+        actionItems: selectedActionItems,
+        nextSteps: selectedInsight?.next_steps ?? [],
+      });
+    },
+    [workspaceAudioActive, selectedInsight, selectedActionItems],
+  );
+  const meetingDocumentJson = useMemo(
+    () =>
+      workspaceAudioActive
+        ? documentJsonForInsight(selectedInsight, selectedActionItems)
+        : EMPTY_MEETING_DOCUMENT_JSON,
+    [workspaceAudioActive, selectedInsight, selectedActionItems],
+  );
+  const meetingSections = useMemo(
+    () =>
+      workspaceAudioActive
+        ? sectionsForMeetingNotes(meetingDocumentJson, fallbackSections)
+        : [],
+    [workspaceAudioActive, meetingDocumentJson, fallbackSections],
+  );
+  const copyText = useMemo(
+    () => {
+      if (!workspaceAudioActive) return "";
+      return formatMeetingNotesForCopy({
+        summary: selectedInsight?.summary ?? null,
+        talkingPoints: selectedInsight?.talking_points ?? [],
+        sections: meetingSections,
+        actionItems: selectedActionItems,
+        nextSteps: selectedInsight?.next_steps ?? [],
+        transcript: cleanedTranscript ?? rawTranscript,
+      });
+    },
+    [
+      workspaceAudioActive,
+      selectedInsight,
+      meetingSections,
+      selectedActionItems,
+      cleanedTranscript,
+      rawTranscript,
+    ],
+  );
+  const showOriginalPolished =
+    rawTranscriptRecord !== null && cleanedTranscriptRecord !== null;
+  const { audioUrl, audioError } = useGlobalWorkspaceAudioUrl(recordingId, audioTabActive);
+  const recordingDelete = useGlobalWorkspaceRecordingDelete({
+    recordingId,
+    onDeleteRecording,
+  });
+  const transcription = useGlobalWorkspaceTranscription({
+    enabled: audioTabActive,
+    walkthroughId,
+    transcriptionMode,
+    recordingId,
+    selectedRecording,
+    latestCompletedRecording: activeLatestCompletedRecording,
+    hasActiveRecording,
+    hasCleanedTranscript,
+    cloudAllowed,
+    setTranscriptView,
+    setLocalTranscripts,
+    setLocalTranscriptCues,
+    setLocalActionItems,
+    setLocalTranscriptInsights,
+    refresh: () => router.refresh(),
+  });
+  const transcriptEdit = useGlobalWorkspaceTranscriptEdit({
+    walkthroughId,
+    resetKey: [
+      audioTabActive ? "active" : "inactive",
+      recordingId ?? "none",
+      transcriptView,
+    ].join(":"),
+    visibleTranscriptRecord: audioTabActive ? visibleTranscriptRecord : null,
+    visibleTranscriptCues: audioTabActive ? visibleTranscriptCues : [],
+    onTranscriptSaved: ({ transcript, cues, text }) => {
+      setLocalTranscripts((prev) => [
+        ...prev.filter((item) => item.id !== transcript.id),
+        { ...transcript, text },
+      ]);
+      setLocalTranscriptCues((prev) => [
+        ...prev.filter((cue) => cue.transcript_id !== transcript.id),
+        ...cueRecordsFromTranscriptEdit({
+          transcript,
+          cues,
+        }),
+      ]);
+    },
+  });
+
+  const prevCompletedCountRef = useRef(completedRecordings.length);
+  useEffect(() => {
+    if (!workspaceAudioActive) return;
+    const prev = prevCompletedCountRef.current;
+    const next = completedRecordings.length;
+    const nextIndex = recordingIndexAfterCompletedCountChange({
+      previousCount: prev,
+      currentCount: next,
+      currentIndex: recordingIndex,
+    });
+    if (nextIndex !== recordingIndex) {
+      queueMicrotask(() => setRecordingIndex(nextIndex));
+    }
+    prevCompletedCountRef.current = next;
+  }, [completedRecordings.length, recordingIndex, workspaceAudioActive]);
+
+  useEffect(() => {
+    if (!workspaceAudioActive) return;
+    queueMicrotask(() => setAudioCurrentMs(0));
+  }, [recordingId, transcriptView, workspaceAudioActive]);
+
+  useEffect(() => {
+    if (!workspaceAudioActive || !recordingId) return;
+    const requestedRecordingIds = requestedTranscriptContextRecordingIdsRef.current;
+    if (requestedRecordingIds.has(recordingId)) return;
+
+    requestedRecordingIds.add(recordingId);
+    const controller = new AbortController();
+    void fetch(
+      `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/recordings/${encodeURIComponent(recordingId)}/transcript-context`,
+      {
+        cache: "no-store",
+        signal: controller.signal,
+      },
+    )
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Transcript context could not be loaded.");
+        }
+        const payload = (await response.json()) as {
+          transcripts?: TranscriptRecord[];
+          transcriptCues?: TranscriptCueRecord[];
+          transcriptInsights?: TranscriptInsightRecord[];
+          actionItems?: ActionItemRecord[];
+        };
+        setLocalTranscripts((prev) =>
+          mergeTranscriptMetadata(prev, payload.transcripts ?? []),
+        );
+        setLocalTranscriptCues((prev) =>
+          mergeRecordsById(prev, payload.transcriptCues ?? []),
+        );
+        setLocalTranscriptInsights((prev) =>
+          mergeRecordsById(prev, payload.transcriptInsights ?? []),
+        );
+        setLocalActionItems((prev) =>
+          mergeRecordsById(prev, payload.actionItems ?? []),
+        );
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        console.warn("[global-workspace] transcript-context failed", {
+          walkthroughId,
+          recordingId,
+          reason: error instanceof Error ? error.message : String(error),
+        });
+        requestedRecordingIds.delete(recordingId);
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [recordingId, walkthroughId, workspaceAudioActive]);
+
+  useEffect(() => {
+    if (!transcriptTextLoadEnabled) return;
+    if (!visibleTranscriptRecord || visibleTranscript !== null) return;
+
+    const transcriptId = visibleTranscriptRecord.id;
+    const requestedTranscriptTextIds = requestedTranscriptTextIdsRef.current;
+    if (requestedTranscriptTextIds.has(transcriptId)) return;
+
+    requestedTranscriptTextIds.add(transcriptId);
+    setLoadingTranscriptTextIds((prev) => {
+      const next = new Set(prev);
+      next.add(transcriptId);
+      return next;
+    });
+    setTranscriptTextErrors((prev) => {
+      const next = { ...prev };
+      delete next[transcriptId];
+      return next;
+    });
+
+    const controller = new AbortController();
+    void fetch(
+      `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/transcripts/${encodeURIComponent(transcriptId)}/text`,
+      {
+        cache: "no-store",
+        signal: controller.signal,
+      },
+    )
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Transcript text could not be loaded.");
+        }
+        const payload = (await response.json()) as {
+          transcriptId?: unknown;
+          text?: unknown;
+        };
+        if (payload.transcriptId !== transcriptId || typeof payload.text !== "string") {
+          throw new Error("Transcript text response was invalid.");
+        }
+        const transcriptText = payload.text;
+        setLocalTranscripts((prev) => [
+          ...prev.filter((item) => item.id !== transcriptId),
+          { ...visibleTranscriptRecord, text: transcriptText },
+        ]);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setTranscriptTextErrors((prev) => ({
+          ...prev,
+          [transcriptId]:
+            error instanceof Error
+              ? error.message
+              : "Transcript text could not be loaded.",
+        }));
+      })
+      .finally(() => {
+        setLoadingTranscriptTextIds((prev) => {
+          const next = new Set(prev);
+          next.delete(transcriptId);
+          return next;
+        });
+      });
+
+    return () => {
+      requestedTranscriptTextIds.delete(transcriptId);
+      controller.abort();
+    };
+  }, [
+    transcriptTextLoadEnabled,
+    visibleTranscriptRecord,
+    visibleTranscript,
+    walkthroughId,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  function copyMeetingNotes() {
+    if (!copyText) return;
+    void navigator.clipboard
+      .writeText(copyText)
+      .then(() => setCopyState("copied"))
+      .catch(() => setCopyState("failed"))
+      .finally(() => {
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => setCopyState("idle"), 1600);
+      });
+  }
+
+  return {
+    audioTab: {
+      accountPlan,
+      audioCurrentMs,
+      audioError,
+      audioUrl,
+      canRunTranscription: transcription.canRunTranscription,
+      cloudAllowed,
+      completedRecordings,
+      confirmDeleteRecordingOpen: recordingDelete.confirmDeleteRecordingOpen,
+      copyState,
+      copyText,
+      deleteRecordingError: recordingDelete.deleteRecordingError,
+      editableCues: transcriptEdit.editableCues,
+      editingTranscriptId: transcriptEdit.editingTranscriptId,
+      hasActiveRecording,
+      recordingId,
+      recordingIndex,
+      savingTranscript: transcriptEdit.savingTranscript,
+      selectedInsight,
+      selectedRecording,
+      showOriginalPolished,
+      status: transcription.status,
+      transcriptEditError: transcriptEdit.transcriptEditError,
+      transcriptEditStatus: transcriptEdit.transcriptEditStatus,
+      transcriptTextError,
+      transcriptView,
+      transcriptionButtonLabel: transcription.transcriptionButtonLabel,
+      transcriptionError: transcription.transcriptionError,
+      transcriptionJobMessage: transcription.transcriptionJobMessage,
+      visibleTranscript,
+      visibleTranscriptCues,
+      visibleTranscriptRecord,
+      loadingTranscriptText,
+      onAudioTimeUpdate: setAudioCurrentMs,
+      onCancelDeleteRecording: recordingDelete.onCancelDeleteRecording,
+      onCancelTranscriptEdit: transcriptEdit.onCancelTranscriptEdit,
+      onConfirmDeleteRecording: recordingDelete.onConfirmDeleteRecording,
+      onCopyMeetingNotes: copyMeetingNotes,
+      onDeleteRecordingRequest: recordingDelete.onDeleteRecordingRequest,
+      onNextRecording: () =>
+        setRecordingIndex((index) =>
+          nextRecordingIndex(index, completedRecordings.length),
+        ),
+      onPreviousRecording: () => setRecordingIndex(previousRecordingIndex),
+      onRunTranscription: transcription.onRunTranscription,
+      onSaveTranscriptEdit: transcriptEdit.onSaveTranscriptEdit,
+      onStartTranscriptEdit: transcriptEdit.onStartTranscriptEdit,
+      onTranscriptCuesChange: transcriptEdit.onTranscriptCuesChange,
+      onTranscriptViewChange: setTranscriptView,
+    },
+    completedRecordings,
+    recordingIndex,
+    selectedActionItems,
+    selectedInsight,
+    selectedRecording,
+    setRecordingIndex,
+    transcriptText: workspaceAudioActive ? cleanedTranscript ?? rawTranscript : null,
+    handleMeetingNotesSaved: transcription.handleMeetingNotesSaved,
+  };
+}

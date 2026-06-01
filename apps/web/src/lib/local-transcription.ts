@@ -41,16 +41,30 @@ export type TranscribeAudioBlobInput = {
 export async function transcribeAudioBlobWithLocalWhisper(
   input: TranscribeAudioBlobInput,
 ): Promise<LocalTranscriptionResult> {
-  const tempDir = await mkdtemp(join(tmpdir(), "walkthrough-transcription-"));
+  const tempDir = await mkdtemp(
+    join(/* turbopackIgnore: true */ tmpdir(), "walkthrough-transcription-"),
+  );
   const extension = extname(input.storagePath) || ".webm";
-  const audioPath = join(tempDir, `${input.recordingId}${extension}`);
-  const outputBasePath = join(tempDir, input.recordingId);
+  const audioPath = join(
+    /* turbopackIgnore: true */ tempDir,
+    `${input.recordingId}${extension}`,
+  );
+  const outputBasePath = join(
+    /* turbopackIgnore: true */ tempDir,
+    input.recordingId,
+  );
 
   try {
-    await writeFile(audioPath, Buffer.from(await input.blob.arrayBuffer()));
+    await writeFile(
+      /* turbopackIgnore: true */ audioPath,
+      Buffer.from(await input.blob.arrayBuffer()),
+    );
     return transcribeAudioFileWithLocalWhisper({ audioPath, outputBasePath });
   } finally {
-    await rm(tempDir, { recursive: true, force: true });
+    await rm(/* turbopackIgnore: true */ tempDir, {
+      recursive: true,
+      force: true,
+    });
   }
 }
 
@@ -110,7 +124,7 @@ async function normalizeAudioForTranscription(input: {
   if (!command) return { ok: false };
 
   const normalizedPath = join(
-    dirname(input.outputBasePath),
+    /* turbopackIgnore: true */ dirname(input.outputBasePath),
     `${input.outputBasePath.split(/[\\/]/).pop() ?? "recording"}-normalized.wav`,
   );
   const result = await input.spawnProcess({
@@ -163,8 +177,8 @@ function buildWhisperArgs(input: {
 }
 
 async function readTranscriptOutput(path: string): Promise<string | null> {
-  if (!existsSync(path)) return null;
-  return readFile(path, "utf8");
+  if (!existsSync(/* turbopackIgnore: true */ path)) return null;
+  return readFile(/* turbopackIgnore: true */ path, "utf8");
 }
 
 function spawnProcess(input: SpawnProcessInput): Promise<SpawnProcessOutput> {

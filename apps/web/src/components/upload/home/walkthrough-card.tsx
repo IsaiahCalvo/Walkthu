@@ -1,0 +1,235 @@
+"use client";
+
+import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
+import {
+  fmtDuration,
+  fmtFileType,
+  fmtUpdated,
+  statOrDash,
+} from "./home-formatters";
+import type { Walkthrough } from "./home-types";
+
+export function WalkthroughCard({
+  w,
+  layout,
+  selectMode,
+  selected,
+  onClick,
+}: {
+  w: Walkthrough;
+  layout: "list" | "grid";
+  selectMode: boolean;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  const isSynced = w.status === "synced";
+  const statusLabel = isSynced ? "Synced" : "Draft";
+  const fileType = fmtFileType(w.stats?.fileFormat);
+  const floors = statOrDash(w.stats?.floors);
+  const nodes = statOrDash(w.stats?.nodes);
+  const photos = statOrDash(w.stats?.photos);
+  const audio = fmtDuration(w.stats?.audioMs ?? 0);
+  const isSelected = selectMode && selected;
+
+  if (layout === "grid") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        data-walkthrough-card={w.id}
+        aria-pressed={selectMode ? selected : undefined}
+        className="group relative flex flex-col overflow-hidden rounded-[2px] border text-left transition-colors"
+        style={{
+          background: "var(--paper)",
+          borderColor: isSelected ? "var(--accent)" : "var(--rule)",
+        }}
+      >
+        {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
+        <div
+          className="relative overflow-hidden border-b"
+          style={{
+            background: "var(--paper-deep)",
+            borderColor: "var(--rule)",
+          }}
+        >
+          <div className="w-full">
+            <WalkthroughThumbnail
+              walkthroughId={w.id}
+              thumbnail={w.thumbnail}
+            />
+          </div>
+          <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+            <span
+              className="inline-block h-1.5 w-1.5 rounded-full"
+              style={{ background: isSynced ? "var(--ok)" : "var(--warn)" }}
+            />
+            <span
+              className="font-mono text-[10px] uppercase tracking-[0.08em]"
+              style={{ color: "var(--ink-quiet)" }}
+            >
+              {statusLabel}
+            </span>
+          </div>
+          <div
+            className="absolute right-2.5 top-2.5 rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur"
+            style={{
+              background: "var(--paper-overlay)",
+              color: "var(--ink-quiet)",
+            }}
+          >
+            {fileType}
+          </div>
+        </div>
+        <div className="px-4 py-3.5">
+          <h3
+            className="truncate text-[14px] font-medium leading-snug"
+            style={{ color: "var(--ink)" }}
+          >
+            {w.name}
+          </h3>
+          <p
+            className="mt-0.5 truncate text-[12px]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            {w.address || "—"}
+          </p>
+          <div
+            className="mt-3 flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.06em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            <span>{floors}fl</span>
+            <span>{nodes}n</span>
+            <span>{photos}px</span>
+            <span>{audio}</span>
+            <span
+              className="ml-auto lowercase tracking-normal"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              {fmtUpdated(w.updated_at)}
+            </span>
+          </div>
+        </div>
+      </button>
+    );
+  }
+
+  // List
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-walkthrough-card={w.id}
+      aria-pressed={selectMode ? selected : undefined}
+      className="group relative grid grid-cols-[128px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors"
+      style={{
+        background: "var(--paper)",
+        borderColor: isSelected ? "var(--accent)" : "var(--rule)",
+      }}
+    >
+      {selectMode ? <SelectCheckbox checked={isSelected} inline /> : null}
+      <div
+        className="relative flex w-[128px] items-center justify-center overflow-hidden rounded-[2px] border"
+        style={{
+          background: "var(--paper-deep)",
+          borderColor: "var(--rule)",
+        }}
+      >
+        <WalkthroughThumbnail
+          walkthroughId={w.id}
+          thumbnail={w.thumbnail}
+        />
+      </div>
+      <div className="min-w-0">
+        <div className="flex items-baseline gap-3">
+          <h3
+            className="truncate text-[15px] font-medium"
+            style={{ color: "var(--ink)" }}
+          >
+            {w.name}
+          </h3>
+          <span
+            className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            {fileType}
+          </span>
+        </div>
+        <p
+          className="mt-0.5 truncate text-[13px]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          {w.address || "—"}
+        </p>
+        <dl
+          className="mt-3 flex items-center gap-6 font-mono text-[11px]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          <Stat label="floors" value={floors} />
+          <Stat label="nodes" value={nodes} />
+          <Stat label="photos" value={photos} />
+          <Stat label="audio" value={audio} />
+        </dl>
+      </div>
+      <div className="flex flex-col items-end gap-2">
+        <span
+          className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+          style={{ color: isSynced ? "var(--ok)" : "var(--warn)" }}
+        >
+          <span
+            className="inline-block h-1.5 w-1.5 rounded-full"
+            style={{ background: isSynced ? "var(--ok)" : "var(--warn)" }}
+          />
+          {statusLabel}
+        </span>
+        <span className="text-[12px]" style={{ color: "var(--ink-quiet)" }}>
+          {fmtUpdated(w.updated_at)}
+        </span>
+      </div>
+    </button>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex items-baseline gap-1.5">
+      <span className="tabular-nums" style={{ color: "var(--ink)" }}>
+        {value}
+      </span>
+      <span
+        className="text-[10px] uppercase tracking-[0.08em]"
+        style={{ color: "var(--ink-quiet)" }}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
+function SelectCheckbox({
+  checked,
+  inline = false,
+}: {
+  checked: boolean;
+  inline?: boolean;
+}) {
+  return (
+    <span
+      data-testid="walkthrough-card-checkbox"
+      data-checked={checked ? "true" : "false"}
+      aria-hidden="true"
+      className={`absolute left-3 top-3 z-10 inline-flex h-5 w-5 items-center justify-center rounded-[2px] border text-[11px]`}
+      style={{
+        borderColor: checked ? "var(--accent)" : "var(--rule-strong)",
+        background: checked ? "var(--accent)" : "var(--paper)",
+        color: checked ? "white" : "transparent",
+        boxShadow: checked
+          ? "0 0 0 2px rgba(224, 122, 94, 0.22), 0 0 18px rgba(224, 122, 94, 0.5)"
+          : "none",
+        // inline left/top tweak for the list layout's thumb position
+        ...(inline ? { left: 8, top: 8 } : {}),
+      }}
+    >
+      ✓
+    </span>
+  );
+}

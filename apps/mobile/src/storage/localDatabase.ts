@@ -1,5 +1,16 @@
 import * as SQLite from "expo-sqlite";
+import type {
+  OutboxFailureCode,
+  OutboxFailurePlan,
+  OutboxRecoveryState,
+} from "@walkthrough/shared";
 import { createLocalId } from "@/lib/ids";
+import type {
+  LocalOutboxAction,
+  MobileOutboxEntity,
+  MobileQueuedOutboxAction,
+} from "@/storage/outboxOperations";
+import { MOBILE_OUTBOX_VERSION } from "@/storage/outboxOperations";
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -31,14 +42,27 @@ export type LocalNote = {
   synced: number;
 };
 
-export type OutboxOperation = {
+export type LocalOutboxOperation = {
   id: string;
   entity: string;
   entity_id: string;
-  operation: "insert" | "update" | "delete" | "upload";
+  operation: LocalOutboxAction;
+  version: number;
   payload: string;
   attempts: number;
+  state: OutboxRecoveryState;
+  next_attempt_at: string | null;
   last_error: string | null;
+  last_error_code: OutboxFailureCode | null;
+  last_error_message: string | null;
+};
+
+type LocalTableInfoRow = {
+  name: string;
+};
+
+type TransactionCapableDatabase = SQLite.SQLiteDatabase & {
+  withTransactionAsync?: (task: () => Promise<void>) => Promise<void>;
 };
 
 export async function database() {
@@ -94,37 +118,98 @@ export async function initializeLocalDatabase() {
       entity text not null,
       entity_id text not null,
       operation text not null,
+      version integer not null default 1,
       payload text not null,
       attempts integer not null default 0,
-      last_error text
+      state text not null default 'pending',
+      next_attempt_at text,
+      last_error text,
+      last_error_code text,
+      last_error_message text
     );
   `);
+  await ensureOutboxVersionColumn(db);
+  await ensureOutboxRecoveryColumns(db);
+  await db.execAsync(`
+    create index if not exists walkthroughs_updated_at_idx
+      on walkthroughs (updated_at desc);
+    create index if not exists walkthroughs_status_updated_at_idx
+      on walkthroughs (status, updated_at desc);
+    create index if not exists nodes_walkthrough_id_idx
+      on nodes (walkthrough_id);
+    create index if not exists notes_walkthrough_id_idx
+      on notes (walkthrough_id);
+    create index if not exists media_assets_walkthrough_node_idx
+      on media_assets (walkthrough_id, node_id);
+    create index if not exists outbox_replay_state_idx
+      on outbox (state, next_attempt_at);
+  `);
+}
+
+async function ensureOutboxVersionColumn(db: SQLite.SQLiteDatabase) {
+  const columns = await db.getAllAsync<LocalTableInfoRow>(
+    "pragma table_info(outbox)",
+  );
+  if (!columns.some((column) => column.name === "version")) {
+    await db.execAsync(
+      "alter table outbox add column version integer not null default 1",
+    );
+  }
+}
+
+async function ensureOutboxRecoveryColumns(db: SQLite.SQLiteDatabase) {
+  const columns = await db.getAllAsync<LocalTableInfoRow>(
+    "pragma table_info(outbox)",
+  );
+  const columnNames = new Set(columns.map((column) => column.name));
+
+  if (!columnNames.has("state")) {
+    await db.execAsync(
+      "alter table outbox add column state text not null default 'pending'",
+    );
+  }
+  if (!columnNames.has("next_attempt_at")) {
+    await db.execAsync("alter table outbox add column next_attempt_at text");
+  }
+  if (!columnNames.has("last_error_code")) {
+    await db.execAsync("alter table outbox add column last_error_code text");
+  }
+  if (!columnNames.has("last_error_message")) {
+    await db.execAsync("alter table outbox add column last_error_message text");
+  }
+
+  await db.runAsync(
+    "update outbox set state = 'pending' where state is null or state = ''",
+  );
 }
 
 export async function upsertCachedWalkthroughs(
   walkthroughs: LocalWalkthrough[],
 ) {
+  if (walkthroughs.length === 0) return;
   const db = await database();
-  for (const walkthrough of walkthroughs) {
-    await db.runAsync(
-      `insert into walkthroughs (id, name, address, status, owner_id, updated_at)
-       values (?, ?, ?, ?, ?, ?)
-       on conflict(id) do update set
-        name = excluded.name,
-        address = excluded.address,
-        status = excluded.status,
-        owner_id = excluded.owner_id,
-        updated_at = excluded.updated_at`,
-      [
-        walkthrough.id,
-        walkthrough.name,
-        walkthrough.address,
-        walkthrough.status,
-        walkthrough.owner_id,
-        walkthrough.updated_at,
-      ],
-    );
-  }
+  await runInLocalTransaction(db, async () => {
+    for (const walkthrough of walkthroughs) {
+      await db.runAsync(
+        `insert into walkthroughs (id, name, address, status, owner_id, updated_at)
+         values (?, ?, ?, ?, ?, ?)
+         on conflict(id) do update set
+          name = excluded.name,
+          address = excluded.address,
+          status = excluded.status,
+          owner_id = excluded.owner_id,
+          updated_at = excluded.updated_at`,
+        [
+          walkthrough.id,
+          walkthrough.name,
+          walkthrough.address,
+          walkthrough.status,
+          walkthrough.owner_id,
+          walkthrough.updated_at,
+        ],
+      );
+    }
+  });
 }
 
 export async function listCachedWalkthroughs() {
@@ -212,7 +297,7 @@ export async function createNote(input: {
      values (?, ?, ?, ?, 0)`,
     [id, input.walkthroughId, input.nodeId ?? null, input.text],
   );
-  await enqueueOperation("notes", id, "insert", payload);
+  await enqueueOperation("noteBlock", id, "insert", payload);
   return id;
 }
 
@@ -226,6 +311,14 @@ export async function createMediaAsset(input: {
 }) {
   const db = await database();
   const id = createLocalId(input.kind);
+  const contentType = mediaContentTypeForLocalPath(input.kind, input.localPath);
+  const storagePath = deterministicMediaStoragePath({
+    ownerId: input.ownerId,
+    walkthroughId: input.walkthroughId,
+    mediaAssetId: id,
+    kind: input.kind,
+    localPath: input.localPath,
+  });
   const payload = {
     id,
     owner_id: input.ownerId,
@@ -233,9 +326,14 @@ export async function createMediaAsset(input: {
     node_id: input.nodeId ?? null,
     client_id: id,
     kind: input.kind,
+    localPath: input.localPath,
     local_path: input.localPath,
-    storage_path: "",
+    storagePath,
+    storage_path: storagePath,
+    bucketName: "walkthrough-assets",
+    contentType,
     captured_at_ms: input.capturedAtMs,
+    uploadCompletedAt: null,
   };
 
   await db.runAsync(
@@ -250,29 +348,66 @@ export async function createMediaAsset(input: {
       input.capturedAtMs,
     ],
   );
-  await enqueueOperation("media_assets", id, "insert", payload);
+  await enqueueOperation("mediaAsset", id, "upload", payload);
   return id;
 }
 
-export async function enqueueOperation(
-  entity: string,
+export async function enqueueOperation<Entity extends MobileOutboxEntity>(
+  entity: Entity,
   entityId: string,
-  operation: OutboxOperation["operation"],
+  operation: MobileQueuedOutboxAction<Entity>,
   payload: unknown,
 ) {
   const db = await database();
   const id = createLocalId("op");
   await db.runAsync(
-    `insert into outbox (id, entity, entity_id, operation, payload, attempts, last_error)
-     values (?, ?, ?, ?, ?, 0, null)`,
-    [id, entity, entityId, operation, JSON.stringify(payload)],
+    `insert into outbox (
+      id,
+      entity,
+      entity_id,
+      operation,
+      version,
+      payload,
+      attempts,
+      state,
+      next_attempt_at,
+      last_error,
+      last_error_code,
+      last_error_message
+    )
+    values (?, ?, ?, ?, ?, ?, 0, 'pending', null, null, null, null)`,
+    [
+      id,
+      entity,
+      entityId,
+      operation,
+      MOBILE_OUTBOX_VERSION,
+      JSON.stringify(payload),
+    ],
   );
 }
 
-export async function listOutboxOperations() {
+export async function listOutboxOperations(options: { limit?: number } = {}) {
   const db = await database();
-  return db.getAllAsync<OutboxOperation>(
-    "select * from outbox order by rowid asc limit 25",
+  return db.getAllAsync<LocalOutboxOperation>(
+    `select * from outbox
+     where state in ('pending', 'retrying')
+     order by rowid asc
+     limit ?`,
+    [options.limit ?? 25],
+  );
+}
+
+export async function listTerminalOutboxOperations(
+  options: { limit?: number } = {},
+) {
+  const db = await database();
+  return db.getAllAsync<LocalOutboxOperation>(
+    `select * from outbox
+     where state = 'dead_letter'
+     order by rowid asc
+     limit ?`,
+    [options.limit ?? 25],
   );
 }
 
@@ -281,10 +416,110 @@ export async function markOutboxSynced(id: string) {
   await db.runAsync("delete from outbox where id = ?", [id]);
 }
 
-export async function markOutboxFailed(id: string, error: string) {
+export async function updateOutboxPayload(id: string, payload: unknown) {
+  const db = await database();
+  await db.runAsync("update outbox set payload = ? where id = ?", [
+    JSON.stringify(payload),
+    id,
+  ]);
+}
+
+export async function markOutboxFailed(id: string, failure: OutboxFailurePlan) {
   const db = await database();
   await db.runAsync(
-    "update outbox set attempts = attempts + 1, last_error = ? where id = ?",
-    [error, id],
+    `update outbox
+     set attempts = ?,
+         state = ?,
+         next_attempt_at = ?,
+         last_error = ?,
+         last_error_code = ?,
+         last_error_message = ?
+     where id = ?`,
+    [
+      failure.attempts,
+      failure.state,
+      failure.nextAttemptAt,
+      failure.message,
+      failure.code,
+      failure.message,
+      id,
+    ],
   );
+}
+
+export async function resetOutboxOperationForRetry(
+  id: string,
+  options: { resetAttempts?: boolean } = {},
+) {
+  const db = await database();
+  const resetAttempts = options.resetAttempts ?? true;
+  await db.runAsync(
+    `update outbox
+     set state = 'pending',
+         next_attempt_at = null,
+         attempts = case when ? then 0 else attempts end,
+         last_error = null,
+         last_error_code = null,
+         last_error_message = null
+     where id = ?`,
+    [resetAttempts ? 1 : 0, id],
+  );
+}
+
+function deterministicMediaStoragePath(input: {
+  ownerId: string;
+  walkthroughId: string;
+  mediaAssetId: string;
+  kind: "photo" | "video";
+  localPath: string;
+}) {
+  const extension = mediaExtensionForLocalPath(input.kind, input.localPath);
+  return `${input.ownerId}/walkthroughs/${input.walkthroughId}/media/${input.mediaAssetId}.${extension}`;
+}
+
+function mediaContentTypeForLocalPath(kind: "photo" | "video", localPath: string) {
+  const extension = mediaExtensionForLocalPath(kind, localPath);
+  switch (extension) {
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    case "webp":
+      return "image/webp";
+    case "mov":
+      return "video/quicktime";
+    case "webm":
+      return "video/webm";
+    case "mp4":
+      return "video/mp4";
+    default:
+      return kind === "photo" ? "image/jpeg" : "video/mp4";
+  }
+}
+
+function mediaExtensionForLocalPath(kind: "photo" | "video", localPath: string) {
+  const sanitized = localPath.split("?")[0]?.split("#")[0] ?? "";
+  const match = /\.([a-zA-Z0-9]+)$/.exec(sanitized);
+  if (!match) return kind === "photo" ? "jpg" : "mp4";
+  const extension = match[1]?.toLowerCase() ?? "";
+  if (kind === "photo" && ["jpg", "jpeg", "png", "webp"].includes(extension)) {
+    return extension;
+  }
+  if (kind === "video" && ["mp4", "mov", "webm"].includes(extension)) {
+    return extension;
+  }
+  return kind === "photo" ? "jpg" : "mp4";
+}
+
+async function runInLocalTransaction(
+  db: SQLite.SQLiteDatabase,
+  task: () => Promise<void>,
+) {
+  const transaction = (db as TransactionCapableDatabase).withTransactionAsync;
+  if (typeof transaction === "function") {
+    await transaction.call(db, task);
+    return;
+  }
+  await task();
 }

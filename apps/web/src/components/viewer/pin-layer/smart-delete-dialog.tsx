@@ -10,7 +10,8 @@ import {
   CONFIRM_DELETE_BTN_CLASS,
   CONFIRM_KEEP_BTN_CLASS,
 } from "./smart-delete-dialog-styles";
-import { deleteNodeAction } from "@/app/actions";
+import { deleteNodeAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 export type SmartDeleteDialogProps = {
   open: boolean;
@@ -50,9 +51,7 @@ export function SmartDeleteDialog({
     startTransition(async () => {
       const result = await deleteNodeAction({ nodeId });
       if (result.ok) {
-        window.dispatchEvent(
-          new CustomEvent("walkthrough.node.deleted", { detail: { nodeId } }),
-        );
+        dispatchWalkthroughEvent("walkthrough.node.deleted", { nodeId });
       } else {
         console.warn("[smart-delete] delete failed", {
           nodeId,

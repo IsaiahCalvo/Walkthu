@@ -1,0 +1,203 @@
+"use client";
+
+import { useCallback, useEffect, useState, type Dispatch } from "react";
+import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
+import { deleteNodeAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { MediaRecord, NodeRecord, NoteRecord } from "@/lib/walkthroughs";
+import { advanceDeleteQueue } from "./smart-delete-behavior";
+import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
+import type { PinLayerAction, PinLayerState } from "./pin-state";
+
+export function usePinLayerSmartDelete({
+  walkthroughId,
+  nodes,
+  nodeMedia,
+  nodeAudio,
+  nodeNotes,
+  state,
+  dispatch,
+}: {
+  walkthroughId: string;
+  nodes: readonly NodeRecord[];
+  nodeMedia: Record<string, MediaRecord[]>;
+  nodeAudio: Record<string, MediaRecord[]>;
+  nodeNotes: Record<string, NoteRecord>;
+  state: PinLayerState;
+  dispatch: Dispatch<PinLayerAction>;
+}) {
+  const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
+  const {
+    activeTool,
+    confirmedMedia,
+    deletedMediaIds,
+    deleteDialogPinId,
+    openPopupIds,
+    recentNoteText,
+    selectedAnnotationIds,
+    selectedPinIds,
+  } = state;
+
+  const getNodeContentDetails = useCallback(
+    (pinId: string) =>
+      getNodeContentDetailsFromModel({
+        pinId,
+        nodeMedia,
+        nodeAudio,
+        nodeNotes,
+        confirmedMedia,
+        deletedMediaIds,
+        recentNoteText,
+      }),
+    [
+      confirmedMedia,
+      deletedMediaIds,
+      nodeAudio,
+      nodeMedia,
+      nodeNotes,
+      recentNoteText,
+    ],
+  );
+
+  const deletePinsNow = useCallback(
+    (pinIds: string[]) => {
+      for (const pinId of pinIds) {
+        dispatch({ type: "NODE_DELETED", nodeId: pinId });
+        void deleteNodeAction({ nodeId: pinId }).then((result) => {
+          if (result.ok) {
+            dispatchWalkthroughEvent("walkthrough.node.deleted", {
+              walkthroughId,
+              nodeId: pinId,
+            });
+          }
+        });
+      }
+    },
+    [dispatch, walkthroughId],
+  );
+
+  const deleteAnnotationsNow = useCallback(
+    (annotationIds: string[]) => {
+      if (annotationIds.length === 0) return;
+      dispatchWalkthroughEvent("walkthrough.annotations.deleted", {
+        annotationIds,
+      });
+      for (const annotationId of annotationIds) {
+        dispatch({ type: "ANNOTATION_DELETED", annotationId });
+        void deleteAnnotationAction({ annotationId });
+      }
+    },
+    [dispatch],
+  );
+
+  const handleSmartDelete = useCallback(
+    (pinId: string) => {
+      const node = nodes.find((candidate) => candidate.id === pinId);
+      if (!node) return;
+
+      const contentDetails = getNodeContentDetails(pinId);
+      if (contentDetails.hasContent) {
+        setConfirmDeleteQueue([pinId]);
+        dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
+      } else {
+        dispatch({ type: "NODE_DELETED", nodeId: pinId });
+        void deleteNodeAction({ nodeId: pinId }).then((result) => {
+          if (result.ok) {
+            dispatchWalkthroughEvent("walkthrough.node.deleted", {
+              walkthroughId,
+              nodeId: pinId,
+            });
+          }
+        });
+      }
+    },
+    [dispatch, getNodeContentDetails, nodes, walkthroughId],
+  );
+
+  const advanceContentDeleteDialog = useCallback(
+    (nodeId: string | null) => {
+      if (!nodeId) {
+        setConfirmDeleteQueue([]);
+        dispatch({ type: "DELETE_DIALOG_CLOSED" });
+        return;
+      }
+      const next = advanceDeleteQueue(confirmDeleteQueue, nodeId);
+      setConfirmDeleteQueue(next.remaining);
+      if (next.nextPinId) {
+        dispatch({ type: "DELETE_DIALOG_OPENED", pinId: next.nextPinId });
+      } else {
+        dispatch({ type: "DELETE_DIALOG_CLOSED" });
+      }
+    },
+    [confirmDeleteQueue, dispatch],
+  );
+
+  const handleDeleteSelection = useCallback(
+    (pinIds: string[], annotationIds: string[]) => {
+      const pinsWithContent: string[] = [];
+      const pinsWithoutContent: string[] = [];
+      for (const pinId of pinIds) {
+        if (getNodeContentDetails(pinId).hasContent) pinsWithContent.push(pinId);
+        else pinsWithoutContent.push(pinId);
+      }
+
+      deletePinsNow(pinsWithoutContent);
+      deleteAnnotationsNow(annotationIds);
+
+      if (pinsWithContent.length > 0) {
+        setConfirmDeleteQueue(pinsWithContent);
+        dispatch({ type: "DELETE_DIALOG_OPENED", pinId: pinsWithContent[0] });
+      }
+    },
+    [deleteAnnotationsNow, deletePinsNow, dispatch, getNodeContentDetails],
+  );
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && openPopupIds.size > 0) {
+        e.preventDefault();
+        dispatch({ type: "POPUPS_ALL_CLOSED" });
+        return;
+      }
+      if (e.key !== "Delete" && e.key !== "Backspace") return;
+      const selectedPinIdList = Array.from(selectedPinIds);
+      const selectedAnnotationIdList = Array.from(selectedAnnotationIds);
+      if (selectedPinIdList.length === 0 && selectedAnnotationIdList.length === 0) return;
+      const activeElement = document.activeElement;
+      if (
+        activeElement &&
+        (activeElement.tagName === "INPUT" ||
+          activeElement.tagName === "TEXTAREA" ||
+          (activeElement as HTMLElement).isContentEditable)
+      ) {
+        return;
+      }
+      if (!["select", "pan", "place-node", "eraser"].includes(activeTool)) return;
+      e.preventDefault();
+      if (selectedPinIdList.length === 1 && selectedAnnotationIdList.length === 0) {
+        handleSmartDelete(selectedPinIdList[0]);
+        return;
+      }
+      handleDeleteSelection(selectedPinIdList, selectedAnnotationIdList);
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    activeTool,
+    dispatch,
+    handleDeleteSelection,
+    handleSmartDelete,
+    openPopupIds,
+    selectedAnnotationIds,
+    selectedPinIds,
+  ]);
+
+  return {
+    advanceContentDeleteDialog,
+    deleteDialogContent: deleteDialogPinId
+      ? getNodeContentDetails(deleteDialogPinId).attachedContent
+      : [],
+    handleSmartDelete,
+  };
+}

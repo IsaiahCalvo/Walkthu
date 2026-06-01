@@ -3,7 +3,7 @@
 import {
   attachWalkthroughRecordingStoragePathAction,
   createWalkthroughRecordingUploadUrlAction,
-} from "@/app/actions";
+} from "@/app/actions/audio-actions";
 
 // Web walkthrough-audio capture using the browser MediaRecorder API. The
 // existing pin-audio path uploads per-pin clips; this helper handles the

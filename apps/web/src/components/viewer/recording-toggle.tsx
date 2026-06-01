@@ -6,13 +6,18 @@ import {
   pauseWalkthroughRecordingAction,
   resumeWalkthroughRecordingAction,
   startWalkthroughRecordingAction,
-} from "@/app/actions";
+} from "@/app/actions/audio-actions";
 import {
   startWalkthroughRecorder,
   type WalkthroughRecorderHandle,
 } from "@/lib/walkthrough-audio";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
-import { WalkthroughWave } from "./walkthrough-wave";
+import {
+  displayedRecordingLevel,
+  elapsedRecordingMs,
+  optimisticCompletedRecording,
+} from "./recording-toggle-model";
+import { RecordingToggleView } from "./recording-toggle-view";
 
 type Props = {
   walkthroughId: string;
@@ -22,19 +27,6 @@ type Props = {
   onActiveRecordingPausedChange: (paused: boolean) => void;
   onRecordingCompleted?: (record: AudioRecordingRecord) => void;
 };
-
-function formatElapsed(ms: number): string {
-  const totalSeconds = Math.floor(Math.max(0, ms) / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const ss = seconds.toString().padStart(2, "0");
-  if (hours > 0) {
-    const mm = minutes.toString().padStart(2, "0");
-    return `${hours}:${mm}:${ss}`;
-  }
-  return `${minutes}:${ss}`;
-}
 
 export function RecordingToggle({
   walkthroughId,
@@ -73,29 +65,25 @@ export function RecordingToggle({
 
   const isRecording = activeRecordingId !== null;
   const isPaused = isRecording && activeRecordingPausedAt !== null;
-  const displayedLevel = isPaused ? 0 : micLevel;
+  const displayedLevel = displayedRecordingLevel({ micLevel, isPaused });
 
   // Tick the elapsed-time display while recording. Updates 4×/second — fast
   // enough for an accurate `MM:SS` and easy on the React reconciler.
   useEffect(() => {
-    if (!isRecording) {
-      setElapsedMs(0);
-      return;
-    }
+    if (!isRecording) return;
+
     let id = 0;
     function tick() {
-      const startedAtMs = startedAtMsRef.current;
-      if (startedAtMs === null) return;
-      const now = Date.now();
-      const wallElapsed = now - startedAtMs;
-      const pauseElapsed =
-        pausedAccumMsRef.current +
-        (pauseStartedAtMsRef.current !== null
-          ? now - pauseStartedAtMsRef.current
-          : 0);
-      setElapsedMs(Math.max(0, wallElapsed - pauseElapsed));
+      setElapsedMs(
+        elapsedRecordingMs({
+          startedAtMs: startedAtMsRef.current,
+          pausedAccumMs: pausedAccumMsRef.current,
+          pauseStartedAtMs: pauseStartedAtMsRef.current,
+          nowMs: Date.now(),
+        }),
+      );
     }
-    tick();
+
     id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
   }, [isRecording]);
@@ -199,6 +187,7 @@ export function RecordingToggle({
       startedAtMsRef.current = nowMs;
       pausedAccumMsRef.current = 0;
       pauseStartedAtMsRef.current = null;
+      setElapsedMs(0);
       onActiveRecordingChange(result.recordingId);
       onActiveRecordingPausedChange(false);
     });
@@ -291,6 +280,7 @@ export function RecordingToggle({
       startedAtMsRef.current = null;
       pausedAccumMsRef.current = 0;
       pauseStartedAtMsRef.current = null;
+      setElapsedMs(0);
 
       // Hand the freshly-completed recording up to the viewer so the global
       // Audio panel sees it without a route refresh. Only emit when both the
@@ -303,96 +293,32 @@ export function RecordingToggle({
         startedAt &&
         onRecordingCompleted
       ) {
-        onRecordingCompleted({
-          id: completedRecordingId,
-          storage_path: storagePath,
-          started_at: startedAt,
-          ended_at: new Date().toISOString(),
-          duration_ms: endResult.durationMs,
-          paused_at: null,
-          // We don't track the per-segment paused total client-side — the DB
-          // row has the authoritative value, but the panel doesn't display
-          // it. Default 0 keeps the optimistic record well-typed.
-          paused_duration_ms: 0,
-        });
+        onRecordingCompleted(
+          optimisticCompletedRecording({
+            id: completedRecordingId,
+            storagePath,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            durationMs: endResult.durationMs,
+          }),
+        );
       }
     });
   }
 
   return (
-    <div className="flex items-center gap-2" data-testid="recording-toggle">
-      {isRecording ? (
-        <span
-          aria-label={isPaused ? "Walkthrough paused" : "Recording"}
-          title={isPaused ? "Paused" : "Recording"}
-          data-testid="recording-indicator"
-          className={`inline-block h-2.5 w-2.5 rounded-full ${
-            isPaused ? "bg-amber-400" : "animate-pulse bg-red-500"
-          }`}
-        />
-      ) : null}
-
-      {isRecording ? (
-        <div
-          aria-label={isPaused ? "Recording paused" : "Recording"}
-          title={isPaused ? "Paused" : "Recording"}
-          className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity ${
-            isPaused ? "opacity-60" : "opacity-100"
-          }`}
-        >
-          <WalkthroughWave level={displayedLevel} paused={isPaused} />
-        </div>
-      ) : null}
-
-      {isRecording ? (
-        <span
-          aria-label="Elapsed recording time"
-          className={`tabular-nums text-[13px] font-medium tracking-tight transition-colors ${
-            isPaused ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]"
-          }`}
-        >
-          {formatElapsed(elapsedMs)}
-        </span>
-      ) : null}
-
-      {!isRecording ? (
-        <button
-          type="button"
-          onClick={handleStart}
-          disabled={isPending || isUploading}
-          className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
-        >
-          {isUploading ? "Saving…" : "Start"}
-        </button>
-      ) : (
-        <>
-          <button
-            type="button"
-            onClick={isPaused ? handleResume : handlePause}
-            disabled={isPending}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] disabled:opacity-60"
-          >
-            {isPaused ? "Resume" : "Pause"}
-          </button>
-          <button
-            type="button"
-            onClick={handleStop}
-            disabled={isPending}
-            className="rounded-md border border-red-500 bg-red-500 px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-60"
-          >
-            Stop Walkthrough
-          </button>
-        </>
-      )}
-
-      {error ? (
-        <span
-          role="alert"
-          className="text-[12px] text-[var(--destructive,#dc2626)]"
-        >
-          {error}
-        </span>
-      ) : null}
-    </div>
+    <RecordingToggleView
+      isRecording={isRecording}
+      isPaused={isPaused}
+      displayedLevel={displayedLevel}
+      elapsedMs={elapsedMs}
+      isPending={isPending}
+      isUploading={isUploading}
+      error={error}
+      onStart={handleStart}
+      onPause={handlePause}
+      onResume={handleResume}
+      onStop={handleStop}
+    />
   );
 }

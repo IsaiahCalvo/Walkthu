@@ -11,7 +11,7 @@
 // We mock TipTapEditor and the carousels so the test exercises only the
 // header — the editor + carousels are out of scope for D-24.
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent, screen, cleanup } from "@testing-library/react";
 
 // --- Mocks (registered before importing the component under test) ----------
@@ -27,9 +27,15 @@ vi.mock("./audio-carousel", () => ({
   AudioCarousel: () => null,
 }));
 // Server actions get called from inside the component; stub them.
-vi.mock("@/app/actions", () => ({
+vi.mock("@/app/actions/node-actions", () => ({
   updateNodeAction: vi.fn(async () => ({ ok: true })),
   upsertNodeNotesAction: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock("@/app/actions/media-actions", () => ({
+  getSignedReadUrlForMediaAssetAction: vi.fn(async () => ({
+    ok: true,
+    signedReadUrl: "/signed-media",
+  })),
 }));
 vi.mock("@/lib/pin-media", () => ({
   uploadPinMedia: vi.fn(async () => ({ ok: true })),
@@ -50,7 +56,6 @@ const mockNode: NodeRecord = {
 
 describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in order", () => {
   beforeEach(() => {
-    cleanup();
     // 03.5-09 polish: PinSidebar portals to #viewer-pin-sidebar-root (a sibling
     // of the canvas viewport in production). Inject one into the test DOM so
     // the portal mounts; without it createPortal returns null and the sidebar
@@ -62,7 +67,11 @@ describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in or
     }
   });
 
-  it("clicks the × close button → dispatches SIDEBAR_CLOSED then POPUP_OPENED", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("clicks the × close button → dispatches SIDEBAR_CLOSED then POPUP_OPENED", async () => {
     const dispatchSpy = vi.fn();
 
     render(
@@ -77,7 +86,7 @@ describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in or
       />,
     );
 
-    const closeBtn = screen.getByLabelText("Close sidebar");
+    const closeBtn = await screen.findByLabelText("Close sidebar");
     fireEvent.click(closeBtn);
 
     // D-24 contract: dispatch pair in order — SIDEBAR_CLOSED first, then

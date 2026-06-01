@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFloating, autoUpdate, flip, offset, FloatingPortal } from "@floating-ui/react";
 import { HOVER_TOOLTIP_CLASS } from "./popup-styles";
 
@@ -24,8 +24,17 @@ export function PinHoverTooltip({
   // Hover detection on the pin element.
   useEffect(() => {
     if (!pinElement || !visible) {
-      setShow(false);
-      return;
+      let cancelled = false;
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      queueMicrotask(() => {
+        if (!cancelled) setShow(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     function onEnter() {
@@ -57,6 +66,12 @@ export function PinHoverTooltip({
     middleware: [offset(8), flip({ padding: 8 })],
     elements: { reference: pinElement },
   });
+  const setFloatingRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      refs.setFloating(element);
+    },
+    [refs],
+  );
 
   if (!show || !visible) return null;
 
@@ -72,7 +87,7 @@ export function PinHoverTooltip({
   return (
     <FloatingPortal>
       <div
-        ref={refs.setFloating}
+        ref={setFloatingRef}
         style={floatingStyles}
         className={HOVER_TOOLTIP_CLASS}
         data-testid="pin-hover-tooltip"

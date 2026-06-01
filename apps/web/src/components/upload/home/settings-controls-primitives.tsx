@@ -1,0 +1,295 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+export function SettingsBlock({
+  title,
+  sub,
+  tone,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  tone?: "accent";
+  children: ReactNode;
+}) {
+  return (
+    <section className="border-t py-8" style={{ borderColor: "var(--rule)" }}>
+      <h3
+        className="mb-1.5 text-[18px] font-medium tracking-[-0.005em]"
+        style={{ color: tone === "accent" ? "var(--accent)" : "var(--ink)" }}
+      >
+        {title}
+      </h3>
+      {sub ? (
+        <p
+          className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          {sub}
+        </p>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+export function FieldRow({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="grid items-start gap-6 py-5"
+      style={{
+        gridTemplateColumns: "200px 1fr",
+        borderBottom: "1px solid var(--rule)",
+      }}
+    >
+      <div className="pt-1">
+        <div
+          className="text-[13.5px] font-medium"
+          style={{ color: "var(--ink)" }}
+        >
+          {label}
+        </div>
+        <div
+          className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.06em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {hint}
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+export function FieldDesc({ children }: { children: ReactNode }) {
+  return (
+    <span
+      className="text-[12.5px] leading-[1.5]"
+      style={{ color: "var(--ink-muted)" }}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function TextInput({
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  readOnly,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  type?: "text" | "email";
+  placeholder?: string;
+  readOnly?: boolean;
+}) {
+  return (
+    <input
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      readOnly={readOnly}
+      className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+        color: readOnly ? "var(--ink-muted)" : "var(--ink)",
+        cursor: readOnly ? "default" : "text",
+      }}
+    />
+  );
+}
+
+export function SelectInput({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+        color: "var(--ink)",
+      }}
+    >
+      {options.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function Segment<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: Array<{ id: T; label: string }>;
+}) {
+  return (
+    <div
+      className="inline-flex"
+      style={{
+        background: "var(--paper-deep)",
+        border: "1px solid var(--rule)",
+      }}
+    >
+      {options.map((o, i) => {
+        const active = o.id === value;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            className="px-3.5 py-2 text-[13px]"
+            style={{
+              borderRight:
+                i < options.length - 1 ? "1px solid var(--rule)" : "0",
+              background: active ? "var(--ink)" : "transparent",
+              color: active ? "var(--paper-deep)" : "var(--ink-muted)",
+              cursor: "pointer",
+            }}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="hidden"
+      />
+      <span
+        className="relative inline-block"
+        style={{
+          width: 36,
+          height: 20,
+          background: checked ? "var(--ink)" : "var(--paper-deep)",
+          border: `1px solid ${checked ? "var(--ink)" : "var(--rule-strong)"}`,
+        }}
+      >
+        <span
+          className="absolute"
+          style={{
+            top: 2,
+            left: 2,
+            width: 14,
+            height: 14,
+            background: checked ? "var(--paper-deep)" : "var(--ink-muted)",
+            transform: checked ? "translateX(16px)" : "translateX(0)",
+            transition: "transform .12s, background .12s",
+          }}
+        />
+      </span>
+      <span className="text-[13px]" style={{ color: "var(--ink)" }}>
+        {label}
+      </span>
+    </label>
+  );
+}
+
+export function SessionRow({
+  device,
+  meta,
+  when,
+  current = false,
+  onRevoke,
+}: {
+  device: string;
+  meta: string;
+  when: string;
+  current?: boolean;
+  onRevoke?: () => void;
+}) {
+  return (
+    <div
+      className="grid items-center gap-5 py-3.5"
+      style={{
+        gridTemplateColumns: "1fr auto auto",
+        borderBottom: "1px solid var(--rule)",
+      }}
+    >
+      <div>
+        <div
+          className="text-[13.5px] font-medium"
+          style={{ color: "var(--ink)" }}
+        >
+          {device}
+        </div>
+        <div
+          className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.06em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {meta}
+        </div>
+      </div>
+      {current ? (
+        <span
+          className="font-mono text-[10.5px] uppercase tracking-[0.1em]"
+          style={{ color: "var(--accent)" }}
+        >
+          This device
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={onRevoke}
+          className="px-2.5 py-1 text-[12px]"
+          style={{
+            border: "1px solid var(--rule)",
+            color: "var(--ink-muted)",
+            background: "var(--paper-deep)",
+          }}
+        >
+          Revoke
+        </button>
+      )}
+      <span
+        className="font-mono text-[11px]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        {when}
+      </span>
+    </div>
+  );
+}

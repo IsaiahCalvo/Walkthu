@@ -1,0 +1,277 @@
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import {
+  IMPORTED_ANNOTATION_HANDLE_SIZE,
+  importedAnnotationEditSupport,
+  scaledImportedAnnotationBox,
+  type ImportedAnnotationBox,
+  type ImportedAnnotationDragMode,
+} from "./pdf-imported-annotation-overlay-model";
+
+type StartDrag = (
+  e: ReactPointerEvent<HTMLButtonElement>,
+  annotation: PdfImportedAnnotation,
+  mode: ImportedAnnotationDragMode,
+) => void;
+
+type DragHandler = (e: ReactPointerEvent<HTMLButtonElement>) => void;
+
+const selectionHandles: Array<{
+  mode: Exclude<ImportedAnnotationDragMode, "move" | "rotate">;
+  cursor: string;
+  style: CSSProperties;
+}> = [
+  {
+    mode: "resize-nw",
+    cursor: "nwse-resize",
+    style: { left: 0, top: 0, transform: "translate(-50%, -50%)" },
+  },
+  {
+    mode: "resize-n",
+    cursor: "ns-resize",
+    style: { left: "50%", top: 0, transform: "translate(-50%, -50%)" },
+  },
+  {
+    mode: "resize-ne",
+    cursor: "nesw-resize",
+    style: { right: 0, top: 0, transform: "translate(50%, -50%)" },
+  },
+  {
+    mode: "resize-e",
+    cursor: "ew-resize",
+    style: { right: 0, top: "50%", transform: "translate(50%, -50%)" },
+  },
+  {
+    mode: "resize-se",
+    cursor: "nwse-resize",
+    style: { right: 0, bottom: 0, transform: "translate(50%, 50%)" },
+  },
+  {
+    mode: "resize-s",
+    cursor: "ns-resize",
+    style: { left: "50%", bottom: 0, transform: "translate(-50%, 50%)" },
+  },
+  {
+    mode: "resize-sw",
+    cursor: "nesw-resize",
+    style: { left: 0, bottom: 0, transform: "translate(-50%, 50%)" },
+  },
+  {
+    mode: "resize-w",
+    cursor: "ew-resize",
+    style: { left: 0, top: "50%", transform: "translate(-50%, -50%)" },
+  },
+];
+
+export function PdfImportedAnnotationItem({
+  annotation,
+  selected,
+  interactive,
+  userScale,
+  pageKey,
+  onSelect,
+  startDrag,
+  moveDrag,
+  stopDrag,
+}: {
+  annotation: PdfImportedAnnotation;
+  selected: boolean;
+  interactive: boolean;
+  userScale: number;
+  pageKey: string;
+  onSelect: (id: string | null) => void;
+  startDrag: StartDrag;
+  moveDrag: DragHandler;
+  stopDrag: DragHandler;
+}) {
+  const support = importedAnnotationEditSupport(annotation.subtype);
+  const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: annotationBox.left,
+        top: annotationBox.top,
+        width: annotationBox.width,
+        height: annotationBox.height,
+        transform: `rotate(${annotation.rotation}deg)`,
+        transformOrigin: "50% 50%",
+        pointerEvents: "none",
+      }}
+    >
+      {annotation.subtype.toLowerCase() === "ink" && annotation.inkPaths ? (
+        <svg
+          data-pdf-imported-annotation-visual
+          viewBox={`0 0 ${annotation.width} ${annotation.height}`}
+          preserveAspectRatio="none"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            overflow: "visible",
+            pointerEvents: "none",
+          }}
+        >
+          {annotation.inkPaths.map((path, index) => (
+            <polyline
+              key={index}
+              points={path.map((point) => `${point.x},${point.y}`).join(" ")}
+              fill="none"
+              stroke={annotation.metadata.color ?? "#111827"}
+              strokeWidth={Math.max(annotation.metadata.borderWidth ?? 2, 1)}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      ) : null}
+      <button
+        type="button"
+        data-pdf-imported-annotation-id={annotation.id}
+        data-pdf-imported-annotation-subtype={annotation.subtype}
+        data-pdf-imported-annotation-selected={selected ? "true" : "false"}
+        data-pdf-imported-annotation-editable-text={
+          support.canEditText ? "true" : "false"
+        }
+        aria-label={`Select imported PDF annotation: ${annotation.label}`}
+        title={annotation.label}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          padding: 0,
+          border: "0",
+          background: "transparent",
+          boxSizing: "border-box",
+          cursor: interactive ? "move" : "default",
+          opacity: 1,
+          pointerEvents: interactive ? "auto" : "none",
+          touchAction: "none",
+        }}
+        onPointerDown={(e) => startDrag(e, annotation, "move")}
+        onPointerMove={moveDrag}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(annotation.id);
+          dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+            annotationIds: [annotation.id],
+            pageKey,
+            subtype: annotation.subtype,
+          });
+          console.log("[pdf:annotation:selected]", {
+            annotationId: annotation.id,
+            pageKey,
+            subtype: annotation.subtype,
+          });
+        }}
+      />
+    </div>
+  );
+}
+
+export function PdfImportedAnnotationSelectionBox({
+  selectedAnnotation,
+  selectedBox,
+  startDrag,
+  moveDrag,
+  stopDrag,
+}: {
+  selectedAnnotation: PdfImportedAnnotation;
+  selectedBox: ImportedAnnotationBox;
+  startDrag: StartDrag;
+  moveDrag: DragHandler;
+  stopDrag: DragHandler;
+}) {
+  return (
+    <div
+      data-pdf-imported-annotation-selection-box
+      style={{
+        position: "absolute",
+        left: selectedBox.left,
+        top: selectedBox.top,
+        width: selectedBox.width,
+        height: selectedBox.height,
+        border: "1.5px dashed rgba(59, 130, 246, 0.95)",
+        background: "transparent",
+        boxSizing: "border-box",
+        pointerEvents: "auto",
+        zIndex: 2,
+        transform: `rotate(${selectedAnnotation.rotation}deg)`,
+        transformOrigin: "50% 50%",
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {selectionHandles.map((handle) => (
+        <button
+          key={handle.mode}
+          type="button"
+          aria-label={`Resize imported PDF annotation ${handle.mode}`}
+          data-pdf-imported-annotation-handle={handle.mode}
+          style={{
+            position: "absolute",
+            width: IMPORTED_ANNOTATION_HANDLE_SIZE,
+            height: IMPORTED_ANNOTATION_HANDLE_SIZE,
+            borderRadius: 999,
+            border: "1.5px solid rgba(59, 130, 246, 0.95)",
+            background: "#ffffff",
+            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.22)",
+            cursor: handle.cursor,
+            pointerEvents: "auto",
+            touchAction: "none",
+            ...handle.style,
+          }}
+          onPointerDown={(e) => startDrag(e, selectedAnnotation, handle.mode)}
+          onPointerMove={moveDrag}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+        />
+      ))}
+      <div
+        aria-hidden="true"
+        data-pdf-imported-annotation-rotation-stem
+        style={{
+          position: "absolute",
+          left: "50%",
+          bottom: -24,
+          width: 1,
+          height: 18,
+          background: "rgba(59, 130, 246, 0.95)",
+          transform: "translateX(-50%)",
+        }}
+      />
+      <button
+        type="button"
+        aria-label="Rotate imported PDF annotation"
+        data-pdf-imported-annotation-rotation-handle
+        title="Rotate imported PDF annotation"
+        style={{
+          position: "absolute",
+          left: "50%",
+          bottom: -34,
+          width: 14,
+          height: 14,
+          borderRadius: 999,
+          border: "1.5px solid rgba(59, 130, 246, 0.95)",
+          background: "#ffffff",
+          boxShadow: "0 1px 3px rgba(15, 23, 42, 0.22)",
+          cursor: "grab",
+          pointerEvents: "auto",
+          touchAction: "none",
+          transform: "translateX(-50%)",
+        }}
+        onPointerDown={(e) => startDrag(e, selectedAnnotation, "rotate")}
+        onPointerMove={moveDrag}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+        onClick={(e) => e.stopPropagation()}
+      />
+    </div>
+  );
+}

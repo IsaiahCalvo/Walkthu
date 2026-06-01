@@ -25,7 +25,7 @@ import {
   useState,
   type Dispatch,
 } from "react";
-import { getSignedReadUrlForRecordingAction } from "@/app/actions";
+import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
 import type { AudioRecordingRecord, AudioRangeRecord } from "@/lib/walkthroughs";
 import { findActiveRangeAt } from "./playback-range";
 import type { PinLayerAction } from "./pin-layer/pin-state";

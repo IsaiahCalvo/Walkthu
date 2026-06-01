@@ -1,0 +1,265 @@
+import type { MeetingDocumentJson, MeetingNoteSection } from "@walkthrough/shared";
+import type { AiOutputFreshness } from "../ai-job-lifecycle";
+
+export type WalkthroughSummary = {
+  id: string;
+  name: string;
+  address: string | null;
+  status: string;
+  updated_at: string;
+  owner_id: string;
+  thumbnail?: {
+    format: string;
+    signedUrl: string | null;
+    signedUrlExpiresAt?: string | null;
+    originalFilename: string | null;
+    width: number | null;
+    height: number | null;
+  };
+  // Aggregate stats for the home Index card. Optional so existing call sites
+  // (e.g. WalkthroughDetails extension) continue to compile.
+  stats?: {
+    floors: number;
+    nodes: number;
+    notes: number;
+    photos: number;
+    audioMs: number;
+    fileFormat: string | null;
+  };
+};
+
+export type WalkthroughDetails = WalkthroughSummary & {
+  floors: FloorRecord[];
+  shares: ShareRecord[];
+  nodes: NodeRecord[];
+  nodeTypes: NodeTypeRecord[];
+  templates: TemplateRecord[];
+  mediaAssets: MediaRecord[];
+  notes: NoteRecord[];
+  audioRecordings: AudioRecordingRecord[];
+  transcripts: TranscriptRecord[];
+  transcriptCues: TranscriptCueRecord[];
+  transcriptInsights: TranscriptInsightRecord[];
+  actionItems: ActionItemRecord[];
+  // Phase 3 additions — per-node and per-walkthrough derived views.
+  nodeMedia: Record<string, MediaRecord[]>;      // nodeId → photo+video assets (oldest first)
+  nodeAudio: Record<string, MediaRecord[]>;      // nodeId → audio assets (oldest first)
+  globalMedia: MediaRecord[];
+  nodeNotes: Record<string, NoteRecord>;         // nodeId → single TipTap-JSON notes row per pin
+  walkthroughNotes: NoteRecord | null;           // walkthrough-wide notes (nodeId=null, floorId=null)
+  // Phase 5 Plan 01 (AUD-01/02) — server-rendered initial state for the
+  // Start/Stop Walkthrough toggle. `null` means no active recording; the
+  // top bar renders "Start Walkthrough". Otherwise it renders "Stop
+  // Walkthrough" with the recording id pre-bound.
+  activeRecording: AudioRecordingRecord | null;
+  latestCompletedRecording: AudioRecordingRecord | null;
+  hasCleanedTranscript: boolean;
+  // Phase 5 Plan 02 (AUD-04 + playback) — `audio_ranges` rows for the latest
+  // completed recording (or active recording if no completed one). Drives the
+  // PlaybackTimeline highlight integration and the per-node range chips in
+  // popup/sidebar Audio tabs. Empty list when no recording exists.
+  audioRanges: AudioRangeRecord[];
+  // VIEW-08 — floor-plan canvas annotations (pen + highlighter strokes),
+  // grouped by `${floorId}:${pageIndex}` so StrokeLayer can splat them per-page.
+  annotationsByPage: Record<string, AnnotationRecord[]>;
+};
+
+// VIEW-08 — pen / highlighter stroke captured on the floor-plan canvas.
+// `stroke` is JSONB: { points: [{xPct, yPct}, ...], color, opacity, widthPx }.
+export type AnnotationStrokeShape = {
+  points: Array<{ xPct: number; yPct: number }>;
+  color: string;
+  opacity: number;
+  widthPx: number;
+};
+export type AnnotationRecord = {
+  id: string;
+  walkthrough_id: string;
+  floor_id: string | null;
+  pageIndex: number;
+  kind: "pen" | "highlighter";
+  stroke: AnnotationStrokeShape;
+  updated_at: string;
+};
+
+export type FloorRecord = {
+  id: string;
+  name: string;
+  level_index: number;
+  active_asset_id: string | null;
+  floor_assets: FloorAssetRecord[];
+};
+
+export type FloorAssetRecord = {
+  id: string;
+  kind: string;
+  format: string;
+  storage_path: string;
+  original_filename: string;
+  width: number | null;
+  height: number | null;
+  signedUrl?: string | null;
+  signedUrlExpiresAt?: string | null;
+};
+
+export type ShareRecord = {
+  id: string;
+  invitee_email: string;
+  role: string;
+  revoked_at: string | null;
+};
+
+export type NodeRecord = {
+  id: string;
+  floor_id: string;
+  nodeTypeId?: string | null;
+  title: string;
+  pageIndex: number;   // Plan 01 column (page_index)
+  xPct: number;        // Plan 01 column (x_pct)
+  yPct: number;        // Plan 01 column (y_pct)
+  updated_at: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
+  // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
+};
+
+export type NodeTypeRecord = {
+  id: string;
+  template_id: string | null;
+  walkthrough_id: string | null;
+  name: string;
+  color: string | null;
+  fill_color: string | null;
+  text_color: string | null;
+  glyph: string | null;
+  icon_storage_path: string | null;
+  icon_mode: "inset" | "fullbleed" | null;
+  icon_offset_x: number | null;
+  icon_offset_y: number | null;
+  icon_scale: number | null;
+  iconSignedUrl?: string | null;
+  iconSignedUrlExpiresAt?: string | null;
+};
+
+export type TemplateRecord = {
+  id: string;
+  name: string;
+  description: string | null;
+  nodeTypes: NodeTypeRecord[];
+};
+
+export type MediaRecord = {
+  id: string;
+  kind: "photo" | "video" | "audio";  // Plan 01 extended MediaKind
+  node_id: string | null;
+  captured_at_ms: number;
+  storage_path: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
+  signedUrl?: string | null;
+  signedUrlExpiresAt?: string | null;
+};
+
+export type NoteRecord = {
+  id: string;
+  node_id: string | null;
+  floor_id: string | null;
+  walkthrough_id: string;
+  input_kind: string;
+  text: string | null;
+  updated_at: string;
+  created_during_recording_id?: string | null;
+  createdDuringRecordingStartedAt?: string | null;
+};
+
+// Phase 5 Plan 01 (AUD-01/02) — `storage_path` is nullable: a lifecycle row
+// created at "Start walkthrough" exists before any bytes are uploaded.
+export type AudioRecordingRecord = {
+  id: string;
+  duration_ms: number | null;
+  storage_path: string | null;
+  started_at: string;
+  ended_at: string | null;
+  paused_at: string | null;
+  paused_duration_ms: number;
+};
+
+// Phase 5 Plan 02 — per-node range stamp inside a master recording (AUD-04).
+// `end_ms` is nullable for the "open range" state (range started but not
+// ended yet). `node_id` is nullable in the schema but for playback purposes
+// we only fetch / use rows with a non-null node_id (a range linked to a pin).
+export type AudioRangeRecord = {
+  id: string;
+  recording_id: string;
+  node_id: string;
+  start_ms: number;
+  end_ms: number | null;
+  duration_ms: number | null;
+};
+
+export type TranscriptRecord = {
+  id: string;
+  recording_id: string | null;
+  kind: "raw" | "cleaned";
+  storage_path: string;
+  text?: string | null;
+  created_at: string;
+  ai?: AiGeneratedOutputMetadata;
+};
+
+export type TranscriptInsightRecord = {
+  id: string;
+  recording_id: string | null;
+  transcript_id: string | null;
+  provider: "offline" | "cloud" | "fallback";
+  model: string | null;
+  summary: string;
+  talking_points: string[];
+  sections: MeetingNoteSection[];
+  next_steps: string[];
+  document_json: MeetingDocumentJson;
+  created_at: string;
+  ai?: AiGeneratedOutputMetadata & {
+    sourceTranscriptId: string | null;
+    sourceTranscriptRevision: number | null;
+  };
+};
+
+export type AiGeneratedOutputMetadata = {
+  generationJobId: string | null;
+  provider: string | null;
+  model: string | null;
+  providerProfile: string | null;
+  source: {
+    table: string | null;
+    id: string | null;
+    hash: string | null;
+    revision: string | null;
+    updatedAt: string | null;
+  };
+  revision: number | null;
+  isCurrent: boolean;
+  staleAt: string | null;
+  supersededAt: string | null;
+  editedAt: string | null;
+  editSource: "user" | "ai_generated" | "system" | null;
+  freshness: AiOutputFreshness;
+};
+
+export type TranscriptCueRecord = {
+  id: string;
+  recording_id: string | null;
+  transcript_id: string;
+  cue_index: number;
+  start_ms: number;
+  end_ms: number;
+  text: string;
+};
+
+export type ActionItemRecord = {
+  id: string;
+  transcript_id: string | null;
+  title: string;
+  status: "open" | "done";
+  created_at: string;
+};

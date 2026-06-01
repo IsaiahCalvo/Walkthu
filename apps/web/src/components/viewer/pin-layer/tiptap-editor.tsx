@@ -20,7 +20,6 @@ import { DrawingCanvas } from "./tiptap-drawing-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
-  TIPTAP_EDITOR_COMPACT_MIN_H,
   TIPTAP_EDITOR_FULL_MIN_H,
   TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS,
 } from "./tiptap-editor-styles";

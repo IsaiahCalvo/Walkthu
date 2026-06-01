@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 declare global {
-  interface WindowEventMap {
-    "walkthrough.payload": CustomEvent<WalkthroughDetails>;
-  }
   interface Window {
     __walkthroughPayloadRegistry?: Map<string, WalkthroughDetails>;
   }
@@ -28,9 +26,7 @@ export function WalkthroughMount({ details }: { details: WalkthroughDetails }) {
         details.id,
         details,
       );
-      window.dispatchEvent(
-        new CustomEvent("walkthrough.payload", { detail: details }),
-      );
+      dispatchWalkthroughEvent("walkthrough.payload", details);
     };
     deliver();
     const id = window.setTimeout(deliver, 0);

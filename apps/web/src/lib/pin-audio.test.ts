@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-vi.mock("@/app/actions", () => ({
+vi.mock("@/app/actions/media-actions", () => ({
   createSignedUploadUrlForPinMediaAction: vi.fn(),
   attachAudioAction: vi.fn(),
 }));
@@ -9,7 +9,7 @@ import { normalizeAudioMime, uploadPinAudio } from "./pin-audio";
 import {
   createSignedUploadUrlForPinMediaAction,
   attachAudioAction,
-} from "@/app/actions";
+} from "@/app/actions/media-actions";
 
 type MockFn = { mockResolvedValue: (v: unknown) => void; mock: { calls: unknown[][] } };
 

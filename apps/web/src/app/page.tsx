@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUser } from "@/lib/auth";
-import { getTemplates, getWalkthroughs } from "@/lib/walkthroughs";
+import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
 
 export default async function Home() {
   const user = await getCurrentUser();
@@ -43,8 +43,8 @@ export default async function Home() {
     );
   }
 
-  const [walkthroughs, templates] = await Promise.all([
-    getWalkthroughs(),
+  const [walkthroughPage, templates] = await Promise.all([
+    getWalkthroughsPage(),
     getTemplates(),
   ]);
 
@@ -58,7 +58,8 @@ export default async function Home() {
         accountPlan: user.accountPlan,
         billingPlanId: user.billingPlanId,
       }}
-      walkthroughs={walkthroughs}
+      walkthroughs={walkthroughPage.walkthroughs}
+      initialWalkthroughPageInfo={walkthroughPage.pageInfo}
       templates={templates}
       initialWorkspace={null}
     />

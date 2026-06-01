@@ -17,10 +17,27 @@ npm install
 npm run dev:web
 npm run dev:mobile
 npm run test
+npm run test:web
+npm run test:shared
+npm run test:mobile
 npm run typecheck
 npm run lint
 npm run build
+npm run verify
+npm run verify:supabase:local
 ```
+
+`npm run test` runs shared, web, and mobile tests. `npm run verify` is the
+default handoff gate for agents: tests, typecheck, and build. `npm run
+verify:lint` is the stricter handoff gate and also runs ESLint.
+
+For parallel-agent work, start with `docs/parallel-work-readiness.md`. It maps
+the high-conflict files, safe ownership areas, and recommended issue batches.
+Use `docs/linear-agent-ready-issue-template.md` when creating Linear issues for
+agents so ownership, forbidden paths, verification, and handoff expectations are
+clear up front.
+Server actions are split by domain under `apps/web/src/app/actions/`; new code
+should import the specific domain module instead of the compatibility barrel.
 
 The web app expects Supabase public env vars in `apps/web/.env.local`:
 
@@ -45,6 +62,23 @@ EXPO_PUBLIC_SUPABASE_URL=...
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 ```
 
+Optional server-only integrations are validated as provider groups and remain
+disabled when unset in local development:
+
+```bash
+SUPABASE_SERVICE_ROLE_KEY=...
+STRIPE_SECRET_KEY=...
+STRIPE_WEBHOOK_SECRET=...
+RESEND_API_KEY=...
+DEEPGRAM_API_KEY=...
+OPENAI_API_KEY=...
+GEMINI_API_KEY=...
+WALKTHROUGH_WHISPER_BIN=...
+WALKTHROUGH_WHISPER_MODEL=...
+```
+
+Do not prefix secret-bearing values with `NEXT_PUBLIC_` or `EXPO_PUBLIC_`.
+
 ## Supabase
 
 The Phase 1 schema, RLS policies, private storage bucket, future tables, and
@@ -57,14 +91,43 @@ npx supabase link --project-ref <project-ref>
 npx supabase db push
 ```
 
-Local validation needs Docker running because the Supabase local DB is a Docker
-container on `127.0.0.1:54322`:
+Local migration/RLS validation needs Docker running because the Supabase local
+DB is a Docker container on `127.0.0.1:54322`:
 
 ```bash
-npx supabase start
-npx supabase db reset
-npx supabase db lint --local
+npm run supabase:start
+npm run verify:supabase:local
 ```
+
+`verify:supabase:local` runs `supabase db reset` followed by `supabase db lint
+--local --schema public --fail-on error`. It does not need remote project
+secrets, but it does require the Supabase CLI and local Docker. The repo carries
+a no-op `supabase/seed.sql` because local reset is configured to load a seed
+file.
+
+For security/RLS migrations, run the local Supabase gate first, then run focused
+SQL smoke checks against `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
+or through `supabase db shell --local`.
+
+## Viewer Stress Replay
+
+The authenticated viewer stress replay is a manual Tier 2 harness, not a normal
+CI gate. Start the web app, install Playwright temporarily, and provide
+service-role auth plus large fixture walkthrough ids:
+
+```bash
+npm run dev:web
+npm install --no-save playwright
+STRESS_BASE_URL=http://localhost:3000 \
+STRESS_PRIMARY_WALKTHROUGH_ID=<large-primary-walkthrough-id> \
+STRESS_SECONDARY_WALKTHROUGH_ID=<secondary-walkthrough-id> \
+STRESS_OUTPUT_DIR=output/viewer-stress-replay/$(date +%Y%m%d-%H%M%S) \
+node apps/web/scripts/viewer-stress-replay.mjs
+```
+
+The script preflights required env and fixture ids with redacted setup errors.
+See `docs/audits/viewer-performance-stress-harness.md` for fixture scale,
+metrics, thresholds, and current blockers for making this no-secret.
 
 ## Final Deployment
 

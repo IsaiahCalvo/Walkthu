@@ -1,0 +1,30 @@
+import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
+import type { WalkthroughStats } from "../home-stats";
+
+export type Walkthrough = {
+  id: string;
+  name: string;
+  address: string | null;
+  status: string;
+  updated_at: string;
+  thumbnail?: {
+    format: string;
+    signedUrl: string | null;
+    originalFilename: string | null;
+    width: number | null;
+    height: number | null;
+  };
+  stats?: WalkthroughStats;
+};
+
+export type SettingsUser = {
+  id: string;
+  email: string | null;
+  displayName: string | null;
+  preferences: UserPreferences;
+  accountPlan: AccountPlan;
+  billingPlanId: BillingPlanId;
+};
+
+export type HomeSection = "home" | "templates" | "settings";

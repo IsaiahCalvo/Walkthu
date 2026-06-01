@@ -75,7 +75,7 @@ export function WalkthroughThumbnail({
   );
 
   if (url && format === "pdf") {
-    return <PdfThumbnail url={url} fallbackAspect={fallbackAspect} />;
+    return <PdfThumbnail key={url} url={url} fallbackAspect={fallbackAspect} />;
   }
 
   if (url && ["png", "jpeg", "jpg", "webp"].includes(format)) {
@@ -106,20 +106,11 @@ function PdfThumbnail({
   fallbackAspect: string;
 }) {
   const cacheKey = useMemo(() => `walkthrough:pdf-thumb:v2:${url}`, [url]);
-  const [thumb, setThumb] = useState<CachedPdfThumb | null>(null);
+  const [thumb, setThumb] = useState<CachedPdfThumb | null>(() =>
+    readCachedPdfThumb(cacheKey),
+  );
 
   useEffect(() => {
-    const cached = readCachedPdfThumb(cacheKey);
-    if (cached) setThumb(cached);
-  }, [cacheKey]);
-
-  useEffect(() => {
-    if (thumb) return;
-    const cached = readCachedPdfThumb(cacheKey);
-    if (cached) {
-      setThumb(cached);
-      return;
-    }
     let cancelled = false;
     let task: { promise: Promise<unknown>; destroy: () => void } | null = null;
 
@@ -158,12 +149,21 @@ function PdfThumbnail({
       }
     }
 
-    void renderThumb();
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const cached = readCachedPdfThumb(cacheKey);
+      if (cached) {
+        setThumb(cached);
+        return;
+      }
+      void renderThumb();
+    });
+
     return () => {
       cancelled = true;
       task?.destroy();
     };
-  }, [cacheKey, thumb, url]);
+  }, [cacheKey, url]);
 
   return (
     <div

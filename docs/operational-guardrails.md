@@ -1,0 +1,193 @@
+# Operational Guardrails
+
+This is the KAL-136 first batch for env validation, error reporting, and build
+health. Keep this file current when adding provider, billing, storage, auth, or
+deployment-sensitive behavior.
+
+## First Code Guardrail
+
+`apps/web/src/lib/env.ts` validates the public Supabase env contract used by the
+browser, server, and middleware Supabase clients:
+
+- `NEXT_PUBLIC_SUPABASE_URL` must be set and must be an `http` or `https` URL.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` must be set.
+- Missing or invalid values throw `EnvValidationError` with the variable name
+  and setup location, but never the configured value.
+
+Client-side public env reads must remain direct property reads, such as
+`process.env.NEXT_PUBLIC_SUPABASE_URL`. Next inlines direct `NEXT_PUBLIC_*`
+references at build time; dynamic lookups such as `process.env[name]` are not
+inlined for browser bundles.
+
+`apps/web/src/lib/server-env.ts` is the server-only import boundary for
+secret-bearing config. It imports `server-only`, returns redacted
+`not configured` results for optional providers, and throws only for malformed
+configured values such as invalid URLs or non-numeric timeouts. Do not import it
+from client components, browser utilities, or middleware.
+
+`apps/mobile/src/lib/env.ts` validates `EXPO_PUBLIC_SUPABASE_URL` and
+`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` before the mobile Supabase client is
+created. Mobile should use explicit Expo public env names rather than falling
+back to web `NEXT_PUBLIC_*` names.
+
+## Env Map
+
+| Area | Variables | Surface | Guardrail |
+| --- | --- | --- | --- |
+| Web Supabase auth/storage | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser, server, middleware | Required through `getPublicSupabaseEnv`. |
+| Mobile Supabase auth/storage | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Expo mobile app | Required through `supabaseEnv`; missing/invalid values fail before client creation. |
+| Supabase admin/dev bypass | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Optional group through `getSupabaseServiceRoleEnv`; never expose the service role as `NEXT_PUBLIC_*`. |
+| Share and billing return URLs | `NEXT_PUBLIC_APP_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | Server and public URL generation | Prefer explicit `NEXT_PUBLIC_APP_URL`; Vercel URL is a fallback only. |
+| Stripe billing | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_PRO_50_PRICE_ID`, `STRIPE_PRO_75_PRICE_ID`, `STRIPE_PRO_100_PRICE_ID`, `STRIPE_PRO_150_PRICE_ID`, `STRIPE_ENTERPRISE_PRICE_ID`, `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENTERPRISE_AI_USAGE_EVENT_NAME` | Server, except publishable key | Optional group through `getStripeServerEnv`; missing server keys return `not configured`. |
+| Cloud transcription | `DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_MODEL`, `WALKTHROUGH_DEEPGRAM_DIARIZE`, `OPENAI_API_KEY`, `WALKTHROUGH_CLOUD_TRANSCRIBE_MODEL` | Server | Provider groups through `getAiProviderServerEnv`; missing keys disable only that provider. |
+| Meeting intelligence | `GEMINI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `WALKTHROUGH_GEMINI_MODEL`, `WALKTHROUGH_GEMINI_QUALITY`, `OPENAI_API_KEY`, `WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL` | Server | Provider groups through `getAiProviderServerEnv`; prefer provider fallback, then local fallback output. |
+| Local/offline transcription | `WALKTHROUGH_FFMPEG_BIN`, `WALKTHROUGH_WHISPER_BIN`, `WALKTHROUGH_WHISPER_MODEL`, `WHISPER_CPP_BIN`, `WHISPER_CPP_MODEL`, `WALKTHROUGH_WHISPER_ARGS`, `WALKTHROUGH_WHISPER_TIMEOUT_MS`, `WALKTHROUGH_LOCAL_LLM_URL`, `WALKTHROUGH_LOCAL_LLM_MODEL` | Local server/dev | Optional group through `getLocalTranscriptionServerEnv`; invalid configured URLs/timeouts throw redacted setup errors. |
+| Enterprise invites/email | `RESEND_API_KEY`, `INVITE_EMAIL_FROM` | Server | Optional group through `getEmailServerEnv`; links should still be created when email is unavailable. |
+| Developer access | `WALKTHROUGH_DEVELOPER_EMAILS` | Server | Optional allowlist; do not treat as an auth substitute. |
+| Stress tooling | `STRESS_BASE_URL`, `STRESS_PRIMARY_WALKTHROUGH_ID`, `STRESS_SECONDARY_WALKTHROUGH_ID`, `STRESS_OUTPUT_DIR` | Local script | Local-only. |
+
+## Error Reporting
+
+- Server actions currently use typed results like `{ ok: false, reason }`.
+  Preserve that contract for expected user/action failures.
+- Throw for operational misconfiguration only when continuing would make the
+  app behave incorrectly, such as missing required Supabase env.
+- User-visible reasons should explain the action failure, not expose provider
+  responses, SQL details, tokens, paths, or secret values.
+- For upload, media, audio, transcription, notes, and share flows, keep errors
+  visible through existing alert/banner state. Do not convert visible failures
+  into console-only logging.
+- No broad route-level error boundary was found in this audit. The only
+  route-level fallback found was `apps/web/src/app/walkthroughs/[id]/loading.tsx`.
+
+## Production Observability
+
+`apps/web/src/lib/observability.ts` is the server-only observability foundation.
+Use `emitObservabilityEvent` for server actions, route handlers, background AI
+workflows, billing callbacks, and storage/admin helpers. The helper returns the
+redacted event it logs, and logging is best-effort so it must not change
+user-facing action result contracts.
+
+Event names must be lowercase dot-delimited names with at least three segments:
+`<domain>.<object>.<outcome>`. Prefer constants from `OBSERVABILITY_EVENTS`.
+
+| Event | Default severity | When to use |
+| --- | --- | --- |
+| `auth.access.denied` | `warn` | Expected auth or ownership denial that should be counted. |
+| `share.resolve.failed` | `warn` | Public share token lookup fails due to backend/RPC error. |
+| `share.link.created` | `info` | Share link creation succeeds. |
+| `share.link.revoked` | `info` | Share link revocation succeeds. |
+| `storage.signed_url.failed` | `error` | Server-side signed URL generation fails. |
+| `storage.cleanup.failed` | `warn` | Delete cleanup partially fails after user-visible work continues. |
+| `upload.flow.failed` | `error` | Upload orchestration fails after validation. |
+| `audio.upload_url.created`, `audio.upload_url.failed` | `info` / `error` | Walkthrough recording upload URL creation succeeds or fails. |
+| `audio.storage.attached`, `audio.storage.attach_failed` | `info` / `warn` / `error` | Recording storage path finalization succeeds or is rejected/fails. |
+| `audio.recording.deleted`, `audio.recording.delete_failed` | `info` / `warn` / `error` | Recording delete succeeds, is denied, or fails before the typed result returns. |
+| `ai.job.queued`, `ai.job.started`, `ai.job.retrying` | `info` | Durable AI workflow state changes before completion. |
+| `ai.job.succeeded` | `info` | AI workflow produces accepted output. |
+| `ai.job.failed` | `error` | AI workflow reaches a terminal failure. |
+| `billing.usage_event.failed` | `warn` | Billing usage capture fails without blocking the user action. |
+| `database.query.failed` | `error` | Unexpected database failure outside an expected typed result. |
+| `server_action.invoke.failed` | `error` | Unexpected server action exception after mapping the user result safely. |
+
+Pass `requestId` and `workflowId` whenever available. Use `requestId` for a
+single HTTP/server-action request and `workflowId` for durable work such as an AI
+job id, upload flow id, share-link operation id, or billing usage attempt id.
+
+Redaction is on by default for:
+
+- tokens, bearer headers, cookies, JWTs, and signed URL query values;
+- signed URLs, including Supabase storage sign URLs;
+- SQL statements and database detail/hint/schema/table/column fields;
+- raw provider payloads and provider request/response bodies;
+- API keys, service keys, secrets, passwords, and webhook secrets;
+- emails unless `allowEmails: true` is explicitly set for a necessary support
+  workflow;
+- local filesystem paths from stack traces and error messages.
+
+Future-agent rules:
+
+- Do not import the helper into client components.
+- Add or reuse an `OBSERVABILITY_EVENTS` constant before adding a new event name.
+- Put thrown errors in the `error` field, not in `metadata`, so normalization is
+  consistent.
+- Do not log raw provider payloads, SQL details, signed URLs, share tokens,
+  cookies, API keys, or local paths outside this helper.
+- Preserve typed action result shapes; observability should only add server-side
+  evidence.
+- Keep instrumentation changes narrow and avoid mixing them with UI, migration,
+  signer, sync, or provider-strategy work.
+
+Current production action-domain instrumentation starts with
+`apps/web/src/app/actions/audio-actions.ts`, limited to walkthrough recording
+upload URL creation, storage-path finalization, recording delete, and
+best-effort storage cleanup. Next domains to instrument with the same pattern:
+media upload/delete actions, share-link actions, then AI job route/worker
+transitions that do not already emit durable job events.
+
+## Generated Asset Cleanup
+
+`apps/web/src/lib/generated-asset-cleanup.ts` provides the server-only cleanup
+path for generated AI outputs. It is conservative by design:
+
+- Dry run is the default. Inspect `planned`, `protectedCurrent`, `failed`, and
+  `prunedAttemptMetadataIds` before enabling deletion.
+- It only targets generated rows with `generation_job_id`; it must not delete
+  current outputs, source recordings, floor assets, or user media uploads.
+- Default retention is 30 days for superseded generated files, 30 days for
+  soft-deleted generated files, and 90 days for AI job attempt metadata.
+- Storage removal is best-effort per object. One failed delete emits
+  `storage.cleanup.failed` and does not hide successful deletions in the same
+  run.
+- Run manually from a server/admin context today. Future cron/scheduled
+  automation should call the same utility rather than duplicating retention
+  logic.
+
+## Build And Deploy Health
+
+- Default handoff gate: `npm run verify`.
+- Use `npm run verify:lint` for lint-sensitive changes, broad refactors, or
+  config changes.
+- CI runs `npm run verify:lint` and is intentionally no-secret. Do not add
+  Supabase service-role keys, provider keys, Stripe secrets, or local Docker
+  requirements to the default PR gate.
+- Use `npm run check:vercel` before Vercel deploy/debug work. This check only
+  inspects the Vercel CLI on `PATH`; it does not install or upgrade global
+  packages.
+- For web-only operational changes, run at least:
+  - `npm run test -w @walkthrough/web -- env`
+  - `npm run typecheck -w @walkthrough/web`
+  - `npm run build -w @walkthrough/web` when practical
+- For mobile env/sync tooling changes, run at least:
+  - `npm run test -w @walkthrough/mobile`
+  - `npm run typecheck -w @walkthrough/mobile`
+- For Supabase migration, RLS, RPC, or storage policy changes, run locally with
+  Docker and the Supabase CLI:
+  - `npm run supabase:start`
+  - `npm run verify:supabase:local`
+  This resets the local database, loads the no-op `supabase/seed.sql`, and runs
+  `supabase db lint --local --schema public --fail-on error`.
+- For security/RLS changes, add focused SQL smoke checks after
+  `verify:supabase:local`. Use `supabase db shell --local` or connect to
+  `postgresql://postgres:postgres@127.0.0.1:54322/postgres`. Keep smoke SQL
+  deterministic and do not require remote secrets.
+- Viewer stress replay is Tier 2 and manual-only. It requires Playwright
+  installed manually, a running web app, Supabase service-role auth env, and
+  explicit large fixture walkthrough ids. Use
+  `docs/audits/viewer-performance-stress-harness.md` as the source of truth and
+  keep it out of no-secret CI until fixture/dependency ownership is settled.
+- Vercel CLI minimum for current deployment/debug notes: `54.6.1`. Do not run
+  a global upgrade from an agent session. Recommend one of these to the repo
+  owner when needed:
+  - `npm i -g vercel@latest`
+  - `pnpm add -g vercel@latest`
+
+## Next Guardrail Candidates
+
+- Migrate existing Stripe, AI, email, and Supabase admin implementation modules
+  to the server-only env helper without changing their user-facing behavior.
+- Add one route-level or viewer-level error boundary once ownership is clear.
+- Normalize server-action operational errors so database/provider details are
+  logged server-side and mapped to safe user reasons.
+- Capture production build warnings in this doc after the next clean
+  `npm run build -w @walkthrough/web`.

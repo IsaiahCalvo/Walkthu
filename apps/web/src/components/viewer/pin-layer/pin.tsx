@@ -16,7 +16,7 @@ import {
 // for visibly less blur.
 import { pinScreenStyle } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
-import { updateNodeAction } from "@/app/actions";
+import { updateNodeAction } from "@/app/actions/node-actions";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 
 // YIQ luminance → black or white. Mirrors the helper in templates-panel
@@ -204,9 +204,7 @@ export function Pin({
     }
   }
 
-  function onClick(e: React.MouseEvent) {
-    e.stopPropagation();
-
+  function activatePin() {
     // D-13: eraser tool — route to smart-delete handler; parent decides silent vs confirm.
     if (activeTool === "eraser") {
       onEraserClick?.(pinId);
@@ -226,6 +224,11 @@ export function Pin({
       return;
     }
     dispatch({ type: "PIN_SELECTED", pinId });
+  }
+
+  function onClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    activatePin();
   }
 
   function onDoubleClick(e: React.MouseEvent) {
@@ -317,9 +320,15 @@ export function Pin({
       data-no-pan
       role="button"
       aria-label={`Pin ${title}`}
-      tabIndex={-1}
+      tabIndex={0}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        activatePin();
+      }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`${PIN_CIRCLE_CLASS} ${dragClass}`.trim()}
@@ -340,8 +349,8 @@ export function Pin({
         />
       ) : null}
       {nodeType?.iconSignedUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data.
         isFullbleed ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data.
           <img
             src={nodeType.iconSignedUrl}
             alt=""
@@ -351,6 +360,7 @@ export function Pin({
           />
         ) : (
           <span className="absolute inset-0 overflow-hidden rounded-full">
+            {/* eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data. */}
             <img
               src={nodeType.iconSignedUrl}
               alt=""

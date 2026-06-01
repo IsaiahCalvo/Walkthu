@@ -22,6 +22,7 @@
 
 import type { Editor } from "@tiptap/react";
 import { uploadPinMediaForEditor } from "@/lib/pin-media";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 /**
  * Editor-bound image-upload handler. The TipTapEditor component invokes this
@@ -65,11 +66,12 @@ export function createImageUploadHandler(
       const blobUrl = URL.createObjectURL(file);
       const localId = `editor-${nodeId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       if (walkthroughId) {
-        window.dispatchEvent(
-          new CustomEvent("walkthrough.media.started", {
-            detail: { walkthroughId, nodeId, localId, kind: "photo" },
-          }),
-        );
+        dispatchWalkthroughEvent("walkthrough.media.started", {
+          walkthroughId,
+          nodeId,
+          localId,
+          kind: "photo",
+        });
       }
 
       // 1. Optimistic insert — blob: URL src gives the user instant feedback.
@@ -92,11 +94,13 @@ export function createImageUploadHandler(
         const result = await uploadPinMediaForEditor({ nodeId, file });
         if (!result.ok) {
           if (walkthroughId) {
-            window.dispatchEvent(
-              new CustomEvent("walkthrough.media.failed", {
-                detail: { walkthroughId, nodeId, localId, kind: "photo", counted: true },
-              }),
-            );
+            dispatchWalkthroughEvent("walkthrough.media.failed", {
+              walkthroughId,
+              nodeId,
+              localId,
+              kind: "photo",
+              counted: true,
+            });
           }
           // Leave the blob: src in place — the user still sees the image.
           // A future edit/save cycle won't persist a working URL, but that's
@@ -106,11 +110,13 @@ export function createImageUploadHandler(
           continue;
         }
         if (walkthroughId) {
-          window.dispatchEvent(
-            new CustomEvent("walkthrough.media.confirmed", {
-              detail: { walkthroughId, nodeId, mediaId: result.mediaAssetId, kind: "photo", counted: true },
-            }),
-          );
+          dispatchWalkthroughEvent("walkthrough.media.confirmed", {
+            walkthroughId,
+            nodeId,
+            mediaId: result.mediaAssetId,
+            kind: "photo",
+            counted: true,
+          });
         }
 
         // 3. Walk the doc, find the image node with src === blobUrl, swap.
@@ -127,11 +133,13 @@ export function createImageUploadHandler(
         });
       } catch {
         if (walkthroughId) {
-          window.dispatchEvent(
-            new CustomEvent("walkthrough.media.failed", {
-              detail: { walkthroughId, nodeId, localId, kind: "photo", counted: true },
-            }),
-          );
+          dispatchWalkthroughEvent("walkthrough.media.failed", {
+            walkthroughId,
+            nodeId,
+            localId,
+            kind: "photo",
+            counted: true,
+          });
         }
         // Swallow upload errors — see swap-failed comment above.
       } finally {

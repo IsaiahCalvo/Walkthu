@@ -2,6 +2,16 @@
 import { useReducer, type Dispatch } from "react";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, MediaRecord } from "@/lib/walkthroughs";
+import {
+  appendPendingMediaUpload,
+  confirmPendingMediaUpload,
+  deleteConfirmedMedia,
+  dismissPendingMediaUpload,
+  failPendingMediaUpload,
+  pruneUploadedPendingUploads,
+  retryPendingMediaUpload,
+} from "./pin-state-media";
+import { confirmOptimisticNode, removeOptimisticNode } from "./pin-state-nodes";
 
 // 03.5-09c: per-pin in-flight upload entries surfaced as a status line in the
 // popup. Distinct from `confirmedMedia` (which carries already-uploaded
@@ -265,17 +275,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "POPUP_CLOSED": {
       const next = new Set(state.openPopupIds);
       next.delete(action.pinId);
-      const pendingNext = new Map(state.pendingMediaUploads);
-      const pending = pendingNext.get(action.pinId);
-      if (pending) {
-        const stillPending = pending.filter((u) => u.status !== "uploaded");
-        if (stillPending.length === 0) pendingNext.delete(action.pinId);
-        else pendingNext.set(action.pinId, stillPending);
-      }
       return {
         ...state,
         openPopupIds: next,
-        pendingMediaUploads: pendingNext,
+        pendingMediaUploads: pruneUploadedPendingUploads(
+          state.pendingMediaUploads,
+          action.pinId,
+        ),
         freshNodeId: state.freshNodeId === action.pinId ? null : state.freshNodeId,
       };
     }
@@ -305,16 +311,14 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, sidebarPinId: action.pinId, drawerOpen: false };
     case "SIDEBAR_CLOSED":
       if (!state.sidebarPinId) return { ...state, sidebarPinId: null };
-      {
-        const pendingNext = new Map(state.pendingMediaUploads);
-        const pending = pendingNext.get(state.sidebarPinId);
-        if (pending) {
-          const stillPending = pending.filter((u) => u.status !== "uploaded");
-          if (stillPending.length === 0) pendingNext.delete(state.sidebarPinId);
-          else pendingNext.set(state.sidebarPinId, stillPending);
-        }
-        return { ...state, sidebarPinId: null, pendingMediaUploads: pendingNext };
-      }
+      return {
+        ...state,
+        sidebarPinId: null,
+        pendingMediaUploads: pruneUploadedPendingUploads(
+          state.pendingMediaUploads,
+          state.sidebarPinId,
+        ),
+      };
     case "DELETE_DIALOG_OPENED":
       return { ...state, deleteDialogPinId: action.pinId };
     case "DELETE_DIALOG_CLOSED":
@@ -341,48 +345,17 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, optimisticNodes: next };
     }
     case "OPTIMISTIC_NODE_CONFIRMED": {
-      const pendingTitle = state.optimisticTitles.get(action.tempId);
-      const popupWasTemp = state.openPopupIds.has(action.tempId);
-      const selectedWasTemp = state.selectedPinId === action.tempId;
-      const confirmedNode =
-        pendingTitle !== undefined
-          ? { ...action.node, title: pendingTitle }
-          : action.node;
-      const next = new Map(state.optimisticNodes);
-      next.delete(action.tempId);
-      next.set(action.node.id, confirmedNode);
-      const nextTitles = new Map(state.optimisticTitles);
-      nextTitles.delete(action.tempId);
-      if (pendingTitle !== undefined) nextTitles.set(action.node.id, pendingTitle);
-      const selectedNext = new Set(state.selectedPinIds);
-      selectedNext.delete(action.tempId);
-      selectedNext.add(action.node.id);
+      const next = confirmOptimisticNode(state, action.tempId, action.node);
       return {
         ...state,
-        optimisticNodes: next,
-        optimisticTitles: nextTitles,
-        openPopupIds: popupWasTemp
-          ? new Set<string>([action.node.id])
-          : state.openPopupIds,
-        selectedPinId: selectedWasTemp ? action.node.id : state.selectedPinId,
-        selectedPinIds: selectedWasTemp ? selectedNext : state.selectedPinIds,
-        freshNodeId: state.freshNodeId === action.tempId ? action.node.id : state.freshNodeId,
+        ...next,
       };
     }
     case "OPTIMISTIC_NODE_REMOVED": {
-      const next = new Map(state.optimisticNodes);
-      next.delete(action.nodeId);
-      const openNext = new Set(state.openPopupIds);
-      openNext.delete(action.nodeId);
-      const selectedNext = new Set(state.selectedPinIds);
-      selectedNext.delete(action.nodeId);
+      const next = removeOptimisticNode(state, action.nodeId);
       return {
         ...state,
-        optimisticNodes: next,
-        openPopupIds: openNext,
-        selectedPinId: state.selectedPinId === action.nodeId ? null : state.selectedPinId,
-        selectedPinIds: selectedNext,
-        freshNodeId: state.freshNodeId === action.nodeId ? null : state.freshNodeId,
+        ...next,
       };
     }
     case "NODE_TITLE_OPTIMISTIC": {
@@ -410,48 +383,54 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "TOOLBAR_LOADOUT_DONE":
       return { ...state, toolbarLoadout: "default", toolbarLoadoutLockedByUser: false };
     case "MEDIA_UPLOAD_STARTED": {
-      const next = new Map(state.pendingMediaUploads);
-      const existing = next.get(action.pinId) ?? [];
-      next.set(action.pinId, [...existing, action.upload]);
-      return { ...state, pendingMediaUploads: next };
+      return {
+        ...state,
+        pendingMediaUploads: appendPendingMediaUpload(
+          state.pendingMediaUploads,
+          action.pinId,
+          action.upload,
+        ),
+      };
     }
     case "MEDIA_UPLOAD_FAILED": {
-      const next = new Map(state.pendingMediaUploads);
-      const existing = next.get(action.pinId) ?? [];
-      const updated = existing.map((u) =>
-        u.localId === action.localId
-          ? { ...u, status: "error" as const, error: action.error }
-          : u,
-      );
-      next.set(action.pinId, updated);
-      return { ...state, pendingMediaUploads: next };
+      return {
+        ...state,
+        pendingMediaUploads: failPendingMediaUpload(
+          state.pendingMediaUploads,
+          action.pinId,
+          action.localId,
+          action.error,
+        ),
+      };
     }
     case "MEDIA_UPLOAD_DISMISSED": {
-      const next = new Map(state.pendingMediaUploads);
-      const existing = next.get(action.pinId) ?? [];
-      const updated = existing.filter((u) => u.localId !== action.localId);
-      if (updated.length === 0) next.delete(action.pinId);
-      else next.set(action.pinId, updated);
-      return { ...state, pendingMediaUploads: next };
+      return {
+        ...state,
+        pendingMediaUploads: dismissPendingMediaUpload(
+          state.pendingMediaUploads,
+          action.pinId,
+          action.localId,
+        ),
+      };
     }
     case "MEDIA_UPLOADED_PENDING_CLEARED": {
-      const next = new Map(state.pendingMediaUploads);
-      const existing = next.get(action.pinId) ?? [];
-      const updated = existing.filter((u) => u.status !== "uploaded");
-      if (updated.length === 0) next.delete(action.pinId);
-      else next.set(action.pinId, updated);
-      return { ...state, pendingMediaUploads: next };
+      return {
+        ...state,
+        pendingMediaUploads: pruneUploadedPendingUploads(
+          state.pendingMediaUploads,
+          action.pinId,
+        ),
+      };
     }
     case "MEDIA_UPLOAD_RETRY": {
-      const next = new Map(state.pendingMediaUploads);
-      const existing = next.get(action.pinId) ?? [];
-      const updated = existing.map((u) =>
-        u.localId === action.localId
-          ? { ...u, status: "uploading" as const, error: undefined }
-          : u,
-      );
-      next.set(action.pinId, updated);
-      return { ...state, pendingMediaUploads: next };
+      return {
+        ...state,
+        pendingMediaUploads: retryPendingMediaUpload(
+          state.pendingMediaUploads,
+          action.pinId,
+          action.localId,
+        ),
+      };
     }
     case "NODE_DELETED": {
       const next = new Set(state.deletedNodeIds);
@@ -477,19 +456,16 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "MEDIA_DELETED": {
       const next = new Set(state.deletedMediaIds);
       next.add(action.mediaId);
-      // Also drop the row from confirmedMedia so we don't reintroduce a
-      // just-deleted optimistic entry on the next render.
-      const confirmedNext = new Map(state.confirmedMedia);
-      const arr = confirmedNext.get(action.pinId);
-      if (arr) {
-        const filtered = arr.filter((m) => m.id !== action.mediaId);
-        if (filtered.length === 0) confirmedNext.delete(action.pinId);
-        else confirmedNext.set(action.pinId, filtered);
-      }
       return {
         ...state,
         deletedMediaIds: next,
-        confirmedMedia: confirmedNext,
+        // Also drop the row from confirmedMedia so we don't reintroduce a
+        // just-deleted optimistic entry on the next render.
+        confirmedMedia: deleteConfirmedMedia(
+          state.confirmedMedia,
+          action.pinId,
+          action.mediaId,
+        ),
       };
     }
     case "PLAYBACK_HIGHLIGHTING_NODE":
@@ -501,30 +477,16 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       if (state.playbackHighlightedNodeId === null) return state;
       return { ...state, playbackHighlightedNodeId: null };
     case "MEDIA_UPLOAD_CONFIRMED": {
-      const pendingNext = new Map(state.pendingMediaUploads);
-      const pending = pendingNext.get(action.pinId) ?? [];
-      const remaining = pending
-        .map((u) =>
-          u.localId === action.localId && u.file
-            ? { ...u, status: "uploaded" as const, mediaId: action.record.id }
-            : u,
-        )
-        .filter((u) => u.localId !== action.localId || u.file);
-      if (remaining.length === 0) pendingNext.delete(action.pinId);
-      else pendingNext.set(action.pinId, remaining);
-
-      const confirmedNext = new Map(state.confirmedMedia);
-      const confirmed = confirmedNext.get(action.pinId) ?? [];
-      // Dedupe in case the same MediaRecord arrives twice (server replay etc.).
-      const alreadyPresent = confirmed.some((m) => m.id === action.record.id);
-      confirmedNext.set(
-        action.pinId,
-        alreadyPresent ? confirmed : [...confirmed, action.record],
-      );
+      const next = confirmPendingMediaUpload({
+        pendingMediaUploads: state.pendingMediaUploads,
+        confirmedMedia: state.confirmedMedia,
+        pinId: action.pinId,
+        localId: action.localId,
+        record: action.record,
+      });
       return {
         ...state,
-        pendingMediaUploads: pendingNext,
-        confirmedMedia: confirmedNext,
+        ...next,
       };
     }
     default:

@@ -28,7 +28,10 @@ export function usePinDrag(
   // at (0,0) with stale inline styles. With a ref, the closures inside the
   // effect always read the latest callbacks without re-attaching listeners.
   const handlersRef = useRef(handlers);
-  handlersRef.current = handlers;
+
+  useEffect(() => {
+    handlersRef.current = handlers;
+  }, [handlers]);
 
   useEffect(() => {
     if (!enabled) {

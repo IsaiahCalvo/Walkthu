@@ -2,10 +2,15 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PinOverlay } from "./pin-overlay";
-import { INITIAL_PIN_STATE } from "./pin-state";
+import {
+  arePinOverlayPropsEqual,
+  PinOverlay,
+  type PinOverlayInteractionState,
+  type PinOverlayProps,
+} from "./pin-overlay";
+import type { NodeRecord } from "@/lib/walkthroughs";
 
-vi.mock("@/app/actions", () => ({
+vi.mock("@/app/actions/node-actions", () => ({
   createNodeAction: vi.fn(async () => ({ ok: false })),
   updateNodeAction: vi.fn(async () => ({ ok: true })),
 }));
@@ -13,6 +18,28 @@ vi.mock("@/app/actions", () => ({
 afterEach(() => {
   cleanup();
 });
+
+const node = (overrides: Partial<NodeRecord> = {}): NodeRecord => ({
+  id: "node-1",
+  floor_id: "floor-1",
+  title: "Node 1",
+  pageIndex: 0,
+  xPct: 0.25,
+  yPct: 0.5,
+  updated_at: "2026-01-01",
+  nodeTypeId: null,
+  created_during_recording_id: null,
+  ...overrides,
+});
+
+const baseOverlayState: PinOverlayInteractionState = {
+  activeTool: "select",
+  dragPinId: null,
+  openPopupIds: new Set(),
+  optimisticPositions: new Map(),
+  playbackHighlightedNodeId: null,
+  selectedPinIds: new Set(),
+};
 
 function sizeOverlay(overlay: HTMLElement) {
   Object.defineProperty(overlay, "offsetWidth", {
@@ -36,6 +63,28 @@ function sizeOverlay(overlay: HTMLElement) {
   } as DOMRect);
 }
 
+const stableDispatch = vi.fn();
+const stableOnPinMount = vi.fn();
+const stableOnEraserClick = vi.fn();
+const stableOnPlaybackSeek = vi.fn();
+
+function makeProps(overrides: Partial<PinOverlayProps> = {}): PinOverlayProps {
+  const nodes = overrides.nodes ?? [node()];
+  return {
+    walkthroughId: "walkthrough-1",
+    floorId: "floor-1",
+    pageIndex: 0,
+    nodes,
+    allNodeCount: nodes.length,
+    overlayState: baseOverlayState,
+    dispatch: stableDispatch,
+    onPinMount: stableOnPinMount,
+    onEraserClick: stableOnEraserClick,
+    onPlaybackSeek: stableOnPlaybackSeek,
+    ...overrides,
+  };
+}
+
 describe("PinOverlay cursor", () => {
   it("uses crosshair only while a select-mode marquee drag is active", () => {
     render(
@@ -44,7 +93,7 @@ describe("PinOverlay cursor", () => {
         floorId="floor-1"
         pageIndex={0}
         nodes={[]}
-        state={{ ...INITIAL_PIN_STATE, activeTool: "select" }}
+        overlayState={{ ...baseOverlayState, activeTool: "select" }}
         dispatch={vi.fn()}
         onPinMount={vi.fn()}
       />,
@@ -77,5 +126,41 @@ describe("PinOverlay cursor", () => {
       clientY: 30,
     });
     expect(overlay.getAttribute("style")).toContain("cursor: default");
+  });
+});
+
+describe("PinOverlay memo comparison", () => {
+  it("skips rerender when selection changes only for pins on another page", () => {
+    const pageNode = node({ id: "page-node" });
+    const previous = makeProps({
+      nodes: [pageNode],
+      overlayState: baseOverlayState,
+    });
+    const next = makeProps({
+      nodes: [pageNode],
+      overlayState: {
+        ...baseOverlayState,
+        selectedPinIds: new Set(["other-page-node"]),
+      },
+    });
+
+    expect(arePinOverlayPropsEqual(previous, next)).toBe(true);
+  });
+
+  it("rerenders when optimistic position changes for a pin on this page", () => {
+    const pageNode = node({ id: "page-node" });
+    const previous = makeProps({
+      nodes: [pageNode],
+      overlayState: baseOverlayState,
+    });
+    const next = makeProps({
+      nodes: [pageNode],
+      overlayState: {
+        ...baseOverlayState,
+        optimisticPositions: new Map([["page-node", { xPct: 0.5, yPct: 0.75 }]]),
+      },
+    });
+
+    expect(arePinOverlayPropsEqual(previous, next)).toBe(false);
   });
 });

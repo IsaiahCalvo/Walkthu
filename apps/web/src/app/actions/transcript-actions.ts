@@ -1,0 +1,401 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import {
+  normalizeTranscriptCues,
+  textFromTranscriptCues,
+  type MeetingDocumentJson,
+  type MeetingIntelligence,
+  type TranscriptCue,
+} from "@walkthrough/shared";
+import { requireUser } from "@/lib/auth";
+import {
+  canUseCloudTranscription,
+  cloudTranscriptionLimitSecondsForBillingPlan,
+  includedCloudTranscriptionCountForBillingPlan,
+  maxCloudTranscriptionSecondsForBillingPlan,
+  type BillingPlanId,
+} from "@/lib/account-plan";
+import { createClient } from "@/utils/supabase/server";
+import {
+  claimAiJob,
+  enqueueAiJob,
+} from "@/lib/ai-job-repository";
+import {
+  executeTranscriptionJob,
+  type TranscriptionJobSupabase,
+} from "@/lib/transcription-job-worker";
+
+export type TranscribeWalkthroughAudioInput = {
+  walkthroughId: string;
+  recordingId: string;
+  mode?: "auto" | "offline" | "cloud";
+};
+export type TranscribeWalkthroughAudioResult =
+  | {
+      ok: true;
+      rawTranscriptId: string;
+      cleanedTranscriptId: string;
+      rawText: string;
+      cleanedText: string;
+	      actionItems: Array<{ id: string; title: string; status: "open"; createdAt: string }>;
+	      actionItemCount: number;
+	      insight?: MeetingIntelligence;
+	      insightProvider?: "offline" | "cloud" | "fallback";
+	      insightModel?: string | null;
+	      transcriptionProvider: "offline" | "cloud";
+	      transcriptionModel: string;
+	      aiJobId: string;
+	      aiJobStatus: "succeeded";
+	      meetingNotesJobId: string | null;
+	      meetingNotesStatus:
+	        | "queued"
+	        | "running"
+	        | "retrying"
+	        | "succeeded"
+	        | "failed"
+	        | "canceled"
+	        | "superseded"
+	        | null;
+	      meetingNotesError?: string;
+	    }
+	  | { ok: false; reason: string };
+
+export async function transcribeWalkthroughAudioAction(
+  input: TranscribeWalkthroughAudioInput,
+): Promise<TranscribeWalkthroughAudioResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId || !input.recordingId) {
+    return { ok: false, reason: "Missing walkthrough or recording reference." };
+  }
+
+  const { data: recording, error: recordingErr } = await supabase
+    .from("audio_recordings")
+    .select("id, walkthrough_id, storage_path, ended_at, duration_ms, updated_at")
+    .eq("id", input.recordingId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (recordingErr || !recording) {
+    return { ok: false, reason: recordingErr?.message ?? "Recording not found." };
+  }
+  if (!recording.ended_at) {
+    return { ok: false, reason: "Stop recording before transcribing." };
+  }
+
+  const requestedMode = input.mode ?? "auto";
+  if (requestedMode === "cloud" && !canUseCloudTranscription(user.accountPlan)) {
+    return {
+      ok: false,
+      reason: "Cloud transcription is not available on this account.",
+    };
+  }
+  const estimatedSeconds = Math.max(
+    1,
+    Math.ceil(Number(recording.duration_ms ?? 0) / 1000),
+  );
+  let effectiveMode = requestedMode;
+  let autoCloudUnavailable: { ok: false; reason: string } | null = null;
+  if (requestedMode === "cloud") {
+    const usage = await assertCloudTranscriptionUsageAvailable({
+      userId: user.id,
+      billingPlanId: user.billingPlanId,
+      requestedSeconds: estimatedSeconds,
+    });
+    if (!usage.ok) return usage;
+  } else if (requestedMode === "auto") {
+    const usage = await assertCloudTranscriptionUsageAvailable({
+      userId: user.id,
+      billingPlanId: user.billingPlanId,
+      requestedSeconds: estimatedSeconds,
+    });
+    if (!usage.ok) {
+      effectiveMode = "offline";
+      autoCloudUnavailable = usage;
+    }
+  }
+
+  const enqueue = await enqueueAiJob({
+    supabase,
+    ownerId: user.id,
+    walkthroughId: input.walkthroughId,
+    surface: "transcription",
+    source: {
+      table: "audio_recordings",
+      id: recording.id,
+      hash: [
+        recording.storage_path ?? "missing-storage",
+        recording.duration_ms ?? "unknown-duration",
+        recording.ended_at ?? "open-recording",
+        recording.updated_at ?? "unknown-updated-at",
+      ].join(":"),
+      updatedAt: recording.updated_at,
+    },
+    provider: {
+      profile: effectiveMode,
+    },
+    target: {
+      table: "transcripts",
+      kind: "raw_and_cleaned",
+    },
+    maxAttempts: effectiveMode === "offline" ? 2 : 3,
+    metadata: {
+      requestedMode,
+      effectiveMode,
+      estimatedSeconds,
+    },
+  });
+  if (!enqueue.ok) return enqueue;
+
+  if (enqueue.reused) {
+    return {
+      ok: false,
+      reason:
+        enqueue.job.status === "succeeded"
+          ? "Transcription is already complete."
+          : "Transcription is already in progress.",
+    };
+  }
+
+  const claimed = await claimAiJob({
+    supabase,
+    workerId: `transcription-action:${user.id}`,
+    jobId: enqueue.job.id,
+  });
+  if (!claimed.ok) return claimed;
+
+  const result = await executeTranscriptionJob({
+    supabase: supabase as unknown as TranscriptionJobSupabase,
+    job: claimed.job,
+    attemptId: claimed.attempt.id,
+    ownerId: user.id,
+    walkthroughId: input.walkthroughId,
+    recording,
+    effectiveMode,
+    estimatedSeconds,
+    autoCloudUnavailableReason: autoCloudUnavailable?.reason ?? null,
+  });
+  if (!result.ok) return result;
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return result;
+}
+
+export type UpdateTranscriptCuesInput = {
+  walkthroughId: string;
+  transcriptId: string;
+  cues: TranscriptCue[];
+};
+export type UpdateTranscriptCuesResult =
+  | { ok: true; text: string; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function updateTranscriptCuesAction(
+  input: UpdateTranscriptCuesInput,
+): Promise<UpdateTranscriptCuesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  if (!input.walkthroughId || !input.transcriptId) {
+    return { ok: false, reason: "Missing transcript reference." };
+  }
+
+  const cues = normalizeTranscriptCues(input.cues);
+  if (cues.length === 0) return { ok: false, reason: "Transcript cannot be blank." };
+  const text = textFromTranscriptCues(cues);
+  if (text.length > 200_000) return { ok: false, reason: "Transcript is too long." };
+
+	  const { data: transcript, error: transcriptErr } = await supabase
+	    .from("transcripts")
+	    .select("id,walkthrough_id,recording_id,storage_path,revision")
+	    .eq("id", input.transcriptId)
+	    .eq("walkthrough_id", input.walkthroughId)
+	    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (transcriptErr || !transcript) {
+    return { ok: false, reason: transcriptErr?.message ?? "Transcript not found." };
+  }
+
+  const now = new Date().toISOString();
+  const upload = await supabase.storage
+    .from("walkthrough-assets")
+    .upload(transcript.storage_path, new Blob([text], { type: "text/plain;charset=utf-8" }), {
+      contentType: "text/plain;charset=utf-8",
+      upsert: true,
+    });
+  if (upload.error) return { ok: false, reason: upload.error.message };
+
+  await supabase
+    .from("transcript_cues")
+    .update({ deleted_at: now })
+    .eq("transcript_id", input.transcriptId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+
+  const { error: cueErr } = await supabase.from("transcript_cues").insert(
+    cues.map((cue, index) => ({
+      owner_id: user.id,
+      walkthrough_id: input.walkthroughId,
+      recording_id: transcript.recording_id,
+      transcript_id: input.transcriptId,
+      cue_index: index,
+      start_ms: cue.startMs,
+      end_ms: cue.endMs,
+      text: cue.text,
+    })),
+  );
+  if (cueErr) return { ok: false, reason: cueErr.message };
+
+	  const { error: touchErr } = await supabase
+	    .from("transcripts")
+	    .update({
+	      updated_at: now,
+	      revision: Number(transcript.revision ?? 1) + 1,
+	      edited_at: now,
+	      edit_source: "user",
+	    })
+	    .eq("id", input.transcriptId)
+	    .eq("owner_id", user.id);
+	  if (touchErr) return { ok: false, reason: touchErr.message };
+
+	  const stalePatch = { is_current: false, stale_at: now };
+	  const { error: sourceStaleErr } = await supabase
+	    .from("transcript_insights")
+	    .update(stalePatch)
+	    .eq("source_transcript_id", input.transcriptId)
+	    .eq("owner_id", user.id)
+	    .is("deleted_at", null)
+	    .is("stale_at", null);
+	  if (sourceStaleErr) return { ok: false, reason: sourceStaleErr.message };
+
+	  const { error: legacyStaleErr } = await supabase
+	    .from("transcript_insights")
+	    .update(stalePatch)
+	    .eq("transcript_id", input.transcriptId)
+	    .eq("owner_id", user.id)
+	    .is("deleted_at", null)
+	    .is("stale_at", null);
+	  if (legacyStaleErr) return { ok: false, reason: legacyStaleErr.message };
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return { ok: true, text, updatedAt: now };
+}
+
+export type UpdateMeetingNotesDocumentInput = {
+  walkthroughId: string;
+  insightId: string;
+  documentJson: MeetingDocumentJson;
+};
+export type UpdateMeetingNotesDocumentResult =
+  | { ok: true; documentJson: MeetingDocumentJson; updatedAt: string }
+  | { ok: false; reason: string };
+
+export async function updateMeetingNotesDocumentAction(
+  input: UpdateMeetingNotesDocumentInput,
+): Promise<UpdateMeetingNotesDocumentResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  if (!input.walkthroughId || !input.insightId) {
+    return { ok: false, reason: "Missing meeting notes reference." };
+  }
+  if (!isMeetingDocumentJson(input.documentJson)) {
+    return { ok: false, reason: "Meeting notes document is invalid." };
+  }
+  const serialized = JSON.stringify(input.documentJson);
+  if (serialized.length > 1_000_000) {
+    return { ok: false, reason: "Meeting notes document is too large." };
+  }
+
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("transcript_insights")
+    .update({ document_json: input.documentJson, updated_at: now })
+    .eq("id", input.insightId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .select("document_json,updated_at")
+    .maybeSingle();
+  if (error || !data) {
+    return { ok: false, reason: error?.message ?? "Meeting notes not found." };
+  }
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return {
+    ok: true,
+    documentJson: isMeetingDocumentJson(data.document_json)
+      ? data.document_json
+      : input.documentJson,
+    updatedAt: data.updated_at ?? now,
+  };
+}
+
+function isMeetingDocumentJson(raw: unknown): raw is MeetingDocumentJson {
+  if (!raw || typeof raw !== "object") return false;
+  const record = raw as Record<string, unknown>;
+  return record.type === "doc" && Array.isArray(record.content);
+}
+
+async function assertCloudTranscriptionUsageAvailable(input: {
+  userId: string;
+  billingPlanId: BillingPlanId;
+  requestedSeconds: number;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const maxPerTranscription = maxCloudTranscriptionSecondsForBillingPlan(
+    input.billingPlanId,
+  );
+  if (
+    maxPerTranscription !== null &&
+    input.requestedSeconds > maxPerTranscription
+  ) {
+    return {
+      ok: false,
+      reason: "This recording is longer than the cloud transcription limit for this plan.",
+    };
+  }
+
+  const monthlyLimit = cloudTranscriptionLimitSecondsForBillingPlan(
+    input.billingPlanId,
+  );
+  if (monthlyLimit === null) return { ok: true };
+  if (monthlyLimit <= 0) {
+    return { ok: false, reason: "Cloud transcription is not included on this plan." };
+  }
+
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("billing_usage_events")
+    .select("quantity")
+    .eq("owner_id", input.userId)
+    .eq("feature", "cloud_transcription")
+    .gte("created_at", monthStart.toISOString());
+  if (error) {
+    return { ok: false, reason: error.message };
+  }
+  const countLimit = includedCloudTranscriptionCountForBillingPlan(
+    input.billingPlanId,
+  );
+  if (countLimit !== null && (data ?? []).length >= countLimit) {
+    return {
+      ok: false,
+      reason: `Free accounts include ${countLimit} cloud transcriptions total.`,
+    };
+  }
+  const usedSeconds = (data ?? []).reduce(
+    (sum: number, row: { quantity: number | null }) => sum + Number(row.quantity ?? 0),
+    0,
+  );
+  if (usedSeconds + input.requestedSeconds > monthlyLimit) {
+    return {
+      ok: false,
+      reason: "Monthly cloud transcription limit reached for this plan.",
+    };
+  }
+  return { ok: true };
+}

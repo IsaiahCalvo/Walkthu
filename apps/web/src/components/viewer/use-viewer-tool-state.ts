@@ -1,0 +1,104 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ToolId } from "./viewer-toolbar";
+import {
+  getViewerToolHotkey,
+  isSpacePanHotkey,
+  shouldIgnoreViewerHotkeyTarget,
+} from "./viewer-hotkeys";
+
+const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
+
+function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
+  return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
+}
+
+export function useViewerToolState({
+  initialTool,
+  readonly,
+}: {
+  initialTool: ToolId;
+  readonly: boolean;
+}) {
+  const [activeTool, setActiveToolState] = useState<ToolId>(() =>
+    normalizeToolForMode(initialTool, readonly),
+  );
+  const activeToolRef = useRef<ToolId>(activeTool);
+  const spacePanRestoreToolRef = useRef<ToolId | null>(null);
+
+  const setActiveTool = useCallback(
+    (tool: ToolId) => {
+      const nextTool = normalizeToolForMode(tool, readonly);
+      if (readonly && nextTool !== tool) return;
+      spacePanRestoreToolRef.current = null;
+      activeToolRef.current = nextTool;
+      setActiveToolState(nextTool);
+    },
+    [readonly],
+  );
+
+  useEffect(() => {
+    activeToolRef.current = activeTool;
+  }, [activeTool]);
+
+  useEffect(() => {
+    if (!readonly || READONLY_TOOL_IDS.has(activeToolRef.current)) return;
+    spacePanRestoreToolRef.current = null;
+    activeToolRef.current = "select";
+    setActiveToolState("select");
+  }, [readonly]);
+
+  useEffect(() => {
+    const restoreSpacePanTool = () => {
+      const restoreTool = spacePanRestoreToolRef.current;
+      if (!restoreTool) return;
+      spacePanRestoreToolRef.current = null;
+      activeToolRef.current = restoreTool;
+      setActiveToolState(restoreTool);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+
+      if (isSpacePanHotkey(event.key, event.code)) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (spacePanRestoreToolRef.current || activeToolRef.current === "pan") {
+          return;
+        }
+        spacePanRestoreToolRef.current = activeToolRef.current;
+        activeToolRef.current = "pan";
+        setActiveToolState("pan");
+        return;
+      }
+
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      const nextTool = getViewerToolHotkey(event.key);
+      if (!nextTool) return;
+      if (readonly && !READONLY_TOOL_IDS.has(nextTool)) return;
+      event.preventDefault();
+      spacePanRestoreToolRef.current = null;
+      activeToolRef.current = nextTool;
+      setActiveToolState(nextTool);
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!isSpacePanHotkey(event.key, event.code)) return;
+      event.preventDefault();
+      restoreSpacePanTool();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", restoreSpacePanTool);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", restoreSpacePanTool);
+    };
+  }, [readonly]);
+
+  return { activeTool, setActiveTool };
+}

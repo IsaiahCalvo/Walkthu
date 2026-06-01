@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
-import { upsertWalkthroughNotesAction } from "@/app/actions";
+import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NoteRecord } from "@/lib/walkthroughs";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
@@ -22,6 +23,21 @@ const NOTES_DEBOUNCE_MS = 750;
 const NOTES_RAIL_ROOT_ID = "viewer-notes-rail-root";
 const NOTES_RAIL_OPEN_WIDTH = "300px";
 const NOTES_RAIL_CLOSED_WIDTH = "82px";
+
+function subscribeToNotesRailRoot(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const frame = window.requestAnimationFrame(onStoreChange);
+  return () => window.cancelAnimationFrame(frame);
+}
+
+function getNotesRailRootSnapshot() {
+  if (typeof document === "undefined") return null;
+  return document.getElementById(NOTES_RAIL_ROOT_ID);
+}
+
+function getServerNotesRailRootSnapshot() {
+  return null;
+}
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -78,7 +94,11 @@ export function NotesDrawer({
   const noteCountedRef = useRef(
     !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
   );
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const portalTarget = useSyncExternalStore(
+    subscribeToNotesRailRoot,
+    getNotesRailRootSnapshot,
+    getServerNotesRailRootSnapshot,
+  );
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, startSave] = useTransition();
@@ -87,11 +107,12 @@ export function NotesDrawer({
     const hasNotesNow = !isNotesEmpty(json);
     if (hasNotesNow !== noteCountedRef.current) {
       noteCountedRef.current = hasNotesNow;
-      window.dispatchEvent(
-        new CustomEvent("walkthrough.notes.changed", {
-          detail: { walkthroughId, scope: "walkthrough", id: walkthroughId, delta: hasNotesNow ? 1 : -1 },
-        }),
-      );
+      dispatchWalkthroughEvent("walkthrough.notes.changed", {
+        walkthroughId,
+        scope: "walkthrough",
+        id: walkthroughId,
+        delta: hasNotesNow ? 1 : -1,
+      });
     }
     setContent(json);
     writeDraft(drawerKey, json);
@@ -105,11 +126,11 @@ export function NotesDrawer({
         const result = await upsertWalkthroughNotesAction({ walkthroughId, text: json });
         if (result.ok) {
           clearDraft(drawerKey);
-          window.dispatchEvent(
-            new CustomEvent("walkthrough.notes.saved", {
-              detail: { walkthroughId, scope: "walkthrough", id: walkthroughId },
-            })
-          );
+          dispatchWalkthroughEvent("walkthrough.notes.saved", {
+            walkthroughId,
+            scope: "walkthrough",
+            id: walkthroughId,
+          });
         }
       });
     }, NOTES_DEBOUNCE_MS);
@@ -117,10 +138,6 @@ export function NotesDrawer({
 
   useEffect(() => () => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
-  }, []);
-
-  useEffect(() => {
-    setPortalTarget(document.getElementById(NOTES_RAIL_ROOT_ID));
   }, []);
 
   useEffect(() => {

@@ -1,0 +1,247 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
+import { useTemplateEditorActions } from "./use-template-editor-actions";
+
+const mocks = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  createTemplateAction: vi.fn(),
+  createTemplateNodeTypeAction: vi.fn(),
+  updateTemplateAction: vi.fn(),
+  updateTemplateNodeTypeAction: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: mocks.refresh }),
+}));
+
+vi.mock("@/app/actions/template-actions", () => ({
+  createTemplateAction: mocks.createTemplateAction,
+  createTemplateNodeTypeAction: mocks.createTemplateNodeTypeAction,
+  updateTemplateAction: mocks.updateTemplateAction,
+  updateTemplateNodeTypeAction: mocks.updateTemplateNodeTypeAction,
+}));
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((innerResolve) => {
+    resolve = innerResolve;
+  });
+  return { promise, resolve };
+}
+
+function nodeType(
+  id: string,
+  overrides: Partial<NodeTypeRecord> = {},
+): NodeTypeRecord {
+  return {
+    id,
+    template_id: "template-1",
+    walkthrough_id: null,
+    name: "Door",
+    color: "#111111",
+    fill_color: "#ffffff",
+    text_color: null,
+    glyph: "D",
+    icon_storage_path: null,
+    icon_mode: "inset",
+    icon_offset_x: 0,
+    icon_offset_y: 0,
+    icon_scale: 1,
+    iconSignedUrl: null,
+    ...overrides,
+  };
+}
+
+function template(
+  id: string,
+  nodeTypes: NodeTypeRecord[] = [nodeType("type-1")],
+): TemplateRecord {
+  return {
+    id,
+    name: "Punch",
+    description: null,
+    nodeTypes,
+  };
+}
+
+function patches() {
+  return JSON.parse(screen.getByTestId("patches").textContent || "{}") as Record<
+    string,
+    Partial<NodeTypeRecord>
+  >;
+}
+
+function Harness({
+  templates = [template("template-1")],
+}: {
+  templates?: TemplateRecord[];
+}) {
+  const actions = useTemplateEditorActions({ templates });
+
+  return (
+    <div>
+      <div data-testid="selected-template">{actions.selectedTemplate?.id ?? ""}</div>
+      <div data-testid="selected-type">{actions.selectedType?.id ?? ""}</div>
+      <div data-testid="type-list">
+        {actions.selectedTemplate?.nodeTypes
+          .map((type) => `${type.id}:${type.name}`)
+          .join("|") ?? ""}
+      </div>
+      <div data-testid="patches">{JSON.stringify(actions.appearancePatches)}</div>
+      <div data-testid="error">{actions.error ?? ""}</div>
+      <input
+        aria-label="Category name"
+        value={actions.typeName}
+        onChange={(event) => actions.setTypeName(event.target.value)}
+      />
+      <button
+        type="button"
+        onClick={() => actions.commitTypeRename("type-1", " Renamed ")}
+      >
+        Queue rename
+      </button>
+      <button type="button" onClick={actions.createCategory}>
+        Create category
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          actions.saveAppearance({
+            state: {
+              ringColor: "#222222",
+              fillColor: "#eeeeee",
+              textColor: "#333333",
+              glyph: "R",
+              iconMode: "inset",
+              iconOffsetX: 0.1,
+              iconOffsetY: -0.2,
+              iconScale: 1.2,
+            },
+            iconOnlyMode: false,
+          })
+        }
+      >
+        Save appearance
+      </button>
+    </div>
+  );
+}
+
+describe("useTemplateEditorActions", () => {
+  beforeEach(() => {
+    mocks.refresh.mockClear();
+    mocks.createTemplateAction.mockReset();
+    mocks.createTemplateNodeTypeAction.mockReset();
+    mocks.updateTemplateAction.mockReset();
+    mocks.updateTemplateNodeTypeAction.mockReset();
+    mocks.createTemplateAction.mockResolvedValue({ ok: true, templateId: "template-new" });
+    mocks.createTemplateNodeTypeAction.mockResolvedValue({
+      ok: true,
+      nodeTypeId: "type-new",
+    });
+    mocks.updateTemplateAction.mockResolvedValue({ ok: true });
+    mocks.updateTemplateNodeTypeAction.mockResolvedValue({ ok: true });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("queues category renames as optimistic appearance patches", () => {
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
+
+    expect(patches()).toEqual({
+      "type-1": { name: "Renamed" },
+    });
+    expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
+  });
+
+  it("adds categories optimistically and swaps the temp id after create succeeds", async () => {
+    const createResult = deferred<{ ok: true; nodeTypeId: string }>();
+    mocks.createTemplateNodeTypeAction.mockReturnValueOnce(createResult.promise);
+    render(<Harness />);
+
+    fireEvent.change(screen.getByLabelText("Category name"), {
+      target: { value: "Window" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create category" }));
+
+    expect(screen.getByTestId("type-list").textContent).toContain("temp-");
+    expect(screen.getByTestId("type-list").textContent).toContain(":Window");
+    expect(screen.getByTestId("selected-type").textContent).toMatch(/^temp-/);
+    expect(mocks.createTemplateNodeTypeAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        templateId: "template-1",
+        name: "Window",
+        fillColor: "#ffffff",
+      }),
+    );
+
+    await act(async () => {
+      createResult.resolve({ ok: true, nodeTypeId: "type-new" });
+      await createResult.promise;
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("selected-type").textContent).toBe("type-new");
+    });
+    expect(screen.getByTestId("type-list").textContent).toContain("type-new:Window");
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("rolls back appearance fields after failed save but keeps queued rename", async () => {
+    const saveResult = deferred<{ ok: false; reason: string }>();
+    mocks.updateTemplateNodeTypeAction.mockReturnValueOnce(saveResult.promise);
+    const updates: unknown[] = [];
+    const onUpdate = (event: Event) => {
+      updates.push((event as CustomEvent).detail);
+    };
+    window.addEventListener("walkthrough.nodeType.updated", onUpdate);
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
+    await waitFor(() => {
+      expect(patches()["type-1"]?.name).toBe("Renamed");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save appearance" }));
+
+    await waitFor(() => {
+      expect(patches()["type-1"]?.color).toBe("#222222");
+    });
+    expect(updates).toEqual([
+      expect.objectContaining({
+        id: "type-1",
+        color: "#222222",
+        fill_color: "#eeeeee",
+      }),
+    ]);
+    expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nodeTypeId: "type-1",
+        name: "Renamed",
+        color: "#222222",
+      }),
+    );
+
+    await act(async () => {
+      saveResult.resolve({ ok: false, reason: "Save failed." });
+      await saveResult.promise;
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("error").textContent).toBe("Save failed.");
+    });
+    expect(patches()).toEqual({
+      "type-1": { name: "Renamed" },
+    });
+    expect(mocks.refresh).not.toHaveBeenCalled();
+    window.removeEventListener("walkthrough.nodeType.updated", onUpdate);
+  });
+});

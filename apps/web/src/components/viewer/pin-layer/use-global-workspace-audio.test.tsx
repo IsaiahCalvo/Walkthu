@@ -1,0 +1,258 @@
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+  ActionItemRecord,
+  AudioRecordingRecord,
+  TranscriptCueRecord,
+  TranscriptInsightRecord,
+  TranscriptRecord,
+} from "@/lib/walkthroughs";
+import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
+
+const getSignedReadUrlForRecordingAction = vi.hoisted(() => vi.fn());
+const deleteWalkthroughRecordingAction = vi.hoisted(() => vi.fn());
+const transcribeWalkthroughAudioAction = vi.hoisted(() => vi.fn());
+const updateTranscriptCuesAction = vi.hoisted(() => vi.fn());
+const refresh = vi.hoisted(() => vi.fn());
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh }),
+}));
+
+vi.mock("@/app/actions/audio-actions", () => ({
+  getSignedReadUrlForRecordingAction,
+  deleteWalkthroughRecordingAction,
+}));
+
+vi.mock("@/app/actions/transcript-actions", () => ({
+  transcribeWalkthroughAudioAction,
+  updateTranscriptCuesAction,
+}));
+
+const oldRecording = recording(
+  "recording-old",
+  "2026-05-29T12:00:00Z",
+  "2026-05-29T12:01:00Z",
+);
+const newRecording = recording(
+  "recording-new",
+  "2026-05-29T12:05:00Z",
+  "2026-05-29T12:06:00Z",
+);
+
+function recording(
+  id: string,
+  startedAt: string,
+  endedAt: string | null,
+): AudioRecordingRecord {
+  return {
+    id,
+    duration_ms: endedAt ? 60_000 : null,
+    storage_path: endedAt ? `${id}.webm` : null,
+    started_at: startedAt,
+    ended_at: endedAt,
+    paused_at: null,
+    paused_duration_ms: 0,
+  };
+}
+
+function transcript(
+  id: string,
+  text: string | null,
+  kind: TranscriptRecord["kind"] = "raw",
+): TranscriptRecord {
+  return {
+    id,
+    recording_id: newRecording.id,
+    kind,
+    storage_path: `${id}.txt`,
+    text,
+    created_at: "2026-05-29T12:07:00Z",
+  };
+}
+
+function Harness({
+  activeTab,
+  transcripts = [transcript("raw-1", "Saved transcript")],
+  transcriptCues = [],
+  transcriptInsights = [],
+  actionItems = [],
+}: {
+  activeTab: "audio" | "actions" | null;
+  transcripts?: TranscriptRecord[];
+  transcriptCues?: TranscriptCueRecord[];
+  transcriptInsights?: TranscriptInsightRecord[];
+  actionItems?: ActionItemRecord[];
+}) {
+  const workspace = useGlobalWorkspaceAudio({
+    activeTab,
+    walkthroughId: "walkthrough-1",
+    accountPlan: "pro",
+    transcriptionMode: "auto",
+    audioRecordings: [oldRecording, newRecording],
+    latestCompletedRecording: newRecording,
+    hasActiveRecording: false,
+    transcripts,
+    transcriptCues,
+    transcriptInsights,
+    actionItems,
+  });
+
+  return (
+    <>
+      <output data-testid="recording-id">{workspace.audioTab.recordingId ?? ""}</output>
+      <output data-testid="completed-count">{workspace.completedRecordings.length}</output>
+      <output data-testid="audio-url">{workspace.audioTab.audioUrl ?? ""}</output>
+      <output data-testid="copy-text">{workspace.audioTab.copyText}</output>
+      <output data-testid="transcript-text">{workspace.transcriptText ?? ""}</output>
+    </>
+  );
+}
+
+describe("useGlobalWorkspaceAudio", () => {
+  beforeEach(() => {
+    getSignedReadUrlForRecordingAction.mockResolvedValue({
+      ok: true,
+      signedReadUrl: "/signed-recording",
+    });
+    deleteWalkthroughRecordingAction.mockResolvedValue({ ok: true });
+    transcribeWalkthroughAudioAction.mockResolvedValue({ ok: false, reason: "disabled" });
+    updateTranscriptCuesAction.mockResolvedValue({ ok: true, text: "updated" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/ai-jobs")) {
+          return { ok: true, json: async () => ({ jobs: [] }) };
+        }
+        if (url.includes("/transcript-context")) {
+          return {
+            ok: true,
+            json: async () => ({
+              transcripts: [],
+              transcriptCues: [],
+              transcriptInsights: [],
+              actionItems: [],
+            }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({ transcriptId: "raw-1", text: "Loaded transcript" }),
+        };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("does no audio URL, AI job, or transcript text work while inactive", async () => {
+    render(<Harness activeTab={null} transcripts={[transcript("raw-1", null)]} />);
+
+    expect(screen.getByTestId("completed-count")).toHaveTextContent("0");
+    await waitFor(() => {
+      expect(getSignedReadUrlForRecordingAction).not.toHaveBeenCalled();
+      expect(globalThis.fetch).not.toHaveBeenCalled();
+    });
+  });
+
+  it("loads audio URL and status only for the active audio tab", async () => {
+    render(<Harness activeTab="audio" />);
+
+    expect(screen.getByTestId("recording-id")).toHaveTextContent(newRecording.id);
+    expect(screen.getByTestId("completed-count")).toHaveTextContent("2");
+
+    await waitFor(() => {
+      expect(getSignedReadUrlForRecordingAction).toHaveBeenCalledWith({
+        recordingId: newRecording.id,
+      });
+    });
+    await waitFor(() => {
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        expect.stringContaining("/ai-jobs?"),
+        expect.objectContaining({ cache: "no-store" }),
+      );
+    });
+    await waitFor(() => {
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        expect.stringContaining("/recordings/recording-new/transcript-context"),
+        expect.objectContaining({ cache: "no-store" }),
+      );
+    });
+  });
+
+  it("loads transcript text for the actions tab without signing audio URLs", async () => {
+    render(<Harness activeTab="actions" transcripts={[transcript("raw-1", null)]} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("transcript-text")).toHaveTextContent("Loaded transcript");
+    });
+    expect(getSignedReadUrlForRecordingAction).not.toHaveBeenCalled();
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/transcripts/raw-1/text"),
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+
+  it("loads selected recording transcript context for meeting notes", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/transcript-context")) {
+        return {
+          ok: true,
+          json: async () => ({
+            transcripts: [],
+            transcriptCues: [],
+            transcriptInsights: [
+              {
+                id: "insight-1",
+                recording_id: newRecording.id,
+                transcript_id: "raw-1",
+                provider: "cloud",
+                model: "nova",
+                summary: "API summary",
+                talking_points: [],
+                sections: [],
+                next_steps: [],
+                document_json: { type: "doc", content: [] },
+                created_at: "2026-05-29T12:08:00Z",
+              },
+            ],
+            actionItems: [
+              {
+                id: "action-1",
+                transcript_id: "raw-1",
+                title: "Call the owner",
+                status: "open",
+                created_at: "2026-05-29T12:09:00Z",
+              },
+            ],
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ transcriptId: "raw-1", text: "Loaded transcript" }),
+      } as Response;
+    });
+
+    render(<Harness activeTab="actions" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("copy-text")).toHaveTextContent("API summary");
+      expect(screen.getByTestId("copy-text")).toHaveTextContent("Call the owner");
+    });
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/recordings/recording-new/transcript-context"),
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+});

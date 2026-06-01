@@ -130,10 +130,9 @@ export function AudioAttachModal({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [micLevel, setMicLevel] = useState(0);
-  // Waveform buffer: a fresh Uint8Array reference per tick so the SVG
-  // memoization recomputes even though the underlying data slot is reused.
-  const waveBufferRef = useRef<Uint8Array<ArrayBuffer>>(new Uint8Array(new ArrayBuffer(512)));
-  const [waveTick, setWaveTick] = useState(0);
+  const [waveSamples, setWaveSamples] = useState<Uint8Array<ArrayBuffer>>(
+    () => new Uint8Array(new ArrayBuffer(512)),
+  );
   const [, startUpload] = useTransition();
 
   // showModal / close lifecycle — mirrors share-modal.tsx pattern.
@@ -157,17 +156,15 @@ export function AudioAttachModal({
   // meter is visual feedback at display refresh — the level + waveform are
   // sampled from a Web Audio AnalyserNode tap that the recorder owns.
   useEffect(() => {
-    if (!recording) {
-      setMicLevel(0);
-      return;
-    }
+    if (!recording) return;
     let raf = 0;
     const tick = () => {
       const r = recorderRef.current;
       if (r) {
         setMicLevel(r.getLevel());
-        r.readWaveform(waveBufferRef.current);
-        setWaveTick((t) => (t + 1) % 1_000_000);
+        const nextSamples = new Uint8Array(new ArrayBuffer(512));
+        r.readWaveform(nextSamples);
+        setWaveSamples(nextSamples);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -182,6 +179,8 @@ export function AudioAttachModal({
       recorderRef.current = await startAudioRecording();
       setRecording(true);
       setElapsedMs(0);
+      setMicLevel(0);
+      setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
     } catch (e: unknown) {
       const name = (e as Error)?.name ?? "";
       const msg =
@@ -197,6 +196,8 @@ export function AudioAttachModal({
     const { blob, mimeType, fileExtension } = await recorderRef.current.stop();
     recorderRef.current = null;
     setRecording(false);
+    setMicLevel(0);
+    setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
 
     startUpload(async () => {
       const ts = Date.now();
@@ -241,6 +242,8 @@ export function AudioAttachModal({
     if (recorderRef.current) recorderRef.current.cancel();
     recorderRef.current = null;
     setRecording(false);
+    setMicLevel(0);
+    setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
     setPermissionError(null);
     onClose();
   }
@@ -305,9 +308,9 @@ export function AudioAttachModal({
           )}
 
           {recording && (
-            <div className="flex items-center gap-3" data-wave-tick={waveTick}>
+            <div className="flex items-center gap-3">
               <span className={RECORDING_DOT_CLASS} aria-hidden />
-              <MicWaveform samples={waveBufferRef.current} levelHint={micLevel} />
+              <MicWaveform samples={waveSamples} levelHint={micLevel} />
               <span className={RECORDING_ELAPSED_CLASS}>
                 {formatDuration(elapsedMs)}
               </span>

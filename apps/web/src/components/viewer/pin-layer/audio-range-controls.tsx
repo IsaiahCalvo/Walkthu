@@ -28,7 +28,7 @@ import { useState, useTransition } from "react";
 import {
   attachNodeAudioRangeAction,
   deleteAudioRangeAction,
-} from "@/app/actions";
+} from "@/app/actions/audio-actions";
 import type {
   AudioRangeRecord,
   AudioRecordingRecord,

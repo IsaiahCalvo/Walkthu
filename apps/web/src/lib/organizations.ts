@@ -43,7 +43,10 @@ export type OrganizationWorkspace = OrganizationSummary & {
 };
 
 type SupabaseLike = {
-  from: (table: string) => any;
+  from: (table: string) => {
+    select?: (columns?: string) => unknown;
+    insert?: (values: unknown) => unknown;
+  };
 };
 
 export function organizationSlugFromName(name: string): string {

@@ -3,7 +3,7 @@
 import {
   createSignedUploadUrlForPinMediaAction,
   attachAudioAction,
-} from "@/app/actions";
+} from "@/app/actions/media-actions";
 import type { UploadProgress } from "./pin-media";
 
 // Re-export UploadProgress so callers only need to import from pin-audio.

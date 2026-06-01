@@ -1,17 +1,22 @@
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
 import { createClient } from "@supabase/supabase-js";
 import { createBrowserClient } from "@supabase/ssr";
 
+loadEnv(".env.local");
+loadEnv("apps/web/.env.local");
+
 const BASE_URL = process.env.STRESS_BASE_URL ?? "http://localhost:3000";
-const PRIMARY_ID =
-  process.env.STRESS_PRIMARY_WALKTHROUGH_ID ??
-  "72ffdb5f-cbfb-416a-840a-d79e5909fddc";
-const SECONDARY_ID =
-  process.env.STRESS_SECONDARY_WALKTHROUGH_ID ??
-  "91c5f26b-e2a2-4aae-9ba7-52313e8ae90f";
+const PRIMARY_ID = process.env.STRESS_PRIMARY_WALKTHROUGH_ID;
+const SECONDARY_ID = process.env.STRESS_SECONDARY_WALKTHROUGH_ID;
 const STORAGE_KEY = "walkthrough.openTabIds.v1";
+
+class StressPreflightError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "StressPreflightError";
+  }
+}
 
 function loadEnv(file) {
   if (!fs.existsSync(file)) return;
@@ -26,6 +31,85 @@ function loadEnv(file) {
       value = value.slice(1, -1);
     }
     process.env[match[1]] ||= value;
+  }
+}
+
+function requiredEnv(name, description) {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new StressPreflightError(
+      `Missing ${name} for viewer stress replay. ${description}`,
+    );
+  }
+  return value;
+}
+
+function requireHttpUrl(name, value) {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return value.replace(/\/+$/, "");
+    }
+  } catch {
+    // Throw the redacted setup error below.
+  }
+
+  throw new StressPreflightError(
+    `${name} must be a valid http(s) URL for viewer stress replay.`,
+  );
+}
+
+function firstDeveloperEmail() {
+  return (process.env.WALKTHROUGH_DEVELOPER_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim())
+    .filter(Boolean)[0];
+}
+
+function validatePreflight() {
+  requireHttpUrl("STRESS_BASE_URL", BASE_URL);
+  requiredEnv(
+    "STRESS_PRIMARY_WALKTHROUGH_ID",
+    "Set this to a large non-production walkthrough id.",
+  );
+  requiredEnv(
+    "STRESS_SECONDARY_WALKTHROUGH_ID",
+    "Set this to a second walkthrough id owned by the same developer account.",
+  );
+  requireHttpUrl(
+    "NEXT_PUBLIC_SUPABASE_URL",
+    requiredEnv(
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "Set this in .env.local or apps/web/.env.local.",
+    ),
+  );
+  requiredEnv(
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "Required only for authenticated Tier 2 replay magic-link generation.",
+  );
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() &&
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+  ) {
+    throw new StressPreflightError(
+      "Missing NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY for viewer stress replay.",
+    );
+  }
+  if (!firstDeveloperEmail()) {
+    throw new StressPreflightError(
+      "Missing WALKTHROUGH_DEVELOPER_EMAILS for viewer stress replay. The first email must be allowed to open both fixture walkthroughs.",
+    );
+  }
+}
+
+async function loadPlaywrightChromium() {
+  try {
+    const playwright = await import("playwright");
+    return playwright.chromium;
+  } catch {
+    throw new StressPreflightError(
+      "Playwright is not installed as a direct repo dependency. Install it manually for Tier 2 replay, for example: npm install --no-save playwright. Do not add this replay to CI until the dependency lane is settled.",
+    );
   }
 }
 
@@ -207,16 +291,16 @@ function summarizeViewerPerf(viewerPerf) {
 }
 
 async function getAuthCookies() {
-  loadEnv(".env.local");
-  loadEnv("apps/web/.env.local");
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const publishableKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const email = (process.env.WALKTHROUGH_DEVELOPER_EMAILS ?? "").split(",")[0];
+  const email = firstDeveloperEmail();
   if (!supabaseUrl || !serviceRole || !publishableKey || !email) {
-    throw new Error("Missing Supabase auth env for viewer stress replay.");
+    throw new StressPreflightError(
+      "Missing Supabase auth env for viewer stress replay. Re-run after fixing preflight output.",
+    );
   }
 
   const admin = createClient(supabaseUrl, serviceRole, {
@@ -792,6 +876,8 @@ async function screenshotAroundPoint(page, outDir, name, point) {
 }
 
 async function run() {
+  validatePreflight();
+  const chromium = await loadPlaywrightChromium();
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const outDir = process.env.STRESS_OUTPUT_DIR
     ? path.resolve(process.env.STRESS_OUTPUT_DIR)
@@ -1176,6 +1262,10 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error(err);
+  if (err instanceof StressPreflightError) {
+    console.error(`[viewer-stress-replay] ${err.message}`);
+  } else {
+    console.error(err);
+  }
   process.exit(1);
 });

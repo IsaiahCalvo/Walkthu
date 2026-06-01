@@ -1,0 +1,110 @@
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
+
+export type WalkthroughNodeTypePatch = {
+  id: string;
+  color?: string | null;
+  fill_color?: string | null;
+  text_color?: string | null;
+  glyph?: string | null;
+  icon_mode?: "inset" | "fullbleed" | null;
+  icon_offset_x?: number | null;
+  icon_offset_y?: number | null;
+  icon_scale?: number | null;
+  icon_storage_path?: string | null;
+  iconSignedUrl?: string | null;
+};
+
+export function nodeTypeSignature(
+  details: Pick<WalkthroughDetails, "nodeTypes">,
+): string {
+  return details.nodeTypes
+    .map((type) =>
+      [
+        type.id,
+        type.template_id ?? "",
+        type.walkthrough_id ?? "",
+        type.name,
+        type.color ?? "",
+        type.fill_color ?? "",
+        type.text_color ?? "",
+        type.glyph ?? "",
+        type.icon_storage_path ?? "",
+        type.icon_mode ?? "",
+        type.icon_offset_x ?? "",
+        type.icon_offset_y ?? "",
+        type.icon_scale ?? "",
+        type.iconSignedUrl ?? "",
+      ].join(":"),
+    )
+    .join("|");
+}
+
+export function templateSignature(
+  details: Pick<WalkthroughDetails, "templates">,
+): string {
+  return details.templates
+    .map((template) =>
+      [
+        template.id,
+        template.name,
+        template.description ?? "",
+        template.nodeTypes.map((type) => type.id).join(","),
+      ].join(":"),
+    )
+    .join("|");
+}
+
+export function mergeWalkthroughPayload(
+  prev: Map<string, WalkthroughDetails>,
+  details: WalkthroughDetails,
+): Map<string, WalkthroughDetails> {
+  const existing = prev.get(details.id);
+  if (!existing) {
+    const next = new Map(prev);
+    next.set(details.id, details);
+    return next;
+  }
+  if (
+    templateSignature(existing) === templateSignature(details) &&
+    nodeTypeSignature(existing) === nodeTypeSignature(details)
+  ) {
+    return prev;
+  }
+  const next = new Map(prev);
+  next.set(details.id, {
+    ...existing,
+    templates: details.templates,
+    nodeTypes: details.nodeTypes,
+  });
+  return next;
+}
+
+export function applyNodeTypePatchToRegistry(
+  prev: Map<string, WalkthroughDetails>,
+  patch: WalkthroughNodeTypePatch,
+): Map<string, WalkthroughDetails> {
+  let changed = false;
+  const next = new Map(prev);
+
+  for (const [id, details] of prev.entries()) {
+    const idx = details.nodeTypes.findIndex((nt) => nt.id === patch.id);
+    if (idx === -1) continue;
+
+    changed = true;
+    const updatedTypes = [...details.nodeTypes];
+    updatedTypes[idx] = { ...updatedTypes[idx], ...patch };
+    const updatedTemplates = details.templates.map((template) => ({
+      ...template,
+      nodeTypes: template.nodeTypes.map((nodeType) =>
+        nodeType.id === patch.id ? { ...nodeType, ...patch } : nodeType,
+      ),
+    }));
+    next.set(id, {
+      ...details,
+      nodeTypes: updatedTypes,
+      templates: updatedTemplates,
+    });
+  }
+
+  return changed ? next : prev;
+}

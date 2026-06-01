@@ -6,7 +6,7 @@ import {
   attachMediaAction,
   deleteMediaAction,
   getSignedReadUrlForMediaAssetAction,
-} from "@/app/actions";
+} from "@/app/actions/media-actions";
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];

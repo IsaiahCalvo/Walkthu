@@ -86,6 +86,7 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
   // (it expects loader-resolvable paths). The Next lint warning here is
   // accepted; for HEIC, the decoded blob is the only valid src.
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- decoded HEIC previews are blob URLs.
     <img
       data-testid="heic-renderer"
       src={pngBlobUrl}

@@ -1,0 +1,187 @@
+import type {
+  FloorRecord,
+  MediaRecord,
+  NodeRecord,
+  NodeTypeRecord,
+  NoteRecord,
+} from "@/lib/walkthroughs";
+import { hasAnyContent, isNotesEmpty } from "./smart-delete-behavior";
+
+export type PinLayerPage = {
+  floorId: string;
+  pageIndex: number;
+};
+
+const EMPTY_PAGE_NODES: readonly NodeRecord[] = Object.freeze([]);
+
+export type NodeContentDetails = {
+  hasContent: boolean;
+  attachedContent: string[];
+};
+
+export function pinLayerPageKey({
+  floorId,
+  pageIndex,
+}: PinLayerPage): string {
+  return `${floorId}:${pageIndex}`;
+}
+
+export function buildPinLayerPages(
+  floors: readonly FloorRecord[],
+  pageCount: Record<string, number>,
+): PinLayerPage[] {
+  const result: PinLayerPage[] = [];
+  for (const floor of floors) {
+    const count = pageCount[floor.id] ?? 1;
+    for (let pageIndex = 0; pageIndex < count; pageIndex++) {
+      result.push({ floorId: floor.id, pageIndex });
+    }
+  }
+  return result;
+}
+
+export function bucketPinLayerNodesByPage(
+  nodes: readonly NodeRecord[],
+): ReadonlyMap<string, readonly NodeRecord[]> {
+  const buckets = new Map<string, NodeRecord[]>();
+  for (const node of nodes) {
+    const key = pinLayerPageKey({
+      floorId: node.floor_id,
+      pageIndex: node.pageIndex,
+    });
+    const pageNodes = buckets.get(key);
+    if (pageNodes) pageNodes.push(node);
+    else buckets.set(key, [node]);
+  }
+  return buckets;
+}
+
+export function getPinLayerPageNodes(
+  nodesByPage: ReadonlyMap<string, readonly NodeRecord[]>,
+  page: PinLayerPage,
+): readonly NodeRecord[] {
+  return nodesByPage.get(pinLayerPageKey(page)) ?? EMPTY_PAGE_NODES;
+}
+
+export function mergeEffectiveNodes({
+  nodes,
+  optimisticNodes,
+  optimisticTitles,
+  deletedNodeIds,
+}: {
+  nodes: readonly NodeRecord[];
+  optimisticNodes: ReadonlyMap<string, NodeRecord>;
+  optimisticTitles: ReadonlyMap<string, string>;
+  deletedNodeIds: ReadonlySet<string>;
+}): readonly NodeRecord[] {
+  const hasTitleOverrides = optimisticTitles.size > 0;
+  const hasOptimisticAdds = optimisticNodes.size > 0;
+  const hasTombstones = deletedNodeIds.size > 0;
+  if (!hasTitleOverrides && !hasOptimisticAdds && !hasTombstones) return nodes;
+
+  const apply = (node: NodeRecord): NodeRecord => {
+    const title = optimisticTitles.get(node.id);
+    return title !== undefined && title !== node.title ? { ...node, title } : node;
+  };
+
+  const serverIds = new Set(nodes.map((node) => node.id));
+  const merged = nodes
+    .filter((node) => !deletedNodeIds.has(node.id))
+    .map(apply);
+  if (hasOptimisticAdds) {
+    for (const [id, node] of optimisticNodes) {
+      if (!serverIds.has(id) && !deletedNodeIds.has(id)) merged.push(apply(node));
+    }
+  }
+  return merged;
+}
+
+export function mapNodesById(nodes: readonly NodeRecord[]): Map<string, NodeRecord> {
+  const map = new Map<string, NodeRecord>();
+  for (const node of nodes) map.set(node.id, node);
+  return map;
+}
+
+export function mapNodeTypesById(
+  nodeTypes: readonly NodeTypeRecord[],
+): Map<string, NodeTypeRecord> {
+  const map = new Map<string, NodeTypeRecord>();
+  for (const type of nodeTypes) map.set(type.id, type);
+  return map;
+}
+
+export function mergeEffectiveNodeMedia({
+  nodeMedia,
+  confirmedMedia,
+  deletedMediaIds,
+  kind,
+}: {
+  nodeMedia: Record<string, MediaRecord[]>;
+  confirmedMedia: ReadonlyMap<string, readonly MediaRecord[]>;
+  deletedMediaIds: ReadonlySet<string>;
+  kind: "media" | "audio";
+}): Record<string, MediaRecord[]> {
+  const noChanges = confirmedMedia.size === 0 && deletedMediaIds.size === 0;
+  if (noChanges) return nodeMedia;
+
+  const merged: Record<string, MediaRecord[]> = {};
+  for (const [pinId, list] of Object.entries(nodeMedia)) {
+    merged[pinId] =
+      deletedMediaIds.size > 0
+        ? list.filter((media) => !deletedMediaIds.has(media.id))
+        : list;
+  }
+
+  for (const [pinId, optimistic] of confirmedMedia) {
+    const existing = merged[pinId] ?? [];
+    const existingIds = new Set(existing.map((media) => media.id));
+    const additions = optimistic.filter((media) => {
+      const matchesKind = kind === "audio" ? media.kind === "audio" : media.kind !== "audio";
+      return matchesKind && !existingIds.has(media.id) && !deletedMediaIds.has(media.id);
+    });
+    if (additions.length > 0) merged[pinId] = [...existing, ...additions];
+  }
+
+  return merged;
+}
+
+export function getNodeContentDetails({
+  pinId,
+  nodeMedia,
+  nodeAudio,
+  nodeNotes,
+  confirmedMedia,
+  deletedMediaIds,
+  recentNoteText,
+}: {
+  pinId: string;
+  nodeMedia: Record<string, MediaRecord[]>;
+  nodeAudio: Record<string, MediaRecord[]>;
+  nodeNotes: Record<string, NoteRecord>;
+  confirmedMedia: ReadonlyMap<string, readonly MediaRecord[]>;
+  deletedMediaIds: ReadonlySet<string>;
+  recentNoteText: ReadonlyMap<string, string>;
+}): NodeContentDetails {
+  const confirmed = confirmedMedia.get(pinId) ?? [];
+  const mediaIds = new Set((nodeMedia[pinId] ?? []).map((media) => media.id));
+  const audioIds = new Set((nodeAudio[pinId] ?? []).map((media) => media.id));
+  for (const item of confirmed) {
+    if (item.kind === "audio") audioIds.add(item.id);
+    else mediaIds.add(item.id);
+  }
+
+  const mediaCount = Array.from(mediaIds).filter((id) => !deletedMediaIds.has(id)).length;
+  const audioCount = Array.from(audioIds).filter((id) => !deletedMediaIds.has(id)).length;
+  const effectiveNotes = recentNoteText.get(pinId) ?? nodeNotes[pinId]?.text;
+  const hasNotes = !isNotesEmpty(effectiveNotes);
+  const attachedContent = [
+    hasNotes ? "notes" : null,
+    audioCount > 0 ? `${audioCount} audio ${audioCount === 1 ? "file" : "files"}` : null,
+    mediaCount > 0 ? `${mediaCount} media ${mediaCount === 1 ? "item" : "items"}` : null,
+  ].filter((item): item is string => item !== null);
+
+  return {
+    hasContent: hasAnyContent({ mediaCount, audioCount, hasNotes }),
+    attachedContent,
+  };
+}

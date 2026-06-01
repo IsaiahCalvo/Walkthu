@@ -29,6 +29,23 @@ export function MediaLightbox({
   initialIndex,
   onClose,
 }: MediaLightboxProps) {
+  return (
+    <MediaLightboxDialog
+      key={open ? `open:${initialIndex}` : "closed"}
+      open={open}
+      items={items}
+      initialIndex={initialIndex}
+      onClose={onClose}
+    />
+  );
+}
+
+function MediaLightboxDialog({
+  open,
+  items,
+  initialIndex,
+  onClose,
+}: MediaLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -44,12 +61,6 @@ export function MediaLightbox({
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
   }, [open]);
-
-  // Reset index every time the lightbox reopens — the parent component
-  // controls the entry point via `initialIndex`.
-  useEffect(() => {
-    if (open) setIndex(initialIndex);
-  }, [open, initialIndex]);
 
   // Stop video when navigating away from a video item or closing.
   useEffect(() => {
@@ -219,6 +230,7 @@ export function MediaLightbox({
                 backgroundColor: "#374151",
               }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- lightbox media uses signed runtime URLs. */}
               <img
                 src={item.signedUrl ?? ""}
                 alt=""

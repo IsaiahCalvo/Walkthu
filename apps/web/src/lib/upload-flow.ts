@@ -3,7 +3,7 @@
 import {
   createSignedUploadUrlAction,
   registerFloorAssetAction,
-} from "@/app/actions";
+} from "@/app/actions/walkthrough-upload-actions";
 
 export type UploadProgress = {
   percent: number;

@@ -10,3 +10,5 @@ export * from "./transcription";
 export * from "./transcript-cues";
 export * from "./meeting-intelligence";
 export * from "./recording-lifecycle";
+export * from "./anchors";
+export * from "./anchor-adapters";

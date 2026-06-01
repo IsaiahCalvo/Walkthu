@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PRO_CLOUD_TIERS } from "@/lib/account-plan";
+import {
+  EnterpriseCheckoutPanel,
+  PlanTierCards,
+  ProTierCard,
+  planTierCardDetails,
+} from "./settings-plan-picker";
+
+describe("settings plan picker components", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("maps plan tier details into stable card copy", () => {
+    expect(planTierCardDetails("enterprise")).toEqual({
+      featureLimit: "Unlimited team",
+      transcription: "Team cloud + offline",
+      storage: "Scales with team",
+      features: [
+        "Everything in Pro",
+        "Team workspace",
+        "Collaboration + roles",
+        "Central projects",
+        "Audit logs",
+        "Branding + support",
+      ],
+    });
+  });
+
+  it("routes plan tier selections through the provided view callback", () => {
+    const onChoosePlan = vi.fn();
+    render(
+      <PlanTierCards
+        accountPlan="free"
+        isDeveloper={false}
+        pending={false}
+        onChoosePlan={onChoosePlan}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
+
+    expect(screen.getByText("Recommended")).toBeTruthy();
+    expect(onChoosePlan).toHaveBeenCalledWith("pro");
+  });
+
+  it("passes the selected Pro billing tier back to the owner", () => {
+    const onSelectTier = vi.fn();
+    const tier = PRO_CLOUD_TIERS[2];
+    render(
+      <ProTierCard
+        tier={tier}
+        current={false}
+        pending={false}
+        isDeveloper={false}
+        onSelectTier={onSelectTier}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+
+    expect(
+      screen.getByText("100 cloud transcription hours per month"),
+    ).toBeTruthy();
+    expect(onSelectTier).toHaveBeenCalledWith("pro_100");
+  });
+
+  it("keeps enterprise checkout disabled until a company name is present", () => {
+    const onCompanyNameChange = vi.fn();
+    const onStartEnterprise = vi.fn();
+    const { rerender } = render(
+      <EnterpriseCheckoutPanel
+        companyName=""
+        hasWorkspace={false}
+        pending={false}
+        isDeveloper={false}
+        onCompanyNameChange={onCompanyNameChange}
+        onStartEnterprise={onStartEnterprise}
+      />,
+    );
+
+    const startButton = screen.getByRole("button", {
+      name: "Start Enterprise",
+    }) as HTMLButtonElement;
+    expect(startButton.disabled).toBe(true);
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Calvo Electric" },
+    });
+    expect(onCompanyNameChange).toHaveBeenCalledWith("Calvo Electric");
+
+    rerender(
+      <EnterpriseCheckoutPanel
+        companyName="Calvo Electric"
+        hasWorkspace={false}
+        pending={false}
+        isDeveloper={false}
+        onCompanyNameChange={onCompanyNameChange}
+        onStartEnterprise={onStartEnterprise}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Start Enterprise" }));
+
+    expect(onStartEnterprise).toHaveBeenCalledTimes(1);
+  });
+});

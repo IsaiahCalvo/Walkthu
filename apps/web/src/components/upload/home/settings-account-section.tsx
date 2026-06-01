@@ -1,0 +1,283 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import type { UserPreferences } from "@/lib/user-preferences";
+import { fmtUpdated } from "./home-formatters";
+import type { SettingsUser } from "./home-types";
+import { FieldDesc, FieldRow, Segment, SelectInput, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
+
+export function AccountSection({ user }: { user: SettingsUser }) {
+  // Display name + preferences persist to Supabase Auth `user_metadata` via
+  // `updateAccountSettingsAction`. Sessions and "Delete account" are still
+  // stubs — neither has a concrete back-end story yet.
+  const initialName = user.displayName ?? "";
+  const initialPrefs = user.preferences;
+  const [displayName, setDisplayName] = useState(initialName);
+  const email = user.email ?? "";
+
+  const [studio, setStudio] = useState(initialPrefs.studio);
+  const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
+  const [watermark, setWatermark] = useState(initialPrefs.watermark);
+  const [download, setDownload] = useState(initialPrefs.download);
+
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savePending, startSaveTransition] = useTransition();
+  const router = useRouter();
+
+  function markDirty<T>(setter: (v: T) => void) {
+    return (v: T) => {
+      setter(v);
+      setDirty(true);
+    };
+  }
+
+  function currentPrefs(): UserPreferences {
+    return {
+      shareExpiry,
+      watermark,
+      download,
+      audioQuality: initialPrefs.audioQuality,
+      autoPause: initialPrefs.autoPause,
+      photoSize: initialPrefs.photoSize,
+      studio,
+      transcriptionMode: initialPrefs.transcriptionMode,
+      offlineTranscriptionPack: initialPrefs.offlineTranscriptionPack,
+      nodeToolbarVisibleCount: initialPrefs.nodeToolbarVisibleCount,
+    };
+  }
+
+  function handleSave() {
+    setSaveError(null);
+    const prefs = currentPrefs();
+    console.log("[settings] save:start", { displayName, ...prefs });
+    startSaveTransition(async () => {
+      const result = await updateAccountSettingsAction({
+        displayName,
+        preferences: prefs,
+      });
+      if (!result.ok) {
+        console.error("[settings] save:failed", { reason: result.reason });
+        setSaveError(result.reason);
+        return;
+      }
+      console.log("[settings] save:ok", {
+        displayName: result.displayName,
+        preferences: result.preferences,
+      });
+      setDisplayName(result.displayName);
+      setStudio(result.preferences.studio);
+      setShareExpiry(result.preferences.shareExpiry);
+      setWatermark(result.preferences.watermark);
+      setDownload(result.preferences.download);
+      setSavedAt(new Date());
+      setDirty(false);
+      router.refresh();
+    });
+  }
+
+  function handleDiscard() {
+    setDisplayName(initialName);
+    setStudio(initialPrefs.studio);
+    setShareExpiry(initialPrefs.shareExpiry);
+    setWatermark(initialPrefs.watermark);
+    setDownload(initialPrefs.download);
+    setSaveError(null);
+    setDirty(false);
+  }
+
+  return (
+    <>
+      <p
+        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        style={{ color: "var(--ink-muted)" }}
+      >
+        Identity, signed-in devices, and the few preferences that follow you
+        everywhere.
+      </p>
+
+      <SettingsBlock
+        title="Identity"
+        sub="Your name and email are visible on shared walkthroughs and in audit logs."
+      >
+        <FieldRow label="Display name" hint="Shown on shares">
+          <TextInput
+            value={displayName}
+            onChange={markDirty(setDisplayName)}
+            placeholder="—"
+          />
+        </FieldRow>
+        <FieldRow label="Email" hint="Used to sign in">
+          <TextInput value={email} onChange={() => {}} type="email" readOnly />
+          <FieldDesc>
+            Managed by Supabase Auth — change requires a verification flow.
+          </FieldDesc>
+        </FieldRow>
+        <FieldRow label="Studio" hint="Workspace label">
+          <SelectInput
+            value={studio}
+            onChange={markDirty(setStudio)}
+            options={["Personal", "Carter Studio"]}
+          />
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title="Sharing defaults"
+        sub="Apply to every new share link unless you override at send time."
+      >
+        <FieldRow label="Default expiry" hint="Per share">
+          <Segment
+            value={shareExpiry}
+            onChange={markDirty(setShareExpiry)}
+            options={[
+              { id: "24h", label: "24h" },
+              { id: "3d", label: "3d" },
+              { id: "7d", label: "7d" },
+              { id: "30d", label: "30d" },
+              { id: "never", label: "Never" },
+            ]}
+          />
+        </FieldRow>
+        <FieldRow label="Watermark" hint="On shared canvas">
+          <Toggle
+            checked={watermark}
+            onChange={markDirty(setWatermark)}
+            label="Show recipient email + walkthrough name"
+          />
+        </FieldRow>
+        <FieldRow label="Download" hint="Recipient permission">
+          <Segment
+            value={download}
+            onChange={markDirty(setDownload)}
+            options={[
+              { id: "off", label: "Off" },
+              { id: "pdf", label: "PDF only" },
+              { id: "pdf+img", label: "PDF + images" },
+            ]}
+          />
+        </FieldRow>
+      </SettingsBlock>
+
+      <SettingsBlock
+        title="Sessions"
+        sub="Devices currently signed in to this account."
+      >
+        <SessionRow
+          device="This browser"
+          meta={user.email ?? "—"}
+          when="Active now"
+          current
+        />
+      </SettingsBlock>
+
+      <SettingsBlock title="Danger zone" tone="accent">
+        <p
+          className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
+          style={{ color: "var(--ink-muted)" }}
+        >
+          These actions can&rsquo;t be undone. Please read carefully.
+        </p>
+        <div className="p-6" style={{ border: "1px solid var(--accent)" }}>
+          <h4
+            className="mb-1 text-[14px] font-medium"
+            style={{ color: "var(--accent)" }}
+          >
+            Delete account
+          </h4>
+          <p
+            className="mb-4 max-w-[56ch] text-[13px] leading-[1.5]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            Permanently removes your account, all walkthroughs, all recordings,
+            and any active share links. Files already downloaded by recipients
+            are not affected.
+          </p>
+          <button
+            type="button"
+            disabled
+            title="Account deletion isn’t wired yet"
+            className="px-4 py-2 text-[13px]"
+            style={{
+              border: "1px solid var(--accent)",
+              color: "var(--accent)",
+              background: "transparent",
+              opacity: 0.6,
+              cursor: "not-allowed",
+            }}
+          >
+            Delete this account
+          </button>
+        </div>
+      </SettingsBlock>
+
+      {saveError ? (
+        <div
+          role="alert"
+          className="mt-6 px-3 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--accent)",
+            background: "var(--accent-tint)",
+            color: "var(--ink)",
+          }}
+        >
+          Couldn&rsquo;t save: {saveError}
+        </div>
+      ) : null}
+
+      <div
+        className="sticky bottom-0 z-10 mt-12 flex items-center gap-3 py-5"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent, var(--paper) 40%)",
+        }}
+      >
+        <span
+          className="mr-auto font-mono text-[11px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          {savePending
+            ? "Saving…"
+            : dirty
+              ? "Unsaved changes"
+              : savedAt
+                ? `Saved ${fmtUpdated(savedAt.toISOString())}`
+                : "No changes"}
+        </span>
+        <button
+          type="button"
+          onClick={handleDiscard}
+          disabled={!dirty || savePending}
+          className="px-4 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--rule)",
+            background: "var(--paper-deep)",
+            color: "var(--ink)",
+            opacity: dirty && !savePending ? 1 : 0.5,
+            cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Discard
+        </button>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={!dirty || savePending}
+          className="px-4 py-2 text-[13px] font-medium"
+          style={{
+            border: "1px solid var(--ink)",
+            background: "var(--ink)",
+            color: "var(--paper)",
+            opacity: dirty && !savePending ? 1 : 0.5,
+            cursor: dirty && !savePending ? "pointer" : "not-allowed",
+          }}
+        >
+          Save changes
+        </button>
+      </div>
+    </>
+  );
+}

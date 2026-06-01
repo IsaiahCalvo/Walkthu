@@ -1,0 +1,372 @@
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { enqueuePdfRender } from "./pdf-render-queue";
+import {
+  MAX_FULL_PAGE_SHARP_BITMAP_PIXELS,
+  PDF_DPI_FACTOR,
+  qualityLabel,
+  roundMetric,
+} from "./pdf-render-math";
+import type { PdfTileRenderablePage } from "./use-pdf-high-fidelity-tiles";
+import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
+
+export type SharpPageBitmap = {
+  rasterScale: number;
+  dpr: number;
+  bitmapWidth: number;
+  bitmapHeight: number;
+  objectUrl: string;
+};
+
+type PdfPageSize = {
+  width: number;
+  height: number;
+};
+
+const FULL_PAGE_RENDER_SLOW_MS = 6000;
+const SCALE_EPSILON = 0.01;
+type PdfRenderTask = ReturnType<PdfTileRenderablePage["render"]>;
+
+function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), "image/png");
+  });
+}
+
+export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
+  debugLogs = false,
+  shouldRender,
+  originalSize,
+  naturalSize,
+  isPageNearViewport,
+  floorId,
+  pageIndex,
+  pageKey,
+  baseScale,
+  dpr,
+  fullPageSharpRasterScale,
+  cheapPageRasterScale,
+  initialBaseScale,
+  pageShellRef,
+  pdfPageRef,
+}: {
+  debugLogs?: boolean;
+  shouldRender: boolean;
+  originalSize: PdfPageSize | null;
+  naturalSize: PdfPageSize | null;
+  isPageNearViewport: boolean;
+  floorId: string;
+  pageIndex: number;
+  pageKey: string;
+  baseScale: number;
+  dpr: number;
+  fullPageSharpRasterScale: number;
+  cheapPageRasterScale: number;
+  initialBaseScale: number;
+  pageShellRef: RefObject<HTMLElement | null>;
+  pdfPageRef: RefObject<TPage | null>;
+}) {
+  const [sharpPageBitmap, setSharpPageBitmap] =
+    useState<SharpPageBitmap | null>(null);
+  const fullPageRenderGenerationRef = useRef(0);
+  const swapOldContentVisibleRef = useRef(false);
+  const settledRasterScale = Math.max(
+    cheapPageRasterScale,
+    sharpPageBitmap?.rasterScale ?? 0,
+  );
+
+  useEffect(() => {
+    const objectUrl = sharpPageBitmap?.objectUrl;
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [sharpPageBitmap?.objectUrl]);
+
+  useEffect(() => {
+    if (
+      !shouldRender ||
+      (!isPageNearViewport && baseScale <= initialBaseScale + SCALE_EPSILON) ||
+      !originalSize ||
+      !naturalSize
+    ) {
+      return;
+    }
+    if (fullPageSharpRasterScale <= settledRasterScale + SCALE_EPSILON) return;
+
+    let disposed = false;
+    let renderTask: PdfRenderTask | null = null;
+    let queuedRender: ReturnType<typeof enqueuePdfRender> | null = null;
+    let budgetTimer: number | null = null;
+    let timedOut = false;
+    const generation = ++fullPageRenderGenerationRef.current;
+    const targetRasterScale = fullPageSharpRasterScale;
+    const targetDpr = dpr;
+    const naturalWidth = naturalSize.width;
+    const naturalHeight = naturalSize.height;
+    const bitmapWidth = Math.ceil(naturalWidth * targetRasterScale * targetDpr);
+    const bitmapHeight = Math.ceil(
+      naturalHeight * targetRasterScale * targetDpr,
+    );
+    const bitmapPixels = bitmapWidth * bitmapHeight;
+    const startedAt = performance.now();
+    const oldContentVisible = Boolean(
+      pageShellRef.current?.querySelector("canvas, [data-pdf-sharp-page-bitmap]"),
+    );
+
+    const skipReason =
+      bitmapPixels > MAX_FULL_PAGE_SHARP_BITMAP_PIXELS
+        ? "full-page-render-too-large"
+        : null;
+
+    if (skipReason) {
+      if (debugLogs) {
+        console.log("[pdf:sharp-render-skipped]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          targetRasterScale,
+          dpr: targetDpr,
+          bitmapWidth,
+          bitmapHeight,
+          bitmapPixels,
+          maxBitmapPixels: MAX_FULL_PAGE_SHARP_BITMAP_PIXELS,
+          reason: skipReason,
+          oldContentVisible,
+        });
+      }
+      return;
+    }
+
+    if (debugLogs) {
+      console.log("[pdf:sharp-render-start]", {
+        floorId,
+        pageIndex,
+        pageKey,
+        fromRasterScale: settledRasterScale,
+        targetRasterScale,
+        dpr: targetDpr,
+        oldContentVisible,
+      });
+    }
+
+    async function renderSharpPage() {
+      const page = pdfPageRef.current;
+      if (!page || disposed) return;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmapWidth;
+      canvas.height = bitmapHeight;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) return;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, bitmapWidth, bitmapHeight);
+
+      budgetTimer = window.setTimeout(() => {
+        timedOut = true;
+        try {
+          renderTask?.cancel();
+        } catch {
+          // Ignore timeout cancellation.
+        }
+        if (debugLogs) {
+          console.log("[pdf:sharp-render-timeout]", {
+            floorId,
+            pageIndex,
+            pageKey,
+            targetRasterScale,
+            dpr: targetDpr,
+            budgetMs: FULL_PAGE_RENDER_SLOW_MS,
+            oldContentVisible,
+          });
+        }
+      }, FULL_PAGE_RENDER_SLOW_MS);
+
+      const nextRenderTask = page.render({
+        canvasContext: ctx,
+        viewport: page.getViewport({
+          scale: targetRasterScale * PDF_DPI_FACTOR,
+        }),
+        transform:
+          targetDpr === 1 ? undefined : [targetDpr, 0, 0, targetDpr, 0, 0],
+      });
+      renderTask = nextRenderTask;
+
+      try {
+        await nextRenderTask.promise;
+      } catch (err) {
+        if (budgetTimer !== null) window.clearTimeout(budgetTimer);
+        if (
+          timedOut ||
+          disposed ||
+          generation !== fullPageRenderGenerationRef.current
+        ) {
+          console.log("[pdf:render-stale]", {
+            kind: "full-page",
+            floorId,
+            pageIndex,
+            pageKey,
+            timedOut,
+            canceled: true,
+          });
+          return;
+        }
+        console.warn("[pdf:sharp-render-failed]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          targetRasterScale,
+          dpr: targetDpr,
+          err,
+          oldContentVisible,
+        });
+        return;
+      }
+      if (budgetTimer !== null) window.clearTimeout(budgetTimer);
+      if (
+        disposed ||
+        timedOut ||
+        generation !== fullPageRenderGenerationRef.current
+      ) {
+        console.log("[pdf:render-stale]", {
+          kind: "full-page",
+          floorId,
+          pageIndex,
+          pageKey,
+          timedOut,
+          canceled: true,
+        });
+        return;
+      }
+
+      const renderMs = Math.round((performance.now() - startedAt) * 10) / 10;
+      const blob = await canvasToPngBlob(canvas);
+      if (!blob) {
+        console.warn("[pdf:sharp-render-failed]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          targetRasterScale,
+          dpr: targetDpr,
+          err: "canvas-to-blob-failed",
+          oldContentVisible,
+        });
+        return;
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      if (
+        disposed ||
+        timedOut ||
+        generation !== fullPageRenderGenerationRef.current
+      ) {
+        URL.revokeObjectURL(objectUrl);
+        return;
+      }
+
+      const nextBitmap: SharpPageBitmap = {
+        rasterScale: targetRasterScale,
+        dpr: targetDpr,
+        bitmapWidth,
+        bitmapHeight,
+        objectUrl,
+      };
+      const pageEl = pageShellRef.current;
+      const displayedScale =
+        pageEl && naturalWidth > 0
+          ? pageEl.getBoundingClientRect().width / naturalWidth
+          : baseScale;
+      const bestRasterScale = Math.max(targetRasterScale, cheapPageRasterScale);
+      const qualityRatio =
+        displayedScale > 0 ? bestRasterScale / displayedScale : 1;
+      recordViewerPerfEvent("pdf-fidelity", {
+        stage: "full-page-complete",
+        floorId,
+        pageIndex,
+        pageKey,
+        percentZoom: Math.round(displayedScale * 100),
+        displayedScale: roundMetric(displayedScale),
+        bestRasterScale: roundMetric(bestRasterScale),
+        targetRasterScale: roundMetric(targetRasterScale),
+        dpr: targetDpr,
+        qualityRatio: roundMetric(qualityRatio),
+        qualityLabel: qualityLabel(qualityRatio),
+        bitmapWidth,
+        bitmapHeight,
+        renderMs,
+      });
+
+      if (debugLogs) {
+        console.log("[pdf:sharp-render-complete]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          targetRasterScale,
+          dpr: targetDpr,
+          bitmapWidth,
+          bitmapHeight,
+          renderMs,
+          slow: renderMs > FULL_PAGE_RENDER_SLOW_MS,
+          oldContentVisible,
+        });
+        console.log("[pdf:sharp-swap-start]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          fromRasterScale: settledRasterScale,
+          targetRasterScale,
+          oldContentVisible,
+        });
+      }
+
+      swapOldContentVisibleRef.current = oldContentVisible;
+      setSharpPageBitmap(nextBitmap);
+      if (debugLogs) {
+        console.log("[pdf:sharp-swap-complete]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          rasterScale: targetRasterScale,
+          dpr: targetDpr,
+          oldContentStayedVisible: oldContentVisible,
+          visibleReactPdfRasterScale: cheapPageRasterScale,
+        });
+      }
+    }
+
+    queuedRender = enqueuePdfRender(`full-page:${pageKey}`, renderSharpPage);
+
+    return () => {
+      disposed = true;
+      if (budgetTimer !== null) window.clearTimeout(budgetTimer);
+      queuedRender?.cancel("full-page-effect-cleanup");
+      try {
+        renderTask?.cancel();
+      } catch {
+        // Ignore stale full-page render cancellation.
+      }
+    };
+  }, [
+    debugLogs,
+    dpr,
+    floorId,
+    naturalSize,
+    originalSize,
+    pageIndex,
+    pageKey,
+    fullPageSharpRasterScale,
+    isPageNearViewport,
+    shouldRender,
+    baseScale,
+    settledRasterScale,
+    cheapPageRasterScale,
+    initialBaseScale,
+    pageShellRef,
+    pdfPageRef,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      fullPageRenderGenerationRef.current += 1;
+    };
+  }, []);
+
+  return { sharpPageBitmap, settledRasterScale };
+}

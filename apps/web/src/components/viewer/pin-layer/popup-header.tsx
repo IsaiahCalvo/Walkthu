@@ -7,7 +7,8 @@ import {
   POPUP_DRAFT_INDICATOR_CLASS,
 } from "./popup-styles";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
-import { updateNodeAction } from "@/app/actions";
+import { updateNodeAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 
 export type PopupHeaderProps = {
@@ -26,43 +27,62 @@ export function PopupHeader({
   dispatch,
 }: PopupHeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const focusedPreviousTitleRef = useRef<string | null>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
 
-  // React-19 idiomatic prop sync (inline-title.tsx pattern).
-  const [lastSeenInitial, setLastSeenInitial] = useState(initialTitle);
-  const [name, setName] = useState(() => {
+  const [titleFocused, setTitleFocused] = useState(false);
+  const [titleState, setTitleState] = useState(() => {
     const draft = readDraft(titleKey);
-    return draft ?? initialTitle;
+    return {
+      titleKey,
+      lastSeenInitial: initialTitle,
+      name: draft ?? initialTitle,
+      focusedPreviousTitle: null as string | null,
+      showDraftIndicator: draft !== null,
+    };
   });
-  const [showDraftIndicator, setShowDraftIndicator] = useState(() => readDraft(titleKey) !== null);
   const [pending, startTransition] = useTransition();
 
-  if (initialTitle !== lastSeenInitial) {
-    const previousInitial = lastSeenInitial;
-    const inputIsFocused =
-      typeof document !== "undefined" && inputRef.current === document.activeElement;
-    setLastSeenInitial(initialTitle);
-    if (inputIsFocused) {
-      focusedPreviousTitleRef.current = previousInitial;
-    } else {
-      focusedPreviousTitleRef.current = null;
-      setName(readDraft(titleKey) ?? initialTitle);
-    }
+  if (
+    initialTitle !== titleState.lastSeenInitial ||
+    titleKey !== titleState.titleKey
+  ) {
+    const sameTitleDraft = titleKey === titleState.titleKey;
+    const draft = readDraft(titleKey);
+    setTitleState({
+      titleKey,
+      lastSeenInitial: initialTitle,
+      name:
+        titleFocused && sameTitleDraft
+          ? titleState.name
+          : draft ?? initialTitle,
+      focusedPreviousTitle:
+        titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
+      showDraftIndicator: draft !== null,
+    });
   }
+  const name = titleState.name;
+  const showDraftIndicator = titleState.showDraftIndicator;
 
   // Hide the "unsaved draft restored" indicator after 3s (D-38 / UI-SPEC).
   // useEffect runs once when showDraftIndicator becomes true; cleanup cancels the timer.
   useEffect(() => {
     if (!showDraftIndicator) return;
-    const t = setTimeout(() => setShowDraftIndicator(false), 3000);
+    const t = setTimeout(() => {
+      setTitleState((current) => ({
+        ...current,
+        showDraftIndicator: false,
+      }));
+    }, 3000);
     return () => clearTimeout(t);
   }, [showDraftIndicator]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const v = e.target.value;
-    focusedPreviousTitleRef.current = null;
-    setName(v);
+    setTitleState((current) => ({
+      ...current,
+      name: v,
+      focusedPreviousTitle: null,
+    }));
     writeDraft(titleKey, v);
     // 03.5-09 polish: optimistic title update on every keystroke so popup
     // close/expand + reopen, and sidebar swap, all reflect the latest typed
@@ -72,11 +92,16 @@ export function PopupHeader({
   }
 
   function handleBlur() {
+    setTitleFocused(false);
     const trimmed = name.trim();
-    const focusedPreviousTitle = focusedPreviousTitleRef.current;
-    focusedPreviousTitleRef.current = null;
+    const focusedPreviousTitle = titleState.focusedPreviousTitle;
+    setTitleState((current) => ({ ...current, focusedPreviousTitle: null }));
     if (focusedPreviousTitle !== null && trimmed === focusedPreviousTitle.trim()) {
-      setName(initialTitle);
+      setTitleState((current) => ({
+        ...current,
+        name: initialTitle,
+        focusedPreviousTitle: null,
+      }));
       clearDraft(titleKey);
       return;
     }
@@ -87,7 +112,11 @@ export function PopupHeader({
     }
     if (trimmed.length === 0) {
       // Don't allow untitled nodes. Revert to the server auto-name.
-      setName(initialTitle);
+      setTitleState((current) => ({
+        ...current,
+        name: initialTitle,
+        focusedPreviousTitle: null,
+      }));
       clearDraft(titleKey);
       dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: initialTitle });
       return;
@@ -97,14 +126,18 @@ export function PopupHeader({
       const result = await updateNodeAction({ nodeId, title: trimmed });
       if (result.ok) {
         clearDraft(titleKey);
-        window.dispatchEvent(
-          new CustomEvent("walkthrough.node.updated", {
-            detail: { walkthroughId, nodeId, fields: { title: trimmed } },
-          }),
-        );
+        dispatchWalkthroughEvent("walkthrough.node.updated", {
+          walkthroughId,
+          nodeId,
+          fields: { title: trimmed },
+        });
       } else {
         // Server rejection — revert to last seen initial; keep draft so the user can retry.
-        setName(initialTitle);
+        setTitleState((current) => ({
+          ...current,
+          name: initialTitle,
+          focusedPreviousTitle: null,
+        }));
       }
     });
   }
@@ -113,7 +146,11 @@ export function PopupHeader({
     if (e.key === "Enter") {
       (e.currentTarget as HTMLInputElement).blur();
     } else if (e.key === "Escape") {
-      setName(initialTitle);
+      setTitleState((current) => ({
+        ...current,
+        name: initialTitle,
+        focusedPreviousTitle: null,
+      }));
       clearDraft(titleKey);
       (e.currentTarget as HTMLInputElement).blur();
     }
@@ -151,6 +188,7 @@ export function PopupHeader({
           placeholder="Untitled node"
           autoFocus={freshFocus}
           onFocus={(e) => {
+            setTitleFocused(true);
             if (freshFocus) e.currentTarget.select();
           }}
           disabled={pending}

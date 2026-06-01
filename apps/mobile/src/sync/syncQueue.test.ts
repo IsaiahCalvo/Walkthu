@@ -1,0 +1,333 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { OUTBOX_ENTRY_VERSION } from "@walkthrough/shared";
+import { cacheRemoteWalkthroughs, syncOutbox } from "./syncQueue";
+
+const mocks = vi.hoisted(() => {
+  const tableApi = {
+    upsert: vi.fn(),
+    update: vi.fn(),
+    eq: vi.fn(),
+  };
+  const storageBucket = {
+    upload: vi.fn(),
+  };
+  const walkthroughQuery: {
+    select: ReturnType<typeof vi.fn>;
+    is: ReturnType<typeof vi.fn>;
+    order: ReturnType<typeof vi.fn>;
+    range: ReturnType<typeof vi.fn>;
+  } = {
+    select: vi.fn(),
+    is: vi.fn(),
+    order: vi.fn(),
+    range: vi.fn(),
+  };
+  walkthroughQuery.select.mockReturnValue(walkthroughQuery);
+  walkthroughQuery.is.mockReturnValue(walkthroughQuery);
+  walkthroughQuery.order.mockReturnValue(walkthroughQuery);
+
+  return {
+    netInfoFetch: vi.fn(),
+    listOutboxOperations: vi.fn(),
+    markOutboxFailed: vi.fn(),
+    markOutboxSynced: vi.fn(),
+    updateOutboxPayload: vi.fn(),
+    upsertCachedWalkthroughs: vi.fn(),
+    from: vi.fn(),
+    tableApi,
+    storageFrom: vi.fn(),
+    storageBucket,
+    walkthroughQuery,
+  };
+});
+
+vi.mock("@react-native-community/netinfo", () => ({
+  default: {
+    fetch: mocks.netInfoFetch,
+  },
+}));
+
+vi.mock("@/lib/supabase", () => ({
+  supabase: {
+    from: mocks.from,
+    storage: {
+      from: mocks.storageFrom,
+    },
+  },
+}));
+
+vi.mock("@/storage/localDatabase", () => ({
+  listOutboxOperations: mocks.listOutboxOperations,
+  markOutboxFailed: mocks.markOutboxFailed,
+  markOutboxSynced: mocks.markOutboxSynced,
+  updateOutboxPayload: mocks.updateOutboxPayload,
+  upsertCachedWalkthroughs: mocks.upsertCachedWalkthroughs,
+}));
+
+type QueuedOutboxOperation = {
+  id: string;
+  entity: string;
+  entity_id: string;
+  operation: string;
+  version: number;
+  payload: string;
+  attempts: number;
+  state: "pending" | "retrying";
+  next_attempt_at: string | null;
+  last_error: string | null;
+  last_error_code: string | null;
+  last_error_message: string | null;
+};
+
+function queuedOperation(
+  overrides: Partial<QueuedOutboxOperation> = {},
+): QueuedOutboxOperation {
+  return {
+    id: "op-1",
+    entity: "nodes",
+    entity_id: "node-1",
+    operation: "insert",
+    version: OUTBOX_ENTRY_VERSION,
+    payload: JSON.stringify({ id: "node-1", title: "Pin" }),
+    attempts: 0,
+    state: "pending",
+    next_attempt_at: null,
+    last_error: null,
+    last_error_code: null,
+    last_error_message: null,
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  mocks.netInfoFetch.mockReset().mockResolvedValue({ isConnected: true });
+  mocks.listOutboxOperations.mockReset().mockResolvedValue([]);
+  mocks.markOutboxFailed.mockReset().mockResolvedValue(undefined);
+  mocks.markOutboxSynced.mockReset().mockResolvedValue(undefined);
+  mocks.updateOutboxPayload.mockReset().mockResolvedValue(undefined);
+  mocks.upsertCachedWalkthroughs.mockReset().mockResolvedValue(undefined);
+  mocks.from.mockReset().mockImplementation((table: string) => {
+    return table === "walkthroughs" ? mocks.walkthroughQuery : mocks.tableApi;
+  });
+  mocks.tableApi.upsert.mockReset().mockResolvedValue({ error: null });
+  mocks.tableApi.eq.mockReset().mockResolvedValue({ error: null });
+  mocks.tableApi.update.mockReset().mockReturnValue({ eq: mocks.tableApi.eq });
+  mocks.storageFrom.mockReset().mockReturnValue(mocks.storageBucket);
+  mocks.storageBucket.upload.mockReset().mockResolvedValue({ error: null });
+  mocks.walkthroughQuery.select.mockClear();
+  mocks.walkthroughQuery.is.mockClear();
+  mocks.walkthroughQuery.order.mockClear();
+  mocks.walkthroughQuery.range.mockReset().mockResolvedValue({
+    data: [],
+    error: null,
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("mobile remote walkthrough cache", () => {
+  it("loads and upserts walkthroughs in bounded pages", async () => {
+    const firstPage = [
+      walkthroughRow("wt-1", "2026-05-30T12:00:00Z"),
+      walkthroughRow("wt-2", "2026-05-30T11:00:00Z"),
+    ];
+    const secondPage = [walkthroughRow("wt-3", "2026-05-30T10:00:00Z")];
+    mocks.walkthroughQuery.range
+      .mockResolvedValueOnce({ data: firstPage, error: null })
+      .mockResolvedValueOnce({ data: secondPage, error: null });
+
+    const result = await cacheRemoteWalkthroughs({ pageSize: 2 });
+
+    expect(result).toEqual({ cached: 3 });
+    expect(mocks.from).toHaveBeenCalledWith("walkthroughs");
+    expect(mocks.walkthroughQuery.select).toHaveBeenCalledWith(
+      "id,name,address,status,owner_id,updated_at",
+    );
+    expect(mocks.walkthroughQuery.order).toHaveBeenNthCalledWith(1, "updated_at", {
+      ascending: false,
+    });
+    expect(mocks.walkthroughQuery.order).toHaveBeenNthCalledWith(2, "id", {
+      ascending: false,
+    });
+    expect(mocks.walkthroughQuery.range).toHaveBeenNthCalledWith(1, 0, 1);
+    expect(mocks.walkthroughQuery.range).toHaveBeenNthCalledWith(2, 2, 3);
+    expect(mocks.upsertCachedWalkthroughs).toHaveBeenNthCalledWith(1, firstPage);
+    expect(mocks.upsertCachedWalkthroughs).toHaveBeenNthCalledWith(2, secondPage);
+  });
+
+  it("throws remote cache errors without mutating the local cache", async () => {
+    const error = new Error("network failed");
+    mocks.walkthroughQuery.range.mockResolvedValueOnce({ data: null, error });
+
+    await expect(cacheRemoteWalkthroughs({ pageSize: 2 })).rejects.toThrow(error);
+
+    expect(mocks.upsertCachedWalkthroughs).not.toHaveBeenCalled();
+  });
+});
+
+describe("mobile sync outbox replay", () => {
+  it("skips replay while offline", async () => {
+    mocks.netInfoFetch.mockResolvedValue({ isConnected: false });
+
+    const result = await syncOutbox();
+
+    expect(result).toEqual({
+      synced: 0,
+      failed: 0,
+      skipped: true,
+      delayed: 0,
+      deadLettered: 0,
+    });
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+  });
+
+  it("replays a valid insert plan and deletes the synced row", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([queuedOperation()]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.from).toHaveBeenCalledWith("nodes");
+    expect(mocks.tableApi.upsert).toHaveBeenCalledWith(
+      { id: "node-1", title: "Pin" },
+      { onConflict: "id" },
+    );
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 1, failed: 0, skipped: false });
+  });
+
+  it("dead-letters malformed queued payload JSON", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation({ payload: "{", attempts: 1 }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({
+        attempts: 2,
+        code: "malformed_payload",
+        nextAttemptAt: null,
+        state: "dead_letter",
+      }),
+    );
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ failed: 1, deadLettered: 1 });
+  });
+
+  it("schedules transient replay failures with retry state", async () => {
+    mocks.tableApi.upsert.mockResolvedValue({
+      error: new Error("Network request failed"),
+    });
+    mocks.listOutboxOperations.mockResolvedValue([queuedOperation()]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({
+        attempts: 1,
+        code: "transient_error",
+        state: "retrying",
+        terminal: false,
+      }),
+    );
+    const failure = mocks.markOutboxFailed.mock.calls[0]?.[1];
+    expect(failure.nextAttemptAt).toEqual(expect.any(String));
+    expect(result).toMatchObject({ failed: 1, deadLettered: 0 });
+  });
+
+  it("does not skip ahead when the next replayable row is waiting for backoff", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation({
+        id: "op-delayed",
+        next_attempt_at: "2999-01-01T00:00:00.000Z",
+        state: "retrying",
+      }),
+      queuedOperation({
+        id: "op-ready",
+        entity_id: "node-2",
+        payload: JSON.stringify({ id: "node-2", title: "Second pin" }),
+      }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 0, failed: 0, delayed: 1 });
+  });
+
+  it("uploads media assets before upserting their database row", async () => {
+    const blob = new Blob(["image"], { type: "image/jpeg" });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      blob: vi.fn().mockResolvedValue(blob),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation({
+        entity: "mediaAsset",
+        entity_id: "media-1",
+        operation: "upload",
+        payload: JSON.stringify({
+          id: "media-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          node_id: null,
+          client_id: "media-1",
+          kind: "photo",
+          localPath: "file:///local/photo.jpg",
+          storagePath: "owner-1/walkthroughs/wt-1/media/media-1.jpg",
+          bucketName: "walkthrough-assets",
+          contentType: "image/jpeg",
+          captured_at_ms: 123,
+          uploadCompletedAt: null,
+        }),
+      }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(fetchMock).toHaveBeenCalledWith("file:///local/photo.jpg");
+    expect(mocks.storageFrom).toHaveBeenCalledWith("walkthrough-assets");
+    expect(mocks.storageBucket.upload).toHaveBeenCalledWith(
+      "owner-1/walkthroughs/wt-1/media/media-1.jpg",
+      blob,
+      { contentType: "image/jpeg", upsert: true },
+    );
+    expect(mocks.updateOutboxPayload).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({
+        id: "media-1",
+        storage_path: "owner-1/walkthroughs/wt-1/media/media-1.jpg",
+        uploadCompletedAt: expect.any(String),
+      }),
+    );
+    expect(mocks.from).toHaveBeenCalledWith("media_assets");
+    expect(mocks.tableApi.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "media-1",
+        storage_path: "owner-1/walkthroughs/wt-1/media/media-1.jpg",
+      }),
+      { onConflict: "id" },
+    );
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+});
+
+function walkthroughRow(id: string, updatedAt: string) {
+  return {
+    id,
+    name: id,
+    address: null,
+    status: "field-ready",
+    owner_id: "owner-1",
+    updated_at: updatedAt,
+  };
+}

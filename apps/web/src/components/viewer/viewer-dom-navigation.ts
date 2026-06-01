@@ -1,0 +1,106 @@
+import {
+  MAX_SCALE,
+  MIN_SCALE,
+  clamp,
+  clampTransform,
+  type ViewerTransform,
+} from "./viewer-transform";
+
+export const VIEWER_JUMP_TOP_INSET = 24;
+export const SEARCH_RESULT_MIN_SCALE = 1.5;
+
+export type ElementOffset = {
+  left: number;
+  top: number;
+};
+
+export type SearchResultBounds = {
+  centerX: number;
+  centerY: number;
+};
+
+export function getElementOffsetWithinLayer(
+  target: HTMLElement,
+  layer: HTMLElement,
+): ElementOffset {
+  let top = 0;
+  let left = 0;
+  let node: HTMLElement | null = target;
+  while (node && node !== layer) {
+    top += node.offsetTop;
+    left += node.offsetLeft;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return { left, top };
+}
+
+export function transformForPageJump({
+  offset,
+  targetWidth,
+  viewportWidth,
+  viewportHeight,
+  layerWidth,
+  layerHeight,
+  currentScale,
+  topInset = VIEWER_JUMP_TOP_INSET,
+}: {
+  offset: ElementOffset;
+  targetWidth: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  layerWidth: number;
+  layerHeight: number;
+  currentScale: number;
+  topInset?: number;
+}): ViewerTransform {
+  return clampTransform(
+    {
+      tx:
+        viewportWidth / 2 -
+        (offset.left + targetWidth / 2) * currentScale,
+      ty: topInset - offset.top * currentScale,
+      scale: currentScale,
+    },
+    viewportWidth,
+    viewportHeight,
+    layerWidth,
+    layerHeight,
+  );
+}
+
+export function transformForSearchResult({
+  offset,
+  bounds,
+  viewportWidth,
+  viewportHeight,
+  layerWidth,
+  layerHeight,
+  currentScale,
+}: {
+  offset: ElementOffset;
+  bounds: SearchResultBounds;
+  viewportWidth: number;
+  viewportHeight: number;
+  layerWidth: number;
+  layerHeight: number;
+  currentScale: number;
+}): ViewerTransform {
+  const nextScale = clamp(
+    Math.max(currentScale, SEARCH_RESULT_MIN_SCALE),
+    MIN_SCALE,
+    MAX_SCALE,
+  );
+  const matchCenterX = offset.left + bounds.centerX;
+  const matchCenterY = offset.top + bounds.centerY;
+  return clampTransform(
+    {
+      tx: viewportWidth / 2 - matchCenterX * nextScale,
+      ty: viewportHeight / 2 - matchCenterY * nextScale,
+      scale: nextScale,
+    },
+    viewportWidth,
+    viewportHeight,
+    layerWidth,
+    layerHeight,
+  );
+}

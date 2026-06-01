@@ -1,0 +1,146 @@
+export type RailIconName =
+  | "pages"
+  | "search"
+  | "bookmark"
+  | "folder"
+  | "chevronLeft"
+  | "chevronRight"
+  | "chevronDown"
+  | "chevronUp"
+  | "close"
+  | "plus"
+  | "edit"
+  | "trash"
+  | "grip";
+
+export function RailIcon({
+  name,
+  size = 16,
+  color = "currentColor",
+}: {
+  name: RailIconName;
+  size?: number;
+  color?: string;
+}) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    xmlns: "http://www.w3.org/2000/svg",
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "pages":
+      return (
+        <svg {...common} viewBox="0 0 24 19">
+          <rect x="3" y="3" width="9" height="13" rx="1" stroke={color} strokeWidth="1.5" />
+          <rect x="12" y="3" width="9" height="13" rx="1" stroke={color} strokeWidth="1.5" />
+        </svg>
+      );
+    case "search":
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="11" r="7" stroke={color} strokeWidth="1.5" />
+          <path d="M16.5 16.5 21 21" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "bookmark":
+      return (
+        <svg {...common}>
+          <path
+            d="M19 21 12 16 5 21V5c0-.53.21-1.04.59-1.41C5.96 3.21 6.47 3 7 3h10c.53 0 1.04.21 1.41.59.38.37.59.88.59 1.41v16Z"
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "folder":
+      return (
+        <svg {...common}>
+          <path
+            d="M3 7.5c0-.83.67-1.5 1.5-1.5h5l2 2h8c.83 0 1.5.67 1.5 1.5v8c0 .83-.67 1.5-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10Z"
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "chevronLeft":
+      return (
+        <svg {...common}>
+          <path d="m15 18-6-6 6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "chevronRight":
+      return (
+        <svg {...common}>
+          <path d="m9 18 6-6-6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "chevronDown":
+      return (
+        <svg {...common}>
+          <path d="m6 9 6 6 6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "chevronUp":
+      return (
+        <svg {...common}>
+          <path d="m6 15 6-6 6 6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "close":
+      return (
+        <svg {...common}>
+          <path d="m6 6 12 12M18 6 6 18" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "plus":
+      return (
+        <svg {...common}>
+          <path d="M12 5v14M5 12h14" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "edit":
+      return (
+        <svg {...common}>
+          <path
+            d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "trash":
+      return (
+        <svg {...common}>
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M10 11v6M14 11v6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "grip":
+      return (
+        <svg {...common}>
+          <path
+            d="M9 5.5h.01M15 5.5h.01M9 12h.01M15 12h.01M9 18.5h.01M15 18.5h.01"
+            stroke={color}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+  }
+}

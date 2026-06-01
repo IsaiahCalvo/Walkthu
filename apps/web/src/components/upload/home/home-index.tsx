@@ -1,0 +1,383 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { TemplateRecord } from "@/lib/walkthroughs";
+import type { Walkthrough } from "./home-types";
+import { EmptyHomeHero } from "./empty-home-hero";
+import { NewWalkthroughPanel } from "./new-walkthrough-panel";
+import { WalkthroughCard } from "./walkthrough-card";
+
+export function HomeIndex({
+  walkthroughs,
+  templates,
+  selectMode,
+  selectedIds,
+  deleteError,
+  onToggleSelect,
+  onOpenWalkthrough,
+  onEnterSelectMode,
+  onExitSelectMode,
+  onDeleteSelected,
+  onShareSelected,
+  hasMoreWalkthroughs,
+  isLoadingMoreWalkthroughs,
+  loadMoreWalkthroughsError,
+  onLoadMoreWalkthroughs,
+  onJumpToTemplates,
+  onUpload,
+  uploadDisabled,
+  uploadError,
+  onRetryUpload,
+}: {
+  walkthroughs: Walkthrough[];
+  templates: TemplateRecord[];
+  selectMode: boolean;
+  selectedIds: Set<string>;
+  deleteError: string | null;
+  onToggleSelect: (id: string) => void;
+  onOpenWalkthrough: (id: string, name: string) => void;
+  onEnterSelectMode: () => void;
+  onExitSelectMode: () => void;
+  onDeleteSelected: () => void;
+  onShareSelected: () => void;
+  hasMoreWalkthroughs: boolean;
+  isLoadingMoreWalkthroughs: boolean;
+  loadMoreWalkthroughsError: string | null;
+  onLoadMoreWalkthroughs: () => void;
+  onJumpToTemplates: () => void;
+  onUpload: (f: File) => void;
+  uploadDisabled: boolean;
+  uploadError: string | null;
+  onRetryUpload: () => void;
+}) {
+  const [layout, setLayout] = useState<"list" | "grid">("list");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
+
+  const filtered = useMemo(() => {
+    return walkthroughs.filter((w) => {
+      if (filter !== "all" && w.status !== filter) return false;
+      if (
+        query &&
+        !w.name.toLowerCase().includes(query.toLowerCase()) &&
+        !(w.address ?? "").toLowerCase().includes(query.toLowerCase())
+      )
+        return false;
+      return true;
+    });
+  }, [walkthroughs, query, filter]);
+
+  const isEmpty = walkthroughs.length === 0;
+  const selectedCount = selectedIds.size;
+
+  // First-run experience — replaces the populated index with an editorial
+  // hero, three-step explainer, and templates teaser. Reuses the same
+  // upload pipeline so a dropped file still routes through `handleUpload`.
+  if (isEmpty) {
+    return (
+      <EmptyHomeHero
+        templates={templates}
+        onUpload={onUpload}
+        uploadDisabled={uploadDisabled}
+        uploadError={uploadError}
+        onRetryUpload={onRetryUpload}
+        onJumpToTemplates={onJumpToTemplates}
+      />
+    );
+  }
+
+  return (
+    <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10">
+      <header
+        className="flex items-end justify-between gap-6 border-b pb-8"
+        style={{ borderColor: "var(--rule)" }}
+      >
+        <div>
+          <p
+            className="font-mono text-[11px] uppercase tracking-[0.14em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            Index · {walkthroughs.length}
+            {hasMoreWalkthroughs ? "+" : ""} walkthrough
+            {walkthroughs.length === 1 ? "" : "s"}
+          </p>
+          <h1
+            className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em]"
+            style={{ color: "var(--ink)" }}
+          >
+            Your walkthroughs
+          </h1>
+          <p
+            className="mt-3 max-w-[52ch] text-[14px]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            {isEmpty
+              ? "Drop a floor plan on the right to start your first one."
+              : "Open one to keep working, or drop a new floor plan on the right to start fresh."}
+          </p>
+        </div>
+        {!isEmpty ? (
+          <div className="flex shrink-0 items-center gap-2">
+            {selectMode && selectedCount > 0 ? (
+              <>
+                <button
+                  type="button"
+                  data-testid="share-selected-button"
+                  onClick={onShareSelected}
+                  disabled={selectedCount !== 1}
+                  title={
+                    selectedCount === 1
+                      ? "Share selected walkthrough"
+                      : "Select one walkthrough to share"
+                  }
+                  className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium transition-opacity disabled:opacity-45"
+                  style={{
+                    background: "var(--paper)",
+                    color: "var(--ink)",
+                    border: "1px solid var(--rule-strong)",
+                  }}
+                >
+                  Share
+                </button>
+                <button
+                  type="button"
+                  data-testid="delete-selected-button"
+                  onClick={onDeleteSelected}
+                  className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium"
+                  style={{
+                    background: "var(--accent-tint)",
+                    color: "var(--accent)",
+                    border: "1px solid var(--accent)",
+                    boxShadow: "0 0 18px rgba(224, 122, 94, 0.18)",
+                  }}
+                >
+                  Delete ({selectedCount})
+                </button>
+              </>
+            ) : null}
+            <button
+              type="button"
+              data-testid="select-mode-toggle"
+              onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
+              className="rounded-[2px] border px-3 py-1.5 text-[12.5px]"
+              style={{
+                borderColor: "var(--rule)",
+                color: "var(--ink-muted)",
+              }}
+            >
+              {selectMode ? "Cancel" : "Select"}
+            </button>
+          </div>
+        ) : null}
+      </header>
+
+      {deleteError ? (
+        <div
+          role="alert"
+          className="mt-4 rounded-[2px] border px-3 py-2 text-[13px]"
+          style={{
+            borderColor: "var(--accent)",
+            background: "var(--accent-tint)",
+            color: "var(--ink)",
+          }}
+        >
+          Couldn&rsquo;t delete: {deleteError}
+        </div>
+      ) : null}
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
+        <section className="min-w-0">
+          <div className="flex items-center gap-2 pb-4">
+            <div className="relative max-w-[360px] flex-1">
+              <svg
+                viewBox="0 0 16 16"
+                className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                style={{ color: "var(--ink-quiet)" }}
+              >
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5 L14 14" strokeLinecap="round" />
+              </svg>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search walkthroughs"
+                className="w-full rounded-[2px] border bg-transparent py-2 pl-9 pr-3 text-[13px] placeholder:opacity-70 focus:outline-none"
+                style={{
+                  borderColor: "var(--rule)",
+                  color: "var(--ink)",
+                }}
+              />
+            </div>
+
+            <div
+              className="flex items-center gap-0.5 rounded-[2px] border p-0.5"
+              style={{ borderColor: "var(--rule)" }}
+            >
+              {(["all", "synced", "draft"] as const).map((f) => {
+                const active = filter === f;
+                return (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className="rounded-[2px] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+                    style={{
+                      background: active ? "var(--ink)" : "transparent",
+                      color: active ? "var(--paper)" : "var(--ink-muted)",
+                    }}
+                  >
+                    {f}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="ml-auto flex items-center gap-0.5 rounded-[2px] border p-0.5"
+              style={{ borderColor: "var(--rule)" }}
+            >
+              <button
+                type="button"
+                aria-label="List view"
+                onClick={() => setLayout("list")}
+                className="rounded-[2px] p-1.5"
+                style={{
+                  background: layout === "list" ? "var(--ink)" : "transparent",
+                  color: layout === "list" ? "var(--paper)" : "var(--ink-muted)",
+                }}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                >
+                  <line x1="2" y1="4" x2="14" y2="4" />
+                  <line x1="2" y1="8" x2="14" y2="8" />
+                  <line x1="2" y1="12" x2="14" y2="12" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-label="Grid view"
+                onClick={() => setLayout("grid")}
+                className="rounded-[2px] p-1.5"
+                style={{
+                  background: layout === "grid" ? "var(--ink)" : "transparent",
+                  color: layout === "grid" ? "var(--paper)" : "var(--ink-muted)",
+                }}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <rect x="2" y="2" width="5" height="5" />
+                  <rect x="9" y="2" width="5" height="5" />
+                  <rect x="2" y="9" width="5" height="5" />
+                  <rect x="9" y="9" width="5" height="5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div
+              className="rounded-[2px] border border-dashed py-16 text-center"
+              style={{
+                borderColor: "var(--rule-strong)",
+                color: "var(--ink-muted)",
+              }}
+            >
+              <p className="text-[14px]">
+                {isEmpty
+                  ? "Nothing here yet — drop a file on the right."
+                  : "No walkthroughs match."}
+              </p>
+            </div>
+          ) : layout === "grid" ? (
+            <div className="grid grid-cols-2 gap-4">
+              {filtered.map((w) => (
+                <WalkthroughCard
+                  key={w.id}
+                  w={w}
+                  layout="grid"
+                  selectMode={selectMode}
+                  selected={selectedIds.has(w.id)}
+                  onClick={() =>
+                    selectMode
+                      ? onToggleSelect(w.id)
+                      : onOpenWalkthrough(w.id, w.name)
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {filtered.map((w) => (
+                <WalkthroughCard
+                  key={w.id}
+                  w={w}
+                  layout="list"
+                  selectMode={selectMode}
+                  selected={selectedIds.has(w.id)}
+                  onClick={() =>
+                    selectMode
+                      ? onToggleSelect(w.id)
+                      : onOpenWalkthrough(w.id, w.name)
+                  }
+                />
+              ))}
+            </div>
+          )}
+
+          {hasMoreWalkthroughs || loadMoreWalkthroughsError ? (
+            <div
+              className="mt-6 flex items-center justify-between gap-3 border-t pt-5"
+              style={{ borderColor: "var(--rule)" }}
+            >
+              {loadMoreWalkthroughsError ? (
+                <p
+                  role="alert"
+                  className="text-[13px]"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {loadMoreWalkthroughsError}
+                </p>
+              ) : (
+                <span />
+              )}
+              {hasMoreWalkthroughs ? (
+                <button
+                  type="button"
+                  onClick={onLoadMoreWalkthroughs}
+                  disabled={isLoadingMoreWalkthroughs}
+                  className="ml-auto rounded-[2px] border px-3 py-1.5 text-[12.5px] transition-opacity disabled:opacity-50"
+                  style={{
+                    borderColor: "var(--rule-strong)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  {isLoadingMoreWalkthroughs ? "Loading..." : "Load more"}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+
+        <NewWalkthroughPanel
+          onUpload={onUpload}
+          disabled={uploadDisabled}
+          uploadError={uploadError}
+          onRetry={onRetryUpload}
+        />
+      </div>
+    </main>
+  );
+}

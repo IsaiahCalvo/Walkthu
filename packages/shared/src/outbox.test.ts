@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import type { OutboxEntry } from "./outbox";
+import {
+  OUTBOX_ENTRY_VERSION,
+  classifyOutboxReplayError,
+  createOutboxReplayError,
+  isDeletePayload,
+  isOutboxEntity,
+  isOutboxOperation,
+  isOutboxRecoveryState,
+  isSupportedOutboxVersion,
+  isUploadPayload,
+  planOutboxFailure,
+  sanitizeOutboxErrorMessage,
+  validateOutboxPayloadForOperation,
+  type OutboxEntry,
+} from "./outbox";
 import type {
   Walkthrough,
   Floor,
@@ -77,45 +91,45 @@ const uploadPayload = { id: "x-1", localPath: "/tmp/x", storagePath: "x.bin" };
 
 const ALL_ENTRIES: OutboxEntry[] = [
   // Walkthrough
-  { entity: "walkthrough", op: "insert", payload: makeWalkthrough(), version: 1 },
-  { entity: "walkthrough", op: "update", payload: makeWalkthrough(), version: 1 },
-  { entity: "walkthrough", op: "delete", payload: { id: "wt-1" }, version: 1 },
-  { entity: "walkthrough", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "walkthrough", op: "insert", payload: makeWalkthrough(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "walkthrough", op: "update", payload: makeWalkthrough(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "walkthrough", op: "delete", payload: { id: "wt-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "walkthrough", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // Floor
-  { entity: "floor", op: "insert", payload: makeFloor(), version: 1 },
-  { entity: "floor", op: "update", payload: makeFloor(), version: 1 },
-  { entity: "floor", op: "delete", payload: { id: "fl-1" }, version: 1 },
-  { entity: "floor", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "floor", op: "insert", payload: makeFloor(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "floor", op: "update", payload: makeFloor(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "floor", op: "delete", payload: { id: "fl-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "floor", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // FloorAsset
-  { entity: "floorAsset", op: "insert", payload: makeFloorAsset(), version: 1 },
-  { entity: "floorAsset", op: "update", payload: makeFloorAsset(), version: 1 },
-  { entity: "floorAsset", op: "delete", payload: { id: "fa-1" }, version: 1 },
-  { entity: "floorAsset", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "floorAsset", op: "insert", payload: makeFloorAsset(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "floorAsset", op: "update", payload: makeFloorAsset(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "floorAsset", op: "delete", payload: { id: "fa-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "floorAsset", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // Node
-  { entity: "nodes", op: "insert", payload: makeNode(), version: 1 },
-  { entity: "nodes", op: "update", payload: makeNode(), version: 1 },
-  { entity: "nodes", op: "delete", payload: { id: "n-1" }, version: 1 },
-  { entity: "nodes", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "nodes", op: "insert", payload: makeNode(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "nodes", op: "update", payload: makeNode(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "nodes", op: "delete", payload: { id: "n-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "nodes", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // NoteBlock
-  { entity: "noteBlock", op: "insert", payload: makeNoteBlock(), version: 1 },
-  { entity: "noteBlock", op: "update", payload: makeNoteBlock(), version: 1 },
-  { entity: "noteBlock", op: "delete", payload: { id: "nb-1" }, version: 1 },
-  { entity: "noteBlock", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "noteBlock", op: "insert", payload: makeNoteBlock(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "noteBlock", op: "update", payload: makeNoteBlock(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "noteBlock", op: "delete", payload: { id: "nb-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "noteBlock", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // MediaAsset
-  { entity: "mediaAsset", op: "insert", payload: makeMediaAsset(), version: 1 },
-  { entity: "mediaAsset", op: "update", payload: makeMediaAsset(), version: 1 },
-  { entity: "mediaAsset", op: "delete", payload: { id: "m-1" }, version: 1 },
-  { entity: "mediaAsset", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "mediaAsset", op: "insert", payload: makeMediaAsset(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "mediaAsset", op: "update", payload: makeMediaAsset(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "mediaAsset", op: "delete", payload: { id: "m-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "mediaAsset", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // AudioRecording
-  { entity: "audioRecording", op: "insert", payload: makeAudioRecording(), version: 1 },
-  { entity: "audioRecording", op: "update", payload: makeAudioRecording(), version: 1 },
-  { entity: "audioRecording", op: "delete", payload: { id: "ar-1" }, version: 1 },
-  { entity: "audioRecording", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "audioRecording", op: "insert", payload: makeAudioRecording(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "audioRecording", op: "update", payload: makeAudioRecording(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "audioRecording", op: "delete", payload: { id: "ar-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "audioRecording", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
   // AudioRange
-  { entity: "audioRange", op: "insert", payload: makeAudioRange(), version: 1 },
-  { entity: "audioRange", op: "update", payload: makeAudioRange(), version: 1 },
-  { entity: "audioRange", op: "delete", payload: { id: "arn-1" }, version: 1 },
-  { entity: "audioRange", op: "upload", payload: uploadPayload, version: 1 },
+  { entity: "audioRange", op: "insert", payload: makeAudioRange(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "audioRange", op: "update", payload: makeAudioRange(), version: OUTBOX_ENTRY_VERSION },
+  { entity: "audioRange", op: "delete", payload: { id: "arn-1" }, version: OUTBOX_ENTRY_VERSION },
+  { entity: "audioRange", op: "upload", payload: uploadPayload, version: OUTBOX_ENTRY_VERSION },
 ];
 
 function describeEntry(e: OutboxEntry): string {
@@ -182,5 +196,134 @@ describe("typed outbox", () => {
 
   it("documentation: removing a case from describeEntry causes a TS compile error", () => {
     expect(true).toBe(true);
+  });
+
+  it("validates supported entities, operations, and version", () => {
+    expect(isOutboxEntity("mediaAsset")).toBe(true);
+    expect(isOutboxEntity("media_assets")).toBe(false);
+    expect(isOutboxOperation("delete")).toBe(true);
+    expect(isOutboxOperation("patch")).toBe(false);
+    expect(isSupportedOutboxVersion(OUTBOX_ENTRY_VERSION)).toBe(true);
+    expect(isSupportedOutboxVersion(2)).toBe(false);
+  });
+
+  it("validates operation-specific payload contracts", () => {
+    expect(isDeletePayload({ id: "n-1" })).toBe(true);
+    expect(isUploadPayload(uploadPayload)).toBe(true);
+    expect(isUploadPayload({ id: "x-1", localPath: "/tmp/x" })).toBe(false);
+
+    for (const entry of ALL_ENTRIES) {
+      expect(validateOutboxPayloadForOperation(entry.op, entry.payload)).toEqual({
+        valid: true,
+      });
+    }
+  });
+
+  it("rejects malformed payloads for each operation", () => {
+    expect(validateOutboxPayloadForOperation("insert", null)).toMatchObject({
+      valid: false,
+    });
+    expect(validateOutboxPayloadForOperation("update", { title: "Missing id" })).toMatchObject({
+      valid: false,
+    });
+    expect(validateOutboxPayloadForOperation("delete", { id: "" })).toMatchObject({
+      valid: false,
+    });
+    expect(validateOutboxPayloadForOperation("upload", { id: "x-1" })).toMatchObject({
+      valid: false,
+    });
+  });
+
+  it("plans retrying failures with capped exponential backoff", () => {
+    const now = new Date("2026-05-30T00:00:00.000Z");
+
+    expect(isOutboxRecoveryState("retrying")).toBe(true);
+    expect(isOutboxRecoveryState("failed")).toBe(false);
+
+    const firstFailure = planOutboxFailure({
+      error: new Error("Network request failed"),
+      previousAttempts: 0,
+      now,
+      baseDelayMs: 1_000,
+      maxDelayMs: 10_000,
+      maxAttempts: 4,
+    });
+    expect(firstFailure).toMatchObject({
+      attempts: 1,
+      code: "transient_error",
+      state: "retrying",
+      terminal: false,
+    });
+    expect(firstFailure.nextAttemptAt).toBe("2026-05-30T00:00:01.000Z");
+
+    const thirdFailure = planOutboxFailure({
+      error: new Error("Network request failed"),
+      previousAttempts: 2,
+      now,
+      baseDelayMs: 1_000,
+      maxDelayMs: 3_000,
+      maxAttempts: 4,
+    });
+    expect(thirdFailure.nextAttemptAt).toBe("2026-05-30T00:00:03.000Z");
+  });
+
+  it("dead-letters terminal replay failures without scheduling another attempt", () => {
+    const plan = planOutboxFailure({
+      error: createOutboxReplayError(
+        "unsupported_version",
+        "Unsupported outbox version: 99",
+      ),
+      previousAttempts: 3,
+      now: new Date("2026-05-30T00:00:00.000Z"),
+    });
+
+    expect(plan).toMatchObject({
+      attempts: 4,
+      code: "unsupported_version",
+      state: "dead_letter",
+      terminal: true,
+      nextAttemptAt: null,
+    });
+  });
+
+  it("dead-letters transient failures after the configured attempt ceiling", () => {
+    const plan = planOutboxFailure({
+      error: new Error("Storage service returned 503"),
+      previousAttempts: 2,
+      maxAttempts: 3,
+      now: new Date("2026-05-30T00:00:00.000Z"),
+    });
+
+    expect(plan).toMatchObject({
+      attempts: 3,
+      code: "max_attempts_exceeded",
+      state: "dead_letter",
+      terminal: true,
+      nextAttemptAt: null,
+    });
+  });
+
+  it("classifies malformed and unsupported replay errors as terminal", () => {
+    expect(
+      classifyOutboxReplayError(new Error("Unsupported outbox action: patch")),
+    ).toMatchObject({ code: "unsupported_action", terminal: true });
+    expect(
+      classifyOutboxReplayError(
+        new Error("Outbox payload id a does not match queued entity_id b"),
+      ),
+    ).toMatchObject({ code: "payload_mismatch", terminal: true });
+    expect(
+      classifyOutboxReplayError(
+        new Error("upload outbox payload must include string id"),
+      ),
+    ).toMatchObject({ code: "malformed_payload", terminal: true });
+  });
+
+  it("sanitizes persisted outbox error messages", () => {
+    expect(
+      sanitizeOutboxErrorMessage(
+        "failed with https://example.com/signed?token=abc and eyJaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccc",
+      ),
+    ).toBe("failed with [url] and [token]");
   });
 });

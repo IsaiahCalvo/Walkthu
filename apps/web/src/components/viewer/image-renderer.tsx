@@ -63,6 +63,7 @@ function RasterImage({
       )}
       {/* Raw <img> is intentional: signed Supabase URLs are short-lived
           (24-hour TTL) and don't fit next/image's loader-cached pipeline. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         data-testid="image-renderer"
         data-format={format}

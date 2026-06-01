@@ -1,4 +1,4 @@
-import { acceptOrganizationInviteAction } from "@/app/actions";
+import { acceptOrganizationInviteAction } from "@/app/actions/account-actions";
 import { redirect } from "next/navigation";
 
 export default async function InvitePage({

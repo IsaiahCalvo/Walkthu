@@ -1,0 +1,265 @@
+import {
+  mapActionItems,
+  mapMedia,
+  mapNodes,
+  mapNotes,
+  partitionMedia,
+  partitionNotes,
+  recordingStartedAtMap,
+  type RawMedia,
+  type RawNode,
+  type RawNote,
+} from "./details-mappers";
+import type { StorageUrlSigner } from "./storage-urls";
+import type {
+  ActionItemRecord,
+  AudioRecordingRecord,
+  FloorAssetRecord,
+  FloorRecord,
+  TranscriptRecord,
+  WalkthroughDetails,
+} from "./types";
+
+export type PublicShareLinkMeta = {
+  createdAt: string | null;
+  expiresAt: string | null;
+};
+
+export type PublicShareWalkthroughRow = {
+  id: string;
+  name: string;
+  address: string | null;
+  status: string;
+  updated_at: string;
+  owner_id: string;
+};
+
+export type PublicShareFloorRow = Omit<FloorRecord, "floor_assets"> & {
+  floor_assets?: FloorAssetRecord[] | null;
+};
+
+export type PublicShareNodeRow = {
+  id: string;
+  floor_id: string;
+  title: string;
+  page_index: number | null;
+  x_pct: number | null;
+  y_pct: number | null;
+  x: number | null;
+  y: number | null;
+  updated_at: string;
+  node_type_id?: string | null;
+  created_during_recording_id?: string | null;
+};
+
+export type PublicShareMediaRow = {
+  id: string;
+  kind: string;
+  node_id: string | null;
+  captured_at_ms: number;
+  storage_path: string;
+  created_during_recording_id?: string | null;
+};
+
+export type PublicShareNoteRow = {
+  id: string;
+  node_id: string | null;
+  floor_id: string | null;
+  walkthrough_id: string;
+  input_kind: string;
+  text: string | null;
+  updated_at: string;
+  created_during_recording_id?: string | null;
+};
+
+export type PublicShareAudioRecordingRow = Omit<
+  AudioRecordingRecord,
+  "paused_at" | "paused_duration_ms"
+> &
+  Partial<Pick<AudioRecordingRecord, "paused_at" | "paused_duration_ms">>;
+
+export type PublicShareRows = {
+  walkthrough: PublicShareWalkthroughRow;
+  floors: PublicShareFloorRow[] | null;
+  nodes: PublicShareNodeRow[] | null;
+  mediaAssets: PublicShareMediaRow[] | null;
+  notes: PublicShareNoteRow[] | null;
+  audioRecordings: PublicShareAudioRecordingRow[] | null;
+  transcripts: TranscriptRecord[] | null;
+  actionItems: ActionItemRecord[] | null;
+};
+
+export type PublicShareBundleRow = {
+  link_created_at: string | null;
+  link_expires_at: string | null;
+  walkthrough: PublicShareWalkthroughRow | null;
+  floors: PublicShareFloorRow[] | null;
+  nodes: PublicShareNodeRow[] | null;
+  media_assets: PublicShareMediaRow[] | null;
+  notes: PublicShareNoteRow[] | null;
+  audio_recordings: PublicShareAudioRecordingRow[] | null;
+  transcripts: TranscriptRecord[] | null;
+  action_items: ActionItemRecord[] | null;
+};
+
+export function rowsFromPublicShareBundle(
+  row: PublicShareBundleRow | null | undefined,
+): { rows: PublicShareRows; linkMeta: PublicShareLinkMeta } | null {
+  if (!row?.walkthrough) return null;
+
+  return {
+    rows: {
+      walkthrough: row.walkthrough,
+      floors: asArray(row.floors),
+      nodes: asArray(row.nodes),
+      mediaAssets: asArray(row.media_assets),
+      notes: asArray(row.notes),
+      audioRecordings: asArray(row.audio_recordings),
+      transcripts: asArray(row.transcripts),
+      actionItems: asArray(row.action_items),
+    },
+    linkMeta: {
+      createdAt: row.link_created_at,
+      expiresAt: row.link_expires_at,
+    },
+  };
+}
+
+export async function assemblePublicShareDetails({
+  rows,
+  signer,
+}: {
+  rows: PublicShareRows;
+  signer: Pick<StorageUrlSigner, "signedMediaUrl">;
+}): Promise<WalkthroughDetails> {
+  const recordingsList = mapPublicAudioRecordings(rows.audioRecordings);
+  const recordingStartedAtById = recordingStartedAtMap(recordingsList);
+  const floors = await signPublicShareFloors(rows.floors, signer);
+  const nodes = mapNodes(toRawNodes(rows.nodes), recordingStartedAtById);
+  const mediaAssets = await mapMedia(
+    toRawMedia(rows.mediaAssets),
+    recordingStartedAtById,
+    signer.signedMediaUrl,
+  );
+  const notes = mapNotes(toRawNotes(rows.notes), recordingStartedAtById);
+  const { nodeMedia, nodeAudio, globalMedia } = partitionMedia(mediaAssets);
+  const { nodeNotes, walkthroughNotes } = partitionNotes(notes);
+  const transcripts = rows.transcripts ?? [];
+  const actionItems = mapActionItems(rows.actionItems);
+  const activeRecording =
+    recordingsList.find((recording) => recording.ended_at === null) ?? null;
+  const latestCompletedRecording =
+    recordingsList.find((recording) => recording.ended_at !== null) ?? null;
+  const hasCleanedTranscript = transcripts.some(
+    (transcript) =>
+      transcript.kind === "cleaned" &&
+      (!latestCompletedRecording ||
+        transcript.recording_id === latestCompletedRecording.id),
+  );
+
+  return {
+    id: rows.walkthrough.id,
+    name: rows.walkthrough.name,
+    address: rows.walkthrough.address,
+    status: rows.walkthrough.status,
+    updated_at: rows.walkthrough.updated_at,
+    owner_id: rows.walkthrough.owner_id,
+    floors,
+    shares: [],
+    nodes,
+    nodeTypes: [],
+    templates: [],
+    mediaAssets,
+    notes,
+    audioRecordings: recordingsList,
+    transcripts,
+    transcriptCues: [],
+    transcriptInsights: [],
+    actionItems,
+    nodeMedia,
+    nodeAudio,
+    globalMedia,
+    nodeNotes,
+    walkthroughNotes,
+    activeRecording,
+    latestCompletedRecording,
+    hasCleanedTranscript,
+    audioRanges: [],
+    annotationsByPage: {},
+  };
+}
+
+async function signPublicShareFloors(
+  floors: PublicShareFloorRow[] | null,
+  signer: Pick<StorageUrlSigner, "signedMediaUrl">,
+): Promise<FloorRecord[]> {
+  return Promise.all(
+    (floors ?? []).map(async (floor) => ({
+      ...floor,
+      floor_assets: await Promise.all(
+        (floor.floor_assets ?? []).map(async (asset) => ({
+          ...asset,
+          signedUrl: await signer.signedMediaUrl(asset.storage_path),
+        })),
+      ),
+    })),
+  );
+}
+
+function toRawNodes(rows: PublicShareNodeRow[] | null): RawNode[] {
+  return (rows ?? []).map((row) => ({
+    id: row.id,
+    floor_id: row.floor_id,
+    node_type_id: row.node_type_id ?? null,
+    title: row.title,
+    page_index: row.page_index,
+    x_pct: row.x_pct,
+    y_pct: row.y_pct,
+    x: row.x,
+    y: row.y,
+    updated_at: row.updated_at,
+    created_during_recording_id: row.created_during_recording_id ?? null,
+  }));
+}
+
+function asArray<T>(value: T[] | null | undefined): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function toRawMedia(rows: PublicShareMediaRow[] | null): RawMedia[] {
+  return (rows ?? []).map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    node_id: row.node_id,
+    captured_at_ms: row.captured_at_ms,
+    storage_path: row.storage_path,
+    created_during_recording_id: row.created_during_recording_id ?? null,
+  }));
+}
+
+function toRawNotes(rows: PublicShareNoteRow[] | null): RawNote[] {
+  return (rows ?? []).map((row) => ({
+    id: row.id,
+    node_id: row.node_id,
+    floor_id: row.floor_id,
+    walkthrough_id: row.walkthrough_id,
+    input_kind: row.input_kind,
+    text: row.text,
+    updated_at: row.updated_at,
+    created_during_recording_id: row.created_during_recording_id ?? null,
+  }));
+}
+
+function mapPublicAudioRecordings(
+  rows: PublicShareAudioRecordingRow[] | null,
+): AudioRecordingRecord[] {
+  return (rows ?? []).map((recording) => ({
+    ...recording,
+    paused_at: recording.paused_at ?? null,
+    paused_duration_ms:
+      recording.paused_duration_ms === null ||
+      recording.paused_duration_ms === undefined
+        ? 0
+        : Number(recording.paused_duration_ms),
+  }));
+}

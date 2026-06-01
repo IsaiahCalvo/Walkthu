@@ -253,7 +253,7 @@ describe("pinReducer", () => {
   });
 
   it("NODE_TITLE_OPTIMISTIC clears fresh rename focus after the user types", () => {
-    let state = pinReducer(INITIAL_PIN_STATE, {
+    const state = pinReducer(INITIAL_PIN_STATE, {
       type: "PIN_CREATED_OPEN_POPUP",
       nodeId: "node-1",
     });
@@ -268,7 +268,7 @@ describe("pinReducer", () => {
   });
 
   it("POPUP_CLOSED clears fresh rename focus when the user dismisses the popup", () => {
-    let state = pinReducer(INITIAL_PIN_STATE, {
+    const state = pinReducer(INITIAL_PIN_STATE, {
       type: "PIN_CREATED_OPEN_POPUP",
       nodeId: "node-1",
     });
@@ -279,7 +279,7 @@ describe("pinReducer", () => {
   });
 
   it("POPUPS_ALL_CLOSED clears fresh rename focus when Escape closes the popup", () => {
-    let state = pinReducer(INITIAL_PIN_STATE, {
+    const state = pinReducer(INITIAL_PIN_STATE, {
       type: "PIN_CREATED_OPEN_POPUP",
       nodeId: "node-1",
     });

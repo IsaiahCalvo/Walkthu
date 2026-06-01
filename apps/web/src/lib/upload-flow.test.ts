@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/app/actions", () => ({
+vi.mock("@/app/actions/walkthrough-upload-actions", () => ({
   createSignedUploadUrlAction: vi.fn(),
   registerFloorAssetAction: vi.fn(),
 }));
@@ -9,7 +9,7 @@ import { uploadAndCreateWalkthrough } from "./upload-flow";
 import {
   createSignedUploadUrlAction,
   registerFloorAssetAction,
-} from "@/app/actions";
+} from "@/app/actions/walkthrough-upload-actions";
 
 function makeFile(
   bytes: Uint8Array | string,

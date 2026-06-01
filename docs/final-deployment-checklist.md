@@ -10,6 +10,8 @@ When asking "what is left?", start with the next unchecked item in the Roadmap O
 
 - [ ] Decide final production host, currently likely Vercel.
 - [ ] Create or confirm the production Vercel project.
+- [ ] Run `npm run check:vercel` and manually upgrade the Vercel CLI if it is
+  below the documented minimum.
 - [ ] Set every production env var in Vercel.
 - [ ] Confirm `NEXT_PUBLIC_APP_URL` points to the production domain.
 - [ ] Confirm `.env.local` stays local only and no secrets are committed.
@@ -200,6 +202,10 @@ Why last: this proves the whole product works as one workflow.
 
 ## Vercel / Hosting
 
+- Confirm local Vercel CLI compatibility:
+  - `npm run check:vercel`
+  - If it fails because the CLI is old or missing, manually run
+    `npm i -g vercel@latest` outside automated agent work.
 - Set all production environment variables in Vercel.
 - Confirm `NEXT_PUBLIC_APP_URL` is the production URL.
 - Confirm no secret keys are committed to git.

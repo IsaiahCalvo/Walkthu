@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const workspaceRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
 
 const config: NextConfig = {
+  turbopack: {
+    root: workspaceRoot,
+  },
   transpilePackages: ["@walkthrough/shared"],
   devIndicators:
     process.env.NODE_ENV === "development" ? { position: "bottom-left" } : false,

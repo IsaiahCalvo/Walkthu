@@ -1,0 +1,147 @@
+"use client";
+
+import type { Dispatch, MutableRefObject, RefObject, ReactElement } from "react";
+import type { AccountPlan } from "@/lib/account-plan";
+import type { UserPreferences } from "@/lib/user-preferences";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { AssetCanvas } from "./asset-canvas";
+import type { RailSearchResult } from "./floor-rail-model";
+import { PinLayer } from "./pin-layer";
+import type { PinLayerAction } from "./pin-layer/pin-state";
+import type { PdfRendererHandle } from "./pdf-renderer";
+import { StrokeLayer } from "./stroke-layer/stroke-layer";
+import type { ToolId } from "./viewer-toolbar";
+import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
+
+type WalkthroughViewerCanvasLayerProps = {
+  initialData: WalkthroughDetails;
+  isActive: boolean;
+  activeTool: ToolId;
+  transform: ViewerTransform;
+  zoomLayerRef: RefObject<HTMLDivElement | null>;
+  viewportRef: RefObject<HTMLDivElement | null>;
+  pdfPageCounts: Record<string, number>;
+  selectedNodeTypeId: string | null;
+  accountPlan: AccountPlan;
+  transcriptionMode: UserPreferences["transcriptionMode"];
+  pinLayerDispatchRef: MutableRefObject<Dispatch<PinLayerAction> | null>;
+  playbackSeekRef: MutableRefObject<((nodeId: string) => void) | null>;
+  activeRecordingForUi: WalkthroughDetails["activeRecording"];
+  hasActiveRecording: boolean;
+  mergedAudioRecordings: WalkthroughDetails["audioRecordings"];
+  latestCompletedRecording: WalkthroughDetails["latestCompletedRecording"];
+  notesRailRootId: string;
+  pinSidebarRootId: string;
+  railControls: ReactElement<{ railOpen?: boolean }> | null;
+  searchResultsByPage: Record<string, RailSearchResult[]>;
+  activeSearchResultId: string | null;
+  onPagesLoaded: (floorId: string, pageCount: number) => void;
+  onRendererReady: (floorId: string, handle: PdfRendererHandle | null) => void;
+  onDeleteRecording: (recordingId: string) => void;
+};
+
+export function WalkthroughViewerCanvasLayer({
+  initialData,
+  isActive,
+  activeTool,
+  transform,
+  zoomLayerRef,
+  viewportRef,
+  pdfPageCounts,
+  selectedNodeTypeId,
+  accountPlan,
+  transcriptionMode,
+  pinLayerDispatchRef,
+  playbackSeekRef,
+  activeRecordingForUi,
+  hasActiveRecording,
+  mergedAudioRecordings,
+  latestCompletedRecording,
+  notesRailRootId,
+  pinSidebarRootId,
+  railControls,
+  searchResultsByPage,
+  activeSearchResultId,
+  onPagesLoaded,
+  onRendererReady,
+  onDeleteRecording,
+}: WalkthroughViewerCanvasLayerProps) {
+  return (
+    <div
+      ref={zoomLayerRef}
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`,
+        transformOrigin: "0 0",
+        willChange: "transform",
+      }}
+    >
+      <div className="flex flex-col items-center gap-6">
+        {initialData.floors.map((floor) => {
+          const activeAsset =
+            floor.floor_assets.find((a) => a.id === floor.active_asset_id) ??
+            floor.floor_assets.find((a) => a.signedUrl) ??
+            floor.floor_assets[0];
+          if (!activeAsset) return null;
+          return (
+            <AssetCanvas
+              key={floor.id}
+              floorId={floor.id}
+              asset={activeAsset}
+              isActive={isActive}
+              scale={PAGE_LAYOUT_SCALE}
+              activeTool={activeTool}
+              onPagesLoaded={onPagesLoaded}
+              viewportRef={viewportRef}
+              onRendererReady={onRendererReady}
+              searchResultsByPage={searchResultsByPage}
+              activeSearchResultId={activeSearchResultId}
+            />
+          );
+        })}
+      </div>
+      <PinLayer
+        walkthroughId={initialData.id}
+        floors={initialData.floors}
+        nodes={initialData.nodes}
+        nodeTypes={initialData.nodeTypes}
+        selectedNodeTypeId={selectedNodeTypeId}
+        pageCount={pdfPageCounts}
+        activeTool={activeTool}
+        accountPlan={accountPlan}
+        transcriptionMode={transcriptionMode}
+        nodeMedia={initialData.nodeMedia}
+        nodeAudio={initialData.nodeAudio}
+        globalMedia={initialData.globalMedia}
+        nodeNotes={initialData.nodeNotes}
+        walkthroughNotes={initialData.walkthroughNotes}
+        dispatchRef={pinLayerDispatchRef}
+        zoom={transform.scale}
+        playbackSeekRef={playbackSeekRef}
+        activeRecording={activeRecordingForUi}
+        hasActiveRecording={hasActiveRecording}
+        audioRecordings={mergedAudioRecordings}
+        latestCompletedRecording={latestCompletedRecording}
+        audioRanges={initialData.audioRanges}
+        transcripts={initialData.transcripts}
+        transcriptCues={initialData.transcriptCues}
+        transcriptInsights={initialData.transcriptInsights}
+        actionItems={initialData.actionItems}
+        annotationsByPage={initialData.annotationsByPage}
+        notesRailRootId={notesRailRootId}
+        pinSidebarRootId={pinSidebarRootId}
+        railControls={railControls}
+        onDeleteRecording={onDeleteRecording}
+      />
+      <StrokeLayer
+        walkthroughId={initialData.id}
+        floors={initialData.floors}
+        pageCount={pdfPageCounts}
+        activeTool={activeTool}
+        annotationsByPage={initialData.annotationsByPage}
+      />
+    </div>
+  );
+}

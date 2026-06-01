@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import {
+  importedAnnotationAngleForPoint,
+  importedAnnotationEditSupport,
+  movedImportedAnnotation,
+  resizedImportedAnnotation,
+  rotatedImportedAnnotation,
+  scaledImportedAnnotationBox,
+} from "./pdf-imported-annotation-overlay-model";
+
+function annotation(
+  overrides: Partial<PdfImportedAnnotation> = {},
+): PdfImportedAnnotation {
+  return {
+    id: "annotation-1",
+    subtype: "FreeText",
+    label: "Panel note",
+    contents: "Panel note",
+    left: 10,
+    top: 12,
+    width: 30,
+    height: 20,
+    rotation: 0,
+    originalRect: [10, 12, 40, 32],
+    metadata: {},
+    ...overrides,
+  };
+}
+
+describe("PDF imported annotation overlay model", () => {
+  it("identifies text-editable imported annotation subtypes", () => {
+    expect(importedAnnotationEditSupport("FreeText").canEditText).toBe(true);
+    expect(importedAnnotationEditSupport("STAMP").canEditText).toBe(true);
+    expect(importedAnnotationEditSupport("Ink").canEditText).toBe(false);
+  });
+
+  it("scales display boxes without allowing negative origins or tiny boxes", () => {
+    expect(
+      scaledImportedAnnotationBox(
+        annotation({ left: -3, top: -2, width: 1, height: 1 }),
+        2,
+      ),
+    ).toEqual({ left: 0, top: 0, width: 4, height: 4 });
+  });
+
+  it("clamps move drags to the page bounds", () => {
+    expect(
+      movedImportedAnnotation(annotation(), -30, 200, 100, 60),
+    ).toMatchObject({
+      left: 0,
+      top: 40,
+      width: 30,
+      height: 20,
+    });
+  });
+
+  it("resizes from west and north edges while preserving minimum size", () => {
+    expect(
+      resizedImportedAnnotation("resize-nw", annotation(), 80, 40, 100, 80),
+    ).toMatchObject({
+      left: 34,
+      top: 26,
+      width: 6,
+      height: 6,
+    });
+  });
+
+  it("resizes east and south edges to page bounds", () => {
+    expect(
+      resizedImportedAnnotation(
+        "resize-se",
+        annotation({ left: 70, top: 50, width: 20, height: 20 }),
+        40,
+        40,
+        100,
+        80,
+      ),
+    ).toMatchObject({
+      left: 70,
+      top: 50,
+      width: 30,
+      height: 30,
+    });
+  });
+
+  it("computes rotation from the annotation center and rounds to tenths", () => {
+    const start = annotation({
+      left: 0,
+      top: 0,
+      width: 10,
+      height: 10,
+      rotation: 15,
+    });
+    const startAngle = importedAnnotationAngleForPoint({ x: 10, y: 5 }, start);
+
+    expect(
+      rotatedImportedAnnotation(start, startAngle, { x: 5, y: 10 }),
+    ).toMatchObject({
+      rotation: 105,
+    });
+  });
+});

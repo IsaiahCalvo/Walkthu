@@ -1,0 +1,112 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
+import {
+  enqueueAndRunMeetingNotesJob,
+  type MeetingNotesJobSupabase,
+  type MeetingNotesMode,
+} from "@/lib/meeting-notes-job-worker";
+import { createClient } from "@/utils/supabase/server";
+
+export type GenerateMeetingNotesForTranscriptInput = {
+  walkthroughId: string;
+  transcriptId: string;
+  mode?: MeetingNotesMode;
+  regenerate?: boolean;
+  generationNonce?: string;
+};
+
+export type GenerateMeetingNotesForTranscriptResult =
+  | {
+      ok: true;
+      meetingNotesJobId: string;
+      meetingNotesStatus:
+        | "queued"
+        | "running"
+        | "retrying"
+        | "succeeded"
+        | "failed"
+        | "canceled"
+        | "superseded";
+      reused: boolean;
+      insightId?: string;
+      actionItemCount?: number;
+      failureReason?: string;
+    }
+  | { ok: false; reason: string };
+
+export async function generateMeetingNotesForTranscriptAction(
+  input: GenerateMeetingNotesForTranscriptInput,
+): Promise<GenerateMeetingNotesForTranscriptResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.walkthroughId || !input.transcriptId) {
+    return { ok: false, reason: "Missing transcript reference." };
+  }
+
+  const { data: transcript, error: transcriptErr } = await supabase
+    .from("transcripts")
+    .select("id,walkthrough_id,recording_id,storage_path,kind,revision")
+    .eq("id", input.transcriptId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (transcriptErr || !transcript) {
+    return { ok: false, reason: transcriptErr?.message ?? "Transcript not found." };
+  }
+  if (transcript.kind !== "cleaned") {
+    return { ok: false, reason: "Meeting notes require a cleaned transcript." };
+  }
+  if (!transcript.storage_path) {
+    return { ok: false, reason: "Transcript text is not available yet." };
+  }
+
+  const { data: transcriptBlob, error: downloadErr } = await supabase.storage
+    .from("walkthrough-assets")
+    .download(transcript.storage_path);
+  if (downloadErr || !transcriptBlob) {
+    return {
+      ok: false,
+      reason: downloadErr?.message ?? "Could not read transcript text.",
+    };
+  }
+
+  const transcriptText = await transcriptBlob.text();
+  if (!transcriptText.trim()) {
+    return { ok: false, reason: "Transcript text is blank." };
+  }
+
+  const generationNonce =
+    input.regenerate === true
+      ? (input.generationNonce ?? randomUUID())
+      : (input.generationNonce ?? null);
+  const result = await enqueueAndRunMeetingNotesJob({
+    supabase: supabase as unknown as MeetingNotesJobSupabase,
+    ownerId: user.id,
+    organizationId: null,
+    walkthroughId: input.walkthroughId,
+    recordingId: transcript.recording_id,
+    transcriptId: transcript.id,
+    transcriptText,
+    transcriptRevision: Number(transcript.revision ?? 1),
+    providerProfile: input.mode ?? "auto",
+    workerId: `meeting-notes-action:${user.id}`,
+    generationNonce,
+  });
+  if (!result.ok) return { ok: false, reason: result.reason };
+
+  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return {
+    ok: true,
+    meetingNotesJobId: result.job.id,
+    meetingNotesStatus: result.execution ? "succeeded" : result.job.status,
+    reused: result.reused,
+    insightId: result.execution?.insightId,
+    actionItemCount: result.execution?.actionItemCount,
+    failureReason: result.failureReason,
+  };
+}

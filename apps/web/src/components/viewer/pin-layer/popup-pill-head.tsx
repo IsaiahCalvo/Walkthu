@@ -1,0 +1,173 @@
+"use client";
+
+import {
+  useRef,
+  useState,
+  useTransition,
+  type ChangeEvent,
+  type Dispatch,
+  type KeyboardEvent,
+} from "react";
+import { updateNodeAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { PinLayerAction } from "./pin-state";
+import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
+import {
+  POPUP_PILL_HEAD_CLASS,
+  POPUP_PILL_PLUS_BTN_CLASS,
+  POPUP_TITLE_INPUT_CLASS,
+} from "./popup-styles";
+
+export type PopupPillHeadProps = {
+  walkthroughId: string;
+  nodeId: string;
+  initialTitle: string;
+  freshFocus: boolean;
+  onPlusClick: () => void;
+  dispatch: Dispatch<PinLayerAction>;
+};
+
+export function PopupPillHead({
+  walkthroughId,
+  nodeId,
+  initialTitle,
+  freshFocus,
+  onPlusClick,
+  dispatch,
+}: PopupPillHeadProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const titleKey = draftKey.node(walkthroughId, nodeId, "title");
+  const [titleFocused, setTitleFocused] = useState(false);
+  const [titleState, setTitleState] = useState(() => ({
+    titleKey,
+    lastSeenInitial: initialTitle,
+    name: readDraft(titleKey) ?? initialTitle,
+    focusedPreviousTitle: null as string | null,
+  }));
+  const [pending, startTransition] = useTransition();
+
+  if (
+    initialTitle !== titleState.lastSeenInitial ||
+    titleKey !== titleState.titleKey
+  ) {
+    const sameTitleDraft = titleKey === titleState.titleKey;
+    setTitleState({
+      titleKey,
+      lastSeenInitial: initialTitle,
+      name:
+        titleFocused && sameTitleDraft
+          ? titleState.name
+          : readDraft(titleKey) ?? initialTitle,
+      focusedPreviousTitle:
+        titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
+    });
+  }
+  const name = titleState.name;
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value;
+    setTitleState((current) => ({
+      ...current,
+      name: value,
+      focusedPreviousTitle: null,
+    }));
+    writeDraft(titleKey, value);
+    dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: value });
+  }
+
+  function handleBlur() {
+    setTitleFocused(false);
+    const trimmed = name.trim();
+    const focusedPreviousTitle = titleState.focusedPreviousTitle;
+    setTitleState((current) => ({ ...current, focusedPreviousTitle: null }));
+    if (focusedPreviousTitle !== null && trimmed === focusedPreviousTitle.trim()) {
+      setTitleState((current) => ({
+        ...current,
+        name: initialTitle,
+        focusedPreviousTitle: null,
+      }));
+      clearDraft(titleKey);
+      return;
+    }
+    if (trimmed === initialTitle.trim()) {
+      clearDraft(titleKey);
+      return;
+    }
+    if (trimmed.length === 0) {
+      setTitleState((current) => ({
+        ...current,
+        name: initialTitle,
+        focusedPreviousTitle: null,
+      }));
+      clearDraft(titleKey);
+      dispatch({
+        type: "NODE_TITLE_OPTIMISTIC",
+        pinId: nodeId,
+        title: initialTitle,
+      });
+      return;
+    }
+    startTransition(async () => {
+      const result = await updateNodeAction({ nodeId, title: trimmed });
+      if (result.ok) {
+        clearDraft(titleKey);
+        dispatchWalkthroughEvent("walkthrough.node.updated", {
+          walkthroughId,
+          nodeId,
+          fields: { title: trimmed },
+        });
+      } else {
+        setTitleState((current) => ({
+          ...current,
+          name: initialTitle,
+          focusedPreviousTitle: null,
+        }));
+      }
+    });
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.currentTarget.blur();
+    } else if (event.key === "Escape") {
+      setTitleState((current) => ({
+        ...current,
+        name: initialTitle,
+        focusedPreviousTitle: null,
+      }));
+      clearDraft(titleKey);
+      event.currentTarget.blur();
+    }
+  }
+
+  return (
+    <div className={POPUP_PILL_HEAD_CLASS}>
+      <input
+        ref={inputRef}
+        data-testid="popup-title"
+        value={name}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        placeholder="Untitled node"
+        autoFocus={freshFocus}
+        onFocus={(event) => {
+          setTitleFocused(true);
+          if (freshFocus) event.currentTarget.select();
+        }}
+        disabled={pending}
+        aria-label="Pin title"
+        className={POPUP_TITLE_INPUT_CLASS}
+      />
+      <button
+        type="button"
+        aria-label="Add notes"
+        title="Add notes"
+        className={POPUP_PILL_PLUS_BTN_CLASS}
+        onClick={onPlusClick}
+      >
+        {"+"}
+      </button>
+    </div>
+  );
+}
