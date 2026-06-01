@@ -160,12 +160,10 @@ export async function loadTranscriptTextForWalkthrough({
 export async function loadTranscriptCues({
   supabase,
   walkthroughId,
-  ownerId,
   transcriptIds,
 }: {
   supabase: unknown;
   walkthroughId: string;
-  ownerId: string;
   transcriptIds: string[];
 }): Promise<TranscriptCueRecord[]> {
   if (transcriptIds.length === 0) return [];
@@ -175,7 +173,6 @@ export async function loadTranscriptCues({
     .from<TranscriptCueRecord[]>("transcript_cues")
     .select("id,recording_id,transcript_id,cue_index,start_ms,end_ms,text")
     .in("transcript_id", transcriptIds)
-    .eq("owner_id", ownerId)
     .is("deleted_at", null)
     .order("cue_index", { ascending: true });
 
@@ -199,12 +196,10 @@ export async function loadTranscriptRecordingContext({
   supabase,
   walkthroughId,
   recordingId,
-  ownerId,
 }: {
   supabase: unknown;
   walkthroughId: string;
   recordingId: string;
-  ownerId: string;
 }): Promise<TranscriptRecordingContext> {
   const db = supabase as SupabaseClient;
   const { data: transcriptRows, error: transcriptsErr } = await db
@@ -230,7 +225,6 @@ export async function loadTranscriptRecordingContext({
     loadTranscriptCues({
       supabase,
       walkthroughId,
-      ownerId,
       transcriptIds,
     }),
     db

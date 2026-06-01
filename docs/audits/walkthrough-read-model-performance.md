@@ -21,10 +21,16 @@ Several high-priority items from this audit have since landed:
   annotations are no longer loaded into the initial owner detail payload.
 - Public share assembly starts floor-asset and media signed URL work together,
   allowing the storage signer to batch both groups.
+- Owner detail and refresh endpoints now rely on RLS for org-visible child rows
+  instead of adding owner-only filters to notes, audio ranges, transcript cues,
+  floor assets, media assets, and node-type icons.
+- Active-row composite indexes now cover the current read-model filter/order
+  patterns for walkthrough detail, home-summary aggregation, transcript
+  context, template reads, and signed-URL refresh lookups.
 
 Remaining database/read-model work should focus on measured query plans,
-schema/index work in its own branch, and larger product decisions such as
-owner-only versus organization-collaborative semantics.
+larger action-level owner-versus-organization semantics, and pending-upload
+schema decisions.
 
 ## Executive Summary
 
@@ -222,21 +228,47 @@ Existing useful indexes:
 - Transcript cues have `(transcript_id, cue_index)` and `(recording_id, start_ms)` partial indexes in `20260503223000_transcript_cues.sql:16`.
 - Annotations have `(walkthrough_id, page_index)` partial index in `20260430213000_canvas_annotations.sql:39`.
 
-Indexes that need review against actual query plans:
+Indexes handled in `20260601090000_read_model_active_indexes.sql`:
 
-- `walkthroughs(owner_id, updated_at desc) where deleted_at is null` for the home list in `list.ts:8`.
-- `floors(walkthrough_id, level_index) where deleted_at is null` for `list.ts:29` and `details.ts:92`.
-- `nodes(walkthrough_id, updated_at desc) where deleted_at is null` for `details.ts:107`.
-- `notes(walkthrough_id, updated_at desc) where deleted_at is null` and `notes(node_id, owner_id) where deleted_at is null` for `details.ts:131` and `node-actions.ts:265`.
-- `media_assets(walkthrough_id, captured_at_ms) where deleted_at is null` and possibly `(walkthrough_id, kind) where deleted_at is null` for `details.ts:125` and `list.ts:47`.
-- `audio_recordings(walkthrough_id, started_at desc) where deleted_at is null` for `details.ts:141` and active-recording helpers.
-- `audio_ranges(recording_id, start_ms) where deleted_at is null and node_id is not null` for `details-audio.ts:37`.
-- `transcripts(walkthrough_id, created_at desc) where deleted_at is null` and `transcripts(recording_id) where deleted_at is null` for `details.ts:147` and transcript actions.
-- `transcript_insights(walkthrough_id, created_at desc) where deleted_at is null` for `details.ts:153`.
-- `action_items(walkthrough_id, created_at desc) where deleted_at is null` and `action_items(transcript_id) where deleted_at is null` for `details.ts:159` and transcript cleanup.
-- `annotations(walkthrough_id, created_at) where deleted_at is null` if initial load keeps ordering by created_at; otherwise prefer page-scoped `(walkthrough_id, floor_id, page_index, created_at)`.
-- `node_types(walkthrough_id, created_at) where deleted_at is null`, `node_types(owner_id, created_at) where deleted_at is null`, and `templates(owner_id, created_at) where deleted_at is null` after the intended template visibility model is confirmed.
-- `walkthrough_shares(walkthrough_id, lower(invitee_email::text)) where revoked_at is null` if email-invite policy lookups remain hot. The current composite index only covers invitee user id.
+- `floors(walkthrough_id, level_index) where deleted_at is null` for detail
+  floor ordering and home-summary thumbnail selection.
+- `nodes(walkthrough_id, updated_at desc) where deleted_at is null` for detail
+  node ordering and home-summary counts.
+- `notes(walkthrough_id, updated_at desc) where deleted_at is null` for detail
+  note ordering and home-summary counts.
+- `media_assets(walkthrough_id, captured_at_ms) where deleted_at is null` and
+  `media_assets(walkthrough_id, kind) where deleted_at is null` for detail
+  media ordering, public share media ordering, and home photo counts.
+- `audio_recordings(walkthrough_id, started_at desc) where deleted_at is null`
+  and completed-recording lookup support for detail playback selection and
+  home audio totals.
+- `audio_ranges(recording_id, start_ms) where deleted_at is null and node_id is not null`
+  for playback range loading.
+- `transcripts(walkthrough_id, created_at desc) where deleted_at is null` for
+  detail/public transcript metadata ordering.
+- `transcript_insights(walkthrough_id, recording_id, created_at desc) where deleted_at is null`
+  for selected-recording transcript context.
+- `action_items(walkthrough_id, created_at desc) where deleted_at is null` for
+  public share action-item ordering and transcript context filtering.
+- `node_types(walkthrough_id, created_at) where deleted_at is null`,
+  `node_types(created_at) where deleted_at is null and walkthrough_id is null`,
+  and `node_types(icon_storage_path) where deleted_at is null and icon_storage_path is not null`
+  for scoped node-type reads and icon URL refresh.
+- `templates(created_at) where deleted_at is null` for the home/template picker.
+
+Indexes still worth measuring before adding:
+
+- `notes(node_id, owner_id) where deleted_at is null` if node delete/save
+  actions remain owner-filtered and become hot.
+- `transcripts(recording_id) where deleted_at is null` if selected-recording
+  transcript context grows beyond what `walkthrough_id` narrowing handles.
+- `action_items(transcript_id) where deleted_at is null` if transcript cleanup
+  or selected transcript action-item reads become hot.
+- `annotations(walkthrough_id, floor_id, page_index, created_at) where deleted_at is null`
+  after page-scoped annotation loading lands.
+- `walkthrough_shares(walkthrough_id, lower(invitee_email::text)) where revoked_at is null`
+  if email-invite policy lookups remain hot. The current composite index only
+  covers invitee user id.
 
 ## Follow-Up Implementation Checklist
 
@@ -256,8 +288,10 @@ Indexes that need review against actual query plans:
 - Done: replace public `get_walkthrough_for_share(uuid)` with token-bound share RPCs and revoke the id-only function from public roles.
 - Done: add a bundled share read RPC with an explicit readonly slice for share mode.
 - Done: add a SQL aggregate RPC/view for home cards: walkthrough row, counts, total audio duration, file format, and thumbnail asset.
-- Add composite partial indexes listed above after checking `EXPLAIN` plans against representative data.
-- Decide owner-only versus org-collaborative semantics and align RLS, read model filters, and server actions.
+- Done: add active-row composite indexes for current read-model filter/order patterns.
+- Partially done: align owner detail and refresh reads with org-collaborative
+  RLS. Server actions still need a separate decision and implementation pass
+  because they change write semantics.
 - Consider pending-upload schema fields such as `upload_status` or `bytes_verified_at`.
 
 ### Parallel ownership guidance

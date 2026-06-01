@@ -52,12 +52,10 @@ export function parseAssetUrlRefreshBody(
 export async function refreshWalkthroughAssetUrls({
   supabase,
   walkthroughId,
-  ownerId,
   storagePaths,
 }: {
   supabase: SupabaseServerClient;
   walkthroughId: string;
-  ownerId: string;
   storagePaths: string[];
 }): Promise<RefreshWalkthroughAssetUrlsResult> {
   const requestedPaths = uniqueNonEmptyStrings(storagePaths);
@@ -66,7 +64,6 @@ export async function refreshWalkthroughAssetUrls({
   const allowedPaths = await loadRefreshableAssetPaths({
     supabase,
     walkthroughId,
-    ownerId,
     storagePaths: requestedPaths,
   });
   const refreshablePaths = requestedPaths.filter((path) =>
@@ -87,12 +84,10 @@ export async function refreshWalkthroughAssetUrls({
 async function loadRefreshableAssetPaths({
   supabase,
   walkthroughId,
-  ownerId,
   storagePaths,
 }: {
   supabase: SupabaseServerClient;
   walkthroughId: string;
-  ownerId: string;
   storagePaths: string[];
 }) {
   const [floorAssets, mediaAssets, nodeTypes] = await Promise.all([
@@ -100,20 +95,17 @@ async function loadRefreshableAssetPaths({
       .from("floor_assets")
       .select("storage_path")
       .eq("walkthrough_id", walkthroughId)
-      .eq("owner_id", ownerId)
       .is("deleted_at", null)
       .in("storage_path", storagePaths),
     supabase
       .from("media_assets")
       .select("storage_path")
       .eq("walkthrough_id", walkthroughId)
-      .eq("owner_id", ownerId)
       .is("deleted_at", null)
       .in("storage_path", storagePaths),
     supabase
       .from("node_types")
       .select("icon_storage_path")
-      .eq("owner_id", ownerId)
       .is("deleted_at", null)
       .or(`walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null`)
       .in("icon_storage_path", storagePaths),

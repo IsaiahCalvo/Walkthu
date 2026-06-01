@@ -16,7 +16,7 @@ export async function POST(
   request: Request,
   ctx: { params: Params },
 ): Promise<Response> {
-  const user = await requireUser();
+  await requireUser();
   const { id } = await ctx.params;
 
   let body: unknown;
@@ -38,7 +38,6 @@ export async function POST(
   const result = await refreshWalkthroughAssetUrls({
     supabase,
     walkthroughId: id,
-    ownerId: user.id,
     storagePaths: parsed.storagePaths,
   });
 

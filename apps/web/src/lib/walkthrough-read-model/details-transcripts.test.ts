@@ -209,7 +209,6 @@ describe("walkthrough detail transcripts", () => {
         supabase,
         walkthroughId: "walkthrough-1",
         recordingId: "recording-1",
-        ownerId: "user-1",
       }),
     ).resolves.toEqual({
       transcripts: [
@@ -253,7 +252,11 @@ describe("walkthrough detail transcripts", () => {
       "raw-1",
       "cleaned-1",
     ]);
-    expect(queries.transcript_cues.eq).toHaveBeenCalledWith("owner_id", "user-1");
+    const transcriptCueEqCalls = queries.transcript_cues.eq.mock
+      .calls as unknown as Array<[string, unknown]>;
+    expect(
+      transcriptCueEqCalls.some(([column]) => column === "owner_id"),
+    ).toBe(false);
     expect(queries.transcript_insights.select).toHaveBeenCalledWith(
       TRANSCRIPT_INSIGHT_DETAIL_SELECT,
     );

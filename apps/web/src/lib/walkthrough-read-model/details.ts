@@ -114,10 +114,9 @@ export async function getWalkthroughDetails(
       .from("notes")
       // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
       // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
-      // Belt-and-suspenders: re-filter by owner_id (walkthrough.owner_id already confirmed above).
+      // Access is controlled by RLS so org-visible notes from collaborators are not hidden.
       .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
-      .eq("owner_id", walkthrough.owner_id)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
     supabase
@@ -241,7 +240,6 @@ export async function getWalkthroughDetails(
   const audioRanges = await loadAudioRanges({
     supabase,
     walkthroughId,
-    ownerId: walkthrough.owner_id,
     playbackRecordingId,
   });
   const transcriptRows = (transcripts as RawTranscriptRow[] | null) ?? [];
