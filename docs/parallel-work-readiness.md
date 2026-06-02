@@ -239,6 +239,10 @@ the viewer shell, reducer-heavy pin state, or shared upload/settings shells.
   work together so the shared storage signer can batch paths in one turn.
 - Runtime-only local transcription filesystem paths are marked so Turbopack no
   longer traces the whole project during production build.
+- Speech-to-text provider orchestration now lives in
+  `apps/web/src/lib/cloud-transcription-providers.ts`, with provider adapters
+  split into `deepgram-transcription-provider.ts` and
+  `assemblyai-transcription-provider.ts`.
 - The default handoff gate is `npm run verify`.
 
 ## Hotspot Files
@@ -278,7 +282,7 @@ Use this map when turning Linear issues into agent assignments:
 | Pin workflow | One pin-layer leaf/module family per agent: `pin-state*`, `popup*`, `pin-sidebar*`, `media-carousel*`, `audio-carousel*`, `global-workspace*`, etc. |
 | Tab shell | `tab-shell.tsx` for shell composition only; hydration changes in `use-tab-shell-hydration.ts`, route/history activation changes in `use-tab-activation.ts`, viewer cache changes in `use-walkthrough-viewer-registry.ts` |
 | Meeting/transcript model | `global-workspace-model.ts`, transcript action tests |
-| Audio/transcription | recording controls, playback, audio actions, transcription libs |
+| Audio/transcription | recording controls, playback, audio actions, transcription orchestrator, one provider adapter per agent |
 | Tab/navigation | `components/tab-shell/*`, tab events, route gate |
 | Dev/debug tooling | `apps/web/src/components/dev/**`; safe beside product UI only when it does not change shared viewer/upload/tab-shell props, env, or gates |
 | Mobile offline | `apps/mobile/src/storage/*`, `apps/mobile/src/sync/*`, capture screen |
@@ -292,6 +296,8 @@ Use this map when turning Linear issues into agent assignments:
 - Stripe/email/transcription library work can run beside viewer UI work.
 - Mobile storage/sync work can run beside web viewer work if shared types are not changed.
 - Pin leaf components can run in parallel if each agent owns one component file and tests.
+- Pricing/STT work should reference `docs/pricing-and-stt-strategy.md` as the
+  contract before editing pricing, provider, worker, schema, or UI slices.
 
 ## Serialize Or Split First
 

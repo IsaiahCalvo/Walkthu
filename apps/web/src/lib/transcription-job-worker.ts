@@ -52,7 +52,10 @@ export type TranscriptionJobExecutionResult =
       insightProvider?: "offline" | "cloud" | "fallback";
       insightModel?: string | null;
       transcriptionProvider: "offline" | "cloud";
+      transcriptionProviderName?: string | null;
       transcriptionModel: string;
+      transcriptionRequestId?: string | null;
+      transcriptionComparison?: TranscriptionProviderComparisonResult | null;
       aiJobId: string;
       aiJobStatus: "succeeded";
       meetingNotesJobId: string | null;
@@ -76,7 +79,15 @@ export type ExecuteTranscriptionJobDependencies = {
     storagePath: string | null;
     mode: TranscriptionMode;
   }) => Promise<
-    | { ok: true; text: string; provider: "offline" | "cloud"; model: string }
+    | {
+        ok: true;
+        text: string;
+        provider: "offline" | "cloud";
+        model: string;
+        providerName?: string | null;
+        requestId?: string | null;
+        comparison?: TranscriptionProviderComparison | null;
+      }
     | { ok: false; reason: string }
   >;
   generateMeetingIntelligence?: (input: {
@@ -89,6 +100,21 @@ export type ExecuteTranscriptionJobDependencies = {
     rawOutput: unknown;
   }>;
   now?: () => Date;
+};
+
+type TranscriptionProviderComparison = {
+  providerName: string;
+  model: string;
+  text: string;
+  requestId?: string | null;
+};
+
+type TranscriptionProviderComparisonResult = Omit<
+  TranscriptionProviderComparison,
+  "text"
+> & {
+  storagePath: string;
+  textLength: number;
 };
 
 export async function executeTranscriptionJob(
@@ -186,9 +212,40 @@ export async function executeTranscriptionJob(
     });
   }
 
+  const comparison = transcription.comparison ?? null;
+  const comparisonOutput = comparison
+    ? buildTranscriptionComparisonOutput({
+        output,
+        comparison,
+      })
+    : null;
+  if (comparisonOutput && comparison) {
+    const comparisonUpload = await input.supabase.storage
+      .from("walkthrough-assets")
+      .upload(
+        comparisonOutput.storagePath,
+        new Blob([comparison.text], {
+          type: "text/plain;charset=utf-8",
+        }),
+        {
+          contentType: "text/plain;charset=utf-8",
+          upsert: true,
+        },
+      );
+    if (comparisonUpload.error) {
+      await input.supabase.storage
+        .from("walkthrough-assets")
+        .remove([output.rawPath, output.cleanedPath]);
+      return failJob(input, {
+        reason: comparisonUpload.error.message,
+        errorCode: "storage_write_failed",
+      });
+    }
+  }
+
   const transcriptOutputMetadata = {
     generation_job_id: input.job.id,
-    provider: transcription.provider,
+    provider: transcription.providerName ?? transcription.provider,
     model: transcription.model,
     provider_profile: input.effectiveMode,
     source_table: "audio_recordings",
@@ -281,14 +338,17 @@ export async function executeTranscriptionJob(
       sourceId: input.recording.id,
       sourceTable: "audio_recordings",
       aiJobId: input.job.id,
-      providerName: input.job.provider.name ?? transcription.provider,
+      providerName:
+        transcription.providerName ?? input.job.provider.name ?? transcription.provider,
       providerModel: transcription.model,
       providerProfile: input.effectiveMode,
-      providerRequestId: input.job.provider.requestId,
+      providerRequestId: transcription.requestId ?? input.job.provider.requestId,
       metadata: {
         walkthroughId: input.walkthroughId,
         recordingId: input.recording.id,
         transcriptionModel: transcription.model,
+        transcriptionProvider: transcription.provider,
+        transcriptionProviderName: transcription.providerName ?? null,
       },
     });
     if (!billing.ok) {
@@ -305,8 +365,12 @@ export async function executeTranscriptionJob(
       rawTranscriptId: output.rawTranscriptId,
       cleanedTranscriptId: output.cleanedTranscriptId,
       transcriptionProvider: transcription.provider,
+      transcriptionProviderName: transcription.providerName ?? null,
       transcriptionModel: transcription.model,
+      transcriptionRequestId: transcription.requestId ?? null,
+      transcriptionComparison: comparisonOutput,
     },
+    providerRequestId: transcription.requestId ?? input.job.provider.requestId,
   });
   if (!completedJob.ok) return completedJob;
 
@@ -341,7 +405,10 @@ export async function executeTranscriptionJob(
     insightProvider: meetingExecution?.insightProvider,
     insightModel: meetingExecution?.insightModel,
     transcriptionProvider: transcription.provider,
+    transcriptionProviderName: transcription.providerName ?? null,
     transcriptionModel: transcription.model,
+    transcriptionRequestId: transcription.requestId ?? null,
+    transcriptionComparison: comparisonOutput,
     aiJobId: completedJob.job.id,
     aiJobStatus: "succeeded",
     meetingNotesJobId: meetingNotes.ok ? meetingNotes.job.id : null,
@@ -371,7 +438,29 @@ export function buildTranscriptionJobOutputIdentity(input: {
     cleanedTranscriptId,
     rawPath: `${basePath}/${rawTranscriptId}-raw.txt`,
     cleanedPath: `${basePath}/${cleanedTranscriptId}-cleaned.txt`,
+    comparisonBasePath: `${basePath}/provider-comparisons`,
   };
+}
+
+function buildTranscriptionComparisonOutput(input: {
+  output: ReturnType<typeof buildTranscriptionJobOutputIdentity>;
+  comparison: TranscriptionProviderComparison;
+}): TranscriptionProviderComparisonResult {
+  const providerName = safePathPart(input.comparison.providerName);
+  const requestId = input.comparison.requestId
+    ? safePathPart(input.comparison.requestId)
+    : "no-request-id";
+  return {
+    providerName: input.comparison.providerName,
+    model: input.comparison.model,
+    requestId: input.comparison.requestId ?? null,
+    storagePath: `${input.output.comparisonBasePath}/${providerName}-${requestId}.txt`,
+    textLength: input.comparison.text.length,
+  };
+}
+
+function safePathPart(value: string): string {
+  return value.trim().replace(/[^a-zA-Z0-9._-]+/g, "-") || "unknown";
 }
 
 async function failJob(
@@ -395,7 +484,15 @@ async function transcribeAudioWithStorage(input: {
   storagePath: string | null;
   mode: TranscriptionMode;
 }): Promise<
-  | { ok: true; text: string; provider: "offline" | "cloud"; model: string }
+  | {
+      ok: true;
+      text: string;
+      provider: "offline" | "cloud";
+      model: string;
+      providerName?: string | null;
+      requestId?: string | null;
+      comparison?: TranscriptionProviderComparison | null;
+    }
   | { ok: false; reason: string }
 > {
   if (!input.storagePath) {

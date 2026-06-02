@@ -51,10 +51,11 @@ Why third: paid access depends on Stripe and Supabase agreeing on the same plan.
 
 ### 4. Cloud AI And Transcription
 
-- [ ] Add the owner/server `OPENAI_API_KEY` locally for testing.
-- [ ] Add the owner/server `OPENAI_API_KEY` in Vercel.
-- [ ] Confirm users never enter or see an OpenAI API key.
-- [ ] Confirm cloud transcription uses the selected server model.
+- [ ] Add the owner/server `DEEPGRAM_API_KEY` locally for testing.
+- [ ] Add the owner/server `DEEPGRAM_API_KEY` in Vercel.
+- [ ] Add `ASSEMBLYAI_API_KEY` locally and in Vercel for transcription fallback/QA.
+- [ ] Confirm users never enter or see provider API keys.
+- [ ] Confirm cloud transcription uses Deepgram Nova-3 first and AssemblyAI Universal-2 only as fallback/QA.
 - [ ] Confirm cloud meeting intelligence uses the selected server model.
 - [ ] Test noisy walkthrough audio end-to-end.
 - [ ] Confirm output includes raw transcript, cleaned transcript, summary, talking points, action items, and next steps.
@@ -146,7 +147,9 @@ Why last: this proves the whole product works as one workflow.
 
 ## Stripe
 
-- Copy test products/prices to live mode or recreate live products/prices.
+- Live products/prices were copied into the Walkthrough live Stripe account on
+  2026-06-02. The app should use the tiered live price IDs now set in Vercel
+  Production.
 - Set live env vars:
   - `STRIPE_SECRET_KEY`
   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
@@ -158,34 +161,48 @@ Why last: this proves the whole product works as one workflow.
   - `STRIPE_ENTERPRISE_PRICE_ID`
   - `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID`
   - `STRIPE_WEBHOOK_SECRET`
-- `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID` was added to local `.env.local` for test mode, but `.env.local` is intentionally not committed. Add the matching live/test value to Vercel before deploying.
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and the live tier price ID env names exist
+  in Vercel Production, but sensitive values cannot be read back by agents.
+- `STRIPE_SECRET_KEY` must be verified in Vercel Production as a permanent
+  Walkthrough live key with checkout-session and webhook-read permissions. Do
+  not use the expiring Stripe CLI `rk_live` key.
+- `STRIPE_WEBHOOK_SECRET` exists in Vercel Production but is sensitive, so agents
+  cannot read it back. Verify it with a real checkout/webhook smoke test or
+  replace it if the Stripe endpoint secret is regenerated.
 - Confirm Pro prices are monthly recurring flat-rate prices.
 - Confirm Enterprise is a monthly recurring per-seat price.
 - Confirm Enterprise dynamic AI usage is a monthly recurring metered price backed by the `walkthrough_enterprise_ai_usage_cents` Stripe meter.
 - Confirm checkout enforces Enterprise adjustable quantity minimum 3.
-- Create a production webhook endpoint:
-  - `https://<production-domain>/api/stripe/webhook`
-- Subscribe the webhook to at least:
+- Production webhook endpoint exists:
+  - `https://walkthru.tools/api/stripe/webhook`
+- It is subscribed to:
   - `checkout.session.completed`
   - `customer.subscription.updated`
   - `customer.subscription.deleted`
-  - `invoice.paid`
-  - `invoice.payment_failed`
+- The local Stripe CLI cannot create live checkout sessions or update live
+  catalog/webhook records because its live key is restricted. Use the Stripe
+  Dashboard or a proper admin/restricted live key for those actions.
 - Verify completed checkout updates Supabase Auth `app_metadata.account_plan` and `app_metadata.billing_plan_id`.
 - Verify cancelled or unpaid subscriptions downgrade access as expected.
 
 ## AI And Transcription
 
-- Users must never enter an OpenAI API key.
+- Users must never enter provider API keys.
 - Set owner/server-only cloud AI env vars in production:
-  - `OPENAI_API_KEY`
-  - `WALKTHROUGH_CLOUD_TRANSCRIBE_MODEL`
-  - `WALKTHROUGH_CLOUD_LLM_MODEL`
+  - `DEEPGRAM_API_KEY`
+  - `WALKTHROUGH_DEEPGRAM_MODEL`
+  - `ASSEMBLYAI_API_KEY`
+  - `WALKTHROUGH_ASSEMBLYAI_MODEL`
+  - `GEMINI_API_KEY`
+  - `WALKTHROUGH_GEMINI_MODEL`
+  - `OPENAI_API_KEY` only if the meeting-intelligence schema fallback is enabled.
 - Current cloud defaults:
-  - Transcription: `gpt-4o-transcribe`
-  - Meeting intelligence: `gpt-4o-mini`
+  - Primary transcription: Deepgram `nova-3`
+  - Transcription fallback/QA: AssemblyAI `universal-2`
+  - Meeting intelligence: Gemini `gemini-2.5-flash`
 - Confirm local/offline env vars for desktop testing if needed:
   - `WALKTHROUGH_WHISPER_MODEL`
+  - `WALKTHROUGH_WHISPER_DEVICE`
   - `WHISPER_CPP_MODEL`
   - `WALKTHROUGH_LOCAL_LLM_URL`
   - `WALKTHROUGH_LOCAL_LLM_MODEL`

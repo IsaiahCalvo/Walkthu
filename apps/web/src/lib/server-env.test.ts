@@ -107,6 +107,10 @@ describe("server-only env groups", () => {
       WALKTHROUGH_DEEPGRAM_API_KEY: "deepgram-secret",
       WALKTHROUGH_DEEPGRAM_MODEL: "nova-test",
       WALKTHROUGH_DEEPGRAM_DIARIZE: "true",
+      ASSEMBLYAI_API_KEY: "assembly-secret",
+      WALKTHROUGH_ASSEMBLYAI_MODEL: "universal-test",
+      WALKTHROUGH_ASSEMBLYAI_POLL_MS: "5000",
+      WALKTHROUGH_ASSEMBLYAI_TIMEOUT_MS: "120000",
       OPENAI_API_KEY: "openai-secret",
     });
 
@@ -118,11 +122,20 @@ describe("server-only env groups", () => {
         diarize: true,
       },
     });
+    expect(env.assemblyai).toMatchObject({
+      configured: true,
+      values: {
+        apiKey: "assembly-secret",
+        model: "universal-test",
+        baseUrl: "https://api.assemblyai.com",
+        pollMs: 5000,
+        timeoutMs: 120000,
+      },
+    });
     expect(env.openai).toMatchObject({
       configured: true,
       values: {
         apiKey: "openai-secret",
-        cloudTranscribeModel: "gpt-4o-transcribe",
         schemaFallbackModel: "gpt-4o-mini",
       },
     });
@@ -142,6 +155,7 @@ describe("server-only env groups", () => {
       getLocalTranscriptionServerEnv({
         WALKTHROUGH_WHISPER_BIN: "whisper-cli",
         WALKTHROUGH_WHISPER_MODEL: "model.bin",
+        WALKTHROUGH_WHISPER_DEVICE: "mps",
         WALKTHROUGH_WHISPER_TIMEOUT_MS: "120000",
       }),
     ).toMatchObject({
@@ -149,6 +163,7 @@ describe("server-only env groups", () => {
       values: {
         whisperBin: "whisper-cli",
         whisperModel: "model.bin",
+        whisperDevice: "mps",
         timeoutMs: 120000,
         localLlmModel: "qwen3:8b",
       },

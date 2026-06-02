@@ -142,8 +142,8 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
             cloudAllowed={cloudAllowed}
           />
           <FieldDesc>
-            Auto tries the offline pack first, then uses cloud transcription
-            within your monthly allowance.
+            Auto uses cloud transcription when it is available, then falls
+            back to the offline pack.
           </FieldDesc>
         </FieldRow>
         <FieldRow label="Offline pack" hint="Whisper + Gemma">

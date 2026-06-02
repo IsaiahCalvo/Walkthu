@@ -54,4 +54,37 @@ describe("transcribeAudioFileWithLocalWhisper", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it("adds the configured local Whisper device flag", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "walkthrough-transcription-test-"));
+    const outputBasePath = join(dir, "recording");
+    const transcriptPath = `${outputBasePath}.txt`;
+
+    const spawnProcess = vi.fn(async ({ args }) => {
+      expect(args).toContain("--device");
+      expect(args).toContain("mps");
+      await writeFile(transcriptPath, "Check main panel access.\n", "utf8");
+      return { code: 0, stdout: "", stderr: "" };
+    });
+
+    try {
+      await expect(
+        transcribeAudioFileWithLocalWhisper({
+          audioPath: "recording.webm",
+          outputBasePath,
+          env: {
+            WALKTHROUGH_WHISPER_BIN: "whisper-cli",
+            WALKTHROUGH_WHISPER_MODEL: "ggml-large-v3-turbo.bin",
+            WALKTHROUGH_WHISPER_DEVICE: "mps",
+          },
+          spawnProcess,
+        }),
+      ).resolves.toEqual({
+        ok: true,
+        text: "Check main panel access.",
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });
