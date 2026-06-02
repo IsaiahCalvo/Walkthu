@@ -44,7 +44,16 @@ export type TranscribeWalkthroughAudioResult =
 	      insightProvider?: "offline" | "cloud" | "fallback";
 	      insightModel?: string | null;
 	      transcriptionProvider: "offline" | "cloud";
+	      transcriptionProviderName?: string | null;
 	      transcriptionModel: string;
+	      transcriptionRequestId?: string | null;
+	      transcriptionComparison?: {
+	        providerName: string;
+	        model: string;
+	        requestId?: string | null;
+	        storagePath: string;
+	        textLength: number;
+	      } | null;
 	      aiJobId: string;
 	      aiJobStatus: "succeeded";
 	      meetingNotesJobId: string | null;

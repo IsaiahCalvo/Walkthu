@@ -53,9 +53,15 @@ export type AiProviderServerEnv = {
     model: string;
     diarize: boolean;
   }>;
+  assemblyai: OptionalServerConfig<{
+    apiKey: string;
+    model: string;
+    baseUrl: string;
+    pollMs: number;
+    timeoutMs: number;
+  }>;
   openai: OptionalServerConfig<{
     apiKey: string;
-    cloudTranscribeModel: string;
     schemaFallbackModel: string;
   }>;
   gemini: OptionalServerConfig<{
@@ -70,6 +76,7 @@ export type LocalTranscriptionServerEnv = {
   whisperModel: string;
   ffmpegBin: string | null;
   whisperArgs: string | null;
+  whisperDevice: string | null;
   timeoutMs: number;
   localLlmUrl: string | null;
   localLlmModel: string;
@@ -161,6 +168,7 @@ export function getAiProviderServerEnv(
 ): AiProviderServerEnv {
   return {
     deepgram: getDeepgramEnv(input),
+    assemblyai: getAssemblyAiEnv(input),
     openai: getOpenAiEnv(input),
     gemini: getGeminiEnv(input),
   };
@@ -191,6 +199,9 @@ export function getLocalTranscriptionServerEnv(
       whisperModel,
       ffmpegBin: optionalTrim(input.WALKTHROUGH_FFMPEG_BIN),
       whisperArgs: optionalTrim(input.WALKTHROUGH_WHISPER_ARGS),
+      whisperDevice:
+        optionalTrim(input.WALKTHROUGH_WHISPER_DEVICE) ??
+        optionalTrim(input.WHISPER_CPP_DEVICE),
       timeoutMs: parsePositiveInteger(
         input.WALKTHROUGH_WHISPER_TIMEOUT_MS,
         30 * 60 * 1000,
@@ -234,6 +245,48 @@ function getDeepgramEnv(
   };
 }
 
+function getAssemblyAiEnv(
+  input: EnvInput,
+): OptionalServerConfig<AiProviderServerEnv["assemblyai"] extends OptionalServerConfig<infer T> ? T : never> {
+  const apiKey =
+    optionalTrim(input.ASSEMBLYAI_API_KEY) ??
+    optionalTrim(input.WALKTHROUGH_ASSEMBLYAI_API_KEY);
+  if (!apiKey) {
+    return notConfigured("AssemblyAI transcription", [
+      "ASSEMBLYAI_API_KEY",
+      "WALKTHROUGH_ASSEMBLYAI_API_KEY",
+    ]);
+  }
+
+  return {
+    configured: true,
+    values: {
+      apiKey,
+      model: optionalTrim(input.WALKTHROUGH_ASSEMBLYAI_MODEL) ?? "universal-2",
+      baseUrl:
+        optionalUrl(
+          "WALKTHROUGH_ASSEMBLYAI_BASE_URL",
+          input.WALKTHROUGH_ASSEMBLYAI_BASE_URL,
+          "AssemblyAI transcription",
+        ) ?? "https://api.assemblyai.com",
+      pollMs: parsePositiveInteger(
+        input.WALKTHROUGH_ASSEMBLYAI_POLL_MS,
+        3_000,
+        "WALKTHROUGH_ASSEMBLYAI_POLL_MS",
+        "AssemblyAI transcription",
+      ),
+      timeoutMs: parsePositiveInteger(
+        input.WALKTHROUGH_ASSEMBLYAI_TIMEOUT_MS,
+        10 * 60 * 1000,
+        "WALKTHROUGH_ASSEMBLYAI_TIMEOUT_MS",
+        "AssemblyAI transcription",
+      ),
+    },
+    missing: [],
+    reason: null,
+  };
+}
+
 function getOpenAiEnv(
   input: EnvInput,
 ): OptionalServerConfig<AiProviderServerEnv["openai"] extends OptionalServerConfig<infer T> ? T : never> {
@@ -248,9 +301,6 @@ function getOpenAiEnv(
     configured: true,
     values: {
       apiKey,
-      cloudTranscribeModel:
-        optionalTrim(input.WALKTHROUGH_CLOUD_TRANSCRIBE_MODEL) ??
-        "gpt-4o-transcribe",
       schemaFallbackModel:
         optionalTrim(input.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL) ??
         "gpt-4o-mini",
@@ -348,6 +398,7 @@ function parsePositiveInteger(
   value: string | undefined,
   fallback: number,
   envName: string,
+  context = "local transcription",
 ) {
   const trimmed = optionalTrim(value);
   if (!trimmed) return fallback;
@@ -355,7 +406,7 @@ function parsePositiveInteger(
   if (!Number.isInteger(parsed) || parsed <= 0) {
     throw new EnvValidationError(
       envName,
-      `${envName} must be a positive integer for local transcription.`,
+      `${envName} must be a positive integer for ${context}.`,
     );
   }
   return parsed;

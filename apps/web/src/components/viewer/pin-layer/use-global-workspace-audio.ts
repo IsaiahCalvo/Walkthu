@@ -88,6 +88,7 @@ export type GlobalWorkspaceAudioTabState = {
   transcriptionButtonLabel: string | null;
   transcriptionError: string | null;
   transcriptionJobMessage: string | null;
+  transcriptionWarning: string | null;
   visibleTranscript: string | null;
   visibleTranscriptCues: TranscriptCue[];
   visibleTranscriptRecord: TranscriptRecord | null;
@@ -354,6 +355,12 @@ export function useGlobalWorkspaceAudio({
   );
   const showOriginalPolished =
     rawTranscriptRecord !== null && cleanedTranscriptRecord !== null;
+  const transcriptionWarning = localTranscriptionWarning({
+    accountPlan,
+    transcriptionMode,
+    cloudAllowed,
+    durationMs: selectedRecording?.duration_ms ?? null,
+  });
   const { audioUrl, audioError } = useGlobalWorkspaceAudioUrl(recordingId, audioTabActive);
   const recordingDelete = useGlobalWorkspaceRecordingDelete({
     recordingId,
@@ -595,6 +602,7 @@ export function useGlobalWorkspaceAudio({
       transcriptionButtonLabel: transcription.transcriptionButtonLabel,
       transcriptionError: transcription.transcriptionError,
       transcriptionJobMessage: transcription.transcriptionJobMessage,
+      transcriptionWarning,
       visibleTranscript,
       visibleTranscriptCues,
       visibleTranscriptRecord,
@@ -625,4 +633,21 @@ export function useGlobalWorkspaceAudio({
     transcriptText: workspaceAudioActive ? cleanedTranscript ?? rawTranscript : null,
     handleMeetingNotesSaved: transcription.handleMeetingNotesSaved,
   };
+}
+
+function localTranscriptionWarning(input: {
+  accountPlan: AccountPlan;
+  transcriptionMode: UserPreferences["transcriptionMode"];
+  cloudAllowed: boolean;
+  durationMs: number | null;
+}): string | null {
+  const durationMs = Number(input.durationMs ?? 0);
+  if (durationMs <= 10 * 60 * 1000) return null;
+  const localLikely =
+    input.transcriptionMode === "offline" ||
+    !input.cloudAllowed ||
+    (input.accountPlan === "free" && input.transcriptionMode !== "cloud");
+  return localLikely
+    ? "Local transcriptions take noticeably longer than cloud transcriptions for files over 10 minutes. Consider upgrading for faster and more accurate results."
+    : null;
 }

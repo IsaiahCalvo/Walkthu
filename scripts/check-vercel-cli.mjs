@@ -2,7 +2,7 @@
 
 import { execFileSync } from "node:child_process";
 
-const MINIMUM_VERSION = "54.6.1";
+const MINIMUM_VERSION = "54.7.1";
 
 function parseVersion(output) {
   return output.match(/\d+\.\d+\.\d+/)?.[0] ?? null;

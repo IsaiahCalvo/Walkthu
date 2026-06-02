@@ -92,6 +92,7 @@ export async function transcribeAudioFileWithLocalWhisper(
     audioPath,
     modelPath,
     outputBasePath: input.outputBasePath,
+    device: env.WALKTHROUGH_WHISPER_DEVICE ?? env.WHISPER_CPP_DEVICE,
     template: env.WALKTHROUGH_WHISPER_ARGS,
   });
   const result = await run({
@@ -150,6 +151,7 @@ function buildWhisperArgs(input: {
   audioPath: string;
   modelPath: string;
   outputBasePath: string;
+  device?: string;
   template?: string;
 }): string[] {
   if (input.template) {
@@ -164,7 +166,7 @@ function buildWhisperArgs(input: {
       );
   }
 
-  return [
+  const args = [
     "-m",
     input.modelPath,
     "-f",
@@ -174,6 +176,8 @@ function buildWhisperArgs(input: {
     input.outputBasePath,
     "-nt",
   ];
+  const device = input.device?.trim();
+  return device ? [...args, "--device", device] : args;
 }
 
 async function readTranscriptOutput(path: string): Promise<string | null> {

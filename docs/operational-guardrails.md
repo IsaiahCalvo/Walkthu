@@ -39,12 +39,56 @@ back to web `NEXT_PUBLIC_*` names.
 | Supabase admin/dev bypass | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Optional group through `getSupabaseServiceRoleEnv`; never expose the service role as `NEXT_PUBLIC_*`. |
 | Share and billing return URLs | `NEXT_PUBLIC_APP_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | Server and public URL generation | Prefer explicit `NEXT_PUBLIC_APP_URL`; Vercel URL is a fallback only. |
 | Stripe billing | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_PRO_50_PRICE_ID`, `STRIPE_PRO_75_PRICE_ID`, `STRIPE_PRO_100_PRICE_ID`, `STRIPE_PRO_150_PRICE_ID`, `STRIPE_ENTERPRISE_PRICE_ID`, `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENTERPRISE_AI_USAGE_EVENT_NAME` | Server, except publishable key | Optional group through `getStripeServerEnv`; missing server keys return `not configured`. |
-| Cloud transcription | `DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_MODEL`, `WALKTHROUGH_DEEPGRAM_DIARIZE`, `OPENAI_API_KEY`, `WALKTHROUGH_CLOUD_TRANSCRIBE_MODEL` | Server | Provider groups through `getAiProviderServerEnv`; missing keys disable only that provider. |
+| Cloud transcription | `DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_MODEL`, `WALKTHROUGH_DEEPGRAM_DIARIZE`, `ASSEMBLYAI_API_KEY`, `WALKTHROUGH_ASSEMBLYAI_API_KEY`, `WALKTHROUGH_ASSEMBLYAI_MODEL`, `WALKTHROUGH_ASSEMBLYAI_COMPARE`, `WALKTHROUGH_ASSEMBLYAI_BASE_URL`, `WALKTHROUGH_ASSEMBLYAI_POLL_MS`, `WALKTHROUGH_ASSEMBLYAI_TIMEOUT_MS` | Server | Deepgram Nova-3 is primary; AssemblyAI Universal-2 is fallback/QA. Missing keys disable only that provider. |
 | Meeting intelligence | `GEMINI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `WALKTHROUGH_GEMINI_MODEL`, `WALKTHROUGH_GEMINI_QUALITY`, `OPENAI_API_KEY`, `WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL` | Server | Provider groups through `getAiProviderServerEnv`; prefer provider fallback, then local fallback output. |
-| Local/offline transcription | `WALKTHROUGH_FFMPEG_BIN`, `WALKTHROUGH_WHISPER_BIN`, `WALKTHROUGH_WHISPER_MODEL`, `WHISPER_CPP_BIN`, `WHISPER_CPP_MODEL`, `WALKTHROUGH_WHISPER_ARGS`, `WALKTHROUGH_WHISPER_TIMEOUT_MS`, `WALKTHROUGH_LOCAL_LLM_URL`, `WALKTHROUGH_LOCAL_LLM_MODEL` | Local server/dev | Optional group through `getLocalTranscriptionServerEnv`; invalid configured URLs/timeouts throw redacted setup errors. |
+| Local/offline transcription | `WALKTHROUGH_FFMPEG_BIN`, `WALKTHROUGH_WHISPER_BIN`, `WALKTHROUGH_WHISPER_MODEL`, `WHISPER_CPP_BIN`, `WHISPER_CPP_MODEL`, `WALKTHROUGH_WHISPER_ARGS`, `WALKTHROUGH_WHISPER_DEVICE`, `WHISPER_CPP_DEVICE`, `WALKTHROUGH_WHISPER_TIMEOUT_MS`, `WALKTHROUGH_LOCAL_LLM_URL`, `WALKTHROUGH_LOCAL_LLM_MODEL` | Local server/dev | Optional group through `getLocalTranscriptionServerEnv`; invalid configured URLs/timeouts throw redacted setup errors. |
 | Enterprise invites/email | `RESEND_API_KEY`, `INVITE_EMAIL_FROM` | Server | Optional group through `getEmailServerEnv`; links should still be created when email is unavailable. |
 | Developer access | `WALKTHROUGH_DEVELOPER_EMAILS` | Server | Optional allowlist; do not treat as an auth substitute. |
 | Stress tooling | `STRESS_BASE_URL`, `STRESS_PRIMARY_WALKTHROUGH_ID`, `STRESS_SECONDARY_WALKTHROUGH_ID`, `STRESS_OUTPUT_DIR` | Local script | Local-only. |
+
+## Stripe Account Routing
+
+The Codex Stripe connector may still point at Survey. For Walkthrough work, use
+the local Stripe CLI profiles instead:
+
+- `stripe --project-name walkthrough-sandbox ...` for Walkthrough sandbox test
+  products, prices, and checkout setup.
+- `stripe --project-name walkthrough ...` for the real Walkthrough account.
+- `stripe-org each ...` when an audit needs every configured Stripe profile.
+
+Do not use the default Stripe CLI profile for Walkthrough. The default profile is
+Survey. Walkthrough sandbox currently has the test pricing catalog. Walkthrough
+live has read access through the local CLI and the live pricing catalog was
+copied on 2026-06-02. The local live CLI key is an expiring restricted key; do
+not put it in Vercel Production as `STRIPE_SECRET_KEY`.
+
+Current live Stripe/Vercel status:
+
+- Walkthrough live prices exist. Vercel Production Stripe env names exist and
+  were recently updated, but sensitive values cannot be read back from Vercel.
+- The copied live catalog still has dashboard cleanup warnings: several products
+  have no default price, the copied legacy `Walkthrough Pro` product is still
+  active, and the enterprise usage price metadata still references the sandbox
+  meter id even though the price is attached to the live meter.
+- The local CLI cannot create/update live webhooks or catalog records because
+  Stripe only granted it a restricted `rk_live` key.
+- The live webhook endpoint exists at `https://walkthru.tools/api/stripe/webhook`
+  and is subscribed to checkout/session and subscription update/delete events.
+- Vercel Production has `STRIPE_WEBHOOK_SECRET`, but it is sensitive, so agents
+  cannot read it back. Verify it with a real checkout/webhook smoke test or
+  replace it if the Stripe endpoint secret is regenerated.
+- Verify Vercel Production `STRIPE_SECRET_KEY` is a permanent Walkthrough live
+  key with checkout-session and webhook-read permissions, not Survey, sandbox,
+  test mode, or the 90-day Stripe CLI key.
+
+Vercel Development and the `codex/parallel-readiness-audit` Preview branch use
+Walkthrough sandbox Stripe env values. Production must use live Walkthrough
+values only; do not set production to sandbox or test keys.
+
+Use `npm run check:billing` after Stripe or Vercel billing-env changes. It is a
+manual local check because it requires the authenticated Stripe and Vercel CLIs.
+As of 2026-06-02 it passes, with warnings for sensitive Vercel values and
+cosmetic live catalog cleanup blocked by the restricted local Stripe key.
 
 ## Error Reporting
 
@@ -176,9 +220,9 @@ path for generated AI outputs. It is conservative by design:
   explicit large fixture walkthrough ids. Use
   `docs/audits/viewer-performance-stress-harness.md` as the source of truth and
   keep it out of no-secret CI until fixture/dependency ownership is settled.
-- Vercel CLI minimum for current deployment/debug notes: `54.6.1`. Do not run
-  a global upgrade from an agent session. Recommend one of these to the repo
-  owner when needed:
+- Vercel CLI minimum for current deployment/debug notes: `54.7.1`. Only run a
+  global upgrade from an agent session when the repo owner explicitly approves
+  it. Recommend one of these when needed:
   - `npm i -g vercel@latest`
   - `pnpm add -g vercel@latest`
 

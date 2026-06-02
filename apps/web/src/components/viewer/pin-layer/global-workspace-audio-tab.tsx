@@ -46,6 +46,7 @@ export function GlobalWorkspaceAudioTab({
   transcriptionButtonLabel,
   transcriptionError,
   transcriptionJobMessage,
+  transcriptionWarning,
   visibleTranscript,
   visibleTranscriptCues,
   visibleTranscriptRecord,
@@ -151,6 +152,11 @@ export function GlobalWorkspaceAudioTab({
         {transcriptionJobMessage ? (
           <p className="mt-2 text-[12px] text-[var(--text-muted)]">
             {transcriptionJobMessage}
+          </p>
+        ) : null}
+        {transcriptionWarning ? (
+          <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
+            {transcriptionWarning}
           </p>
         ) : null}
         {transcriptionError ? (

@@ -147,7 +147,9 @@ describe("executeTranscriptionJob", () => {
           ok: true as const,
           text: "Confirm panel access.",
           provider: "cloud" as const,
-          model: "nova",
+          providerName: "assemblyai",
+          model: "universal-2",
+          requestId: "assembly-request-1",
         })),
         generateMeetingIntelligence: vi.fn(async () => ({
           provider: "cloud" as const,
@@ -165,7 +167,13 @@ describe("executeTranscriptionJob", () => {
       },
     );
 
-    expect(result).toMatchObject({ ok: true, transcriptionProvider: "cloud" });
+    expect(result).toMatchObject({
+      ok: true,
+      transcriptionProvider: "cloud",
+      transcriptionProviderName: "assemblyai",
+      transcriptionModel: "universal-2",
+      transcriptionRequestId: "assembly-request-1",
+    });
     expect(supabase.inserts.billing_usage_events?.[0]?.[0]).toMatchObject({
       owner_id: "owner-1",
       organization_id: "org-1",
@@ -175,17 +183,106 @@ describe("executeTranscriptionJob", () => {
       source_id: "recording-1",
       source_table: "audio_recordings",
       ai_job_id: "job-1",
-      provider_name: "deepgram",
-      provider_model: "nova",
+      provider_name: "assemblyai",
+      provider_model: "universal-2",
       provider_profile: "cloud",
-      provider_request_id: "provider-request-1",
-	      metadata: {
-	        walkthroughId: "walk-1",
-	        recordingId: "recording-1",
-	        transcriptionModel: "nova",
-	      },
-	    });
-	  });
+      provider_request_id: "assembly-request-1",
+      metadata: {
+        walkthroughId: "walk-1",
+        recordingId: "recording-1",
+        transcriptionModel: "universal-2",
+        transcriptionProvider: "cloud",
+        transcriptionProviderName: "assemblyai",
+      },
+    });
+  });
+
+  it("stores provider comparison evidence without replacing the canonical transcript", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttempt({ status: "succeeded" }),
+    });
+
+    const result = await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({
+          provider: {
+            name: "deepgram",
+            model: "nova-3",
+            profile: "cloud",
+            requestId: null,
+          },
+        }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: {
+          id: "recording-1",
+          storage_path: "audio/source.webm",
+          duration_ms: 30_000,
+        },
+        effectiveMode: "cloud",
+        estimatedSeconds: 30,
+      },
+      {
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "Deepgram canonical transcript.",
+          provider: "cloud" as const,
+          providerName: "deepgram",
+          model: "nova-3",
+          comparison: {
+            providerName: "assemblyai",
+            model: "universal-2",
+            requestId: "assembly-compare-1",
+            text: "AssemblyAI comparison transcript.",
+          },
+        })),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "cloud" as const,
+          model: "gemini",
+          rawOutput: null,
+          insight: {
+            summary: "Deepgram canonical transcript.",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+
+    expect(result).toMatchObject({
+      ok: true,
+      transcriptionProviderName: "deepgram",
+      transcriptionComparison: {
+        providerName: "assemblyai",
+        model: "universal-2",
+        requestId: "assembly-compare-1",
+        textLength: "AssemblyAI comparison transcript.".length,
+      },
+    });
+    expect(
+      supabase.storageUploads.map((upload) => upload.path),
+    ).toContainEqual(expect.stringContaining("/provider-comparisons/"));
+    expect(supabase.upserts.transcripts?.[0]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "raw",
+          provider: "deepgram",
+          model: "nova-3",
+        }),
+        expect.objectContaining({
+          kind: "cleaned",
+          provider: "deepgram",
+          model: "nova-3",
+        }),
+      ]),
+    );
+  });
 
   it("marks provider failures on the attempt without uploading outputs", async () => {
     const supabase = createTranscriptionSupabaseMock({
