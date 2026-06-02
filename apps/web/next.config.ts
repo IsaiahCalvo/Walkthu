@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateStripeDeploymentEnv } from "./src/lib/stripe-deployment-env";
+
+validateStripeDeploymentEnv();
 
 const workspaceRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
