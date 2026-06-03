@@ -45,7 +45,7 @@ function makeQuery(table: string) {
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
     is: vi.fn(() => query),
-    order: vi.fn(async () => ({ data: rowsForTable(table), error: null })),
+    order: vi.fn(() => query),
     maybeSingle: vi.fn(async () => ({
       data:
         table === "walkthroughs"
@@ -60,6 +60,10 @@ function makeQuery(table: string) {
           : null,
       error: null,
     })),
+    then: (
+      resolve: (value: { data: unknown[]; error: null }) => unknown,
+      reject?: (reason: unknown) => unknown,
+    ) => Promise.resolve({ data: rowsForTable(table), error: null }).then(resolve, reject),
   };
   return query;
 }

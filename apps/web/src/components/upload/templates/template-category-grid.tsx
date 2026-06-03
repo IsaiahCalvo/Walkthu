@@ -1,4 +1,23 @@
-import type { ReactNode } from "react";
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DraggableAttributes,
+  type DraggableSyntheticListeners,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  rectSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import type { CSSProperties, ReactNode } from "react";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 
@@ -19,6 +38,7 @@ export function TemplateCategoryGrid({
   onExitSelect,
   onToggleCategory,
   onSelectAll,
+  onReorderNodeTypes,
   onDuplicateSelected,
   onCopyMoveSelected,
   onShareSelected,
@@ -40,12 +60,63 @@ export function TemplateCategoryGrid({
   onExitSelect?: () => void;
   onToggleCategory?: (id: string) => void;
   onSelectAll?: () => void;
+  onReorderNodeTypes?: (orderedIds: string[]) => void;
   onDuplicateSelected?: () => void;
   onCopyMoveSelected?: () => void;
   onShareSelected?: () => void;
   onDeleteSelected?: () => void;
 }) {
   const selectedCount = selectedNodeTypeIds.length;
+  const nodeTypeIds = nodeTypes.map((nodeType) => nodeType.id);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = nodeTypeIds.indexOf(String(active.id));
+    const newIndex = nodeTypeIds.indexOf(String(over.id));
+    if (oldIndex < 0 || newIndex < 0) return;
+
+    onReorderNodeTypes?.(arrayMove(nodeTypeIds, oldIndex, newIndex));
+  }
+
+  const categoryTiles = nodeTypes.map((nodeType) => {
+    const active =
+      selectMode
+        ? selectedNodeTypeIds.includes(nodeType.id)
+        : nodeType.id === selectedTypeId;
+    const selected = selectedNodeTypeIds.includes(nodeType.id);
+    const onSelect = () => {
+      if (selectMode) onToggleCategory?.(nodeType.id);
+      else onSelectType(nodeType.id);
+    };
+
+    return selectMode ? (
+      <SortableTemplateCategoryTile
+        key={nodeType.id}
+        nodeType={nodeType}
+        active={active}
+        selected={selected}
+        onSelect={onSelect}
+      />
+    ) : (
+      <TemplateCategoryTile
+        key={nodeType.id}
+        nodeType={nodeType}
+        active={active}
+        selectMode={selectMode}
+        selected={selected}
+        onSelect={onSelect}
+      />
+    );
+  });
+
   return (
     <div className="min-w-0">
       <p
@@ -102,48 +173,95 @@ export function TemplateCategoryGrid({
 
       {/* Create-category UI lives inside the "+ Add category" tile below; it
           transforms in place when clicked instead of adding a separate form. */}
-      <div className="grid grid-cols-2 gap-2">
-        {nodeTypes.map((nodeType) => (
-          <TemplateCategoryTile
-            key={nodeType.id}
-            nodeType={nodeType}
-            active={
-              selectMode
-                ? selectedNodeTypeIds.includes(nodeType.id)
-                : nodeType.id === selectedTypeId
-            }
-            selectMode={selectMode}
-            selected={selectedNodeTypeIds.includes(nodeType.id)}
-            onSelect={() => {
-              if (selectMode) onToggleCategory?.(nodeType.id);
-              else onSelectType(nodeType.id);
-            }}
-          />
-        ))}
+      {selectMode ? (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
+            <div className="grid grid-cols-2 gap-2">{categoryTiles}</div>
+          </SortableContext>
+        </DndContext>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          {categoryTiles}
 
-        {selectMode ? null : creating ? (
-          <CreateCategoryTile
-            typeName={typeName}
-            pending={pending}
-            onTypeNameChange={onTypeNameChange}
-            onCancel={onCancelCreate}
-            onCreate={onCreate}
+          {creating ? (
+            <CreateCategoryTile
+              typeName={typeName}
+              pending={pending}
+              onTypeNameChange={onTypeNameChange}
+              onCancel={onCancelCreate}
+              onCreate={onCreate}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={onStartCreate}
+              className="flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px]"
+              style={{
+                borderColor: "var(--rule-strong)",
+                color: "var(--ink-muted)",
+              }}
+            >
+              <span className="text-[16px] leading-none">+</span>
+              Add category
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SortableTemplateCategoryTile({
+  nodeType,
+  active,
+  selected,
+  onSelect,
+}: {
+  nodeType: NodeTypeRecord;
+  active: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setActivatorNodeRef,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: nodeType.id });
+  const style: CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.82 : 1,
+    position: "relative",
+    zIndex: isDragging ? 2 : 0,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <TemplateCategoryTile
+        nodeType={nodeType}
+        active={active}
+        selectMode
+        selected={selected}
+        onSelect={onSelect}
+        dragging={isDragging}
+        dragHandle={
+          <DragHandleButton
+            nodeTypeName={nodeType.name}
+            attributes={attributes}
+            listeners={listeners}
+            setActivatorNodeRef={setActivatorNodeRef}
+            isDragging={isDragging}
           />
-        ) : (
-          <button
-            type="button"
-            onClick={onStartCreate}
-            className="flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px]"
-            style={{
-              borderColor: "var(--rule-strong)",
-              color: "var(--ink-muted)",
-            }}
-          >
-            <span className="text-[16px] leading-none">+</span>
-            Add category
-          </button>
-        )}
-      </div>
+        }
+      />
     </div>
   );
 }
@@ -154,48 +272,128 @@ function TemplateCategoryTile({
   selectMode,
   selected,
   onSelect,
+  dragHandle,
+  dragging = false,
 }: {
   nodeType: NodeTypeRecord;
   active: boolean;
   selectMode: boolean;
   selected: boolean;
   onSelect: () => void;
+  dragHandle?: ReactNode;
+  dragging?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="flex h-[58px] items-center gap-3 rounded-[2px] border px-3 text-left transition-colors"
+    <div
+      className="flex h-[58px] min-w-0 items-center gap-2 rounded-[2px] border px-2 text-left transition-colors"
       style={{
         borderColor: active ? "var(--ink)" : "var(--rule)",
         background: "var(--paper)",
+        boxShadow: dragging ? "0 12px 28px rgba(0,0,0,0.24)" : "none",
       }}
     >
-      <NodePin
-        type={{
-          color: nodeType.color,
-          fill: nodeType.fill_color,
-          textColor: nodeType.text_color,
-          glyph: nodeType.glyph,
-          iconUrl: nodeType.iconSignedUrl ?? null,
-          name: nodeType.name,
-          iconMode: nodeType.icon_mode,
-          iconOffsetX: nodeType.icon_offset_x,
-          iconOffsetY: nodeType.icon_offset_y,
-          iconScale: nodeType.icon_scale,
-        }}
-        size={26}
-      />
-      <div className="min-w-0 flex-1">
-        <div
-          className="truncate text-[13px] font-medium"
+      {selectMode ? dragHandle : null}
+      <button
+        type="button"
+        onClick={onSelect}
+        className="flex min-w-0 flex-1 items-center gap-3 self-stretch border-0 bg-transparent p-0 text-left"
+      >
+        <NodePin
+          type={{
+            color: nodeType.color,
+            fill: nodeType.fill_color,
+            textColor: nodeType.text_color,
+            glyph: nodeType.glyph,
+            iconUrl: nodeType.iconSignedUrl ?? null,
+            name: nodeType.name,
+            iconMode: nodeType.icon_mode,
+            iconOffsetX: nodeType.icon_offset_x,
+            iconOffsetY: nodeType.icon_offset_y,
+            iconScale: nodeType.icon_scale,
+          }}
+          size={26}
+        />
+        <span
+          className="min-w-0 flex-1 truncate text-[13px] font-medium"
           style={{ color: "var(--ink)" }}
         >
           {nodeType.name}
-        </div>
-      </div>
-      {selectMode ? <SelectionMark selected={selected} /> : null}
+        </span>
+      </button>
+      {selectMode ? (
+        <SelectionCheckbox
+          nodeTypeName={nodeType.name}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function DragHandleButton({
+  nodeTypeName,
+  attributes,
+  listeners,
+  setActivatorNodeRef,
+  isDragging,
+}: {
+  nodeTypeName: string;
+  attributes: DraggableAttributes;
+  listeners: DraggableSyntheticListeners;
+  setActivatorNodeRef: (element: HTMLElement | null) => void;
+  isDragging: boolean;
+}) {
+  return (
+    <button
+      ref={setActivatorNodeRef}
+      type="button"
+      aria-label={`Drag ${nodeTypeName}`}
+      title={`Drag ${nodeTypeName}`}
+      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[2px] border-0 bg-transparent p-0"
+      style={{
+        color: "var(--ink-muted)",
+        cursor: isDragging ? "grabbing" : "grab",
+        touchAction: "none",
+      }}
+      {...attributes}
+      {...listeners}
+    >
+      <svg
+        aria-hidden="true"
+        className="h-[15px] w-[10px]"
+        viewBox="0 0 10 15"
+        fill="currentColor"
+      >
+        <circle cx="2" cy="2" r="1.1" />
+        <circle cx="8" cy="2" r="1.1" />
+        <circle cx="2" cy="7.5" r="1.1" />
+        <circle cx="8" cy="7.5" r="1.1" />
+        <circle cx="2" cy="13" r="1.1" />
+        <circle cx="8" cy="13" r="1.1" />
+      </svg>
     </button>
+  );
+}
+
+function SelectionCheckbox({
+  nodeTypeName,
+  selected,
+  onSelect,
+}: {
+  nodeTypeName: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <input
+      type="checkbox"
+      aria-label={`Select ${nodeTypeName}`}
+      checked={selected}
+      onChange={onSelect}
+      className="h-[14px] w-[14px] shrink-0"
+      style={{ accentColor: "var(--ink)" }}
+    />
   );
 }
 
@@ -355,21 +553,5 @@ function ToolbarIcon({ name }: { name: "share" | "trash" }) {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-function SelectionMark({ selected }: { selected: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[2px] border text-[10px] leading-none"
-      style={{
-        borderColor: selected ? "var(--ink)" : "var(--rule-strong)",
-        background: selected ? "var(--ink)" : "transparent",
-        color: selected ? "var(--paper)" : "transparent",
-      }}
-    >
-      -
-    </span>
   );
 }

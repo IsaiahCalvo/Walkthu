@@ -16,9 +16,10 @@ export async function getTemplates(): Promise<TemplateRecord[]> {
       .order("created_at", { ascending: true }),
     supabase
       .from("node_types")
-      .select("id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale")
+      .select("id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,sort_order")
       .is("deleted_at", null)
       .is("walkthrough_id", null)
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
   ]);
 

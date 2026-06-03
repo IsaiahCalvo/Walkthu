@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   duplicateTemplatesAction: vi.fn(),
   listTemplateLibrarySharesAction: vi.fn(),
   moveTemplateNodeTypesAction: vi.fn(),
+  reorderTemplateNodeTypesAction: vi.fn(),
   shareTemplateLibraryItemAction: vi.fn(),
   updateTemplateAction: vi.fn(),
   updateTemplateNodeTypeAction: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock("@/app/actions/template-actions", () => ({
   duplicateTemplatesAction: mocks.duplicateTemplatesAction,
   listTemplateLibrarySharesAction: mocks.listTemplateLibrarySharesAction,
   moveTemplateNodeTypesAction: mocks.moveTemplateNodeTypesAction,
+  reorderTemplateNodeTypesAction: mocks.reorderTemplateNodeTypesAction,
   shareTemplateLibraryItemAction: mocks.shareTemplateLibraryItemAction,
   updateTemplateAction: mocks.updateTemplateAction,
   updateTemplateNodeTypeAction: mocks.updateTemplateNodeTypeAction,
@@ -146,6 +148,12 @@ function Harness({
       >
         Save appearance
       </button>
+      <button
+        type="button"
+        onClick={() => actions.reorderCategoryIds(["type-2", "type-1"])}
+      >
+        Reorder categories
+      </button>
     </div>
   );
 }
@@ -163,6 +171,7 @@ describe("useTemplateEditorActions", () => {
     mocks.duplicateTemplatesAction.mockReset();
     mocks.listTemplateLibrarySharesAction.mockReset();
     mocks.moveTemplateNodeTypesAction.mockReset();
+    mocks.reorderTemplateNodeTypesAction.mockReset();
     mocks.shareTemplateLibraryItemAction.mockReset();
     mocks.updateTemplateAction.mockReset();
     mocks.updateTemplateNodeTypeAction.mockReset();
@@ -186,6 +195,7 @@ describe("useTemplateEditorActions", () => {
     mocks.duplicateTemplatesAction.mockResolvedValue({ ok: true, duplicated: 1 });
     mocks.listTemplateLibrarySharesAction.mockResolvedValue({ ok: true, shares: [] });
     mocks.moveTemplateNodeTypesAction.mockResolvedValue({ ok: true, moved: 1 });
+    mocks.reorderTemplateNodeTypesAction.mockResolvedValue({ ok: true });
     mocks.shareTemplateLibraryItemAction.mockResolvedValue({
       ok: true,
       shareId: "share-1",
@@ -290,5 +300,33 @@ describe("useTemplateEditorActions", () => {
     });
     expect(mocks.refresh).not.toHaveBeenCalled();
     removeNodeTypeUpdated();
+  });
+
+  it("reorders categories optimistically and persists the ordered ids", async () => {
+    render(
+      <Harness
+        templates={[
+          template("template-1", [
+            nodeType("type-1", { name: "Door" }),
+            nodeType("type-2", { name: "Window" }),
+          ]),
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Reorder categories" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("type-list").textContent).toBe(
+        "type-2:Window|type-1:Door",
+      );
+    });
+    expect(mocks.reorderTemplateNodeTypesAction).toHaveBeenCalledWith({
+      templateId: "template-1",
+      nodeTypeIds: ["type-2", "type-1"],
+    });
+    await waitFor(() => {
+      expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    });
   });
 });

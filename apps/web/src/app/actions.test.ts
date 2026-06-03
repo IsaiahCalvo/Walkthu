@@ -110,10 +110,20 @@ const mockMaybeSingleResult = vi.fn(async () => ({
   error: null,
 }));
 const mockMaybeSingle = vi.fn(() => mockMaybeSingleResult());
-const mockIsAfterEq = vi.fn(() => ({ maybeSingle: mockMaybeSingle }));
-const mockEqAfterLookupEq = vi.fn(() => ({ is: mockIsAfterEq }));
-const mockEqAfterLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupEq }));
-const mockLookupSelect = vi.fn(() => ({ eq: mockEqAfterLookupSelect }));
+type LookupQuery = {
+  eq: ReturnType<typeof vi.fn>;
+  is: ReturnType<typeof vi.fn>;
+  order: ReturnType<typeof vi.fn>;
+  limit: ReturnType<typeof vi.fn>;
+  maybeSingle: typeof mockMaybeSingle;
+};
+const mockLookupQuery = {} as LookupQuery;
+mockLookupQuery.eq = vi.fn(() => mockLookupQuery);
+mockLookupQuery.is = vi.fn(() => mockLookupQuery);
+mockLookupQuery.order = vi.fn(() => mockLookupQuery);
+mockLookupQuery.limit = vi.fn(() => mockLookupQuery);
+mockLookupQuery.maybeSingle = mockMaybeSingle;
+const mockLookupSelect = vi.fn(() => mockLookupQuery);
 
 const mockActiveRecordingMaybeSingle = vi.fn(async () => ({ data: null, error: null }));
 const mockActiveRecordingLimit = vi.fn(() => ({ maybeSingle: mockActiveRecordingMaybeSingle }));

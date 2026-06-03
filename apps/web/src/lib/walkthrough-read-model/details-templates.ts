@@ -4,7 +4,7 @@ import type { NodeTypeRecord, TemplateRecord } from "./types";
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
 export const NODE_TYPE_SELECT =
-  "id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale";
+  "id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,sort_order";
 
 export const TEMPLATE_SELECT = "id,name,description";
 
@@ -75,12 +75,14 @@ export async function loadScopedNodeTypes({
       .select(NODE_TYPE_SELECT)
       .is("deleted_at", null)
       .is("walkthrough_id", null)
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
     supabase
       .from("node_types")
       .select(NODE_TYPE_SELECT)
       .is("deleted_at", null)
       .eq("walkthrough_id", walkthroughId)
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
   ]);
 

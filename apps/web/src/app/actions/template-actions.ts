@@ -54,6 +54,10 @@ export type MoveTemplateNodeTypesResult =
   | { ok: true; moved: number }
   | { ok: false; reason: string };
 
+export type ReorderTemplateNodeTypesResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
 export type ShareTemplateLibraryItemResult =
   | { ok: true; shareId: string }
   | { ok: false; reason: string };
@@ -81,7 +85,7 @@ const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const TEMPLATE_LIBRARY_TEMPLATE_COLUMNS =
   "id,owner_id,organization_id,name,description,deleted_at";
 const TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS =
-  "id,owner_id,organization_id,template_id,walkthrough_id,client_id,version,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,deleted_at";
+  "id,owner_id,organization_id,template_id,walkthrough_id,client_id,version,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,sort_order,deleted_at";
 const WALKTHROUGH_ASSETS_BUCKET = "walkthrough-assets";
 
 const ALLOWED_NODE_TYPE_ICON_MIME = new Set([
@@ -226,6 +230,7 @@ type TemplateLibraryNodeTypeRow = {
   icon_offset_x: number | null;
   icon_offset_y: number | null;
   icon_scale: number | null;
+  sort_order: number;
   deleted_at?: string | null;
 };
 
@@ -241,6 +246,7 @@ type TemplateShareNodeTypeSnapshot = Pick<
   | "icon_offset_x"
   | "icon_offset_y"
   | "icon_scale"
+  | "sort_order"
 >;
 
 type TemplateSharePayload =
@@ -279,6 +285,7 @@ function snapshotNodeType(
     icon_offset_x: nodeType.icon_offset_x,
     icon_offset_y: nodeType.icon_offset_y,
     icon_scale: nodeType.icon_scale,
+    sort_order: nodeType.sort_order,
   };
 }
 
@@ -289,6 +296,7 @@ function copyNodeTypeInsert(input: {
   organizationId: string | null;
   name?: string;
   iconStoragePath?: string | null;
+  sortOrder?: number;
 }) {
   return {
     id: randomUUID(),
@@ -311,8 +319,29 @@ function copyNodeTypeInsert(input: {
     icon_offset_x: input.source.icon_offset_x,
     icon_offset_y: input.source.icon_offset_y,
     icon_scale: input.source.icon_scale,
+    sort_order: input.sortOrder ?? input.source.sort_order ?? 0,
     deleted_at: null,
   };
+}
+
+async function nextNodeTypeSortOrder(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  templateId: string;
+}): Promise<number | { reason: string }> {
+  const { data, error } = await input.supabase
+    .from("node_types")
+    .select("sort_order")
+    .eq("template_id", input.templateId)
+    .eq("owner_id", input.userId)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) return { reason: error.message };
+  return ((data as { sort_order: number | null } | null)?.sort_order ?? -1) + 1;
 }
 
 async function ownedActiveTemplates(
@@ -341,6 +370,7 @@ async function ownedActiveNodeTypes(
     .eq("owner_id", userId)
     .is("walkthrough_id", null)
     .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 }
 
@@ -515,6 +545,7 @@ export async function duplicateTemplatesAction(
     .eq("owner_id", user.id)
     .is("walkthrough_id", null)
     .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
   if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
 
@@ -593,6 +624,21 @@ export async function createTemplateNodeTypeAction(input: {
     return { ok: false, reason: templateErr?.message ?? "Template not found." };
   }
 
+  const { data: lastNodeType, error: sortErr } = await supabase
+    .from("node_types")
+    .select("sort_order")
+    .eq("template_id", input.templateId)
+    .eq("owner_id", user.id)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (sortErr) return { ok: false, reason: sortErr.message };
+  const sortOrder =
+    ((lastNodeType as { sort_order: number | null } | null)?.sort_order ?? -1) + 1;
+
   const { data, error } = await supabase
     .from("node_types")
     .insert({
@@ -603,6 +649,7 @@ export async function createTemplateNodeTypeAction(input: {
       name,
       color,
       fill_color: fillColor ?? "#ffffff",
+      sort_order: sortOrder,
     })
     .select("id")
     .single();
@@ -727,6 +774,72 @@ export async function updateTemplateNodeTypeAction(input: {
   return { ok: true };
 }
 
+export async function reorderTemplateNodeTypesAction(input: {
+  templateId: string;
+  nodeTypeIds: string[];
+}): Promise<ReorderTemplateNodeTypesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.templateId) return { ok: false, reason: "Missing template." };
+  const orderedIds = uniqueIds(input.nodeTypeIds);
+  if (orderedIds.length !== input.nodeTypeIds.filter(Boolean).length) {
+    return { ok: false, reason: "Category order contains duplicates." };
+  }
+  if (orderedIds.some((id) => id.startsWith("temp-"))) {
+    return { ok: false, reason: "Wait for new categories to finish saving before reordering." };
+  }
+
+  const { data: template, error: templateErr } = await supabase
+    .from("templates")
+    .select("id")
+    .eq("id", input.templateId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (templateErr || !template) {
+    return { ok: false, reason: templateErr?.message ?? "Template not found." };
+  }
+
+  const { data, error } = await supabase
+    .from("node_types")
+    .select("id")
+    .eq("template_id", input.templateId)
+    .eq("owner_id", user.id)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null);
+  if (error) return { ok: false, reason: error.message };
+
+  const currentIds = ((data as Array<{ id: string }> | null) ?? []).map(
+    (nodeType) => nodeType.id,
+  );
+  const currentIdSet = new Set(currentIds);
+  if (
+    currentIds.length !== orderedIds.length ||
+    orderedIds.some((id) => !currentIdSet.has(id))
+  ) {
+    return { ok: false, reason: "Category order is out of date. Refresh and try again." };
+  }
+
+  const updates = await Promise.all(
+    orderedIds.map((id, index) =>
+      supabase
+        .from("node_types")
+        .update({ sort_order: index })
+        .eq("id", id)
+        .eq("template_id", input.templateId)
+        .eq("owner_id", user.id)
+        .is("walkthrough_id", null)
+        .is("deleted_at", null),
+    ),
+  );
+  const failed = updates.find((result) => result.error);
+  if (failed?.error) return { ok: false, reason: failed.error.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function deleteTemplateNodeTypesAction(
   ids: string[],
 ): Promise<DeleteTemplateNodeTypesResult> {
@@ -777,19 +890,32 @@ export async function duplicateTemplateNodeTypesAction(
     (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
   if (sourceNodeTypes.length === 0) return { ok: true, duplicated: 0 };
 
-  const copiedNodeTypes = sourceNodeTypes.flatMap((nodeType) =>
-    nodeType.template_id
-      ? [
-          copyNodeTypeInsert({
-            source: nodeType,
-            ownerId: user.id,
-            templateId: nodeType.template_id,
-            organizationId: nodeType.organization_id ?? null,
-            name: `${nodeType.name} copy`,
-          }),
-        ]
-      : [],
-  );
+  const nextOrderByTemplate = new Map<string, number>();
+  const copiedNodeTypes = [];
+  for (const nodeType of sourceNodeTypes) {
+    if (!nodeType.template_id) continue;
+    let sortOrder = nextOrderByTemplate.get(nodeType.template_id);
+    if (sortOrder === undefined) {
+      const nextOrder = await nextNodeTypeSortOrder({
+        supabase,
+        userId: user.id,
+        templateId: nodeType.template_id,
+      });
+      if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+      sortOrder = nextOrder;
+    }
+    copiedNodeTypes.push(
+      copyNodeTypeInsert({
+        source: nodeType,
+        ownerId: user.id,
+        templateId: nodeType.template_id,
+        organizationId: nodeType.organization_id ?? null,
+        name: `${nodeType.name} copy`,
+        sortOrder,
+      }),
+    );
+    nextOrderByTemplate.set(nodeType.template_id, sortOrder + 1);
+  }
   if (copiedNodeTypes.length === 0) return { ok: true, duplicated: 0 };
 
   const { error: insertErr } = await supabase
@@ -835,12 +961,19 @@ export async function copyTemplateNodeTypesAction(input: {
   if (sourceNodeTypes.length === 0) return { ok: true, copied: 0 };
 
   const destinationTemplate = destination as TemplateLibraryTemplateRow;
-  const copiedNodeTypes = sourceNodeTypes.map((nodeType) =>
+  const nextOrder = await nextNodeTypeSortOrder({
+    supabase,
+    userId: user.id,
+    templateId: destinationTemplate.id,
+  });
+  if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+  const copiedNodeTypes = sourceNodeTypes.map((nodeType, index) =>
     copyNodeTypeInsert({
       source: nodeType,
       ownerId: user.id,
       templateId: destinationTemplate.id,
       organizationId: destinationTemplate.organization_id ?? null,
+      sortOrder: nextOrder + index,
     }),
   );
   const { error: insertErr } = await supabase
@@ -881,23 +1014,34 @@ export async function moveTemplateNodeTypesAction(input: {
     nodeTypeIds,
   );
   if (error) return { ok: false, reason: error.message };
-  const ownedIds = ((data as TemplateLibraryNodeTypeRow[] | null) ?? []).map(
-    (nodeType) => nodeType.id,
-  );
+  const sourceNodeTypes = (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
+  const ownedIds = sourceNodeTypes.map((nodeType) => nodeType.id);
   if (ownedIds.length === 0) return { ok: true, moved: 0 };
 
   const destinationTemplate = destination as TemplateLibraryTemplateRow;
-  const { error: updateErr } = await supabase
-    .from("node_types")
-    .update({
-      template_id: destinationTemplate.id,
-      organization_id: destinationTemplate.organization_id ?? null,
-    })
-    .in("id", ownedIds)
-    .eq("owner_id", user.id)
-    .is("walkthrough_id", null)
-    .is("deleted_at", null);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  const nextOrder = await nextNodeTypeSortOrder({
+    supabase,
+    userId: user.id,
+    templateId: destinationTemplate.id,
+  });
+  if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+  const updates = await Promise.all(
+    ownedIds.map((id, index) =>
+      supabase
+        .from("node_types")
+        .update({
+          template_id: destinationTemplate.id,
+          organization_id: destinationTemplate.organization_id ?? null,
+          sort_order: nextOrder + index,
+        })
+        .eq("id", id)
+        .eq("owner_id", user.id)
+        .is("walkthrough_id", null)
+        .is("deleted_at", null),
+    ),
+  );
+  const failed = updates.find((result) => result.error);
+  if (failed?.error) return { ok: false, reason: failed.error.message };
 
   revalidatePath("/", "layout");
   return { ok: true, moved: ownedIds.length };
@@ -942,6 +1086,7 @@ export async function shareTemplateLibraryItemAction(input: {
       .eq("owner_id", user.id)
       .is("walkthrough_id", null)
       .is("deleted_at", null)
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
     if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
     const templateRow = template as TemplateLibraryTemplateRow;
@@ -1094,6 +1239,7 @@ export async function acceptTemplateLibraryShareAction(input: {
           templateId,
           organizationId: null,
           iconStoragePath,
+          sortOrder: nodeType.sort_order ?? copiedNodeTypes.length,
         }),
       );
       copiedNodeTypes[copiedNodeTypes.length - 1]!.id = copiedNodeTypeId;
@@ -1128,13 +1274,20 @@ export async function acceptTemplateLibraryShareAction(input: {
       nodeTypeId,
       sourcePath: payload.nodeType.icon_storage_path,
     });
+    const nextOrder = await nextNodeTypeSortOrder({
+      supabase,
+      userId: user.id,
+      templateId,
+    });
+    if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
     const copiedNodeType = copyNodeTypeInsert({
-        source: payload.nodeType,
-        ownerId: user.id,
-        templateId,
-        organizationId: destinationTemplate.organization_id ?? null,
-        iconStoragePath,
-      });
+      source: payload.nodeType,
+      ownerId: user.id,
+      templateId,
+      organizationId: destinationTemplate.organization_id ?? null,
+      iconStoragePath,
+      sortOrder: nextOrder,
+    });
     copiedNodeType.id = copiedNodeTypeId;
     const { error: nodeTypeErr } = await supabase
       .from("node_types")

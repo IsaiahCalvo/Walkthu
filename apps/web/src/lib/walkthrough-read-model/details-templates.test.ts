@@ -166,7 +166,11 @@ function makeQuery<TData>(data: TData, error: unknown = null) {
     is: vi.fn(() => query),
     eq: vi.fn(() => query),
     in: vi.fn(() => query),
-    order: vi.fn(async () => ({ data, error })),
+    order: vi.fn(() => query),
+    then: (
+      resolve: (value: { data: TData; error: unknown }) => unknown,
+      reject?: (reason: unknown) => unknown,
+    ) => Promise.resolve({ data, error }).then(resolve, reject),
   };
   return query;
 }

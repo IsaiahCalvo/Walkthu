@@ -45,6 +45,8 @@ function createQuery(table: keyof TestDb) {
   let payload: DbRow | DbRow[] | null = null;
   let selectedOptions: { count?: "exact"; head?: boolean } | undefined;
   const filters: Array<(row: DbRow) => boolean> = [];
+  const orderings: Array<{ column: string; ascending: boolean }> = [];
+  let limitCount: number | null = null;
 
   const execute = async () => {
     const rows = tableRows(table);
@@ -59,7 +61,25 @@ function createQuery(table: keyof TestDb) {
       rows.push(...created);
       return { data: Array.isArray(payload) ? created : created[0], error: null };
     }
-    const matched = rows.filter((row) => matches(row, filters));
+    let matched = rows.filter((row) => matches(row, filters));
+    if (orderings.length > 0) {
+      matched = [...matched].sort((left, right) => {
+        for (const ordering of orderings) {
+          const leftValue = left[ordering.column];
+          const rightValue = right[ordering.column];
+          if (leftValue === rightValue) continue;
+          const direction = ordering.ascending ? 1 : -1;
+          if (leftValue == null) return -direction;
+          if (rightValue == null) return direction;
+          if (typeof leftValue === "number" && typeof rightValue === "number") {
+            return leftValue < rightValue ? -direction : direction;
+          }
+          return String(leftValue) < String(rightValue) ? -direction : direction;
+        }
+        return 0;
+      });
+    }
+    if (limitCount !== null) matched = matched.slice(0, limitCount);
     if (operation === "update") {
       for (const row of matched) Object.assign(row, payload);
       return { data: matched, error: null };
@@ -97,7 +117,14 @@ function createQuery(table: keyof TestDb) {
       filters.push((row) => row[column] === value);
       return query;
     }),
-    order: vi.fn(() => query),
+    order: vi.fn((column: string, options?: { ascending?: boolean }) => {
+      orderings.push({ column, ascending: options?.ascending !== false });
+      return query;
+    }),
+    limit: vi.fn((count: number) => {
+      limitCount = count;
+      return query;
+    }),
     maybeSingle: vi.fn(async () => {
       const result = await execute();
       return {
@@ -182,6 +209,7 @@ function seedTemplateLibrary() {
       icon_offset_x: 0,
       icon_offset_y: 0,
       icon_scale: 1,
+      sort_order: 0,
       deleted_at: null,
     },
     {
@@ -202,6 +230,7 @@ function seedTemplateLibrary() {
       icon_offset_x: 0,
       icon_offset_y: 0,
       icon_scale: 1,
+      sort_order: 1,
       deleted_at: null,
     },
   );

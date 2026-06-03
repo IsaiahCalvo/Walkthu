@@ -137,6 +137,7 @@ export type NodeTypeRecord = {
   icon_offset_x: number | null;
   icon_offset_y: number | null;
   icon_scale: number | null;
+  sort_order?: number;
   iconSignedUrl?: string | null;
   iconSignedUrlExpiresAt?: string | null;
 };

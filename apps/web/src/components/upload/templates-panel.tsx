@@ -86,6 +86,7 @@ export function TemplatesPanel({ templates }: Props) {
     exitCategorySelectMode,
     toggleCategorySelection,
     selectAllCategories,
+    reorderCategoryIds,
     duplicateSelectedCategories,
     deleteSelectedCategories,
     openCategoryCopyMoveDialog,
@@ -280,6 +281,7 @@ export function TemplatesPanel({ templates }: Props) {
                   onExitSelect={exitCategorySelectMode}
                   onToggleCategory={toggleCategorySelection}
                   onSelectAll={selectAllCategories}
+                  onReorderNodeTypes={reorderCategoryIds}
                   onDuplicateSelected={duplicateSelectedCategories}
                   onCopyMoveSelected={openCategoryCopyMoveDialog}
                   onShareSelected={openCategoryShareDialog}

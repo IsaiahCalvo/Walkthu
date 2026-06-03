@@ -20,6 +20,7 @@ import {
   duplicateTemplatesAction,
   listTemplateLibrarySharesAction,
   moveTemplateNodeTypesAction,
+  reorderTemplateNodeTypesAction,
   shareTemplateLibraryItemAction,
   type TemplateLibraryShareSummary,
   updateTemplateAction,
@@ -34,6 +35,7 @@ import {
 } from "./template-appearance-model";
 import {
   mergeSelectedTemplate,
+  pruneConfirmedCategoryOrderPatches,
   pruneConfirmedAppearancePatches,
   removeConfirmedPendingTypes,
 } from "./template-client-state";
@@ -43,6 +45,7 @@ import {
 } from "./template-node-appearance";
 
 type TemplateAppearancePatches = Record<string, Partial<NodeTypeRecord>>;
+type CategoryOrderPatches = Record<string, string[]>;
 
 type SaveTemplateAppearanceInput = {
   state: TemplateAppearanceEditorState;
@@ -115,6 +118,8 @@ export function useTemplateEditorActions({
   const [pendingTypes, setPendingTypes] = useState<NodeTypeRecord[]>([]);
   const [appearancePatches, setAppearancePatches] =
     useState<TemplateAppearancePatches>({});
+  const [categoryOrderPatches, setCategoryOrderPatches] =
+    useState<CategoryOrderPatches>({});
   const [templateSelectMode, setTemplateSelectMode] = useState(false);
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
   const [categorySelectMode, setCategorySelectMode] = useState(false);
@@ -136,8 +141,15 @@ export function useTemplateEditorActions({
       selectedTemplateId,
       pendingTypes,
       appearancePatches,
+      categoryOrderPatches,
     });
-  }, [templates, selectedTemplateId, pendingTypes, appearancePatches]);
+  }, [
+    templates,
+    selectedTemplateId,
+    pendingTypes,
+    appearancePatches,
+    categoryOrderPatches,
+  ]);
 
   useEffect(() => {
     if (pendingTypes.length === 0) return;
@@ -164,6 +176,15 @@ export function useTemplateEditorActions({
       ),
     );
   }, [appearancePatches, templates]);
+
+  useEffect(() => {
+    if (Object.keys(categoryOrderPatches).length === 0) return;
+    return deferStateSync(() =>
+      setCategoryOrderPatches((prev) =>
+        pruneConfirmedCategoryOrderPatches(prev, templates),
+      ),
+    );
+  }, [categoryOrderPatches, templates]);
 
   const selectedType = useMemo(
     () =>
@@ -594,6 +615,7 @@ export function useTemplateEditorActions({
       icon_offset_x: null,
       icon_offset_y: null,
       icon_scale: null,
+      sort_order: selectedTemplate.nodeTypes.length,
       iconSignedUrl: null,
     };
     setPendingTypes((prev) => [...prev, optimistic]);
@@ -623,6 +645,39 @@ export function useTemplateEditorActions({
         ),
       );
       setSelectedTypeId((prev) => (prev === tempId ? realId : prev));
+      router.refresh();
+    });
+  }
+
+  function reorderCategoryIds(nodeTypeIds: string[]) {
+    const template = selectedTemplate;
+    if (!template) return;
+    const liveIds = new Set(template.nodeTypes.map((nodeType) => nodeType.id));
+    const orderedIds = nodeTypeIds.filter((id) => liveIds.has(id));
+    if (orderedIds.length !== liveIds.size) return;
+
+    setCategoryOrderPatches((prev) => ({
+      ...prev,
+      [template.id]: orderedIds,
+    }));
+
+    if (orderedIds.some((id) => id.startsWith("temp-"))) return;
+
+    startTransition(async () => {
+      setError(null);
+      const result = await reorderTemplateNodeTypesAction({
+        templateId: template.id,
+        nodeTypeIds: orderedIds,
+      });
+      if (!result.ok) {
+        setError(result.reason);
+        setCategoryOrderPatches((prev) => {
+          const next = { ...prev };
+          delete next[template.id];
+          return next;
+        });
+        return;
+      }
       router.refresh();
     });
   }
@@ -695,6 +750,7 @@ export function useTemplateEditorActions({
     renamingTemplate,
     templateRenameDraft,
     appearancePatches,
+    categoryOrderPatches,
     templateSelectMode,
     selectedTemplateIds,
     categorySelectMode,
@@ -732,6 +788,7 @@ export function useTemplateEditorActions({
     exitCategorySelectMode,
     toggleCategorySelection,
     selectAllCategories,
+    reorderCategoryIds,
     duplicateSelectedCategories,
     deleteSelectedCategories,
     openCategoryCopyMoveDialog,

@@ -131,7 +131,14 @@ describe("TemplateCategoryGrid", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Door/i }));
+    const doorCheckbox = screen.getByRole("checkbox", { name: "Select Door" });
+    const windowCheckbox = screen.getByRole("checkbox", { name: "Select Window" });
+    expect((doorCheckbox as HTMLInputElement).checked).toBe(false);
+    expect((windowCheckbox as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole("button", { name: "Drag Door" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Drag Window" })).toBeTruthy();
+
+    fireEvent.click(doorCheckbox);
     expect(onToggleCategory).toHaveBeenCalledWith("door");
 
     fireEvent.click(screen.getByRole("button", { name: "All" }));
