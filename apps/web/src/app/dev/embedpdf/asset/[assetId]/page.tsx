@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
 import { EmbedPdfPrototype } from "@/components/dev/embedpdf-prototype";
 import { getDevEmbedPdfAssetPayload } from "@/lib/dev/embedpdf-asset";
 
@@ -11,7 +11,7 @@ export default async function EmbedPdfAssetPrototypePage({
   params: Params;
 }) {
   if (process.env.NODE_ENV === "production") {
-    await requireUser();
+    notFound();
   }
   const { assetId } = await params;
   const assetPayload = await getDevEmbedPdfAssetPayload(assetId);

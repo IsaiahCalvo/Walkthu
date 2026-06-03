@@ -5,6 +5,7 @@ import {
   createSignedUploadUrlForWalkthroughMediaAction,
   attachMediaAction,
   deleteMediaAction,
+  finalizeWalkthroughMediaAction,
   getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions/media-actions";
 
@@ -138,6 +139,18 @@ async function prepAndUpload(args: {
     };
   }
 
+  const finalize = await finalizeWalkthroughMediaAction({
+    mediaAssetId: prep.mediaAssetId,
+  });
+  if (!finalize.ok) {
+    return {
+      ok: false,
+      reason: finalize.reason,
+      transient: false,
+      code: "server",
+    };
+  }
+
   return {
     ok: true,
     mediaAssetId: prep.mediaAssetId,
@@ -176,6 +189,18 @@ async function prepAndUploadWalkthrough(args: {
       reason: put.reason,
       transient: put.transient,
       code: "transport",
+    };
+  }
+
+  const finalize = await finalizeWalkthroughMediaAction({
+    mediaAssetId: prep.mediaAssetId,
+  });
+  if (!finalize.ok) {
+    return {
+      ok: false,
+      reason: finalize.reason,
+      transient: false,
+      code: "server",
     };
   }
 

@@ -4,6 +4,10 @@ import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import {
+  removeWalkthroughStorageObject,
+  validateUploadedWalkthroughObject,
+} from "@/lib/uploaded-object-validation";
 
 async function findActiveRecordingId(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -61,7 +65,25 @@ export type CreateSignedUploadUrlForWalkthroughMediaResult =
   | { ok: false; reason: string };
 
 const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;   // 100 MB cap, matches Phase 2.
+const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
 const ALLOWED_AUDIO_MIME = new Set(["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/x-m4a", "audio/aac"]);
+const ALLOWED_PHOTO_MIME = new Set([
+  "image/avif",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const ALLOWED_VIDEO_MIME = new Set([
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+  "video/x-m4v",
+]);
+
+type MediaActionSupabase = Awaited<ReturnType<typeof createClient>>;
 
 export async function createSignedUploadUrlForPinMediaAction(
   input: CreateSignedUploadUrlForPinMediaInput,
@@ -247,8 +269,93 @@ function mimeToExt(mime: string): string {
   return "";
 }
 
+async function cleanupRejectedMediaUpload(input: {
+  supabase: MediaActionSupabase;
+  ownerId: string;
+  mediaAssetId: string;
+  storagePath: string;
+}) {
+  await removeWalkthroughStorageObject(input.supabase, input.storagePath);
+  await input.supabase
+    .from("media_assets")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", input.mediaAssetId)
+    .eq("owner_id", input.ownerId);
+}
+
+async function validateMediaAssetUpload(input: {
+  supabase: MediaActionSupabase;
+  ownerId: string;
+  accountPlan: Parameters<typeof validateUploadedWalkthroughObject>[0]["plan"];
+  mediaAssetId: string;
+  nodeId?: string | null;
+  requireGlobal?: boolean;
+}): Promise<
+  | {
+      ok: true;
+      row: {
+        id: string;
+        kind: "photo" | "video" | "audio";
+        node_id: string | null;
+        storage_path: string;
+        walkthrough_id: string;
+      };
+    }
+  | { ok: false; reason: string }
+> {
+  let query = input.supabase
+    .from("media_assets")
+    .select("id, kind, node_id, storage_path, walkthrough_id")
+    .eq("id", input.mediaAssetId)
+    .eq("owner_id", input.ownerId)
+    .is("deleted_at", null);
+
+  if (input.nodeId) {
+    query = query.eq("node_id", input.nodeId);
+  }
+
+  const { data: row, error } = await query.single();
+  if (error || !row) {
+    return { ok: false, reason: error?.message ?? "Media asset not found." };
+  }
+  if (input.requireGlobal && row.node_id !== null) {
+    return { ok: false, reason: "Media asset is not global media." };
+  }
+
+  const allowedMimeTypes =
+    row.kind === "photo"
+      ? ALLOWED_PHOTO_MIME
+      : row.kind === "video"
+        ? ALLOWED_VIDEO_MIME
+        : ALLOWED_AUDIO_MIME;
+  const validation = await validateUploadedWalkthroughObject({
+    supabase: input.supabase,
+    storagePath: row.storage_path,
+    maxBytes: MAX_PIN_UPLOAD_BYTES,
+    plan: input.accountPlan,
+    rejectSvg: row.kind === "photo",
+    allowedMimeTypes,
+  });
+  if (!validation.ok) {
+    await cleanupRejectedMediaUpload({
+      supabase: input.supabase,
+      ownerId: input.ownerId,
+      mediaAssetId: input.mediaAssetId,
+      storagePath: row.storage_path,
+    });
+    return validation;
+  }
+
+  return { ok: true, row };
+}
+
 export type AttachMediaInput = { nodeId: string; mediaAssetId: string };
 export type AttachMediaResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
+export type FinalizeWalkthroughMediaInput = { mediaAssetId: string };
+export type FinalizeWalkthroughMediaResult =
   | { ok: true }
   | { ok: false; reason: string };
 
@@ -262,6 +369,15 @@ export async function attachMediaAction(input: AttachMediaInput): Promise<Attach
     .from("nodes").select("walkthrough_id").eq("id", input.nodeId).eq("owner_id", user.id).is("deleted_at", null).single();
   if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
 
+  const upload = await validateMediaAssetUpload({
+    supabase,
+    ownerId: user.id,
+    accountPlan: user.accountPlan,
+    mediaAssetId: input.mediaAssetId,
+    nodeId: input.nodeId,
+  });
+  if (!upload.ok) return upload;
+
   const { error } = await supabase
     .from("media_assets")
     .update({ captured_at_ms: Date.now() })
@@ -271,6 +387,36 @@ export async function attachMediaAction(input: AttachMediaInput): Promise<Attach
   // 03.5-09j: no revalidatePath — popup MEDIA_UPLOAD_CONFIRMED already
   // pushes the new MediaRecord into client state via the optimistic
   // chassis so the carousel updates without a full page reload.
+  return { ok: true };
+}
+
+export async function finalizeWalkthroughMediaAction(
+  input: FinalizeWalkthroughMediaInput,
+): Promise<FinalizeWalkthroughMediaResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  if (!input.mediaAssetId) {
+    return { ok: false, reason: "Missing media reference." };
+  }
+
+  const upload = await validateMediaAssetUpload({
+    supabase,
+    ownerId: user.id,
+    accountPlan: user.accountPlan,
+    mediaAssetId: input.mediaAssetId,
+    requireGlobal: true,
+  });
+  if (!upload.ok) return upload;
+
+  const { error } = await supabase
+    .from("media_assets")
+    .update({ captured_at_ms: Date.now() })
+    .eq("id", input.mediaAssetId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+  if (error) return { ok: false, reason: error.message };
+
   return { ok: true };
 }
 
@@ -317,7 +463,7 @@ export async function getSignedReadUrlForMediaAssetAction(
 
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
-    .createSignedUrl(row.storage_path, 60 * 60 * 24);
+    .createSignedUrl(row.storage_path, SIGNED_READ_URL_TTL_SECONDS);
   if (signErr || !signed) {
     return { ok: false, reason: signErr?.message ?? "Could not create read URL." };
   }

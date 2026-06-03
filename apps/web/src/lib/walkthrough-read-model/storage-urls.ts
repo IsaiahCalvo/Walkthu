@@ -2,7 +2,7 @@ import type { FloorAssetRecord, NodeTypeRecord } from "./types";
 import { createClient } from "@/utils/supabase/server";
 
 const WALKTHROUGH_ASSETS_BUCKET = "walkthrough-assets";
-export const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24;
+export const SIGNED_URL_TTL_SECONDS = 15 * 60;
 
 export type SignedStorageUrl = {
   signedUrl: string | null;
@@ -56,7 +56,16 @@ export type StorageUrlSigner = {
   attachNodeTypeIconUrls: (nodeTypes: NodeTypeRecord[]) => Promise<void>;
 };
 
-export function createStorageUrlSigner(client?: StorageClient): StorageUrlSigner {
+export type StorageUrlSignerOptions = {
+  signedUrlTtlSeconds?: number;
+};
+
+export function createStorageUrlSigner(
+  client?: StorageClient,
+  options: StorageUrlSignerOptions = {},
+): StorageUrlSigner {
+  const signedUrlTtlSeconds =
+    normalizeSignedUrlTtlSeconds(options.signedUrlTtlSeconds);
   const signedUrlCache = new Map<string, Promise<SignedStorageUrl>>();
   const pending = new Map<
     string,
@@ -90,6 +99,7 @@ export function createStorageUrlSigner(client?: StorageClient): StorageUrlSigner
     const signedUrls = await signStoragePaths(
       entries.map(([path]) => path),
       getClient,
+      signedUrlTtlSeconds,
     );
     for (const [path, { resolve }] of entries) {
       resolve(signedUrls.get(path) ?? missingSignedStorageUrl());
@@ -211,6 +221,7 @@ export async function attachNodeTypeIconUrls(
 async function signStoragePaths(
   storagePaths: string[],
   getClient: () => Promise<StorageClient>,
+  ttlSeconds = SIGNED_URL_TTL_SECONDS,
 ) {
   const uniquePaths = [...new Set(storagePaths)];
   const signedUrls = new Map<string, SignedStorageUrl>(
@@ -222,11 +233,20 @@ async function signStoragePaths(
     const client = await getClient();
     const bucket = client.storage.from(WALKTHROUGH_ASSETS_BUCKET);
     if (typeof bucket.createSignedUrls === "function") {
-      const batchSignedUrls = await signStoragePathsInBatch(bucket, uniquePaths);
+      const batchSignedUrls = await signStoragePathsInBatch(
+        bucket,
+        uniquePaths,
+        ttlSeconds,
+      );
       if (batchSignedUrls) return batchSignedUrls;
     }
 
-    return signStoragePathsIndividually(bucket, uniquePaths, signedUrls);
+    return signStoragePathsIndividually(
+      bucket,
+      uniquePaths,
+      signedUrls,
+      ttlSeconds,
+    );
   } catch {
     return signedUrls;
   }
@@ -235,15 +255,16 @@ async function signStoragePaths(
 async function signStoragePathsInBatch(
   bucket: StorageBucket,
   storagePaths: string[],
+  ttlSeconds: number,
 ) {
   try {
     const { data, error } = await bucket.createSignedUrls!(
       storagePaths,
-      SIGNED_URL_TTL_SECONDS,
+      ttlSeconds,
     );
     if (error || !data) return null;
 
-    const expiresAt = signedStorageUrlExpiresAt();
+    const expiresAt = signedStorageUrlExpiresAt(Date.now(), ttlSeconds);
     const signedUrls = new Map<string, SignedStorageUrl>(
       storagePaths.map((path) => [path, missingSignedStorageUrl()]),
     );
@@ -266,6 +287,7 @@ async function signStoragePathsIndividually(
   bucket: StorageBucket,
   storagePaths: string[],
   signedUrls: Map<string, SignedStorageUrl>,
+  ttlSeconds: number,
 ) {
   if (typeof bucket.createSignedUrl !== "function") {
     return signedUrls;
@@ -276,7 +298,7 @@ async function signStoragePathsIndividually(
       try {
         const { data, error } = await bucket.createSignedUrl!(
           path,
-          SIGNED_URL_TTL_SECONDS,
+          ttlSeconds,
         );
         return [
           path,
@@ -284,7 +306,7 @@ async function signStoragePathsIndividually(
             ? missingSignedStorageUrl()
             : signedStorageUrl(
                 data?.signedUrl ?? null,
-                signedStorageUrlExpiresAt(),
+                signedStorageUrlExpiresAt(Date.now(), ttlSeconds),
               ),
         ] as const;
       } catch {
@@ -294,6 +316,11 @@ async function signStoragePathsIndividually(
   );
 
   return new Map(singleResults);
+}
+
+function normalizeSignedUrlTtlSeconds(value: number | undefined): number {
+  if (!Number.isFinite(value ?? NaN) || !value) return SIGNED_URL_TTL_SECONDS;
+  return Math.max(1, Math.floor(value));
 }
 
 export function signedStorageUrlExpiresAt(

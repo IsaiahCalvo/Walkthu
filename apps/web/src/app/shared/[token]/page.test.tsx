@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import SharedWalkthroughPage from "./page";
 
 vi.mock("next/navigation", () => ({
@@ -9,15 +9,15 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-vi.mock("@/utils/supabase/server", () => ({
-  createClient: vi.fn(),
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: vi.fn(),
 }));
 
 vi.mock("@/components/viewer/walkthrough-viewer", () => ({
   WalkthroughViewer: vi.fn(() => null),
 }));
 
-const createClientMock = vi.mocked(createClient);
+const createSupabaseAdminClientMock = vi.mocked(createSupabaseAdminClient);
 const notFoundMock = vi.mocked(notFound);
 
 describe("public shared walkthrough page", () => {
@@ -41,7 +41,15 @@ describe("public shared walkthrough page", () => {
           },
           floors: [],
           nodes: [],
-          media_assets: [],
+          media_assets: [
+            {
+              id: "media-1",
+              kind: "photo",
+              node_id: null,
+              captured_at_ms: 0,
+              storage_path: "owner-1/walkthroughs/walk-1/global-media/media-1.jpg",
+            },
+          ],
           notes: [],
           audio_recordings: [],
           transcripts: [],
@@ -51,7 +59,7 @@ describe("public shared walkthrough page", () => {
       error: null,
     }));
     const from = vi.fn();
-    createClientMock.mockResolvedValueOnce({
+    createSupabaseAdminClientMock.mockReturnValueOnce({
       rpc,
       from,
       storage: { from: vi.fn() },
@@ -74,12 +82,18 @@ describe("public shared walkthrough page", () => {
         id: "walk-1",
         floors: [],
         nodes: [],
+        mediaAssets: [
+          expect.objectContaining({
+            signedUrl:
+              "/api/shared/valid-share-token/asset?path=owner-1%2Fwalkthroughs%2Fwalk-1%2Fglobal-media%2Fmedia-1.jpg",
+          }),
+        ],
       },
     });
   });
 
   it("404s when the token-bound RPC returns no walkthrough", async () => {
-    createClientMock.mockResolvedValueOnce({
+    createSupabaseAdminClientMock.mockReturnValueOnce({
       rpc: vi.fn(async () => ({ data: [], error: null })),
       from: vi.fn(),
       storage: { from: vi.fn() },

@@ -23,8 +23,9 @@ must never call paid cloud speech-to-text APIs.
 - Auto mode uses cloud transcription first when the account and quota allow it.
 - Deepgram Nova-3 is the primary cloud speech-to-text provider.
 - AssemblyAI Universal-2 is the cloud fallback and QA comparison provider.
-- `WALKTHROUGH_ASSEMBLYAI_COMPARE=true` keeps Deepgram canonical while saving
-  AssemblyAI comparison evidence separately for Premium Best/QA runs.
+- Keep `WALKTHROUGH_ASSEMBLYAI_COMPARE=false` by default. Set it to `true`
+  only for QA runs with an approved spend budget; Deepgram remains canonical
+  while AssemblyAI comparison evidence is saved separately.
 - OpenAI is not a speech-to-text fallback.
 - Offline mode uses local Whisper and never calls cloud providers.
 - Whisper Turbo is the recommended local model. Apple Silicon local runs should

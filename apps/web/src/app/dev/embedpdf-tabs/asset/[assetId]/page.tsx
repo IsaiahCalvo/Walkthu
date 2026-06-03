@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
 import { getDevEmbedPdfAssetPayload } from "@/lib/dev/embedpdf-asset";
 import { EmbedPdfTabCacheHarness } from "@/components/dev/embedpdf-tab-cache-harness";
 
@@ -11,7 +11,7 @@ export default async function EmbedPdfTabCacheAssetPage({
   params: Params;
 }) {
   if (process.env.NODE_ENV === "production") {
-    await requireUser();
+    notFound();
   }
 
   const { assetId } = await params;

@@ -6,6 +6,7 @@ const link = (id: string): ShareLinkRecord => ({
   id,
   walkthroughId: "walkthrough-1",
   token: `${id}-token`,
+  tokenPrefix: id.slice(0, 8),
   url: `https://example.com/share/${id}`,
   createdAt: "2026-05-29T12:00:00.000Z",
   expiresAt: null,

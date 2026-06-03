@@ -11,6 +11,10 @@ import {
   emitObservabilityEvent,
 } from "@/lib/observability";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import {
+  removeWalkthroughStorageObject,
+  validateUploadedWalkthroughObject,
+} from "@/lib/uploaded-object-validation";
 import { createClient } from "@/utils/supabase/server";
 
 // =============================================================================
@@ -241,6 +245,7 @@ export async function resumeWalkthroughRecordingAction(
 // `attachWalkthroughRecordingStoragePathAction` finalizes the row once the
 // upload succeeds. Mobile recordings keep using their own AUD-03 pipeline.
 const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;
+const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
 const ALLOWED_WALKTHROUGH_AUDIO_MIME = new Set([
   "audio/webm",
   "audio/mp4",
@@ -454,6 +459,31 @@ export async function attachWalkthroughRecordingStoragePathAction(
       },
     });
     return { ok: false, reason: "Recording already has different audio attached." };
+  }
+
+  const actualUpload = await validateUploadedWalkthroughObject({
+    supabase,
+    storagePath: input.storagePath,
+    maxBytes: MAX_PIN_UPLOAD_BYTES,
+    plan: user.accountPlan,
+    allowedMimeTypes: ALLOWED_WALKTHROUGH_AUDIO_MIME,
+  });
+  if (!actualUpload.ok) {
+    await removeWalkthroughStorageObject(supabase, input.storagePath);
+    emitObservabilityEvent({
+      name: OBSERVABILITY_EVENTS.audioStorageAttachFailed,
+      severity: "warn",
+      message: "Rejected uploaded walkthrough recording bytes.",
+      context: {
+        userId: user.id,
+        workflowId: rec.id,
+        walkthroughId: rec.walkthrough_id,
+      },
+      metadata: {
+        reason: "uploaded_object_validation_failed",
+      },
+    });
+    return { ok: false, reason: actualUpload.reason };
   }
 
   const { error: updateErr } = await supabase
@@ -769,7 +799,7 @@ export async function getSignedReadUrlForRecordingAction(
 
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
-    .createSignedUrl(row.storage_path, 60 * 60 * 24);
+    .createSignedUrl(row.storage_path, SIGNED_READ_URL_TTL_SECONDS);
   if (signErr || !signed) {
     return {
       ok: false,

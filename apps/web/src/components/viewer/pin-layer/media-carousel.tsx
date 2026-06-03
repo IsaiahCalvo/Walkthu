@@ -3,6 +3,7 @@ import { useEffect, useState, useTransition } from "react";
 import { CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions/media-actions";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import { useIsReadonly } from "../viewer-mode";
 import {
   getInitialMediaCarouselIndex,
   getLatestPendingMediaCarouselIndex,
@@ -41,6 +42,7 @@ export function MediaCarousel({
   onRetryUpload,
   onDismissUpload,
 }: MediaCarouselProps) {
+  const isReadonly = useIsReadonly();
   const visibleItems = getVisibleMediaItems(items, pendingUploads);
   // Default to the LATEST item — most users want to see the freshest photo
   // or video, not the oldest. Older items remain reachable via prev arrow.
@@ -148,7 +150,7 @@ export function MediaCarousel({
             thumbClass={thumbClass}
             safeIndex={safeIndex}
             onItemClick={onItemClick}
-            onDelete={handleDelete}
+            onDelete={isReadonly ? undefined : handleDelete}
           />
         ) : null}
       </div>

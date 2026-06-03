@@ -15,6 +15,12 @@ export default defineConfig({
     // switch the per-file environment via the `// @vitest-environment jsdom`
     // pragma rather than flipping the global.
     environment: "node",
+    environmentOptions: {
+      jsdom: {
+        url: "http://localhost",
+      },
+    },
+    setupFiles: ["./src/test/web-storage.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
   },
 });

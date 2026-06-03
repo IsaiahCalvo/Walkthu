@@ -1,8 +1,8 @@
 // Public share-link viewer. This route is intentionally unauthenticated, so
-// all database reads must stay behind token-bound SECURITY DEFINER RPCs.
+// token-bound database reads stay behind the server-only service-role client.
 
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import {
@@ -11,10 +11,7 @@ import {
   type PublicShareBundleRow,
   type PublicShareLinkMeta,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
-import {
-  createStorageUrlSigner,
-  type StorageClient,
-} from "@/lib/walkthrough-read-model/storage-urls";
+import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
 
 type Params = Promise<{ token: string }>;
 
@@ -58,7 +55,7 @@ export default async function SharedWalkthroughPage({
 async function fetchWalkthroughForShare(
   token: string,
 ): Promise<{ details: WalkthroughDetails; linkMeta: PublicShareLinkMeta } | null> {
-  const supabase = await createClient();
+  const supabase = createSupabaseAdminClient();
 
   const { data, error } = await supabase.rpc(
     "get_public_share_walkthrough",
@@ -80,24 +77,10 @@ async function fetchWalkthroughForShare(
   const bundle = rowsFromPublicShareBundle(row);
   if (!bundle) return null;
 
-  const storageClient = (await createServiceClient()) ?? supabase;
   const details = await assemblePublicShareDetails({
     rows: bundle.rows,
-    signer: createStorageUrlSigner(storageClient as StorageClient),
+    signer: createPublicShareStorageUrlSigner(token),
   });
 
   return { details, linkMeta: bundle.linkMeta };
-}
-
-async function createServiceClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
-  // Lazy import to avoid bundling on the client.
-  const { createClient: createServiceRole } = await import(
-    "@supabase/supabase-js"
-  );
-  return createServiceRole(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 }

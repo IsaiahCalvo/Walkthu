@@ -17,7 +17,7 @@ type CreateSignedUrlsForTest = NonNullable<
   StorageBucketForTest["createSignedUrls"]
 >;
 
-const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24;
+const SIGNED_URL_TTL_SECONDS = 15 * 60;
 
 describe("walkthrough read-model storage URLs", () => {
   it("calculates signed URL expiry timestamps from the signing TTL", () => {

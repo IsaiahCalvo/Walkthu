@@ -68,9 +68,7 @@ export function accountPlanFromMetadata(
   if (email && devEmails.has(email.toLowerCase())) return "developer";
   return parseAccountPlan(
     appMeta.account_plan ??
-      appMeta.accountPlan ??
-      userMeta.account_plan ??
-      userMeta.accountPlan,
+      appMeta.accountPlan,
   );
 }
 
@@ -84,9 +82,7 @@ export function billingPlanIdFromMetadata(
   if (accountPlan === "developer") return "developer";
   const explicit = parseBillingPlanId(
     appMeta.billing_plan_id ??
-      appMeta.billingPlanId ??
-      userMeta.billing_plan_id ??
-      userMeta.billingPlanId,
+      appMeta.billingPlanId,
   );
   if (explicit !== "free") return explicit;
   if (accountPlan === "pro") return "pro_50";

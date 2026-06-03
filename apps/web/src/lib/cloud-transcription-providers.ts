@@ -1,5 +1,6 @@
 import { transcribeWithAssemblyAi } from "./assemblyai-transcription-provider";
 import { transcribeWithDeepgram } from "./deepgram-transcription-provider";
+import { isCloudAiEnabled } from "./paid-ai-guard";
 
 export type CloudTranscriptionProvider = "deepgram" | "assemblyai";
 
@@ -31,6 +32,10 @@ export type CloudTranscriptionOutput =
 export async function transcribeWithCloudProviders(
   input: CloudTranscriptionProviderInput,
 ): Promise<CloudTranscriptionOutput> {
+  if (!isCloudAiEnabled(input.env)) {
+    return { ok: false, reason: "Cloud AI is currently disabled." };
+  }
+
   const deepgramConfigured = hasDeepgramKey(input.env);
   const assemblyAiConfigured = hasAssemblyAiKey(input.env);
 
@@ -78,8 +83,5 @@ function hasAssemblyAiKey(env: Record<string, string | undefined>): boolean {
 function shouldRunAssemblyAiComparison(
   env: Record<string, string | undefined>,
 ): boolean {
-  return (
-    env.WALKTHROUGH_ASSEMBLYAI_COMPARE === "true" ||
-    env.WALKTHROUGH_TRANSCRIPTION_PROFILE === "premium_best"
-  );
+  return env.WALKTHROUGH_ASSEMBLYAI_COMPARE === "true";
 }

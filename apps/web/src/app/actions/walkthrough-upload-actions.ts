@@ -12,6 +12,10 @@ import {
 import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import {
+  removeWalkthroughStorageObject,
+  validateUploadedWalkthroughObject,
+} from "@/lib/uploaded-object-validation";
 
 // ---------------------------------------------------------------------------
 // Type exports for the new client-orchestrator-driven Server Actions.
@@ -40,7 +44,19 @@ export type RegisterFloorAssetResult =
   | { ok: true }
   | { ok: false; reason: string };
 
+export type CancelFloorAssetUploadResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+const ALLOWED_FLOOR_ASSET_MIME = new Set([
+  "application/pdf",
+  "image/heic",
+  "image/heif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
 
@@ -98,6 +114,12 @@ async function activeOrganizationIdForUser(
   return data?.organization_id ?? null;
 }
 
+async function fileHasSvgPrefix(file: File): Promise<boolean> {
+  const head = await file.slice(0, 512).arrayBuffer();
+  const text = new TextDecoder("utf-8", { fatal: false }).decode(head);
+  return SVG_PREFIX_RE.test(text);
+}
+
 export async function createWalkthroughAction(formData: FormData) {
   const user = await requireUser();
   const supabase = await createClient();
@@ -105,6 +127,12 @@ export async function createWalkthroughAction(formData: FormData) {
 
   if (!(floorPlan instanceof File) || floorPlan.size === 0) {
     redirect("/?error=Choose%20a%20PDF%20or%20image%20to%20start");
+  }
+  if (floorPlan.size > MAX_UPLOAD_BYTES) {
+    redirect("/?error=File%20too%20large%20%E2%80%94%20100%20MB%20max.");
+  }
+  if (await fileHasSvgPrefix(floorPlan)) {
+    redirect("/?error=Upload%20rejected%3A%20SVG%20content%20detected.");
   }
 
   try {
@@ -203,6 +231,12 @@ export async function addFloorPlanAction(formData: FormData) {
 
   if (!(floorPlan instanceof File) || floorPlan.size === 0) {
     redirect(`/walkthroughs/${walkthroughId}?error=Choose%20a%20floor%20plan`);
+  }
+  if (floorPlan.size > MAX_UPLOAD_BYTES) {
+    redirect(`/walkthroughs/${walkthroughId}?error=File%20too%20large%20%E2%80%94%20100%20MB%20max.`);
+  }
+  if (await fileHasSvgPrefix(floorPlan)) {
+    redirect(`/walkthroughs/${walkthroughId}?error=Upload%20rejected%3A%20SVG%20content%20detected.`);
   }
 
   try {
@@ -443,7 +477,6 @@ export async function registerFloorAssetAction(input: {
   const user = await requireUser();
   const supabase = await createClient();
 
-  // (b) Server-side magic-byte SVG check (T-02-02-07 belt-and-suspenders).
   const { data: assetRow } = await supabase
     .from("floor_assets")
     .select("storage_path")
@@ -459,40 +492,24 @@ export async function registerFloorAssetAction(input: {
     return { ok: false, reason: "Asset not found." };
   }
 
-  const { data: blob, error: dlErr } = await supabase.storage
-    .from("walkthrough-assets")
-    .download(assetRow.storage_path);
-
-  if (dlErr || !blob) {
+  const actualUpload = await validateUploadedWalkthroughObject({
+    supabase,
+    storagePath: assetRow.storage_path,
+    maxBytes: MAX_UPLOAD_BYTES,
+    plan: user.accountPlan,
+    rejectSvg: true,
+    allowedMimeTypes: ALLOWED_FLOOR_ASSET_MIME,
+  });
+  if (!actualUpload.ok) {
     console.error(
-      "[registerFloorAssetAction] storage download failed — bytes likely never uploaded",
-      {
-        reason: dlErr?.message ?? "no blob returned",
-        storagePath: assetRow.storage_path,
-        walkthroughId: input.walkthroughId,
-      },
-    );
-    return {
-      ok: false,
-      reason: dlErr?.message ?? "Failed to read uploaded bytes.",
-    };
-  }
-
-  const head = await blob.slice(0, 64).arrayBuffer();
-  const text = new TextDecoder("utf-8", { fatal: false }).decode(head);
-  if (SVG_PREFIX_RE.test(text)) {
-    console.error(
-      "[registerFloorAssetAction] server-side SVG sniff matched — rolling back walkthrough/floor/asset",
+      "[registerFloorAssetAction] uploaded object validation failed — rolling back walkthrough/floor/asset",
       {
         storagePath: assetRow.storage_path,
         walkthroughId: input.walkthroughId,
-        prefix: text.slice(0, 64),
+        reason: actualUpload.reason,
       },
     );
-    // Delete the storage object FIRST, then roll back metadata rows.
-    await supabase.storage
-      .from("walkthrough-assets")
-      .remove([assetRow.storage_path]);
+    await removeWalkthroughStorageObject(supabase, assetRow.storage_path);
     await supabase
       .from("floor_assets")
       .delete()
@@ -508,7 +525,7 @@ export async function registerFloorAssetAction(input: {
       .delete()
       .eq("id", input.walkthroughId)
       .eq("owner_id", user.id);
-    return { ok: false, reason: "Upload rejected: SVG content detected." };
+    return { ok: false, reason: actualUpload.reason };
   }
 
   // (c) UNCONDITIONAL active_asset_id update — this is the line-206 bug fix
@@ -536,6 +553,38 @@ export async function registerFloorAssetAction(input: {
   // (e) Now safe to revalidate — walkthrough is fully assembled.
   revalidatePath("/");
   revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  return { ok: true };
+}
+
+export async function cancelFloorAssetUploadAction(input: {
+  walkthroughId: string;
+  floorId: string;
+  assetId: string;
+}): Promise<CancelFloorAssetUploadResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data: assetRow, error: assetErr } = await supabase
+    .from("floor_assets")
+    .select("storage_path")
+    .eq("id", input.assetId)
+    .eq("floor_id", input.floorId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  if (assetErr) return { ok: false, reason: assetErr.message };
+
+  if (assetRow?.storage_path) {
+    await removeWalkthroughStorageObject(supabase, assetRow.storage_path);
+  }
+
+  const { error: deleteErr } = await supabase
+    .from("walkthroughs")
+    .delete()
+    .eq("id", input.walkthroughId)
+    .eq("owner_id", user.id);
+  if (deleteErr) return { ok: false, reason: deleteErr.message };
+
   return { ok: true };
 }
 

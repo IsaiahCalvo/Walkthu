@@ -51,9 +51,16 @@ Why third: paid access depends on Stripe and Supabase agreeing on the same plan.
 
 ### 4. Cloud AI And Transcription
 
+- [ ] Keep `WALKTHROUGH_CLOUD_AI_ENABLED=false` and `WALKTHROUGH_DISABLE_CLOUD_AI=true` until staging verification passes.
 - [ ] Add the owner/server `DEEPGRAM_API_KEY` locally for testing.
 - [ ] Add the owner/server `DEEPGRAM_API_KEY` in Vercel.
-- [ ] Add `ASSEMBLYAI_API_KEY` locally and in Vercel for transcription fallback/QA.
+- [ ] Add `ASSEMBLYAI_API_KEY` locally and in Vercel only if fallback is approved.
+- [ ] Keep `WALKTHROUGH_ASSEMBLYAI_COMPARE=false` unless a separate QA spend budget is approved.
+- [ ] Keep `WALKTHROUGH_OPENAI_SCHEMA_FALLBACK_ENABLED=false` unless OpenAI fallback spend is approved.
+- [ ] Set provider dashboard budgets/quotas for Deepgram, AssemblyAI, Gemini, and OpenAI before enabling cloud AI.
+- [ ] Configure app safety caps: active jobs, hourly jobs, daily transcription seconds, meeting-notes chars, and TTS chars.
+- [ ] Configure `WALKTHROUGH_FFPROBE_BIN` so cloud STT verifies uploaded audio duration before paid provider calls.
+- [ ] Turn on `WALKTHROUGH_CLOUD_AI_ENABLED=true` only after migrations, staging tests, and provider budgets are complete.
 - [ ] Confirm users never enter or see provider API keys.
 - [ ] Confirm cloud transcription uses Deepgram Nova-3 first and AssemblyAI Universal-2 only as fallback/QA.
 - [ ] Confirm cloud meeting intelligence uses the selected server model.
@@ -141,6 +148,7 @@ Why last: this proves the whole product works as one workflow.
 - Confirm `billing_plan_requirements` has rows for `free`, `pro`, `pro_50`, `pro_75`, `pro_100`, `pro_150`, `enterprise`, and `developer`.
 - Confirm Enterprise row has `minimum_seats = 3`.
 - Confirm RLS remains enabled on all public tables and storage policies.
+- Confirm public share links store only token hashes/prefixes, not raw bearer tokens.
 - Set production auth URLs and redirect URLs for the deployed domain.
 - Set developer accounts in app metadata or `WALKTHROUGH_DEVELOPER_EMAILS`.
 - Verify the Supabase service role key is only set server-side, never as `NEXT_PUBLIC_*`.
@@ -275,6 +283,7 @@ Why last: this proves the whole product works as one workflow.
 - Test Stripe price IDs are not live price IDs.
 - Supabase service role key must never be exposed to the browser.
 - Cloud AI costs money to the owner, even if the user pays a flat monthly price.
+- Cloud AI must fail closed: keys alone are not enough; `WALKTHROUGH_CLOUD_AI_ENABLED=true` is required.
 - Cloud transcription limits are included-use limits, not per-minute user billing.
 - Enterprise seat emails/invites are a separate team-workspace feature from Stripe seat quantity.
 - Mobile/native offline pack install still needs real device validation before final launch.

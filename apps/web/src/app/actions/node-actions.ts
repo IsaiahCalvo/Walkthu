@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
+import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
 import { createClient } from "@/utils/supabase/server";
 
 async function findActiveRecordingId(
@@ -192,6 +193,13 @@ export async function deleteNodeAction(input: { nodeId: string }): Promise<Delet
     .single();
   if (lookupErr || !node) return { ok: false, reason: lookupErr?.message ?? "Node not found." };
 
+  const { data: mediaRows } = await supabase
+    .from("media_assets")
+    .select("storage_path")
+    .eq("node_id", input.nodeId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+
   // 1. Soft-delete the node row. FK ON DELETE CASCADE on the schema would HARD-delete dependents;
   //    we use soft-delete to match Phase 1 SyncableEntity convention. Set deleted_at on the node and
   //    on its dependents in one transaction-like sequence.
@@ -210,16 +218,11 @@ export async function deleteNodeAction(input: { nodeId: string }): Promise<Delet
   // audio_ranges: link table — also soft-delete if it has deleted_at; otherwise leave alone (Phase 5 owns it).
   // (Schema: audio_ranges has node_id but no deleted_at column — left as-is per Phase 5 boundary.)
 
-  // 3. Storage cleanup — list and remove all objects under walkthroughs/{wId}/nodes/{nodeId}/.
-  //    Pattern from deleteWalkthroughsAction. Best-effort — log on error
-  //    but don't roll back the soft-delete (storage objects can be reaped by a later sweeper).
-  const prefix = `walkthroughs/${node.walkthrough_id}/nodes/${input.nodeId}`;
-  const { data: media } = await supabase.storage.from("walkthrough-assets").list(`${prefix}/media`, { limit: 1000 });
-  const { data: audio } = await supabase.storage.from("walkthrough-assets").list(`${prefix}/audio`, { limit: 1000 });
-  const toRemove = [
-    ...(media ?? []).map((f) => `${prefix}/media/${f.name}`),
-    ...(audio ?? []).map((f) => `${prefix}/audio/${f.name}`),
-  ];
+  // 3. Storage cleanup — remove exact DB-backed paths. The storage namespace
+  // includes the owner id, so prefix guessing is easy to get wrong.
+  const toRemove = ((mediaRows as Array<{ storage_path: string }> | null) ?? [])
+    .map((row) => row.storage_path)
+    .filter(Boolean);
   if (toRemove.length > 0) {
     const { error: rmErr } = await supabase.storage.from("walkthrough-assets").remove(toRemove);
     if (rmErr && process.env.NODE_ENV !== "production") {
@@ -250,6 +253,8 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
   if (!input.nodeId) return { ok: false, reason: "Missing node reference." };
   if (typeof input.text !== "string") return { ok: false, reason: "Notes must be a string." };
   if (input.text.length > 1_000_000) return { ok: false, reason: "Notes too large (max 1 MB)." };
+  const contentSecurity = assertSafeTipTapContentJsonString(input.text);
+  if (!contentSecurity.ok) return contentSecurity;
 
   // Resolve walkthroughId via node lookup (also enforces ownership).
   const { data: node, error: nodeErr } = await supabase
@@ -323,6 +328,8 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
   if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough reference." };
   if (typeof input.text !== "string") return { ok: false, reason: "Notes must be a string." };
   if (input.text.length > 1_000_000) return { ok: false, reason: "Notes too large (max 1 MB)." };
+  const contentSecurity = assertSafeTipTapContentJsonString(input.text);
+  if (!contentSecurity.ok) return contentSecurity;
 
   const { data: wt, error: wtErr } = await supabase
     .from("walkthroughs").select("id").eq("id", input.walkthroughId).eq("owner_id", user.id).is("deleted_at", null).single();

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  cancelFloorAssetUploadAction,
   createSignedUploadUrlAction,
   registerFloorAssetAction,
 } from "@/app/actions/walkthrough-upload-actions";
@@ -136,6 +137,11 @@ export async function uploadAndCreateWalkthrough({
       xhr.send(file);
     });
   } catch (err) {
+    await cancelFloorAssetUploadAction({
+      walkthroughId: prep.walkthroughId,
+      floorId: prep.floorId,
+      assetId: prep.assetId,
+    }).catch(() => {});
     const reason = err instanceof Error ? err.message : "Upload failed";
     return { ok: false, reason, code: "network" };
   }
@@ -147,6 +153,11 @@ export async function uploadAndCreateWalkthrough({
     assetId: prep.assetId,
   });
   if (!finalize.ok) {
+    await cancelFloorAssetUploadAction({
+      walkthroughId: prep.walkthroughId,
+      floorId: prep.floorId,
+      assetId: prep.assetId,
+    }).catch(() => {});
     return {
       ok: false,
       reason: `Couldn't open the walkthrough — your file uploaded, try again. (${finalize.reason})`,

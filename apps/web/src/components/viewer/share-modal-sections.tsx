@@ -151,9 +151,9 @@ export function PublicLinksSection({
                 <li
                   key={link.id}
                   className="truncate rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] px-2 py-1 line-through"
-                  title={link.url}
+                  title={shareLinkDisplayValue(link)}
                 >
-                  {link.url}
+                  {shareLinkDisplayValue(link)}
                 </li>
               ))}
             </ul>
@@ -175,6 +175,7 @@ function ShareLinkRow({
   onCopy: (url: string) => void;
   onRevoke: (shareLinkId: string) => void;
 }) {
+  const displayValue = shareLinkDisplayValue(link);
   return (
     <li
       data-testid="share-link-row"
@@ -183,13 +184,16 @@ function ShareLinkRow({
       <div className="flex items-center gap-2">
         <input
           readOnly
-          value={link.url}
+          value={displayValue}
           onFocus={(e) => e.currentTarget.select()}
           className="flex-1 rounded-[2px] border border-[var(--rule-strong,#3f3f43)] bg-[var(--paper,#1c1c1e)] px-2 py-1 text-[12px] text-[var(--ink,#e8e7e2)] outline-none"
         />
         <button
           type="button"
-          onClick={() => onCopy(link.url)}
+          onClick={() => {
+            if (link.url) onCopy(link.url);
+          }}
+          disabled={!link.url}
           className="rounded-[2px] border border-[var(--rule-strong,#3f3f43)] bg-[var(--paper,#1c1c1e)] px-2 py-1 text-[12px] text-[var(--ink,#e8e7e2)] hover:border-[var(--accent,#e07a5e)]"
         >
           Copy
@@ -214,6 +218,10 @@ function ShareLinkRow({
       </div>
     </li>
   );
+}
+
+function shareLinkDisplayValue(link: ShareLinkRecord): string {
+  return link.url ?? `Stored link ${link.tokenPrefix ?? "hidden"}...`;
 }
 
 export function InviteSection({ walkthroughId }: { walkthroughId: string }) {

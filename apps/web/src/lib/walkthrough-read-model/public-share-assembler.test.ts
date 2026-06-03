@@ -183,15 +183,12 @@ describe("public share read-model assembler", () => {
     expect(details.globalMedia.map((media) => media.id)).toEqual(["media-3"]);
     expect(details.nodeNotes["node-1"]?.id).toBe("note-new");
     expect(details.walkthroughNotes?.id).toBe("walk-note");
-    expect(details.activeRecording?.id).toBe("recording-active");
-    expect(details.latestCompletedRecording?.id).toBe("recording-complete");
-    expect(details.audioRecordings[0]).toMatchObject({
-      id: "recording-active",
-      paused_at: null,
-      paused_duration_ms: 0,
-    });
-    expect(details.hasCleanedTranscript).toBe(true);
-    expect(details.actionItems).toHaveLength(1);
+    expect(details.activeRecording).toBeNull();
+    expect(details.latestCompletedRecording).toBeNull();
+    expect(details.audioRecordings).toEqual([]);
+    expect(details.transcripts).toEqual([]);
+    expect(details.hasCleanedTranscript).toBe(false);
+    expect(details.actionItems).toHaveLength(0);
     expect(details.shares).toEqual([]);
     expect(details.nodeTypes).toEqual([]);
     expect(details.templates).toEqual([]);

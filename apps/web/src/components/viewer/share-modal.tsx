@@ -84,11 +84,13 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         return;
       }
       setActive((prev) => [result.link, ...prev]);
-      try {
-        await navigator.clipboard.writeText(result.link.url);
-        setCopyFeedback("Link copied to clipboard.");
-      } catch {
-        setCopyFeedback("Link created.");
+      if (result.link.url) {
+        try {
+          await navigator.clipboard.writeText(result.link.url);
+          setCopyFeedback("Link copied to clipboard.");
+        } catch {
+          setCopyFeedback("Link created.");
+        }
       }
     });
   }

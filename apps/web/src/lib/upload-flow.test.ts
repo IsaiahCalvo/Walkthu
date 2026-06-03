@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/app/actions/walkthrough-upload-actions", () => ({
+  cancelFloorAssetUploadAction: vi.fn(),
   createSignedUploadUrlAction: vi.fn(),
   registerFloorAssetAction: vi.fn(),
 }));
 
 import { uploadAndCreateWalkthrough } from "./upload-flow";
 import {
+  cancelFloorAssetUploadAction,
   createSignedUploadUrlAction,
   registerFloorAssetAction,
 } from "@/app/actions/walkthrough-upload-actions";
@@ -37,6 +39,9 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
     ).mockResolvedValue({ ok: false, reason: "should-not-be-called" });
     (
       registerFloorAssetAction as unknown as { mockResolvedValue: (v: unknown) => void }
+    ).mockResolvedValue({ ok: true });
+    (
+      cancelFloorAssetUploadAction as unknown as { mockResolvedValue: (v: unknown) => void }
     ).mockResolvedValue({ ok: true });
   });
 

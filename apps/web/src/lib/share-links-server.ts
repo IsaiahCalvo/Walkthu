@@ -6,7 +6,7 @@
 // Anything in this file uses Node-only APIs or the server Supabase client
 // and MUST stay server-side.
 
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@/utils/supabase/server";
 
 export const SHARE_TOKEN_BYTES = 24;
@@ -14,6 +14,14 @@ export const SHARE_TOKEN_LENGTH = 32;
 
 export function generateShareToken(): string {
   return randomBytes(SHARE_TOKEN_BYTES).toString("base64url");
+}
+
+export function hashShareToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export function shareTokenPrefix(token: string): string {
+  return token.slice(0, 8);
 }
 
 /**

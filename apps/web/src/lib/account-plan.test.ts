@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  accountPlanFromMetadata,
+  billingPlanIdFromMetadata,
   canUseCloudTranscription,
   cloudTranscriptionLimitSecondsForBillingPlan,
   includedCloudTranscriptionCountForBillingPlan,
@@ -35,5 +37,35 @@ describe("cloud transcription plan limits", () => {
     expect(usesDynamicAiUsageBilling("pro")).toBe(false);
     expect(usesDynamicAiUsageBilling("enterprise")).toBe(true);
     expect(usesDynamicAiUsageBilling("developer")).toBe(false);
+  });
+});
+
+describe("account plan metadata trust boundary", () => {
+  it("ignores user-controlled metadata when resolving paid plans", () => {
+    const userMeta = {
+      account_plan: "developer",
+      billing_plan_id: "developer",
+    };
+
+    expect(accountPlanFromMetadata(userMeta, "user@example.com", {})).toBe(
+      "free",
+    );
+    expect(billingPlanIdFromMetadata(userMeta, "user@example.com", {})).toBe(
+      "free",
+    );
+  });
+
+  it("accepts server-controlled app metadata for paid plans", () => {
+    const appMeta = {
+      account_plan: "enterprise",
+      billing_plan_id: "enterprise",
+    };
+
+    expect(
+      accountPlanFromMetadata({}, "user@example.com", {}, appMeta),
+    ).toBe("enterprise");
+    expect(
+      billingPlanIdFromMetadata({}, "user@example.com", {}, appMeta),
+    ).toBe("enterprise");
   });
 });

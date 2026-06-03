@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
 import { getDevEmbedPdfAssetPayload } from "@/lib/dev/embedpdf-asset";
 import { getWalkthroughDetails, type FloorAssetRecord } from "@/lib/walkthroughs";
 import { EmbedPdfPrototype } from "@/components/dev/embedpdf-prototype";
@@ -34,7 +33,7 @@ export default async function EmbedPdfPrototypePage({
   params: Params;
 }) {
   if (process.env.NODE_ENV === "production") {
-    await requireUser();
+    notFound();
   }
   const { id } = await params;
   const walkthrough = await getWalkthroughDetails(id);

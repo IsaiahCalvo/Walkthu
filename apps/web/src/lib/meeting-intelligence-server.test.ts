@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
 import { generateMeetingIntelligence } from "./meeting-intelligence-server";
 
 describe("generateMeetingIntelligence", () => {
@@ -81,7 +84,7 @@ describe("generateMeetingIntelligence", () => {
       transcript: "Confirm panel access before Tuesday.",
       mode: "cloud",
       fetchImpl,
-      env: { GEMINI_API_KEY: "gem_test" },
+      env: { WALKTHROUGH_CLOUD_AI_ENABLED: "true", GEMINI_API_KEY: "gem_test" },
     });
 
     expect(result.provider).toBe("cloud");
@@ -96,7 +99,7 @@ describe("generateMeetingIntelligence", () => {
   });
 
   it("falls back to GPT strict JSON when Gemini returns malformed JSON", async () => {
-    const fetchImpl = vi
+    const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({
         ok: true,
@@ -122,7 +125,34 @@ describe("generateMeetingIntelligence", () => {
             nextSteps: ["Confirm access"],
           }),
         }),
-      }) as unknown as typeof fetch;
+      });
+    const fetchImpl = fetchMock as unknown as typeof fetch;
+
+    const result = await generateMeetingIntelligence({
+      transcript: "Confirm access.",
+      mode: "cloud",
+      fetchImpl,
+      env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        WALKTHROUGH_OPENAI_SCHEMA_FALLBACK_ENABLED: "true",
+        GEMINI_API_KEY: "gem_test",
+        OPENAI_API_KEY: "openai_test",
+      },
+    });
+
+    expect(result.provider).toBe("cloud");
+    expect(result.model).toBe("gpt-4.1-mini");
+    expect(result.insight.actionItems[0]?.evidenceQuote).toBe("Confirm access.");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+      generationConfig: { maxOutputTokens: 2048 },
+    });
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toMatchObject({
+      max_output_tokens: 2048,
+    });
+  });
+
+  it("does not call cloud note providers when keys exist but cloud AI is not enabled", async () => {
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
 
     const result = await generateMeetingIntelligence({
       transcript: "Confirm access.",
@@ -131,9 +161,8 @@ describe("generateMeetingIntelligence", () => {
       env: { GEMINI_API_KEY: "gem_test", OPENAI_API_KEY: "openai_test" },
     });
 
-    expect(result.provider).toBe("cloud");
-    expect(result.model).toBe("gpt-4.1-mini");
-    expect(result.insight.actionItems[0]?.evidenceQuote).toBe("Confirm access.");
+    expect(result.provider).toBe("fallback");
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("falls back to deterministic notes when no model is configured", async () => {

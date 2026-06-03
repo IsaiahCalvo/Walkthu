@@ -78,6 +78,10 @@ function pdfHeaders(length: number) {
 }
 
 export async function GET(): Promise<Response> {
+  if (process.env.NODE_ENV === "production") {
+    return new Response("disabled in production", { status: 403 });
+  }
+
   const pdf = buildSampleFloorPlanPdf();
   return new Response(pdf, {
     status: 200,
@@ -86,6 +90,10 @@ export async function GET(): Promise<Response> {
 }
 
 export async function HEAD(): Promise<Response> {
+  if (process.env.NODE_ENV === "production") {
+    return new Response(null, { status: 403 });
+  }
+
   const pdf = buildSampleFloorPlanPdf();
   return new Response(null, {
     status: 200,

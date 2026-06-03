@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
 import { getDevEmbedPdfAssetPayload } from "@/lib/dev/embedpdf-asset";
 import { OriginalPdfComparison } from "@/components/dev/original-pdf-comparison";
 
@@ -10,7 +10,7 @@ export default async function OriginalPdfAssetComparisonPage({
   params: Params;
 }) {
   if (process.env.NODE_ENV === "production") {
-    await requireUser();
+    notFound();
   }
 
   const { assetId } = await params;

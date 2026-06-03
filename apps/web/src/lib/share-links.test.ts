@@ -106,6 +106,11 @@ describe("expiryPolicyToTimestamp", () => {
     );
   });
 
+  it("rejects custom expiry beyond 30 days", () => {
+    const future = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000).toISOString();
+    expect(expiryPolicyToTimestamp({ customExpiresAt: future })).toBeNull();
+  });
+
   it("rejects unparseable custom expiry", () => {
     expect(
       expiryPolicyToTimestamp({ customExpiresAt: "not a date" }),

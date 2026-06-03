@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const transcribeAudioBlobWithLocalWhisper = vi.hoisted(() => vi.fn());
 
+vi.mock("server-only", () => ({}));
 vi.mock("./local-transcription", () => ({
   transcribeAudioBlobWithLocalWhisper,
 }));
@@ -36,7 +37,7 @@ describe("transcribeAudioBlob", () => {
       storagePath: "recording.webm",
       blob: new Blob(["audio"], { type: "audio/webm" }),
       mode: "cloud",
-      env: { DEEPGRAM_API_KEY: "dg_test" },
+      env: { WALKTHROUGH_CLOUD_AI_ENABLED: "true", DEEPGRAM_API_KEY: "dg_test" },
       fetchImpl,
     });
 
@@ -78,7 +79,7 @@ describe("transcribeAudioBlob", () => {
       storagePath: "recording.webm",
       blob: new Blob(["audio"], { type: "audio/webm" }),
       mode: "auto",
-      env: { DEEPGRAM_API_KEY: "dg_test" },
+      env: { WALKTHROUGH_CLOUD_AI_ENABLED: "true", DEEPGRAM_API_KEY: "dg_test" },
       fetchImpl,
     });
 
@@ -119,6 +120,7 @@ describe("transcribeAudioBlob", () => {
       blob: new Blob(["audio"], { type: "audio/webm" }),
       mode: "cloud",
       env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
         DEEPGRAM_API_KEY: "dg_test",
         ASSEMBLYAI_API_KEY: "assembly_test",
         WALKTHROUGH_ASSEMBLYAI_POLL_MS: "1",
@@ -192,6 +194,7 @@ describe("transcribeAudioBlob", () => {
       blob: new Blob(["audio"], { type: "audio/webm" }),
       mode: "cloud",
       env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
         DEEPGRAM_API_KEY: "dg_test",
         ASSEMBLYAI_API_KEY: "assembly_test",
         WALKTHROUGH_ASSEMBLYAI_COMPARE: "true",
@@ -215,6 +218,45 @@ describe("transcribeAudioBlob", () => {
     });
   });
 
+  it("does not run AssemblyAI comparison from profile alone", async () => {
+    const fetchImpl = vi.fn(async (request: RequestInfo | URL) => {
+      const url = String(request);
+      if (url.includes("api.deepgram.com")) {
+        return jsonResponse({
+          results: {
+            channels: [
+              {
+                alternatives: [{ transcript: "Deepgram transcript." }],
+              },
+            ],
+          },
+        });
+      }
+      return jsonResponse({ error: "unexpected request" }, false);
+    }) as unknown as typeof fetch;
+
+    const result = await transcribeAudioBlob({
+      recordingId: "recording-1",
+      storagePath: "recording.webm",
+      blob: new Blob(["audio"], { type: "audio/webm" }),
+      mode: "cloud",
+      env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        DEEPGRAM_API_KEY: "dg_test",
+        ASSEMBLYAI_API_KEY: "assembly_test",
+        WALKTHROUGH_TRANSCRIPTION_PROFILE: "premium_best",
+      },
+      fetchImpl,
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      text: "Deepgram transcript.",
+      providerName: "deepgram",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it("does not use OpenAI as a speech-to-text fallback", async () => {
     const fetchMock = vi.fn(async (request: RequestInfo | URL) => {
       void request;
@@ -228,6 +270,7 @@ describe("transcribeAudioBlob", () => {
       blob: new Blob(["audio"], { type: "audio/webm" }),
       mode: "cloud",
       env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
         DEEPGRAM_API_KEY: "dg_test",
         OPENAI_API_KEY: "openai_test",
       },
@@ -240,6 +283,25 @@ describe("transcribeAudioBlob", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0]?.[0])).not.toContain("openai.com");
+  });
+
+  it("does not call paid cloud providers when keys exist but cloud AI is not enabled", async () => {
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+
+    const result = await transcribeAudioBlob({
+      recordingId: "recording-1",
+      storagePath: "recording.webm",
+      blob: new Blob(["audio"], { type: "audio/webm" }),
+      mode: "cloud",
+      env: { DEEPGRAM_API_KEY: "dg_test" },
+      fetchImpl,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Cloud AI is currently disabled.",
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("keeps explicit offline mode local-only", async () => {

@@ -465,6 +465,7 @@ function makeQueryBuilder(input: {
 	    }),
 	    neq: vi.fn(() => builder),
 	    in: vi.fn(() => builder),
+	    gte: vi.fn(() => builder),
 	    is: vi.fn(() => builder),
 	    order: vi.fn(() => builder),
 	    limit: vi.fn(() => builder),

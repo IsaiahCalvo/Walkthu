@@ -2,6 +2,10 @@ import type {
   CloudTranscriptionOutput,
   CloudTranscriptionProviderInput,
 } from "./cloud-transcription-providers";
+import {
+  billableResponseJsonRecord,
+  fetchBillableProvider,
+} from "./billable-provider-fetch";
 
 export async function transcribeWithDeepgram(
   input: CloudTranscriptionProviderInput,
@@ -11,6 +15,10 @@ export async function transcribeWithDeepgram(
   if (!apiKey) return { ok: false, reason: "Cloud transcription is not configured." };
   const model = input.env.WALKTHROUGH_DEEPGRAM_MODEL ?? "nova-3";
   const diarize = input.env.WALKTHROUGH_DEEPGRAM_DIARIZE === "true";
+  const timeoutMs = positiveInteger(
+    input.env.WALKTHROUGH_DEEPGRAM_TIMEOUT_MS,
+    2 * 60 * 1000,
+  );
   const url = new URL("https://api.deepgram.com/v1/listen");
   url.searchParams.set("model", model);
   url.searchParams.set("smart_format", "true");
@@ -19,15 +27,20 @@ export async function transcribeWithDeepgram(
   if (diarize) url.searchParams.set("diarize", "true");
 
   try {
-    const response = await input.fetchImpl(url.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: `Token ${apiKey}`,
-        "Content-Type": input.blob.type || "application/octet-stream",
+    const response = await fetchBillableProvider({
+      fetchImpl: input.fetchImpl,
+      url: url.toString(),
+      timeoutMs,
+      init: {
+        method: "POST",
+        headers: {
+          Authorization: `Token ${apiKey}`,
+          "Content-Type": input.blob.type || "application/octet-stream",
+        },
+        body: input.blob,
       },
-      body: input.blob,
     });
-    const raw = (await response.json()) as Record<string, unknown>;
+    const raw = await billableResponseJsonRecord(response);
     if (!response.ok) {
       return { ok: false, reason: deepgramError(raw) ?? "Cloud transcription failed." };
     }
@@ -70,4 +83,9 @@ function deepgramError(raw: Record<string, unknown>): string | null {
     : typeof raw.message === "string"
       ? raw.message
       : null;
+}
+
+function positiveInteger(raw: string | undefined, fallback: number): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : fallback;
 }

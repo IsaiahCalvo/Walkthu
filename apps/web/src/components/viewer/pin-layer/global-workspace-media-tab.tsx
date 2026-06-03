@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { uploadWalkthroughMedia } from "@/lib/pin-media";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import { useIsReadonly } from "../viewer-mode";
 import type { PendingMediaUpload } from "./pin-state";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
@@ -19,6 +20,7 @@ export function GlobalWorkspaceMediaTab({
   walkthroughId,
   globalMedia,
 }: GlobalWorkspaceMediaTabProps) {
+  const isReadonly = useIsReadonly();
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const [pendingMediaUploads, setPendingMediaUploads] = useState<PendingMediaUpload[]>([]);
   const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>([]);
@@ -102,22 +104,26 @@ export function GlobalWorkspaceMediaTab({
   return (
     <>
       <div className="flex flex-col gap-3 p-3">
-        <button
-          type="button"
-          className="flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]"
-          onClick={() => mediaInputRef.current?.click()}
-        >
-          Add media
-        </button>
-        <input
-          ref={mediaInputRef}
-          type="file"
-          accept="image/*,video/*"
-          multiple
-          onChange={onMediaFilesSelected}
-          className="hidden"
-          aria-hidden
-        />
+        {isReadonly ? null : (
+          <>
+            <button
+              type="button"
+              className="flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+              onClick={() => mediaInputRef.current?.click()}
+            >
+              Add media
+            </button>
+            <input
+              ref={mediaInputRef}
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              onChange={onMediaFilesSelected}
+              className="hidden"
+              aria-hidden
+            />
+          </>
+        )}
 
         {visibleGlobalMedia.length > 0 || pendingMediaUploads.length > 0 ? (
           <section className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">

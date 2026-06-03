@@ -17,7 +17,7 @@ export function RealMediaSlide({
   thumbClass: string;
   safeIndex: number;
   onItemClick?: (index: number) => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
@@ -67,15 +67,17 @@ export function RealMediaSlide({
         mediaNode
       )}
 
-      <button
-        type="button"
-        aria-label="Remove item"
-        title="Remove"
-        onClick={() => setConfirmOpen(true)}
-        className={CAROUSEL_THUMB_DELETE_X_CLASS}
-      >
-        &times;
-      </button>
+      {onDelete ? (
+        <button
+          type="button"
+          aria-label="Remove item"
+          title="Remove"
+          onClick={() => setConfirmOpen(true)}
+          className={CAROUSEL_THUMB_DELETE_X_CLASS}
+        >
+          &times;
+        </button>
+      ) : null}
 
       {confirmOpen ? (
         <div
@@ -102,7 +104,7 @@ export function RealMediaSlide({
               type="button"
               onClick={() => {
                 setConfirmOpen(false);
-                onDelete();
+                onDelete?.();
               }}
               className="rounded bg-[var(--accent-danger,#dc2626)] px-3 py-1 text-[11px] font-medium text-white hover:brightness-110"
               data-testid="media-delete-confirm-button"

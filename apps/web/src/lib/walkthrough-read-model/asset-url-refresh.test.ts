@@ -68,7 +68,7 @@ describe("walkthrough asset URL refresh", () => {
 
     expect(createSignedUrls).toHaveBeenCalledWith(
       ["floors/plan.jpg", "media/photo.jpg", "icons/pin.svg"],
-      86400,
+      900,
     );
     expect(result.urls).toEqual([
       {

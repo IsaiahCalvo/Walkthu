@@ -1,5 +1,4 @@
 import { getCurrentUser } from "@/lib/auth";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -77,33 +76,6 @@ async function getPdfAsset(assetId: string) {
   }
 
   if (!asset) {
-    if (process.env.NODE_ENV !== "production") {
-      const admin = createSupabaseAdminClient();
-      const { data: devAsset, error: devError } = await admin
-        .from("floor_assets")
-        .select("id,format,storage_path,original_filename")
-        .eq("id", assetId)
-        .eq("format", "pdf")
-        .is("deleted_at", null)
-        .maybeSingle();
-
-      if (devError) {
-        console.error("[floor-asset-file] dev fallback lookup failed", JSON.stringify({
-          assetId,
-          message: devError.message,
-          code: devError.code,
-        }));
-      }
-
-      if (devAsset) {
-        console.log("[floor-asset-file] dev fallback asset lookup", JSON.stringify({
-          assetId,
-          storagePath: devAsset.storage_path,
-        }));
-        return { row: devAsset as FloorAssetRow, response: null };
-      }
-    }
-
     return { row: null, response: new Response("PDF not found", { status: 404 }) };
   }
 
@@ -111,9 +83,7 @@ async function getPdfAsset(assetId: string) {
 }
 
 async function downloadPdf(row: FloorAssetRow) {
-  const supabase = process.env.NODE_ENV !== "production"
-    ? createSupabaseAdminClient()
-    : await createClient();
+  const supabase = await createClient();
   return supabase.storage
     .from("walkthrough-assets")
     .download(row.storage_path);
@@ -154,18 +124,11 @@ export async function GET(
   ctx: { params: Promise<{ assetId: string }> },
 ): Promise<Response> {
   const user = await getCurrentUser();
-  if (!user && process.env.NODE_ENV === "production") {
+  if (!user) {
     console.error("[floor-asset-file] unauthorized request", JSON.stringify({
       method: request.method,
-      url: request.url,
     }));
     return new Response("Unauthorized", { status: 401 });
-  }
-  if (!user) {
-    console.log("[floor-asset-file] dev fallback unauthenticated PDF request", JSON.stringify({
-      method: request.method,
-      url: request.url,
-    }));
   }
 
   const { assetId } = await ctx.params;
@@ -237,18 +200,11 @@ export async function HEAD(
   ctx: { params: Promise<{ assetId: string }> },
 ): Promise<Response> {
   const user = await getCurrentUser();
-  if (!user && process.env.NODE_ENV === "production") {
+  if (!user) {
     console.error("[floor-asset-file] unauthorized request", JSON.stringify({
       method: request.method,
-      url: request.url,
     }));
     return new Response(null, { status: 401 });
-  }
-  if (!user) {
-    console.log("[floor-asset-file] dev fallback unauthenticated PDF HEAD", JSON.stringify({
-      method: request.method,
-      url: request.url,
-    }));
   }
 
   const { assetId } = await ctx.params;

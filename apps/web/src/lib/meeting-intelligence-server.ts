@@ -4,6 +4,11 @@ import {
   parseMeetingIntelligenceJson,
   type MeetingIntelligence,
 } from "@walkthrough/shared";
+import {
+  billableResponseJsonRecord,
+  fetchBillableProvider,
+} from "./billable-provider-fetch";
+import { isCloudAiEnabled } from "./paid-ai-guard";
 
 export type MeetingIntelligenceMode = "auto" | "offline" | "cloud";
 
@@ -36,7 +41,7 @@ export async function generateMeetingIntelligence(
     if (input.mode === "offline") return fallback(input.transcript);
   }
 
-  if (input.mode === "cloud" || input.mode === "auto") {
+  if ((input.mode === "cloud" || input.mode === "auto") && isCloudAiEnabled(env)) {
     const cloud = await tryCloudGemini({ prompt, env, fetcher });
     if (cloud) return cloud;
     const strictJsonFallback = await tryCloudOpenAi({ prompt, env, fetcher });
@@ -93,32 +98,47 @@ async function tryCloudGemini(input: {
 }): Promise<GenerateMeetingIntelligenceResult | null> {
   const apiKey = input.env.GEMINI_API_KEY ?? input.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey) return null;
+  if (input.env.WALKTHROUGH_GEMINI_ENABLED === "false") return null;
   const model =
     input.env.WALKTHROUGH_GEMINI_MODEL ??
     (input.env.WALKTHROUGH_GEMINI_QUALITY === "pro"
       ? "gemini-2.5-pro"
       : "gemini-2.5-flash");
+  const timeoutMs = positiveInteger(
+    input.env.WALKTHROUGH_GEMINI_TIMEOUT_MS,
+    60_000,
+  );
+  const maxOutputTokens = positiveInteger(
+    input.env.WALKTHROUGH_GEMINI_MAX_OUTPUT_TOKENS,
+    2048,
+  );
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   try {
-    const response = await input.fetcher(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: input.prompt }],
+    const response = await fetchBillableProvider({
+      fetchImpl: input.fetcher,
+      url,
+      timeoutMs,
+      init: {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: input.prompt }],
+            },
+          ],
+          generationConfig: {
+            maxOutputTokens,
+            responseMimeType: "application/json",
+            temperature: 0.1,
           },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.1,
-        },
-      }),
+        }),
+      },
     });
     if (!response.ok) return null;
-    const raw = (await response.json()) as Record<string, unknown>;
+    const raw = await billableResponseJsonRecord(response);
     const content = extractGeminiText(raw);
     if (!content) return null;
     return {
@@ -139,66 +159,83 @@ async function tryCloudOpenAi(input: {
 }): Promise<GenerateMeetingIntelligenceResult | null> {
   const apiKey = input.env.OPENAI_API_KEY;
   if (!apiKey) return null;
+  if (input.env.WALKTHROUGH_OPENAI_SCHEMA_FALLBACK_ENABLED !== "true") {
+    return null;
+  }
   const model = input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ?? "gpt-4.1-mini";
+  const timeoutMs = positiveInteger(
+    input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS,
+    60_000,
+  );
+  const maxOutputTokens = positiveInteger(
+    input.env.WALKTHROUGH_OPENAI_MAX_OUTPUT_TOKENS,
+    2048,
+  );
 
   try {
-    const response = await input.fetcher("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        input: input.prompt,
-        text: {
-          format: {
-            type: "json_schema",
-            name: "walkthrough_meeting_intelligence",
-            schema: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                summary: { type: "string" },
-                talkingPoints: { type: "array", items: { type: "string" } },
-                sections: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    additionalProperties: false,
-                    properties: {
-                      title: { type: "string" },
-                      kind: { type: "string" },
-                      body: { type: "string" },
-                      items: { type: "array", items: { type: "string" } },
+    const response = await fetchBillableProvider({
+      fetchImpl: input.fetcher,
+      url: "https://api.openai.com/v1/responses",
+      timeoutMs,
+      init: {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          input: input.prompt,
+          max_output_tokens: maxOutputTokens,
+          text: {
+            format: {
+              type: "json_schema",
+              name: "walkthrough_meeting_intelligence",
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  summary: { type: "string" },
+                  talkingPoints: { type: "array", items: { type: "string" } },
+                  sections: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      additionalProperties: false,
+                      properties: {
+                        title: { type: "string" },
+                        kind: { type: "string" },
+                        body: { type: "string" },
+                        items: { type: "array", items: { type: "string" } },
+                      },
+                      required: ["title", "kind", "body", "items"],
                     },
-                    required: ["title", "kind", "body", "items"],
                   },
-                },
-                actionItems: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    additionalProperties: false,
-                    properties: {
-                      owner: { type: ["string", "null"] },
-                      title: { type: "string" },
-                      due: { type: ["string", "null"] },
-                      evidenceQuote: { type: ["string", "null"] },
+                  actionItems: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      additionalProperties: false,
+                      properties: {
+                        owner: { type: ["string", "null"] },
+                        title: { type: "string" },
+                        due: { type: ["string", "null"] },
+                        evidenceQuote: { type: ["string", "null"] },
+                      },
+                      required: ["owner", "title", "due", "evidenceQuote"],
                     },
-                    required: ["owner", "title", "due", "evidenceQuote"],
                   },
+                  nextSteps: { type: "array", items: { type: "string" } },
                 },
-                nextSteps: { type: "array", items: { type: "string" } },
+                required: ["summary", "talkingPoints", "sections", "actionItems", "nextSteps"],
               },
-              required: ["summary", "talkingPoints", "sections", "actionItems", "nextSteps"],
             },
           },
-        },
-      }),
+        }),
+      },
     });
     if (!response.ok) return null;
-    const raw = (await response.json()) as Record<string, unknown>;
+    const raw = await billableResponseJsonRecord(response);
     const content = extractOpenAiText(raw);
     if (!content) return null;
     return {
@@ -242,6 +279,11 @@ function extractOpenAiText(raw: Record<string, unknown>): string | null {
     }
   }
   return null;
+}
+
+function positiveInteger(raw: string | undefined, fallback: number): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : fallback;
 }
 
 function fallback(transcript: string): GenerateMeetingIntelligenceResult {

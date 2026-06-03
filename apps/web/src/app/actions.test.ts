@@ -45,6 +45,10 @@ vi.mock("@/lib/auth", () => ({
 // 2. deleteWalkthroughsAction — chains:
 //      .from("walkthroughs").select("id").in(...).eq(...)
 //      .from("floor_assets").select("storage_path").in(...).eq(...)
+//      .from("media_assets").select("storage_path").in(...).eq(...)
+//      .from("audio_recordings").select("storage_path").in(...).eq(...)
+//      .from("transcripts").select("storage_path").in(...).eq(...)
+//      .from("tts_assets").select("storage_path").in(...).eq(...)
 //      .storage.from("walkthrough-assets").remove([...])
 //      .from("walkthroughs").delete().in(...).eq(...)
 //
@@ -119,6 +123,11 @@ const mockActiveRecordingIsEnded = vi.fn(() => ({ is: mockActiveRecordingIsDelet
 const mockActiveRecordingEqOwner = vi.fn(() => ({ is: mockActiveRecordingIsEnded }));
 const mockActiveRecordingEqWalkthrough = vi.fn(() => ({ eq: mockActiveRecordingEqOwner }));
 const mockActiveRecordingSelect = vi.fn(() => ({ eq: mockActiveRecordingEqWalkthrough }));
+const mockAudioRecordingsSelect = vi.fn((columns?: string) =>
+  columns === "storage_path"
+    ? mockAssetsSelect()
+    : mockActiveRecordingSelect(),
+);
 
 const mockInsertSingle = vi.fn(async () => ({
   data: { id: "template-1" },
@@ -170,8 +179,11 @@ const mockFrom = vi.fn((table: string) => {
   if (table === "floor_assets") {
     return { select: mockAssetsSelect };
   }
+  if (table === "media_assets" || table === "transcripts" || table === "tts_assets") {
+    return { select: mockAssetsSelect };
+  }
   if (table === "audio_recordings") {
-    return { select: mockActiveRecordingSelect };
+    return { select: mockAudioRecordingsSelect };
   }
   if (table === "node_types" || table === "templates") {
     return {
@@ -273,7 +285,7 @@ describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)"
 describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Default: caller owns wt-1 with one floor_asset; delete succeeds.
+    // Default: caller owns wt-1 with one storage-backed asset; delete succeeds.
     mockOwnedSelectEqResult.mockResolvedValue({
       data: [{ id: "wt-1" }],
       error: null,
@@ -314,8 +326,13 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     expect(mockOwnedSelectIn).toHaveBeenCalledWith("id", ["wt-1"]);
     expect(mockOwnedSelectEq).toHaveBeenCalledWith("owner_id", "user-1");
 
-    // Asset paths gathered for those owned ids
+    // Asset paths gathered for those owned ids across all storage-backed rows.
     expect(mockAssetsSelectIn).toHaveBeenCalledWith("walkthrough_id", ["wt-1"]);
+    expect(mockFrom).toHaveBeenCalledWith("floor_assets");
+    expect(mockFrom).toHaveBeenCalledWith("media_assets");
+    expect(mockFrom).toHaveBeenCalledWith("audio_recordings");
+    expect(mockFrom).toHaveBeenCalledWith("transcripts");
+    expect(mockFrom).toHaveBeenCalledWith("tts_assets");
 
     // Storage objects removed BEFORE the DB delete
     expect(mockStorageFrom).toHaveBeenCalledWith("walkthrough-assets");

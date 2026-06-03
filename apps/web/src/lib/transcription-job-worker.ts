@@ -11,8 +11,14 @@ import {
   failAiJobAttempt,
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
+import {
+  assertPaidAiTextUsageAllowed,
+  isCloudAiEnabled,
+  type PaidAiGuardSupabase,
+} from "@/lib/paid-ai-guard";
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
 import { enqueueAndRunMeetingNotesJob } from "@/lib/meeting-notes-job-worker";
+import { verifyCloudAudioDuration } from "@/lib/audio-duration-verification";
 
 export type TranscriptionMode = "auto" | "offline" | "cloud";
 
@@ -78,6 +84,7 @@ export type ExecuteTranscriptionJobDependencies = {
     recordingId: string;
     storagePath: string | null;
     mode: TranscriptionMode;
+    expectedDurationMs: number | null;
   }) => Promise<
     | {
         ok: true;
@@ -127,6 +134,7 @@ export async function executeTranscriptionJob(
     recordingId: input.recording.id,
     storagePath: input.recording.storage_path,
     mode: input.effectiveMode,
+    expectedDurationMs: input.recording.duration_ms,
   });
   if (!transcription.ok) {
     return failJob(input, {
@@ -374,6 +382,35 @@ export async function executeTranscriptionJob(
   });
   if (!completedJob.ok) return completedJob;
 
+  const meetingNotesGuard = await assertPaidAiTextUsageAllowed({
+    supabase: input.supabase as unknown as PaidAiGuardSupabase,
+    ownerId: input.ownerId,
+    feature: "meeting_notes",
+    mode: input.effectiveMode,
+    requestedCharacters: cleanedText.length,
+  });
+  if (!meetingNotesGuard.ok) {
+    return {
+      ok: true,
+      rawTranscriptId: output.rawTranscriptId,
+      cleanedTranscriptId: output.cleanedTranscriptId,
+      rawText,
+      cleanedText,
+      actionItems: [],
+      actionItemCount: 0,
+      transcriptionProvider: transcription.provider,
+      transcriptionProviderName: transcription.providerName ?? null,
+      transcriptionModel: transcription.model,
+      transcriptionRequestId: transcription.requestId ?? null,
+      transcriptionComparison: comparisonOutput,
+      aiJobId: completedJob.job.id,
+      aiJobStatus: "succeeded",
+      meetingNotesJobId: null,
+      meetingNotesStatus: "failed",
+      meetingNotesError: meetingNotesGuard.reason,
+    };
+  }
+
   const meetingNotes = await enqueueAndRunMeetingNotesJob({
     supabase: input.supabase,
     ownerId: input.ownerId,
@@ -483,6 +520,7 @@ async function transcribeAudioWithStorage(input: {
   recordingId: string;
   storagePath: string | null;
   mode: TranscriptionMode;
+  expectedDurationMs: number | null;
 }): Promise<
   | {
       ok: true;
@@ -506,12 +544,28 @@ async function transcribeAudioWithStorage(input: {
     return { ok: false, reason: error?.message ?? "Could not read recording audio." };
   }
 
+  let mode = input.mode;
+  if (input.mode !== "offline" && isCloudAiEnabled(process.env)) {
+    const duration = await verifyCloudAudioDuration({
+      blob,
+      storagePath: input.storagePath,
+      expectedDurationMs: input.expectedDurationMs,
+    });
+    if (!duration.ok) {
+      if (input.mode === "auto") {
+        mode = "offline";
+      } else {
+        return duration;
+      }
+    }
+  }
+
   const { transcribeAudioBlob } = await import("@/lib/audio-transcription-server");
   return transcribeAudioBlob({
     recordingId: input.recordingId,
     storagePath: input.storagePath,
     blob,
-    mode: input.mode,
+    mode,
   });
 }
 

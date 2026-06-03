@@ -9,6 +9,7 @@ import {
   failAiJobAttempt,
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
+import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
 
 export type MeetingNotesMode = "auto" | "offline" | "cloud";
 
@@ -293,6 +294,32 @@ export async function executeMeetingNotesJob(
     },
   });
   if (!completedJob.ok) return completedJob;
+
+  if (meeting.provider === "cloud") {
+    const usage = await recordBillingUsageEvent({
+      supabase: input.supabase,
+      userId: input.ownerId,
+      organizationId: input.job.organizationId,
+      feature: "meeting_notes",
+      quantity: input.transcriptText.length,
+      unit: "characters",
+      sourceId: input.transcriptId,
+      sourceTable: "transcripts",
+      aiJobId: completedJob.job.id,
+      providerName: meeting.provider,
+      providerModel: meeting.model,
+      providerProfile: input.providerProfile,
+      metadata: {
+        walkthroughId: input.walkthroughId,
+        recordingId: input.recordingId,
+        sourceHash,
+        sourceTranscriptRevision: input.transcriptRevision,
+      },
+    });
+    if (!usage.ok) {
+      console.warn("[billing_usage_events] meeting notes insert failed", usage.reason);
+    }
+  }
 
   return {
     ok: true,

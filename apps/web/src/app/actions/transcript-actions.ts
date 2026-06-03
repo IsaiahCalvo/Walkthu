@@ -22,9 +22,15 @@ import {
   enqueueAiJob,
 } from "@/lib/ai-job-repository";
 import {
+  assertPaidAiUsageAllowed,
+  type PaidAiGuardSupabase,
+} from "@/lib/paid-ai-guard";
+import { assertSafeTipTapContent } from "@/lib/tiptap-content-security";
+import {
   executeTranscriptionJob,
   type TranscriptionJobSupabase,
 } from "@/lib/transcription-job-worker";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
 export type TranscribeWalkthroughAudioInput = {
   walkthroughId: string;
@@ -126,9 +132,18 @@ export async function transcribeWalkthroughAudioAction(
       autoCloudUnavailable = usage;
     }
   }
+  const paidAiUsage = await assertPaidAiUsageAllowed({
+    supabase: supabase as unknown as PaidAiGuardSupabase,
+    ownerId: user.id,
+    feature: "cloud_transcription",
+    mode: effectiveMode,
+    requestedSeconds: estimatedSeconds,
+  });
+  if (!paidAiUsage.ok) return paidAiUsage;
 
+  const aiSupabase = createSupabaseAdminClient();
   const enqueue = await enqueueAiJob({
-    supabase,
+    supabase: aiSupabase,
     ownerId: user.id,
     walkthroughId: input.walkthroughId,
     surface: "transcription",
@@ -170,14 +185,14 @@ export async function transcribeWalkthroughAudioAction(
   }
 
   const claimed = await claimAiJob({
-    supabase,
+    supabase: aiSupabase,
     workerId: `transcription-action:${user.id}`,
     jobId: enqueue.job.id,
   });
   if (!claimed.ok) return claimed;
 
   const result = await executeTranscriptionJob({
-    supabase: supabase as unknown as TranscriptionJobSupabase,
+    supabase: aiSupabase as unknown as TranscriptionJobSupabase,
     job: claimed.job,
     attemptId: claimed.attempt.id,
     ownerId: user.id,
@@ -313,6 +328,8 @@ export async function updateMeetingNotesDocumentAction(
   if (!isMeetingDocumentJson(input.documentJson)) {
     return { ok: false, reason: "Meeting notes document is invalid." };
   }
+  const contentSecurity = assertSafeTipTapContent(input.documentJson);
+  if (!contentSecurity.ok) return contentSecurity;
   const serialized = JSON.stringify(input.documentJson);
   if (serialized.length > 1_000_000) {
     return { ok: false, reason: "Meeting notes document is too large." };

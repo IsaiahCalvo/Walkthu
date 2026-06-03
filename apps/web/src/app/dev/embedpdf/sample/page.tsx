@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
 import { EmbedPdfPrototype } from "@/components/dev/embedpdf-prototype";
 
 export default async function EmbedPdfSamplePrototypePage() {
   if (process.env.NODE_ENV === "production") {
-    await requireUser();
+    notFound();
   }
 
   return (

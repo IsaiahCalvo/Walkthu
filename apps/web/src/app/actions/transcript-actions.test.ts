@@ -2,12 +2,21 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
+  createSupabaseAdminClient: vi.fn(),
   requireUser: vi.fn(),
   revalidatePath: vi.fn(),
+  assertPaidAiUsageAllowed: vi.fn(),
+  enqueueAiJob: vi.fn(),
+  claimAiJob: vi.fn(),
+  executeTranscriptionJob: vi.fn(),
 }));
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: mocks.createClient,
+}));
+
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: mocks.createSupabaseAdminClient,
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -18,7 +27,23 @@ vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
 }));
 
-import { updateTranscriptCuesAction } from "./transcript-actions";
+vi.mock("@/lib/paid-ai-guard", () => ({
+  assertPaidAiUsageAllowed: mocks.assertPaidAiUsageAllowed,
+}));
+
+vi.mock("@/lib/ai-job-repository", () => ({
+  enqueueAiJob: mocks.enqueueAiJob,
+  claimAiJob: mocks.claimAiJob,
+}));
+
+vi.mock("@/lib/transcription-job-worker", () => ({
+  executeTranscriptionJob: mocks.executeTranscriptionJob,
+}));
+
+import {
+  transcribeWalkthroughAudioAction,
+  updateTranscriptCuesAction,
+} from "./transcript-actions";
 
 describe("updateTranscriptCuesAction", () => {
   afterEach(() => {
@@ -85,6 +110,110 @@ describe("updateTranscriptCuesAction", () => {
   });
 });
 
+describe("transcribeWalkthroughAudioAction", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("blocks cloud-capable transcription before enqueueing provider work when the paid AI guard denies it", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    mocks.requireUser.mockResolvedValue({
+      id: "owner-1",
+      email: "owner@example.com",
+      displayName: null,
+      accountPlan: "developer",
+      billingPlanId: "developer",
+      preferences: {},
+    });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.assertPaidAiUsageAllowed.mockResolvedValue({
+      ok: false,
+      reason: "AI rate limit reached. Try again later.",
+    });
+
+    const result = await transcribeWalkthroughAudioAction({
+      walkthroughId: "walk-1",
+      recordingId: "recording-1",
+      mode: "auto",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "AI rate limit reached. Try again later.",
+    });
+    expect(mocks.assertPaidAiUsageAllowed).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ownerId: "owner-1",
+        feature: "cloud_transcription",
+        mode: "auto",
+        requestedSeconds: 30,
+      }),
+    );
+    expect(mocks.enqueueAiJob).not.toHaveBeenCalled();
+    expect(mocks.executeTranscriptionJob).not.toHaveBeenCalled();
+  });
+
+  it("uses the server admin client for AI job and generated transcript writes", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    const adminSupabase = createTranscriptActionSupabaseMock();
+    mocks.requireUser.mockResolvedValue({
+      id: "owner-1",
+      email: "owner@example.com",
+      displayName: null,
+      accountPlan: "developer",
+      billingPlanId: "developer",
+      preferences: {},
+    });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.assertPaidAiUsageAllowed.mockResolvedValue({ ok: true });
+    mocks.enqueueAiJob.mockResolvedValue({
+      ok: true,
+      reused: false,
+      job: { id: "job-1", status: "queued" },
+    });
+    mocks.claimAiJob.mockResolvedValue({
+      ok: true,
+      job: { id: "job-1", status: "running" },
+      attempt: { id: "attempt-1" },
+    });
+    mocks.executeTranscriptionJob.mockResolvedValue({
+      ok: true,
+      rawTranscriptId: "raw-1",
+      cleanedTranscriptId: "cleaned-1",
+      rawText: "Raw text",
+      cleanedText: "Cleaned text",
+      actionItems: [],
+      actionItemCount: 0,
+      transcriptionProvider: "cloud",
+      transcriptionProviderName: "deepgram",
+      transcriptionModel: "nova-3",
+      aiJobId: "job-1",
+      aiJobStatus: "succeeded",
+      meetingNotesJobId: null,
+      meetingNotesStatus: null,
+    });
+
+    const result = await transcribeWalkthroughAudioAction({
+      walkthroughId: "walk-1",
+      recordingId: "recording-1",
+      mode: "cloud",
+    });
+
+    expect(result).toMatchObject({ ok: true, aiJobId: "job-1" });
+    expect(mocks.createSupabaseAdminClient).toHaveBeenCalledTimes(1);
+    expect(mocks.enqueueAiJob).toHaveBeenCalledWith(
+      expect.objectContaining({ supabase: adminSupabase }),
+    );
+    expect(mocks.claimAiJob).toHaveBeenCalledWith(
+      expect.objectContaining({ supabase: adminSupabase }),
+    );
+    expect(mocks.executeTranscriptionJob).toHaveBeenCalledWith(
+      expect.objectContaining({ supabase: adminSupabase }),
+    );
+  });
+});
+
 function createTranscriptActionSupabaseMock() {
   const inserts: Record<string, unknown[][]> = {};
   const updates: Record<string, Array<Record<string, unknown>>> = {};
@@ -143,6 +272,15 @@ function makeTranscriptActionQueryBuilder(input: {
               storage_path: "transcripts/transcript-1.txt",
               revision: 3,
             }
+          : input.table === "audio_recordings"
+            ? {
+                id: "recording-1",
+                walkthrough_id: "walk-1",
+                storage_path: "audio/source.webm",
+                ended_at: "2026-05-30T00:00:00Z",
+                duration_ms: 30_000,
+                updated_at: "2026-05-30T00:00:00Z",
+              }
           : null,
       error: null,
     })),

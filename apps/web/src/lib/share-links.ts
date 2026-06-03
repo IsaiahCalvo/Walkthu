@@ -10,6 +10,8 @@ export type ExpiryPolicy =
   | "never"
   | { customExpiresAt: string };
 
+export const MAX_SHARE_LINK_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000;
+
 export function expiryPolicyToTimestamp(policy: ExpiryPolicy): string | null {
   if (policy === "never") return null;
   if (policy === "7d") {
@@ -22,6 +24,7 @@ export function expiryPolicyToTimestamp(policy: ExpiryPolicy): string | null {
   const t = Date.parse(policy.customExpiresAt);
   if (!Number.isFinite(t)) return null;
   if (t <= Date.now()) return null;
+  if (t > Date.now() + MAX_SHARE_LINK_EXPIRY_MS) return null;
   return new Date(t).toISOString();
 }
 

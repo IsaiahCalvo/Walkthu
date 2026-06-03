@@ -8,6 +8,11 @@ import {
   type MeetingNotesJobSupabase,
   type MeetingNotesMode,
 } from "@/lib/meeting-notes-job-worker";
+import {
+  assertPaidAiTextUsageAllowed,
+  type PaidAiGuardSupabase,
+} from "@/lib/paid-ai-guard";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
 
 export type GenerateMeetingNotesForTranscriptInput = {
@@ -80,12 +85,23 @@ export async function generateMeetingNotesForTranscriptAction(
     return { ok: false, reason: "Transcript text is blank." };
   }
 
+  const mode = input.mode ?? "auto";
+  const paidAiUsage = await assertPaidAiTextUsageAllowed({
+    supabase: supabase as unknown as PaidAiGuardSupabase,
+    ownerId: user.id,
+    feature: "meeting_notes",
+    mode,
+    requestedCharacters: transcriptText.length,
+  });
+  if (!paidAiUsage.ok) return paidAiUsage;
+
   const generationNonce =
     input.regenerate === true
       ? (input.generationNonce ?? randomUUID())
       : (input.generationNonce ?? null);
+  const aiSupabase = createSupabaseAdminClient();
   const result = await enqueueAndRunMeetingNotesJob({
-    supabase: supabase as unknown as MeetingNotesJobSupabase,
+    supabase: aiSupabase as unknown as MeetingNotesJobSupabase,
     ownerId: user.id,
     organizationId: null,
     walkthroughId: input.walkthroughId,
@@ -93,7 +109,7 @@ export async function generateMeetingNotesForTranscriptAction(
     transcriptId: transcript.id,
     transcriptText,
     transcriptRevision: Number(transcript.revision ?? 1),
-    providerProfile: input.mode ?? "auto",
+    providerProfile: mode,
     workerId: `meeting-notes-action:${user.id}`,
     generationNonce,
   });

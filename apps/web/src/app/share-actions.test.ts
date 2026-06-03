@@ -47,7 +47,7 @@ const mockShareInsertSingle = vi.fn(
     SbResult<{
       id: string;
       walkthrough_id: string;
-      token: string;
+      token_prefix: string;
       expires_at: string | null;
       revoked_at: string | null;
       view_count: number;
@@ -58,7 +58,7 @@ const mockShareInsertSingle = vi.fn(
     data: {
       id: "link-1",
       walkthrough_id: "wt-1",
-      token: "abc123token",
+      token_prefix: "abc123to",
       expires_at: null,
       revoked_at: null,
       view_count: 0,
@@ -77,6 +77,15 @@ const mockShareRevokeMaybeSingle = vi.fn(
   }),
 );
 
+const mockShareInsert = vi.fn((row: unknown) => {
+  void row;
+  return {
+    select: () => ({
+      single: mockShareInsertSingle,
+    }),
+  };
+});
+
 const mockFrom = vi.fn((table: string) => {
   if (table === "walkthroughs") {
     return {
@@ -94,11 +103,7 @@ const mockFrom = vi.fn((table: string) => {
   if (table === "share_links") {
     return {
       // Insert chain: .insert(row).select(cols).single()
-      insert: () => ({
-        select: () => ({
-          single: mockShareInsertSingle,
-        }),
-      }),
+      insert: mockShareInsert,
       // Revoke chain: .update(patch).eq.eq.is.select.maybeSingle
       update: () => ({
         eq: () => ({
@@ -122,6 +127,12 @@ vi.mock("@/utils/supabase/server", () => ({
   })),
 }));
 
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: vi.fn(() => ({
+    from: mockFrom,
+  })),
+}));
+
 // NEXT_PUBLIC_APP_URL drives the URL the action returns.
 process.env.NEXT_PUBLIC_APP_URL = "http://test.local";
 
@@ -141,7 +152,7 @@ describe("createShareLinkAction", () => {
       data: {
         id: "link-1",
         walkthrough_id: "wt-1",
-        token: "abc123token",
+        token_prefix: "abc123to",
         expires_at: null,
         revoked_at: null,
         view_count: 0,
@@ -152,16 +163,15 @@ describe("createShareLinkAction", () => {
     });
   });
 
-  it("creates a 'never-expiring' link and returns the URL", async () => {
+  it("rejects never-expiring links", async () => {
     const out = await createShareLinkAction({
       walkthroughId: "wt-1",
       expiryPolicy: "never",
     });
-    expect(out.ok).toBe(true);
-    if (out.ok) {
-      expect(out.link.url).toBe("http://test.local/shared/abc123token");
-      expect(out.link.expiresAt).toBeNull();
-    }
+    expect(out).toEqual({
+      ok: false,
+      reason: "Share links must expire within 30 days.",
+    });
   });
 
   it("rejects past custom expiry", async () => {
@@ -184,6 +194,30 @@ describe("createShareLinkAction", () => {
     });
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("Walkthrough not found.");
+  });
+
+  it("stores a token hash and returns the raw token only in the create response", async () => {
+    const out = await createShareLinkAction({
+      walkthroughId: "wt-1",
+      expiryPolicy: "7d",
+    });
+
+    expect(out.ok).toBe(true);
+    if (out.ok) {
+      expect(out.link.token).toHaveLength(32);
+      expect(out.link.url).toBe(`http://test.local/shared/${out.link.token}`);
+      expect(out.link.tokenPrefix).toBe(out.link.token?.slice(0, 8));
+    }
+    expect(mockShareInsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        owner_id: "user-1",
+        walkthrough_id: "wt-1",
+        token_hash: expect.stringMatching(/^[a-f0-9]{64}$/),
+        token_prefix: expect.stringMatching(/^[A-Za-z0-9_-]{8}$/),
+        expires_at: expect.any(String),
+      }),
+    );
+    expect(mockShareInsert.mock.calls[0]?.[0]).not.toHaveProperty("token");
   });
 });
 

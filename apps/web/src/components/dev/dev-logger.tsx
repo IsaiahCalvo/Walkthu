@@ -337,7 +337,10 @@ export default function DevLogger() {
           };
           const res = await origFetch("/api/dev/save-logs", {
             method: "POST",
-            headers: { "content-type": "application/json" },
+            headers: {
+              "content-type": "application/json",
+              "x-walkthrough-dev-route": "1",
+            },
             body: JSON.stringify(payload),
           });
           if (!res.ok) {

@@ -1,5 +1,4 @@
 import {
-  mapActionItems,
   mapMedia,
   mapNodes,
   mapNotes,
@@ -132,7 +131,7 @@ export async function assemblePublicShareDetails({
   rows: PublicShareRows;
   signer: Pick<StorageUrlSigner, "signedMediaUrl">;
 }): Promise<WalkthroughDetails> {
-  const recordingsList = mapPublicAudioRecordings(rows.audioRecordings);
+  const recordingsList: AudioRecordingRecord[] = [];
   const recordingStartedAtById = recordingStartedAtMap(recordingsList);
   const nodes = mapNodes(toRawNodes(rows.nodes), recordingStartedAtById);
   const [floors, mediaAssets] = await Promise.all([
@@ -146,8 +145,8 @@ export async function assemblePublicShareDetails({
   const notes = mapNotes(toRawNotes(rows.notes), recordingStartedAtById);
   const { nodeMedia, nodeAudio, globalMedia } = partitionMedia(mediaAssets);
   const { nodeNotes, walkthroughNotes } = partitionNotes(notes);
-  const transcripts = rows.transcripts ?? [];
-  const actionItems = mapActionItems(rows.actionItems);
+  const transcripts: TranscriptRecord[] = [];
+  const actionItems: ActionItemRecord[] = [];
   const activeRecording =
     recordingsList.find((recording) => recording.ended_at === null) ?? null;
   const latestCompletedRecording =
@@ -249,19 +248,5 @@ function toRawNotes(rows: PublicShareNoteRow[] | null): RawNote[] {
     text: row.text,
     updated_at: row.updated_at,
     created_during_recording_id: row.created_during_recording_id ?? null,
-  }));
-}
-
-function mapPublicAudioRecordings(
-  rows: PublicShareAudioRecordingRow[] | null,
-): AudioRecordingRecord[] {
-  return (rows ?? []).map((recording) => ({
-    ...recording,
-    paused_at: recording.paused_at ?? null,
-    paused_duration_ms:
-      recording.paused_duration_ms === null ||
-      recording.paused_duration_ms === undefined
-        ? 0
-        : Number(recording.paused_duration_ms),
   }));
 }

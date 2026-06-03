@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import type { NextRequest } from "next/server";
+import { devRouteGuard } from "@/lib/dev/dev-route-guard";
 
 // Plan 02-08 FIX 2 — Ctrl+Shift+L log capture endpoint.
 //
@@ -68,6 +69,7 @@ function timestampSlug(): string {
 //   plain string comparison so this matches "newest first" by wall-clock.
 const PER_PRESS_DIR_RE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(-\d{3})?$/;
 const KEEP_NEWEST = 20;
+const MAX_SAVE_LOGS_BODY_BYTES = 1_000_000;
 
 async function prunePerPressFolders(logsRoot: string): Promise<number> {
   const entries = await fs.readdir(logsRoot, { withFileTypes: true });
@@ -95,13 +97,25 @@ async function prunePerPressFolders(logsRoot: string): Promise<number> {
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
-  if (process.env.NODE_ENV === "production") {
-    return new Response("disabled in production", { status: 403 });
-  }
+  const guardResponse = devRouteGuard(req);
+  if (guardResponse) return guardResponse;
 
   let body: SaveLogsPayload;
   try {
-    body = (await req.json()) as SaveLogsPayload;
+    const contentLength = Number(req.headers.get("content-length") ?? "0");
+    if (
+      Number.isFinite(contentLength) &&
+      contentLength > MAX_SAVE_LOGS_BODY_BYTES
+    ) {
+      return new Response("body too large", { status: 413 });
+    }
+
+    const rawBody = await req.text();
+    if (rawBody.length > MAX_SAVE_LOGS_BODY_BYTES) {
+      return new Response("body too large", { status: 413 });
+    }
+
+    body = JSON.parse(rawBody) as SaveLogsPayload;
   } catch {
     return new Response("invalid JSON body", { status: 400 });
   }

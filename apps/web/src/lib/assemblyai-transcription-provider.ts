@@ -2,6 +2,10 @@ import type {
   CloudTranscriptionOutput,
   CloudTranscriptionProviderInput,
 } from "./cloud-transcription-providers";
+import {
+  billableResponseJsonRecord,
+  fetchBillableProvider,
+} from "./billable-provider-fetch";
 
 export async function transcribeWithAssemblyAi(
   input: CloudTranscriptionProviderInput,
@@ -21,15 +25,24 @@ export async function transcribeWithAssemblyAi(
     input.env.WALKTHROUGH_ASSEMBLYAI_TIMEOUT_MS,
     10 * 60 * 1000,
   );
+  const requestTimeoutMs = positiveInteger(
+    input.env.WALKTHROUGH_ASSEMBLYAI_REQUEST_TIMEOUT_MS,
+    2 * 60 * 1000,
+  );
 
   try {
-    const uploadResponse = await input.fetchImpl(`${baseUrl}/v2/upload`, {
-      method: "POST",
-      headers: {
-        Authorization: apiKey,
-        "Content-Type": input.blob.type || "application/octet-stream",
+    const uploadResponse = await fetchBillableProvider({
+      fetchImpl: input.fetchImpl,
+      url: `${baseUrl}/v2/upload`,
+      timeoutMs: requestTimeoutMs,
+      init: {
+        method: "POST",
+        headers: {
+          Authorization: apiKey,
+          "Content-Type": input.blob.type || "application/octet-stream",
+        },
+        body: input.blob,
       },
-      body: input.blob,
     });
     const uploadRaw = await responseJsonRecord(uploadResponse);
     if (!uploadResponse.ok) {
@@ -43,18 +56,23 @@ export async function transcribeWithAssemblyAi(
       return { ok: false, reason: "AssemblyAI upload returned no audio URL." };
     }
 
-    const submitResponse = await input.fetchImpl(`${baseUrl}/v2/transcript`, {
-      method: "POST",
-      headers: {
-        Authorization: apiKey,
-        "Content-Type": "application/json",
+    const submitResponse = await fetchBillableProvider({
+      fetchImpl: input.fetchImpl,
+      url: `${baseUrl}/v2/transcript`,
+      timeoutMs: requestTimeoutMs,
+      init: {
+        method: "POST",
+        headers: {
+          Authorization: apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          audio_url: uploadUrl,
+          speech_models: [model],
+          format_text: true,
+          punctuate: true,
+        }),
       },
-      body: JSON.stringify({
-        audio_url: uploadUrl,
-        speech_models: [model],
-        format_text: true,
-        punctuate: true,
-      }),
     });
     const submitRaw = await responseJsonRecord(submitResponse);
     if (!submitResponse.ok) {
@@ -70,13 +88,15 @@ export async function transcribeWithAssemblyAi(
 
     const startedAt = Date.now();
     while (Date.now() - startedAt <= timeoutMs) {
-      const pollResponse = await input.fetchImpl(
-        `${baseUrl}/v2/transcript/${encodeURIComponent(transcriptId)}`,
-        {
+      const pollResponse = await fetchBillableProvider({
+        fetchImpl: input.fetchImpl,
+        url: `${baseUrl}/v2/transcript/${encodeURIComponent(transcriptId)}`,
+        timeoutMs: requestTimeoutMs,
+        init: {
           method: "GET",
           headers: { Authorization: apiKey },
         },
-      );
+      });
       const pollRaw = await responseJsonRecord(pollResponse);
       if (!pollResponse.ok) {
         return {
@@ -119,10 +139,7 @@ export async function transcribeWithAssemblyAi(
 
 async function responseJsonRecord(response: Response): Promise<Record<string, unknown>> {
   try {
-    const raw = (await response.json()) as unknown;
-    return raw && typeof raw === "object" && !Array.isArray(raw)
-      ? (raw as Record<string, unknown>)
-      : {};
+    return await billableResponseJsonRecord(response);
   } catch {
     return {};
   }

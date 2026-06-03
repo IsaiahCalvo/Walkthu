@@ -94,20 +94,14 @@ export async function deleteWalkthroughsAction(
     return { ok: true, deleted: 0 };
   }
 
-  // (b) Collect storage paths for owned walkthroughs' floor_assets.
-  const { data: assets, error: assetsErr } = await supabase
-    .from("floor_assets")
-    .select("storage_path")
-    .in("walkthrough_id", ownedIds)
-    .eq("owner_id", user.id);
-
-  if (assetsErr) {
-    return { ok: false, reason: assetsErr.message };
-  }
-
-  const storagePaths = (assets ?? [])
-    .map((a) => a.storage_path)
-    .filter((p): p is string => typeof p === "string" && p.length > 0);
+  // (b) Collect storage paths for all owned storage-backed walkthrough rows.
+  const storagePathsResult = await storagePathsForWalkthroughDeletion({
+    supabase,
+    ownerId: user.id,
+    walkthroughIds: ownedIds,
+  });
+  if (!storagePathsResult.ok) return storagePathsResult;
+  const storagePaths = storagePathsResult.storagePaths;
 
   // (c) Delete storage objects FIRST. Per the spec: if Storage cleanup fails
   // for one object, log and continue — don't block DB rows. The Storage
@@ -140,4 +134,68 @@ export async function deleteWalkthroughsAction(
 
   revalidatePath("/");
   return { ok: true, deleted: ownedIds.length };
+}
+
+async function storagePathsForWalkthroughDeletion(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  ownerId: string;
+  walkthroughIds: string[];
+}): Promise<
+  | { ok: true; storagePaths: string[] }
+  | { ok: false; reason: string }
+> {
+  const [floorAssets, mediaAssets, audioRecordings, transcripts, ttsAssets] =
+    await Promise.all([
+      selectStoragePaths(input, "floor_assets"),
+      selectStoragePaths(input, "media_assets"),
+      selectStoragePaths(input, "audio_recordings"),
+      selectStoragePaths(input, "transcripts"),
+      selectStoragePaths(input, "tts_assets"),
+    ]);
+
+  const failed = [
+    floorAssets,
+    mediaAssets,
+    audioRecordings,
+    transcripts,
+    ttsAssets,
+  ].find((result): result is { ok: false; reason: string } => !result.ok);
+  if (failed) return failed;
+
+  return {
+    ok: true,
+    storagePaths: [
+      ...new Set(
+        [floorAssets, mediaAssets, audioRecordings, transcripts, ttsAssets]
+          .flatMap((result) => (result.ok ? result.storagePaths : []))
+          .filter((path) => path.startsWith(`${input.ownerId}/`)),
+      ),
+    ],
+  };
+}
+
+async function selectStoragePaths(
+  input: {
+    supabase: Awaited<ReturnType<typeof createClient>>;
+    ownerId: string;
+    walkthroughIds: string[];
+  },
+  table: string,
+): Promise<
+  | { ok: true; storagePaths: string[] }
+  | { ok: false; reason: string }
+> {
+  const { data, error } = await input.supabase
+    .from(table)
+    .select("storage_path")
+    .in("walkthrough_id", input.walkthroughIds)
+    .eq("owner_id", input.ownerId);
+
+  if (error) return { ok: false, reason: error.message };
+  return {
+    ok: true,
+    storagePaths: (data ?? [])
+      .map((row) => row.storage_path)
+      .filter((path): path is string => typeof path === "string" && path.length > 0),
+  };
 }
