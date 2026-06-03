@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
-import { createSignedUploadUrlAction } from "./walkthrough-upload-actions";
+import {
+  createSignedUploadUrlAction,
+  registerFloorAssetAction,
+} from "./walkthrough-upload-actions";
 
 vi.mock("server-only", () => ({}));
 
@@ -201,5 +204,115 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
         }),
       ]),
     );
+  });
+});
+
+describe("registerFloorAssetAction storage path fallback", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireUserMock.mockResolvedValue({
+      id: "user-1",
+      email: "owner@example.com",
+      accountPlan: "free",
+      billingPlanId: "free",
+    } as never);
+  });
+
+  it("finalizes stale signed uploads whose row kept an encoded storage path", async () => {
+    const encodedPath =
+      "user-1/walk-1/source/asset-1/v1/New%20document.pdf";
+    const decodedPath = "user-1/walk-1/source/asset-1/v1/New document.pdf";
+    const downloadedPaths: string[] = [];
+    const floorAssetUpdate = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      })),
+    }));
+    const floorUpdate = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      })),
+    }));
+
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn((table: string) => {
+        if (table === "floor_assets") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => ({
+                  maybeSingle: vi.fn(() =>
+                    Promise.resolve({
+                      data: { storage_path: encodedPath },
+                      error: null,
+                    }),
+                  ),
+                })),
+              })),
+            })),
+            update: floorAssetUpdate,
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+              })),
+            })),
+          };
+        }
+        if (table === "floors") {
+          return {
+            update: floorUpdate,
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+              })),
+            })),
+          };
+        }
+        if (table === "walkthroughs") {
+          return {
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+              })),
+            })),
+          };
+        }
+        return {};
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn((path: string) => {
+            downloadedPaths.push(path);
+            if (path === decodedPath) {
+              return Promise.resolve({
+                data: new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46])], {
+                  type: "application/pdf",
+                }),
+                error: null,
+              });
+            }
+            return Promise.resolve({
+              data: null,
+              error: { message: "Object not found" },
+            });
+          }),
+          remove: vi.fn(() => Promise.resolve({ data: [], error: null })),
+        })),
+      },
+    } as never);
+
+    const result = await registerFloorAssetAction({
+      walkthroughId: "walk-1",
+      floorId: "floor-1",
+      assetId: "asset-1",
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(downloadedPaths).toEqual([encodedPath, decodedPath]);
+    expect(floorAssetUpdate).toHaveBeenCalledWith({
+      storage_path: decodedPath,
+    });
+    expect(floorUpdate).toHaveBeenCalledWith({ active_asset_id: "asset-1" });
   });
 });

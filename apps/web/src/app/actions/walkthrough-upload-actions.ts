@@ -516,39 +516,41 @@ export async function registerFloorAssetAction(input: {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { data: assetRow } = await supabase
+  const { data: assetRow, error: assetErr } = await supabase
     .from("floor_assets")
     .select("storage_path")
     .eq("id", input.assetId)
     .eq("owner_id", user.id)
     .maybeSingle();
 
-  if (!assetRow) {
+  if (assetErr || !assetRow) {
     console.error(
       "[registerFloorAssetAction] asset row not found",
-      { assetId: input.assetId, walkthroughId: input.walkthroughId },
+      {
+        assetId: input.assetId,
+        walkthroughId: input.walkthroughId,
+        reason: assetErr?.message ?? null,
+      },
     );
-    return { ok: false, reason: "Asset not found." };
+    return { ok: false, reason: assetErr?.message ?? "Asset not found." };
   }
 
-  const actualUpload = await validateUploadedWalkthroughObject({
+  const uploadValidation = await validateFloorAssetUploadWithFallback({
     supabase,
     storagePath: assetRow.storage_path,
-    maxBytes: MAX_UPLOAD_BYTES,
     plan: user.accountPlan,
-    rejectSvg: true,
-    allowedMimeTypes: ALLOWED_FLOOR_ASSET_MIME,
   });
+  const { actualUpload, storagePath } = uploadValidation;
   if (!actualUpload.ok) {
     console.error(
       "[registerFloorAssetAction] uploaded object validation failed — rolling back walkthrough/floor/asset",
       {
-        storagePath: assetRow.storage_path,
+        storagePath,
         walkthroughId: input.walkthroughId,
         reason: actualUpload.reason,
       },
     );
-    await removeWalkthroughStorageObject(supabase, assetRow.storage_path);
+    await removeUploadedFloorAssetCandidates(supabase, assetRow.storage_path);
     await supabase
       .from("floor_assets")
       .delete()
@@ -565,6 +567,27 @@ export async function registerFloorAssetAction(input: {
       .eq("id", input.walkthroughId)
       .eq("owner_id", user.id);
     return { ok: false, reason: actualUpload.reason };
+  }
+
+  if (storagePath !== assetRow.storage_path) {
+    const { error: pathErr } = await supabase
+      .from("floor_assets")
+      .update({ storage_path: storagePath })
+      .eq("id", input.assetId)
+      .eq("owner_id", user.id);
+    if (pathErr) {
+      console.error(
+        "[registerFloorAssetAction] canonical storage path update failed",
+        {
+          reason: pathErr.message,
+          assetId: input.assetId,
+          storagePath,
+          previousStoragePath: assetRow.storage_path,
+          walkthroughId: input.walkthroughId,
+        },
+      );
+      return { ok: false, reason: pathErr.message };
+    }
   }
 
   // (c) UNCONDITIONAL active_asset_id update — this is the line-206 bug fix
@@ -593,6 +616,64 @@ export async function registerFloorAssetAction(input: {
   revalidatePath("/");
   revalidatePath(`/walkthroughs/${input.walkthroughId}`);
   return { ok: true };
+}
+
+async function validateFloorAssetUploadWithFallback(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  storagePath: string;
+  plan: AccountPlan;
+}): Promise<{
+  actualUpload: Awaited<ReturnType<typeof validateUploadedWalkthroughObject>>;
+  storagePath: string;
+}> {
+  const first = await validateUploadedWalkthroughObject({
+    supabase: input.supabase,
+    storagePath: input.storagePath,
+    maxBytes: MAX_UPLOAD_BYTES,
+    plan: input.plan,
+    rejectSvg: true,
+    allowedMimeTypes: ALLOWED_FLOOR_ASSET_MIME,
+  });
+  if (first.ok) return { actualUpload: first, storagePath: input.storagePath };
+
+  const decodedPath = decodedStoragePathCandidate(input.storagePath);
+  if (!decodedPath || !isMissingUploadedObject(first.reason)) {
+    return { actualUpload: first, storagePath: input.storagePath };
+  }
+
+  const fallback = await validateUploadedWalkthroughObject({
+    supabase: input.supabase,
+    storagePath: decodedPath,
+    maxBytes: MAX_UPLOAD_BYTES,
+    plan: input.plan,
+    rejectSvg: true,
+    allowedMimeTypes: ALLOWED_FLOOR_ASSET_MIME,
+  });
+  return { actualUpload: fallback, storagePath: decodedPath };
+}
+
+function decodedStoragePathCandidate(storagePath: string): string | null {
+  if (!storagePath.includes("%")) return null;
+  try {
+    const decoded = decodeURIComponent(storagePath);
+    return decoded === storagePath ? null : decoded;
+  } catch {
+    return null;
+  }
+}
+
+function isMissingUploadedObject(reason: string) {
+  return /not found|not exist|missing/i.test(reason);
+}
+
+async function removeUploadedFloorAssetCandidates(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  storagePath: string,
+) {
+  const paths = [storagePath];
+  const decodedPath = decodedStoragePathCandidate(storagePath);
+  if (decodedPath) paths.push(decodedPath);
+  await Promise.all(paths.map((path) => removeWalkthroughStorageObject(supabase, path)));
 }
 
 export async function cancelFloorAssetUploadAction(input: {
