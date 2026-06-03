@@ -2,83 +2,76 @@ import Link from "next/link";
 import { signInAction, signUpAction } from "./actions";
 
 type AuthPageProps = {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; view?: string }>;
 };
 
+const inputClassName =
+  "mt-2 h-10 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-tab-active)]";
+
+const labelClassName =
+  "mt-4 block text-[12px] font-medium text-[var(--text-secondary)] sm:mt-5";
+
+const formClassName =
+  "rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
+
 export default async function AuthPage({ searchParams }: AuthPageProps) {
-  const { error } = await searchParams;
+  const { error, view } = await searchParams;
+  const isCreateView = view === "create";
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] text-[#14171f]">
-      <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center px-5 py-8">
-        <section className="grid w-full gap-5 md:grid-cols-[0.9fr_1.1fr]">
-          <div className="flex flex-col justify-between rounded-lg border border-[#d8dde8] bg-white p-6">
+    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[0.92fr_1.08fr]">
+        <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
+          <div className="flex min-h-[280px] flex-col justify-between sm:min-h-[360px]">
             <div>
-              <Link href="/" className="text-sm font-semibold text-[#2563eb]">
+              <Link
+                href="/"
+                className="text-[13px] font-semibold text-[var(--accent)]"
+              >
                 Walkthrough
               </Link>
-              <h1 className="mt-8 text-3xl font-semibold tracking-normal">
+              <h1 className="mt-7 max-w-xl text-3xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
                 Field capture without stopping the conversation.
               </h1>
-              <p className="mt-4 max-w-md text-sm leading-6 text-[#5b6475]">
+              <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--text-muted)] sm:mt-5 sm:text-base sm:leading-7">
                 Sign in to prepare walkthroughs on desktop, cache them on mobile,
                 and sync the spatial record back after capture.
               </p>
             </div>
-            <p className="mt-10 text-xs text-[#7b8494]">
-              Email/password auth is used for Phase 1 across web and native.
+            <p className="mt-8 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
+              {isCreateView
+                ? "Create an account, then return here to continue."
+                : "Use the same account on web and mobile."}
             </p>
           </div>
+        </section>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <form action={signInAction} className="rounded-lg border border-[#d8dde8] bg-white p-5">
-              <h2 className="text-lg font-semibold">Sign in</h2>
-              <label className="mt-5 block text-sm font-medium" htmlFor="signin-email">
-                Email
-              </label>
-              <input
-                id="signin-email"
-                name="email"
-                type="email"
-                required
-                className="mt-2 w-full rounded-md border border-[#cbd3df] px-3 py-2 text-sm"
-              />
-              <label className="mt-4 block text-sm font-medium" htmlFor="signin-password">
-                Password
-              </label>
-              <input
-                id="signin-password"
-                name="password"
-                type="password"
-                required
-                className="mt-2 w-full rounded-md border border-[#cbd3df] px-3 py-2 text-sm"
-              />
-              <button className="mt-5 w-full rounded-md bg-[#1f2937] px-4 py-2 text-sm font-semibold text-white">
-                Sign in
-              </button>
-            </form>
-
-            <form action={signUpAction} className="rounded-lg border border-[#d8dde8] bg-white p-5">
-              <h2 className="text-lg font-semibold">Create account</h2>
-              <label className="mt-5 block text-sm font-medium" htmlFor="signup-name">
+        <section className="mx-auto w-full max-w-md">
+          {isCreateView ? (
+            <form action={signUpAction} className={formClassName}>
+              <h2 className="text-[15px] font-semibold">Create account</h2>
+              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
+                Start a shared owner profile.
+              </p>
+              <label className={labelClassName} htmlFor="signup-name">
                 Name
               </label>
               <input
                 id="signup-name"
                 name="displayName"
-                className="mt-2 w-full rounded-md border border-[#cbd3df] px-3 py-2 text-sm"
+                className={inputClassName}
               />
-              <label className="mt-4 block text-sm font-medium" htmlFor="signup-email">
-                Email
+              <label className={labelClassName} htmlFor="signup-username">
+                Username
               </label>
               <input
-                id="signup-email"
-                name="email"
-                type="email"
+                id="signup-username"
+                name="username"
                 required
-                className="mt-2 w-full rounded-md border border-[#cbd3df] px-3 py-2 text-sm"
+                autoComplete="username"
+                className={inputClassName}
               />
-              <label className="mt-4 block text-sm font-medium" htmlFor="signup-password">
+              <label className={labelClassName} htmlFor="signup-password">
                 Password
               </label>
               <input
@@ -87,16 +80,60 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 type="password"
                 required
                 minLength={6}
-                className="mt-2 w-full rounded-md border border-[#cbd3df] px-3 py-2 text-sm"
+                autoComplete="new-password"
+                className={inputClassName}
               />
-              <button className="mt-5 w-full rounded-md bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white">
+              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
                 Create account
               </button>
+              <Link
+                href="/auth"
+                className="mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]"
+              >
+                Back to sign in
+              </Link>
             </form>
-          </div>
+          ) : (
+            <form action={signInAction} className={formClassName}>
+              <h2 className="text-[15px] font-semibold">Sign in</h2>
+              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
+                Continue to your workspace.
+              </p>
+              <label className={labelClassName} htmlFor="signin-username">
+                Username
+              </label>
+              <input
+                id="signin-username"
+                name="username"
+                required
+                autoComplete="username"
+                className={inputClassName}
+              />
+              <label className={labelClassName} htmlFor="signin-password">
+                Password
+              </label>
+              <input
+                id="signin-password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className={inputClassName}
+              />
+              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+                Sign in
+              </button>
+              <Link
+                href="/auth?view=create"
+                className="mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]"
+              >
+                Create account
+              </Link>
+            </form>
+          )}
 
           {error ? (
-            <p className="rounded-md border border-[#f0b8b8] bg-[#fff5f5] px-4 py-3 text-sm text-[#8a1f1f] md:col-span-2">
+            <p className="mt-5 rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] leading-6 text-[var(--text-primary)]">
               {error}
             </p>
           ) : null}

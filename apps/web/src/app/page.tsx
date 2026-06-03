@@ -8,35 +8,43 @@ export default async function Home() {
 
   if (!user) {
     return (
-      <main className="h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-8 px-5 py-10 md:grid-cols-[1.1fr_0.9fr]">
-          <section>
+      <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 md:grid-cols-[1.1fr_0.9fr]">
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
             <p className="text-[13px] font-semibold text-[var(--accent)]">
               Walkthrough
             </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-normal">
+            <h1 className="mt-7 max-w-3xl text-3xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
               Capture site visits as spatial records, not scattered files.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--text-muted)]">
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--text-muted)] sm:mt-5 sm:text-base sm:leading-7">
               Prepare floor plans on desktop, record the field session on
               mobile, and review the synced nodes, notes, audio ranges, and
               media after the walkthrough.
             </p>
           </section>
-          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
             <h2 className="text-[15px] font-semibold">
               Start with your account
             </h2>
             <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-              Phase 1 uses Supabase email/password auth so web and native share
-              the same owner and read-only invite model.
+              Sign in with your username and password, or create an account in
+              the next view.
             </p>
-            <Link
-              href="/auth"
-              className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white"
-            >
-              Sign in or create account
-            </Link>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+              <Link
+                href="/auth"
+                className="flex h-10 items-center justify-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/auth?view=create"
+                className="flex h-10 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]"
+              >
+                Create account
+              </Link>
+            </div>
           </section>
         </div>
       </main>
