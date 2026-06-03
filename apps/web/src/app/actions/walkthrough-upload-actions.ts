@@ -457,6 +457,45 @@ export async function createSignedUploadUrlAction(
     };
   }
 
+  const signedStoragePath = signed.path || storagePath;
+  if (signedStoragePath !== storagePath) {
+    const { error: pathErr } = await supabase
+      .from("floor_assets")
+      .update({ storage_path: signedStoragePath })
+      .eq("id", assetId)
+      .eq("owner_id", user.id);
+    if (pathErr) {
+      console.error(
+        "[createSignedUploadUrlAction] canonical storage path update failed — rolling back all three rows",
+        {
+          reason: pathErr.message,
+          walkthroughId,
+          floorId,
+          assetId,
+          storagePath,
+          signedStoragePath,
+          fileName: input.fileName,
+        },
+      );
+      await supabase
+        .from("floor_assets")
+        .delete()
+        .eq("id", assetId)
+        .eq("owner_id", user.id);
+      await supabase
+        .from("floors")
+        .delete()
+        .eq("id", floorId)
+        .eq("owner_id", user.id);
+      await supabase
+        .from("walkthroughs")
+        .delete()
+        .eq("id", walkthroughId)
+        .eq("owner_id", user.id);
+      return { ok: false, reason: pathErr.message };
+    }
+  }
+
   // (m) NOTE: do NOT revalidatePath here — the walkthrough is not "complete"
   // until registerFloorAssetAction confirms the bytes uploaded.
   return {
@@ -465,7 +504,7 @@ export async function createSignedUploadUrlAction(
     floorId,
     assetId,
     uploadUrl: signed.signedUrl,
-    storagePath,
+    storagePath: signedStoragePath,
   };
 }
 

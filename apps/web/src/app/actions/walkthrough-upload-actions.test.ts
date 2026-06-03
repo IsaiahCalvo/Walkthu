@@ -80,3 +80,126 @@ describe("walkthrough upload quota actions", () => {
     expect(mockStorageFrom).not.toHaveBeenCalled();
   });
 });
+
+describe("createSignedUploadUrlAction storage path canonicalization", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireUserMock.mockResolvedValue({
+      id: "user-1",
+      email: "owner@example.com",
+      accountPlan: "free",
+      billingPlanId: "free",
+    } as never);
+  });
+
+  it("persists the object path returned by Supabase signed upload creation", async () => {
+    const insertedRows: Record<string, unknown>[] = [];
+    const floorAssetUpdate = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      })),
+    }));
+
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn((table: string) => {
+        if (table === "walkthroughs") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                is: vi.fn(() => Promise.resolve({ count: 0, error: null })),
+              })),
+            })),
+            insert: vi.fn((row: Record<string, unknown>) => {
+              insertedRows.push(row);
+              return Promise.resolve({ error: null });
+            }),
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+              })),
+            })),
+          };
+        }
+        if (table === "organization_members") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => ({
+                  limit: vi.fn(() => ({
+                    maybeSingle: vi.fn(() =>
+                      Promise.resolve({ data: null, error: null }),
+                    ),
+                  })),
+                })),
+              })),
+            })),
+          };
+        }
+        if (table === "floors") {
+          return {
+            insert: vi.fn((row: Record<string, unknown>) => {
+              insertedRows.push(row);
+              return Promise.resolve({ error: null });
+            }),
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+              })),
+            })),
+          };
+        }
+        if (table === "floor_assets") {
+          return {
+            insert: vi.fn((row: Record<string, unknown>) => {
+              insertedRows.push(row);
+              return Promise.resolve({ error: null });
+            }),
+            update: floorAssetUpdate,
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+              })),
+            })),
+          };
+        }
+        return {};
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUploadUrl: vi.fn((path: string) =>
+            Promise.resolve({
+              data: {
+                signedUrl: "https://storage.example/upload",
+                token: "signed-token",
+                path: path.replaceAll("%20", " "),
+              },
+              error: null,
+            }),
+          ),
+        })),
+      },
+    } as never);
+
+    const result = await createSignedUploadUrlAction({
+      fileName: "New document.pdf",
+      fileSize: 77_739,
+      fileType: "application/pdf",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.storagePath).toMatch(/\/New document\.pdf$/);
+    expect(result.storagePath).not.toContain("%20");
+    expect(floorAssetUpdate).toHaveBeenCalledWith({
+      storage_path: result.storagePath,
+    });
+    expect(insertedRows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          original_filename: "New document.pdf",
+        }),
+      ]),
+    );
+  });
+});
