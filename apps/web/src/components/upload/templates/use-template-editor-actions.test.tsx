@@ -9,8 +9,17 @@ import { useTemplateEditorActions } from "./use-template-editor-actions";
 
 const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
+  acceptTemplateLibraryShareAction: vi.fn(),
+  copyTemplateNodeTypesAction: vi.fn(),
   createTemplateAction: vi.fn(),
   createTemplateNodeTypeAction: vi.fn(),
+  deleteTemplateNodeTypesAction: vi.fn(),
+  deleteTemplatesAction: vi.fn(),
+  duplicateTemplateNodeTypesAction: vi.fn(),
+  duplicateTemplatesAction: vi.fn(),
+  listTemplateLibrarySharesAction: vi.fn(),
+  moveTemplateNodeTypesAction: vi.fn(),
+  shareTemplateLibraryItemAction: vi.fn(),
   updateTemplateAction: vi.fn(),
   updateTemplateNodeTypeAction: vi.fn(),
 }));
@@ -20,8 +29,17 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/app/actions/template-actions", () => ({
+  acceptTemplateLibraryShareAction: mocks.acceptTemplateLibraryShareAction,
+  copyTemplateNodeTypesAction: mocks.copyTemplateNodeTypesAction,
   createTemplateAction: mocks.createTemplateAction,
   createTemplateNodeTypeAction: mocks.createTemplateNodeTypeAction,
+  deleteTemplateNodeTypesAction: mocks.deleteTemplateNodeTypesAction,
+  deleteTemplatesAction: mocks.deleteTemplatesAction,
+  duplicateTemplateNodeTypesAction: mocks.duplicateTemplateNodeTypesAction,
+  duplicateTemplatesAction: mocks.duplicateTemplatesAction,
+  listTemplateLibrarySharesAction: mocks.listTemplateLibrarySharesAction,
+  moveTemplateNodeTypesAction: mocks.moveTemplateNodeTypesAction,
+  shareTemplateLibraryItemAction: mocks.shareTemplateLibraryItemAction,
   updateTemplateAction: mocks.updateTemplateAction,
   updateTemplateNodeTypeAction: mocks.updateTemplateNodeTypeAction,
 }));
@@ -135,14 +153,42 @@ function Harness({
 describe("useTemplateEditorActions", () => {
   beforeEach(() => {
     mocks.refresh.mockClear();
+    mocks.acceptTemplateLibraryShareAction.mockReset();
+    mocks.copyTemplateNodeTypesAction.mockReset();
     mocks.createTemplateAction.mockReset();
     mocks.createTemplateNodeTypeAction.mockReset();
+    mocks.deleteTemplateNodeTypesAction.mockReset();
+    mocks.deleteTemplatesAction.mockReset();
+    mocks.duplicateTemplateNodeTypesAction.mockReset();
+    mocks.duplicateTemplatesAction.mockReset();
+    mocks.listTemplateLibrarySharesAction.mockReset();
+    mocks.moveTemplateNodeTypesAction.mockReset();
+    mocks.shareTemplateLibraryItemAction.mockReset();
     mocks.updateTemplateAction.mockReset();
     mocks.updateTemplateNodeTypeAction.mockReset();
+    mocks.acceptTemplateLibraryShareAction.mockResolvedValue({
+      ok: true,
+      templateId: "template-new",
+      nodeTypeId: null,
+    });
+    mocks.copyTemplateNodeTypesAction.mockResolvedValue({ ok: true, copied: 1 });
     mocks.createTemplateAction.mockResolvedValue({ ok: true, templateId: "template-new" });
     mocks.createTemplateNodeTypeAction.mockResolvedValue({
       ok: true,
       nodeTypeId: "type-new",
+    });
+    mocks.deleteTemplateNodeTypesAction.mockResolvedValue({ ok: true, deleted: 1 });
+    mocks.deleteTemplatesAction.mockResolvedValue({ ok: true, deleted: 1 });
+    mocks.duplicateTemplateNodeTypesAction.mockResolvedValue({
+      ok: true,
+      duplicated: 1,
+    });
+    mocks.duplicateTemplatesAction.mockResolvedValue({ ok: true, duplicated: 1 });
+    mocks.listTemplateLibrarySharesAction.mockResolvedValue({ ok: true, shares: [] });
+    mocks.moveTemplateNodeTypesAction.mockResolvedValue({ ok: true, moved: 1 });
+    mocks.shareTemplateLibraryItemAction.mockResolvedValue({
+      ok: true,
+      shareId: "share-1",
     });
     mocks.updateTemplateAction.mockResolvedValue({ ok: true });
     mocks.updateTemplateNodeTypeAction.mockResolvedValue({ ok: true });

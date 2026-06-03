@@ -125,4 +125,69 @@ describe("template navigation", () => {
     expect(onSelectTemplate).toHaveBeenCalledWith(second);
     expect(screen.getByText("02")).toBeTruthy();
   });
+
+  it("supports template select mode and bulk actions", () => {
+    const first = template("template-1", "Electrical");
+    const second = template("template-2", "Lighting");
+    const onStartSelect = vi.fn();
+    const onToggleTemplate = vi.fn();
+    const onSelectAll = vi.fn();
+    const onDuplicateSelected = vi.fn();
+    const onShareSelected = vi.fn();
+    const onDeleteSelected = vi.fn();
+
+    const { rerender } = render(
+      <TemplateListSidebar
+        templates={[first, second]}
+        selectedTemplateId={first.id}
+        onSelectTemplate={vi.fn()}
+        selectMode={false}
+        selectedTemplateIds={[]}
+        onStartSelect={onStartSelect}
+        onToggleTemplate={onToggleTemplate}
+        onSelectAll={onSelectAll}
+        onDuplicateSelected={onDuplicateSelected}
+        onShareSelected={onShareSelected}
+        onDeleteSelected={onDeleteSelected}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    expect(onStartSelect).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <TemplateListSidebar
+        templates={[first, second]}
+        selectedTemplateId={first.id}
+        onSelectTemplate={vi.fn()}
+        selectMode
+        selectedTemplateIds={[second.id]}
+        onStartSelect={onStartSelect}
+        onToggleTemplate={onToggleTemplate}
+        onSelectAll={onSelectAll}
+        onDuplicateSelected={onDuplicateSelected}
+        onShareSelected={onShareSelected}
+        onDeleteSelected={onDeleteSelected}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Electrical/i }));
+    expect(onToggleTemplate).toHaveBeenCalledWith(first.id);
+
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(onSelectAll).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "None" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
+    expect(onDuplicateSelected).toHaveBeenCalledTimes(1);
+    const shareButton = screen.getByRole("button", { name: "Share" });
+    expect(shareButton.textContent).toBe("");
+    fireEvent.click(shareButton);
+    expect(onShareSelected).toHaveBeenCalledTimes(1);
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    expect(deleteButton.textContent).toBe("");
+    fireEvent.click(deleteButton);
+    expect(onDeleteSelected).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: /Move/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Copy/i })).toBeNull();
+  });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useRef } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -51,6 +51,15 @@ export function TemplatesPanel({ templates }: Props) {
     renamingTemplate,
     templateRenameDraft,
     appearancePatches,
+    templateSelectMode,
+    selectedTemplateIds,
+    categorySelectMode,
+    selectedCategoryIds,
+    shareDialog,
+    destinationDialog,
+    acceptCategoryShareDialog,
+    incomingShares,
+    loadingIncomingShares,
     error,
     pending,
     startTransition,
@@ -66,6 +75,29 @@ export function TemplatesPanel({ templates }: Props) {
     createTemplate,
     cancelCreateTemplate,
     selectTemplate,
+    startTemplateSelectMode,
+    exitTemplateSelectMode,
+    toggleTemplateSelection,
+    selectAllTemplates,
+    duplicateSelectedTemplates,
+    deleteSelectedTemplates,
+    openTemplateShareDialog,
+    startCategorySelectMode,
+    exitCategorySelectMode,
+    toggleCategorySelection,
+    selectAllCategories,
+    duplicateSelectedCategories,
+    deleteSelectedCategories,
+    openCategoryCopyMoveDialog,
+    openCategoryShareDialog,
+    cancelShareDialog,
+    confirmShareDialog,
+    cancelDestinationDialog,
+    confirmDestinationDialog,
+    acceptIncomingTemplateShare,
+    openAcceptCategoryShareDialog,
+    cancelAcceptCategoryShareDialog,
+    confirmAcceptCategoryShare,
     startTemplateRename,
     cancelTemplateRename,
     commitTemplateRename,
@@ -76,6 +108,9 @@ export function TemplatesPanel({ templates }: Props) {
     createCategory,
     saveAppearance,
   } = editorActions;
+  const [shareEmail, setShareEmail] = useState("");
+  const [destinationTemplateId, setDestinationTemplateId] = useState("");
+  const [acceptShareTemplateId, setAcceptShareTemplateId] = useState("");
   const {
     ringColor,
     fillColor,
@@ -178,11 +213,30 @@ export function TemplatesPanel({ templates }: Props) {
         />
       ) : null}
 
+      {incomingShares.length > 0 || loadingIncomingShares ? (
+        <IncomingTemplateShares
+          shares={incomingShares}
+          loading={loadingIncomingShares}
+          pending={pending}
+          onAcceptTemplate={acceptIncomingTemplateShare}
+          onAcceptCategory={openAcceptCategoryShareDialog}
+        />
+      ) : null}
+
       <div className="mt-8 grid gap-8 lg:grid-cols-[200px_1fr]">
         <TemplateListSidebar
           templates={templates}
           selectedTemplateId={selectedTemplateId}
           onSelectTemplate={selectTemplate}
+          selectMode={templateSelectMode}
+          selectedTemplateIds={selectedTemplateIds}
+          onStartSelect={startTemplateSelectMode}
+          onExitSelect={exitTemplateSelectMode}
+          onToggleTemplate={toggleTemplateSelection}
+          onSelectAll={selectAllTemplates}
+          onDuplicateSelected={duplicateSelectedTemplates}
+          onShareSelected={openTemplateShareDialog}
+          onDeleteSelected={deleteSelectedTemplates}
         />
 
         <section className="min-w-0">
@@ -215,11 +269,21 @@ export function TemplatesPanel({ templates }: Props) {
                   creating={creatingType}
                   typeName={typeName}
                   pending={pending}
+                  selectMode={categorySelectMode}
+                  selectedNodeTypeIds={selectedCategoryIds}
                   onSelectType={setSelectedTypeId}
                   onStartCreate={() => setCreatingType(true)}
                   onTypeNameChange={setTypeName}
                   onCancelCreate={cancelCreateCategory}
                   onCreate={createCategory}
+                  onStartSelect={startCategorySelectMode}
+                  onExitSelect={exitCategorySelectMode}
+                  onToggleCategory={toggleCategorySelection}
+                  onSelectAll={selectAllCategories}
+                  onDuplicateSelected={duplicateSelectedCategories}
+                  onCopyMoveSelected={openCategoryCopyMoveDialog}
+                  onShareSelected={openCategoryShareDialog}
+                  onDeleteSelected={deleteSelectedCategories}
                 />
 
                 <TemplateAppearanceEditor
@@ -282,9 +346,373 @@ export function TemplatesPanel({ templates }: Props) {
           )}
         </section>
       </div>
+
+      {shareDialog ? (
+        <ShareLibraryDialog
+          kind={shareDialog.kind}
+          count={shareDialog.itemIds.length}
+          email={shareEmail}
+          pending={pending}
+          onEmailChange={setShareEmail}
+          onCancel={() => {
+            cancelShareDialog();
+            setShareEmail("");
+          }}
+          onConfirm={() => {
+            confirmShareDialog(shareEmail);
+            setShareEmail("");
+          }}
+        />
+      ) : null}
+
+      {destinationDialog ? (
+        <CategoryDestinationDialog
+          mode={destinationDialog.mode}
+          count={destinationDialog.nodeTypeIds.length}
+          templates={templates.filter((template) => template.id !== selectedTemplateId)}
+          selectedTemplateId={destinationTemplateId}
+          pending={pending}
+          onTemplateChange={setDestinationTemplateId}
+          onCancel={() => {
+            cancelDestinationDialog();
+            setDestinationTemplateId("");
+          }}
+          onConfirm={(templateId, mode) => {
+            confirmDestinationDialog(templateId, mode);
+            setDestinationTemplateId("");
+          }}
+        />
+      ) : null}
+
+      {acceptCategoryShareDialog ? (
+        <CategoryDestinationDialog
+          mode="accept"
+          count={1}
+          templates={templates}
+          selectedTemplateId={acceptShareTemplateId}
+          pending={pending}
+          onTemplateChange={setAcceptShareTemplateId}
+          onCancel={() => {
+            cancelAcceptCategoryShareDialog();
+            setAcceptShareTemplateId("");
+          }}
+          onConfirm={(templateId) => {
+            confirmAcceptCategoryShare(templateId);
+            setAcceptShareTemplateId("");
+          }}
+        />
+      ) : null}
     </div>
   );
 }
 
 // Re-export type to satisfy any external consumers that imported the old preview.
 export type { NodeTypeRecord };
+
+function ShareLibraryDialog({
+  kind,
+  count,
+  email,
+  pending,
+  onEmailChange,
+  onCancel,
+  onConfirm,
+}: {
+  kind: "template" | "category";
+  count: number;
+  email: string;
+  pending: boolean;
+  onEmailChange: (email: string) => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const title = kind === "template" ? "Share templates" : "Share categories";
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      style={{ background: "rgba(0,0,0,0.58)" }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="w-full max-w-[420px] rounded-[2px] border p-5 shadow-2xl"
+        style={{
+          background: "var(--paper)",
+          borderColor: "var(--rule-strong)",
+          color: "var(--ink)",
+        }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p
+              className="font-mono text-[10px] uppercase tracking-[0.12em]"
+              style={{ color: "var(--ink-quiet)" }}
+            >
+              {count} selected
+            </p>
+            <h2 className="mt-1 text-[20px] font-medium">{title}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-[2px] border px-2 py-1 text-[12px]"
+            style={{ borderColor: "var(--rule-strong)", color: "var(--ink-muted)" }}
+          >
+            Cancel
+          </button>
+        </div>
+        <label className="mt-5 block">
+          <span
+            className="font-mono text-[10px] uppercase tracking-[0.12em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            Recipient email
+          </span>
+          <input
+            autoFocus
+            type="email"
+            value={email}
+            onChange={(event) => onEmailChange(event.target.value)}
+            className="mt-2 w-full rounded-[2px] border bg-transparent px-3 py-2 text-[14px] focus:outline-none"
+            style={{
+              borderColor: "var(--rule-strong)",
+              color: "var(--ink)",
+            }}
+          />
+        </label>
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            disabled={pending || !email.trim()}
+            onClick={onConfirm}
+            className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
+            style={{ background: "var(--ink)", color: "var(--paper)" }}
+          >
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CategoryDestinationDialog({
+  mode,
+  count,
+  templates,
+  selectedTemplateId,
+  pending,
+  onTemplateChange,
+  onCancel,
+  onConfirm,
+}: {
+  mode: "copy" | "move" | "copy-move" | "accept";
+  count: number;
+  templates: TemplateRecord[];
+  selectedTemplateId: string;
+  pending: boolean;
+  onTemplateChange: (templateId: string) => void;
+  onCancel: () => void;
+  onConfirm: (templateId: string, mode?: "copy" | "move") => void;
+}) {
+  const title =
+    mode === "copy"
+      ? "Copy categories"
+      : mode === "move"
+        ? "Move categories"
+        : mode === "copy-move"
+          ? "Copy/move categories"
+          : "Accept category";
+  const fallbackTemplateId = templates[0]?.id ?? "";
+  const effectiveTemplateId = selectedTemplateId || fallbackTemplateId;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      style={{ background: "rgba(0,0,0,0.58)" }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="w-full max-w-[420px] rounded-[2px] border p-5 shadow-2xl"
+        style={{
+          background: "var(--paper)",
+          borderColor: "var(--rule-strong)",
+          color: "var(--ink)",
+        }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p
+              className="font-mono text-[10px] uppercase tracking-[0.12em]"
+              style={{ color: "var(--ink-quiet)" }}
+            >
+              {count} selected
+            </p>
+            <h2 className="mt-1 text-[20px] font-medium">{title}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-[2px] border px-2 py-1 text-[12px]"
+            style={{ borderColor: "var(--rule-strong)", color: "var(--ink-muted)" }}
+          >
+            Cancel
+          </button>
+        </div>
+        <label className="mt-5 block">
+          <span
+            className="font-mono text-[10px] uppercase tracking-[0.12em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            Destination template
+          </span>
+          <select
+            value={effectiveTemplateId}
+            onChange={(event) => onTemplateChange(event.target.value)}
+            className="mt-2 w-full rounded-[2px] border bg-transparent px-3 py-2 text-[14px] focus:outline-none"
+            style={{
+              borderColor: "var(--rule-strong)",
+              color: "var(--ink)",
+            }}
+          >
+            {templates.length === 0 ? (
+              <option value="">No other templates</option>
+            ) : (
+              templates.map((template) => (
+                <option key={template.id} value={template.id}>
+                  {template.name}
+                </option>
+              ))
+            )}
+          </select>
+        </label>
+        <div className="mt-5 flex justify-end gap-2">
+          {mode === "copy-move" ? (
+            <>
+              <button
+                type="button"
+                disabled={pending || !effectiveTemplateId}
+                onClick={() => onConfirm(effectiveTemplateId, "copy")}
+                className="rounded-[2px] border px-4 py-2 text-[13px] font-medium disabled:opacity-40"
+                style={{ borderColor: "var(--rule-strong)", color: "var(--ink)" }}
+              >
+                Copy
+              </button>
+              <button
+                type="button"
+                disabled={pending || !effectiveTemplateId}
+                onClick={() => onConfirm(effectiveTemplateId, "move")}
+                className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
+                style={{ background: "var(--ink)", color: "var(--paper)" }}
+              >
+                Move
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={pending || !effectiveTemplateId}
+              onClick={() => onConfirm(effectiveTemplateId)}
+              className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
+              style={{ background: "var(--ink)", color: "var(--paper)" }}
+            >
+              {mode === "copy" ? "Copy" : mode === "move" ? "Move" : "Accept"}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IncomingTemplateShares({
+  shares,
+  loading,
+  pending,
+  onAcceptTemplate,
+  onAcceptCategory,
+}: {
+  shares: Array<{
+    id: string;
+    kind: "template" | "category";
+    senderEmail: string | null;
+    title: string;
+    createdAt: string | null;
+  }>;
+  loading: boolean;
+  pending: boolean;
+  onAcceptTemplate: (shareId: string) => void;
+  onAcceptCategory: (share: {
+    id: string;
+    kind: "template" | "category";
+    senderEmail: string | null;
+    title: string;
+    createdAt: string | null;
+  }) => void;
+}) {
+  return (
+    <section
+      className="mt-6 rounded-[2px] border p-4"
+      style={{ borderColor: "var(--rule)", background: "var(--paper-deep)" }}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p
+          className="font-mono text-[10px] uppercase tracking-[0.12em]"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          Shared with me
+        </p>
+        {loading ? (
+          <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            Loading
+          </span>
+        ) : null}
+      </div>
+      {shares.length > 0 ? (
+        <div className="mt-3 grid gap-2">
+          {shares.map((share) => (
+            <div
+              key={share.id}
+              className="flex items-center justify-between gap-3 rounded-[2px] border px-3 py-2"
+              style={{ borderColor: "var(--rule-strong)" }}
+            >
+              <div className="min-w-0">
+                <div
+                  className="truncate text-[13px] font-medium"
+                  style={{ color: "var(--ink)" }}
+                >
+                  {share.title}
+                </div>
+                <div
+                  className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+                  style={{ color: "var(--ink-quiet)" }}
+                >
+                  {share.kind}
+                  {share.senderEmail ? ` - ${share.senderEmail}` : ""}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  if (share.kind === "template") onAcceptTemplate(share.id);
+                  else onAcceptCategory(share);
+                }}
+                className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-40"
+                style={{ background: "var(--ink)", color: "var(--paper)" }}
+              >
+                Accept
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : loading ? null : (
+        <p className="mt-2 text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          No pending shares.
+        </p>
+      )}
+    </section>
+  );
+}

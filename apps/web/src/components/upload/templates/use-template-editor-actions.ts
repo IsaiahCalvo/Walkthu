@@ -10,8 +10,18 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import {
+  acceptTemplateLibraryShareAction,
+  copyTemplateNodeTypesAction,
   createTemplateAction,
   createTemplateNodeTypeAction,
+  deleteTemplateNodeTypesAction,
+  deleteTemplatesAction,
+  duplicateTemplateNodeTypesAction,
+  duplicateTemplatesAction,
+  listTemplateLibrarySharesAction,
+  moveTemplateNodeTypesAction,
+  shareTemplateLibraryItemAction,
+  type TemplateLibraryShareSummary,
   updateTemplateAction,
   updateTemplateNodeTypeAction,
 } from "@/app/actions/template-actions";
@@ -39,6 +49,21 @@ type SaveTemplateAppearanceInput = {
   iconOnlyMode: boolean;
 };
 
+type ShareDialogState = {
+  kind: "template" | "category";
+  itemIds: string[];
+} | null;
+
+type DestinationDialogState = {
+  mode: "copy" | "move" | "copy-move";
+  nodeTypeIds: string[];
+} | null;
+
+type AcceptCategoryShareDialogState = {
+  shareId: string;
+  title: string;
+} | null;
+
 function deferStateSync(callback: () => void) {
   let cancelled = false;
   queueMicrotask(() => {
@@ -63,6 +88,11 @@ function dispatchNodeTypeUpdate(
   dispatchWalkthroughEvent("walkthrough.nodeType.updated", detail);
 }
 
+function keepLiveIds(prev: string[], liveIds: Set<string>) {
+  const next = prev.filter((id) => liveIds.has(id));
+  return next.length === prev.length ? prev : next;
+}
+
 export function useTemplateEditorActions({
   templates,
 }: {
@@ -85,6 +115,17 @@ export function useTemplateEditorActions({
   const [pendingTypes, setPendingTypes] = useState<NodeTypeRecord[]>([]);
   const [appearancePatches, setAppearancePatches] =
     useState<TemplateAppearancePatches>({});
+  const [templateSelectMode, setTemplateSelectMode] = useState(false);
+  const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
+  const [categorySelectMode, setCategorySelectMode] = useState(false);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
+  const [shareDialog, setShareDialog] = useState<ShareDialogState>(null);
+  const [destinationDialog, setDestinationDialog] =
+    useState<DestinationDialogState>(null);
+  const [acceptCategoryShareDialog, setAcceptCategoryShareDialog] =
+    useState<AcceptCategoryShareDialogState>(null);
+  const [incomingShares, setIncomingShares] = useState<TemplateLibraryShareSummary[]>([]);
+  const [loadingIncomingShares, setLoadingIncomingShares] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -132,12 +173,64 @@ export function useTemplateEditorActions({
     [selectedTemplate, selectedTypeId],
   );
 
+  async function refreshIncomingShares() {
+    setLoadingIncomingShares(true);
+    const result = await listTemplateLibrarySharesAction();
+    setLoadingIncomingShares(false);
+    if (!result.ok) {
+      setError(result.reason);
+      return;
+    }
+    setIncomingShares(result.shares);
+  }
+
   useEffect(() => {
-    if (selectedTemplateId || templates.length === 0) return;
+    let cancelled = false;
+    const cancelDeferred = deferStateSync(() => {
+      if (cancelled) return;
+      setLoadingIncomingShares(true);
+      void listTemplateLibrarySharesAction().then((result) => {
+        if (cancelled) return;
+        setLoadingIncomingShares(false);
+        if (!result.ok) {
+          setError(result.reason);
+          return;
+        }
+        setIncomingShares(result.shares);
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelDeferred();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      templates.length === 0 ||
+      (selectedTemplateId &&
+        templates.some((template) => template.id === selectedTemplateId))
+    ) {
+      return;
+    }
     return deferStateSync(() => {
       setSelectedTemplateId(templates[0]?.id ?? "");
     });
   }, [selectedTemplateId, templates]);
+
+  useEffect(() => {
+    const liveIds = new Set(templates.map((template) => template.id));
+    return deferStateSync(() => {
+      setSelectedTemplateIds((prev) => keepLiveIds(prev, liveIds));
+    });
+  }, [templates]);
+
+  useEffect(() => {
+    const liveIds = new Set(selectedTemplate?.nodeTypes.map((type) => type.id) ?? []);
+    return deferStateSync(() => {
+      setSelectedCategoryIds((prev) => keepLiveIds(prev, liveIds));
+    });
+  }, [selectedTemplate]);
 
   useEffect(() => {
     if (!selectedTemplate) return;
@@ -177,6 +270,244 @@ export function useTemplateEditorActions({
   function selectTemplate(template: TemplateRecord) {
     setSelectedTemplateId(template.id);
     setSelectedTypeId(template.nodeTypes[0]?.id || "");
+    setCategorySelectMode(false);
+    setSelectedCategoryIds([]);
+  }
+
+  function startTemplateSelectMode() {
+    setTemplateSelectMode(true);
+  }
+
+  function exitTemplateSelectMode() {
+    setTemplateSelectMode(false);
+    setSelectedTemplateIds([]);
+  }
+
+  function toggleTemplateSelection(templateId: string) {
+    setSelectedTemplateIds((prev) =>
+      prev.includes(templateId)
+        ? prev.filter((id) => id !== templateId)
+        : [...prev, templateId],
+    );
+  }
+
+  function selectAllTemplates() {
+    setSelectedTemplateIds(templates.map((template) => template.id));
+  }
+
+  function duplicateSelectedTemplates() {
+    const ids = selectedTemplateIds;
+    if (ids.length === 0) return;
+    startTransition(async () => {
+      setError(null);
+      const result = await duplicateTemplatesAction(ids);
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      setSelectedTemplateIds([]);
+      setTemplateSelectMode(false);
+      router.refresh();
+    });
+  }
+
+  function deleteSelectedTemplates() {
+    const ids = selectedTemplateIds;
+    if (ids.length === 0) return;
+    startTransition(async () => {
+      setError(null);
+      const result = await deleteTemplatesAction(ids);
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      if (ids.includes(selectedTemplateId)) {
+        setSelectedTemplateId("");
+        setSelectedTypeId("");
+      }
+      setSelectedTemplateIds([]);
+      setTemplateSelectMode(false);
+      router.refresh();
+    });
+  }
+
+  function openTemplateShareDialog() {
+    if (selectedTemplateIds.length === 0) return;
+    setShareDialog({ kind: "template", itemIds: selectedTemplateIds });
+  }
+
+  function startCategorySelectMode() {
+    setCategorySelectMode(true);
+  }
+
+  function exitCategorySelectMode() {
+    setCategorySelectMode(false);
+    setSelectedCategoryIds([]);
+  }
+
+  function toggleCategorySelection(nodeTypeId: string) {
+    setSelectedCategoryIds((prev) =>
+      prev.includes(nodeTypeId)
+        ? prev.filter((id) => id !== nodeTypeId)
+        : [...prev, nodeTypeId],
+    );
+  }
+
+  function selectAllCategories() {
+    setSelectedCategoryIds(selectedTemplate?.nodeTypes.map((type) => type.id) ?? []);
+  }
+
+  function duplicateSelectedCategories() {
+    const ids = selectedCategoryIds;
+    if (ids.length === 0) return;
+    startTransition(async () => {
+      setError(null);
+      const result = await duplicateTemplateNodeTypesAction(ids);
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      setSelectedCategoryIds([]);
+      setCategorySelectMode(false);
+      router.refresh();
+    });
+  }
+
+  function deleteSelectedCategories() {
+    const ids = selectedCategoryIds;
+    if (ids.length === 0) return;
+    startTransition(async () => {
+      setError(null);
+      const result = await deleteTemplateNodeTypesAction(ids);
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      if (ids.includes(selectedTypeId)) setSelectedTypeId("");
+      setSelectedCategoryIds([]);
+      setCategorySelectMode(false);
+      router.refresh();
+    });
+  }
+
+  function openCategoryCopyMoveDialog() {
+    if (selectedCategoryIds.length === 0) return;
+    setDestinationDialog({ mode: "copy-move", nodeTypeIds: selectedCategoryIds });
+  }
+
+  function openCategoryShareDialog() {
+    if (selectedCategoryIds.length === 0) return;
+    setShareDialog({ kind: "category", itemIds: selectedCategoryIds });
+  }
+
+  function cancelShareDialog() {
+    setShareDialog(null);
+  }
+
+  function confirmShareDialog(recipientEmail: string) {
+    const dialog = shareDialog;
+    if (!dialog || dialog.itemIds.length === 0) return;
+    startTransition(async () => {
+      setError(null);
+      for (const id of dialog.itemIds) {
+        const result = await shareTemplateLibraryItemAction(
+          dialog.kind === "template"
+            ? { kind: "template", templateId: id, recipientEmail }
+            : { kind: "category", nodeTypeId: id, recipientEmail },
+        );
+        if (!result.ok) {
+          setError(result.reason);
+          return;
+        }
+      }
+      setShareDialog(null);
+      if (dialog.kind === "template") {
+        setSelectedTemplateIds([]);
+        setTemplateSelectMode(false);
+      } else {
+        setSelectedCategoryIds([]);
+        setCategorySelectMode(false);
+      }
+      router.refresh();
+    });
+  }
+
+  function cancelDestinationDialog() {
+    setDestinationDialog(null);
+  }
+
+  function confirmDestinationDialog(
+    destinationTemplateId: string,
+    selectedMode?: "copy" | "move",
+  ) {
+    const dialog = destinationDialog;
+    if (!dialog || dialog.nodeTypeIds.length === 0) return;
+    startTransition(async () => {
+      setError(null);
+      const mode = selectedMode ?? (dialog.mode === "copy-move" ? "copy" : dialog.mode);
+      const result =
+        mode === "copy"
+          ? await copyTemplateNodeTypesAction({
+              nodeTypeIds: dialog.nodeTypeIds,
+              destinationTemplateId,
+            })
+          : await moveTemplateNodeTypesAction({
+              nodeTypeIds: dialog.nodeTypeIds,
+              destinationTemplateId,
+            });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      setDestinationDialog(null);
+      setSelectedCategoryIds([]);
+      setCategorySelectMode(false);
+      router.refresh();
+    });
+  }
+
+  function acceptIncomingTemplateShare(shareId: string) {
+    startTransition(async () => {
+      setError(null);
+      const result = await acceptTemplateLibraryShareAction({ shareId });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      await refreshIncomingShares();
+      setSelectedTemplateId(result.templateId);
+      setSelectedTypeId("");
+      router.refresh();
+    });
+  }
+
+  function openAcceptCategoryShareDialog(share: TemplateLibraryShareSummary) {
+    setAcceptCategoryShareDialog({ shareId: share.id, title: share.title });
+  }
+
+  function cancelAcceptCategoryShareDialog() {
+    setAcceptCategoryShareDialog(null);
+  }
+
+  function confirmAcceptCategoryShare(destinationTemplateId: string) {
+    const dialog = acceptCategoryShareDialog;
+    if (!dialog) return;
+    startTransition(async () => {
+      setError(null);
+      const result = await acceptTemplateLibraryShareAction({
+        shareId: dialog.shareId,
+        destinationTemplateId,
+      });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      setAcceptCategoryShareDialog(null);
+      await refreshIncomingShares();
+      setSelectedTemplateId(result.templateId);
+      if (result.nodeTypeId) setSelectedTypeId(result.nodeTypeId);
+      router.refresh();
+    });
   }
 
   function startTemplateRename() {
@@ -364,6 +695,15 @@ export function useTemplateEditorActions({
     renamingTemplate,
     templateRenameDraft,
     appearancePatches,
+    templateSelectMode,
+    selectedTemplateIds,
+    categorySelectMode,
+    selectedCategoryIds,
+    shareDialog,
+    destinationDialog,
+    acceptCategoryShareDialog,
+    incomingShares,
+    loadingIncomingShares,
     error,
     pending,
     startTransition,
@@ -381,6 +721,29 @@ export function useTemplateEditorActions({
     createTemplate,
     cancelCreateTemplate,
     selectTemplate,
+    startTemplateSelectMode,
+    exitTemplateSelectMode,
+    toggleTemplateSelection,
+    selectAllTemplates,
+    duplicateSelectedTemplates,
+    deleteSelectedTemplates,
+    openTemplateShareDialog,
+    startCategorySelectMode,
+    exitCategorySelectMode,
+    toggleCategorySelection,
+    selectAllCategories,
+    duplicateSelectedCategories,
+    deleteSelectedCategories,
+    openCategoryCopyMoveDialog,
+    openCategoryShareDialog,
+    cancelShareDialog,
+    confirmShareDialog,
+    cancelDestinationDialog,
+    confirmDestinationDialog,
+    acceptIncomingTemplateShare,
+    openAcceptCategoryShareDialog,
+    cancelAcceptCategoryShareDialog,
+    confirmAcceptCategoryShare,
     startTemplateRename,
     cancelTemplateRename,
     commitTemplateRename,

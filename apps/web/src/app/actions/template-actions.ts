@@ -5,6 +5,10 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
+import {
+  removeWalkthroughStorageObject,
+  validateUploadedWalkthroughObject,
+} from "@/lib/uploaded-object-validation";
 
 export type CreateTemplateResult =
   | { ok: true; templateId: string }
@@ -26,9 +30,59 @@ export type CreateSignedUploadUrlForNodeTypeIconResult =
   | { ok: true; uploadUrl: string; storagePath: string }
   | { ok: false; reason: string };
 
+export type DeleteTemplatesResult =
+  | { ok: true; deleted: number }
+  | { ok: false; reason: string };
+
+export type DuplicateTemplatesResult =
+  | { ok: true; duplicated: number }
+  | { ok: false; reason: string };
+
+export type DeleteTemplateNodeTypesResult =
+  | { ok: true; deleted: number }
+  | { ok: false; reason: string };
+
+export type DuplicateTemplateNodeTypesResult =
+  | { ok: true; duplicated: number }
+  | { ok: false; reason: string };
+
+export type CopyTemplateNodeTypesResult =
+  | { ok: true; copied: number }
+  | { ok: false; reason: string };
+
+export type MoveTemplateNodeTypesResult =
+  | { ok: true; moved: number }
+  | { ok: false; reason: string };
+
+export type ShareTemplateLibraryItemResult =
+  | { ok: true; shareId: string }
+  | { ok: false; reason: string };
+
+export type AcceptTemplateLibraryShareResult =
+  | { ok: true; templateId: string; nodeTypeId: string | null }
+  | { ok: false; reason: string };
+
+export type TemplateLibraryShareSummary = {
+  id: string;
+  kind: "template" | "category";
+  senderEmail: string | null;
+  title: string;
+  createdAt: string | null;
+};
+
+export type ListTemplateLibrarySharesResult =
+  | { ok: true; shares: TemplateLibraryShareSummary[] }
+  | { ok: false; reason: string };
+
 const MAX_NODE_TYPE_ICON_BYTES = 5 * 1024 * 1024;
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+const TEMPLATE_LIBRARY_TEMPLATE_COLUMNS =
+  "id,owner_id,organization_id,name,description,deleted_at";
+const TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS =
+  "id,owner_id,organization_id,template_id,walkthrough_id,client_id,version,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,deleted_at";
+const WALKTHROUGH_ASSETS_BUCKET = "walkthrough-assets";
 
 const ALLOWED_NODE_TYPE_ICON_MIME = new Set([
   "image/png",
@@ -70,6 +124,23 @@ function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 
+function uniqueIds(ids: string[]): string[] {
+  return [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+}
+
+function timestamp() {
+  return new Date().toISOString();
+}
+
+function cleanRecipientEmail(value: string): string | { reason: string } {
+  const email = value.trim().toLowerCase();
+  if (!email) return { reason: "Recipient email is required." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { reason: "Enter a valid recipient email." };
+  }
+  return email;
+}
+
 async function assertCanCreateTemplate(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   userId: string;
@@ -92,6 +163,30 @@ async function assertCanCreateTemplate(input: {
   return { ok: true };
 }
 
+async function assertCanCreateTemplateCount(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  plan: AccountPlan;
+  additional: number;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (input.additional <= 0) return { ok: true };
+  const limit = planConfigFor(input.plan ?? "free").templateLimit;
+  if (limit === null) return { ok: true };
+  const { count, error } = await input.supabase
+    .from("templates")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", input.userId)
+    .is("deleted_at", null);
+  if (error) return { ok: false, reason: error.message };
+  if ((count ?? 0) + input.additional > limit) {
+    return {
+      ok: false,
+      reason: `Free accounts are limited to ${limit} template. Upgrade to Pro for unlimited templates.`,
+    };
+  }
+  return { ok: true };
+}
+
 function mimeToExt(mime: string): string {
   const bare = mime.split(";")[0]?.trim().toLowerCase() ?? "";
   if (bare === "image/jpeg") return "jpg";
@@ -102,6 +197,181 @@ function mimeToExt(mime: string): string {
   if (bare === "image/heic") return "heic";
   if (bare === "image/heif") return "heif";
   return "bin";
+}
+
+type TemplateLibraryTemplateRow = {
+  id: string;
+  owner_id: string;
+  organization_id: string | null;
+  name: string;
+  description: string | null;
+  deleted_at?: string | null;
+};
+
+type TemplateLibraryNodeTypeRow = {
+  id: string;
+  owner_id: string;
+  organization_id: string | null;
+  template_id: string | null;
+  walkthrough_id: string | null;
+  client_id: string;
+  version: number;
+  name: string;
+  color: string | null;
+  fill_color: string | null;
+  text_color: string | null;
+  glyph: string | null;
+  icon_storage_path: string | null;
+  icon_mode: "inset" | "fullbleed" | null;
+  icon_offset_x: number | null;
+  icon_offset_y: number | null;
+  icon_scale: number | null;
+  deleted_at?: string | null;
+};
+
+type TemplateShareNodeTypeSnapshot = Pick<
+  TemplateLibraryNodeTypeRow,
+  | "name"
+  | "color"
+  | "fill_color"
+  | "text_color"
+  | "glyph"
+  | "icon_storage_path"
+  | "icon_mode"
+  | "icon_offset_x"
+  | "icon_offset_y"
+  | "icon_scale"
+>;
+
+type TemplateSharePayload =
+  | {
+      kind: "template";
+      template: Pick<TemplateLibraryTemplateRow, "name" | "description">;
+      nodeTypes: TemplateShareNodeTypeSnapshot[];
+    }
+  | {
+      kind: "category";
+      nodeType: TemplateShareNodeTypeSnapshot;
+    };
+
+type TemplateShareInviteRow = {
+  id: string;
+  sender_id: string;
+  sender_email?: string | null;
+  recipient_email: string;
+  kind: "template" | "category";
+  payload: TemplateSharePayload;
+  status: "pending" | "accepted" | "revoked";
+  created_at?: string | null;
+};
+
+function snapshotNodeType(
+  nodeType: TemplateLibraryNodeTypeRow,
+): TemplateShareNodeTypeSnapshot {
+  return {
+    name: nodeType.name,
+    color: nodeType.color,
+    fill_color: nodeType.fill_color,
+    text_color: nodeType.text_color,
+    glyph: nodeType.glyph,
+    icon_storage_path: nodeType.icon_storage_path,
+    icon_mode: nodeType.icon_mode,
+    icon_offset_x: nodeType.icon_offset_x,
+    icon_offset_y: nodeType.icon_offset_y,
+    icon_scale: nodeType.icon_scale,
+  };
+}
+
+function copyNodeTypeInsert(input: {
+  source: TemplateShareNodeTypeSnapshot | TemplateLibraryNodeTypeRow;
+  ownerId: string;
+  templateId: string;
+  organizationId: string | null;
+  name?: string;
+  iconStoragePath?: string | null;
+}) {
+  return {
+    id: randomUUID(),
+    owner_id: input.ownerId,
+    organization_id: input.organizationId,
+    template_id: input.templateId,
+    walkthrough_id: null,
+    client_id: randomUUID(),
+    version: 1,
+    name: input.name ?? input.source.name,
+    color: input.source.color,
+    fill_color: input.source.fill_color,
+    text_color: input.source.text_color,
+    glyph: input.source.glyph,
+    icon_storage_path:
+      input.iconStoragePath === undefined
+        ? input.source.icon_storage_path
+        : input.iconStoragePath,
+    icon_mode: input.source.icon_mode,
+    icon_offset_x: input.source.icon_offset_x,
+    icon_offset_y: input.source.icon_offset_y,
+    icon_scale: input.source.icon_scale,
+    deleted_at: null,
+  };
+}
+
+async function ownedActiveTemplates(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  ids: string[],
+) {
+  return supabase
+    .from("templates")
+    .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
+    .in("id", ids)
+    .eq("owner_id", userId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+}
+
+async function ownedActiveNodeTypes(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  ids: string[],
+) {
+  return supabase
+    .from("node_types")
+    .select(TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS)
+    .in("id", ids)
+    .eq("owner_id", userId)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+}
+
+async function copyIconForRecipient(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  ownerId: string;
+  nodeTypeId: string;
+  sourcePath: string | null;
+}) {
+  if (!input.sourcePath) return null;
+  const fileName = input.sourcePath.split("/").pop() || `${randomUUID()}.bin`;
+  const destination = `${input.ownerId}/templates/node-types/${input.nodeTypeId}/${fileName}`;
+  const { error } = await input.supabase.storage
+    .from(WALKTHROUGH_ASSETS_BUCKET)
+    .copy(input.sourcePath, destination);
+  return error ? null : destination;
+}
+
+function shareTitle(payload: TemplateSharePayload) {
+  return payload.kind === "template"
+    ? payload.template.name
+    : payload.nodeType.name;
+}
+
+function isMissingTemplateShareInviteTableError(error: { message?: string; code?: string } | null | undefined) {
+  const message = error?.message ?? "";
+  return (
+    error?.code === "PGRST205" ||
+    (message.includes("template_share_invites") &&
+      message.toLowerCase().includes("schema cache"))
+  );
 }
 
 export async function createTemplateAction(input: {
@@ -168,6 +438,131 @@ export async function updateTemplateAction(input: {
   if (error) return { ok: false, reason: error.message };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+export async function deleteTemplatesAction(
+  ids: string[],
+): Promise<DeleteTemplatesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const templateIds = uniqueIds(ids);
+  if (templateIds.length === 0) return { ok: true, deleted: 0 };
+
+  const { data, error } = await ownedActiveTemplates(
+    supabase,
+    user.id,
+    templateIds,
+  );
+  if (error) return { ok: false, reason: error.message };
+  const ownedIds = ((data as TemplateLibraryTemplateRow[] | null) ?? []).map(
+    (template) => template.id,
+  );
+  if (ownedIds.length === 0) return { ok: true, deleted: 0 };
+
+  const deletedAt = timestamp();
+  const { error: nodeTypeErr } = await supabase
+    .from("node_types")
+    .update({ template_id: null })
+    .in("template_id", ownedIds)
+    .eq("owner_id", user.id)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null);
+  if (nodeTypeErr) return { ok: false, reason: nodeTypeErr.message };
+
+  const { error: templateErr } = await supabase
+    .from("templates")
+    .update({ deleted_at: deletedAt })
+    .in("id", ownedIds)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null);
+  if (templateErr) return { ok: false, reason: templateErr.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, deleted: ownedIds.length };
+}
+
+export async function duplicateTemplatesAction(
+  ids: string[],
+): Promise<DuplicateTemplatesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const templateIds = uniqueIds(ids);
+  if (templateIds.length === 0) return { ok: true, duplicated: 0 };
+
+  const { data: templates, error: templatesErr } = await ownedActiveTemplates(
+    supabase,
+    user.id,
+    templateIds,
+  );
+  if (templatesErr) return { ok: false, reason: templatesErr.message };
+  const sourceTemplates =
+    (templates as TemplateLibraryTemplateRow[] | null) ?? [];
+  if (sourceTemplates.length === 0) return { ok: true, duplicated: 0 };
+
+  const quota = await assertCanCreateTemplateCount({
+    supabase,
+    userId: user.id,
+    plan: user.accountPlan,
+    additional: sourceTemplates.length,
+  });
+  if (!quota.ok) return quota;
+
+  const sourceTemplateIds = sourceTemplates.map((template) => template.id);
+  const { data: nodeTypes, error: nodeTypesErr } = await supabase
+    .from("node_types")
+    .select(TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS)
+    .in("template_id", sourceTemplateIds)
+    .eq("owner_id", user.id)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+  if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
+
+  const nodeTypesByTemplate = new Map<string, TemplateLibraryNodeTypeRow[]>();
+  for (const nodeType of
+    (nodeTypes as TemplateLibraryNodeTypeRow[] | null) ?? []) {
+    if (!nodeType.template_id) continue;
+    const existing = nodeTypesByTemplate.get(nodeType.template_id) ?? [];
+    existing.push(nodeType);
+    nodeTypesByTemplate.set(nodeType.template_id, existing);
+  }
+
+  const copiedTemplates = sourceTemplates.map((template) => ({
+    id: randomUUID(),
+    owner_id: user.id,
+    organization_id: template.organization_id ?? null,
+    name: `${template.name} copy`,
+    description: template.description,
+    deleted_at: null,
+  }));
+  const { error: insertTemplatesErr } = await supabase
+    .from("templates")
+    .insert(copiedTemplates);
+  if (insertTemplatesErr) return { ok: false, reason: insertTemplatesErr.message };
+
+  const copiedNodeTypes = sourceTemplates.flatMap((template, index) => {
+    const copiedTemplate = copiedTemplates[index];
+    if (!copiedTemplate) return [];
+    return (nodeTypesByTemplate.get(template.id) ?? []).map((nodeType) =>
+      copyNodeTypeInsert({
+        source: nodeType,
+        ownerId: user.id,
+        templateId: copiedTemplate.id,
+        organizationId: copiedTemplate.organization_id,
+      }),
+    );
+  });
+  if (copiedNodeTypes.length > 0) {
+    const { error: insertNodeTypesErr } = await supabase
+      .from("node_types")
+      .insert(copiedNodeTypes);
+    if (insertNodeTypesErr) {
+      return { ok: false, reason: insertNodeTypesErr.message };
+    }
+  }
+
+  revalidatePath("/", "layout");
+  return { ok: true, duplicated: copiedTemplates.length };
 }
 
 export async function createTemplateNodeTypeAction(input: {
@@ -271,6 +666,23 @@ export async function updateTemplateNodeTypeAction(input: {
     patch.glyph = trimmed.length === 0 ? null : trimmed.slice(0, 2);
   }
   if (input.iconStoragePath !== undefined) {
+    if (input.iconStoragePath !== null) {
+      const expectedPrefix = `${user.id}/templates/node-types/${input.nodeTypeId}/`;
+      if (!input.iconStoragePath.startsWith(expectedPrefix)) {
+        return { ok: false, reason: "Icon storage path does not match category." };
+      }
+      const actualUpload = await validateUploadedWalkthroughObject({
+        supabase,
+        storagePath: input.iconStoragePath,
+        maxBytes: MAX_NODE_TYPE_ICON_BYTES,
+        plan: user.accountPlan,
+        allowedMimeTypes: ALLOWED_NODE_TYPE_ICON_MIME,
+      });
+      if (!actualUpload.ok) {
+        await removeWalkthroughStorageObject(supabase, input.iconStoragePath);
+        return { ok: false, reason: actualUpload.reason };
+      }
+    }
     patch.icon_storage_path = input.iconStoragePath;
   }
   if (input.iconMode !== undefined) {
@@ -313,6 +725,438 @@ export async function updateTemplateNodeTypeAction(input: {
   // visit until a hard reload.
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+export async function deleteTemplateNodeTypesAction(
+  ids: string[],
+): Promise<DeleteTemplateNodeTypesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const nodeTypeIds = uniqueIds(ids);
+  if (nodeTypeIds.length === 0) return { ok: true, deleted: 0 };
+
+  const { data, error } = await ownedActiveNodeTypes(
+    supabase,
+    user.id,
+    nodeTypeIds,
+  );
+  if (error) return { ok: false, reason: error.message };
+  const ownedIds = ((data as TemplateLibraryNodeTypeRow[] | null) ?? []).map(
+    (nodeType) => nodeType.id,
+  );
+  if (ownedIds.length === 0) return { ok: true, deleted: 0 };
+
+  const { error: updateErr } = await supabase
+    .from("node_types")
+    .update({ template_id: null })
+    .in("id", ownedIds)
+    .eq("owner_id", user.id)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null);
+  if (updateErr) return { ok: false, reason: updateErr.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, deleted: ownedIds.length };
+}
+
+export async function duplicateTemplateNodeTypesAction(
+  ids: string[],
+): Promise<DuplicateTemplateNodeTypesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const nodeTypeIds = uniqueIds(ids);
+  if (nodeTypeIds.length === 0) return { ok: true, duplicated: 0 };
+
+  const { data, error } = await ownedActiveNodeTypes(
+    supabase,
+    user.id,
+    nodeTypeIds,
+  );
+  if (error) return { ok: false, reason: error.message };
+  const sourceNodeTypes =
+    (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
+  if (sourceNodeTypes.length === 0) return { ok: true, duplicated: 0 };
+
+  const copiedNodeTypes = sourceNodeTypes.flatMap((nodeType) =>
+    nodeType.template_id
+      ? [
+          copyNodeTypeInsert({
+            source: nodeType,
+            ownerId: user.id,
+            templateId: nodeType.template_id,
+            organizationId: nodeType.organization_id ?? null,
+            name: `${nodeType.name} copy`,
+          }),
+        ]
+      : [],
+  );
+  if (copiedNodeTypes.length === 0) return { ok: true, duplicated: 0 };
+
+  const { error: insertErr } = await supabase
+    .from("node_types")
+    .insert(copiedNodeTypes);
+  if (insertErr) return { ok: false, reason: insertErr.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, duplicated: copiedNodeTypes.length };
+}
+
+export async function copyTemplateNodeTypesAction(input: {
+  nodeTypeIds: string[];
+  destinationTemplateId: string;
+}): Promise<CopyTemplateNodeTypesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const nodeTypeIds = uniqueIds(input.nodeTypeIds);
+  if (!input.destinationTemplateId) {
+    return { ok: false, reason: "Choose a destination template." };
+  }
+  if (nodeTypeIds.length === 0) return { ok: true, copied: 0 };
+
+  const { data: destination, error: destinationErr } = await supabase
+    .from("templates")
+    .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
+    .eq("id", input.destinationTemplateId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (destinationErr || !destination) {
+    return { ok: false, reason: destinationErr?.message ?? "Template not found." };
+  }
+
+  const { data, error } = await ownedActiveNodeTypes(
+    supabase,
+    user.id,
+    nodeTypeIds,
+  );
+  if (error) return { ok: false, reason: error.message };
+  const sourceNodeTypes =
+    (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
+  if (sourceNodeTypes.length === 0) return { ok: true, copied: 0 };
+
+  const destinationTemplate = destination as TemplateLibraryTemplateRow;
+  const copiedNodeTypes = sourceNodeTypes.map((nodeType) =>
+    copyNodeTypeInsert({
+      source: nodeType,
+      ownerId: user.id,
+      templateId: destinationTemplate.id,
+      organizationId: destinationTemplate.organization_id ?? null,
+    }),
+  );
+  const { error: insertErr } = await supabase
+    .from("node_types")
+    .insert(copiedNodeTypes);
+  if (insertErr) return { ok: false, reason: insertErr.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, copied: copiedNodeTypes.length };
+}
+
+export async function moveTemplateNodeTypesAction(input: {
+  nodeTypeIds: string[];
+  destinationTemplateId: string;
+}): Promise<MoveTemplateNodeTypesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const nodeTypeIds = uniqueIds(input.nodeTypeIds);
+  if (!input.destinationTemplateId) {
+    return { ok: false, reason: "Choose a destination template." };
+  }
+  if (nodeTypeIds.length === 0) return { ok: true, moved: 0 };
+
+  const { data: destination, error: destinationErr } = await supabase
+    .from("templates")
+    .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
+    .eq("id", input.destinationTemplateId)
+    .eq("owner_id", user.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (destinationErr || !destination) {
+    return { ok: false, reason: destinationErr?.message ?? "Template not found." };
+  }
+
+  const { data, error } = await ownedActiveNodeTypes(
+    supabase,
+    user.id,
+    nodeTypeIds,
+  );
+  if (error) return { ok: false, reason: error.message };
+  const ownedIds = ((data as TemplateLibraryNodeTypeRow[] | null) ?? []).map(
+    (nodeType) => nodeType.id,
+  );
+  if (ownedIds.length === 0) return { ok: true, moved: 0 };
+
+  const destinationTemplate = destination as TemplateLibraryTemplateRow;
+  const { error: updateErr } = await supabase
+    .from("node_types")
+    .update({
+      template_id: destinationTemplate.id,
+      organization_id: destinationTemplate.organization_id ?? null,
+    })
+    .in("id", ownedIds)
+    .eq("owner_id", user.id)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null);
+  if (updateErr) return { ok: false, reason: updateErr.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, moved: ownedIds.length };
+}
+
+export async function shareTemplateLibraryItemAction(input: {
+  kind: "template" | "category";
+  templateId?: string;
+  nodeTypeId?: string;
+  recipientEmail: string;
+}): Promise<ShareTemplateLibraryItemResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const recipientEmail = cleanRecipientEmail(input.recipientEmail);
+  if (typeof recipientEmail !== "string") {
+    return { ok: false, reason: recipientEmail.reason };
+  }
+  if ((user.email ?? "").trim().toLowerCase() === recipientEmail) {
+    return { ok: false, reason: "Choose someone else to share with." };
+  }
+
+  let payload: TemplateSharePayload;
+  let sourceTemplateId: string | null = null;
+  let sourceNodeTypeId: string | null = null;
+
+  if (input.kind === "template") {
+    if (!input.templateId) return { ok: false, reason: "Missing template." };
+    const { data: template, error: templateErr } = await supabase
+      .from("templates")
+      .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
+      .eq("id", input.templateId)
+      .eq("owner_id", user.id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (templateErr || !template) {
+      return { ok: false, reason: templateErr?.message ?? "Template not found." };
+    }
+    const { data: nodeTypes, error: nodeTypesErr } = await supabase
+      .from("node_types")
+      .select(TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS)
+      .eq("template_id", input.templateId)
+      .eq("owner_id", user.id)
+      .is("walkthrough_id", null)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true });
+    if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
+    const templateRow = template as TemplateLibraryTemplateRow;
+    sourceTemplateId = templateRow.id;
+    payload = {
+      kind: "template",
+      template: {
+        name: templateRow.name,
+        description: templateRow.description,
+      },
+      nodeTypes: ((nodeTypes as TemplateLibraryNodeTypeRow[] | null) ?? []).map(
+        snapshotNodeType,
+      ),
+    };
+  } else {
+    if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
+    const { data: nodeType, error: nodeTypeErr } = await supabase
+      .from("node_types")
+      .select(TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS)
+      .eq("id", input.nodeTypeId)
+      .eq("owner_id", user.id)
+      .is("walkthrough_id", null)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (nodeTypeErr || !nodeType) {
+      return { ok: false, reason: nodeTypeErr?.message ?? "Category not found." };
+    }
+    const nodeTypeRow = nodeType as TemplateLibraryNodeTypeRow;
+    sourceTemplateId = nodeTypeRow.template_id;
+    sourceNodeTypeId = nodeTypeRow.id;
+    payload = {
+      kind: "category",
+      nodeType: snapshotNodeType(nodeTypeRow),
+    };
+  }
+
+  const shareId = randomUUID();
+  const { error } = await supabase.from("template_share_invites").insert({
+    id: shareId,
+    sender_id: user.id,
+    sender_email: user.email ?? null,
+    recipient_email: recipientEmail,
+    kind: input.kind,
+    source_template_id: sourceTemplateId,
+    source_node_type_id: sourceNodeTypeId,
+    payload,
+    status: "pending",
+  });
+  if (isMissingTemplateShareInviteTableError(error)) {
+    return { ok: false, reason: "Template sharing needs the latest database migration." };
+  }
+  if (error) return { ok: false, reason: error.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, shareId };
+}
+
+export async function listTemplateLibrarySharesAction(): Promise<ListTemplateLibrarySharesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const recipientEmail = (user.email ?? "").trim().toLowerCase();
+  if (!recipientEmail) return { ok: true, shares: [] };
+
+  const { data, error } = await supabase
+    .from("template_share_invites")
+    .select("id,sender_email,kind,payload,created_at")
+    .eq("recipient_email", recipientEmail)
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+  if (isMissingTemplateShareInviteTableError(error)) return { ok: true, shares: [] };
+  if (error) return { ok: false, reason: error.message };
+
+  const shares = ((data as TemplateShareInviteRow[] | null) ?? [])
+    .filter((share) => share.payload && share.payload.kind === share.kind)
+    .map((share) => ({
+      id: share.id,
+      kind: share.kind,
+      senderEmail: share.sender_email ?? null,
+      title: shareTitle(share.payload),
+      createdAt: share.created_at ?? null,
+    }));
+  return { ok: true, shares };
+}
+
+export async function acceptTemplateLibraryShareAction(input: {
+  shareId: string;
+  destinationTemplateId?: string;
+}): Promise<AcceptTemplateLibraryShareResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const shareId = input.shareId.trim();
+  const recipientEmail = (user.email ?? "").trim().toLowerCase();
+  if (!shareId) return { ok: false, reason: "Missing share." };
+  if (!recipientEmail) return { ok: false, reason: "Your account has no email." };
+
+  const { data: share, error: shareErr } = await supabase
+    .from("template_share_invites")
+    .select("id,sender_id,recipient_email,kind,payload,status")
+    .eq("id", shareId)
+    .eq("recipient_email", recipientEmail)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (isMissingTemplateShareInviteTableError(shareErr)) {
+    return { ok: false, reason: "Template sharing needs the latest database migration." };
+  }
+  if (shareErr || !share) {
+    return { ok: false, reason: shareErr?.message ?? "Share not found." };
+  }
+  const invite = share as TemplateShareInviteRow;
+  const payload = invite.payload;
+  if (!payload || payload.kind !== invite.kind) {
+    return { ok: false, reason: "Share payload is invalid." };
+  }
+
+  let templateId: string;
+  let nodeTypeId: string | null = null;
+
+  if (payload.kind === "template") {
+    const quota = await assertCanCreateTemplate({
+      supabase,
+      userId: user.id,
+      plan: user.accountPlan,
+    });
+    if (!quota.ok) return quota;
+
+    templateId = randomUUID();
+    const { error: templateErr } = await supabase.from("templates").insert({
+      id: templateId,
+      owner_id: user.id,
+      organization_id: null,
+      name: payload.template.name,
+      description: payload.template.description,
+      deleted_at: null,
+    });
+    if (templateErr) return { ok: false, reason: templateErr.message };
+
+    const copiedNodeTypes = [];
+    for (const nodeType of payload.nodeTypes) {
+      const copiedNodeTypeId = randomUUID();
+      const iconStoragePath = await copyIconForRecipient({
+        supabase,
+        ownerId: user.id,
+        nodeTypeId: copiedNodeTypeId,
+        sourcePath: nodeType.icon_storage_path,
+      });
+      copiedNodeTypes.push(
+        copyNodeTypeInsert({
+          source: nodeType,
+          ownerId: user.id,
+          templateId,
+          organizationId: null,
+          iconStoragePath,
+        }),
+      );
+      copiedNodeTypes[copiedNodeTypes.length - 1]!.id = copiedNodeTypeId;
+    }
+    if (copiedNodeTypes.length > 0) {
+      const { error: nodeTypeErr } = await supabase
+        .from("node_types")
+        .insert(copiedNodeTypes);
+      if (nodeTypeErr) return { ok: false, reason: nodeTypeErr.message };
+    }
+  } else {
+    if (!input.destinationTemplateId) {
+      return { ok: false, reason: "Choose a destination template." };
+    }
+    const { data: destination, error: destinationErr } = await supabase
+      .from("templates")
+      .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
+      .eq("id", input.destinationTemplateId)
+      .eq("owner_id", user.id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (destinationErr || !destination) {
+      return { ok: false, reason: destinationErr?.message ?? "Template not found." };
+    }
+    const destinationTemplate = destination as TemplateLibraryTemplateRow;
+    templateId = destinationTemplate.id;
+    const copiedNodeTypeId = randomUUID();
+    nodeTypeId = copiedNodeTypeId;
+    const iconStoragePath = await copyIconForRecipient({
+      supabase,
+      ownerId: user.id,
+      nodeTypeId,
+      sourcePath: payload.nodeType.icon_storage_path,
+    });
+    const copiedNodeType = copyNodeTypeInsert({
+        source: payload.nodeType,
+        ownerId: user.id,
+        templateId,
+        organizationId: destinationTemplate.organization_id ?? null,
+        iconStoragePath,
+      });
+    copiedNodeType.id = copiedNodeTypeId;
+    const { error: nodeTypeErr } = await supabase
+      .from("node_types")
+      .insert(copiedNodeType);
+    if (nodeTypeErr) return { ok: false, reason: nodeTypeErr.message };
+  }
+
+  const acceptedAt = timestamp();
+  const { error: acceptErr } = await supabase
+    .from("template_share_invites")
+    .update({
+      status: "accepted",
+      accepted_by: user.id,
+      accepted_at: acceptedAt,
+    })
+    .eq("id", invite.id)
+    .eq("recipient_email", recipientEmail)
+    .eq("status", "pending");
+  if (acceptErr) return { ok: false, reason: acceptErr.message };
+
+  revalidatePath("/", "layout");
+  return { ok: true, templateId, nodeTypeId };
 }
 
 export async function createSignedUploadUrlForNodeTypeIconAction(input: {

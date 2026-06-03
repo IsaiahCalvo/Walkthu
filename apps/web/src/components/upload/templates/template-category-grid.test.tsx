@@ -86,4 +86,68 @@ describe("TemplateCategoryGrid", () => {
     expect(props.onCreate).toHaveBeenCalledTimes(2);
     expect((screen.getByRole("button", { name: "Add" }) as HTMLButtonElement).disabled).toBe(false);
   });
+
+  it("supports category select mode and bulk actions", () => {
+    const onStartSelect = vi.fn();
+    const onToggleCategory = vi.fn();
+    const onSelectAll = vi.fn();
+    const onDuplicateSelected = vi.fn();
+    const onCopyMoveSelected = vi.fn();
+    const onShareSelected = vi.fn();
+    const onDeleteSelected = vi.fn();
+    const baseProps: Parameters<typeof TemplateCategoryGrid>[0] = {
+      nodeTypes: [nodeType("door", "Door"), nodeType("window", "Window")],
+      selectedTypeId: "door",
+      creating: false,
+      typeName: "",
+      pending: false,
+      onSelectType: vi.fn(),
+      onStartCreate: vi.fn(),
+      onTypeNameChange: vi.fn(),
+      onCancelCreate: vi.fn(),
+      onCreate: vi.fn(),
+      selectMode: false,
+      selectedNodeTypeIds: [],
+      onStartSelect,
+      onToggleCategory,
+      onSelectAll,
+      onDuplicateSelected,
+      onCopyMoveSelected,
+      onShareSelected,
+      onDeleteSelected,
+    };
+    const { rerender } = render(<TemplateCategoryGrid {...baseProps} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    expect(onStartSelect).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <TemplateCategoryGrid
+        {...{
+          ...baseProps,
+          selectMode: true,
+          selectedNodeTypeIds: ["window"],
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Door/i }));
+    expect(onToggleCategory).toHaveBeenCalledWith("door");
+
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(onSelectAll).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "None" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
+    expect(onDuplicateSelected).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Copy/Move" }));
+    expect(onCopyMoveSelected).toHaveBeenCalledTimes(1);
+    const shareButton = screen.getByRole("button", { name: "Share" });
+    expect(shareButton.textContent).toBe("");
+    fireEvent.click(shareButton);
+    expect(onShareSelected).toHaveBeenCalledTimes(1);
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    expect(deleteButton.textContent).toBe("");
+    fireEvent.click(deleteButton);
+    expect(onDeleteSelected).toHaveBeenCalledTimes(1);
+  });
 });
