@@ -63,6 +63,8 @@ type MarqueeDragState = {
   active: boolean;
 };
 
+type MarqueeGeometry = NonNullable<MarqueeSelectable["geometry"]>;
+
 function clampUnit(n: number) {
   if (n < 0) return 0;
   if (n > 1) return 1;
@@ -97,6 +99,81 @@ function annotationGeometryFromElement(
     points,
     strokeWidth: Number.isFinite(strokeWidth) ? Math.max(0, strokeWidth) : 0,
   };
+}
+
+function geometryScale({
+  overlayRect,
+  localWidth,
+  localHeight,
+}: {
+  overlayRect: DOMRect;
+  localWidth: number;
+  localHeight: number;
+}) {
+  return {
+    x: overlayRect.width > 0 && localWidth > 0 ? overlayRect.width / localWidth : 1,
+    y: overlayRect.height > 0 && localHeight > 0 ? overlayRect.height / localHeight : 1,
+  };
+}
+
+function importedAnnotationGeometriesFromElement({
+  annotationEl,
+  overlayRect,
+  localWidth,
+  localHeight,
+}: {
+  annotationEl: HTMLElement;
+  overlayRect: DOMRect;
+  localWidth: number;
+  localHeight: number;
+}): MarqueeGeometry[] {
+  const rawPaths = annotationEl.dataset.pdfImportedAnnotationPoints;
+  if (!rawPaths) return [];
+
+  const rect = annotationEl.getBoundingClientRect();
+  const localBounds = screenBoundsToLocalBounds({
+    bounds: {
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+    },
+    overlayRect,
+    localWidth,
+    localHeight,
+  });
+  const localBoxWidth = Math.max(0, localBounds.right - localBounds.left);
+  const localBoxHeight = Math.max(0, localBounds.bottom - localBounds.top);
+  if (localBoxWidth <= 0 || localBoxHeight <= 0) return [];
+
+  const strokeWidth = Number(annotationEl.dataset.pdfImportedAnnotationStrokeWidth);
+  const scale = geometryScale({ overlayRect, localWidth, localHeight });
+  const averageScale = (scale.x + scale.y) / 2 || 1;
+  const localStrokeWidth = Number.isFinite(strokeWidth)
+    ? Math.max(0, strokeWidth) / averageScale
+    : 0;
+
+  const geometries: MarqueeGeometry[] = [];
+  for (const path of rawPaths.split(";")) {
+    const points: Array<{ x: number; y: number }> = [];
+    for (const pair of path.trim().split(/\s+/)) {
+      const [rawX, rawY] = pair.split(",");
+      const xPct = Number(rawX);
+      const yPct = Number(rawY);
+      if (!Number.isFinite(xPct) || !Number.isFinite(yPct)) continue;
+      points.push({
+        x: localBounds.left + clampUnit(xPct) * localBoxWidth,
+        y: localBounds.top + clampUnit(yPct) * localBoxHeight,
+      });
+    }
+    if (points.length === 0) continue;
+    geometries.push({
+      kind: "polyline",
+      points,
+      strokeWidth: localStrokeWidth,
+    });
+  }
+  return geometries;
 }
 
 function PinOverlayComponent({
@@ -312,30 +389,43 @@ function PinOverlayComponent({
     const overlayRect = overlay.getBoundingClientRect();
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
-    return Array.from(
+    const items: MarqueeSelectable[] = [];
+    for (const annotationEl of Array.from(
       pageWrapper.querySelectorAll<HTMLElement>("[data-pdf-imported-annotation-id]"),
-    )
-      .map((annotationEl) => {
-        const id = annotationEl.dataset.pdfImportedAnnotationId;
-        if (!id) return null;
-        const rect = annotationEl.getBoundingClientRect();
-        if (rect.width <= 0 && rect.height <= 0) return null;
-        return {
-          id,
-          bounds: screenBoundsToLocalBounds({
-            bounds: {
-              left: rect.left,
-              top: rect.top,
-              right: rect.right,
-              bottom: rect.bottom,
-            },
-            overlayRect,
-            localWidth,
-            localHeight,
-          }),
-        } satisfies MarqueeSelectable;
-      })
-      .filter((item): item is MarqueeSelectable => item !== null);
+    )) {
+      const id = annotationEl.dataset.pdfImportedAnnotationId;
+      if (!id) continue;
+      const rect = annotationEl.getBoundingClientRect();
+      if (rect.width <= 0 && rect.height <= 0) continue;
+      const geometries = importedAnnotationGeometriesFromElement({
+        annotationEl,
+        overlayRect,
+        localWidth,
+        localHeight,
+      });
+      if (geometries.length > 0) {
+        for (const geometry of geometries) {
+          const bounds = polylineBounds(geometry.points, geometry.strokeWidth);
+          if (bounds) items.push({ id, bounds, geometry });
+        }
+        continue;
+      }
+      items.push({
+        id,
+        bounds: screenBoundsToLocalBounds({
+          bounds: {
+            left: rect.left,
+            top: rect.top,
+            right: rect.right,
+            bottom: rect.bottom,
+          },
+          overlayRect,
+          localWidth,
+          localHeight,
+        }),
+      });
+    }
+    return items;
   }
 
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
@@ -351,11 +441,15 @@ function PinOverlayComponent({
       direction,
       items: buildAnnotationSelectables(overlay),
     });
-    const importedPdfAnnotationIds = resolveMarqueeHits({
-      marqueeRect,
-      direction,
-      items: buildImportedPdfAnnotationSelectables(overlay),
-    });
+    const importedPdfAnnotationIds = Array.from(
+      new Set(
+        resolveMarqueeHits({
+          marqueeRect,
+          direction,
+          items: buildImportedPdfAnnotationSelectables(overlay),
+        }),
+      ),
+    );
     dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds, annotationIds });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
       annotationIds: importedPdfAnnotationIds,

@@ -93,6 +93,46 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(button.getAttribute("style")).toContain("pointer-events: auto");
   });
 
+  it("exposes normalized ink geometry for marquee hit testing", () => {
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({
+            id: "ink-1",
+            subtype: "Ink",
+            width: 100,
+            height: 50,
+            metadata: { borderWidth: 6 },
+            inkPaths: [
+              [
+                { x: 10, y: 5 },
+                { x: 90, y: 25 },
+              ],
+            ],
+          }),
+        ]}
+        selectedAnnotationId={null}
+        onSelect={vi.fn()}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    const button = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    expect(button.getAttribute("data-pdf-imported-annotation-points")).toBe(
+      "0.1,0.1 0.9,0.5",
+    );
+    expect(button.getAttribute("data-pdf-imported-annotation-stroke-width")).toBe(
+      "6",
+    );
+  });
+
   it("selects annotations and emits the selection event", () => {
     const onSelect = vi.fn();
     const log = vi.spyOn(console, "log").mockImplementation(() => {});

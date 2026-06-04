@@ -75,6 +75,7 @@ describe("PDF imported annotation mapping", () => {
       height: 60,
       rotation: 0,
       inkPaths: undefined,
+      geometryPaths: undefined,
       originalRect: [30, 10, 10, 40],
       metadata: {
         title: "Inspector",
@@ -108,6 +109,72 @@ describe("PDF imported annotation mapping", () => {
       [
         { x: 2, y: 4 },
         { x: 6, y: 8 },
+      ],
+    ]);
+    expect(mapped?.geometryPaths).toEqual(mapped?.inkPaths);
+  });
+
+  it("maps ink paths from PDF.js numeric point lists", () => {
+    const mapped = mapPdfAnnotation(
+      {
+        id: "ink-2",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [{ 0: 1, 1: 2, 2: 3, 3: 4 }],
+      },
+      0,
+      source(),
+      "floor-1:0",
+      2,
+    );
+
+    expect(mapped?.inkPaths).toEqual([
+      [
+        { x: 2, y: 4 },
+        { x: 6, y: 8 },
+      ],
+    ]);
+    expect(mapped?.geometryPaths).toEqual(mapped?.inkPaths);
+  });
+
+  it("maps PDF polyline and polygon vertices as geometry paths", () => {
+    const polyline = mapPdfAnnotation(
+      {
+        id: "line-1",
+        rect: [0, 0, 10, 10],
+        subtype: "PolyLine",
+        vertices: { 0: 1, 1: 2, 2: 3, 3: 4 },
+      },
+      0,
+      source(),
+      "floor-1:0",
+      2,
+    );
+    expect(polyline?.geometryPaths).toEqual([
+      [
+        { x: 2, y: 4 },
+        { x: 6, y: 8 },
+      ],
+    ]);
+
+    const polygon = mapPdfAnnotation(
+      {
+        id: "polygon-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Polygon",
+        vertices: [1, 1, 3, 1, 3, 3],
+      },
+      0,
+      source(),
+      "floor-1:0",
+      2,
+    );
+    expect(polygon?.geometryPaths).toEqual([
+      [
+        { x: 2, y: 2 },
+        { x: 6, y: 2 },
+        { x: 6, y: 6 },
+        { x: 2, y: 2 },
       ],
     ]);
   });

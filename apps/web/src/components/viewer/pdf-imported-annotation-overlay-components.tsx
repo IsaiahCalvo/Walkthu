@@ -63,6 +63,35 @@ const selectionHandles: Array<{
   },
 ];
 
+function normalizedCoordinate(value: number, size: number): string {
+  if (!Number.isFinite(value) || !Number.isFinite(size) || size <= 0) {
+    return "0";
+  }
+  const normalized = Math.max(0, Math.min(1, value / size));
+  return String(Math.round(normalized * 10000) / 10000);
+}
+
+function importedAnnotationPointsDataAttribute(
+  annotation: PdfImportedAnnotation,
+): string | undefined {
+  const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
+  if (!geometryPaths || geometryPaths.length === 0) return undefined;
+  if (annotation.width <= 0 || annotation.height <= 0) return undefined;
+  return geometryPaths
+    .map((path) =>
+      path
+        .map(
+          (point) =>
+            `${normalizedCoordinate(point.x, annotation.width)},${normalizedCoordinate(
+              point.y,
+              annotation.height,
+            )}`,
+        )
+        .join(" "),
+    )
+    .join(";");
+}
+
 export function PdfImportedAnnotationItem({
   annotation,
   selected,
@@ -86,6 +115,8 @@ export function PdfImportedAnnotationItem({
 }) {
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
+  const inkStrokeWidth = Math.max(annotation.metadata.borderWidth ?? 2, 1);
+  const inkPoints = importedAnnotationPointsDataAttribute(annotation);
   return (
     <div
       style={{
@@ -119,7 +150,7 @@ export function PdfImportedAnnotationItem({
               points={path.map((point) => `${point.x},${point.y}`).join(" ")}
               fill="none"
               stroke={annotation.metadata.color ?? "#111827"}
-              strokeWidth={Math.max(annotation.metadata.borderWidth ?? 2, 1)}
+              strokeWidth={inkStrokeWidth}
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
@@ -134,6 +165,10 @@ export function PdfImportedAnnotationItem({
         data-pdf-imported-annotation-selected={selected ? "true" : "false"}
         data-pdf-imported-annotation-editable-text={
           support.canEditText ? "true" : "false"
+        }
+        data-pdf-imported-annotation-points={inkPoints}
+        data-pdf-imported-annotation-stroke-width={
+          inkPoints ? inkStrokeWidth : undefined
         }
         aria-label={`Select imported PDF annotation: ${annotation.label}`}
         title={annotation.label}
