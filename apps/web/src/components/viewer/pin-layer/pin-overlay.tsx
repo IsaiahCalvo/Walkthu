@@ -18,7 +18,11 @@ import {
 } from "./marquee-selection";
 import { createNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import type { OptimisticPosition, PinLayerAction } from "./pin-state";
+import type {
+  MarqueeSelectionMode,
+  OptimisticPosition,
+  PinLayerAction,
+} from "./pin-state";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 
@@ -61,6 +65,7 @@ type MarqueeDragState = {
   pointerId: number | null;
   input: "pointer" | "mouse";
   active: boolean;
+  selectionMode: MarqueeSelectionMode;
 };
 
 type MarqueeGeometry = NonNullable<MarqueeSelectable["geometry"]>;
@@ -69,6 +74,22 @@ function clampUnit(n: number) {
   if (n < 0) return 0;
   if (n > 1) return 1;
   return n;
+}
+
+function selectionModeFromModifiers({
+  shiftKey,
+  altKey,
+}: {
+  shiftKey: boolean;
+  altKey: boolean;
+}): MarqueeSelectionMode {
+  if (altKey) return "subtract";
+  if (shiftKey) return "add";
+  return "replace";
+}
+
+function selectionModeDetail(selectionMode: MarqueeSelectionMode) {
+  return selectionMode === "replace" ? {} : { selectionMode };
 }
 
 function annotationGeometryFromElement(
@@ -122,7 +143,7 @@ function importedAnnotationGeometriesFromElement({
   localWidth,
   localHeight,
 }: {
-  annotationEl: HTMLElement;
+  annotationEl: HTMLElement | SVGElement;
   overlayRect: DOMRect;
   localWidth: number;
   localHeight: number;
@@ -391,7 +412,9 @@ function PinOverlayComponent({
     const localHeight = overlay.offsetHeight;
     const items: MarqueeSelectable[] = [];
     for (const annotationEl of Array.from(
-      pageWrapper.querySelectorAll<HTMLElement>("[data-pdf-imported-annotation-id]"),
+      pageWrapper.querySelectorAll<HTMLElement | SVGElement>(
+        "[data-pdf-imported-annotation-id]",
+      ),
     )) {
       const id = annotationEl.dataset.pdfImportedAnnotationId;
       if (!id) continue;
@@ -450,10 +473,16 @@ function PinOverlayComponent({
         }),
       ),
     );
-    dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds, annotationIds });
+    dispatch({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds,
+      annotationIds,
+      ...selectionModeDetail(drag.selectionMode),
+    });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
       annotationIds: importedPdfAnnotationIds,
       pageKey: `${floorId}:${pageIndex}`,
+      ...selectionModeDetail(drag.selectionMode),
     });
     dispatch({ type: "POPUPS_ALL_CLOSED" });
   }
@@ -472,12 +501,14 @@ function PinOverlayComponent({
     clientY,
     pointerId,
     input,
+    selectionMode,
   }: {
     overlay: HTMLElement;
     clientX: number;
     clientY: number;
     pointerId: number | null;
     input: MarqueeDragState["input"];
+    selectionMode: MarqueeSelectionMode;
   }) {
     const start = screenPointToLocalPoint({
       clientX,
@@ -494,6 +525,7 @@ function PinOverlayComponent({
       pointerId,
       input,
       active: false,
+      selectionMode,
     };
   }
 
@@ -557,6 +589,9 @@ function PinOverlayComponent({
       if (activeMarquee.active) {
         return;
       }
+      if (activeMarquee.selectionMode === "add") {
+        return;
+      }
     }
     if (overlayState.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
 
@@ -617,6 +652,7 @@ function PinOverlayComponent({
           clientY: e.clientY,
           pointerId: e.pointerId,
           input: "pointer",
+          selectionMode: selectionModeFromModifiers(e),
         });
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -642,6 +678,7 @@ function PinOverlayComponent({
           clientY: e.clientY,
           pointerId: null,
           input: "mouse",
+          selectionMode: selectionModeFromModifiers(e),
         });
       }}
       onMouseMove={(e) => {

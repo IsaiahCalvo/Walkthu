@@ -122,15 +122,61 @@ describe("PdfImportedAnnotationOverlay", () => {
       />,
     );
 
-    const button = screen.getByRole("button", {
+    const hitRegion = screen.getByRole("button", {
       name: "Select imported PDF annotation: Panel note",
     });
-    expect(button.getAttribute("data-pdf-imported-annotation-points")).toBe(
+    expect(hitRegion.tagName.toLowerCase()).toBe("svg");
+    expect(hitRegion.getAttribute("data-pdf-imported-annotation-points")).toBe(
       "0.1,0.1 0.9,0.5",
     );
-    expect(button.getAttribute("data-pdf-imported-annotation-stroke-width")).toBe(
+    expect(hitRegion.getAttribute("data-pdf-imported-annotation-stroke-width")).toBe(
       "6",
     );
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-hit-target]"),
+    ).toBeTruthy();
+  });
+
+  it("does not paint a duplicate visible copy of imported PDF ink", () => {
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({
+            id: "ink-1",
+            subtype: "Ink",
+            width: 100,
+            height: 50,
+            metadata: { borderWidth: 4, color: "#ef4444" },
+            inkPaths: [
+              [
+                { x: 10, y: 5 },
+                { x: 90, y: 25 },
+              ],
+            ],
+          }),
+        ]}
+        selectedAnnotationId={null}
+        onSelect={vi.fn()}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-visual]"),
+    ).toBeNull();
+    const hitTarget = document.querySelector(
+      "[data-pdf-imported-annotation-hit-target]",
+    );
+    expect(hitTarget?.getAttribute("stroke")).toBe("transparent");
+    expect(hitTarget?.getAttribute("pointer-events")).toBe("stroke");
+    expect(
+      document.querySelector("button[data-pdf-imported-annotation-id='ink-1']"),
+    ).toBeNull();
   });
 
   it("selects annotations and emits the selection event", () => {
@@ -177,6 +223,88 @@ describe("PdfImportedAnnotationOverlay", () => {
     log.mockRestore();
   });
 
+  it("shift-click adds imported PDF path annotations to the current selection", () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({ id: "note-1", label: "Existing", subtype: "Stamp" }),
+          annotation({
+            id: "ink-1",
+            label: "Ink mark",
+            subtype: "Ink",
+            width: 100,
+            height: 50,
+            inkPaths: [
+              [
+                { x: 10, y: 5 },
+                { x: 90, y: 25 },
+              ],
+            ],
+          }),
+        ]}
+        selectedAnnotationIds={new Set(["note-1"])}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Select imported PDF annotation: Ink mark",
+      }),
+      { shiftKey: true },
+    );
+
+    expect(onSelectionChange).toHaveBeenCalledWith(["note-1", "ink-1"]);
+  });
+
+  it("alt-click subtracts imported PDF path annotations from the current selection", () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({ id: "note-1", label: "Existing", subtype: "Stamp" }),
+          annotation({
+            id: "ink-1",
+            label: "Ink mark",
+            subtype: "Ink",
+            width: 100,
+            height: 50,
+            inkPaths: [
+              [
+                { x: 10, y: 5 },
+                { x: 90, y: 25 },
+              ],
+            ],
+          }),
+        ]}
+        selectedAnnotationIds={new Set(["note-1", "ink-1"])}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Select imported PDF annotation: Ink mark",
+      }),
+      { altKey: true },
+    );
+
+    expect(onSelectionChange).toHaveBeenCalledWith(["note-1"]);
+  });
+
   it("renders selection handles and clears selection on Escape", () => {
     const onSelect = vi.fn();
     render(
@@ -195,6 +323,16 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     expect(document.querySelector("[data-pdf-imported-annotation-selection-box]")).toBeTruthy();
     expect(document.querySelectorAll("[data-pdf-imported-annotation-handle]")).toHaveLength(8);
+    expect(
+      document
+        .querySelector("[data-pdf-imported-annotation-selection-box]")
+        ?.getAttribute("style"),
+    ).toContain("pointer-events: none");
+    expect(
+      document
+        .querySelector("[data-pdf-imported-annotation-handle]")
+        ?.getAttribute("style"),
+    ).toContain("pointer-events: auto");
 
     fireEvent.keyDown(window, { key: "Escape" });
 
@@ -236,5 +374,69 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
 
     expect(onSelectionChange).toHaveBeenCalledWith([]);
+  });
+
+  it("merges imported PDF marquee selection events when Shift adds hits", () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({ id: "ink-1", label: "Ink", subtype: "Ink" }),
+          annotation({ id: "polyline-1", label: "Line", subtype: "PolyLine" }),
+        ]}
+        selectedAnnotationIds={new Set(["ink-1"])}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          annotationIds: ["polyline-1"],
+          pageKey: "floor-1:0",
+          selectionMode: "add",
+        },
+      }),
+    );
+
+    expect(onSelectionChange).toHaveBeenCalledWith(["ink-1", "polyline-1"]);
+  });
+
+  it("subtracts imported PDF marquee selection events when Option or Alt is held", () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({ id: "ink-1", label: "Ink", subtype: "Ink" }),
+          annotation({ id: "polyline-1", label: "Line", subtype: "PolyLine" }),
+        ]}
+        selectedAnnotationIds={new Set(["ink-1", "polyline-1"])}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          annotationIds: ["ink-1"],
+          pageKey: "floor-1:0",
+          selectionMode: "subtract",
+        },
+      }),
+    );
+
+    expect(onSelectionChange).toHaveBeenCalledWith(["polyline-1"]);
   });
 });

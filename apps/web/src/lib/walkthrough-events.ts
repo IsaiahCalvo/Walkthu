@@ -69,6 +69,7 @@ type WalkthroughAnnotationSelectionPayload = {
   annotationIds?: string[];
   pageKey?: string;
   subtype?: string | null;
+  selectionMode?: "replace" | "add" | "subtract";
 };
 
 export type WalkthroughBrowserEventPayloads = {

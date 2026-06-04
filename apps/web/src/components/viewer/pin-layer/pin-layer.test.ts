@@ -149,6 +149,42 @@ describe("pinReducer", () => {
     expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1", "stroke-2"]);
   });
 
+  it("MARQUEE_SELECTION_REPLACED with add mode unions with the existing selection", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a"],
+      annotationIds: ["stroke-1"],
+    });
+    const next = pinReducer(selected, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["b"],
+      annotationIds: ["stroke-2"],
+      selectionMode: "add",
+    });
+
+    expect(next.selectedPinId).toBe("a");
+    expect(Array.from(next.selectedPinIds)).toEqual(["a", "b"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1", "stroke-2"]);
+  });
+
+  it("MARQUEE_SELECTION_REPLACED with subtract mode removes hits from the existing selection", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a", "b"],
+      annotationIds: ["stroke-1", "stroke-2"],
+    });
+    const next = pinReducer(selected, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a"],
+      annotationIds: ["stroke-2"],
+      selectionMode: "subtract",
+    });
+
+    expect(next.selectedPinId).toBe("b");
+    expect(Array.from(next.selectedPinIds)).toEqual(["b"]);
+    expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-1"]);
+  });
+
   it("NODE_DELETED removes only that node from a multi-selection", () => {
     const selected = pinReducer(INITIAL_PIN_STATE, {
       type: "MARQUEE_SELECTION_REPLACED",

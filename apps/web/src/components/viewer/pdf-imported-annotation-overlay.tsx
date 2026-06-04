@@ -16,6 +16,7 @@ import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
   PdfImportedAnnotationItem,
   PdfImportedAnnotationSelectionBox,
+  type PdfImportedAnnotationSelectionMode,
 } from "./pdf-imported-annotation-overlay-components";
 import {
   importedAnnotationAngleForPoint,
@@ -25,6 +26,24 @@ import {
   scaledImportedAnnotationBox,
   type ImportedAnnotationDragMode,
 } from "./pdf-imported-annotation-overlay-model";
+
+function mergeImportedAnnotationSelection(
+  current: ReadonlySet<string>,
+  incoming: string[],
+  selectionMode: PdfImportedAnnotationSelectionMode = "replace",
+) {
+  if (selectionMode === "add") {
+    const next = new Set(current);
+    for (const id of incoming) next.add(id);
+    return Array.from(next);
+  }
+  if (selectionMode === "subtract") {
+    const next = new Set(current);
+    for (const id of incoming) next.delete(id);
+    return Array.from(next);
+  }
+  return incoming;
+}
 
 export function PdfImportedAnnotationOverlay({
   width,
@@ -87,11 +106,19 @@ export function PdfImportedAnnotationOverlay({
   }, [onSelect, onSelectionChange]);
 
   const selectImportedAnnotations = useCallback(
-    (ids: string[], detail: { subtype?: string | null } = {}) => {
+    (
+      ids: string[],
+      detail: {
+        subtype?: string | null;
+        selectionMode?: PdfImportedAnnotationSelectionMode;
+      } = {},
+    ) => {
+      const { selectionMode = "replace", ...rest } = detail;
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
         annotationIds: ids,
         pageKey,
-        ...detail,
+        ...rest,
+        ...(selectionMode === "replace" ? {} : { selectionMode }),
       });
     },
     [pageKey],
@@ -113,20 +140,33 @@ export function PdfImportedAnnotationOverlay({
       (e) => {
         const detail = e.detail;
         if (detail?.pageKey && detail.pageKey !== pageKey) {
-          setSelectionFromExternal([]);
+          if ((detail.selectionMode ?? "replace") === "replace") {
+            setSelectionFromExternal([]);
+          }
           return;
         }
         const ids = (detail?.annotationIds ?? []).filter((id) =>
           annotationIdsOnPage.has(id),
         );
-        setSelectionFromExternal(ids);
+        setSelectionFromExternal(
+          mergeImportedAnnotationSelection(
+            effectiveSelectedAnnotationIds,
+            ids,
+            detail?.selectionMode ?? "replace",
+          ),
+        );
       },
     );
-  }, [annotationIdsOnPage, pageKey, setSelectionFromExternal]);
+  }, [
+    annotationIdsOnPage,
+    effectiveSelectedAnnotationIds,
+    pageKey,
+    setSelectionFromExternal,
+  ]);
 
   if (!width || !height || annotations.length === 0) return null;
 
-  function localDelta(e: ReactPointerEvent<HTMLElement>) {
+  function localDelta(e: ReactPointerEvent<Element>) {
     const rect = layerRef.current?.getBoundingClientRect();
     const scaleX = rect && width > 0 ? rect.width / width : 1;
     const scaleY = rect && height > 0 ? rect.height / height : 1;
@@ -137,7 +177,7 @@ export function PdfImportedAnnotationOverlay({
     };
   }
 
-  function localPoint(e: ReactPointerEvent<HTMLElement>) {
+  function localPoint(e: ReactPointerEvent<Element>) {
     const rect = layerRef.current?.getBoundingClientRect();
     const scaleX = rect && width > 0 ? rect.width / width : 1;
     const scaleY = rect && height > 0 ? rect.height / height : 1;
@@ -159,7 +199,7 @@ export function PdfImportedAnnotationOverlay({
   }
 
   function startDrag(
-    e: ReactPointerEvent<HTMLButtonElement>,
+    e: ReactPointerEvent<Element>,
     annotation: PdfImportedAnnotation,
     mode: ImportedAnnotationDragMode,
   ) {
@@ -181,7 +221,7 @@ export function PdfImportedAnnotationOverlay({
     }
   }
 
-  function moveDrag(e: ReactPointerEvent<HTMLButtonElement>) {
+  function moveDrag(e: ReactPointerEvent<Element>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     suppressNextLayerClickRef.current = true;
@@ -215,7 +255,7 @@ export function PdfImportedAnnotationOverlay({
     });
   }
 
-  function stopDrag(e: ReactPointerEvent<HTMLButtonElement>) {
+  function stopDrag(e: ReactPointerEvent<Element>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     e.stopPropagation();
@@ -264,12 +304,13 @@ export function PdfImportedAnnotationOverlay({
           interactive={interactive}
           userScale={userScale}
           pageKey={pageKey}
-          onSelect={(id) => {
+          onSelect={(id, selectionMode = "replace") => {
             const nextAnnotation = id
               ? annotations.find((candidate) => candidate.id === id)
               : null;
             selectImportedAnnotations(id ? [id] : [], {
               subtype: nextAnnotation?.subtype ?? null,
+              selectionMode,
             });
           }}
           startDrag={startDrag}

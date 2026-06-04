@@ -39,6 +39,7 @@ export type OptimisticPosition = { xPct: number; yPct: number };
 // Auto-swap to "table" on cursor entering a tableCell/tableHeader (selectionUpdate).
 // Manual swap to "draw" via the Draw toolbar button.
 export type ToolbarLoadout = "default" | "table" | "draw";
+export type MarqueeSelectionMode = "replace" | "add" | "subtract";
 
 export type PinLayerState = {
   selectedPinId: string | null;
@@ -116,7 +117,12 @@ export type PinLayerState = {
 export type PinLayerAction =
   | { type: "PIN_SELECTED"; pinId: string }
   | { type: "PIN_DESELECTED" }
-  | { type: "MARQUEE_SELECTION_REPLACED"; pinIds: string[]; annotationIds?: string[] }
+  | {
+      type: "MARQUEE_SELECTION_REPLACED";
+      pinIds: string[];
+      annotationIds?: string[];
+      selectionMode?: MarqueeSelectionMode;
+    }
   | { type: "DRAG_STARTED"; pinId: string }
   | { type: "DRAG_ENDED" }
   | { type: "TOOL_CHANGED"; tool: ToolId }
@@ -225,6 +231,10 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   playbackHighlightedNodeId: null,
 };
 
+function firstSetValue(values: ReadonlySet<string>): string | null {
+  return values.values().next().value ?? null;
+}
+
 export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLayerState {
   switch (action.type) {
     case "PIN_SELECTED":
@@ -243,7 +253,42 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         selectedPinIds: new Set<string>(),
         selectedAnnotationIds: new Set<string>(),
       };
-    case "MARQUEE_SELECTION_REPLACED":
+    case "MARQUEE_SELECTION_REPLACED": {
+      const selectionMode = action.selectionMode ?? "replace";
+      if (selectionMode === "add") {
+        const selectedPinIds = new Set(state.selectedPinIds);
+        for (const id of action.pinIds) selectedPinIds.add(id);
+        const selectedAnnotationIds = new Set(state.selectedAnnotationIds);
+        for (const id of action.annotationIds ?? []) {
+          selectedAnnotationIds.add(id);
+        }
+        return {
+          ...state,
+          selectedPinId: state.selectedPinId ?? firstSetValue(selectedPinIds),
+          selectedPinIds,
+          selectedAnnotationIds,
+          openPopupIds: new Set<string>(),
+        };
+      }
+      if (selectionMode === "subtract") {
+        const selectedPinIds = new Set(state.selectedPinIds);
+        for (const id of action.pinIds) selectedPinIds.delete(id);
+        const selectedAnnotationIds = new Set(state.selectedAnnotationIds);
+        for (const id of action.annotationIds ?? []) {
+          selectedAnnotationIds.delete(id);
+        }
+        const selectedPinId =
+          state.selectedPinId && selectedPinIds.has(state.selectedPinId)
+            ? state.selectedPinId
+            : firstSetValue(selectedPinIds);
+        return {
+          ...state,
+          selectedPinId,
+          selectedPinIds,
+          selectedAnnotationIds,
+          openPopupIds: new Set<string>(),
+        };
+      }
       return {
         ...state,
         selectedPinId: action.pinIds[0] ?? null,
@@ -251,6 +296,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         selectedAnnotationIds: new Set(action.annotationIds ?? []),
         openPopupIds: new Set<string>(),
       };
+    }
     case "DRAG_STARTED":
       return {
         ...state,

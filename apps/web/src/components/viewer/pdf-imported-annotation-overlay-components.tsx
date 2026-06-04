@@ -1,4 +1,9 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type {
+  CSSProperties,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
   IMPORTED_ANNOTATION_HANDLE_SIZE,
@@ -8,13 +13,21 @@ import {
   type ImportedAnnotationDragMode,
 } from "./pdf-imported-annotation-overlay-model";
 
+export type PdfImportedAnnotationSelectionMode =
+  | "replace"
+  | "add"
+  | "subtract";
+
+type AnnotationPointerEvent = ReactPointerEvent<Element>;
+type AnnotationMouseEvent = ReactMouseEvent<Element>;
+
 type StartDrag = (
-  e: ReactPointerEvent<HTMLButtonElement>,
+  e: AnnotationPointerEvent,
   annotation: PdfImportedAnnotation,
   mode: ImportedAnnotationDragMode,
 ) => void;
 
-type DragHandler = (e: ReactPointerEvent<HTMLButtonElement>) => void;
+type DragHandler = (e: AnnotationPointerEvent) => void;
 
 const selectionHandles: Array<{
   mode: Exclude<ImportedAnnotationDragMode, "move" | "rotate">;
@@ -92,6 +105,18 @@ function importedAnnotationPointsDataAttribute(
     .join(";");
 }
 
+function selectionModeForModifiers(
+  event:
+    | AnnotationPointerEvent
+    | AnnotationMouseEvent
+    | ReactKeyboardEvent<Element>,
+  selected: boolean,
+): PdfImportedAnnotationSelectionMode {
+  if (event.altKey) return "subtract";
+  if (event.shiftKey) return selected ? "subtract" : "add";
+  return "replace";
+}
+
 export function PdfImportedAnnotationItem({
   annotation,
   selected,
@@ -108,7 +133,10 @@ export function PdfImportedAnnotationItem({
   interactive: boolean;
   userScale: number;
   pageKey: string;
-  onSelect: (id: string | null) => void;
+  onSelect: (
+    id: string | null,
+    selectionMode?: PdfImportedAnnotationSelectionMode,
+  ) => void;
   startDrag: StartDrag;
   moveDrag: DragHandler;
   stopDrag: DragHandler;
@@ -117,6 +145,39 @@ export function PdfImportedAnnotationItem({
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
   const inkStrokeWidth = Math.max(annotation.metadata.borderWidth ?? 2, 1);
   const inkPoints = importedAnnotationPointsDataAttribute(annotation);
+  const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
+  const hasGeometryHitTarget =
+    !!geometryPaths?.length && annotation.width > 0 && annotation.height > 0;
+  const hitStrokeWidth = Math.max(inkStrokeWidth, 8);
+
+  function selectFromInteraction(
+    event:
+      | AnnotationPointerEvent
+      | AnnotationMouseEvent
+      | ReactKeyboardEvent<Element>,
+  ) {
+    const selectionMode = selectionModeForModifiers(event, selected);
+    onSelect(annotation.id, selectionMode);
+    console.log("[pdf:annotation:selected]", {
+      annotationId: annotation.id,
+      pageKey,
+      subtype: annotation.subtype,
+      selectionMode,
+    });
+  }
+
+  function onMovePointerDown(e: AnnotationPointerEvent) {
+    if (!interactive) return;
+    const selectionMode = selectionModeForModifiers(e, selected);
+    if (selectionMode !== "replace") {
+      e.preventDefault();
+      e.stopPropagation();
+      onSelect(annotation.id, selectionMode);
+      return;
+    }
+    startDrag(e, annotation, "move");
+  }
+
   return (
     <div
       style={{
@@ -130,9 +191,21 @@ export function PdfImportedAnnotationItem({
         pointerEvents: "none",
       }}
     >
-      {annotation.subtype.toLowerCase() === "ink" && annotation.inkPaths ? (
+      {hasGeometryHitTarget ? (
         <svg
-          data-pdf-imported-annotation-visual
+          role="button"
+          tabIndex={interactive ? 0 : undefined}
+          data-pdf-imported-annotation-id={annotation.id}
+          data-pdf-imported-annotation-subtype={annotation.subtype}
+          data-pdf-imported-annotation-selected={selected ? "true" : "false"}
+          data-pdf-imported-annotation-editable-text={
+            support.canEditText ? "true" : "false"
+          }
+          data-pdf-imported-annotation-points={inkPoints}
+          data-pdf-imported-annotation-stroke-width={
+            inkPoints ? inkStrokeWidth : undefined
+          }
+          aria-label={`Select imported PDF annotation: ${annotation.label}`}
           viewBox={`0 0 ${annotation.width} ${annotation.height}`}
           preserveAspectRatio="none"
           style={{
@@ -142,64 +215,75 @@ export function PdfImportedAnnotationItem({
             height: "100%",
             overflow: "visible",
             pointerEvents: "none",
+            cursor: interactive ? "move" : "default",
+            touchAction: "none",
+          }}
+          onPointerDown={onMovePointerDown}
+          onPointerMove={moveDrag}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectFromInteraction(e);
+          }}
+          onKeyDown={(e) => {
+            if (!interactive || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            e.stopPropagation();
+            selectFromInteraction(e);
           }}
         >
-          {annotation.inkPaths.map((path, index) => (
+          <title>{annotation.label}</title>
+          {geometryPaths.map((path, index) => (
             <polyline
               key={index}
+              data-pdf-imported-annotation-hit-target
               points={path.map((point) => `${point.x},${point.y}`).join(" ")}
               fill="none"
-              stroke={annotation.metadata.color ?? "#111827"}
-              strokeWidth={inkStrokeWidth}
+              stroke="transparent"
+              strokeWidth={hitStrokeWidth}
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
+              pointerEvents={interactive ? "stroke" : "none"}
             />
           ))}
         </svg>
-      ) : null}
-      <button
-        type="button"
-        data-pdf-imported-annotation-id={annotation.id}
-        data-pdf-imported-annotation-subtype={annotation.subtype}
-        data-pdf-imported-annotation-selected={selected ? "true" : "false"}
-        data-pdf-imported-annotation-editable-text={
-          support.canEditText ? "true" : "false"
-        }
-        data-pdf-imported-annotation-points={inkPoints}
-        data-pdf-imported-annotation-stroke-width={
-          inkPoints ? inkStrokeWidth : undefined
-        }
-        aria-label={`Select imported PDF annotation: ${annotation.label}`}
-        title={annotation.label}
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          padding: 0,
-          border: "0",
-          background: "transparent",
-          boxSizing: "border-box",
-          cursor: interactive ? "move" : "default",
-          opacity: 1,
-          pointerEvents: interactive ? "auto" : "none",
-          touchAction: "none",
-        }}
-        onPointerDown={(e) => startDrag(e, annotation, "move")}
-        onPointerMove={moveDrag}
-        onPointerUp={stopDrag}
-        onPointerCancel={stopDrag}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(annotation.id);
-          console.log("[pdf:annotation:selected]", {
-            annotationId: annotation.id,
-            pageKey,
-            subtype: annotation.subtype,
-          });
-        }}
-      />
+      ) : (
+        <button
+          type="button"
+          data-pdf-imported-annotation-id={annotation.id}
+          data-pdf-imported-annotation-subtype={annotation.subtype}
+          data-pdf-imported-annotation-selected={selected ? "true" : "false"}
+          data-pdf-imported-annotation-editable-text={
+            support.canEditText ? "true" : "false"
+          }
+          aria-label={`Select imported PDF annotation: ${annotation.label}`}
+          title={annotation.label}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            padding: 0,
+            border: "0",
+            background: "transparent",
+            boxSizing: "border-box",
+            cursor: interactive ? "move" : "default",
+            opacity: 1,
+            pointerEvents: interactive ? "auto" : "none",
+            touchAction: "none",
+          }}
+          onPointerDown={onMovePointerDown}
+          onPointerMove={moveDrag}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectFromInteraction(e);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -229,13 +313,11 @@ export function PdfImportedAnnotationSelectionBox({
         border: "1.5px dashed rgba(59, 130, 246, 0.95)",
         background: "transparent",
         boxSizing: "border-box",
-        pointerEvents: "auto",
+        pointerEvents: "none",
         zIndex: 2,
         transform: `rotate(${selectedAnnotation.rotation}deg)`,
         transformOrigin: "50% 50%",
       }}
-      onPointerDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
     >
       {selectionHandles.map((handle) => (
         <button
