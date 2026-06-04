@@ -19,6 +19,18 @@ afterEach(() => {
   cleanup();
 });
 
+const cssGlobal = globalThis as unknown as {
+  CSS?: { escape?: (value: string) => string };
+};
+
+if (!cssGlobal.CSS) {
+  cssGlobal.CSS = {};
+}
+
+if (!cssGlobal.CSS.escape) {
+  cssGlobal.CSS.escape = (value: string) => value.replace(/"/g, '\\"');
+}
+
 const node = (overrides: Partial<NodeRecord> = {}): NodeRecord => ({
   id: "node-1",
   floor_id: "floor-1",
@@ -189,6 +201,47 @@ describe("PinOverlay cursor", () => {
       pinIds: [],
       annotationIds: [],
     });
+  });
+
+  it("supports mouse-drag marquee selection for browser automation and mouse-only event streams", () => {
+    const dispatch = vi.fn();
+    render(
+      <PinOverlay
+        walkthroughId="walkthrough-1"
+        floorId="floor-1"
+        pageIndex={0}
+        nodes={[node()]}
+        overlayState={{ ...baseOverlayState, activeTool: "select" }}
+        dispatch={dispatch}
+        onPinMount={vi.fn()}
+      />,
+    );
+
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const pin = document.querySelector("[data-pin-id='node-1']") as HTMLElement;
+    vi.spyOn(pin, "getBoundingClientRect").mockReturnValue({
+      left: 48,
+      top: 98,
+      right: 52,
+      bottom: 102,
+      width: 4,
+      height: 4,
+      x: 48,
+      y: 98,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.mouseDown(overlay, { button: 0, clientX: 40, clientY: 90 });
+    fireEvent.mouseMove(overlay, { buttons: 1, clientX: 60, clientY: 110 });
+    fireEvent.mouseUp(overlay, { button: 0, clientX: 60, clientY: 110 });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["node-1"],
+      annotationIds: [],
+    });
+    expect(dispatch).toHaveBeenCalledWith({ type: "POPUPS_ALL_CLOSED" });
   });
 });
 

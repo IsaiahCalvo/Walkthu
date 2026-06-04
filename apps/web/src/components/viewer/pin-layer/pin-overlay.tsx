@@ -58,7 +58,8 @@ type MarqueeDragState = {
   startY: number;
   endX: number;
   endY: number;
-  pointerId: number;
+  pointerId: number | null;
+  input: "pointer" | "mouse";
   active: boolean;
 };
 
@@ -133,16 +134,6 @@ function PinOverlayComponent({
       : overlayState.activeTool === "select"
         ? "cursor-default pointer-events-auto"
       : "pointer-events-none";                         // other tools: pass through
-
-  function pointInOverlay(e: React.PointerEvent<HTMLDivElement>) {
-    return screenPointToLocalPoint({
-      clientX: e.clientX,
-      clientY: e.clientY,
-      overlayRect: e.currentTarget.getBoundingClientRect(),
-      localWidth: e.currentTarget.offsetWidth,
-      localHeight: e.currentTarget.offsetHeight,
-    });
-  }
 
   function createTempNodeId(): string {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -332,19 +323,100 @@ function PinOverlayComponent({
     dispatch({ type: "POPUPS_ALL_CLOSED" });
   }
 
+  function shouldStartMarquee(target: EventTarget | null) {
+    if (overlayState.activeTool !== "select") return false;
+    return !(target instanceof Element && target.closest("[data-pin-id]"));
+  }
+
+  function startMarqueeDrag({
+    overlay,
+    clientX,
+    clientY,
+    pointerId,
+    input,
+  }: {
+    overlay: HTMLElement;
+    clientX: number;
+    clientY: number;
+    pointerId: number | null;
+    input: MarqueeDragState["input"];
+  }) {
+    const start = screenPointToLocalPoint({
+      clientX,
+      clientY,
+      overlayRect: overlay.getBoundingClientRect(),
+      localWidth: overlay.offsetWidth,
+      localHeight: overlay.offsetHeight,
+    });
+    marqueeDragRef.current = {
+      startX: start.x,
+      startY: start.y,
+      endX: start.x,
+      endY: start.y,
+      pointerId,
+      input,
+      active: false,
+    };
+  }
+
+  function updateMarqueeDrag({
+    overlay,
+    clientX,
+    clientY,
+  }: {
+    overlay: HTMLElement;
+    clientX: number;
+    clientY: number;
+  }) {
+    const drag = marqueeDragRef.current;
+    if (!drag) return;
+    const end = screenPointToLocalPoint({
+      clientX,
+      clientY,
+      overlayRect: overlay.getBoundingClientRect(),
+      localWidth: overlay.offsetWidth,
+      localHeight: overlay.offsetHeight,
+    });
+    const next = {
+      ...drag,
+      endX: Math.max(0, Math.min(overlay.offsetWidth, end.x)),
+      endY: Math.max(0, Math.min(overlay.offsetHeight, end.y)),
+      active:
+        drag.active ||
+        Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX ||
+        Math.abs(end.y - drag.startY) >= MARQUEE_MIN_DRAG_PX,
+    };
+    marqueeDragRef.current = next;
+    if (next.active) {
+      setMarquee({
+        rect: getMarqueeRect(next),
+        direction: getMarqueeDirection(next),
+      });
+    }
+  }
+
+  function finishMarqueeDrag(overlay: HTMLElement): MarqueeDragState | null {
+    const activeMarquee = marqueeDragRef.current;
+    if (!activeMarquee) return null;
+    marqueeDragRef.current = null;
+    setMarquee(null);
+    if (activeMarquee.active) {
+      commitMarqueeSelection(overlay, activeMarquee);
+    }
+    return activeMarquee;
+  }
+
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
     const activeMarquee = marqueeDragRef.current;
-    if (activeMarquee) {
-      marqueeDragRef.current = null;
-      setMarquee(null);
+    if (activeMarquee?.input === "pointer" && activeMarquee.pointerId === e.pointerId) {
+      finishMarqueeDrag(e.currentTarget);
       try {
         e.currentTarget.releasePointerCapture(activeMarquee.pointerId);
       } catch {
         // Pointer capture is optional in older browser/test environments.
       }
       if (activeMarquee.active) {
-        commitMarqueeSelection(e.currentTarget, activeMarquee);
         return;
       }
     }
@@ -395,18 +467,15 @@ function PinOverlayComponent({
           placeNodeAt(e.clientX, e.clientY);
           return;
         }
-        if (overlayState.activeTool !== "select") return;
-        if ((e.target as Element).closest("[data-pin-id]")) return;
+        if (!shouldStartMarquee(e.target)) return;
 
-        const start = pointInOverlay(e);
-        marqueeDragRef.current = {
-          startX: start.x,
-          startY: start.y,
-          endX: start.x,
-          endY: start.y,
+        startMarqueeDrag({
+          overlay: e.currentTarget,
+          clientX: e.clientX,
+          clientY: e.clientY,
           pointerId: e.pointerId,
-          active: false,
-        };
+          input: "pointer",
+        });
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
@@ -415,24 +484,38 @@ function PinOverlayComponent({
       }}
       onPointerMove={(e) => {
         const drag = marqueeDragRef.current;
-        if (!drag || drag.pointerId !== e.pointerId) return;
-        const end = pointInOverlay(e);
-        const next = {
-          ...drag,
-          endX: Math.max(0, Math.min(e.currentTarget.offsetWidth, end.x)),
-          endY: Math.max(0, Math.min(e.currentTarget.offsetHeight, end.y)),
-          active:
-            drag.active ||
-            Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX ||
-            Math.abs(end.y - drag.startY) >= MARQUEE_MIN_DRAG_PX,
-        };
-        marqueeDragRef.current = next;
-        if (next.active) {
-          setMarquee({
-            rect: getMarqueeRect(next),
-            direction: getMarqueeDirection(next),
-          });
-        }
+        if (!drag || drag.input !== "pointer" || drag.pointerId !== e.pointerId) return;
+        updateMarqueeDrag({
+          overlay: e.currentTarget,
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+      }}
+      onMouseDown={(e) => {
+        if (e.button !== 0 || marqueeDragRef.current || isPlaceMode) return;
+        if (!shouldStartMarquee(e.target)) return;
+        startMarqueeDrag({
+          overlay: e.currentTarget,
+          clientX: e.clientX,
+          clientY: e.clientY,
+          pointerId: null,
+          input: "mouse",
+        });
+      }}
+      onMouseMove={(e) => {
+        const drag = marqueeDragRef.current;
+        if (!drag || drag.input !== "mouse" || (e.buttons & 1) !== 1) return;
+        updateMarqueeDrag({
+          overlay: e.currentTarget,
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+      }}
+      onMouseUp={(e) => {
+        if (e.button !== 0) return;
+        const activeMarquee = marqueeDragRef.current;
+        if (activeMarquee?.input !== "mouse") return;
+        finishMarqueeDrag(e.currentTarget);
       }}
     >
       {nodes.map((n) => {
