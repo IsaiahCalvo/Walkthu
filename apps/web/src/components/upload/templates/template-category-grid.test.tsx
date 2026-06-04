@@ -72,7 +72,11 @@ describe("TemplateCategoryGrid", () => {
   it("selects a category tile", () => {
     const props = renderGrid();
 
-    fireEvent.click(screen.getByRole("button", { name: /Window/i }));
+    expect(screen.getByRole("button", { name: "Drag Door" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Drag Window" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "Select Window" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "WWindow" }));
 
     expect(props.onSelectType).toHaveBeenCalledWith("window");
   });

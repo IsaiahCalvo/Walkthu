@@ -104,16 +104,8 @@ export function TemplateCategoryGrid({
       else onSelectType(nodeType.id);
     };
 
-    return selectMode ? (
+    return (
       <SortableTemplateCategoryTile
-        key={nodeType.id}
-        nodeType={nodeType}
-        active={active}
-        selected={selected}
-        onSelect={onSelect}
-      />
-    ) : (
-      <TemplateCategoryTile
         key={nodeType.id}
         nodeType={nodeType}
         active={active}
@@ -180,47 +172,41 @@ export function TemplateCategoryGrid({
 
       {/* Create-category UI lives inside the "+ Add category" tile below; it
           transforms in place when clicked instead of adding a separate form. */}
-      {selectMode ? (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={dragBoundaryModifiers}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
-            <div ref={setSortableGridElement} className="grid grid-cols-2 gap-2">
-              {categoryTiles}
-            </div>
-          </SortableContext>
-        </DndContext>
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
-          {categoryTiles}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={dragBoundaryModifiers}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
+          <div ref={setSortableGridElement} className="grid grid-cols-2 gap-2">
+            {categoryTiles}
 
-          {creating ? (
-            <CreateCategoryTile
-              typeName={typeName}
-              pending={pending}
-              onTypeNameChange={onTypeNameChange}
-              onCancel={onCancelCreate}
-              onCreate={onCreate}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={onStartCreate}
-              className="flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px]"
-              style={{
-                borderColor: "var(--rule-strong)",
-                color: "var(--ink-muted)",
-              }}
-            >
-              <span className="text-[16px] leading-none">+</span>
-              Add category
-            </button>
-          )}
-        </div>
-      )}
+            {selectMode ? null : creating ? (
+              <CreateCategoryTile
+                typeName={typeName}
+                pending={pending}
+                onTypeNameChange={onTypeNameChange}
+                onCancel={onCancelCreate}
+                onCreate={onCreate}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={onStartCreate}
+                className="flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px]"
+                style={{
+                  borderColor: "var(--rule-strong)",
+                  color: "var(--ink-muted)",
+                }}
+              >
+                <span className="text-[16px] leading-none">+</span>
+                Add category
+              </button>
+            )}
+          </div>
+        </SortableContext>
+      </DndContext>
     </div>
   );
 }
@@ -246,11 +232,13 @@ function clamp(value: number, min: number, max: number) {
 function SortableTemplateCategoryTile({
   nodeType,
   active,
+  selectMode,
   selected,
   onSelect,
 }: {
   nodeType: NodeTypeRecord;
   active: boolean;
+  selectMode: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -276,7 +264,7 @@ function SortableTemplateCategoryTile({
       <TemplateCategoryTile
         nodeType={nodeType}
         active={active}
-        selectMode
+        selectMode={selectMode}
         selected={selected}
         onSelect={onSelect}
         dragging={isDragging}
@@ -320,7 +308,7 @@ function TemplateCategoryTile({
         boxShadow: dragging ? "0 12px 28px rgba(0,0,0,0.24)" : "none",
       }}
     >
-      {selectMode ? dragHandle : null}
+      {dragHandle}
       <button
         type="button"
         onClick={onSelect}
