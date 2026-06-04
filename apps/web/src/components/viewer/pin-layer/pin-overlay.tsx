@@ -1,5 +1,13 @@
 "use client";
-import { memo, useRef, useState, useTransition, type Dispatch } from "react";
+import {
+  memo,
+  useRef,
+  useState,
+  useTransition,
+  type Dispatch,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Pin } from "./pin";
 import { tapToCanonical } from "./pin-coords";
 import { nextDefaultNodeTitleFromCount } from "./node-default-title";
@@ -9,6 +17,7 @@ import {
   getMarqueeDirection,
   getMarqueeRect,
   polylineBounds,
+  resolvePointHit,
   resolveMarqueeHits,
   screenBoundsToLocalBounds,
   screenPointToLocalPoint,
@@ -171,7 +180,7 @@ function importedAnnotationGeometriesFromElement({
   const scale = geometryScale({ overlayRect, localWidth, localHeight });
   const averageScale = (scale.x + scale.y) / 2 || 1;
   const localStrokeWidth = Number.isFinite(strokeWidth)
-    ? Math.max(0, strokeWidth) / averageScale
+    ? Math.max(strokeWidth, 8) / averageScale
     : 0;
 
   const geometries: MarqueeGeometry[] = [];
@@ -223,6 +232,7 @@ function PinOverlayComponent({
   const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
   const isMarqueeActive = marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
+  const suppressNextOverlayClickRef = useRef(false);
 
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
   const cursorClass = isPlaceMode
@@ -451,6 +461,97 @@ function PinOverlayComponent({
     return items;
   }
 
+  function importedPdfAnnotationHitAtPoint({
+    overlay,
+    clientX,
+    clientY,
+  }: {
+    overlay: HTMLElement;
+    clientX: number;
+    clientY: number;
+  }): string | null {
+    const point = screenPointToLocalPoint({
+      clientX,
+      clientY,
+      overlayRect: overlay.getBoundingClientRect(),
+      localWidth: overlay.offsetWidth,
+      localHeight: overlay.offsetHeight,
+    });
+    return resolvePointHit({
+      point,
+      items: buildImportedPdfAnnotationSelectables(overlay),
+    });
+  }
+
+  function selectionModeForImportedPdfAnnotationClick({
+    overlay,
+    annotationId,
+    shiftKey,
+    altKey,
+  }: {
+    overlay: HTMLElement;
+    annotationId: string;
+    shiftKey: boolean;
+    altKey: boolean;
+  }): MarqueeSelectionMode {
+    if (altKey) return "subtract";
+    if (!shiftKey) return "replace";
+    const annotationEl = overlay.parentElement?.querySelector<HTMLElement | SVGElement>(
+      `[data-pdf-imported-annotation-id="${CSS.escape(annotationId)}"]`,
+    );
+    return annotationEl?.dataset.pdfImportedAnnotationSelected === "true"
+      ? "subtract"
+      : "add";
+  }
+
+  function selectImportedPdfAnnotationFromOverlayClick({
+    annotationId,
+    selectionMode,
+  }: {
+    annotationId: string;
+    selectionMode: MarqueeSelectionMode;
+  }) {
+    dispatch({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: [],
+      annotationIds: [],
+      ...selectionModeDetail(selectionMode),
+    });
+    dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+      annotationIds: [annotationId],
+      pageKey: `${floorId}:${pageIndex}`,
+      ...selectionModeDetail(selectionMode),
+    });
+    dispatch({ type: "POPUPS_ALL_CLOSED" });
+  }
+
+  function maybeSelectImportedPdfAnnotationFromOverlayClick(
+    e:
+      | ReactPointerEvent<HTMLDivElement>
+      | ReactMouseEvent<HTMLDivElement, MouseEvent>,
+  ) {
+    if (overlayState.activeTool !== "select") return false;
+    if ((e.target as Element).closest("[data-pin-id]")) return false;
+    const annotationId = importedPdfAnnotationHitAtPoint({
+      overlay: e.currentTarget,
+      clientX: e.clientX,
+      clientY: e.clientY,
+    });
+    if (!annotationId) return false;
+
+    const selectionMode = selectionModeForImportedPdfAnnotationClick({
+      overlay: e.currentTarget,
+      annotationId,
+      shiftKey: e.shiftKey,
+      altKey: e.altKey,
+    });
+    e.preventDefault();
+    e.stopPropagation();
+    suppressNextOverlayClickRef.current = true;
+    selectImportedPdfAnnotationFromOverlayClick({ annotationId, selectionMode });
+    return true;
+  }
+
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
     const marqueeRect = getMarqueeRect(drag);
     const direction = getMarqueeDirection(drag);
@@ -578,6 +679,10 @@ function PinOverlayComponent({
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
+    if (suppressNextOverlayClickRef.current) {
+      suppressNextOverlayClickRef.current = false;
+      return;
+    }
     const activeMarquee = marqueeDragRef.current;
     if (activeMarquee?.input === "pointer" && activeMarquee.pointerId === e.pointerId) {
       finishMarqueeDrag(e.currentTarget);
@@ -589,7 +694,7 @@ function PinOverlayComponent({
       if (activeMarquee.active) {
         return;
       }
-      if (activeMarquee.selectionMode === "add") {
+      if (activeMarquee.selectionMode !== "replace") {
         return;
       }
     }
@@ -637,6 +742,7 @@ function PinOverlayComponent({
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
+        if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         if (isPlaceMode) {
           if ((e.target as Element).closest("[data-pin-id]")) return;
           e.preventDefault();
@@ -671,6 +777,8 @@ function PinOverlayComponent({
       }}
       onMouseDown={(e) => {
         if (e.button !== 0 || marqueeDragRef.current || isPlaceMode) return;
+        if (suppressNextOverlayClickRef.current) return;
+        if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         if (!shouldStartMarquee(e.target)) return;
         startMarqueeDrag({
           overlay: e.currentTarget,
@@ -692,6 +800,10 @@ function PinOverlayComponent({
       }}
       onMouseUp={(e) => {
         if (e.button !== 0) return;
+        if (suppressNextOverlayClickRef.current) {
+          suppressNextOverlayClickRef.current = false;
+          return;
+        }
         const activeMarquee = marqueeDragRef.current;
         if (activeMarquee?.input !== "mouse") return;
         finishMarqueeDrag(e.currentTarget);

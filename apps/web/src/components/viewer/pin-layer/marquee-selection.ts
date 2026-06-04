@@ -262,6 +262,61 @@ function doesRectIntersectPolyline(
   return false;
 }
 
+function distanceSquared(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return dx * dx + dy * dy;
+}
+
+function distanceToSegment(
+  point: { x: number; y: number },
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+) {
+  const segmentLengthSquared = distanceSquared(start, end);
+  if (segmentLengthSquared <= 1e-9) {
+    return Math.sqrt(distanceSquared(point, start));
+  }
+  const t = Math.max(
+    0,
+    Math.min(
+      1,
+      ((point.x - start.x) * (end.x - start.x) +
+        (point.y - start.y) * (end.y - start.y)) /
+        segmentLengthSquared,
+    ),
+  );
+  return Math.sqrt(
+    distanceSquared(point, {
+      x: start.x + t * (end.x - start.x),
+      y: start.y + t * (end.y - start.y),
+    }),
+  );
+}
+
+function doesPointHitPolyline(
+  point: { x: number; y: number },
+  geometry: NonNullable<MarqueeSelectable["geometry"]>,
+) {
+  const points = geometry.points.filter((candidate) =>
+    Number.isFinite(candidate.x) && Number.isFinite(candidate.y),
+  );
+  if (points.length === 0) return false;
+  const tolerance = Math.max(0, geometry.strokeWidth) / 2;
+  if (points.length === 1) {
+    return distanceToSegment(point, points[0]!, points[0]!) <= tolerance;
+  }
+  for (let index = 1; index < points.length; index++) {
+    if (distanceToSegment(point, points[index - 1]!, points[index]!) <= tolerance) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function hitsSelectable(
   marqueeRect: MarqueeRect,
   direction: MarqueeDirection,
@@ -287,4 +342,22 @@ export function resolveMarqueeHits({
   return items
     .filter((item) => hitsSelectable(marqueeRect, direction, item))
     .map((item) => item.id);
+}
+
+export function resolvePointHit({
+  point,
+  items,
+}: {
+  point: { x: number; y: number };
+  items: MarqueeSelectable[];
+}): string | null {
+  for (let index = items.length - 1; index >= 0; index--) {
+    const item = items[index]!;
+    if (!pointInBounds(point, item.bounds)) continue;
+    if (item.geometry?.kind === "polyline" && !doesPointHitPolyline(point, item.geometry)) {
+      continue;
+    }
+    return item.id;
+  }
+  return null;
 }

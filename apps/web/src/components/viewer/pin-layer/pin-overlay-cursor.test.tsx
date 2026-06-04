@@ -499,6 +499,268 @@ describe("PinOverlay cursor", () => {
     );
   });
 
+  it("selects imported PDF ink on direct stroke clicks handled by the overlay", () => {
+    const dispatch = vi.fn();
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    window.addEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+
+    render(
+      <div>
+        <button
+          type="button"
+          data-pdf-imported-annotation-id="pdf-ink-1"
+          data-pdf-imported-annotation-points="0.05,0.05 0.45,0.05 0.45,0.45"
+          data-pdf-imported-annotation-stroke-width="4"
+          aria-label="Select imported PDF annotation"
+        />
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "select" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const importedAnnotation = document.querySelector(
+      "[data-pdf-imported-annotation-id='pdf-ink-1']",
+    ) as HTMLElement;
+    vi.spyOn(importedAnnotation, "getBoundingClientRect").mockReturnValue({
+      left: 20,
+      top: 20,
+      right: 180,
+      bottom: 180,
+      width: 160,
+      height: 160,
+      x: 20,
+      y: 20,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 28,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 28,
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: [],
+      annotationIds: [],
+    });
+    expect(events.at(-1)?.detail).toEqual({
+      annotationIds: ["pdf-ink-1"],
+      pageKey: "floor-1:0",
+    });
+
+    window.removeEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+  });
+
+  it("does not select imported PDF ink when direct clicks land inside only the bounding box", () => {
+    const dispatch = vi.fn();
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    window.addEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+
+    render(
+      <div>
+        <button
+          type="button"
+          data-pdf-imported-annotation-id="pdf-ink-1"
+          data-pdf-imported-annotation-points="0.05,0.05 0.45,0.05 0.45,0.45"
+          data-pdf-imported-annotation-stroke-width="4"
+          aria-label="Select imported PDF annotation"
+        />
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "select" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const importedAnnotation = document.querySelector(
+      "[data-pdf-imported-annotation-id='pdf-ink-1']",
+    ) as HTMLElement;
+    vi.spyOn(importedAnnotation, "getBoundingClientRect").mockReturnValue({
+      left: 20,
+      top: 20,
+      right: 180,
+      bottom: 180,
+      width: 160,
+      height: 160,
+      x: 20,
+      y: 20,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 80,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 80,
+    });
+
+    expect(events.at(-1)?.detail).toEqual({
+      annotationIds: [],
+      pageKey: "floor-1:0",
+    });
+
+    window.removeEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+  });
+
+  it("uses Shift and Option modifiers for direct imported PDF stroke clicks", () => {
+    const dispatch = vi.fn();
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    window.addEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+
+    render(
+      <div>
+        <button
+          type="button"
+          data-pdf-imported-annotation-id="pdf-ink-1"
+          data-pdf-imported-annotation-points="0.05,0.05 0.45,0.05 0.45,0.45"
+          data-pdf-imported-annotation-selected="false"
+          data-pdf-imported-annotation-stroke-width="4"
+          aria-label="Select imported PDF annotation"
+        />
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "select" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const importedAnnotation = document.querySelector(
+      "[data-pdf-imported-annotation-id='pdf-ink-1']",
+    ) as HTMLElement;
+    vi.spyOn(importedAnnotation, "getBoundingClientRect").mockReturnValue({
+      left: 20,
+      top: 20,
+      right: 180,
+      bottom: 180,
+      width: 160,
+      height: 160,
+      x: 20,
+      y: 20,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 28,
+      shiftKey: true,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 28,
+      shiftKey: true,
+    });
+    expect(events.at(-1)?.detail).toEqual({
+      annotationIds: ["pdf-ink-1"],
+      pageKey: "floor-1:0",
+      selectionMode: "add",
+    });
+
+    importedAnnotation.dataset.pdfImportedAnnotationSelected = "true";
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 2,
+      clientX: 60,
+      clientY: 28,
+      shiftKey: true,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 2,
+      clientX: 60,
+      clientY: 28,
+      shiftKey: true,
+    });
+    expect(events.at(-1)?.detail).toEqual({
+      annotationIds: ["pdf-ink-1"],
+      pageKey: "floor-1:0",
+      selectionMode: "subtract",
+    });
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 3,
+      clientX: 60,
+      clientY: 28,
+      altKey: true,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 3,
+      clientX: 60,
+      clientY: 28,
+      altKey: true,
+    });
+    expect(events.at(-1)?.detail).toEqual({
+      annotationIds: ["pdf-ink-1"],
+      pageKey: "floor-1:0",
+      selectionMode: "subtract",
+    });
+
+    window.removeEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+  });
+
   it("uses imported PDF ink geometry instead of the annotation bounding box", () => {
     const dispatch = vi.fn();
     const events: CustomEvent[] = [];
