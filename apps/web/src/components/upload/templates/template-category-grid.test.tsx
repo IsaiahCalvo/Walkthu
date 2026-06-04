@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TemplateCategoryGrid } from "./template-category-grid";
+import { restrictToElement, TemplateCategoryGrid } from "./template-category-grid";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 
 function nodeType(id: string, name: string): NodeTypeRecord {
@@ -20,6 +20,27 @@ function nodeType(id: string, name: string): NodeTypeRecord {
     icon_offset_x: 0,
     icon_offset_y: 0,
     icon_scale: 1,
+  };
+}
+
+function rect({
+  left,
+  top,
+  width,
+  height,
+}: {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}) {
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
   };
 }
 
@@ -156,5 +177,28 @@ describe("TemplateCategoryGrid", () => {
     expect(deleteButton.textContent).toBe("");
     fireEvent.click(deleteButton);
     expect(onDeleteSelected).toHaveBeenCalledTimes(1);
+  });
+
+  it("confines sortable drag transforms to the category grid bounds", () => {
+    const element = {
+      getBoundingClientRect: () => rect({ left: 100, top: 200, width: 400, height: 220 }),
+    } as HTMLElement;
+    const modifier = restrictToElement(element);
+
+    const transformed = modifier({
+      activatorEvent: null,
+      active: null,
+      activeNodeRect: rect({ left: 150, top: 230, width: 180, height: 58 }),
+      draggingNodeRect: null,
+      containerNodeRect: null,
+      over: null,
+      overlayNodeRect: null,
+      scrollableAncestors: [],
+      scrollableAncestorRects: [],
+      transform: { x: -200, y: 400, scaleX: 1, scaleY: 1 },
+      windowRect: null,
+    });
+
+    expect(transformed).toEqual({ x: -50, y: 132, scaleX: 1, scaleY: 1 });
   });
 });

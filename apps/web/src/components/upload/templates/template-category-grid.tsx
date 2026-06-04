@@ -8,6 +8,7 @@ import {
   type DragEndEvent,
   type DraggableAttributes,
   type DraggableSyntheticListeners,
+  type Modifier,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -17,7 +18,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 
@@ -68,6 +69,12 @@ export function TemplateCategoryGrid({
 }) {
   const selectedCount = selectedNodeTypeIds.length;
   const nodeTypeIds = nodeTypes.map((nodeType) => nodeType.id);
+  const [sortableGridElement, setSortableGridElement] =
+    useState<HTMLDivElement | null>(null);
+  const dragBoundaryModifiers = useMemo<Modifier[]>(
+    () => [restrictToElement(sortableGridElement)],
+    [sortableGridElement],
+  );
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, {
@@ -177,10 +184,13 @@ export function TemplateCategoryGrid({
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          modifiers={dragBoundaryModifiers}
           onDragEnd={handleDragEnd}
         >
           <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-2 gap-2">{categoryTiles}</div>
+            <div ref={setSortableGridElement} className="grid grid-cols-2 gap-2">
+              {categoryTiles}
+            </div>
           </SortableContext>
         </DndContext>
       ) : (
@@ -213,6 +223,24 @@ export function TemplateCategoryGrid({
       )}
     </div>
   );
+}
+
+export function restrictToElement(element: HTMLElement | null): Modifier {
+  return ({ activeNodeRect, draggingNodeRect, transform }) => {
+    const nodeRect = draggingNodeRect ?? activeNodeRect;
+    if (!element || !nodeRect) return transform;
+
+    const bounds = element.getBoundingClientRect();
+    return {
+      ...transform,
+      x: clamp(transform.x, bounds.left - nodeRect.left, bounds.right - nodeRect.right),
+      y: clamp(transform.y, bounds.top - nodeRect.top, bounds.bottom - nodeRect.bottom),
+    };
+  };
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
 }
 
 function SortableTemplateCategoryTile({
