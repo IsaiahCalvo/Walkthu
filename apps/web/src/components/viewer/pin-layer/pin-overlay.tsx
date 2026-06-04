@@ -8,6 +8,7 @@ import {
   MARQUEE_MIN_DRAG_PX,
   getMarqueeDirection,
   getMarqueeRect,
+  polylineBounds,
   resolveMarqueeHits,
   screenBoundsToLocalBounds,
   screenPointToLocalPoint,
@@ -60,6 +61,42 @@ type MarqueeDragState = {
   pointerId: number;
   active: boolean;
 };
+
+function clampUnit(n: number) {
+  if (n < 0) return 0;
+  if (n > 1) return 1;
+  return n;
+}
+
+function annotationGeometryFromElement(
+  annotationEl: SVGGraphicsElement,
+  localWidth: number,
+  localHeight: number,
+): NonNullable<MarqueeSelectable["geometry"]> | null {
+  const rawPoints = annotationEl.dataset.annotationPoints;
+  if (!rawPoints) return null;
+  const points = rawPoints
+    .trim()
+    .split(/\s+/)
+    .map((pair) => {
+      const [rawX, rawY] = pair.split(",");
+      const xPct = Number(rawX);
+      const yPct = Number(rawY);
+      if (!Number.isFinite(xPct) || !Number.isFinite(yPct)) return null;
+      return {
+        x: clampUnit(xPct) * localWidth,
+        y: clampUnit(yPct) * localHeight,
+      };
+    })
+    .filter((point): point is { x: number; y: number } => point !== null);
+  if (points.length === 0) return null;
+  const strokeWidth = Number(annotationEl.dataset.annotationStrokeWidth);
+  return {
+    kind: "polyline",
+    points,
+    strokeWidth: Number.isFinite(strokeWidth) ? Math.max(0, strokeWidth) : 0,
+  };
+}
 
 function PinOverlayComponent({
   walkthroughId,
@@ -253,6 +290,11 @@ function PinOverlayComponent({
       .map((annotationEl) => {
         const id = annotationEl.dataset.annotationId;
         if (!id || id.startsWith("optimistic-")) return null;
+        const geometry = annotationGeometryFromElement(annotationEl, localWidth, localHeight);
+        if (geometry) {
+          const bounds = polylineBounds(geometry.points, geometry.strokeWidth);
+          if (bounds) return { id, bounds, geometry } satisfies MarqueeSelectable;
+        }
         const rect = annotationEl.getBoundingClientRect();
         if (rect.width <= 0 && rect.height <= 0) return null;
         return {

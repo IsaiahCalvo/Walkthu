@@ -127,6 +127,69 @@ describe("PinOverlay cursor", () => {
     });
     expect(overlay.getAttribute("style")).toContain("cursor: default");
   });
+
+  it("uses stroke geometry instead of the DOM bounding box for marquee annotation hits", () => {
+    const dispatch = vi.fn();
+    render(
+      <div>
+        <svg>
+          <path
+            data-annotation-id="hollow-stroke"
+            data-annotation-points="0.05,0.05 0.45,0.05 0.45,0.45 0.05,0.45 0.05,0.05"
+            data-annotation-stroke-width="4"
+          />
+        </svg>
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "select" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const path = document.querySelector("[data-annotation-id='hollow-stroke']") as SVGPathElement;
+    vi.spyOn(path, "getBoundingClientRect").mockReturnValue({
+      left: 10,
+      top: 10,
+      right: 90,
+      bottom: 90,
+      width: 80,
+      height: 80,
+      x: 10,
+      y: 10,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 55,
+      clientY: 45,
+    });
+    fireEvent.pointerMove(overlay, {
+      pointerId: 1,
+      clientX: 45,
+      clientY: 55,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 45,
+      clientY: 55,
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: [],
+      annotationIds: [],
+    });
+  });
 });
 
 describe("PinOverlay memo comparison", () => {

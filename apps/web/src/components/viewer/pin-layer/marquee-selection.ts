@@ -24,6 +24,11 @@ export type MarqueeSelectable = {
     right: number;
     bottom: number;
   };
+  geometry?: {
+    kind: "polyline";
+    points: ReadonlyArray<{ x: number; y: number }>;
+    strokeWidth: number;
+  };
 };
 
 export const MARQUEE_MIN_DRAG_PX = 5;
@@ -132,6 +137,144 @@ export function isOverlapping(marquee: MarqueeRect, bounds: MarqueeSelectable["b
   );
 }
 
+export function polylineBounds(
+  points: ReadonlyArray<{ x: number; y: number }>,
+  strokeWidth = 0,
+): MarqueeSelectable["bounds"] | null {
+  const finitePoints = points.filter((point) =>
+    Number.isFinite(point.x) && Number.isFinite(point.y),
+  );
+  if (finitePoints.length === 0) return null;
+  const halfStroke = Math.max(0, strokeWidth) / 2;
+  let left = finitePoints[0]!.x;
+  let right = finitePoints[0]!.x;
+  let top = finitePoints[0]!.y;
+  let bottom = finitePoints[0]!.y;
+  for (const point of finitePoints) {
+    left = Math.min(left, point.x);
+    right = Math.max(right, point.x);
+    top = Math.min(top, point.y);
+    bottom = Math.max(bottom, point.y);
+  }
+  return {
+    left: left - halfStroke,
+    top: top - halfStroke,
+    right: right + halfStroke,
+    bottom: bottom + halfStroke,
+  };
+}
+
+function expandedRect(rect: MarqueeRect, amount: number): MarqueeRect {
+  return {
+    left: rect.left - amount,
+    top: rect.top - amount,
+    right: rect.right + amount,
+    bottom: rect.bottom + amount,
+    width: rect.width + amount * 2,
+    height: rect.height + amount * 2,
+  };
+}
+
+function pointInBounds(point: { x: number; y: number }, bounds: MarqueeSelectable["bounds"]) {
+  return (
+    point.x >= bounds.left &&
+    point.x <= bounds.right &&
+    point.y >= bounds.top &&
+    point.y <= bounds.bottom
+  );
+}
+
+function orientation(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  c: { x: number; y: number },
+) {
+  const value = (b.y - a.y) * (c.x - b.x) - (b.x - a.x) * (c.y - b.y);
+  if (Math.abs(value) < 1e-9) return 0;
+  return value > 0 ? 1 : 2;
+}
+
+function pointOnSegment(
+  a: { x: number; y: number },
+  point: { x: number; y: number },
+  b: { x: number; y: number },
+) {
+  return (
+    point.x <= Math.max(a.x, b.x) + 1e-9 &&
+    point.x >= Math.min(a.x, b.x) - 1e-9 &&
+    point.y <= Math.max(a.y, b.y) + 1e-9 &&
+    point.y >= Math.min(a.y, b.y) - 1e-9
+  );
+}
+
+function segmentsIntersect(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  c: { x: number; y: number },
+  d: { x: number; y: number },
+) {
+  const o1 = orientation(a, b, c);
+  const o2 = orientation(a, b, d);
+  const o3 = orientation(c, d, a);
+  const o4 = orientation(c, d, b);
+
+  if (o1 !== o2 && o3 !== o4) return true;
+  if (o1 === 0 && pointOnSegment(a, c, b)) return true;
+  if (o2 === 0 && pointOnSegment(a, d, b)) return true;
+  if (o3 === 0 && pointOnSegment(c, a, d)) return true;
+  if (o4 === 0 && pointOnSegment(c, b, d)) return true;
+  return false;
+}
+
+function segmentIntersectsRect(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  rect: MarqueeSelectable["bounds"],
+) {
+  if (pointInBounds(start, rect) || pointInBounds(end, rect)) return true;
+  const topLeft = { x: rect.left, y: rect.top };
+  const topRight = { x: rect.right, y: rect.top };
+  const bottomRight = { x: rect.right, y: rect.bottom };
+  const bottomLeft = { x: rect.left, y: rect.bottom };
+  return (
+    segmentsIntersect(start, end, topLeft, topRight) ||
+    segmentsIntersect(start, end, topRight, bottomRight) ||
+    segmentsIntersect(start, end, bottomRight, bottomLeft) ||
+    segmentsIntersect(start, end, bottomLeft, topLeft)
+  );
+}
+
+function doesRectIntersectPolyline(
+  marqueeRect: MarqueeRect,
+  geometry: NonNullable<MarqueeSelectable["geometry"]>,
+) {
+  const points = geometry.points.filter((point) =>
+    Number.isFinite(point.x) && Number.isFinite(point.y),
+  );
+  if (points.length === 0) return false;
+  const testRect = expandedRect(marqueeRect, Math.max(0, geometry.strokeWidth) / 2);
+  if (points.length === 1) return pointInBounds(points[0]!, testRect);
+  for (let index = 1; index < points.length; index++) {
+    if (segmentIntersectsRect(points[index - 1]!, points[index]!, testRect)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hitsSelectable(
+  marqueeRect: MarqueeRect,
+  direction: MarqueeDirection,
+  item: MarqueeSelectable,
+) {
+  if (direction === "window") return isFullyContained(marqueeRect, item.bounds);
+  if (!isOverlapping(marqueeRect, item.bounds)) return false;
+  if (item.geometry?.kind === "polyline") {
+    return doesRectIntersectPolyline(marqueeRect, item.geometry);
+  }
+  return true;
+}
+
 export function resolveMarqueeHits({
   marqueeRect,
   direction,
@@ -142,10 +285,6 @@ export function resolveMarqueeHits({
   items: MarqueeSelectable[];
 }): string[] {
   return items
-    .filter((item) =>
-      direction === "window"
-        ? isFullyContained(marqueeRect, item.bounds)
-        : isOverlapping(marqueeRect, item.bounds),
-    )
+    .filter((item) => hitsSelectable(marqueeRect, direction, item))
     .map((item) => item.id);
 }

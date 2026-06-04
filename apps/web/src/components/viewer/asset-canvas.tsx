@@ -106,7 +106,11 @@ export function AssetCanvas({
           // key shape, floor-rail.tsx:58). The cursor-anchor logic in
           // walkthrough-viewer.tsx uses [data-page-key] uniformly across
           // PDF and image / HEIC asset types.
-          <div data-page-key={`${floorId}:0`}>
+          <div
+            data-page-key={`${floorId}:0`}
+            className="relative inline-block overflow-hidden"
+            style={{ position: "relative", overflow: "hidden" }}
+          >
             <ImageRenderer
               signedUrl={asset.signedUrl}
               format={format}

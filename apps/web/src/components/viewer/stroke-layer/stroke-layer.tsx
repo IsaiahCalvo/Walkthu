@@ -59,6 +59,13 @@ export type StrokeLayerProps = {
   annotationsByPage: Record<string, AnnotationRecord[]>;
 };
 
+function strokePointsDataAttribute(points: ReadonlyArray<{ xPct: number; yPct: number }>) {
+  return points
+    .filter((point) => Number.isFinite(point.xPct) && Number.isFinite(point.yPct))
+    .map((point) => `${point.xPct},${point.yPct}`)
+    .join(" ");
+}
+
 export function StrokeLayer({
   walkthroughId,
   floors,
@@ -412,6 +419,8 @@ function PageStrokeOverlay({
         <path
           key={a.id}
           data-annotation-id={a.id}
+          data-annotation-points={strokePointsDataAttribute(a.stroke.points)}
+          data-annotation-stroke-width={a.stroke.widthPx}
           d={pointsToSvgPath(a.stroke.points, pageRect.w, pageRect.h)}
           stroke={a.stroke.color}
           strokeOpacity={a.stroke.opacity}

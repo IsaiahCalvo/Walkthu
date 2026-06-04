@@ -1,0 +1,153 @@
+import { notFound } from "next/navigation";
+import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
+
+const floorSvg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+  <rect width="960" height="640" fill="#f8fafc"/>
+  <rect x="48" y="48" width="864" height="544" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+  <line x1="312" y1="48" x2="312" y2="592" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="624" y1="48" x2="624" y2="592" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="48" y1="320" x2="912" y2="320" stroke="#94a3b8" stroke-width="3"/>
+  <text x="86" y="110" fill="#334155" font-family="Arial" font-size="28">Marquee selection fixture</text>
+</svg>
+`.trim();
+
+function safeRunId(value: string | string[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const slug = raw?.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32);
+  return slug ? `dev-marquee-${slug}` : "dev-marquee";
+}
+
+function buildFixture(id: string): WalkthroughDetails {
+  return {
+    id,
+    name: "Marquee Selection Harness",
+    address: "Dev fixture",
+    status: "active",
+    updated_at: "2026-06-04T00:00:00.000Z",
+    owner_id: "dev",
+    floors: [
+      {
+        id: "floor-1",
+        name: "Fixture Floor",
+        level_index: 0,
+        active_asset_id: "asset-1",
+        floor_assets: [
+          {
+            id: "asset-1",
+            kind: "floor_plan",
+            format: "png",
+            storage_path: "dev/marquee-fixture.svg",
+            original_filename: "marquee-fixture.svg",
+            width: 960,
+            height: 640,
+            signedUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(floorSvg)}`,
+          },
+        ],
+      },
+    ],
+    shares: [],
+    nodes: [
+      {
+        id: "node-window",
+        floor_id: "floor-1",
+        nodeTypeId: "type-a",
+        title: "Window target",
+        pageIndex: 0,
+        xPct: 0.26,
+        yPct: 0.34,
+        updated_at: "2026-06-04T00:00:00.000Z",
+        created_during_recording_id: null,
+      },
+      {
+        id: "node-crossing",
+        floor_id: "floor-1",
+        nodeTypeId: "type-b",
+        title: "Crossing target",
+        pageIndex: 0,
+        xPct: 0.62,
+        yPct: 0.34,
+        updated_at: "2026-06-04T00:00:00.000Z",
+        created_during_recording_id: null,
+      },
+    ],
+    nodeTypes: [
+      {
+        id: "type-a",
+        template_id: "template-1",
+        walkthrough_id: null,
+        name: "A",
+        color: "#0f766e",
+        fill_color: "#ffffff",
+        text_color: "#0f766e",
+        glyph: "A",
+        icon_storage_path: null,
+        icon_mode: "inset",
+        icon_offset_x: 0,
+        icon_offset_y: 0,
+        icon_scale: 1,
+        iconSignedUrl: null,
+      },
+      {
+        id: "type-b",
+        template_id: "template-1",
+        walkthrough_id: null,
+        name: "B",
+        color: "#b45309",
+        fill_color: "#ffffff",
+        text_color: "#b45309",
+        glyph: "B",
+        icon_storage_path: null,
+        icon_mode: "inset",
+        icon_offset_x: 0,
+        icon_offset_y: 0,
+        icon_scale: 1,
+        iconSignedUrl: null,
+      },
+    ],
+    templates: [
+      {
+        id: "template-1",
+        name: "Fixture",
+        description: null,
+        nodeTypes: [],
+      },
+    ],
+    mediaAssets: [],
+    notes: [],
+    audioRecordings: [],
+    transcripts: [],
+    transcriptCues: [],
+    transcriptInsights: [],
+    actionItems: [],
+    nodeMedia: {},
+    nodeAudio: {},
+    globalMedia: [],
+    nodeNotes: {},
+    walkthroughNotes: null,
+    activeRecording: null,
+    latestCompletedRecording: null,
+    hasCleanedTranscript: false,
+    audioRanges: [],
+    annotationsByPage: {},
+  };
+}
+
+export default async function MarqueeSelectionDevPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ run?: string | string[] | undefined }>;
+}) {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
+  const query = await searchParams;
+  return (
+    <WalkthroughViewer
+      initialData={buildFixture(safeRunId(query.run))}
+      mode="readonly"
+    />
+  );
+}

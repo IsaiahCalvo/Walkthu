@@ -54,6 +54,32 @@ describe("marquee selection", () => {
     expect(selected).toEqual(["inside", "touching"]);
   });
 
+  it("crossing mode ignores empty space inside a stroke bounding box", () => {
+    const selected = resolveMarqueeHits({
+      marqueeRect: { left: 45, top: 45, right: 55, bottom: 55, width: 10, height: 10 },
+      direction: "crossing",
+      items: [
+        {
+          id: "hollow-stroke",
+          bounds: { left: 10, top: 10, right: 90, bottom: 90 },
+          geometry: {
+            kind: "polyline",
+            points: [
+              { x: 10, y: 10 },
+              { x: 90, y: 10 },
+              { x: 90, y: 90 },
+              { x: 10, y: 90 },
+              { x: 10, y: 10 },
+            ],
+            strokeWidth: 4,
+          },
+        },
+      ],
+    });
+
+    expect(selected).toEqual([]);
+  });
+
   it("converts screen coordinates into the unzoomed page space", () => {
     const overlayRect = { left: 100, top: 50, width: 500, height: 400 };
 

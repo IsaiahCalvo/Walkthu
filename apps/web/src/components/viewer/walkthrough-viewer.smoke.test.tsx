@@ -420,4 +420,15 @@ describe("Walkthrough viewer smoke", () => {
 
     removeNotesChanged();
   });
+
+  it("renders image floor pages as positioning targets for selection overlays", () => {
+    render(<WalkthroughViewer initialData={walkthroughFixture()} />);
+
+    const page = document.querySelector<HTMLElement>('[data-page-key="floor-1:0"]');
+    expect(page).toBeInTheDocument();
+    expect(page).toHaveStyle({
+      position: "relative",
+      overflow: "hidden",
+    });
+  });
 });
