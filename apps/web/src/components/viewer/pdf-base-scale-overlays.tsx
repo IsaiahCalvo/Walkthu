@@ -19,8 +19,8 @@ export function PdfBaseScaleOverlays({
   isPageNearViewport,
   importedAnnotationOverlayEnabled,
   pdfAnnotations,
-  selectedPdfAnnotationId,
-  setSelectedPdfAnnotationId,
+  selectedPdfAnnotationIds,
+  setSelectedPdfAnnotationIds,
   setPdfAnnotations,
   sharpPageBitmap,
   highFidelityTiles,
@@ -36,8 +36,8 @@ export function PdfBaseScaleOverlays({
   isPageNearViewport: boolean;
   importedAnnotationOverlayEnabled: boolean;
   pdfAnnotations: PdfImportedAnnotation[];
-  selectedPdfAnnotationId: string | null;
-  setSelectedPdfAnnotationId: (annotationId: string | null) => void;
+  selectedPdfAnnotationIds: ReadonlySet<string>;
+  setSelectedPdfAnnotationIds: (annotationIds: string[]) => void;
   setPdfAnnotations: (
     annotations:
       | PdfImportedAnnotation[]
@@ -106,8 +106,8 @@ export function PdfBaseScaleOverlays({
               pageKey={pageKey}
               activeTool={activeTool}
               annotations={pdfAnnotations}
-              selectedAnnotationId={selectedPdfAnnotationId}
-              onSelect={setSelectedPdfAnnotationId}
+              selectedAnnotationIds={selectedPdfAnnotationIds}
+              onSelectionChange={setSelectedPdfAnnotationIds}
               onAnnotationsChange={setPdfAnnotations}
             />
           ) : null}

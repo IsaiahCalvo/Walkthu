@@ -1,11 +1,16 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import {
+  addWalkthroughEventListener,
+  dispatchWalkthroughEvent,
+} from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
@@ -29,7 +34,9 @@ export function PdfImportedAnnotationOverlay({
   activeTool,
   annotations,
   selectedAnnotationId,
+  selectedAnnotationIds,
   onSelect,
+  onSelectionChange,
   onAnnotationsChange,
 }: {
   width: number;
@@ -38,8 +45,10 @@ export function PdfImportedAnnotationOverlay({
   pageKey: string;
   activeTool: ToolId;
   annotations: PdfImportedAnnotation[];
-  selectedAnnotationId: string | null;
-  onSelect: (id: string | null) => void;
+  selectedAnnotationId?: string | null;
+  selectedAnnotationIds?: ReadonlySet<string>;
+  onSelect?: (id: string | null) => void;
+  onSelectionChange?: (ids: string[]) => void;
   onAnnotationsChange: (annotations: PdfImportedAnnotation[]) => void;
 }) {
   const layerRef = useRef<HTMLDivElement | null>(null);
@@ -55,22 +64,65 @@ export function PdfImportedAnnotationOverlay({
   const suppressNextLayerClickRef = useRef(false);
 
   const interactive = activeTool === "select";
-  const selectedAnnotation =
-    annotations.find((annotation) => annotation.id === selectedAnnotationId) ??
-    null;
+  const effectiveSelectedAnnotationIds = useMemo(
+    () =>
+      selectedAnnotationIds ??
+      new Set(selectedAnnotationId ? [selectedAnnotationId] : []),
+    [selectedAnnotationId, selectedAnnotationIds],
+  );
+  const annotationIdsOnPage = useMemo(
+    () => new Set(annotations.map((annotation) => annotation.id)),
+    [annotations],
+  );
+  const selectedAnnotations = annotations.filter((annotation) =>
+    effectiveSelectedAnnotationIds.has(annotation.id),
+  );
+
+  const setSelectionFromExternal = useCallback((ids: string[]) => {
+    if (onSelectionChange) {
+      onSelectionChange(ids);
+      return;
+    }
+    onSelect?.(ids[0] ?? null);
+  }, [onSelect, onSelectionChange]);
+
+  const selectImportedAnnotations = useCallback(
+    (ids: string[], detail: { subtype?: string | null } = {}) => {
+      dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+        annotationIds: ids,
+        pageKey,
+        ...detail,
+      });
+    },
+    [pageKey],
+  );
 
   useEffect(() => {
     if (!interactive) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      onSelect(null);
-      dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
-        annotationIds: [],
-      });
+      selectImportedAnnotations([]);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [interactive, onSelect]);
+  }, [interactive, selectImportedAnnotations]);
+
+  useEffect(() => {
+    return addWalkthroughEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      (e) => {
+        const detail = e.detail;
+        if (detail?.pageKey && detail.pageKey !== pageKey) {
+          setSelectionFromExternal([]);
+          return;
+        }
+        const ids = (detail?.annotationIds ?? []).filter((id) =>
+          annotationIdsOnPage.has(id),
+        );
+        setSelectionFromExternal(ids);
+      },
+    );
+  }, [annotationIdsOnPage, pageKey, setSelectionFromExternal]);
 
   if (!width || !height || annotations.length === 0) return null;
 
@@ -124,7 +176,9 @@ export function PdfImportedAnnotationOverlay({
       startAngle: importedAnnotationAngleForPoint(startPoint, annotation),
       startAnnotation: annotation,
     };
-    onSelect(annotation.id);
+    if (!effectiveSelectedAnnotationIds.has(annotation.id)) {
+      selectImportedAnnotations([annotation.id], { subtype: annotation.subtype });
+    }
   }
 
   function moveDrag(e: ReactPointerEvent<HTMLButtonElement>) {
@@ -173,10 +227,6 @@ export function PdfImportedAnnotationOverlay({
     }
   }
 
-  const selectedBox = selectedAnnotation
-    ? scaledImportedAnnotationBox(selectedAnnotation, userScale)
-    : null;
-
   return (
     <div
       ref={layerRef}
@@ -188,7 +238,7 @@ export function PdfImportedAnnotationOverlay({
         left: 0,
         width,
         height,
-        pointerEvents: interactive ? "auto" : "none",
+        pointerEvents: "none",
         zIndex: 60,
         overflow: "hidden",
         contain: "layout style paint",
@@ -201,11 +251,7 @@ export function PdfImportedAnnotationOverlay({
                 e.stopPropagation();
                 return;
               }
-              onSelect(null);
-              dispatchWalkthroughEvent(
-                "walkthrough.pdfAnnotations.selection.changed",
-                { annotationIds: [] },
-              );
+              selectImportedAnnotations([]);
             }
           : undefined
       }
@@ -214,25 +260,38 @@ export function PdfImportedAnnotationOverlay({
         <PdfImportedAnnotationItem
           key={annotation.id}
           annotation={annotation}
-          selected={selectedAnnotationId === annotation.id}
+          selected={effectiveSelectedAnnotationIds.has(annotation.id)}
           interactive={interactive}
           userScale={userScale}
           pageKey={pageKey}
-          onSelect={onSelect}
+          onSelect={(id) => {
+            const nextAnnotation = id
+              ? annotations.find((candidate) => candidate.id === id)
+              : null;
+            selectImportedAnnotations(id ? [id] : [], {
+              subtype: nextAnnotation?.subtype ?? null,
+            });
+          }}
           startDrag={startDrag}
           moveDrag={moveDrag}
           stopDrag={stopDrag}
         />
       ))}
-      {selectedAnnotation && selectedBox && interactive ? (
-        <PdfImportedAnnotationSelectionBox
-          selectedAnnotation={selectedAnnotation}
-          selectedBox={selectedBox}
-          startDrag={startDrag}
-          moveDrag={moveDrag}
-          stopDrag={stopDrag}
-        />
-      ) : null}
+      {interactive
+        ? selectedAnnotations.map((selectedAnnotation) => (
+            <PdfImportedAnnotationSelectionBox
+              key={selectedAnnotation.id}
+              selectedAnnotation={selectedAnnotation}
+              selectedBox={scaledImportedAnnotationBox(
+                selectedAnnotation,
+                userScale,
+              )}
+              startDrag={startDrag}
+              moveDrag={moveDrag}
+              stopDrag={stopDrag}
+            />
+          ))
+        : null}
     </div>
   );
 }

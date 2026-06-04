@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   mapPdfAnnotation,
   type PdfAnnotationViewportSource,
@@ -24,10 +24,24 @@ export function usePdfImportedAnnotations({
   debugLogs?: boolean;
 }) {
   const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
-  const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(
-    null,
+  const [selectedAnnotationIds, setSelectedAnnotationIdSet] = useState<
+    ReadonlySet<string>
+  >(
+    new Set(),
   );
   const loadStartedRef = useRef(false);
+  const selectedAnnotationId = useMemo(
+    () => Array.from(selectedAnnotationIds)[0] ?? null,
+    [selectedAnnotationIds],
+  );
+
+  const setSelectedAnnotationId = useCallback((id: string | null) => {
+    setSelectedAnnotationIdSet(id ? new Set([id]) : new Set());
+  }, []);
+
+  const setSelectedAnnotationIds = useCallback((ids: string[]) => {
+    setSelectedAnnotationIdSet(new Set(ids));
+  }, []);
 
   const loadAnnotations = useCallback(
     async (page: PdfAnnotationPage) => {
@@ -71,8 +85,10 @@ export function usePdfImportedAnnotations({
   return {
     annotations,
     selectedAnnotationId,
+    selectedAnnotationIds,
     setAnnotations,
     setSelectedAnnotationId,
+    setSelectedAnnotationIds,
     loadAnnotations,
   };
 }

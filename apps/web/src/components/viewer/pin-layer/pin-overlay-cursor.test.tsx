@@ -243,6 +243,85 @@ describe("PinOverlay cursor", () => {
     });
     expect(dispatch).toHaveBeenCalledWith({ type: "POPUPS_ALL_CLOSED" });
   });
+
+  it("publishes imported PDF annotation hits without treating them as saved stroke annotations", () => {
+    const dispatch = vi.fn();
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    window.addEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+
+    render(
+      <div>
+        <button
+          type="button"
+          data-pdf-imported-annotation-id="pdf-ink-1"
+          aria-label="Select imported PDF annotation"
+        />
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "select" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const importedAnnotation = document.querySelector(
+      "[data-pdf-imported-annotation-id='pdf-ink-1']",
+    ) as HTMLElement;
+    vi.spyOn(importedAnnotation, "getBoundingClientRect").mockReturnValue({
+      left: 40,
+      top: 40,
+      right: 80,
+      bottom: 80,
+      width: 40,
+      height: 40,
+      x: 40,
+      y: 40,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(overlay, {
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: [],
+      annotationIds: [],
+    });
+    expect(events.at(-1)?.detail).toEqual({
+      annotationIds: ["pdf-ink-1"],
+      pageKey: "floor-1:0",
+    });
+
+    window.removeEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+  });
 });
 
 describe("PinOverlay memo comparison", () => {

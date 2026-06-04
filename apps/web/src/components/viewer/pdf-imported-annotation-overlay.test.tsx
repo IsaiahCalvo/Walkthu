@@ -85,6 +85,12 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(button.getAttribute("data-pdf-imported-annotation-editable-text")).toBe(
       "true",
     );
+    expect(
+      document
+        .querySelector("[data-pdf-imported-annotation-layer]")
+        ?.getAttribute("style"),
+    ).toContain("pointer-events: none");
+    expect(button.getAttribute("style")).toContain("pointer-events: auto");
   });
 
   it("selects annotations and emits the selection event", () => {
@@ -153,5 +159,42 @@ describe("PdfImportedAnnotationOverlay", () => {
     fireEvent.keyDown(window, { key: "Escape" });
 
     expect(onSelect).toHaveBeenCalledWith(null);
+  });
+
+  it("reflects marquee-driven multi-selection events for imported PDF annotations", () => {
+    const onSelectionChange = vi.fn();
+    const selectedAnnotationIds = new Set(["ink-1", "polyline-1"]);
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({ id: "ink-1", label: "Ink", subtype: "Ink" }),
+          annotation({ id: "polyline-1", label: "Line", subtype: "PolyLine" }),
+          annotation({ id: "other-page", label: "Other", subtype: "Ink" }),
+        ]}
+        selectedAnnotationIds={selectedAnnotationIds}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    expect(
+      document.querySelectorAll("[data-pdf-imported-annotation-selection-box]"),
+    ).toHaveLength(2);
+
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          annotationIds: ["other-page"],
+          pageKey: "floor-1:1",
+        },
+      }),
+    );
+
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
   });
 });

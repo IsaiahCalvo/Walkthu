@@ -306,6 +306,38 @@ function PinOverlayComponent({
       .filter((item): item is MarqueeSelectable => item !== null);
   }
 
+  function buildImportedPdfAnnotationSelectables(overlay: HTMLElement): MarqueeSelectable[] {
+    const pageWrapper = overlay.parentElement;
+    if (!pageWrapper) return [];
+    const overlayRect = overlay.getBoundingClientRect();
+    const localWidth = overlay.offsetWidth;
+    const localHeight = overlay.offsetHeight;
+    return Array.from(
+      pageWrapper.querySelectorAll<HTMLElement>("[data-pdf-imported-annotation-id]"),
+    )
+      .map((annotationEl) => {
+        const id = annotationEl.dataset.pdfImportedAnnotationId;
+        if (!id) return null;
+        const rect = annotationEl.getBoundingClientRect();
+        if (rect.width <= 0 && rect.height <= 0) return null;
+        return {
+          id,
+          bounds: screenBoundsToLocalBounds({
+            bounds: {
+              left: rect.left,
+              top: rect.top,
+              right: rect.right,
+              bottom: rect.bottom,
+            },
+            overlayRect,
+            localWidth,
+            localHeight,
+          }),
+        } satisfies MarqueeSelectable;
+      })
+      .filter((item): item is MarqueeSelectable => item !== null);
+  }
+
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
     const marqueeRect = getMarqueeRect(drag);
     const direction = getMarqueeDirection(drag);
@@ -319,13 +351,25 @@ function PinOverlayComponent({
       direction,
       items: buildAnnotationSelectables(overlay),
     });
+    const importedPdfAnnotationIds = resolveMarqueeHits({
+      marqueeRect,
+      direction,
+      items: buildImportedPdfAnnotationSelectables(overlay),
+    });
     dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds, annotationIds });
+    dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+      annotationIds: importedPdfAnnotationIds,
+      pageKey: `${floorId}:${pageIndex}`,
+    });
     dispatch({ type: "POPUPS_ALL_CLOSED" });
   }
 
   function shouldStartMarquee(target: EventTarget | null) {
     if (overlayState.activeTool !== "select") return false;
-    return !(target instanceof Element && target.closest("[data-pin-id]"));
+    return !(
+      target instanceof Element &&
+      target.closest("[data-pin-id], [data-pdf-imported-annotation-id]")
+    );
   }
 
   function startMarqueeDrag({
@@ -436,6 +480,10 @@ function PinOverlayComponent({
     // D-23 partial: empty-canvas click clears any selection and closes all popups.
     if (!isPlaceMode) {
       dispatch({ type: "PIN_DESELECTED" });
+      dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+        annotationIds: [],
+        pageKey: `${floorId}:${pageIndex}`,
+      });
       dispatch({ type: "POPUPS_ALL_CLOSED" });
       return;
     }

@@ -1,5 +1,4 @@
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
   IMPORTED_ANNOTATION_HANDLE_SIZE,
@@ -159,11 +158,6 @@ export function PdfImportedAnnotationItem({
         onClick={(e) => {
           e.stopPropagation();
           onSelect(annotation.id);
-          dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
-            annotationIds: [annotation.id],
-            pageKey,
-            subtype: annotation.subtype,
-          });
           console.log("[pdf:annotation:selected]", {
             annotationId: annotation.id,
             pageKey,

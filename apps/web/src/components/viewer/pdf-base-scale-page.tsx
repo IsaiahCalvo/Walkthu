@@ -207,9 +207,9 @@ function BaseScalePage({
 
   const {
     annotations: pdfAnnotations,
-    selectedAnnotationId: selectedPdfAnnotationId,
+    selectedAnnotationIds: selectedPdfAnnotationIds,
     setAnnotations: setPdfAnnotations,
-    setSelectedAnnotationId: setSelectedPdfAnnotationId,
+    setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
     loadAnnotations: loadPdfAnnotations,
   } = usePdfImportedAnnotations({
     floorId,
@@ -389,8 +389,8 @@ function BaseScalePage({
         isPageNearViewport={isPageNearViewport}
         importedAnnotationOverlayEnabled={ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY}
         pdfAnnotations={pdfAnnotations}
-        selectedPdfAnnotationId={selectedPdfAnnotationId}
-        setSelectedPdfAnnotationId={setSelectedPdfAnnotationId}
+        selectedPdfAnnotationIds={selectedPdfAnnotationIds}
+        setSelectedPdfAnnotationIds={setSelectedPdfAnnotationIds}
         setPdfAnnotations={setPdfAnnotations}
         sharpPageBitmap={sharpPageBitmap}
         highFidelityTiles={highFidelityTiles}
