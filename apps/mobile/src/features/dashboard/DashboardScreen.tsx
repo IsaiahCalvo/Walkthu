@@ -16,6 +16,11 @@ import {
   type LocalWalkthrough,
 } from "@/storage/localDatabase";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
+import { WalkthroughLogo } from "@/components/WalkthroughLogo";
+
+// Screen foreground ink (light theme). RN has no currentColor, so the mark
+// takes its color explicitly; the accent node defaults to brand terracotta.
+const FOREGROUND = "#14171f";
 
 export function DashboardScreen({
   session,
@@ -48,6 +53,9 @@ export function DashboardScreen({
 
   return (
     <View style={styles.screen}>
+      <View style={styles.brandBar}>
+        <WalkthroughLogo size={28} color={FOREGROUND} />
+      </View>
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Walkthroughs</Text>
@@ -93,6 +101,7 @@ export function DashboardScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#f7f8fa", paddingTop: 56 },
+  brandBar: { paddingHorizontal: 16, paddingBottom: 10 },
   header: {
     paddingHorizontal: 16,
     paddingBottom: 14,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { signInAction, signUpAction } from "./actions";
 
 type AuthPageProps = {
@@ -26,9 +27,10 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <div>
               <Link
                 href="/"
-                className="text-[13px] font-semibold text-[var(--accent)]"
+                aria-label="Walkthrough home"
+                className="inline-flex text-[var(--text-primary)]"
               >
-                Walkthrough
+                <WalkthroughLogo size={28} />
               </Link>
               <h1 className="mt-7 max-w-xl text-3xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
                 Field capture without stopping the conversation.
