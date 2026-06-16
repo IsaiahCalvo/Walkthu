@@ -23,6 +23,15 @@
 }
 
 :root {
+  /* Brand wordmark font: map the WalkthroughLogo's --font-geist hook to the
+     Geist face loaded via next/font in layout.tsx (--font-geist-sans). The
+     component falls back to system-ui if this is ever unset. */
+  --font-geist: var(--font-geist-sans);
+
+  /* WalkthroughLogo active-node accent. Matches the brand terracotta and the
+     viewer-editorial --accent; override per surface to retint the mark. */
+  --wt-accent: #e07a5e;
+
   /* Surfaces (dark palette extracted from docs/mockups/walkthrough-screen.html
      + home-screen.html, locked by 02-UI-SPEC.md §Color) */
   --bg-canvas: #0f1115;

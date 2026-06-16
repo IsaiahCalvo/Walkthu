@@ -4,6 +4,7 @@
     "slug": "walkthrough",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/app-icon-1024.png",
     "scheme": "walkthrough",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
