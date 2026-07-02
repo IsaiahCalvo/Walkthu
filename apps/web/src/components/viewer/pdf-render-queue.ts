@@ -128,7 +128,14 @@ export function createPdfRenderQueue({
   };
 }
 
-const sharedPdfRenderQueue = createPdfRenderQueue();
+// pdf.js rasterizes on its worker thread, so a small amount of overlap lets
+// neighbouring pages and the detail tile sharpen together after a zoom settle
+// without starving main-thread compositing.
+const SHARED_PDF_RENDER_CONCURRENCY = 3;
+
+const sharedPdfRenderQueue = createPdfRenderQueue({
+  concurrency: SHARED_PDF_RENDER_CONCURRENCY,
+});
 
 export function enqueuePdfRender(
   label: string,

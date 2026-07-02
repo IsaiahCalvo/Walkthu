@@ -62,7 +62,10 @@ describe("PDF render math", () => {
     expect(maxFullPageSharpRasterScale(0, 100, 2, 2)).toBe(2);
   });
 
-  it("caps full-page sharp raster scale for small pages", () => {
+  it("stops the full-page sharp raster at the detail-tile threshold", () => {
+    // Small pages could afford a much larger raster under the pixel budget,
+    // but above this scale the viewport detail tile owns sharpness.
+    expect(MAX_FULL_PAGE_SHARP_RASTER_SCALE).toBe(2.5);
     expect(maxFullPageSharpRasterScale(500, 500, 1, 2)).toBe(
       MAX_FULL_PAGE_SHARP_RASTER_SCALE,
     );
@@ -70,9 +73,10 @@ describe("PDF render math", () => {
 
   it("keeps full-page sharp bitmaps under the pixel budget", () => {
     const naturalW = 3000;
-    const naturalH = 1000;
+    const naturalH = 2000;
     const dpr = 1;
-    const rasterScale = maxFullPageSharpRasterScale(naturalW, naturalH, dpr, 2);
+    const rasterScale = maxFullPageSharpRasterScale(naturalW, naturalH, dpr, 1);
+    expect(rasterScale).toBeLessThanOrEqual(MAX_FULL_PAGE_SHARP_RASTER_SCALE);
     expect(
       naturalW * naturalH * dpr * dpr * rasterScale * rasterScale,
     ).toBeCloseTo(MAX_FULL_PAGE_SHARP_BITMAP_PIXELS);

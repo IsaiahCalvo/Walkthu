@@ -4,14 +4,19 @@ import {
   createPdfHighFidelityTileScheduler,
   createPdfHighFidelityRenderRequest,
   createPdfHighFidelityTile,
+  releasePdfHighFidelityTileCanvases,
+  releasePdfRasterCanvas,
   replacePdfHighFidelityTiles,
-  revokePdfHighFidelityTileUrls,
   type PdfHighFidelityTile,
   type PdfRenderTask,
 } from "./pdf-high-fidelity-tiles-lifecycle";
 import type { HighFidelityTileSpec } from "./pdf-high-fidelity-tiles";
 
-function tile(objectUrl: string): PdfHighFidelityTile {
+function fakeCanvas(label: string): HTMLCanvasElement {
+  return { label, width: 300, height: 400 } as unknown as HTMLCanvasElement;
+}
+
+function tile(canvas: HTMLCanvasElement): PdfHighFidelityTile {
   return {
     key: "tile",
     left: 1,
@@ -22,7 +27,7 @@ function tile(objectUrl: string): PdfHighFidelityTile {
     rasterScale: 3,
     bitmapWidth: 300,
     bitmapHeight: 400,
-    objectUrl,
+    canvas,
   };
 }
 
@@ -121,39 +126,51 @@ describe("PDF high-fidelity tile lifecycle helpers", () => {
     scheduler.dispose();
   });
 
-  it("revokes every tile object URL on teardown", () => {
-    const revokeObjectUrl = vi.fn();
-
-    revokePdfHighFidelityTileUrls({
-      tiles: [tile("blob:first"), tile("blob:second")],
-      revokeObjectUrl,
-    });
-
-    expect(revokeObjectUrl).toHaveBeenCalledTimes(2);
-    expect(revokeObjectUrl).toHaveBeenNthCalledWith(1, "blob:first");
-    expect(revokeObjectUrl).toHaveBeenNthCalledWith(2, "blob:second");
+  it("frees the raster backing store when releasing a canvas", () => {
+    const canvas = fakeCanvas("released");
+    releasePdfRasterCanvas(canvas);
+    expect(canvas.width).toBe(0);
+    expect(canvas.height).toBe(0);
   });
 
-  it("replaces stale tile URLs while retaining reused tile URLs", () => {
-    const revokeObjectUrl = vi.fn();
+  it("releases every tile canvas on teardown", () => {
+    const releaseCanvas = vi.fn();
+    const first = fakeCanvas("first");
+    const second = fakeCanvas("second");
+
+    releasePdfHighFidelityTileCanvases({
+      tiles: [tile(first), tile(second)],
+      releaseCanvas,
+    });
+
+    expect(releaseCanvas).toHaveBeenCalledTimes(2);
+    expect(releaseCanvas).toHaveBeenNthCalledWith(1, first);
+    expect(releaseCanvas).toHaveBeenNthCalledWith(2, second);
+  });
+
+  it("releases stale tile canvases while retaining reused tile canvases", () => {
+    const releaseCanvas = vi.fn();
+    const stale = fakeCanvas("stale");
+    const retained = fakeCanvas("retained");
+    const fresh = fakeCanvas("fresh");
     const previousTiles = [
-      tile("blob:stale"),
-      { ...tile("blob:retained"), key: "retained" },
+      tile(stale),
+      { ...tile(retained), key: "retained" },
     ];
     const nextTiles = [
-      { ...tile("blob:retained"), key: "retained" },
-      { ...tile("blob:fresh"), key: "fresh" },
+      { ...tile(retained), key: "retained" },
+      { ...tile(fresh), key: "fresh" },
     ];
 
     expect(
       replacePdfHighFidelityTiles({
         previousTiles,
         updater: nextTiles,
-        revokeObjectUrl,
+        releaseCanvas,
       }),
     ).toEqual(nextTiles);
-    expect(revokeObjectUrl).toHaveBeenCalledTimes(1);
-    expect(revokeObjectUrl).toHaveBeenCalledWith("blob:stale");
+    expect(releaseCanvas).toHaveBeenCalledTimes(1);
+    expect(releaseCanvas).toHaveBeenCalledWith(stale);
   });
 
   it("clears queued renders and active render tasks", () => {
@@ -191,11 +208,12 @@ describe("PDF high-fidelity tile lifecycle helpers", () => {
   });
 
   it("creates display tile state from a planned tile spec", () => {
+    const canvas = fakeCanvas("tile");
     expect(
       createPdfHighFidelityTile({
         spec: spec(),
         displayedScale: 2,
-        objectUrl: "blob:tile",
+        canvas,
       }),
     ).toEqual({
       key: "10:20:110:220:200",
@@ -207,7 +225,7 @@ describe("PDF high-fidelity tile lifecycle helpers", () => {
       rasterScale: 3,
       bitmapWidth: 150,
       bitmapHeight: 300,
-      objectUrl: "blob:tile",
+      canvas,
     });
   });
 });

@@ -151,7 +151,6 @@ function BaseScalePage({
     dpr,
     fullPageSharpRasterScale,
     cheapPageRasterScale,
-    initialBaseScale: INITIAL_BASE_SCALE,
     pageShellRef,
     pdfPageRef,
   });

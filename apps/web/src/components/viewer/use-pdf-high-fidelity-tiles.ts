@@ -22,13 +22,14 @@ import {
   planHighFidelityTiles,
 } from "./pdf-high-fidelity-tiles";
 import {
-  canvasToPngBlob,
   clearPdfHighFidelityTileWork,
   createPdfHighFidelityTileScheduler,
   createPdfHighFidelityRenderRequest,
   createPdfHighFidelityTile,
+  releasePdfHighFidelityTileCanvases,
+  releasePdfRasterCanvas,
   replacePdfHighFidelityTiles,
-  revokePdfHighFidelityTileUrls,
+  stylePdfRasterCanvasForOverlay,
   type PdfHighFidelityTile,
   type PdfHighFidelityTileUpdater,
   type PdfRenderTask,
@@ -43,7 +44,7 @@ export {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT as VIEWER_INTERACTION_EVENT,
 } from "@/lib/walkthrough-events";
 
-export const HIGH_FIDELITY_INTERACTION_IDLE_MS = 250;
+export const HIGH_FIDELITY_INTERACTION_IDLE_MS = 150;
 
 const HIGH_FIDELITY_TILE_DEBOUNCE_MS = 80;
 
@@ -108,31 +109,54 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
     PdfHighFidelityTile[]
   >([]);
   const highFidelityTilesRef = useRef<PdfHighFidelityTile[]>([]);
+  const pendingCanvasReleasesRef = useRef<HTMLCanvasElement[]>([]);
   const tileRenderGenerationRef = useRef(0);
 
+  // Stale canvases are collected here and zeroed only AFTER React commits the
+  // replacement tiles. A same-key tile refresh keeps the old canvas mounted
+  // until the host's passive effect swaps in the new one (after paint), so
+  // releasing inside the setState updater would flash the tile blank for a
+  // frame — and an impure updater can blank a retained canvas when React
+  // re-runs or discards the render pass.
   const updateHighFidelityTiles = useCallback(
     (updater: PdfHighFidelityTileUpdater) => {
-      setHighFidelityTiles((previousTiles) => {
-        const nextTiles = replacePdfHighFidelityTiles({
-          previousTiles,
-          updater,
-          revokeObjectUrl: URL.revokeObjectURL,
-        });
-        highFidelityTilesRef.current = nextTiles;
-        return nextTiles;
+      const nextTiles = replacePdfHighFidelityTiles({
+        previousTiles: highFidelityTilesRef.current,
+        updater,
+        releaseCanvas: (canvas) => {
+          pendingCanvasReleasesRef.current.push(canvas);
+        },
       });
+      highFidelityTilesRef.current = nextTiles;
+      setHighFidelityTiles(nextTiles);
     },
     [],
   );
 
   useEffect(() => {
+    if (pendingCanvasReleasesRef.current.length === 0) return;
+    const staleCanvases = pendingCanvasReleasesRef.current;
+    pendingCanvasReleasesRef.current = [];
+    // Child host effects have already detached replaced canvases by the time
+    // this parent effect runs, so zeroing them here cannot blank a mounted tile.
+    for (const canvas of staleCanvases) {
+      releasePdfRasterCanvas(canvas);
+    }
+  }, [highFidelityTiles]);
+
+  useEffect(() => {
     return () => {
       tileRenderGenerationRef.current += 1;
-      revokePdfHighFidelityTileUrls({
+      releasePdfHighFidelityTileCanvases({
         tiles: highFidelityTilesRef.current,
-        revokeObjectUrl: URL.revokeObjectURL,
+        releaseCanvas: releasePdfRasterCanvas,
       });
       highFidelityTilesRef.current = [];
+      const staleCanvases = pendingCanvasReleasesRef.current;
+      pendingCanvasReleasesRef.current = [];
+      for (const canvas of staleCanvases) {
+        releasePdfRasterCanvas(canvas);
+      }
     };
   }, []);
 
@@ -298,6 +322,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
             const canvas = document.createElement("canvas");
             canvas.width = bitmapWidth;
             canvas.height = bitmapHeight;
+            stylePdfRasterCanvasForOverlay(canvas);
             const ctx = canvas.getContext("2d", { alpha: false });
             if (!ctx) return;
             ctx.fillStyle = "#fff";
@@ -335,6 +360,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
             try {
               await renderTask.promise;
             } catch (err) {
+              releasePdfRasterCanvas(canvas);
               if (disposed || generation !== tileRenderGenerationRef.current) {
                 return;
               }
@@ -352,30 +378,16 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
               renderTasks.delete(renderTask);
             }
             if (disposed || generation !== tileRenderGenerationRef.current) {
+              releasePdfRasterCanvas(canvas);
               return;
             }
 
-            const blob = await canvasToPngBlob(canvas);
-            if (!blob) {
-              console.warn("[pdf:high-fidelity-tile:failed]", {
-                floorId,
-                pageIndex,
-                pageKey,
-                tileKey: spec.key,
-                err: "canvas-to-blob-failed",
-                oldContentVisible,
-              });
-              return;
-            }
-            const objectUrl = URL.createObjectURL(blob);
-            if (disposed || generation !== tileRenderGenerationRef.current) {
-              URL.revokeObjectURL(objectUrl);
-              return;
-            }
+            // Hand the rendered canvas straight to the overlay — no
+            // toBlob/objectURL/<img>-decode round-trip between raster and paint.
             const nextTile = createPdfHighFidelityTile({
               spec,
               displayedScale,
-              objectUrl,
+              canvas,
             });
             updateHighFidelityTiles((prev) => [
               ...prev.filter(

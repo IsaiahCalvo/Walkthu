@@ -2,6 +2,10 @@
 
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  dispatchWalkthroughSignal,
+} from "@/lib/walkthrough-events";
 import type { PdfRendererHandle } from "./pdf-renderer";
 import { usePdfRendererRegistry } from "./use-pdf-renderer-registry";
 import type { ViewerTransform } from "./viewer-transform";
@@ -16,14 +20,20 @@ function handle(): PdfRendererHandle {
 function RegistryHarness({
   isActive = true,
   scale,
+  liveScale,
   rendererHandle,
 }: {
   isActive?: boolean;
   scale: number;
+  liveScale?: number;
   rendererHandle: PdfRendererHandle;
 }) {
   const transformRef = {
-    current: { tx: 0, ty: 0, scale } satisfies ViewerTransform,
+    current: {
+      tx: 0,
+      ty: 0,
+      scale: liveScale ?? scale,
+    } satisfies ViewerTransform,
   };
   const { handleRendererReady, preparePdfPage } = usePdfRendererRegistry({
     isActive,
@@ -129,5 +139,57 @@ describe("usePdfRendererRegistry", () => {
     });
 
     expect(rendererHandle.commitSettle).toHaveBeenCalledTimes(1);
+  });
+
+  it("settles from the live transform ref shortly after the last interaction", () => {
+    vi.useFakeTimers();
+    const rendererHandle = handle();
+    const { getByText } = render(
+      // React state still reports scale 2; the live gesture is already at 5.
+      <RegistryHarness scale={2} liveScale={5} rendererHandle={rendererHandle} />,
+    );
+    fireEvent.click(getByText("Register"));
+    act(() => {
+      // Flush the mount-time settle so only the interaction path remains.
+      vi.advanceTimersByTime(180);
+    });
+    rendererHandle.commitSettle = vi.fn();
+
+    act(() => {
+      dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
+      vi.advanceTimersByTime(100);
+      // A second input restarts the settle timer.
+      dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
+      vi.advanceTimersByTime(179);
+    });
+    expect(rendererHandle.commitSettle).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(rendererHandle.commitSettle).toHaveBeenCalledTimes(1);
+    expect(rendererHandle.commitSettle).toHaveBeenCalledWith(5);
+  });
+
+  it("ignores interaction signals while inactive", () => {
+    vi.useFakeTimers();
+    const rendererHandle = handle();
+    const { getByText } = render(
+      <RegistryHarness
+        isActive={false}
+        scale={2}
+        liveScale={5}
+        rendererHandle={rendererHandle}
+      />,
+    );
+    fireEvent.click(getByText("Register"));
+    rendererHandle.commitSettle = vi.fn();
+
+    act(() => {
+      dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(rendererHandle.commitSettle).not.toHaveBeenCalled();
   });
 });

@@ -65,6 +65,69 @@ describe("pdf render queue", () => {
     expect(events).toEqual(["first"]);
   });
 
+  it("overlaps renders up to the concurrency limit and keeps queue order", async () => {
+    const queue = createPdfRenderQueue({ concurrency: 2, now: () => 0 });
+    const first = deferred();
+    const second = deferred();
+    const events: string[] = [];
+
+    queue.enqueue("first", async () => {
+      events.push("first:start");
+      await first.promise;
+      events.push("first:end");
+    });
+    queue.enqueue("second", async () => {
+      events.push("second:start");
+      await second.promise;
+      events.push("second:end");
+    });
+    queue.enqueue("third", async () => {
+      events.push("third:start");
+    });
+
+    // Both slots fill immediately; the third waits for a free slot.
+    expect(events).toEqual(["first:start", "second:start"]);
+
+    second.resolve();
+    await flushQueue();
+    expect(events).toEqual([
+      "first:start",
+      "second:start",
+      "second:end",
+      "third:start",
+    ]);
+
+    first.resolve();
+    await flushQueue();
+    expect(events).toContain("first:end");
+  });
+
+  it("cancels a queued render before it starts at concurrency above one", async () => {
+    const queue = createPdfRenderQueue({ concurrency: 2, now: () => 0 });
+    const first = deferred();
+    const second = deferred();
+    const events: string[] = [];
+
+    queue.enqueue("first", async () => {
+      events.push("first");
+      await first.promise;
+    });
+    queue.enqueue("second", async () => {
+      events.push("second");
+      await second.promise;
+    });
+    const thirdTicket = queue.enqueue("third", async () => {
+      events.push("third");
+    });
+    thirdTicket.cancel("stale");
+
+    first.resolve();
+    second.resolve();
+    await flushQueue();
+
+    expect(events).toEqual(["first", "second"]);
+  });
+
   it("continues after a render rejects", async () => {
     const queue = createPdfRenderQueue({ concurrency: 1, now: () => 0 });
     const events: string[] = [];

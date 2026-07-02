@@ -13,7 +13,11 @@ export const MAX_BITMAP_PX = 15000;
 
 export const MAX_RASTER_SCALE = 14;
 export const MAX_FULL_PAGE_SHARP_BITMAP_PIXELS = 24_000_000;
-export const MAX_FULL_PAGE_SHARP_RASTER_SCALE = 6.5;
+// Detail-tile split: the full-page sharp bitmap stops chasing zoom here and
+// stays a cheap backdrop; above it the viewport-sized high-fidelity tile owns
+// sharpness. Keeps deep-zoom re-rasters viewport-sized instead of multi-
+// megapixel full pages.
+export const MAX_FULL_PAGE_SHARP_RASTER_SCALE = 2.5;
 
 // Plan 02-30 — pageBaseScale at/above which we drop DPR to 1.
 // This trades DPR multiplier for base-scale multiplier so high zoom levels

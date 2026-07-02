@@ -94,6 +94,10 @@ export function useViewerTransformSession({
 
   // High-frequency pan/zoom writes the CSS transform immediately so the
   // canvas responds per frame; React state catches up after interaction idle.
+  // Session persistence and page navigation read this delayed state — do not
+  // shorten the sync delay for rendering. Raster re-sharpening does NOT wait
+  // for it: use-pdf-renderer-registry settles off viewer-interaction signals
+  // and the live transformRef.
   const applyLiveTransform = useCallback(
     (next: ViewerTransform) => {
       transformRef.current = next;

@@ -4,7 +4,11 @@ import {
   type PdfHighFidelityTile,
 } from "./use-pdf-high-fidelity-tiles";
 
-function tile(key: string, objectUrl: string): PdfHighFidelityTile {
+function fakeCanvas(label: string): HTMLCanvasElement {
+  return { label, width: 300, height: 300 } as unknown as HTMLCanvasElement;
+}
+
+function tile(key: string, canvas: HTMLCanvasElement): PdfHighFidelityTile {
   return {
     key,
     left: 0,
@@ -15,42 +19,46 @@ function tile(key: string, objectUrl: string): PdfHighFidelityTile {
     rasterScale: 3,
     bitmapWidth: 300,
     bitmapHeight: 300,
-    objectUrl,
+    canvas,
   };
 }
 
 describe("replacePdfHighFidelityTiles", () => {
-  it("revokes only object URLs that are not retained by the next tiles", () => {
-    const revokeObjectUrl = vi.fn();
-    const retained = tile("b", "blob:retained");
-    const nextTiles = [retained, tile("c", "blob:new")];
+  it("releases only canvases that are not retained by the next tiles", () => {
+    const releaseCanvas = vi.fn();
+    const removed = fakeCanvas("removed");
+    const retainedCanvas = fakeCanvas("retained");
+    const retained = tile("b", retainedCanvas);
+    const nextTiles = [retained, tile("c", fakeCanvas("new"))];
 
     const result = replacePdfHighFidelityTiles({
-      previousTiles: [tile("a", "blob:removed"), retained],
+      previousTiles: [tile("a", removed), retained],
       updater: nextTiles,
-      revokeObjectUrl,
+      releaseCanvas,
     });
 
     expect(result).toBe(nextTiles);
-    expect(revokeObjectUrl).toHaveBeenCalledTimes(1);
-    expect(revokeObjectUrl).toHaveBeenCalledWith("blob:removed");
+    expect(releaseCanvas).toHaveBeenCalledTimes(1);
+    expect(releaseCanvas).toHaveBeenCalledWith(removed);
   });
 
-  it("supports updater functions and revokes replaced tile URLs", () => {
-    const revokeObjectUrl = vi.fn();
-    const previousTiles = [tile("a", "blob:old")];
+  it("supports updater functions and releases replaced tile canvases", () => {
+    const releaseCanvas = vi.fn();
+    const oldCanvas = fakeCanvas("old");
+    const newCanvas = fakeCanvas("new");
+    const previousTiles = [tile("a", oldCanvas)];
 
     const result = replacePdfHighFidelityTiles({
       previousTiles,
       updater: (prev) => [
         ...prev.filter((previous) => previous.key !== "a"),
-        tile("a", "blob:new"),
+        tile("a", newCanvas),
       ],
-      revokeObjectUrl,
+      releaseCanvas,
     });
 
-    expect(result).toEqual([tile("a", "blob:new")]);
-    expect(revokeObjectUrl).toHaveBeenCalledTimes(1);
-    expect(revokeObjectUrl).toHaveBeenCalledWith("blob:old");
+    expect(result).toEqual([tile("a", newCanvas)]);
+    expect(releaseCanvas).toHaveBeenCalledTimes(1);
+    expect(releaseCanvas).toHaveBeenCalledWith(oldCanvas);
   });
 });
