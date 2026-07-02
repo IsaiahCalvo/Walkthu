@@ -89,6 +89,7 @@ export function WalkthroughViewerCanvasLayer({
             <AssetCanvas
               key={floor.id}
               floorId={floor.id}
+              walkthroughId={initialData.id}
               asset={activeAsset}
               isActive={isActive}
               scale={PAGE_LAYOUT_SCALE}

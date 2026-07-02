@@ -4,28 +4,29 @@ import {
   useMemo,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
 } from "react";
 import {
-  buildBookmarkTree,
-  getBookmarkDropPositionFromRect,
-  moveBookmarkInTree,
   normalizeBookmarkSheetInput,
   safeReadBookmarks,
   storageKeyForWalkthrough,
-  type BookmarkDropPosition,
-  type BookmarkDropTarget,
   type RailBookmark,
   type SheetEntry,
 } from "./floor-rail-model";
 import {
+  appendDraftsToFolder,
+  childBookmarkOrder,
   createBookmarkRecord,
-  createFolderRecord,
+  createGroupWithDrafts,
   findBookmarkEntry,
+  invalidGroupDraftCount,
   removeBookmarkBranch,
   rootBookmarkOrder,
+  type GroupBookmarkDraft,
 } from "./floor-rail-bookmarks-model";
 
+// Data layer for the bookmark tree: flat parentId/order records persisted to
+// localStorage in one write per change (the dnd-kit panel hands back a whole
+// reprojected array instead of Survey's per-row update calls).
 export function useFloorRailBookmarks({
   walkthroughId,
   entries,
@@ -44,17 +45,17 @@ export function useFloorRailBookmarks({
   const [selectedBookmarkId, setSelectedBookmarkId] = useState<string | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
-  const [showGroupModal, setShowGroupModal] = useState(false);
   const [newBookmarkName, setNewBookmarkName] = useState("");
   const [newBookmarkSheet, setNewBookmarkSheet] = useState("");
+  const [showGroupModal, setShowGroupModal] = useState(false);
   const [groupName, setGroupName] = useState("");
-  const [draggedBookmarkId, setDraggedBookmarkId] = useState<string | null>(null);
-  const [dropTarget, setDropTarget] = useState<BookmarkDropTarget | null>(null);
+  const [groupDrafts, setGroupDrafts] = useState<GroupBookmarkDraft[]>([]);
+  const [addToGroupTargetId, setAddToGroupTargetId] = useState<string | null>(null);
+  const [addToGroupDrafts, setAddToGroupDrafts] = useState<GroupBookmarkDraft[]>([]);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const activeEntry =
     entries.find((entry) => entry.key === activePageKey) ?? entries[0] ?? null;
-  const childrenByParent = useMemo(() => buildBookmarkTree(bookmarks), [bookmarks]);
-  const rootBookmarks = childrenByParent.get(null) ?? [];
+  const maxSheetNumber = entries.length;
 
   useEffect(() => {
     try {
@@ -68,22 +69,26 @@ export function useFloorRailBookmarks({
   }, [bookmarks, walkthroughId]);
 
   useEffect(() => {
+    if (!showCreateMenu) return;
     const onMouseDown = (event: MouseEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) {
         setShowCreateMenu(false);
       }
     };
-    if (showCreateMenu) document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("mousedown", onMouseDown);
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [showCreateMenu]);
 
-  const toggleFolder = useCallback((id: string) => {
-    setExpandedFolders((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const rootLevelBookmarks = useMemo(
+    () =>
+      bookmarks
+        .filter((bookmark) => bookmark.type === "bookmark" && !bookmark.parentId)
+        .sort((a, b) => a.order - b.order),
+    [bookmarks],
+  );
+
+  const replaceBookmarks = useCallback((next: RailBookmark[]) => {
+    setBookmarks(next);
   }, []);
 
   const updateBookmark = useCallback((id: string, updates: Partial<RailBookmark>) => {
@@ -94,13 +99,28 @@ export function useFloorRailBookmarks({
     );
   }, []);
 
+  const updateBookmarkSheet = useCallback(
+    (id: string, sheetNumber: number) => {
+      const entry = entries.find((item) => item.sheetNumber === sheetNumber);
+      if (!entry) return false;
+      updateBookmark(id, {
+        sheetNumber: entry.sheetNumber,
+        sheetKey: entry.key,
+        floorId: entry.floorId,
+        pageIndex: entry.pageIndex,
+      });
+      return true;
+    },
+    [entries, updateBookmark],
+  );
+
   const deleteBookmark = useCallback((id: string) => {
     setBookmarks((current) => removeBookmarkBranch(current, id));
   }, []);
 
   const createBookmark = useCallback(() => {
     const name = newBookmarkName.trim();
-    const normalizedSheet = normalizeBookmarkSheetInput(newBookmarkSheet, entries.length);
+    const normalizedSheet = normalizeBookmarkSheetInput(newBookmarkSheet, maxSheetNumber);
     const sheetNumber = normalizedSheet ? Number.parseInt(normalizedSheet, 10) : NaN;
     const entry = entries.find((item) => item.sheetNumber === sheetNumber);
     if (!name || !entry) return;
@@ -116,84 +136,83 @@ export function useFloorRailBookmarks({
     setNewBookmarkName("");
     setNewBookmarkSheet("");
     setShowCreateMenu(false);
-  }, [entries, newBookmarkName, newBookmarkSheet]);
+  }, [entries, maxSheetNumber, newBookmarkName, newBookmarkSheet]);
 
-  const createFolder = useCallback(() => {
-    const name = groupName.trim();
-    if (!name) return;
-    setBookmarks((current) => [
-      ...current,
-      createFolderRecord({
-        name,
-        order: rootBookmarkOrder(current),
-      }),
-    ]);
+  const addChildBookmark = useCallback(
+    (folderId: string) => {
+      const entry = activeEntry;
+      if (!entry) return;
+      setBookmarks((current) => [
+        ...current,
+        {
+          ...createBookmarkRecord({
+            name: "New Bookmark",
+            entry,
+            order: childBookmarkOrder(current, folderId),
+          }),
+          parentId: folderId,
+        },
+      ]);
+      setExpandedFolders((current) => new Set(current).add(folderId));
+    },
+    [activeEntry],
+  );
+
+  const openGroupModal = useCallback(() => {
+    setShowGroupModal(true);
     setGroupName("");
+    setGroupDrafts([]);
+    setShowCreateMenu(false);
+  }, []);
+
+  const closeGroupModal = useCallback(() => {
     setShowGroupModal(false);
-  }, [groupName]);
+    setGroupName("");
+    setGroupDrafts([]);
+  }, []);
 
-  const moveBookmark = useCallback(
-    (draggedId: string, targetId: string, position: BookmarkDropPosition) => {
-      setBookmarks((current) =>
-        moveBookmarkInTree(current, draggedId, targetId, position),
-      );
-      setDraggedBookmarkId(null);
-      setDropTarget(null);
-      if (position === "inside") {
-        setExpandedFolders((current) => new Set(current).add(targetId));
-      }
-    },
-    [],
-  );
+  const saveGroup = useCallback(() => {
+    const name = groupName.trim();
+    if (!name || groupDrafts.length === 0) return false;
+    if (invalidGroupDraftCount(groupDrafts, maxSheetNumber) > 0) return false;
+    setBookmarks((current) =>
+      createGroupWithDrafts({
+        bookmarks: current,
+        name,
+        drafts: groupDrafts,
+        entries,
+      }),
+    );
+    closeGroupModal();
+    return true;
+  }, [closeGroupModal, entries, groupDrafts, groupName, maxSheetNumber]);
 
-  const startBookmarkDrag = useCallback(
-    (draggedId: string, event: ReactMouseEvent<HTMLElement>) => {
-      event.preventDefault();
-      setDraggedBookmarkId(draggedId);
-      setDropTarget(null);
+  const openAddToGroupModal = useCallback((folderId: string) => {
+    setAddToGroupTargetId(folderId);
+    setAddToGroupDrafts([]);
+  }, []);
 
-      function updateDropTarget(clientX: number, clientY: number): BookmarkDropTarget | null {
-        const element = document.elementFromPoint(clientX, clientY);
-        const row = element?.closest<HTMLElement>("[data-bookmark-row-id]");
-        const id = row?.dataset.bookmarkRowId;
-        if (!row || !id || id === draggedId) {
-          setDropTarget(null);
-          return null;
-        }
-        const position = getBookmarkDropPositionFromRect(
-          row.getBoundingClientRect(),
-          clientY,
-          row.dataset.bookmarkType === "folder",
-        );
-        const nextTarget = { id, position };
-        setDropTarget(nextTarget);
-        return nextTarget;
-      }
+  const closeAddToGroupModal = useCallback(() => {
+    setAddToGroupTargetId(null);
+    setAddToGroupDrafts([]);
+  }, []);
 
-      function finishDrag(target: BookmarkDropTarget | null) {
-        if (target) moveBookmark(draggedId, target.id, target.position);
-        else {
-          setDraggedBookmarkId(null);
-          setDropTarget(null);
-        }
-        window.removeEventListener("mousemove", handleMouseMove);
-        window.removeEventListener("mouseup", handleMouseUp);
-      }
-
-      function handleMouseMove(moveEvent: globalThis.MouseEvent) {
-        moveEvent.preventDefault();
-        updateDropTarget(moveEvent.clientX, moveEvent.clientY);
-      }
-
-      function handleMouseUp(upEvent: globalThis.MouseEvent) {
-        finishDrag(updateDropTarget(upEvent.clientX, upEvent.clientY));
-      }
-
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp, { once: true });
-    },
-    [moveBookmark],
-  );
+  const saveAddToGroup = useCallback(() => {
+    if (!addToGroupTargetId || addToGroupDrafts.length === 0) return false;
+    if (invalidGroupDraftCount(addToGroupDrafts, maxSheetNumber) > 0) return false;
+    const folderId = addToGroupTargetId;
+    setBookmarks((current) =>
+      appendDraftsToFolder({
+        bookmarks: current,
+        folderId,
+        drafts: addToGroupDrafts,
+        entries,
+      }),
+    );
+    setExpandedFolders((current) => new Set(current).add(folderId));
+    closeAddToGroupModal();
+    return true;
+  }, [addToGroupDrafts, addToGroupTargetId, closeAddToGroupModal, entries, maxSheetNumber]);
 
   const navigateBookmark = useCallback(
     (bookmark: RailBookmark) => {
@@ -208,49 +227,49 @@ export function useFloorRailBookmarks({
     if (activeEntry) setNewBookmarkSheet(String(activeEntry.sheetNumber));
   }, [activeEntry]);
 
-  const openGroupModal = useCallback(() => {
-    setShowGroupModal(true);
-    setShowCreateMenu(false);
-  }, []);
-
   const useCurrentSheet = useCallback(() => {
     if (activeEntry) setNewBookmarkSheet(String(activeEntry.sheetNumber));
   }, [activeEntry]);
 
   return {
     activeEntry,
+    addChildBookmark,
+    addToGroupDrafts,
+    addToGroupTargetId,
     bookmarks,
-    childrenByParent,
+    closeAddToGroupModal,
+    closeGroupModal,
     createBookmark,
-    createFolder,
     deleteBookmark,
-    draggedBookmarkId,
-    dropTarget,
-    entries,
     expandedFolders,
+    groupDrafts,
     groupName,
     isEditMode,
+    maxSheetNumber,
     menuRef,
-    moveBookmark,
     navigateBookmark,
     newBookmarkName,
     newBookmarkSheet,
+    openAddToGroupModal,
     openGroupModal,
-    rootBookmarks,
+    replaceBookmarks,
+    rootLevelBookmarks,
+    saveAddToGroup,
+    saveGroup,
     selectedBookmarkId,
-    setDropTarget,
+    setAddToGroupDrafts,
+    setExpandedFolders,
+    setGroupDrafts,
     setGroupName,
     setIsEditMode,
     setNewBookmarkName,
     setNewBookmarkSheet,
     setSelectedBookmarkId,
-    setShowGroupModal,
     showCreateMenu,
     showGroupModal,
-    startBookmarkDrag,
     toggleCreateMenu,
-    toggleFolder,
     updateBookmark,
+    updateBookmarkSheet,
     useCurrentSheet,
   };
 }

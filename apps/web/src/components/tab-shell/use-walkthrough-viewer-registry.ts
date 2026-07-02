@@ -17,6 +17,7 @@ import {
   collectExpiringAssetStoragePaths,
   refreshWalkthroughViewerAssetUrls,
 } from "./walkthrough-viewer-registry-asset-urls";
+import { planWarmSchedule } from "./walkthrough-viewer-registry-warm";
 
 declare global {
   interface Window {
@@ -34,6 +35,14 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
   const warmingWalkthroughIdsRef = useRef<Set<string>>(new Set());
   const failedWarmWalkthroughIdsRef = useRef<Set<string>>(new Set());
   const refreshingAssetUrlKeysRef = useRef<Set<string>>(new Set());
+  // Walkthroughs whose payload is expected from an in-flight route navigation
+  // (router.push of /walkthroughs/[id]). Warming them immediately would repeat
+  // the same heavy details fetch the route render is already doing.
+  const routePayloadPendingIdsRef = useRef<Set<string>>(new Set());
+
+  const markRoutePayloadPending = useCallback((walkthroughId: string) => {
+    routePayloadPendingIdsRef.current.add(walkthroughId);
+  }, []);
 
   const warmWalkthrough = useCallback(
     async (walkthroughId: string) => {
@@ -81,16 +90,22 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
   );
 
   useEffect(() => {
-    const timers: number[] = [];
-    for (const openTab of tabs) {
-      if (openTab.kind !== "walkthrough") continue;
-      if (viewerRegistry.has(openTab.walkthroughId)) continue;
-      timers.push(
-        window.setTimeout(() => {
-          void warmWalkthrough(openTab.walkthroughId);
-        }, 0),
-      );
-    }
+    const plan = planWarmSchedule({
+      walkthroughIds: tabs
+        .filter((openTab) => openTab.kind === "walkthrough")
+        .map((openTab) => openTab.walkthroughId),
+      mountedWalkthroughIds: new Set(viewerRegistry.keys()),
+      currentPath: window.location.pathname,
+      routePayloadPendingIds: routePayloadPendingIdsRef.current,
+    });
+    // Route-grace timers are cancelled by this cleanup when the payload lands
+    // (viewerRegistry changes re-run the effect), so the warm only fires as a
+    // fallback if the route render never delivered.
+    const timers = plan.map((entry) =>
+      window.setTimeout(() => {
+        void warmWalkthrough(entry.walkthroughId);
+      }, entry.delayMs),
+    );
     return () => {
       for (const timer of timers) window.clearTimeout(timer);
     };
@@ -110,6 +125,7 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
   useEffect(() => {
     function onPayload(e: WalkthroughBrowserEvent<"walkthrough.payload">) {
       if (!e.detail) return;
+      routePayloadPendingIdsRef.current.delete(e.detail.id);
       setViewerRegistry((prev) => mergeWalkthroughPayload(prev, e.detail));
     }
     function onNodeTypeUpdated(
@@ -179,6 +195,7 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
     viewerRegistry,
     mountedViewerEntries,
     warmWalkthrough,
+    markRoutePayloadPending,
     closeWalkthroughViewer,
   };
 }

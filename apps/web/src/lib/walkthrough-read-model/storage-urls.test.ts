@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   attachNodeTypeIconUrls,
   createStorageUrlSigner,
+  floorAssetFileProxyUrl,
+  floorAssetFileVersion,
   signedStorageUrlExpiresAt,
 } from "./storage-urls";
 import type { FloorAssetRecord, NodeTypeRecord } from "./types";
@@ -302,17 +304,33 @@ describe("walkthrough read-model storage URLs", () => {
   it("returns the PDF floor asset proxy URL without touching storage", async () => {
     const from = vi.fn<StorageClientForTest["storage"]["from"]>();
     const signer = createStorageUrlSigner({ storage: { from } });
+    const asset = makeAsset({ format: "pdf" });
 
-    await expect(
-      signer.signedAssetUrl(makeAsset({ format: "pdf" })),
-    ).resolves.toBe("/api/floor-assets/asset-1/file");
-    await expect(
-      signer.signedAssetUrlWithExpiry(makeAsset({ format: "pdf" })),
-    ).resolves.toEqual({
-      signedUrl: "/api/floor-assets/asset-1/file",
+    await expect(signer.signedAssetUrl(asset)).resolves.toBe(
+      `/api/floor-assets/asset-1/file?v=${floorAssetFileVersion(asset.storage_path)}`,
+    );
+    await expect(signer.signedAssetUrlWithExpiry(asset)).resolves.toEqual({
+      signedUrl: floorAssetFileProxyUrl(asset),
       signedUrlExpiresAt: null,
     });
     expect(from).not.toHaveBeenCalled();
+  });
+
+  it("changes the PDF proxy URL version when the storage path changes", () => {
+    const original = floorAssetFileProxyUrl(
+      makeAsset({ format: "pdf", storage_path: "floors/upload-1.pdf" }),
+    );
+    const replaced = floorAssetFileProxyUrl(
+      makeAsset({ format: "pdf", storage_path: "floors/upload-2.pdf" }),
+    );
+
+    expect(original).toMatch(/^\/api\/floor-assets\/asset-1\/file\?v=[0-9a-z]+$/);
+    expect(replaced).toMatch(/^\/api\/floor-assets\/asset-1\/file\?v=[0-9a-z]+$/);
+    expect(original).not.toBe(replaced);
+    // Stable across calls for the same upload so the browser cache can hit.
+    expect(floorAssetFileVersion("floors/upload-1.pdf")).toBe(
+      floorAssetFileVersion("floors/upload-1.pdf"),
+    );
   });
 });
 

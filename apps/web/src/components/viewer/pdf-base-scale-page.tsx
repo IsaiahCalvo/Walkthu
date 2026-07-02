@@ -11,7 +11,9 @@ import {
   roundMetric,
 } from "./pdf-render-math";
 import type { RawPdfAnnotation } from "./pdf-imported-annotations";
+import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
 import { usePdfImportedAnnotations } from "./use-pdf-imported-annotations";
+import { useIsReadonly } from "./viewer-mode";
 import {
   usePdfHighFidelityTiles,
   type PdfTileRenderablePage,
@@ -65,6 +67,8 @@ type BaseScalePageProps = {
   baseScale: number;
   shouldRender: boolean;
   floorId: string;
+  /** Enables persisted imported-annotation edits; absent in tests. */
+  walkthroughId?: string;
   activeTool: ToolId;
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
@@ -79,10 +83,12 @@ function BaseScalePage({
   baseScale,
   shouldRender,
   floorId,
+  walkthroughId,
   activeTool,
   searchResults,
   activeSearchResultId,
 }: BaseScalePageProps) {
+  const isReadonly = useIsReadonly();
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
     height: number;
@@ -207,16 +213,27 @@ function BaseScalePage({
   const {
     annotations: pdfAnnotations,
     selectedAnnotationIds: selectedPdfAnnotationIds,
-    setAnnotations: setPdfAnnotations,
     setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
     loadAnnotations: loadPdfAnnotations,
+    applyEditsLocal: applyPdfAnnotationEditsLocal,
   } = usePdfImportedAnnotations({
     floorId,
     pageIndex,
     pageKey,
     viewportScale: PDF_DPI_FACTOR,
+    walkthroughId,
+    editsEnabled:
+      ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY && !isReadonly,
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
   });
+
+  const { handleEditsCommitted: commitPdfAnnotationEdits } =
+    useImportedAnnotationEditActions({
+      walkthroughId: isReadonly ? undefined : walkthroughId,
+      floorId,
+      pageIndex,
+      applyEditsLocal: applyPdfAnnotationEditsLocal,
+    });
 
   const { highFidelityTiles } = usePdfHighFidelityTiles({
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
@@ -390,7 +407,7 @@ function BaseScalePage({
         pdfAnnotations={pdfAnnotations}
         selectedPdfAnnotationIds={selectedPdfAnnotationIds}
         setSelectedPdfAnnotationIds={setSelectedPdfAnnotationIds}
-        setPdfAnnotations={setPdfAnnotations}
+        onCommitImportedAnnotationEdits={commitPdfAnnotationEdits}
         sharpPageBitmap={sharpPageBitmap}
         highFidelityTiles={highFidelityTiles}
         safeRasterScale={safeRasterScale}

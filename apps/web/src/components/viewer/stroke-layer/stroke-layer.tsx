@@ -9,13 +9,14 @@
 // Pointer-events:
 //   - active tool === "pen" | "highlighter": SVG layer captures pointerdown /
 //     pointermove / pointerup → builds a stroke and persists on pointerup.
-//   - active tool === "eraser": SVG layer accepts clicks on existing <path>
-//     elements; click soft-deletes via deleteAnnotationAction.
+//   - active tool === "eraser": drag sweeps a radius cursor; touched strokes
+//     are cookie-cutter subtracted live (partial mode) or removed wholesale
+//     (entire mode); pointer-up commits the sweep in one batched action.
 //   - any other tool: pointer-events:none so PinLayer / smart-delete still work.
 //
-// Stroke style mirrors tiptap-drawing-canvas-tools.ts so the look matches
-// across the two drawing surfaces (tiptap canvas inside notes vs floor-plan
-// canvas here): pen = solid #000 100% 2px, highlighter = #fde047 40% 12px.
+// Stroke color/width come from the shared style store (toolbar pickers);
+// defaults keep parity with tiptap-drawing-canvas-tools.ts (pen #000 2px,
+// highlighter #fde047 40% 12px).
 
 import {
   useCallback,
@@ -30,21 +31,33 @@ import type {
   AnnotationRecord as ServerAnnotationRecord,
   FloorRecord,
 } from "@/lib/walkthroughs";
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import { StrokeSelectionLayer } from "../selection/stroke-selection-layer";
+import { useStrokeTransformActions } from "../selection/use-stroke-transform-actions";
 import { useIsReadonly } from "../viewer-mode";
 import type { ToolId } from "../viewer-toolbar";
-import { pointsToSvgPath, type StrokePoint } from "./stroke-path";
 import {
-  HIGHLIGHTER_DEFAULT,
-  PEN_DEFAULT,
+  outlineToSvgPath,
+  pointsToSmoothSvgPath,
+  type StrokePoint,
+} from "./stroke-path";
+import {
   POINT_LOG_EVERY_N,
   annotationHydrationSummary,
   enumerateStrokeLayerPages,
   isDrawingTool,
   isStrokeLayerTool,
+  strokeOutlineRings,
+  toolOpacityForKind,
   type LiveStroke,
 } from "./stroke-layer-model";
+import { useStrokeStyles, type StrokeStyleState } from "./stroke-style-store";
+import { useEraserDrag } from "./use-eraser-drag";
 import { useLiveStrokeState } from "./use-live-stroke-state";
-import { useStrokeAnnotationActions } from "./use-stroke-annotation-actions";
+import {
+  useStrokeAnnotationActions,
+  type StrokeErasure,
+} from "./use-stroke-annotation-actions";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 
 // Re-export the server-side row shape so consumers don't have to know two types.
@@ -100,20 +113,24 @@ export function StrokeLayer({
   const {
     effectiveByPage,
     selectedAnnotationIds,
+    geometryOverrides,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,
     removeOptimisticAnnotation,
     markAnnotationDeleted,
     restoreAnnotationDeleted,
     selectAnnotation,
+    replaceSelection,
     clearSelection,
+    setAnnotationGeometry,
+    clearAnnotationGeometry,
     loadPageAnnotations,
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
     lazyLoad: !isReadonly,
   });
 
-  const { handleStrokeFinalized, handleEraseAnnotation } =
+  const { handleStrokeFinalized, handleEraseCommitted } =
     useStrokeAnnotationActions({
       walkthroughId,
       addOptimisticAnnotation,
@@ -122,6 +139,54 @@ export function StrokeLayer({
       markAnnotationDeleted,
       restoreAnnotationDeleted,
     });
+
+  const strokeStyles = useStrokeStyles();
+
+  // Selection transforms (move/resize/rotate) — geometry rewrites persist per
+  // stroke with per-stroke rollback on failure.
+  const { handleTransformCommitted } = useStrokeTransformActions({
+    setAnnotationGeometry,
+    clearAnnotationGeometry,
+  });
+  const geometryOverridesRef = useRef(geometryOverrides);
+  useEffect(() => {
+    geometryOverridesRef.current = geometryOverrides;
+  }, [geometryOverrides]);
+  const handleCommitTransform = useCallback(
+    (updates: Array<{ annotationId: string; stroke: AnnotationStroke }>) => {
+      void handleTransformCommitted(
+        updates.map((update) => ({
+          ...update,
+          previous: geometryOverridesRef.current.get(update.annotationId) ?? null,
+        })),
+      );
+    },
+    [handleTransformCommitted],
+  );
+
+  // Strokes being live-transformed render in the selection layer; the base
+  // layer hides those ids so the drag never shows a double image.
+  const [transformingIds, setTransformingIds] = useState<{
+    pageKey: string;
+    ids: ReadonlySet<string>;
+  } | null>(null);
+  const handleTransformingIdsChange = useCallback(
+    (pageKey: string, ids: ReadonlySet<string> | null) => {
+      setTransformingIds((prev) => {
+        if (ids === null) {
+          return prev && prev.pageKey === pageKey ? null : prev;
+        }
+        return { pageKey, ids };
+      });
+    },
+    [],
+  );
+
+  // Share-mode defense in depth: even if a mutation tool is activated
+  // programmatically (hotkey dispatch), the readonly layer treats it as
+  // select so no draw/erase pointer handlers ever engage.
+  const effectiveTool: ToolId =
+    isReadonly && isStrokeLayerTool(activeTool) ? "select" : activeTool;
 
   const {
     liveStroke,
@@ -147,19 +212,35 @@ export function StrokeLayer({
             floorId={floorId}
             pageIndex={pageIndex}
             pageKey={pageKey}
-            activeTool={activeTool}
+            activeTool={effectiveTool}
+            strokeStyles={strokeStyles}
             annotations={effectiveByPage[pageKey] ?? []}
             selectedAnnotationIds={selectedAnnotationIds}
+            hiddenAnnotationIds={
+              transformingIds && transformingIds.pageKey === pageKey
+                ? transformingIds.ids
+                : null
+            }
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null
             }
             onStrokeStart={handleStrokeStart}
             onStrokePoint={handleStrokePoint}
             onStrokeEnd={handleStrokeEnd}
-            onEraseAnnotation={handleEraseAnnotation}
+            onEraseCommitted={handleEraseCommitted}
             onSelectAnnotation={selectAnnotation}
             onClearSelection={clearSelection}
             onPageRendered={loadPageAnnotations}
+          />
+          <StrokeSelectionLayer
+            pageKey={pageKey}
+            isSelectTool={effectiveTool === "select"}
+            readonly={isReadonly}
+            annotations={effectiveByPage[pageKey] ?? []}
+            selectedAnnotationIds={selectedAnnotationIds}
+            onReplaceSelection={replaceSelection}
+            onCommitTransform={handleCommitTransform}
+            onTransformingIdsChange={handleTransformingIdsChange}
           />
         </PortalToPageWrapper>
       ))}
@@ -172,13 +253,17 @@ type PageStrokeOverlayProps = {
   pageIndex: number;
   pageKey: string;
   activeTool: ToolId;
+  strokeStyles: StrokeStyleState;
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
+  /** Ids currently live-transforming in the selection layer — hidden here so
+      the drag preview is the only visible copy. */
+  hiddenAnnotationIds: ReadonlySet<string> | null;
   liveStroke: LiveStroke | null;
   onStrokeStart: (stroke: LiveStroke) => void;
   onStrokePoint: (point: StrokePoint, pointerId: number) => void;
   onStrokeEnd: (pointerId: number) => void;
-  onEraseAnnotation: (annotationId: string) => void;
+  onEraseCommitted: (erasures: StrokeErasure[]) => void;
   onSelectAnnotation: (annotationId: string) => void;
   onClearSelection: () => void;
   onPageRendered: (page: {
@@ -193,13 +278,15 @@ function PageStrokeOverlay({
   pageIndex,
   pageKey,
   activeTool,
+  strokeStyles,
   annotations,
   selectedAnnotationIds,
+  hiddenAnnotationIds,
   liveStroke,
   onStrokeStart,
   onStrokePoint,
   onStrokeEnd,
-  onEraseAnnotation,
+  onEraseCommitted,
   onSelectAnnotation,
   onClearSelection,
   onPageRendered,
@@ -290,12 +377,32 @@ function PageStrokeOverlay({
     [],
   );
 
+  // Eraser drag session — sweeps eraser circles, live-previews the surviving
+  // fragments, and batches the whole sweep into one commit on pointer-up.
+  const {
+    preview: eraserPreview,
+    cursorPct: eraserCursorPct,
+    handleEraserPointerDown,
+    handleEraserPointerMove,
+    handleEraserPointerUp,
+    handleEraserPointerLeave,
+  } = useEraserDrag({
+    enabled: isEraserTool,
+    mode: strokeStyles.eraser.mode,
+    radiusPx: strokeStyles.eraser.radiusPx,
+    annotations,
+    svgRef,
+    eventToPercent,
+    onCommit: onEraseCommitted,
+  });
+
   const handlePointerDown = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      if (isEraserTool) {
+        handleEraserPointerDown(e);
+        return;
+      }
       if (!isDrawingToolActive) return;
-      // Don't start a stroke when clicking on an existing path (eraser path
-      // is handled by per-path onClick; for drawing tools we want fresh
-      // strokes regardless).
       const point = eventToPercent(e);
       if (!point) return;
       e.preventDefault();
@@ -313,28 +420,42 @@ function PageStrokeOverlay({
         startXPct: point.xPct,
         startYPct: point.yPct,
       });
+      const kind = activeTool === "pen" ? "pen" : "highlighter";
+      // Snapshot the picker style at stroke start so mid-stroke changes
+      // don't restyle in-progress ink.
+      const toolStyle =
+        kind === "pen" ? strokeStyles.pen : strokeStyles.highlighter;
       onStrokeStart({
         pageKey,
         floorId,
         pageIndex,
-        kind: activeTool === "pen" ? "pen" : "highlighter",
+        kind,
         points: [point],
         pointerId: e.pointerId,
+        style: { color: toolStyle.color, widthPx: toolStyle.widthPx },
       });
     },
     [
       activeTool,
       eventToPercent,
       floorId,
+      handleEraserPointerDown,
       isDrawingToolActive,
+      isEraserTool,
       onStrokeStart,
       pageIndex,
       pageKey,
+      strokeStyles.highlighter,
+      strokeStyles.pen,
     ],
   );
 
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      if (isEraserTool) {
+        handleEraserPointerMove(e);
+        return;
+      }
       if (!liveStroke) return;
       if (e.pointerId !== liveStroke.pointerId) return;
       const point = eventToPercent(e);
@@ -350,11 +471,22 @@ function PageStrokeOverlay({
       }
       onStrokePoint(point, e.pointerId);
     },
-    [eventToPercent, liveStroke, onStrokePoint, pageKey],
+    [
+      eventToPercent,
+      handleEraserPointerMove,
+      isEraserTool,
+      liveStroke,
+      onStrokePoint,
+      pageKey,
+    ],
   );
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      if (isEraserTool) {
+        handleEraserPointerUp(e);
+        return;
+      }
       if (!liveStroke) return;
       if (e.pointerId !== liveStroke.pointerId) return;
       try {
@@ -364,15 +496,8 @@ function PageStrokeOverlay({
       }
       onStrokeEnd(e.pointerId);
     },
-    [liveStroke, onStrokeEnd],
+    [handleEraserPointerUp, isEraserTool, liveStroke, onStrokeEnd],
   );
-
-  // Live-stroke style — pulled per-tool so the in-progress path looks like
-  // the committed style.
-  const liveStyle =
-    liveStroke?.kind === "highlighter"
-      ? HIGHLIGHTER_DEFAULT
-      : PEN_DEFAULT;
 
   return (
     <svg
@@ -387,11 +512,12 @@ function PageStrokeOverlay({
         // SVG receives the click on a path). Otherwise pass through to
         // PinLayer / smart-delete.
         pointerEvents: interactive && isNearViewport ? "auto" : "none",
-        // Pen/highlighter: crosshair cursor matches place-node UX.
+        // Pen/highlighter: crosshair cursor matches place-node UX. Eraser
+        // hides the native cursor — the SVG radius circle IS the cursor.
         cursor: isDrawingToolActive
           ? "crosshair"
           : isEraserTool
-            ? "pointer"
+            ? "none"
             : "default",
         // Sit above the page bitmap, below the pin overlay (which uses
         // higher z-index via PinLayer's tailwind classes).
@@ -401,6 +527,7 @@ function PageStrokeOverlay({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onPointerLeave={isEraserTool ? handleEraserPointerLeave : undefined}
       onClick={
         isSelectTool
           ? (e) => {
@@ -413,62 +540,55 @@ function PageStrokeOverlay({
       // (CSS touch-action; the inline style key uses kebab via a stringly
       // assignment below to avoid TS typing on the React style object.)
     >
-      {/* Existing strokes — each <path> is its own click target so the
-          eraser tool can soft-delete on click. */}
-      {shouldPaintAnnotations ? annotations.map((a) => (
-        <path
-          key={a.id}
-          data-annotation-id={a.id}
-          data-annotation-points={strokePointsDataAttribute(a.stroke.points)}
-          data-annotation-stroke-width={a.stroke.widthPx}
-          d={pointsToSvgPath(a.stroke.points, pageRect.w, pageRect.h)}
-          stroke={a.stroke.color}
-          strokeOpacity={a.stroke.opacity}
-          strokeWidth={
-            selectedAnnotationIds.has(a.id) ? a.stroke.widthPx + 4 : a.stroke.widthPx
-          }
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-          strokeDasharray={selectedAnnotationIds.has(a.id) ? "6 4" : undefined}
-          // Non-scaling stroke keeps the visual width steady regardless of
-          // the outer zoom transform — matches how the user expects ink to
-          // look at any zoom level.
-          vectorEffect="non-scaling-stroke"
-          style={{
-            // Each path needs its own pointer-events to be a click target
-            // (the SVG container's pointer-events:auto isn't inherited by
-            // children when the children are SVG paths drawing fill:none).
-            pointerEvents: isEraserTool || isSelectTool ? "auto" : "none",
-            cursor: isEraserTool || isSelectTool ? "pointer" : "default",
-          }}
-          onClick={
-            isEraserTool || isSelectTool
-              ? (e) => {
+      {/* Existing strokes. During an eraser drag, strokes the sweep touched
+          render their surviving fragments from the preview map instead
+          (null preview = fully erased, hidden). Select tool keeps per-path
+          click targets; the eraser hit-tests geometrically on the root SVG. */}
+      {shouldPaintAnnotations
+        ? annotations.map((a) => {
+            if (hiddenAnnotationIds?.has(a.id)) return null;
+            const previewFragments = eraserPreview.get(a.id);
+            if (previewFragments === null) return null;
+            if (previewFragments !== undefined) {
+              return previewFragments.map((fragment, i) => (
+                <AnnotationStrokePath
+                  key={`${a.id}::preview-${i}`}
+                  stroke={fragment as AnnotationRecord["stroke"]}
+                  pageW={pageRect.w}
+                  pageH={pageRect.h}
+                  selected={false}
+                  clickable={false}
+                />
+              ));
+            }
+            return (
+              <AnnotationStrokePath
+                key={a.id}
+                annotationId={a.id}
+                stroke={a.stroke}
+                pageW={pageRect.w}
+                pageH={pageRect.h}
+                selected={selectedAnnotationIds.has(a.id)}
+                clickable={isSelectTool}
+                onClick={(e) => {
+                  if (!isSelectTool) return;
                   e.stopPropagation();
-                  if (isSelectTool) {
-                    onSelectAnnotation(a.id);
-                    return;
-                  }
-                  // Synthetic optimistic-id paths can't be erased before
-                  // they've persisted; safer to ignore until the temp id
-                  // gets swapped for a real one.
-                  if (a.id.startsWith("optimistic-")) return;
-                  onEraseAnnotation(a.id);
-                }
-              : undefined
-          }
-        />
-      )) : null}
+                  onSelectAnnotation(a.id);
+                }}
+              />
+            );
+          })
+        : null}
 
-      {/* In-progress live stroke — rendered while the user holds pointer down. */}
+      {/* In-progress live stroke — rendered while the user holds pointer
+          down, styled from the snapshot taken at stroke start. */}
       {liveStroke && pageRect.w > 0 ? (
         <path
           data-live-stroke=""
-          d={pointsToSvgPath(liveStroke.points, pageRect.w, pageRect.h)}
-          stroke={liveStyle.color}
-          strokeOpacity={liveStyle.opacity}
-          strokeWidth={liveStyle.widthPx}
+          d={pointsToSmoothSvgPath(liveStroke.points, pageRect.w, pageRect.h)}
+          stroke={liveStroke.style.color}
+          strokeOpacity={toolOpacityForKind(liveStroke.kind)}
+          strokeWidth={liveStroke.style.widthPx}
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
@@ -476,7 +596,97 @@ function PageStrokeOverlay({
           pointerEvents="none"
         />
       ) : null}
+
+      {/* Eraser radius cursor — drawn in page user-units so it covers
+          exactly the area the boolean geometry will subtract. */}
+      {isEraserTool && eraserCursorPct && pageRect.w > 0 ? (
+        <circle
+          data-eraser-cursor=""
+          cx={eraserCursorPct.xPct * pageRect.w}
+          cy={eraserCursorPct.yPct * pageRect.h}
+          r={strokeStyles.eraser.radiusPx}
+          fill="rgba(255,255,255,0.35)"
+          stroke="rgba(20,20,20,0.9)"
+          strokeWidth={1.25}
+          pointerEvents="none"
+        />
+      ) : null}
     </svg>
+  );
+}
+
+// One committed stroke (or eraser-preview fragment). Post-erase strokes carry
+// an outline polygon and render as a FILLED path (the ribbon shape with the
+// eraser bites cut out); everything else renders as a smoothed stroked path.
+function AnnotationStrokePath({
+  annotationId,
+  stroke,
+  pageW,
+  pageH,
+  selected,
+  clickable,
+  onClick,
+}: {
+  /** Omitted for eraser-preview fragments so marquee hit-testing never sees
+      transient geometry. */
+  annotationId?: string;
+  stroke: AnnotationRecord["stroke"];
+  pageW: number;
+  pageH: number;
+  selected: boolean;
+  clickable: boolean;
+  onClick?: (e: React.MouseEvent<SVGPathElement>) => void;
+}) {
+  const outlineRings = strokeOutlineRings(stroke);
+  const dataAttributes =
+    annotationId !== undefined
+      ? {
+          "data-annotation-id": annotationId,
+          "data-annotation-points": strokePointsDataAttribute(stroke.points),
+          "data-annotation-stroke-width": stroke.widthPx,
+        }
+      : {};
+  const interactionStyle = {
+    // Each path needs its own pointer-events to be a click target (the SVG
+    // container's pointer-events:auto isn't inherited by children when the
+    // children are SVG paths drawing fill:none).
+    pointerEvents: clickable ? ("auto" as const) : ("none" as const),
+    cursor: clickable ? ("pointer" as const) : ("default" as const),
+  };
+
+  if (outlineRings) {
+    return (
+      <path
+        {...dataAttributes}
+        d={outlineToSvgPath(outlineRings, pageW, pageH)}
+        fill={stroke.color}
+        fillOpacity={stroke.opacity}
+        fillRule="evenodd"
+        stroke={selected ? stroke.color : "none"}
+        strokeWidth={selected ? 2 : 0}
+        strokeDasharray={selected ? "6 4" : undefined}
+        vectorEffect="non-scaling-stroke"
+        style={interactionStyle}
+        onClick={onClick}
+      />
+    );
+  }
+
+  return (
+    <path
+      {...dataAttributes}
+      d={pointsToSmoothSvgPath(stroke.points, pageW, pageH)}
+      stroke={stroke.color}
+      strokeOpacity={stroke.opacity}
+      strokeWidth={selected ? stroke.widthPx + 4 : stroke.widthPx}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+      strokeDasharray={selected ? "6 4" : undefined}
+      vectorEffect="non-scaling-stroke"
+      style={interactionStyle}
+      onClick={onClick}
+    />
   );
 }
 

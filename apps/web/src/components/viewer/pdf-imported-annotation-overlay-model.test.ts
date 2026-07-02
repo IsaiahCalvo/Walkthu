@@ -1,32 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
-  importedAnnotationAngleForPoint,
+  canRepaintImportedAnnotation,
   importedAnnotationEditSupport,
-  movedImportedAnnotation,
-  resizedImportedAnnotation,
-  rotatedImportedAnnotation,
   scaledImportedAnnotationBox,
 } from "./pdf-imported-annotation-overlay-model";
 
-function annotation(
-  overrides: Partial<PdfImportedAnnotation> = {},
-): PdfImportedAnnotation {
-  return {
-    id: "annotation-1",
-    subtype: "FreeText",
-    label: "Panel note",
-    contents: "Panel note",
-    left: 10,
-    top: 12,
-    width: 30,
-    height: 20,
-    rotation: 0,
-    originalRect: [10, 12, 40, 32],
-    metadata: {},
-    ...overrides,
-  };
-}
+// Move/resize/rotate math for imported annotations now lives in the shared
+// selection engine — covered by selection-transform-math.test.ts and
+// pdf-imported-annotation-edits.test.ts.
 
 describe("PDF imported annotation overlay model", () => {
   it("identifies text-editable imported annotation subtypes", () => {
@@ -38,66 +19,54 @@ describe("PDF imported annotation overlay model", () => {
   it("scales display boxes without allowing negative origins or tiny boxes", () => {
     expect(
       scaledImportedAnnotationBox(
-        annotation({ left: -3, top: -2, width: 1, height: 1 }),
+        { left: -3, top: -2, width: 1, height: 1 },
         2,
       ),
     ).toEqual({ left: 0, top: 0, width: 4, height: 4 });
   });
 
-  it("clamps move drags to the page bounds", () => {
+  it("marks path-backed and faithful box subtypes as repaintable", () => {
     expect(
-      movedImportedAnnotation(annotation(), -30, 200, 100, 60),
-    ).toMatchObject({
-      left: 0,
-      top: 40,
-      width: 30,
-      height: 20,
-    });
+      canRepaintImportedAnnotation({
+        subtype: "Ink",
+        contents: "",
+        inkPaths: [[{ x: 0, y: 0 }, { x: 5, y: 5 }]],
+      }),
+    ).toBe(true);
+    expect(
+      canRepaintImportedAnnotation({
+        subtype: "Line",
+        contents: "",
+        geometryPaths: [[{ x: 0, y: 0 }, { x: 5, y: 5 }]],
+      }),
+    ).toBe(true);
+    for (const subtype of ["Highlight", "Square", "Circle"]) {
+      expect(canRepaintImportedAnnotation({ subtype, contents: "" })).toBe(
+        true,
+      );
+    }
+    expect(
+      canRepaintImportedAnnotation({ subtype: "FreeText", contents: "Note" }),
+    ).toBe(true);
   });
 
-  it("resizes from west and north edges while preserving minimum size", () => {
+  it("marks appearance-stream subtypes without paths as non-repaintable", () => {
+    for (const subtype of ["Stamp", "Squiggly", "StrikeOut", "Underline"]) {
+      expect(canRepaintImportedAnnotation({ subtype, contents: "x" })).toBe(
+        false,
+      );
+    }
+    // A styled FreeText with no text contents would repaint as a bare rect.
     expect(
-      resizedImportedAnnotation("resize-nw", annotation(), 80, 40, 100, 80),
-    ).toMatchObject({
-      left: 34,
-      top: 26,
-      width: 6,
-      height: 6,
-    });
-  });
-
-  it("resizes east and south edges to page bounds", () => {
+      canRepaintImportedAnnotation({ subtype: "FreeText", contents: "" }),
+    ).toBe(false);
+    // A Line whose path capture failed must not pretend to be repaintable.
     expect(
-      resizedImportedAnnotation(
-        "resize-se",
-        annotation({ left: 70, top: 50, width: 20, height: 20 }),
-        40,
-        40,
-        100,
-        80,
-      ),
-    ).toMatchObject({
-      left: 70,
-      top: 50,
-      width: 30,
-      height: 30,
-    });
-  });
-
-  it("computes rotation from the annotation center and rounds to tenths", () => {
-    const start = annotation({
-      left: 0,
-      top: 0,
-      width: 10,
-      height: 10,
-      rotation: 15,
-    });
-    const startAngle = importedAnnotationAngleForPoint({ x: 10, y: 5 }, start);
-
-    expect(
-      rotatedImportedAnnotation(start, startAngle, { x: 5, y: 10 }),
-    ).toMatchObject({
-      rotation: 105,
-    });
+      canRepaintImportedAnnotation({
+        subtype: "Line",
+        contents: "",
+        geometryPaths: [],
+      }),
+    ).toBe(false);
   });
 });

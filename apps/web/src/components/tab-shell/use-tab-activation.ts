@@ -87,6 +87,7 @@ export function useTabActivation({
   hasCachedHome,
   viewerRegistry,
   warmWalkthrough,
+  markRoutePayloadPending,
   closeWalkthroughViewer,
 }: {
   tab: UseTabStateReturn;
@@ -94,6 +95,7 @@ export function useTabActivation({
   hasCachedHome: boolean;
   viewerRegistry: ReadonlyMap<string, unknown>;
   warmWalkthrough: (walkthroughId: string) => void | Promise<void>;
+  markRoutePayloadPending: (walkthroughId: string) => void;
   closeWalkthroughViewer: (walkthroughId: string) => void;
 }) {
   const tabRef = useRef(tab);
@@ -106,6 +108,10 @@ export function useTabActivation({
     const removeOpen = addWalkthroughEventListener("walkthrough.open", (e) => {
       if (!e.detail) return;
       tabRef.current.openWalkthrough(e.detail.walkthroughId, e.detail.name);
+      // The route render of /walkthroughs/[id] fetches and delivers the full
+      // details payload; mark it so the registry warm scheduler doesn't kick
+      // off a duplicate details fetch for the same walkthrough.
+      markRoutePayloadPending(e.detail.walkthroughId);
       router.push(`/walkthroughs/${e.detail.walkthroughId}`, {
         scroll: false,
       });
@@ -133,7 +139,7 @@ export function useTabActivation({
       removeRenamed();
       removeClose();
     };
-  }, [closeWalkthroughViewer, router]);
+  }, [closeWalkthroughViewer, markRoutePayloadPending, router]);
 
   const activateHome = useCallback(() => {
     activateHomeRoute({

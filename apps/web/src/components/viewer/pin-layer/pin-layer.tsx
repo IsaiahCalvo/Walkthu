@@ -21,7 +21,7 @@ import {
 import { usePinElementRegistry } from "./use-pin-element-registry";
 import { usePinLayerDispatchRef } from "./use-pin-layer-dispatch-ref";
 import {
-  useAnnotationSelectionChangedEvent,
+  useAnnotationSelectionSync,
   useAvailableAnnotationIds,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
@@ -174,7 +174,10 @@ export function PinLayer({
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => mapNodesById(effectiveNodes), [effectiveNodes]);
 
-  useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
+  useAnnotationSelectionSync({
+    dispatch,
+    selectedAnnotationIds: state.selectedAnnotationIds,
+  });
   useSelectAllHotkey({ dispatch, effectiveNodes, availableAnnotationIdsRef });
 
   const nodeTypeById = useMemo(() => mapNodeTypesById(nodeTypes), [nodeTypes]);

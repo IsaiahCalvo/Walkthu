@@ -23,6 +23,8 @@ const PdfRenderer = dynamic(
 
 type Props = {
   floorId: string;
+  /** Enables persisted imported-PDF-annotation edits (owner sessions). */
+  walkthroughId?: string;
   asset: FloorAssetRecord;
   isActive?: boolean;
   /**
@@ -55,6 +57,7 @@ type Props = {
 
 export function AssetCanvas({
   floorId,
+  walkthroughId,
   asset,
   isActive = true,
   scale,
@@ -95,6 +98,7 @@ export function AssetCanvas({
             scale={scale}
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
             floorId={floorId}
+            walkthroughId={walkthroughId}
             viewportRef={viewportRef}
             onReady={onRendererReady}
             searchResultsByPage={searchResultsByPage}

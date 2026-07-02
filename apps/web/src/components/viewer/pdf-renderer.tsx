@@ -77,6 +77,11 @@ type Props = {
   // page-aware features (active-page indicator, jump-to-page) still query it.
   floorId: string;
   /**
+   * Enables persisted imported-PDF-annotation edits on each page (owner
+   * sessions only — readonly share sessions never fetch or save edits).
+   */
+  walkthroughId?: string;
+  /**
    * Plan 02-26 — viewer viewport ref forwarded down. Used as the
    * IntersectionObserver `root` so "visible" means "intersects the
    * viewer's viewport" rather than "intersects the browser viewport".
@@ -108,6 +113,7 @@ export function PdfRenderer({
   scale,
   onPagesLoaded,
   floorId,
+  walkthroughId,
   viewportRef,
   onReady,
   searchResultsByPage,
@@ -384,6 +390,7 @@ export function PdfRenderer({
           pageBaseScales={pageBaseScales}
           renderedPageIndices={renderedPageIndices}
           floorId={floorId}
+          walkthroughId={walkthroughId}
           activeTool={activeTool}
           searchResultsByPage={searchResultsByPage}
           activeSearchResultId={activeSearchResultId}

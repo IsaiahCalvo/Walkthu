@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { applyGeometryOverrides } from "../selection/stroke-selection-model";
 import {
   annotationIdsForAvailableEvent,
   mergeEffectiveAnnotations,
@@ -47,6 +49,12 @@ export function useStrokeAnnotationState(
   const [selectedAnnotationIds, setSelectedAnnotationIds] = useState<
     ReadonlySet<string>
   >(new Set());
+  // Optimistic geometry rewrites from selection transforms (move/resize/
+  // rotate). Kept separate from optimisticAdded because an id already present
+  // in the server-fetched list can't be overridden through the add map.
+  const [geometryOverrides, setGeometryOverrides] = useState<
+    ReadonlyMap<string, AnnotationStroke>
+  >(new Map());
 
   const addOptimisticAnnotation = useCallback((annotation: AnnotationRecord) => {
     setOptimisticAdded((prev) => {
@@ -174,6 +182,33 @@ export function useStrokeAnnotationState(
     console.log("[draw:canvas:annotation-selected]", { annotationId });
   }, []);
 
+  const replaceSelection = useCallback((annotationIds: string[]) => {
+    setSelectedAnnotationIds(new Set(annotationIds));
+    dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+      annotationIds,
+    });
+  }, []);
+
+  const setAnnotationGeometry = useCallback(
+    (annotationId: string, stroke: AnnotationStroke) => {
+      setGeometryOverrides((prev) => {
+        const next = new Map(prev);
+        next.set(annotationId, stroke);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const clearAnnotationGeometry = useCallback((annotationId: string) => {
+    setGeometryOverrides((prev) => {
+      if (!prev.has(annotationId)) return prev;
+      const next = new Map(prev);
+      next.delete(annotationId);
+      return next;
+    });
+  }, []);
+
   const clearSelection = useCallback(() => {
     setSelectedAnnotationIds(new Set());
     dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
@@ -205,12 +240,20 @@ export function useStrokeAnnotationState(
 
   const effectiveByPage = useMemo(
     () =>
-      mergeEffectiveAnnotations(
-        loadedAnnotationsByPage,
-        optimisticAdded,
-        optimisticDeleted,
+      applyGeometryOverrides(
+        mergeEffectiveAnnotations(
+          loadedAnnotationsByPage,
+          optimisticAdded,
+          optimisticDeleted,
+        ),
+        geometryOverrides,
       ),
-    [loadedAnnotationsByPage, optimisticAdded, optimisticDeleted],
+    [
+      geometryOverrides,
+      loadedAnnotationsByPage,
+      optimisticAdded,
+      optimisticDeleted,
+    ],
   );
 
   useEffect(() => {
@@ -222,13 +265,17 @@ export function useStrokeAnnotationState(
   return {
     effectiveByPage,
     selectedAnnotationIds,
+    geometryOverrides,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,
     removeOptimisticAnnotation,
     markAnnotationDeleted,
     restoreAnnotationDeleted,
     selectAnnotation,
+    replaceSelection,
     clearSelection,
+    setAnnotationGeometry,
+    clearAnnotationGeometry,
     loadPageAnnotations,
   };
 }

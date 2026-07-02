@@ -1,5 +1,16 @@
 "use client";
 
+import {
+  ERASER_MAX_RADIUS_PX,
+  ERASER_MIN_RADIUS_PX,
+  HIGHLIGHTER_COLOR_PRESETS,
+  HIGHLIGHTER_WIDTH_PRESETS,
+  PEN_COLOR_PRESETS,
+  PEN_WIDTH_PRESETS,
+  getStrokeStyleStore,
+  useStrokeStyles,
+  type EraserMode,
+} from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 
 export type ToolId =
@@ -190,6 +201,170 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
           </button>
         );
       })}
+      {!isReadonly &&
+      (activeTool === "pen" ||
+        activeTool === "highlighter" ||
+        activeTool === "eraser") ? (
+        <StrokeStyleFlyout activeTool={activeTool} />
+      ) : null}
     </div>
+  );
+}
+
+// Per-tool style flyout — color + width for pen/highlighter, size + mode for
+// the eraser. Values live in the shared stroke-style store so StrokeLayer
+// picks them up without new props through the viewer shell.
+function StrokeStyleFlyout({
+  activeTool,
+}: {
+  activeTool: "pen" | "highlighter" | "eraser";
+}) {
+  const styles = useStrokeStyles();
+  const store = getStrokeStyleStore();
+
+  return (
+    <div
+      data-testid="stroke-style-panel"
+      data-panel-tool={activeTool}
+      className="absolute left-full top-0 ml-2 flex w-[168px] flex-col gap-2 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-2 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+    >
+      {activeTool === "eraser" ? (
+        <EraserControls
+          radiusPx={styles.eraser.radiusPx}
+          mode={styles.eraser.mode}
+          onChange={(patch) => store.setEraserSettings(patch)}
+        />
+      ) : (
+        <InkControls
+          colors={
+            activeTool === "pen" ? PEN_COLOR_PRESETS : HIGHLIGHTER_COLOR_PRESETS
+          }
+          widths={
+            activeTool === "pen" ? PEN_WIDTH_PRESETS : HIGHLIGHTER_WIDTH_PRESETS
+          }
+          current={activeTool === "pen" ? styles.pen : styles.highlighter}
+          onChange={(patch) =>
+            activeTool === "pen"
+              ? store.setPenStyle(patch)
+              : store.setHighlighterStyle(patch)
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function InkControls({
+  colors,
+  widths,
+  current,
+  onChange,
+}: {
+  colors: ReadonlyArray<string>;
+  widths: ReadonlyArray<number>;
+  current: { color: string; widthPx: number };
+  onChange: (patch: { color?: string; widthPx?: number }) => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center gap-1.5">
+        {colors.map((color) => (
+          <button
+            key={color}
+            type="button"
+            data-stroke-color={color}
+            data-active={color === current.color}
+            aria-label={`Ink color ${color}`}
+            title={color}
+            onClick={() => onChange({ color })}
+            className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 ${
+              color === current.color
+                ? "border-[var(--accent)] ring-1 ring-[var(--accent)]"
+                : "border-[var(--border-2)]"
+            }`}
+            style={{ backgroundColor: color }}
+          />
+        ))}
+      </div>
+      <div className="flex items-center gap-1">
+        {widths.map((widthPx) => (
+          <button
+            key={widthPx}
+            type="button"
+            data-stroke-width={widthPx}
+            data-active={widthPx === current.widthPx}
+            aria-label={`Stroke width ${widthPx} pixels`}
+            title={`${widthPx}px`}
+            onClick={() => onChange({ widthPx })}
+            className={`flex h-8 flex-1 items-center justify-center rounded-[2px] transition-colors hover:bg-[var(--bg-elev-2)] ${
+              widthPx === current.widthPx
+                ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="rounded-full bg-current"
+              style={{
+                width: Math.min(widthPx, 16),
+                height: Math.min(widthPx, 16),
+              }}
+            />
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function EraserControls({
+  radiusPx,
+  mode,
+  onChange,
+}: {
+  radiusPx: number;
+  mode: EraserMode;
+  onChange: (patch: { radiusPx?: number; mode?: EraserMode }) => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center gap-1">
+        {(
+          [
+            { id: "partial", label: "Partial" },
+            { id: "entire", label: "Whole" },
+          ] as const
+        ).map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            data-eraser-mode={option.id}
+            data-active={mode === option.id}
+            aria-label={`${option.label} erase mode`}
+            onClick={() => onChange({ mode: option.id })}
+            className={`h-7 flex-1 rounded-[2px] text-[11px] transition-colors hover:bg-[var(--bg-elev-2)] ${
+              mode === option.id
+                ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <label className="flex flex-col gap-1 text-[11px] text-[var(--text-muted)]">
+        <span>Size · {Math.round(radiusPx)}px</span>
+        <input
+          type="range"
+          data-testid="eraser-radius-slider"
+          min={ERASER_MIN_RADIUS_PX}
+          max={ERASER_MAX_RADIUS_PX}
+          step={1}
+          value={radiusPx}
+          onChange={(e) => onChange({ radiusPx: Number(e.target.value) })}
+          className="w-full accent-[var(--accent)]"
+        />
+      </label>
+    </>
   );
 }

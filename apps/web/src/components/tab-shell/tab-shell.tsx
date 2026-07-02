@@ -1,11 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
 import { RestorePrompt } from "./restore-prompt";
 import { TabStrip } from "./tab-strip";
-import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import { useViewerChunkPrefetch } from "./use-viewer-chunk-prefetch";
+
+// The viewer bundle (viewer tree + tiptap/prosemirror + dnd-kit) is by far the
+// heaviest client chunk. TabShell renders from the root layout, so a static
+// import would ship it on every route — home, auth, invites — before the user
+// ever opens a walkthrough. Load it on demand instead; an idle-time prefetch
+// (useViewerChunkPrefetch) warms the chunk before the first tab open.
+const WalkthroughViewer = dynamic(
+  () =>
+    import("@/components/viewer/walkthrough-viewer").then(
+      (m) => m.WalkthroughViewer,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-busy="true"
+        aria-label="Loading walkthrough viewer"
+        className="flex h-full flex-1 flex-col bg-[var(--bg-canvas)] p-6"
+      >
+        <div className="h-full w-full animate-pulse rounded bg-[var(--bg-elev-1)]" />
+      </div>
+    ),
+  },
+);
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { useDisableNativeZoom } from "./use-disable-native-zoom";
@@ -37,6 +62,7 @@ export function TabShell({ user, children }: Props) {
     viewerRegistry,
     mountedViewerEntries,
     warmWalkthrough,
+    markRoutePayloadPending,
     closeWalkthroughViewer,
   } = useWalkthroughViewerRegistry(tab.tabs);
   const [cachedHomeChildren, setCachedHomeChildren] =
@@ -50,6 +76,7 @@ export function TabShell({ user, children }: Props) {
 
   useHomeStatDeltas();
   useDisableNativeZoom();
+  useViewerChunkPrefetch();
 
   useEffect(() => {
     if (pathname === "/") {
@@ -69,6 +96,7 @@ export function TabShell({ user, children }: Props) {
     hasCachedHome: cachedHomeChildren !== null,
     viewerRegistry,
     warmWalkthrough,
+    markRoutePayloadPending,
     closeWalkthroughViewer,
   });
 
@@ -95,6 +123,9 @@ export function TabShell({ user, children }: Props) {
               firstWalkthrough.kind === "walkthrough"
             ) {
               tab.setActive(firstWalkthroughIndex);
+              // The pushed route delivers this payload; mark it so the warm
+              // scheduler doesn't fetch the same details in parallel.
+              markRoutePayloadPending(firstWalkthrough.walkthroughId);
               router.push(`/walkthroughs/${firstWalkthrough.walkthroughId}`, {
                 scroll: false,
               });

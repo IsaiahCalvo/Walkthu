@@ -5,12 +5,15 @@ import {
   annotationHydrationSummary,
   annotationIdsForAvailableEvent,
   enumerateStrokeLayerPages,
+  fragmentAnnotationRecord,
+  fragmentStrokePayload,
   mergeEffectiveAnnotations,
   mergeFetchedAnnotationsByPage,
   optimisticAnnotationRecord,
   pageAnnotationsApiUrl,
   pageKeyFor,
   savedAnnotationToRecord,
+  strokeOutlineRings,
   strokePayloadForLiveStroke,
   type LiveStroke,
 } from "./stroke-layer-model";
@@ -156,7 +159,7 @@ describe("stroke layer model", () => {
     ).toEqual({ totalStrokes: 2, pages: 2 });
   });
 
-  it("rounds live stroke points and applies the matching style", () => {
+  it("rounds live stroke points and applies the captured style with tool opacity", () => {
     const liveStroke: LiveStroke = {
       pageKey: "floor-a:0",
       floorId: "floor-a",
@@ -164,10 +167,30 @@ describe("stroke layer model", () => {
       kind: "highlighter",
       points: [{ xPct: 0.123456, yPct: 0.987654 }],
       pointerId: 42,
+      style: { color: "#86efac", widthPx: 20 },
     };
 
     expect(strokePayloadForLiveStroke(liveStroke)).toEqual({
       points: [{ xPct: 0.1235, yPct: 0.9877 }],
+      color: "#86efac",
+      opacity: HIGHLIGHTER_DEFAULT.opacity,
+      widthPx: 20,
+    });
+  });
+
+  it("falls back to the kind defaults when the captured style is unusable", () => {
+    const liveStroke: LiveStroke = {
+      pageKey: "floor-a:0",
+      floorId: "floor-a",
+      pageIndex: 0,
+      kind: "highlighter",
+      points: [{ xPct: 0.5, yPct: 0.5 }],
+      pointerId: 42,
+      style: { color: "", widthPx: Number.NaN },
+    };
+
+    expect(strokePayloadForLiveStroke(liveStroke)).toEqual({
+      points: [{ xPct: 0.5, yPct: 0.5 }],
       color: HIGHLIGHTER_DEFAULT.color,
       opacity: HIGHLIGHTER_DEFAULT.opacity,
       widthPx: HIGHLIGHTER_DEFAULT.widthPx,
@@ -182,6 +205,7 @@ describe("stroke layer model", () => {
       kind: "pen",
       points: [{ xPct: 0.1, yPct: 0.2 }],
       pointerId: 7,
+      style: { color: "#000000", widthPx: 2 },
     };
     const payload = strokePayloadForLiveStroke(liveStroke);
 
@@ -210,5 +234,75 @@ describe("stroke layer model", () => {
 
   it("keys null-floor annotations under all", () => {
     expect(pageKeyFor(null, 3)).toBe("all:3");
+  });
+
+  it("reads outline rings only when they hold at least one usable ring", () => {
+    const plain = makeAnnotation().stroke;
+    expect(strokeOutlineRings(plain)).toBeNull();
+
+    const ring = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.2, yPct: 0.1 },
+      { xPct: 0.2, yPct: 0.2 },
+    ];
+    const degenerate = [{ xPct: 0.5, yPct: 0.5 }];
+    const outlined = {
+      ...plain,
+      outline: { rings: [ring, degenerate] },
+    } as AnnotationRecord["stroke"];
+    expect(strokeOutlineRings(outlined)).toEqual([ring]);
+
+    const onlyDegenerate = {
+      ...plain,
+      outline: { rings: [degenerate] },
+    } as AnnotationRecord["stroke"];
+    expect(strokeOutlineRings(onlyDegenerate)).toBeNull();
+  });
+
+  it("builds fragment payloads and records that inherit the source style and page", () => {
+    const source = makeAnnotation({
+      id: "source-1",
+      stroke: {
+        points: [{ xPct: 0.1, yPct: 0.2 }],
+        color: "#ef4444",
+        opacity: 0.4,
+        widthPx: 12,
+      },
+    });
+    const outer = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.3 },
+    ];
+    const payload = fragmentStrokePayload({
+      source: source.stroke,
+      points: outer,
+      rings: [outer],
+    });
+
+    expect(payload).toEqual({
+      points: outer,
+      color: "#ef4444",
+      opacity: 0.4,
+      widthPx: 12,
+      outline: { rings: [outer] },
+    });
+
+    expect(
+      fragmentAnnotationRecord({
+        id: "optimistic-frag-1",
+        source,
+        stroke: payload,
+        updatedAt: "2026-07-01T00:00:00.000Z",
+      }),
+    ).toEqual({
+      id: "optimistic-frag-1",
+      walkthrough_id: source.walkthrough_id,
+      floor_id: source.floor_id,
+      pageIndex: source.pageIndex,
+      kind: source.kind,
+      stroke: payload,
+      updated_at: "2026-07-01T00:00:00.000Z",
+    });
   });
 });

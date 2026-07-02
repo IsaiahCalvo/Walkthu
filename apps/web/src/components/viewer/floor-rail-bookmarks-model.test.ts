@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  appendDraftsToFolder,
+  childBookmarkOrder,
   createBookmarkRecord,
   createFolderRecord,
+  createGroupWithDrafts,
+  draftFromExistingBookmark,
   findBookmarkEntry,
+  invalidGroupDraftCount,
+  newGroupBookmarkDraft,
   removeBookmarkBranch,
   rootBookmarkOrder,
 } from "./floor-rail-bookmarks-model";
@@ -118,6 +124,96 @@ describe("floor rail bookmarks model", () => {
     );
     expect(findBookmarkEntry(bookmark({ sheetKey: "missing", sheetNumber: 9 }), entries)).toBe(
       null,
+    );
+  });
+
+  it("builds group drafts from existing bookmarks and new rows", () => {
+    expect(
+      draftFromExistingBookmark(bookmark({ id: "b", name: "Lobby", sheetNumber: 4 })),
+    ).toEqual({ id: "b", name: "Lobby", sheetNumber: 4, isExisting: true });
+
+    expect(newGroupBookmarkDraft(2, () => "draft-id")).toEqual({
+      id: "draft-draft-id",
+      name: "",
+      sheetNumber: 2,
+      isExisting: false,
+    });
+  });
+
+  it("counts invalid new drafts only", () => {
+    const drafts = [
+      { id: "existing", name: "Kept", sheetNumber: null, isExisting: true },
+      { id: "ok", name: "Valid", sheetNumber: 2, isExisting: false },
+      { id: "no-name", name: "  ", sheetNumber: 2, isExisting: false },
+      { id: "no-sheet", name: "Missing sheet", sheetNumber: null, isExisting: false },
+      { id: "too-big", name: "Out of range", sheetNumber: 9, isExisting: false },
+    ];
+    expect(invalidGroupDraftCount(drafts, 3)).toBe(3);
+  });
+
+  it("counts child order per folder", () => {
+    expect(
+      childBookmarkOrder(
+        [
+          bookmark({ id: "a", parentId: "folder" }),
+          bookmark({ id: "b", parentId: "folder" }),
+          bookmark({ id: "c", parentId: null }),
+        ],
+        "folder",
+      ),
+    ).toBe(2);
+  });
+
+  it("appends new and existing drafts to a folder in one pass", () => {
+    const entries = [sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })];
+    const next = appendDraftsToFolder({
+      bookmarks: [
+        bookmark({ id: "folder", type: "folder" }),
+        bookmark({ id: "loose", parentId: null, order: 1 }),
+      ],
+      folderId: "folder",
+      drafts: [
+        { id: "loose", name: "Loose", sheetNumber: 1, isExisting: true },
+        { id: "draft-1", name: "Fresh", sheetNumber: 1, isExisting: false },
+        { id: "draft-2", name: " ", sheetNumber: 1, isExisting: false },
+      ],
+      entries,
+      createId: () => "new-id",
+    });
+
+    expect(next).toContainEqual(
+      expect.objectContaining({ id: "loose", parentId: "folder", order: 0 }),
+    );
+    expect(next).toContainEqual(
+      expect.objectContaining({
+        id: "new-id",
+        name: "Fresh",
+        parentId: "folder",
+        order: 1,
+        sheetKey: "floor-1:0",
+      }),
+    );
+    // Nameless draft is skipped.
+    expect(next).toHaveLength(3);
+  });
+
+  it("creates a group folder at the root and nests its drafts", () => {
+    const entries = [sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })];
+    let idCounter = 0;
+    const next = createGroupWithDrafts({
+      bookmarks: [bookmark({ id: "existing-root", order: 0 })],
+      name: "Mechanical",
+      drafts: [{ id: "draft-1", name: "AHU-1", sheetNumber: 1, isExisting: false }],
+      entries,
+      createId: () => `id-${(idCounter += 1)}`,
+    });
+
+    const folder = next.find((item) => item.type === "folder");
+    expect(folder).toEqual(
+      expect.objectContaining({ name: "Mechanical", parentId: null, order: 1 }),
+    );
+    expect(next).toContainEqual(
+      expect.objectContaining({ name: "AHU-1", parentId: folder?.id, order: 0 }),
     );
   });
 });

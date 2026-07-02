@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
@@ -110,6 +118,64 @@ describe("useStrokeAnnotationState", () => {
     await waitFor(() => {
       expect(screen.getByTestId("ids").textContent).toBe("local-1");
     });
+  });
+
+  it("applies and clears geometry overrides on server-fetched records", () => {
+    const { result } = renderHook(() =>
+      useStrokeAnnotationState({
+        [PAGE.pageKey]: [annotationRecord({ id: "server-1" })],
+      }),
+    );
+
+    const override = {
+      points: [{ xPct: 0.8, yPct: 0.9 }],
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+    };
+    act(() => {
+      result.current.setAnnotationGeometry("server-1", override);
+    });
+    expect(result.current.effectiveByPage[PAGE.pageKey]![0]!.stroke).toEqual(
+      override,
+    );
+    expect(result.current.geometryOverrides.get("server-1")).toEqual(override);
+
+    act(() => {
+      result.current.clearAnnotationGeometry("server-1");
+    });
+    expect(
+      result.current.effectiveByPage[PAGE.pageKey]![0]!.stroke.points,
+    ).toEqual([{ xPct: 0.1, yPct: 0.2 }]);
+  });
+
+  it("replaceSelection sets the multi-select set and broadcasts it", () => {
+    const { result } = renderHook(() => useStrokeAnnotationState({}));
+    const received: string[][] = [];
+    const onSelection = (e: Event) => {
+      received.push(
+        (e as CustomEvent<{ annotationIds?: string[] }>).detail
+          ?.annotationIds ?? [],
+      );
+    };
+    window.addEventListener(
+      "walkthrough.annotations.selection.changed",
+      onSelection,
+    );
+
+    act(() => {
+      result.current.replaceSelection(["a1", "a2"]);
+    });
+    expect(Array.from(result.current.selectedAnnotationIds).sort()).toEqual([
+      "a1",
+      "a2",
+    ]);
+    expect(received.at(-1)).toEqual(["a1", "a2"]);
+
+    window.removeEventListener(
+      "walkthrough.annotations.selection.changed",
+      onSelection,
+    );
   });
 });
 

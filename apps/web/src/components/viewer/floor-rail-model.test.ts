@@ -1,29 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildBookmarkTree,
-  collectDescendantBookmarkIds,
   deriveSheetEntries,
-  getBookmarkDropPositionFromRect,
-  moveBookmarkInTree,
   normalizeBookmarkSheetInput,
   parseStoredBookmarks,
   safeReadBookmarks,
   storageKeyForWalkthrough,
-  type RailBookmark,
 } from "./floor-rail-model";
 
 describe("floor rail model", () => {
-  function bookmark(overrides: Partial<RailBookmark>): RailBookmark {
-    return {
-      id: "bookmark",
-      name: "Bookmark",
-      type: "bookmark",
-      parentId: null,
-      order: 0,
-      ...overrides,
-    };
-  }
-
   it("labels PDF pages and image floors as Sheets with per-sheet node counts", () => {
     const entries = deriveSheetEntries(
       [
@@ -115,21 +99,6 @@ describe("floor rail model", () => {
     );
   });
 
-  it("builds bookmark children sorted by order", () => {
-    const tree = buildBookmarkTree([
-      bookmark({ id: "root-b", name: "B", order: 2 }),
-      bookmark({ id: "child-b", name: "Child B", parentId: "root-a", order: 2 }),
-      bookmark({ id: "root-a", name: "A", type: "folder", order: 1 }),
-      bookmark({ id: "child-a", name: "Child A", parentId: "root-a", order: 1 }),
-    ]);
-
-    expect(tree.get(null)?.map((item) => item.id)).toEqual(["root-a", "root-b"]);
-    expect(tree.get("root-a")?.map((item) => item.id)).toEqual([
-      "child-a",
-      "child-b",
-    ]);
-  });
-
   it("parses stored bookmarks defensively", () => {
     expect(parseStoredBookmarks("{not json")).toEqual([]);
     expect(parseStoredBookmarks(JSON.stringify({ id: "not-an-array" }))).toEqual([]);
@@ -186,73 +155,4 @@ describe("floor rail model", () => {
     ]);
   });
 
-  it("classifies bookmark drop positions from row geometry", () => {
-    const rect = { top: 100, height: 100 };
-
-    expect(getBookmarkDropPositionFromRect(rect, 120, true)).toBe("before");
-    expect(getBookmarkDropPositionFromRect(rect, 180, true)).toBe("after");
-    expect(getBookmarkDropPositionFromRect(rect, 150, true)).toBe("inside");
-    expect(getBookmarkDropPositionFromRect(rect, 150, false)).toBe("after");
-  });
-
-  it("collects nested bookmark descendants", () => {
-    const descendants = collectDescendantBookmarkIds(
-      [
-        bookmark({ id: "folder", type: "folder" }),
-        bookmark({ id: "child", parentId: "folder" }),
-        bookmark({ id: "nested", parentId: "child" }),
-        bookmark({ id: "sibling" }),
-      ],
-      "folder",
-    );
-
-    expect([...descendants].sort()).toEqual(["child", "nested"]);
-  });
-
-  it("moves bookmarks before, after, and inside folders", () => {
-    const bookmarks = [
-      bookmark({ id: "a", name: "A", order: 0 }),
-      bookmark({ id: "b", name: "B", order: 1 }),
-      bookmark({ id: "folder", name: "Folder", type: "folder", order: 2 }),
-    ];
-
-    const after = moveBookmarkInTree(bookmarks, "a", "b", "after");
-    expect(after.map((item) => [item.id, item.parentId, item.order])).toEqual([
-      ["a", null, 1],
-      ["b", null, 0],
-      ["folder", null, 2],
-    ]);
-
-    const before = moveBookmarkInTree(bookmarks, "folder", "a", "before");
-    expect(before.map((item) => [item.id, item.parentId, item.order])).toEqual([
-      ["a", null, 1],
-      ["b", null, 2],
-      ["folder", null, 0],
-    ]);
-
-    const inside = moveBookmarkInTree(bookmarks, "b", "folder", "inside");
-    expect(inside.map((item) => [item.id, item.parentId, item.order])).toEqual([
-      ["a", null, 0],
-      ["b", "folder", 0],
-      ["folder", null, 2],
-    ]);
-  });
-
-  it("rejects invalid bookmark moves", () => {
-    const bookmarks = [
-      bookmark({ id: "folder", type: "folder", order: 0 }),
-      bookmark({ id: "child", parentId: "folder", order: 0 }),
-      bookmark({ id: "leaf", order: 1 }),
-    ];
-
-    expect(moveBookmarkInTree(bookmarks, "folder", "child", "inside")).toBe(
-      bookmarks,
-    );
-    expect(moveBookmarkInTree(bookmarks, "child", "leaf", "inside")).toBe(
-      bookmarks,
-    );
-    expect(moveBookmarkInTree(bookmarks, "missing", "leaf", "after")).toBe(
-      bookmarks,
-    );
-  });
 });

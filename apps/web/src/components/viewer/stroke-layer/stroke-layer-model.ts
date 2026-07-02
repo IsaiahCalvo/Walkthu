@@ -22,6 +22,17 @@ export const POINT_LOG_EVERY_N = 10;
 
 export type StrokeKind = "pen" | "highlighter";
 
+// Tool opacity is fixed per kind (pen solid, highlighter translucent);
+// color and width are user-adjustable via the toolbar pickers.
+export function toolOpacityForKind(kind: StrokeKind): number {
+  return kind === "highlighter" ? HIGHLIGHTER_DEFAULT.opacity : PEN_DEFAULT.opacity;
+}
+
+export type LiveStrokeStyle = {
+  color: string;
+  widthPx: number;
+};
+
 export type LiveStroke = {
   // We keep a tiny floor-plan-coord stroke in state per page; only the page
   // whose pointerdown fired gets a non-null entry.
@@ -31,6 +42,9 @@ export type LiveStroke = {
   kind: StrokeKind;
   points: StrokePoint[];
   pointerId: number;
+  // Captured from the style store at pointerdown so mid-stroke picker
+  // changes don't retroactively restyle the in-progress ink.
+  style: LiveStrokeStyle;
 };
 
 export type StrokeLayerPage = {
@@ -157,15 +171,83 @@ export function annotationHydrationSummary(
 export function strokePayloadForLiveStroke(
   stroke: LiveStroke,
 ): AnnotationStroke {
-  const style = stroke.kind === "pen" ? PEN_DEFAULT : HIGHLIGHTER_DEFAULT;
+  const fallback = stroke.kind === "pen" ? PEN_DEFAULT : HIGHLIGHTER_DEFAULT;
+  const color =
+    typeof stroke.style?.color === "string" && stroke.style.color
+      ? stroke.style.color
+      : fallback.color;
+  const widthPx =
+    Number.isFinite(stroke.style?.widthPx) && stroke.style.widthPx > 0
+      ? stroke.style.widthPx
+      : fallback.widthPx;
   return {
     points: stroke.points.map((p) => ({
       xPct: round4(p.xPct),
       yPct: round4(p.yPct),
     })),
-    color: style.color,
-    opacity: style.opacity,
-    widthPx: style.widthPx,
+    color,
+    opacity: toolOpacityForKind(stroke.kind),
+    widthPx,
+  };
+}
+
+// --- Outline (post-erase) helpers -----------------------------------------
+//
+// The read-model's AnnotationRecord["stroke"] type predates the outline
+// variant, but the JSONB passes through the mapper untouched, so at render
+// time we narrow the raw payload here instead of widening the read-model
+// type (that module has a separate owner).
+
+export function strokeOutlineRings(
+  stroke: AnnotationRecord["stroke"],
+): StrokePoint[][] | null {
+  const outline = (stroke as AnnotationStroke).outline;
+  if (!outline || !Array.isArray(outline.rings) || outline.rings.length === 0) {
+    return null;
+  }
+  const rings = outline.rings.filter(
+    (ring) => Array.isArray(ring) && ring.length >= 3,
+  );
+  return rings.length > 0 ? rings : null;
+}
+
+export function fragmentStrokePayload({
+  source,
+  points,
+  rings,
+}: {
+  source: AnnotationRecord["stroke"];
+  points: StrokePoint[];
+  rings: StrokePoint[][];
+}): AnnotationStroke {
+  return {
+    points,
+    color: source.color,
+    opacity: source.opacity,
+    widthPx: source.widthPx,
+    outline: { rings },
+  };
+}
+
+export function fragmentAnnotationRecord({
+  id,
+  source,
+  stroke,
+  updatedAt,
+}: {
+  id: string;
+  source: AnnotationRecord;
+  stroke: AnnotationStroke;
+  updatedAt: string;
+}): AnnotationRecord {
+  return {
+    id,
+    walkthrough_id: source.walkthrough_id,
+    floor_id: source.floor_id,
+    pageIndex: source.pageIndex,
+    kind: source.kind,
+    stroke: stroke as AnnotationRecord["stroke"],
+    updated_at: updatedAt,
   };
 }
 

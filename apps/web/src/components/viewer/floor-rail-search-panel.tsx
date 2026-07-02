@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   calculateSearchBounds,
   createSnippet,
@@ -39,6 +39,62 @@ function highlightSnippet(text: string, matchIndex: number, queryLength: number)
     </>
   );
 }
+
+// One result row. Memoized so navigating between matches (which only flips
+// `isActive` on two rows) re-renders just those rows, not the whole list.
+const SearchResultRow = memo(function SearchResultRow({
+  result,
+  index,
+  isActive,
+  queryLength,
+  onSelect,
+}: {
+  result: RailSearchResult;
+  index: number;
+  isActive: boolean;
+  queryLength: number;
+  onSelect: (result: RailSearchResult) => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-result-index={index}
+      onClick={() => onSelect(result)}
+      className="rounded-md border px-3 py-[10px] text-left text-[12px] text-[var(--text-primary)] transition-colors"
+      style={{
+        background: isActive ? RAIL_ACCENT_BG : RAIL_PANEL_BG,
+        borderColor: isActive ? RAIL_ACCENT : RAIL_BORDER,
+        // Off-screen rows skip layout/paint on big result sets; 'auto' lets
+        // the browser remember each row's real height once measured.
+        contentVisibility: "auto",
+        containIntrinsicSize: "auto 68px",
+      }}
+      onMouseEnter={(event) => {
+        if (!isActive) event.currentTarget.style.background = RAIL_HOVER_BG;
+      }}
+      onMouseLeave={(event) => {
+        if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
+      }}
+    >
+      <div className="mb-1 flex items-center gap-2">
+        <span
+          className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
+          style={{
+            background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG,
+          }}
+        >
+          {index + 1}
+        </span>
+        <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
+          Sheet {result.sheetNumber}
+        </span>
+      </div>
+      <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
+        {highlightSnippet(result.snippet, result.snippetMatchIndex, queryLength)}
+      </div>
+    </button>
+  );
+});
 
 export function SearchPanel({
   entries,
@@ -177,6 +233,14 @@ export function SearchPanel({
     [onActiveSearchResultChange, onJumpToSearchResult, searchResults],
   );
 
+  // The navigate/clear callbacks change on every match-index or result-set
+  // change, so the document listener reaches them through refs and binds ONCE
+  // instead of tearing down and rebinding on every keystroke of a live search.
+  const navigateStepRef = useRef<(step: number) => void>(() => {});
+  navigateStepRef.current = (step: number) => navigateToIndex(activeIndex + step);
+  const clearSearchRef = useRef(clearSearch);
+  clearSearchRef.current = clearSearch;
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const isInputFocused = document.activeElement === inputRef.current;
@@ -186,16 +250,30 @@ export function SearchPanel({
         event.key.toLowerCase() === "g";
       if (event.key === "Enter" && isInputFocused) {
         event.preventDefault();
-        navigateToIndex(activeIndex + (event.shiftKey ? -1 : 1));
+        navigateStepRef.current(event.shiftKey ? -1 : 1);
       }
       if (event.key === "F3" || isCmdOrCtrlG) {
         event.preventDefault();
-        navigateToIndex(activeIndex + (event.shiftKey ? -1 : 1));
+        navigateStepRef.current(event.shiftKey ? -1 : 1);
+      }
+      // Escape clears the search only while the input is focused so it never
+      // swallows Escape used elsewhere in the viewer.
+      if (event.key === "Escape" && isInputFocused) {
+        event.preventDefault();
+        clearSearchRef.current();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, navigateToIndex]);
+  }, []);
+
+  const selectResult = useCallback(
+    (result: RailSearchResult) => {
+      onActiveSearchResultChange(result.id);
+      onJumpToSearchResult(result);
+    },
+    [onActiveSearchResultChange, onJumpToSearchResult],
+  );
 
   return (
     <div
@@ -285,52 +363,16 @@ export function SearchPanel({
         ) : null}
         {!isSearching && searchResults.length > 0 ? (
           <div className="flex flex-col gap-[2px]">
-            {searchResults.map((result, index) => {
-              const isActive = result.id === activeSearchResultId;
-              return (
-                <button
-                  key={result.id}
-                  type="button"
-                  data-result-index={index}
-                  onClick={() => {
-                    onActiveSearchResultChange(result.id);
-                    onJumpToSearchResult(result);
-                  }}
-                  className="rounded-md border px-3 py-[10px] text-left text-[12px] text-[var(--text-primary)] transition-colors"
-                  style={{
-                    background: isActive ? RAIL_ACCENT_BG : RAIL_PANEL_BG,
-                    borderColor: isActive ? RAIL_ACCENT : RAIL_BORDER,
-                  }}
-                  onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_HOVER_BG;
-                  }}
-                  onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-                  }}
-                >
-                  <div className="mb-1 flex items-center gap-2">
-                    <span
-                      className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
-                      style={{
-                        background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG,
-                      }}
-                    >
-                      {index + 1}
-                    </span>
-                    <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
-                      Sheet {result.sheetNumber}
-                    </span>
-                  </div>
-                  <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
-                    {highlightSnippet(
-                      result.snippet,
-                      result.snippetMatchIndex,
-                      query.trim().length,
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+            {searchResults.map((result, index) => (
+              <SearchResultRow
+                key={result.id}
+                result={result}
+                index={index}
+                isActive={result.id === activeSearchResultId}
+                queryLength={query.trim().length}
+                onSelect={selectResult}
+              />
+            ))}
           </div>
         ) : null}
       </div>

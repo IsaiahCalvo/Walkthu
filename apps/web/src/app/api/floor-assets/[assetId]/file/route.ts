@@ -12,48 +12,32 @@ type FloorAssetRow = {
   original_filename: string | null;
 };
 
-type CachedPdf = {
-  bytes: ArrayBuffer;
-  expiresAt: number;
-  fileSize: number;
-  row: FloorAssetRow;
-};
+// Storage bytes for a given URL are immutable: the read model appends a
+// ?v=<hash of storage_path> to the proxy URL (see storage-urls.ts), so a
+// replaced upload gets a brand-new URL. That makes a long private max-age safe
+// and lets tab re-opens hit the browser cache instead of re-downloading.
+const BROWSER_CACHE_CONTROL = "private, max-age=3600, stale-while-revalidate=86400";
+const SIGNED_URL_TTL_SECONDS = 120;
 
-const PDF_CACHE_TTL_MS = 5 * 60 * 1000;
-const pdfCache = new Map<string, CachedPdf>();
+// Response headers that must flow through from storage so pdf.js range
+// requests and progressive loading keep working.
+const UPSTREAM_PASSTHROUGH_HEADERS = [
+  "content-length",
+  "content-range",
+  "etag",
+  "last-modified",
+] as const;
 
-function pdfHeaders(row: FloorAssetRow, fileSize?: number, contentType = "application/pdf") {
+function pdfHeaders(row: FloorAssetRow) {
   const headers = new Headers();
-  headers.set("Content-Type", contentType);
+  headers.set("Content-Type", "application/pdf");
   headers.set("Accept-Ranges", "bytes");
-  headers.set("Cache-Control", "private, max-age=300");
+  headers.set("Cache-Control", BROWSER_CACHE_CONTROL);
   headers.set(
     "Content-Disposition",
     `inline; filename="${(row.original_filename ?? "floor-plan.pdf").replace(/"/g, "")}"`,
   );
-  if (typeof fileSize === "number") {
-    headers.set("Content-Length", String(fileSize));
-  }
   return headers;
-}
-
-function parseRange(range: string | null, fileSize: number) {
-  if (!range) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  if (!match) return null;
-
-  const [, startText, endText] = match;
-  if (!startText && !endText) return null;
-
-  let start = startText ? Number(startText) : fileSize - Number(endText);
-  let end = endText ? Number(endText) : fileSize - 1;
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
-
-  start = Math.max(0, Math.floor(start));
-  end = Math.min(fileSize - 1, Math.floor(end));
-  if (start > end || start >= fileSize) return null;
-
-  return { start, end };
 }
 
 async function getPdfAsset(assetId: string) {
@@ -82,41 +66,48 @@ async function getPdfAsset(assetId: string) {
   return { row: asset as FloorAssetRow, response: null };
 }
 
-async function downloadPdf(row: FloorAssetRow) {
+// Fetch the object through a short-lived signed URL instead of
+// supabase.storage.download(): download() buffers the whole file before the
+// first byte can be sent, while proxying the fetch Response streams bytes to
+// pdf.js as they arrive and passes Range requests straight through.
+async function fetchPdfFromStorage(row: FloorAssetRow, rangeHeader: string | null) {
   const supabase = await createClient();
-  return supabase.storage
+  const { data: signed, error } = await supabase.storage
     .from("walkthrough-assets")
-    .download(row.storage_path);
-}
+    .createSignedUrl(row.storage_path, SIGNED_URL_TTL_SECONDS);
 
-function cacheKey(row: FloorAssetRow) {
-  return `${row.id}:${row.storage_path}`;
-}
-
-function responseFromBytes(row: FloorAssetRow, bytes: ArrayBuffer, rangeHeader: string | null) {
-  const fileSize = bytes.byteLength;
-  const range = parseRange(rangeHeader, fileSize);
-  const headers = pdfHeaders(row, fileSize);
-
-  if (range) {
-    headers.set("Content-Range", `bytes ${range.start}-${range.end}/${fileSize}`);
-    headers.set("Content-Length", String(range.end - range.start + 1));
-    return new Response(bytes.slice(range.start, range.end + 1), {
-      status: 206,
-      headers,
-    });
+  if (error || !signed?.signedUrl) {
+    console.error("[floor-asset-file] signing failed", JSON.stringify({
+      assetId: row.id,
+      storagePath: row.storage_path,
+      message: error instanceof Error ? error.message : "no signed URL returned",
+    }));
+    return null;
   }
 
-  return new Response(bytes.slice(0), {
-    status: 200,
-    headers,
-  });
+  const upstreamHeaders = new Headers();
+  if (rangeHeader) upstreamHeaders.set("Range", rangeHeader);
+  const upstream = await fetch(signed.signedUrl, { headers: upstreamHeaders });
+
+  if (!upstream.ok) {
+    console.error("[floor-asset-file] storage fetch failed", JSON.stringify({
+      assetId: row.id,
+      storagePath: row.storage_path,
+      status: upstream.status,
+    }));
+    return null;
+  }
+
+  return upstream;
 }
 
-function responseFromCache(cached: CachedPdf, rangeHeader: string | null) {
-  const response = responseFromBytes(cached.row, cached.bytes, rangeHeader);
-  response.headers.set("X-Walkthrough-PDF-Cache", "hit");
-  return response;
+function proxiedHeaders(row: FloorAssetRow, upstream: Response) {
+  const headers = pdfHeaders(row);
+  for (const name of UPSTREAM_PASSTHROUGH_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return headers;
 }
 
 export async function GET(
@@ -135,64 +126,26 @@ export async function GET(
   const { row, response: assetResponse } = await getPdfAsset(assetId);
   if (assetResponse || !row) return assetResponse!;
 
-  const key = cacheKey(row);
-  const cached = pdfCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) {
-    if (process.env.NODE_ENV !== "production") {
-      console.log("[floor-asset-file] serving cached PDF", JSON.stringify({
-        assetId,
-        storagePath: row.storage_path,
-        method: request.method,
-        range: request.headers.get("range"),
-        fileSize: cached.fileSize,
-      }));
-    }
-    const cachedResponse = responseFromCache(cached, request.headers.get("range"));
-    if (new URL(request.url).searchParams.get("embedpdf") === "1") {
-      cachedResponse.headers.set("Content-Type", "application/octet-stream");
-    }
-    return cachedResponse;
-  }
-  if (cached) {
-    pdfCache.delete(key);
-  }
-
-  const { data: file, error: downloadError } = await downloadPdf(row);
-
-  if (downloadError || !file) {
-    console.error("[floor-asset-file] storage download failed", JSON.stringify({
-      assetId,
-      storagePath: row.storage_path,
-      message: downloadError?.message ?? "no file returned",
-    }));
+  const upstream = await fetchPdfFromStorage(row, request.headers.get("range"));
+  if (!upstream) {
     return new Response("Could not load PDF", { status: 500 });
   }
 
-  const bytes = await file.arrayBuffer();
-  pdfCache.set(key, {
-    bytes,
-    expiresAt: Date.now() + PDF_CACHE_TTL_MS,
-    fileSize: file.size,
-    row,
-  });
-
   if (process.env.NODE_ENV !== "production") {
-    console.log("[floor-asset-file] serving PDF", JSON.stringify({
+    console.log("[floor-asset-file] streaming PDF", JSON.stringify({
       assetId,
       storagePath: row.storage_path,
       method: request.method,
       range: request.headers.get("range"),
-      fileType: file.type,
-      fileSize: file.size,
+      upstreamStatus: upstream.status,
+      contentLength: upstream.headers.get("content-length"),
     }));
   }
 
-  const response = responseFromBytes(row, bytes, request.headers.get("range"));
-  if (new URL(request.url).searchParams.get("embedpdf") === "1") {
-    response.headers.set("Content-Type", "application/octet-stream");
-  }
-  response.headers.set("X-Walkthrough-PDF-Cache", "miss");
-  return response;
+  return new Response(upstream.body, {
+    status: upstream.status === 206 ? 206 : 200,
+    headers: proxiedHeaders(row, upstream),
+  });
 }
 
 export async function HEAD(
@@ -216,45 +169,15 @@ export async function HEAD(
     });
   }
 
-  let fileSize: number | undefined;
-  const key = cacheKey(row);
-  const cached = pdfCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) {
-    fileSize = cached.fileSize;
-  } else if (process.env.NODE_ENV !== "production") {
-    const { data: file, error: downloadError } = await downloadPdf(row);
-    if (!downloadError && file) {
-      const bytes = await file.arrayBuffer();
-      pdfCache.set(key, {
-        bytes,
-        expiresAt: Date.now() + PDF_CACHE_TTL_MS,
-        fileSize: file.size,
-        row,
-      });
-      fileSize = file.size;
-    }
+  const upstream = await fetchPdfFromStorage(row, null);
+  if (!upstream) {
+    return new Response(null, { status: 500 });
   }
-
-  const headers = pdfHeaders(
-    row,
-    fileSize,
-    new URL(request.url).searchParams.get("embedpdf") === "1"
-      ? "application/octet-stream"
-      : "application/pdf",
-  );
-  if (process.env.NODE_ENV !== "production") {
-    console.log("[floor-asset-file] serving PDF HEAD", JSON.stringify({
-      assetId,
-      storagePath: row.storage_path,
-      method: request.method,
-      range: request.headers.get("range"),
-      contentType: headers.get("Content-Type"),
-      disposition: headers.get("Content-Disposition"),
-    }));
-  }
+  // Only the headers are needed; drop the body without downloading it.
+  await upstream.body?.cancel();
 
   return new Response(null, {
     status: 200,
-    headers,
+    headers: proxiedHeaders(row, upstream),
   });
 }

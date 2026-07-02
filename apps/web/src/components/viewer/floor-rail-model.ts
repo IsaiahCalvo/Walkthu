@@ -24,13 +24,6 @@ export type RailBookmark = {
   order: number;
 };
 
-export type BookmarkDropPosition = "before" | "after" | "inside";
-
-export type BookmarkDropTarget = {
-  id: string;
-  position: BookmarkDropPosition;
-};
-
 export type SearchRectangle = {
   x: number;
   y: number;
@@ -66,18 +59,6 @@ export function generateBookmarkId() {
     return crypto.randomUUID();
   }
   return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
-}
-
-export function buildBookmarkTree(bookmarks: RailBookmark[]) {
-  const sorted = [...bookmarks].sort((a, b) => a.order - b.order);
-  const childrenByParent = new Map<string | null, RailBookmark[]>();
-  for (const bookmark of sorted) {
-    const parentId = bookmark.parentId ?? null;
-    const list = childrenByParent.get(parentId) ?? [];
-    list.push(bookmark);
-    childrenByParent.set(parentId, list);
-  }
-  return childrenByParent;
 }
 
 export function parseStoredBookmarks(
@@ -122,83 +103,6 @@ export function safeReadBookmarks(walkthroughId: string): RailBookmark[] {
   } catch {
     return [];
   }
-}
-
-export function getBookmarkDropPositionFromRect(
-  rect: Pick<DOMRect, "top" | "height">,
-  clientY: number,
-  isFolder: boolean,
-): BookmarkDropPosition {
-  const relativeY = rect.height > 0 ? (clientY - rect.top) / rect.height : 0;
-  if (relativeY < 0.28) return "before";
-  if (relativeY > 0.72) return "after";
-  return isFolder ? "inside" : "after";
-}
-
-export function collectDescendantBookmarkIds(
-  bookmarks: RailBookmark[],
-  parentId: string,
-) {
-  const descendants = new Set<string>();
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const bookmark of bookmarks) {
-      if (
-        bookmark.parentId &&
-        (bookmark.parentId === parentId || descendants.has(bookmark.parentId)) &&
-        !descendants.has(bookmark.id)
-      ) {
-        descendants.add(bookmark.id);
-        changed = true;
-      }
-    }
-  }
-  return descendants;
-}
-
-export function moveBookmarkInTree(
-  bookmarks: RailBookmark[],
-  draggedId: string,
-  targetId: string,
-  position: BookmarkDropPosition,
-): RailBookmark[] {
-  if (!draggedId || draggedId === targetId) return bookmarks;
-  const dragged = bookmarks.find((bookmark) => bookmark.id === draggedId);
-  const target = bookmarks.find((bookmark) => bookmark.id === targetId);
-  if (!dragged || !target) return bookmarks;
-
-  if (dragged.type === "folder") {
-    const descendantIds = collectDescendantBookmarkIds(bookmarks, dragged.id);
-    if (descendantIds.has(target.id)) return bookmarks;
-  }
-
-  const parentId = position === "inside" ? target.id : target.parentId ?? null;
-  if (position === "inside" && target.type !== "folder") return bookmarks;
-
-  const siblings = bookmarks
-    .filter((bookmark) => (bookmark.parentId ?? null) === parentId && bookmark.id !== draggedId)
-    .sort((a, b) => a.order - b.order);
-  const targetIndex =
-    position === "inside"
-      ? siblings.length
-      : siblings.findIndex((bookmark) => bookmark.id === targetId);
-  if (targetIndex === -1) return bookmarks;
-  siblings.splice(position === "after" ? targetIndex + 1 : targetIndex, 0, {
-    ...dragged,
-    parentId,
-  });
-  const orderById = new Map<string, number>();
-  siblings.forEach((bookmark, index) => orderById.set(bookmark.id, index));
-  return bookmarks.map((bookmark) => {
-    if (bookmark.id === draggedId) {
-      return { ...bookmark, parentId, order: orderById.get(bookmark.id) ?? bookmark.order };
-    }
-    if ((bookmark.parentId ?? null) === parentId && orderById.has(bookmark.id)) {
-      return { ...bookmark, order: orderById.get(bookmark.id)! };
-    }
-    return bookmark;
-  });
 }
 
 export function deriveSheetEntries(

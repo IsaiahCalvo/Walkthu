@@ -6,6 +6,7 @@ import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import { PdfRasterCanvasHost } from "./pdf-raster-canvas";
 import { SearchHighlightOverlay } from "./pdf-search-highlight-overlay";
+import type { ImportedAnnotationEditUpdate } from "./use-imported-annotation-edit-actions";
 import type { SharpPageBitmap } from "./use-pdf-sharp-page-bitmap";
 import type { PdfHighFidelityTile } from "./use-pdf-high-fidelity-tiles";
 
@@ -22,7 +23,7 @@ export function PdfBaseScaleOverlays({
   pdfAnnotations,
   selectedPdfAnnotationIds,
   setSelectedPdfAnnotationIds,
-  setPdfAnnotations,
+  onCommitImportedAnnotationEdits,
   sharpPageBitmap,
   highFidelityTiles,
   safeRasterScale,
@@ -39,12 +40,8 @@ export function PdfBaseScaleOverlays({
   pdfAnnotations: PdfImportedAnnotation[];
   selectedPdfAnnotationIds: ReadonlySet<string>;
   setSelectedPdfAnnotationIds: (annotationIds: string[]) => void;
-  setPdfAnnotations: (
-    annotations:
-      | PdfImportedAnnotation[]
-      | ((
-          previousAnnotations: PdfImportedAnnotation[],
-        ) => PdfImportedAnnotation[]),
+  onCommitImportedAnnotationEdits?: (
+    updates: ImportedAnnotationEditUpdate[],
   ) => void;
   sharpPageBitmap: SharpPageBitmap | null;
   highFidelityTiles: PdfHighFidelityTile[];
@@ -103,7 +100,7 @@ export function PdfBaseScaleOverlays({
               annotations={pdfAnnotations}
               selectedAnnotationIds={selectedPdfAnnotationIds}
               onSelectionChange={setSelectedPdfAnnotationIds}
-              onAnnotationsChange={setPdfAnnotations}
+              onCommitEdits={onCommitImportedAnnotationEdits}
             />
           ) : null}
           <SearchHighlightOverlay

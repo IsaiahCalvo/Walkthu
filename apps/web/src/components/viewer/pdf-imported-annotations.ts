@@ -17,6 +17,9 @@ export type RawPdfAnnotation = {
 export type PdfViewportWithRect = {
   convertToViewportRectangle: (rect: number[]) => number[];
   convertToViewportPoint?: (x: number, y: number) => number[];
+  /** Page size at the requested scale — needed to normalize edit payloads. */
+  width?: number;
+  height?: number;
 };
 
 export type PdfAnnotationViewportSource = {
@@ -33,6 +36,15 @@ export type PdfImportedAnnotation = {
   width: number;
   height: number;
   rotation: number;
+  /**
+   * The annotation's viewport box as loaded from the PDF, before any edit.
+   * The baked raster copy lives here, so the mask that suppresses it and the
+   * viewBox that stretches geometryPaths both key off this — not the live
+   * (possibly moved/resized) box above.
+   */
+  sourceBox: { left: number; top: number; width: number; height: number };
+  /** True when a persisted 'imported-edit' tombstone hides this annotation. */
+  hidden?: boolean;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
   geometryPaths?: Array<Array<{ x: number; y: number }>>;
   originalRect: number[];
@@ -209,6 +221,7 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
+    sourceBox: { left, top, width, height },
     inkPaths,
     geometryPaths: inkPaths ?? vertexPaths,
     originalRect: [...annotation.rect],

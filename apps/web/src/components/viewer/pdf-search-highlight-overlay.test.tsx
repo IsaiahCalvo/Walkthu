@@ -2,7 +2,10 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { SearchHighlightOverlay } from "./pdf-search-highlight-overlay";
+import {
+  prepareHighlightsForRender,
+  SearchHighlightOverlay,
+} from "./pdf-search-highlight-overlay";
 import type { RailSearchResult } from "./floor-rail-model";
 
 function result(
@@ -103,11 +106,55 @@ describe("SearchHighlightOverlay", () => {
     );
 
     const rects = document.querySelectorAll("[data-search-highlight-rect]");
-    expect(rects[0].getAttribute("data-active")).toBe("false");
-    expect(rects[1].getAttribute("data-active")).toBe("true");
-    const activeStyle = (rects[1] as HTMLElement).style;
+    expect(rects[0].getAttribute("data-active")).toBe("true");
+    expect(rects[1].getAttribute("data-active")).toBe("false");
+    const activeStyle = (rects[0] as HTMLElement).style;
     expect(activeStyle.background).toBe("rgba(255, 180, 0, 0.55)");
     expect(activeStyle.border).toBe("2px solid rgba(255, 140, 0, 0.9)");
     expect(screen.queryByText("Search snippet")).toBeNull();
+  });
+
+  describe("prepareHighlightsForRender budgets", () => {
+    const rect = { x: 1, y: 2, width: 3, height: 4 };
+
+    it("caps inactive pages at 60 matches", () => {
+      const highlights = Array.from({ length: 200 }, (_, i) =>
+        result(`match-${i}`, [rect]),
+      );
+      const prepared = prepareHighlightsForRender(highlights, null);
+      expect(prepared).toHaveLength(60);
+      expect(prepared.every((match) => !match.isActive)).toBe(true);
+    });
+
+    it("caps the active page at 140 matches with the active match first", () => {
+      const highlights = Array.from({ length: 200 }, (_, i) =>
+        result(`match-${i}`, [rect]),
+      );
+      const prepared = prepareHighlightsForRender(highlights, "match-150");
+      expect(prepared).toHaveLength(140);
+      expect(prepared[0]).toMatchObject({ id: "match-150", isActive: true });
+    });
+
+    it("stops adding inactive rectangles past the 900-rect budget", () => {
+      const highlights = Array.from({ length: 140 }, (_, i) =>
+        result(`match-${i}`, Array.from({ length: 10 }, () => rect)),
+      );
+      const prepared = prepareHighlightsForRender(highlights, "match-0");
+      const inactiveRects = prepared
+        .filter((match) => !match.isActive)
+        .reduce((sum, match) => sum + match.rectangles.length, 0);
+      expect(inactiveRects).toBe(900);
+      // The active match keeps all of its rectangles regardless of budget.
+      expect(prepared[0].rectangles).toHaveLength(10);
+    });
+
+    it("skips matches without rectangles", () => {
+      const prepared = prepareHighlightsForRender(
+        [result("empty", []), result("full", [rect])],
+        null,
+      );
+      expect(prepared).toHaveLength(1);
+      expect(prepared[0].id).toBe("full");
+    });
   });
 });

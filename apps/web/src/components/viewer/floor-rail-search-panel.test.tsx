@@ -152,4 +152,51 @@ describe("SearchPanel", () => {
     fireEvent.keyDown(document, { key: "F3" });
     expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
   });
+
+  it("clears the search with Escape only while the input is focused", () => {
+    const props = renderSearchPanel();
+    const input = screen.getByPlaceholderText("Search text in PDF...");
+
+    fireEvent.change(input, { target: { value: "door" } });
+    vi.mocked(props.onSearchResultsChange).mockClear();
+
+    input.blur();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(props.onSearchResultsChange).not.toHaveBeenCalled();
+    expect((input as HTMLInputElement).value).toBe("door");
+
+    input.focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(props.onSearchResultsChange).toHaveBeenCalledWith([]);
+    expect(props.onActiveSearchResultChange).toHaveBeenCalledWith(null);
+    expect((input as HTMLInputElement).value).toBe("");
+  });
+
+  it("binds the document keydown listener once across active-index changes", () => {
+    const addSpy = vi.spyOn(document, "addEventListener");
+    const first = searchResult("first", 1);
+    const second = searchResult("second", 2);
+    const props: Parameters<typeof SearchPanel>[0] = {
+      entries: [sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })],
+      searchResults: [first, second],
+      activeSearchResultId: "first",
+      onSearchResultsChange: vi.fn(),
+      onActiveSearchResultChange: vi.fn(),
+      onJumpToSearchResult: vi.fn(),
+      pdfCache: new Map(),
+      pageTextCache: new Map(),
+    };
+    const { rerender } = render(<SearchPanel {...props} />);
+    const keydownBinds = () =>
+      addSpy.mock.calls.filter(([type]) => type === "keydown").length;
+    const initialBinds = keydownBinds();
+
+    rerender(<SearchPanel {...props} activeSearchResultId="second" />);
+    expect(keydownBinds()).toBe(initialBinds);
+
+    // Navigation still works through the ref after the active index changed:
+    // F3 from "second" wraps to "first".
+    fireEvent.keyDown(document, { key: "F3" });
+    expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(first);
+  });
 });

@@ -13,6 +13,7 @@ export function PdfRendererPages({
   pageBaseScales,
   renderedPageIndices,
   floorId,
+  walkthroughId,
   activeTool,
   searchResultsByPage,
   activeSearchResultId,
@@ -22,6 +23,7 @@ export function PdfRendererPages({
   pageBaseScales: Record<number, number>;
   renderedPageIndices: Set<number>;
   floorId: string;
+  walkthroughId?: string;
   activeTool: ToolId;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
@@ -36,6 +38,7 @@ export function PdfRendererPages({
       baseScale={pageBaseScales[i] ?? INITIAL_BASE_SCALE}
       shouldRender={renderedPageIndices.has(i)}
       floorId={floorId}
+      walkthroughId={walkthroughId}
       activeTool={activeTool}
       searchResults={searchResultsByPage?.[`${floorId}:${i}`] ?? EMPTY_SEARCH_RESULTS}
       activeSearchResultId={activeSearchResultId ?? null}
