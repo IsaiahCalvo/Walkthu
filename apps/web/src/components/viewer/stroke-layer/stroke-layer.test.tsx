@@ -140,6 +140,125 @@ describe("StrokeLayer annotation loading", () => {
     expect(plain.getAttribute("stroke")).toBe("#000000");
   });
 
+  it("renders shape strokes as fill:none bordered paths tagged with their kind", async () => {
+    const rectShape: AnnotationRecord = {
+      id: "rect-shape",
+      walkthrough_id: "walkthrough-1",
+      floor_id: "floor-1",
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: [
+          { xPct: 0.1, yPct: 0.1 },
+          { xPct: 0.5, yPct: 0.1 },
+          { xPct: 0.5, yPct: 0.4 },
+          { xPct: 0.1, yPct: 0.4 },
+        ],
+        color: "#3b82f6",
+        opacity: 1,
+        widthPx: 4,
+        shape: { kind: "rect" },
+      } as AnnotationRecord["stroke"],
+      updated_at: "2026-07-01T00:00:00.000Z",
+    };
+
+    const { container } = render(
+      <ViewerModeProvider value={{ mode: "readonly" }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={floors}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="select"
+            annotationsByPage={{ "floor-1:0": [rectShape] }}
+          />
+        </div>
+      </ViewerModeProvider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-annotation-id="rect-shape"]'),
+      ).not.toBeNull();
+    });
+    const shape = container.querySelector('[data-annotation-id="rect-shape"]')!;
+    expect(shape.getAttribute("data-annotation-shape")).toBe("rect");
+    expect(shape.getAttribute("fill")).toBe("none");
+    expect(shape.getAttribute("stroke")).toBe("#3b82f6");
+  });
+
+  it("publishes a CLOSED border polyline in data-annotation-points for shapes", async () => {
+    // Regression: raw rect anchors are an OPEN 4-corner list, so crossing
+    // marquees that clip only the closing (left) edge missed it. The marquee
+    // attribute must carry the same closed/sampled border the eraser uses.
+    const rectShape: AnnotationRecord = {
+      id: "rect-shape",
+      walkthrough_id: "walkthrough-1",
+      floor_id: "floor-1",
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: [
+          { xPct: 0.1, yPct: 0.1 },
+          { xPct: 0.5, yPct: 0.1 },
+          { xPct: 0.5, yPct: 0.4 },
+          { xPct: 0.1, yPct: 0.4 },
+        ],
+        color: "#3b82f6",
+        opacity: 1,
+        widthPx: 4,
+        shape: { kind: "rect" },
+      } as AnnotationRecord["stroke"],
+      updated_at: "2026-07-01T00:00:00.000Z",
+    };
+    const ellipseShape: AnnotationRecord = {
+      ...rectShape,
+      id: "ellipse-shape",
+      stroke: {
+        ...rectShape.stroke,
+        shape: { kind: "ellipse" },
+      } as AnnotationRecord["stroke"],
+    };
+
+    const { container } = render(
+      <ViewerModeProvider value={{ mode: "readonly" }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={floors}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="select"
+            annotationsByPage={{ "floor-1:0": [rectShape, ellipseShape] }}
+          />
+        </div>
+      </ViewerModeProvider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-annotation-id="rect-shape"]'),
+      ).not.toBeNull();
+    });
+
+    const rect = container.querySelector('[data-annotation-id="rect-shape"]')!;
+    const rectPoints = rect
+      .getAttribute("data-annotation-points")!
+      .split(" ");
+    // Closed loop: 4 corners + the first corner repeated to seal the left edge.
+    expect(rectPoints).toHaveLength(5);
+    expect(rectPoints[0]).toBe("0.1,0.1");
+    expect(rectPoints[4]).toBe("0.1,0.1");
+
+    const ellipse = container.querySelector('[data-annotation-id="ellipse-shape"]')!;
+    const ellipsePoints = ellipse
+      .getAttribute("data-annotation-points")!
+      .split(" ");
+    // Sampled perimeter — far more than the 4 bbox corners it used to emit.
+    expect(ellipsePoints.length).toBeGreaterThan(8);
+  });
+
   it("keeps the eraser inert in readonly share mode", async () => {
     const readonly = render(
       <ViewerModeProvider value={{ mode: "readonly" }}>

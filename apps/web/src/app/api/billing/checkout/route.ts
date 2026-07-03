@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import {
+  clientIpFromHeaders,
+  limit,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 import { buildEnterpriseCheckoutMetadata } from "@/lib/enterprise-billing";
 import { createPendingEnterpriseOrganization } from "@/lib/organizations";
 import {
@@ -43,6 +48,21 @@ function maxTranscriptionMinutes(planId: BillingPlanId): string {
 
 export async function POST(request: Request) {
   const user = await requireUser();
+
+  // Per-user cap (primary) plus a per-IP guard so one session can't loop
+  // checkout to spawn unbounded pending orgs + Stripe sessions.
+  const [userGate, ipGate] = await Promise.all([
+    limit("billing-checkout", user.id, "user"),
+    limit("billing-checkout", clientIpFromHeaders(request.headers), "ip"),
+  ]);
+  const gate = !userGate.allowed ? userGate : !ipGate.allowed ? ipGate : null;
+  if (gate) {
+    return NextResponse.json(
+      { ok: false, reason: "Too many checkout attempts. Please try again shortly." },
+      { status: 429, headers: rateLimitHeaders(gate) },
+    );
+  }
+
   const stripe = getStripe();
   const appUrl = getAppUrl();
   const body = (await request.json().catch(() => ({}))) as {

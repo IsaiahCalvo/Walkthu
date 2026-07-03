@@ -5,6 +5,12 @@ import {
   type PublicShareFloorRow,
   type PublicShareMediaRow,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
+import {
+  clientIpFromHeaders,
+  limit,
+  rateLimitHeaders,
+  tooManyRequestsResponse,
+} from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +23,23 @@ type PublicShareAsset = {
 };
 
 const MAX_STORAGE_PATH_LENGTH = 1024;
+const SIGNED_URL_TTL_SECONDS = 120;
+
+// Public share bytes are token+path scoped and content-addressed (a replaced
+// upload gets a new storage path), so a short shared cache window is safe per
+// the audit (HIGH-3) and lets a CDN/browser absorb repeat opens of the same
+// share link. Note: a revoked link may still serve a cached copy for up to this
+// window. Do NOT apply public caching to any authenticated route.
+const SHARE_ASSET_CACHE_CONTROL = "public, max-age=300";
+
+// Response headers that must flow through from Storage so pdf.js range requests
+// and progressive loading keep working (mirrors floor-assets/file/route.ts).
+const UPSTREAM_PASSTHROUGH_HEADERS = [
+  "content-length",
+  "content-range",
+  "etag",
+  "last-modified",
+] as const;
 
 export async function GET(
   request: Request,
@@ -38,6 +61,26 @@ async function serveSharedAsset(
   headOnly: boolean,
 ): Promise<Response> {
   const { token } = await ctx.params;
+
+  // Unauthenticated egress: cap per-IP and per share token so a forwarded link
+  // can't be looped for unbounded Storage downloads. IP is derived from the
+  // platform forwarded headers, never a raw client value (request-identity.ts).
+  // The `share-asset` cap is fan-out-aware (one page open = one request per
+  // asset) and is a SEPARATE bucket from the `share-page` render guard, so a
+  // normal multi-asset load never trips it — see rate-limit-policies.ts.
+  const ip = clientIpFromHeaders(request.headers);
+  const [ipGate, tokenGate] = await Promise.all([
+    limit("share-asset", ip, "ip"),
+    limit("share-asset", token, "token"),
+  ]);
+  const gate = !ipGate.allowed ? ipGate : !tokenGate.allowed ? tokenGate : null;
+  if (gate) {
+    if (headOnly) {
+      return new Response(null, { status: 429, headers: rateLimitHeaders(gate) });
+    }
+    return tooManyRequestsResponse(gate);
+  }
+
   const storagePath = new URL(request.url).searchParams.get("path");
   if (!isValidStoragePath(storagePath)) {
     return new Response(headOnly ? null : "Bad asset path", { status: 400 });
@@ -48,50 +91,83 @@ async function serveSharedAsset(
     return new Response(headOnly ? null : "Asset not found", { status: 404 });
   }
 
-  let file: Blob | null = null;
-  try {
-    const { data, error } = await createSupabaseAdminClient()
-      .storage.from("walkthrough-assets")
-      .download(asset.storagePath);
-    if (error || !data) {
-      console.warn("[share:asset-download-failed]", {
-        tokenPrefix: safeTokenPrefix(token),
-        storagePath: asset.storagePath,
-        message: error?.message ?? "no file returned",
-      });
-      return new Response(headOnly ? null : "Could not load asset", {
-        status: 500,
-      });
-    }
-    file = data;
-  } catch (error) {
-    console.warn("[share:asset-admin-unavailable]", {
-      tokenPrefix: safeTokenPrefix(token),
-      message: error instanceof Error ? error.message : "unknown error",
-    });
+  // Fetch through a short-lived signed URL instead of storage.download():
+  // download() buffers the whole asset (up to 100MB) before the first byte can
+  // be sent, while proxying the fetch Response streams bytes as they arrive and
+  // lets Storage honor Range (returning 206 + Content-Range) upstream — the same
+  // pattern as floor-assets/file/route.ts.
+  const upstream = await fetchSharedAssetFromStorage(
+    token,
+    asset.storagePath,
+    headOnly ? null : request.headers.get("range"),
+  );
+  if (!upstream) {
     return new Response(headOnly ? null : "Could not load asset", {
       status: 500,
     });
   }
 
-  const contentType = file.type || asset.contentType || "application/octet-stream";
-  const headers = assetHeaders(asset, contentType, file.size);
+  const contentType =
+    upstream.headers.get("content-type") ||
+    asset.contentType ||
+    "application/octet-stream";
+  const headers = assetHeaders(asset, contentType, upstream);
+
   if (headOnly) {
+    // Only headers are needed; drop the body without downloading it.
+    await upstream.body?.cancel();
     return new Response(null, { status: 200, headers });
   }
 
-  const bytes = await file.arrayBuffer();
-  const range = parseRange(request.headers.get("range"), bytes.byteLength);
-  if (range) {
-    headers.set("Content-Range", `bytes ${range.start}-${range.end}/${bytes.byteLength}`);
-    headers.set("Content-Length", String(range.end - range.start + 1));
-    return new Response(bytes.slice(range.start, range.end + 1), {
-      status: 206,
-      headers,
-    });
-  }
+  return new Response(upstream.body, {
+    status: upstream.status === 206 ? 206 : 200,
+    headers,
+  });
+}
 
-  return new Response(bytes, { status: 200, headers });
+// Sign the storage object and fetch it, passing any Range straight through so
+// Storage returns 206 + Content-Range. Returns null on a signing/fetch failure.
+async function fetchSharedAssetFromStorage(
+  token: string,
+  storagePath: string,
+  rangeHeader: string | null,
+): Promise<Response | null> {
+  try {
+    const { data: signed, error } = await createSupabaseAdminClient()
+      .storage.from("walkthrough-assets")
+      .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
+
+    if (error || !signed?.signedUrl) {
+      console.warn("[share:asset-sign-failed]", {
+        tokenPrefix: safeTokenPrefix(token),
+        storagePath,
+        message: error?.message ?? "no signed URL returned",
+      });
+      return null;
+    }
+
+    const upstreamHeaders = new Headers();
+    if (rangeHeader) upstreamHeaders.set("Range", rangeHeader);
+    const upstream = await fetch(signed.signedUrl, { headers: upstreamHeaders });
+
+    if (!upstream.ok) {
+      console.warn("[share:asset-fetch-failed]", {
+        tokenPrefix: safeTokenPrefix(token),
+        storagePath,
+        status: upstream.status,
+      });
+      await upstream.body?.cancel();
+      return null;
+    }
+
+    return upstream;
+  } catch (error) {
+    console.warn("[share:asset-admin-unavailable]", {
+      tokenPrefix: safeTokenPrefix(token),
+      message: error instanceof Error ? error.message : "unknown error",
+    });
+    return null;
+  }
 }
 
 async function resolvePublicShareAsset(
@@ -169,37 +245,23 @@ function isValidStoragePath(value: string | null): value is string {
 function assetHeaders(
   asset: PublicShareAsset,
   contentType: string,
-  fileSize: number,
+  upstream: Response,
 ): Headers {
   const headers = new Headers();
   headers.set("Content-Type", contentType);
-  headers.set("Content-Length", String(fileSize));
   headers.set("Accept-Ranges", "bytes");
-  headers.set("Cache-Control", "no-store");
+  headers.set("Cache-Control", SHARE_ASSET_CACHE_CONTROL);
   headers.set(
     "Content-Disposition",
     `inline; filename="${asset.filename.replace(/["\r\n]/g, "")}"`,
   );
+  // Flow Content-Length/Content-Range/ETag/Last-Modified through from Storage so
+  // range loading and conditional requests keep working.
+  for (const name of UPSTREAM_PASSTHROUGH_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
   return headers;
-}
-
-function parseRange(range: string | null, fileSize: number) {
-  if (!range) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  if (!match) return null;
-
-  const [, startText, endText] = match;
-  if (!startText && !endText) return null;
-
-  let start = startText ? Number(startText) : fileSize - Number(endText);
-  let end = endText ? Number(endText) : fileSize - 1;
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
-
-  start = Math.max(0, Math.floor(start));
-  end = Math.min(fileSize - 1, Math.floor(end));
-  if (start > end || start >= fileSize) return null;
-
-  return { start, end };
 }
 
 function basename(storagePath: string): string {

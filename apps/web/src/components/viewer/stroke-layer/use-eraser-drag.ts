@@ -31,6 +31,7 @@ import {
   fragmentStrokePayload,
   strokeOutlineRings,
 } from "./stroke-layer-model";
+import { shapeHitPolylinePct, strokeShapeKind } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 import type { EraserMode } from "./stroke-style-store";
 import type { StrokeErasure } from "./use-stroke-annotation-actions";
@@ -163,7 +164,10 @@ export function useEraserDrag({
       if (!strokeHitByEraser(geometry, rectW, rectH, hitCircles)) continue;
 
       changed = true;
-      if (modeRef.current === "entire") {
+      // Shapes always erase whole — partial cookie-cutter of a rect/ellipse/
+      // line/arrow is out of scope. A touched shape disappears wholesale
+      // regardless of the eraser's partial/entire mode.
+      if (modeRef.current === "entire" || isShapeAnnotation(annotation)) {
         working.set(annotation.id, null);
         continue;
       }
@@ -324,9 +328,26 @@ export function useEraserDrag({
 }
 
 function toErasableGeometry(annotation: AnnotationRecord): ErasableStrokeGeometry {
+  const shapeKind = strokeShapeKind(annotation.stroke);
+  // Shapes hit-test on their rendered border (rect perimeter, ellipse
+  // sampled loop, line/arrow segment) so the eraser catches a touch anywhere
+  // on the outline, not just the anchor points. Partial erase of shapes is
+  // out of scope — they erase whole (see isShapeAnnotation gate in the
+  // recompute pass), so we never cookie-cut this polyline.
+  if (shapeKind) {
+    return {
+      points: shapeHitPolylinePct(shapeKind, annotation.stroke.points ?? []),
+      widthPx: annotation.stroke.widthPx,
+      outlineRings: null,
+    };
+  }
   return {
     points: annotation.stroke.points ?? [],
     widthPx: annotation.stroke.widthPx,
     outlineRings: strokeOutlineRings(annotation.stroke),
   };
+}
+
+function isShapeAnnotation(annotation: AnnotationRecord): boolean {
+  return strokeShapeKind(annotation.stroke) !== null;
 }

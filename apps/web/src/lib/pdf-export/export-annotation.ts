@@ -1,0 +1,98 @@
+// Normalized, storage-agnostic annotation model consumed by the pdf-export
+// adapters. Walkthrough's on-disk shape (AnnotationStroke percent points,
+// shape markers, post-erase outline rings, imported PDF annots) is mapped into
+// these variants by ../pdf-export/annotation-mapping.ts BEFORE it reaches the
+// writer, so the adapters below never touch storage concerns — they only turn
+// a normalized annotation + page geometry into a native PDF annotation dict.
+//
+// All geometry here is in PERCENT-OF-DISPLAYED-PAGE space (xPct/yPct in [0,1],
+// top-left origin) exactly like Walkthrough storage; the coordinate module
+// performs the Y-flip and /Rotate compensation when each adapter writes.
+
+import type { PctPoint } from "./coordinate-space";
+
+/** Freehand ink: one or more percent-space polylines (sub-paths). */
+export type ExportInk = {
+  type: "ink";
+  id: string;
+  paths: PctPoint[][];
+  color: string;
+  strokeWidthPx: number;
+  opacity: number;
+};
+
+/** Post-erase outline: filled polygon rings (outer + holes) → PDF /Polygon. */
+export type ExportPolygon = {
+  type: "polygon";
+  id: string;
+  /** rings[0] outer boundary; adapters emit the outer ring (holes dropped —
+   * PDF /Polygon has no hole concept; see adapter note). */
+  rings: PctPoint[][];
+  color: string;
+  fill: string | null;
+  strokeWidthPx: number;
+  opacity: number;
+};
+
+/** Rectangle → PDF /Square. Percent box, top-left origin. */
+export type ExportSquare = {
+  type: "square";
+  id: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  color: string;
+  fill: string | null;
+  strokeWidthPx: number;
+  opacity: number;
+};
+
+/** Ellipse → PDF /Circle (bounding-box ellipse). Percent box. */
+export type ExportCircle = {
+  type: "circle";
+  id: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  color: string;
+  fill: string | null;
+  strokeWidthPx: number;
+  opacity: number;
+};
+
+/** Line/arrow → PDF /Line. Arrow adds an OpenArrow ending on the second point. */
+export type ExportLine = {
+  type: "line";
+  id: string;
+  start: PctPoint;
+  end: PctPoint;
+  color: string;
+  strokeWidthPx: number;
+  opacity: number;
+  arrow: boolean;
+};
+
+/** Highlight → PDF /Highlight with QuadPoints. Percent box. */
+export type ExportHighlight = {
+  type: "highlight";
+  id: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  color: string;
+  opacity: number;
+};
+
+export type ExportAnnotation =
+  | ExportInk
+  | ExportPolygon
+  | ExportSquare
+  | ExportCircle
+  | ExportLine
+  | ExportHighlight;
+
+/** 1-indexed page → its annotations, matching the importer/exporter contract. */
+export type ExportAnnotationsByPage = Record<number, ExportAnnotation[]>;

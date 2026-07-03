@@ -28,6 +28,10 @@ import {
   pointsToSmoothSvgPath,
 } from "../stroke-layer/stroke-path";
 import { strokeOutlineRings } from "../stroke-layer/stroke-layer-model";
+import {
+  shapeSvgPath,
+  strokeShapeKind,
+} from "../stroke-layer/shape-geometry";
 import { RotationInputField } from "./rotation-input-field";
 import { unionBBox } from "./selection-bbox";
 import { SelectionOverlay } from "./selection-overlay";
@@ -527,12 +531,28 @@ function strokePathD(
   pageW: number,
   pageH: number,
 ): { d: string; isOutline: boolean } {
-  const rings = strokeOutlineRings(member.record.stroke);
+  const stroke = member.record.stroke;
+  const shapeKind = strokeShapeKind(stroke);
+  if (shapeKind) {
+    // Shapes hit-test on their stroked border (isOutline stays false so the
+    // fat transparent hit-path uses stroke geometry, not fill).
+    return {
+      d: shapeSvgPath({
+        kind: shapeKind,
+        points: stroke.points,
+        pageW,
+        pageH,
+        widthPx: member.widthPx,
+      }),
+      isOutline: false,
+    };
+  }
+  const rings = strokeOutlineRings(stroke);
   if (rings) {
     return { d: outlineToSvgPath(rings, pageW, pageH), isOutline: true };
   }
   return {
-    d: pointsToSmoothSvgPath(member.record.stroke.points, pageW, pageH),
+    d: pointsToSmoothSvgPath(stroke.points, pageW, pageH),
     isOutline: false,
   };
 }
@@ -588,6 +608,28 @@ function StrokePreviewPath({
   pageH: number;
 }) {
   const stroke = member.record.stroke;
+  const shapeKind = strokeShapeKind(stroke);
+  if (shapeKind) {
+    return (
+      <path
+        d={shapeSvgPath({
+          kind: shapeKind,
+          points: stroke.points,
+          pageW,
+          pageH,
+          widthPx: stroke.widthPx,
+        })}
+        stroke={stroke.color}
+        strokeOpacity={stroke.opacity}
+        strokeWidth={stroke.widthPx}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+        pointerEvents="none"
+      />
+    );
+  }
   const rings = strokeOutlineRings(stroke);
   if (rings) {
     return (

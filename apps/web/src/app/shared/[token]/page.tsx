@@ -1,8 +1,10 @@
 // Public share-link viewer. This route is intentionally unauthenticated, so
 // token-bound database reads stay behind the server-only service-role client.
 
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { clientIpFromHeaders, limit } from "@/lib/rate-limit";
 import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import {
@@ -21,6 +23,22 @@ export default async function SharedWalkthroughPage({
   params: Params;
 }) {
   const { token } = await params;
+
+  // Per-IP + per-token cap so an unauthenticated visitor can't loop the public
+  // share render (each render fans out to a service-role RPC + asset signing).
+  // Uses the dedicated `share-page` policy — NOT `share-asset` — so a single
+  // page open's render hit does not draw down the same bucket that the viewer's
+  // per-asset image/PDF requests consume (that shared-bucket collision would
+  // 429 an ordinary multi-asset walkthrough on its first load).
+  const requestHeaders = await headers();
+  const ip = clientIpFromHeaders(requestHeaders);
+  const [ipGate, tokenGate] = await Promise.all([
+    limit("share-page", ip, "ip"),
+    limit("share-page", token, "token"),
+  ]);
+  if (!ipGate.allowed || !tokenGate.allowed) {
+    return <ShareRateLimited />;
+  }
 
   console.log("[share:public-resolve-attempt]", {
     tokenPrefix: token.slice(0, 8) + "...",
@@ -49,6 +67,20 @@ export default async function SharedWalkthroughPage({
       shareCreatedAt={result.linkMeta.createdAt}
       shareExpiresAt={result.linkMeta.expiresAt}
     />
+  );
+}
+
+function ShareRateLimited() {
+  return (
+    <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] p-8 text-center text-[var(--text-primary)]">
+      <div className="max-w-md">
+        <h1 className="text-lg font-semibold">Too many requests</h1>
+        <p className="mt-2 text-sm text-[var(--text-muted)]">
+          This shared walkthrough is being opened too frequently. Please wait a
+          moment and refresh.
+        </p>
+      </div>
+    </main>
   );
 }
 

@@ -1,7 +1,10 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { type MeetingIntelligence } from "@walkthrough/shared";
+import {
+  buildMeetingDocumentJson,
+  type MeetingIntelligence,
+} from "@walkthrough/shared";
 import {
   claimAiJob,
   completeAiJobAttempt,
@@ -10,6 +13,7 @@ import {
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
+import { assertSafeTipTapContent } from "@/lib/tiptap-content-security";
 
 export type MeetingNotesMode = "auto" | "offline" | "cloud";
 
@@ -197,6 +201,21 @@ export async function executeMeetingNotesJob(
     });
   }
 
+  // The AI documentJson is transcript-influenced (speaker cues are
+  // prompt-injectable), so run it through the same image-src allowlist the
+  // human-edit path uses. On rejection, fall back to the section-built doc
+  // rather than persisting an untrusted external/data/signed image URL.
+  const documentSafety = assertSafeTipTapContent(meeting.insight.documentJson);
+  const safeDocumentJson = documentSafety.ok
+    ? meeting.insight.documentJson
+    : buildMeetingDocumentJson(meeting.insight.sections);
+  if (!documentSafety.ok) {
+    console.warn(
+      "[meeting-notes] AI documentJson rejected by content policy; using section-built fallback",
+      { reason: documentSafety.reason },
+    );
+  }
+
   const insightId = stableUuid(`${input.job.id}:meeting-notes:${input.transcriptId}`);
   const actionItems = meeting.insight.actionItems.map((item, index) => ({
     id: stableUuid(`${input.job.id}:action:${index}:${titleForActionItem(item)}`),
@@ -220,7 +239,7 @@ export async function executeMeetingNotesJob(
         talking_points: meeting.insight.talkingPoints,
         sections: meeting.insight.sections,
         next_steps: meeting.insight.nextSteps,
-        document_json: meeting.insight.documentJson,
+        document_json: safeDocumentJson,
         raw_output: meeting.rawOutput,
         generation_job_id: input.job.id,
         source_transcript_id: input.transcriptId,

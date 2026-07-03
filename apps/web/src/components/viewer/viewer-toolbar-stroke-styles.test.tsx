@@ -62,6 +62,27 @@ describe("ViewerToolbar stroke-style flyout", () => {
     );
   });
 
+  it("shape tools reuse the pen color + width store slot", () => {
+    render(<ViewerToolbar activeTool="shape-rect" onToolChange={() => {}} />);
+    const panel = screen.getByTestId("stroke-style-panel");
+    expect(panel.getAttribute("data-panel-tool")).toBe("shape-rect");
+
+    // Pen presets (#ef4444 + 8px) — proves the flyout routes shapes to the pen
+    // slot, not the highlighter slot.
+    fireEvent.click(screen.getByRole("button", { name: "Ink color #ef4444" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Stroke width 8 pixels" }),
+    );
+
+    expect(getStrokeStyleStore().getState().pen).toEqual({
+      color: "#ef4444",
+      widthPx: 8,
+    });
+    expect(getStrokeStyleStore().getState().highlighter).toEqual(
+      DEFAULT_STROKE_STYLE_STATE.highlighter,
+    );
+  });
+
   it("eraser panel adjusts mode and radius", () => {
     render(<ViewerToolbar activeTool="eraser" onToolChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Whole erase mode" }));

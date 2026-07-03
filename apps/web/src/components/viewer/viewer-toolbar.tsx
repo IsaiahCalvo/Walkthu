@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   ERASER_MAX_RADIUS_PX,
   ERASER_MIN_RADIUS_PX,
@@ -11,6 +12,10 @@ import {
   useStrokeStyles,
   type EraserMode,
 } from "./stroke-layer/stroke-style-store";
+import {
+  onUndoRedoState,
+  requestUndoRedo,
+} from "./stroke-layer/undo-command-bus";
 import { useIsReadonly } from "./viewer-mode";
 
 export type ToolId =
@@ -19,7 +24,11 @@ export type ToolId =
   | "place-node"
   | "pen"
   | "highlighter"
-  | "eraser";
+  | "eraser"
+  | "shape-rect"
+  | "shape-ellipse"
+  | "shape-line"
+  | "shape-arrow";
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -29,7 +38,11 @@ export const VIEWER_TOOLS: Array<{
     | "record-node"
     | "survey-pen"
     | "survey-highlighter"
-    | "survey-eraser-ccw";
+    | "survey-eraser-ccw"
+    | "shape-rect"
+    | "shape-ellipse"
+    | "shape-line"
+    | "shape-arrow";
   label: string;
   ariaLabel: string;
 }> = [
@@ -59,7 +72,34 @@ export const VIEWER_TOOLS: Array<{
     label: "Eraser",
     ariaLabel: "Eraser tool",
   },
+  {
+    id: "shape-rect",
+    icon: "shape-rect",
+    label: "Rectangle",
+    ariaLabel: "Rectangle tool",
+  },
+  {
+    id: "shape-ellipse",
+    icon: "shape-ellipse",
+    label: "Ellipse",
+    ariaLabel: "Ellipse tool",
+  },
+  { id: "shape-line", icon: "shape-line", label: "Line", ariaLabel: "Line tool" },
+  {
+    id: "shape-arrow",
+    icon: "shape-arrow",
+    label: "Arrow",
+    ariaLabel: "Arrow tool",
+  },
 ];
+
+// Shape tools share the pen style flyout (color + width presets).
+const SHAPE_TOOL_IDS: ReadonlySet<ToolId> = new Set([
+  "shape-rect",
+  "shape-ellipse",
+  "shape-line",
+  "shape-arrow",
+]);
 
 type Props = {
   activeTool: ToolId;
@@ -145,6 +185,31 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
           </g>
         </svg>
       );
+    case "shape-rect":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="4" y="6" width="16" height="12" rx="1" {...stroke} />
+        </svg>
+      );
+    case "shape-ellipse":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <ellipse cx="12" cy="12" rx="8" ry="6" {...stroke} />
+        </svg>
+      );
+    case "shape-line":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <line x1="5" y1="19" x2="19" y2="5" {...stroke} />
+        </svg>
+      );
+    case "shape-arrow":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <line x1="5" y1="19" x2="19" y2="5" {...stroke} />
+          <path d="M19 5 L13.5 5.5 M19 5 L18.5 10.5" {...stroke} />
+        </svg>
+      );
   }
 }
 
@@ -201,26 +266,93 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
           </button>
         );
       })}
+      {!isReadonly ? <UndoRedoControls /> : null}
       {!isReadonly &&
       (activeTool === "pen" ||
         activeTool === "highlighter" ||
-        activeTool === "eraser") ? (
+        activeTool === "eraser" ||
+        SHAPE_TOOL_IDS.has(activeTool)) ? (
         <StrokeStyleFlyout activeTool={activeTool} />
       ) : null}
     </div>
   );
 }
 
+// Undo/redo buttons. Availability comes from the StrokeLayer's stack over the
+// command bus; a click posts a request the StrokeLayer's bus listener replays.
+// Disabled when the corresponding stack is empty.
+function UndoRedoControls() {
+  const [{ canUndo, canRedo }, setState] = useState({
+    canUndo: false,
+    canRedo: false,
+  });
+  useEffect(() => onUndoRedoState(setState), []);
+
+  return (
+    <div className="mt-1 flex flex-col gap-1 border-t border-[var(--border-2)] pt-1">
+      <UndoRedoButton
+        kind="undo"
+        disabled={!canUndo}
+        onClick={() => requestUndoRedo("undo")}
+      />
+      <UndoRedoButton
+        kind="redo"
+        disabled={!canRedo}
+        onClick={() => requestUndoRedo("redo")}
+      />
+    </div>
+  );
+}
+
+function UndoRedoButton({
+  kind,
+  disabled,
+  onClick,
+}: {
+  kind: "undo" | "redo";
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const label = kind === "undo" ? "Undo" : "Redo";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      data-action={kind}
+      data-disabled={disabled}
+      aria-label={label}
+      title={`${label} (${kind === "undo" ? "⌘Z" : "⇧⌘Z"})`}
+      className="flex h-10 w-10 items-center justify-center rounded-[2px] transition-colors enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <span className={disabled ? "text-[var(--text-muted)]" : "text-[var(--text-secondary)]"}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          {kind === "undo" ? (
+            <path
+              d="M9 7 L4 12 L9 17 M4 12 H14 a5 5 0 0 1 0 10 H11"
+              {...lineAttrs()}
+            />
+          ) : (
+            <path
+              d="M15 7 L20 12 L15 17 M20 12 H10 a5 5 0 0 0 0 10 H13"
+              {...lineAttrs()}
+            />
+          )}
+        </svg>
+      </span>
+    </button>
+  );
+}
+
 // Per-tool style flyout — color + width for pen/highlighter, size + mode for
 // the eraser. Values live in the shared stroke-style store so StrokeLayer
 // picks them up without new props through the viewer shell.
-function StrokeStyleFlyout({
-  activeTool,
-}: {
-  activeTool: "pen" | "highlighter" | "eraser";
-}) {
+function StrokeStyleFlyout({ activeTool }: { activeTool: ToolId }) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
+  // Shapes reuse the pen style slot: same color + width presets stroke the
+  // rect/ellipse/line/arrow border as the pen inks a freehand line.
+  const usesPenStyle = activeTool === "pen" || SHAPE_TOOL_IDS.has(activeTool);
 
   return (
     <div
@@ -236,15 +368,11 @@ function StrokeStyleFlyout({
         />
       ) : (
         <InkControls
-          colors={
-            activeTool === "pen" ? PEN_COLOR_PRESETS : HIGHLIGHTER_COLOR_PRESETS
-          }
-          widths={
-            activeTool === "pen" ? PEN_WIDTH_PRESETS : HIGHLIGHTER_WIDTH_PRESETS
-          }
-          current={activeTool === "pen" ? styles.pen : styles.highlighter}
+          colors={usesPenStyle ? PEN_COLOR_PRESETS : HIGHLIGHTER_COLOR_PRESETS}
+          widths={usesPenStyle ? PEN_WIDTH_PRESETS : HIGHLIGHTER_WIDTH_PRESETS}
+          current={usesPenStyle ? styles.pen : styles.highlighter}
           onChange={(patch) =>
-            activeTool === "pen"
+            usesPenStyle
               ? store.setPenStyle(patch)
               : store.setHighlighterStyle(patch)
           }

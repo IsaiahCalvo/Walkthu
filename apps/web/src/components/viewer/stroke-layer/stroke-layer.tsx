@@ -32,10 +32,32 @@ import type {
   FloorRecord,
 } from "@/lib/walkthroughs";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import {
+  addWalkthroughEventListener,
+} from "@/lib/walkthrough-events";
 import { StrokeSelectionLayer } from "../selection/stroke-selection-layer";
 import { useStrokeTransformActions } from "../selection/use-stroke-transform-actions";
 import { useIsReadonly } from "../viewer-mode";
 import type { ToolId } from "../viewer-toolbar";
+import type { AnnotationHistoryAction, BatchMember } from "./annotation-history";
+import { useAnnotationHistoryApply } from "./use-annotation-history-actions";
+import { useUndoStack } from "./use-undo-stack";
+import {
+  onUndoRedoRequest,
+  publishUndoRedoState,
+} from "./undo-command-bus";
+import {
+  isRedoKeyEvent,
+  isUndoKeyEvent,
+  shouldIgnoreViewerHotkeyTarget,
+} from "../viewer-hotkeys";
+import {
+  shapeDraftPoints,
+  shapeHitPolylinePct,
+  shapeSvgPath,
+  strokeShapeKind,
+  type ShapeKind,
+} from "./shape-geometry";
 import {
   outlineToSvgPath,
   pointsToSmoothSvgPath,
@@ -46,7 +68,9 @@ import {
   annotationHydrationSummary,
   enumerateStrokeLayerPages,
   isDrawingTool,
+  isShapeLayerTool,
   isStrokeLayerTool,
+  liveStrokeForShapeTool,
   strokeOutlineRings,
   toolOpacityForKind,
   type LiveStroke,
@@ -130,6 +154,57 @@ export function StrokeLayer({
     lazyLoad: !isReadonly,
   });
 
+  // Keep the latest effective records reachable from event/hotkey callbacks
+  // (delete snapshotting, transform before/after) without re-subscribing.
+  const effectiveByPageRef = useRef(effectiveByPage);
+  useEffect(() => {
+    effectiveByPageRef.current = effectiveByPage;
+  }, [effectiveByPage]);
+
+  // ── Undo/redo stack (audit §5) ──────────────────────────────────────────
+  // One stack across every annotation mutation. The apply bridge drives the
+  // same optimistic primitives + server actions the live tools use.
+  const historyPrimitives = useMemo(
+    () => ({
+      addOptimisticAnnotation,
+      removeOptimisticAnnotation,
+      markAnnotationDeleted,
+      restoreAnnotationDeleted,
+      setAnnotationGeometry,
+      clearAnnotationGeometry,
+    }),
+    [
+      addOptimisticAnnotation,
+      clearAnnotationGeometry,
+      markAnnotationDeleted,
+      removeOptimisticAnnotation,
+      restoreAnnotationDeleted,
+      setAnnotationGeometry,
+    ],
+  );
+  const applyHistoryAction = useAnnotationHistoryApply(historyPrimitives);
+  const { commit, undo, redo, reset, canUndo, canRedo } = useUndoStack({
+    applyAction: applyHistoryAction,
+  });
+
+  // Readonly share view never mutates, so it never records history.
+  const commitHistory = useCallback(
+    (action: AnnotationHistoryAction) => {
+      if (isReadonly) return;
+      commit(action);
+    },
+    [commit, isReadonly],
+  );
+
+  // Clear the stack when the walkthrough changes (matches optimistic-state
+  // reset in use-stroke-annotation-state).
+  const previousWalkthroughIdRef = useRef(walkthroughId);
+  useEffect(() => {
+    if (previousWalkthroughIdRef.current === walkthroughId) return;
+    previousWalkthroughIdRef.current = walkthroughId;
+    reset();
+  }, [reset, walkthroughId]);
+
   const { handleStrokeFinalized, handleEraseCommitted } =
     useStrokeAnnotationActions({
       walkthroughId,
@@ -138,6 +213,7 @@ export function StrokeLayer({
       removeOptimisticAnnotation,
       markAnnotationDeleted,
       restoreAnnotationDeleted,
+      onCommitHistory: commitHistory,
     });
 
   const strokeStyles = useStrokeStyles();
@@ -147,6 +223,7 @@ export function StrokeLayer({
   const { handleTransformCommitted } = useStrokeTransformActions({
     setAnnotationGeometry,
     clearAnnotationGeometry,
+    onCommitHistory: commitHistory,
   });
   const geometryOverridesRef = useRef(geometryOverrides);
   useEffect(() => {
@@ -154,15 +231,105 @@ export function StrokeLayer({
   }, [geometryOverrides]);
   const handleCommitTransform = useCallback(
     (updates: Array<{ annotationId: string; stroke: AnnotationStroke }>) => {
+      // Snapshot each stroke's pre-transform record so undo can revert its
+      // geometry exactly. The "before" geometry is whatever is live right now
+      // (a prior override if present, else the record's current stroke) — read
+      // it before the transform hook writes the new override.
+      const byId = new Map<string, AnnotationRecord>();
+      for (const list of Object.values(effectiveByPageRef.current)) {
+        for (const record of list) byId.set(record.id, record);
+      }
       void handleTransformCommitted(
-        updates.map((update) => ({
-          ...update,
-          previous: geometryOverridesRef.current.get(update.annotationId) ?? null,
-        })),
+        updates.map((update) => {
+          const before = byId.get(update.annotationId);
+          const previous =
+            geometryOverridesRef.current.get(update.annotationId) ?? null;
+          return {
+            ...update,
+            previous,
+            beforeRecord: before,
+            afterRecord: before
+              ? {
+                  ...before,
+                  stroke: update.stroke as AnnotationRecord["stroke"],
+                }
+              : undefined,
+          };
+        }),
       );
     },
     [handleTransformCommitted],
   );
+
+  // Capture selection deletes for the undo stack. Delete/Backspace is owned by
+  // the pin-layer smart-delete handler (it also deletes pins), which dispatches
+  // walkthrough.annotations.deleted. We snapshot the affected stroke records
+  // HERE — the stroke layer holds them — and record one undo command so the
+  // whole multi-delete reverses in a single keystroke. (Node smart-delete
+  // cascades are out of scope, audit §5: those are the pin layer's own path.)
+  useEffect(() => {
+    if (isReadonly) return;
+    return addWalkthroughEventListener(
+      "walkthrough.annotations.deleted",
+      (event) => {
+        const ids = event.detail?.annotationIds ?? [];
+        if (ids.length === 0) return;
+        const byId = new Map<string, AnnotationRecord>();
+        for (const list of Object.values(effectiveByPageRef.current)) {
+          for (const record of list) byId.set(record.id, record);
+        }
+        // Only record rows we can snapshot AND that have a real server id —
+        // an optimistic-only stroke has nothing to restore server-side.
+        const deleted: AnnotationRecord[] = [];
+        for (const id of ids) {
+          const record = byId.get(id);
+          if (!record || record.id.startsWith("optimistic-")) continue;
+          deleted.push(record);
+        }
+        if (deleted.length === 1) {
+          commitHistory({ type: "delete", record: deleted[0]! });
+        } else if (deleted.length > 1) {
+          const members: BatchMember[] = deleted.map((record) => ({
+            removed: [record],
+            added: [],
+          }));
+          commitHistory({ type: "batch", members });
+        }
+      },
+    );
+  }, [commitHistory, isReadonly]);
+
+  // Toolbar bridge + keyboard hotkeys. The toolbar (a sibling of the canvas in
+  // walkthrough-viewer) requests undo/redo through the command bus; we publish
+  // availability back so its buttons can disable. Hotkeys use the ported
+  // Cmd/Ctrl+Z / Shift+Z / Y predicates behind the shared ignore-target guard.
+  useEffect(() => {
+    if (isReadonly) return;
+    return onUndoRedoRequest((request) => {
+      if (request === "undo") void undo();
+      else void redo();
+    });
+  }, [isReadonly, redo, undo]);
+
+  useEffect(() => {
+    publishUndoRedoState({ canUndo, canRedo });
+  }, [canRedo, canUndo]);
+
+  useEffect(() => {
+    if (isReadonly) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      if (isUndoKeyEvent(event)) {
+        event.preventDefault();
+        void undo();
+      } else if (isRedoKeyEvent(event)) {
+        event.preventDefault();
+        void redo();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isReadonly, redo, undo]);
 
   // Strokes being live-transformed render in the selection layer; the base
   // layer hides those ids so the drag never shows a double image.
@@ -262,7 +429,10 @@ type PageStrokeOverlayProps = {
   liveStroke: LiveStroke | null;
   onStrokeStart: (stroke: LiveStroke) => void;
   onStrokePoint: (point: StrokePoint, pointerId: number) => void;
-  onStrokeEnd: (pointerId: number) => void;
+  onStrokeEnd: (
+    pointerId: number,
+    resolveShape?: (stroke: LiveStroke) => LiveStroke | null,
+  ) => void;
   onEraseCommitted: (erasures: StrokeErasure[]) => void;
   onSelectAnnotation: (annotationId: string) => void;
   onClearSelection: () => void;
@@ -304,10 +474,18 @@ function PageStrokeOverlay({
   const [isNearViewport, setIsNearViewport] = useState(false);
 
   const isDrawingToolActive = isDrawingTool(activeTool);
+  const isShapeToolActive = isShapeLayerTool(activeTool);
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
-  const interactive = isDrawingToolActive || isEraserTool || isSelectTool;
+  const interactive =
+    isDrawingToolActive || isShapeToolActive || isEraserTool || isSelectTool;
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
+  // Latest Shift state during a shape drag. The ref feeds the pointer-up handler
+  // (final anchor frame) without re-rendering per keypress; the state feeds the
+  // live-preview render, which already re-renders on every pointer move where
+  // Shift is re-sampled. Both are written together in the pointer handlers.
+  const shiftDownRef = useRef(false);
+  const [shiftDown, setShiftDown] = useState(false);
 
   useEffect(() => {
     if (!isNearViewport) return;
@@ -402,7 +580,7 @@ function PageStrokeOverlay({
         handleEraserPointerDown(e);
         return;
       }
-      if (!isDrawingToolActive) return;
+      if (!isDrawingToolActive && !isShapeToolActive) return;
       const point = eventToPercent(e);
       if (!point) return;
       e.preventDefault();
@@ -414,6 +592,35 @@ function PageStrokeOverlay({
         /* setPointerCapture can throw on some browsers; ignore. */
       }
       pointCounterRef.current = 0;
+      shiftDownRef.current = e.shiftKey;
+      setShiftDown(e.shiftKey);
+
+      // Shape tools: shapes reuse the pen color/width slot. The live stroke
+      // tracks only [origin, cursor]; the anchor frame is derived on render
+      // and at pointer-up.
+      if (isShapeToolActive) {
+        const shapeStroke = liveStrokeForShapeTool(activeTool, {
+          pageKey,
+          floorId,
+          pageIndex,
+          points: [point],
+          pointerId: e.pointerId,
+          style: {
+            color: strokeStyles.pen.color,
+            widthPx: strokeStyles.pen.widthPx,
+          },
+        });
+        if (!shapeStroke) return;
+        console.log("[draw:canvas:shape-start]", {
+          tool: activeTool,
+          pageKey,
+          startXPct: point.xPct,
+          startYPct: point.yPct,
+        });
+        onStrokeStart(shapeStroke);
+        return;
+      }
+
       console.log("[draw:canvas:stroke-start]", {
         kind: activeTool,
         pageKey,
@@ -442,6 +649,7 @@ function PageStrokeOverlay({
       handleEraserPointerDown,
       isDrawingToolActive,
       isEraserTool,
+      isShapeToolActive,
       onStrokeStart,
       pageIndex,
       pageKey,
@@ -460,6 +668,13 @@ function PageStrokeOverlay({
       if (e.pointerId !== liveStroke.pointerId) return;
       const point = eventToPercent(e);
       if (!point) return;
+      shiftDownRef.current = e.shiftKey;
+      setShiftDown(e.shiftKey);
+      // Shapes: just track [origin, cursor]; no rate-limited point logging.
+      if (liveStroke.shape) {
+        onStrokePoint(point, e.pointerId);
+        return;
+      }
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -494,9 +709,14 @@ function PageStrokeOverlay({
       } catch {
         /* ignore */
       }
-      onStrokeEnd(e.pointerId);
+      // Shapes resolve their raw [origin, cursor] drag into the final anchor
+      // frame here — where the page rect and Shift state are known — and
+      // discard accidental click-sized drags.
+      onStrokeEnd(e.pointerId, (stroke) =>
+        resolveShapeLiveStroke(stroke, pageRect, shiftDownRef.current),
+      );
     },
-    [handleEraserPointerUp, isEraserTool, liveStroke, onStrokeEnd],
+    [handleEraserPointerUp, isEraserTool, liveStroke, onStrokeEnd, pageRect],
   );
 
   return (
@@ -512,13 +732,14 @@ function PageStrokeOverlay({
         // SVG receives the click on a path). Otherwise pass through to
         // PinLayer / smart-delete.
         pointerEvents: interactive && isNearViewport ? "auto" : "none",
-        // Pen/highlighter: crosshair cursor matches place-node UX. Eraser
-        // hides the native cursor — the SVG radius circle IS the cursor.
-        cursor: isDrawingToolActive
-          ? "crosshair"
-          : isEraserTool
-            ? "none"
-            : "default",
+        // Pen/highlighter/shapes: crosshair cursor matches place-node UX.
+        // Eraser hides the native cursor — the SVG radius circle IS the cursor.
+        cursor:
+          isDrawingToolActive || isShapeToolActive
+            ? "crosshair"
+            : isEraserTool
+              ? "none"
+              : "default",
         // Sit above the page bitmap, below the pin overlay (which uses
         // higher z-index via PinLayer's tailwind classes).
         zIndex: 5,
@@ -581,20 +802,49 @@ function PageStrokeOverlay({
         : null}
 
       {/* In-progress live stroke — rendered while the user holds pointer
-          down, styled from the snapshot taken at stroke start. */}
+          down, styled from the snapshot taken at stroke start. Shapes derive
+          their live frame from [origin, cursor] + the current Shift state. */}
       {liveStroke && pageRect.w > 0 ? (
-        <path
-          data-live-stroke=""
-          d={pointsToSmoothSvgPath(liveStroke.points, pageRect.w, pageRect.h)}
-          stroke={liveStroke.style.color}
-          strokeOpacity={toolOpacityForKind(liveStroke.kind)}
-          strokeWidth={liveStroke.style.widthPx}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-          vectorEffect="non-scaling-stroke"
-          pointerEvents="none"
-        />
+        liveStroke.shape ? (
+          <path
+            data-live-stroke=""
+            data-live-shape={liveStroke.shape}
+            d={shapeSvgPath({
+              kind: liveStroke.shape,
+              points: shapeDraftPoints({
+                kind: liveStroke.shape,
+                startPct: liveStroke.points[0]!,
+                endPct: liveStroke.points[liveStroke.points.length - 1]!,
+                constrain: shiftDown,
+                pageW: pageRect.w,
+                pageH: pageRect.h,
+              }),
+              pageW: pageRect.w,
+              pageH: pageRect.h,
+              widthPx: liveStroke.style.widthPx,
+            })}
+            stroke={liveStroke.style.color}
+            strokeWidth={liveStroke.style.widthPx}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        ) : (
+          <path
+            data-live-stroke=""
+            d={pointsToSmoothSvgPath(liveStroke.points, pageRect.w, pageRect.h)}
+            stroke={liveStroke.style.color}
+            strokeOpacity={toolOpacityForKind(liveStroke.kind)}
+            strokeWidth={liveStroke.style.widthPx}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        )
       ) : null}
 
       {/* Eraser radius cursor — drawn in page user-units so it covers
@@ -638,11 +888,20 @@ function AnnotationStrokePath({
   onClick?: (e: React.MouseEvent<SVGPathElement>) => void;
 }) {
   const outlineRings = strokeOutlineRings(stroke);
+  const shapeKind = strokeShapeKind(stroke);
+  // Marquee hit-testing reads `data-annotation-points` as an open polyline
+  // (see doesRectIntersectPolyline in marquee-selection.ts). For shapes the raw
+  // anchor points are an OPEN corner list (rect) or 4 bbox corners (ellipse),
+  // which mis-tests the closing edge / diverges from the curve — so publish the
+  // real border polyline the eraser already uses instead.
+  const marqueePoints = shapeKind
+    ? shapeHitPolylinePct(shapeKind, stroke.points)
+    : stroke.points;
   const dataAttributes =
     annotationId !== undefined
       ? {
           "data-annotation-id": annotationId,
-          "data-annotation-points": strokePointsDataAttribute(stroke.points),
+          "data-annotation-points": strokePointsDataAttribute(marqueePoints),
           "data-annotation-stroke-width": stroke.widthPx,
         }
       : {};
@@ -653,6 +912,34 @@ function AnnotationStrokePath({
     pointerEvents: clickable ? ("auto" as const) : ("none" as const),
     cursor: clickable ? ("pointer" as const) : ("default" as const),
   };
+
+  // Shape strokes: render the shape from its anchor frame. Always fill:none so
+  // the border strokes like ink; selection thickens/dashes the same border.
+  if (shapeKind) {
+    return (
+      <path
+        {...dataAttributes}
+        data-annotation-shape={shapeKind}
+        d={shapeSvgPath({
+          kind: shapeKind,
+          points: stroke.points,
+          pageW,
+          pageH,
+          widthPx: stroke.widthPx,
+        })}
+        stroke={stroke.color}
+        strokeOpacity={stroke.opacity}
+        strokeWidth={selected ? stroke.widthPx + 4 : stroke.widthPx}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        strokeDasharray={selected ? "6 4" : undefined}
+        vectorEffect="non-scaling-stroke"
+        style={interactionStyle}
+        onClick={onClick}
+      />
+    );
+  }
 
   if (outlineRings) {
     return (
@@ -688,6 +975,37 @@ function AnnotationStrokePath({
       onClick={onClick}
     />
   );
+}
+
+// Drags shorter than this (screen px at pointer-up) are treated as accidental
+// clicks and discarded instead of creating a degenerate shape.
+const MIN_SHAPE_DRAG_PX = 4;
+
+// Resolve a shape live stroke's raw [origin, cursor] drag into its final
+// anchor frame, or null if the drag was too small to be intentional. Runs at
+// pointer-up where the page rect + Shift state are known.
+function resolveShapeLiveStroke(
+  stroke: LiveStroke,
+  pageRect: { w: number; h: number },
+  constrain: boolean,
+): LiveStroke | null {
+  const kind = stroke.shape as ShapeKind | undefined;
+  if (!kind) return stroke;
+  const start = stroke.points[0];
+  const end = stroke.points[stroke.points.length - 1];
+  if (!start || !end) return null;
+  const dxPx = (end.xPct - start.xPct) * (pageRect.w || 1);
+  const dyPx = (end.yPct - start.yPct) * (pageRect.h || 1);
+  if (Math.hypot(dxPx, dyPx) < MIN_SHAPE_DRAG_PX) return null;
+  const points = shapeDraftPoints({
+    kind,
+    startPct: start,
+    endPct: end,
+    constrain,
+    pageW: pageRect.w,
+    pageH: pageRect.h,
+  });
+  return { ...stroke, points };
 }
 
 // Same portal pattern as PinLayer's PortalToPageWrapper. MutationObserver keeps

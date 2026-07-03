@@ -7,6 +7,10 @@ import {
   enumerateStrokeLayerPages,
   fragmentAnnotationRecord,
   fragmentStrokePayload,
+  isDrawingTool,
+  isShapeLayerTool,
+  isStrokeLayerTool,
+  liveStrokeForShapeTool,
   mergeEffectiveAnnotations,
   mergeFetchedAnnotationsByPage,
   optimisticAnnotationRecord,
@@ -303,6 +307,77 @@ describe("stroke layer model", () => {
       kind: source.kind,
       stroke: payload,
       updated_at: "2026-07-01T00:00:00.000Z",
+    });
+  });
+});
+
+describe("shape tool wiring", () => {
+  it("classifies shape tools as stroke-layer tools but not drawing tools", () => {
+    expect(isShapeLayerTool("shape-rect")).toBe(true);
+    expect(isShapeLayerTool("shape-arrow")).toBe(true);
+    expect(isShapeLayerTool("pen")).toBe(false);
+    expect(isDrawingTool("shape-rect")).toBe(false);
+    // Shapes engage the same pointer capture as pen/eraser.
+    expect(isStrokeLayerTool("shape-ellipse")).toBe(true);
+    expect(isStrokeLayerTool("shape-line")).toBe(true);
+    expect(isStrokeLayerTool("select")).toBe(false);
+  });
+
+  it("builds a shape live stroke persisting under kind='pen'", () => {
+    const stroke = liveStrokeForShapeTool("shape-rect", {
+      pageKey: "floor-a:0",
+      floorId: "floor-a",
+      pageIndex: 0,
+      points: [{ xPct: 0.1, yPct: 0.1 }],
+      pointerId: 3,
+      style: { color: "#ef4444", widthPx: 4 },
+    });
+    expect(stroke).not.toBeNull();
+    expect(stroke!.kind).toBe("pen");
+    expect(stroke!.shape).toBe("rect");
+  });
+
+  it("returns null for non-shape tools", () => {
+    expect(
+      liveStrokeForShapeTool("pen", {
+        pageKey: "floor-a:0",
+        floorId: "floor-a",
+        pageIndex: 0,
+        points: [{ xPct: 0.1, yPct: 0.1 }],
+        pointerId: 3,
+        style: { color: "#000000", widthPx: 2 },
+      }),
+    ).toBeNull();
+  });
+
+  it("stamps the shape marker and opacity 1 into the persisted payload", () => {
+    const liveStroke: LiveStroke = {
+      pageKey: "floor-a:0",
+      floorId: "floor-a",
+      pageIndex: 0,
+      kind: "pen",
+      shape: "ellipse",
+      points: [
+        { xPct: 0.1, yPct: 0.2 },
+        { xPct: 0.5, yPct: 0.2 },
+        { xPct: 0.5, yPct: 0.6 },
+        { xPct: 0.1, yPct: 0.6 },
+      ],
+      pointerId: 9,
+      style: { color: "#3b82f6", widthPx: 4 },
+    };
+
+    expect(strokePayloadForLiveStroke(liveStroke)).toEqual({
+      points: [
+        { xPct: 0.1, yPct: 0.2 },
+        { xPct: 0.5, yPct: 0.2 },
+        { xPct: 0.5, yPct: 0.6 },
+        { xPct: 0.1, yPct: 0.6 },
+      ],
+      color: "#3b82f6",
+      opacity: 1,
+      widthPx: 4,
+      shape: { kind: "ellipse" },
     });
   });
 });

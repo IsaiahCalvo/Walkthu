@@ -162,6 +162,136 @@ describe("executeMeetingNotesJob", () => {
     });
   });
 
+  it("strips an external image src from AI documentJson before persisting", async () => {
+    const supabase = createMeetingNotesSupabaseMock({
+      jobResult: makeJobRow({ id: "meeting-job-1", surface: "meeting_notes" }),
+      attemptResult: makeAttemptRow({
+        id: "meeting-attempt-1",
+        jobId: "meeting-job-1",
+      }),
+    });
+
+    await executeMeetingNotesJob(
+      {
+        supabase,
+        job: makeJob({ id: "meeting-job-1", surface: "meeting_notes", status: "running" }),
+        attemptId: "meeting-attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recordingId: "recording-1",
+        transcriptId: "transcript-1",
+        transcriptText: "Panel access.",
+        transcriptRevision: 1,
+        providerProfile: "cloud",
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "cloud" as const,
+          model: "gemini",
+          rawOutput: {},
+          insight: {
+            summary: "Panel access needs follow-up.",
+            talkingPoints: [],
+            sections: [
+              {
+                title: "Summary",
+                kind: "summary" as const,
+                body: "Panel access needs follow-up.",
+                items: [],
+              },
+            ],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: {
+              type: "doc" as const,
+              content: [
+                {
+                  type: "image",
+                  attrs: { src: "https://evil.example/x.png" },
+                },
+              ],
+            },
+          },
+        })),
+      },
+    );
+
+    const persisted = supabase.upserts.transcript_insights?.[0]?.[0] as {
+      document_json: unknown;
+    };
+    expect(hasExternalImageSrc(persisted.document_json)).toBe(false);
+    // The rejected AI doc is replaced by the section-built fallback.
+    expect(persisted.document_json).toEqual({
+      type: "doc",
+      content: [
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "Summary" }],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "Panel access needs follow-up." }],
+        },
+      ],
+    });
+  });
+
+  it("passes safe AI documentJson through unchanged", async () => {
+    const supabase = createMeetingNotesSupabaseMock({
+      jobResult: makeJobRow({ id: "meeting-job-1", surface: "meeting_notes" }),
+      attemptResult: makeAttemptRow({
+        id: "meeting-attempt-1",
+        jobId: "meeting-job-1",
+      }),
+    });
+    const safeDoc = {
+      type: "doc" as const,
+      content: [
+        { type: "image", attrs: { src: "/api/floor-assets/abc/file" } },
+      ],
+    };
+
+    await executeMeetingNotesJob(
+      {
+        supabase,
+        job: makeJob({ id: "meeting-job-1", surface: "meeting_notes", status: "running" }),
+        attemptId: "meeting-attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recordingId: "recording-1",
+        transcriptId: "transcript-1",
+        transcriptText: "Panel access.",
+        transcriptRevision: 1,
+        providerProfile: "cloud",
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "cloud" as const,
+          model: "gemini",
+          rawOutput: {},
+          insight: {
+            summary: "Panel access.",
+            talkingPoints: [],
+            sections: [
+              { title: "Summary", kind: "summary" as const, body: "x", items: [] },
+            ],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: safeDoc,
+          },
+        })),
+      },
+    );
+
+    const persisted = supabase.upserts.transcript_insights?.[0]?.[0] as {
+      document_json: unknown;
+    };
+    expect(persisted.document_json).toEqual(safeDoc);
+  });
+
   it("marks provider failures on the meeting-note attempt", async () => {
     const supabase = createMeetingNotesSupabaseMock({
       jobResult: makeJobRow({
@@ -220,6 +350,18 @@ describe("executeMeetingNotesJob", () => {
     });
   });
 });
+
+function hasExternalImageSrc(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some(hasExternalImageSrc);
+  const node = value as Record<string, unknown>;
+  if (node.type === "image") {
+    const attrs = node.attrs as Record<string, unknown> | undefined;
+    const src = attrs?.src;
+    if (typeof src === "string" && /^https?:/i.test(src)) return true;
+  }
+  return hasExternalImageSrc(node.content);
+}
 
 function createMeetingNotesSupabaseMock(input: {
   existingJob?: AiJobRow | null;

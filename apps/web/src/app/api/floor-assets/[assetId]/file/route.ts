@@ -1,5 +1,11 @@
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
+import {
+  clientIpFromHeaders,
+  limit,
+  rateLimitHeaders,
+  type RateLimitResult,
+} from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -110,6 +116,22 @@ function proxiedHeaders(row: FloorAssetRow, upstream: Response) {
   return headers;
 }
 
+// Per-user cap (primary) plus a per-IP guard so browsing can't be looped into
+// unbounded signed-URL fetches + Storage egress. Returns the tripped decision,
+// or null when the request is under budget.
+async function assetProxyGate(
+  request: Request,
+  userId: string,
+): Promise<RateLimitResult | null> {
+  const [userGate, ipGate] = await Promise.all([
+    limit("asset-proxy", userId, "user"),
+    limit("asset-proxy", clientIpFromHeaders(request.headers), "ip"),
+  ]);
+  if (!userGate.allowed) return userGate;
+  if (!ipGate.allowed) return ipGate;
+  return null;
+}
+
 export async function GET(
   request: Request,
   ctx: { params: Promise<{ assetId: string }> },
@@ -120,6 +142,14 @@ export async function GET(
       method: request.method,
     }));
     return new Response("Unauthorized", { status: 401 });
+  }
+
+  const gate = await assetProxyGate(request, user.id);
+  if (gate) {
+    return new Response("Too many requests. Please slow down.", {
+      status: 429,
+      headers: rateLimitHeaders(gate),
+    });
   }
 
   const { assetId } = await ctx.params;
@@ -158,6 +188,11 @@ export async function HEAD(
       method: request.method,
     }));
     return new Response(null, { status: 401 });
+  }
+
+  const gate = await assetProxyGate(request, user.id);
+  if (gate) {
+    return new Response(null, { status: 429, headers: rateLimitHeaders(gate) });
   }
 
   const { assetId } = await ctx.params;

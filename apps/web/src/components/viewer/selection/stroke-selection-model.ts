@@ -143,6 +143,12 @@ export function transformedStrokePayload({
       ),
     };
   }
+  // Shapes carry their anchor frame in `points`, which the affine map above
+  // already transformed (an affine image of a rect/ellipse frame is still a
+  // valid frame). Preserve the discriminator so it stays a shape.
+  if (stroke.shape) {
+    payload.shape = { kind: stroke.shape.kind };
+  }
   return payload;
 }
 

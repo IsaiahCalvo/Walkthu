@@ -45,8 +45,15 @@ describe("ViewerToolbar — readonly mode contract", () => {
     expect(screen.queryByRole("button", { name: "Pen tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Highlighter tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Eraser tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Rectangle tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ellipse tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Line tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Arrow tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add photo tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Recording tool" })).toBeNull();
+    // Undo/redo (a mutation-history affordance) is hidden in readonly too.
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Redo" })).toBeNull();
     // Toolbar itself flags its mode for downstream consumers / E2E.
     expect(
       screen.getByTestId("viewer-toolbar").getAttribute("data-readonly"),

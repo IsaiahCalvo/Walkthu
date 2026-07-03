@@ -72,6 +72,31 @@ function makeStroke(id: string, yPct: number): AnnotationRecord {
   };
 }
 
+// A rect shape whose top edge sits at yPct=0.2 (so a drag at y=200 crosses
+// its border). Anchors are the 4 frame corners; persists under kind='pen'.
+function makeRectShape(id: string): AnnotationRecord {
+  return {
+    id,
+    walkthrough_id: "walkthrough-1",
+    floor_id: "floor-a",
+    pageIndex: 0,
+    kind: "pen",
+    stroke: {
+      points: [
+        { xPct: 0.2, yPct: 0.2 },
+        { xPct: 0.8, yPct: 0.2 },
+        { xPct: 0.8, yPct: 0.6 },
+        { xPct: 0.2, yPct: 0.6 },
+      ],
+      color: "#000000",
+      opacity: 1,
+      widthPx: 4,
+      shape: { kind: "rect" },
+    } as AnnotationRecord["stroke"],
+    updated_at: "2026-07-01T00:00:00.000Z",
+  };
+}
+
 function pointerEvent(
   pointerId: number,
   clientX: number,
@@ -200,6 +225,46 @@ describe("useEraserDrag", () => {
     expect(erasures).toHaveLength(1);
     expect(erasures[0]!.annotation.id).toBe("a1");
     expect(erasures[0]!.fragments).toEqual([]);
+  });
+
+  it("erases a shape whole even in partial mode (no cookie-cutter fragments)", async () => {
+    const { api, onCommit } = setupHarness("partial", 30, [makeRectShape("rect1")]);
+
+    // Touch the rect's top border (y = 200) — a shape erases whole regardless
+    // of partial mode, so the preview entry is null (fully gone).
+    act(() => {
+      api.current!.handleEraserPointerDown(pointerEvent(1, 500, 200));
+    });
+    await flushPreview();
+    expect(api.current!.preview.get("rect1")).toBeNull();
+
+    act(() => {
+      api.current!.handleEraserPointerUp(pointerEvent(1, 500, 200));
+    });
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    const erasures = onCommit.mock.calls[0]![0];
+    expect(erasures).toHaveLength(1);
+    expect(erasures[0]!.annotation.id).toBe("rect1");
+    // Whole erase → no surviving fragments.
+    expect(erasures[0]!.fragments).toEqual([]);
+  });
+
+  it("leaves a shape untouched when the sweep misses its border interior", async () => {
+    // Drag through the rect's hollow center (y = 400 is between the top edge
+    // at 200 and bottom edge at 600) — the border isn't touched, so no erase.
+    const { api, onCommit } = setupHarness("partial", 12, [makeRectShape("rect1")]);
+
+    act(() => {
+      api.current!.handleEraserPointerDown(pointerEvent(1, 500, 400));
+    });
+    await flushPreview();
+    expect(api.current!.preview.has("rect1")).toBe(false);
+
+    act(() => {
+      api.current!.handleEraserPointerUp(pointerEvent(1, 500, 400));
+    });
+    expect(onCommit).not.toHaveBeenCalled();
   });
 
   it("commits nothing when the sweep touched no strokes", async () => {

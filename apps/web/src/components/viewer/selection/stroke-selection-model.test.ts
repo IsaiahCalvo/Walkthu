@@ -174,6 +174,38 @@ describe("transformedStrokePayload", () => {
     ]);
   });
 
+  it("preserves the shape marker while affine-mapping the anchor frame", () => {
+    const [member] = selectableStrokeMembers({
+      annotations: [
+        record("s", {
+          shape: { kind: "rect" },
+          points: [
+            { xPct: 0.1, yPct: 0.2 },
+            { xPct: 0.3, yPct: 0.2 },
+            { xPct: 0.3, yPct: 0.4 },
+            { xPct: 0.1, yPct: 0.4 },
+          ],
+        }),
+      ],
+      pageW,
+      pageH,
+    });
+    const payload = transformedStrokePayload({
+      member: member!,
+      transform: { kind: "move", dx: 100, dy: 50 },
+      pageW,
+      pageH,
+    });
+    expect(payload.shape).toEqual({ kind: "rect" });
+    expect(payload.points).toEqual([
+      { xPct: 0.2, yPct: 0.3 },
+      { xPct: 0.4, yPct: 0.3 },
+      { xPct: 0.4, yPct: 0.5 },
+      { xPct: 0.2, yPct: 0.5 },
+    ]);
+    expect(payload.outline).toBeUndefined();
+  });
+
   it("rotates in pixel space so non-square pages don't distort", () => {
     const [member] = selectableStrokeMembers({
       annotations: [

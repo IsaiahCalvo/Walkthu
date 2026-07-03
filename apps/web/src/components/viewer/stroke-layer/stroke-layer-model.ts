@@ -1,6 +1,11 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import type { ToolId } from "../viewer-toolbar";
+import {
+  isShapeTool,
+  shapeKindForTool,
+  type ShapeKind,
+} from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 
 // Style defaults — keep in sync with tiptap-drawing-canvas-tools.ts so users
@@ -39,12 +44,19 @@ export type LiveStroke = {
   pageKey: string;
   floorId: string;
   pageIndex: number;
+  // Persistence kind. Shapes persist under "pen" (see `shape` below); the
+  // shape marker in the payload is the discriminator at render/read time.
   kind: StrokeKind;
+  // For freehand strokes: the accumulated centerline. For shapes: exactly two
+  // points — the drag origin and the live cursor — from which the anchor
+  // frame is derived (shapeDraftPoints).
   points: StrokePoint[];
   pointerId: number;
   // Captured from the style store at pointerdown so mid-stroke picker
   // changes don't retroactively restyle the in-progress ink.
   style: LiveStrokeStyle;
+  // Present when this live stroke is a shape drag (rect/ellipse/line/arrow).
+  shape?: ShapeKind;
 };
 
 export type StrokeLayerPage = {
@@ -67,8 +79,14 @@ export function isDrawingTool(tool: ToolId): tool is StrokeKind {
   return tool === "pen" || tool === "highlighter";
 }
 
+// Shape tools engage the stroke overlay's pointer capture like a drawing tool,
+// but produce a click-drag shape rather than a freehand centerline.
+export function isShapeLayerTool(tool: ToolId): boolean {
+  return isShapeTool(tool);
+}
+
 export function isStrokeLayerTool(tool: ToolId): boolean {
-  return isDrawingTool(tool) || tool === "eraser";
+  return isDrawingTool(tool) || tool === "eraser" || isShapeLayerTool(tool);
 }
 
 export function annotationPageKey(annotation: AnnotationRecord): string {
@@ -180,7 +198,7 @@ export function strokePayloadForLiveStroke(
     Number.isFinite(stroke.style?.widthPx) && stroke.style.widthPx > 0
       ? stroke.style.widthPx
       : fallback.widthPx;
-  return {
+  const base = {
     points: stroke.points.map((p) => ({
       xPct: round4(p.xPct),
       yPct: round4(p.yPct),
@@ -189,6 +207,24 @@ export function strokePayloadForLiveStroke(
     opacity: toolOpacityForKind(stroke.kind),
     widthPx,
   };
+  // Shape drags carry their finished anchor frame in `points`; stamp the shape
+  // marker so the payload persists (under kind='pen') as a shape stroke.
+  if (stroke.shape) {
+    return { ...base, opacity: 1, shape: { kind: stroke.shape } };
+  }
+  return base;
+}
+
+// Shape live-stroke factory: shapes only track the drag origin + current
+// cursor; the anchor frame is derived at render/finalize via shapeDraftPoints.
+export function liveStrokeForShapeTool(
+  tool: ToolId,
+  base: Omit<LiveStroke, "kind" | "shape">,
+): LiveStroke | null {
+  const shape = shapeKindForTool(tool);
+  if (!shape) return null;
+  // Persist under "pen"; the shape marker discriminates the payload.
+  return { ...base, kind: "pen", shape };
 }
 
 // --- Outline (post-erase) helpers -----------------------------------------

@@ -237,9 +237,15 @@ export function SearchPanel({
   // change, so the document listener reaches them through refs and binds ONCE
   // instead of tearing down and rebinding on every keystroke of a live search.
   const navigateStepRef = useRef<(step: number) => void>(() => {});
-  navigateStepRef.current = (step: number) => navigateToIndex(activeIndex + step);
   const clearSearchRef = useRef(clearSearch);
-  clearSearchRef.current = clearSearch;
+  // Mirror the latest callbacks into refs after render (not during) so the
+  // once-bound document listener below always reaches current values without
+  // rebinding. Effects run before the async keydown handler ever fires.
+  useEffect(() => {
+    navigateStepRef.current = (step: number) =>
+      navigateToIndex(activeIndex + step);
+    clearSearchRef.current = clearSearch;
+  });
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

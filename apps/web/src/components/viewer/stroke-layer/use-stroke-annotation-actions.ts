@@ -7,6 +7,7 @@ import {
   type AnnotationStroke,
 } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import type { AnnotationHistoryAction } from "./annotation-history";
 import {
   fragmentAnnotationRecord,
   optimisticAnnotationRecord,
@@ -35,6 +36,7 @@ export function useStrokeAnnotationActions({
   removeOptimisticAnnotation,
   markAnnotationDeleted,
   restoreAnnotationDeleted,
+  onCommitHistory,
 }: {
   walkthroughId: string;
   addOptimisticAnnotation: (annotation: AnnotationRecord) => void;
@@ -45,6 +47,10 @@ export function useStrokeAnnotationActions({
   removeOptimisticAnnotation: (annotationId: string) => void;
   markAnnotationDeleted: (annotationId: string) => void;
   restoreAnnotationDeleted: (annotationId: string) => void;
+  // Records a reversible mutation onto the undo stack once it has confirmed
+  // server-side (so the recorded records carry real ids, not optimistic ones).
+  // Optional so tests and any non-undo caller can omit it.
+  onCommitHistory?: (action: AnnotationHistoryAction) => void;
 }) {
   // temp id → promise of the server id (null when the save failed). Entries
   // stay resolved for the page lifetime so an eraser sweep that captured a
@@ -109,6 +115,9 @@ export function useStrokeAnnotationActions({
         const real = savedAnnotationToRecord(result.annotation);
         replaceOptimisticAnnotation(tempId, real);
         resolveServer(real.id);
+        // Record on the undo stack now that the row has a real id — undo will
+        // delete it, redo re-creates it id-stably.
+        onCommitHistory?.({ type: "create", record: real });
         console.log("[draw:canvas:stroke-saved]", {
           annotationId: real.id,
           kind: real.kind,
@@ -127,6 +136,7 @@ export function useStrokeAnnotationActions({
     },
     [
       addOptimisticAnnotation,
+      onCommitHistory,
       removeOptimisticAnnotation,
       replaceOptimisticAnnotation,
       walkthroughId,
@@ -276,6 +286,13 @@ export function useStrokeAnnotationActions({
       // erasures in other chunks stand or fall on their own calls instead of
       // the whole sweep resurrecting because one call failed.
       let confirmedStrokes = 0;
+      // One undo command covers the whole sweep: each confirmed erasure is an
+      // atomic replace of the original row by its surviving fragment rows, all
+      // carrying real server ids so undo restores/re-erases id-stably.
+      const historyMembers: Array<{
+        removed: AnnotationRecord[];
+        added: AnnotationRecord[];
+      }> = [];
       for (let start = 0; start < resolved.length; start += MAX_ERASURES_PER_CALL) {
         const chunk = resolved.slice(start, start + MAX_ERASURES_PER_CALL);
         const result = await eraseAnnotationStrokesAction({
@@ -308,10 +325,11 @@ export function useStrokeAnnotationActions({
             }
             continue;
           }
+          const addedRecords: AnnotationRecord[] = [];
           outcome.fragments.forEach((saved, i) => {
             const tempId = entry.fragmentTempIds[i];
             if (!tempId) return;
-            replaceOptimisticAnnotation(tempId, {
+            const savedRecord: AnnotationRecord = {
               id: saved.id,
               walkthrough_id: saved.walkthroughId,
               floor_id: saved.floorId,
@@ -319,8 +337,18 @@ export function useStrokeAnnotationActions({
               kind: saved.kind,
               stroke: saved.stroke as AnnotationRecord["stroke"],
               updated_at: saved.updatedAt,
-            });
+            };
+            replaceOptimisticAnnotation(tempId, savedRecord);
+            addedRecords.push(savedRecord);
             fragmentResolvers.get(tempId)?.(saved.id);
+          });
+          // The removed original, stamped with its confirmed server id so undo
+          // recreates the exact row (id-stable restore).
+          historyMembers.push({
+            removed: [
+              { ...entry.erasure.annotation, id: serverId },
+            ],
+            added: addedRecords,
           });
         }
       }
@@ -329,10 +357,14 @@ export function useStrokeAnnotationActions({
           strokes: confirmedStrokes,
         });
       }
+      if (historyMembers.length > 0) {
+        onCommitHistory?.({ type: "batch", members: historyMembers });
+      }
     },
     [
       addOptimisticAnnotation,
       markAnnotationDeleted,
+      onCommitHistory,
       removeOptimisticAnnotation,
       replaceOptimisticAnnotation,
       resolveServerId,

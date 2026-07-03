@@ -6,8 +6,13 @@ import { SavedIndicator } from "./saved-indicator";
 import { ShareModal } from "./share-modal";
 import { RecordingToggle } from "./recording-toggle";
 import { useViewerMode } from "./viewer-mode";
+import { PdfExportButton } from "./pdf-export-button";
 import { formatExpiryLabel } from "@/lib/share-links";
-import type { AudioRecordingRecord } from "@/lib/walkthroughs";
+import type {
+  AnnotationRecord,
+  AudioRecordingRecord,
+  FloorRecord,
+} from "@/lib/walkthroughs";
 
 type Props = {
   walkthroughId: string;
@@ -15,6 +20,11 @@ type Props = {
   formatLabel: string; // e.g. "PDF", "PNG", "JPEG", "HEIC", or "Mixed"
   floorCount: number;
   nodeCount: number;
+  // PDF export (owner-only): the active floor's PDF is baked with these
+  // annotations into a downloadable native-annotation PDF.
+  floors: ReadonlyArray<FloorRecord>;
+  activeFloorId: string | null;
+  annotationsByPage: Record<string, AnnotationRecord[]>;
   savedAt: number | null;
   activeRecordingId: string | null;
   activeRecordingPausedAt: string | null;
@@ -31,6 +41,9 @@ export function ViewerTopBar({
   formatLabel,
   floorCount,
   nodeCount,
+  floors,
+  activeFloorId,
+  annotationsByPage,
   savedAt,
   activeRecordingId,
   activeRecordingPausedAt,
@@ -124,6 +137,12 @@ export function ViewerTopBar({
             onActiveRecordingChange={onActiveRecordingChange}
             onActiveRecordingPausedChange={onActiveRecordingPausedChange}
             onRecordingCompleted={onRecordingCompleted}
+          />
+          <PdfExportButton
+            floors={floors}
+            activeFloorId={activeFloorId}
+            annotationsByPage={annotationsByPage}
+            title={title}
           />
           <button
             type="button"

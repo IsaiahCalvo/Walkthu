@@ -11,20 +11,32 @@ import {
   updateAnnotationAction,
   type AnnotationStroke,
 } from "@/app/actions/annotation-actions";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+import type { AnnotationHistoryAction } from "../stroke-layer/annotation-history";
 
 export type StrokeGeometryUpdate = {
   annotationId: string;
   stroke: AnnotationStroke;
   /** Geometry override in effect before this commit (null = server copy). */
   previous: AnnotationStroke | null;
+  // The record as it looked BEFORE this transform (its geometry at commit
+  // time). Present when the caller can supply it; undo reverts to this stroke.
+  beforeRecord?: AnnotationRecord;
+  // The record AFTER this transform (same id, new geometry). Undo/redo replay
+  // through updateAnnotationAction on this id.
+  afterRecord?: AnnotationRecord;
 };
 
 export function useStrokeTransformActions({
   setAnnotationGeometry,
   clearAnnotationGeometry,
+  onCommitHistory,
 }: {
   setAnnotationGeometry: (annotationId: string, stroke: AnnotationStroke) => void;
   clearAnnotationGeometry: (annotationId: string) => void;
+  // Records the successful transforms as one undo command (a batch of update
+  // members, or a single update). Optional for non-undo callers/tests.
+  onCommitHistory?: (action: AnnotationHistoryAction) => void;
 }) {
   const handleTransformCommitted = useCallback(
     async (updates: StrokeGeometryUpdate[]) => {
@@ -78,8 +90,38 @@ export function useStrokeTransformActions({
           reason: result.reason,
         });
       }
+
+      // Record only the transforms that actually persisted, and only when the
+      // caller supplied the before/after record pair. One drag of a multi-
+      // selection undoes as ONE keystroke (a batch of update members).
+      const committed = results
+        .filter(({ result }) => result.ok)
+        .map(({ update }) => update)
+        .filter(
+          (update): update is StrokeGeometryUpdate & {
+            beforeRecord: AnnotationRecord;
+            afterRecord: AnnotationRecord;
+          } => Boolean(update.beforeRecord && update.afterRecord),
+        );
+      if (committed.length === 1) {
+        onCommitHistory?.({
+          type: "update",
+          before: committed[0].beforeRecord,
+          after: committed[0].afterRecord,
+        });
+      } else if (committed.length > 1) {
+        onCommitHistory?.({
+          type: "batch",
+          members: committed.map((update) => ({
+            updated: {
+              before: update.beforeRecord,
+              after: update.afterRecord,
+            },
+          })),
+        });
+      }
     },
-    [clearAnnotationGeometry, setAnnotationGeometry],
+    [clearAnnotationGeometry, onCommitHistory, setAnnotationGeometry],
   );
 
   return { handleTransformCommitted };

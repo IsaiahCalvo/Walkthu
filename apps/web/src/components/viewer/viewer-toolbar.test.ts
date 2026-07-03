@@ -6,9 +6,33 @@ import { FIT_OPTIONS, normalizePageNumberInput } from "./zoom-controls";
 import {
   VIEWER_TOOL_HOTKEYS,
   getViewerToolHotkey,
+  isRedoKeyEvent,
   isSelectAllHotkey,
   isSpacePanHotkey,
+  isUndoKeyEvent,
+  isUndoRedoKeyEvent,
 } from "./viewer-hotkeys";
+
+function keyEvent(
+  overrides: Partial<{
+    key: string;
+    code: string;
+    metaKey: boolean;
+    ctrlKey: boolean;
+    shiftKey: boolean;
+    altKey: boolean;
+  }>,
+) {
+  return {
+    key: "z",
+    code: "KeyZ",
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+    ...overrides,
+  };
+}
 
 describe("viewer toolbar icon contract", () => {
   it("uses the approved tool order and icons", () => {
@@ -19,6 +43,10 @@ describe("viewer toolbar icon contract", () => {
       ["pen", "Pen", "survey-pen"],
       ["highlighter", "Highlighter", "survey-highlighter"],
       ["eraser", "Eraser", "survey-eraser-ccw"],
+      ["shape-rect", "Rectangle", "shape-rect"],
+      ["shape-ellipse", "Ellipse", "shape-ellipse"],
+      ["shape-line", "Line", "shape-line"],
+      ["shape-arrow", "Arrow", "shape-arrow"],
     ]);
   });
 
@@ -44,9 +72,16 @@ describe("viewer toolbar icon contract", () => {
       p: "pen",
       h: "highlighter",
       e: "eraser",
+      r: "shape-rect",
+      o: "shape-ellipse",
+      l: "shape-line",
+      a: "shape-arrow",
     });
     expect(getViewerToolHotkey("V")).toBe("select");
     expect(getViewerToolHotkey("n")).toBe("place-node");
+    expect(getViewerToolHotkey("R")).toBe("shape-rect");
+    expect(getViewerToolHotkey("o")).toBe("shape-ellipse");
+    expect(getViewerToolHotkey("a")).toBe("shape-arrow");
     expect(isSpacePanHotkey(" ", "Space")).toBe(true);
   });
 
@@ -63,6 +98,32 @@ describe("viewer toolbar icon contract", () => {
     expect(
       isSelectAllHotkey({ key: "a", ctrlKey: true, metaKey: false, altKey: true }),
     ).toBe(false);
+  });
+
+  it("recognizes Cmd/Ctrl+Z as undo (no Shift, no Alt)", () => {
+    expect(isUndoKeyEvent(keyEvent({ metaKey: true }))).toBe(true);
+    expect(isUndoKeyEvent(keyEvent({ ctrlKey: true }))).toBe(true);
+    // Shift makes it a redo, not an undo.
+    expect(isUndoKeyEvent(keyEvent({ metaKey: true, shiftKey: true }))).toBe(false);
+    // Alt disqualifies.
+    expect(isUndoKeyEvent(keyEvent({ metaKey: true, altKey: true }))).toBe(false);
+    // Bare Z is not undo.
+    expect(isUndoKeyEvent(keyEvent({}))).toBe(false);
+  });
+
+  it("recognizes all four redo combos (Shift+Z and Y, both Cmd and Ctrl)", () => {
+    expect(isRedoKeyEvent(keyEvent({ metaKey: true, shiftKey: true }))).toBe(true);
+    expect(isRedoKeyEvent(keyEvent({ ctrlKey: true, shiftKey: true }))).toBe(true);
+    expect(isRedoKeyEvent(keyEvent({ metaKey: true, key: "y", code: "KeyY" }))).toBe(true);
+    expect(isRedoKeyEvent(keyEvent({ ctrlKey: true, key: "y", code: "KeyY" }))).toBe(true);
+    // Plain undo is not redo.
+    expect(isRedoKeyEvent(keyEvent({ metaKey: true }))).toBe(false);
+  });
+
+  it("uses event.code as a layout-stable fallback for the physical key", () => {
+    // A layout that reports a different `key` but the physical Z is held.
+    expect(isUndoKeyEvent(keyEvent({ metaKey: true, key: "Ω", code: "KeyZ" }))).toBe(true);
+    expect(isUndoRedoKeyEvent(keyEvent({ metaKey: true, key: "Ω", code: "KeyZ" }))).toBe(true);
   });
 
   it("centers the share modal over the blurred viewer", () => {

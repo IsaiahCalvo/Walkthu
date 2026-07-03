@@ -16,11 +16,35 @@ import { createClient } from "@/utils/supabase/server";
 
 export type AnnotationStrokePoint = { xPct: number; yPct: number };
 
+// Shape strokes (rect / ellipse / line / arrow) ride this same payload: the
+// `shape` marker is the discriminator and `points` carries the shape's anchor
+// points (rect/ellipse = 4 frame corners, line/arrow = 2 endpoints) in the
+// normal percent-space array. DB rows persist under kind='pen'; the marker in
+// the payload is what tells readers/renderers it's a shape. Anchor points ride
+// the regular `points` array so every selection transform is the same affine
+// point map freehand ink uses, and pre-shape readers still see usable points.
+export const ANNOTATION_SHAPE_KINDS = [
+  "rect",
+  "ellipse",
+  "line",
+  "arrow",
+] as const;
+export type AnnotationShapeKind = (typeof ANNOTATION_SHAPE_KINDS)[number];
+
+// Anchor-point count each shape kind stores in `points` (kept here at the
+// trust boundary so validation doesn't depend on a client module).
+const SHAPE_ANCHOR_COUNT: Record<AnnotationShapeKind, number> = {
+  rect: 4,
+  ellipse: 4,
+  line: 2,
+  arrow: 2,
+};
+
 export type AnnotationStroke = {
   // For freehand strokes: the drawn centerline. For outline strokes (see
   // `outline` below): a copy of the outer ring, kept so pre-outline readers
   // (read-model mapper, marquee geometry attributes) still see a usable
-  // points array.
+  // points array. For shapes: the shape's anchor points (see `shape`).
   points: AnnotationStrokePoint[];
   color: string;
   opacity: number;
@@ -29,6 +53,9 @@ export type AnnotationStroke = {
   // ("cookie-cutter" erase). rings[0] is the outer boundary, the rest are
   // holes; all coordinates are percent-of-page like `points`.
   outline?: { rings: AnnotationStrokePoint[][] };
+  // Present for shape strokes; `kind` is the shape discriminator. `points`
+  // then holds the shape's anchor points instead of a freehand centerline.
+  shape?: { kind: AnnotationShapeKind };
 };
 
 export type CreateAnnotationInput = {
@@ -37,7 +64,22 @@ export type CreateAnnotationInput = {
   pageIndex: number;
   kind: "pen" | "highlighter";
   stroke: AnnotationStroke;
+  // Optional client-supplied row id. Used by undo to recreate a deleted
+  // annotation with its ORIGINAL id (id-stable restore, audit §5.3) so the
+  // stack, selection state, and any dangling references stay valid. Must be a
+  // v1–v5 UUID; the insert is owner-scoped, so a collision with another owner's
+  // row can't leak, and a collision with the caller's own live row is rejected
+  // by the primary key. When omitted, the DB assigns a fresh id as before.
+  clientRowId?: string;
 };
+
+// Matches the UUID guard used elsewhere in the app (walkthrough-read-model).
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_RE.test(value);
+}
 export type CreateAnnotationResult =
   | {
       ok: true;
@@ -95,6 +137,30 @@ function validateStroke(stroke: AnnotationStroke): string | null {
     const outlineErr = validateOutline(stroke.outline);
     if (outlineErr) return outlineErr;
   }
+  if (stroke.shape !== undefined) {
+    const shapeErr = validateShape(stroke);
+    if (shapeErr) return shapeErr;
+  }
+  return null;
+}
+
+// Strict validation of the `shape` extension. Point ranges/finiteness are
+// covered by validatePoints above; this asserts the marker structure plus
+// shape-specific invariants (exact anchor count, no outline coexistence).
+function validateShape(stroke: AnnotationStroke): string | null {
+  const shape = stroke.shape;
+  if (!shape || typeof shape !== "object") return "Invalid shape payload.";
+  const keys = Object.keys(shape);
+  if (keys.length !== 1 || keys[0] !== "kind")
+    return "Unexpected shape fields.";
+  if (
+    typeof shape.kind !== "string" ||
+    !(ANNOTATION_SHAPE_KINDS as readonly string[]).includes(shape.kind)
+  )
+    return "Invalid shape kind.";
+  if (stroke.outline !== undefined) return "Shape cannot carry an outline.";
+  if (stroke.points.length !== SHAPE_ANCHOR_COUNT[shape.kind])
+    return "Wrong anchor count for shape.";
   return null;
 }
 
@@ -129,10 +195,94 @@ export async function createAnnotationAction(
     return { ok: false, reason: "Invalid annotation kind." };
   const strokeErr = validateStroke(input.stroke);
   if (strokeErr) return { ok: false, reason: strokeErr };
+  // Reject a malformed client-supplied id rather than silently minting a fresh
+  // one — an undo that expected id-stable restore must fail loudly, not create
+  // a duplicate-looking row under a new id.
+  if (input.clientRowId !== undefined && !isUuid(input.clientRowId))
+    return { ok: false, reason: "Invalid annotation id." };
+
+  // Id-stable restore (undo of a delete). Deletes are SOFT (deleted_at set), so
+  // the original row still occupies its primary key — a plain insert of the
+  // same id would collide. When a client id is supplied, first try to revive an
+  // owner-scoped tombstone in place; only insert fresh if none exists. This is
+  // the smaller sound change vs. a separate undelete action: the create call
+  // site stays single, and the revive is owner-scoped so it can't touch another
+  // user's row.
+  if (input.clientRowId) {
+    const { data: revived, error: reviveErr } = await supabase
+      .from("annotations")
+      .update({
+        stroke: input.stroke,
+        floor_id: input.floorId ?? null,
+        page_index: input.pageIndex,
+        kind: input.kind,
+        deleted_at: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", input.clientRowId)
+      .eq("owner_id", user.id)
+      .not("deleted_at", "is", null)
+      .select(
+        "id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at",
+      )
+      .maybeSingle();
+    if (reviveErr) return { ok: false, reason: reviveErr.message };
+    if (revived) {
+      return {
+        ok: true,
+        annotation: {
+          id: revived.id,
+          walkthroughId: revived.walkthrough_id,
+          floorId: revived.floor_id,
+          pageIndex: revived.page_index,
+          kind: revived.kind as "pen" | "highlighter",
+          stroke: revived.stroke as AnnotationStroke,
+          updatedAt: revived.updated_at,
+        },
+      };
+    }
+
+    // No tombstone to revive. Before inserting, check whether the row is
+    // already LIVE at this id (owner-scoped). This makes the id-stable create
+    // idempotent under re-application: a batch undo/redo whose members
+    // partially failed parks the whole command, and re-running it replays
+    // applyCreate on rows that already succeeded the first time. Without this
+    // guard the explicit-id insert below collides on the primary key and
+    // returns { ok: false } forever, so the batch could never fully undo/redo
+    // (audit §5.6). Treating "already live at this id" as success lets the
+    // stack converge — the desired end-state (row live) is already met.
+    const { data: live, error: liveErr } = await supabase
+      .from("annotations")
+      .select(
+        "id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at",
+      )
+      .eq("id", input.clientRowId)
+      .eq("owner_id", user.id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (liveErr) return { ok: false, reason: liveErr.message };
+    if (live) {
+      return {
+        ok: true,
+        annotation: {
+          id: live.id,
+          walkthroughId: live.walkthrough_id,
+          floorId: live.floor_id,
+          pageIndex: live.page_index,
+          kind: live.kind as "pen" | "highlighter",
+          stroke: live.stroke as AnnotationStroke,
+          updatedAt: live.updated_at,
+        },
+      };
+    }
+  }
 
   const { data, error } = await supabase
     .from("annotations")
     .insert({
+      // Undo-restore path supplies the original id when no tombstone survived
+      // to revive; new draws let the DB default assign one. RLS scopes to owner.
+      ...(input.clientRowId ? { id: input.clientRowId } : {}),
       owner_id: user.id,
       walkthrough_id: input.walkthroughId,
       floor_id: input.floorId ?? null,
