@@ -10,7 +10,7 @@ import {
 } from "@/lib/account-plan";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
-const STRIPE_API_VERSION = "2026-04-22.dahlia";
+const STRIPE_API_VERSION = "2026-06-24.dahlia";
 
 export function getStripe(): Stripe {
   const secretKey = process.env.STRIPE_SECRET_KEY;

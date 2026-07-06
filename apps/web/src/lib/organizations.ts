@@ -45,7 +45,9 @@ export type OrganizationWorkspace = OrganizationSummary & {
 type SupabaseLike = {
   from: (table: string) => {
     select?: (columns?: string) => unknown;
-    insert?: (values: unknown) => unknown;
+    insert?: (
+      values: Record<string, unknown> | Array<Record<string, unknown>>,
+    ) => unknown;
   };
 };
 
