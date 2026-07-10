@@ -18,6 +18,7 @@ import {
   createMediaAsset,
   createNode,
   createNote,
+  getLocalAudioRecording,
   listNodes,
   listNotes,
 } from "@/storage/localDatabase";
@@ -28,7 +29,11 @@ import {
 } from "@/storage/walkthroughFiles";
 import { syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
-import { persistMasterAudioCapture } from "./masterAudioCapture";
+import { audioSyncMessage } from "./audioSyncMessage";
+import {
+  masterAudioCaptureFailureCopy,
+  persistMasterAudioCapture,
+} from "./masterAudioCapture";
 
 export function CaptureScreen({
   session,
@@ -51,6 +56,7 @@ export function CaptureScreen({
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
 
   const recording = startedAt !== null;
 
@@ -121,8 +127,9 @@ export function CaptureScreen({
     );
     setElapsedMs(durationMs);
 
+    let capture: Awaited<ReturnType<typeof persistMasterAudioCapture>>;
     try {
-      await persistMasterAudioCapture({
+      capture = await persistMasterAudioCapture({
         ownerId: session.user.id,
         walkthroughId: walkthrough.id,
         sourceUri: uri,
@@ -130,25 +137,25 @@ export function CaptureScreen({
         startedAt: new Date(recordingStartedAt).toISOString(),
         endedAt: new Date(endedAtMs).toISOString(),
       });
-      setSyncMessage("Master audio saved locally. Syncing…");
-    } catch {
-      setSyncMessage("Master audio could not be queued.");
-      Alert.alert("Could not save the master audio recording.");
+    } catch (error) {
+      const failure = masterAudioCaptureFailureCopy(error);
+      setSyncMessage(failure.status);
+      Alert.alert(failure.alert);
       return;
     }
 
+    setLastRecordingId(capture.recordingId);
+    setSyncMessage(
+      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+    );
     try {
-      const result = await syncOutbox();
-      setSyncMessage(
-        result.skipped
-          ? "Offline. Master audio remains queued."
-          : result.failed > 0
-            ? "Master audio remains queued for retry."
-            : `Synced ${result.synced} change(s).`,
-      );
+      await syncOutbox(session.user.id);
     } catch {
-      setSyncMessage("Master audio remains queued for retry.");
+      // Durable state below remains the source of truth for the status copy.
     }
+    setSyncMessage(
+      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+    );
   }
 
   async function addNode() {
@@ -225,8 +232,18 @@ export function CaptureScreen({
   }
 
   async function runSync() {
-    const result = await syncOutbox();
-    setSyncMessage(result.skipped ? "Offline. Changes remain queued." : `Synced ${result.synced} change(s).`);
+    const result = await syncOutbox(session.user.id);
+    if (lastRecordingId) {
+      setSyncMessage(
+        audioSyncMessage(await getLocalAudioRecording(lastRecordingId)),
+      );
+      return;
+    }
+    setSyncMessage(
+      result.skipped
+        ? "Offline. Changes remain queued."
+        : `Synced ${result.synced} change(s).`,
+    );
   }
 
   return (

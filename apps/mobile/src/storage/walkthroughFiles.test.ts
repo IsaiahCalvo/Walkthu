@@ -12,7 +12,11 @@ vi.mock("expo-file-system/legacy", () => ({
   ...fileSystemMock,
 }));
 
-import { copyIntoWalkthroughAudio } from "./walkthroughFiles";
+import {
+  copyIntoWalkthroughAudio,
+  inspectWalkthroughAudioFile,
+  walkthroughAudioLocalPath,
+} from "./walkthroughFiles";
 
 beforeEach(() => {
   fileSystemMock.copyAsync.mockReset().mockResolvedValue(undefined);
@@ -28,6 +32,17 @@ beforeEach(() => {
 });
 
 describe("mobile walkthrough audio files", () => {
+  it("reserves a deterministic local path before copy begins", async () => {
+    await expect(
+      walkthroughAudioLocalPath({
+        walkthroughId: "wt-1",
+        recordingId: "audio-1",
+      }),
+    ).resolves.toBe(
+      "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a",
+    );
+  });
+
   it("copies each master recording to an id-specific durable path with file metadata", async () => {
     const result = await copyIntoWalkthroughAudio({
       walkthroughId: "wt-1",
@@ -65,5 +80,18 @@ describe("mobile walkthrough audio files", () => {
         sourceUri: "file:///cache/temporary.m4a",
       }),
     ).rejects.toThrow("Recorded audio file is empty");
+  });
+
+  it("inspects an already copied master without rewriting it", async () => {
+    await expect(
+      inspectWalkthroughAudioFile(
+        "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a",
+      ),
+    ).resolves.toEqual({
+      localPath: "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a",
+      fileSizeBytes: 197_520,
+      contentType: "audio/mp4",
+    });
+    expect(fileSystemMock.copyAsync).not.toHaveBeenCalled();
   });
 });

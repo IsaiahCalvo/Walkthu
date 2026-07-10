@@ -7,6 +7,7 @@ import type { LocalWalkthrough } from "@/storage/localDatabase";
 import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
+import { startSyncCoordinator } from "@/sync/syncCoordinator";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -31,6 +32,11 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    return startSyncCoordinator(session.user.id);
+  }, [session?.user.id]);
 
   if (loading) {
     return (

@@ -38,7 +38,7 @@ export function DashboardScreen({
     await initializeLocalDatabase();
     try {
       await cacheRemoteWalkthroughs();
-      const result = await syncOutbox();
+      const result = await syncOutbox(session.user.id);
       setSyncMessage(result.skipped ? "Offline. Local capture remains queued." : `Synced ${result.synced} queued change(s).`);
     } catch (error) {
       setSyncMessage(error instanceof Error ? error.message : "Sync failed");
