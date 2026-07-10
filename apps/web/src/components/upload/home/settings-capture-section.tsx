@@ -8,6 +8,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import { fmtUpdated } from "./home-formatters";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, OfflinePackStatus, Segment, SettingsBlock, Toggle, TranscriptionModePicker } from "./settings-controls";
+import { captureTranscriptionCopy } from "./settings-controls-model";
 
 export function CaptureAudioSection({ user }: { user: SettingsUser }) {
   const initialPrefs = user.preferences;
@@ -26,6 +27,9 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
   const [savePending, startSaveTransition] = useTransition();
   const router = useRouter();
   const cloudAllowed = canUseCloudTranscription(user.accountPlan);
+  const transcriptionCopy = captureTranscriptionCopy(
+    labelForAccountPlan(user.accountPlan),
+  );
 
   function markDirty<T>(setter: (v: T) => void) {
     return (v: T) => {
@@ -133,7 +137,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
 
       <SettingsBlock
         title="Transcription"
-        sub={`${labelForAccountPlan(user.accountPlan)} account. Free includes 60 cloud minutes/month; Pro and Enterprise unlock higher limits and offline packs.`}
+        sub={transcriptionCopy.accountSummary}
       >
         <FieldRow label="Mode" hint="After recording">
           <TranscriptionModePicker
@@ -141,17 +145,14 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
             onChange={setMode}
             cloudAllowed={cloudAllowed}
           />
-          <FieldDesc>
-            Auto uses cloud transcription when it is available, then falls
-            back to the offline pack.
-          </FieldDesc>
+          <FieldDesc>{transcriptionCopy.modeDescription}</FieldDesc>
         </FieldRow>
-        <FieldRow label="Offline pack" hint="Whisper + Gemma">
+        <FieldRow
+          label={transcriptionCopy.devicePackLabel}
+          hint={transcriptionCopy.devicePackHint}
+        >
           <OfflinePackStatus status={offlineTranscriptionPack} />
-          <FieldDesc>
-            Install the offline pack from the mobile app. The web app shows the
-            status here, but it cannot install native AI files from the browser.
-          </FieldDesc>
+          <FieldDesc>{transcriptionCopy.devicePackDescription}</FieldDesc>
         </FieldRow>
         <FieldRow label="Cloud fallback" hint="Optional">
           <FieldDesc>

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  captureTranscriptionCopy,
   offlinePackStatusCopy,
   settingsActionStatusLabel,
   transcriptionModeOptions,
@@ -46,16 +47,31 @@ describe("settings controls model", () => {
     });
   });
 
-  it("maps offline pack status copy", () => {
+  it("describes transcription availability without promising plan entitlements", () => {
+    expect(captureTranscriptionCopy("Free")).toEqual({
+      accountSummary:
+        "Free account. Transcription availability and usage limits depend on account configuration.",
+      modeDescription:
+        "Auto uses cloud transcription when available and can fall back to server-local processing when configured. Offline uses server-local processing only.",
+      devicePackLabel: "Device-local pack",
+      devicePackHint: "Not shipped",
+      devicePackDescription:
+        "Web Offline uses server-local processing, not this device.",
+    });
+  });
+
+  it("states that device-local transcription packs are unavailable", () => {
     expect(offlinePackStatusCopy("installed")).toEqual({
-      installed: true,
-      label: "Installed on a device",
-      description: "Offline transcription can run on the device that has the pack.",
+      installed: false,
+      label: "Unavailable",
+      description:
+        "Walkthru does not currently ship a device-local transcription pack for web or mobile.",
     });
     expect(offlinePackStatusCopy("not-installed")).toEqual({
       installed: false,
-      label: "Not installed",
-      description: "Use the mobile app to install the offline pack.",
+      label: "Unavailable",
+      description:
+        "Walkthru does not currently ship a device-local transcription pack for web or mobile.",
     });
   });
 });
