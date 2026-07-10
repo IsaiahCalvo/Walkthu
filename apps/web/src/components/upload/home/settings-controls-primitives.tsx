@@ -6,15 +6,20 @@ export function SettingsBlock({
   title,
   sub,
   tone,
+  showTopBorder = true,
   children,
 }: {
   title: string;
   sub?: string;
   tone?: "accent";
+  showTopBorder?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section className="border-t py-8" style={{ borderColor: "var(--rule)" }}>
+    <section
+      className={`${showTopBorder ? "border-t " : ""}py-8`}
+      style={{ borderColor: "var(--rule)" }}
+    >
       <h3
         className="mb-1.5 text-[18px] font-medium tracking-[-0.005em]"
         style={{ color: tone === "accent" ? "var(--accent)" : "var(--ink)" }}

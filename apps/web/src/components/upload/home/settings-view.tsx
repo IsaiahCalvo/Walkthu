@@ -35,7 +35,7 @@ export function SettingsView({
     { id: "appearance", label: "Appearance" },
     { id: "manage-account", label: "Manage Account" },
     { id: "sharing", label: "Sharing defaults" },
-    { id: "capture", label: "Capture & audio" },
+    { id: "capture", label: "Capture & Audio" },
     { id: "mobile", label: "Mobile sync" },
     { id: "notifications", label: "Notifications" },
   ];

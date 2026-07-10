@@ -384,7 +384,10 @@ export function HomeTabContent({
         style={{ display: homeSection === "settings" ? "block" : "none" }}
         aria-hidden={homeSection === "settings" ? undefined : true}
       >
-        <main className="min-h-0 h-full overflow-y-auto">
+        <main
+          className="min-h-0 h-full overflow-y-auto"
+          style={{ scrollbarGutter: "stable" }}
+        >
           <SettingsView user={user} workspace={workspace} />
         </main>
       </div>
