@@ -66,12 +66,12 @@ export async function persistMasterAudioCapture(input: {
       startedAt: input.startedAt,
       endedAt: input.endedAt,
     });
-    recoveryPending = true;
     const file = await copyIntoWalkthroughAudio({
       walkthroughId: input.walkthroughId,
       recordingId,
       sourceUri: input.sourceUri,
     });
+    recoveryPending = true;
     await finalizeAudioCaptureIntent({
       id: recordingId,
       fileSizeBytes: file.fileSizeBytes,
