@@ -40,6 +40,7 @@ const mocks = vi.hoisted(() => {
     storageFrom: vi.fn(),
     storageBucket,
     authGetSession: vi.fn(),
+    createReplayClient: vi.fn(),
     resumableUpload: vi.fn(),
     walkthroughQuery,
   };
@@ -52,6 +53,7 @@ vi.mock("@react-native-community/netinfo", () => ({
 }));
 
 vi.mock("@/lib/supabase", () => ({
+  createMobileSupabaseReplayClient: mocks.createReplayClient,
   mobileSupabaseUrl: "https://project.supabase.co",
   supabase: {
     from: mocks.from,
@@ -63,6 +65,8 @@ vi.mock("@/lib/supabase", () => ({
     },
   },
 }));
+
+let activeSessionOwnerId = "owner-1";
 
 vi.mock("@/sync/resumableUpload", () => ({
   uploadToSupabaseStorageResumable: mocks.resumableUpload,
@@ -113,6 +117,7 @@ function queuedOperation(
 }
 
 beforeEach(() => {
+  activeSessionOwnerId = "owner-1";
   mocks.netInfoFetch.mockReset().mockResolvedValue({ isConnected: true });
   mocks.listOutboxOperations.mockReset().mockResolvedValue([]);
   mocks.markOutboxFailed.mockReset().mockResolvedValue(undefined);
@@ -129,11 +134,18 @@ beforeEach(() => {
   mocks.storageFrom.mockReset().mockReturnValue(mocks.storageBucket);
   mocks.storageBucket.upload.mockReset().mockResolvedValue({ error: null });
   mocks.storageBucket.list.mockReset().mockResolvedValue({ data: [], error: null });
-  mocks.authGetSession.mockReset().mockResolvedValue({
+  mocks.authGetSession.mockReset().mockImplementation(async () => ({
     data: {
-      session: { access_token: "access-token", user: { id: "owner-1" } },
+      session: {
+        access_token: "access-token",
+        user: { id: activeSessionOwnerId },
+      },
     },
     error: null,
+  }));
+  mocks.createReplayClient.mockReset().mockReturnValue({
+    from: mocks.from,
+    storage: { from: mocks.storageFrom },
   });
   mocks.resumableUpload.mockReset().mockResolvedValue(undefined);
   mocks.walkthroughQuery.select.mockClear();
@@ -274,6 +286,43 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
     expect(mocks.from).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+  });
+
+  it("stops before replaying the next operation when the principal changes", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation(),
+      queuedOperation({
+        id: "op-2",
+        entity_id: "node-2",
+        payload: JSON.stringify({ id: "node-2", title: "Second pin" }),
+      }),
+    ]);
+    mocks.markOutboxSynced.mockImplementationOnce(async () => {
+      activeSessionOwnerId = "owner-2";
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.createReplayClient).toHaveBeenCalledWith("access-token");
+    expect(mocks.tableApi.upsert).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxSynced).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 1, failed: 0, skipped: true });
+  });
+
+  it("does not mark an operation after the principal changes during replay", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([queuedOperation()]);
+    mocks.tableApi.upsert.mockImplementationOnce(async () => {
+      activeSessionOwnerId = "owner-2";
+      return { error: new Error("request failed during account switch") };
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.tableApi.upsert).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
   });
 
   it("replays a valid insert plan and deletes the synced row", async () => {
@@ -502,6 +551,43 @@ describe("mobile sync outbox replay", () => {
       },
     );
     expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("aborts audio replay without queue mutation when the principal changes during storage lookup", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+    mocks.storageBucket.list.mockImplementationOnce(async () => {
+      activeSessionOwnerId = "owner-2";
+      return { data: [], error: null };
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.updateOutboxPayload).not.toHaveBeenCalled();
+    expect(mocks.tableApi.upsert).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
+  });
+
+  it("leaves audio replay idempotent when the principal changes during TUS upload", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+    mocks.resumableUpload.mockImplementationOnce(async () => {
+      activeSessionOwnerId = "owner-2";
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.updateOutboxPayload).not.toHaveBeenCalled();
+    expect(mocks.tableApi.upsert).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
   });
 
   it("replays attachment after restart without uploading completed audio again", async () => {

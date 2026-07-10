@@ -3,7 +3,11 @@ import {
   createOutboxReplayError,
   planOutboxFailure,
 } from "@walkthrough/shared";
-import { mobileSupabaseUrl, supabase } from "@/lib/supabase";
+import {
+  createMobileSupabaseReplayClient,
+  mobileSupabaseUrl,
+  supabase,
+} from "@/lib/supabase";
 import {
   listOutboxOperations,
   markOutboxFailed,
@@ -22,6 +26,21 @@ import {
 } from "@/sync/resumableUpload";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
+
+type ReplaySupabaseClient = ReturnType<
+  typeof createMobileSupabaseReplayClient
+>;
+
+type SyncOwnerGuard = {
+  assertActive: () => Promise<void>;
+};
+
+class SyncReplayAbortedError extends Error {
+  constructor() {
+    super("The signed-in account changed during sync.");
+    this.name = "SyncReplayAbortedError";
+  }
+}
 
 export async function cacheRemoteWalkthroughs(
   options: { userId: string; pageSize?: number },
@@ -104,12 +123,16 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
     return { synced: 0, failed: 0, skipped: true, delayed: 0, deadLettered: 0 };
   }
 
+  const accessToken = data.session.access_token;
+  const replayClient = createMobileSupabaseReplayClient(accessToken);
+  const ownerGuard = createSyncOwnerGuard(ownerId);
   const operations = await listOutboxOperations({ ownerId });
   const now = new Date();
   let synced = 0;
   let failed = 0;
   let delayed = 0;
   let deadLettered = 0;
+  let aborted = false;
 
   for (const operation of operations) {
     if (!isOutboxOperationDue(operation.next_attempt_at, now)) {
@@ -118,6 +141,7 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
     }
 
     try {
+      await ownerGuard.assertActive();
       const payload = parseQueuedPayload(operation.payload);
       const plan = buildOutboxReplayPlan({
         entity: operation.entity,
@@ -129,9 +153,12 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
       const { error } = await replayOutboxPlan(
         plan,
         operation.id,
-        data.session.access_token,
+        replayClient,
+        ownerGuard,
+        accessToken,
       );
 
+      await ownerGuard.assertActive();
       if (error) {
         throw error;
       }
@@ -147,6 +174,19 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
       }
       synced += 1;
     } catch (error) {
+      if (error instanceof SyncReplayAbortedError) {
+        aborted = true;
+        break;
+      }
+      try {
+        await ownerGuard.assertActive();
+      } catch (guardError) {
+        if (guardError instanceof SyncReplayAbortedError) {
+          aborted = true;
+          break;
+        }
+        throw guardError;
+      }
       const failure = planOutboxFailure({
         error,
         previousAttempts: operation.attempts,
@@ -167,21 +207,37 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
     }
   }
 
-  return { synced, failed, skipped: false, delayed, deadLettered };
+  return { synced, failed, skipped: aborted, delayed, deadLettered };
+}
+
+function createSyncOwnerGuard(ownerId: string): SyncOwnerGuard {
+  return {
+    async assertActive() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || data.session?.user.id !== ownerId) {
+        throw new SyncReplayAbortedError();
+      }
+    },
+  };
 }
 
 async function replayOutboxPlan(
   plan: OutboxReplayPlan,
   outboxId: string,
+  replayClient: ReplaySupabaseClient,
+  ownerGuard: SyncOwnerGuard,
   accessToken: string,
 ) {
   switch (plan.action) {
     case "insert":
-      return supabase.from(plan.table).upsert(plan.payload, { onConflict: "id" });
     case "update":
-      return supabase.from(plan.table).upsert(plan.payload, { onConflict: "id" });
+      await ownerGuard.assertActive();
+      return replayClient
+        .from(plan.table)
+        .upsert(plan.payload, { onConflict: "id" });
     case "delete":
-      return supabase
+      await ownerGuard.assertActive();
+      return replayClient
         .from(plan.table)
         .update({ deleted_at: new Date().toISOString() })
         .eq("id", plan.entityId);
@@ -190,21 +246,36 @@ async function replayOutboxPlan(
         throw createOutboxReplayError("unsupported_upload", plan.unsupportedReason);
       }
       if (plan.entity === "audioRecording") {
-        return replayAudioRecordingUpload(plan, outboxId, accessToken);
+        return replayAudioRecordingUpload(
+          plan,
+          outboxId,
+          replayClient,
+          ownerGuard,
+          accessToken,
+        );
       }
-      return replayMediaAssetUpload(plan, outboxId);
+      return replayMediaAssetUpload(
+        plan,
+        outboxId,
+        replayClient,
+        ownerGuard,
+      );
   }
 }
 
 async function replayAudioRecordingUpload(
   plan: Extract<OutboxReplayPlan, { action: "upload" }>,
   outboxId: string,
+  replayClient: ReplaySupabaseClient,
+  ownerGuard: SyncOwnerGuard,
   accessToken: string,
 ) {
   const payload = normalizeAudioRecordingUploadPayload(plan.payload);
 
   if (!payload.uploadCompletedAt) {
-    const remoteObject = await findAudioStorageObject(payload);
+    await ownerGuard.assertActive();
+    const remoteObject = await findAudioStorageObject(payload, replayClient);
+    await ownerGuard.assertActive();
     if (remoteObject) {
       if (remoteObject.size !== payload.fileSizeBytes) {
         throw createOutboxReplayError(
@@ -213,6 +284,7 @@ async function replayAudioRecordingUpload(
         );
       }
     } else {
+      await ownerGuard.assertActive();
       await uploadToSupabaseStorageResumable({
         supabaseUrl: mobileSupabaseUrl,
         accessToken,
@@ -223,26 +295,33 @@ async function replayAudioRecordingUpload(
         contentType: payload.contentType,
         previousSession: payload.uploadSession,
         onUploadSession: async (session) => {
+          await ownerGuard.assertActive();
           payload.uploadSession = session;
           await updateOutboxPayload(outboxId, { ...payload });
         },
       });
+      await ownerGuard.assertActive();
     }
 
+    await ownerGuard.assertActive();
     payload.uploadCompletedAt = new Date().toISOString();
     await updateOutboxPayload(outboxId, { ...payload });
   }
 
-  return supabase
+  await ownerGuard.assertActive();
+  return replayClient
     .from("audio_recordings")
     .upsert(audioRecordingRowFromUpload(payload), { onConflict: "id" });
 }
 
-async function findAudioStorageObject(payload: AudioRecordingUploadPayload) {
+async function findAudioStorageObject(
+  payload: AudioRecordingUploadPayload,
+  replayClient: ReplaySupabaseClient,
+) {
   const separator = payload.storagePath.lastIndexOf("/");
   const folder = payload.storagePath.slice(0, separator);
   const filename = payload.storagePath.slice(separator + 1);
-  const { data, error } = await supabase.storage
+  const { data, error } = await replayClient.storage
     .from(payload.bucketName)
     .list(folder, { limit: 10, search: filename });
   if (error) throw error;
@@ -265,26 +344,33 @@ async function findAudioStorageObject(payload: AudioRecordingUploadPayload) {
 async function replayMediaAssetUpload(
   plan: Extract<OutboxReplayPlan, { action: "upload" }>,
   outboxId: string,
+  replayClient: ReplaySupabaseClient,
+  ownerGuard: SyncOwnerGuard,
 ) {
   const payload = normalizeMediaAssetUploadPayload(plan.payload);
 
   if (!payload.uploadCompletedAt) {
     const file = await blobFromLocalUri(payload.localPath, "media");
-    const { error: uploadError } = await supabase.storage
+    await ownerGuard.assertActive();
+    const { error: uploadError } = await replayClient.storage
       .from(payload.bucketName)
       .upload(payload.storagePath, file, {
         contentType: payload.contentType,
         upsert: true,
-    });
+      });
+    await ownerGuard.assertActive();
     if (uploadError) return { error: uploadError };
 
     payload.uploadCompletedAt = new Date().toISOString();
     await updateOutboxPayload(outboxId, payload);
   }
 
-  return supabase.from("media_assets").upsert(mediaAssetRowFromUpload(payload), {
-    onConflict: "id",
-  });
+  await ownerGuard.assertActive();
+  return replayClient
+    .from("media_assets")
+    .upsert(mediaAssetRowFromUpload(payload), {
+      onConflict: "id",
+    });
 }
 
 async function blobFromLocalUri(

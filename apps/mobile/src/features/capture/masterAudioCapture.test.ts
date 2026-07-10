@@ -187,7 +187,7 @@ describe("mobile master audio capture persistence", () => {
     expect(result).toEqual({ recovered: 0, failed: 1 });
   });
 
-  it("only promises recovery after the capture intent is durable", async () => {
+  it("only promises recovery after the final master file is durable", async () => {
     mocks.beginAudioCaptureIntent.mockRejectedValueOnce(
       new Error("local database unavailable"),
     );
@@ -220,8 +220,27 @@ describe("mobile master audio capture persistence", () => {
       endedAt: intent.ended_at,
     }).catch((error: unknown) => error);
 
-    expect(postIntentError).toMatchObject({ recoveryPending: true });
+    expect(postIntentError).toMatchObject({ recoveryPending: false });
     expect(masterAudioCaptureFailureCopy(postIntentError)).toEqual({
+      status: "Master audio save failed.",
+      alert: "Master audio could not be saved or queued. Please record it again.",
+    });
+
+    mocks.copyIntoWalkthroughAudio.mockResolvedValueOnce(fileMetadata);
+    mocks.finalizeAudioCaptureIntent.mockRejectedValueOnce(
+      new Error("queue transaction interrupted"),
+    );
+    const publishedFileError = await persistMasterAudioCapture({
+      ownerId: "owner-1",
+      walkthroughId: "wt-1",
+      sourceUri: intent.source_path,
+      durationMs: intent.duration_ms,
+      startedAt: intent.started_at,
+      endedAt: intent.ended_at,
+    }).catch((error: unknown) => error);
+
+    expect(publishedFileError).toMatchObject({ recoveryPending: true });
+    expect(masterAudioCaptureFailureCopy(publishedFileError)).toEqual({
       status: "Master audio recovery pending.",
       alert: "Master audio is saved for recovery but is not queued yet.",
     });
