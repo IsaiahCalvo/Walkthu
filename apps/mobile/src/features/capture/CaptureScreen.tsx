@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
-import * as FileSystem from "expo-file-system/legacy";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
 import type { LocalWalkthrough, LocalNode, LocalNote } from "@/storage/localDatabase";
@@ -29,6 +28,7 @@ import {
 } from "@/storage/walkthroughFiles";
 import { syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
+import { persistMasterAudioCapture } from "./masterAudioCapture";
 
 export function CaptureScreen({
   session,
@@ -99,13 +99,55 @@ export function CaptureScreen({
   }
 
   async function stopRecording() {
+    const recordingStartedAt = startedAt;
+    const recorderDurationMs = recorder.getStatus().durationMillis;
     await recorder.stop();
     const uri = recorder.uri;
+    const endedAtMs = Date.now();
     setStartedAt(null);
 
-    if (uri) {
-      const { absolute } = await ensureWalkthroughFolders(walkthrough.id);
-      await FileSystem.copyAsync({ from: uri, to: absolute.masterAudio });
+    if (!uri || recordingStartedAt === null) {
+      Alert.alert("The recorder did not produce a master audio file.");
+      return;
+    }
+
+    const durationMs = Math.max(
+      0,
+      Math.round(
+        recorderDurationMs > 0
+          ? recorderDurationMs
+          : endedAtMs - recordingStartedAt,
+      ),
+    );
+    setElapsedMs(durationMs);
+
+    try {
+      await persistMasterAudioCapture({
+        ownerId: session.user.id,
+        walkthroughId: walkthrough.id,
+        sourceUri: uri,
+        durationMs,
+        startedAt: new Date(recordingStartedAt).toISOString(),
+        endedAt: new Date(endedAtMs).toISOString(),
+      });
+      setSyncMessage("Master audio saved locally. Syncing…");
+    } catch {
+      setSyncMessage("Master audio could not be queued.");
+      Alert.alert("Could not save the master audio recording.");
+      return;
+    }
+
+    try {
+      const result = await syncOutbox();
+      setSyncMessage(
+        result.skipped
+          ? "Offline. Master audio remains queued."
+          : result.failed > 0
+            ? "Master audio remains queued for retry."
+            : `Synced ${result.synced} change(s).`,
+      );
+    } catch {
+      setSyncMessage("Master audio remains queued for retry.");
     }
   }
 

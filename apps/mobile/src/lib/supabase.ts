@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseEnv } from "./env";
 
 const env = supabaseEnv();
+export const mobileSupabaseUrl = env.url;
 
 export const supabase = createClient(env.url, env.publishableKey, {
   auth: {

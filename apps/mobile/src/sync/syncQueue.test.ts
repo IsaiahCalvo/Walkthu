@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
   };
   const storageBucket = {
     upload: vi.fn(),
+    list: vi.fn(),
   };
   const walkthroughQuery: {
     select: ReturnType<typeof vi.fn>;
@@ -37,6 +38,8 @@ const mocks = vi.hoisted(() => {
     tableApi,
     storageFrom: vi.fn(),
     storageBucket,
+    authGetSession: vi.fn(),
+    resumableUpload: vi.fn(),
     walkthroughQuery,
   };
 });
@@ -48,12 +51,20 @@ vi.mock("@react-native-community/netinfo", () => ({
 }));
 
 vi.mock("@/lib/supabase", () => ({
+  mobileSupabaseUrl: "https://project.supabase.co",
   supabase: {
     from: mocks.from,
+    auth: {
+      getSession: mocks.authGetSession,
+    },
     storage: {
       from: mocks.storageFrom,
     },
   },
+}));
+
+vi.mock("@/sync/resumableUpload", () => ({
+  uploadToSupabaseStorageResumable: mocks.resumableUpload,
 }));
 
 vi.mock("@/storage/localDatabase", () => ({
@@ -114,6 +125,12 @@ beforeEach(() => {
   mocks.tableApi.update.mockReset().mockReturnValue({ eq: mocks.tableApi.eq });
   mocks.storageFrom.mockReset().mockReturnValue(mocks.storageBucket);
   mocks.storageBucket.upload.mockReset().mockResolvedValue({ error: null });
+  mocks.storageBucket.list.mockReset().mockResolvedValue({ data: [], error: null });
+  mocks.authGetSession.mockReset().mockResolvedValue({
+    data: { session: { access_token: "access-token" } },
+    error: null,
+  });
+  mocks.resumableUpload.mockReset().mockResolvedValue(undefined);
   mocks.walkthroughQuery.select.mockClear();
   mocks.walkthroughQuery.is.mockClear();
   mocks.walkthroughQuery.order.mockClear();
@@ -319,7 +336,177 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });
+
+  it("uploads master audio then idempotently attaches its server row", async () => {
+    const blob = new Blob(["audio-master"], { type: "audio/mp4" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: vi.fn().mockResolvedValue(blob),
+      }),
+    );
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: blob.size }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.storageBucket.list).toHaveBeenCalledWith("owner-1/walkthroughs/wt-1/recordings", {
+      limit: 10,
+      search: "818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+    });
+    expect(mocks.resumableUpload).toHaveBeenCalledWith({
+      supabaseUrl: "https://project.supabase.co",
+      accessToken: "access-token",
+      bucketName: "walkthrough-assets",
+      objectPath:
+        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      file: blob,
+      contentType: "audio/mp4",
+    });
+    expect(mocks.updateOutboxPayload).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({ uploadCompletedAt: expect.any(String) }),
+    );
+    expect(mocks.from).toHaveBeenCalledWith("audio_recordings");
+    expect(mocks.tableApi.upsert).toHaveBeenCalledWith(
+      {
+        id: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        client_id: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        version: 1,
+        storage_path:
+          "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        duration_ms: 12_345,
+        started_at: "2026-07-10T20:00:00.000Z",
+        ended_at: "2026-07-10T20:00:12.345Z",
+      },
+      { onConflict: "id" },
+    );
+    expect(mocks.tableApi.upsert.mock.calls[0]?.[0]).not.toHaveProperty("local_path");
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      {
+        entity: "audioRecording",
+        entityId: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        attachedAt: expect.any(String),
+      },
+    );
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("replays attachment after restart without uploading completed audio again", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({
+        uploadCompletedAt: "2026-07-10T20:01:00.000Z",
+      }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.storageBucket.list).not.toHaveBeenCalled();
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.tableApi.upsert).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxSynced).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("recognizes a matching uploaded object after a crash before the marker persisted", async () => {
+    mocks.storageBucket.list.mockResolvedValue({
+      data: [
+        {
+          name: "818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+          metadata: { size: 197_520 },
+        },
+      ],
+      error: null,
+    });
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.updateOutboxPayload).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({ uploadCompletedAt: expect.any(String) }),
+    );
+    expect(mocks.tableApi.upsert).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("persists sanitized audio retry state when resumable upload fails", async () => {
+    const blob = new Blob(["audio-master"], { type: "audio/mp4" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: vi.fn().mockResolvedValue(blob),
+      }),
+    );
+    mocks.resumableUpload.mockRejectedValue(
+      new Error(
+        "Upload failed at https://project.supabase.co/object?token=eyJ01234567890123456789.abcdefghij0123456789.ABCDEFGHIJ0123456789",
+      ),
+    );
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: blob.size }),
+    ]);
+
+    const result = await syncOutbox();
+
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({
+        attempts: 1,
+        code: "transient_error",
+        message: "Upload failed at [url]",
+        state: "retrying",
+      }),
+      {
+        entity: "audioRecording",
+        entityId: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      },
+    );
+    expect(mocks.tableApi.upsert).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ failed: 1, deadLettered: 0 });
+  });
 });
+
+function audioUploadOperation(input: {
+  fileSizeBytes?: number;
+  uploadCompletedAt?: string | null;
+} = {}) {
+  const id = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
+  return queuedOperation({
+    id: `audio-upload:${id}`,
+    entity: "audioRecording",
+    entity_id: id,
+    operation: "upload",
+    payload: JSON.stringify({
+      id,
+      owner_id: "owner-1",
+      walkthrough_id: "wt-1",
+      client_id: id,
+      version: 1,
+      localPath:
+        "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      storagePath: `owner-1/walkthroughs/wt-1/recordings/${id}.m4a`,
+      bucketName: "walkthrough-assets",
+      contentType: "audio/mp4",
+      duration_ms: 12_345,
+      fileSizeBytes: input.fileSizeBytes ?? 197_520,
+      file_size_bytes: input.fileSizeBytes ?? 197_520,
+      started_at: "2026-07-10T20:00:00.000Z",
+      ended_at: "2026-07-10T20:00:12.345Z",
+      uploadCompletedAt: input.uploadCompletedAt ?? null,
+    }),
+  });
+}
 
 function walkthroughRow(id: string, updatedAt: string) {
   return {

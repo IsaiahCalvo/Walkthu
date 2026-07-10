@@ -17,7 +17,7 @@ type SharedOutboxEntity = OutboxEntry["entity"];
 
 export type MobileOutboxEntity = Extract<
   SharedOutboxEntity,
-  "nodes" | "noteBlock" | "mediaAsset"
+  "nodes" | "noteBlock" | "mediaAsset" | "audioRecording"
 >;
 export type MobileQueuedOutboxEntry = Extract<
   OutboxEntry,
@@ -207,9 +207,9 @@ export function buildOutboxReplayPlan(
         payload: payload as UploadPayload,
         version,
         unsupportedReason:
-          input.entity === "mediaAsset"
+          input.entity === "mediaAsset" || input.entity === "audioRecording"
             ? undefined
-            : "Upload outbox replay is only implemented for mediaAsset payloads on mobile.",
+            : "Upload outbox replay is only implemented for mediaAsset and audioRecording payloads on mobile.",
       };
   }
 }

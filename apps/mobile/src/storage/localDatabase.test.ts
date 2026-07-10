@@ -64,6 +64,7 @@ describe("mobile local outbox database", () => {
       .map(([statement]) => String(statement))
       .join("\n");
     expect(execStatements).toContain("create table if not exists outbox");
+    expect(execStatements).toContain("create table if not exists audio_recordings");
     expect(execStatements).toContain(
       "alter table outbox add column version integer not null default 1",
     );
@@ -85,6 +86,8 @@ describe("mobile local outbox database", () => {
     expect(execStatements).toContain("nodes_walkthrough_id_idx");
     expect(execStatements).toContain("notes_walkthrough_id_idx");
     expect(execStatements).toContain("media_assets_walkthrough_node_idx");
+    expect(execStatements).toContain("audio_recordings_walkthrough_idx");
+    expect(execStatements).toContain("audio_recordings_upload_state_idx");
     expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
       "update outbox set state = 'pending' where state is null or state = ''",
     );
@@ -186,6 +189,116 @@ describe("mobile local outbox database", () => {
     expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
       expect.stringContaining("set state = 'pending'"),
       [1, "op-1"],
+    );
+  });
+
+  it("durably stores one audio upload operation with its local and remote metadata", async () => {
+    const { createAudioRecording } = await importLocalDatabase();
+
+    await createAudioRecording({
+      id: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      ownerId: "owner-1",
+      walkthroughId: "wt-1",
+      localPath:
+        "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      storagePath:
+        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      durationMs: 12_345,
+      fileSizeBytes: 197_520,
+      contentType: "audio/mp4",
+      startedAt: "2026-07-10T20:00:00.000Z",
+      endedAt: "2026-07-10T20:00:12.345Z",
+    });
+
+    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledTimes(2);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("insert into audio_recordings"),
+      [
+        "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        "owner-1",
+        "wt-1",
+        "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        12_345,
+        197_520,
+        "audio/mp4",
+        "2026-07-10T20:00:00.000Z",
+        "2026-07-10T20:00:12.345Z",
+      ],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("insert or ignore into outbox"),
+      expect.arrayContaining([
+        "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        "audioRecording",
+        "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        "upload",
+      ]),
+    );
+
+    const queuedPayload = JSON.parse(
+      String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[5]),
+    );
+    expect(queuedPayload).toMatchObject({
+      id: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      owner_id: "owner-1",
+      walkthrough_id: "wt-1",
+      localPath:
+        "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      storagePath:
+        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      duration_ms: 12_345,
+      file_size_bytes: 197_520,
+      contentType: "audio/mp4",
+      uploadCompletedAt: null,
+    });
+    expect(queuedPayload).not.toHaveProperty("storage_path");
+  });
+
+  it("mirrors audio retry and attachment state without exposing raw errors", async () => {
+    const { markOutboxFailed, markOutboxSynced } = await importLocalDatabase();
+    const failure: OutboxFailurePlan = {
+      attempts: 1,
+      code: "transient_error",
+      message: "Network request failed",
+      nextAttemptAt: "2026-07-10T20:01:00.000Z",
+      state: "retrying",
+      terminal: false,
+    };
+
+    await markOutboxFailed("op-1", failure, {
+      entity: "audioRecording",
+      entityId: "audio-1",
+    });
+
+    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("update audio_recordings"),
+      ["retrying", 1, "transient_error", "Network request failed", "audio-1"],
+    );
+
+    sqliteMock.db.runAsync.mockClear();
+    sqliteMock.db.withTransactionAsync.mockClear();
+    await markOutboxSynced("op-1", {
+      entity: "audioRecording",
+      entityId: "audio-1",
+      attachedAt: "2026-07-10T20:02:00.000Z",
+    });
+
+    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("set upload_state = 'attached'"),
+      ["2026-07-10T20:02:00.000Z", "audio-1"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      "delete from outbox where id = ?",
+      ["op-1"],
     );
   });
 });

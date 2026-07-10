@@ -42,6 +42,24 @@ export type LocalNote = {
   synced: number;
 };
 
+export type LocalAudioRecording = {
+  id: string;
+  owner_id: string;
+  walkthrough_id: string;
+  local_path: string;
+  storage_path: string;
+  duration_ms: number;
+  file_size_bytes: number;
+  content_type: string;
+  started_at: string;
+  ended_at: string;
+  upload_state: OutboxRecoveryState | "attached";
+  upload_attempts: number;
+  last_error_code: OutboxFailureCode | null;
+  last_error_message: string | null;
+  attached_at: string | null;
+};
+
 export type LocalOutboxOperation = {
   id: string;
   entity: string;
@@ -113,6 +131,25 @@ export async function initializeLocalDatabase() {
       synced integer not null default 0
     );
 
+    create table if not exists audio_recordings (
+      id text primary key,
+      owner_id text not null,
+      walkthrough_id text not null,
+      local_path text not null,
+      storage_path text not null,
+      duration_ms integer not null check (duration_ms >= 0),
+      file_size_bytes integer not null check (file_size_bytes > 0),
+      content_type text not null,
+      started_at text not null,
+      ended_at text not null,
+      upload_state text not null default 'pending'
+        check (upload_state in ('pending', 'retrying', 'dead_letter', 'attached')),
+      upload_attempts integer not null default 0 check (upload_attempts >= 0),
+      last_error_code text,
+      last_error_message text,
+      attached_at text
+    );
+
     create table if not exists outbox (
       id text primary key,
       entity text not null,
@@ -141,6 +178,10 @@ export async function initializeLocalDatabase() {
       on notes (walkthrough_id);
     create index if not exists media_assets_walkthrough_node_idx
       on media_assets (walkthrough_id, node_id);
+    create index if not exists audio_recordings_walkthrough_idx
+      on audio_recordings (walkthrough_id, started_at desc);
+    create index if not exists audio_recordings_upload_state_idx
+      on audio_recordings (upload_state, started_at);
     create index if not exists outbox_replay_state_idx
       on outbox (state, next_attempt_at);
   `);
@@ -352,6 +393,96 @@ export async function createMediaAsset(input: {
   return id;
 }
 
+export async function createAudioRecording(input: {
+  id: string;
+  ownerId: string;
+  walkthroughId: string;
+  localPath: string;
+  storagePath: string;
+  durationMs: number;
+  fileSizeBytes: number;
+  contentType: string;
+  startedAt: string;
+  endedAt: string;
+}) {
+  const db = await database();
+  const payload = {
+    id: input.id,
+    owner_id: input.ownerId,
+    walkthrough_id: input.walkthroughId,
+    client_id: input.id,
+    version: 1,
+    localPath: input.localPath,
+    storagePath: input.storagePath,
+    bucketName: "walkthrough-assets",
+    contentType: input.contentType,
+    duration_ms: input.durationMs,
+    fileSizeBytes: input.fileSizeBytes,
+    file_size_bytes: input.fileSizeBytes,
+    started_at: input.startedAt,
+    ended_at: input.endedAt,
+    uploadCompletedAt: null,
+  };
+
+  await runInLocalTransaction(db, async () => {
+    await db.runAsync(
+      `insert into audio_recordings (
+        id,
+        owner_id,
+        walkthrough_id,
+        local_path,
+        storage_path,
+        duration_ms,
+        file_size_bytes,
+        content_type,
+        started_at,
+        ended_at
+      )
+      values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      on conflict(id) do nothing`,
+      [
+        input.id,
+        input.ownerId,
+        input.walkthroughId,
+        input.localPath,
+        input.storagePath,
+        input.durationMs,
+        input.fileSizeBytes,
+        input.contentType,
+        input.startedAt,
+        input.endedAt,
+      ],
+    );
+    await db.runAsync(
+      `insert or ignore into outbox (
+        id,
+        entity,
+        entity_id,
+        operation,
+        version,
+        payload,
+        attempts,
+        state,
+        next_attempt_at,
+        last_error,
+        last_error_code,
+        last_error_message
+      )
+      values (?, ?, ?, ?, ?, ?, 0, 'pending', null, null, null, null)`,
+      [
+        `audio-upload:${input.id}`,
+        "audioRecording",
+        input.id,
+        "upload",
+        MOBILE_OUTBOX_VERSION,
+        JSON.stringify(payload),
+      ],
+    );
+  });
+
+  return input.id;
+}
+
 export async function enqueueOperation<Entity extends MobileOutboxEntity>(
   entity: Entity,
   entityId: string,
@@ -411,9 +542,32 @@ export async function listTerminalOutboxOperations(
   );
 }
 
-export async function markOutboxSynced(id: string) {
+export async function markOutboxSynced(
+  id: string,
+  target?: {
+    entity: string;
+    entityId: string;
+    attachedAt?: string;
+  },
+) {
   const db = await database();
-  await db.runAsync("delete from outbox where id = ?", [id]);
+  if (target?.entity !== "audioRecording") {
+    await db.runAsync("delete from outbox where id = ?", [id]);
+    return;
+  }
+
+  await runInLocalTransaction(db, async () => {
+    await db.runAsync(
+      `update audio_recordings
+       set upload_state = 'attached',
+           attached_at = ?,
+           last_error_code = null,
+           last_error_message = null
+       where id = ?`,
+      [target.attachedAt ?? new Date().toISOString(), target.entityId],
+    );
+    await db.runAsync("delete from outbox where id = ?", [id]);
+  });
 }
 
 export async function updateOutboxPayload(id: string, payload: unknown) {
@@ -424,27 +578,56 @@ export async function updateOutboxPayload(id: string, payload: unknown) {
   ]);
 }
 
-export async function markOutboxFailed(id: string, failure: OutboxFailurePlan) {
+export async function markOutboxFailed(
+  id: string,
+  failure: OutboxFailurePlan,
+  target?: { entity: string; entityId: string },
+) {
   const db = await database();
-  await db.runAsync(
-    `update outbox
-     set attempts = ?,
-         state = ?,
-         next_attempt_at = ?,
-         last_error = ?,
-         last_error_code = ?,
-         last_error_message = ?
-     where id = ?`,
-    [
-      failure.attempts,
-      failure.state,
-      failure.nextAttemptAt,
-      failure.message,
-      failure.code,
-      failure.message,
-      id,
-    ],
-  );
+  const persistOutboxFailure = () =>
+    db.runAsync(
+      `update outbox
+       set attempts = ?,
+           state = ?,
+           next_attempt_at = ?,
+           last_error = ?,
+           last_error_code = ?,
+           last_error_message = ?
+       where id = ?`,
+      [
+        failure.attempts,
+        failure.state,
+        failure.nextAttemptAt,
+        failure.message,
+        failure.code,
+        failure.message,
+        id,
+      ],
+    );
+
+  if (target?.entity !== "audioRecording") {
+    await persistOutboxFailure();
+    return;
+  }
+
+  await runInLocalTransaction(db, async () => {
+    await persistOutboxFailure();
+    await db.runAsync(
+      `update audio_recordings
+       set upload_state = ?,
+           upload_attempts = ?,
+           last_error_code = ?,
+           last_error_message = ?
+       where id = ?`,
+      [
+        failure.state,
+        failure.attempts,
+        failure.code,
+        failure.message,
+        target.entityId,
+      ],
+    );
+  });
 }
 
 export async function resetOutboxOperationForRetry(

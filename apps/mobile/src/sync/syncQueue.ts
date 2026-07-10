@@ -3,7 +3,7 @@ import {
   createOutboxReplayError,
   planOutboxFailure,
 } from "@walkthrough/shared";
-import { supabase } from "@/lib/supabase";
+import { mobileSupabaseUrl, supabase } from "@/lib/supabase";
 import {
   listOutboxOperations,
   markOutboxFailed,
@@ -15,6 +15,7 @@ import {
   buildOutboxReplayPlan,
   type OutboxReplayPlan,
 } from "@/storage/outboxOperations";
+import { uploadToSupabaseStorageResumable } from "@/sync/resumableUpload";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 
@@ -86,7 +87,15 @@ export async function syncOutbox() {
         throw error;
       }
 
-      await markOutboxSynced(operation.id);
+      if (operation.entity === "audioRecording") {
+        await markOutboxSynced(operation.id, {
+          entity: operation.entity,
+          entityId: operation.entity_id,
+          attachedAt: new Date().toISOString(),
+        });
+      } else {
+        await markOutboxSynced(operation.id);
+      }
       synced += 1;
     } catch (error) {
       const failure = planOutboxFailure({
@@ -94,7 +103,14 @@ export async function syncOutbox() {
         previousAttempts: operation.attempts,
         now,
       });
-      await markOutboxFailed(operation.id, failure);
+      if (operation.entity === "audioRecording") {
+        await markOutboxFailed(operation.id, failure, {
+          entity: operation.entity,
+          entityId: operation.entity_id,
+        });
+      } else {
+        await markOutboxFailed(operation.id, failure);
+      }
       failed += 1;
       if (failure.state === "dead_letter") {
         deadLettered += 1;
@@ -120,8 +136,87 @@ async function replayOutboxPlan(plan: OutboxReplayPlan, outboxId: string) {
       if (plan.unsupportedReason) {
         throw createOutboxReplayError("unsupported_upload", plan.unsupportedReason);
       }
+      if (plan.entity === "audioRecording") {
+        return replayAudioRecordingUpload(plan, outboxId);
+      }
       return replayMediaAssetUpload(plan, outboxId);
   }
+}
+
+async function replayAudioRecordingUpload(
+  plan: Extract<OutboxReplayPlan, { action: "upload" }>,
+  outboxId: string,
+) {
+  const payload = normalizeAudioRecordingUploadPayload(plan.payload);
+
+  if (!payload.uploadCompletedAt) {
+    const remoteObject = await findAudioStorageObject(payload);
+    if (remoteObject) {
+      if (remoteObject.size !== payload.fileSizeBytes) {
+        throw createOutboxReplayError(
+          "payload_mismatch",
+          "Stored audio object does not match the local master file.",
+        );
+      }
+    } else {
+      const file = await blobFromLocalUri(payload.localPath, "audio");
+      if (file.size !== payload.fileSizeBytes) {
+        throw createOutboxReplayError(
+          "payload_mismatch",
+          "Local audio file size changed after capture.",
+        );
+      }
+
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) {
+        throw createOutboxReplayError(
+          "transient_error",
+          "Authentication is required to upload audio.",
+          false,
+        );
+      }
+
+      await uploadToSupabaseStorageResumable({
+        supabaseUrl: mobileSupabaseUrl,
+        accessToken: data.session.access_token,
+        bucketName: payload.bucketName,
+        objectPath: payload.storagePath,
+        file,
+        contentType: payload.contentType,
+      });
+    }
+
+    payload.uploadCompletedAt = new Date().toISOString();
+    await updateOutboxPayload(outboxId, payload);
+  }
+
+  return supabase
+    .from("audio_recordings")
+    .upsert(audioRecordingRowFromUpload(payload), { onConflict: "id" });
+}
+
+async function findAudioStorageObject(payload: AudioRecordingUploadPayload) {
+  const separator = payload.storagePath.lastIndexOf("/");
+  const folder = payload.storagePath.slice(0, separator);
+  const filename = payload.storagePath.slice(separator + 1);
+  const { data, error } = await supabase.storage
+    .from(payload.bucketName)
+    .list(folder, { limit: 10, search: filename });
+  if (error) throw error;
+
+  const match = data?.find((entry) => entry.name === filename);
+  if (!match) return null;
+
+  const rawSize = match.metadata?.size;
+  const size = typeof rawSize === "number" ? rawSize : Number(rawSize);
+  if (!Number.isFinite(size) || size <= 0) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Stored audio object is missing file metadata.",
+    );
+  }
+
+  return { size };
 }
 
 async function replayMediaAssetUpload(
@@ -131,7 +226,7 @@ async function replayMediaAssetUpload(
   const payload = normalizeMediaAssetUploadPayload(plan.payload);
 
   if (!payload.uploadCompletedAt) {
-    const file = await blobFromLocalUri(payload.localPath);
+    const file = await blobFromLocalUri(payload.localPath, "media");
     const { error: uploadError } = await supabase.storage
       .from(payload.bucketName)
       .upload(payload.storagePath, file, {
@@ -149,15 +244,105 @@ async function replayMediaAssetUpload(
   });
 }
 
-async function blobFromLocalUri(localPath: string): Promise<Blob> {
+async function blobFromLocalUri(
+  localPath: string,
+  kind: "audio" | "media",
+): Promise<Blob> {
   const response = await fetch(localPath);
   if (!response.ok) {
     throw createOutboxReplayError(
       "local_file_unavailable",
-      `Could not read local media file: ${response.status}`,
+      `Could not read local ${kind} file: ${response.status}`,
     );
   }
   return response.blob();
+}
+
+function normalizeAudioRecordingUploadPayload(
+  payload: Record<string, unknown>,
+): AudioRecordingUploadPayload {
+  const id = requiredString(payload, "id", "Audio");
+  const ownerId = requiredString(payload, "owner_id", "Audio");
+  const walkthroughId = requiredString(payload, "walkthrough_id", "Audio");
+  const localPath = requiredString(payload, "localPath", "Audio");
+  const storagePath = requiredString(payload, "storagePath", "Audio");
+  const bucketName = stringField(payload, "bucketName") ?? "walkthrough-assets";
+  const contentType = stringField(payload, "contentType") ?? "audio/mp4";
+  const clientId = stringField(payload, "client_id") ?? id;
+  const durationMs = nonNegativeNumber(payload, "duration_ms", "Audio");
+  const fileSizeBytes = positiveInteger(
+    payload.fileSizeBytes ?? payload.file_size_bytes,
+    "Audio upload payload is missing fileSizeBytes.",
+  );
+  const startedAt = requiredIsoTimestamp(payload, "started_at");
+  const endedAt = requiredIsoTimestamp(payload, "ended_at");
+  const version = positiveInteger(payload.version ?? 1, "Audio version must be positive.");
+
+  if (bucketName !== "walkthrough-assets") {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Audio upload payload targets an unsupported bucket.",
+    );
+  }
+  if (!ALLOWED_AUDIO_CONTENT_TYPES.has(contentType)) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Audio upload payload has an unsupported content type.",
+    );
+  }
+  const expectedPathPrefix = `${ownerId}/walkthroughs/${walkthroughId}/recordings/${id}.`;
+  if (!storagePath.startsWith(expectedPathPrefix)) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Audio upload payload storage path does not match its recording.",
+    );
+  }
+  if (Date.parse(endedAt) < Date.parse(startedAt)) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Audio upload payload ends before it starts.",
+    );
+  }
+
+  return {
+    id,
+    owner_id: ownerId,
+    walkthrough_id: walkthroughId,
+    client_id: clientId,
+    version,
+    localPath,
+    storagePath,
+    bucketName,
+    contentType,
+    duration_ms: durationMs,
+    fileSizeBytes,
+    started_at: startedAt,
+    ended_at: endedAt,
+    uploadCompletedAt: stringField(payload, "uploadCompletedAt"),
+  };
+}
+
+const ALLOWED_AUDIO_CONTENT_TYPES = new Set([
+  "audio/mp4",
+  "audio/x-m4a",
+  "audio/aac",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/webm",
+]);
+
+function audioRecordingRowFromUpload(payload: AudioRecordingUploadPayload) {
+  return {
+    id: payload.id,
+    owner_id: payload.owner_id,
+    walkthrough_id: payload.walkthrough_id,
+    client_id: payload.client_id,
+    version: payload.version,
+    storage_path: payload.storagePath,
+    duration_ms: payload.duration_ms,
+    started_at: payload.started_at,
+    ended_at: payload.ended_at,
+  };
 }
 
 function normalizeMediaAssetUploadPayload(
@@ -216,13 +401,53 @@ function mediaAssetRowFromUpload(payload: MediaAssetUploadPayload) {
   };
 }
 
-function requiredString(payload: Record<string, unknown>, field: string): string {
+function requiredString(
+  payload: Record<string, unknown>,
+  field: string,
+  context = "Media",
+): string {
   const value = stringField(payload, field);
   if (!value) {
     throw createOutboxReplayError(
       "malformed_payload",
-      `Media upload payload is missing ${field}.`,
+      `${context} upload payload is missing ${field}.`,
     );
+  }
+  return value;
+}
+
+function requiredIsoTimestamp(
+  payload: Record<string, unknown>,
+  field: string,
+) {
+  const value = requiredString(payload, field, "Audio");
+  if (Number.isNaN(Date.parse(value))) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      `Audio upload payload has an invalid ${field}.`,
+    );
+  }
+  return value;
+}
+
+function nonNegativeNumber(
+  payload: Record<string, unknown>,
+  field: string,
+  context: string,
+) {
+  const value = payload[field];
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      `${context} upload payload has an invalid ${field}.`,
+    );
+  }
+  return value;
+}
+
+function positiveInteger(value: unknown, message: string) {
+  if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) {
+    throw createOutboxReplayError("malformed_payload", message);
   }
   return value;
 }
@@ -270,5 +495,22 @@ type MediaAssetUploadPayload = {
   bucketName: string;
   contentType: string;
   captured_at_ms: number;
+  uploadCompletedAt: string | null;
+};
+
+type AudioRecordingUploadPayload = {
+  id: string;
+  owner_id: string;
+  walkthrough_id: string;
+  client_id: string;
+  version: number;
+  localPath: string;
+  storagePath: string;
+  bucketName: "walkthrough-assets";
+  contentType: string;
+  duration_ms: number;
+  fileSizeBytes: number;
+  started_at: string;
+  ended_at: string;
   uploadCompletedAt: string | null;
 };
