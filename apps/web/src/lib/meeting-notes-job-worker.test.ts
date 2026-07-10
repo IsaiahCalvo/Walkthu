@@ -169,14 +169,14 @@ describe("executeMeetingNotesJob", () => {
         surface: "meeting_notes",
         status: "failed",
         error_code: "unknown",
-        error_message: "Provider failed",
+        error_message: "The job failed. Retry or contact support if it continues.",
       }),
       attemptResult: makeAttemptRow({
         id: "meeting-attempt-1",
         jobId: "meeting-job-1",
         status: "failed",
         error_code: "unknown",
-        error_message: "Provider failed",
+        error_message: "The job failed. Retry or contact support if it continues.",
       }),
     });
 
@@ -211,12 +211,12 @@ describe("executeMeetingNotesJob", () => {
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({
       status: "failed",
       error_code: "unknown",
-      error_message: "Provider failed",
+      error_message: "The job failed. Retry or contact support if it continues.",
     });
     expect(supabase.updates.ai_jobs?.[0]).toMatchObject({
       status: "failed",
       error_code: "unknown",
-      error_message: "Provider failed",
+      error_message: "The job failed. Retry or contact support if it continues.",
     });
   });
 });

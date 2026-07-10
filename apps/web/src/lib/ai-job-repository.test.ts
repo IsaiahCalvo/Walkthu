@@ -175,7 +175,7 @@ describe("enqueueAiJob", () => {
     expect(supabase.maybeSingle).toHaveBeenCalledTimes(2);
   });
 
-  it("updates terminal job state with completed time and safe error fields", async () => {
+  it("normalizes raw terminal failure details before job persistence", async () => {
     const failed = makeAiJobRow({
       id: "job-failed",
       status: "failed",
@@ -193,7 +193,9 @@ describe("enqueueAiJob", () => {
       ownerId: "owner-1",
       status: "failed",
       errorCode: "provider_timeout",
-      errorMessage: "The provider timed out. Retry in a moment.",
+      errorMessage: new Error(
+        "Authorization: Bearer provider-secret\n    at transcribe (/srv/worker.ts:42:7)",
+      ),
     });
 
     expect(result).toMatchObject({
@@ -342,16 +344,16 @@ describe("finish ai job attempts", () => {
       run_after: "2026-05-30T00:03:00Z",
       locked_at: null,
       locked_by: null,
-      error_code: "provider_timeout",
-      error_message: "The provider timed out. Retry in a moment.",
+      error_code: "provider_rate_limited",
+      error_message: "The provider is busy. Retry in a moment.",
     });
     const attemptRow = makeAiJobAttemptRow({
       id: "attempt-retry",
       job_id: "job-retry",
       status: "failed",
       completed_at: "2026-05-30T00:02:00Z",
-      error_code: "provider_timeout",
-      error_message: "The provider timed out. Retry in a moment.",
+      error_code: "provider_rate_limited",
+      error_message: "The provider is busy. Retry in a moment.",
     });
     const supabase = createAiJobAttemptSupabaseMock({
       attemptResults: [{ data: attemptRow, error: null }],
@@ -363,8 +365,9 @@ describe("finish ai job attempts", () => {
       job: mapFixtureJob(claimedJob),
       attemptId: "attempt-retry",
       ownerId: "owner-1",
-      errorCode: "provider_timeout",
-      errorMessage: "The provider timed out. Retry in a moment.",
+      errorCode: "rate_limited",
+      errorMessage:
+        '{"message":"429","authorization":"Bearer provider-secret","signedUrl":"https://storage.test/file?token=secret"}',
       retryRunAfter: "2026-05-30T00:03:00Z",
     });
 
@@ -379,7 +382,68 @@ describe("finish ai job attempts", () => {
         run_after: "2026-05-30T00:03:00Z",
         locked_at: null,
         locked_by: null,
+        error_code: "provider_rate_limited",
+        error_message: "The provider is busy. Retry in a moment.",
       }),
+    );
+    expect(supabase.attemptUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "failed",
+        error_code: "provider_rate_limited",
+        error_message: "The provider is busy. Retry in a moment.",
+      }),
+    );
+  });
+
+  it("replaces unrecognized codes and secret-bearing payloads with safe defaults", async () => {
+    const claimedJob = makeAiJobRow({
+      id: "job-unknown",
+      status: "running",
+      attempts: 1,
+      max_attempts: 1,
+    });
+    const terminalJob = makeAiJobRow({
+      id: "job-unknown",
+      status: "failed",
+      attempts: 1,
+      max_attempts: 1,
+      completed_at: "2026-05-30T00:04:00Z",
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    });
+    const attemptRow = makeAiJobAttemptRow({
+      id: "attempt-unknown",
+      job_id: "job-unknown",
+      status: "failed",
+      completed_at: "2026-05-30T00:04:00Z",
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    });
+    const supabase = createAiJobAttemptSupabaseMock({
+      attemptResults: [{ data: attemptRow, error: null }],
+      jobResults: [{ data: terminalJob, error: null }],
+    });
+
+    await failAiJobAttempt({
+      supabase,
+      job: mapFixtureJob(claimedJob),
+      attemptId: "attempt-unknown",
+      ownerId: "owner-1",
+      errorCode: "postgres_error api_key=database-secret",
+      errorMessage: new Error(
+        "password=database-secret\n    at persist (/srv/repository.ts:9:3)",
+      ),
+    });
+
+    const safeFailure = {
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    };
+    expect(supabase.attemptUpdate).toHaveBeenCalledWith(
+      expect.objectContaining(safeFailure),
+    );
+    expect(supabase.jobUpdate).toHaveBeenCalledWith(
+      expect.objectContaining(safeFailure),
     );
   });
 
