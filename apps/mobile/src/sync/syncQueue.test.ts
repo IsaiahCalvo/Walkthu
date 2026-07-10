@@ -127,7 +127,9 @@ beforeEach(() => {
   mocks.storageBucket.upload.mockReset().mockResolvedValue({ error: null });
   mocks.storageBucket.list.mockReset().mockResolvedValue({ data: [], error: null });
   mocks.authGetSession.mockReset().mockResolvedValue({
-    data: { session: { access_token: "access-token" } },
+    data: {
+      session: { access_token: "access-token", user: { id: "owner-1" } },
+    },
     error: null,
   });
   mocks.resumableUpload.mockReset().mockResolvedValue(undefined);
@@ -188,7 +190,7 @@ describe("mobile sync outbox replay", () => {
   it("skips replay while offline", async () => {
     mocks.netInfoFetch.mockResolvedValue({ isConnected: false });
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(result).toEqual({
       synced: 0,
@@ -200,12 +202,49 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
   });
 
+  it("shares one in-flight sync run across concurrent callers", async () => {
+    let resolveNetwork!: (state: { isConnected: boolean }) => void;
+    mocks.netInfoFetch.mockReturnValue(
+      new Promise((resolve) => {
+        resolveNetwork = resolve;
+      }),
+    );
+
+    const first = syncOutbox("owner-1");
+    const second = syncOutbox("owner-1");
+
+    expect(second).toBe(first);
+    expect(mocks.netInfoFetch).toHaveBeenCalledTimes(1);
+    resolveNetwork({ isConnected: false });
+    await expect(first).resolves.toMatchObject({ skipped: true });
+  });
+
+  it("does not replay one account's queue under another active session", async () => {
+    mocks.authGetSession.mockResolvedValue({
+      data: {
+        session: { access_token: "access-token", user: { id: "owner-2" } },
+      },
+      error: null,
+    });
+    mocks.listOutboxOperations.mockResolvedValue([queuedOperation()]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(result).toMatchObject({ skipped: true, synced: 0, failed: 0 });
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+  });
+
   it("replays a valid insert plan and deletes the synced row", async () => {
     mocks.listOutboxOperations.mockResolvedValue([queuedOperation()]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.from).toHaveBeenCalledWith("nodes");
+    expect(mocks.listOutboxOperations).toHaveBeenCalledWith({
+      ownerId: "owner-1",
+    });
     expect(mocks.tableApi.upsert).toHaveBeenCalledWith(
       { id: "node-1", title: "Pin" },
       { onConflict: "id" },
@@ -220,7 +259,7 @@ describe("mobile sync outbox replay", () => {
       queuedOperation({ payload: "{", attempts: 1 }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
       "op-1",
@@ -241,7 +280,7 @@ describe("mobile sync outbox replay", () => {
     });
     mocks.listOutboxOperations.mockResolvedValue([queuedOperation()]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
       "op-1",
@@ -271,7 +310,7 @@ describe("mobile sync outbox replay", () => {
       }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.from).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
@@ -308,7 +347,7 @@ describe("mobile sync outbox replay", () => {
       }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(fetchMock).toHaveBeenCalledWith("file:///local/photo.jpg");
     expect(mocks.storageFrom).toHaveBeenCalledWith("walkthrough-assets");
@@ -338,19 +377,30 @@ describe("mobile sync outbox replay", () => {
   });
 
   it("uploads master audio then idempotently attaches its server row", async () => {
-    const blob = new Blob(["audio-master"], { type: "audio/mp4" });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        blob: vi.fn().mockResolvedValue(blob),
-      }),
-    );
+    const uploadSession = {
+      fingerprint: "audio-fingerprint",
+      size: 197_520,
+      metadata: {
+        bucketName: "walkthrough-assets",
+        objectName:
+          "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        contentType: "audio/mp4",
+      },
+      creationTime: "2026-07-10T20:00:00.000Z",
+      urlStorageKey: "walkthrough-tus:audio-fingerprint",
+      uploadUrl:
+        "https://project.supabase.co/storage/v1/upload/resumable/session-1",
+      parallelUploadUrls: null,
+    };
+    mocks.resumableUpload.mockImplementation(async (input) => {
+      await input.onUploadSession(uploadSession);
+      await input.onUploadSession(null);
+    });
     mocks.listOutboxOperations.mockResolvedValue([
-      audioUploadOperation({ fileSizeBytes: blob.size }),
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.storageBucket.list).toHaveBeenCalledWith("owner-1/walkthroughs/wt-1/recordings", {
       limit: 10,
@@ -362,12 +412,29 @@ describe("mobile sync outbox replay", () => {
       bucketName: "walkthrough-assets",
       objectPath:
         "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
-      file: blob,
+      localFileUri:
+        "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+      uploadSize: 197_520,
       contentType: "audio/mp4",
+      previousSession: null,
+      onUploadSession: expect.any(Function),
     });
+    expect(mocks.updateOutboxPayload).toHaveBeenNthCalledWith(
+      1,
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({ uploadSession }),
+    );
+    expect(mocks.updateOutboxPayload).toHaveBeenNthCalledWith(
+      2,
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({ uploadSession: null }),
+    );
     expect(mocks.updateOutboxPayload).toHaveBeenCalledWith(
       "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
-      expect.objectContaining({ uploadCompletedAt: expect.any(String) }),
+      expect.objectContaining({
+        uploadCompletedAt: expect.any(String),
+        uploadSession: null,
+      }),
     );
     expect(mocks.from).toHaveBeenCalledWith("audio_recordings");
     expect(mocks.tableApi.upsert).toHaveBeenCalledWith(
@@ -404,7 +471,7 @@ describe("mobile sync outbox replay", () => {
       }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.storageBucket.list).not.toHaveBeenCalled();
     expect(mocks.resumableUpload).not.toHaveBeenCalled();
@@ -427,7 +494,7 @@ describe("mobile sync outbox replay", () => {
       audioUploadOperation({ fileSizeBytes: 197_520 }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.resumableUpload).not.toHaveBeenCalled();
     expect(mocks.updateOutboxPayload).toHaveBeenCalledWith(
@@ -439,24 +506,16 @@ describe("mobile sync outbox replay", () => {
   });
 
   it("persists sanitized audio retry state when resumable upload fails", async () => {
-    const blob = new Blob(["audio-master"], { type: "audio/mp4" });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        blob: vi.fn().mockResolvedValue(blob),
-      }),
-    );
     mocks.resumableUpload.mockRejectedValue(
       new Error(
         "Upload failed at https://project.supabase.co/object?token=eyJ01234567890123456789.abcdefghij0123456789.ABCDEFGHIJ0123456789",
       ),
     );
     mocks.listOutboxOperations.mockResolvedValue([
-      audioUploadOperation({ fileSizeBytes: blob.size }),
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
     ]);
 
-    const result = await syncOutbox();
+    const result = await syncOutbox("owner-1");
 
     expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
       "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
@@ -480,6 +539,7 @@ describe("mobile sync outbox replay", () => {
 function audioUploadOperation(input: {
   fileSizeBytes?: number;
   uploadCompletedAt?: string | null;
+  uploadSession?: Record<string, unknown> | null;
 } = {}) {
   const id = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
   return queuedOperation({
@@ -504,6 +564,7 @@ function audioUploadOperation(input: {
       started_at: "2026-07-10T20:00:00.000Z",
       ended_at: "2026-07-10T20:00:12.345Z",
       uploadCompletedAt: input.uploadCompletedAt ?? null,
+      uploadSession: input.uploadSession ?? null,
     }),
   });
 }

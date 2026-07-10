@@ -1,6 +1,42 @@
+import { sanitizeOutboxErrorMessage } from "@walkthrough/shared";
 import { createUuid } from "@/lib/ids";
-import { createAudioRecording } from "@/storage/localDatabase";
-import { copyIntoWalkthroughAudio } from "@/storage/walkthroughFiles";
+import {
+  beginAudioCaptureIntent,
+  finalizeAudioCaptureIntent,
+  listAudioCaptureIntents,
+  recordAudioCaptureIntentFailure,
+} from "@/storage/localDatabase";
+import {
+  copyIntoWalkthroughAudio,
+  inspectWalkthroughAudioFile,
+  walkthroughAudioLocalPath,
+} from "@/storage/walkthroughFiles";
+
+class MasterAudioCapturePersistenceError extends Error {
+  readonly recoveryPending: boolean;
+
+  constructor(error: unknown, recoveryPending: boolean) {
+    super(error instanceof Error ? error.message : "Master audio save failed.");
+    this.name = "MasterAudioCapturePersistenceError";
+    this.recoveryPending = recoveryPending;
+  }
+}
+
+export function masterAudioCaptureFailureCopy(error: unknown) {
+  if (
+    error instanceof MasterAudioCapturePersistenceError &&
+    error.recoveryPending
+  ) {
+    return {
+      status: "Master audio recovery pending.",
+      alert: "Master audio is saved for recovery but is not queued yet.",
+    };
+  }
+  return {
+    status: "Master audio save failed.",
+    alert: "Master audio could not be saved or queued. Please record it again.",
+  };
+}
 
 export async function persistMasterAudioCapture(input: {
   ownerId: string;
@@ -11,25 +47,73 @@ export async function persistMasterAudioCapture(input: {
   endedAt: string;
 }): Promise<{ recordingId: string; localPath: string }> {
   const recordingId = createUuid();
-  const file = await copyIntoWalkthroughAudio({
+  const localPath = await walkthroughAudioLocalPath({
     walkthroughId: input.walkthroughId,
     recordingId,
-    sourceUri: input.sourceUri,
   });
   const storagePath = `${input.ownerId}/walkthroughs/${input.walkthroughId}/recordings/${recordingId}.m4a`;
 
-  await createAudioRecording({
-    id: recordingId,
-    ownerId: input.ownerId,
-    walkthroughId: input.walkthroughId,
-    localPath: file.localPath,
-    storagePath,
-    durationMs: input.durationMs,
-    fileSizeBytes: file.fileSizeBytes,
-    contentType: file.contentType,
-    startedAt: input.startedAt,
-    endedAt: input.endedAt,
-  });
+  let recoveryPending = false;
+  try {
+    await beginAudioCaptureIntent({
+      id: recordingId,
+      ownerId: input.ownerId,
+      walkthroughId: input.walkthroughId,
+      sourcePath: input.sourceUri,
+      localPath,
+      storagePath,
+      durationMs: input.durationMs,
+      startedAt: input.startedAt,
+      endedAt: input.endedAt,
+    });
+    recoveryPending = true;
+    const file = await copyIntoWalkthroughAudio({
+      walkthroughId: input.walkthroughId,
+      recordingId,
+      sourceUri: input.sourceUri,
+    });
+    await finalizeAudioCaptureIntent({
+      id: recordingId,
+      fileSizeBytes: file.fileSizeBytes,
+      contentType: file.contentType,
+    });
 
-  return { recordingId, localPath: file.localPath };
+    return { recordingId, localPath: file.localPath };
+  } catch (error) {
+    throw new MasterAudioCapturePersistenceError(error, recoveryPending);
+  }
+}
+
+export async function recoverMasterAudioCaptureIntents(ownerId: string) {
+  const intents = await listAudioCaptureIntents(ownerId);
+  let recovered = 0;
+  let failed = 0;
+
+  for (const intent of intents) {
+    if (intent.owner_id !== ownerId) continue;
+    try {
+      const existing = await inspectWalkthroughAudioFile(intent.local_path);
+      const file =
+        existing ??
+        (await copyIntoWalkthroughAudio({
+          walkthroughId: intent.walkthrough_id,
+          recordingId: intent.id,
+          sourceUri: intent.source_path,
+        }));
+      await finalizeAudioCaptureIntent({
+        id: intent.id,
+        fileSizeBytes: file.fileSizeBytes,
+        contentType: file.contentType,
+      });
+      recovered += 1;
+    } catch (error) {
+      await recordAudioCaptureIntentFailure(
+        intent.id,
+        sanitizeOutboxErrorMessage(error),
+      );
+      failed += 1;
+    }
+  }
+
+  return { recovered, failed };
 }

@@ -15,7 +15,10 @@ import {
   buildOutboxReplayPlan,
   type OutboxReplayPlan,
 } from "@/storage/outboxOperations";
-import { uploadToSupabaseStorageResumable } from "@/sync/resumableUpload";
+import {
+  uploadToSupabaseStorageResumable,
+  type DurableTusUploadSession,
+} from "@/sync/resumableUpload";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 
@@ -53,13 +56,37 @@ export async function cacheRemoteWalkthroughs(
   return { cached };
 }
 
-export async function syncOutbox() {
+const activeSyncRuns = new Map<string, Promise<SyncOutboxResult>>();
+
+export function syncOutbox(ownerId: string) {
+  const activeSyncRun = activeSyncRuns.get(ownerId);
+  if (activeSyncRun) return activeSyncRun;
+
+  const run = syncOutboxOnce(ownerId).finally(() => {
+    if (activeSyncRuns.get(ownerId) === run) {
+      activeSyncRuns.delete(ownerId);
+    }
+  });
+  activeSyncRuns.set(ownerId, run);
+  return run;
+}
+
+async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
   const state = await NetInfo.fetch();
   if (!state.isConnected) {
     return { synced: 0, failed: 0, skipped: true, delayed: 0, deadLettered: 0 };
   }
 
-  const operations = await listOutboxOperations();
+  const { data, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (
+    data.session?.user.id !== ownerId ||
+    !data.session.access_token
+  ) {
+    return { synced: 0, failed: 0, skipped: true, delayed: 0, deadLettered: 0 };
+  }
+
+  const operations = await listOutboxOperations({ ownerId });
   const now = new Date();
   let synced = 0;
   let failed = 0;
@@ -81,7 +108,11 @@ export async function syncOutbox() {
         payload,
         version: operation.version,
       });
-      const { error } = await replayOutboxPlan(plan, operation.id);
+      const { error } = await replayOutboxPlan(
+        plan,
+        operation.id,
+        data.session.access_token,
+      );
 
       if (error) {
         throw error;
@@ -121,7 +152,11 @@ export async function syncOutbox() {
   return { synced, failed, skipped: false, delayed, deadLettered };
 }
 
-async function replayOutboxPlan(plan: OutboxReplayPlan, outboxId: string) {
+async function replayOutboxPlan(
+  plan: OutboxReplayPlan,
+  outboxId: string,
+  accessToken: string,
+) {
   switch (plan.action) {
     case "insert":
       return supabase.from(plan.table).upsert(plan.payload, { onConflict: "id" });
@@ -137,7 +172,7 @@ async function replayOutboxPlan(plan: OutboxReplayPlan, outboxId: string) {
         throw createOutboxReplayError("unsupported_upload", plan.unsupportedReason);
       }
       if (plan.entity === "audioRecording") {
-        return replayAudioRecordingUpload(plan, outboxId);
+        return replayAudioRecordingUpload(plan, outboxId, accessToken);
       }
       return replayMediaAssetUpload(plan, outboxId);
   }
@@ -146,6 +181,7 @@ async function replayOutboxPlan(plan: OutboxReplayPlan, outboxId: string) {
 async function replayAudioRecordingUpload(
   plan: Extract<OutboxReplayPlan, { action: "upload" }>,
   outboxId: string,
+  accessToken: string,
 ) {
   const payload = normalizeAudioRecordingUploadPayload(plan.payload);
 
@@ -159,35 +195,24 @@ async function replayAudioRecordingUpload(
         );
       }
     } else {
-      const file = await blobFromLocalUri(payload.localPath, "audio");
-      if (file.size !== payload.fileSizeBytes) {
-        throw createOutboxReplayError(
-          "payload_mismatch",
-          "Local audio file size changed after capture.",
-        );
-      }
-
-      const { data, error } = await supabase.auth.getSession();
-      if (error || !data.session?.access_token) {
-        throw createOutboxReplayError(
-          "transient_error",
-          "Authentication is required to upload audio.",
-          false,
-        );
-      }
-
       await uploadToSupabaseStorageResumable({
         supabaseUrl: mobileSupabaseUrl,
-        accessToken: data.session.access_token,
+        accessToken,
         bucketName: payload.bucketName,
         objectPath: payload.storagePath,
-        file,
+        localFileUri: payload.localPath,
+        uploadSize: payload.fileSizeBytes,
         contentType: payload.contentType,
+        previousSession: payload.uploadSession,
+        onUploadSession: async (session) => {
+          payload.uploadSession = session;
+          await updateOutboxPayload(outboxId, { ...payload });
+        },
       });
     }
 
     payload.uploadCompletedAt = new Date().toISOString();
-    await updateOutboxPayload(outboxId, payload);
+    await updateOutboxPayload(outboxId, { ...payload });
   }
 
   return supabase
@@ -319,6 +344,7 @@ function normalizeAudioRecordingUploadPayload(
     started_at: startedAt,
     ended_at: endedAt,
     uploadCompletedAt: stringField(payload, "uploadCompletedAt"),
+    uploadSession: durableUploadSessionField(payload.uploadSession),
   };
 }
 
@@ -452,6 +478,26 @@ function positiveInteger(value: unknown, message: string) {
   return value;
 }
 
+function durableUploadSessionField(
+  value: unknown,
+): DurableTusUploadSession | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const session = value as Partial<DurableTusUploadSession>;
+  if (
+    typeof session.fingerprint !== "string" ||
+    typeof session.size !== "number" ||
+    !session.metadata ||
+    typeof session.metadata !== "object" ||
+    typeof session.creationTime !== "string" ||
+    typeof session.urlStorageKey !== "string" ||
+    typeof session.uploadUrl !== "string" ||
+    session.parallelUploadUrls !== null
+  ) {
+    return null;
+  }
+  return session as DurableTusUploadSession;
+}
+
 function stringField(payload: Record<string, unknown>, field: string): string | null {
   const value = payload[field];
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -513,4 +559,13 @@ type AudioRecordingUploadPayload = {
   started_at: string;
   ended_at: string;
   uploadCompletedAt: string | null;
+  uploadSession: DurableTusUploadSession | null;
+};
+
+type SyncOutboxResult = {
+  synced: number;
+  failed: number;
+  skipped: boolean;
+  delayed: number;
+  deadLettered: number;
 };
