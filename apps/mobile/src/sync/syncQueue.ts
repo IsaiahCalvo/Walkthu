@@ -8,6 +8,7 @@ import {
   listOutboxOperations,
   markOutboxFailed,
   markOutboxSynced,
+  replaceCachedWalkthroughAccess,
   updateOutboxPayload,
   upsertCachedWalkthroughs,
 } from "@/storage/localDatabase";
@@ -23,11 +24,13 @@ import {
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 
 export async function cacheRemoteWalkthroughs(
-  options: { pageSize?: number } = {},
+  options: { userId: string; pageSize?: number },
 ) {
   const pageSize = Math.max(1, options.pageSize ?? REMOTE_WALKTHROUGH_PAGE_SIZE);
   let start = 0;
   let cached = 0;
+  const accessibleWalkthroughIds: string[] = [];
+  await assertActiveSessionUser(options.userId);
 
   for (;;) {
     const end = start + pageSize - 1;
@@ -47,13 +50,28 @@ export async function cacheRemoteWalkthroughs(
     if (rows.length === 0) break;
 
     await upsertCachedWalkthroughs(rows);
+    accessibleWalkthroughIds.push(...rows.map((row) => row.id));
     cached += rows.length;
 
     if (rows.length < pageSize) break;
     start += pageSize;
   }
 
+  await assertActiveSessionUser(options.userId);
+  await replaceCachedWalkthroughAccess(
+    options.userId,
+    accessibleWalkthroughIds,
+  );
+
   return { cached };
+}
+
+async function assertActiveSessionUser(userId: string) {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (data.session?.user.id !== userId) {
+    throw new Error("Session changed during walkthrough refresh.");
+  }
 }
 
 const activeSyncRuns = new Map<string, Promise<SyncOutboxResult>>();

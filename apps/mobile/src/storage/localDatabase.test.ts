@@ -70,6 +70,9 @@ describe("mobile local outbox database", () => {
     expect(execStatements).toContain("create table if not exists audio_recordings");
     expect(execStatements).toContain("create table if not exists audio_capture_intents");
     expect(execStatements).toContain(
+      "create table if not exists walkthrough_cache_access",
+    );
+    expect(execStatements).toContain(
       "alter table outbox add column version integer not null default 1",
     );
     expect(execStatements).toContain(
@@ -197,6 +200,58 @@ describe("mobile local outbox database", () => {
         "owner-1",
         "2026-05-30T11:00:00Z",
       ],
+    );
+  });
+
+  it("atomically replaces one principal's walkthrough cache access", async () => {
+    const { replaceCachedWalkthroughAccess } = await importLocalDatabase();
+
+    await replaceCachedWalkthroughAccess("user-1", ["wt-shared", "wt-owned"]);
+
+    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      "delete from walkthrough_cache_access where user_id = ?",
+      ["user-1"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("insert into walkthrough_cache_access"),
+      ["user-1", "wt-shared"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      3,
+      expect.stringContaining("insert into walkthrough_cache_access"),
+      ["user-1", "wt-owned"],
+    );
+  });
+
+  it("reads walkthroughs and children only through the active principal's access map", async () => {
+    const { listCachedWalkthroughs, listNodes, listNotes } =
+      await importLocalDatabase();
+
+    await listCachedWalkthroughs("user-1");
+    expect(sqliteMock.db.getAllAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("walkthrough_cache_access"),
+      ["user-1"],
+    );
+    expect(String(sqliteMock.db.getAllAsync.mock.calls[0]?.[0])).not.toContain(
+      "owner_id = ?",
+    );
+
+    await listNodes("wt-shared", "user-1");
+    expect(sqliteMock.db.getAllAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("walkthrough_cache_access"),
+      ["wt-shared", "user-1"],
+    );
+
+    await listNotes("wt-shared", "user-1");
+    expect(sqliteMock.db.getAllAsync).toHaveBeenNthCalledWith(
+      3,
+      expect.stringContaining("walkthrough_cache_access"),
+      ["wt-shared", "user-1"],
     );
   });
 
@@ -415,5 +470,10 @@ describe("mobile local outbox database", () => {
       "delete from outbox where id = ?",
       ["op-1"],
     );
+
+    if (false) {
+      // @ts-expect-error Only the typed audioRecording target may use mirrored state.
+      await markOutboxSynced("op-2", { entity: "nodes", entityId: "node-1" });
+    }
   });
 });

@@ -166,6 +166,27 @@ describe("mobile master audio capture persistence", () => {
     expect(result).toEqual({ recovered: 1, failed: 0 });
   });
 
+  it("does not finalize a partial staging copy when no final master exists", async () => {
+    mocks.listAudioCaptureIntents.mockResolvedValue([intent]);
+    mocks.inspectWalkthroughAudioFile.mockResolvedValue(null);
+    mocks.copyIntoWalkthroughAudio.mockRejectedValue(
+      new Error("stale partial staging copy was discarded"),
+    );
+
+    const result = await recoverMasterAudioCaptureIntents("owner-1");
+
+    expect(mocks.inspectWalkthroughAudioFile).toHaveBeenCalledTimes(1);
+    expect(mocks.inspectWalkthroughAudioFile).toHaveBeenCalledWith(
+      intent.local_path,
+    );
+    expect(mocks.finalizeAudioCaptureIntent).not.toHaveBeenCalled();
+    expect(mocks.recordAudioCaptureIntentFailure).toHaveBeenCalledWith(
+      recordingId,
+      "stale partial staging copy was discarded",
+    );
+    expect(result).toEqual({ recovered: 0, failed: 1 });
+  });
+
   it("only promises recovery after the capture intent is durable", async () => {
     mocks.beginAudioCaptureIntent.mockRejectedValueOnce(
       new Error("local database unavailable"),

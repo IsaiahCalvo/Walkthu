@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => {
     markOutboxSynced: vi.fn(),
     updateOutboxPayload: vi.fn(),
     upsertCachedWalkthroughs: vi.fn(),
+    replaceCachedWalkthroughAccess: vi.fn(),
     from: vi.fn(),
     tableApi,
     storageFrom: vi.fn(),
@@ -73,6 +74,7 @@ vi.mock("@/storage/localDatabase", () => ({
   markOutboxSynced: mocks.markOutboxSynced,
   updateOutboxPayload: mocks.updateOutboxPayload,
   upsertCachedWalkthroughs: mocks.upsertCachedWalkthroughs,
+  replaceCachedWalkthroughAccess: mocks.replaceCachedWalkthroughAccess,
 }));
 
 type QueuedOutboxOperation = {
@@ -117,6 +119,7 @@ beforeEach(() => {
   mocks.markOutboxSynced.mockReset().mockResolvedValue(undefined);
   mocks.updateOutboxPayload.mockReset().mockResolvedValue(undefined);
   mocks.upsertCachedWalkthroughs.mockReset().mockResolvedValue(undefined);
+  mocks.replaceCachedWalkthroughAccess.mockReset().mockResolvedValue(undefined);
   mocks.from.mockReset().mockImplementation((table: string) => {
     return table === "walkthroughs" ? mocks.walkthroughQuery : mocks.tableApi;
   });
@@ -157,7 +160,10 @@ describe("mobile remote walkthrough cache", () => {
       .mockResolvedValueOnce({ data: firstPage, error: null })
       .mockResolvedValueOnce({ data: secondPage, error: null });
 
-    const result = await cacheRemoteWalkthroughs({ pageSize: 2 });
+    const result = await cacheRemoteWalkthroughs({
+      userId: "owner-1",
+      pageSize: 2,
+    });
 
     expect(result).toEqual({ cached: 3 });
     expect(mocks.from).toHaveBeenCalledWith("walkthroughs");
@@ -174,15 +180,49 @@ describe("mobile remote walkthrough cache", () => {
     expect(mocks.walkthroughQuery.range).toHaveBeenNthCalledWith(2, 2, 3);
     expect(mocks.upsertCachedWalkthroughs).toHaveBeenNthCalledWith(1, firstPage);
     expect(mocks.upsertCachedWalkthroughs).toHaveBeenNthCalledWith(2, secondPage);
+    expect(mocks.replaceCachedWalkthroughAccess).toHaveBeenCalledWith(
+      "owner-1",
+      ["wt-1", "wt-2", "wt-3"],
+    );
   });
 
   it("throws remote cache errors without mutating the local cache", async () => {
     const error = new Error("network failed");
     mocks.walkthroughQuery.range.mockResolvedValueOnce({ data: null, error });
 
-    await expect(cacheRemoteWalkthroughs({ pageSize: 2 })).rejects.toThrow(error);
+    await expect(
+      cacheRemoteWalkthroughs({ userId: "owner-1", pageSize: 2 }),
+    ).rejects.toThrow(error);
 
     expect(mocks.upsertCachedWalkthroughs).not.toHaveBeenCalled();
+    expect(mocks.replaceCachedWalkthroughAccess).not.toHaveBeenCalled();
+  });
+
+  it("does not replace one principal's access map after the session changes", async () => {
+    mocks.walkthroughQuery.range.mockResolvedValueOnce({
+      data: [walkthroughRow("wt-1", "2026-05-30T12:00:00Z")],
+      error: null,
+    });
+    mocks.authGetSession
+      .mockResolvedValueOnce({
+        data: {
+          session: { access_token: "token-a", user: { id: "owner-1" } },
+        },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          session: { access_token: "token-b", user: { id: "owner-2" } },
+        },
+        error: null,
+      });
+
+    await expect(
+      cacheRemoteWalkthroughs({ userId: "owner-1", pageSize: 2 }),
+    ).rejects.toThrow("Session changed during walkthrough refresh");
+
+    expect(mocks.upsertCachedWalkthroughs).toHaveBeenCalledTimes(1);
+    expect(mocks.replaceCachedWalkthroughAccess).not.toHaveBeenCalled();
   });
 });
 

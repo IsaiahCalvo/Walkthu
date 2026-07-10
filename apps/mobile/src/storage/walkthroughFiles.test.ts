@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fileSystemMock = vi.hoisted(() => ({
   copyAsync: vi.fn(),
+  deleteAsync: vi.fn(),
   getInfoAsync: vi.fn(),
   makeDirectoryAsync: vi.fn(),
+  moveAsync: vi.fn(),
   writeAsStringAsync: vi.fn(),
 }));
 
@@ -20,6 +22,7 @@ import {
 
 beforeEach(() => {
   fileSystemMock.copyAsync.mockReset().mockResolvedValue(undefined);
+  fileSystemMock.deleteAsync.mockReset().mockResolvedValue(undefined);
   fileSystemMock.getInfoAsync.mockReset().mockResolvedValue({
     exists: true,
     isDirectory: false,
@@ -28,6 +31,7 @@ beforeEach(() => {
     modificationTime: 1,
   });
   fileSystemMock.makeDirectoryAsync.mockReset().mockResolvedValue(undefined);
+  fileSystemMock.moveAsync.mockReset().mockResolvedValue(undefined);
   fileSystemMock.writeAsStringAsync.mockReset().mockResolvedValue(undefined);
 });
 
@@ -50,11 +54,25 @@ describe("mobile walkthrough audio files", () => {
       sourceUri: "file:///cache/temporary.m4a",
     });
 
+    expect(fileSystemMock.deleteAsync).toHaveBeenNthCalledWith(
+      1,
+      "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a.staging",
+      { idempotent: true },
+    );
     expect(fileSystemMock.copyAsync).toHaveBeenCalledWith({
       from: "file:///cache/temporary.m4a",
+      to: "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a.staging",
+    });
+    expect(fileSystemMock.getInfoAsync).toHaveBeenNthCalledWith(
+      1,
+      "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a.staging",
+    );
+    expect(fileSystemMock.moveAsync).toHaveBeenCalledWith({
+      from: "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a.staging",
       to: "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a",
     });
-    expect(fileSystemMock.getInfoAsync).toHaveBeenCalledWith(
+    expect(fileSystemMock.getInfoAsync).toHaveBeenNthCalledWith(
+      2,
       "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a",
     );
     expect(result).toEqual({
@@ -80,6 +98,34 @@ describe("mobile walkthrough audio files", () => {
         sourceUri: "file:///cache/temporary.m4a",
       }),
     ).rejects.toThrow("Recorded audio file is empty");
+    expect(fileSystemMock.moveAsync).not.toHaveBeenCalled();
+    expect(fileSystemMock.deleteAsync).toHaveBeenLastCalledWith(
+      "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a.staging",
+      { idempotent: true },
+    );
+  });
+
+  it("never publishes or inspects a nonempty partial staging copy as the final master", async () => {
+    fileSystemMock.copyAsync.mockRejectedValueOnce(
+      new Error("crash left a partial staging file"),
+    );
+
+    await expect(
+      copyIntoWalkthroughAudio({
+        walkthroughId: "wt-1",
+        recordingId: "audio-1",
+        sourceUri: "file:///cache/temporary.m4a",
+      }),
+    ).rejects.toThrow("partial staging");
+
+    expect(fileSystemMock.deleteAsync).toHaveBeenNthCalledWith(
+      1,
+      "file:///documents/walkthroughs/wt-1/audio/audio-1.m4a.staging",
+      { idempotent: true },
+    );
+    expect(fileSystemMock.moveAsync).not.toHaveBeenCalled();
+    expect(fileSystemMock.getInfoAsync).not.toHaveBeenCalled();
+    expect(fileSystemMock.deleteAsync).toHaveBeenCalledTimes(2);
   });
 
   it("inspects an already copied master without rewriting it", async () => {
