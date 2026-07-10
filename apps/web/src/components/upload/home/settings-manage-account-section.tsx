@@ -8,6 +8,7 @@ import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
 import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
+import { MANAGE_ACCOUNT_INTRO_COPY } from "./settings-controls-model";
 import {
   PlanPickerSection,
   type PlanPickerView,
@@ -79,8 +80,7 @@ export function ManageAccountSection({
         className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
-        Manage your plan, cloud transcription access, and billing. Offline
-        transcription stays free when the offline pack is installed.
+        {MANAGE_ACCOUNT_INTRO_COPY}
       </p>
 
       {isDeveloper ? (

@@ -13,6 +13,9 @@ export type OfflinePackStatusCopy = {
   description: string;
 };
 
+export const MANAGE_ACCOUNT_INTRO_COPY =
+  "Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration.";
+
 export function captureTranscriptionCopy(accountLabel: string) {
   return {
     accountSummary: `${accountLabel} account. Transcription availability and usage limits depend on account configuration.`,

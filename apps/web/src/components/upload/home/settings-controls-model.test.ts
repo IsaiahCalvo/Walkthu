@@ -60,6 +60,15 @@ describe("settings controls model", () => {
     });
   });
 
+  it("describes Manage Account without promising transcription entitlements", async () => {
+    const model = await import("./settings-controls-model");
+
+    expect(model).toHaveProperty(
+      "MANAGE_ACCOUNT_INTRO_COPY",
+      "Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration.",
+    );
+  });
+
   it("states that device-local transcription packs are unavailable", () => {
     expect(offlinePackStatusCopy("installed")).toEqual({
       installed: false,
