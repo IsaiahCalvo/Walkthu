@@ -60,3 +60,25 @@ export async function copyIntoWalkthroughMedia(input: {
   await FileSystem.copyAsync({ from: input.sourceUri, to: target });
   return target;
 }
+
+export async function copyIntoWalkthroughAudio(input: {
+  walkthroughId: string;
+  recordingId: string;
+  sourceUri: string;
+}) {
+  const { absolute } = await ensureWalkthroughFolders(input.walkthroughId);
+  const filename = `${encodeURIComponent(input.recordingId).replaceAll("%2F", "-")}.m4a`;
+  const target = `${absolute.root}/audio/${filename}`;
+
+  await FileSystem.copyAsync({ from: input.sourceUri, to: target });
+  const file = await FileSystem.getInfoAsync(target);
+  if (!file.exists || file.isDirectory || file.size <= 0) {
+    throw new Error("Recorded audio file is empty or unavailable.");
+  }
+
+  return {
+    localPath: target,
+    fileSizeBytes: file.size,
+    contentType: "audio/mp4" as const,
+  };
+}
