@@ -55,6 +55,9 @@ describe("CaptureAudioSection", () => {
         "Web Offline uses server-local processing, not this device.",
       ),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Capture & Audio" }),
+    ).toBeTruthy();
 
     expect(screen.queryByText(/60 cloud minutes\/month/i)).toBeNull();
     expect(screen.queryByText(/install the offline pack from the mobile app/i)).toBeNull();

@@ -97,7 +97,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
       </p>
 
       <SettingsBlock
-        title="Capture & audio"
+        title="Capture & Audio"
         sub="Defaults for the field app — overridable per walkthrough."
       >
         <FieldRow label="Audio quality" hint="Per second">

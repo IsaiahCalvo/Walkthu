@@ -59,7 +59,11 @@ export function PlanPickerSection({
   const isDeveloper = accountPlan === "developer";
 
   return (
-    <SettingsBlock title={planPickerTitle(view)} sub={planPickerSubtitle(view)}>
+    <SettingsBlock
+      title={planPickerTitle(view)}
+      sub={planPickerSubtitle(view)}
+      showTopBorder={false}
+    >
       {view !== "tiers" ? (
         <button
           type="button"
