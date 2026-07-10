@@ -91,6 +91,12 @@ export type LocalOutboxOperation = {
   last_error_message: string | null;
 };
 
+export type AudioRecordingOutboxTarget = {
+  entity: Extract<MobileOutboxEntity, "audioRecording">;
+  entityId: string;
+  attachedAt?: string;
+};
+
 type LocalTableInfoRow = {
   name: string;
 };
@@ -126,6 +132,12 @@ async function initializeLocalDatabaseOnce() {
       status text not null,
       owner_id text not null,
       updated_at text not null
+    );
+
+    create table if not exists walkthrough_cache_access (
+      user_id text not null,
+      walkthrough_id text not null,
+      primary key (user_id, walkthrough_id)
     );
 
     create table if not exists nodes (
@@ -312,26 +324,67 @@ export async function upsertCachedWalkthroughs(
   });
 }
 
-export async function listCachedWalkthroughs() {
+export async function replaceCachedWalkthroughAccess(
+  userId: string,
+  walkthroughIds: string[],
+) {
+  const db = await database();
+  const uniqueIds = [...new Set(walkthroughIds)];
+  await runInLocalTransaction(db, async () => {
+    await db.runAsync(
+      "delete from walkthrough_cache_access where user_id = ?",
+      [userId],
+    );
+    for (const walkthroughId of uniqueIds) {
+      await db.runAsync(
+        `insert into walkthrough_cache_access (user_id, walkthrough_id)
+         values (?, ?)
+         on conflict(user_id, walkthrough_id) do nothing`,
+        [userId, walkthroughId],
+      );
+    }
+  });
+}
+
+export async function listCachedWalkthroughs(userId: string) {
   const db = await database();
   return db.getAllAsync<LocalWalkthrough>(
-    "select * from walkthroughs order by updated_at desc",
+    `select w.* from walkthroughs w
+     inner join walkthrough_cache_access cache_access
+       on cache_access.walkthrough_id = w.id
+     where cache_access.user_id = ?
+     order by w.updated_at desc`,
+    [userId],
   );
 }
 
-export async function listNodes(walkthroughId: string) {
+export async function listNodes(walkthroughId: string, userId: string) {
   const db = await database();
   return db.getAllAsync<LocalNode>(
-    "select * from nodes where walkthrough_id = ? order by rowid desc",
-    [walkthroughId],
+    `select n.* from nodes n
+     where n.walkthrough_id = ?
+       and exists (
+         select 1 from walkthrough_cache_access cache_access
+         where cache_access.walkthrough_id = n.walkthrough_id
+           and cache_access.user_id = ?
+       )
+     order by n.rowid desc`,
+    [walkthroughId, userId],
   );
 }
 
-export async function listNotes(walkthroughId: string) {
+export async function listNotes(walkthroughId: string, userId: string) {
   const db = await database();
   return db.getAllAsync<LocalNote>(
-    "select * from notes where walkthrough_id = ? order by rowid desc",
-    [walkthroughId],
+    `select note.* from notes note
+     where note.walkthrough_id = ?
+       and exists (
+         select 1 from walkthrough_cache_access cache_access
+         where cache_access.walkthrough_id = note.walkthrough_id
+           and cache_access.user_id = ?
+       )
+     order by note.rowid desc`,
+    [walkthroughId, userId],
   );
 }
 
@@ -703,14 +756,10 @@ export async function listTerminalOutboxOperations(
 
 export async function markOutboxSynced(
   id: string,
-  target?: {
-    entity: string;
-    entityId: string;
-    attachedAt?: string;
-  },
+  target?: AudioRecordingOutboxTarget,
 ) {
   const db = await database();
-  if (target?.entity !== "audioRecording") {
+  if (!target) {
     await db.runAsync("delete from outbox where id = ?", [id]);
     return;
   }
@@ -740,7 +789,7 @@ export async function updateOutboxPayload(id: string, payload: unknown) {
 export async function markOutboxFailed(
   id: string,
   failure: OutboxFailurePlan,
-  target?: { entity: string; entityId: string },
+  target?: AudioRecordingOutboxTarget,
 ) {
   const db = await database();
   const persistOutboxFailure = () =>
@@ -764,7 +813,7 @@ export async function markOutboxFailed(
       ],
     );
 
-  if (target?.entity !== "audioRecording") {
+  if (!target) {
     await persistOutboxFailure();
     return;
   }

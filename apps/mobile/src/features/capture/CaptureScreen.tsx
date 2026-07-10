@@ -82,8 +82,8 @@ export function CaptureScreen({
   }
 
   async function reloadLocalContent() {
-    setNodes(await listNodes(walkthrough.id));
-    setNotes(await listNotes(walkthrough.id));
+    setNodes(await listNodes(walkthrough.id, session.user.id));
+    setNotes(await listNotes(walkthrough.id, session.user.id));
   }
 
   async function startRecording() {
