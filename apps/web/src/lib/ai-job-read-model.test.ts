@@ -100,6 +100,17 @@ describe("ai job read model", () => {
       error: "Invalid surface",
       status: 400,
     });
+    expect(
+      parseAiJobSearchParams(
+        new URLSearchParams("surface=transcript_cleaning"),
+      ),
+    ).toEqual({
+      ok: true,
+      surface: "transcript_cleaning",
+      sourceTable: null,
+      sourceId: null,
+      limit: 5,
+    });
     expect(parseAiJobSearchParams(new URLSearchParams("sourceTable=Bad-Table"))).toEqual({
       ok: false,
       error: "Invalid sourceTable",

@@ -246,6 +246,7 @@ export type FailAiJobAttemptInput = {
   errorMessage: unknown;
   retryRunAfter?: string | Date | null;
   providerRequestId?: string | null;
+  /** Ignored for failed attempts because attempt rows are client-readable. */
   metadata?: Record<string, unknown> | null;
 };
 
@@ -443,6 +444,8 @@ export async function failAiJobAttempt(
   input: FailAiJobAttemptInput,
 ): Promise<FinishAiJobAttemptResult> {
   const failure = normalizeAiJobFailureForPersistence(input);
+  // Omitting caller-controlled failure metadata preserves safe claim metadata
+  // such as `claimedAt` without storing provider payloads or stack details.
   const attempt = await updateAiJobAttempt(input.supabase, {
     attemptId: input.attemptId,
     ownerId: input.ownerId,
@@ -450,7 +453,6 @@ export async function failAiJobAttempt(
     errorCode: failure.errorCode,
     errorMessage: failure.errorMessage,
     providerRequestId: input.providerRequestId,
-    metadata: input.metadata,
   });
   if (!attempt.ok) return attempt;
 

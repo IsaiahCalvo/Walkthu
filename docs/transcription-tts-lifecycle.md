@@ -69,7 +69,7 @@ revision or text hash.
 | Audio capture and upload | `idle`, `recording`, `paused`, `uploading`, `audio_ready`, `upload_failed`, `deleted` | `audio_recordings` plus upload UI state | `idle` is derived. Existing columns derive most states, but `upload_failed` needs a durable error marker. |
 | Pin audio upload | `uploading`, `uploaded`, `upload_failed`, `deleted` | `media_assets` plus upload UI state | Current popup uses local `uploading/uploaded/error`; future failed uploads need a row cleanup or retry path. |
 | Transcription | `not_requested`, `queued`, `running`, `retrying`, `complete`, `failed`, `stale` | job row plus transcript rows | `stale` means current transcript exists but source audio or provider profile changed. |
-| Transcript cleaning/polish | `running`, `complete`, or `failed`, derived from the parent transcription attempt | transcription job plus cleaned transcript row | The current deterministic cleaner is an inline transcription phase, not an independently queued surface. |
+| Transcript cleaning/polish | `running`, `complete`, or `failed`, derived from the parent transcription attempt | transcription job plus cleaned transcript row | The current deterministic cleaner is inline. The `transcript_cleaning` surface is reserved for future independent retry and observability. |
 | Transcript editing | `clean`, `editing`, `saving`, `saved`, `save_failed` | UI plus transcript revision metadata | Saving a transcript edit creates a new transcript revision or marks the existing revision edited, then marks downstream outputs stale. |
 | Meeting notes | `not_requested`, `queued`, `running`, `retrying`, `complete`, `failed`, `stale` | job row plus `transcript_insights` | Existing notes remain visible when stale or when regeneration fails. |
 | Note autosave | `clean`, `dirty`, `saving`, `saved`, `save_failed`, `draft_only` | UI plus `notes` | `draft_only` means local draft exists but server save has not succeeded. |
@@ -202,6 +202,11 @@ The repository write boundary normalizes `error_code` and `error_message` for
 both `ai_jobs` and `ai_job_attempts`. Caller-provided error text is treated as
 unsafe and is never persisted; only allowlisted codes and their stable public
 messages reach these authenticated-readable tables.
+
+Failure-attempt metadata is also caller-controlled and is dropped at the
+repository boundary. Omitting that update preserves safe claim metadata such as
+`claimedAt`; completion metadata remains available for explicitly structured,
+non-failure output details.
 
 ## Partial Failure Rules
 
@@ -356,14 +361,13 @@ Environment variables and configuration should stay aligned with
 
 Add a general job table rather than one status column per generated feature:
 
-The SQL sketch below reserves possible future job types. The implemented
-compatibility contract uses the `surface` column with only `transcription`,
-`meeting_notes`, and `tts`. `transcript_cleaning` is not a separately claimable
-surface today: `cleanTranscriptText()` is deterministic, runs inside the
-transcription attempt, and raw plus cleaned outputs share its job identity.
-Promote cleaning to a child job only if it gains independent provider, retry,
-or partial-publish semantics; that change requires a migration and worker/UI
-support together.
+The SQL sketch below reserves possible future job types. The implemented shared
+contract and database checks reserve `transcription`, `transcript_cleaning`,
+`meeting_notes`, and `tts`. No worker currently enqueues `transcript_cleaning`:
+`cleanTranscriptText()` is deterministic, runs inside the transcription
+attempt, and raw plus cleaned outputs share its job identity. Promote cleaning
+to a child job only if it gains independent provider, retry, or partial-publish
+semantics; worker/UI support must ship together.
 
 ```sql
 create table public.ai_jobs (
@@ -453,7 +457,9 @@ helpers should use that claim boundary before worker/provider execution.
 KAL-153 safety hardening keeps both job and attempt errors on the same public
 contract: central repository updates map caller codes to the allowlist and
 discard caller messages before persistence. Raw provider, storage, database,
-and stack details remain server-only.
+and stack details remain server-only. The shared TypeScript contract exports
+the same statuses and reserved surfaces used by web lifecycle/read-model code;
+the additive surface migration keeps job and attempt constraints aligned.
 
 Current transcription bridge: `transcribeWalkthroughAudioAction` validates auth,
 ownership, quota, and idempotent enqueue, then claims the queued job and calls

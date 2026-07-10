@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  AI_JOB_SURFACES,
   canRetryAiJob,
   canTransitionAiJobStatus,
   getAiJobPresentation,
@@ -11,6 +12,16 @@ import {
 } from "./ai-job-lifecycle";
 
 describe("ai job lifecycle status transitions", () => {
+  it("reserves transcript cleaning with its own presentation contract", () => {
+    expect(AI_JOB_SURFACES).toContain("transcript_cleaning");
+
+    const presentation = getAiJobPresentation({
+      surface: "transcript_cleaning",
+      job: { status: "running" },
+    });
+    expect(presentation.label).toBe("Cleaning transcript");
+  });
+
   it("classifies only final statuses as terminal", () => {
     expect(isTerminalAiJobStatus("queued")).toBe(false);
     expect(isTerminalAiJobStatus("running")).toBe(false);
@@ -274,4 +285,32 @@ describe("normalizeProviderFailure", () => {
       "The provider returned output we could not use.",
     );
   });
+
+  it.each([
+    ["anchor_unresolved", "The requested source could not be found."],
+    ["blank_source", "There is no text to process."],
+  ])(
+    "preserves safe non-retryable lifecycle code %s",
+    (kind, errorMessage) => {
+      expect(normalizeProviderFailure({ kind })).toMatchObject({
+        errorCode: kind,
+        errorMessage,
+        retryable: false,
+        automaticRetryable: false,
+      });
+    },
+  );
+
+  it.each(["constructor", "__proto__"])(
+    "rejects inherited failure catalog key %s",
+    (kind) => {
+      const normalized = normalizeProviderFailure({ kind });
+
+      expect(normalized).toMatchObject({
+        errorCode: "unknown",
+        errorMessage: "The job failed. Retry or contact support if it continues.",
+      });
+      expect(typeof normalized.errorMessage).toBe("string");
+    },
+  );
 });
