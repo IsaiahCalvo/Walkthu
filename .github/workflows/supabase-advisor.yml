@@ -1,10 +1,4 @@
-# CONC-03: Supabase advisor in CI.
-#
-# Runs `supabase db advisors --linked` against the hosted project on every pull request
-# and on every push to `master`. Fails the job on any security-level warning.
-# Performance warnings are advisory and do NOT block CI yet (Phase 6 leaves
-# them as soft signals — once CONC-02's RLS rewrite ships and the advisor
-# is consistently clean for performance, we can promote that gate too).
+# Performance advisor findings are uploaded for visibility but remain non-blocking.
 #
 # OPTIONAL REPOSITORY SECRETS (enable the remote advisor gate when present):
 #   - SUPABASE_PROJECT_REF   The project ref (e.g. "abcdwxyz12345"). Found
