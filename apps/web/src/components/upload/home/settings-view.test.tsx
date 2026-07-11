@@ -46,5 +46,13 @@ describe("SettingsView", () => {
       screen.getByRole("heading", { name: "Capture & Audio", level: 1 }),
     ).toBeTruthy();
     expect(screen.queryByText("Capture & audio")).toBeNull();
+
+    const settingsNavigation = screen.getByLabelText("Settings navigation");
+    const stickyNavigationContent = settingsNavigation.firstElementChild;
+    expect(settingsNavigation.className).not.toMatch(
+      /overflow-y-(?:auto|scroll)/,
+    );
+    expect(stickyNavigationContent?.className).toMatch(/\bsticky\b/);
+    expect(stickyNavigationContent?.className).toMatch(/\btop-0\b/);
   });
 });

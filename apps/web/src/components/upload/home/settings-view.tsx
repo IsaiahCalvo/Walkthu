@@ -44,37 +44,40 @@ export function SettingsView({
   return (
     <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr]">
       <aside
-        className="border-r py-14 pr-6"
+        aria-label="Settings navigation"
+        className="border-r"
         style={{ borderColor: "var(--rule)" }}
       >
-        <p
-          className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em]"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          Settings
-        </p>
-        <div className="grid">
-          {sections.map((s) => {
-            const active = section === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSection(s.id)}
-                className="text-left text-[13.5px] transition-colors"
-                style={{
-                  padding: "9px 16px",
-                  borderLeft: active
-                    ? "2px solid var(--ink)"
-                    : "2px solid transparent",
-                  color: active ? "var(--ink)" : "var(--ink-muted)",
-                  fontWeight: active ? 500 : 400,
-                }}
-              >
-                {s.label}
-              </button>
-            );
-          })}
+        <div className="sticky top-0 py-14 pr-6">
+          <p
+            className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em]"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            Settings
+          </p>
+          <div className="grid">
+            {sections.map((s) => {
+              const active = section === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSection(s.id)}
+                  className="text-left text-[13.5px] transition-colors"
+                  style={{
+                    padding: "9px 16px",
+                    borderLeft: active
+                      ? "2px solid var(--ink)"
+                      : "2px solid transparent",
+                    color: active ? "var(--ink)" : "var(--ink-muted)",
+                    fontWeight: active ? 500 : 400,
+                  }}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </aside>
 

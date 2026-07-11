@@ -18,9 +18,6 @@ vi.mock("./templates-panel", () => ({
 vi.mock("./home/home-index", () => ({
   HomeIndex: () => null,
 }));
-vi.mock("./home/home-sidebar", () => ({
-  EditorialSidebar: () => null,
-}));
 vi.mock("./upload-progress-overlay", () => ({
   UploadProgressOverlay: () => null,
 }));
@@ -62,8 +59,14 @@ describe("HomeTabContent settings layout", () => {
     const settingsPanel = screen.getByText("Settings content").closest("main");
     const settingsSection = settingsPanel?.parentElement;
     const homePage = screen.getByTestId("home-tab-content");
+    const homeNavigation = screen.getByRole("navigation", {
+      name: "Home navigation",
+    });
 
     expect(homePage.classList.contains("overflow-y-scroll")).toBe(true);
+    expect(homeNavigation.className).toMatch(/\bsticky\b/);
+    expect(homeNavigation.className).toMatch(/\btop-0\b/);
+    expect(homeNavigation.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
     expect(settingsPanel?.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
     expect(settingsSection?.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
     expect(homePage.style.scrollbarGutter).toBe("");
