@@ -3,9 +3,10 @@
 # OPTIONAL REPOSITORY SECRETS (enable the remote advisor gate when present):
 #   - SUPABASE_PROJECT_REF   The project ref (e.g. "abcdwxyz12345"). Found
 #                            in the Supabase dashboard URL.
-#   - SUPABASE_ACCESS_TOKEN  A personal access token with project read
-#                            access. Generated under Account → Access Tokens
-#                            in the Supabase dashboard.
+#   - SUPABASE_ACCESS_TOKEN  A dedicated, expiring personal access token.
+#                            Classic tokens inherit the user's account access;
+#                            generate and rotate this CI-only token under
+#                            Account → Access Tokens in the Supabase dashboard.
 #
 # Add both via: Settings → Secrets and variables → Actions → New repository
 # secret. If they are missing, the hosted advisor check is skipped.
@@ -61,16 +62,35 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          status=0
           supabase db advisors \
             --linked \
             --type security \
             --level warn \
-            --fail-on warn \
-            --output-format json > advisor-security.json || status=$?
+            --fail-on none \
+            --output-format json > advisor-security.json
+
+          jq -e '.results | type == "array"' advisor-security.json > /dev/null
           count=$(jq '.results | length' advisor-security.json)
+          plan_gated_count=$(
+            jq '[.results[] | select(.name == "auth_leaked_password_protection")] | length' \
+              advisor-security.json
+          )
+          blocking_count=$(
+            jq '[.results[] | select(.name != "auth_leaked_password_protection")] | length' \
+              advisor-security.json
+          )
+
           echo "Security findings: ${count}"
-          exit "${status}"
+          if [ "${plan_gated_count}" -gt 0 ]; then
+            echo "::warning::Allowing ${plan_gated_count} auth_leaked_password_protection finding(s); leaked-password protection requires Supabase Pro."
+          fi
+          if [ "${blocking_count}" -gt 0 ]; then
+            echo "::error::${blocking_count} blocking Supabase security finding(s) detected."
+            jq -r \
+              '.results[] | select(.name != "auth_leaked_password_protection") | "Blocking security finding: \(.name)"' \
+              advisor-security.json
+            exit 1
+          fi
 
       - name: Run Supabase advisor (performance, advisory only)
         if: always() && steps.advisor_secrets.outputs.enabled == 'true'
