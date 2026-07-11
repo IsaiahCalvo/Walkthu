@@ -22,9 +22,6 @@ jobs:
   advisor:
     name: Supabase advisor (security gate)
     runs-on: ubuntu-latest
-    env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,6 +33,9 @@ jobs:
 
       - name: Check remote advisor secrets
         id: advisor_secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
         run: |
           if [ -z "${SUPABASE_ACCESS_TOKEN}" ]; then
             echo "::warning::SUPABASE_ACCESS_TOKEN secret is not set. Skipping remote Supabase advisor."
@@ -51,10 +51,15 @@ jobs:
 
       - name: Link hosted Supabase project
         if: steps.advisor_secrets.outputs.enabled == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
         run: supabase link --project-ref "${SUPABASE_PROJECT_REF}" --yes
 
       - name: Run Supabase advisor (security)
         if: steps.advisor_secrets.outputs.enabled == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           status=0
           supabase db advisors \
@@ -70,6 +75,8 @@ jobs:
       - name: Run Supabase advisor (performance, advisory only)
         if: always() && steps.advisor_secrets.outputs.enabled == 'true'
         continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           supabase db advisors \
             --linked \
