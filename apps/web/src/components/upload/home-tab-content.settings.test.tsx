@@ -38,7 +38,7 @@ describe("HomeTabContent settings layout", () => {
     cleanup();
   });
 
-  it("reserves the settings scrollbar gutter on short and long tabs", () => {
+  it("keeps scrolling on the outer page instead of the settings panel", () => {
     render(
       <HomeTabContent
         user={{
@@ -59,10 +59,15 @@ describe("HomeTabContent settings layout", () => {
       />,
     );
 
-    const settingsScrollSurface = screen
-      .getByText("Settings content")
-      .closest("main");
+    const settingsPanel = screen.getByText("Settings content").closest("main");
+    const settingsSection = settingsPanel?.parentElement;
+    const homePage = screen.getByTestId("home-tab-content");
 
-    expect(settingsScrollSurface?.style.scrollbarGutter).toBe("stable");
+    expect(homePage.classList.contains("overflow-y-scroll")).toBe(true);
+    expect(settingsPanel?.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
+    expect(settingsSection?.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
+    expect(homePage.style.scrollbarGutter).toBe("");
+    expect(settingsPanel?.style.scrollbarGutter).toBe("");
+    expect(settingsSection?.style.scrollbarGutter).toBe("");
   });
 });
