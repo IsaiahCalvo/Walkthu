@@ -7,10 +7,10 @@
 # OPTIONAL REPOSITORY SECRETS (enable the remote advisor gate when present):
 #   - SUPABASE_PROJECT_REF   The project ref (e.g. "abcdwxyz12345"). Found
 #                            in the Supabase dashboard URL.
-#   - SUPABASE_ACCESS_TOKEN  A dedicated, expiring personal access token.
+#   - SUPABASE_ACCESS_TOKEN  A dedicated CI-only personal access token.
 #                            Classic tokens inherit the user's account access;
-#                            generate and rotate this CI-only token under
-#                            Account → Access Tokens in the Supabase dashboard.
+#                            set a dashboard expiration and rotate it regularly
+#                            under Account → Access Tokens.
 #
 # REPOSITORY VARIABLE:
 #   - SUPABASE_PLAN          Set to "free" only while the linked project is on
