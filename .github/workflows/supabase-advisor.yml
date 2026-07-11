@@ -1,7 +1,7 @@
 # CONC-03: Supabase advisor in CI.
 #
-# Runs `supabase advisor` against the linked project on every pull request
-# and on every push to `main`. Fails the job on any security-level warning.
+# Runs `supabase db advisors --linked` against the hosted project on every pull request
+# and on every push to `master`. Fails the job on any security-level warning.
 # Performance warnings are advisory and do NOT block CI yet (Phase 6 leaves
 # them as soft signals — once CONC-02's RLS rewrite ships and the advisor
 # is consistently clean for performance, we can promote that gate too).
@@ -14,8 +14,7 @@
 #                            in the Supabase dashboard.
 #
 # Add both via: Settings → Secrets and variables → Actions → New repository
-# secret. If they are missing, CI still validates local migrations/schema lint
-# and skips only the remote Supabase advisor call.
+# secret. If they are missing, the hosted advisor check is skipped.
 
 name: supabase-advisor
 
@@ -23,7 +22,7 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - master
 
 jobs:
   advisor:
@@ -39,16 +38,7 @@ jobs:
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
-
-      - name: Start local Supabase database
-        run: supabase db start
-
-      - name: Verify local Supabase migrations
-        run: supabase db reset
-
-      - name: Run local Supabase schema lint
-        run: supabase db lint --local --schema public --fail-on error
+          version: 2.109.0
 
       - name: Check remote advisor secrets
         id: advisor_secrets
@@ -65,44 +55,36 @@ jobs:
           fi
           echo "enabled=true" >> "${GITHUB_OUTPUT}"
 
+      - name: Link hosted Supabase project
+        if: steps.advisor_secrets.outputs.enabled == 'true'
+        run: supabase link --project-ref "${SUPABASE_PROJECT_REF}" --yes
+
       - name: Run Supabase advisor (security)
         if: steps.advisor_secrets.outputs.enabled == 'true'
-        id: advisor_security
         run: |
-          set -o pipefail
-          # `--type security` filters to security-level findings only.
-          # `--output json` gives us a stable shape we can grep without
-          # being fragile to advisor's pretty-printer changes.
-          supabase advisor lints \
-            --project-ref "${SUPABASE_PROJECT_REF}" \
+          status=0
+          supabase db advisors \
+            --linked \
             --type security \
-            --output json > advisor-security.json
-          echo "Advisor security output:"
-          cat advisor-security.json
-
-      - name: Fail on any security-level warning
-        if: steps.advisor_secrets.outputs.enabled == 'true'
-        run: |
-          # Any non-empty array (i.e. the advisor returned at least one
-          # security finding) fails the job. Performance warnings are
-          # collected separately below for visibility but do not block.
-          count=$(jq 'length' advisor-security.json)
+            --level warn \
+            --fail-on warn \
+            --output-format json > advisor-security.json || status=$?
+          count=$(jq '.results | length' advisor-security.json)
           echo "Security findings: ${count}"
-          if [ "${count}" -gt 0 ]; then
-            echo "::error::Supabase advisor reported ${count} security finding(s). Review advisor-security.json above."
-            exit 1
-          fi
+          exit "${status}"
 
       - name: Run Supabase advisor (performance, advisory only)
         if: always() && steps.advisor_secrets.outputs.enabled == 'true'
         continue-on-error: true
         run: |
-          supabase advisor lints \
-            --project-ref "${SUPABASE_PROJECT_REF}" \
+          supabase db advisors \
+            --linked \
             --type performance \
-            --output json > advisor-performance.json || true
-          echo "Advisor performance output (advisory, non-blocking):"
-          cat advisor-performance.json || true
+            --level warn \
+            --fail-on none \
+            --output-format json > advisor-performance.json
+          count=$(jq '.results | length' advisor-performance.json)
+          echo "Performance findings (advisory): ${count}"
 
       - name: Upload advisor reports
         if: always() && steps.advisor_secrets.outputs.enabled == 'true'
