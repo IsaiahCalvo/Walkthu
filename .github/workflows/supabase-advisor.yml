@@ -1,5 +1,9 @@
 # Performance advisor findings are uploaded for visibility but remain non-blocking.
 #
+# Remote advisor steps run only on protected master pushes because Supabase
+# classic personal access tokens inherit the issuing user's account access.
+# Pull requests never receive or use these credentials.
+#
 # OPTIONAL REPOSITORY SECRETS (enable the remote advisor gate when present):
 #   - SUPABASE_PROJECT_REF   The project ref (e.g. "abcdwxyz12345"). Found
 #                            in the Supabase dashboard URL.
@@ -7,6 +11,11 @@
 #                            Classic tokens inherit the user's account access;
 #                            generate and rotate this CI-only token under
 #                            Account → Access Tokens in the Supabase dashboard.
+#
+# REPOSITORY VARIABLE:
+#   - SUPABASE_PLAN          Set to "free" only while the linked project is on
+#                            Free. This explicitly enables the one known
+#                            plan-gated leaked-password-protection exception.
 #
 # Add both via: Settings → Secrets and variables → Actions → New repository
 # secret. If they are missing, the hosted advisor check is skipped.
@@ -33,6 +42,7 @@ jobs:
           version: 2.109.0
 
       - name: Check remote advisor secrets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         id: advisor_secrets
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -61,6 +71,7 @@ jobs:
         if: steps.advisor_secrets.outputs.enabled == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PLAN: ${{ vars.SUPABASE_PLAN }}
         run: |
           supabase db advisors \
             --linked \
@@ -71,14 +82,19 @@ jobs:
 
           jq -e '.results | type == "array"' advisor-security.json > /dev/null
           count=$(jq '.results | length' advisor-security.json)
-          plan_gated_count=$(
-            jq '[.results[] | select(.name == "auth_leaked_password_protection")] | length' \
-              advisor-security.json
-          )
-          blocking_count=$(
-            jq '[.results[] | select(.name != "auth_leaked_password_protection")] | length' \
-              advisor-security.json
-          )
+          if [ "${SUPABASE_PLAN}" = "free" ]; then
+            plan_gated_count=$(
+              jq '[.results[] | select(.name == "auth_leaked_password_protection")] | length' \
+                advisor-security.json
+            )
+            blocking_count=$(
+              jq '[.results[] | select(.name != "auth_leaked_password_protection")] | length' \
+                advisor-security.json
+            )
+          else
+            plan_gated_count=0
+            blocking_count="${count}"
+          fi
 
           echo "Security findings: ${count}"
           if [ "${plan_gated_count}" -gt 0 ]; then
@@ -86,9 +102,14 @@ jobs:
           fi
           if [ "${blocking_count}" -gt 0 ]; then
             echo "::error::${blocking_count} blocking Supabase security finding(s) detected."
-            jq -r \
-              '.results[] | select(.name != "auth_leaked_password_protection") | "Blocking security finding: \(.name)"' \
-              advisor-security.json
+            if [ "${SUPABASE_PLAN}" = "free" ]; then
+              jq -r \
+                '.results[] | select(.name != "auth_leaked_password_protection") | "Blocking security finding: \(.name)"' \
+                advisor-security.json
+            else
+              jq -r '.results[] | "Blocking security finding: \(.name)"' \
+                advisor-security.json
+            fi
             exit 1
           fi
 
