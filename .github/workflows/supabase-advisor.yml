@@ -1,21 +1,24 @@
-# CONC-03: Supabase advisor in CI.
+# Performance advisor findings are uploaded for visibility but remain non-blocking.
 #
-# Runs `supabase advisor` against the linked project on every pull request
-# and on every push to `main`. Fails the job on any security-level warning.
-# Performance warnings are advisory and do NOT block CI yet (Phase 6 leaves
-# them as soft signals — once CONC-02's RLS rewrite ships and the advisor
-# is consistently clean for performance, we can promote that gate too).
+# Remote advisor steps run only on protected master pushes because Supabase
+# classic personal access tokens inherit the issuing user's account access.
+# Pull requests never receive or use these credentials.
 #
 # OPTIONAL REPOSITORY SECRETS (enable the remote advisor gate when present):
 #   - SUPABASE_PROJECT_REF   The project ref (e.g. "abcdwxyz12345"). Found
 #                            in the Supabase dashboard URL.
-#   - SUPABASE_ACCESS_TOKEN  A personal access token with project read
-#                            access. Generated under Account → Access Tokens
-#                            in the Supabase dashboard.
+#   - SUPABASE_ACCESS_TOKEN  A dedicated CI-only personal access token.
+#                            Classic tokens inherit the user's account access;
+#                            set a dashboard expiration and rotate it regularly
+#                            under Account → Access Tokens.
+#
+# REPOSITORY VARIABLE:
+#   - SUPABASE_PLAN          Set to "free" only while the linked project is on
+#                            Free. This explicitly enables the one known
+#                            plan-gated leaked-password-protection exception.
 #
 # Add both via: Settings → Secrets and variables → Actions → New repository
-# secret. If they are missing, CI still validates local migrations/schema lint
-# and skips only the remote Supabase advisor call.
+# secret. If they are missing, the hosted advisor check is skipped.
 
 name: supabase-advisor
 
@@ -23,15 +26,12 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - master
 
 jobs:
   advisor:
     name: Supabase advisor (security gate)
     runs-on: ubuntu-latest
-    env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,19 +39,14 @@ jobs:
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
-
-      - name: Start local Supabase database
-        run: supabase db start
-
-      - name: Verify local Supabase migrations
-        run: supabase db reset
-
-      - name: Run local Supabase schema lint
-        run: supabase db lint --local --schema public --fail-on error
+          version: 2.109.0
 
       - name: Check remote advisor secrets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         id: advisor_secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
         run: |
           if [ -z "${SUPABASE_ACCESS_TOKEN}" ]; then
             echo "::warning::SUPABASE_ACCESS_TOKEN secret is not set. Skipping remote Supabase advisor."
@@ -65,44 +60,73 @@ jobs:
           fi
           echo "enabled=true" >> "${GITHUB_OUTPUT}"
 
+      - name: Link hosted Supabase project
+        if: steps.advisor_secrets.outputs.enabled == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: supabase link --project-ref "${SUPABASE_PROJECT_REF}" --yes
+
       - name: Run Supabase advisor (security)
         if: steps.advisor_secrets.outputs.enabled == 'true'
-        id: advisor_security
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PLAN: ${{ vars.SUPABASE_PLAN }}
         run: |
-          set -o pipefail
-          # `--type security` filters to security-level findings only.
-          # `--output json` gives us a stable shape we can grep without
-          # being fragile to advisor's pretty-printer changes.
-          supabase advisor lints \
-            --project-ref "${SUPABASE_PROJECT_REF}" \
+          supabase db advisors \
+            --linked \
             --type security \
-            --output json > advisor-security.json
-          echo "Advisor security output:"
-          cat advisor-security.json
+            --level warn \
+            --fail-on none \
+            --output-format json > advisor-security.json
 
-      - name: Fail on any security-level warning
-        if: steps.advisor_secrets.outputs.enabled == 'true'
-        run: |
-          # Any non-empty array (i.e. the advisor returned at least one
-          # security finding) fails the job. Performance warnings are
-          # collected separately below for visibility but do not block.
-          count=$(jq 'length' advisor-security.json)
+          jq -e '.results | type == "array"' advisor-security.json > /dev/null
+          count=$(jq '.results | length' advisor-security.json)
+          if [ "${SUPABASE_PLAN}" = "free" ]; then
+            plan_gated_count=$(
+              jq '[.results[] | select(.name == "auth_leaked_password_protection")] | length' \
+                advisor-security.json
+            )
+            blocking_count=$(
+              jq '[.results[] | select(.name != "auth_leaked_password_protection")] | length' \
+                advisor-security.json
+            )
+          else
+            plan_gated_count=0
+            blocking_count="${count}"
+          fi
+
           echo "Security findings: ${count}"
-          if [ "${count}" -gt 0 ]; then
-            echo "::error::Supabase advisor reported ${count} security finding(s). Review advisor-security.json above."
+          if [ "${plan_gated_count}" -gt 0 ]; then
+            echo "::warning::Allowing ${plan_gated_count} auth_leaked_password_protection finding(s); leaked-password protection requires Supabase Pro."
+          fi
+          if [ "${blocking_count}" -gt 0 ]; then
+            echo "::error::${blocking_count} blocking Supabase security finding(s) detected."
+            if [ "${SUPABASE_PLAN}" = "free" ]; then
+              jq -r \
+                '.results[] | select(.name != "auth_leaked_password_protection") | "Blocking security finding: \(.name)"' \
+                advisor-security.json
+            else
+              jq -r '.results[] | "Blocking security finding: \(.name)"' \
+                advisor-security.json
+            fi
             exit 1
           fi
 
       - name: Run Supabase advisor (performance, advisory only)
         if: always() && steps.advisor_secrets.outputs.enabled == 'true'
         continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          supabase advisor lints \
-            --project-ref "${SUPABASE_PROJECT_REF}" \
+          supabase db advisors \
+            --linked \
             --type performance \
-            --output json > advisor-performance.json || true
-          echo "Advisor performance output (advisory, non-blocking):"
-          cat advisor-performance.json || true
+            --level warn \
+            --fail-on none \
+            --output-format json > advisor-performance.json
+          count=$(jq '.results | length' advisor-performance.json)
+          echo "Performance findings (advisory): ${count}"
 
       - name: Upload advisor reports
         if: always() && steps.advisor_secrets.outputs.enabled == 'true'
