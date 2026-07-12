@@ -1,5 +1,8 @@
+// @vitest-environment jsdom
+
 import { describe, expect, it } from "vitest";
 import {
+  getElementOffsetWithinLayer,
   getNavigationLayerSize,
   SEARCH_RESULT_MIN_SCALE,
   transformForPageJump,
@@ -7,6 +10,30 @@ import {
 } from "./viewer-dom-navigation";
 
 describe("viewer DOM navigation", () => {
+  it("includes an explicitly centered PDF page's visual inline offset", () => {
+    const layer = document.createElement("div");
+    const column = document.createElement("div");
+    const page = document.createElement("div");
+    page.dataset.pdfPageInlineOffset = "-384";
+    Object.defineProperties(column, {
+      offsetLeft: { value: 200 },
+      offsetTop: { value: 100 },
+      offsetParent: { value: layer },
+    });
+    Object.defineProperties(page, {
+      offsetLeft: { value: 0 },
+      offsetTop: { value: 300 },
+      offsetParent: { value: column },
+    });
+    column.append(page);
+    layer.append(column);
+
+    expect(getElementOffsetWithinLayer(page, layer)).toEqual({
+      left: -184,
+      top: 400,
+    });
+  });
+
   it("centers page jump targets horizontally and applies the top inset", () => {
     expect(
       transformForPageJump({

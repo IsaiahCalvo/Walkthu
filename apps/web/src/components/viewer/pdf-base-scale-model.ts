@@ -27,6 +27,26 @@ export type PdfBaseScaleLayout = {
   ratio: number;
 };
 
+export type PdfPageColumnAlignment = {
+  inlineOffset: number;
+  transform: string;
+};
+
+export function getPdfPageColumnAlignment({
+  columnWidth,
+  pageWidth,
+}: {
+  columnWidth: number;
+  pageWidth: number;
+}): PdfPageColumnAlignment {
+  const rawOffset = (columnWidth - pageWidth) / 2;
+  const inlineOffset = Object.is(rawOffset, -0) ? 0 : rawOffset;
+  return {
+    inlineOffset,
+    transform: `translateX(${inlineOffset}px)`,
+  };
+}
+
 export function getPdfBaseScaleMetrics({
   baseScale,
   devicePixelRatio,

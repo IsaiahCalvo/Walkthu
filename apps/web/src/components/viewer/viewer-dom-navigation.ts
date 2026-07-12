@@ -45,7 +45,12 @@ export function getElementOffsetWithinLayer(
   let node: HTMLElement | null = target;
   while (node && node !== layer) {
     top += node.offsetTop;
-    left += node.offsetLeft;
+    const visualInlineOffset = Number.parseFloat(
+      node.dataset.pdfPageInlineOffset ?? "0",
+    );
+    left +=
+      node.offsetLeft +
+      (Number.isFinite(visualInlineOffset) ? visualInlineOffset : 0);
     node = node.offsetParent as HTMLElement | null;
   }
   return { left, top };

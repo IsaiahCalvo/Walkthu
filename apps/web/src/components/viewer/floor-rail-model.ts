@@ -210,10 +210,7 @@ export function deriveSheetEntries(
   let sheetNumber = 1;
 
   for (const floor of floors) {
-    const activeAsset =
-      floor.floor_assets.find((asset) => asset.id === floor.active_asset_id) ??
-      floor.floor_assets.find((asset) => asset.signedUrl) ??
-      floor.floor_assets[0];
+    const activeAsset = resolveActiveFloorAsset(floor);
     if (!activeAsset) continue;
 
     const isPdf = activeAsset.format === "pdf";
@@ -242,6 +239,15 @@ export function deriveSheetEntries(
   }
 
   return entries;
+}
+
+export function resolveActiveFloorAsset(floor: FloorRecord) {
+  return (
+    floor.floor_assets.find((asset) => asset.id === floor.active_asset_id) ??
+    floor.floor_assets.find((asset) => asset.signedUrl) ??
+    floor.floor_assets[0] ??
+    null
+  );
 }
 
 export function normalizeBookmarkSheetInput(value: string, maxSheetNumber: number) {

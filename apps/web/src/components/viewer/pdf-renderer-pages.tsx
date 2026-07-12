@@ -3,6 +3,7 @@ import {
   INITIAL_BASE_SCALE,
   MemoBaseScalePage,
 } from "./pdf-base-scale-page";
+import type { PdfPageSize } from "./pdf-base-scale-model";
 import type { ToolId } from "./viewer-toolbar";
 
 const EMPTY_SEARCH_RESULTS: RailSearchResult[] = [];
@@ -13,9 +14,15 @@ export function PdfRendererPages({
   pageBaseScales,
   renderedPageIndices,
   floorId,
+  assetId,
   activeTool,
   searchResultsByPage,
   activeSearchResultId,
+  documentKey,
+  documentColumnWidth,
+  defaultPageSize,
+  pageSizes,
+  onPageLoadSuccess,
   onPageRenderSuccess,
 }: {
   pages: number | null;
@@ -23,9 +30,15 @@ export function PdfRendererPages({
   pageBaseScales: Record<number, number>;
   renderedPageIndices: Set<number>;
   floorId: string;
+  assetId: string;
   activeTool: ToolId;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
+  documentKey: string;
+  documentColumnWidth: number;
+  defaultPageSize?: PdfPageSize | null;
+  pageSizes?: Record<number, PdfPageSize>;
+  onPageLoadSuccess?: (pageIndex: number, naturalSize: PdfPageSize) => void;
   onPageRenderSuccess?: (pageIndex: number) => void;
 }) {
   if (!pages) return null;
@@ -36,17 +49,21 @@ export function PdfRendererPages({
   return Array.from({ length: pages }, (_, pageIndex) => {
     return (
       <MemoBaseScalePage
-        key={pageIndex}
+        key={`${documentKey}:${pageIndex}`}
         pageIndex={pageIndex}
         userScale={scale}
         baseScale={pageBaseScales[pageIndex] ?? INITIAL_BASE_SCALE}
         shouldRender={renderedPageIndices.has(pageIndex)}
         floorId={floorId}
+        assetId={assetId}
         activeTool={activeTool}
         searchResults={
           searchResultsByPage?.[`${floorId}:${pageIndex}`] ?? EMPTY_SEARCH_RESULTS
         }
         activeSearchResultId={activeSearchResultId ?? null}
+        layoutSize={pageSizes?.[pageIndex] ?? defaultPageSize ?? null}
+        documentColumnWidth={documentColumnWidth}
+        onPageLoadSuccess={onPageLoadSuccess}
         onPageRenderSuccess={onPageRenderSuccess}
       />
     );

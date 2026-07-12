@@ -4,6 +4,7 @@ import {
   getPdfBaseScaleLayout,
   getPdfBaseScaleMetrics,
   getPdfCssSizeFromOriginalSize,
+  getPdfPageColumnAlignment,
 } from "./pdf-base-scale-model";
 
 describe("PDF base scale model", () => {
@@ -74,5 +75,21 @@ describe("PDF base scale model", () => {
       width: 612 * PDF_DPI_FACTOR,
       height: 792 * PDF_DPI_FACTOR,
     });
+  });
+
+  it("centers pages around a fixed document-column origin", () => {
+    expect(
+      getPdfPageColumnAlignment({
+        columnWidth: 1_632,
+        pageWidth: 800,
+      }),
+    ).toEqual({ inlineOffset: 416, transform: "translateX(416px)" });
+
+    expect(
+      getPdfPageColumnAlignment({
+        columnWidth: 1_632,
+        pageWidth: 2_400,
+      }),
+    ).toEqual({ inlineOffset: -384, transform: "translateX(-384px)" });
   });
 });

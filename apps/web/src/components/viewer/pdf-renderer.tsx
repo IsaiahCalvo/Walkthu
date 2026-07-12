@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type RefObject,
@@ -38,6 +37,10 @@ import {
   initialRenderedPageIndices,
 } from "./pdf-renderer-model";
 import { PdfRendererPages } from "./pdf-renderer-pages";
+import {
+  usePdfPageGeometry,
+  type PdfPageGeometryPreparationResult,
+} from "./use-pdf-page-geometry";
 
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
@@ -47,7 +50,23 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 export type PdfRendererHandle = {
   /** Re-rasterizes only the visible page window after zoom settles. */
   commitSettle: (targetScale: number) => void;
-  preparePage: (pageIndex: number, targetScale: number) => void;
+  /** Hydrates every page box without scheduling offscreen raster work. */
+  prepareDocumentGeometry: () => Promise<PdfPageGeometryPreparationResult>;
+  preparePage: (
+    pageIndex: number,
+    targetScale: number,
+  ) => Promise<PdfPageGeometryPreparationResult>;
+};
+
+export type PdfRendererDocumentIdentity = {
+  assetId: string;
+  documentKey: string;
+};
+
+export type PdfRendererRegistrationEvent = {
+  status: "ready" | "removed";
+  identity: PdfRendererDocumentIdentity;
+  handle: PdfRendererHandle;
 };
 
 type Props = {
@@ -59,28 +78,43 @@ type Props = {
   onPagesLoaded: (pageCount: number) => void;
   // Page wrappers use floorId in data-page-key for rail navigation.
   floorId: string;
+  assetId?: string;
   /** Observer root; defaults to the browser viewport. */
   viewportRef?: RefObject<HTMLElement | null>;
   /** Registers the renderer handle by floor; callbacks survive next/dynamic. */
-  onReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
+  onReady?: (floorId: string, event: PdfRendererRegistrationEvent) => void;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
 };
 
 const ENABLE_PDF_DEBUG_LOGS = false;
 
-export function PdfRenderer({
-  signedUrl,
+type PdfRendererSessionProps = Omit<Props, "signedUrl"> & { file: string };
+
+export function PdfRenderer(props: Props) {
+  const { signedUrl, ...sessionProps } = props;
+  return (
+    <PdfRendererSession
+      key={signedUrl}
+      {...sessionProps}
+      file={signedUrl}
+    />
+  );
+}
+
+function PdfRendererSession({
+  file,
   isActive = true,
   activeTool,
   scale,
   onPagesLoaded,
   floorId,
+  assetId = floorId,
   viewportRef,
   onReady,
   searchResultsByPage,
   activeSearchResultId,
-}: Props) {
+}: PdfRendererSessionProps) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(null);
@@ -110,9 +144,16 @@ export function PdfRenderer({
     if (pages !== null) onPagesLoadedRef.current(pages);
   }, [isActive, pages]);
 
-  // React-PDF refetches when the file value loses referential stability.
-  const file = useMemo(() => signedUrl, [signedUrl]);
   const firstPageReady = firstPageReadyFor === file;
+  const {
+    defaultPageSize,
+    pageSizes,
+    handleDocumentLoad,
+    handlePageLoadSuccess,
+    preparePageGeometry,
+  } = usePdfPageGeometry({ file, firstPageReady, isActive });
+  const documentColumnWidth =
+    (pageSizes[0]?.width ?? defaultPageSize?.width ?? SHIMMER_WIDTH_PX) * scale;
 
   const ensurePagesReady = useCallback((indices: number[], targetScale: number) => {
     const totalPages = pagesRef.current;
@@ -258,7 +299,11 @@ export function PdfRenderer({
   useEffect(() => {
     if (!onReady) return;
     const handle: PdfRendererHandle = {
-      preparePage(pageIndex: number, targetScale: number) {
+      prepareDocumentGeometry() {
+        const totalPages = pagesRef.current;
+        return preparePageGeometry(totalPages ? totalPages - 1 : 0);
+      },
+      async preparePage(pageIndex: number, targetScale: number) {
         const totalPages = pagesRef.current;
         ensurePagesReady(
           totalPages
@@ -276,6 +321,7 @@ export function PdfRenderer({
               ],
           targetScale,
         );
+        return preparePageGeometry(pageIndex);
       },
       commitSettle(targetScale: number) {
         const totalPages = pagesRef.current;
@@ -306,11 +352,12 @@ export function PdfRenderer({
         }
       },
     };
-    onReady(floorId, handle);
+    const identity = { assetId, documentKey: file };
+    onReady(floorId, { status: "ready", identity, handle });
     return () => {
-      onReady(floorId, null);
+      onReady(floorId, { status: "removed", identity, handle });
     };
-  }, [ensurePagesReady, floorId, onReady, viewportRef]);
+  }, [assetId, ensurePagesReady, file, floorId, onReady, preparePageGeometry, viewportRef]);
 
   if (error) {
     return (
@@ -322,10 +369,18 @@ export function PdfRenderer({
   }
 
   return (
-    <div data-testid="pdf-renderer" data-state={isActive ? "active" : "inactive"}>
+    <div
+      data-testid="pdf-renderer"
+      data-state={isActive ? "active" : "inactive"}
+      data-floor-id={floorId}
+      data-pdf-asset-id={assetId}
+      style={{ width: documentColumnWidth }}
+    >
       <Document
         file={file}
         onLoadSuccess={(pdf) => {
+          pagesRef.current = pdf.numPages;
+          handleDocumentLoad(pdf);
           setPages(pdf.numPages);
           setRenderedPageIndices((prev) =>
             addRenderedPageIndices(prev, initialPageLoadIndices(pdf.numPages)),
@@ -340,7 +395,7 @@ export function PdfRenderer({
             height={SHIMMER_HEIGHT_PX * scale}
           />
         }
-        className="flex flex-col items-center gap-6"
+        className="flex w-full flex-col gap-6"
       >
         <PdfRendererPages
           pages={pages}
@@ -348,9 +403,15 @@ export function PdfRenderer({
           pageBaseScales={pageBaseScales}
           renderedPageIndices={renderedPageIndices}
           floorId={floorId}
+          assetId={assetId}
           activeTool={activeTool}
           searchResultsByPage={searchResultsByPage}
           activeSearchResultId={activeSearchResultId}
+          documentKey={file}
+          documentColumnWidth={documentColumnWidth}
+          defaultPageSize={defaultPageSize}
+          pageSizes={pageSizes}
+          onPageLoadSuccess={handlePageLoadSuccess}
           onPageRenderSuccess={handlePageRenderSuccess}
         />
       </Document>
