@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PRO_CLOUD_TIERS } from "@/lib/account-plan";
 import {
   EnterpriseCheckoutPanel,
+  PlanPickerSection,
   PlanTierCards,
   ProTierCard,
   planTierCardDetails,
@@ -46,6 +47,30 @@ describe("settings plan picker components", () => {
 
     expect(screen.getByText("Recommended")).toBeTruthy();
     expect(onChoosePlan).toHaveBeenCalledWith("pro");
+  });
+
+  it("keeps Tier list spacing without adding a second divider", () => {
+    render(
+      <PlanPickerSection
+        view="tiers"
+        accountPlan="free"
+        billingPlanId="free"
+        pending={false}
+        companyName=""
+        hasWorkspace={false}
+        onViewChange={vi.fn()}
+        onCompanyNameChange={vi.fn()}
+        onSelectProTier={vi.fn()}
+        onStartEnterprise={vi.fn()}
+      />,
+    );
+
+    const section = screen.getByRole("heading", { name: "Tier list" }).closest(
+      "section",
+    );
+
+    expect(section?.classList.contains("border-t")).toBe(false);
+    expect(section?.classList.contains("py-8")).toBe(true);
   });
 
   it("passes the selected Pro billing tier back to the owner", () => {

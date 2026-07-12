@@ -361,7 +361,9 @@ export function HomeTabContent({
     <div
       data-testid="home-tab-content"
       style={editorialVars}
-      className="flex h-full min-h-0"
+      className={`flex h-full min-h-0 ${
+        homeSection === "settings" ? "overflow-y-scroll" : ""
+      }`}
     >
       <EditorialSidebar
         section={homeSection}
@@ -380,11 +382,11 @@ export function HomeTabContent({
         </main>
       </div>
       <div
-        className="min-h-0 flex-1"
+        className="min-h-full flex-1"
         style={{ display: homeSection === "settings" ? "block" : "none" }}
         aria-hidden={homeSection === "settings" ? undefined : true}
       >
-        <main className="min-h-0 h-full overflow-y-auto">
+        <main className="min-h-full">
           <SettingsView user={user} workspace={workspace} />
         </main>
       </div>

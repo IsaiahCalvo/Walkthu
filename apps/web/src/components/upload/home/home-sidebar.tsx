@@ -24,7 +24,7 @@ export function EditorialSidebar({
   return (
     <nav
       aria-label="Home navigation"
-      className="flex w-[200px] shrink-0 flex-col gap-1 border-r px-3 py-6"
+      className="sticky top-0 flex h-full w-[200px] shrink-0 self-start flex-col gap-1 border-r px-3 py-6"
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
