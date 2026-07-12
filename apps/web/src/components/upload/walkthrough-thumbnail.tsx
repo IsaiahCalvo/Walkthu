@@ -106,9 +106,8 @@ function PdfThumbnail({
   fallbackAspect: string;
 }) {
   const cacheKey = useMemo(() => `walkthrough:pdf-thumb:v2:${url}`, [url]);
-  const [thumb, setThumb] = useState<CachedPdfThumb | null>(() =>
-    readCachedPdfThumb(cacheKey),
-  );
+  // Match SSR first, then swap cached content into the fixed-size frame.
+  const [thumb, setThumb] = useState<CachedPdfThumb | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -168,7 +167,7 @@ function PdfThumbnail({
   return (
     <div
       className="w-full overflow-hidden bg-white"
-      style={{ aspectRatio: thumb?.aspect ?? fallbackAspect }}
+      style={{ aspectRatio: fallbackAspect }}
     >
       {thumb ? (
         // Data URLs are generated client-side and already tiny.
