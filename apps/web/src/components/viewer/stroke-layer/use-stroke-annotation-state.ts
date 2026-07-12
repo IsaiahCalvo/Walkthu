@@ -13,6 +13,33 @@ import {
   pageAnnotationsApiUrl,
 } from "./stroke-layer-model";
 
+const fetchedPageAnnotations = new Map<string, AnnotationRecord[]>();
+const pageAnnotationRequests = new Map<string, Promise<void>>();
+
+export function clearStrokeAnnotationPageCache() {
+  fetchedPageAnnotations.clear();
+  pageAnnotationRequests.clear();
+}
+
+function annotationCacheKey(walkthroughId: string, pageKey: string) {
+  return `${walkthroughId}:${pageKey}`;
+}
+
+function mergeCachedAnnotations(
+  annotationsByPage: Record<string, AnnotationRecord[]>,
+  walkthroughId: string | undefined,
+) {
+  if (!walkthroughId) return annotationsByPage;
+  const prefix = `${walkthroughId}:`;
+  let next: Record<string, AnnotationRecord[]> | null = null;
+  for (const [key, annotations] of fetchedPageAnnotations) {
+    if (!key.startsWith(prefix)) continue;
+    next ??= { ...annotationsByPage };
+    next[key.slice(prefix.length)] = annotations;
+  }
+  return next ?? annotationsByPage;
+}
+
 export function useStrokeAnnotationState(
   annotationsByPage: Record<string, AnnotationRecord[]>,
   options: {
@@ -22,18 +49,16 @@ export function useStrokeAnnotationState(
 ) {
   const { walkthroughId, lazyLoad = false } = options;
   const [loadedAnnotationsByPage, setLoadedAnnotationsByPage] = useState(
-    annotationsByPage,
-  );
-  const pageRequestCacheRef = useRef<ReadonlyMap<string, Promise<void>>>(
-    new Map(),
+    () => mergeCachedAnnotations(annotationsByPage, walkthroughId),
   );
   const previousWalkthroughIdRef = useRef(walkthroughId);
 
   useEffect(() => {
     if (previousWalkthroughIdRef.current === walkthroughId) return;
     previousWalkthroughIdRef.current = walkthroughId;
-    pageRequestCacheRef.current = new Map();
-    setLoadedAnnotationsByPage(annotationsByPage);
+    setLoadedAnnotationsByPage(
+      mergeCachedAnnotations(annotationsByPage, walkthroughId),
+    );
   }, [annotationsByPage, walkthroughId]);
 
   // Optimistic state: locally-added annotations (by id) and locally-deleted
@@ -79,7 +104,15 @@ export function useStrokeAnnotationState(
       pageKey: string;
     }) => {
       if (!lazyLoad || !walkthroughId) return;
-      if (pageRequestCacheRef.current.has(pageKey)) return;
+      const cacheKey = annotationCacheKey(walkthroughId, pageKey);
+      const cachedAnnotations = fetchedPageAnnotations.get(cacheKey);
+      if (cachedAnnotations) {
+        setLoadedAnnotationsByPage((prev) =>
+          mergeFetchedAnnotationsByPage(prev, pageKey, cachedAnnotations),
+        );
+        return;
+      }
+      if (pageAnnotationRequests.has(cacheKey)) return;
 
       const request = fetch(
         pageAnnotationsApiUrl({ walkthroughId, floorId, pageIndex }),
@@ -98,6 +131,7 @@ export function useStrokeAnnotationState(
           const annotations = Array.isArray(payload.annotations)
             ? payload.annotations
             : [];
+          fetchedPageAnnotations.set(cacheKey, annotations);
           setLoadedAnnotationsByPage((prev) =>
             mergeFetchedAnnotationsByPage(prev, pageKey, annotations),
           );
@@ -107,21 +141,14 @@ export function useStrokeAnnotationState(
           });
         })
         .catch((error: unknown) => {
-          pageRequestCacheRef.current = new Map(
-            Array.from(pageRequestCacheRef.current).filter(
-              ([key]) => key !== pageKey,
-            ),
-          );
+          pageAnnotationRequests.delete(cacheKey);
           console.warn("[draw:canvas:annotations-load-failed]", {
             pageKey,
             reason: error instanceof Error ? error.message : String(error),
           });
         });
 
-      pageRequestCacheRef.current = new Map(pageRequestCacheRef.current).set(
-        pageKey,
-        request,
-      );
+      pageAnnotationRequests.set(cacheKey, request);
     },
     [lazyLoad, walkthroughId],
   );

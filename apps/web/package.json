@@ -5,9 +5,12 @@
   "scripts": {
     "dev": "node ./scripts/dev-with-tee.mjs",
     "build": "next build",
+    "audit:bundles": "node ./scripts/audit-client-bundles.mjs",
+    "benchmark:pages": "node ./scripts/benchmark-page-responses.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:benchmark:pages": "node --test ./scripts/benchmark-page-responses.test.mjs",
     "test:smoke": "vitest run src/components/viewer/walkthrough-viewer.smoke.test.tsx",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

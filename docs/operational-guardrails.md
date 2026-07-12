@@ -44,7 +44,7 @@ back to web `NEXT_PUBLIC_*` names.
 | Local/offline transcription | `WALKTHROUGH_FFMPEG_BIN`, `WALKTHROUGH_WHISPER_BIN`, `WALKTHROUGH_WHISPER_MODEL`, `WHISPER_CPP_BIN`, `WHISPER_CPP_MODEL`, `WALKTHROUGH_WHISPER_ARGS`, `WALKTHROUGH_WHISPER_DEVICE`, `WHISPER_CPP_DEVICE`, `WALKTHROUGH_WHISPER_TIMEOUT_MS`, `WALKTHROUGH_LOCAL_LLM_URL`, `WALKTHROUGH_LOCAL_LLM_MODEL` | Local server/dev | Optional group through `getLocalTranscriptionServerEnv`; invalid configured URLs/timeouts throw redacted setup errors. |
 | Enterprise invites/email | `RESEND_API_KEY`, `INVITE_EMAIL_FROM` | Server | Optional group through `getEmailServerEnv`; links should still be created when email is unavailable. |
 | Developer access | `WALKTHROUGH_DEVELOPER_EMAILS` | Server | Optional allowlist; do not treat as an auth substitute. |
-| Stress tooling | `STRESS_BASE_URL`, `STRESS_PRIMARY_WALKTHROUGH_ID`, `STRESS_SECONDARY_WALKTHROUGH_ID`, `STRESS_OUTPUT_DIR` | Local script | Local-only. |
+| Stress tooling | `STRESS_BASE_URL`, `STRESS_PRIMARY_WALKTHROUGH_ID`, `STRESS_SECONDARY_WALKTHROUGH_ID`, `STRESS_OUTPUT_DIR`, `STRESS_MAX_PDF_OPEN_MS`, `STRESS_MAX_CACHED_TAB_SWITCH_MS`, `SUPABASE_SERVICE_ROLE_KEY`, `WALKTHROUGH_DEVELOPER_EMAILS` | Local script | Local-only. Service role must stay server/local only; never expose it as `NEXT_PUBLIC_*`. |
 
 ## Stripe Account Routing
 

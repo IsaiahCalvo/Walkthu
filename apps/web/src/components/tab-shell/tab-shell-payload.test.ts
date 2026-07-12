@@ -162,6 +162,29 @@ describe("mergeWalkthroughPayload", () => {
     expect(merged?.nodeTypes).toBe(incoming.nodeTypes);
     expect(merged?.templates).toBe(incoming.templates);
   });
+
+  it("replaces an initial payload with full secondary data", () => {
+    const existing = makeDetails({ detailLevel: "initial" });
+    const incoming = makeDetails({
+      detailLevel: "full",
+      notes: [
+        {
+          id: "note-1",
+          node_id: null,
+          floor_id: null,
+          walkthrough_id: "walk-1",
+          input_kind: "rich_text",
+          text: "Loaded later",
+          updated_at: "2026-05-29T00:00:00.000Z",
+        },
+      ],
+    });
+    const prev = new Map([["walk-1", existing]]);
+    const next = mergeWalkthroughPayload(prev, incoming);
+
+    expect(next).not.toBe(prev);
+    expect(next.get("walk-1")).toBe(incoming);
+  });
 });
 
 describe("applyNodeTypePatchToRegistry", () => {

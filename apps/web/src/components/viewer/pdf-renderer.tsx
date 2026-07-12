@@ -12,6 +12,10 @@ import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   addWalkthroughSignalListener,
 } from "@/lib/walkthrough-events";
+import {
+  markBrowserMetricStart,
+  recordBrowserMetricEnd,
+} from "@/lib/performance/browser-metrics";
 import { Document, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -115,6 +119,7 @@ export function PdfRenderer({
 }: Props) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const rendererRef = useRef<HTMLDivElement | null>(null);
   const onPagesLoadedRef = useRef(onPagesLoaded);
   useEffect(() => {
     onPagesLoadedRef.current = onPagesLoaded;
@@ -130,6 +135,10 @@ export function PdfRenderer({
   );
 
   const pageVisibilityRegistryRef = useRef(createPdfPageVisibilityRegistry());
+  const pdfMetricKey = useMemo(
+    () => `${floorId}:${signedUrl}`,
+    [floorId, signedUrl],
+  );
 
   // Plan 02-26 — pages count mirrored into a ref so commitSettle reads
   // a fresh value without depending on React state closure timing.
@@ -152,6 +161,10 @@ export function PdfRenderer({
   // Source: node_modules/react-pdf/wiki/Frequently-Asked-Questions
   // ("React-PDF reloads itself with every render or fetches a file twice").
   const file = useMemo(() => signedUrl, [signedUrl]);
+
+  useEffect(() => {
+    markBrowserMetricStart("pdf.open", pdfMetricKey);
+  }, [pdfMetricKey]);
 
   const ensurePagesReady = useCallback((indices: number[], targetScale: number) => {
     const totalPages = pagesRef.current;
@@ -195,6 +208,38 @@ export function PdfRenderer({
     }
   }, [ensurePagesReady, isActive, viewportRef]);
 
+  const ensureEstimatedViewportPagesReady = useCallback(() => {
+    const totalPages = pagesRef.current;
+    if (!isActive || !totalPages) return;
+    const root = viewportRef?.current ?? null;
+    const rendererNode = rendererRef.current;
+    if (!rendererNode) return;
+
+    const viewportRect = root?.getBoundingClientRect() ?? {
+      left: 0,
+      top: 0,
+      right: window.innerWidth,
+      bottom: window.innerHeight,
+    };
+    const rendererRect = rendererNode.getBoundingClientRect();
+    const viewportCenterY = (viewportRect.top + viewportRect.bottom) / 2;
+    const offsetY = Math.max(0, viewportCenterY - rendererRect.top);
+    const pageStride = SHIMMER_HEIGHT_PX * scale + 24;
+    const estimatedPageIndex = Math.min(
+      totalPages - 1,
+      Math.max(0, Math.floor(offsetY / pageStride)),
+    );
+
+    ensurePagesReady(
+      preloadIndicesForPage({
+        pageIndex: estimatedPageIndex,
+        totalPages,
+        radius: PRELOAD_PAGE_RADIUS + 1,
+      }),
+      latestTargetRasterScaleRef.current,
+    );
+  }, [ensurePagesReady, isActive, scale, viewportRef]);
+
   // Plan 02-26 — IntersectionObserver wired to the viewer viewport. Each
   // BaseScalePage outer wrapper carries `data-page-index={i}`. We query
   // those nodes after pages are known, observe each one, and toggle the
@@ -215,6 +260,7 @@ export function PdfRenderer({
       if (refreshRafId !== null) return;
       refreshRafId = window.requestAnimationFrame(() => {
         refreshRafId = null;
+        ensureEstimatedViewportPagesReady();
         refreshVisiblePages();
       });
     };
@@ -284,7 +330,16 @@ export function PdfRenderer({
         window.clearTimeout(interactionRefreshTimer);
       }
     };
-  }, [ensurePagesReady, isActive, pages, floorId, refreshVisiblePages, viewportRef]);
+  }, [
+    ensureEstimatedViewportPagesReady,
+    ensurePagesReady,
+    floorId,
+    isActive,
+    pages,
+    refreshVisiblePages,
+    renderedPageIndices,
+    viewportRef,
+  ]);
 
   // Plan 02-26 — register/unregister the renderer's imperative handle
   // with the parent. Effect runs once on mount and once on unmount; the
@@ -358,11 +413,19 @@ export function PdfRenderer({
   }
 
   return (
-    <div data-testid="pdf-renderer" data-state={isActive ? "active" : "inactive"}>
+    <div
+      ref={rendererRef}
+      data-testid="pdf-renderer"
+      data-state={isActive ? "active" : "inactive"}
+    >
       <Document
         file={file}
         onLoadSuccess={(pdf) => {
           setPages(pdf.numPages);
+          recordBrowserMetricEnd("pdf.open", pdfMetricKey, {
+            floorId,
+            pages: pdf.numPages,
+          });
           setRenderedPageIndices((prev) =>
             addRenderedPageIndices(prev, initialPageLoadIndices(pdf.numPages)),
           );
@@ -380,6 +443,7 @@ export function PdfRenderer({
       >
         <PdfRendererPages
           pages={pages}
+          isActive={isActive}
           scale={scale}
           pageBaseScales={pageBaseScales}
           renderedPageIndices={renderedPageIndices}

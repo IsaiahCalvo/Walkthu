@@ -22,7 +22,7 @@ describe("getWalkthroughs", () => {
     vi.clearAllMocks();
   });
 
-  it("maps home summary RPC rows and signs thumbnail assets", async () => {
+  it("maps home summary RPC rows without proxying PDF thumbnails", async () => {
     const client = mockSupabaseClient([
       {
         id: "00000000-0000-4000-8000-000000000001",
@@ -81,16 +81,8 @@ describe("getWalkthroughs", () => {
       p_before_id: null,
     });
     expect(client.from).not.toHaveBeenCalled();
-    expect(createStorageUrlSigner).toHaveBeenCalledWith(client);
-    expect(signedAssetUrl).toHaveBeenCalledWith({
-      id: "00000000-0000-4000-8000-000000000201",
-      kind: "source",
-      format: "pdf",
-      storage_path: "owner-1/walk-1/floor.pdf",
-      original_filename: "floor.pdf",
-      width: null,
-      height: null,
-    });
+    expect(createStorageUrlSigner).not.toHaveBeenCalled();
+    expect(signedAssetUrl).not.toHaveBeenCalled();
     expect(summaries).toEqual([
       {
         id: "00000000-0000-4000-8000-000000000001",
@@ -101,8 +93,7 @@ describe("getWalkthroughs", () => {
         owner_id: "00000000-0000-4000-8000-000000000101",
         thumbnail: {
           format: "pdf",
-          signedUrl:
-            "/api/floor-assets/00000000-0000-4000-8000-000000000201/file",
+          signedUrl: null,
           originalFilename: "floor.pdf",
           width: null,
           height: null,
@@ -150,14 +141,14 @@ describe("getWalkthroughs", () => {
         notes_count: 0,
         photos_count: 0,
         audio_ms: 0,
-        file_format: "pdf",
+        file_format: "png",
         thumbnail_asset_id: "00000000-0000-4000-8000-000000000211",
         thumbnail_asset_kind: "source",
-        thumbnail_asset_format: "pdf",
-        thumbnail_asset_storage_path: "owner-1/walk-11/floor.pdf",
-        thumbnail_asset_original_filename: "floor.pdf",
-        thumbnail_asset_width: null,
-        thumbnail_asset_height: null,
+        thumbnail_asset_format: "png",
+        thumbnail_asset_storage_path: "owner-1/walk-11/floor.png",
+        thumbnail_asset_original_filename: "floor.png",
+        thumbnail_asset_width: 1200,
+        thumbnail_asset_height: 900,
       },
       {
         id: "00000000-0000-4000-8000-000000000012",
@@ -171,14 +162,14 @@ describe("getWalkthroughs", () => {
         notes_count: 0,
         photos_count: 0,
         audio_ms: 0,
-        file_format: "pdf",
+        file_format: "png",
         thumbnail_asset_id: "00000000-0000-4000-8000-000000000212",
         thumbnail_asset_kind: "source",
-        thumbnail_asset_format: "pdf",
-        thumbnail_asset_storage_path: "owner-1/walk-12/floor.pdf",
-        thumbnail_asset_original_filename: "floor.pdf",
-        thumbnail_asset_width: null,
-        thumbnail_asset_height: null,
+        thumbnail_asset_format: "png",
+        thumbnail_asset_storage_path: "owner-1/walk-12/floor.png",
+        thumbnail_asset_original_filename: "floor.png",
+        thumbnail_asset_width: 1200,
+        thumbnail_asset_height: 900,
       },
     ]);
     const signedAssetUrl = mockStorageSigner(async (asset) =>

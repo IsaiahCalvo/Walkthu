@@ -242,6 +242,7 @@ export function useTabState(): UseTabStateReturn {
   function setActive(index: number) {
     setState((prev) => {
       if (index < 0 || index >= prev.tabs.length) return prev;
+      if (index === prev.activeIndex) return prev;
       return { ...prev, activeIndex: index };
     });
   }

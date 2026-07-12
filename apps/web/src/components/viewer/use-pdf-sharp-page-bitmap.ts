@@ -34,6 +34,7 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
 
 export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   debugLogs = false,
+  isActive = true,
   shouldRender,
   originalSize,
   naturalSize,
@@ -50,6 +51,7 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   pdfPageRef,
 }: {
   debugLogs?: boolean;
+  isActive?: boolean;
   shouldRender: boolean;
   originalSize: PdfPageSize | null;
   naturalSize: PdfPageSize | null;
@@ -83,6 +85,7 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
 
   useEffect(() => {
     if (
+      !isActive ||
       !shouldRender ||
       (!isPageNearViewport && baseScale <= initialBaseScale + SCALE_EPSILON) ||
       !originalSize ||
@@ -358,6 +361,7 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
     settledRasterScale,
     cheapPageRasterScale,
     initialBaseScale,
+    isActive,
     pageShellRef,
     pdfPageRef,
   ]);

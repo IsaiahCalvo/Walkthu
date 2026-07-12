@@ -3,6 +3,21 @@ import { pgrErrorFields } from "./errors";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { NodeTypeRecord, TemplateRecord } from "./types";
 
+export async function getTemplateCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("templates")
+    .select("id", { count: "exact", head: true })
+    .is("deleted_at", null);
+
+  if (error) {
+    console.error("[getTemplateCount]", pgrErrorFields(error));
+    return 0;
+  }
+
+  return count ?? 0;
+}
+
 export async function getTemplates(): Promise<TemplateRecord[]> {
   const supabase = await createClient();
   const [

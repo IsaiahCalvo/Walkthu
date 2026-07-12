@@ -6,6 +6,7 @@ import {
   dispatchWalkthroughEvent,
   type WalkthroughBrowserEventPayloads,
 } from "@/lib/walkthrough-events";
+import { markBrowserMetricStart } from "@/lib/performance/browser-metrics";
 import type { UseTabStateReturn } from "./tab-state";
 
 type TabShellRouter = {
@@ -40,15 +41,13 @@ export function activateHomeRoute({
     path: "/",
   };
 
-  if (cached) {
-    historyPush("/");
-    logActivated?.(payload);
-    dispatchActivated(payload);
-    return;
-  }
-
   logActivated?.(payload);
   dispatchActivated(payload);
+  if (currentPath === "/") return;
+  if (cached) {
+    historyPush("/");
+    return;
+  }
   routerPush("/");
 }
 
@@ -81,6 +80,22 @@ export function activateWalkthroughRoute({
   if (!cached) warmWalkthrough(walkthroughId);
 }
 
+export function openWalkthroughFromApp({
+  walkthroughId,
+  name,
+  openWalkthrough,
+  ...activation
+}: ActivationEnvironment & {
+  walkthroughId: string;
+  name: string;
+  cached: boolean;
+  openWalkthrough: (walkthroughId: string, name: string) => void;
+  warmWalkthrough: (walkthroughId: string) => void;
+}) {
+  openWalkthrough(walkthroughId, name);
+  activateWalkthroughRoute({ walkthroughId, ...activation });
+}
+
 export function useTabActivation({
   tab,
   router,
@@ -88,6 +103,7 @@ export function useTabActivation({
   viewerRegistry,
   warmWalkthrough,
   closeWalkthroughViewer,
+  preloadWalkthroughViewer,
 }: {
   tab: UseTabStateReturn;
   router: TabShellRouter;
@@ -95,6 +111,7 @@ export function useTabActivation({
   viewerRegistry: ReadonlyMap<string, unknown>;
   warmWalkthrough: (walkthroughId: string) => void | Promise<void>;
   closeWalkthroughViewer: (walkthroughId: string) => void;
+  preloadWalkthroughViewer: () => void;
 }) {
   const tabRef = useRef(tab);
 
@@ -105,9 +122,24 @@ export function useTabActivation({
   useEffect(() => {
     const removeOpen = addWalkthroughEventListener("walkthrough.open", (e) => {
       if (!e.detail) return;
-      tabRef.current.openWalkthrough(e.detail.walkthroughId, e.detail.name);
-      router.push(`/walkthroughs/${e.detail.walkthroughId}`, {
-        scroll: false,
+      const { walkthroughId, name } = e.detail;
+      preloadWalkthroughViewer();
+      markBrowserMetricStart("tab.switch", `walkthrough:${walkthroughId}`);
+      openWalkthroughFromApp({
+        walkthroughId,
+        name,
+        cached: viewerRegistry.has(walkthroughId),
+        currentPath: window.location.pathname,
+        openWalkthrough: (id, nextName) =>
+          tabRef.current.openWalkthrough(id, nextName),
+        historyPush: (path) => window.history.pushState(null, "", path),
+        routerPush: (path) => router.push(path, { scroll: false }),
+        dispatchActivated: (payload) =>
+          dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
+        logActivated: (payload) => console.log("[tab-shell:activate]", payload),
+        warmWalkthrough: (id) => {
+          void warmWalkthrough(id);
+        },
       });
     });
     const removeRenamed = addWalkthroughEventListener(
@@ -133,9 +165,16 @@ export function useTabActivation({
       removeRenamed();
       removeClose();
     };
-  }, [closeWalkthroughViewer, router]);
+  }, [
+    closeWalkthroughViewer,
+    preloadWalkthroughViewer,
+    router,
+    viewerRegistry,
+    warmWalkthrough,
+  ]);
 
   const activateHome = useCallback(() => {
+    markBrowserMetricStart("tab.switch", "home");
     activateHomeRoute({
       hasCachedHome,
       currentPath: window.location.pathname,
@@ -149,6 +188,8 @@ export function useTabActivation({
 
   const activateWalkthrough = useCallback(
     (walkthroughId: string) => {
+      preloadWalkthroughViewer();
+      markBrowserMetricStart("tab.switch", `walkthrough:${walkthroughId}`);
       activateWalkthroughRoute({
         walkthroughId,
         cached: viewerRegistry.has(walkthroughId),
@@ -163,7 +204,7 @@ export function useTabActivation({
         },
       });
     },
-    [router, viewerRegistry, warmWalkthrough],
+    [preloadWalkthroughViewer, router, viewerRegistry, warmWalkthrough],
   );
 
   return { activateHome, activateWalkthrough };

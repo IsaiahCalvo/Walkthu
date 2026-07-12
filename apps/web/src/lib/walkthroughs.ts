@@ -5,7 +5,10 @@ export {
   getWalkthroughsPage,
   parseWalkthroughListSearchParams,
 } from "./walkthrough-read-model/list";
-export { getTemplates } from "./walkthrough-read-model/templates";
+export {
+  getTemplateCount,
+  getTemplates,
+} from "./walkthrough-read-model/templates";
 
 export type {
   WalkthroughListCursor,

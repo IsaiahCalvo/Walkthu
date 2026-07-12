@@ -389,6 +389,7 @@ describe("Walkthrough viewer smoke", () => {
     );
     expect(screen.getByTestId("floor-rail")).toBeInTheDocument();
     expect(screen.getByTestId("viewer-toolbar")).toBeInTheDocument();
+    expect(screen.getByTestId("zoom-controls")).toBeInTheDocument();
 
     const pin = await screen.findByRole(
       "button",

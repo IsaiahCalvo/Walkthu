@@ -29,6 +29,7 @@ export type WalkthroughSummary = {
 };
 
 export type WalkthroughDetails = WalkthroughSummary & {
+  detailLevel?: "initial" | "full";
   floors: FloorRecord[];
   shares: ShareRecord[];
   nodes: NodeRecord[];

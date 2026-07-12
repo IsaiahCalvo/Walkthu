@@ -1,12 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, type Dispatch, type ReactElement } from "react";
+import dynamic from "next/dynamic";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
-import { SmartDeleteDialog } from "./smart-delete-dialog";
-import { PinSidebar } from "./pin-sidebar";
-import { GlobalWorkspacePanel } from "./global-workspace-panel";
-import { AudioAttachModal } from "./audio-attach-modal";
 import { usePinReducer } from "./pin-state";
 import { PortalToPageWrapper } from "./page-wrapper-portal";
 import {
@@ -45,6 +42,23 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
+
+const SmartDeleteDialog = dynamic(
+  () => import("./smart-delete-dialog").then((mod) => mod.SmartDeleteDialog),
+  { ssr: false },
+);
+const PinSidebar = dynamic(
+  () => import("./pin-sidebar").then((mod) => mod.PinSidebar),
+  { ssr: false },
+);
+const GlobalWorkspacePanel = dynamic(
+  () => import("./global-workspace-panel").then((mod) => mod.GlobalWorkspacePanel),
+  { ssr: false },
+);
+const AudioAttachModal = dynamic(
+  () => import("./audio-attach-modal").then((mod) => mod.AudioAttachModal),
+  { ssr: false },
+);
 
 export type PinLayerProps = {
   walkthroughId: string;
@@ -268,6 +282,9 @@ export function PinLayer({
   const deleteDialogNode = state.deleteDialogPinId
     ? (nodeById.get(state.deleteDialogPinId) ?? null)
     : null;
+  const sidebarPinNode = state.sidebarPinId
+    ? (nodeById.get(state.sidebarPinId) ?? null)
+    : null;
 
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
   // wrapper found in the DOM.
@@ -358,79 +375,87 @@ export function PinLayer({
       })}
 
       {/* D-15: smart-delete confirm dialog — only shown when pin has content. */}
-      <SmartDeleteDialog
-        open={state.deleteDialogPinId !== null}
-        nodeId={state.deleteDialogPinId}
-        nodeTitle={deleteDialogNode?.title ?? null}
-        attachedContent={deleteDialogContent}
-        onClose={() => {
-          advanceContentDeleteDialog(state.deleteDialogPinId);
-        }}
-        onDeleted={(nodeId) => {
-          dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
-          // 03.5-09j: tombstone the node client-side so the pin disappears
-          // immediately without waiting for a route revalidate.
-          dispatch({ type: "NODE_DELETED", nodeId });
-          dispatchWalkthroughEvent("walkthrough.node.deleted", {
-            walkthroughId,
-            nodeId,
-          });
-          advanceContentDeleteDialog(nodeId);
-        }}
-      />
+      {state.deleteDialogPinId !== null ? (
+        <SmartDeleteDialog
+          open
+          nodeId={state.deleteDialogPinId}
+          nodeTitle={deleteDialogNode?.title ?? null}
+          attachedContent={deleteDialogContent}
+          onClose={() => {
+            advanceContentDeleteDialog(state.deleteDialogPinId);
+          }}
+          onDeleted={(nodeId) => {
+            dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
+            // 03.5-09j: tombstone the node client-side so the pin disappears
+            // immediately without waiting for a route revalidate.
+            dispatch({ type: "NODE_DELETED", nodeId });
+            dispatchWalkthroughEvent("walkthrough.node.deleted", {
+              walkthroughId,
+              nodeId,
+            });
+            advanceContentDeleteDialog(nodeId);
+          }}
+        />
+      ) : null}
 
       {/* D-21: per-pin sidebar (380px) — mutex with drawer (D-35); restored 03.5-01. */}
-      <PinSidebar
-        walkthroughId={walkthroughId}
-        open={state.sidebarPinId !== null}
-        node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
-        notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
-        nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
-        pendingMediaUploads={
-          state.sidebarPinId ? (state.pendingMediaUploads.get(state.sidebarPinId) ?? []) : []
-        }
-        nodeAudio={state.sidebarPinId ? (effectiveNodeAudio[state.sidebarPinId] ?? []) : []}
-        dispatch={dispatch}
-        toolbarLoadout={state.toolbarLoadout}
-        toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
-        activeRecording={activeRecording}
-        latestCompletedRecording={latestCompletedRecording}
-        audioRanges={audioRanges}
-        playbackSeekRef={playbackSeekRef}
-        portalRootId={pinSidebarRootId}
-      />
+      {state.sidebarPinId !== null ? (
+        <PinSidebar
+          walkthroughId={walkthroughId}
+          open
+          node={sidebarPinNode}
+          notes={nodeNotes[state.sidebarPinId] ?? null}
+          nodeMedia={effectiveNodeMedia[state.sidebarPinId] ?? []}
+          pendingMediaUploads={
+            state.pendingMediaUploads.get(state.sidebarPinId) ?? []
+          }
+          nodeAudio={effectiveNodeAudio[state.sidebarPinId] ?? []}
+          dispatch={dispatch}
+          toolbarLoadout={state.toolbarLoadout}
+          toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
+          activeRecording={activeRecording}
+          latestCompletedRecording={latestCompletedRecording}
+          audioRanges={audioRanges}
+          playbackSeekRef={playbackSeekRef}
+          portalRootId={pinSidebarRootId}
+        />
+      ) : null}
 
       {/* Walkthrough-wide right rail: Notes, global Audio, and Action Items. */}
-      <GlobalWorkspacePanel
-        walkthroughId={walkthroughId}
-        open={state.drawerOpen}
-        notes={walkthroughNotes}
-        globalMedia={globalMedia}
-        recentText={state.recentWalkthroughNoteText}
-        dispatch={dispatch}
-        toolbarLoadout={state.toolbarLoadout}
-        toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
-        accountPlan={accountPlan}
-        transcriptionMode={transcriptionMode}
-        audioRecordings={stableAudioRecordings}
-        latestCompletedRecording={latestCompletedRecording}
-        hasActiveRecording={hasActiveRecording}
-        transcripts={stableTranscripts}
-        transcriptCues={stableTranscriptCues}
-        transcriptInsights={stableTranscriptInsights}
-        actionItems={stableActionItems}
-        railControls={railControls}
-        portalRootId={notesRailRootId}
-        onDeleteRecording={onDeleteRecording}
-      />
+      {state.drawerOpen ? (
+        <GlobalWorkspacePanel
+          walkthroughId={walkthroughId}
+          open
+          notes={walkthroughNotes}
+          globalMedia={globalMedia}
+          recentText={state.recentWalkthroughNoteText}
+          dispatch={dispatch}
+          toolbarLoadout={state.toolbarLoadout}
+          toolbarLoadoutLockedByUser={state.toolbarLoadoutLockedByUser}
+          accountPlan={accountPlan}
+          transcriptionMode={transcriptionMode}
+          audioRecordings={stableAudioRecordings}
+          latestCompletedRecording={latestCompletedRecording}
+          hasActiveRecording={hasActiveRecording}
+          transcripts={stableTranscripts}
+          transcriptCues={stableTranscriptCues}
+          transcriptInsights={stableTranscriptInsights}
+          actionItems={stableActionItems}
+          railControls={railControls}
+          portalRootId={notesRailRootId}
+          onDeleteRecording={onDeleteRecording}
+        />
+      ) : null}
 
       {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}
-      <AudioAttachModal
-        open={state.audioModalPinId !== null}
-        nodeId={state.audioModalPinId}
-        onClose={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
-        onAttached={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
-      />
+      {state.audioModalPinId !== null ? (
+        <AudioAttachModal
+          open
+          nodeId={state.audioModalPinId}
+          onClose={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
+          onAttached={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
+        />
+      ) : null}
     </>
   );
 }

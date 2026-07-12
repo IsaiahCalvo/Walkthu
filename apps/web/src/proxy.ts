@@ -2,20 +2,28 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
 
 export async function proxy(request: NextRequest) {
-  // SHARE-01 / SHARE-02 — public share-link routes (`/shared/<token>`) bypass
-  // the Supabase auth session refresh entirely. They rely on token-bound
-  // SECURITY DEFINER RPCs, so an unauthenticated visitor with a valid token can
-  // render the readonly viewer without any session cookies. Auth refresh on
-  // this path would be a no-op anyway, but explicit short-circuit keeps the
-  // public route's request lifecycle unmistakable.
-  if (request.nextUrl.pathname.startsWith("/shared/")) {
+  // Read-only public pages do not consume an authenticated Supabase client.
+  // Public shares authorize through their token-bound RPC instead.
+  if (shouldBypassSessionRefresh(request.nextUrl.pathname, request.method)) {
     return NextResponse.next();
   }
   return updateSession(request);
 }
 
+export function shouldBypassSessionRefresh(pathname: string, method = "GET") {
+  const isReadRequest = method === "GET" || method === "HEAD";
+  const isPublicPage =
+    pathname === "/auth" || pathname.startsWith("/invites/");
+
+  return (
+    pathname.startsWith("/shared/") ||
+    (isReadRequest && isPublicPage) ||
+    /\/[^/]+\.[^/]+$/.test(pathname)
+  );
+}
+
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.[^/]+$).*)",
   ],
 };

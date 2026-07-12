@@ -1,6 +1,11 @@
-import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { PRIVATE_HOME_API_CACHE } from "@/lib/http-cache";
 import {
+  createServerTiming,
+  jsonWithServerTiming,
+} from "@/lib/performance/server-timing";
+import {
+  getTemplateCount,
   getWalkthroughsPage,
   parseWalkthroughListSearchParams,
 } from "@/lib/walkthroughs";
@@ -10,15 +15,35 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET(request: Request): Promise<Response> {
-  await requireUser();
-  const parsed = parseWalkthroughListSearchParams(
-    new URL(request.url).searchParams,
+  const timing = createServerTiming();
+  await timing.measure("auth", () => requireUser());
+  const searchParams = new URL(request.url).searchParams;
+  const parsed = timing.measureSync("parse", () =>
+    parseWalkthroughListSearchParams(searchParams),
   );
 
   if (!parsed.ok) {
-    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    return jsonWithServerTiming(
+      { error: parsed.error },
+      timing,
+      { status: parsed.status },
+    );
   }
 
-  const page = await getWalkthroughsPage(parsed.options);
-  return NextResponse.json(page);
+  const bootstrap = searchParams.get("bootstrap") === "1";
+  const walkthroughsPromise = timing.measure("walkthroughs", () =>
+    getWalkthroughsPage(parsed.options),
+  );
+  const templateCountPromise = bootstrap
+    ? timing.measure("templates", () => getTemplateCount())
+    : null;
+  const page = await walkthroughsPromise;
+  const templateCount = templateCountPromise
+    ? await templateCountPromise
+    : undefined;
+  return jsonWithServerTiming(
+    bootstrap ? { ...page, templateCount } : page,
+    timing,
+    { headers: { "Cache-Control": PRIVATE_HOME_API_CACHE } },
+  );
 }

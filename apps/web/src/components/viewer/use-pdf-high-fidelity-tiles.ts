@@ -76,6 +76,7 @@ function logPdfRenderQueue(
 export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
   enabled = true,
   debugLogs = false,
+  isActive = true,
   shouldRender,
   originalSize,
   naturalSize,
@@ -91,6 +92,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
 }: {
   enabled?: boolean;
   debugLogs?: boolean;
+  isActive?: boolean;
   shouldRender: boolean;
   originalSize: PdfPageSize | null;
   naturalSize: PdfPageSize | null;
@@ -143,6 +145,9 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
       }
       return;
     }
+    // Hidden tabs cancel queued/current work but retain completed tile URLs so
+    // returning to the PDF can paint immediately without rerasterizing.
+    if (!isActive) return;
     if (!shouldRender || !originalSize || !naturalSize) {
       queueMicrotask(() => updateHighFidelityTiles([]));
       return;
@@ -446,6 +451,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
   }, [
     debugLogs,
     enabled,
+    isActive,
     floorId,
     naturalSize,
     originalSize,

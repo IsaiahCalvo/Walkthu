@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/utils/supabase/server";
 import {
   parseUserPreferences,
@@ -26,7 +27,7 @@ export type CurrentUserProfile = CurrentUser & {
   preferences: UserPreferences;
 };
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
@@ -50,7 +51,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
     billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
   };
-}
+});
 
 // Reads `user_metadata.display_name` and `user_metadata.preferences` off
 // `auth.getUser()`. Costs one extra network round-trip vs `getClaims()`, so

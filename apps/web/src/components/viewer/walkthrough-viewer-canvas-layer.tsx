@@ -1,6 +1,12 @@
 "use client";
 
-import type { Dispatch, MutableRefObject, RefObject, ReactElement } from "react";
+import {
+  memo,
+  type Dispatch,
+  type MutableRefObject,
+  type RefObject,
+  type ReactElement,
+} from "react";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -12,6 +18,9 @@ import type { PdfRendererHandle } from "./pdf-renderer";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import type { ToolId } from "./viewer-toolbar";
 import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
+
+const MemoPinLayer = memo(PinLayer);
+const MemoStrokeLayer = memo(StrokeLayer);
 
 type WalkthroughViewerCanvasLayerProps = {
   initialData: WalkthroughDetails;
@@ -102,7 +111,7 @@ export function WalkthroughViewerCanvasLayer({
           );
         })}
       </div>
-      <PinLayer
+      <MemoPinLayer
         walkthroughId={initialData.id}
         floors={initialData.floors}
         nodes={initialData.nodes}
@@ -135,7 +144,7 @@ export function WalkthroughViewerCanvasLayer({
         railControls={railControls}
         onDeleteRecording={onDeleteRecording}
       />
-      <StrokeLayer
+      <MemoStrokeLayer
         walkthroughId={initialData.id}
         floors={initialData.floors}
         pageCount={pdfPageCounts}

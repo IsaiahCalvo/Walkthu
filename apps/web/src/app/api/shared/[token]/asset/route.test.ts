@@ -56,9 +56,50 @@ describe("public shared asset proxy", () => {
     expect(response.status).toBe(404);
     expect(download).not.toHaveBeenCalled();
   });
+
+  it("allows token-bound storage filenames containing spaces", async () => {
+    const storagePath =
+      "owner-1/walkthroughs/walk-1/source/version-1/Main Floor Plan.pdf";
+    const download = vi.fn(async () => ({
+      data: new Blob(["pdf-bytes"], { type: "application/pdf" }),
+      error: null,
+    }));
+    createSupabaseAdminClientMock.mockReturnValue({
+      rpc: vi.fn(async () => ({
+        data: shareBundle({
+          floors: [
+            {
+              id: "floor-1",
+              floor_assets: [
+                {
+                  id: "asset-1",
+                  storage_path: storagePath,
+                  original_filename: "Main Floor Plan.pdf",
+                  format: "pdf",
+                },
+              ],
+            },
+          ],
+        }),
+        error: null,
+      })),
+      storage: { from: vi.fn(() => ({ download })) },
+    } as never);
+
+    const response = await GET(
+      new Request(
+        `http://localhost:3000/api/shared/token-1/asset?path=${encodeURIComponent(storagePath)}`,
+      ),
+      { params: Promise.resolve({ token: "token-1" }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("application/pdf");
+    expect(download).toHaveBeenCalledWith(storagePath);
+  });
 });
 
-function shareBundle() {
+function shareBundle(overrides: Record<string, unknown> = {}) {
   return [
     {
       link_created_at: "2026-05-30T00:00:00Z",
@@ -86,6 +127,7 @@ function shareBundle() {
       audio_recordings: [],
       transcripts: [],
       action_items: [],
+      ...overrides,
     },
   ];
 }

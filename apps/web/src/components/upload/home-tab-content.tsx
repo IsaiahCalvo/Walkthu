@@ -3,14 +3,14 @@
 import {
   type CSSProperties,
   useEffect,
+  useRef,
   useState,
   useTransition,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
-import { TemplatesPanel } from "./templates-panel";
-import { ShareModal } from "@/components/viewer/share-modal";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import {
   applyWalkthroughStatDeltas,
@@ -35,7 +35,19 @@ import {
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
-import { SettingsView } from "./home/settings-view";
+
+const TemplatesPanel = dynamic(
+  () => import("./templates-panel").then((mod) => mod.TemplatesPanel),
+  { ssr: false, loading: () => <PanelLoading /> },
+);
+const SettingsView = dynamic(
+  () => import("./home/settings-view").then((mod) => mod.SettingsView),
+  { ssr: false, loading: () => <PanelLoading /> },
+);
+const ShareModal = dynamic(
+  () => import("@/components/viewer/share-modal").then((mod) => mod.ShareModal),
+  { ssr: false },
+);
 
 // Editorial "ink" palette from Walkthrough Redesign v1c.
 // Scoped via inline CSS vars on the wrapper so it doesn't leak into the
@@ -79,13 +91,13 @@ export function HomeTabContent({
   user,
   walkthroughs,
   initialWalkthroughPageInfo,
-  templates,
+  initialTemplateCount,
   initialWorkspace,
 }: {
   user: SettingsUser;
   walkthroughs: Walkthrough[];
   initialWalkthroughPageInfo: WalkthroughListPageInfo;
-  templates: TemplateRecord[];
+  initialTemplateCount: number;
   initialWorkspace: OrganizationWorkspace | null;
 }) {
   const [selected, setSelected] = useState<File | null>(null);
@@ -106,6 +118,14 @@ export function HomeTabContent({
   >(null);
   const [workspace, setWorkspace] =
     useState<OrganizationWorkspace | null>(initialWorkspace);
+  const [workspaceLoaded, setWorkspaceLoaded] = useState(
+    initialWorkspace !== null,
+  );
+  const [templates, setTemplates] = useState<TemplateRecord[]>([]);
+  const [templateCount, setTemplateCount] = useState(initialTemplateCount);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
+  const [templatesError, setTemplatesError] = useState<string | null>(null);
+  const templatesRequestRef = useRef<Promise<void> | null>(null);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -118,6 +138,9 @@ export function HomeTabContent({
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
     return parseHomeSection(searchParams?.get("section")) ?? "home";
   });
+  const [mountedSections, setMountedSections] = useState<Set<HomeSection>>(
+    () => new Set([homeSection]),
+  );
 
   useEffect(() => {
     const next = parseHomeSection(searchParams?.get("section"));
@@ -126,6 +149,16 @@ export function HomeTabContent({
   }, [searchParams]);
 
   useEffect(() => {
+    return deferStateSync(() => setMountedSections((prev) => {
+      if (prev.has(homeSection)) return prev;
+      const next = new Set(prev);
+      next.add(homeSection);
+      return next;
+    }));
+  }, [homeSection]);
+
+  useEffect(() => {
+    if (homeSection !== "settings" || workspaceLoaded) return;
     let cancelled = false;
     async function loadWorkspace() {
       try {
@@ -136,6 +169,7 @@ export function HomeTabContent({
           | { ok: false; reason?: string };
         if (!cancelled && body.ok) {
           setWorkspace(body.workspace);
+          setWorkspaceLoaded(true);
         }
       } catch {
         // Settings can still render account controls without workspace data.
@@ -145,7 +179,44 @@ export function HomeTabContent({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [homeSection, workspaceLoaded]);
+
+  useEffect(() => {
+    if (
+      homeSection !== "templates" ||
+      templatesLoaded ||
+      templatesRequestRef.current ||
+      templatesError
+    ) {
+      return;
+    }
+
+    async function loadTemplates() {
+      setTemplatesError(null);
+      try {
+        const response = await fetch("/api/templates");
+        if (!response.ok) {
+          throw new Error(`Template request failed: ${response.status}`);
+        }
+        const body = (await response.json()) as { templates?: TemplateRecord[] };
+        const nextTemplates = body.templates ?? [];
+        setTemplates(nextTemplates);
+        setTemplateCount(nextTemplates.length);
+        setTemplatesLoaded(true);
+      } catch (error) {
+        console.error("[home] templates:failed", error);
+        setTemplatesError("Couldn't load templates.");
+      }
+    }
+
+    const request = loadTemplates();
+    templatesRequestRef.current = request;
+    void request.finally(() => {
+      if (templatesRequestRef.current === request) {
+        templatesRequestRef.current = null;
+      }
+    });
+  }, [homeSection, templatesError, templatesLoaded]);
 
   useEffect(() => {
     return deferStateSync(() => {
@@ -366,68 +437,86 @@ export function HomeTabContent({
       <EditorialSidebar
         section={homeSection}
         onChange={setHomeSection}
-        templateCount={templates.length}
+        templateCount={templateCount}
         walkthroughCount={visibleWalkthroughs.length}
       />
 
-      <div
-        className="min-h-0 flex-1"
-        style={{ display: homeSection === "templates" ? "block" : "none" }}
-        aria-hidden={homeSection === "templates" ? undefined : true}
-      >
-        <main className="min-h-0 h-full overflow-y-auto">
-          <TemplatesPanel templates={templates} />
-        </main>
-      </div>
-      <div
-        className="min-h-0 flex-1"
-        style={{ display: homeSection === "settings" ? "block" : "none" }}
-        aria-hidden={homeSection === "settings" ? undefined : true}
-      >
-        <main className="min-h-0 h-full overflow-y-auto">
-          <SettingsView user={user} workspace={workspace} />
-        </main>
-      </div>
-      <div
-        className="min-h-0 flex-1"
-        style={{ display: homeSection === "home" ? "flex" : "none" }}
-        aria-hidden={homeSection === "home" ? undefined : true}
-      >
-        <HomeIndex
-          walkthroughs={visibleWalkthroughs}
-          templates={templates}
-          selectMode={selectMode}
-          selectedIds={selectedIds}
-          deleteError={deleteError}
-          onToggleSelect={toggleSelected}
-          onOpenWalkthrough={openWalkthroughTab}
-          onEnterSelectMode={() => setSelectMode(true)}
-          onExitSelectMode={exitSelectMode}
-          onDeleteSelected={handleDeleteSelected}
-          onShareSelected={handleShareSelected}
-          hasMoreWalkthroughs={walkthroughPageInfo.hasNextPage}
-          isLoadingMoreWalkthroughs={isLoadingMoreWalkthroughs}
-          loadMoreWalkthroughsError={loadMoreWalkthroughsError}
-          onLoadMoreWalkthroughs={handleLoadMoreWalkthroughs}
-          onJumpToTemplates={() => setHomeSection("templates")}
-          onUpload={(f) => {
-            startTransition(() => {
-              void handleUpload(f);
-            });
-          }}
-          uploadDisabled={phase === "in-flight" || phase === "opening"}
-          uploadError={errorMessage}
-          onRetryUpload={() => {
-            setErrorMessage(null);
-            setPhase("idle");
-            if (selected) {
+      {mountedSections.has("templates") ? (
+        <div
+          className="min-h-0 flex-1"
+          style={{ display: homeSection === "templates" ? "block" : "none" }}
+          aria-hidden={homeSection === "templates" ? undefined : true}
+        >
+          <main className="min-h-0 h-full overflow-y-auto">
+            {templatesLoaded ? (
+              <TemplatesPanel templates={templates} />
+            ) : templatesError ? (
+              <PanelError
+                message={templatesError}
+                onRetry={() => {
+                  setTemplatesError(null);
+                  setTemplatesLoaded(false);
+                }}
+              />
+            ) : (
+              <PanelLoading />
+            )}
+          </main>
+        </div>
+      ) : null}
+      {mountedSections.has("settings") ? (
+        <div
+          className="min-h-0 flex-1"
+          style={{ display: homeSection === "settings" ? "block" : "none" }}
+          aria-hidden={homeSection === "settings" ? undefined : true}
+        >
+          <main className="min-h-0 h-full overflow-y-auto">
+            <SettingsView user={user} workspace={workspace} />
+          </main>
+        </div>
+      ) : null}
+      {mountedSections.has("home") ? (
+        <div
+          className="min-h-0 flex-1"
+          style={{ display: homeSection === "home" ? "flex" : "none" }}
+          aria-hidden={homeSection === "home" ? undefined : true}
+        >
+          <HomeIndex
+            walkthroughs={visibleWalkthroughs}
+            templates={templates}
+            selectMode={selectMode}
+            selectedIds={selectedIds}
+            deleteError={deleteError}
+            onToggleSelect={toggleSelected}
+            onOpenWalkthrough={openWalkthroughTab}
+            onEnterSelectMode={() => setSelectMode(true)}
+            onExitSelectMode={exitSelectMode}
+            onDeleteSelected={handleDeleteSelected}
+            onShareSelected={handleShareSelected}
+            hasMoreWalkthroughs={walkthroughPageInfo.hasNextPage}
+            isLoadingMoreWalkthroughs={isLoadingMoreWalkthroughs}
+            loadMoreWalkthroughsError={loadMoreWalkthroughsError}
+            onLoadMoreWalkthroughs={handleLoadMoreWalkthroughs}
+            onJumpToTemplates={() => setHomeSection("templates")}
+            onUpload={(f) => {
               startTransition(() => {
-                void handleUpload(selected);
+                void handleUpload(f);
               });
-            }
-          }}
-        />
-      </div>
+            }}
+            uploadDisabled={phase === "in-flight" || phase === "opening"}
+            uploadError={errorMessage}
+            onRetryUpload={() => {
+              setErrorMessage(null);
+              setPhase("idle");
+              if (selected) {
+                startTransition(() => {
+                  void handleUpload(selected);
+                });
+              }
+            }}
+          />
+        </div>
+      ) : null}
 
       {(phase === "in-flight" || phase === "opening") && selected ? (
         <UploadProgressOverlay
@@ -444,6 +533,42 @@ export function HomeTabContent({
           onClose={() => setShareTargetId(null)}
         />
       ) : null}
+    </div>
+  );
+}
+
+function PanelLoading() {
+  return <div className="h-full w-full bg-[var(--paper)]" />;
+}
+
+function PanelError({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[var(--paper)]">
+      <div
+        role="alert"
+        className="rounded-[2px] border px-4 py-3 text-[13px]"
+        style={{
+          borderColor: "var(--accent)",
+          background: "var(--accent-tint)",
+          color: "var(--ink)",
+        }}
+      >
+        <span className="mr-3">{message}</span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="font-mono text-[11px] uppercase tracking-[0.08em]"
+          style={{ color: "var(--accent)" }}
+        >
+          Retry
+        </button>
+      </div>
     </div>
   );
 }

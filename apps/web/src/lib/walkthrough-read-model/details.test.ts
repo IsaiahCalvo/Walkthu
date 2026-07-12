@@ -35,15 +35,134 @@ describe("walkthrough detail query shape", () => {
       (notesQuery?.eq.mock.calls as unknown as Array<[string, unknown]>) ?? [];
     expect(notesEqCalls.some(([column]) => column === "owner_id")).toBe(false);
   });
+
+  it("skips secondary detail tables for initial viewer payloads", async () => {
+    const queries: QueryForTest[] = [];
+    const supabase = {
+      from: vi.fn((table: string) => {
+        const query = makeQuery(table);
+        queries.push(query);
+        return query;
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    const details = await getWalkthroughDetails("walkthrough-1", {
+      detailLevel: "initial",
+    });
+
+    expect(details?.detailLevel).toBe("initial");
+    expect(queries.some((query) => query.table === "media_assets")).toBe(false);
+    expect(queries.some((query) => query.table === "notes")).toBe(false);
+    expect(queries.some((query) => query.table === "transcripts")).toBe(false);
+    expect(details?.mediaAssets).toEqual([]);
+    expect(details?.notes).toEqual([]);
+    expect(details?.transcripts).toEqual([]);
+  });
+
+  it("batches initial floor and node-type icon signing while templates load", async () => {
+    const queries: QueryForTest[] = [];
+    let finishSigning: () => void = () => {
+      throw new Error("Signing did not start");
+    };
+    const createSignedUrls = vi.fn(
+      (paths: string[]) =>
+        new Promise<{ data: Array<{ path: string; signedUrl: string }>; error: null }>(
+          (resolve) => {
+            finishSigning = () =>
+              resolve({
+                data: paths.map((path) => ({
+                  path,
+                  signedUrl: `https://storage.test/${path}`,
+                })),
+                error: null,
+              });
+          },
+        ),
+    );
+    const rowsByTable: RowsByTable = {
+      floors: [
+        {
+          id: "floor-1",
+          name: "First floor",
+          level_index: 0,
+          active_asset_id: "asset-1",
+          floor_assets: [
+            {
+              id: "asset-1",
+              kind: "image",
+              format: "png",
+              storage_path: "floors/first.png",
+              original_filename: "first.png",
+              width: 1200,
+              height: 800,
+            },
+          ],
+        },
+      ],
+      node_types: [
+        {
+          id: "type-1",
+          template_id: "template-1",
+          icon_storage_path: "icons/type-1.svg",
+        },
+      ],
+      templates: [
+        {
+          id: "template-1",
+          name: "Inspection",
+          description: null,
+        },
+      ],
+    };
+    const supabase = {
+      from: vi.fn((table: string) => {
+        const query = makeQuery(table, rowsByTable);
+        queries.push(query);
+        return query;
+      }),
+      storage: {
+        from: vi.fn(() => ({ createSignedUrls })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    const detailsPromise = getWalkthroughDetails("walkthrough-1", {
+      detailLevel: "initial",
+    });
+
+    await vi.waitFor(() => expect(createSignedUrls).toHaveBeenCalledTimes(1));
+    expect(queries.some((query) => query.table === "templates")).toBe(true);
+    expect(createSignedUrls.mock.calls[0]?.[0]).toEqual(
+      expect.arrayContaining(["floors/first.png", "icons/type-1.svg"]),
+    );
+    finishSigning();
+
+    const details = await detailsPromise;
+    expect(details?.floors[0]?.floor_assets[0]?.signedUrl).toBe(
+      "https://storage.test/floors/first.png",
+    );
+    expect(details?.nodeTypes[0]?.iconSignedUrl).toBe(
+      "https://storage.test/icons/type-1.svg",
+    );
+    expect(details?.templates).toHaveLength(1);
+  });
 });
 
 type QueryForTest = ReturnType<typeof makeQuery>;
+type RowsByTable = Record<string, unknown[]>;
 
-function makeQuery(table: string) {
+function makeQuery(table: string, rowsByTable: RowsByTable = {}) {
   const query = {
     table,
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
+    in: vi.fn(() => query),
     is: vi.fn(() => query),
     order: vi.fn(() => query),
     maybeSingle: vi.fn(async () => ({
@@ -63,12 +182,17 @@ function makeQuery(table: string) {
     then: (
       resolve: (value: { data: unknown[]; error: null }) => unknown,
       reject?: (reason: unknown) => unknown,
-    ) => Promise.resolve({ data: rowsForTable(table), error: null }).then(resolve, reject),
+    ) =>
+      Promise.resolve({ data: rowsForTable(table, rowsByTable), error: null }).then(
+        resolve,
+        reject,
+      ),
   };
   return query;
 }
 
-function rowsForTable(table: string) {
+function rowsForTable(table: string, rowsByTable: RowsByTable) {
+  if (table in rowsByTable) return rowsByTable[table] ?? [];
   if (table === "notes") {
     return [
       {

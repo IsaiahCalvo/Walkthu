@@ -61,6 +61,7 @@ export function PageShimmer({
 
 type BaseScalePageProps = {
   pageIndex: number;
+  isActive: boolean;
   userScale: number;
   baseScale: number;
   shouldRender: boolean;
@@ -75,6 +76,7 @@ type BaseScalePageProps = {
 // the inner shell owns the cheap raster box and scales it into that page box.
 function BaseScalePage({
   pageIndex,
+  isActive,
   userScale,
   baseScale,
   shouldRender,
@@ -140,6 +142,7 @@ function BaseScalePage({
   const pageKey = `${floorId}:${pageIndex}`;
   const { sharpPageBitmap, settledRasterScale } = usePdfSharpPageBitmap({
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
+    isActive,
     shouldRender,
     originalSize,
     naturalSize,
@@ -221,6 +224,7 @@ function BaseScalePage({
 
   const { highFidelityTiles } = usePdfHighFidelityTiles({
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
+    isActive,
     shouldRender,
     originalSize,
     naturalSize,

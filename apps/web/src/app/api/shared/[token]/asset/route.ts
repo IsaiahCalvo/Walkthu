@@ -162,8 +162,10 @@ function assetFromMedia(
 
 function isValidStoragePath(value: string | null): value is string {
   if (!value || value.length > MAX_STORAGE_PATH_LENGTH) return false;
-  if (value.startsWith("/") || value.includes("..")) return false;
-  return /^[a-zA-Z0-9/_.,=@-]+$/.test(value);
+  if (value.startsWith("/") || value.includes("..") || value.includes("\\")) {
+    return false;
+  }
+  return !/[\u0000-\u001f\u007f]/.test(value);
 }
 
 function assetHeaders(

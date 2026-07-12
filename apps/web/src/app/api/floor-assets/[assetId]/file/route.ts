@@ -1,4 +1,10 @@
 import { getCurrentUser } from "@/lib/auth";
+import { PRIVATE_PDF_CACHE } from "@/lib/http-cache";
+import {
+  createServerTiming,
+  type ServerTiming,
+  withServerTiming,
+} from "@/lib/performance/server-timing";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -12,48 +18,18 @@ type FloorAssetRow = {
   original_filename: string | null;
 };
 
-type CachedPdf = {
-  bytes: ArrayBuffer;
-  expiresAt: number;
-  fileSize: number;
-  row: FloorAssetRow;
-};
+const SIGNED_PDF_URL_TTL_SECONDS = 5 * 60;
 
-const PDF_CACHE_TTL_MS = 5 * 60 * 1000;
-const pdfCache = new Map<string, CachedPdf>();
-
-function pdfHeaders(row: FloorAssetRow, fileSize?: number, contentType = "application/pdf") {
+function pdfHeaders(row: FloorAssetRow, contentType = "application/pdf") {
   const headers = new Headers();
   headers.set("Content-Type", contentType);
   headers.set("Accept-Ranges", "bytes");
-  headers.set("Cache-Control", "private, max-age=300");
+  headers.set("Cache-Control", PRIVATE_PDF_CACHE);
   headers.set(
     "Content-Disposition",
     `inline; filename="${(row.original_filename ?? "floor-plan.pdf").replace(/"/g, "")}"`,
   );
-  if (typeof fileSize === "number") {
-    headers.set("Content-Length", String(fileSize));
-  }
   return headers;
-}
-
-function parseRange(range: string | null, fileSize: number) {
-  if (!range) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  if (!match) return null;
-
-  const [, startText, endText] = match;
-  if (!startText && !endText) return null;
-
-  let start = startText ? Number(startText) : fileSize - Number(endText);
-  let end = endText ? Number(endText) : fileSize - 1;
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
-
-  start = Math.max(0, Math.floor(start));
-  end = Math.min(fileSize - 1, Math.floor(end));
-  if (start > end || start >= fileSize) return null;
-
-  return { start, end };
 }
 
 async function getPdfAsset(assetId: string) {
@@ -82,179 +58,206 @@ async function getPdfAsset(assetId: string) {
   return { row: asset as FloorAssetRow, response: null };
 }
 
-async function downloadPdf(row: FloorAssetRow) {
+async function createSignedPdfUrl(row: FloorAssetRow) {
   const supabase = await createClient();
-  return supabase.storage
+  const { data, error } = await supabase.storage
     .from("walkthrough-assets")
-    .download(row.storage_path);
-}
+    .createSignedUrl(row.storage_path, SIGNED_PDF_URL_TTL_SECONDS);
 
-function cacheKey(row: FloorAssetRow) {
-  return `${row.id}:${row.storage_path}`;
-}
-
-function responseFromBytes(row: FloorAssetRow, bytes: ArrayBuffer, rangeHeader: string | null) {
-  const fileSize = bytes.byteLength;
-  const range = parseRange(rangeHeader, fileSize);
-  const headers = pdfHeaders(row, fileSize);
-
-  if (range) {
-    headers.set("Content-Range", `bytes ${range.start}-${range.end}/${fileSize}`);
-    headers.set("Content-Length", String(range.end - range.start + 1));
-    return new Response(bytes.slice(range.start, range.end + 1), {
-      status: 206,
-      headers,
-    });
+  if (error || !data?.signedUrl) {
+    console.error("[floor-asset-file] signed URL failed", JSON.stringify({
+      assetId: row.id,
+      storagePath: row.storage_path,
+      message: error?.message ?? "no signed URL returned",
+    }));
+    return null;
   }
 
-  return new Response(bytes.slice(0), {
-    status: 200,
-    headers,
-  });
+  return data.signedUrl;
 }
 
-function responseFromCache(cached: CachedPdf, rangeHeader: string | null) {
-  const response = responseFromBytes(cached.row, cached.bytes, rangeHeader);
-  response.headers.set("X-Walkthrough-PDF-Cache", "hit");
-  return response;
+function copyStorageHeaders(headers: Headers, upstreamHeaders: Headers) {
+  for (const name of [
+    "content-length",
+    "content-range",
+    "etag",
+    "last-modified",
+  ]) {
+    const value = upstreamHeaders.get(name);
+    if (value) headers.set(name, value);
+  }
+}
+
+function parseContentRangeTotal(value: string | null): string | null {
+  if (!value) return null;
+  const match = /\/(\d+)$/.exec(value);
+  return match?.[1] ?? null;
+}
+
+async function fetchSignedPdf({
+  signedUrl,
+  method,
+  range,
+}: {
+  signedUrl: string;
+  method: "GET" | "HEAD";
+  range: string | null;
+}): Promise<{ upstream: Response; usedHeadRangeFallback: boolean }> {
+  const upstream = await fetch(signedUrl, {
+    method,
+    headers: range ? { Range: range } : undefined,
+    cache: "no-store",
+  });
+
+  if (method !== "HEAD" || upstream.status !== 405) {
+    return { upstream, usedHeadRangeFallback: false };
+  }
+
+  return {
+    upstream: await fetch(signedUrl, {
+      method: "GET",
+      headers: { Range: range ?? "bytes=0-0" },
+      cache: "no-store",
+    }),
+    usedHeadRangeFallback: true,
+  };
+}
+
+async function proxyPdfFromStorage({
+  row,
+  request,
+  method,
+  timing,
+}: {
+  row: FloorAssetRow;
+  request: Request;
+  method: "GET" | "HEAD";
+  timing: ServerTiming;
+}) {
+  const signedUrl = await timing.measure("signed-url", () =>
+    createSignedPdfUrl(row),
+  );
+  if (!signedUrl) {
+    return new Response("Could not load PDF", { status: 500 });
+  }
+
+  const range = request.headers.get("range");
+  const { upstream, usedHeadRangeFallback } = await timing.measure(
+    "storage-fetch",
+    () =>
+      fetchSignedPdf({
+        signedUrl,
+        method,
+        range,
+      }),
+  );
+
+  if (!upstream.ok && upstream.status !== 206) {
+    console.error("[floor-asset-file] storage stream failed", JSON.stringify({
+      assetId: row.id,
+      storagePath: row.storage_path,
+      method,
+      range,
+      status: upstream.status,
+    }));
+    return new Response("Could not load PDF", { status: 500 });
+  }
+
+  const embedPdf = new URL(request.url).searchParams.get("embedpdf") === "1";
+  const headers = pdfHeaders(
+    row,
+    embedPdf ? "application/octet-stream" : "application/pdf",
+  );
+  copyStorageHeaders(headers, upstream.headers);
+  let status = upstream.status;
+  if (usedHeadRangeFallback && !range) {
+    const total = parseContentRangeTotal(headers.get("content-range"));
+    if (total) {
+      headers.set("content-length", total);
+      headers.delete("content-range");
+      status = 200;
+    }
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[floor-asset-file] streaming PDF", JSON.stringify({
+      assetId: row.id,
+      storagePath: row.storage_path,
+      method,
+      range,
+      status,
+      contentLength: headers.get("content-length"),
+      contentRange: headers.get("content-range"),
+      contentType: headers.get("content-type"),
+    }));
+  }
+
+  return new Response(method === "HEAD" ? null : upstream.body, {
+    status,
+    headers,
+  });
 }
 
 export async function GET(
   request: Request,
   ctx: { params: Promise<{ assetId: string }> },
 ): Promise<Response> {
-  const user = await getCurrentUser();
+  const timing = createServerTiming();
+  const user = await timing.measure("auth", () => getCurrentUser());
   if (!user) {
     console.error("[floor-asset-file] unauthorized request", JSON.stringify({
       method: request.method,
     }));
-    return new Response("Unauthorized", { status: 401 });
+    return withServerTiming(new Response("Unauthorized", { status: 401 }), timing);
   }
 
-  const { assetId } = await ctx.params;
-  const { row, response: assetResponse } = await getPdfAsset(assetId);
-  if (assetResponse || !row) return assetResponse!;
+  const { assetId } = await timing.measure("params", () => ctx.params);
+  const { row, response: assetResponse } = await timing.measure("asset", () =>
+    getPdfAsset(assetId),
+  );
+  if (assetResponse || !row) return withServerTiming(assetResponse!, timing);
 
-  const key = cacheKey(row);
-  const cached = pdfCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) {
-    if (process.env.NODE_ENV !== "production") {
-      console.log("[floor-asset-file] serving cached PDF", JSON.stringify({
-        assetId,
-        storagePath: row.storage_path,
-        method: request.method,
-        range: request.headers.get("range"),
-        fileSize: cached.fileSize,
-      }));
-    }
-    const cachedResponse = responseFromCache(cached, request.headers.get("range"));
-    if (new URL(request.url).searchParams.get("embedpdf") === "1") {
-      cachedResponse.headers.set("Content-Type", "application/octet-stream");
-    }
-    return cachedResponse;
-  }
-  if (cached) {
-    pdfCache.delete(key);
-  }
-
-  const { data: file, error: downloadError } = await downloadPdf(row);
-
-  if (downloadError || !file) {
-    console.error("[floor-asset-file] storage download failed", JSON.stringify({
-      assetId,
-      storagePath: row.storage_path,
-      message: downloadError?.message ?? "no file returned",
-    }));
-    return new Response("Could not load PDF", { status: 500 });
-  }
-
-  const bytes = await file.arrayBuffer();
-  pdfCache.set(key, {
-    bytes,
-    expiresAt: Date.now() + PDF_CACHE_TTL_MS,
-    fileSize: file.size,
+  const response = await proxyPdfFromStorage({
     row,
+    request,
+    method: "GET",
+    timing,
   });
-
-  if (process.env.NODE_ENV !== "production") {
-    console.log("[floor-asset-file] serving PDF", JSON.stringify({
-      assetId,
-      storagePath: row.storage_path,
-      method: request.method,
-      range: request.headers.get("range"),
-      fileType: file.type,
-      fileSize: file.size,
-    }));
-  }
-
-  const response = responseFromBytes(row, bytes, request.headers.get("range"));
-  if (new URL(request.url).searchParams.get("embedpdf") === "1") {
-    response.headers.set("Content-Type", "application/octet-stream");
-  }
-  response.headers.set("X-Walkthrough-PDF-Cache", "miss");
-  return response;
+  return withServerTiming(response, timing);
 }
 
 export async function HEAD(
   request: Request,
   ctx: { params: Promise<{ assetId: string }> },
 ): Promise<Response> {
-  const user = await getCurrentUser();
+  const timing = createServerTiming();
+  const user = await timing.measure("auth", () => getCurrentUser());
   if (!user) {
     console.error("[floor-asset-file] unauthorized request", JSON.stringify({
       method: request.method,
     }));
-    return new Response(null, { status: 401 });
+    return withServerTiming(new Response(null, { status: 401 }), timing);
   }
 
-  const { assetId } = await ctx.params;
-  const { row, response } = await getPdfAsset(assetId);
-  if (response || !row) {
-    return new Response(null, {
-      status: response?.status ?? 404,
-      headers: response?.headers,
-    });
-  }
-
-  let fileSize: number | undefined;
-  const key = cacheKey(row);
-  const cached = pdfCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) {
-    fileSize = cached.fileSize;
-  } else if (process.env.NODE_ENV !== "production") {
-    const { data: file, error: downloadError } = await downloadPdf(row);
-    if (!downloadError && file) {
-      const bytes = await file.arrayBuffer();
-      pdfCache.set(key, {
-        bytes,
-        expiresAt: Date.now() + PDF_CACHE_TTL_MS,
-        fileSize: file.size,
-        row,
-      });
-      fileSize = file.size;
-    }
-  }
-
-  const headers = pdfHeaders(
-    row,
-    fileSize,
-    new URL(request.url).searchParams.get("embedpdf") === "1"
-      ? "application/octet-stream"
-      : "application/pdf",
+  const { assetId } = await timing.measure("params", () => ctx.params);
+  const { row, response } = await timing.measure("asset", () =>
+    getPdfAsset(assetId),
   );
-  if (process.env.NODE_ENV !== "production") {
-    console.log("[floor-asset-file] serving PDF HEAD", JSON.stringify({
-      assetId,
-      storagePath: row.storage_path,
-      method: request.method,
-      range: request.headers.get("range"),
-      contentType: headers.get("Content-Type"),
-      disposition: headers.get("Content-Disposition"),
-    }));
+  if (response || !row) {
+    return withServerTiming(
+      new Response(null, {
+        status: response?.status ?? 404,
+        headers: response?.headers,
+      }),
+      timing,
+    );
   }
 
-  return new Response(null, {
-    status: 200,
-    headers,
+  const pdfResponse = await proxyPdfFromStorage({
+    row,
+    request,
+    method: "HEAD",
+    timing,
   });
+  return withServerTiming(pdfResponse, timing);
 }

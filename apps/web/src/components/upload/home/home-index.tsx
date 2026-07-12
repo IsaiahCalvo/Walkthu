@@ -7,6 +7,9 @@ import { EmptyHomeHero } from "./empty-home-hero";
 import { NewWalkthroughPanel } from "./new-walkthrough-panel";
 import { WalkthroughCard } from "./walkthrough-card";
 
+const HOME_INITIAL_RENDER_LIMIT = 24;
+const HOME_RENDER_INCREMENT = 24;
+
 export function HomeIndex({
   walkthroughs,
   templates,
@@ -53,6 +56,10 @@ export function HomeIndex({
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
+  const [renderWindow, setRenderWindow] = useState({
+    key: "",
+    limit: HOME_INITIAL_RENDER_LIMIT,
+  });
 
   const filtered = useMemo(() => {
     return walkthroughs.filter((w) => {
@@ -69,6 +76,13 @@ export function HomeIndex({
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
+  const renderWindowKey = `${layout}:${filter}:${query}:${walkthroughs.length}`;
+  const visibleLimit =
+    renderWindow.key === renderWindowKey
+      ? renderWindow.limit
+      : HOME_INITIAL_RENDER_LIMIT;
+  const visibleFiltered = filtered.slice(0, visibleLimit);
+  const hiddenFilteredCount = Math.max(filtered.length - visibleFiltered.length, 0);
 
   // First-run experience — replaces the populated index with an editorial
   // hero, three-step explainer, and templates teaser. Reuses the same
@@ -303,7 +317,7 @@ export function HomeIndex({
             </div>
           ) : layout === "grid" ? (
             <div className="grid grid-cols-2 gap-4">
-              {filtered.map((w) => (
+              {visibleFiltered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
                   w={w}
@@ -320,7 +334,7 @@ export function HomeIndex({
             </div>
           ) : (
             <div className="grid gap-3">
-              {filtered.map((w) => (
+              {visibleFiltered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
                   w={w}
@@ -336,6 +350,36 @@ export function HomeIndex({
               ))}
             </div>
           )}
+
+          {hiddenFilteredCount > 0 ? (
+            <div
+              className="mt-6 flex items-center justify-between gap-3 border-t pt-5"
+              style={{ borderColor: "var(--rule)" }}
+            >
+              <p
+                className="text-[13px]"
+                style={{ color: "var(--ink-muted)" }}
+              >
+                Showing {visibleFiltered.length} of {filtered.length} matches.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setRenderWindow({
+                    key: renderWindowKey,
+                    limit: visibleLimit + HOME_RENDER_INCREMENT,
+                  })
+                }
+                className="ml-auto rounded-[2px] border px-3 py-1.5 text-[12.5px]"
+                style={{
+                  borderColor: "var(--rule-strong)",
+                  color: "var(--ink)",
+                }}
+              >
+                Show more
+              </button>
+            </div>
+          ) : null}
 
           {hasMoreWalkthroughs || loadMoreWalkthroughsError ? (
             <div

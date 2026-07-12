@@ -1,4 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type SetStateAction,
+} from "react";
 import {
   mapPdfAnnotation,
   type PdfAnnotationViewportSource,
@@ -9,6 +15,12 @@ import {
 export type PdfAnnotationPage = PdfAnnotationViewportSource & {
   getAnnotations: (params?: { intent?: string }) => Promise<RawPdfAnnotation[]>;
 };
+
+const importedAnnotationsByPage = new Map<string, PdfImportedAnnotation[]>();
+
+export function clearPdfImportedAnnotationCache() {
+  importedAnnotationsByPage.clear();
+}
 
 export function usePdfImportedAnnotations({
   floorId,
@@ -23,16 +35,38 @@ export function usePdfImportedAnnotations({
   viewportScale: number;
   debugLogs?: boolean;
 }) {
-  const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
+  const annotationCacheKey = useMemo(
+    () => `${pageKey}:${viewportScale}`,
+    [pageKey, viewportScale],
+  );
+  const [annotations, setAnnotationsState] = useState<PdfImportedAnnotation[]>(
+    () => importedAnnotationsByPage.get(annotationCacheKey) ?? [],
+  );
   const [selectedAnnotationIds, setSelectedAnnotationIdSet] = useState<
     ReadonlySet<string>
   >(
     new Set(),
   );
-  const loadStartedRef = useRef(false);
+  const loadStartedRef = useRef(importedAnnotationsByPage.has(annotationCacheKey));
   const selectedAnnotationId = useMemo(
     () => Array.from(selectedAnnotationIds)[0] ?? null,
     [selectedAnnotationIds],
+  );
+
+  const setAnnotations = useCallback(
+    (next: SetStateAction<PdfImportedAnnotation[]>) => {
+      setAnnotationsState((previous) => {
+        const resolved =
+          typeof next === "function"
+            ? (next as (previous: PdfImportedAnnotation[]) => PdfImportedAnnotation[])(
+                previous,
+              )
+            : next;
+        importedAnnotationsByPage.set(annotationCacheKey, resolved);
+        return resolved;
+      });
+    },
+    [annotationCacheKey],
   );
 
   const setSelectedAnnotationId = useCallback((id: string | null) => {
@@ -79,7 +113,7 @@ export function usePdfImportedAnnotations({
         });
       }
     },
-    [debugLogs, floorId, pageIndex, pageKey, viewportScale],
+    [debugLogs, floorId, pageIndex, pageKey, setAnnotations, viewportScale],
   );
 
   return {

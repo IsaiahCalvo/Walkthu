@@ -37,7 +37,10 @@ import type {
 
 export async function getWalkthroughDetails(
   walkthroughId: string,
+  options: { detailLevel?: "initial" | "full" } = {},
 ): Promise<WalkthroughDetails | null> {
+  const detailLevel = options.detailLevel ?? "full";
+  const includeSecondary = detailLevel === "full";
   const supabase = await createClient();
   const { data: walkthrough, error } = await supabase
     .from("walkthroughs")
@@ -91,11 +94,13 @@ export async function getWalkthroughDetails(
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("level_index"),
-    supabase
-      .from("walkthrough_shares")
-      .select("id,invitee_email,role,revoked_at")
-      .eq("walkthrough_id", walkthroughId)
-      .order("created_at"),
+    includeSecondary
+      ? supabase
+          .from("walkthrough_shares")
+          .select("id,invitee_email,role,revoked_at")
+          .eq("walkthrough_id", walkthroughId)
+          .order("created_at")
+      : Promise.resolve({ data: [], error: null }),
     supabase
       .from("nodes")
       // Plan 03-03: added page_index, x_pct, y_pct (Plan 01 columns). Legacy x/y kept for
@@ -104,33 +109,39 @@ export async function getWalkthroughDetails(
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
-    supabase
-      .from("media_assets")
-      .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("captured_at_ms", { ascending: true }),
-    supabase
-      .from("notes")
-      // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
-      // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
-      // Access is controlled by RLS so org-visible notes from collaborators are not hidden.
-      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("updated_at", { ascending: false }),
+    includeSecondary
+      ? supabase
+          .from("media_assets")
+          .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("captured_at_ms", { ascending: true })
+      : Promise.resolve({ data: [], error: null }),
+    includeSecondary
+      ? supabase
+          .from("notes")
+          // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
+          // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
+          // Access is controlled by RLS so org-visible notes from collaborators are not hidden.
+          .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("updated_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
     supabase
       .from("audio_recordings")
       .select("id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("started_at", { ascending: false }),
-    supabase
-      .from("transcripts")
-      .select(TRANSCRIPT_METADATA_SELECT)
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false }),
+    includeSecondary
+      ? supabase
+          .from("transcripts")
+          .select(TRANSCRIPT_METADATA_SELECT)
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   const {
@@ -139,11 +150,34 @@ export async function getWalkthroughDetails(
   } = await scopedNodeTypesPromise;
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  await storageUrlSigner.attachNodeTypeIconUrls(nodeTypeRows);
-  const { templates: templateRows, templatesErr } = await loadTemplatesForNodeTypes({
+  const floorsWithUrlsPromise = Promise.all(
+    ((floors as FloorRecord[] | null) ?? []).map(async (floor) => ({
+      ...floor,
+      floor_assets: await Promise.all(
+        (floor.floor_assets ?? []).map(async (asset) => {
+          const signed =
+            await storageUrlSigner.signedAssetUrlWithExpiry(asset);
+          return {
+            ...asset,
+            signedUrl: signed.signedUrl,
+            signedUrlExpiresAt: signed.signedUrlExpiresAt,
+          };
+        }),
+      ),
+    })),
+  );
+  const nodeTypeIconUrlsPromise =
+    storageUrlSigner.attachNodeTypeIconUrls(nodeTypeRows);
+  const templatesPromise = loadTemplatesForNodeTypes({
     supabase,
     nodeTypes: nodeTypeRows,
   });
+  const [floorsWithUrls, , { templates: templateRows, templatesErr }] =
+    await Promise.all([
+      floorsWithUrlsPromise,
+      nodeTypeIconUrlsPromise,
+      templatesPromise,
+    ]);
 
   const queryErrors = {
     floorsErr,
@@ -157,22 +191,6 @@ export async function getWalkthroughDetails(
     transcriptsErr,
   };
   logDetailsQueryErrors(walkthroughId, queryErrors);
-
-  const floorsWithUrls = await Promise.all(
-    ((floors as FloorRecord[] | null) ?? []).map(async (floor) => ({
-      ...floor,
-      floor_assets: await Promise.all(
-        (floor.floor_assets ?? []).map(async (asset) => {
-          const signed = await storageUrlSigner.signedAssetUrlWithExpiry(asset);
-          return {
-            ...asset,
-            signedUrl: signed.signedUrl,
-            signedUrlExpiresAt: signed.signedUrlExpiresAt,
-          };
-        }),
-      ),
-    })),
-  );
 
   const recordingStartedAtById = recordingStartedAtMap(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
@@ -237,11 +255,13 @@ export async function getWalkthroughDetails(
   // out of scope for the playback timeline.
   const playbackRecordingId =
     latestCompletedRecording?.id ?? activeRecording?.id ?? null;
-  const audioRanges = await loadAudioRanges({
-    supabase,
-    walkthroughId,
-    playbackRecordingId,
-  });
+  const audioRanges = includeSecondary
+    ? await loadAudioRanges({
+        supabase,
+        walkthroughId,
+        playbackRecordingId,
+      })
+    : [];
   const transcriptRows = (transcripts as RawTranscriptRow[] | null) ?? [];
   const transcriptList = loadTranscriptMetadata(transcriptRows);
   const hasCleanedTranscript = transcriptList.some(
@@ -253,6 +273,7 @@ export async function getWalkthroughDetails(
 
   return {
     ...walkthrough,
+    detailLevel,
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
     nodes: mappedNodes,

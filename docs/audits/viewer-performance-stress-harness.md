@@ -126,6 +126,8 @@ The existing `viewer-stress-replay.mjs` script covers:
 Outputs:
 
 - `metrics.json` with per-section counters, render timings, frame samples, viewer perf telemetry, and state snapshots.
+- Browser performance metrics captured from `window.__walkthroughPerfMetrics`,
+  including `pdf.open` and cached `tab.switch` timings.
 - PNG screenshots for warm state, post-switches, scroll/pan/zoom phases, high-zoom ink proof, and reload.
 
 ## Metrics To Collect
@@ -140,6 +142,8 @@ Record these from `metrics.json` for every run:
 - Viewer state: `pageCounterOscillations`, `scrollJumps`, `zoomTextValues`, `transformValues`, `blankCanvasSamples`, `chromeFailures`.
 - Content visibility: `pinCount`, `canvasAnnotationCount`, imported annotation layer/selectable counts, visible canvas/tile/sharp bitmap samples.
 - Viewer telemetry: `viewerPerfSummary.tilePlans`, `tileCompletes`, `tileCacheHits`, `tilePendingSkips`, `tileRenderMs`, `zoom.blockedEvents`, `zoom.worstFrameMs`.
+- Browser timings: `browserMetrics.pdfOpen.summary.byName["pdf.open"]` and
+  `browserMetrics.cachedBeforeRefresh.summary.byName["tab.switch"]`.
 - Screenshot proof: warm state, post-tab-switch state, high-zoom ink proof, and reload state.
 
 ## Thresholds
@@ -153,6 +157,10 @@ Hard fail gates:
 - `pageCounterOscillations` must be 0.
 - `chromeFailures` must be empty for top bar, tabs, toolbar, zoom controls, recording toggle, Share, and floor rail in active-viewer sections.
 - The final high-zoom settle and reload screenshots must show visible PDF ink, not a blank or shimmer-only viewport.
+- `pdf.open` must be recorded and stay under `STRESS_MAX_PDF_OPEN_MS`
+  (default 15000 ms).
+- Cached `tab.switch` must record at least 20 samples and keep p95 under
+  `STRESS_MAX_CACHED_TAB_SWITCH_MS` (default 750 ms).
 
 Performance watch gates:
 

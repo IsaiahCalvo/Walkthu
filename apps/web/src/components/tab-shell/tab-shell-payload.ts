@@ -64,6 +64,11 @@ export function mergeWalkthroughPayload(
     next.set(details.id, details);
     return next;
   }
+  if (details.detailLevel === "full" && existing.detailLevel !== "full") {
+    const next = new Map(prev);
+    next.set(details.id, details);
+    return next;
+  }
   if (
     templateSignature(existing) === templateSignature(details) &&
     nodeTypeSignature(existing) === nodeTypeSignature(details)

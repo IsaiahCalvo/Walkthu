@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RawPdfAnnotation } from "./pdf-imported-annotations";
 import {
+  clearPdfImportedAnnotationCache,
   usePdfImportedAnnotations,
   type PdfAnnotationPage,
 } from "./use-pdf-imported-annotations";
@@ -79,6 +80,7 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
 describe("usePdfImportedAnnotations", () => {
   afterEach(() => {
     cleanup();
+    clearPdfImportedAnnotationCache();
     vi.restoreAllMocks();
   });
 
@@ -103,6 +105,27 @@ describe("usePdfImportedAnnotations", () => {
     expect(getAnnotations).toHaveBeenCalledTimes(1);
     expect(getAnnotations).toHaveBeenCalledWith({ intent: "display" });
     expect(screen.getByTestId("first-left").textContent).toBe("20");
+  });
+
+  it("reuses loaded annotations after remounting a page", async () => {
+    const annotations: RawPdfAnnotation[] = [
+      { id: "annotation-1", rect: [1, 2, 3, 4], subtype: "Text" },
+    ];
+    const getAnnotations = vi.fn(async () => annotations);
+    const pdfPage = page(getAnnotations);
+    const { unmount } = render(<HookHarness pdfPage={pdfPage} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("count").textContent).toBe("1");
+    });
+    unmount();
+
+    render(<HookHarness pdfPage={pdfPage} />);
+
+    expect(screen.getByTestId("count").textContent).toBe("1");
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+    expect(getAnnotations).toHaveBeenCalledTimes(1);
   });
 
   it("allows retry after a failed load", async () => {

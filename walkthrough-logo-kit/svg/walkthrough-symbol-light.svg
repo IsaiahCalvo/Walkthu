@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="Walkthrough">
+  
+  <g stroke="#1a1d26" stroke-opacity="0.16" stroke-width="1.5">
+    <line x1="40" y1="40" x2="120" y2="120"></line>
+    <line x1="120" y1="40" x2="40" y2="120"></line>
+    <line x1="80" y1="40" x2="80" y2="120"></line>
+    <line x1="40" y1="80" x2="120" y2="80"></line>
+  </g>
+  <g fill="#1a1d26">
+    <circle cx="40" cy="40" r="4"></circle>
+    <circle cx="80" cy="40" r="4"></circle>
+    <circle cx="120" cy="40" r="4"></circle>
+    <circle cx="40" cy="80" r="4"></circle>
+    <circle cx="120" cy="80" r="4"></circle>
+    <circle cx="40" cy="120" r="4"></circle>
+    <circle cx="80" cy="120" r="4"></circle>
+    <circle cx="120" cy="120" r="4"></circle>
+  </g>
+  <circle cx="80" cy="80" r="14" fill="none" stroke="#e07a5e" stroke-width="1.2" opacity="0.6"></circle>
+  <circle cx="80" cy="80" r="7" fill="#e07a5e"></circle>
+</svg>

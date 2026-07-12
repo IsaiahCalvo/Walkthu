@@ -10,6 +10,10 @@ const BASE_URL = process.env.STRESS_BASE_URL ?? "http://localhost:3000";
 const PRIMARY_ID = process.env.STRESS_PRIMARY_WALKTHROUGH_ID;
 const SECONDARY_ID = process.env.STRESS_SECONDARY_WALKTHROUGH_ID;
 const STORAGE_KEY = "walkthrough.openTabIds.v1";
+const MAX_PDF_OPEN_MS = Number(process.env.STRESS_MAX_PDF_OPEN_MS ?? 15_000);
+const MAX_CACHED_TAB_SWITCH_MS = Number(
+  process.env.STRESS_MAX_CACHED_TAB_SWITCH_MS ?? 750,
+);
 
 class StressPreflightError extends Error {
   constructor(message) {
@@ -34,29 +38,17 @@ function loadEnv(file) {
   }
 }
 
-function requiredEnv(name, description) {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    throw new StressPreflightError(
-      `Missing ${name} for viewer stress replay. ${description}`,
-    );
-  }
-  return value;
-}
-
-function requireHttpUrl(name, value) {
+function preflightHttpUrlIssue(name, value) {
   try {
     const parsed = new URL(value);
     if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return value.replace(/\/+$/, "");
+      return null;
     }
   } catch {
-    // Throw the redacted setup error below.
+    // Return the redacted setup issue below.
   }
 
-  throw new StressPreflightError(
-    `${name} must be a valid http(s) URL for viewer stress replay.`,
-  );
+  return `${name} must be a valid http(s) URL for viewer stress replay.`;
 }
 
 function firstDeveloperEmail() {
@@ -67,37 +59,68 @@ function firstDeveloperEmail() {
 }
 
 function validatePreflight() {
-  requireHttpUrl("STRESS_BASE_URL", BASE_URL);
-  requiredEnv(
-    "STRESS_PRIMARY_WALKTHROUGH_ID",
-    "Set this to a large non-production walkthrough id.",
-  );
-  requiredEnv(
-    "STRESS_SECONDARY_WALKTHROUGH_ID",
-    "Set this to a second walkthrough id owned by the same developer account.",
-  );
-  requireHttpUrl(
-    "NEXT_PUBLIC_SUPABASE_URL",
-    requiredEnv(
+  const issues = [];
+  const baseUrlIssue = preflightHttpUrlIssue("STRESS_BASE_URL", BASE_URL);
+  if (baseUrlIssue) issues.push(baseUrlIssue);
+  for (const [name, description] of [
+    [
+      "STRESS_PRIMARY_WALKTHROUGH_ID",
+      "Set this to a large non-production walkthrough id.",
+    ],
+    [
+      "STRESS_SECONDARY_WALKTHROUGH_ID",
+      "Set this to a second walkthrough id owned by the same developer account.",
+    ],
+    [
       "NEXT_PUBLIC_SUPABASE_URL",
       "Set this in .env.local or apps/web/.env.local.",
-    ),
-  );
-  requiredEnv(
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "Required only for authenticated Tier 2 replay magic-link generation.",
-  );
+    ],
+    [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "Required only for authenticated Tier 2 replay magic-link generation.",
+    ],
+  ]) {
+    if (!process.env[name]?.trim()) {
+      issues.push(`Missing ${name} for viewer stress replay. ${description}`);
+    }
+  }
+
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) {
+    const supabaseUrlIssue = preflightHttpUrlIssue(
+      "NEXT_PUBLIC_SUPABASE_URL",
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+    );
+    if (supabaseUrlIssue) issues.push(supabaseUrlIssue);
+  }
+
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() &&
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
   ) {
-    throw new StressPreflightError(
+    issues.push(
       "Missing NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY for viewer stress replay.",
     );
   }
   if (!firstDeveloperEmail()) {
-    throw new StressPreflightError(
+    issues.push(
       "Missing WALKTHROUGH_DEVELOPER_EMAILS for viewer stress replay. The first email must be allowed to open both fixture walkthroughs.",
+    );
+  }
+  if (!Number.isFinite(MAX_PDF_OPEN_MS) || MAX_PDF_OPEN_MS <= 0) {
+    issues.push("STRESS_MAX_PDF_OPEN_MS must be a positive number when set.");
+  }
+  if (
+    !Number.isFinite(MAX_CACHED_TAB_SWITCH_MS) ||
+    MAX_CACHED_TAB_SWITCH_MS <= 0
+  ) {
+    issues.push(
+      "STRESS_MAX_CACHED_TAB_SWITCH_MS must be a positive number when set.",
+    );
+  }
+
+  if (issues.length > 0) {
+    throw new StressPreflightError(
+      `Viewer stress replay preflight failed:\n- ${issues.join("\n- ")}`,
     );
   }
 }
@@ -290,6 +313,141 @@ function summarizeViewerPerf(viewerPerf) {
   };
 }
 
+function summarizeBrowserMetrics(metrics) {
+  const byName = {};
+  for (const metric of metrics) {
+    if (!metric || typeof metric.name !== "string") continue;
+    const entry = (byName[metric.name] ??= {
+      count: 0,
+      values: [],
+      p50: null,
+      p90: null,
+      p95: null,
+      max: null,
+      keys: {},
+    });
+    entry.count += 1;
+    const value = Number(metric.value);
+    if (Number.isFinite(value)) entry.values.push(value);
+    const key = metric.detail?.key;
+    if (typeof key === "string") {
+      entry.keys[key] = (entry.keys[key] ?? 0) + 1;
+    }
+  }
+
+  for (const entry of Object.values(byName)) {
+    entry.p50 = percentile(entry.values, 0.5);
+    entry.p90 = percentile(entry.values, 0.9);
+    entry.p95 = percentile(entry.values, 0.95);
+    entry.max = entry.values.length ? Math.max(...entry.values) : null;
+    delete entry.values;
+  }
+
+  return {
+    total: metrics.length,
+    byName,
+  };
+}
+
+async function collectBrowserMetrics(page) {
+  return page.evaluate(() => window.__walkthroughPerfMetrics ?? []);
+}
+
+async function clearBrowserMetrics(page) {
+  await page.evaluate(() => {
+    window.__walkthroughPerfMetrics = [];
+    performance.clearMarks();
+    performance.clearMeasures();
+  });
+}
+
+function assertStressThresholds(report) {
+  const failures = [];
+  const cachedSections = new Set([
+    "20-cached-home-walkthrough-switches",
+    "20-cached-walkthrough-tab-switches",
+  ]);
+  const requiredChromeKeys = [
+    "leftRail",
+    "topBar",
+    "tabs",
+    "toolbar",
+    "startShare",
+    "zoomControls",
+  ];
+
+  for (const section of report.sections) {
+    for (const field of [
+      "consoleErrors",
+      "maxDepthErrors",
+      "effectDependencyWarnings",
+      "failedRequests",
+    ]) {
+      if (section[field] !== 0) {
+        failures.push(`${section.name}: ${field}=${section[field]}`);
+      }
+    }
+    if (section.pageCounterOscillations !== 0) {
+      failures.push(
+        `${section.name}: pageCounterOscillations=${section.pageCounterOscillations}`,
+      );
+    }
+    if (section.wheelDispatchFailures !== 0) {
+      failures.push(
+        `${section.name}: wheelDispatchFailures=${section.wheelDispatchFailures}`,
+      );
+    }
+    if (cachedSections.has(section.name)) {
+      if (section.detailsRequests !== 0) {
+        failures.push(`${section.name}: detailsRequests=${section.detailsRequests}`);
+      }
+      if (section.floorAssetRequests !== 0) {
+        failures.push(
+          `${section.name}: floorAssetRequests=${section.floorAssetRequests}`,
+        );
+      }
+      if (section.serverActions !== 0) {
+        failures.push(`${section.name}: serverActions=${section.serverActions}`);
+      }
+    }
+    for (const sample of section.chromeFailures) {
+      for (const key of requiredChromeKeys) {
+        if (sample.visible?.[key] === false) {
+          failures.push(`${section.name}: chrome ${key} hidden at ${sample.atMs}ms`);
+          break;
+        }
+      }
+    }
+  }
+
+  const pdfOpen =
+    report.browserMetrics.pdfOpen.summary.byName["pdf.open"] ?? null;
+  if (!pdfOpen || pdfOpen.count < 1) {
+    failures.push("browserMetrics: missing pdf.open metric");
+  } else if (pdfOpen.max !== null && pdfOpen.max > MAX_PDF_OPEN_MS) {
+    failures.push(
+      `browserMetrics: pdf.open max ${pdfOpen.max.toFixed(1)}ms exceeds ${MAX_PDF_OPEN_MS}ms`,
+    );
+  }
+
+  const tabSwitch =
+    report.browserMetrics.cachedBeforeRefresh.summary.byName["tab.switch"] ?? null;
+  if (!tabSwitch || tabSwitch.count < 20) {
+    failures.push("browserMetrics: fewer than 20 cached tab.switch metrics");
+  } else if (
+    tabSwitch.p95 !== null &&
+    tabSwitch.p95 > MAX_CACHED_TAB_SWITCH_MS
+  ) {
+    failures.push(
+      `browserMetrics: tab.switch p95 ${tabSwitch.p95.toFixed(1)}ms exceeds ${MAX_CACHED_TAB_SWITCH_MS}ms`,
+    );
+  }
+
+  if (failures.length > 0) {
+    throw new Error(`Viewer stress replay failed thresholds:\n- ${failures.join("\n- ")}`);
+  }
+}
+
 async function getAuthCookies() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -348,12 +506,25 @@ async function getAuthCookies() {
 
 async function collectSnapshot(page) {
   return page.evaluate(() => {
+    function isDisplayedElement(node) {
+      if (!(node instanceof HTMLElement)) return false;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return (
+        rect.width > 1 &&
+        rect.height > 1 &&
+        style.visibility !== "hidden" &&
+        style.display !== "none" &&
+        Number(style.opacity || 1) > 0.01
+      );
+    }
+
     function visibleViewer() {
       const viewers = [...document.querySelectorAll('[data-testid="walkthrough-viewer"]')];
       return (
         viewers.find((viewer) => {
           const parent = viewer.parentElement;
-          return parent && getComputedStyle(parent).visibility !== "hidden";
+          return isDisplayedElement(parent) && isDisplayedElement(viewer);
         }) ?? viewers[0] ?? null
       );
     }
@@ -636,17 +807,30 @@ async function sampleDuring(page, stats, durationMs, everyMs = 100) {
 async function dispatchViewerWheel(page, box, options) {
   return page.evaluate(
     ({ clientX, clientY, deltaX, deltaY, ctrlKey, shiftKey }) => {
+      function isDisplayedElement(node) {
+        if (!(node instanceof HTMLElement)) return false;
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return (
+          rect.width > 1 &&
+          rect.height > 1 &&
+          style.visibility !== "hidden" &&
+          style.display !== "none" &&
+          Number(style.opacity || 1) > 0.01
+        );
+      }
+
       const viewers = [...document.querySelectorAll('[data-testid="walkthrough-viewer"]')];
       const viewer =
         viewers.find((node) => {
           const parent = node.parentElement;
-          return parent && getComputedStyle(parent).visibility !== "hidden";
+          return isDisplayedElement(parent) && isDisplayedElement(node);
         }) ?? viewers[0];
       const target =
         viewer?.querySelector('[data-testid="viewer-viewport"]') ??
         document.elementFromPoint(clientX, clientY);
       if (!target) return false;
-      return target.dispatchEvent(
+      target.dispatchEvent(
         new WheelEvent("wheel", {
           bubbles: true,
           cancelable: true,
@@ -659,6 +843,7 @@ async function dispatchViewerWheel(page, box, options) {
           shiftKey,
         }),
       );
+      return true;
     },
     {
       clientX: options.clientX ?? box.x + box.width * 0.55,
@@ -673,11 +858,24 @@ async function dispatchViewerWheel(page, box, options) {
 
 async function findVisiblePdfInkPoint(page) {
   return page.evaluate(() => {
+    function isDisplayedElement(node) {
+      if (!(node instanceof HTMLElement)) return false;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return (
+        rect.width > 1 &&
+        rect.height > 1 &&
+        style.visibility !== "hidden" &&
+        style.display !== "none" &&
+        Number(style.opacity || 1) > 0.01
+      );
+    }
+
     const viewers = [...document.querySelectorAll('[data-testid="walkthrough-viewer"]')];
     const viewer =
       viewers.find((node) => {
         const parent = node.parentElement;
-        return parent && getComputedStyle(parent).visibility !== "hidden";
+        return isDisplayedElement(parent) && isDisplayedElement(node);
       }) ?? viewers[0];
     const viewport =
       viewer?.querySelector('[data-testid="viewer-viewport"]') ?? viewer;
@@ -852,9 +1050,25 @@ async function resetToDefaultViewerSession(page, walkthroughId) {
 
 async function getActiveViewerBox(page) {
   return page.evaluate(() => {
+    function isDisplayedElement(node) {
+      if (!(node instanceof HTMLElement)) return false;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return (
+        rect.width > 1 &&
+        rect.height > 1 &&
+        style.visibility !== "hidden" &&
+        style.display !== "none" &&
+        Number(style.opacity || 1) > 0.01
+      );
+    }
+
     const viewers = [...document.querySelectorAll('[data-testid="walkthrough-viewer"]')];
     const viewer =
-      viewers.find((node) => getComputedStyle(node.parentElement).visibility !== "hidden") ??
+      viewers.find((node) => {
+        const parent = node.parentElement;
+        return isDisplayedElement(parent) && isDisplayedElement(node);
+      }) ??
       viewers[0];
     if (!viewer) return null;
     const rect = viewer.getBoundingClientRect();
@@ -1050,6 +1264,8 @@ async function run() {
 
   await page.screenshot({ path: path.join(outDir, "01-warm-primary.png") });
   const beforeState = await collectSnapshot(page);
+  const pdfOpenBrowserMetrics = await collectBrowserMetrics(page);
+  await clearBrowserMetrics(page);
 
   reset("20-cached-home-walkthrough-switches");
   for (let i = 0; i < 20; i += 1) {
@@ -1070,6 +1286,7 @@ async function run() {
   await sampleDuring(page, current, 1_000);
   const afterTabState = await collectSnapshot(page);
   await page.screenshot({ path: path.join(outDir, "02-after-tab-switches.png") });
+  const cachedSwitchBrowserMetrics = await collectBrowserMetrics(page);
 
   let box = await getActiveViewerBox(page);
 
@@ -1205,6 +1422,7 @@ async function run() {
   await page.waitForTimeout(4_000);
   await sampleDuring(page, current, 1_000);
   const afterRefresh = await collectSnapshot(page);
+  const browserMetricsAfterRefresh = await collectBrowserMetrics(page);
   await page.screenshot({ path: path.join(outDir, "08-after-refresh.png") });
 
   const report = {
@@ -1219,6 +1437,24 @@ async function run() {
       name: section.name,
       ...summarizeStats(section.stats),
     })),
+    thresholds: {
+      maxPdfOpenMs: MAX_PDF_OPEN_MS,
+      maxCachedTabSwitchMs: MAX_CACHED_TAB_SWITCH_MS,
+    },
+    browserMetrics: {
+      pdfOpen: {
+        summary: summarizeBrowserMetrics(pdfOpenBrowserMetrics),
+        metrics: pdfOpenBrowserMetrics,
+      },
+      cachedBeforeRefresh: {
+        summary: summarizeBrowserMetrics(cachedSwitchBrowserMetrics),
+        metrics: cachedSwitchBrowserMetrics,
+      },
+      afterRefresh: {
+        summary: summarizeBrowserMetrics(browserMetricsAfterRefresh),
+        metrics: browserMetricsAfterRefresh,
+      },
+    },
     viewerPerfSummary: summarizeViewerPerf(viewerPerfBeforeRefresh),
     state: {
       before: beforeState,
@@ -1256,9 +1492,9 @@ async function run() {
     },
   };
   fs.writeFileSync(path.join(outDir, "metrics.json"), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(JSON.stringify(report, null, 2));
-
   await browser.close();
+  assertStressThresholds(report);
+  console.log(JSON.stringify(report, null, 2));
 }
 
 run().catch((err) => {

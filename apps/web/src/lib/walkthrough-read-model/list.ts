@@ -3,7 +3,7 @@ import { pgrErrorFields } from "./errors";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
 
-export const DEFAULT_WALKTHROUGH_PAGE_SIZE = 50;
+export const DEFAULT_WALKTHROUGH_PAGE_SIZE = 24;
 export const MAX_WALKTHROUGH_PAGE_SIZE = 100;
 
 export type WalkthroughListCursor = {
@@ -59,7 +59,12 @@ export async function getWalkthroughsPage(
   const hasNextPage = rows.length > limit;
   const lastRow = pageRows.at(-1);
 
-  const storageUrlSigner = createStorageUrlSigner(supabase);
+  let storageUrlSigner: ReturnType<typeof createStorageUrlSigner> | null = null;
+  async function signedThumbnailUrl(asset: FloorAssetRecord) {
+    if (asset.format.toLowerCase() === "pdf") return null;
+    storageUrlSigner ??= createStorageUrlSigner(supabase);
+    return storageUrlSigner.signedAssetUrl(asset);
+  }
 
   const walkthroughs = await Promise.all(
     pageRows.map(async (w) => {
@@ -74,7 +79,7 @@ export async function getWalkthroughsPage(
         thumbnail: thumbnailAsset
           ? {
               format: thumbnailAsset.format,
-              signedUrl: await storageUrlSigner.signedAssetUrl(thumbnailAsset),
+              signedUrl: await signedThumbnailUrl(thumbnailAsset),
               originalFilename: w.thumbnail_asset_original_filename,
               width: w.thumbnail_asset_width,
               height: w.thumbnail_asset_height,

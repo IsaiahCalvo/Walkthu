@@ -28,6 +28,7 @@ export function TabStrip({
         {state.tabs.map((tab, i) => {
           const isActive = i === state.activeIndex;
           const onActivate = () => {
+            if (isActive) return;
             actions.setActive(i);
             switch (tab.kind) {
               case "home":

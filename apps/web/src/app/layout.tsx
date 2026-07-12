@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { getCurrentUser } from "@/lib/auth";
-import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import DevLogger from "@/components/dev/dev-logger";
+import { isDevLoggerEnabled } from "@/components/dev/dev-logger-gate";
+import { WebVitals } from "@/components/performance/web-vitals";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,10 +30,13 @@ export const viewport = {
   userScalable: false,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getCurrentUser();
+  const devLoggerEnabled = isDevLoggerEnabled(
+    process.env.WALKTHROUGH_DEV_LOGGER ??
+      process.env.NEXT_PUBLIC_WALKTHROUGH_DEV_LOGGER,
+  );
 
   return (
     <html
@@ -45,14 +48,9 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       >
-        {user ? (
-          <TabShellWrapper user={user}>{children}</TabShellWrapper>
-        ) : (
-          children
-        )}
-        {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
-          <DevLogger />
-        ) : null}
+        <WebVitals />
+        {children}
+        {devLoggerEnabled ? <DevLogger /> : null}
       </body>
     </html>
   );

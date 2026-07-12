@@ -121,13 +121,17 @@ npm install --no-save playwright
 STRESS_BASE_URL=http://localhost:3000 \
 STRESS_PRIMARY_WALKTHROUGH_ID=<large-primary-walkthrough-id> \
 STRESS_SECONDARY_WALKTHROUGH_ID=<secondary-walkthrough-id> \
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+WALKTHROUGH_DEVELOPER_EMAILS=<fixture-owner-email> \
 STRESS_OUTPUT_DIR=output/viewer-stress-replay/$(date +%Y%m%d-%H%M%S) \
 node apps/web/scripts/viewer-stress-replay.mjs
 ```
 
 The script preflights required env and fixture ids with redacted setup errors.
-See `docs/audits/viewer-performance-stress-harness.md` for fixture scale,
-metrics, thresholds, and current blockers for making this no-secret.
+Use `STRESS_MAX_PDF_OPEN_MS` and `STRESS_MAX_CACHED_TAB_SWITCH_MS` only when
+establishing a new fixture baseline. See
+`docs/audits/viewer-performance-stress-harness.md` for fixture scale, metrics,
+thresholds, and current blockers for making this no-secret.
 
 ## Final Deployment
 

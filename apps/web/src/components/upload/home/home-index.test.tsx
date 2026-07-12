@@ -73,6 +73,47 @@ describe("HomeIndex", () => {
     const button = screen.getByRole("button", { name: "Loading..." });
     expect((button as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("shrinks the initially mounted walkthrough cards for large client pages", () => {
+    const walkthroughs = Array.from({ length: 30 }, (_, index) =>
+      walkthrough({
+        id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
+        name: `Walkthrough ${index + 1}`,
+      }),
+    );
+
+    render(
+      <HomeIndex
+        walkthroughs={walkthroughs}
+        templates={[]}
+        selectMode={false}
+        selectedIds={new Set()}
+        deleteError={null}
+        onToggleSelect={vi.fn()}
+        onOpenWalkthrough={vi.fn()}
+        onEnterSelectMode={vi.fn()}
+        onExitSelectMode={vi.fn()}
+        onDeleteSelected={vi.fn()}
+        onShareSelected={vi.fn()}
+        hasMoreWalkthroughs={false}
+        isLoadingMoreWalkthroughs={false}
+        loadMoreWalkthroughsError={null}
+        onLoadMoreWalkthroughs={vi.fn()}
+        onJumpToTemplates={vi.fn()}
+        onUpload={vi.fn()}
+        uploadDisabled={false}
+        uploadError={null}
+        onRetryUpload={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Walkthrough 24")).toBeTruthy();
+    expect(screen.queryByText("Walkthrough 25")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(screen.getByText("Walkthrough 30")).toBeTruthy();
+  });
 });
 
 function walkthrough(overrides: Partial<Walkthrough> = {}): Walkthrough {

@@ -336,23 +336,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 latestCompletedRecording={latestCompletedRecording}
                 notesRailRootId={notesRailRootId}
                 pinSidebarRootId={pinSidebarRootId}
-                railControls={
-                  <ZoomControls
-                    scale={transform.scale}
-                    zoomMode={zoomMode}
-                    activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
-                    pageCount={sheetEntries.length}
-                    onZoomIn={onZoomIn}
-                    onZoomOut={onZoomOut}
-                    onZoomPercentChange={onZoomPercentChange}
-                    onPageNumberChange={handlePageNumberChange}
-                    onFitPage={onFitPage}
-                    onFitWidth={onFitWidth}
-                    onFitHeight={onFitHeight}
-                    placement="rail"
-                    railOpen={false}
-                  />
-                }
+                railControls={null}
                 searchResultsByPage={searchResultsByPage}
                 activeSearchResultId={activeSearchResultId}
                 onPagesLoaded={handlePagesLoaded}
@@ -368,6 +352,20 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           <ViewerToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}
+          />
+          <ZoomControls
+            scale={transform.scale}
+            zoomMode={zoomMode}
+            activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+            pageCount={sheetEntries.length}
+            onZoomIn={onZoomIn}
+            onZoomOut={onZoomOut}
+            onZoomPercentChange={onZoomPercentChange}
+            onPageNumberChange={handlePageNumberChange}
+            onFitPage={onFitPage}
+            onFitWidth={onFitWidth}
+            onFitHeight={onFitHeight}
+            placement="floating"
           />
           {activeTool === "place-node" ? (
             <NodeDock

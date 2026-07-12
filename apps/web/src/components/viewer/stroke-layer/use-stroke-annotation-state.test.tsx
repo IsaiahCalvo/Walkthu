@@ -3,7 +3,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
+import {
+  clearStrokeAnnotationPageCache,
+  useStrokeAnnotationState,
+} from "./use-stroke-annotation-state";
 
 const PAGE = { floorId: "floor-1", pageIndex: 0, pageKey: "floor-1:0" };
 
@@ -57,6 +60,7 @@ describe("useStrokeAnnotationState", () => {
 
   afterEach(() => {
     cleanup();
+    clearStrokeAnnotationPageCache();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -78,6 +82,31 @@ describe("useStrokeAnnotationState", () => {
     await waitFor(() => {
       expect(screen.getByTestId("ids").textContent).toBe("server-1");
     });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses fetched page annotations after remount", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          annotations: [annotationRecord({ id: "server-1" })],
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = render(<HookHarness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Load page" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("ids").textContent).toBe("server-1");
+    });
+    unmount();
+
+    render(<HookHarness />);
+
+    expect(screen.getByTestId("ids").textContent).toBe("server-1");
+    fireEvent.click(screen.getByRole("button", { name: "Load page" }));
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

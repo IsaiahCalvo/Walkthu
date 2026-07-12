@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="Walkthrough">
+  
+  
+  <g class="ink">
+    <circle cx="40" cy="40" r="5"></circle>
+    <circle cx="80" cy="40" r="5"></circle>
+    <circle cx="120" cy="40" r="5"></circle>
+    <circle cx="40" cy="80" r="5"></circle>
+    <circle cx="120" cy="80" r="5"></circle>
+    <circle cx="40" cy="120" r="5"></circle>
+    <circle cx="80" cy="120" r="5"></circle>
+    <circle cx="120" cy="120" r="5"></circle>
+  </g>
+  <circle cx="80" cy="80" r="9" fill="#e07a5e"></circle>
+</svg>
