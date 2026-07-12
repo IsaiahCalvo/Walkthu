@@ -173,6 +173,7 @@ export function TemplateCategoryGrid({
       {/* Create-category UI lives inside the "+ Add category" tile below; it
           transforms in place when clicked instead of adding a separate form. */}
       <DndContext
+        id="template-category-grid"
         sensors={sensors}
         collisionDetection={closestCenter}
         modifiers={dragBoundaryModifiers}

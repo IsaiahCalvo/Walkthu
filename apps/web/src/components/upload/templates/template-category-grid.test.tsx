@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { restrictToElement, TemplateCategoryGrid } from "./template-category-grid";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
@@ -47,7 +49,15 @@ function rect({
 function renderGrid(
   overrides: Partial<Parameters<typeof TemplateCategoryGrid>[0]> = {},
 ) {
-  const props: Parameters<typeof TemplateCategoryGrid>[0] = {
+  const props = gridProps(overrides);
+  render(<TemplateCategoryGrid {...props} />);
+  return props;
+}
+
+function gridProps(
+  overrides: Partial<Parameters<typeof TemplateCategoryGrid>[0]> = {},
+) {
+  return {
     nodeTypes: [nodeType("door", "Door"), nodeType("window", "Window")],
     selectedTypeId: "door",
     creating: false,
@@ -59,9 +69,7 @@ function renderGrid(
     onCancelCreate: vi.fn(),
     onCreate: vi.fn(),
     ...overrides,
-  };
-  render(<TemplateCategoryGrid {...props} />);
-  return props;
+  } satisfies Parameters<typeof TemplateCategoryGrid>[0];
 }
 
 describe("TemplateCategoryGrid", () => {
@@ -79,6 +87,38 @@ describe("TemplateCategoryGrid", () => {
     fireEvent.click(screen.getByRole("button", { name: "WWindow" }));
 
     expect(props.onSelectType).toHaveBeenCalledWith("window");
+  });
+
+  it("hydrates drag handle accessibility IDs without a mismatch", async () => {
+    const props = gridProps();
+    const serverMarkup = renderToString(<TemplateCategoryGrid {...props} />);
+    const container = document.createElement("div");
+    container.innerHTML = serverMarkup;
+    document.body.appendChild(container);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <TemplateCategoryGrid {...props} />);
+      });
+
+      const hydrationOutput = consoleError.mock.calls.flat().join(" ");
+      expect(hydrationOutput).not.toMatch(
+        /hydrated[\s\S]*did(?:n't| not) match/i,
+      );
+      expect(
+        screen
+          .getByRole("button", { name: "Drag Door" })
+          .getAttribute("aria-describedby"),
+      ).toBe("template-category-grid");
+    } finally {
+      if (root) {
+        await act(async () => root?.unmount());
+      }
+      consoleError.mockRestore();
+      container.remove();
+    }
   });
 
   it("enters create mode from the add category tile", () => {
