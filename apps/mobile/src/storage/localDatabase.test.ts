@@ -327,7 +327,7 @@ describe("mobile local outbox database", () => {
       localPath:
         "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
       storagePath:
-        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
       durationMs: 12_345,
       startedAt: "2026-07-10T20:00:00.000Z",
       endedAt: "2026-07-10T20:00:12.345Z",
@@ -341,7 +341,7 @@ describe("mobile local outbox database", () => {
         "wt-1",
         "file:///cache/temporary.m4a",
         "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
-        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
         12_345,
         "2026-07-10T20:00:00.000Z",
         "2026-07-10T20:00:12.345Z",
@@ -358,7 +358,7 @@ describe("mobile local outbox database", () => {
       local_path:
         "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
       storage_path:
-        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
       duration_ms: 12_345,
       started_at: "2026-07-10T20:00:00.000Z",
       ended_at: "2026-07-10T20:00:12.345Z",
@@ -384,7 +384,7 @@ describe("mobile local outbox database", () => {
         "owner-1",
         "wt-1",
         "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
-        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
         12_345,
         197_520,
         "audio/mp4",
@@ -418,7 +418,7 @@ describe("mobile local outbox database", () => {
       localPath:
         "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
       storagePath:
-        "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
+        "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
       duration_ms: 12_345,
       file_size_bytes: 197_520,
       contentType: "audio/mp4",

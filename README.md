@@ -60,13 +60,20 @@ The mobile app expects the same values with Expo public names:
 ```bash
 EXPO_PUBLIC_SUPABASE_URL=...
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+EXPO_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Optional server-only integrations are validated as provider groups and remain
-disabled when unset in local development:
+Server-validated audio finalization requires the Supabase service role on the
+web deployment; it is never exposed to Expo or browser code:
 
 ```bash
 SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+Other optional server-only integrations are validated as provider groups and
+remain disabled when unset in local development:
+
+```bash
 STRIPE_SECRET_KEY=...
 STRIPE_WEBHOOK_SECRET=...
 RESEND_API_KEY=...

@@ -99,6 +99,15 @@ vi.mock("@/utils/supabase/server", () => ({
   })),
 }));
 
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: vi.fn(() => ({
+    from: mockFrom,
+    storage: {
+      from: mockStorageFrom,
+    },
+  })),
+}));
+
 import { requireUser } from "@/lib/auth";
 import {
   attachWalkthroughRecordingStoragePathAction,
@@ -188,9 +197,12 @@ describe("audio action observability", () => {
     expect(result).toEqual({
       ok: true,
       uploadUrl: "https://signed-upload.example/upload?token=secret",
-      storagePath: "user-1/walkthroughs/wt-1/recordings/rec-1.webm",
+      storagePath: "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
       mimeType: "audio/webm",
     });
+    expect(mockCreateSignedUploadUrl).toHaveBeenCalledWith(
+      "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
+    );
     const event = consoleInfo.mock.calls[0]?.[0];
     expect(event).toMatchObject({
       name: OBSERVABILITY_EVENTS.audioUploadUrlCreated,
@@ -250,6 +262,20 @@ describe("audio action observability", () => {
       severity: "warn",
       metadata: { reason: "path_mismatch" },
     });
+  });
+
+  it("rejects a suffix-modified staging path before server promotion", async () => {
+    const result = await attachWalkthroughRecordingStoragePathAction({
+      recordingId: "rec-1",
+      storagePath:
+        "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm.modified",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Storage path does not match recording.",
+    });
+    expect(mockAudioUpdateResult).not.toHaveBeenCalled();
   });
 
   it("keeps delete success when storage cleanup fails and emits a redacted cleanup event", async () => {

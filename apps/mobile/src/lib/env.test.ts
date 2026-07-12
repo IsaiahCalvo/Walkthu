@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MobileEnvValidationError,
+  mobileAppUrl,
   requireMobileEnvValue,
   supabaseEnv,
 } from "./env";
@@ -63,5 +64,14 @@ describe("mobile env validation", () => {
       url: "https://example.supabase.co",
       publishableKey: "publishable-key",
     });
+  });
+
+  it("validates and normalizes the mobile app URL", () => {
+    expect(mobileAppUrl("https://walkthru.example///")).toBe(
+      "https://walkthru.example",
+    );
+    expect(() => mobileAppUrl("not-a-url")).toThrow(
+      "EXPO_PUBLIC_APP_URL must be a valid http(s) URL for mobile audio finalization.",
+    );
   });
 });

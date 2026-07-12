@@ -45,6 +45,13 @@ export type MobileSupabaseEnvInput = {
   publishableKey?: string;
 };
 
+export function mobileAppUrl(value = process.env.EXPO_PUBLIC_APP_URL) {
+  return requireMobileEnvValue("EXPO_PUBLIC_APP_URL", value, {
+    context: "mobile audio finalization",
+    format: "url",
+  }).replace(/\/+$/, "");
+}
+
 export function supabaseEnv(
   input: MobileSupabaseEnvInput = readMobileSupabaseEnv(),
 ) {

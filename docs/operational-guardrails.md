@@ -27,8 +27,10 @@ from client components, browser utilities, or middleware.
 
 `apps/mobile/src/lib/env.ts` validates `EXPO_PUBLIC_SUPABASE_URL` and
 `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` before the mobile Supabase client is
-created. Mobile should use explicit Expo public env names rather than falling
-back to web `NEXT_PUBLIC_*` names.
+created. `EXPO_PUBLIC_APP_URL` is validated when mobile finalizes a master
+audio upload through the authenticated web boundary. Mobile should use
+explicit Expo public env names rather than falling back to web `NEXT_PUBLIC_*`
+names.
 
 ## Env Map
 
@@ -36,7 +38,8 @@ back to web `NEXT_PUBLIC_*` names.
 | --- | --- | --- | --- |
 | Web Supabase auth/storage | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser, server, middleware | Required through `getPublicSupabaseEnv`. |
 | Mobile Supabase auth/storage | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Expo mobile app | Required through `supabaseEnv`; missing/invalid values fail before client creation. |
-| Supabase admin/dev bypass | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Optional group through `getSupabaseServiceRoleEnv`; never expose the service role as `NEXT_PUBLIC_*`. |
+| Mobile audio finalization | `EXPO_PUBLIC_APP_URL` | Expo mobile app | Required through `mobileAppUrl`; points to the deployed web app that validates and attaches uploaded master audio. |
+| Supabase admin/audio finalization | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Service role is required by the web audio promotion boundary; never expose it as `NEXT_PUBLIC_*` or `EXPO_PUBLIC_*`. |
 | Share and billing return URLs | `NEXT_PUBLIC_APP_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | Server and public URL generation | Prefer explicit `NEXT_PUBLIC_APP_URL`; Vercel URL is a fallback only. |
 | Stripe billing | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_PRO_50_PRICE_ID`, `STRIPE_PRO_75_PRICE_ID`, `STRIPE_PRO_100_PRICE_ID`, `STRIPE_PRO_150_PRICE_ID`, `STRIPE_ENTERPRISE_PRICE_ID`, `STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENTERPRISE_AI_USAGE_EVENT_NAME` | Server, except publishable key | Optional group through `getStripeServerEnv`; missing server keys return `not configured`. |
 | Cloud transcription | `DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_API_KEY`, `WALKTHROUGH_DEEPGRAM_MODEL`, `WALKTHROUGH_DEEPGRAM_DIARIZE`, `ASSEMBLYAI_API_KEY`, `WALKTHROUGH_ASSEMBLYAI_API_KEY`, `WALKTHROUGH_ASSEMBLYAI_MODEL`, `WALKTHROUGH_ASSEMBLYAI_COMPARE`, `WALKTHROUGH_ASSEMBLYAI_BASE_URL`, `WALKTHROUGH_ASSEMBLYAI_POLL_MS`, `WALKTHROUGH_ASSEMBLYAI_TIMEOUT_MS` | Server | Deepgram Nova-3 is primary; AssemblyAI Universal-2 is fallback/QA. Missing keys disable only that provider. |

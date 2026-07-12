@@ -12,9 +12,13 @@ import {
 } from "@/lib/observability";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
 import {
-  removeWalkthroughStorageObject,
-  validateUploadedWalkthroughObject,
+  validateUploadedWalkthroughObjectRange,
 } from "@/lib/uploaded-object-validation";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import {
+  audioUploadStoragePath,
+  canonicalAudioStoragePath,
+} from "@/lib/audio-upload-finalization";
 import { createClient } from "@/utils/supabase/server";
 
 // =============================================================================
@@ -241,9 +245,9 @@ export async function resumeWalkthroughRecordingAction(
 
 // Web audio capture (Walkthrough-scoped). The browser MediaRecorder produces
 // a single Opus/WebM (or mp4 on Safari) blob on Stop; this action grants a
-// signed PUT URL targeting `audio_recordings.storage_path`. The companion
-// `attachWalkthroughRecordingStoragePathAction` finalizes the row once the
-// upload succeeds. Mobile recordings keep using their own AUD-03 pipeline.
+// signed PUT URL for an immutable staging object. The companion attach action
+// range-validates and promotes it to the canonical recording path before the
+// row is attached. Mobile uses the same staging-to-canonical invariant.
 const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
 const ALLOWED_WALKTHROUGH_AUDIO_MIME = new Set([
@@ -341,7 +345,12 @@ export async function createWalkthroughRecordingUploadUrlAction(
 
   // Path MUST start with `${user.id}/` to satisfy the bucket's INSERT RLS
   // policy (mirrors the per-pin media path in createSignedUploadUrlForPinMediaAction).
-  const storagePath = `${user.id}/walkthroughs/${rec.walkthrough_id}/recordings/${rec.id}.${ext}`;
+  const storagePath = audioUploadStoragePath({
+    userId: user.id,
+    walkthroughId: rec.walkthrough_id,
+    recordingId: rec.id,
+    contentType: bareType,
+  });
 
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
@@ -425,10 +434,16 @@ export async function attachWalkthroughRecordingStoragePathAction(
     });
     return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
   }
-  // Defense-in-depth: storage path must live under the same walkthrough +
-  // owner namespace. Pre-flight string check before mutating.
-  const expectedPrefix = `${user.id}/walkthroughs/${rec.walkthrough_id}/recordings/${rec.id}.`;
-  if (!input.storagePath.startsWith(expectedPrefix)) {
+  const uploadMimeType = mimeForAudioUploadPath(input.storagePath);
+  const expectedUploadPath = uploadMimeType
+    ? audioUploadStoragePath({
+        userId: user.id,
+        walkthroughId: rec.walkthrough_id,
+        recordingId: rec.id,
+        contentType: uploadMimeType,
+      })
+    : "";
+  if (!uploadMimeType || input.storagePath !== expectedUploadPath) {
     emitObservabilityEvent({
       name: OBSERVABILITY_EVENTS.audioStorageAttachFailed,
       severity: "warn",
@@ -444,7 +459,20 @@ export async function attachWalkthroughRecordingStoragePathAction(
     });
     return { ok: false, reason: "Storage path does not match recording." };
   }
-  if (rec.storage_path && rec.storage_path !== input.storagePath) {
+  const canonicalPath = canonicalAudioStoragePath({
+    userId: user.id,
+    walkthroughId: rec.walkthrough_id,
+    recordingId: rec.id,
+    contentType: uploadMimeType,
+  });
+  if (rec.storage_path === canonicalPath) {
+    return { ok: true };
+  }
+  const admin = createSupabaseAdminClient();
+  if (rec.storage_path && rec.storage_path !== canonicalPath) {
+    await admin.storage
+      .from("walkthrough-assets")
+      .remove([expectedUploadPath]);
     emitObservabilityEvent({
       name: OBSERVABILITY_EVENTS.audioStorageAttachFailed,
       severity: "warn",
@@ -461,15 +489,32 @@ export async function attachWalkthroughRecordingStoragePathAction(
     return { ok: false, reason: "Recording already has different audio attached." };
   }
 
-  const actualUpload = await validateUploadedWalkthroughObject({
+  let actualUpload = await validateUploadedWalkthroughObjectRange({
     supabase,
+    quotaSupabase: supabase,
     storagePath: input.storagePath,
     maxBytes: MAX_PIN_UPLOAD_BYTES,
     plan: user.accountPlan,
     allowedMimeTypes: ALLOWED_WALKTHROUGH_AUDIO_MIME,
   });
+  let canonicalReady = false;
+  if (!actualUpload.ok && actualUpload.code === "object_missing") {
+    actualUpload = await validateUploadedWalkthroughObjectRange({
+      supabase,
+      quotaSupabase: supabase,
+      storagePath: canonicalPath,
+      maxBytes: MAX_PIN_UPLOAD_BYTES,
+      plan: user.accountPlan,
+      allowedMimeTypes: ALLOWED_WALKTHROUGH_AUDIO_MIME,
+    });
+    canonicalReady = actualUpload.ok;
+  }
   if (!actualUpload.ok) {
-    await removeWalkthroughStorageObject(supabase, input.storagePath);
+    if (!canonicalReady && actualUpload.quarantine) {
+      await admin.storage
+        .from("walkthrough-assets")
+        .remove([expectedUploadPath]);
+    }
     emitObservabilityEvent({
       name: OBSERVABILITY_EVENTS.audioStorageAttachFailed,
       severity: "warn",
@@ -485,12 +530,45 @@ export async function attachWalkthroughRecordingStoragePathAction(
     });
     return { ok: false, reason: actualUpload.reason };
   }
+  if (actualUpload.mimeType !== uploadMimeType) {
+    if (!canonicalReady) {
+      await admin.storage
+        .from("walkthrough-assets")
+        .remove([expectedUploadPath]);
+    }
+    return { ok: false, reason: "Uploaded audio type does not match its path." };
+  }
 
-  const { error: updateErr } = await supabase
+  if (!canonicalReady) {
+    const { error: moveError } = await admin.storage
+      .from("walkthrough-assets")
+      .move(expectedUploadPath, canonicalPath);
+    if (moveError) {
+      const promoted = await validateUploadedWalkthroughObjectRange({
+        supabase,
+        quotaSupabase: supabase,
+        storagePath: canonicalPath,
+        maxBytes: MAX_PIN_UPLOAD_BYTES,
+        plan: user.accountPlan,
+        allowedMimeTypes: ALLOWED_WALKTHROUGH_AUDIO_MIME,
+      });
+      if (!promoted.ok || promoted.mimeType !== uploadMimeType) {
+        return { ok: false, reason: "Uploaded audio could not be promoted." };
+      }
+      actualUpload = promoted;
+    }
+  }
+
+  const { data: attached, error: updateErr } = await admin
     .from("audio_recordings")
-    .update({ storage_path: input.storagePath })
+    .update({ storage_path: canonicalPath })
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id);
+    .eq("owner_id", user.id)
+    .eq("walkthrough_id", rec.walkthrough_id)
+    .is("deleted_at", null)
+    .is("storage_path", null)
+    .select("id")
+    .maybeSingle();
   if (updateErr) {
     emitObservabilityEvent({
       name: OBSERVABILITY_EVENTS.audioStorageAttachFailed,
@@ -507,6 +585,27 @@ export async function attachWalkthroughRecordingStoragePathAction(
       error: updateErr,
     });
     return { ok: false, reason: updateErr.message };
+  }
+  if (!attached) {
+    const { data: current } = await admin
+      .from("audio_recordings")
+      .select("storage_path")
+      .eq("id", input.recordingId)
+      .eq("owner_id", user.id)
+      .eq("walkthrough_id", rec.walkthrough_id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (current?.storage_path !== canonicalPath) {
+      if (current?.storage_path) {
+        await admin.storage
+          .from("walkthrough-assets")
+          .remove([canonicalPath]);
+      }
+      return {
+        ok: false,
+        reason: "Recording already has different audio attached.",
+      };
+    }
   }
 
   emitObservabilityEvent({
@@ -629,7 +728,7 @@ export async function deleteWalkthroughRecordingAction(
   // Best-effort storage cleanup. The recording is logically gone even if
   // the bytes linger.
   if (rec.storage_path) {
-    const { error: rmErr } = await supabase.storage
+    const { error: rmErr } = await createSupabaseAdminClient().storage
       .from("walkthrough-assets")
       .remove([rec.storage_path]);
     if (rmErr) {
@@ -665,6 +764,14 @@ export async function deleteWalkthroughRecordingAction(
   });
 
   return { ok: true };
+}
+
+function mimeForAudioUploadPath(storagePath: string) {
+  if (storagePath.endsWith(".webm")) return "audio/webm";
+  if (storagePath.endsWith(".m4a")) return "audio/mp4";
+  if (storagePath.endsWith(".mp3")) return "audio/mpeg";
+  if (storagePath.endsWith(".wav")) return "audio/wav";
+  return null;
 }
 
 export type AttachNodeAudioRangeInput = {

@@ -51,7 +51,7 @@ export async function persistMasterAudioCapture(input: {
     walkthroughId: input.walkthroughId,
     recordingId,
   });
-  const storagePath = `${input.ownerId}/walkthroughs/${input.walkthroughId}/recordings/${recordingId}.m4a`;
+  const storagePath = `${input.ownerId}/walkthroughs/${input.walkthroughId}/recording-uploads/${recordingId}.m4a`;
 
   let recoveryPending = false;
   try {

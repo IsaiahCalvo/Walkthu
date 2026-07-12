@@ -89,7 +89,7 @@ const baseInput = {
   supabaseUrl: "https://project.supabase.co",
   accessToken: "access-token",
   bucketName: "walkthrough-assets",
-  objectPath: "owner-1/walkthroughs/wt-1/recordings/audio-1.m4a",
+  objectPath: "owner-1/walkthroughs/wt-1/recording-uploads/audio-1.m4a",
   localFileUri: "file:///documents/audio-1.m4a",
   uploadSize: 12_582_913,
   contentType: "audio/mp4",

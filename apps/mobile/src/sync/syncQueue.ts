@@ -24,8 +24,10 @@ import {
   uploadToSupabaseStorageResumable,
   type DurableTusUploadSession,
 } from "@/sync/resumableUpload";
+import { finalizeMobileAudioUpload } from "@/sync/audioFinalization";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
+const MAX_AUDIO_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 type ReplaySupabaseClient = ReturnType<
   typeof createMobileSupabaseReplayClient
@@ -309,9 +311,21 @@ async function replayAudioRecordingUpload(
   }
 
   await ownerGuard.assertActive();
-  return replayClient
-    .from("audio_recordings")
-    .upsert(audioRecordingRowFromUpload(payload), { onConflict: "id" });
+  await finalizeMobileAudioUpload({
+    accessToken,
+    walkthroughId: payload.walkthrough_id,
+    recordingId: payload.id,
+    clientId: payload.client_id,
+    version: payload.version,
+    storagePath: payload.storagePath,
+    contentType: payload.contentType,
+    fileSizeBytes: payload.fileSizeBytes,
+    durationMs: payload.duration_ms,
+    startedAt: payload.started_at,
+    endedAt: payload.ended_at,
+  });
+  await ownerGuard.assertActive();
+  return { error: null };
 }
 
 async function findAudioStorageObject(
@@ -413,14 +427,26 @@ function normalizeAudioRecordingUploadPayload(
       "Audio upload payload targets an unsupported bucket.",
     );
   }
+  if (fileSizeBytes > MAX_AUDIO_UPLOAD_BYTES) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Audio upload exceeds the 100 MB storage limit.",
+    );
+  }
   if (!ALLOWED_AUDIO_CONTENT_TYPES.has(contentType)) {
     throw createOutboxReplayError(
       "malformed_payload",
       "Audio upload payload has an unsupported content type.",
     );
   }
-  const expectedPathPrefix = `${ownerId}/walkthroughs/${walkthroughId}/recordings/${id}.`;
-  if (!storagePath.startsWith(expectedPathPrefix)) {
+  if (clientId !== id || version !== 1) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Audio upload payload identity does not match its recording.",
+    );
+  }
+  const expectedPath = `${ownerId}/walkthroughs/${walkthroughId}/recording-uploads/${id}.${audioExtension(contentType)}`;
+  if (storagePath !== expectedPath) {
     throw createOutboxReplayError(
       "payload_mismatch",
       "Audio upload payload storage path does not match its recording.",
@@ -461,18 +487,12 @@ const ALLOWED_AUDIO_CONTENT_TYPES = new Set([
   "audio/webm",
 ]);
 
-function audioRecordingRowFromUpload(payload: AudioRecordingUploadPayload) {
-  return {
-    id: payload.id,
-    owner_id: payload.owner_id,
-    walkthrough_id: payload.walkthrough_id,
-    client_id: payload.client_id,
-    version: payload.version,
-    storage_path: payload.storagePath,
-    duration_ms: payload.duration_ms,
-    started_at: payload.started_at,
-    ended_at: payload.ended_at,
-  };
+function audioExtension(contentType: string) {
+  if (contentType === "audio/aac") return "aac";
+  if (contentType === "audio/mpeg") return "mp3";
+  if (contentType === "audio/wav") return "wav";
+  if (contentType === "audio/webm") return "webm";
+  return "m4a";
 }
 
 function normalizeMediaAssetUploadPayload(

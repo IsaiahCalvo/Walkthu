@@ -38,7 +38,7 @@ const recordingId = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
 const localPath =
   "file:///documents/walkthroughs/wt-1/audio/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a";
 const storagePath =
-  "owner-1/walkthroughs/wt-1/recordings/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a";
+  "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a";
 const fileMetadata = {
   localPath,
   fileSizeBytes: 197_520,
