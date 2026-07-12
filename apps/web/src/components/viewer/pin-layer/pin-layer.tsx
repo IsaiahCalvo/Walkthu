@@ -32,6 +32,7 @@ import type {
   NodeRecord,
   FloorRecord,
   MediaRecord,
+  NodeContentAudit,
   NoteRecord,
   NodeTypeRecord,
   AudioRangeRecord,
@@ -66,6 +67,9 @@ export type PinLayerProps = {
   globalMedia?: MediaRecord[];
   /** Per-node notes — used by smart-delete to decide silent vs confirm. */
   nodeNotes?: Record<string, NoteRecord>;
+  /** Server-only content audit used until full media/notes hydrate. */
+  nodeContentAudit?: Record<string, NodeContentAudit>;
+  nodeContentAuditComplete?: boolean;
   /** Walkthrough-wide notes row — walkthroughId set, nodeId/floorId null (D-33). */
   walkthroughNotes?: NoteRecord | null;
   /**
@@ -123,6 +127,8 @@ export function PinLayer({
   nodeAudio = {},
   globalMedia = [],
   nodeNotes = {},
+  nodeContentAudit,
+  nodeContentAuditComplete,
   walkthroughNotes = null,
   dispatchRef,
   zoom = 1,
@@ -214,6 +220,8 @@ export function PinLayer({
     nodeMedia,
     nodeAudio,
     nodeNotes,
+    nodeContentAudit,
+    nodeContentAuditComplete,
     state,
     dispatch,
   });

@@ -115,4 +115,18 @@ describe("viewer sheet navigation helpers", () => {
     expect(findSheetEntryByPageNumber(entries, 2)).toBe(entries[1]);
     expect(findSheetEntryByPageNumber(entries, 99)).toBeNull();
   });
+
+  it("maps visible page 20 to zero-based PDF page index 19", () => {
+    const entries = Array.from({ length: 36 }, (_, pageIndex) =>
+      sheet({
+        key: `floor-1:${pageIndex}`,
+        floorId: "floor-1",
+        sheetNumber: pageIndex + 1,
+        pageIndex,
+      }),
+    );
+
+    expect(findSheetEntryByPageNumber(entries, 20)).toBe(entries[19]);
+    expect(entries[19]?.pageIndex).toBe(19);
+  });
 });

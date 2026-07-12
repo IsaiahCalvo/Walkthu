@@ -68,6 +68,7 @@ type BaseScalePageProps = {
   activeTool: ToolId;
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
+  onPageRenderSuccess?: (pageIndex: number) => void;
 };
 
 // Renders a cheap retained react-pdf canvas, then composes sharper generated
@@ -82,6 +83,7 @@ function BaseScalePage({
   activeTool,
   searchResults,
   activeSearchResultId,
+  onPageRenderSuccess,
 }: BaseScalePageProps) {
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
@@ -96,6 +98,7 @@ function BaseScalePage({
   const pdfPageRef = useRef<PdfPageWithAnnotations | null>(null);
   const pageShellRef = useRef<HTMLDivElement | null>(null);
   const [isPageNearViewport, setIsPageNearViewport] = useState(false);
+  const [hasBaseCanvasRendered, setHasBaseCanvasRendered] = useState(false);
 
   const lastLoggedRasterScaleRef = useRef<number | null>(null);
 
@@ -143,7 +146,7 @@ function BaseScalePage({
     shouldRender,
     originalSize,
     naturalSize,
-    isPageNearViewport,
+    isPageNearViewport: hasBaseCanvasRendered && isPageNearViewport,
     floorId,
     pageIndex,
     pageKey,
@@ -224,7 +227,7 @@ function BaseScalePage({
     shouldRender,
     originalSize,
     naturalSize,
-    isPageNearViewport,
+    isPageNearViewport: hasBaseCanvasRendered && isPageNearViewport,
     floorId,
     pageIndex,
     pageKey,
@@ -327,6 +330,8 @@ function BaseScalePage({
               )
             }
             onRenderSuccess={() => {
+              setHasBaseCanvasRendered(true);
+              onPageRenderSuccess?.(pageIndex);
               const startedAt = renderStartedAtRef.current;
               if (ENABLE_PDF_DEBUG_LOGS) {
                 console.log("[pdf:page-render-success]", {

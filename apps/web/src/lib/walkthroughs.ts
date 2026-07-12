@@ -17,6 +17,7 @@ export type {
 export type {
   WalkthroughSummary,
   WalkthroughDetails,
+  NodeContentAudit,
   AnnotationStrokeShape,
   AnnotationRecord,
   FloorRecord,

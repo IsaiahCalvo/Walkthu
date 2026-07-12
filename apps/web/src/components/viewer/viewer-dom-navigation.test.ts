@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getNavigationLayerSize,
   SEARCH_RESULT_MIN_SCALE,
   transformForPageJump,
   transformForSearchResult,
@@ -32,6 +33,32 @@ describe("viewer DOM navigation", () => {
         currentScale: 2,
       }),
     ).toEqual({ tx: -1400, ty: -1776, scale: 2 });
+  });
+
+  it("uses the live 36-page extent when jumping to visible page 20", () => {
+    const layer = {
+      offsetWidth: 612,
+      offsetHeight: 33_360,
+      scrollWidth: 612,
+      scrollHeight: 33_360,
+    } as HTMLElement;
+    const layerSize = getNavigationLayerSize(layer, {
+      w: 612,
+      h: 17_452,
+    });
+    const targetTop = 18_168;
+
+    const next = transformForPageJump({
+      offset: { left: 0, top: targetTop },
+      targetWidth: 612,
+      viewportWidth: 1_000,
+      viewportHeight: 628,
+      layerWidth: layerSize.w,
+      layerHeight: layerSize.h,
+      currentScale: 1,
+    });
+
+    expect(next.ty + targetTop).toBe(24);
   });
 
   it("zooms search hits to at least the search result scale", () => {

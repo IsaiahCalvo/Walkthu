@@ -4,7 +4,12 @@ import { useCallback, useEffect, useState, type Dispatch } from "react";
 import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import type { MediaRecord, NodeRecord, NoteRecord } from "@/lib/walkthroughs";
+import type {
+  MediaRecord,
+  NodeContentAudit,
+  NodeRecord,
+  NoteRecord,
+} from "@/lib/walkthroughs";
 import { advanceDeleteQueue } from "./smart-delete-behavior";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
@@ -15,6 +20,8 @@ export function usePinLayerSmartDelete({
   nodeMedia,
   nodeAudio,
   nodeNotes,
+  nodeContentAudit,
+  nodeContentAuditComplete,
   state,
   dispatch,
 }: {
@@ -23,6 +30,8 @@ export function usePinLayerSmartDelete({
   nodeMedia: Record<string, MediaRecord[]>;
   nodeAudio: Record<string, MediaRecord[]>;
   nodeNotes: Record<string, NoteRecord>;
+  nodeContentAudit?: Record<string, NodeContentAudit>;
+  nodeContentAuditComplete?: boolean;
   state: PinLayerState;
   dispatch: Dispatch<PinLayerAction>;
 }) {
@@ -45,6 +54,8 @@ export function usePinLayerSmartDelete({
         nodeMedia,
         nodeAudio,
         nodeNotes,
+        nodeContentAudit,
+        nodeContentAuditComplete,
         confirmedMedia,
         deletedMediaIds,
         recentNoteText,
@@ -55,6 +66,8 @@ export function usePinLayerSmartDelete({
       nodeAudio,
       nodeMedia,
       nodeNotes,
+      nodeContentAudit,
+      nodeContentAuditComplete,
       recentNoteText,
     ],
   );

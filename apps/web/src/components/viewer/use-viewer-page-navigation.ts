@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useState,
   type Dispatch,
@@ -13,6 +14,7 @@ import { useActivePageObserver } from "./use-active-page-observer";
 import { usePdfRendererRegistry } from "./use-pdf-renderer-registry";
 import {
   getElementOffsetWithinLayer,
+  getNavigationLayerSize,
   transformForPageJump,
   transformForSearchResult,
 } from "./viewer-dom-navigation";
@@ -94,6 +96,16 @@ export function useViewerPageNavigation({
     [activePageKey, sheetEntries],
   );
 
+  useLayoutEffect(() => {
+    if (Object.keys(pdfPageCounts).length === 0) return;
+    const layer = zoomLayerRef.current;
+    if (!layer) return;
+    layerNaturalRef.current = getNavigationLayerSize(
+      layer,
+      layerNaturalRef.current,
+    );
+  }, [layerNaturalRef, pdfPageCounts, zoomLayerRef]);
+
   const handlePagesLoaded = useCallback((floorId: string, pageCount: number) => {
     setPdfPageCounts((prev) => updatePdfPageCounts(prev, floorId, pageCount));
   }, []);
@@ -118,6 +130,8 @@ export function useViewerPageNavigation({
       if (!target) return;
 
       const offset = getElementOffsetWithinLayer(target, layer);
+      const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
+      layerNaturalRef.current = layerSize;
 
       setTransform((prev) => {
         const next = transformForPageJump({
@@ -125,8 +139,8 @@ export function useViewerPageNavigation({
           targetWidth: target.offsetWidth,
           viewportWidth: viewport.clientWidth,
           viewportHeight: viewport.clientHeight,
-          layerWidth: layerNaturalRef.current.w,
-          layerHeight: layerNaturalRef.current.h,
+          layerWidth: layerSize.w,
+          layerHeight: layerSize.h,
           currentScale: prev.scale,
         });
         transformRef.current = next;
@@ -168,13 +182,16 @@ export function useViewerPageNavigation({
         return;
       }
 
+      const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
+      layerNaturalRef.current = layerSize;
+
       const next = transformForSearchResult({
         offset: getElementOffsetWithinLayer(target, layer),
         bounds: result.bounds,
         viewportWidth: viewport.clientWidth,
         viewportHeight: viewport.clientHeight,
-        layerWidth: layerNaturalRef.current.w,
-        layerHeight: layerNaturalRef.current.h,
+        layerWidth: layerSize.w,
+        layerHeight: layerSize.h,
         currentScale: transformRef.current.scale,
       });
       applyLiveTransform(next);

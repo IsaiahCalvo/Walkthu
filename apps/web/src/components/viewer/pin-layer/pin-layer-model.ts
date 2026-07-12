@@ -1,6 +1,7 @@
 import type {
   FloorRecord,
   MediaRecord,
+  NodeContentAudit,
   NodeRecord,
   NodeTypeRecord,
   NoteRecord,
@@ -150,6 +151,8 @@ export function getNodeContentDetails({
   nodeMedia,
   nodeAudio,
   nodeNotes,
+  nodeContentAudit,
+  nodeContentAuditComplete,
   confirmedMedia,
   deletedMediaIds,
   recentNoteText,
@@ -158,10 +161,13 @@ export function getNodeContentDetails({
   nodeMedia: Record<string, MediaRecord[]>;
   nodeAudio: Record<string, MediaRecord[]>;
   nodeNotes: Record<string, NoteRecord>;
+  nodeContentAudit?: Record<string, NodeContentAudit>;
+  nodeContentAuditComplete?: boolean;
   confirmedMedia: ReadonlyMap<string, readonly MediaRecord[]>;
   deletedMediaIds: ReadonlySet<string>;
   recentNoteText: ReadonlyMap<string, string>;
 }): NodeContentDetails {
+  const audited = nodeContentAudit?.[pinId];
   const confirmed = confirmedMedia.get(pinId) ?? [];
   const mediaIds = new Set((nodeMedia[pinId] ?? []).map((media) => media.id));
   const audioIds = new Set((nodeAudio[pinId] ?? []).map((media) => media.id));
@@ -170,18 +176,29 @@ export function getNodeContentDetails({
     else mediaIds.add(item.id);
   }
 
-  const mediaCount = Array.from(mediaIds).filter((id) => !deletedMediaIds.has(id)).length;
-  const audioCount = Array.from(audioIds).filter((id) => !deletedMediaIds.has(id)).length;
+  const mediaCount = Math.max(
+    Array.from(mediaIds).filter((id) => !deletedMediaIds.has(id)).length,
+    audited?.mediaCount ?? 0,
+  );
+  const audioCount = Math.max(
+    Array.from(audioIds).filter((id) => !deletedMediaIds.has(id)).length,
+    audited?.audioCount ?? 0,
+  );
   const effectiveNotes = recentNoteText.get(pinId) ?? nodeNotes[pinId]?.text;
-  const hasNotes = !isNotesEmpty(effectiveNotes);
+  const hasNotes = !isNotesEmpty(effectiveNotes) || Boolean(audited?.hasNotes);
   const attachedContent = [
     hasNotes ? "notes" : null,
     audioCount > 0 ? `${audioCount} audio ${audioCount === 1 ? "file" : "files"}` : null,
     mediaCount > 0 ? `${mediaCount} media ${mediaCount === 1 ? "item" : "items"}` : null,
   ].filter((item): item is string => item !== null);
+  if (nodeContentAuditComplete !== true) {
+    attachedContent.push("content that hasn’t finished loading");
+  }
 
   return {
-    hasContent: hasAnyContent({ mediaCount, audioCount, hasNotes }),
+    hasContent:
+      nodeContentAuditComplete !== true ||
+      hasAnyContent({ mediaCount, audioCount, hasNotes }),
     attachedContent,
   };
 }

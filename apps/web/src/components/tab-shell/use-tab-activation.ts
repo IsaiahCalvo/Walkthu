@@ -81,6 +81,22 @@ export function activateWalkthroughRoute({
   if (!cached) warmWalkthrough(walkthroughId);
 }
 
+export function openWalkthroughFromApp({
+  walkthroughId,
+  name,
+  openWalkthrough,
+  ...activation
+}: ActivationEnvironment & {
+  walkthroughId: string;
+  name: string;
+  cached: boolean;
+  openWalkthrough: (walkthroughId: string, name: string) => void;
+  warmWalkthrough: (walkthroughId: string) => void;
+}) {
+  openWalkthrough(walkthroughId, name);
+  activateWalkthroughRoute({ walkthroughId, ...activation });
+}
+
 export function useTabActivation({
   tab,
   router,
@@ -105,9 +121,22 @@ export function useTabActivation({
   useEffect(() => {
     const removeOpen = addWalkthroughEventListener("walkthrough.open", (e) => {
       if (!e.detail) return;
-      tabRef.current.openWalkthrough(e.detail.walkthroughId, e.detail.name);
-      router.push(`/walkthroughs/${e.detail.walkthroughId}`, {
-        scroll: false,
+      const { walkthroughId, name } = e.detail;
+      openWalkthroughFromApp({
+        walkthroughId,
+        name,
+        cached: viewerRegistry.has(walkthroughId),
+        currentPath: window.location.pathname,
+        openWalkthrough: (id, nextName) =>
+          tabRef.current.openWalkthrough(id, nextName),
+        historyPush: (path) => window.history.pushState(null, "", path),
+        routerPush: (path) => router.push(path, { scroll: false }),
+        dispatchActivated: (payload) =>
+          dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
+        logActivated: (payload) => console.log("[tab-shell:activate]", payload),
+        warmWalkthrough: (id) => {
+          void warmWalkthrough(id);
+        },
       });
     });
     const removeRenamed = addWalkthroughEventListener(
@@ -133,7 +162,7 @@ export function useTabActivation({
       removeRenamed();
       removeClose();
     };
-  }, [closeWalkthroughViewer, router]);
+  }, [closeWalkthroughViewer, router, viewerRegistry, warmWalkthrough]);
 
   const activateHome = useCallback(() => {
     activateHomeRoute({

@@ -116,6 +116,12 @@ export function WalkthroughViewerCanvasLayer({
         nodeAudio={initialData.nodeAudio}
         globalMedia={initialData.globalMedia}
         nodeNotes={initialData.nodeNotes}
+        nodeContentAudit={
+          initialData.detailLevel === "initial"
+            ? initialData.nodeContentAudit
+            : undefined
+        }
+        nodeContentAuditComplete={initialData.nodeContentAuditComplete}
         walkthroughNotes={initialData.walkthroughNotes}
         dispatchRef={pinLayerDispatchRef}
         zoom={transform.scale}

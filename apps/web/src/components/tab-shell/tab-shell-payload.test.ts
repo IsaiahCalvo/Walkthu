@@ -162,6 +162,57 @@ describe("mergeWalkthroughPayload", () => {
     expect(merged?.nodeTypes).toBe(incoming.nodeTypes);
     expect(merged?.templates).toBe(incoming.templates);
   });
+
+  it("hydrates secondary data while retaining current primary state", () => {
+    const existing = makeDetails({
+      detailLevel: "initial",
+      nodeContentAuditComplete: false,
+      name: "Locally edited title",
+      nodes: [
+        {
+          id: "local-node",
+          floor_id: "floor-1",
+          title: "Unsaved pin",
+          pageIndex: 0,
+          xPct: 20,
+          yPct: 30,
+          updated_at: "2026-05-29T00:00:00.000Z",
+        },
+      ],
+    });
+    const incoming = makeDetails({
+      detailLevel: "full",
+      nodeContentAuditComplete: true,
+      name: "Stale server title",
+      floors: [],
+      nodes: [],
+      notes: [
+        {
+          id: "note-1",
+          node_id: null,
+          floor_id: null,
+          walkthrough_id: "walk-1",
+          input_kind: "rich_text",
+          text: "Loaded later",
+          updated_at: "2026-05-29T00:00:00.000Z",
+        },
+      ],
+    });
+    const prev = new Map([["walk-1", existing]]);
+    const next = mergeWalkthroughPayload(prev, incoming);
+    const merged = next.get("walk-1");
+
+    expect(next).not.toBe(prev);
+    expect(merged?.detailLevel).toBe("full");
+    expect(merged?.nodeContentAuditComplete).toBe(true);
+    expect(merged?.name).toBe("Locally edited title");
+    expect(merged?.floors).toBe(existing.floors);
+    expect(merged?.nodes).toBe(existing.nodes);
+    expect(merged?.nodeTypes).toBe(existing.nodeTypes);
+    expect(merged?.templates).toBe(existing.templates);
+    expect(merged?.notes).toBe(incoming.notes);
+    expect(merged?.nodeMedia).toBe(incoming.nodeMedia);
+  });
 });
 
 describe("applyNodeTypePatchToRegistry", () => {

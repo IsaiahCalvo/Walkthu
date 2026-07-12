@@ -16,6 +16,7 @@ export function PdfRendererPages({
   activeTool,
   searchResultsByPage,
   activeSearchResultId,
+  onPageRenderSuccess,
 }: {
   pages: number | null;
   scale: number;
@@ -25,20 +26,29 @@ export function PdfRendererPages({
   activeTool: ToolId;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
+  onPageRenderSuccess?: (pageIndex: number) => void;
 }) {
   if (!pages) return null;
 
-  return Array.from({ length: pages }, (_, i) => (
-    <MemoBaseScalePage
-      key={i}
-      pageIndex={i}
-      userScale={scale}
-      baseScale={pageBaseScales[i] ?? INITIAL_BASE_SCALE}
-      shouldRender={renderedPageIndices.has(i)}
-      floorId={floorId}
-      activeTool={activeTool}
-      searchResults={searchResultsByPage?.[`${floorId}:${i}`] ?? EMPTY_SEARCH_RESULTS}
-      activeSearchResultId={activeSearchResultId ?? null}
-    />
-  ));
+  // Every wrapper stays mounted so rail/search jumps and active-page
+  // observation always have a stable DOM target. `shouldRender` still limits
+  // expensive React-PDF raster work to page one, then the visible window.
+  return Array.from({ length: pages }, (_, pageIndex) => {
+    return (
+      <MemoBaseScalePage
+        key={pageIndex}
+        pageIndex={pageIndex}
+        userScale={scale}
+        baseScale={pageBaseScales[pageIndex] ?? INITIAL_BASE_SCALE}
+        shouldRender={renderedPageIndices.has(pageIndex)}
+        floorId={floorId}
+        activeTool={activeTool}
+        searchResults={
+          searchResultsByPage?.[`${floorId}:${pageIndex}`] ?? EMPTY_SEARCH_RESULTS
+        }
+        activeSearchResultId={activeSearchResultId ?? null}
+        onPageRenderSuccess={onPageRenderSuccess}
+      />
+    );
+  });
 }
