@@ -8,16 +8,17 @@ import {
 
 describe("PDF renderer model", () => {
   it("starts with the eager first-page window", () => {
-    expect([...initialRenderedPageIndices()]).toEqual([0, 1, 2, 3, 4, 5]);
+    expect([...initialRenderedPageIndices()]).toEqual([0]);
   });
 
-  it("renders every page initially for short documents", () => {
-    expect(initialPageLoadIndices(3)).toEqual([0, 1, 2]);
-    expect(initialPageLoadIndices(20)).toHaveLength(20);
+  it("gives page one sole initial render priority", () => {
+    expect(initialPageLoadIndices(1)).toEqual([0]);
+    expect(initialPageLoadIndices(3)).toEqual([0]);
+    expect(initialPageLoadIndices(36)).toEqual([0]);
   });
 
   it("caps initial render targets for long documents", () => {
-    expect(initialPageLoadIndices(21)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(initialPageLoadIndices(21)).toEqual([0]);
   });
 
   it("returns the existing rendered set when no pages are added", () => {

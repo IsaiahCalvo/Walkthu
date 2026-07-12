@@ -29,6 +29,11 @@ export type WalkthroughSummary = {
 };
 
 export type WalkthroughDetails = WalkthroughSummary & {
+  detailLevel?: "initial" | "full";
+  /** Lightweight server audit used by destructive decisions before secondary content hydrates. */
+  nodeContentAudit?: Record<string, NodeContentAudit>;
+  /** False when either server query needed to prove content absence failed. */
+  nodeContentAuditComplete?: boolean;
   floors: FloorRecord[];
   shares: ShareRecord[];
   nodes: NodeRecord[];
@@ -62,6 +67,12 @@ export type WalkthroughDetails = WalkthroughSummary & {
   // VIEW-08 — floor-plan canvas annotations (pen + highlighter strokes),
   // grouped by `${floorId}:${pageIndex}` so StrokeLayer can splat them per-page.
   annotationsByPage: Record<string, AnnotationRecord[]>;
+};
+
+export type NodeContentAudit = {
+  mediaCount: number;
+  audioCount: number;
+  hasNotes: boolean;
 };
 
 // VIEW-08 — pen / highlighter stroke captured on the floor-plan canvas.

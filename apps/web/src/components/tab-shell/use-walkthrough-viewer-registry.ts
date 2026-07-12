@@ -24,104 +24,362 @@ declare global {
   }
 }
 
-export function useWalkthroughViewerRegistry(tabs: TabId[]) {
-  // Registry of mounted walkthrough viewers, keyed by walkthroughId. The
-  // payload is delivered by `<WalkthroughMount>` via the `walkthrough.payload`
-  // event. Once a viewer is registered, its tree stays alive until close.
+const FULL_DETAILS_DELAY_MS = 4_000;
+const BACKGROUND_WARM_DELAY_MS = 5_000;
+const LOAD_RETRY_DELAYS_MS = [1_000, 2_000] as const;
+
+export type WalkthroughViewerLoadError = {
+  stage: "initial" | "full";
+  message: string;
+};
+
+type LoadStage = WalkthroughViewerLoadError["stage"];
+
+function retryKey(walkthroughId: string, stage: LoadStage) {
+  return `${walkthroughId}:${stage}`;
+}
+
+function isAbortError(error: unknown) {
+  return error instanceof Error && error.name === "AbortError";
+}
+
+export function useWalkthroughViewerRegistry({
+  tabs = [],
+  activeWalkthroughId = null,
+}: {
+  tabs?: TabId[];
+  activeWalkthroughId?: string | null;
+} = {}) {
   const [viewerRegistry, setViewerRegistry] = useState<
     Map<string, WalkthroughDetails>
   >(() => new Map());
-  const warmingWalkthroughIdsRef = useRef<Set<string>>(new Set());
-  const failedWarmWalkthroughIdsRef = useRef<Set<string>>(new Set());
+  const [warmingWalkthroughIds, setWarmingWalkthroughIds] = useState<
+    Set<string>
+  >(() => new Set());
+  const [viewerLoadErrors, setViewerLoadErrors] = useState<
+    Map<string, WalkthroughViewerLoadError>
+  >(() => new Map());
+  const viewerRegistryRef = useRef(viewerRegistry);
+  const warmingControllersRef = useRef<Map<string, AbortController>>(new Map());
+  const fullDetailsControllersRef = useRef<Map<string, AbortController>>(new Map());
+  const fullDetailsTimersRef = useRef<Map<string, number>>(new Map());
+  const loadRetryTimersRef = useRef<Map<string, number>>(new Map());
+  const loadRetryAttemptsRef = useRef<Map<string, number>>(new Map());
+  const warmWalkthroughRef = useRef<(walkthroughId: string) => Promise<void>>(
+    async () => {},
+  );
+  const loadFullWalkthroughRef = useRef<
+    (walkthroughId: string) => Promise<void>
+  >(async () => {});
   const refreshingAssetUrlKeysRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    viewerRegistryRef.current = viewerRegistry;
+  }, [viewerRegistry]);
+
+  const clearLoadFailure = useCallback(
+    (walkthroughId: string, stage: LoadStage) => {
+      const key = retryKey(walkthroughId, stage);
+      const timer = loadRetryTimersRef.current.get(key);
+      if (timer !== undefined) window.clearTimeout(timer);
+      loadRetryTimersRef.current.delete(key);
+      loadRetryAttemptsRef.current.delete(key);
+      setViewerLoadErrors((previous) => {
+        if (previous.get(walkthroughId)?.stage !== stage) return previous;
+        const next = new Map(previous);
+        next.delete(walkthroughId);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const recordLoadFailure = useCallback(
+    (walkthroughId: string, stage: LoadStage) => {
+      setViewerLoadErrors((previous) => {
+        const nextError: WalkthroughViewerLoadError = {
+          stage,
+          message:
+            stage === "initial"
+              ? "Couldn’t load this walkthrough."
+              : "Some notes and attachments couldn’t load.",
+        };
+        const current = previous.get(walkthroughId);
+        if (
+          current?.stage === nextError.stage &&
+          current.message === nextError.message
+        ) {
+          return previous;
+        }
+        const next = new Map(previous);
+        next.set(walkthroughId, nextError);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const scheduleLoadRetry = useCallback(
+    (walkthroughId: string, stage: LoadStage) => {
+      const key = retryKey(walkthroughId, stage);
+      if (loadRetryTimersRef.current.has(key)) return;
+      const attempt = loadRetryAttemptsRef.current.get(key) ?? 0;
+      const delay = LOAD_RETRY_DELAYS_MS[attempt];
+      if (delay === undefined) return;
+      loadRetryAttemptsRef.current.set(key, attempt + 1);
+      const timer = window.setTimeout(() => {
+        loadRetryTimersRef.current.delete(key);
+        if (stage === "initial") {
+          void warmWalkthroughRef.current(walkthroughId);
+        } else {
+          void loadFullWalkthroughRef.current(walkthroughId);
+        }
+      }, delay);
+      loadRetryTimersRef.current.set(key, timer);
+    },
+    [],
+  );
+
+  const loadFullWalkthrough = useCallback(async (walkthroughId: string) => {
+    const current = viewerRegistryRef.current.get(walkthroughId);
+    if (!current || current.detailLevel === "full") return;
+    if (fullDetailsControllersRef.current.has(walkthroughId)) return;
+
+    const controller = new AbortController();
+    fullDetailsControllersRef.current.set(walkthroughId, controller);
+    try {
+      const response = await fetch(
+        `/api/walkthroughs/${walkthroughId}/details?level=full`,
+        { signal: controller.signal },
+      );
+      if (controller.signal.aborted) return;
+      if (!response.ok) {
+        throw new Error(`Full details request failed (${response.status}).`);
+      }
+      const payload = (await response.json()) as {
+        details?: WalkthroughDetails;
+      };
+      if (controller.signal.aborted) return;
+      if (!payload.details) {
+        throw new Error("Full details response was invalid.");
+      }
+      if (
+        payload.details.detailLevel !== "full" ||
+        payload.details.nodeContentAuditComplete !== true
+      ) {
+        throw new Error("Full details content audit was incomplete.");
+      }
+      window.__walkthroughPayloadRegistry ??= new Map();
+      window.__walkthroughPayloadRegistry.set(walkthroughId, payload.details);
+      setViewerRegistry((previous) => {
+        const next = mergeWalkthroughPayload(previous, payload.details!);
+        viewerRegistryRef.current = next;
+        return next;
+      });
+      clearLoadFailure(walkthroughId, "full");
+    } catch (error) {
+      if (!isAbortError(error)) {
+        console.warn("[tab-shell:full-details-failed]", {
+          walkthroughId,
+          error,
+        });
+        recordLoadFailure(walkthroughId, "full");
+        scheduleLoadRetry(walkthroughId, "full");
+      }
+    } finally {
+      if (fullDetailsControllersRef.current.get(walkthroughId) === controller) {
+        fullDetailsControllersRef.current.delete(walkthroughId);
+      }
+    }
+  }, [clearLoadFailure, recordLoadFailure, scheduleLoadRetry]);
+
+  useEffect(() => {
+    loadFullWalkthroughRef.current = loadFullWalkthrough;
+  }, [loadFullWalkthrough]);
+
+  const scheduleFullWalkthrough = useCallback(
+    (walkthroughId: string) => {
+      if (fullDetailsTimersRef.current.has(walkthroughId)) return;
+      if (fullDetailsControllersRef.current.has(walkthroughId)) return;
+      const timer = window.setTimeout(() => {
+        fullDetailsTimersRef.current.delete(walkthroughId);
+        void loadFullWalkthrough(walkthroughId);
+      }, FULL_DETAILS_DELAY_MS);
+      fullDetailsTimersRef.current.set(walkthroughId, timer);
+    },
+    [loadFullWalkthrough],
+  );
 
   const warmWalkthrough = useCallback(
     async (walkthroughId: string) => {
-      if (viewerRegistry.has(walkthroughId)) return;
-      if (warmingWalkthroughIdsRef.current.has(walkthroughId)) return;
-      if (failedWarmWalkthroughIdsRef.current.has(walkthroughId)) return;
-      warmingWalkthroughIdsRef.current.add(walkthroughId);
+      if (viewerRegistryRef.current.has(walkthroughId)) return;
+      if (warmingControllersRef.current.has(walkthroughId)) return;
+
+      const controller = new AbortController();
+      warmingControllersRef.current.set(walkthroughId, controller);
+      setWarmingWalkthroughIds((previous) => {
+        const next = new Set(previous);
+        next.add(walkthroughId);
+        return next;
+      });
       console.log("[tab-shell:warm-start]", { walkthroughId });
       try {
-        const res = await fetch(`/api/walkthroughs/${walkthroughId}/details`, {
-          cache: "no-store",
-        });
-        if (!res.ok) {
-          failedWarmWalkthroughIdsRef.current.add(walkthroughId);
-          console.warn("[tab-shell:warm-failed]", {
-            walkthroughId,
-            status: res.status,
-          });
-          return;
+        const response = await fetch(
+          `/api/walkthroughs/${walkthroughId}/details?level=initial`,
+          { signal: controller.signal },
+        );
+        if (controller.signal.aborted) return;
+        if (!response.ok) {
+          throw new Error(`Initial details request failed (${response.status}).`);
         }
-        const payload = (await res.json()) as { details?: WalkthroughDetails };
+        const payload = (await response.json()) as {
+          details?: WalkthroughDetails;
+        };
+        if (controller.signal.aborted) return;
         if (!payload.details) {
-          failedWarmWalkthroughIdsRef.current.add(walkthroughId);
-          console.warn("[tab-shell:warm-failed]", {
-            walkthroughId,
-            status: "missing-details",
-          });
-          return;
+          throw new Error("Initial details response was invalid.");
         }
         window.__walkthroughPayloadRegistry ??= new Map();
         window.__walkthroughPayloadRegistry.set(walkthroughId, payload.details);
-        setViewerRegistry((prev) =>
-          mergeWalkthroughPayload(prev, payload.details!),
-        );
-        failedWarmWalkthroughIdsRef.current.delete(walkthroughId);
+        setViewerRegistry((previous) => {
+          const next = mergeWalkthroughPayload(previous, payload.details!);
+          viewerRegistryRef.current = next;
+          return next;
+        });
+        clearLoadFailure(walkthroughId, "initial");
+        if (payload.details.detailLevel === "initial") {
+          scheduleFullWalkthrough(walkthroughId);
+        }
         console.log("[tab-shell:warm-ready]", { walkthroughId });
-      } catch (err) {
-        failedWarmWalkthroughIdsRef.current.add(walkthroughId);
-        console.warn("[tab-shell:warm-failed]", { walkthroughId, err });
+      } catch (error) {
+        if (!isAbortError(error)) {
+          console.warn("[tab-shell:warm-failed]", { walkthroughId, error });
+          recordLoadFailure(walkthroughId, "initial");
+          scheduleLoadRetry(walkthroughId, "initial");
+        }
       } finally {
-        warmingWalkthroughIdsRef.current.delete(walkthroughId);
+        if (warmingControllersRef.current.get(walkthroughId) === controller) {
+          warmingControllersRef.current.delete(walkthroughId);
+        }
+        setWarmingWalkthroughIds((previous) => {
+          if (!previous.has(walkthroughId)) return previous;
+          const next = new Set(previous);
+          next.delete(walkthroughId);
+          return next;
+        });
       }
     },
-    [viewerRegistry],
+    [
+      clearLoadFailure,
+      recordLoadFailure,
+      scheduleFullWalkthrough,
+      scheduleLoadRetry,
+    ],
   );
 
   useEffect(() => {
-    const timers: number[] = [];
-    for (const openTab of tabs) {
-      if (openTab.kind !== "walkthrough") continue;
-      if (viewerRegistry.has(openTab.walkthroughId)) continue;
-      timers.push(
-        window.setTimeout(() => {
-          void warmWalkthrough(openTab.walkthroughId);
-        }, 0),
-      );
-    }
-    return () => {
-      for (const timer of timers) window.clearTimeout(timer);
-    };
-  }, [tabs, viewerRegistry, warmWalkthrough]);
+    warmWalkthroughRef.current = warmWalkthrough;
+  }, [warmWalkthrough]);
 
-  // Closing a tab is the one place the viewer tree should unmount and free
-  // PDF bitmaps, audio elements, and pin layer state.
+  const retryWalkthrough = useCallback(
+    async (walkthroughId: string) => {
+      const stage = viewerRegistryRef.current.has(walkthroughId)
+        ? "full"
+        : "initial";
+      const key = retryKey(walkthroughId, stage);
+      const timer = loadRetryTimersRef.current.get(key);
+      if (timer !== undefined) window.clearTimeout(timer);
+      loadRetryTimersRef.current.delete(key);
+      loadRetryAttemptsRef.current.delete(key);
+      if (stage === "full") {
+        await loadFullWalkthrough(walkthroughId);
+      } else {
+        await warmWalkthrough(walkthroughId);
+      }
+    },
+    [loadFullWalkthrough, warmWalkthrough],
+  );
+
   const closeWalkthroughViewer = useCallback((walkthroughId: string) => {
-    setViewerRegistry((prev) => {
-      if (!prev.has(walkthroughId)) return prev;
-      const next = new Map(prev);
+    warmingControllersRef.current.get(walkthroughId)?.abort();
+    warmingControllersRef.current.delete(walkthroughId);
+    fullDetailsControllersRef.current.get(walkthroughId)?.abort();
+    fullDetailsControllersRef.current.delete(walkthroughId);
+    const fullDetailsTimer = fullDetailsTimersRef.current.get(walkthroughId);
+    if (fullDetailsTimer !== undefined) window.clearTimeout(fullDetailsTimer);
+    fullDetailsTimersRef.current.delete(walkthroughId);
+    for (const stage of ["initial", "full"] as const) {
+      const key = retryKey(walkthroughId, stage);
+      const retryTimer = loadRetryTimersRef.current.get(key);
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      loadRetryTimersRef.current.delete(key);
+      loadRetryAttemptsRef.current.delete(key);
+    }
+    window.__walkthroughPayloadRegistry?.delete(walkthroughId);
+    setWarmingWalkthroughIds((previous) => {
+      if (!previous.has(walkthroughId)) return previous;
+      const next = new Set(previous);
+      next.delete(walkthroughId);
+      return next;
+    });
+    setViewerRegistry((previous) => {
+      if (!previous.has(walkthroughId)) return previous;
+      const next = new Map(previous);
+      next.delete(walkthroughId);
+      viewerRegistryRef.current = next;
+      return next;
+    });
+    setViewerLoadErrors((previous) => {
+      if (!previous.has(walkthroughId)) return previous;
+      const next = new Map(previous);
       next.delete(walkthroughId);
       return next;
     });
   }, []);
 
   useEffect(() => {
-    function onPayload(e: WalkthroughBrowserEvent<"walkthrough.payload">) {
-      if (!e.detail) return;
-      setViewerRegistry((prev) => mergeWalkthroughPayload(prev, e.detail));
+    if (!activeWalkthroughId || !viewerRegistry.has(activeWalkthroughId)) return;
+    const nextTab = tabs.find(
+      (tab) =>
+        tab.kind === "walkthrough" &&
+        tab.walkthroughId !== activeWalkthroughId &&
+        !viewerRegistry.has(tab.walkthroughId) &&
+        !warmingControllersRef.current.has(tab.walkthroughId),
+    );
+    if (!nextTab || nextTab.kind !== "walkthrough") return;
+
+    const timer = window.setTimeout(() => {
+      void warmWalkthrough(nextTab.walkthroughId);
+    }, BACKGROUND_WARM_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeWalkthroughId, tabs, viewerRegistry, warmWalkthrough]);
+
+  useEffect(() => {
+    function onPayload(event: WalkthroughBrowserEvent<"walkthrough.payload">) {
+      if (!event.detail) return;
+      setViewerRegistry((previous) => {
+        const next = mergeWalkthroughPayload(previous, event.detail);
+        viewerRegistryRef.current = next;
+        return next;
+      });
+      clearLoadFailure(event.detail.id, "initial");
+      if (event.detail.detailLevel === "initial") {
+        scheduleFullWalkthrough(event.detail.id);
+      }
     }
     function onNodeTypeUpdated(
-      e: WalkthroughBrowserEvent<"walkthrough.nodeType.updated">,
+      event: WalkthroughBrowserEvent<"walkthrough.nodeType.updated">,
     ) {
-      if (!e.detail) return;
-      const patch = e.detail;
-      console.log("[tab-shell] nodeType:patch", { id: patch.id });
-      setViewerRegistry((prev) => applyNodeTypePatchToRegistry(prev, patch));
+      if (!event.detail) return;
+      setViewerRegistry((previous) =>
+        applyNodeTypePatchToRegistry(previous, event.detail),
+      );
     }
 
-    const removePayload = addWalkthroughEventListener("walkthrough.payload", onPayload);
+    const removePayload = addWalkthroughEventListener(
+      "walkthrough.payload",
+      onPayload,
+    );
     const removeNodeType = addWalkthroughEventListener(
       "walkthrough.nodeType.updated",
       onNodeTypeUpdated,
@@ -132,6 +390,25 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
     return () => {
       removePayload();
       removeNodeType();
+    };
+  }, [clearLoadFailure, scheduleFullWalkthrough]);
+
+  useEffect(() => {
+    const warmingControllers = warmingControllersRef.current;
+    const fullDetailsControllers = fullDetailsControllersRef.current;
+    const fullDetailsTimers = fullDetailsTimersRef.current;
+    const loadRetryTimers = loadRetryTimersRef.current;
+    const loadRetryAttempts = loadRetryAttemptsRef.current;
+    return () => {
+      for (const controller of warmingControllers.values()) controller.abort();
+      for (const controller of fullDetailsControllers.values()) controller.abort();
+      for (const timer of fullDetailsTimers.values()) window.clearTimeout(timer);
+      for (const timer of loadRetryTimers.values()) window.clearTimeout(timer);
+      warmingControllers.clear();
+      fullDetailsControllers.clear();
+      fullDetailsTimers.clear();
+      loadRetryTimers.clear();
+      loadRetryAttempts.clear();
     };
   }, []);
 
@@ -146,9 +423,9 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
       refreshingAssetUrlKeysRef.current.add(refreshKey);
       void refreshWalkthroughViewerAssetUrls(walkthroughId, storagePaths)
         .then((refreshedUrls) => {
-          setViewerRegistry((prev) => {
+          setViewerRegistry((previous) => {
             const next = applyRefreshedAssetUrlsToRegistry(
-              prev,
+              previous,
               walkthroughId,
               refreshedUrls,
             );
@@ -159,10 +436,10 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
             return next;
           });
         })
-        .catch((err) => {
+        .catch((error) => {
           console.warn("[tab-shell:asset-url-refresh-failed]", {
             walkthroughId,
-            err,
+            error,
           });
         })
         .finally(() => {
@@ -171,14 +448,18 @@ export function useWalkthroughViewerRegistry(tabs: TabId[]) {
     }
   }, [viewerRegistry]);
 
-  const mountedViewerEntries = useMemo(() => {
-    return Array.from(viewerRegistry.entries());
-  }, [viewerRegistry]);
+  const mountedViewerEntries = useMemo(
+    () => Array.from(viewerRegistry.entries()),
+    [viewerRegistry],
+  );
 
   return {
     viewerRegistry,
+    viewerLoadErrors,
+    warmingWalkthroughIds,
     mountedViewerEntries,
     warmWalkthrough,
+    retryWalkthrough,
     closeWalkthroughViewer,
   };
 }

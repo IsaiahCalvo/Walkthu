@@ -1,0 +1,180 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { TabShell } from "./tab-shell";
+
+const registryMock = vi.hoisted(() => ({
+  viewerRegistry: new Map<string, WalkthroughDetails>(),
+  viewerLoadErrors: new Map<
+    string,
+    { stage: "initial" | "full"; message: string }
+  >(),
+  warmingWalkthroughIds: new Set(["walk-1"]),
+  mountedViewerEntries: [] as Array<[string, WalkthroughDetails]>,
+  warmWalkthrough: vi.fn(),
+  retryWalkthrough: vi.fn(),
+  closeWalkthroughViewer: vi.fn(),
+}));
+const tabStateMocks = vi.hoisted(() => ({
+  closeTab: vi.fn(),
+}));
+
+const tabs = [
+  { kind: "home" as const },
+  {
+    kind: "walkthrough" as const,
+    walkthroughId: "walk-1",
+    name: "Lobby",
+  },
+];
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/walkthroughs/walk-1",
+  useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
+}));
+
+vi.mock("./tab-state", () => ({
+  useTabState: () => ({
+    tabs,
+    activeIndex: 1,
+    showRestorePrompt: false,
+    restoreTabCount: 0,
+    openWalkthrough: vi.fn(),
+    closeTab: tabStateMocks.closeTab,
+    setActive: vi.fn(),
+    acceptRestore: vi.fn(),
+    declineRestore: vi.fn(),
+    applyHydratedTabs: vi.fn(),
+  }),
+}));
+
+vi.mock("./use-tab-shell-hydration", () => ({
+  useTabShellHydration: () => ({ hydratedTabsRef: { current: tabs } }),
+}));
+
+vi.mock("./use-tab-activation", () => ({
+  useTabActivation: () => ({
+    activateHome: vi.fn(),
+    activateWalkthrough: vi.fn(),
+  }),
+}));
+
+vi.mock("./use-walkthrough-viewer-registry", () => ({
+  useWalkthroughViewerRegistry: () => registryMock,
+}));
+
+vi.mock("./use-tab-shell-preferences", () => ({
+  useTabShellPreferences: () => ({
+    transcriptionMode: "auto",
+    nodeToolbarVisibleCount: 6,
+  }),
+}));
+
+vi.mock("./use-home-stat-deltas", () => ({ useHomeStatDeltas: () => undefined }));
+vi.mock("./use-disable-native-zoom", () => ({
+  useDisableNativeZoom: () => undefined,
+}));
+vi.mock("@/components/viewer/walkthrough-viewer", () => ({
+  WalkthroughViewer: () => <div data-testid="viewer" />,
+}));
+
+beforeEach(() => {
+  registryMock.viewerRegistry = new Map();
+  registryMock.viewerLoadErrors = new Map();
+  registryMock.warmingWalkthroughIds = new Set(["walk-1"]);
+  registryMock.mountedViewerEntries = [];
+  registryMock.retryWalkthrough.mockReset();
+  registryMock.closeWalkthroughViewer.mockReset();
+  tabStateMocks.closeTab.mockReset();
+});
+
+afterEach(cleanup);
+
+describe("TabShell viewer loading state", () => {
+  it("shows a truthful viewer shell while the active payload is warming", () => {
+    render(
+      <TabShell user={user}>
+        <div data-testid="stale-route-content">Home</div>
+      </TabShell>,
+    );
+
+    expect(screen.getByLabelText("Loading walkthrough")).toBeTruthy();
+    expect(screen.queryByTestId("stale-route-content")).toBeNull();
+  });
+
+  it("replaces stale route content with a retryable warm failure", () => {
+    registryMock.warmingWalkthroughIds = new Set();
+    registryMock.viewerLoadErrors = new Map([
+      [
+        "walk-1",
+        { stage: "initial", message: "Couldn’t load this walkthrough." },
+      ],
+    ]);
+
+    render(
+      <TabShell user={user}>
+        <div data-testid="stale-route-content">Home</div>
+      </TabShell>,
+    );
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.getByText("Couldn’t load walkthrough")).toBeTruthy();
+    expect(screen.queryByTestId("stale-route-content")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(registryMock.retryWalkthrough).toHaveBeenCalledWith("walk-1");
+  });
+
+  it("keeps the initial viewer visible with a retryable full-content warning", () => {
+    const details = { id: "walk-1" } as WalkthroughDetails;
+    registryMock.viewerRegistry = new Map([["walk-1", details]]);
+    registryMock.mountedViewerEntries = [["walk-1", details]];
+    registryMock.warmingWalkthroughIds = new Set();
+    registryMock.viewerLoadErrors = new Map([
+      [
+        "walk-1",
+        { stage: "full", message: "Some notes and attachments couldn’t load." },
+      ],
+    ]);
+
+    render(
+      <TabShell user={user}>
+        <div data-testid="stale-route-content">Home</div>
+      </TabShell>,
+    );
+
+    expect(screen.getByTestId("viewer")).toBeTruthy();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(
+      screen.getByText("Some walkthrough content didn’t load"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(registryMock.retryWalkthrough).toHaveBeenCalledWith("walk-1");
+  });
+
+  it("cleans up the viewer registry before closing a walkthrough tab", () => {
+    render(
+      <TabShell user={user}>
+        <div>Home</div>
+      </TabShell>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Close tab" }));
+
+    expect(registryMock.closeWalkthroughViewer).toHaveBeenCalledWith("walk-1");
+    expect(tabStateMocks.closeTab).toHaveBeenCalledWith(1);
+    expect(
+      registryMock.closeWalkthroughViewer.mock.invocationCallOrder[0],
+    ).toBeLessThan(tabStateMocks.closeTab.mock.invocationCallOrder[0]!);
+  });
+});
+
+const user = {
+  id: "user-1",
+  email: "user@example.com",
+  displayName: "User",
+  accountPlan: "free" as const,
+  billingPlanId: "free" as const,
+  preferences: {} as never,
+};

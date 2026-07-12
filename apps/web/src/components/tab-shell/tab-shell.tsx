@@ -14,6 +14,8 @@ import { useTabActivation } from "./use-tab-activation";
 import { useTabShellHydration } from "./use-tab-shell-hydration";
 import { useTabShellPreferences } from "./use-tab-shell-preferences";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
+import { WalkthroughLoading } from "./walkthrough-loading";
+import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 
 type Props = {
   user: {
@@ -32,21 +34,33 @@ export function TabShell({ user, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const preferences = useTabShellPreferences(user.preferences);
-
-  const {
-    viewerRegistry,
-    mountedViewerEntries,
-    warmWalkthrough,
-    closeWalkthroughViewer,
-  } = useWalkthroughViewerRegistry(tab.tabs);
-  const [cachedHomeChildren, setCachedHomeChildren] =
-    useState<React.ReactNode | null>(() => (pathname === "/" ? children : null));
-
   const activeTab = tab.tabs[tab.activeIndex];
   const activeWalkthroughId =
     activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
+
+  const {
+    viewerRegistry,
+    viewerLoadErrors,
+    warmingWalkthroughIds,
+    mountedViewerEntries,
+    warmWalkthrough,
+    retryWalkthrough,
+    closeWalkthroughViewer,
+  } = useWalkthroughViewerRegistry({
+    tabs: tab.tabs,
+    activeWalkthroughId,
+  });
+  const [cachedHomeChildren, setCachedHomeChildren] =
+    useState<React.ReactNode | null>(() => (pathname === "/" ? children : null));
+
   const hasActiveWalkthroughViewer =
     activeWalkthroughId !== null && viewerRegistry.has(activeWalkthroughId);
+  const isActiveWalkthroughWarming =
+    activeWalkthroughId !== null &&
+    warmingWalkthroughIds.has(activeWalkthroughId);
+  const activeWalkthroughLoadError = activeWalkthroughId
+    ? viewerLoadErrors.get(activeWalkthroughId) ?? null
+    : null;
 
   useHomeStatDeltas();
   useDisableNativeZoom();
@@ -71,6 +85,13 @@ export function TabShell({ user, children }: Props) {
     warmWalkthrough,
     closeWalkthroughViewer,
   });
+  const closeTabWithViewerCleanup = (index: number) => {
+    const closingTab = tab.tabs[index];
+    if (closingTab?.kind === "walkthrough") {
+      closeWalkthroughViewer(closingTab.walkthroughId);
+    }
+    tab.closeTab(index);
+  };
 
   return (
     <div
@@ -110,7 +131,7 @@ export function TabShell({ user, children }: Props) {
         state={{ tabs: tab.tabs, activeIndex: tab.activeIndex }}
         actions={{
           openWalkthrough: tab.openWalkthrough,
-          closeTab: tab.closeTab,
+          closeTab: closeTabWithViewerCleanup,
           setActive: tab.setActive,
         }}
         user={user}
@@ -139,9 +160,20 @@ export function TabShell({ user, children }: Props) {
               : undefined
           }
         >
-          {activeWalkthroughId && hasActiveWalkthroughViewer
-            ? cachedHomeChildren
-            : children}
+          {isActiveWalkthroughWarming ? (
+            <WalkthroughLoading />
+          ) : activeWalkthroughId &&
+            activeWalkthroughLoadError?.stage === "initial" ? (
+            <WalkthroughLoadFailure
+              title="Couldn’t load walkthrough"
+              message="The request failed. Try it again."
+              onRetry={() => void retryWalkthrough(activeWalkthroughId)}
+            />
+          ) : activeWalkthroughId && hasActiveWalkthroughViewer ? (
+            cachedHomeChildren
+          ) : (
+            children
+          )}
         </div>
         {/* Walkthrough viewers — one tree per open walkthrough tab, all kept
             mounted so tab switches preserve zoom, scroll, popup state, and
@@ -163,6 +195,15 @@ export function TabShell({ user, children }: Props) {
               transcriptionMode={preferences.transcriptionMode}
               nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
             />
+            {id === activeWalkthroughId &&
+            activeWalkthroughLoadError?.stage === "full" ? (
+              <WalkthroughLoadFailure
+                compact
+                title="Some walkthrough content didn’t load"
+                message="Notes and attachments may be incomplete."
+                onRetry={() => void retryWalkthrough(id)}
+              />
+            ) : null}
           </div>
         ))}
       </div>

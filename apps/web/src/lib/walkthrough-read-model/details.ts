@@ -33,11 +33,48 @@ import type {
   FloorRecord,
   ShareRecord,
   AudioRecordingRecord,
+  NodeContentAudit,
 } from "./types";
+
+type ContentMediaRow = {
+  kind: "photo" | "video" | "audio";
+  node_id: string | null;
+};
+
+type ContentNoteRow = {
+  node_id: string | null;
+};
+
+function buildNodeContentAudit({
+  mediaRows,
+  noteRows,
+}: {
+  mediaRows: ContentMediaRow[];
+  noteRows: ContentNoteRow[];
+}): Record<string, NodeContentAudit> {
+  const audit: Record<string, NodeContentAudit> = {};
+  const getEntry = (nodeId: string) =>
+    (audit[nodeId] ??= { mediaCount: 0, audioCount: 0, hasNotes: false });
+
+  for (const media of mediaRows) {
+    if (!media.node_id) continue;
+    const entry = getEntry(media.node_id);
+    if (media.kind === "audio") entry.audioCount += 1;
+    else entry.mediaCount += 1;
+  }
+  for (const note of noteRows) {
+    if (!note.node_id) continue;
+    getEntry(note.node_id).hasNotes = true;
+  }
+  return audit;
+}
 
 export async function getWalkthroughDetails(
   walkthroughId: string,
+  options: { detailLevel?: "initial" | "full" } = {},
 ): Promise<WalkthroughDetails | null> {
+  const detailLevel = options.detailLevel ?? "full";
+  const includeSecondary = detailLevel === "full";
   const supabase = await createClient();
   const { data: walkthrough, error } = await supabase
     .from("walkthroughs")
@@ -51,26 +88,35 @@ export async function getWalkthroughDetails(
     return null;
   }
 
-  // Plan 02-08 FIX 1 — every parallel query captures BOTH data AND error.
-  // The previous version destructured only `data`, so RLS denials and embedded-
-  // resource resolution failures (e.g. ambiguous `floor_assets(...)` join)
-  // disappeared into `null` → coerced to `[]` → silent empty viewer.
-  //
-  // RLS audit (read-only, documented for the next debug pass):
-  //   - Phase 1 schema policy `floors_owner_all`
-  //     (supabase/migrations/20260425153252_phase1_capture_schema.sql:443-446)
-  //     is `using (owner_id = auth.uid()) with check (owner_id = auth.uid())`.
-  //   - Migrations 20260425162708 / 20260425162838 only touch
-  //     `walkthroughs_shared_select` and `walkthrough_shares_invitee_select` —
-  //     the `floors` owner policy is unchanged. Owner SELECT is permitted.
-  //   - The embedded `floor_assets(...)` relationship resolves via the FK
-  //     `floor_assets.floor_id REFERENCES public.floors(id)` (named
-  //     `floor_assets_floor_id_fkey` per the migration's implicit constraint
-  //     name). If a tagged `[getWalkthroughDetails:floors]` console.error
-  //     surfaces an "embedded resource"/"ambiguous relationship" message in
-  //     a future test, switch to the explicit form:
-  //       floor_assets!floor_assets_floor_id_fkey(id,kind,format,...)
+  // Capture every parallel query error so an RLS or embedded-resource failure
+  // cannot silently become an empty viewer payload.
   const scopedNodeTypesPromise = loadScopedNodeTypes({ supabase, walkthroughId });
+  const mediaDetailsPromise = includeSecondary
+    ? supabase
+        .from("media_assets")
+        .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null)
+        .order("captured_at_ms", { ascending: true })
+    : supabase
+        .from("media_assets")
+        .select("kind,node_id")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null);
+  // Initial details still need lightweight note presence so smart-delete
+  // cannot interpret deferred note bodies as an empty node.
+  const noteDetailsPromise = includeSecondary
+    ? supabase
+        .from("notes")
+        .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null)
+        .order("updated_at", { ascending: false })
+    : supabase
+        .from("notes")
+        .select("node_id")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null);
 
   const [
     { data: floors, error: floorsErr },
@@ -83,54 +129,42 @@ export async function getWalkthroughDetails(
   ] = await Promise.all([
     supabase
       .from("floors")
-      // Plan 02-09 FIX 1 — explicit FK constraint name dodges PostgREST
-      // embed-resolution ambiguity. Constraint name auto-derived by Postgres
-      // from `references public.floors(id) on delete cascade` per Phase 1
-      // schema (supabase/migrations/20260425153252_phase1_capture_schema.sql:89).
+      // The explicit FK avoids PostgREST ambiguity when embedding floor assets.
       .select("id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height)")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("level_index"),
-    supabase
-      .from("walkthrough_shares")
-      .select("id,invitee_email,role,revoked_at")
-      .eq("walkthrough_id", walkthroughId)
-      .order("created_at"),
+    includeSecondary
+      ? supabase
+          .from("walkthrough_shares")
+          .select("id,invitee_email,role,revoked_at")
+          .eq("walkthrough_id", walkthroughId)
+          .order("created_at")
+      : Promise.resolve({ data: [], error: null }),
     supabase
       .from("nodes")
-      // Plan 03-03: added page_index, x_pct, y_pct (Plan 01 columns). Legacy x/y kept for
-      // transition — TODO Plan 04: switch all rendering to xPct/yPct and drop x/y from select.
+      // Legacy x/y remain selected while older rows are normalized by mapNodes.
       .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,x,y,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
-    supabase
-      .from("media_assets")
-      .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("captured_at_ms", { ascending: true }),
-    supabase
-      .from("notes")
-      // Plan 03-03: extended select to include floor_id, walkthrough_id, updated_at for
-      // partitioning into nodeNotes (node_id set) vs walkthroughNotes (node_id=null, floor_id=null).
-      // Access is controlled by RLS so org-visible notes from collaborators are not hidden.
-      .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("updated_at", { ascending: false }),
+    mediaDetailsPromise,
+    // RLS controls collaborator visibility; do not add owner-only filtering.
+    noteDetailsPromise,
     supabase
       .from("audio_recordings")
       .select("id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("started_at", { ascending: false }),
-    supabase
-      .from("transcripts")
-      .select(TRANSCRIPT_METADATA_SELECT)
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false }),
+    includeSecondary
+      ? supabase
+          .from("transcripts")
+          .select(TRANSCRIPT_METADATA_SELECT)
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   const {
@@ -139,11 +173,34 @@ export async function getWalkthroughDetails(
   } = await scopedNodeTypesPromise;
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  await storageUrlSigner.attachNodeTypeIconUrls(nodeTypeRows);
-  const { templates: templateRows, templatesErr } = await loadTemplatesForNodeTypes({
+  const floorsWithUrlsPromise = Promise.all(
+    ((floors as FloorRecord[] | null) ?? []).map(async (floor) => ({
+      ...floor,
+      floor_assets: await Promise.all(
+        (floor.floor_assets ?? []).map(async (asset) => {
+          const signed =
+            await storageUrlSigner.signedAssetUrlWithExpiry(asset);
+          return {
+            ...asset,
+            signedUrl: signed.signedUrl,
+            signedUrlExpiresAt: signed.signedUrlExpiresAt,
+          };
+        }),
+      ),
+    })),
+  );
+  const nodeTypeIconUrlsPromise =
+    storageUrlSigner.attachNodeTypeIconUrls(nodeTypeRows);
+  const templatesPromise = loadTemplatesForNodeTypes({
     supabase,
     nodeTypes: nodeTypeRows,
   });
+  const [floorsWithUrls, , { templates: templateRows, templatesErr }] =
+    await Promise.all([
+      floorsWithUrlsPromise,
+      nodeTypeIconUrlsPromise,
+      templatesPromise,
+    ]);
 
   const queryErrors = {
     floorsErr,
@@ -158,42 +215,31 @@ export async function getWalkthroughDetails(
   };
   logDetailsQueryErrors(walkthroughId, queryErrors);
 
-  const floorsWithUrls = await Promise.all(
-    ((floors as FloorRecord[] | null) ?? []).map(async (floor) => ({
-      ...floor,
-      floor_assets: await Promise.all(
-        (floor.floor_assets ?? []).map(async (asset) => {
-          const signed = await storageUrlSigner.signedAssetUrlWithExpiry(asset);
-          return {
-            ...asset,
-            signedUrl: signed.signedUrl,
-            signedUrlExpiresAt: signed.signedUrlExpiresAt,
-          };
-        }),
-      ),
-    })),
-  );
-
   const recordingStartedAtById = recordingStartedAtMap(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
   );
 
-  // Plan 03-03: map raw node rows to NodeRecord (canonical xPct/yPct/pageIndex).
   const mappedNodes = mapNodes(nodes as RawNode[] | null, recordingStartedAtById);
 
-  // Plan 03-03: resolve signed read URLs for all per-node media + audio assets.
-  const allMedia = await mapMedia(
-    mediaAssets as RawMedia[] | null,
-    recordingStartedAtById,
-    storageUrlSigner.signedMediaUrlWithExpiry,
-  );
+  const allMedia = includeSecondary
+    ? await mapMedia(
+        mediaAssets as RawMedia[] | null,
+        recordingStartedAtById,
+        storageUrlSigner.signedMediaUrlWithExpiry,
+      )
+    : [];
 
-  // Partition media into nodeMedia (photo+video) and nodeAudio (audio), keyed by nodeId.
   const { nodeMedia, nodeAudio, globalMedia } = partitionMedia(allMedia);
 
-  // Plan 03-03: partition notes into per-pin map and walkthrough-level single row.
-  const allNotes = mapNotes(notes as RawNote[] | null, recordingStartedAtById);
+  const allNotes = includeSecondary
+    ? mapNotes(notes as RawNote[] | null, recordingStartedAtById)
+    : [];
   const { nodeNotes, walkthroughNotes } = partitionNotes(allNotes);
+  const nodeContentAudit = buildNodeContentAudit({
+    mediaRows: (mediaAssets as ContentMediaRow[] | null) ?? [],
+    noteRows: (notes as ContentNoteRow[] | null) ?? [],
+  });
+  const nodeContentAuditComplete = !mediaErr && !notesErr;
 
   if (process.env.NODE_ENV !== "production") {
     console.log("[getWalkthroughDetails] result", {
@@ -208,20 +254,12 @@ export async function getWalkthroughDetails(
       nodeAudioCount: Object.values(nodeAudio).reduce((n, arr) => n + arr.length, 0),
       nodeNotesCount: Object.keys(nodeNotes).length,
       hasWalkthroughNotes: walkthroughNotes !== null,
-      // Plan 02-09 FIX 1 — same non-enumerable trap as the per-table sites
-      // above: route every entry through pgrErrorFields so the JSON.stringify
-      // path captures real fields rather than `{}`.
       errors: {
         ...detailsQueryErrorSummary(queryErrors),
       },
     });
   }
 
-  // Phase 5 Plan 01 (AUD-01/02) — pick the most recent NON-deleted recording
-  // with `ended_at IS NULL`. The Phase 1 schema's
-  // `audio_recordings_one_master_per_walkthrough_idx` makes this list at most
-  // one row per walkthrough, but we still pick `[0]` defensively in case
-  // older fixture data violates the unique partial index.
   const recordingsList = mapAudioRecordings(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
   );
@@ -230,18 +268,17 @@ export async function getWalkthroughDetails(
   const latestCompletedRecording =
     recordingsList.find((r) => r.ended_at !== null) ?? null;
 
-  // Phase 5 Plan 02 (AUD-04 + playback) — fetch all `audio_ranges` rows tied
-  // to the playback target recording (latest completed; falls back to the
-  // active recording so per-node range marking can land while still rolling).
-  // We only care about node-linked ranges for now — media-asset ranges are
-  // out of scope for the playback timeline.
+  // Initial canvas data does not need range rows; full details hydrate them
+  // after the first viewer stage is interactive.
   const playbackRecordingId =
     latestCompletedRecording?.id ?? activeRecording?.id ?? null;
-  const audioRanges = await loadAudioRanges({
-    supabase,
-    walkthroughId,
-    playbackRecordingId,
-  });
+  const audioRanges = includeSecondary
+    ? await loadAudioRanges({
+        supabase,
+        walkthroughId,
+        playbackRecordingId,
+      })
+    : [];
   const transcriptRows = (transcripts as RawTranscriptRow[] | null) ?? [];
   const transcriptList = loadTranscriptMetadata(transcriptRows);
   const hasCleanedTranscript = transcriptList.some(
@@ -253,6 +290,9 @@ export async function getWalkthroughDetails(
 
   return {
     ...walkthrough,
+    detailLevel,
+    nodeContentAudit,
+    nodeContentAuditComplete,
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
     nodes: mappedNodes,
@@ -267,18 +307,16 @@ export async function getWalkthroughDetails(
     transcriptCues: [],
     transcriptInsights: [],
     actionItems: [],
-    // Phase 3 derived views
     nodeMedia,
     nodeAudio,
     globalMedia,
     nodeNotes,
     walkthroughNotes,
-    // Phase 5 Plan 01 — initial state for the Start/Stop Walkthrough toggle.
     activeRecording,
     latestCompletedRecording,
     hasCleanedTranscript,
     audioRanges,
-    // KAL-158 — annotation stroke JSON is loaded page-by-page by StrokeLayer.
+    // Annotation stroke JSON remains page-scoped and loads on demand.
     annotationsByPage: {},
   };
 }

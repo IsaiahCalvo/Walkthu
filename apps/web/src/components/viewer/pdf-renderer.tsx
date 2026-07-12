@@ -45,16 +45,7 @@ import { PdfRendererPages } from "./pdf-renderer-pages";
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 export type PdfRendererHandle = {
-  /**
-   * Plan 02-26 — fired by walkthrough-viewer.tsx after the user stops
-   * zooming for `RASTERIZE_SETTLE_MS` and the live display scale
-   * exceeds the renderer's current bitmap fidelity. Updates ONLY the
-   * pages that are currently visible in the viewport ± 1 neighbour on
-   * each side. Other pages keep their existing base scale (CSS-
-   * downscale of the prior bitmap is sharp until the user scrolls to
-   * them, at which point the next settle bumps them). Halves or
-   * quarters perceived settle time on multi-page PDFs.
-   */
+  /** Re-rasterizes only the visible page window after zoom settles. */
   commitSettle: (targetScale: number) => void;
   preparePage: (pageIndex: number, targetScale: number) => void;
 };
@@ -63,37 +54,14 @@ type Props = {
   signedUrl: string;
   isActive?: boolean;
   activeTool: ToolId;
-  /**
-   * Plan 02-23 — the layout scale. Post Plan 02-23 the OUTER zoom layer
-   * transform in walkthrough-viewer.tsx owns all user-visible scale, so
-   * AssetCanvas passes `PAGE_LAYOUT_SCALE = 1` here. This is the size of
-   * each page's CSS box BEFORE the outer transform applies.
-   */
+  /** CSS layout scale before the outer viewer transform. */
   scale: number;
   onPagesLoaded: (pageCount: number) => void;
-  // Plan 02-16 FIX 2 — threaded down so each pageWrapper carries
-  // `data-page-key="${floorId}:${pageIndex}"` matching the FloorRail key
-  // shape (floor-rail.tsx:45). Plan 02-19 keeps the marker because future
-  // page-aware features (active-page indicator, jump-to-page) still query it.
+  // Page wrappers use floorId in data-page-key for rail navigation.
   floorId: string;
-  /**
-   * Plan 02-26 — viewer viewport ref forwarded down. Used as the
-   * IntersectionObserver `root` so "visible" means "intersects the
-   * viewer's viewport" rather than "intersects the browser viewport".
-   * Optional because the renderer can default to `null` (browser
-   * viewport) which is a sensible fallback if the consumer doesn't
-   * forward a ref.
-   */
+  /** Observer root; defaults to the browser viewport. */
   viewportRef?: RefObject<HTMLElement | null>;
-  /**
-   * Plan 02-26 — registration callback fired on mount with the
-   * renderer's imperative handle, and on unmount with `null`. The
-   * viewer (via AssetCanvas) records the handle keyed by floorId so
-   * its zoom-settle effect can call `commitSettle(targetScale)` on the
-   * right renderer(s). Callback-based instead of forwardRef because
-   * `next/dynamic` does not forward refs cleanly through its dynamic
-   * loader wrapper.
-   */
+  /** Registers the renderer handle by floor; callbacks survive next/dynamic. */
   onReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
@@ -115,15 +83,14 @@ export function PdfRenderer({
 }: Props) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(null);
+  const firstPageReadyForRef = useRef<string | null>(null);
   const onPagesLoadedRef = useRef(onPagesLoaded);
   useEffect(() => {
     onPagesLoadedRef.current = onPagesLoaded;
   }, [onPagesLoaded]);
 
-  // Plan 02-26 — per-page rasterization fidelity. Was a single
-  // `committedBaseScale` lifted to walkthrough-viewer.tsx in Plan 02-24;
-  // now lives entirely inside this renderer so the settle hook can
-  // update only the visible-window indices instead of every page.
+  // Fidelity is page-scoped so zoom settling never re-renders the whole PDF.
   const [pageBaseScales, setPageBaseScales] = useState<Record<number, number>>({});
   const [renderedPageIndices, setRenderedPageIndices] = useState<Set<number>>(
     initialRenderedPageIndices,
@@ -131,8 +98,7 @@ export function PdfRenderer({
 
   const pageVisibilityRegistryRef = useRef(createPdfPageVisibilityRegistry());
 
-  // Plan 02-26 — pages count mirrored into a ref so commitSettle reads
-  // a fresh value without depending on React state closure timing.
+  // The imperative settle handle reads current page count through this ref.
   const pagesRef = useRef<number | null>(null);
   const latestTargetRasterScaleRef = useRef(INITIAL_BASE_SCALE);
   useEffect(() => {
@@ -144,14 +110,9 @@ export function PdfRenderer({
     if (pages !== null) onPagesLoadedRef.current(pages);
   }, [isActive, pages]);
 
-  // Plan 02-14 — react-pdf FAQ: pass a memoized object to <Document file>
-  // (or a stable string). A new object literal on each render triggers a
-  // re-fetch of the PDF. We pass a string so this is already stable, but
-  // memoizing future-proofs against accidental literal regressions and
-  // keeps a single source of truth at the top of the component.
-  // Source: node_modules/react-pdf/wiki/Frequently-Asked-Questions
-  // ("React-PDF reloads itself with every render or fetches a file twice").
+  // React-PDF refetches when the file value loses referential stability.
   const file = useMemo(() => signedUrl, [signedUrl]);
+  const firstPageReady = firstPageReadyFor === file;
 
   const ensurePagesReady = useCallback((indices: number[], targetScale: number) => {
     const totalPages = pagesRef.current;
@@ -195,16 +156,17 @@ export function PdfRenderer({
     }
   }, [ensurePagesReady, isActive, viewportRef]);
 
-  // Plan 02-26 — IntersectionObserver wired to the viewer viewport. Each
-  // BaseScalePage outer wrapper carries `data-page-index={i}`. We query
-  // those nodes after pages are known, observe each one, and toggle the
-  // index in `visibleIndicesRef` on entry/exit. `threshold: 0` →
-  // "intersecting" means any pixel of the page wrapper is inside the
-  // viewport; combined with ± 1 neighbour expansion in commitSettle this
-  // gives a generous "near-visible" window without burning rasterize on
-  // truly off-screen pages.
+  const handlePageRenderSuccess = useCallback((pageIndex: number) => {
+    if (pageIndex !== 0 || firstPageReadyForRef.current === file) return;
+    firstPageReadyForRef.current = file;
+    setFirstPageReadyFor(file);
+  }, [file]);
+
+  // Do not schedule neighboring pages until page one has painted. Afterwards,
+  // the viewport observer and spacer estimate keep only the nearby window hot.
   useEffect(() => {
     if (!isActive) return;
+    if (!firstPageReady) return;
     if (pages === null || pages === 0) return;
     const root = viewportRef?.current ?? null;
     const pageRegistry = pageVisibilityRegistryRef.current;
@@ -259,9 +221,7 @@ export function PdfRenderer({
       { root, rootMargin: `${PRELOAD_ROOT_MARGIN_PX}px 0px`, threshold: 0 },
     );
 
-    // Observe all pageWrappers belonging to THIS floor. Multi-floor
-    // setups have multiple PdfRenderer instances; query within this
-    // floor's data-page-key prefix to avoid cross-floor observation.
+    // Scope discovery by floor because multiple renderers can stay mounted.
     const wrappers = pageRegistry.discover({ floorId });
     for (const node of wrappers) {
       observer.observe(node);
@@ -284,13 +244,17 @@ export function PdfRenderer({
         window.clearTimeout(interactionRefreshTimer);
       }
     };
-  }, [ensurePagesReady, isActive, pages, floorId, refreshVisiblePages, viewportRef]);
+  }, [
+    ensurePagesReady,
+    floorId,
+    firstPageReady,
+    isActive,
+    pages,
+    refreshVisiblePages,
+    viewportRef,
+  ]);
 
-  // Plan 02-26 — register/unregister the renderer's imperative handle
-  // with the parent. Effect runs once on mount and once on unmount; the
-  // handle's closure captures the per-page state setter and the page visibility
-  // registry, so every call sees fresh values without re-registering on each
-  // render.
+  // Register once; state refs keep the imperative handle current.
   useEffect(() => {
     if (!onReady) return;
     const handle: PdfRendererHandle = {
@@ -387,6 +351,7 @@ export function PdfRenderer({
           activeTool={activeTool}
           searchResultsByPage={searchResultsByPage}
           activeSearchResultId={activeSearchResultId}
+          onPageRenderSuccess={handlePageRenderSuccess}
         />
       </Document>
     </div>

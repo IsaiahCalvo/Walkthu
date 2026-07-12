@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   activateHomeRoute,
   activateWalkthroughRoute,
+  openWalkthroughFromApp,
 } from "./use-tab-activation";
 
 describe("tab activation routing", () => {
@@ -57,6 +58,26 @@ describe("tab activation routing", () => {
       cached: false,
       path: "/walkthroughs/wt-1",
     });
+    expect(warmWalkthrough).toHaveBeenCalledWith("wt-1");
+  });
+
+  it("opens app walkthroughs through shallow history and one warm path", () => {
+    const env = mockActivationEnvironment("/");
+    const openWalkthrough = vi.fn();
+    const warmWalkthrough = vi.fn();
+
+    openWalkthroughFromApp({
+      ...env,
+      walkthroughId: "wt-1",
+      name: "Lobby",
+      cached: false,
+      openWalkthrough,
+      warmWalkthrough,
+    });
+
+    expect(openWalkthrough).toHaveBeenCalledWith("wt-1", "Lobby");
+    expect(env.historyPush).toHaveBeenCalledWith("/walkthroughs/wt-1");
+    expect(env.routerPush).not.toHaveBeenCalled();
     expect(warmWalkthrough).toHaveBeenCalledWith("wt-1");
   });
 

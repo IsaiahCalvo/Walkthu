@@ -19,6 +19,23 @@ export type SearchResultBounds = {
   centerY: number;
 };
 
+export type NavigationLayerSize = {
+  w: number;
+  h: number;
+};
+
+export function getNavigationLayerSize(
+  layer: HTMLElement,
+  remembered: NavigationLayerSize,
+): NavigationLayerSize {
+  const liveWidth = Math.max(layer.offsetWidth, layer.scrollWidth);
+  const liveHeight = Math.max(layer.offsetHeight, layer.scrollHeight);
+  return {
+    w: liveWidth > 0 ? liveWidth : remembered.w,
+    h: liveHeight > 0 ? liveHeight : remembered.h,
+  };
+}
+
 export function getElementOffsetWithinLayer(
   target: HTMLElement,
   layer: HTMLElement,

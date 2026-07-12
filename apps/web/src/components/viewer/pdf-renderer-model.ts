@@ -1,5 +1,4 @@
-export const INITIAL_RENDER_PAGE_COUNT = 6;
-export const SHORT_DOCUMENT_RENDER_ALL_THRESHOLD = 20;
+export const INITIAL_RENDER_PAGE_COUNT = 1;
 
 export function initialRenderedPageIndices(): Set<number> {
   return new Set(
@@ -8,10 +7,7 @@ export function initialRenderedPageIndices(): Set<number> {
 }
 
 export function initialPageLoadIndices(pageCount: number): number[] {
-  const initialCount =
-    pageCount <= SHORT_DOCUMENT_RENDER_ALL_THRESHOLD
-      ? pageCount
-      : Math.min(INITIAL_RENDER_PAGE_COUNT, pageCount);
+  const initialCount = Math.min(INITIAL_RENDER_PAGE_COUNT, pageCount);
   return Array.from({ length: initialCount }, (_, index) => index);
 }
 

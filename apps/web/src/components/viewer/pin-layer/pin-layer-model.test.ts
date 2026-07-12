@@ -169,6 +169,7 @@ describe("pin layer model", () => {
         nodeMedia: { "node-1": [media("deleted-photo", "photo")] },
         nodeAudio: { "node-1": [media("audio-1", "audio")] },
         nodeNotes: { "node-1": note(null) },
+        nodeContentAuditComplete: true,
         confirmedMedia: new Map([["node-1", [media("video-1", "video")]]]),
         deletedMediaIds: new Set(["deleted-photo"]),
         recentNoteText: new Map([["node-1", nonEmptyNote]]),
@@ -176,6 +177,46 @@ describe("pin layer model", () => {
     ).toEqual({
       hasContent: true,
       attachedContent: ["notes", "1 audio file", "1 media item"],
+    });
+  });
+
+  it("does not treat audited server content as empty before full hydration", () => {
+    expect(
+      getNodeContentDetails({
+        pinId: "node-1",
+        nodeMedia: {},
+        nodeAudio: {},
+        nodeNotes: {},
+        nodeContentAuditComplete: true,
+        nodeContentAudit: {
+          "node-1": { mediaCount: 1, audioCount: 1, hasNotes: true },
+        },
+        confirmedMedia: new Map(),
+        deletedMediaIds: new Set(),
+        recentNoteText: new Map(),
+      }),
+    ).toEqual({
+      hasContent: true,
+      attachedContent: ["notes", "1 audio file", "1 media item"],
+    });
+  });
+
+  it("requires confirmation when content-audit completeness is unknown", () => {
+    expect(
+      getNodeContentDetails({
+        pinId: "node-1",
+        nodeMedia: {},
+        nodeAudio: {},
+        nodeNotes: {},
+        nodeContentAudit: {},
+        nodeContentAuditComplete: false,
+        confirmedMedia: new Map(),
+        deletedMediaIds: new Set(),
+        recentNoteText: new Map(),
+      }),
+    ).toEqual({
+      hasContent: true,
+      attachedContent: ["content that hasn’t finished loading"],
     });
   });
 });

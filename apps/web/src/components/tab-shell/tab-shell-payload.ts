@@ -64,6 +64,27 @@ export function mergeWalkthroughPayload(
     next.set(details.id, details);
     return next;
   }
+  if (details.detailLevel === "full" && existing.detailLevel !== "full") {
+    const next = new Map(prev);
+    next.set(details.id, {
+      ...existing,
+      detailLevel: "full",
+      nodeContentAudit: details.nodeContentAudit,
+      nodeContentAuditComplete: details.nodeContentAuditComplete,
+      shares: details.shares,
+      mediaAssets: details.mediaAssets,
+      notes: details.notes,
+      transcripts: details.transcripts,
+      nodeMedia: details.nodeMedia,
+      nodeAudio: details.nodeAudio,
+      globalMedia: details.globalMedia,
+      nodeNotes: details.nodeNotes,
+      walkthroughNotes: details.walkthroughNotes,
+      hasCleanedTranscript: details.hasCleanedTranscript,
+      audioRanges: details.audioRanges,
+    });
+    return next;
+  }
   if (
     templateSignature(existing) === templateSignature(details) &&
     nodeTypeSignature(existing) === nodeTypeSignature(details)
