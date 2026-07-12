@@ -1,22 +1,12 @@
-export const AI_JOB_STATUSES = [
-  "queued",
-  "running",
-  "retrying",
-  "succeeded",
-  "failed",
-  "canceled",
-  "superseded",
-] as const;
+import {
+  AI_JOB_STATUSES,
+  AI_JOB_SURFACES,
+  type AiJobStatus,
+  type AiJobSurface,
+} from "@walkthrough/shared";
 
-export type AiJobStatus = (typeof AI_JOB_STATUSES)[number];
-
-export const AI_JOB_SURFACES = [
-  "transcription",
-  "meeting_notes",
-  "tts",
-] as const;
-
-export type AiJobSurface = (typeof AI_JOB_SURFACES)[number];
+export { AI_JOB_STATUSES, AI_JOB_SURFACES };
+export type { AiJobStatus, AiJobSurface };
 
 export type AiJobPresentationState =
   | "not_requested"
@@ -93,7 +83,7 @@ export interface AiSupersedeGeneratedOutputInput {
   } | null;
 }
 
-export type AiProviderFailureKind =
+export type AiJobFailureCode =
   | "missing_auth"
   | "missing_ownership"
   | "invalid_input"
@@ -103,7 +93,6 @@ export type AiProviderFailureKind =
   | "quota_exceeded"
   | "provider_not_configured"
   | "provider_timeout"
-  | "rate_limited"
   | "provider_rate_limited"
   | "provider_5xx"
   | "network_failure"
@@ -113,7 +102,11 @@ export type AiProviderFailureKind =
   | "storage_read_failed"
   | "storage_write_failed"
   | "invalid_provider_output"
+  | "anchor_unresolved"
+  | "blank_source"
   | "unknown";
+
+export type AiProviderFailureKind = AiJobFailureCode | "rate_limited";
 
 export interface AiProviderFailureInput {
   kind?: AiProviderFailureKind | string | null;
@@ -123,7 +116,7 @@ export interface AiProviderFailureInput {
 }
 
 export interface NormalizedProviderFailure {
-  errorCode: string;
+  errorCode: AiJobFailureCode;
   errorMessage: string;
   retryable: boolean;
   automaticRetryable: boolean;
@@ -211,6 +204,17 @@ const PRESENTATION_LABELS: Record<
     superseded: "Transcript superseded",
     stale: "Transcript may be out of date",
   },
+  transcript_cleaning: {
+    not_requested: "Transcript cleaning not requested",
+    queued: "Transcript cleaning queued",
+    running: "Cleaning transcript",
+    retrying: "Retrying transcript cleaning",
+    complete: "Cleaned transcript ready",
+    failed: "Transcript cleaning failed",
+    canceled: "Transcript cleaning canceled",
+    superseded: "Transcript cleaning superseded",
+    stale: "Cleaned transcript may be out of date",
+  },
   meeting_notes: {
     not_requested: "Meeting notes not generated",
     queued: "Meeting notes queued",
@@ -235,7 +239,7 @@ const PRESENTATION_LABELS: Record<
   },
 };
 
-const SAFE_ERROR_MESSAGES: Record<string, string> = {
+const SAFE_ERROR_MESSAGES = {
   missing_auth: "Sign in again to continue.",
   missing_ownership: "You do not have access to this item.",
   invalid_input: "Check the input and try again.",
@@ -254,8 +258,10 @@ const SAFE_ERROR_MESSAGES: Record<string, string> = {
   storage_read_failed: "Storage is temporarily unavailable.",
   storage_write_failed: "Storage is temporarily unavailable.",
   invalid_provider_output: "The provider returned output we could not use.",
+  anchor_unresolved: "The requested source could not be found.",
+  blank_source: "There is no text to process.",
   unknown: "The job failed. Retry or contact support if it continues.",
-};
+} satisfies Record<AiJobFailureCode, string>;
 
 export function isTerminalAiJobStatus(status: AiJobStatus): boolean {
   return TERMINAL_AI_JOB_STATUSES.has(status);
@@ -509,15 +515,15 @@ function getSucceededPresentationState(
   return "complete";
 }
 
-function getFailureErrorCode(input: AiProviderFailureInput): string {
+function getFailureErrorCode(input: AiProviderFailureInput): AiJobFailureCode {
   const kind = input.kind?.toString().trim().toLowerCase() ?? "";
 
   if (kind === "rate_limited") {
     return "provider_rate_limited";
   }
 
-  if (kind in SAFE_ERROR_MESSAGES) {
-    return kind;
+  if (Object.prototype.hasOwnProperty.call(SAFE_ERROR_MESSAGES, kind)) {
+    return kind as AiJobFailureCode;
   }
 
   if (input.statusCode === 408 || input.statusCode === 504) {

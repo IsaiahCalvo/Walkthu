@@ -175,7 +175,7 @@ describe("enqueueAiJob", () => {
     expect(supabase.maybeSingle).toHaveBeenCalledTimes(2);
   });
 
-  it("updates terminal job state with completed time and safe error fields", async () => {
+  it("normalizes raw terminal failure details before job persistence", async () => {
     const failed = makeAiJobRow({
       id: "job-failed",
       status: "failed",
@@ -193,7 +193,9 @@ describe("enqueueAiJob", () => {
       ownerId: "owner-1",
       status: "failed",
       errorCode: "provider_timeout",
-      errorMessage: "The provider timed out. Retry in a moment.",
+      errorMessage: new Error(
+        "Authorization: Bearer provider-secret\n    at transcribe (/srv/worker.ts:42:7)",
+      ),
     });
 
     expect(result).toMatchObject({
@@ -303,6 +305,7 @@ describe("finish ai job attempts", () => {
       attemptId: "attempt-success",
       ownerId: "owner-1",
       result: { transcriptId: "transcript-1" },
+      metadata: { durationMs: 12_000 },
     });
 
     expect(result).toMatchObject({
@@ -314,6 +317,7 @@ describe("finish ai job attempts", () => {
       expect.objectContaining({
         status: "succeeded",
         completed_at: expect.any(String),
+        metadata: { durationMs: 12_000 },
       }),
     );
     expect(supabase.jobUpdate).toHaveBeenCalledWith(
@@ -342,16 +346,16 @@ describe("finish ai job attempts", () => {
       run_after: "2026-05-30T00:03:00Z",
       locked_at: null,
       locked_by: null,
-      error_code: "provider_timeout",
-      error_message: "The provider timed out. Retry in a moment.",
+      error_code: "provider_rate_limited",
+      error_message: "The provider is busy. Retry in a moment.",
     });
     const attemptRow = makeAiJobAttemptRow({
       id: "attempt-retry",
       job_id: "job-retry",
       status: "failed",
       completed_at: "2026-05-30T00:02:00Z",
-      error_code: "provider_timeout",
-      error_message: "The provider timed out. Retry in a moment.",
+      error_code: "provider_rate_limited",
+      error_message: "The provider is busy. Retry in a moment.",
     });
     const supabase = createAiJobAttemptSupabaseMock({
       attemptResults: [{ data: attemptRow, error: null }],
@@ -363,8 +367,9 @@ describe("finish ai job attempts", () => {
       job: mapFixtureJob(claimedJob),
       attemptId: "attempt-retry",
       ownerId: "owner-1",
-      errorCode: "provider_timeout",
-      errorMessage: "The provider timed out. Retry in a moment.",
+      errorCode: "rate_limited",
+      errorMessage:
+        '{"message":"429","authorization":"Bearer provider-secret","signedUrl":"https://storage.test/file?token=secret"}',
       retryRunAfter: "2026-05-30T00:03:00Z",
     });
 
@@ -379,8 +384,181 @@ describe("finish ai job attempts", () => {
         run_after: "2026-05-30T00:03:00Z",
         locked_at: null,
         locked_by: null,
+        error_code: "provider_rate_limited",
+        error_message: "The provider is busy. Retry in a moment.",
       }),
     );
+    expect(supabase.attemptUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "failed",
+        error_code: "provider_rate_limited",
+        error_message: "The provider is busy. Retry in a moment.",
+      }),
+    );
+  });
+
+  it("replaces unrecognized codes and secret-bearing payloads with safe defaults", async () => {
+    const claimedJob = makeAiJobRow({
+      id: "job-unknown",
+      status: "running",
+      attempts: 1,
+      max_attempts: 1,
+    });
+    const terminalJob = makeAiJobRow({
+      id: "job-unknown",
+      status: "failed",
+      attempts: 1,
+      max_attempts: 1,
+      completed_at: "2026-05-30T00:04:00Z",
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    });
+    const attemptRow = makeAiJobAttemptRow({
+      id: "attempt-unknown",
+      job_id: "job-unknown",
+      status: "failed",
+      completed_at: "2026-05-30T00:04:00Z",
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    });
+    const supabase = createAiJobAttemptSupabaseMock({
+      attemptResults: [{ data: attemptRow, error: null }],
+      jobResults: [{ data: terminalJob, error: null }],
+    });
+
+    await failAiJobAttempt({
+      supabase,
+      job: mapFixtureJob(claimedJob),
+      attemptId: "attempt-unknown",
+      ownerId: "owner-1",
+      errorCode: "postgres_error api_key=database-secret",
+      errorMessage: new Error(
+        "password=database-secret\n    at persist (/srv/repository.ts:9:3)",
+      ),
+    });
+
+    const safeFailure = {
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    };
+    expect(supabase.attemptUpdate).toHaveBeenCalledWith(
+      expect.objectContaining(safeFailure),
+    );
+    expect(supabase.jobUpdate).toHaveBeenCalledWith(
+      expect.objectContaining(safeFailure),
+    );
+  });
+
+  it.each([
+    ["anchor_unresolved", "The requested source could not be found."],
+    ["blank_source", "There is no text to process."],
+  ])(
+    "preserves non-retryable lifecycle failure %s on jobs and attempts",
+    async (errorCode, errorMessage) => {
+      const claimedJob = makeAiJobRow({
+        id: `job-${errorCode}`,
+        status: "running",
+        attempts: 1,
+        max_attempts: 3,
+      });
+      const terminalJob = makeAiJobRow({
+        id: `job-${errorCode}`,
+        status: "failed",
+        attempts: 1,
+        max_attempts: 3,
+        completed_at: "2026-05-30T00:04:00Z",
+        error_code: errorCode,
+        error_message: errorMessage,
+      });
+      const attemptRow = makeAiJobAttemptRow({
+        id: `attempt-${errorCode}`,
+        job_id: `job-${errorCode}`,
+        status: "failed",
+        completed_at: "2026-05-30T00:04:00Z",
+        error_code: errorCode,
+        error_message: errorMessage,
+      });
+      const supabase = createAiJobAttemptSupabaseMock({
+        attemptResults: [{ data: attemptRow, error: null }],
+        jobResults: [{ data: terminalJob, error: null }],
+      });
+
+      await failAiJobAttempt({
+        supabase,
+        job: mapFixtureJob(claimedJob),
+        attemptId: `attempt-${errorCode}`,
+        ownerId: "owner-1",
+        errorCode,
+        errorMessage: "raw internal detail",
+      });
+
+      const safeFailure = {
+        status: "failed",
+        error_code: errorCode,
+        error_message: errorMessage,
+      };
+      expect(supabase.attemptUpdate).toHaveBeenCalledWith(
+        expect.objectContaining(safeFailure),
+      );
+      expect(supabase.jobUpdate).toHaveBeenCalledWith(
+        expect.objectContaining(safeFailure),
+      );
+    },
+  );
+
+  it("drops secret-bearing failure metadata while preserving claimed metadata", async () => {
+    const claimedJob = makeAiJobRow({
+      id: "job-safe-metadata",
+      status: "running",
+      attempts: 1,
+      max_attempts: 1,
+    });
+    const terminalJob = makeAiJobRow({
+      id: "job-safe-metadata",
+      status: "failed",
+      attempts: 1,
+      max_attempts: 1,
+      completed_at: "2026-05-30T00:04:00Z",
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+    });
+    const attemptRow = makeAiJobAttemptRow({
+      id: "attempt-safe-metadata",
+      job_id: "job-safe-metadata",
+      status: "failed",
+      completed_at: "2026-05-30T00:04:00Z",
+      error_code: "unknown",
+      error_message: "The job failed. Retry or contact support if it continues.",
+      metadata: { claimedAt: "2026-05-30T00:00:00Z" },
+    });
+    const supabase = createAiJobAttemptSupabaseMock({
+      attemptResults: [{ data: attemptRow, error: null }],
+      jobResults: [{ data: terminalJob, error: null }],
+    });
+
+    const result = await failAiJobAttempt({
+      supabase,
+      job: mapFixtureJob(claimedJob),
+      attemptId: "attempt-safe-metadata",
+      ownerId: "owner-1",
+      errorCode: "unknown",
+      errorMessage: "raw failure",
+      metadata: {
+        claimedAt: "overwritten",
+        stack: "at worker (/srv/worker.ts:42)",
+        authorization: "Bearer provider-secret",
+      },
+    });
+
+    const attemptPatch = supabase.attemptUpdate.mock.calls[0]?.[0];
+    expect(attemptPatch).not.toHaveProperty("metadata");
+    expect(JSON.stringify(attemptPatch)).not.toContain("provider-secret");
+    expect(result).toMatchObject({
+      ok: true,
+      attempt: {
+        metadata: { claimedAt: "2026-05-30T00:00:00Z" },
+      },
+    });
   });
 
   it("marks failures terminal when max attempts are exhausted", async () => {
@@ -460,7 +638,10 @@ function createAiJobsSupabaseMock({
   const builder = {
     select: vi.fn(() => builder),
     insert: vi.fn(() => builder),
-    update: vi.fn(() => builder),
+    update: vi.fn((row: Record<string, unknown>) => {
+      void row;
+      return builder;
+    }),
     eq: vi.fn(() => builder),
     in: vi.fn(() => builder),
     order: vi.fn(() => builder),
@@ -512,7 +693,10 @@ function makeUpdateBuilder(
   const builder = {
     select: vi.fn(() => builder),
     insert: vi.fn(() => builder),
-    update: vi.fn(() => builder),
+    update: vi.fn((row: Record<string, unknown>) => {
+      void row;
+      return builder;
+    }),
     eq: vi.fn(() => builder),
     maybeSingle: vi.fn(maybeSingle),
   };

@@ -289,12 +289,12 @@ describe("executeTranscriptionJob", () => {
       jobResult: makeJobRow({
         status: "failed",
         errorCode: "unknown",
-        errorMessage: "Provider failed",
+        errorMessage: "The job failed. Retry or contact support if it continues.",
       }),
       attemptResult: makeAttempt({
         status: "failed",
         errorCode: "unknown",
-        errorMessage: "Provider failed",
+        errorMessage: "The job failed. Retry or contact support if it continues.",
       }),
     });
 
@@ -326,7 +326,7 @@ describe("executeTranscriptionJob", () => {
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({
       status: "failed",
       error_code: "unknown",
-      error_message: "Provider failed",
+      error_message: "The job failed. Retry or contact support if it continues.",
     });
     expect(supabase.updates.ai_jobs?.[0]).toMatchObject({
       status: "failed",

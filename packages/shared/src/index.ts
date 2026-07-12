@@ -12,3 +12,4 @@ export * from "./meeting-intelligence";
 export * from "./recording-lifecycle";
 export * from "./anchors";
 export * from "./anchor-adapters";
+export * from "./ai-jobs";

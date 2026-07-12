@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import {
   canRetryAiJob,
+  normalizeProviderFailure,
   type AiJobStatus,
   type AiJobSurface,
 } from "./ai-job-lifecycle";
@@ -205,8 +206,8 @@ export type UpdateAiJobStatusInput = {
   ownerId: string;
   status: AiJobStatus;
   runAfter?: string | Date | null;
-  errorCode?: string | null;
-  errorMessage?: string | null;
+  errorCode?: unknown;
+  errorMessage?: unknown;
   providerRequestId?: string | null;
   result?: Record<string, unknown> | null;
 };
@@ -241,10 +242,11 @@ export type FailAiJobAttemptInput = {
   job: AiJobRecord;
   attemptId: string;
   ownerId: string;
-  errorCode: string;
-  errorMessage: string;
+  errorCode: unknown;
+  errorMessage: unknown;
   retryRunAfter?: string | Date | null;
   providerRequestId?: string | null;
+  /** Ignored for failed attempts because attempt rows are client-readable. */
   metadata?: Record<string, unknown> | null;
 };
 
@@ -352,9 +354,10 @@ export async function updateAiJobStatus(
     patch.locked_by = null;
   }
 
-  if (input.status === "failed") {
-    patch.error_code = input.errorCode ?? "unknown";
-    patch.error_message = input.errorMessage ?? "The job failed.";
+  if (input.status === "failed" || input.status === "retrying") {
+    const failure = normalizeAiJobFailureForPersistence(input);
+    patch.error_code = failure.errorCode;
+    patch.error_message = failure.errorMessage;
   }
 
   if (input.providerRequestId !== undefined) {
@@ -440,14 +443,16 @@ export async function completeAiJobAttempt(
 export async function failAiJobAttempt(
   input: FailAiJobAttemptInput,
 ): Promise<FinishAiJobAttemptResult> {
+  const failure = normalizeAiJobFailureForPersistence(input);
+  // Omitting caller-controlled failure metadata preserves safe claim metadata
+  // such as `claimedAt` without storing provider payloads or stack details.
   const attempt = await updateAiJobAttempt(input.supabase, {
     attemptId: input.attemptId,
     ownerId: input.ownerId,
     status: "failed",
-    errorCode: input.errorCode,
-    errorMessage: input.errorMessage,
+    errorCode: failure.errorCode,
+    errorMessage: failure.errorMessage,
     providerRequestId: input.providerRequestId,
-    metadata: input.metadata,
   });
   if (!attempt.ok) return attempt;
 
@@ -456,7 +461,7 @@ export async function failAiJobAttempt(
       status: "retrying",
       attempts: input.job.attempts,
       maxAttempts: input.job.maxAttempts,
-      errorCode: input.errorCode,
+      errorCode: failure.errorCode,
     },
     { mode: "automatic" },
   );
@@ -469,8 +474,8 @@ export async function failAiJobAttempt(
       ? (normalizeComparable(input.retryRunAfter) ??
         getAiJobRetryRunAfter(input.job))
       : null,
-    errorCode: input.errorCode,
-    errorMessage: input.errorMessage,
+    errorCode: failure.errorCode,
+    errorMessage: failure.errorMessage,
     providerRequestId: input.providerRequestId,
   });
   if (!job.ok) return job;
@@ -603,8 +608,8 @@ async function updateAiJobAttempt(
     attemptId: string;
     ownerId: string;
     status: "succeeded" | "failed";
-    errorCode?: string | null;
-    errorMessage?: string | null;
+    errorCode?: unknown;
+    errorMessage?: unknown;
     providerRequestId?: string | null;
     metadata?: Record<string, unknown> | null;
   },
@@ -618,8 +623,9 @@ async function updateAiJobAttempt(
   };
 
   if (input.status === "failed") {
-    patch.error_code = input.errorCode ?? "unknown";
-    patch.error_message = input.errorMessage ?? "The job attempt failed.";
+    const failure = normalizeAiJobFailureForPersistence(input);
+    patch.error_code = failure.errorCode;
+    patch.error_message = failure.errorMessage;
   }
 
   if (input.providerRequestId !== undefined) {
@@ -680,6 +686,21 @@ function normalizeComparable(
 ): string | null {
   if (value === null || value === undefined || value === "") return null;
   return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function normalizeAiJobFailureForPersistence(input: {
+  errorCode?: unknown;
+  errorMessage?: unknown;
+}): { errorCode: string; errorMessage: string } {
+  // Job and attempt rows are client-readable. Caller text can contain provider
+  // payloads, signed URLs, local paths, or stack traces, so it is never stored.
+  const normalized = normalizeProviderFailure({
+    kind: typeof input.errorCode === "string" ? input.errorCode : "unknown",
+  });
+  return {
+    errorCode: normalized.errorCode,
+    errorMessage: normalized.errorMessage,
+  };
 }
 
 function removeUndefined(input: Record<string, unknown>): Record<string, unknown> {
