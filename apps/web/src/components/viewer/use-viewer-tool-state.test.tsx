@@ -6,20 +6,25 @@ import type { ToolId } from "./viewer-toolbar";
 import { useViewerToolState } from "./use-viewer-tool-state";
 
 function ToolHarness({
+  viewerId = "viewer",
   initialTool = "select",
   readonly = false,
+  isActive = true,
 }: {
+  viewerId?: string;
   initialTool?: ToolId;
   readonly?: boolean;
+  isActive?: boolean;
 }) {
   const { activeTool, setActiveTool } = useViewerToolState({
     initialTool,
     readonly,
+    isActive,
   });
 
   return (
     <div>
-      <span data-testid="active-tool">{activeTool}</span>
+      <span data-testid={`${viewerId}-active-tool`}>{activeTool}</span>
       <button type="button" onClick={() => setActiveTool("pen")}>
         Set pen
       </button>
@@ -37,23 +42,23 @@ describe("useViewerToolState", () => {
     render(<ToolHarness />);
 
     fireEvent.keyDown(window, { key: "p" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("pen");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
 
     fireEvent.keyDown(window, { key: "v" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
   });
 
   it("temporarily switches to pan while space is held", () => {
     render(<ToolHarness initialTool="pen" />);
 
     fireEvent.keyDown(window, { key: " ", code: "Space" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("pan");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyDown(window, { key: " ", code: "Space", repeat: true });
-    expect(screen.getByTestId("active-tool").textContent).toBe("pan");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyUp(window, { key: " ", code: "Space" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("pen");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
   });
 
   it("ignores tool shortcuts from editable targets", () => {
@@ -61,21 +66,74 @@ describe("useViewerToolState", () => {
 
     fireEvent.keyDown(screen.getByLabelText("Text field"), { key: "p" });
 
-    expect(screen.getByTestId("active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
   });
 
   it("blocks readonly mutation tools but keeps select and temporary pan available", () => {
     render(<ToolHarness initialTool="pen" readonly />);
 
-    expect(screen.getByTestId("active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
 
     fireEvent.keyDown(window, { key: "p" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
 
     fireEvent.keyDown(window, { key: " ", code: "Space" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("pan");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyUp(window, { key: " ", code: "Space" });
-    expect(screen.getByTestId("active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+  });
+
+  it("gives tool and held-Space ownership to only the active viewer", () => {
+    const { rerender } = render(<TwoToolViewers activeViewerId="viewer-a" />);
+
+    fireEvent.keyDown(window, { key: "p" });
+    expect(screen.getByTestId("viewer-a-active-tool").textContent).toBe("pen");
+    expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("select");
+
+    fireEvent.keyDown(window, { key: "h" });
+    expect(screen.getByTestId("viewer-a-active-tool").textContent).toBe(
+      "highlighter",
+    );
+    expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("select");
+
+    rerender(<TwoToolViewers activeViewerId="viewer-b" />);
+    fireEvent.keyDown(window, { key: "e" });
+    expect(screen.getByTestId("viewer-a-active-tool").textContent).toBe(
+      "highlighter",
+    );
+    expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("eraser");
+
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("pan");
+
+    rerender(<TwoToolViewers activeViewerId="viewer-a" />);
+    expect(screen.getByTestId("viewer-a-active-tool").textContent).toBe(
+      "highlighter",
+    );
+    expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("eraser");
+
+    fireEvent.keyUp(window, { key: " ", code: "Space" });
+    expect(screen.getByTestId("viewer-a-active-tool").textContent).toBe(
+      "highlighter",
+    );
+    expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("eraser");
   });
 });
+
+function TwoToolViewers({ activeViewerId }: { activeViewerId: string }) {
+  return (
+    <>
+      <ToolHarness
+        viewerId="viewer-a"
+        initialTool="select"
+        isActive={activeViewerId === "viewer-a"}
+      />
+      <ToolHarness
+        viewerId="viewer-b"
+        initialTool="select"
+        isActive={activeViewerId === "viewer-b"}
+      />
+    </>
+  );
+}

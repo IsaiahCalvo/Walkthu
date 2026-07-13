@@ -17,9 +17,11 @@ function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
 export function useViewerToolState({
   initialTool,
   readonly,
+  isActive,
 }: {
   initialTool: ToolId;
   readonly: boolean;
+  isActive: boolean;
 }) {
   const [activeTool, setActiveToolState] = useState<ToolId>(() =>
     normalizeToolForMode(initialTool, readonly),
@@ -49,14 +51,19 @@ export function useViewerToolState({
     setActiveToolState("select");
   }, [readonly]);
 
+  const restoreSpacePanTool = useCallback(() => {
+    const restoreTool = spacePanRestoreToolRef.current;
+    if (!restoreTool) return;
+    spacePanRestoreToolRef.current = null;
+    activeToolRef.current = restoreTool;
+    setActiveToolState(restoreTool);
+  }, []);
+
   useEffect(() => {
-    const restoreSpacePanTool = () => {
-      const restoreTool = spacePanRestoreToolRef.current;
-      if (!restoreTool) return;
-      spacePanRestoreToolRef.current = null;
-      activeToolRef.current = restoreTool;
-      setActiveToolState(restoreTool);
-    };
+    if (!isActive) {
+      restoreSpacePanTool();
+      return;
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
@@ -86,6 +93,7 @@ export function useViewerToolState({
 
     const onKeyUp = (event: KeyboardEvent) => {
       if (!isSpacePanHotkey(event.key, event.code)) return;
+      if (!spacePanRestoreToolRef.current) return;
       event.preventDefault();
       restoreSpacePanTool();
     };
@@ -97,8 +105,9 @@ export function useViewerToolState({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", restoreSpacePanTool);
+      restoreSpacePanTool();
     };
-  }, [readonly]);
+  }, [isActive, readonly, restoreSpacePanTool]);
 
   return { activeTool, setActiveTool };
 }

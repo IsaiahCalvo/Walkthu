@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT,
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
@@ -8,9 +8,28 @@ import {
   createWalkthroughSignal,
   dispatchWalkthroughEvent,
   dispatchWalkthroughSignal,
+  type WalkthroughBrowserEventPayloads,
 } from "./walkthrough-events";
 
 describe("walkthrough browser events", () => {
+  it("requires walkthrough identity on saved annotation events", () => {
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.selection.changed"]
+    >().toMatchTypeOf<{ walkthroughId: string }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.available.changed"]
+    >().toMatchTypeOf<{ walkthroughId: string }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.deleted"]
+    >().toMatchTypeOf<{ walkthroughId: string }>();
+
+    const event = createWalkthroughEvent(
+      "walkthrough.annotations.selection.changed",
+      { walkthroughId: "walk-1", annotationIds: ["annotation-1"] },
+    );
+    expect(event.detail.walkthroughId).toBe("walk-1");
+  });
+
   it("creates typed CustomEvents with stable names and payloads", () => {
     const event = createWalkthroughEvent("walkthrough.media.confirmed", {
       walkthroughId: "walk-1",

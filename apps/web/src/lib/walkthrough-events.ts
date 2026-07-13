@@ -66,10 +66,18 @@ type WalkthroughTabActivatedPayload =
     };
 
 type WalkthroughAnnotationSelectionPayload = {
+  walkthroughId: string;
   annotationIds?: string[];
   pageKey?: string;
   subtype?: string | null;
   selectionMode?: "replace" | "add" | "subtract";
+};
+
+type WalkthroughPdfAnnotationSelectionPayload = Omit<
+  WalkthroughAnnotationSelectionPayload,
+  "walkthroughId"
+> & {
+  walkthroughId?: string;
 };
 
 export type WalkthroughBrowserEventPayloads = {
@@ -100,7 +108,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
-  "walkthrough.pdfAnnotations.selection.changed": WalkthroughAnnotationSelectionPayload;
+  "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
 };
 
 export type WalkthroughBrowserEventType =

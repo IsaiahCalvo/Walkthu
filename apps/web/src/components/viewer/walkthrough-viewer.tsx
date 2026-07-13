@@ -88,6 +88,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   const { activeTool, setActiveTool } = useViewerToolState({
     initialTool: initialViewerSession?.activeTool ?? "select",
     readonly: mode === "readonly",
+    isActive,
   });
   const {
     selectedTemplateId,

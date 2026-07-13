@@ -10,6 +10,8 @@ import type {
   NodeRecord,
   NoteRecord,
 } from "@/lib/walkthroughs";
+import { useViewerActiveState } from "../viewer-active-state";
+import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { advanceDeleteQueue } from "./smart-delete-behavior";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
@@ -35,6 +37,10 @@ export function usePinLayerSmartDelete({
   state: PinLayerState;
   dispatch: Dispatch<PinLayerAction>;
 }) {
+  const activeViewer = useViewerActiveState();
+  const ownsActiveViewer =
+    activeViewer.isActive &&
+    activeViewer.walkthroughId === walkthroughId;
   const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
   const {
     activeTool,
@@ -93,6 +99,7 @@ export function usePinLayerSmartDelete({
     (annotationIds: string[]) => {
       if (annotationIds.length === 0) return;
       dispatchWalkthroughEvent("walkthrough.annotations.deleted", {
+        walkthroughId,
         annotationIds,
       });
       for (const annotationId of annotationIds) {
@@ -100,7 +107,7 @@ export function usePinLayerSmartDelete({
         void deleteAnnotationAction({ annotationId });
       }
     },
-    [dispatch],
+    [dispatch, walkthroughId],
   );
 
   const handleSmartDelete = useCallback(
@@ -166,6 +173,7 @@ export function usePinLayerSmartDelete({
   );
 
   useEffect(() => {
+    if (!ownsActiveViewer) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && openPopupIds.size > 0) {
         e.preventDefault();
@@ -173,18 +181,10 @@ export function usePinLayerSmartDelete({
         return;
       }
       if (e.key !== "Delete" && e.key !== "Backspace") return;
+      if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       const selectedPinIdList = Array.from(selectedPinIds);
       const selectedAnnotationIdList = Array.from(selectedAnnotationIds);
       if (selectedPinIdList.length === 0 && selectedAnnotationIdList.length === 0) return;
-      const activeElement = document.activeElement;
-      if (
-        activeElement &&
-        (activeElement.tagName === "INPUT" ||
-          activeElement.tagName === "TEXTAREA" ||
-          (activeElement as HTMLElement).isContentEditable)
-      ) {
-        return;
-      }
       if (!["select", "pan", "place-node", "eraser"].includes(activeTool)) return;
       e.preventDefault();
       if (selectedPinIdList.length === 1 && selectedAnnotationIdList.length === 0) {
@@ -202,6 +202,7 @@ export function usePinLayerSmartDelete({
     handleDeleteSelection,
     handleSmartDelete,
     openPopupIds,
+    ownsActiveViewer,
     selectedAnnotationIds,
     selectedPinIds,
   ]);
