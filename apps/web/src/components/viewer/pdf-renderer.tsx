@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type RefObject,
@@ -29,12 +30,13 @@ import {
   preloadIndicesForPage,
   PRELOAD_PAGE_RADIUS,
 } from "./pdf-page-window";
+import { MAX_FULL_PAGE_SHARP_RASTER_SCALE } from "./pdf-render-math";
 import { createPdfPageVisibilityRegistry } from "./pdf-page-visibility-registry";
 import {
-  addRenderedPageIndices,
   bumpPageBaseScales,
   initialPageLoadIndices,
   initialRenderedPageIndices,
+  replaceRenderedPageIndices,
 } from "./pdf-renderer-model";
 import { PdfRendererPages } from "./pdf-renderer-pages";
 import {
@@ -88,6 +90,7 @@ type Props = {
 };
 
 const ENABLE_PDF_DEBUG_LOGS = false;
+const PREPARED_PAGE_WINDOW_RELEASE_MS = 1_500;
 
 type PdfRendererSessionProps = Omit<Props, "signedUrl"> & { file: string };
 
@@ -129,15 +132,57 @@ function PdfRendererSession({
   const [renderedPageIndices, setRenderedPageIndices] = useState<Set<number>>(
     initialRenderedPageIndices,
   );
+  const activePageWindowRef = useRef(initialPageLoadIndices(1));
+  // Navigation preflights geometry before moving the layer. Retain the active
+  // window plus only the latest destination until it is visible or abandoned.
+  const preparedPageWindowRef = useRef<{
+    requestId: number;
+    targetPageIndex: number;
+    indices: number[];
+    releaseTimerId: number | null;
+  } | null>(null);
+  const nextPreparationRequestIdRef = useRef(1);
+  const isActiveRef = useRef(isActive);
+  const observerGenerationRef = useRef(0);
 
   const pageVisibilityRegistryRef = useRef(createPdfPageVisibilityRegistry());
 
   // The imperative settle handle reads current page count through this ref.
   const pagesRef = useRef<number | null>(null);
+  const currentWindowScaleRef = useRef(INITIAL_BASE_SCALE);
   const latestTargetRasterScaleRef = useRef(INITIAL_BASE_SCALE);
   useEffect(() => {
     pagesRef.current = pages;
   }, [pages]);
+
+  const clearPreparedPageWindow = useCallback((requestId?: number) => {
+    const preparedWindow = preparedPageWindowRef.current;
+    if (!preparedWindow) return false;
+    if (requestId !== undefined && preparedWindow.requestId !== requestId) {
+      return false;
+    }
+    if (preparedWindow.releaseTimerId !== null) {
+      window.clearTimeout(preparedWindow.releaseTimerId);
+    }
+    preparedPageWindowRef.current = null;
+    return true;
+  }, []);
+
+  useLayoutEffect(() => {
+    isActiveRef.current = isActive;
+    if (!isActive) {
+      nextPreparationRequestIdRef.current += 1;
+      clearPreparedPageWindow();
+      setRenderedPageIndices((previous) =>
+        replaceRenderedPageIndices(previous, activePageWindowRef.current),
+      );
+    }
+    return () => {
+      isActiveRef.current = false;
+      nextPreparationRequestIdRef.current += 1;
+      clearPreparedPageWindow();
+    };
+  }, [clearPreparedPageWindow, isActive]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -156,10 +201,19 @@ function PdfRendererSession({
     (pageSizes[0]?.width ?? defaultPageSize?.width ?? SHIMMER_WIDTH_PX) * scale;
 
   const ensurePagesReady = useCallback((indices: number[], targetScale: number) => {
+    if (!isActiveRef.current) return;
     const totalPages = pagesRef.current;
     if (!totalPages) return;
     const inRange = boundedPageIndices(indices, totalPages);
     if (inRange.length === 0) return;
+    activePageWindowRef.current = inRange;
+    const mountedWindow = boundedPageIndices(
+      [
+        ...inRange,
+        ...(preparedPageWindowRef.current?.indices ?? []),
+      ],
+      totalPages,
+    );
 
     const nextTarget = Math.max(INITIAL_BASE_SCALE, targetScale);
     latestTargetRasterScaleRef.current = Math.max(
@@ -167,16 +221,66 @@ function PdfRendererSession({
       nextTarget,
     );
 
-    setRenderedPageIndices((prev) => addRenderedPageIndices(prev, inRange));
+    setRenderedPageIndices((prev) =>
+      replaceRenderedPageIndices(prev, mountedWindow),
+    );
 
     setPageBaseScales((prev) => {
-      return bumpPageBaseScales(prev, inRange, nextTarget, INITIAL_BASE_SCALE);
+      return bumpPageBaseScales(
+        prev,
+        mountedWindow,
+        nextTarget,
+        INITIAL_BASE_SCALE,
+      );
     });
   }, []);
 
+  const ensureVisiblePagesReady = useCallback(
+    (windowScale: number, rasterScale: number) => {
+      const totalPages = pagesRef.current;
+      if (!isActiveRef.current || !totalPages) return null;
+      const viewport = viewportRef?.current ?? null;
+      const viewportRect = viewport?.getBoundingClientRect() ?? null;
+      const pageWindow = pageVisibilityRegistryRef.current.settlePageWindow({
+        totalPages,
+        targetScale: windowScale,
+        viewportRect,
+      });
+      const visibleIndices = pageVisibilityRegistryRef.current.getVisibleIndices();
+      // IO refreshes and zoom settle must share one retention policy. Otherwise
+      // they alternately mount radius-two and radius-one windows after each zoom.
+      if (
+        visibleIndices.size > 0 &&
+        windowScale <= MAX_FULL_PAGE_SHARP_RASTER_SCALE
+      ) {
+        pageWindow.targetIndices = boundedPageIndices(
+          [...visibleIndices].flatMap((pageIndex) =>
+            preloadIndicesForPage({ pageIndex, totalPages }),
+          ),
+          totalPages,
+        );
+      }
+      if (pageWindow.targetIndices.length === 0) return pageWindow;
+      ensurePagesReady(pageWindow.targetIndices, rasterScale);
+      return pageWindow;
+    },
+    [ensurePagesReady, viewportRef],
+  );
+
+  const releasePreparedWindowIfVisible = useCallback(
+    (visibleIndices: Set<number>) => {
+      const preparedWindow = preparedPageWindowRef.current;
+      if (!preparedWindow || !visibleIndices.has(preparedWindow.targetPageIndex)) {
+        return;
+      }
+      clearPreparedPageWindow(preparedWindow.requestId);
+    },
+    [clearPreparedPageWindow],
+  );
+
   const refreshVisiblePages = useCallback(() => {
     const totalPages = pagesRef.current;
-    if (!isActive || !totalPages) return;
+    if (!isActiveRef.current || !totalPages) return;
     const root = viewportRef?.current ?? null;
     const viewportRect = root?.getBoundingClientRect() ?? {
       left: 0,
@@ -184,18 +288,24 @@ function PdfRendererSession({
       right: window.innerWidth,
       bottom: window.innerHeight,
     };
+    const pageRegistry = pageVisibilityRegistryRef.current;
+    if (pageRegistry.getPageElement(0) === null) {
+      pageRegistry.discover({ floorId });
+    }
 
-    const { preloadIndices } = pageVisibilityRegistryRef.current.refreshVisiblePages({
-      viewportRect,
-      totalPages,
-    });
-    if (preloadIndices.length > 0) {
-      ensurePagesReady(
-        preloadIndices,
+    const { visibleIndices } =
+      pageRegistry.refreshVisiblePages({
+        viewportRect,
+        totalPages,
+      });
+    releasePreparedWindowIfVisible(visibleIndices);
+    if (visibleIndices.size > 0) {
+      ensureVisiblePagesReady(
+        currentWindowScaleRef.current,
         latestTargetRasterScaleRef.current,
       );
     }
-  }, [ensurePagesReady, isActive, viewportRef]);
+  }, [ensureVisiblePagesReady, floorId, releasePreparedWindowIfVisible, viewportRef]);
 
   const handlePageRenderSuccess = useCallback((pageIndex: number) => {
     if (pageIndex !== 0 || firstPageReadyForRef.current === file) return;
@@ -209,51 +319,55 @@ function PdfRendererSession({
     if (!isActive) return;
     if (!firstPageReady) return;
     if (pages === null || pages === 0) return;
+    const generation = observerGenerationRef.current + 1;
+    observerGenerationRef.current = generation;
+    let disposed = false;
+    const isCurrentGeneration = () =>
+      !disposed &&
+      isActiveRef.current &&
+      observerGenerationRef.current === generation;
     const root = viewportRef?.current ?? null;
     const pageRegistry = pageVisibilityRegistryRef.current;
     pageRegistry.clear();
     let refreshRafId: number | null = null;
     let interactionRefreshTimer: number | null = null;
     const scheduleRefresh = () => {
+      if (!isCurrentGeneration()) return;
       if (refreshRafId !== null) return;
       refreshRafId = window.requestAnimationFrame(() => {
         refreshRafId = null;
+        if (!isCurrentGeneration()) return;
         refreshVisiblePages();
       });
     };
     const scheduleInteractionRefresh = () => {
+      if (!isCurrentGeneration()) return;
       if (interactionRefreshTimer !== null) {
         window.clearTimeout(interactionRefreshTimer);
       }
       interactionRefreshTimer = window.setTimeout(() => {
         interactionRefreshTimer = null;
+        if (!isCurrentGeneration()) return;
         scheduleRefresh();
       }, HIGH_FIDELITY_INTERACTION_IDLE_MS);
     };
     const observer = new IntersectionObserver(
       (entries) => {
-        const pagesToPreload = new Set<number>();
+        if (!isCurrentGeneration()) return;
         for (const entry of entries) {
           const idx = pageRegistry.register(entry.target as HTMLElement);
           if (idx === null) continue;
           if (entry.isIntersecting) {
             pageRegistry.setPageVisible(idx, true);
-            const totalPages = pagesRef.current;
-            if (totalPages !== null) {
-              for (const target of preloadIndicesForPage({
-                pageIndex: idx,
-                totalPages,
-              })) {
-                pagesToPreload.add(target);
-              }
-            }
           } else {
             pageRegistry.setPageVisible(idx, false);
           }
         }
-        if (pagesToPreload.size > 0) {
-          ensurePagesReady(
-            [...pagesToPreload],
+        const visibleIndices = pageRegistry.getVisibleIndices();
+        releasePreparedWindowIfVisible(visibleIndices);
+        if (visibleIndices.size > 0) {
+          ensureVisiblePagesReady(
+            currentWindowScaleRef.current,
             latestTargetRasterScaleRef.current,
           );
         }
@@ -276,6 +390,10 @@ function PdfRendererSession({
     );
 
     return () => {
+      disposed = true;
+      if (observerGenerationRef.current === generation) {
+        observerGenerationRef.current = generation + 1;
+      }
       observer.disconnect();
       root?.removeEventListener("scroll", scheduleRefresh);
       removeViewerInteraction();
@@ -286,12 +404,13 @@ function PdfRendererSession({
       }
     };
   }, [
-    ensurePagesReady,
+    ensureVisiblePagesReady,
     floorId,
     firstPageReady,
     isActive,
     pages,
     refreshVisiblePages,
+    releasePreparedWindowIfVisible,
     viewportRef,
   ]);
 
@@ -304,42 +423,78 @@ function PdfRendererSession({
         return preparePageGeometry(totalPages ? totalPages - 1 : 0);
       },
       async preparePage(pageIndex: number, targetScale: number) {
-        const totalPages = pagesRef.current;
-        ensurePagesReady(
-          totalPages
-            ? preloadIndicesForPage({
-                pageIndex,
-                totalPages,
-                radius: PRELOAD_PAGE_RADIUS,
-              })
-            : [
-                pageIndex - 2,
-                pageIndex - 1,
-                pageIndex,
-                pageIndex + 1,
-                pageIndex + 2,
-              ],
+        if (!isActiveRef.current) return preparePageGeometry(pageIndex);
+        // A prior exact preparation may already have committed its transform,
+        // while its observer/RAF refresh is still pending. Capture the actual
+        // viewport before replacing that destination so it remains the active
+        // raster during a slow superseding preflight.
+        if (preparedPageWindowRef.current) refreshVisiblePages();
+        currentWindowScaleRef.current = Math.max(
+          INITIAL_BASE_SCALE,
           targetScale,
         );
-        return preparePageGeometry(pageIndex);
+        const totalPages = pagesRef.current;
+        const requestedWindow = totalPages
+          ? preloadIndicesForPage({
+              pageIndex,
+              totalPages,
+              radius: PRELOAD_PAGE_RADIUS,
+            })
+          : [
+              pageIndex - 2,
+              pageIndex - 1,
+              pageIndex,
+              pageIndex + 1,
+              pageIndex + 2,
+            ];
+        const requestId = nextPreparationRequestIdRef.current;
+        nextPreparationRequestIdRef.current += 1;
+        clearPreparedPageWindow();
+        preparedPageWindowRef.current = {
+          requestId,
+          targetPageIndex: pageIndex,
+          indices: requestedWindow,
+          releaseTimerId: null,
+        };
+        ensurePagesReady(activePageWindowRef.current, targetScale);
+        let keepPreparedWindow = false;
+        try {
+          const result = await preparePageGeometry(pageIndex);
+          keepPreparedWindow = Boolean(
+            result.current && result.complete && result.exact,
+          );
+          const preparedWindow = preparedPageWindowRef.current;
+          if (keepPreparedWindow && preparedWindow?.requestId === requestId) {
+            preparedWindow.releaseTimerId = window.setTimeout(() => {
+              if (!clearPreparedPageWindow(requestId)) return;
+              ensurePagesReady(
+                activePageWindowRef.current,
+                latestTargetRasterScaleRef.current,
+              );
+            }, PREPARED_PAGE_WINDOW_RELEASE_MS);
+          }
+          return result;
+        } finally {
+          if (!keepPreparedWindow && clearPreparedPageWindow(requestId)) {
+            ensurePagesReady(activePageWindowRef.current, targetScale);
+          }
+        }
       },
       commitSettle(targetScale: number) {
-        const totalPages = pagesRef.current;
-        if (!totalPages) return;
+        if (!isActiveRef.current) return;
+        currentWindowScaleRef.current = Math.max(
+          INITIAL_BASE_SCALE,
+          targetScale,
+        );
         latestTargetRasterScaleRef.current = Math.max(
           latestTargetRasterScaleRef.current,
-          Math.max(INITIAL_BASE_SCALE, targetScale),
+          currentWindowScaleRef.current,
         );
-        const viewport = viewportRef?.current ?? null;
-        const viewportRect = viewport?.getBoundingClientRect() ?? null;
-        const pageWindow = pageVisibilityRegistryRef.current.settlePageWindow({
-          totalPages,
-          targetScale,
-          viewportRect,
-        });
-        if (pageWindow.targetIndices.length === 0) return;
-
-        ensurePagesReady(pageWindow.targetIndices, targetScale);
+        const pageWindow = ensureVisiblePagesReady(
+          currentWindowScaleRef.current,
+          latestTargetRasterScaleRef.current,
+        );
+        if (!pageWindow || pageWindow.targetIndices.length === 0) return;
         if (ENABLE_PDF_DEBUG_LOGS) {
           console.log("[zoom:rasterize]", {
             floorId,
@@ -357,7 +512,17 @@ function PdfRendererSession({
     return () => {
       onReady(floorId, { status: "removed", identity, handle });
     };
-  }, [assetId, ensurePagesReady, file, floorId, onReady, preparePageGeometry, viewportRef]);
+  }, [
+    assetId,
+    clearPreparedPageWindow,
+    ensurePagesReady,
+    ensureVisiblePagesReady,
+    file,
+    floorId,
+    onReady,
+    preparePageGeometry,
+    refreshVisiblePages,
+  ]);
 
   if (error) {
     return (
@@ -382,8 +547,9 @@ function PdfRendererSession({
           pagesRef.current = pdf.numPages;
           handleDocumentLoad(pdf);
           setPages(pdf.numPages);
-          setRenderedPageIndices((prev) =>
-            addRenderedPageIndices(prev, initialPageLoadIndices(pdf.numPages)),
+          ensurePagesReady(
+            initialPageLoadIndices(pdf.numPages),
+            INITIAL_BASE_SCALE,
           );
         }}
         onLoadError={(e) =>

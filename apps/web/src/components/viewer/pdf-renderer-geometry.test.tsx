@@ -18,6 +18,10 @@ import {
   type SetStateAction,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  dispatchWalkthroughSignal,
+} from "@/lib/walkthrough-events";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import type {
   PdfRendererHandle,
@@ -166,7 +170,7 @@ vi.mock("./use-pdf-imported-annotations", () => ({
 }));
 
 vi.mock("./use-pdf-high-fidelity-tiles", () => ({
-  HIGH_FIDELITY_INTERACTION_IDLE_MS: 160,
+  HIGH_FIDELITY_INTERACTION_IDLE_MS: 150,
   VIEWER_INTERACTION_EVENT: "walkthrough.viewer.interaction",
   usePdfHighFidelityTiles: () => ({ highFidelityTiles: [] }),
 }));
@@ -187,6 +191,39 @@ class TestIntersectionObserver {
   disconnect() {}
 }
 
+type ControlledPdfIntersectionObserver = {
+  callback: IntersectionObserverCallback;
+  observed: Element[];
+  disconnected: boolean;
+};
+
+function installControlledIntersectionObservers() {
+  const observers: ControlledPdfIntersectionObserver[] = [];
+  class ControlledIntersectionObserver {
+    readonly observed: Element[] = [];
+    disconnected = false;
+    constructor(readonly callback: IntersectionObserverCallback) {
+      observers.push(this);
+    }
+    observe(target: Element) {
+      this.observed.push(target);
+    }
+    disconnect() {
+      this.disconnected = true;
+    }
+  }
+  vi.stubGlobal("IntersectionObserver", ControlledIntersectionObserver);
+  return observers;
+}
+
+function rendererPageWindowObserver(
+  observers: ControlledPdfIntersectionObserver[],
+) {
+  const observer = observers.find((candidate) => candidate.observed.length === 36);
+  if (!observer) throw new Error("Missing renderer page-window observer");
+  return observer;
+}
+
 function pageShell(pageIndex: number) {
   const node = document.querySelector(`#pdf-page-${pageIndex}`);
   if (!(node instanceof HTMLDivElement)) {
@@ -199,6 +236,31 @@ function heightThroughPage(pageIndex: number) {
   return Array.from({ length: pageIndex + 1 }, (_, index) =>
     Number.parseFloat(pageShell(index).style.height),
   ).reduce((sum, height) => sum + height, 0);
+}
+
+function mountedRasterPageNumbers() {
+  return screen
+    .queryAllByTestId(/^pdf-raster-/)
+    .map((node) =>
+      Number.parseInt(node.getAttribute("data-testid")!.split("-").at(-1)!, 10),
+    )
+    .sort((left, right) => left - right);
+}
+
+function intersectionEntry(
+  target: Element,
+  isIntersecting: boolean,
+): IntersectionObserverEntry {
+  const bounds = target.getBoundingClientRect();
+  return {
+    target,
+    isIntersecting,
+    boundingClientRect: bounds,
+    intersectionRatio: isIntersecting ? 1 : 0,
+    intersectionRect: bounds,
+    rootBounds: null,
+    time: 0,
+  };
 }
 
 type GeometryNavigationHarnessApi = {
@@ -549,6 +611,707 @@ describe("PdfRenderer page geometry", () => {
     await waitFor(() => {
       expect(pdfMocks.document.getPage).toHaveBeenCalledTimes(35);
     });
+  });
+
+  it("evicts visited raster windows after rapid superseding page jumps", async () => {
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    let releaseDelayedGeometry!: () => void;
+    let delayedPageTwo = true;
+    pdfMocks.document.getPage.mockImplementation(
+      (pageNumber: number) =>
+        new Promise((resolve) => {
+          const finish = () =>
+            resolve({
+              getViewport: ({ scale }: { scale: number }) => ({
+                width: 1_224 * scale,
+                height: 792 * scale,
+              }),
+            });
+          if (pageNumber === 2 && delayedPageTwo) {
+            delayedPageTwo = false;
+            releaseDelayedGeometry = finish;
+            return;
+          }
+          finish();
+        }),
+    );
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/rapid-window.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+
+    const rendererHandle = rendererHandles.at(-1);
+    expect(rendererHandle).toBeDefined();
+    let pageTwentyPreparation: ReturnType<PdfRendererHandle["preparePage"]>;
+    let pageThirtySixPreparation: ReturnType<PdfRendererHandle["preparePage"]>;
+    let pageOnePreparation: ReturnType<PdfRendererHandle["preparePage"]>;
+
+    act(() => {
+      pageTwentyPreparation = rendererHandle!.preparePage(19, 2);
+    });
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([1, 18, 19, 20, 21, 22]);
+      expect(pdfMocks.document.getPage).toHaveBeenCalled();
+    });
+
+    act(() => {
+      pageThirtySixPreparation = rendererHandle!.preparePage(35, 2);
+    });
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([1, 34, 35, 36]);
+    });
+
+    act(() => {
+      pageOnePreparation = rendererHandle!.preparePage(0, 2);
+    });
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+    });
+
+    act(() => releaseDelayedGeometry());
+    await act(async () => {
+      await Promise.all([
+        pageTwentyPreparation!,
+        pageThirtySixPreparation!,
+        pageOnePreparation!,
+      ]);
+    });
+
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+    expect(screen.queryByTestId("pdf-raster-20")).toBeNull();
+    expect(screen.queryByTestId("pdf-raster-36")).toBeNull();
+    expect(pageShell(19).style.width).toBe("1632px");
+    expect(pageShell(35).style.width).toBe("1632px");
+  });
+
+  it("keeps the current raster visible while a slow destination preflights", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    let releaseDelayedGeometry: (() => void) | null = null;
+    pdfMocks.document.getPage.mockImplementation(
+      (pageNumber: number) =>
+        new Promise((resolve) => {
+          const finish = () =>
+            resolve({
+              getViewport: ({ scale }: { scale: number }) => ({
+                width: 1_224 * scale,
+                height: 792 * scale,
+              }),
+            });
+          if (pageNumber === 2 && releaseDelayedGeometry === null) {
+            releaseDelayedGeometry = finish;
+            return;
+          }
+          finish();
+        }),
+    );
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/observer-race.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+    });
+
+    let preparation!: ReturnType<PdfRendererHandle["preparePage"]>;
+    act(() => {
+      preparation = rendererHandles.at(-1)!.preparePage(19, 2);
+    });
+    await waitFor(() => {
+      expect(releaseDelayedGeometry).not.toBeNull();
+      expect(mountedRasterPageNumbers()).toEqual([
+        1, 2, 3, 18, 19, 20, 21, 22,
+      ]);
+    });
+
+    act(() => releaseDelayedGeometry!());
+    await act(async () => {
+      await expect(preparation).resolves.toMatchObject({ exact: true });
+    });
+    expect(mountedRasterPageNumbers()).toEqual([
+      1, 2, 3, 18, 19, 20, 21, 22,
+    ]);
+
+    act(() => {
+      pageWindowObserver.callback(
+        [
+          intersectionEntry(pageShell(19), true),
+          intersectionEntry(pageShell(0), false),
+        ],
+        {} as IntersectionObserver,
+      );
+    });
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([18, 19, 20, 21, 22]);
+    });
+  });
+
+  it("keeps a committed target visible during a superseding slow preflight", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+
+    const file = "https://example.test/committed-target-race.pdf";
+    const geometryPage: Awaited<ReturnType<MockPdfDocument["getPage"]>> = {
+      getViewport: ({ scale }: { scale: number }) => ({
+        width: 1_224 * scale,
+        height: 792 * scale,
+      }),
+    };
+    let delayLateGeometry = false;
+    let releaseLateGeometry: (() => void) | null = null;
+    const pdfDocument: MockPdfDocument = {
+      numPages: 36,
+      getPage: vi.fn((pageNumber: number) => {
+        if (delayLateGeometry && pageNumber === 21) {
+          return new Promise<typeof geometryPage>((resolve) => {
+            releaseLateGeometry = () => resolve(geometryPage);
+          });
+        }
+        return Promise.resolve(geometryPage);
+      }),
+    };
+    pdfMocks.documentsByFile = { [file]: pdfDocument };
+    const floors: FloorRecord[] = [
+      {
+        id: "floor-1",
+        name: "Floor 1",
+        level_index: 0,
+        active_asset_id: "asset-1",
+        floor_assets: [
+          {
+            id: "asset-1",
+            kind: "floor_plan",
+            format: "pdf",
+            storage_path: "walkthrough/committed-target-race.pdf",
+            original_filename: "committed-target-race.pdf",
+            width: null,
+            height: null,
+            signedUrl: file,
+          },
+        ],
+      },
+    ];
+    const apiRef = {
+      current: null,
+    } as MutableRefObject<GeometryNavigationHarnessApi | null>;
+
+    render(<GeometryNavigationHarness floors={floors} apiRef={apiRef} />);
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => expect(apiRef.current?.getSheetCount()).toBe(36));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+
+    const viewport = screen.getByTestId("integrated-viewport");
+    const layer = screen.getByTestId("integrated-layer");
+    installVirtualPdfLayout({ layer, viewport });
+    viewport.getBoundingClientRect = () =>
+      ({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        right: 1_000,
+        bottom: 628,
+        width: 1_000,
+        height: 628,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+
+    await act(async () => {
+      await expect(apiRef.current?.jumpToSheet(20)).resolves.toBe(true);
+    });
+    expect(pageShell(19).getBoundingClientRect().top).toBe(24);
+    expect(screen.getByTestId("pdf-raster-20")).toBeTruthy();
+
+    delayLateGeometry = true;
+    let supersedingJump:
+      | Promise<boolean | undefined>
+      | undefined;
+    act(() => {
+      supersedingJump = apiRef.current?.jumpToSheet(36);
+    });
+    await waitFor(() => expect(releaseLateGeometry).not.toBeNull());
+
+    expect(pageShell(19).getBoundingClientRect().top).toBe(24);
+    expect(mountedRasterPageNumbers()).toEqual([
+      18, 19, 20, 21, 22, 34, 35, 36,
+    ]);
+    expect(screen.getByTestId("pdf-raster-20")).toBeTruthy();
+
+    act(() => releaseLateGeometry!());
+    await act(async () => {
+      await expect(supersedingJump).resolves.toBe(true);
+    });
+    expect(pageShell(35).getBoundingClientRect().top).toBe(24);
+    expect(screen.getByTestId("pdf-raster-36")).toBeTruthy();
+  });
+
+  it.each([14, 7])(
+    "restores the low-zoom radius-two window after settling down from %sx",
+    async (highScale) => {
+      const observers = installControlledIntersectionObservers();
+      vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+      vi.stubGlobal("cancelIdleCallback", vi.fn());
+      const rendererHandles: PdfRendererHandle[] = [];
+      render(
+        <PdfRenderer
+          signedUrl={`https://example.test/high-to-low-${highScale}.pdf`}
+          activeTool="select"
+          scale={1}
+          onPagesLoaded={vi.fn()}
+          floorId="floor-1"
+          onReady={(_floorId, event) => {
+            if (event.status === "ready") rendererHandles.push(event.handle);
+          }}
+        />,
+      );
+      fireEvent.click(screen.getByTestId("load-pdf-document"));
+      fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+      fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+      await waitFor(() => {
+        expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+          true,
+        );
+      });
+      const pageWindowObserver = rendererPageWindowObserver(observers);
+      const pageTwentyEntry = intersectionEntry(pageShell(19), true);
+
+      act(() => {
+        pageWindowObserver.callback(
+          [pageTwentyEntry],
+          {} as IntersectionObserver,
+        );
+        rendererHandles.at(-1)!.commitSettle(highScale);
+      });
+      expect(mountedRasterPageNumbers()).toEqual(
+        highScale >= 8 ? [20] : [19, 20, 21],
+      );
+      expect(pageShell(19).dataset.baseScale).toBe(String(highScale));
+
+      act(() => {
+        rendererHandles.at(-1)!.commitSettle(2.2);
+      });
+      expect(mountedRasterPageNumbers()).toEqual([18, 19, 20, 21, 22]);
+      expect(pageShell(19).dataset.baseScale).toBe(String(highScale));
+
+      act(() => {
+        pageWindowObserver.callback(
+          [pageTwentyEntry],
+          {} as IntersectionObserver,
+        );
+      });
+      expect(mountedRasterPageNumbers()).toEqual([18, 19, 20, 21, 22]);
+      expect(pageShell(19).dataset.baseScale).toBe(String(highScale));
+    },
+  );
+
+  it("keeps the raster window stable across the 150ms refresh and 180ms same-scale settle", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/high-zoom-stable-window.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    const pageTwentyEntry = intersectionEntry(pageShell(19), true);
+    act(() => {
+      pageWindowObserver.callback(
+        [pageTwentyEntry],
+        {} as IntersectionObserver,
+      );
+      rendererHandles.at(-1)!.commitSettle(7);
+    });
+    expect(mountedRasterPageNumbers()).toEqual([19, 20, 21]);
+    const retainedRaster = screen.getByTestId("pdf-raster-20");
+
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
+      });
+      window.setTimeout(() => {
+        rendererHandles.at(-1)!.commitSettle(7);
+      }, 180);
+
+      act(() => vi.advanceTimersByTime(150));
+      expect(mountedRasterPageNumbers()).toEqual([19, 20, 21]);
+      expect(screen.getByTestId("pdf-raster-20")).toBe(retainedRaster);
+
+      act(() => vi.advanceTimersByTime(30));
+      expect(mountedRasterPageNumbers()).toEqual([19, 20, 21]);
+      expect(screen.getByTestId("pdf-raster-20")).toBe(retainedRaster);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("releases exact destinations without letting an old request clear its replacement", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/aborted-exact-navigation.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    const activeWindow = mountedRasterPageNumbers();
+
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        await expect(
+          rendererHandles.at(-1)!.preparePage(19, 2),
+        ).resolves.toMatchObject({ exact: true });
+      });
+      expect(mountedRasterPageNumbers()).toEqual([
+        ...activeWindow,
+        18,
+        19,
+        20,
+        21,
+        22,
+      ]);
+
+      act(() => vi.advanceTimersByTime(1_000));
+      await act(async () => {
+        await expect(
+          rendererHandles.at(-1)!.preparePage(35, 2),
+        ).resolves.toMatchObject({ exact: true });
+      });
+      expect(mountedRasterPageNumbers()).toEqual([
+        ...activeWindow,
+        34,
+        35,
+        36,
+      ]);
+
+      act(() => vi.advanceTimersByTime(500));
+      expect(mountedRasterPageNumbers()).toEqual([
+        ...activeWindow,
+        34,
+        35,
+        36,
+      ]);
+
+      act(() => vi.advanceTimersByTime(1_000));
+      expect(mountedRasterPageNumbers()).toEqual(activeWindow);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not let a superseded preparation clear the latest target", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    let releasePageTwo: (() => void) | null = null;
+    let releasePageThirtySix: (() => void) | null = null;
+    pdfMocks.document.getPage.mockImplementation(
+      (pageNumber: number) =>
+        new Promise((resolve) => {
+          const finish = () =>
+            resolve({
+              getViewport: ({ scale }: { scale: number }) => ({
+                width: 1_224 * scale,
+                height: 792 * scale,
+              }),
+            });
+          if (pageNumber === 2 && releasePageTwo === null) {
+            releasePageTwo = finish;
+            return;
+          }
+          if (pageNumber === 36 && releasePageThirtySix === null) {
+            releasePageThirtySix = finish;
+            return;
+          }
+          finish();
+        }),
+    );
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/superseding-preparations.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+
+    const rendererHandle = rendererHandles.at(-1)!;
+    let firstPreparation!: ReturnType<PdfRendererHandle["preparePage"]>;
+    let latestPreparation!: ReturnType<PdfRendererHandle["preparePage"]>;
+    act(() => {
+      firstPreparation = rendererHandle.preparePage(19, 2);
+      latestPreparation = rendererHandle.preparePage(35, 2);
+    });
+    await waitFor(() => {
+      expect(releasePageTwo).not.toBeNull();
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 34, 35, 36]);
+    });
+
+    act(() => releasePageTwo!());
+    await act(async () => {
+      await expect(firstPreparation).resolves.toMatchObject({ exact: true });
+    });
+    await waitFor(() => expect(releasePageThirtySix).not.toBeNull());
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 34, 35, 36]);
+
+    act(() => releasePageThirtySix!());
+    await act(async () => {
+      await expect(latestPreparation).resolves.toMatchObject({ exact: true });
+    });
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 34, 35, 36]);
+  });
+
+  it("restores the current window when destination geometry fails", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    pdfMocks.document.getPage.mockRejectedValue(new Error("geometry rejected"));
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/failed-preflight.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+
+    let result: Awaited<ReturnType<PdfRendererHandle["preparePage"]>> | undefined;
+    await act(async () => {
+      result = await rendererHandles.at(-1)!.preparePage(19, 2);
+    });
+    expect(result).toMatchObject({ exact: false });
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+  });
+
+  it("ignores stale observer callbacks and clears pending pages when inactive", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+    let releaseDelayedGeometry: (() => void) | null = null;
+    pdfMocks.document.getPage.mockImplementation(
+      (pageNumber: number) =>
+        new Promise((resolve) => {
+          const finish = () =>
+            resolve({
+              getViewport: ({ scale }: { scale: number }) => ({
+                width: 1_224 * scale,
+                height: 792 * scale,
+              }),
+            });
+          if (pageNumber === 2 && releaseDelayedGeometry === null) {
+            releaseDelayedGeometry = finish;
+            return;
+          }
+          finish();
+        }),
+    );
+    const rendererHandles: PdfRendererHandle[] = [];
+    const renderer = (isActive: boolean) => (
+      <PdfRenderer
+        signedUrl="https://example.test/inactive-observer.pdf"
+        isActive={isActive}
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        onReady={(_floorId, event) => {
+          if (event.status === "ready") rendererHandles.push(event.handle);
+        }}
+      />
+    );
+    const { rerender } = render(renderer(true));
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+    const staleObserver = rendererPageWindowObserver(observers);
+    act(() => {
+      staleObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    let preparation!: ReturnType<PdfRendererHandle["preparePage"]>;
+    act(() => {
+      preparation = rendererHandles.at(-1)!.preparePage(19, 2);
+    });
+    await waitFor(() => {
+      expect(releaseDelayedGeometry).not.toBeNull();
+      expect(mountedRasterPageNumbers()).toEqual([
+        1, 2, 3, 18, 19, 20, 21, 22,
+      ]);
+    });
+
+    rerender(renderer(false));
+    expect(staleObserver.disconnected).toBe(true);
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+    });
+    act(() => {
+      staleObserver.callback(
+        [intersectionEntry(pageShell(19), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+
+    act(() => releaseDelayedGeometry!());
+    await act(async () => {
+      await preparation;
+    });
+    rerender(renderer(true));
+    await waitFor(() => {
+      expect(
+        observers.filter((observer) => observer.observed.length === 36),
+      ).toHaveLength(2);
+    });
+
+    act(() => {
+      staleObserver.callback(
+        [intersectionEntry(pageShell(35), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
   });
 
   it("hydrates mixed page sizes after first canvas without rasterizing them", async () => {

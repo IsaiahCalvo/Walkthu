@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  addRenderedPageIndices,
   bumpPageBaseScales,
   initialPageLoadIndices,
   initialRenderedPageIndices,
+  replaceRenderedPageIndices,
 } from "./pdf-renderer-model";
 
 describe("PDF renderer model", () => {
@@ -21,14 +21,14 @@ describe("PDF renderer model", () => {
     expect(initialPageLoadIndices(21)).toEqual([0]);
   });
 
-  it("returns the existing rendered set when no pages are added", () => {
+  it("returns the existing rendered set when the window is unchanged", () => {
     const previous = new Set([0, 1]);
-    expect(addRenderedPageIndices(previous, [0, 1])).toBe(previous);
+    expect(replaceRenderedPageIndices(previous, [1, 0])).toBe(previous);
   });
 
-  it("adds missing rendered page indices", () => {
+  it("replaces the mounted raster window instead of retaining visited pages", () => {
     const previous = new Set([0, 1]);
-    expect([...addRenderedPageIndices(previous, [1, 2])]).toEqual([0, 1, 2]);
+    expect([...replaceRenderedPageIndices(previous, [1, 2])]).toEqual([1, 2]);
   });
 
   it("only bumps page base scales upward", () => {
