@@ -134,11 +134,43 @@ describe("server-validated audio database boundary", () => {
     expect(reservationMigration).toContain(
       "create trigger sync_walkthrough_storage_ledger",
     );
-    expect(reservationMigration).toContain("lock table storage.objects");
+    const sourceLock = reservationMigration.indexOf(
+      "lock table\n  public.organization_members,",
+    );
+    const objectSnapshot = reservationMigration.indexOf("with parsed_objects as (");
+    const storageTrigger = reservationMigration.indexOf(
+      "create trigger sync_walkthrough_storage_ledger",
+    );
+    const finalReferenceTrigger = reservationMigration.indexOf(
+      "create trigger reconcile_node_type_storage_reference",
+    );
+    const backfillTimestamp = reservationMigration.indexOf(
+      "ledger_backfilled_at = now()",
+    );
+    expect(sourceLock).toBeGreaterThan(-1);
+    expect(reservationMigration.slice(sourceLock, objectSnapshot)).toContain(
+      "storage.objects\nin share row exclusive mode;",
+    );
+    expect(sourceLock).toBeLessThan(objectSnapshot);
+    expect(storageTrigger).toBeLessThan(finalReferenceTrigger);
+    expect(finalReferenceTrigger).toBeLessThan(backfillTimestamp);
     expect(reservationMigration).toContain("ledger_backfilled_at = now()");
     expect(reservationMigration).toContain(
       "walkthrough_storage_workspace_usage_pkey",
     );
+    expect(reservationMigration).toContain(
+      "transcripts_storage_path_exact_idx",
+    );
+    expect(reservationMigration).toContain(
+      "movement_paths_storage_path_exact_idx",
+    );
+    expect(reservationMigration).toContain(
+      "node_types_icon_storage_path_exact_idx",
+    );
+    expect(reservationMigration).toContain(
+      "create constraint trigger validate_walkthrough_storage_object_bytes",
+    );
+    expect(reservationMigration).toContain("deferrable initially deferred");
     expect(reservationMigration).not.toContain(
       "create or replace function private.audio_quota_storage_usage_bytes",
     );

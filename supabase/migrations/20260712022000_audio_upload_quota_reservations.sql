@@ -395,26 +395,38 @@ security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
   select p_path_owner_id is not null
+    and p_canonical_owner_id is not null
     and p_organization_id is not null
-    and (
-      p_path_owner_id = p_canonical_owner_id
-      or exists (
-        select 1
-        from public.organization_members m
-        where m.organization_id = p_organization_id
-          and m.user_id = p_path_owner_id
-          and coalesce(m.joined_at, m.created_at) <= p_object_created_at
-          and (
-            m.removed_at is null
-            or m.removed_at >= p_object_created_at
-          )
-      )
+    and exists (
+      select 1
+      from public.organization_members m
+      where m.organization_id = p_organization_id
+        and m.user_id = p_path_owner_id
+        and coalesce(m.joined_at, m.created_at) <= p_object_created_at
+        and (m.status = 'active' or m.removed_at is not null)
+        and (
+          m.removed_at is null
+          or m.removed_at >= p_object_created_at
+        )
     );
 $$;
 
 revoke all on function private.path_owner_can_attribute_organization(
   uuid, uuid, uuid, timestamptz
 ) from public, anon, authenticated;
+
+-- Exact-reference resolution runs for every walkthrough-assets mutation and
+-- every contract audit row. These all-row indexes also cover retained deleted
+-- references whose durable identity is still needed during cleanup.
+create index if not exists transcripts_storage_path_exact_idx
+  on public.transcripts(storage_path)
+  where storage_path is not null;
+create index if not exists movement_paths_storage_path_exact_idx
+  on public.movement_paths(path_storage_path)
+  where path_storage_path is not null;
+create index if not exists node_types_icon_storage_path_exact_idx
+  on public.node_types(icon_storage_path)
+  where icon_storage_path is not null;
 
 -- Expand only observes mutations that the later contract will restrict. It
 -- must not revoke or block capabilities that deployed web/mobile clients still
@@ -527,6 +539,8 @@ declare
   v_owner_id uuid;
   v_organization_id uuid;
   v_existing public.walkthrough_storage_ledger%rowtype;
+  v_has_exact_reference boolean := false;
+  v_exact_identity_count integer := 0;
   v_object_created_at timestamptz := coalesce(p_object_created_at, now());
   v_path_attribution text;
   v_segment text;
@@ -556,75 +570,94 @@ begin
     end if;
   end if;
 
-  select * into v_existing
-  from public.walkthrough_storage_ledger l
-  where l.bucket_id = p_bucket_id and l.object_name = p_object_name;
-  if found and v_existing.workspace_kind <> 'unclassified' then
-    if v_path_walkthrough_id is not null
-       and v_existing.walkthrough_id is distinct from v_path_walkthrough_id then
-      return query select v_path_owner_id, null::uuid, null::uuid,
-        v_path_walkthrough_id, null::uuid, 'unclassified'::text,
-        null::uuid, 'conflict'::text;
-      return;
-    end if;
-    if (
-      v_existing.workspace_kind = 'personal'
-      and v_existing.owner_id = v_path_owner_id
-      and v_existing.organization_id is null
-    ) or (
-      v_existing.workspace_kind = 'organization'
-      and private.path_owner_can_attribute_organization(
-        v_path_owner_id,
-        v_existing.owner_id,
-        v_existing.organization_id,
-        coalesce(v_existing.first_seen_at, v_object_created_at)
-      )
-    ) then
-      return query select v_existing.path_owner_id, v_existing.owner_id,
-        v_existing.organization_id, v_existing.walkthrough_id,
-        v_existing.recording_id, v_existing.workspace_kind,
-        v_existing.workspace_id, 'existing_identity'::text;
-      return;
-    end if;
-    return query select v_path_owner_id, null::uuid, null::uuid,
-      coalesce(v_path_walkthrough_id, v_existing.walkthrough_id), null::uuid,
-      'unclassified'::text, null::uuid, 'conflict'::text;
-    return;
-  end if;
-
-  select candidate.walkthrough_id, candidate.recording_id
-  into v_walkthrough_id, v_recording_id
-  from (
-    select r.walkthrough_id, r.recording_id, 1 as priority
+  with candidates as (
+    select r.walkthrough_id, r.recording_id,
+      null::uuid owner_id, null::uuid organization_id, 1 as priority
     from public.audio_upload_reservations r
     where r.storage_path = p_object_name
     union all
-    select a.walkthrough_id, a.id, 2
+    select a.walkthrough_id, a.id, null::uuid, null::uuid, 2
     from public.audio_recordings a
     where a.storage_path = p_object_name
       and private.is_valid_audio_recording_storage_path(
         a.storage_path, a.id, a.owner_id, a.walkthrough_id
       )
     union all
-    select f.walkthrough_id, null::uuid, 3
+    select f.walkthrough_id, null::uuid, null::uuid, null::uuid, 3
     from public.floor_assets f where f.storage_path = p_object_name
     union all
-    select m.walkthrough_id, null::uuid, 4
+    select m.walkthrough_id, null::uuid, null::uuid, null::uuid, 4
     from public.media_assets m where m.storage_path = p_object_name
     union all
-    select t.walkthrough_id, t.recording_id, 5
+    select t.walkthrough_id, t.recording_id, null::uuid, null::uuid, 5
     from public.transcripts t where t.storage_path = p_object_name
     union all
-    select t.walkthrough_id, null::uuid, 6
+    select t.walkthrough_id, null::uuid, null::uuid, null::uuid, 6
     from public.tts_assets t where t.storage_path = p_object_name
     union all
-    select m.walkthrough_id, null::uuid, 7
+    select m.walkthrough_id, null::uuid, null::uuid, null::uuid, 7
     from public.movement_paths m where m.path_storage_path = p_object_name
-  ) candidate
-  order by candidate.priority, candidate.walkthrough_id
+    union all
+    select n.walkthrough_id, null::uuid, n.owner_id, n.organization_id, 8
+    from public.node_types n where n.icon_storage_path = p_object_name
+  ), candidate_stats as (
+    select count(distinct case
+      when c.walkthrough_id is not null then
+        'walkthrough:' || c.walkthrough_id::text
+          || ':recording:' || coalesce(c.recording_id::text, '')
+      when c.organization_id is not null then
+        'organization:' || c.organization_id::text
+      else 'personal:' || coalesce(c.owner_id::text, '')
+    end)::integer identity_count
+    from candidates c
+  )
+  select candidate.walkthrough_id, candidate.recording_id,
+    candidate.owner_id, candidate.organization_id, stats.identity_count
+  into v_walkthrough_id, v_recording_id, v_owner_id, v_organization_id,
+    v_exact_identity_count
+  from candidates candidate
+  cross join candidate_stats stats
+  order by candidate.priority, candidate.walkthrough_id, candidate.recording_id
   limit 1;
+  v_has_exact_reference := found;
 
-  if v_walkthrough_id is not null
+  if v_has_exact_reference and v_exact_identity_count > 1 then
+    return query select v_path_owner_id, null::uuid, null::uuid,
+      coalesce(v_path_walkthrough_id, v_walkthrough_id), null::uuid,
+      'unclassified'::text, null::uuid, 'conflict'::text;
+    return;
+  end if;
+
+  if v_has_exact_reference and v_walkthrough_id is null then
+    if v_path_walkthrough_id is not null then
+      return query select v_path_owner_id, null::uuid, null::uuid,
+        v_path_walkthrough_id, null::uuid, 'unclassified'::text,
+        null::uuid, 'conflict'::text;
+      return;
+    end if;
+    if (
+      v_organization_id is null
+      and v_path_owner_id is distinct from v_owner_id
+    ) or (
+      v_organization_id is not null
+      and not private.path_owner_can_attribute_organization(
+        v_path_owner_id, v_owner_id, v_organization_id, v_object_created_at
+      )
+    ) then
+      return query select v_path_owner_id, null::uuid, null::uuid,
+        null::uuid, null::uuid,
+        'unclassified'::text, null::uuid, 'conflict'::text;
+      return;
+    end if;
+    return query select v_path_owner_id, v_owner_id, v_organization_id,
+      null::uuid, null::uuid,
+      case when v_organization_id is null then 'personal' else 'organization' end,
+      coalesce(v_organization_id, v_owner_id), 'exact_row'::text;
+    return;
+  end if;
+
+  if v_has_exact_reference
+     and v_walkthrough_id is not null
      and v_path_walkthrough_id is not null
      and v_walkthrough_id <> v_path_walkthrough_id then
     return query select v_path_owner_id, null::uuid, null::uuid,
@@ -633,37 +666,45 @@ begin
     return;
   end if;
 
-  if v_walkthrough_id is null then
-    select n.walkthrough_id, n.owner_id, n.organization_id
-    into v_walkthrough_id, v_owner_id, v_organization_id
-    from public.node_types n
-    where n.icon_storage_path = p_object_name
-    order by n.id
-    limit 1;
-    if found and v_walkthrough_id is null then
-      if (
-        v_organization_id is null
-        and v_path_owner_id is distinct from v_owner_id
-      ) or (
-        v_organization_id is not null
-        and not private.path_owner_can_attribute_organization(
-          v_path_owner_id, v_owner_id, v_organization_id, v_object_created_at
-        )
-      ) then
+  if not v_has_exact_reference then
+    select * into v_existing
+    from public.walkthrough_storage_ledger l
+    where l.bucket_id = p_bucket_id and l.object_name = p_object_name;
+    if found and v_existing.workspace_kind <> 'unclassified' then
+      if v_path_walkthrough_id is not null
+         and v_existing.walkthrough_id is distinct from v_path_walkthrough_id then
         return query select v_path_owner_id, null::uuid, null::uuid,
-          null::uuid, null::uuid, 'unclassified'::text,
+          v_path_walkthrough_id, null::uuid, 'unclassified'::text,
           null::uuid, 'conflict'::text;
         return;
       end if;
-      return query select v_path_owner_id, v_owner_id, v_organization_id,
-        null::uuid, null::uuid,
-        case when v_organization_id is null then 'personal' else 'organization' end,
-        coalesce(v_organization_id, v_owner_id), 'exact_row'::text;
+      if (
+        v_existing.workspace_kind = 'personal'
+        and v_existing.owner_id = v_path_owner_id
+        and v_existing.organization_id is null
+      ) or (
+        v_existing.workspace_kind = 'organization'
+        and private.path_owner_can_attribute_organization(
+          v_path_owner_id,
+          v_existing.owner_id,
+          v_existing.organization_id,
+          v_object_created_at
+        )
+      ) then
+        return query select v_existing.path_owner_id, v_existing.owner_id,
+          v_existing.organization_id, v_existing.walkthrough_id,
+          v_existing.recording_id, v_existing.workspace_kind,
+          v_existing.workspace_id, 'existing_identity'::text;
+        return;
+      end if;
+      return query select v_path_owner_id, null::uuid, null::uuid,
+        coalesce(v_path_walkthrough_id, v_existing.walkthrough_id), null::uuid,
+        'unclassified'::text, null::uuid, 'conflict'::text;
       return;
     end if;
   end if;
 
-  if v_walkthrough_id is null then
+  if not v_has_exact_reference then
     v_walkthrough_id := v_path_walkthrough_id;
     resolved_attribution := v_path_attribution;
   else
@@ -819,7 +860,9 @@ begin
       using errcode = '23514';
   end if;
 
-  if new.metadata ? 'size' and (new.metadata->>'size') ~ '^[0-9]+$' then
+  if new.metadata ? 'size'
+     and (new.metadata->>'size') ~ '^[0-9]+$'
+     and length(new.metadata->>'size') <= 18 then
     v_size := (new.metadata->>'size')::bigint;
   end if;
   select * into v_identity
@@ -859,22 +902,31 @@ begin
     v_identity.resolved_owner_id, v_identity.resolved_organization_id,
     v_identity.resolved_walkthrough_id, v_identity.resolved_recording_id,
     v_identity.resolved_workspace_kind, v_identity.resolved_workspace_id,
-    v_identity.resolved_attribution, v_size, true, now(), now(), null, now()
+    v_identity.resolved_attribution, v_size, true,
+    coalesce(new.created_at, now()), now(), null, now()
   )
   on conflict (bucket_id, object_name) do update
   set path_owner_id = excluded.path_owner_id,
       owner_id = excluded.owner_id,
       organization_id = excluded.organization_id,
       walkthrough_id = excluded.walkthrough_id,
-      recording_id = coalesce(
-        public.walkthrough_storage_ledger.recording_id,
-        excluded.recording_id
-      ),
+      recording_id = case
+        when public.walkthrough_storage_ledger.present then coalesce(
+          public.walkthrough_storage_ledger.recording_id,
+          excluded.recording_id
+        )
+        else excluded.recording_id
+      end,
       workspace_kind = excluded.workspace_kind,
       workspace_id = excluded.workspace_id,
       attribution = excluded.attribution,
       size_bytes = excluded.size_bytes,
       present = true,
+      first_seen_at = case
+        when public.walkthrough_storage_ledger.present
+          then public.walkthrough_storage_ledger.first_seen_at
+        else excluded.first_seen_at
+      end,
       last_seen_at = now(),
       removed_at = null,
       updated_at = now();
@@ -888,6 +940,24 @@ $$;
 
 revoke all on function private.sync_walkthrough_storage_ledger()
   from public, anon, authenticated;
+
+-- Freeze every attribution source before the parent/object snapshots. Waiting
+-- mutations resume only after both Storage and late-reference triggers exist.
+lock table
+  public.organization_members,
+  public.walkthroughs,
+  public.walkthrough_deletion_tombstones,
+  public.audio_recordings,
+  public.audio_recording_deletion_tombstones,
+  public.audio_upload_reservations,
+  public.floor_assets,
+  public.media_assets,
+  public.transcripts,
+  public.tts_assets,
+  public.movement_paths,
+  public.node_types,
+  storage.objects
+in share row exclusive mode;
 
 -- Preserve every existing soft-deleted parent before any restrictive contract
 -- or purge can run. The fresh 28-hour horizon covers pre-expand capabilities.
@@ -907,10 +977,6 @@ set owner_id = excluded.owner_id,
       excluded.purge_after
     ),
     updated_at = now();
-
--- Prevent a write from slipping between the live-object snapshot and trigger
--- installation. The lock is held until the migration transaction commits.
-lock table storage.objects in share row exclusive mode;
 
 -- Recover hard-deleted legacy parents from their immutable object names.
 -- Only a single provable path owner is auto-attributed; multi-owner orphan
@@ -967,7 +1033,9 @@ select o.bucket_id, o.name, identity.resolved_path_owner_id,
   identity.resolved_walkthrough_id, identity.resolved_recording_id,
   identity.resolved_workspace_kind, identity.resolved_workspace_id,
   identity.resolved_attribution,
-  case when o.metadata ? 'size' and (o.metadata->>'size') ~ '^[0-9]+$'
+  case when o.metadata ? 'size'
+      and (o.metadata->>'size') ~ '^[0-9]+$'
+      and length(o.metadata->>'size') <= 18
     then (o.metadata->>'size')::bigint else 0 end,
   true, coalesce(o.created_at, now()), now(), null, now()
 from storage.objects o
@@ -980,15 +1048,23 @@ set path_owner_id = excluded.path_owner_id,
     owner_id = excluded.owner_id,
     organization_id = excluded.organization_id,
     walkthrough_id = excluded.walkthrough_id,
-    recording_id = coalesce(
-      public.walkthrough_storage_ledger.recording_id,
-      excluded.recording_id
-    ),
+    recording_id = case
+      when public.walkthrough_storage_ledger.present then coalesce(
+        public.walkthrough_storage_ledger.recording_id,
+        excluded.recording_id
+      )
+      else excluded.recording_id
+    end,
     workspace_kind = excluded.workspace_kind,
     workspace_id = excluded.workspace_id,
     attribution = excluded.attribution,
     size_bytes = excluded.size_bytes,
     present = true,
+    first_seen_at = case
+      when public.walkthrough_storage_ledger.present
+        then public.walkthrough_storage_ledger.first_seen_at
+      else excluded.first_seen_at
+    end,
     last_seen_at = now(),
     removed_at = null,
     updated_at = now();
@@ -1006,6 +1082,171 @@ drop trigger if exists sync_walkthrough_storage_ledger on storage.objects;
 create trigger sync_walkthrough_storage_ledger
   after insert or update or delete on storage.objects
   for each row execute function private.sync_walkthrough_storage_ledger();
+
+-- Supabase Storage checks INSERT permission by inserting a placeholder inside
+-- a transaction it always rolls back. Its metadata has no final byte size, so
+-- validation must be deferred until commit rather than run in the ledger's
+-- ordinary AFTER trigger. Real completed uploads commit with final metadata.
+create or replace function private.validate_walkthrough_storage_object_bytes()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+declare
+  v_enforce boolean := false;
+begin
+  if new.bucket_id <> 'walkthrough-assets'
+     or (
+       new.metadata is not null
+       and new.metadata ? 'size'
+       and (new.metadata->>'size') ~ '^[0-9]+$'
+       and length(new.metadata->>'size') <= 18
+     ) then
+    return null;
+  end if;
+  select c.enforce_reservations into v_enforce
+  from private.audio_upload_rollout_config c
+  where c.singleton;
+  if coalesce(v_enforce, false) then
+    raise exception 'walkthrough Storage object has invalid byte metadata'
+      using errcode = '23514';
+  end if;
+  return null;
+end;
+$$;
+
+revoke all on function private.validate_walkthrough_storage_object_bytes()
+  from public, anon, authenticated;
+
+drop trigger if exists validate_walkthrough_storage_object_bytes
+  on storage.objects;
+create constraint trigger validate_walkthrough_storage_object_bytes
+  after insert or update on storage.objects
+  deferrable initially deferred
+  for each row execute function private.validate_walkthrough_storage_object_bytes();
+
+create or replace function private.refresh_walkthrough_storage_ledger_object(
+  p_object_name text
+)
+returns void
+language sql
+security definer
+set search_path = pg_catalog, storage, private, pg_temp
+as $$
+  update storage.objects o
+  set updated_at = o.updated_at
+  where o.bucket_id = 'walkthrough-assets'
+    and o.name = p_object_name;
+$$;
+
+revoke all on function private.refresh_walkthrough_storage_ledger_object(text)
+  from public, anon, authenticated;
+
+create or replace function private.reconcile_walkthrough_storage_reference()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, private, pg_temp
+as $$
+declare
+  v_old_path text;
+  v_new_path text;
+begin
+  if tg_nargs <> 1 then
+    raise exception 'storage reference trigger requires one path column';
+  end if;
+  if tg_op <> 'INSERT' then
+    v_old_path := nullif(to_jsonb(old)->>tg_argv[0], '');
+  end if;
+  if tg_op <> 'DELETE' then
+    v_new_path := nullif(to_jsonb(new)->>tg_argv[0], '');
+  end if;
+
+  if v_old_path is not null and v_old_path is distinct from v_new_path then
+    perform private.refresh_walkthrough_storage_ledger_object(v_old_path);
+  end if;
+  if v_new_path is not null then
+    perform private.refresh_walkthrough_storage_ledger_object(v_new_path);
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end;
+$$;
+
+revoke all on function private.reconcile_walkthrough_storage_reference()
+  from public, anon, authenticated;
+
+drop trigger if exists reconcile_audio_upload_reservation_storage_reference
+  on public.audio_upload_reservations;
+create trigger reconcile_audio_upload_reservation_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id, storage_path
+    or delete on public.audio_upload_reservations
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'storage_path'
+  );
+
+drop trigger if exists reconcile_audio_recording_storage_reference
+  on public.audio_recordings;
+create trigger reconcile_audio_recording_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id, storage_path
+    or delete on public.audio_recordings
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'storage_path'
+  );
+
+drop trigger if exists reconcile_floor_asset_storage_reference
+  on public.floor_assets;
+create trigger reconcile_floor_asset_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id, storage_path
+    or delete on public.floor_assets
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'storage_path'
+  );
+
+drop trigger if exists reconcile_media_asset_storage_reference
+  on public.media_assets;
+create trigger reconcile_media_asset_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id, storage_path
+    or delete on public.media_assets
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'storage_path'
+  );
+
+drop trigger if exists reconcile_transcript_storage_reference
+  on public.transcripts;
+create trigger reconcile_transcript_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id,
+    recording_id, storage_path or delete on public.transcripts
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'storage_path'
+  );
+
+drop trigger if exists reconcile_tts_asset_storage_reference
+  on public.tts_assets;
+create trigger reconcile_tts_asset_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id, storage_path
+    or delete on public.tts_assets
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'storage_path'
+  );
+
+drop trigger if exists reconcile_movement_path_storage_reference
+  on public.movement_paths;
+create trigger reconcile_movement_path_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id,
+    path_storage_path or delete on public.movement_paths
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'path_storage_path'
+  );
+
+drop trigger if exists reconcile_node_type_storage_reference
+  on public.node_types;
+create trigger reconcile_node_type_storage_reference
+  after insert or update of owner_id, organization_id, walkthrough_id,
+    icon_storage_path or delete on public.node_types
+  for each row execute function private.reconcile_walkthrough_storage_reference(
+    'icon_storage_path'
+  );
 
 update private.audio_upload_rollout_config
 set ledger_backfilled_at = now()

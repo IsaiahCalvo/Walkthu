@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => {
     updateOutboxPayload: vi.fn(),
     upsertCachedWalkthroughs: vi.fn(),
     replaceCachedWalkthroughAccess: vi.fn(),
+    getLocalAudioRecording: vi.fn(),
     from: vi.fn(),
     tableApi,
     storageFrom: vi.fn(),
@@ -94,6 +95,7 @@ vi.mock("@/storage/localDatabase", () => ({
   updateOutboxPayload: mocks.updateOutboxPayload,
   upsertCachedWalkthroughs: mocks.upsertCachedWalkthroughs,
   replaceCachedWalkthroughAccess: mocks.replaceCachedWalkthroughAccess,
+  getLocalAudioRecording: mocks.getLocalAudioRecording,
 }));
 
 type QueuedOutboxOperation = {
@@ -140,6 +142,7 @@ beforeEach(() => {
   mocks.updateOutboxPayload.mockReset().mockResolvedValue(undefined);
   mocks.upsertCachedWalkthroughs.mockReset().mockResolvedValue(undefined);
   mocks.replaceCachedWalkthroughAccess.mockReset().mockResolvedValue(undefined);
+  mocks.getLocalAudioRecording.mockReset().mockResolvedValue(null);
   mocks.from.mockReset().mockImplementation((table: string) => {
     return table === "walkthroughs" ? mocks.walkthroughQuery : mocks.tableApi;
   });
@@ -284,6 +287,66 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.tableApi.update).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).toHaveBeenCalledWith(`audio-delete:${id}`);
     expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("recovers the walkthrough identity for queued v1 audio deletes", async () => {
+    const id = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation({
+        id: `audio-delete:${id}`,
+        entity: "audioRecording",
+        entity_id: id,
+        operation: "delete",
+        payload: JSON.stringify({ id }),
+      }),
+    ]);
+    mocks.getLocalAudioRecording.mockResolvedValue({
+      id,
+      owner_id: "owner-1",
+      walkthrough_id: "wt-legacy",
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.getLocalAudioRecording).toHaveBeenCalledWith(id);
+    expect(mocks.updateOutboxPayload).toHaveBeenCalledWith(`audio-delete:${id}`, {
+      id,
+      walkthrough_id: "wt-legacy",
+    });
+    expect(mocks.deleteAudioRecording).toHaveBeenCalledWith({
+      accessToken: "access-token",
+      walkthroughId: "wt-legacy",
+      recordingId: id,
+    });
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith(`audio-delete:${id}`);
+    expect(result).toMatchObject({ synced: 1, failed: 0, deadLettered: 0 });
+  });
+
+  it("does not recover a v1 audio delete from another owner's local row", async () => {
+    const id = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation({
+        entity: "audioRecording",
+        entity_id: id,
+        operation: "delete",
+        payload: JSON.stringify({ id }),
+      }),
+    ]);
+    mocks.getLocalAudioRecording.mockResolvedValue({
+      id,
+      owner_id: "owner-2",
+      walkthrough_id: "wt-other-owner",
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.updateOutboxPayload).not.toHaveBeenCalled();
+    expect(mocks.deleteAudioRecording).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({ code: "payload_mismatch", state: "dead_letter" }),
+    );
+    expect(result).toMatchObject({ synced: 0, failed: 1, deadLettered: 1 });
   });
 
   it("skips replay while offline", async () => {

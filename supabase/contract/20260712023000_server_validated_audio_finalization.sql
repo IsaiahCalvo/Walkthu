@@ -2,6 +2,34 @@
 -- Apply only after every assertion below passes in the live project and the
 -- rollout runbook confirms compatible web/mobile versions are deployed.
 
+begin;
+
+-- Hold every mutation source behind the gate until the restrictive functions,
+-- triggers, policies, and rollout flag commit together.
+lock table
+  public.organization_members,
+  public.walkthroughs,
+  public.walkthrough_deletion_tombstones,
+  public.audio_recordings,
+  public.audio_recording_deletion_tombstones,
+  public.audio_upload_reservations,
+  public.floor_assets,
+  public.media_assets,
+  public.transcripts,
+  public.tts_assets,
+  public.movement_paths,
+  public.node_types,
+  storage.objects,
+  public.walkthrough_storage_ledger,
+  public.walkthrough_storage_workspace_usage,
+  public.audio_ranges,
+  public.transcript_cues,
+  public.transcript_insights,
+  public.action_items,
+  private.audio_upload_rollout_config,
+  private.audio_upload_rollout_metrics
+in share row exclusive mode;
+
 do $$
 declare
   v_ledger_backfilled_at timestamptz;
@@ -16,6 +44,19 @@ begin
   if exists (
     select 1
     from storage.objects o
+    where o.bucket_id = 'walkthrough-assets'
+      and (
+        o.metadata is null
+        or not (o.metadata ? 'size')
+        or not ((o.metadata->>'size') ~ '^[0-9]+$')
+        or length(o.metadata->>'size') > 18
+      )
+  ) then
+    raise exception 'live Storage objects have invalid byte metadata';
+  end if;
+  if exists (
+    select 1
+    from storage.objects o
     left join public.walkthrough_storage_ledger l
       on l.bucket_id = o.bucket_id and l.object_name = o.name and l.present
     where o.bucket_id = 'walkthrough-assets' and l.object_name is null
@@ -23,10 +64,151 @@ begin
     raise exception 'live Storage objects are missing from the exact-path ledger';
   end if;
   if exists (
+    select 1
+    from public.walkthrough_storage_ledger l
+    left join storage.objects o
+      on o.bucket_id = l.bucket_id and o.name = l.object_name
+    where l.present and o.name is null
+  ) then
+    raise exception 'live exact-path ledger rows are missing Storage objects';
+  end if;
+  if exists (
+    select 1
+    from storage.objects o
+    join public.walkthrough_storage_ledger l
+      on l.bucket_id = o.bucket_id and l.object_name = o.name and l.present
+    where o.bucket_id = 'walkthrough-assets'
+      and l.size_bytes is distinct from case
+        when o.metadata ? 'size'
+          and (o.metadata->>'size') ~ '^[0-9]+$'
+          and length(o.metadata->>'size') <= 18
+          then (o.metadata->>'size')::bigint
+        else 0::bigint
+      end
+  ) then
+    raise exception 'live Storage object sizes differ from the exact-path ledger';
+  end if;
+  if exists (
+    with expected as (
+      select l.workspace_kind, l.workspace_id,
+        sum(l.size_bytes)::bigint used_bytes,
+        count(*)::bigint object_count
+      from public.walkthrough_storage_ledger l
+      where l.present and l.workspace_id is not null
+      group by l.workspace_kind, l.workspace_id
+    )
+    select 1
+    from expected e
+    full join public.walkthrough_storage_workspace_usage u
+      on u.workspace_kind = e.workspace_kind and u.workspace_id = e.workspace_id
+    where (
+        e.workspace_kind is null
+        and (u.used_bytes <> 0 or u.object_count <> 0)
+      )
+      or u.workspace_kind is null
+      or (
+        e.workspace_kind is not null
+        and (
+          u.used_bytes is distinct from e.used_bytes
+          or u.object_count is distinct from e.object_count
+        )
+      )
+  ) then
+    raise exception 'workspace usage counters differ from the exact-path ledger';
+  end if;
+  if exists (
     select 1 from public.walkthrough_storage_ledger l
     where l.present and l.workspace_kind = 'unclassified'
   ) then
     raise exception 'unclassified live Storage objects remain';
+  end if;
+  if exists (
+    select 1
+    from public.walkthrough_storage_ledger l
+    where l.present
+      and l.walkthrough_id is not null
+      and not exists (
+        select 1 from public.walkthroughs w where w.id = l.walkthrough_id
+      )
+      and not exists (
+        select 1 from public.walkthrough_deletion_tombstones t
+        where t.walkthrough_id = l.walkthrough_id
+      )
+  ) then
+    raise exception 'live Storage ledger walkthroughs are missing parents and tombstones';
+  end if;
+  if exists (
+    select 1
+    from public.walkthrough_storage_ledger l
+    where l.present
+      and l.recording_id is not null
+      and not exists (
+        select 1 from public.audio_recordings a where a.id = l.recording_id
+      )
+      and not exists (
+        select 1 from public.audio_recording_deletion_tombstones t
+        where t.recording_id = l.recording_id
+      )
+  ) then
+    raise exception 'live Storage ledger recordings are missing parents and tombstones';
+  end if;
+  if exists (
+    select 1
+    from public.walkthrough_deletion_tombstones t
+    join public.walkthrough_storage_ledger l
+      on l.present
+      and (
+        l.walkthrough_id = t.walkthrough_id
+        or l.object_name = any(t.object_names)
+      )
+    where t.status = 'completed'
+    union all
+    select 1
+    from public.walkthrough_deletion_tombstones t
+    join storage.objects o
+      on o.bucket_id = 'walkthrough-assets'
+      and o.name = any(t.object_names)
+    where t.status = 'completed'
+    union all
+    select 1
+    from public.audio_recording_deletion_tombstones t
+    join public.walkthrough_storage_ledger l
+      on l.present
+      and (
+        l.recording_id = t.recording_id
+        or l.object_name = any(t.object_names)
+      )
+    where t.status = 'completed'
+    union all
+    select 1
+    from public.audio_recording_deletion_tombstones t
+    join storage.objects o
+      on o.bucket_id = 'walkthrough-assets'
+      and o.name = any(t.object_names)
+    where t.status = 'completed'
+  ) then
+    raise exception 'completed deletion tombstones retain live Storage bytes';
+  end if;
+  if exists (
+    select 1
+    from storage.objects o
+    join public.walkthrough_storage_ledger l
+      on l.bucket_id = o.bucket_id and l.object_name = o.name and l.present
+    cross join lateral private.resolve_walkthrough_storage_identity(
+      o.bucket_id, o.name, o.created_at
+    ) identity
+    where o.bucket_id = 'walkthrough-assets'
+      and (
+        l.path_owner_id is distinct from identity.resolved_path_owner_id
+        or l.owner_id is distinct from identity.resolved_owner_id
+        or l.organization_id is distinct from identity.resolved_organization_id
+        or l.walkthrough_id is distinct from identity.resolved_walkthrough_id
+        or l.recording_id is distinct from identity.resolved_recording_id
+        or l.workspace_kind is distinct from identity.resolved_workspace_kind
+        or l.workspace_id is distinct from identity.resolved_workspace_id
+      )
+  ) then
+    raise exception 'exact Storage references differ from ledger attribution';
   end if;
   if exists (
     select 1
@@ -102,6 +284,14 @@ begin
     )
   ) then
     raise exception 'soft-deleted recordings are missing durable tombstones';
+  end if;
+  if exists (
+    select 1
+    from public.walkthrough_deletion_tombstones t
+    join public.walkthroughs w on w.id = t.walkthrough_id
+    where w.deleted_at is null
+  ) then
+    raise exception 'walkthrough tombstones reference active walkthroughs';
   end if;
   if exists (
     select 1
@@ -446,3 +636,5 @@ update private.audio_upload_rollout_config
 set enforce_reservations = true,
     contract_enforced_at = now()
 where singleton;
+
+commit;

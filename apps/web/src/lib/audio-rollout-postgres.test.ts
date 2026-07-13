@@ -347,17 +347,33 @@ describe("KAL-321 executable PostgreSQL 17 rollout contract", () => {
     expect(audit).toEqual({ status: "completed", parent_exists: false });
   });
 
-  it("refuses contract enforcement for each incomplete recording cleanup invariant", async () => {
+  it("refuses contract enforcement for each incomplete deletion cleanup invariant", async () => {
     const db = await createDatabase({ seedBackfill: false });
     await db.exec(expandSql);
     await prepareContractGrace(db);
+
+    await db.exec(`
+      insert into public.walkthrough_deletion_tombstones(
+        walkthrough_id, owner_id, object_names, purge_after
+      ) values (
+        '${PERSONAL_WALKTHROUGH}', '${OWNER}', array[]::text[],
+        now() + interval '1 day'
+      );
+    `);
+    await expectContractFailure(db, contractSql,
+      "walkthrough tombstones reference active walkthroughs",
+    );
+    await db.exec(`
+      delete from public.walkthrough_deletion_tombstones
+      where walkthrough_id = '${PERSONAL_WALKTHROUGH}';
+    `);
 
     await db.exec(`
       update public.audio_recordings
       set deleted_at = now()
       where id = '${PERSONAL_RECORDING}';
     `);
-    await expect(db.exec(contractSql)).rejects.toThrow(
+    await expectContractFailure(db, contractSql,
       "soft-deleted recordings are missing durable tombstones",
     );
 
@@ -374,7 +390,7 @@ describe("KAL-321 executable PostgreSQL 17 rollout contract", () => {
         '${OWNER}', '${PERSONAL_WALKTHROUGH}', '${PERSONAL_RECORDING}', null
       );
     `);
-    await expect(db.exec(contractSql)).rejects.toThrow(
+    await expectContractFailure(db, contractSql,
       "deleted recordings retain active dependent rows",
     );
 
@@ -389,7 +405,7 @@ describe("KAL-321 executable PostgreSQL 17 rollout contract", () => {
         'reserved', now() + interval '1 day'
       );
     `);
-    await expect(db.exec(contractSql)).rejects.toThrow(
+    await expectContractFailure(db, contractSql,
       "deleted recordings retain active upload reservations",
     );
 
@@ -399,7 +415,7 @@ describe("KAL-321 executable PostgreSQL 17 rollout contract", () => {
       update public.audio_recording_deletion_tombstones
       set object_names = array[]::text[];
     `);
-    await expect(db.exec(contractSql)).rejects.toThrow(
+    await expectContractFailure(db, contractSql,
       "deleted recording ledger names are missing from tombstones",
     );
   });
@@ -414,14 +430,450 @@ describe("KAL-321 executable PostgreSQL 17 rollout contract", () => {
           owner_id = '${OWNER}', organization_id = '${ORG}',
           walkthrough_id = '${VICTIM_WALKTHROUGH}', attribution = 'exact_row'
       where object_name = '${attackerVictimPath()}';
+      update public.walkthrough_storage_workspace_usage
+      set used_bytes = used_bytes + 300, object_count = object_count + 1
+      where workspace_kind = 'organization' and workspace_id = '${ORG}';
       delete from storage.objects
       where bucket_id = 'walkthrough-assets'
         and name = '${exactRowMismatchPath()}';
     `);
 
-    await expect(db.exec(contractSql)).rejects.toThrow(
-      "classified Storage attribution poison remains",
+    await expectContractFailure(db, contractSql,
+      "exact Storage references differ from ledger attribution",
     );
+  });
+
+  it("revalidates object-name resurrection against the new object creation time", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    const path = formerMemberOrgPath();
+
+    await db.exec(`
+      update public.organization_members
+      set status = 'active', removed_at = null
+      where organization_id = '${ORG}' and user_id = '${FORMER_MEMBER}';
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${path}', '{"size": 100}');
+    `);
+    expect(await one<{ workspace_kind: string }>(db, `
+      select workspace_kind
+      from public.walkthrough_storage_ledger
+      where object_name = '${path}'
+    `)).toEqual({ workspace_kind: "organization" });
+
+    await db.exec(`
+      delete from storage.objects
+      where bucket_id = 'walkthrough-assets' and name = '${path}';
+      update public.organization_members
+      set status = 'removed', removed_at = now() + interval '1 hour'
+      where organization_id = '${ORG}' and user_id = '${FORMER_MEMBER}';
+      insert into storage.objects(bucket_id, name, metadata, created_at)
+      values (
+        'walkthrough-assets', '${path}', '{"size": 200}',
+        now() + interval '2 hours'
+      );
+    `);
+
+    const ledger = await one<{
+      workspace_kind: string;
+      first_seen_after_removal: boolean;
+    }>(db, `
+      select l.workspace_kind,
+        l.first_seen_at > m.removed_at first_seen_after_removal
+      from public.walkthrough_storage_ledger l
+      join public.organization_members m
+        on m.organization_id = '${ORG}' and m.user_id = '${FORMER_MEMBER}'
+      where l.object_name = '${path}'
+    `);
+    expect(ledger).toEqual({
+      workspace_kind: "unclassified",
+      first_seen_after_removal: true,
+    });
+    const organizationUsage = await one<{ used_bytes: number }>(db, `
+      select coalesce(sum(used_bytes), 0)::integer used_bytes
+      from public.walkthrough_storage_workspace_usage
+      where workspace_kind = 'organization' and workspace_id = '${ORG}'
+    `);
+    expect(organizationUsage.used_bytes).toBe(0);
+
+    await prepareContractGrace(db);
+    await expectContractFailure(
+      db,
+      contractSql,
+      "unclassified live Storage objects remain",
+    );
+  });
+
+  it("does not let a removed organization creator bypass membership time", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    const path = `${OWNER}/walkthroughs/${ORG_WALKTHROUGH}/media/creator.jpg`;
+
+    await db.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${path}', '{"size": 100}');
+    `);
+    expect(await one<{ workspace_kind: string }>(db, `
+      select workspace_kind
+      from public.walkthrough_storage_ledger
+      where object_name = '${path}'
+    `)).toEqual({ workspace_kind: "organization" });
+
+    await db.exec(`
+      delete from storage.objects
+      where bucket_id = 'walkthrough-assets' and name = '${path}';
+      update public.organization_members
+      set status = 'removed', removed_at = now() + interval '1 hour'
+      where organization_id = '${ORG}' and user_id = '${OWNER}';
+      insert into storage.objects(bucket_id, name, metadata, created_at)
+      values (
+        'walkthrough-assets', '${path}', '{"size": 200}',
+        now() + interval '2 hours'
+      );
+    `);
+
+    expect(await one<{ workspace_kind: string }>(db, `
+      select workspace_kind
+      from public.walkthrough_storage_ledger
+      where object_name = '${path}'
+    `)).toEqual({ workspace_kind: "unclassified" });
+    await prepareContractGrace(db);
+    await expectContractFailure(
+      db,
+      contractSql,
+      "unclassified live Storage objects remain",
+    );
+  });
+
+  it("reconciles exact references created after their Storage object", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    const path = `${OWNER}/templates/node-types/type-1/icon.png`;
+
+    await db.exec(`
+      insert into public.node_types(owner_id, organization_id, walkthrough_id)
+      values ('${OWNER}', '${ORG}', null);
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${path}', '{"size": 321}');
+    `);
+    expect(await one<{ workspace_kind: string }>(db, `
+      select workspace_kind
+      from public.walkthrough_storage_ledger
+      where object_name = '${path}'
+    `)).toEqual({ workspace_kind: "personal" });
+
+    await db.exec(`
+      update public.node_types set icon_storage_path = '${path}';
+    `);
+    expect(await one<{
+      workspace_kind: string;
+      workspace_id: string;
+      organization_bytes: number;
+      personal_bytes: number;
+    }>(db, `
+      select l.workspace_kind, l.workspace_id,
+        coalesce((select used_bytes::integer
+          from public.walkthrough_storage_workspace_usage u
+          where u.workspace_kind = 'organization' and u.workspace_id = '${ORG}'), 0)
+          organization_bytes,
+        coalesce((select used_bytes::integer
+          from public.walkthrough_storage_workspace_usage u
+          where u.workspace_kind = 'personal' and u.workspace_id = '${OWNER}'), 0)
+          personal_bytes
+      from public.walkthrough_storage_ledger l
+      where l.object_name = '${path}'
+    `)).toEqual({
+      workspace_kind: "organization",
+      workspace_id: ORG,
+      organization_bytes: 321,
+      personal_bytes: 0,
+    });
+
+    await prepareContractGrace(db);
+    await expect(db.exec(contractSql)).resolves.toBeDefined();
+  });
+
+  it("rejects conflicting exact references without rejecting identical duplicates", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    const duplicatePath = `${OWNER}/shared/duplicate.jpg`;
+
+    await db.exec(`
+      insert into public.floor_assets(
+        owner_id, organization_id, walkthrough_id, storage_path
+      ) values (
+        '${OWNER}', '${ORG}', '${ORG_WALKTHROUGH}', '${duplicatePath}'
+      );
+      insert into public.media_assets(
+        owner_id, organization_id, walkthrough_id, storage_path
+      ) values (
+        '${OWNER}', '${ORG}', '${ORG_WALKTHROUGH}', '${duplicatePath}'
+      );
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${duplicatePath}', '{"size": 100}');
+    `);
+    expect(await one<{
+      workspace_kind: string;
+      walkthrough_id: string;
+    }>(db, `
+      select workspace_kind, walkthrough_id
+      from public.walkthrough_storage_ledger
+      where object_name = '${duplicatePath}'
+    `)).toEqual({
+      workspace_kind: "organization",
+      walkthrough_id: ORG_WALKTHROUGH,
+    });
+
+    const secondOrganization = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const secondWalkthrough = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const conflictPath = `${OWNER}/shared/cross-workspace.jpg`;
+    await db.exec(`
+      insert into public.organizations(id, created_by)
+      values ('${secondOrganization}', '${OWNER}');
+      insert into public.organization_members(
+        organization_id, user_id, role, status, joined_at, created_at
+      ) values (
+        '${secondOrganization}', '${OWNER}', 'owner', 'active',
+        now() - interval '1 year', now() - interval '1 year'
+      );
+      insert into public.walkthroughs(
+        id, owner_id, organization_id, client_id, name
+      ) values (
+        '${secondWalkthrough}', '${OWNER}', '${secondOrganization}',
+        '${secondWalkthrough}', 'Second organization'
+      );
+      insert into public.floor_assets(
+        owner_id, organization_id, walkthrough_id, storage_path
+      ) values (
+        '${OWNER}', '${ORG}', '${ORG_WALKTHROUGH}', '${conflictPath}'
+      );
+      insert into public.media_assets(
+        owner_id, organization_id, walkthrough_id, storage_path
+      ) values (
+        '${OWNER}', '${secondOrganization}', '${secondWalkthrough}',
+        '${conflictPath}'
+      );
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${conflictPath}', '{"size": 200}');
+    `);
+    expect(await one<{
+      workspace_kind: string;
+      attribution: string;
+    }>(db, `
+      select workspace_kind, attribution
+      from public.walkthrough_storage_ledger
+      where object_name = '${conflictPath}'
+    `)).toEqual({ workspace_kind: "unclassified", attribution: "conflict" });
+
+    await prepareContractGrace(db);
+    await expectContractFailure(
+      db,
+      contractSql,
+      "unclassified live Storage objects remain",
+    );
+  });
+
+  it("refuses live ledger identities orphaned from parents and tombstones", async () => {
+    const walkthroughDb = await createDatabase({ seedBackfill: false });
+    await walkthroughDb.exec(expandSql);
+    await walkthroughDb.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${personalRecordingPath()}', '{"size": 100}');
+      delete from public.walkthroughs where id = '${PERSONAL_WALKTHROUGH}';
+    `);
+    await prepareContractGrace(walkthroughDb);
+    await expectContractFailure(
+      walkthroughDb,
+      contractSql,
+      "live Storage ledger walkthroughs are missing parents and tombstones",
+    );
+
+    const recordingDb = await createDatabase({ seedBackfill: false });
+    await recordingDb.exec(expandSql);
+    await recordingDb.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${personalRecordingPath()}', '{"size": 100}');
+      delete from public.audio_recordings where id = '${PERSONAL_RECORDING}';
+    `);
+    await prepareContractGrace(recordingDb);
+    await expectContractFailure(
+      recordingDb,
+      contractSql,
+      "live Storage ledger recordings are missing parents and tombstones",
+    );
+  });
+
+  it("refuses completed deletion tombstones that retain live Storage bytes", async () => {
+    const recordingDb = await createDatabase({ seedBackfill: false });
+    await recordingDb.exec(expandSql);
+    await recordingDb.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${personalRecordingPath()}', '{"size": 100}');
+      delete from public.audio_recordings where id = '${PERSONAL_RECORDING}';
+      insert into public.audio_recording_deletion_tombstones(
+        recording_id, owner_id, walkthrough_id, object_names, purge_after,
+        status, completed_at
+      ) values (
+        '${PERSONAL_RECORDING}', '${OWNER}', '${PERSONAL_WALKTHROUGH}',
+        array['${personalRecordingPath()}'], now() - interval '1 hour',
+        'completed', now()
+      );
+    `);
+    await prepareContractGrace(recordingDb);
+    await expectContractFailure(
+      recordingDb,
+      contractSql,
+      "completed deletion tombstones retain live Storage bytes",
+    );
+
+    const walkthroughDb = await createDatabase({ seedBackfill: false });
+    await walkthroughDb.exec(expandSql);
+    const path =
+      `${OWNER}/walkthroughs/${PERSONAL_WALKTHROUGH}/media/completed.jpg`;
+    await walkthroughDb.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${path}', '{"size": 100}');
+      delete from public.walkthroughs where id = '${PERSONAL_WALKTHROUGH}';
+      insert into public.walkthrough_deletion_tombstones(
+        walkthrough_id, owner_id, object_names, purge_after, status, completed_at
+      ) values (
+        '${PERSONAL_WALKTHROUGH}', '${OWNER}', array['${path}'],
+        now() - interval '1 hour', 'completed', now()
+      );
+    `);
+    await prepareContractGrace(walkthroughDb);
+    await expectContractFailure(
+      walkthroughDb,
+      contractSql,
+      "completed deletion tombstones retain live Storage bytes",
+    );
+  });
+
+  it("refuses Storage byte and workspace counter drift", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    await db.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${personalRecordingPath()}', '{"size": 1000}');
+      update public.walkthrough_storage_ledger
+      set size_bytes = 1
+      where object_name = '${personalRecordingPath()}';
+    `);
+    await prepareContractGrace(db);
+    await expectContractFailure(
+      db,
+      contractSql,
+      "live Storage object sizes differ from the exact-path ledger",
+    );
+
+    await db.exec(`
+      update public.walkthrough_storage_ledger
+      set size_bytes = 1000
+      where object_name = '${personalRecordingPath()}';
+      update storage.objects
+      set metadata = '{}'::jsonb
+      where bucket_id = 'walkthrough-assets'
+        and name = '${personalRecordingPath()}';
+    `);
+    await expectContractFailure(
+      db,
+      contractSql,
+      "live Storage objects have invalid byte metadata",
+    );
+
+    await db.exec(`
+      update storage.objects
+      set metadata = '{"size": 1000}'::jsonb
+      where bucket_id = 'walkthrough-assets'
+        and name = '${personalRecordingPath()}';
+      update public.walkthrough_storage_workspace_usage
+      set used_bytes = 0, object_count = 0
+      where workspace_kind = 'personal' and workspace_id = '${OWNER}';
+    `);
+    await expectContractFailure(
+      db,
+      contractSql,
+      "workspace usage counters differ from the exact-path ledger",
+    );
+  });
+
+  it("allows rolled-back Storage permission probes but rejects committed invalid bytes", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    await prepareContractGrace(db);
+    await db.exec(contractSql);
+    const probePath =
+      `${OWNER}/walkthroughs/${PERSONAL_WALKTHROUGH}/media/probe.jpg`;
+
+    await expect(db.exec(`
+      begin;
+      insert into storage.objects(bucket_id, name, metadata)
+      values (
+        'walkthrough-assets', '${probePath}',
+        '{"mimetype": "application/json", "contentLength": 2}'
+      );
+      rollback;
+    `)).resolves.toBeDefined();
+    expect(await one<{ objects: number; ledgers: number }>(db, `
+      select
+        (select count(*)::integer from storage.objects
+          where name = '${probePath}') objects,
+        (select count(*)::integer from public.walkthrough_storage_ledger
+          where object_name = '${probePath}') ledgers
+    `)).toEqual({ objects: 0, ledgers: 0 });
+
+    await expect(db.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values (
+        'walkthrough-assets', '${probePath}',
+        '{"mimetype": "image/jpeg"}'
+      );
+    `)).rejects.toThrow("walkthrough Storage object has invalid byte metadata");
+    expect(await one<{ objects: number; ledgers: number }>(db, `
+      select
+        (select count(*)::integer from storage.objects
+          where name = '${probePath}') objects,
+        (select count(*)::integer from public.walkthrough_storage_ledger
+          where object_name = '${probePath}') ledgers
+    `)).toEqual({ objects: 0, ledgers: 0 });
+
+    await expect(db.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${probePath}', '{"size": 100}');
+    `)).resolves.toBeDefined();
+    expect(await one<{ size_bytes: number }>(db, `
+      select size_bytes::integer size_bytes
+      from public.walkthrough_storage_ledger
+      where object_name = '${probePath}' and present
+    `)).toEqual({ size_bytes: 100 });
+  });
+
+  it("rolls back every contract change when a late statement fails", async () => {
+    const db = await createDatabase({ seedBackfill: false });
+    await db.exec(expandSql);
+    await prepareContractGrace(db);
+    const failingContract = contractSql.replace(
+      "update private.audio_upload_rollout_config\nset enforce_reservations",
+      "select 1 / 0;\n\nupdate private.audio_upload_rollout_config\nset enforce_reservations",
+    );
+    expect(failingContract).not.toBe(contractSql);
+
+    await expectContractFailure(db, failingContract, "division by zero");
+
+    expect(await one<{
+      enforce_reservations: boolean;
+      protection_trigger_count: number;
+    }>(db, `
+      select c.enforce_reservations,
+        (select count(*)::integer from pg_trigger
+          where tgname = 'protect_audio_recording_deletion_fields'
+            and not tgisinternal) protection_trigger_count
+      from private.audio_upload_rollout_config c
+      where c.singleton
+    `)).toEqual({
+      enforce_reservations: false,
+      protection_trigger_count: 0,
+    });
   });
 
   it("enforces the contract and the tested rollback restores legacy behavior", async () => {
@@ -495,6 +947,15 @@ async function prepareContractGrace(database: PGlite) {
     where singleton;
     delete from private.audio_upload_rollout_metrics;
   `);
+}
+
+async function expectContractFailure(
+  database: PGlite,
+  sql: string,
+  message: string,
+) {
+  await expect(database.exec(sql)).rejects.toThrow(message);
+  await database.exec("rollback");
 }
 
 async function reserve(database: PGlite, recordingId: string, limit: number) {

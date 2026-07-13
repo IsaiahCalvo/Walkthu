@@ -214,7 +214,8 @@ intentionally outside `supabase/migrations`, so expand cannot apply it.
    uploads with `x-signature`, routes recording deletion through the
    authenticated server endpoint, and treats expired/busy authorization as
    retryable. New `audioRecording` delete outbox rows must carry
-   `walkthrough_id`; they must never update `deleted_at` directly.
+   `walkthrough_id`; existing v1 `{ id }` rows recover it from the owner-scoped
+   local recording. They must never update `deleted_at` directly.
 4. **Hold a compatibility grace:** wait through the supported old-client window
    and confirm `direct_audio_storage_write`, `direct_audio_delete`,
    `direct_walkthrough_delete`, and `legacy_finalization` metrics are all zero.
@@ -226,9 +227,12 @@ intentionally outside `supabase/migrations`, so expand cannot apply it.
    `supabase/contract/20260712023000_server_validated_audio_finalization.sql`.
    Never place it in the expand PR's migration set. It blocks bearer writes in
    both audio namespaces, protects attached/deletion identity, and flips
-   reservation enforcement on. The contract SQL refuses to run unless every
-   walkthrough, recording, dependent, reservation, ledger, membership, and
-   tombstone gate passes.
+   reservation enforcement on. One locked transaction covers the gates and
+   restrictive DDL. It refuses to run unless every walkthrough, recording,
+   dependent, reservation, exact reference, byte/counter, ledger, membership,
+   and tombstone gate passes. Committed Storage rows require final byte metadata;
+   the check is deferred so Supabase's rolled-back signed-upload permission
+   probe remains compatible.
 6. **Deferred purge gate:** keep the cleanup job running. SQL will not claim
    walkthrough tombstones until contract enforcement itself is 28 hours old.
    The worker removes only durable exact object names for recording and

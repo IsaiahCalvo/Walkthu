@@ -9,6 +9,7 @@ import {
   supabase,
 } from "@/lib/supabase";
 import {
+  getLocalAudioRecording,
   listOutboxOperations,
   markOutboxFailed,
   markOutboxSynced,
@@ -161,6 +162,7 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
         replayClient,
         ownerGuard,
         accessToken,
+        ownerId,
       );
 
       await ownerGuard.assertActive();
@@ -249,6 +251,7 @@ async function replayOutboxPlan(
   replayClient: ReplaySupabaseClient,
   ownerGuard: SyncOwnerGuard,
   accessToken: string,
+  ownerId: string,
 ) {
   switch (plan.action) {
     case "insert":
@@ -260,10 +263,30 @@ async function replayOutboxPlan(
     case "delete":
       await ownerGuard.assertActive();
       if (plan.entity === "audioRecording") {
-        const walkthroughId = (plan.payload as Record<string, unknown>)[
+        const payloadWalkthroughId = (plan.payload as Record<string, unknown>)[
           "walkthrough_id"
         ];
-        if (typeof walkthroughId !== "string" || walkthroughId.length === 0) {
+        let walkthroughId =
+          typeof payloadWalkthroughId === "string" &&
+          payloadWalkthroughId.trim().length > 0
+            ? payloadWalkthroughId
+            : null;
+        if (!walkthroughId) {
+          const localRecording = await getLocalAudioRecording(plan.entityId);
+          await ownerGuard.assertActive();
+          if (
+            localRecording?.owner_id === ownerId &&
+            localRecording.walkthrough_id.trim().length > 0
+          ) {
+            walkthroughId = localRecording.walkthrough_id;
+            await updateOutboxPayload(outboxId, {
+              ...plan.payload,
+              walkthrough_id: walkthroughId,
+            });
+            await ownerGuard.assertActive();
+          }
+        }
+        if (!walkthroughId) {
           throw createOutboxReplayError(
             "payload_mismatch",
             "Audio recording deletion is missing its walkthrough identity.",
