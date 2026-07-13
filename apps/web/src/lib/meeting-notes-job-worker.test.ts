@@ -162,6 +162,96 @@ describe("executeMeetingNotesJob", () => {
     });
   });
 
+  it("canonicalizes provider documents for persistence and returned insight", async () => {
+    const supabase = createMeetingNotesSupabaseMock({
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttemptRow({ status: "succeeded" }),
+    });
+    const hugeAttribute = "x".repeat(50_000);
+
+    const result = await executeMeetingNotesJob(
+      {
+        supabase,
+        job: makeJob(),
+        attemptId: "meeting-attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recordingId: "recording-1",
+        transcriptId: "transcript-1",
+        transcriptText: "Panel access.",
+        transcriptRevision: 1,
+        providerProfile: "cloud",
+      },
+      {
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "cloud" as const,
+          model: "gemini",
+          rawOutput: {},
+          insight: {
+            summary: "Panel access needs follow-up.",
+            talkingPoints: [],
+            sections: [
+              {
+                title: "Summary",
+                kind: "summary",
+                body: "Panel access needs follow-up.",
+                items: [],
+              },
+            ],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: {
+              type: "doc" as const,
+              content: [
+                {
+                  type: "image",
+                  attrs: { src: "/api/floor-assets/asset-1/file" },
+                },
+                {
+                  type: "drawingCanvas",
+                  attrs: {
+                    dataUrl: "data:image/svg+xml,<svg onload=alert(1) />",
+                    payload: hugeAttribute,
+                  },
+                },
+                {
+                  type: "providerExtension",
+                  attrs: { executable: true },
+                },
+              ],
+            },
+          },
+        })),
+      },
+    );
+
+    const canonicalDocument = {
+      type: "doc",
+      content: [
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "Summary" }],
+        },
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "Panel access needs follow-up." },
+          ],
+        },
+      ],
+    };
+    const persisted = supabase.upserts.transcript_insights?.[0]?.[0] as {
+      document_json: unknown;
+    };
+    expect(persisted.document_json).toEqual(canonicalDocument);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.insight.documentJson).toEqual(canonicalDocument);
+      expect(result.insight.documentJson).toEqual(persisted.document_json);
+    }
+  });
+
   it("marks provider failures on the meeting-note attempt", async () => {
     const supabase = createMeetingNotesSupabaseMock({
       jobResult: makeJobRow({

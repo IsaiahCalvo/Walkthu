@@ -112,7 +112,7 @@ async function tryCloudGemini(input: {
     input.env.WALKTHROUGH_GEMINI_MAX_OUTPUT_TOKENS,
     2048,
   );
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   try {
     const response = await fetchBillableProvider({
@@ -121,7 +121,10 @@ async function tryCloudGemini(input: {
       timeoutMs,
       init: {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         body: JSON.stringify({
           contents: [
             {

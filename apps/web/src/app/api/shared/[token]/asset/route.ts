@@ -17,6 +17,33 @@ type PublicShareAsset = {
 };
 
 const MAX_STORAGE_PATH_LENGTH = 1024;
+const SIGNED_URL_TTL_SECONDS = 120;
+const UPSTREAM_RESPONSE_HEADERS = [
+  "content-length",
+  "content-range",
+  "etag",
+  "last-modified",
+] as const;
+const SAFE_INLINE_CONTENT_TYPES = new Set([
+  "application/pdf",
+  "audio/aac",
+  "audio/mp4",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/webm",
+  "audio/x-m4a",
+  "image/avif",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+  "video/x-m4v",
+]);
 
 export async function GET(
   request: Request,
@@ -48,50 +75,112 @@ async function serveSharedAsset(
     return new Response(headOnly ? null : "Asset not found", { status: 404 });
   }
 
-  let file: Blob | null = null;
-  try {
-    const { data, error } = await createSupabaseAdminClient()
-      .storage.from("walkthrough-assets")
-      .download(asset.storagePath);
-    if (error || !data) {
-      console.warn("[share:asset-download-failed]", {
-        tokenPrefix: safeTokenPrefix(token),
-        storagePath: asset.storagePath,
-        message: error?.message ?? "no file returned",
-      });
-      return new Response(headOnly ? null : "Could not load asset", {
-        status: 500,
-      });
-    }
-    file = data;
-  } catch (error) {
-    console.warn("[share:asset-admin-unavailable]", {
-      tokenPrefix: safeTokenPrefix(token),
-      message: error instanceof Error ? error.message : "unknown error",
-    });
+  const fetched = await fetchSharedAsset({
+    token,
+    storagePath: asset.storagePath,
+    method: headOnly ? "HEAD" : "GET",
+    range: request.headers.get("range"),
+  });
+  if (!fetched) {
     return new Response(headOnly ? null : "Could not load asset", {
       status: 500,
     });
   }
 
-  const contentType = file.type || asset.contentType || "application/octet-stream";
-  const headers = assetHeaders(asset, contentType, file.size);
-  if (headOnly) {
-    return new Response(null, { status: 200, headers });
-  }
+  const { upstream, usedHeadRangeFallback } = fetched;
+  const delivery = assetDelivery(asset);
+  const headers = assetHeaders(asset, delivery, upstream.headers);
 
-  const bytes = await file.arrayBuffer();
-  const range = parseRange(request.headers.get("range"), bytes.byteLength);
-  if (range) {
-    headers.set("Content-Range", `bytes ${range.start}-${range.end}/${bytes.byteLength}`);
-    headers.set("Content-Length", String(range.end - range.start + 1));
-    return new Response(bytes.slice(range.start, range.end + 1), {
-      status: 206,
-      headers,
+  if (upstream.status === 416) {
+    await upstream.body?.cancel();
+    return new Response(null, {
+      status: 416,
+      headers: rangeNotSatisfiableHeaders(headers),
     });
   }
 
-  return new Response(bytes, { status: 200, headers });
+  let status = upstream.status;
+  if (headOnly && usedHeadRangeFallback && !request.headers.has("range")) {
+    const total = contentRangeTotal(headers.get("content-range"));
+    if (total) {
+      headers.set("content-length", total);
+      headers.delete("content-range");
+      status = 200;
+    }
+  }
+
+  if (headOnly) {
+    await upstream.body?.cancel();
+    return new Response(null, { status, headers });
+  }
+
+  return new Response(upstream.body, { status, headers });
+}
+
+async function fetchSharedAsset(input: {
+  token: string;
+  storagePath: string;
+  method: "GET" | "HEAD";
+  range: string | null;
+}): Promise<
+  { upstream: Response; usedHeadRangeFallback: boolean } | null
+> {
+  try {
+    const { data, error } = await createSupabaseAdminClient()
+      .storage.from("walkthrough-assets")
+      .createSignedUrl(input.storagePath, SIGNED_URL_TTL_SECONDS);
+    if (error || !data?.signedUrl) {
+      console.warn("[share:asset-sign-failed]", {
+        tokenPrefix: safeTokenPrefix(input.token),
+        storagePath: input.storagePath,
+        message: error?.message ?? "no signed URL returned",
+      });
+      return null;
+    }
+
+    const upstream = await fetch(data.signedUrl, {
+      method: input.method,
+      headers: input.range ? { Range: input.range } : undefined,
+      cache: "no-store",
+    });
+    if (input.method !== "HEAD" || upstream.status !== 405) {
+      return validatedUpstream(input, upstream, false);
+    }
+
+    await upstream.body?.cancel();
+    const fallback = await fetch(data.signedUrl, {
+      method: "GET",
+      headers: { Range: input.range ?? "bytes=0-0" },
+      cache: "no-store",
+    });
+    return validatedUpstream(input, fallback, true);
+  } catch (error) {
+    console.warn("[share:asset-admin-unavailable]", {
+      tokenPrefix: safeTokenPrefix(input.token),
+      message: error instanceof Error ? error.message : "unknown error",
+    });
+    return null;
+  }
+}
+
+async function validatedUpstream(
+  input: { token: string; storagePath: string },
+  upstream: Response,
+  usedHeadRangeFallback: boolean,
+): Promise<
+  { upstream: Response; usedHeadRangeFallback: boolean } | null
+> {
+  if (upstream.ok || upstream.status === 206 || upstream.status === 416) {
+    return { upstream, usedHeadRangeFallback };
+  }
+
+  console.warn("[share:asset-fetch-failed]", {
+    tokenPrefix: safeTokenPrefix(input.token),
+    storagePath: input.storagePath,
+    status: upstream.status,
+  });
+  await upstream.body?.cancel();
+  return null;
 }
 
 async function resolvePublicShareAsset(
@@ -168,38 +257,71 @@ function isValidStoragePath(value: string | null): value is string {
 
 function assetHeaders(
   asset: PublicShareAsset,
-  contentType: string,
-  fileSize: number,
+  delivery: { contentType: string; disposition: "inline" | "attachment" },
+  upstreamHeaders: Headers,
 ): Headers {
   const headers = new Headers();
-  headers.set("Content-Type", contentType);
-  headers.set("Content-Length", String(fileSize));
+  headers.set("Content-Type", delivery.contentType);
   headers.set("Accept-Ranges", "bytes");
   headers.set("Cache-Control", "no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
   headers.set(
     "Content-Disposition",
-    `inline; filename="${asset.filename.replace(/["\r\n]/g, "")}"`,
+    contentDisposition(delivery.disposition, asset.filename),
   );
+  for (const name of UPSTREAM_RESPONSE_HEADERS) {
+    const value = upstreamHeaders.get(name);
+    if (value) headers.set(name, value);
+  }
   return headers;
 }
 
-function parseRange(range: string | null, fileSize: number) {
-  if (!range) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  if (!match) return null;
+function contentDisposition(
+  disposition: "inline" | "attachment",
+  filename: string,
+): string {
+  const sanitized = filename.toWellFormed().replace(/\p{Cc}/gu, "") || "asset";
+  const fallback = sanitized
+    .replace(/[^\x20-\x7e]/gu, "_")
+    .replace(/["\\]/g, "_");
+  const encoded = encodeURIComponent(sanitized).replace(
+    /['()*]/g,
+    (character) =>
+      `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `${disposition}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
 
-  const [, startText, endText] = match;
-  if (!startText && !endText) return null;
+function assetDelivery(asset: PublicShareAsset): {
+  contentType: string;
+  disposition: "inline" | "attachment";
+} {
+  const contentType = asset.contentType?.toLowerCase() ?? null;
+  if (contentType && SAFE_INLINE_CONTENT_TYPES.has(contentType)) {
+    return { contentType, disposition: "inline" };
+  }
+  return {
+    contentType: "application/octet-stream",
+    disposition: "attachment",
+  };
+}
 
-  let start = startText ? Number(startText) : fileSize - Number(endText);
-  let end = endText ? Number(endText) : fileSize - 1;
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+function rangeNotSatisfiableHeaders(source: Headers): Headers {
+  const headers = new Headers();
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Cache-Control", "no-store");
+  headers.set("Content-Length", "0");
+  headers.set("X-Content-Type-Options", "nosniff");
+  const contentRange = source.get("content-range");
+  if (contentRange && /^bytes \*\/\d+$/.test(contentRange)) {
+    headers.set("Content-Range", contentRange);
+  }
+  return headers;
+}
 
-  start = Math.max(0, Math.floor(start));
-  end = Math.min(fileSize - 1, Math.floor(end));
-  if (start > end || start >= fileSize) return null;
-
-  return { start, end };
+function contentRangeTotal(value: string | null): string | null {
+  if (!value) return null;
+  return /\/(\d+)$/.exec(value)?.[1] ?? null;
 }
 
 function basename(storagePath: string): string {
@@ -207,10 +329,28 @@ function basename(storagePath: string): string {
 }
 
 function contentTypeForMedia(kind: string, storagePath: string): string | null {
-  if (kind === "audio") return "audio/webm";
-  if (kind === "video") return "video/mp4";
-  if (kind === "photo") return contentTypeForStoragePath(storagePath);
-  return contentTypeForStoragePath(storagePath);
+  const lower = storagePath.toLowerCase();
+  if (kind === "audio") {
+    if (lower.endsWith(".webm")) return "audio/webm";
+    if (lower.endsWith(".mp3")) return "audio/mpeg";
+    if (lower.endsWith(".mp4")) return "audio/mp4";
+    if (lower.endsWith(".m4a")) return "audio/x-m4a";
+    if (lower.endsWith(".aac")) return "audio/aac";
+    if (lower.endsWith(".wav")) return "audio/wav";
+    return null;
+  }
+  if (kind === "video") {
+    if (lower.endsWith(".mp4")) return "video/mp4";
+    if (lower.endsWith(".mov")) return "video/quicktime";
+    if (lower.endsWith(".m4v")) return "video/x-m4v";
+    if (lower.endsWith(".webm")) return "video/webm";
+    return null;
+  }
+  if (kind === "photo") {
+    const contentType = contentTypeForStoragePath(storagePath);
+    return contentType?.startsWith("image/") ? contentType : null;
+  }
+  return null;
 }
 
 function contentTypeForStoragePath(storagePath: string): string | null {
@@ -220,11 +360,17 @@ function contentTypeForStoragePath(storagePath: string): string | null {
   if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
   if (lower.endsWith(".webp")) return "image/webp";
   if (lower.endsWith(".gif")) return "image/gif";
+  if (lower.endsWith(".avif")) return "image/avif";
+  if (lower.endsWith(".heic")) return "image/heic";
+  if (lower.endsWith(".heif")) return "image/heif";
   if (lower.endsWith(".svg")) return "image/svg+xml";
   if (lower.endsWith(".mp4")) return "video/mp4";
   if (lower.endsWith(".mov")) return "video/quicktime";
+  if (lower.endsWith(".m4v")) return "video/x-m4v";
   if (lower.endsWith(".webm")) return "video/webm";
   if (lower.endsWith(".mp3")) return "audio/mpeg";
+  if (lower.endsWith(".m4a")) return "audio/x-m4a";
+  if (lower.endsWith(".aac")) return "audio/aac";
   if (lower.endsWith(".wav")) return "audio/wav";
   return null;
 }
