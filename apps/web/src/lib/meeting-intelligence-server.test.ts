@@ -50,7 +50,7 @@ describe("generateMeetingIntelligence", () => {
   });
 
   it("uses Gemini for cloud notes when a Gemini key is configured", async () => {
-    const fetchImpl = vi.fn(async () => ({
+    const fetchMock = vi.fn(async () => ({
       ok: true,
       json: async () => ({
         candidates: [
@@ -78,7 +78,8 @@ describe("generateMeetingIntelligence", () => {
           },
         ],
       }),
-    })) as unknown as typeof fetch;
+    }));
+    const fetchImpl = fetchMock as unknown as typeof fetch;
 
     const result = await generateMeetingIntelligence({
       transcript: "Confirm panel access before Tuesday.",
@@ -96,6 +97,12 @@ describe("generateMeetingIntelligence", () => {
       expect.stringContaining("generativelanguage.googleapis.com"),
       expect.any(Object),
     );
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).not.toContain("key=");
+    expect(init.headers).toMatchObject({ "x-goog-api-key": "gem_test" });
   });
 
   it("falls back to GPT strict JSON when Gemini returns malformed JSON", async () => {

@@ -1,7 +1,10 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { type MeetingIntelligence } from "@walkthrough/shared";
+import {
+  buildMeetingDocumentJson,
+  type MeetingIntelligence,
+} from "@walkthrough/shared";
 import {
   claimAiJob,
   completeAiJobAttempt,
@@ -197,8 +200,13 @@ export async function executeMeetingNotesJob(
     });
   }
 
+  const safeInsight: MeetingIntelligence = {
+    ...meeting.insight,
+    documentJson: buildMeetingDocumentJson(meeting.insight.sections),
+  };
+
   const insightId = stableUuid(`${input.job.id}:meeting-notes:${input.transcriptId}`);
-  const actionItems = meeting.insight.actionItems.map((item, index) => ({
+  const actionItems = safeInsight.actionItems.map((item, index) => ({
     id: stableUuid(`${input.job.id}:action:${index}:${titleForActionItem(item)}`),
     title: titleForActionItem(item),
     status: "open" as const,
@@ -216,11 +224,11 @@ export async function executeMeetingNotesJob(
         transcript_id: input.transcriptId,
         provider: meeting.provider,
         model: meeting.model,
-        summary: meeting.insight.summary,
-        talking_points: meeting.insight.talkingPoints,
-        sections: meeting.insight.sections,
-        next_steps: meeting.insight.nextSteps,
-        document_json: meeting.insight.documentJson,
+        summary: safeInsight.summary,
+        talking_points: safeInsight.talkingPoints,
+        sections: safeInsight.sections,
+        next_steps: safeInsight.nextSteps,
+        document_json: safeInsight.documentJson,
         raw_output: meeting.rawOutput,
         generation_job_id: input.job.id,
         source_transcript_id: input.transcriptId,
@@ -326,7 +334,7 @@ export async function executeMeetingNotesJob(
     insightId,
     actionItems,
     actionItemCount: actionItems.length,
-    insight: meeting.insight,
+    insight: safeInsight,
     insightProvider: meeting.provider,
     insightModel: meeting.model,
     aiJobId: completedJob.job.id,
