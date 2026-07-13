@@ -29,6 +29,7 @@ import { finalizeMobileAudioUpload } from "@/sync/audioFinalization";
 import { authorizeMobileAudioUpload } from "@/sync/audioUploadAuthorization";
 import { deleteMobileAudioRecording } from "@/sync/audioDeletion";
 import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
+import { isMobileAuthenticationRefreshError } from "@/sync/mobileAuthenticationError";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 const MAX_AUDIO_UPLOAD_BYTES = 100 * 1024 * 1024;
@@ -39,6 +40,8 @@ type ReplaySupabaseClient = ReturnType<
 
 type SyncOwnerGuard = {
   assertActive: () => Promise<void>;
+  getFreshAccessToken: () => Promise<string>;
+  refreshAccessToken: () => Promise<string>;
 };
 
 class SyncReplayAbortedError extends Error {
@@ -120,18 +123,23 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
     return { synced: 0, failed: 0, skipped: true, delayed: 0, deadLettered: 0 };
   }
 
-  const { data, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) throw sessionError;
-  if (
-    data.session?.user.id !== ownerId ||
-    !data.session.access_token
-  ) {
-    return { synced: 0, failed: 0, skipped: true, delayed: 0, deadLettered: 0 };
-  }
-
-  const accessToken = data.session.access_token;
-  const replayClient = createMobileSupabaseReplayClient(accessToken);
   const ownerGuard = createSyncOwnerGuard(ownerId);
+  let accessToken: string;
+  try {
+    accessToken = await ownerGuard.getFreshAccessToken();
+  } catch (error) {
+    if (error instanceof SyncReplayAbortedError) {
+      return {
+        synced: 0,
+        failed: 0,
+        skipped: true,
+        delayed: 0,
+        deadLettered: 0,
+      };
+    }
+    throw error;
+  }
+  const replayClient = createMobileSupabaseReplayClient(accessToken);
   const operations = await listOutboxOperations({ ownerId });
   const now = new Date();
   let synced = 0;
@@ -235,14 +243,73 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
 }
 
 function createSyncOwnerGuard(ownerId: string): SyncOwnerGuard {
+  const activeSession = async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || data.session?.user.id !== ownerId) {
+      throw new SyncReplayAbortedError();
+    }
+    return data.session;
+  };
+  const refreshAccessToken = async () => {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (data.session && data.session.user.id !== ownerId) {
+      throw new SyncReplayAbortedError();
+    }
+    if (!data.session && !error) {
+      throw new SyncReplayAbortedError();
+    }
+    if (error || !data.session?.access_token) {
+      throw createOutboxReplayError(
+        "transient_error",
+        "Authentication is temporarily unavailable.",
+        false,
+      );
+    }
+    return data.session.access_token;
+  };
+
   return {
     async assertActive() {
-      const { data, error } = await supabase.auth.getSession();
-      if (error || data.session?.user.id !== ownerId) {
-        throw new SyncReplayAbortedError();
-      }
+      await activeSession();
     },
+    async getFreshAccessToken() {
+      const session = await activeSession();
+      if (accessTokenExpiresSoon(session.expires_at)) {
+        return refreshAccessToken();
+      }
+      return session.access_token;
+    },
+    refreshAccessToken,
   };
+}
+
+function accessTokenExpiresSoon(expiresAt: number | null | undefined) {
+  return (
+    typeof expiresAt === "number" &&
+    Number.isFinite(expiresAt) &&
+    expiresAt <= Math.floor(Date.now() / 1000) + 60
+  );
+}
+
+async function replayWithOneAuthenticationRefresh<T>(
+  ownerGuard: SyncOwnerGuard,
+  replay: (accessToken: string) => Promise<T>,
+) {
+  const accessToken = await ownerGuard.getFreshAccessToken();
+  try {
+    return await replay(accessToken);
+  } catch (error) {
+    if (!isMobileAuthenticationRefreshError(error)) {
+      throw error;
+    }
+  }
+
+  // Client helpers tag only explicit server 401s. Authorization authenticates
+  // before reservation; bound the retry, while finalization stays idempotent.
+  await ownerGuard.assertActive();
+  const refreshedAccessToken = await ownerGuard.refreshAccessToken();
+  await ownerGuard.assertActive();
+  return replay(refreshedAccessToken);
 }
 
 async function replayOutboxPlan(
@@ -308,12 +375,7 @@ async function replayOutboxPlan(
         throw createOutboxReplayError("unsupported_upload", plan.unsupportedReason);
       }
       if (plan.entity === "audioRecording") {
-        return replayAudioRecordingUpload(
-          plan,
-          outboxId,
-          ownerGuard,
-          accessToken,
-        );
+        return replayAudioRecordingUpload(plan, outboxId, ownerGuard);
       }
       return replayMediaAssetUpload(
         plan,
@@ -328,11 +390,9 @@ async function replayAudioRecordingUpload(
   plan: Extract<OutboxReplayPlan, { action: "upload" }>,
   outboxId: string,
   ownerGuard: SyncOwnerGuard,
-  accessToken: string,
 ) {
   const payload = normalizeAudioRecordingUploadPayload(plan.payload);
   const request = {
-    accessToken,
     walkthroughId: payload.walkthrough_id,
     recordingId: payload.id,
     clientId: payload.client_id,
@@ -346,7 +406,14 @@ async function replayAudioRecordingUpload(
   };
 
   await ownerGuard.assertActive();
-  const authorization = await authorizeMobileAudioUpload(request);
+  const authorization = await replayWithOneAuthenticationRefresh(
+    ownerGuard,
+    (accessToken) =>
+      authorizeMobileAudioUpload({
+        ...request,
+        accessToken,
+      }),
+  );
   await ownerGuard.assertActive();
   if (authorization.storagePath !== payload.storagePath) {
     throw createOutboxReplayError(
@@ -388,7 +455,21 @@ async function replayAudioRecordingUpload(
       await ownerGuard.assertActive();
     } catch (error) {
       emitMobileAudioSyncFailure({ stage: "upload", cause: "network" });
-      throw error;
+      if (
+        error instanceof SyncReplayAbortedError ||
+        (error instanceof Error &&
+          "outboxFailureCode" in error &&
+          typeof error.outboxFailureCode === "string" &&
+          "terminalOutboxFailure" in error &&
+          error.terminalOutboxFailure === true)
+      ) {
+        throw error;
+      }
+      throw createOutboxReplayError(
+        "transient_error",
+        "Audio upload is temporarily unavailable.",
+        false,
+      );
     }
 
     payload.uploadCompletedAt = new Date().toISOString();
@@ -400,7 +481,12 @@ async function replayAudioRecordingUpload(
   }
 
   await ownerGuard.assertActive();
-  await finalizeMobileAudioUpload(request);
+  await replayWithOneAuthenticationRefresh(ownerGuard, (accessToken) =>
+    finalizeMobileAudioUpload({
+      ...request,
+      accessToken,
+    }),
+  );
   await ownerGuard.assertActive();
   return { error: null };
 }

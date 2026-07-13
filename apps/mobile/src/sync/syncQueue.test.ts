@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OUTBOX_ENTRY_VERSION } from "@walkthrough/shared";
+import {
+  createOutboxReplayError,
+  OUTBOX_ENTRY_VERSION,
+} from "@walkthrough/shared";
+import { createMobileAuthenticationRefreshError } from "./mobileAuthenticationError";
 import { cacheRemoteWalkthroughs, syncOutbox } from "./syncQueue";
 
 const mocks = vi.hoisted(() => {
@@ -41,6 +45,7 @@ const mocks = vi.hoisted(() => {
     storageFrom: vi.fn(),
     storageBucket,
     authGetSession: vi.fn(),
+    authRefreshSession: vi.fn(),
     createReplayClient: vi.fn(),
     resumableUpload: vi.fn(),
     authorizeAudioUpload: vi.fn(),
@@ -63,6 +68,7 @@ vi.mock("@/lib/supabase", () => ({
     from: mocks.from,
     auth: {
       getSession: mocks.authGetSession,
+      refreshSession: mocks.authRefreshSession,
     },
     storage: {
       from: mocks.storageFrom,
@@ -71,6 +77,29 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 let activeSessionOwnerId = "owner-1";
+let activeSessionAccessToken = "access-token";
+let activeSessionExpiresAt: number | undefined;
+
+function currentSessionResult() {
+  return Promise.resolve({
+    data: {
+      session: {
+        access_token: activeSessionAccessToken,
+        expires_at: activeSessionExpiresAt,
+        user: { id: activeSessionOwnerId },
+      },
+    },
+    error: null,
+  });
+}
+
+function refreshSessionWith(accessToken: string) {
+  mocks.authRefreshSession.mockImplementationOnce(async () => {
+    activeSessionAccessToken = accessToken;
+    activeSessionExpiresAt = Math.floor(Date.now() / 1000) + 3600;
+    return currentSessionResult();
+  });
+}
 
 vi.mock("@/sync/resumableUpload", () => ({
   uploadToSupabaseStorageResumable: mocks.resumableUpload,
@@ -135,6 +164,8 @@ function queuedOperation(
 
 beforeEach(() => {
   activeSessionOwnerId = "owner-1";
+  activeSessionAccessToken = "access-token";
+  activeSessionExpiresAt = undefined;
   mocks.netInfoFetch.mockReset().mockResolvedValue({ isConnected: true });
   mocks.listOutboxOperations.mockReset().mockResolvedValue([]);
   mocks.markOutboxFailed.mockReset().mockResolvedValue(undefined);
@@ -152,15 +183,8 @@ beforeEach(() => {
   mocks.storageFrom.mockReset().mockReturnValue(mocks.storageBucket);
   mocks.storageBucket.upload.mockReset().mockResolvedValue({ error: null });
   mocks.storageBucket.list.mockReset().mockResolvedValue({ data: [], error: null });
-  mocks.authGetSession.mockReset().mockImplementation(async () => ({
-    data: {
-      session: {
-        access_token: "access-token",
-        user: { id: activeSessionOwnerId },
-      },
-    },
-    error: null,
-  }));
+  mocks.authGetSession.mockReset().mockImplementation(currentSessionResult);
+  mocks.authRefreshSession.mockReset().mockImplementation(currentSessionResult);
   mocks.createReplayClient.mockReset().mockReturnValue({
     from: mocks.from,
     storage: { from: mocks.storageFrom },
@@ -664,6 +688,182 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });
 
+  it("refreshes an expired access token before reserving or uploading audio", async () => {
+    activeSessionAccessToken = "expired-access-token";
+    activeSessionExpiresAt = Math.floor(Date.now() / 1000) - 1;
+    refreshSessionWith("fresh-access-token");
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.authRefreshSession).toHaveBeenCalledTimes(1);
+    expect(mocks.createReplayClient).toHaveBeenCalledWith("fresh-access-token");
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledWith(
+      expect.objectContaining({ accessToken: "fresh-access-token" }),
+    );
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledWith(
+      expect.objectContaining({ accessToken: "fresh-access-token" }),
+    );
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("refreshes after upload without creating a second reservation or upload", async () => {
+    activeSessionExpiresAt = Math.floor(Date.now() / 1000) + 3600;
+    mocks.resumableUpload.mockImplementationOnce(async () => {
+      activeSessionAccessToken = "expired-after-upload";
+      activeSessionExpiresAt = Math.floor(Date.now() / 1000) - 1;
+    });
+    refreshSessionWith("fresh-finalization-token");
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledWith(
+      expect.objectContaining({ accessToken: "access-token" }),
+    );
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.authRefreshSession).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledWith(
+      expect.objectContaining({ accessToken: "fresh-finalization-token" }),
+    );
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("retries an explicitly unauthorized reservation once after refreshing", async () => {
+    mocks.authorizeAudioUpload.mockRejectedValueOnce(
+      createMobileAuthenticationRefreshError(),
+    );
+    refreshSessionWith("refreshed-after-401");
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(2);
+    expect(mocks.authorizeAudioUpload).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ accessToken: "access-token" }),
+    );
+    expect(mocks.authorizeAudioUpload).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ accessToken: "refreshed-after-401" }),
+    );
+    expect(mocks.authRefreshSession).toHaveBeenCalledTimes(1);
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("retries unauthorized finalization once without reserving or uploading again", async () => {
+    mocks.finalizeAudioUpload.mockRejectedValueOnce(
+      createMobileAuthenticationRefreshError(),
+    );
+    refreshSessionWith("refreshed-finalization-401");
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(2);
+    expect(mocks.finalizeAudioUpload).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ accessToken: "access-token" }),
+    );
+    expect(mocks.finalizeAudioUpload).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ accessToken: "refreshed-finalization-401" }),
+    );
+    expect(mocks.authRefreshSession).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("bounds unauthorized reservation replay to one refresh and one retry", async () => {
+    mocks.authorizeAudioUpload
+      .mockRejectedValueOnce(createMobileAuthenticationRefreshError())
+      .mockRejectedValueOnce(createMobileAuthenticationRefreshError());
+    refreshSessionWith("still-rejected-token");
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(2);
+    expect(mocks.authRefreshSession).toHaveBeenCalledTimes(1);
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({
+        code: "transient_error",
+        message: "Authentication is temporarily unavailable.",
+        state: "retrying",
+      }),
+      expect.objectContaining({ entity: "audioRecording" }),
+    );
+    expect(result).toMatchObject({ synced: 0, failed: 1 });
+  });
+
+  it("does not refresh or persist failure after the principal changes on a 401", async () => {
+    mocks.authorizeAudioUpload.mockImplementationOnce(async () => {
+      activeSessionOwnerId = "owner-2";
+      throw createMobileAuthenticationRefreshError();
+    });
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.authRefreshSession).not.toHaveBeenCalled();
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
+  });
+
+  it("keeps refresh provider details out of persisted retry state", async () => {
+    mocks.authorizeAudioUpload.mockRejectedValueOnce(
+      createMobileAuthenticationRefreshError(),
+    );
+    mocks.authRefreshSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: new Error(
+        "refresh failed https://project.supabase.co/auth?token=provider-secret",
+      ),
+    });
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({
+        message: "Authentication is temporarily unavailable.",
+        state: "retrying",
+      }),
+      expect.objectContaining({ entity: "audioRecording" }),
+    );
+    const persistedCalls = JSON.stringify(mocks.markOutboxFailed.mock.calls);
+    expect(persistedCalls).not.toContain("provider-secret");
+    expect(persistedCalls).not.toContain("project.supabase.co");
+    expect(result).toMatchObject({ synced: 0, failed: 1 });
+  });
+
   it("aborts audio replay without queue mutation when the principal changes during upload authorization", async () => {
     mocks.listOutboxOperations.mockResolvedValue([
       audioUploadOperation({ fileSizeBytes: 197_520 }),
@@ -750,10 +950,10 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });
 
-  it("persists sanitized audio retry state when resumable upload fails", async () => {
+  it("persists only generic retry state when the storage provider rejects an upload", async () => {
     mocks.resumableUpload.mockRejectedValue(
       new Error(
-        "Upload failed at https://project.supabase.co/object?token=eyJ01234567890123456789.abcdefghij0123456789.ABCDEFGHIJ0123456789",
+        "Invalid Compact JWS at https://project.supabase.co/object?token=eyJ01234567890123456789.abcdefghij0123456789.ABCDEFGHIJ0123456789",
       ),
     );
     mocks.listOutboxOperations.mockResolvedValue([
@@ -767,7 +967,7 @@ describe("mobile sync outbox replay", () => {
       expect.objectContaining({
         attempts: 1,
         code: "transient_error",
-        message: "Upload failed at [url]",
+        message: "Audio upload is temporarily unavailable.",
         state: "retrying",
       }),
       {
@@ -777,7 +977,36 @@ describe("mobile sync outbox replay", () => {
     );
     expect(mocks.finalizeAudioUpload).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    const persistedCalls = JSON.stringify(mocks.markOutboxFailed.mock.calls);
+    expect(persistedCalls).not.toContain("Invalid Compact JWS");
+    expect(persistedCalls).not.toContain("project.supabase.co");
+    expect(persistedCalls).not.toContain("eyJ01234567890123456789");
     expect(result).toMatchObject({ failed: 1, deadLettered: 0 });
+  });
+
+  it("preserves a terminal missing-master failure instead of retrying forever", async () => {
+    mocks.resumableUpload.mockRejectedValue(
+      createOutboxReplayError(
+        "local_file_unavailable",
+        "Recorded audio file is no longer available on this device.",
+      ),
+    );
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ fileSizeBytes: 197_520 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({
+        code: "local_file_unavailable",
+        message: "Recorded audio file is no longer available on this device.",
+        state: "dead_letter",
+      }),
+      expect.objectContaining({ entity: "audioRecording" }),
+    );
+    expect(result).toMatchObject({ failed: 1, deadLettered: 1 });
   });
 
   it("keeps transient audio failures retryable after the normal attempt cap", async () => {
