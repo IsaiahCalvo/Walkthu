@@ -25,12 +25,25 @@ export type PdfHighFidelityTile = {
   rasterScale: number;
   bitmapWidth: number;
   bitmapHeight: number;
-  objectUrl: string;
+  canvas: HTMLCanvasElement;
 };
 
 export type PdfHighFidelityTileUpdater =
   | PdfHighFidelityTile[]
   | ((prev: PdfHighFidelityTile[]) => PdfHighFidelityTile[]);
+
+// Zeroing the backing store frees raster memory deterministically instead of
+// waiting for GC. Only release canvases after their overlay host has detached.
+export function releasePdfRasterCanvas(canvas: HTMLCanvasElement) {
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+export function stylePdfRasterCanvasForOverlay(canvas: HTMLCanvasElement) {
+  canvas.style.display = "block";
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+}
 
 export function createPdfHighFidelityTileScheduler({
   interactionIdleMs,
@@ -83,41 +96,33 @@ export function createPdfHighFidelityTileScheduler({
 export function replacePdfHighFidelityTiles({
   previousTiles,
   updater,
-  revokeObjectUrl,
+  releaseCanvas,
 }: {
   previousTiles: PdfHighFidelityTile[];
   updater: PdfHighFidelityTileUpdater;
-  revokeObjectUrl: (objectUrl: string) => void;
+  releaseCanvas: (canvas: HTMLCanvasElement) => void;
 }): PdfHighFidelityTile[] {
   const nextTiles =
     typeof updater === "function" ? updater(previousTiles) : updater;
-  const retainedUrls = new Set(nextTiles.map((tile) => tile.objectUrl));
+  const retainedCanvases = new Set(nextTiles.map((tile) => tile.canvas));
   for (const tile of previousTiles) {
-    if (!retainedUrls.has(tile.objectUrl)) {
-      revokeObjectUrl(tile.objectUrl);
+    if (!retainedCanvases.has(tile.canvas)) {
+      releaseCanvas(tile.canvas);
     }
   }
   return nextTiles;
 }
 
-export function revokePdfHighFidelityTileUrls({
+export function releasePdfHighFidelityTileCanvases({
   tiles,
-  revokeObjectUrl,
+  releaseCanvas,
 }: {
   tiles: PdfHighFidelityTile[];
-  revokeObjectUrl: (objectUrl: string) => void;
+  releaseCanvas: (canvas: HTMLCanvasElement) => void;
 }) {
   for (const tile of tiles) {
-    revokeObjectUrl(tile.objectUrl);
+    releaseCanvas(tile.canvas);
   }
-}
-
-export function canvasToPngBlob(
-  canvas: HTMLCanvasElement,
-): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), "image/png");
-  });
 }
 
 export function clearPdfHighFidelityTileWork({
@@ -144,11 +149,11 @@ export function clearPdfHighFidelityTileWork({
 export function createPdfHighFidelityTile({
   spec,
   displayedScale,
-  objectUrl,
+  canvas,
 }: {
   spec: HighFidelityTileSpec;
   displayedScale: number;
-  objectUrl: string;
+  canvas: HTMLCanvasElement;
 }): PdfHighFidelityTile {
   return {
     key: spec.key,
@@ -160,7 +165,7 @@ export function createPdfHighFidelityTile({
     rasterScale: spec.rasterScale,
     bitmapWidth: spec.bitmapWidth,
     bitmapHeight: spec.bitmapHeight,
-    objectUrl,
+    canvas,
   };
 }
 

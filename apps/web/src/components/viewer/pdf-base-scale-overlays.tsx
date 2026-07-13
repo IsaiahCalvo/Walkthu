@@ -4,6 +4,7 @@ import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
+import { PdfRasterCanvasHost } from "./pdf-raster-canvas";
 import { SearchHighlightOverlay } from "./pdf-search-highlight-overlay";
 import type { SharpPageBitmap } from "./use-pdf-sharp-page-bitmap";
 import type { PdfHighFidelityTile } from "./use-pdf-high-fidelity-tiles";
@@ -24,7 +25,7 @@ export function PdfBaseScaleOverlays({
   setPdfAnnotations,
   sharpPageBitmap,
   highFidelityTiles,
-  safeRasterScale,
+  fullPageRasterScale,
 }: {
   outerWidth: number;
   outerHeight: number;
@@ -47,21 +48,18 @@ export function PdfBaseScaleOverlays({
   ) => void;
   sharpPageBitmap: SharpPageBitmap | null;
   highFidelityTiles: PdfHighFidelityTile[];
-  safeRasterScale: number;
+  fullPageRasterScale: number;
 }) {
   return (
     <>
       {sharpPageBitmap ? (
-        // eslint-disable-next-line @next/next/no-img-element -- PDF bitmaps are generated object URLs.
-        <img
+        <PdfRasterCanvasHost
           data-pdf-sharp-page-bitmap
           data-raster-scale={sharpPageBitmap.rasterScale}
           data-dpr={sharpPageBitmap.dpr}
           data-bitmap-width={sharpPageBitmap.bitmapWidth}
           data-bitmap-height={sharpPageBitmap.bitmapHeight}
-          alt=""
-          aria-hidden="true"
-          src={sharpPageBitmap.objectUrl}
+          canvas={sharpPageBitmap.canvas}
           style={{
             position: "absolute",
             inset: 0,
@@ -73,18 +71,15 @@ export function PdfBaseScaleOverlays({
         />
       ) : null}
       {highFidelityTiles.map((highFidelityTile) => (
-        // eslint-disable-next-line @next/next/no-img-element -- PDF tiles are generated object URLs.
-        <img
+        <PdfRasterCanvasHost
           key={highFidelityTile.key}
           data-pdf-high-fidelity-tile
           data-displayed-scale={highFidelityTile.displayedScale}
           data-raster-scale={highFidelityTile.rasterScale}
-          data-full-page-raster-scale={safeRasterScale}
+          data-full-page-raster-scale={fullPageRasterScale}
           data-bitmap-width={highFidelityTile.bitmapWidth}
           data-bitmap-height={highFidelityTile.bitmapHeight}
-          alt=""
-          aria-hidden="true"
-          src={highFidelityTile.objectUrl}
+          canvas={highFidelityTile.canvas}
           style={{
             position: "absolute",
             left: highFidelityTile.left,

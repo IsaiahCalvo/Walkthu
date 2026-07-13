@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { enqueuePdfRender } from "./pdf-render-queue";
 import {
+  releasePdfRasterCanvas,
+  stylePdfRasterCanvasForOverlay,
+} from "./pdf-high-fidelity-tiles-lifecycle";
+import {
   MAX_FULL_PAGE_SHARP_BITMAP_PIXELS,
   PDF_DPI_FACTOR,
   qualityLabel,
@@ -14,7 +18,7 @@ export type SharpPageBitmap = {
   dpr: number;
   bitmapWidth: number;
   bitmapHeight: number;
-  objectUrl: string;
+  canvas: HTMLCanvasElement;
 };
 
 type PdfPageSize = {
@@ -25,12 +29,6 @@ type PdfPageSize = {
 const FULL_PAGE_RENDER_SLOW_MS = 6000;
 const SCALE_EPSILON = 0.01;
 type PdfRenderTask = ReturnType<PdfTileRenderablePage["render"]>;
-
-function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), "image/png");
-  });
-}
 
 export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   debugLogs = false,
@@ -45,7 +43,6 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   dpr,
   fullPageSharpRasterScale,
   cheapPageRasterScale,
-  initialBaseScale,
   pageShellRef,
   pdfPageRef,
 }: {
@@ -61,7 +58,6 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   dpr: number;
   fullPageSharpRasterScale: number;
   cheapPageRasterScale: number;
-  initialBaseScale: number;
   pageShellRef: RefObject<HTMLElement | null>;
   pdfPageRef: RefObject<TPage | null>;
 }) {
@@ -75,19 +71,31 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   );
 
   useEffect(() => {
-    const objectUrl = sharpPageBitmap?.objectUrl;
+    const canvas = sharpPageBitmap?.canvas;
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (canvas) releasePdfRasterCanvas(canvas);
     };
-  }, [sharpPageBitmap?.objectUrl]);
+  }, [sharpPageBitmap?.canvas]);
+
+  // Live canvas backing stores are not browser-evictable like compressed blob
+  // images. Release the sharp bitmap as soon as its page leaves the render
+  // window; the retained base canvas stays visible and re-sharpens on return.
+  useEffect(() => {
+    if (shouldRender && isPageNearViewport) return;
+    let canceled = false;
+    queueMicrotask(() => {
+      if (canceled) return;
+      setSharpPageBitmap((previous) =>
+        previous === null ? previous : null,
+      );
+    });
+    return () => {
+      canceled = true;
+    };
+  }, [isPageNearViewport, shouldRender]);
 
   useEffect(() => {
-    if (
-      !shouldRender ||
-      (!isPageNearViewport && baseScale <= initialBaseScale + SCALE_EPSILON) ||
-      !originalSize ||
-      !naturalSize
-    ) {
+    if (!shouldRender || !isPageNearViewport || !originalSize || !naturalSize) {
       return;
     }
     if (fullPageSharpRasterScale <= settledRasterScale + SCALE_EPSILON) return;
@@ -155,8 +163,12 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
       const canvas = document.createElement("canvas");
       canvas.width = bitmapWidth;
       canvas.height = bitmapHeight;
+      stylePdfRasterCanvasForOverlay(canvas);
       const ctx = canvas.getContext("2d", { alpha: false });
-      if (!ctx) return;
+      if (!ctx) {
+        releasePdfRasterCanvas(canvas);
+        return;
+      }
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, bitmapWidth, bitmapHeight);
 
@@ -180,20 +192,37 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
         }
       }, FULL_PAGE_RENDER_SLOW_MS);
 
-      const nextRenderTask = page.render({
-        canvasContext: ctx,
-        viewport: page.getViewport({
-          scale: targetRasterScale * PDF_DPI_FACTOR,
-        }),
-        transform:
-          targetDpr === 1 ? undefined : [targetDpr, 0, 0, targetDpr, 0, 0],
-      });
+      let nextRenderTask: PdfRenderTask;
+      try {
+        nextRenderTask = page.render({
+          canvasContext: ctx,
+          viewport: page.getViewport({
+            scale: targetRasterScale * PDF_DPI_FACTOR,
+          }),
+          transform:
+            targetDpr === 1 ? undefined : [targetDpr, 0, 0, targetDpr, 0, 0],
+        });
+      } catch (err) {
+        if (budgetTimer !== null) window.clearTimeout(budgetTimer);
+        releasePdfRasterCanvas(canvas);
+        console.warn("[pdf:sharp-render-failed]", {
+          floorId,
+          pageIndex,
+          pageKey,
+          targetRasterScale,
+          dpr: targetDpr,
+          err,
+          oldContentVisible,
+        });
+        return;
+      }
       renderTask = nextRenderTask;
 
       try {
         await nextRenderTask.promise;
       } catch (err) {
         if (budgetTimer !== null) window.clearTimeout(budgetTimer);
+        releasePdfRasterCanvas(canvas);
         if (
           timedOut ||
           disposed ||
@@ -226,6 +255,7 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
         timedOut ||
         generation !== fullPageRenderGenerationRef.current
       ) {
+        releasePdfRasterCanvas(canvas);
         console.log("[pdf:render-stale]", {
           kind: "full-page",
           floorId,
@@ -238,35 +268,12 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
       }
 
       const renderMs = Math.round((performance.now() - startedAt) * 10) / 10;
-      const blob = await canvasToPngBlob(canvas);
-      if (!blob) {
-        console.warn("[pdf:sharp-render-failed]", {
-          floorId,
-          pageIndex,
-          pageKey,
-          targetRasterScale,
-          dpr: targetDpr,
-          err: "canvas-to-blob-failed",
-          oldContentVisible,
-        });
-        return;
-      }
-      const objectUrl = URL.createObjectURL(blob);
-      if (
-        disposed ||
-        timedOut ||
-        generation !== fullPageRenderGenerationRef.current
-      ) {
-        URL.revokeObjectURL(objectUrl);
-        return;
-      }
-
       const nextBitmap: SharpPageBitmap = {
         rasterScale: targetRasterScale,
         dpr: targetDpr,
         bitmapWidth,
         bitmapHeight,
-        objectUrl,
+        canvas,
       };
       const pageEl = pageShellRef.current;
       const displayedScale =
@@ -357,7 +364,6 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
     baseScale,
     settledRasterScale,
     cheapPageRasterScale,
-    initialBaseScale,
     pageShellRef,
     pdfPageRef,
   ]);

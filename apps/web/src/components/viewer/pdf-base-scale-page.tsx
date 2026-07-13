@@ -164,7 +164,6 @@ function BaseScalePage({
     dpr,
     fullPageSharpRasterScale,
     cheapPageRasterScale,
-    initialBaseScale: INITIAL_BASE_SCALE,
     pageShellRef,
     pdfPageRef,
   });
@@ -246,7 +245,6 @@ function BaseScalePage({
     pageIndex,
     pageKey,
     userScale,
-    safeRasterScale,
     settledRasterScale,
     pageShellRef,
     pdfPageRef,
@@ -416,7 +414,7 @@ function BaseScalePage({
         setPdfAnnotations={setPdfAnnotations}
         sharpPageBitmap={sharpPageBitmap}
         highFidelityTiles={highFidelityTiles}
-        safeRasterScale={safeRasterScale}
+        fullPageRasterScale={settledRasterScale}
       />
     </div>
   );
