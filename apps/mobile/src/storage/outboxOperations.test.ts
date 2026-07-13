@@ -79,7 +79,7 @@ describe("mobile outbox replay planning", () => {
     });
   });
 
-  it("builds media upload plans and marks unsupported upload entities", () => {
+  it("builds replayable media and audio upload plans", () => {
     expect(
       buildOutboxReplayPlan({
         entity: "mediaAsset",
@@ -113,8 +113,7 @@ describe("mobile outbox replay planning", () => {
     ).toMatchObject({
       action: "upload",
       entity: "audioRecording",
-      unsupportedReason:
-        "Upload outbox replay is only implemented for mediaAsset payloads on mobile.",
+      unsupportedReason: undefined,
     });
   });
 

@@ -37,13 +37,13 @@ export function DashboardScreen({
     setLoading(true);
     await initializeLocalDatabase();
     try {
-      await cacheRemoteWalkthroughs();
-      const result = await syncOutbox();
+      await cacheRemoteWalkthroughs({ userId: session.user.id });
+      const result = await syncOutbox(session.user.id);
       setSyncMessage(result.skipped ? "Offline. Local capture remains queued." : `Synced ${result.synced} queued change(s).`);
     } catch (error) {
       setSyncMessage(error instanceof Error ? error.message : "Sync failed");
     }
-    setWalkthroughs(await listCachedWalkthroughs());
+    setWalkthroughs(await listCachedWalkthroughs(session.user.id));
     setLoading(false);
   }
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OBSERVABILITY_EVENTS, OBSERVABILITY_REDACTION } from "@/lib/observability";
+import { OBSERVABILITY_EVENTS } from "@/lib/observability";
 
 vi.mock("server-only", () => ({}));
 
@@ -19,17 +19,43 @@ const mockAudioRangesUpdateResult = vi.fn();
 const mockCreateSignedUploadUrl = vi.fn();
 const mockStorageRemove = vi.fn();
 const mockRpc = vi.fn();
+const mockAdminRpc = vi.fn();
+const audioBoundaryMocks = vi.hoisted(() => ({
+  authorizeAudioUpload: vi.fn(),
+  finalizeAudioUpload: vi.fn(),
+  reservationMaybeSingle: vi.fn(),
+  reservationUpdateResult: vi.fn(),
+}));
+const mockResolveWalkthroughAccess = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/walkthrough-access", () => ({
+  resolveWalkthroughAccess: mockResolveWalkthroughAccess,
+}));
+
+function reservationQuery() {
+  const query = {
+    eq: vi.fn(),
+    in: vi.fn(),
+    maybeSingle: audioBoundaryMocks.reservationMaybeSingle,
+    then: undefined as unknown,
+  };
+  query.eq.mockImplementation(() => query);
+  query.in.mockImplementation(() => query);
+  query.then = (
+    resolve: (value: unknown) => unknown,
+  ) => resolve(audioBoundaryMocks.reservationUpdateResult());
+  return query;
+}
 
 function eqEqIsMaybeSingleChain() {
-  return {
-    eq: () => ({
-      eq: () => ({
-        is: () => ({
-          maybeSingle: mockAudioMaybeSingle,
-        }),
-      }),
-    }),
+  const query = {
+    eq: vi.fn(),
+    is: vi.fn(),
+    maybeSingle: mockAudioMaybeSingle,
   };
+  query.eq.mockImplementation(() => query);
+  query.is.mockImplementation(() => query);
+  return query;
 }
 
 function eqEqUpdateChain(result: () => Promise<unknown>) {
@@ -99,6 +125,44 @@ vi.mock("@/utils/supabase/server", () => ({
   })),
 }));
 
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: vi.fn(() => ({
+    rpc: mockAdminRpc,
+    from: (table: string) =>
+      table === "audio_upload_reservations"
+        ? {
+            select: () => reservationQuery(),
+            update: () => reservationQuery(),
+          }
+        : mockFrom(table),
+    storage: {
+      from: mockStorageFrom,
+    },
+  })),
+}));
+
+vi.mock("@/lib/audio-upload-authorization", () => ({
+  authorizeMobileAudioUpload: audioBoundaryMocks.authorizeAudioUpload,
+}));
+
+vi.mock("@/lib/audio-upload-finalization", () => ({
+  audioUploadStoragePath: (input: {
+    userId: string;
+    walkthroughId: string;
+    recordingId: string;
+    contentType: string;
+  }) => {
+    const extension = input.contentType === "audio/webm" ? "webm" : "m4a";
+    return `${input.userId}/walkthroughs/${input.walkthroughId}/recording-uploads/${input.recordingId}.${extension}`;
+  },
+  finalizeMobileAudioUpload: audioBoundaryMocks.finalizeAudioUpload,
+}));
+
+vi.mock("@/lib/supabase-audio-upload-finalization", () => ({
+  createSupabaseAudioFinalizationBoundary: vi.fn(() => ({})),
+  createSupabaseAudioUploadAuthorizationBoundary: vi.fn(() => ({})),
+}));
+
 import { requireUser } from "@/lib/auth";
 import {
   attachWalkthroughRecordingStoragePathAction,
@@ -118,11 +182,26 @@ describe("audio action observability", () => {
       billingPlanId: "developer",
     } as never);
     mockRpc.mockResolvedValue({ data: 0, error: null });
+    mockAdminRpc.mockResolvedValue({ data: true, error: null });
+    mockResolveWalkthroughAccess.mockResolvedValue({
+      walkthroughId: "wt-1",
+      actorId: "user-1",
+      actorRole: "owner",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mockAudioMaybeSingle.mockResolvedValue({
       data: {
         id: "rec-1",
+        organization_id: null,
         walkthrough_id: "wt-1",
         storage_path: null,
+        client_id: "rec-1",
+        version: 1,
+        duration_ms: 1_000,
+        started_at: "2026-07-10T20:00:00.000Z",
+        ended_at: "2026-07-10T20:00:01.000Z",
       },
       error: null,
     });
@@ -134,22 +213,53 @@ describe("audio action observability", () => {
       error: null,
     });
     mockStorageRemove.mockResolvedValue({ data: [], error: null });
+    audioBoundaryMocks.authorizeAudioUpload.mockResolvedValue({
+      ok: true,
+      storagePath: "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
+      uploadRequired: true,
+      uploadToken: "signed-tus-token",
+      signedUploadUrl: "https://signed-upload.example/upload?token=secret",
+      reservationExpiresAt: "2026-07-11T22:00:00.000Z",
+    });
+    audioBoundaryMocks.finalizeAudioUpload.mockResolvedValue({
+      ok: true,
+      idempotent: false,
+      storagePath: "user-1/walkthroughs/wt-1/recordings/rec-1.webm",
+      sizeBytes: 1_024,
+      mimeType: "audio/webm",
+    });
+    audioBoundaryMocks.reservationMaybeSingle.mockResolvedValue({
+      data: {
+        storage_path:
+          "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
+        content_type: "audio/webm",
+        expected_size_bytes: 1_024,
+      },
+      error: null,
+    });
+    audioBoundaryMocks.reservationUpdateResult.mockResolvedValue({
+      data: null,
+      error: null,
+    });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("emits a redacted upload-url failure without changing the action result", async () => {
+  it("emits a structured upload-authorization failure without returning provider details", async () => {
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);
-    const signError = new Error(
-      "sign failed https://example.supabase.co/storage/v1/object/sign/audio.wav?token=secret-token",
-    );
-    mockCreateSignedUploadUrl.mockResolvedValueOnce({
-      data: null,
-      error: signError,
+    audioBoundaryMocks.authorizeAudioUpload.mockResolvedValueOnce({
+      ok: false,
+      code: "storage_unavailable",
+      reason: "Audio upload authorization is temporarily unavailable.",
+      status: 503,
+      diagnostic: {
+        stage: "authorization",
+        cause: "storage_unavailable",
+      },
     });
 
     const result = await createWalkthroughRecordingUploadUrlAction({
@@ -158,7 +268,10 @@ describe("audio action observability", () => {
       sizeBytes: 1024,
     });
 
-    expect(result).toEqual({ ok: false, reason: signError.message });
+    expect(result).toEqual({
+      ok: false,
+      reason: "Audio upload authorization is temporarily unavailable.",
+    });
     const event = consoleError.mock.calls[0]?.[0];
     expect(event).toMatchObject({
       name: OBSERVABILITY_EVENTS.audioUploadUrlFailed,
@@ -168,10 +281,13 @@ describe("audio action observability", () => {
         workflowId: "rec-1",
         walkthroughId: "wt-1",
       },
-      error: {
-        message: `sign failed ${OBSERVABILITY_REDACTION.signedUrl}`,
+      metadata: {
+        reason: "storage_unavailable",
+        stage: "authorization",
+        cause: "storage_unavailable",
       },
     });
+    expect(JSON.stringify(event)).not.toContain("token");
   });
 
   it("emits upload-url success without logging signed URLs", async () => {
@@ -187,10 +303,19 @@ describe("audio action observability", () => {
 
     expect(result).toEqual({
       ok: true,
+      uploadRequired: true,
       uploadUrl: "https://signed-upload.example/upload?token=secret",
-      storagePath: "user-1/walkthroughs/wt-1/recordings/rec-1.webm",
+      storagePath: "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
       mimeType: "audio/webm",
     });
+    expect(audioBoundaryMocks.authorizeAudioUpload).toHaveBeenCalledWith(
+      expect.objectContaining({
+        storagePath:
+          "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
+        fileSizeBytes: 1024,
+      }),
+      expect.any(Object),
+    );
     const event = consoleInfo.mock.calls[0]?.[0];
     expect(event).toMatchObject({
       name: OBSERVABILITY_EVENTS.audioUploadUrlCreated,
@@ -203,16 +328,19 @@ describe("audio action observability", () => {
     expect(JSON.stringify(event)).not.toContain("signed-upload.example");
   });
 
-  it("blocks recording upload before DB lookup when aggregate storage usage exceeds plan quota", async () => {
+  it("returns authoritative reservation quota denial before signing upload bytes", async () => {
     requireUserMock.mockResolvedValueOnce({
       id: "user-1",
       email: "owner@example.com",
       accountPlan: "free",
       billingPlanId: "free",
     } as never);
-    mockRpc.mockResolvedValueOnce({
-      data: 2 * 1024 * 1024 * 1024 - 512,
-      error: null,
+    audioBoundaryMocks.authorizeAudioUpload.mockResolvedValueOnce({
+      ok: false,
+      code: "quota_exceeded",
+      reason: "This upload would exceed the storage limit for this workspace.",
+      status: 422,
+      diagnostic: { stage: "authorization", cause: "object_rejected" },
     });
 
     const result = await createWalkthroughRecordingUploadUrlAction({
@@ -223,10 +351,9 @@ describe("audio action observability", () => {
 
     expect(result).toEqual({
       ok: false,
-      reason: "This upload would exceed the 2 GB storage limit for your plan.",
+      reason: "This upload would exceed the storage limit for this workspace.",
     });
-    expect(mockRpc).toHaveBeenCalledWith("get_walkthrough_storage_usage_bytes");
-    expect(mockFrom).not.toHaveBeenCalled();
+    expect(audioBoundaryMocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
     expect(mockStorageFrom).not.toHaveBeenCalled();
   });
 
@@ -252,25 +379,31 @@ describe("audio action observability", () => {
     });
   });
 
-  it("keeps delete success when storage cleanup fails and emits a redacted cleanup event", async () => {
-    const consoleWarn = vi
-      .spyOn(console, "warn")
-      .mockImplementation(() => undefined);
+  it("rejects a suffix-modified staging path before server promotion", async () => {
+    const result = await attachWalkthroughRecordingStoragePathAction({
+      recordingId: "rec-1",
+      storagePath:
+        "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm.modified",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Storage path does not match recording.",
+    });
+    expect(mockAudioUpdateResult).not.toHaveBeenCalled();
+  });
+
+  it("atomically schedules recording and dependent cleanup without direct writes", async () => {
     const consoleInfo = vi
       .spyOn(console, "info")
       .mockImplementation(() => undefined);
     mockAudioMaybeSingle.mockResolvedValueOnce({
       data: {
         id: "rec-1",
+        walkthrough_id: "wt-1",
         storage_path: "user-1/walkthroughs/wt-1/recordings/rec-1.webm",
       },
       error: null,
-    });
-    mockStorageRemove.mockResolvedValueOnce({
-      data: null,
-      error: new Error(
-        "remove failed https://example.supabase.co/storage/v1/object/sign/audio.wav?token=secret-token",
-      ),
     });
 
     const result = await deleteWalkthroughRecordingAction({
@@ -278,24 +411,63 @@ describe("audio action observability", () => {
     });
 
     expect(result).toEqual({ ok: true });
-    expect(consoleWarn.mock.calls[0]?.[0]).toMatchObject({
-      name: OBSERVABILITY_EVENTS.storageCleanupFailed,
-      severity: "warn",
-      metadata: {
-        bucket: "walkthrough-assets",
-        domain: "audio_recordings",
-      },
-      error: {
-        message: `remove failed ${OBSERVABILITY_REDACTION.signedUrl}`,
-      },
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledWith({
+      supabase: expect.any(Object),
+      walkthroughId: "wt-1",
     });
+    expect(mockAdminRpc).toHaveBeenCalledWith(
+      "schedule_audio_recording_deletion",
+      { p_recording_id: "rec-1", p_actor_id: "user-1" },
+    );
+    expect(mockAudioUpdateResult).not.toHaveBeenCalled();
+    expect(mockStorageRemove).not.toHaveBeenCalled();
+    expect(mockTranscriptSelectResult).not.toHaveBeenCalled();
     expect(consoleInfo.mock.calls.at(-1)?.[0]).toMatchObject({
       name: OBSERVABILITY_EVENTS.audioRecordingDeleted,
       severity: "info",
-      metadata: {
-        hadStoragePath: true,
-        transcriptCount: 0,
+      metadata: { hadStoragePath: true, cleanupDeferred: true },
+    });
+  });
+
+  it("returns a generic error when atomic deletion scheduling fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mockAudioMaybeSingle.mockResolvedValueOnce({
+      data: { id: "rec-1", walkthrough_id: "wt-1", storage_path: null },
+      error: null,
+    });
+    mockAdminRpc.mockResolvedValueOnce({
+      data: false,
+      error: {
+        message: "supabase internal table secret should not escape",
       },
     });
+
+    const result = await deleteWalkthroughRecordingAction({
+      recordingId: "rec-1",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Recording deletion could not be scheduled.",
+    });
+  });
+
+  it("allows an active organization member to delete a recording", async () => {
+    mockAudioMaybeSingle.mockResolvedValueOnce({
+      data: { id: "rec-1", walkthrough_id: "wt-1", storage_path: null },
+      error: null,
+    });
+    mockResolveWalkthroughAccess.mockResolvedValueOnce({
+      walkthroughId: "wt-1",
+      actorId: "user-1",
+      actorRole: "member",
+      canWrite: true,
+      canManage: false,
+    });
+
+    await expect(
+      deleteWalkthroughRecordingAction({ recordingId: "rec-1" }),
+    ).resolves.toEqual({ ok: true });
+    expect(mockAdminRpc).toHaveBeenCalledTimes(1);
   });
 });

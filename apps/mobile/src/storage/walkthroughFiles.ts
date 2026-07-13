@@ -60,3 +60,56 @@ export async function copyIntoWalkthroughMedia(input: {
   await FileSystem.copyAsync({ from: input.sourceUri, to: target });
   return target;
 }
+
+export async function copyIntoWalkthroughAudio(input: {
+  walkthroughId: string;
+  recordingId: string;
+  sourceUri: string;
+}) {
+  const target = await walkthroughAudioLocalPath(input);
+  const staging = `${target}.staging`;
+
+  await FileSystem.deleteAsync(staging, { idempotent: true });
+  try {
+    await FileSystem.copyAsync({ from: input.sourceUri, to: staging });
+    const stagedFile = await inspectWalkthroughAudioFile(staging);
+    if (!stagedFile) {
+      throw new Error("Recorded audio file is empty or unavailable.");
+    }
+
+    // A same-directory move publishes the completed copy without exposing a
+    // partially written final path to crash recovery.
+    await FileSystem.moveAsync({ from: staging, to: target });
+    const file = await inspectWalkthroughAudioFile(target);
+    if (!file) {
+      throw new Error("Recorded audio file could not be published.");
+    }
+
+    return file;
+  } catch (error) {
+    await FileSystem.deleteAsync(staging, { idempotent: true }).catch(
+      () => undefined,
+    );
+    throw error;
+  }
+}
+
+export async function walkthroughAudioLocalPath(input: {
+  walkthroughId: string;
+  recordingId: string;
+}) {
+  const { absolute } = await ensureWalkthroughFolders(input.walkthroughId);
+  const filename = `${encodeURIComponent(input.recordingId).replaceAll("%2F", "-")}.m4a`;
+  return `${absolute.root}/audio/${filename}`;
+}
+
+export async function inspectWalkthroughAudioFile(localPath: string) {
+  const file = await FileSystem.getInfoAsync(localPath);
+  if (!file.exists || file.isDirectory || file.size <= 0) return null;
+
+  return {
+    localPath,
+    fileSizeBytes: file.size,
+    contentType: "audio/mp4" as const,
+  };
+}

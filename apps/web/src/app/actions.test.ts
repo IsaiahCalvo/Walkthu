@@ -34,6 +34,11 @@ vi.mock("@/lib/auth", () => ({
     })),
   }));
 
+const mockResolveWalkthroughAccess = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/walkthrough-access", () => ({
+  resolveWalkthroughAccess: mockResolveWalkthroughAccess,
+}));
+
 // ---------------------------------------------------------------------------
 // Supabase client mock.
 //
@@ -78,16 +83,15 @@ type SbResult<T> = { data: T | null; error: { message: string } | null };
 
 const mockOwnedSelectEqResult = vi.fn(
   async (): Promise<SbResult<{ id: string }[]>> => ({
-    data: [{ id: "wt-1" }],
+    data: [{ id: "11111111-1111-4111-8111-111111111111" }],
     error: null,
   }),
 );
-const mockOwnedSelectEq = vi.fn(() => ({
-  // The PostgrestFilterBuilder returned by .eq() is itself awaitable — the
-  // production code does `await supabase.from(...).select(...).in(...).eq(...)`.
-  // Vitest doesn't have a native "thenable" mock, so we use a function that
-  // returns the resolved value when the builder is awaited.
+const mockOwnedSelectIs = vi.fn(() => ({
   then: (resolve: (v: unknown) => unknown) => resolve(mockOwnedSelectEqResult()),
+}));
+const mockOwnedSelectEq = vi.fn(() => ({
+  is: mockOwnedSelectIs,
 }));
 const mockOwnedSelectIn = vi.fn(() => ({ eq: mockOwnedSelectEq }));
 const mockOwnedSelect = vi.fn(() => ({ in: mockOwnedSelectIn }));
@@ -160,6 +164,24 @@ const mockStorageRemove = vi.fn(
   async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
 );
 const mockStorageFrom = vi.fn(() => ({ remove: mockStorageRemove }));
+const mockAdminStorageRemove = vi.fn(
+  async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
+);
+const mockAdminStorageList = vi.fn(
+  async (folder: string): Promise<SbResult<Array<{ id: string; name: string }>>> => ({
+    data: [
+      {
+        id: `${folder}-object`,
+        name: folder.endsWith("recordings") ? "canonical.m4a" : "staging.m4a",
+      },
+    ],
+    error: null,
+  }),
+);
+const mockAdminStorageFrom = vi.fn(() => ({
+  list: mockAdminStorageList,
+  remove: mockAdminStorageRemove,
+}));
 const mockRpc = vi.fn(async () => ({
   data: [{
     id: "node-1",
@@ -174,6 +196,14 @@ const mockRpc = vi.fn(async () => ({
   }],
   error: null,
 }));
+const mockAdminRpc = vi.fn(
+  async (): Promise<
+    SbResult<Array<{ scheduled_walkthrough_id: string }>>
+  > => ({
+    data: [{ scheduled_walkthrough_id: "11111111-1111-4111-8111-111111111111" }],
+    error: null,
+  }),
+);
 
 // Dispatch on .from(table) — return the chain shape relevant to that table.
 // renameWalkthroughAction always calls .update() first (doesn't conflict with
@@ -215,6 +245,28 @@ vi.mock("@/utils/supabase/server", () => ({
     from: mockFrom,
     rpc: mockRpc,
     storage: { from: mockStorageFrom },
+  })),
+}));
+
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: vi.fn(() => ({
+    rpc: mockAdminRpc,
+    from: (table: string) => ({
+      select: (columns: string) => ({
+        in: async () =>
+          columns === "owner_id"
+            ? { data: [{ owner_id: "user-1" }], error: null }
+            : table === "audio_upload_reservations"
+              ? { data: [], error: null }
+              : {
+                  data: [
+                    { storage_path: "user-1/wt-1/asset-1/source.pdf" },
+                  ],
+                  error: null,
+                },
+      }),
+    }),
+    storage: { from: mockAdminStorageFrom },
   })),
 }));
 
@@ -293,11 +345,14 @@ describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)"
 });
 
 describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
+  const walkthroughId = "11111111-1111-4111-8111-111111111111";
+  const otherWalkthroughId = "22222222-2222-4222-8222-222222222222";
+
   beforeEach(() => {
     vi.clearAllMocks();
     // Default: caller owns wt-1 with one storage-backed asset; delete succeeds.
     mockOwnedSelectEqResult.mockResolvedValue({
-      data: [{ id: "wt-1" }],
+      data: [{ id: walkthroughId }],
       error: null,
     });
     mockAssetsSelectEqResult.mockResolvedValue({
@@ -306,6 +361,32 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     });
     mockDeleteEqResult.mockResolvedValue({ error: null });
     mockStorageRemove.mockResolvedValue({ data: [], error: null });
+    mockAdminStorageRemove.mockResolvedValue({ data: [], error: null });
+    mockAdminStorageList.mockImplementation(async (folder: string) => ({
+      data: [
+        {
+          id: `${folder}-object`,
+          name: folder.endsWith("recordings") ? "canonical.m4a" : "staging.m4a",
+        },
+      ],
+      error: null,
+    }));
+    mockAdminRpc.mockResolvedValue({
+      data: [{ scheduled_walkthrough_id: walkthroughId }],
+      error: null,
+    });
+    mockResolveWalkthroughAccess.mockImplementation(
+      async ({ walkthroughId: id }: { walkthroughId: string }) => ({
+        walkthroughId: id,
+        ownerId: "user-1",
+        organizationId: null,
+        actorId: "user-1",
+        actorRole: "owner",
+        canRead: true,
+        canWrite: true,
+        canManage: true,
+      }),
+    );
   });
 
   it("returns { ok: true, deleted: 0 } for an empty array WITHOUT touching the DB", async () => {
@@ -315,66 +396,94 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     expect(mockStorageRemove).not.toHaveBeenCalled();
   });
 
-  it("rejects ids the caller does not own (returns deleted: 0, never deletes)", async () => {
-    // Ownership query returns no rows — caller doesn't own any of these ids.
-    mockOwnedSelectEqResult.mockResolvedValueOnce({ data: [], error: null });
-
+  it("rejects malformed ids before touching the database", async () => {
     const out = await deleteWalkthroughsAction(["someone-elses-wt"]);
-    expect(out).toEqual({ ok: true, deleted: 0 });
-    // We DID hit the ownership check…
-    expect(mockOwnedSelect).toHaveBeenCalledWith("id");
-    // …but we did NOT proceed to storage deletion or row deletion.
-    expect(mockStorageRemove).not.toHaveBeenCalled();
+    expect(out).toEqual({
+      ok: false,
+      reason: "Walkthrough deletion request is invalid.",
+    });
+    expect(mockResolveWalkthroughAccess).not.toHaveBeenCalled();
+    expect(mockAdminRpc).not.toHaveBeenCalled();
+  });
+
+  it("fails the whole request when any id is not owned", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce(null);
+
+    const out = await deleteWalkthroughsAction([otherWalkthroughId]);
+    expect(out).toEqual({
+      ok: false,
+      reason: "Walkthrough deletion is not allowed.",
+    });
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledTimes(1);
+    expect(mockAdminRpc).not.toHaveBeenCalled();
+  });
+
+  it("does not schedule an owned subset from a mixed request", async () => {
+    mockResolveWalkthroughAccess
+      .mockResolvedValueOnce({
+        walkthroughId,
+        actorId: "user-1",
+        canManage: true,
+      })
+      .mockResolvedValueOnce(null);
+
+    const out = await deleteWalkthroughsAction([
+      walkthroughId,
+      otherWalkthroughId,
+    ]);
+    expect(out).toEqual({
+      ok: false,
+      reason: "Walkthrough deletion is not allowed.",
+    });
+    expect(mockAdminRpc).not.toHaveBeenCalled();
+  });
+
+  it("soft-deletes through the durable tombstone scheduling RPC", async () => {
+    const out = await deleteWalkthroughsAction([walkthroughId]);
+    expect(out).toEqual({ ok: true, deleted: 1 });
+
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledWith({
+      supabase: expect.any(Object),
+      walkthroughId,
+    });
+
+    expect(mockAdminRpc).toHaveBeenCalledWith(
+      "schedule_walkthrough_deletions",
+      { p_walkthrough_ids: [walkthroughId], p_actor_id: "user-1" },
+    );
+    expect(mockAdminStorageRemove).not.toHaveBeenCalled();
     expect(mockDelete).not.toHaveBeenCalled();
   });
 
-  it("deletes a real walkthrough end-to-end: storage cleanup then DB cascade", async () => {
-    const out = await deleteWalkthroughsAction(["wt-1"]);
+  it("allows an active organization admin to schedule deletion", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce({
+      walkthroughId,
+      actorId: "user-1",
+      actorRole: "admin",
+      canManage: true,
+    });
+
+    const out = await deleteWalkthroughsAction([walkthroughId]);
+
     expect(out).toEqual({ ok: true, deleted: 1 });
-
-    // Ownership filter: select id from walkthroughs where id in (wt-1) and owner_id = user-1
-    expect(mockOwnedSelectIn).toHaveBeenCalledWith("id", ["wt-1"]);
-    expect(mockOwnedSelectEq).toHaveBeenCalledWith("owner_id", "user-1");
-
-    // Asset paths gathered for those owned ids across all storage-backed rows.
-    expect(mockAssetsSelectIn).toHaveBeenCalledWith("walkthrough_id", ["wt-1"]);
-    expect(mockFrom).toHaveBeenCalledWith("floor_assets");
-    expect(mockFrom).toHaveBeenCalledWith("media_assets");
-    expect(mockFrom).toHaveBeenCalledWith("audio_recordings");
-    expect(mockFrom).toHaveBeenCalledWith("transcripts");
-    expect(mockFrom).toHaveBeenCalledWith("tts_assets");
-
-    // Storage objects removed BEFORE the DB delete
-    expect(mockStorageFrom).toHaveBeenCalledWith("walkthrough-assets");
-    expect(mockStorageRemove).toHaveBeenCalledWith([
-      "user-1/wt-1/asset-1/source.pdf",
-    ]);
-
-    // DB cascade delete
-    expect(mockDeleteIn).toHaveBeenCalledWith("id", ["wt-1"]);
-    expect(mockDeleteEq).toHaveBeenCalledWith("owner_id", "user-1");
+    expect(mockAdminRpc).toHaveBeenCalledWith(
+      "schedule_walkthrough_deletions",
+      { p_walkthrough_ids: [walkthroughId], p_actor_id: "user-1" },
+    );
   });
 
-  it("continues with DB delete even if Storage cleanup partially fails", async () => {
-    mockStorageRemove.mockResolvedValueOnce({
-      data: [],
+  it("fails closed when durable deletion scheduling fails", async () => {
+    mockAdminRpc.mockResolvedValueOnce({
+      data: null,
       error: { message: "object not found" },
     });
 
-    const out = await deleteWalkthroughsAction(["wt-1"]);
-    // Storage failure must NOT block DB rows.
-    expect(out).toEqual({ ok: true, deleted: 1 });
-    expect(mockDelete).toHaveBeenCalled();
-  });
-
-  it("returns { ok: false } if the DB cascade delete itself fails", async () => {
-    mockDeleteEqResult.mockResolvedValueOnce({
-      error: { message: "FK constraint violated" },
+    const out = await deleteWalkthroughsAction([walkthroughId]);
+    expect(out).toEqual({
+      ok: false,
+      reason: "Walkthrough deletion could not be scheduled.",
     });
-
-    const out = await deleteWalkthroughsAction(["wt-1"]);
-    expect(out.ok).toBe(false);
-    if (!out.ok) expect(out.reason).toBe("FK constraint violated");
+    expect(mockDelete).not.toHaveBeenCalled();
   });
 });
 

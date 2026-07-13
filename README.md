@@ -24,7 +24,6 @@ npm run typecheck
 npm run lint
 npm run build
 npm run verify
-npm run verify:supabase:local
 ```
 
 `npm run test` runs shared, web, and mobile tests. `npm run verify` is the
@@ -60,13 +59,28 @@ The mobile app expects the same values with Expo public names:
 ```bash
 EXPO_PUBLIC_SUPABASE_URL=...
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+EXPO_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Optional server-only integrations are validated as provider groups and remain
-disabled when unset in local development:
+Server-validated audio finalization requires the Supabase service role on the
+web deployment; it is never exposed to Expo or browser code:
 
 ```bash
 SUPABASE_SERVICE_ROLE_KEY=...
+CRON_SECRET=...
+```
+
+Production rollout is expand/contract: apply the reservation/lease migration,
+deploy web preflight and cleanup cron, release signed-TUS mobile, then wait
+through both the old-client window and a 28-hour capability horizon. Expand
+keeps legacy writes available and measures them; restrictive SQL and its tested
+rollback stay in `supabase/contract/` for separate releases. See
+`docs/operational-guardrails.md`.
+
+Other optional server-only integrations are validated as provider groups and
+remain disabled when unset in local development:
+
+```bash
 STRIPE_SECRET_KEY=...
 STRIPE_WEBHOOK_SECRET=...
 RESEND_API_KEY=...
@@ -84,30 +98,20 @@ Do not prefix secret-bearing values with `NEXT_PUBLIC_` or `EXPO_PUBLIC_`.
 The Phase 1 schema, RLS policies, private storage bucket, future tables, and
 storage policies live in `supabase/migrations`.
 
-Apply after linking/logging into Supabase:
+Walkthru database work uses the real linked Supabase project. Review schema and
+migration state read-only before deploy; do not require a local Docker database:
 
 ```bash
-npx supabase link --project-ref <project-ref>
-npx supabase db push
+supabase migration list --linked
+supabase db push --linked --dry-run
+supabase db query --linked "select current_setting('server_version');"
 ```
 
-Local migration/RLS validation needs Docker running because the Supabase local
-DB is a Docker container on `127.0.0.1:54322`:
-
-```bash
-npm run supabase:start
-npm run verify:supabase:local
-```
-
-`verify:supabase:local` runs `supabase db reset` followed by `supabase db lint
---local --schema public --fail-on error`. It does not need remote project
-secrets, but it does require the Supabase CLI and local Docker. The repo carries
-a no-op `supabase/seed.sql` because local reset is configured to load a seed
-file.
-
-For security/RLS migrations, run the local Supabase gate first, then run focused
-SQL smoke checks against `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
-or through `supabase db shell --local`.
+`db push --dry-run` must show only the intended expand migration. Applying a
+migration is a separate production rollout step after review, backup, and
+deployment sequencing; read-only validation must never be replaced with an
+implicit `db push`. The KAL-321 contract SQL under `supabase/contract/` is
+applied separately only after its old-client and upload-capability grace.
 
 ## Viewer Stress Replay
 

@@ -1,36 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import {
+  hasSessionPrincipalChanged,
+  sessionPrincipalId,
+} from "@/lib/sessionPrincipal";
 import type { LocalWalkthrough } from "@/storage/localDatabase";
 import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
+import { startSyncCoordinator } from "@/sync/syncCoordinator";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeWalkthrough, setActiveWalkthrough] =
     useState<LocalWalkthrough | null>(null);
+  const sessionPrincipalRef = useRef<string | null>(null);
 
   useEffect(() => {
+    const applySession = (nextSession: Session | null) => {
+      if (hasSessionPrincipalChanged(sessionPrincipalRef.current, nextSession)) {
+        setActiveWalkthrough(null);
+      }
+      sessionPrincipalRef.current = sessionPrincipalId(nextSession);
+      setSession(nextSession);
+    };
+
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+      applySession(data.session);
       setLoading(false);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      if (!nextSession) {
-        setActiveWalkthrough(null);
-      }
+      applySession(nextSession);
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    return startSyncCoordinator(session.user.id);
+  }, [session?.user.id]);
 
   if (loading) {
     return (
@@ -53,6 +69,7 @@ export default function App() {
         />
       ) : (
         <DashboardScreen
+          key={session.user.id}
           session={session}
           onOpenWalkthrough={setActiveWalkthrough}
         />

@@ -45,14 +45,33 @@ export type MobileSupabaseEnvInput = {
   publishableKey?: string;
 };
 
+export function mobileAppUrl(value = process.env.EXPO_PUBLIC_APP_URL) {
+  const url = requireMobileEnvValue("EXPO_PUBLIC_APP_URL", value, {
+    context: "mobile audio finalization",
+    format: "url",
+  });
+  requireHttpsOutsideLoopback(
+    "EXPO_PUBLIC_APP_URL",
+    url,
+    "mobile audio finalization",
+  );
+  return url.replace(/\/+$/, "");
+}
+
 export function supabaseEnv(
   input: MobileSupabaseEnvInput = readMobileSupabaseEnv(),
 ) {
+  const url = requireMobileEnvValue("EXPO_PUBLIC_SUPABASE_URL", input.url, {
+    context: "mobile Supabase client",
+    format: "url",
+  });
+  requireHttpsOutsideLoopback(
+    "EXPO_PUBLIC_SUPABASE_URL",
+    url,
+    "mobile Supabase client",
+  );
   return {
-    url: requireMobileEnvValue("EXPO_PUBLIC_SUPABASE_URL", input.url, {
-      context: "mobile Supabase client",
-      format: "url",
-    }),
+    url,
     publishableKey: requireMobileEnvValue(
       "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
       input.publishableKey,
@@ -74,5 +93,23 @@ function isHttpUrl(value: string) {
     return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
+  }
+}
+
+function requireHttpsOutsideLoopback(
+  name: string,
+  value: string,
+  context: string,
+) {
+  const parsed = new URL(value);
+  const isLoopback = parsed.hostname === "localhost" ||
+    parsed.hostname === "127.0.0.1" ||
+    parsed.hostname === "[::1]" ||
+    parsed.hostname === "::1";
+  if (parsed.protocol === "http:" && !isLoopback) {
+    throw new MobileEnvValidationError(
+      name,
+      `${name} must use HTTPS outside loopback development for ${context}.`,
+    );
   }
 }

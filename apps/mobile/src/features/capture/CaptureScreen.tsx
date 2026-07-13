@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
-import * as FileSystem from "expo-file-system/legacy";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
 import type { LocalWalkthrough, LocalNode, LocalNote } from "@/storage/localDatabase";
@@ -19,6 +18,7 @@ import {
   createMediaAsset,
   createNode,
   createNote,
+  getLocalAudioRecording,
   listNodes,
   listNotes,
 } from "@/storage/localDatabase";
@@ -29,6 +29,11 @@ import {
 } from "@/storage/walkthroughFiles";
 import { syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
+import { audioSyncMessage } from "./audioSyncMessage";
+import {
+  masterAudioCaptureFailureCopy,
+  persistMasterAudioCapture,
+} from "./masterAudioCapture";
 
 export function CaptureScreen({
   session,
@@ -51,6 +56,7 @@ export function CaptureScreen({
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
 
   const recording = startedAt !== null;
 
@@ -76,8 +82,8 @@ export function CaptureScreen({
   }
 
   async function reloadLocalContent() {
-    setNodes(await listNodes(walkthrough.id));
-    setNotes(await listNotes(walkthrough.id));
+    setNodes(await listNodes(walkthrough.id, session.user.id));
+    setNotes(await listNotes(walkthrough.id, session.user.id));
   }
 
   async function startRecording() {
@@ -99,14 +105,57 @@ export function CaptureScreen({
   }
 
   async function stopRecording() {
+    const recordingStartedAt = startedAt;
+    const recorderDurationMs = recorder.getStatus().durationMillis;
     await recorder.stop();
     const uri = recorder.uri;
+    const endedAtMs = Date.now();
     setStartedAt(null);
 
-    if (uri) {
-      const { absolute } = await ensureWalkthroughFolders(walkthrough.id);
-      await FileSystem.copyAsync({ from: uri, to: absolute.masterAudio });
+    if (!uri || recordingStartedAt === null) {
+      Alert.alert("The recorder did not produce a master audio file.");
+      return;
     }
+
+    const durationMs = Math.max(
+      0,
+      Math.round(
+        recorderDurationMs > 0
+          ? recorderDurationMs
+          : endedAtMs - recordingStartedAt,
+      ),
+    );
+    setElapsedMs(durationMs);
+
+    let capture: Awaited<ReturnType<typeof persistMasterAudioCapture>>;
+    try {
+      capture = await persistMasterAudioCapture({
+        ownerId: session.user.id,
+        walkthroughId: walkthrough.id,
+        sourceUri: uri,
+        durationMs,
+        startedAt: new Date(recordingStartedAt).toISOString(),
+        endedAt: new Date(endedAtMs).toISOString(),
+      });
+    } catch (error) {
+      const failure = masterAudioCaptureFailureCopy(error);
+      setSyncMessage(failure.status);
+      Alert.alert(failure.alert);
+      return;
+    }
+
+    setLastRecordingId(capture.recordingId);
+    setSyncMessage(
+      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+    );
+    try {
+      await syncOutbox(session.user.id);
+    } catch {
+      // Durable state below remains the source of truth for the status copy.
+    }
+    setSyncMessage(
+      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+    );
   }
 
   async function addNode() {
@@ -183,8 +232,18 @@ export function CaptureScreen({
   }
 
   async function runSync() {
-    const result = await syncOutbox();
-    setSyncMessage(result.skipped ? "Offline. Changes remain queued." : `Synced ${result.synced} change(s).`);
+    const result = await syncOutbox(session.user.id);
+    if (lastRecordingId) {
+      setSyncMessage(
+        audioSyncMessage(await getLocalAudioRecording(lastRecordingId)),
+      );
+      return;
+    }
+    setSyncMessage(
+      result.skipped
+        ? "Offline. Changes remain queued."
+        : `Synced ${result.synced} change(s).`,
+    );
   }
 
   return (
