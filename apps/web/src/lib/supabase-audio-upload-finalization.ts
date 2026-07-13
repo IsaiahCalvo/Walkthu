@@ -42,6 +42,9 @@ async function reserveQuota(
   if (result.outcome === "cleanup_pending") {
     return { ok: false, code: "cleanup_pending" };
   }
+  if (result.outcome === "rate_limited") {
+    return { ok: false, code: "rate_limited" };
+  }
   if (result.outcome !== "reserved" || typeof result.expires_at !== "string") {
     return { ok: false, code: "conflict" };
   }
@@ -208,18 +211,13 @@ export function createSupabaseAudioUploadAuthorizationBoundary(input: {
       isActiveOrganizationMember(input.admin, organizationId, userId),
     getRecording,
     inspectObject: (object) => inspectObject(input.admin, object),
-    async reserveQuota(reservation) {
-      const first = await reserveQuota(input.admin, reservation);
-      if (!first.ok && first.code === "cleanup_pending") {
-        const cleaned = await cleanupAudioUploadReservation(
-          input.admin,
-          reservation.recordingId,
-        );
-        if (cleaned.failed === 0) {
-          return reserveQuota(input.admin, reservation);
-        }
-      }
-      return first;
+    reserveQuota: (reservation) => reserveQuota(input.admin, reservation),
+    async cleanupExpiredReservation(recordingId) {
+      const cleaned = await cleanupAudioUploadReservation(
+        input.admin,
+        recordingId,
+      );
+      return cleaned.failed === 0;
     },
     async createSignedUploadAuthorization(storagePath) {
       const { data, error } = await input.admin.storage

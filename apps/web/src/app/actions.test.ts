@@ -34,6 +34,11 @@ vi.mock("@/lib/auth", () => ({
     })),
   }));
 
+const mockResolveWalkthroughAccess = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/walkthrough-access", () => ({
+  resolveWalkthroughAccess: mockResolveWalkthroughAccess,
+}));
+
 // ---------------------------------------------------------------------------
 // Supabase client mock.
 //
@@ -370,6 +375,18 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
       data: [{ scheduled_walkthrough_id: walkthroughId }],
       error: null,
     });
+    mockResolveWalkthroughAccess.mockImplementation(
+      async ({ walkthroughId: id }: { walkthroughId: string }) => ({
+        walkthroughId: id,
+        ownerId: "user-1",
+        organizationId: null,
+        actorId: "user-1",
+        actorRole: "owner",
+        canRead: true,
+        canWrite: true,
+        canManage: true,
+      }),
+    );
   });
 
   it("returns { ok: true, deleted: 0 } for an empty array WITHOUT touching the DB", async () => {
@@ -385,28 +402,30 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
       ok: false,
       reason: "Walkthrough deletion request is invalid.",
     });
-    expect(mockOwnedSelect).not.toHaveBeenCalled();
+    expect(mockResolveWalkthroughAccess).not.toHaveBeenCalled();
     expect(mockAdminRpc).not.toHaveBeenCalled();
   });
 
   it("fails the whole request when any id is not owned", async () => {
-    // Ownership query returns no rows — caller doesn't own any of these ids.
-    mockOwnedSelectEqResult.mockResolvedValueOnce({ data: [], error: null });
+    mockResolveWalkthroughAccess.mockResolvedValueOnce(null);
 
     const out = await deleteWalkthroughsAction([otherWalkthroughId]);
     expect(out).toEqual({
       ok: false,
       reason: "Walkthrough deletion is not allowed.",
     });
-    expect(mockOwnedSelect).toHaveBeenCalledWith("id");
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledTimes(1);
     expect(mockAdminRpc).not.toHaveBeenCalled();
   });
 
   it("does not schedule an owned subset from a mixed request", async () => {
-    mockOwnedSelectEqResult.mockResolvedValueOnce({
-      data: [{ id: walkthroughId }],
-      error: null,
-    });
+    mockResolveWalkthroughAccess
+      .mockResolvedValueOnce({
+        walkthroughId,
+        actorId: "user-1",
+        canManage: true,
+      })
+      .mockResolvedValueOnce(null);
 
     const out = await deleteWalkthroughsAction([
       walkthroughId,
@@ -423,15 +442,34 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     const out = await deleteWalkthroughsAction([walkthroughId]);
     expect(out).toEqual({ ok: true, deleted: 1 });
 
-    expect(mockOwnedSelectIn).toHaveBeenCalledWith("id", [walkthroughId]);
-    expect(mockOwnedSelectEq).toHaveBeenCalledWith("owner_id", "user-1");
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledWith({
+      supabase: expect.any(Object),
+      walkthroughId,
+    });
 
     expect(mockAdminRpc).toHaveBeenCalledWith(
       "schedule_walkthrough_deletions",
-      { p_walkthrough_ids: [walkthroughId], p_owner_id: "user-1" },
+      { p_walkthrough_ids: [walkthroughId], p_actor_id: "user-1" },
     );
     expect(mockAdminStorageRemove).not.toHaveBeenCalled();
     expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it("allows an active organization admin to schedule deletion", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce({
+      walkthroughId,
+      actorId: "user-1",
+      actorRole: "admin",
+      canManage: true,
+    });
+
+    const out = await deleteWalkthroughsAction([walkthroughId]);
+
+    expect(out).toEqual({ ok: true, deleted: 1 });
+    expect(mockAdminRpc).toHaveBeenCalledWith(
+      "schedule_walkthrough_deletions",
+      { p_walkthrough_ids: [walkthroughId], p_actor_id: "user-1" },
+    );
   });
 
   it("fails closed when durable deletion scheduling fails", async () => {

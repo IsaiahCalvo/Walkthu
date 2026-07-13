@@ -73,5 +73,31 @@ describe("mobile env validation", () => {
     expect(() => mobileAppUrl("not-a-url")).toThrow(
       "EXPO_PUBLIC_APP_URL must be a valid http(s) URL for mobile audio finalization.",
     );
+    expect(() => mobileAppUrl("http://walkthru.example")).toThrow(
+      "EXPO_PUBLIC_APP_URL must use HTTPS outside loopback development",
+    );
+    expect(mobileAppUrl("http://localhost:3000///")).toBe(
+      "http://localhost:3000",
+    );
+    expect(mobileAppUrl("http://127.0.0.1:3000")).toBe(
+      "http://127.0.0.1:3000",
+    );
+  });
+
+  it("requires HTTPS for a remote Supabase project", () => {
+    expect(() =>
+      supabaseEnv({
+        url: "http://project.supabase.co",
+        publishableKey: "publishable-key",
+      }),
+    ).toThrow(
+      "EXPO_PUBLIC_SUPABASE_URL must use HTTPS outside loopback development",
+    );
+    expect(
+      supabaseEnv({
+        url: "http://localhost:54321",
+        publishableKey: "publishable-key",
+      }),
+    ).toMatchObject({ url: "http://localhost:54321" });
   });
 });

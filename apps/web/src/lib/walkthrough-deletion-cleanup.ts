@@ -5,53 +5,89 @@ import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
 
 type PurgeClaim = {
-  walkthroughId: string;
-  ownerId: string;
-  storageOwnerIds: string[];
+  entityId: string;
+  objectNames: string[];
   claimId: string;
 };
 
-export async function purgeDeletedWalkthroughs(
+type PurgeResult = { claimed: number; purged: number; failed: number };
+
+export function purgeDeletedWalkthroughs(
   admin: AdminClient,
   limit = 10,
-): Promise<{ claimed: number; purged: number; failed: number }> {
-  const { data, error } = await admin.rpc(
-    "claim_walkthrough_deletion_purges",
-    { p_limit: limit },
-  );
+): Promise<PurgeResult> {
+  return purgeClaimedObjects(admin, {
+    claimRpc: "claim_walkthrough_deletion_purges",
+    completeRpc: "complete_walkthrough_deletion_purge",
+    releaseRpc: "release_walkthrough_deletion_purge",
+    idColumn: "walkthrough_id",
+    idArgument: "p_walkthrough_id",
+    limit,
+  });
+}
+
+export function purgeDeletedAudioRecordings(
+  admin: AdminClient,
+  limit = 25,
+): Promise<PurgeResult> {
+  return purgeClaimedObjects(admin, {
+    claimRpc: "claim_audio_recording_deletion_purges",
+    completeRpc: "complete_audio_recording_deletion_purge",
+    releaseRpc: "release_audio_recording_deletion_purge",
+    idColumn: "recording_id",
+    idArgument: "p_recording_id",
+    limit,
+  });
+}
+
+async function purgeClaimedObjects(
+  admin: AdminClient,
+  options: {
+    claimRpc: string;
+    completeRpc: string;
+    releaseRpc: string;
+    idColumn: string;
+    idArgument: string;
+    limit: number;
+  },
+): Promise<PurgeResult> {
+  const { data, error } = await admin.rpc(options.claimRpc, {
+    p_limit: options.limit,
+  });
   if (error) return { claimed: 0, purged: 0, failed: 1 };
 
   const claims = (Array.isArray(data) ? data : [])
-    .map(parsePurgeClaim)
+    .map((value) => parsePurgeClaim(value, options.idColumn))
     .filter((claim): claim is PurgeClaim => claim !== null);
   let purged = 0;
   let failed = 0;
 
   for (const claim of claims) {
     try {
-      const paths = await collectWalkthroughStoragePaths(admin, claim);
-      for (let offset = 0; offset < paths.length; offset += 100) {
+      for (let offset = 0; offset < claim.objectNames.length; offset += 100) {
         const { error: removeError } = await admin.storage
           .from("walkthrough-assets")
-          .remove(paths.slice(offset, offset + 100));
+          .remove(claim.objectNames.slice(offset, offset + 100));
         if (removeError) throw removeError;
       }
 
       const { data: completed, error: completeError } = await admin.rpc(
-        "complete_walkthrough_deletion_purge",
+        options.completeRpc,
         {
-          p_walkthrough_id: claim.walkthroughId,
+          [options.idArgument]: claim.entityId,
           p_purge_claim_id: claim.claimId,
         },
       );
+      // Completion performs a second exact-path query. A false response means
+      // bytes appeared after the claim, so release the lease and retry later.
       if (completeError || completed !== true) {
-        throw completeError ?? new Error("walkthrough_purge_claim_lost");
+        throw completeError ?? new Error("purge_claim_incomplete");
       }
       purged += 1;
     } catch {
       failed += 1;
-      await admin.rpc("release_walkthrough_deletion_purge", {
-        p_walkthrough_id: claim.walkthroughId,
+      await admin.rpc(options.releaseRpc, {
+        [options.idArgument]: claim.entityId,
         p_purge_claim_id: claim.claimId,
       });
     }
@@ -60,88 +96,25 @@ export async function purgeDeletedWalkthroughs(
   return { claimed: claims.length, purged, failed };
 }
 
-function parsePurgeClaim(value: unknown): PurgeClaim | null {
+function parsePurgeClaim(
+  value: unknown,
+  idColumn: string,
+): PurgeClaim | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   if (
-    typeof row.walkthrough_id !== "string" ||
-    typeof row.owner_id !== "string" ||
-    !Array.isArray(row.storage_owner_ids) ||
-    !row.storage_owner_ids.every((id) => typeof id === "string") ||
+    typeof row[idColumn] !== "string" ||
+    !Array.isArray(row.object_names) ||
+    !row.object_names.every(
+      (name) => typeof name === "string" && name.length > 0,
+    ) ||
     typeof row.purge_claim_id !== "string"
   ) {
     return null;
   }
   return {
-    walkthroughId: row.walkthrough_id,
-    ownerId: row.owner_id,
-    storageOwnerIds: row.storage_owner_ids,
+    entityId: row[idColumn],
+    objectNames: [...new Set(row.object_names)],
     claimId: row.purge_claim_id,
   };
-}
-
-async function collectWalkthroughStoragePaths(
-  admin: AdminClient,
-  claim: PurgeClaim,
-) {
-  const paths = new Set<string>();
-  for (const table of [
-    "floor_assets",
-    "media_assets",
-    "audio_recordings",
-    "transcripts",
-    "tts_assets",
-  ]) {
-    for (let offset = 0; ; offset += 500) {
-      const { data, error } = await admin
-        .from(table)
-        .select("storage_path")
-        .eq("walkthrough_id", claim.walkthroughId)
-        .range(offset, offset + 499);
-      if (error) throw error;
-      const rows = data ?? [];
-      for (const row of rows) {
-        if (typeof row.storage_path === "string" && row.storage_path) {
-          paths.add(row.storage_path);
-        }
-      }
-      if (rows.length < 500) break;
-    }
-  }
-
-  for (const ownerId of new Set([claim.ownerId, ...claim.storageOwnerIds])) {
-    for (const prefix of [
-      `${ownerId}/walkthroughs/${claim.walkthroughId}`,
-      `${ownerId}/${claim.walkthroughId}`,
-    ]) {
-      for (const path of await listStorageTree(admin, prefix)) paths.add(path);
-    }
-  }
-  return [...paths];
-}
-
-async function listStorageTree(admin: AdminClient, root: string) {
-  const files: string[] = [];
-  const folders = [root];
-  while (folders.length > 0) {
-    const folder = folders.shift()!;
-    for (let offset = 0; ; offset += 100) {
-      const { data, error } = await admin.storage
-        .from("walkthrough-assets")
-        .list(folder, {
-          limit: 100,
-          offset,
-          sortBy: { column: "name", order: "asc" },
-        });
-      if (error) throw error;
-      const entries = data ?? [];
-      for (const entry of entries) {
-        const path = `${folder}/${entry.name}`;
-        if (entry.id) files.push(path);
-        else folders.push(path);
-      }
-      if (entries.length < 100) break;
-    }
-  }
-  return files;
 }

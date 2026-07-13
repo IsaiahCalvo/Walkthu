@@ -2,7 +2,20 @@ import {
   cleanupExpiredAudioUploadReservations,
 } from "@/lib/supabase-audio-upload-finalization";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { purgeDeletedWalkthroughs } from "@/lib/walkthrough-deletion-cleanup";
+import {
+  purgeDeletedAudioRecordings,
+  purgeDeletedWalkthroughs,
+} from "@/lib/walkthrough-deletion-cleanup";
+
+export const maxDuration = 60;
+
+const MAX_BATCHES = 5;
+const RESERVATION_BATCH = 100;
+const RECORDING_BATCH = 25;
+const WALKTHROUGH_BATCH = 10;
+
+type ReservationTotals = { expired: number; cleaned: number; failed: number };
+type PurgeTotals = { claimed: number; purged: number; failed: number };
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -15,16 +28,82 @@ export async function GET(request: Request) {
 
   try {
     const admin = createSupabaseAdminClient();
-    // Expire upload capabilities first. A walkthrough purge then sees the
-    // terminal reservation state and cannot race a still-leased finalizer.
-    const reservations = await cleanupExpiredAudioUploadReservations(admin, 100);
-    const walkthroughs = await purgeDeletedWalkthroughs(admin, 10);
-    const ok = reservations.failed === 0 && walkthroughs.failed === 0;
+    const backlogBefore = await readBacklog(admin);
+    const reservations: ReservationTotals = { expired: 0, cleaned: 0, failed: 0 };
+    const recordings: PurgeTotals = { claimed: 0, purged: 0, failed: 0 };
+    const walkthroughs: PurgeTotals = { claimed: 0, purged: 0, failed: 0 };
+    let batches = 0;
+
+    // Drain more than one page per invocation while keeping runtime bounded.
+    // Capabilities expire first; recording and walkthrough claims therefore
+    // cannot race a still-live finalization lease.
+    for (; batches < MAX_BATCHES; batches += 1) {
+      const reservationBatch = await cleanupExpiredAudioUploadReservations(
+        admin,
+        RESERVATION_BATCH,
+      );
+      addReservationTotals(reservations, reservationBatch);
+      const recordingBatch = await purgeDeletedAudioRecordings(
+        admin,
+        RECORDING_BATCH,
+      );
+      addPurgeTotals(recordings, recordingBatch);
+      const walkthroughBatch = await purgeDeletedWalkthroughs(
+        admin,
+        WALKTHROUGH_BATCH,
+      );
+      addPurgeTotals(walkthroughs, walkthroughBatch);
+
+      if (
+        reservationBatch.expired < RESERVATION_BATCH &&
+        recordingBatch.claimed < RECORDING_BATCH &&
+        walkthroughBatch.claimed < WALKTHROUGH_BATCH
+      ) {
+        batches += 1;
+        break;
+      }
+    }
+
+    const backlogAfter = await readBacklog(admin);
+    const ok = reservations.failed === 0 &&
+      recordings.failed === 0 &&
+      walkthroughs.failed === 0;
     return Response.json(
-      { ok, reservations, walkthroughs },
+      {
+        ok,
+        batches,
+        reservations,
+        recordings,
+        walkthroughs,
+        backlog: { before: backlogBefore, after: backlogAfter },
+      },
       { status: ok ? 200 : 503 },
     );
   } catch {
     return Response.json({ ok: false }, { status: 503 });
   }
+}
+
+function addReservationTotals(
+  target: ReservationTotals,
+  value: ReservationTotals,
+) {
+  target.expired += value.expired;
+  target.cleaned += value.cleaned;
+  target.failed += value.failed;
+}
+
+function addPurgeTotals(target: PurgeTotals, value: PurgeTotals) {
+  target.claimed += value.claimed;
+  target.purged += value.purged;
+  target.failed += value.failed;
+}
+
+async function readBacklog(
+  admin: ReturnType<typeof createSupabaseAdminClient>,
+) {
+  const { data, error } = await admin.rpc("audio_cleanup_backlog");
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row && typeof row === "object" ? row : null;
 }

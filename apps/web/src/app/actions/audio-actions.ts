@@ -11,6 +11,7 @@ import {
   emitObservabilityEvent,
 } from "@/lib/observability";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
 import { authorizeMobileAudioUpload } from "@/lib/audio-upload-authorization";
 import {
   audioUploadStoragePath,
@@ -569,9 +570,8 @@ export async function deleteWalkthroughRecordingAction(
 
   const { data: rec, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, storage_path")
+    .select("id, walkthrough_id, storage_path")
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !rec) {
@@ -588,123 +588,51 @@ export async function deleteWalkthroughRecordingAction(
       },
       error: lookupErr,
     });
-    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+    return { ok: false, reason: "Recording deletion is not allowed." };
   }
 
-  const admin = createSupabaseAdminClient();
-  const { data: reservation, error: reservationError } = await admin
-    .from("audio_upload_reservations")
-    .select("recording_id,status")
-    .eq("recording_id", rec.id)
-    .eq("owner_id", user.id)
-    .maybeSingle();
-  if (reservationError) {
-    return {
-      ok: false,
-      reason: "Recording upload state could not be cancelled.",
-    };
+  let access;
+  try {
+    access = await resolveWalkthroughAccess({
+      supabase,
+      walkthroughId: rec.walkthrough_id,
+    });
+  } catch {
+    access = null;
   }
-  if (reservation && reservation.status !== "finalizing") {
-    const { error: cancelError } = await admin
-      .from("audio_upload_reservations")
-      .update({ status: "rejected", updated_at: new Date().toISOString() })
-      .eq("recording_id", rec.id)
-      .eq("owner_id", user.id)
-      .in("status", ["reserved", "finalized", "rejected"]);
-    if (cancelError) {
-      return {
-        ok: false,
-        reason: "Recording upload state could not be cancelled.",
-      };
-    }
-  }
-
-  const now = new Date().toISOString();
-
-  // Preserve a tombstone so mobile replay and cleanup retain the original
-  // recording identity.
-  const { error: updateErr } = await supabase
-    .from("audio_recordings")
-    .update({ deleted_at: now })
-    .eq("id", input.recordingId)
-    .eq("owner_id", user.id);
-  if (updateErr) {
+  if (!access || access.actorId !== user.id || !access.canWrite) {
     emitObservabilityEvent({
       name: OBSERVABILITY_EVENTS.audioRecordingDeleteFailed,
-      severity: "error",
-      message: "Could not soft-delete walkthrough recording.",
+      severity: "warn",
+      message: "Could not delete walkthrough recording.",
       context: {
         userId: user.id,
         workflowId: rec.id,
       },
       metadata: {
-        reason: "recording_update_failed",
+        reason: "recording_access_denied",
       },
-      error: updateErr,
     });
-    return { ok: false, reason: updateErr.message };
+    return { ok: false, reason: "Recording deletion is not allowed." };
   }
 
-  // Cascade soft-delete to dependent rows so the panel doesn't render
-  // orphaned transcripts / action items / per-pin range chips for a
-  // session that no longer exists. All best-effort — on partial failure
-  // the recording is still gone from the user's perspective; the orphans
-  // become a sweeper concern.
-  const { data: transcriptRows } = await supabase
-    .from("transcripts")
-    .select("id")
-    .eq("recording_id", rec.id)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null);
-  const transcriptIds = (transcriptRows ?? []).map(
-    (row: { id: string }) => row.id,
+  // One trusted transaction captures a >=28h cleanup identity, cancels any
+  // reservation/finalization lease, and soft-deletes all dependent rows.
+  const admin = createSupabaseAdminClient();
+  const { data: scheduled, error: scheduleError } = await admin.rpc(
+    "schedule_audio_recording_deletion",
+    { p_recording_id: rec.id, p_actor_id: user.id },
   );
-  if (transcriptIds.length > 0) {
-    await supabase
-      .from("action_items")
-      .update({ deleted_at: now })
-      .in("transcript_id", transcriptIds)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("transcript_cues")
-      .update({ deleted_at: now })
-      .in("transcript_id", transcriptIds)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("transcripts")
-      .update({ deleted_at: now })
-      .in("id", transcriptIds)
-      .eq("owner_id", user.id);
-  }
-  await supabase
-    .from("audio_ranges")
-    .update({ deleted_at: now })
-    .eq("recording_id", rec.id)
-    .eq("owner_id", user.id);
-
-  // Reservation-backed bytes remain until the capability horizon, preventing
-  // a late signed/TUS completion from recreating an unswept object. Legacy
-  // recordings without a reservation retain the existing immediate cleanup.
-  if (rec.storage_path && !reservation) {
-    const { error: rmErr } = await admin.storage
-      .from("walkthrough-assets")
-      .remove([rec.storage_path]);
-    if (rmErr) {
-      emitObservabilityEvent({
-        name: OBSERVABILITY_EVENTS.storageCleanupFailed,
-        severity: "warn",
-        message: "Walkthrough recording storage cleanup failed.",
-        context: {
-          userId: user.id,
-          workflowId: rec.id,
-        },
-        metadata: {
-          bucket: "walkthrough-assets",
-          domain: "audio_recordings",
-        },
-        error: rmErr,
-      });
-    }
+  if (scheduleError || scheduled !== true) {
+    emitObservabilityEvent({
+      name: OBSERVABILITY_EVENTS.audioRecordingDeleteFailed,
+      severity: "error",
+      message: "Could not schedule walkthrough recording deletion.",
+      context: { userId: user.id, workflowId: rec.id },
+      metadata: { reason: "recording_schedule_failed" },
+      error: scheduleError,
+    });
+    return { ok: false, reason: "Recording deletion could not be scheduled." };
   }
 
   emitObservabilityEvent({
@@ -717,7 +645,7 @@ export async function deleteWalkthroughRecordingAction(
     },
     metadata: {
       hadStoragePath: Boolean(rec.storage_path),
-      transcriptCount: transcriptIds.length,
+      cleanupDeferred: true,
     },
   });
 

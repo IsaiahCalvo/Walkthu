@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
@@ -62,22 +63,23 @@ export async function deleteWalkthroughsAction(
     return { ok: false, reason: "Walkthrough deletion request is invalid." };
   }
 
-  // Resolve ownership with the caller-scoped client before creating admin
-  // access. The scheduling RPC repeats this check under a walkthrough lock.
-  const { data: owned, error: ownershipError } = await supabase
-    .from("walkthroughs")
-    .select("id")
-    .in("id", walkthroughIds)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null);
-  if (ownershipError) {
-    return { ok: false, reason: "Walkthrough ownership could not be verified." };
+  // Resolve canonical personal-owner or active organization owner/admin
+  // access before entering the trusted scheduling boundary. The RPC repeats
+  // the same check under row/advisory locks.
+  let access: Awaited<ReturnType<typeof resolveWalkthroughAccess>>[];
+  try {
+    access = await Promise.all(
+      walkthroughIds.map((walkthroughId) =>
+        resolveWalkthroughAccess({ supabase, walkthroughId })
+      ),
+    );
+  } catch {
+    return { ok: false, reason: "Walkthrough deletion is not allowed." };
   }
-
-  const ownedIds = (owned ?? []).map((row) => row.id);
   if (
-    ownedIds.length !== walkthroughIds.length ||
-    walkthroughIds.some((id) => !ownedIds.includes(id))
+    access.some(
+      (entry) => !entry || entry.actorId !== user.id || !entry.canManage,
+    )
   ) {
     return { ok: false, reason: "Walkthrough deletion is not allowed." };
   }
@@ -91,7 +93,7 @@ export async function deleteWalkthroughsAction(
     const admin = createSupabaseAdminClient();
     const result = await admin.rpc("schedule_walkthrough_deletions", {
       p_walkthrough_ids: walkthroughIds,
-      p_owner_id: user.id,
+      p_actor_id: user.id,
     });
     if (result.error) throw result.error;
     scheduled = result.data;

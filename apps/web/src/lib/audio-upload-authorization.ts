@@ -34,6 +34,7 @@ export type AudioUploadAuthorizationResult =
       code:
         | "forbidden"
         | "quota_exceeded"
+        | "rate_limited"
         | "recording_conflict"
         | "storage_unavailable"
         | "wrong_storage_path";
@@ -71,7 +72,7 @@ export type AudioQuotaReservationResult =
   | { ok: true; expiresAt: string }
   | {
       ok: false;
-      code: "cleanup_pending" | "conflict" | "quota_exceeded";
+      code: "cleanup_pending" | "conflict" | "quota_exceeded" | "rate_limited";
     };
 
 export type AudioUploadAuthorizationBoundary = {
@@ -98,6 +99,7 @@ export type AudioUploadAuthorizationBoundary = {
     plan: AccountPlan;
     quotaLimitBytes: number | null;
   }) => Promise<AudioQuotaReservationResult>;
+  cleanupExpiredReservation: (recordingId: string) => Promise<boolean>;
   createSignedUploadAuthorization: (
     storagePath: string,
   ) => Promise<{ token: string; signedUploadUrl: string }>;
@@ -111,6 +113,14 @@ export type AudioUploadAuthorizationBoundary = {
 export async function authorizeMobileAudioUpload(
   input: MobileAudioUploadAuthorizationInput,
   boundary: AudioUploadAuthorizationBoundary,
+): Promise<AudioUploadAuthorizationResult> {
+  return authorizeMobileAudioUploadAttempt(input, boundary, true);
+}
+
+async function authorizeMobileAudioUploadAttempt(
+  input: MobileAudioUploadAuthorizationInput,
+  boundary: AudioUploadAuthorizationBoundary,
+  allowCleanupRetry: boolean,
 ): Promise<AudioUploadAuthorizationResult> {
   const uploadPath = audioUploadStoragePath(input);
   const canonicalPath = canonicalAudioStoragePath(input);
@@ -196,6 +206,15 @@ export async function authorizeMobileAudioUpload(
     });
     if (!reservation.ok) {
       if (reservation.code === "cleanup_pending") {
+        if (
+          allowCleanupRetry &&
+          await boundary.cleanupExpiredReservation(input.recordingId)
+        ) {
+          // Cleanup can take time and changes shared state. Restart the full
+          // authorization so access, membership, row identity, and object
+          // state are all revalidated before a capability is signed.
+          return authorizeMobileAudioUploadAttempt(input, boundary, false);
+        }
         return failure(
           "storage_unavailable",
           "Expired audio upload cleanup is still in progress.",
@@ -208,6 +227,14 @@ export async function authorizeMobileAudioUpload(
           "quota_exceeded",
           "This upload would exceed the storage limit for this workspace.",
           422,
+          { stage: "authorization", cause: "object_rejected" },
+        );
+      }
+      if (reservation.code === "rate_limited") {
+        return failure(
+          "rate_limited",
+          "Too many audio uploads are pending. Retry shortly.",
+          429,
           { stage: "authorization", cause: "object_rejected" },
         );
       }

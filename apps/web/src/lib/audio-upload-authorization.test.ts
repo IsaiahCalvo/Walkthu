@@ -31,6 +31,7 @@ const mocks = {
   getRecording: vi.fn(),
   inspectObject: vi.fn(),
   reserveQuota: vi.fn(),
+  cleanupExpiredReservation: vi.fn(),
   createSignedUploadAuthorization: vi.fn(),
   removeObject: vi.fn(),
   releaseReservation: vi.fn(),
@@ -52,6 +53,7 @@ beforeEach(() => {
     ok: true,
     expiresAt: "2026-07-11T22:00:00.000Z",
   });
+  mocks.cleanupExpiredReservation.mockResolvedValue(true);
   mocks.createSignedUploadAuthorization.mockResolvedValue({
     token: "signed-tus-token",
     signedUploadUrl: "https://storage.example/signed-upload",
@@ -190,11 +192,46 @@ describe("audio upload authorization", () => {
     expect(mocks.releaseReservation).not.toHaveBeenCalled();
   });
 
-  it("keeps an expiry-sweep race retryable without issuing a token", async () => {
-    mocks.reserveQuota.mockResolvedValue({
+  it("rechecks access after cleanup before issuing a token", async () => {
+    mocks.reserveQuota
+      .mockResolvedValueOnce({ ok: false, code: "cleanup_pending" })
+      .mockResolvedValueOnce({
+        ok: true,
+        expiresAt: "2026-07-11T22:00:00.000Z",
+      });
+
+    const result = await authorizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(mocks.cleanupExpiredReservation).toHaveBeenCalledWith("recording-1");
+    expect(mocks.getWalkthrough).toHaveBeenCalledTimes(2);
+    expect(mocks.isActiveOrganizationMember).toHaveBeenCalledTimes(2);
+    expect(mocks.getRecording).toHaveBeenCalledTimes(2);
+    expect(mocks.reserveQuota).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails closed when membership is revoked during cleanup", async () => {
+    mocks.reserveQuota.mockResolvedValueOnce({
       ok: false,
       code: "cleanup_pending",
     });
+    mocks.isActiveOrganizationMember
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+
+    const result = await authorizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({ ok: false, code: "forbidden", status: 403 });
+    expect(mocks.reserveQuota).toHaveBeenCalledTimes(1);
+    expect(mocks.createSignedUploadAuthorization).not.toHaveBeenCalled();
+  });
+
+  it("keeps failed cleanup retryable without signing", async () => {
+    mocks.reserveQuota.mockResolvedValueOnce({
+      ok: false,
+      code: "cleanup_pending",
+    });
+    mocks.cleanupExpiredReservation.mockResolvedValueOnce(false);
 
     const result = await authorizeMobileAudioUpload(input, boundary);
 
@@ -204,7 +241,22 @@ describe("audio upload authorization", () => {
       status: 503,
       diagnostic: { stage: "cleanup" },
     });
+    expect(mocks.getWalkthrough).toHaveBeenCalledTimes(1);
     expect(mocks.createSignedUploadAuthorization).not.toHaveBeenCalled();
-    expect(mocks.releaseReservation).not.toHaveBeenCalled();
+  });
+
+  it("returns a retryable 429 when outstanding reservations are capped", async () => {
+    mocks.reserveQuota.mockResolvedValueOnce({
+      ok: false,
+      code: "rate_limited",
+    });
+
+    const result = await authorizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: "rate_limited",
+      status: 429,
+    });
   });
 });

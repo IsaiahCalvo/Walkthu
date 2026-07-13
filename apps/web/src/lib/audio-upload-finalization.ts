@@ -55,6 +55,7 @@ export type AudioFinalizationResult =
         | "invalid_request"
         | "persistence_failed"
         | "quota_exceeded"
+        | "rate_limited"
         | "recording_conflict"
         | "storage_unavailable"
         | "wrong_storage_path";
@@ -118,7 +119,7 @@ export type LegacyAudioQuotaReservationResult =
   | { ok: true }
   | {
       ok: false;
-      code: "cleanup_pending" | "conflict" | "quota_exceeded";
+      code: "cleanup_pending" | "conflict" | "quota_exceeded" | "rate_limited";
     };
 
 type RecordingIdentity = {
@@ -435,6 +436,14 @@ export async function finalizeMobileAudioUpload(
             "quota_exceeded",
             "This upload would exceed the storage limit for this workspace.",
             422,
+            { stage: "authorization", cause: "object_rejected" },
+          );
+        }
+        if (legacyReservation.code === "rate_limited") {
+          return failure(
+            "rate_limited",
+            "Too many audio uploads are pending. Retry shortly.",
+            429,
             { stage: "authorization", cause: "object_rejected" },
           );
         }

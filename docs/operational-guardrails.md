@@ -30,7 +30,8 @@ from client components, browser utilities, or middleware.
 created. `EXPO_PUBLIC_APP_URL` is validated when mobile finalizes a master
 audio upload through the authenticated web boundary. Mobile should use
 explicit Expo public env names rather than falling back to web `NEXT_PUBLIC_*`
-names.
+names. Both mobile remote URLs require HTTPS; plain HTTP is allowed only for
+`localhost`, `127.0.0.1`, and `::1` development endpoints.
 
 ## Env Map
 
@@ -167,8 +168,8 @@ Future-agent rules:
 
 Current production action-domain instrumentation starts with
 `apps/web/src/app/actions/audio-actions.ts`, limited to walkthrough recording
-upload URL creation, storage-path finalization, recording delete, and
-best-effort storage cleanup. Next domains to instrument with the same pattern:
+upload URL creation, storage-path finalization, and atomic deferred recording
+deletion. Next domains to instrument with the same pattern:
 media upload/delete actions, share-link actions, then AI job route/worker
 transitions that do not already emit durable job events.
 
@@ -199,9 +200,10 @@ intentionally outside `supabase/migrations`, so expand cannot apply it.
 
 1. **Expand DB first:** apply
    `20260712022000_audio_upload_quota_reservations.sql`. It adds reservation,
-   leased-finalization, cleanup, and deletion-tombstone surfaces while direct
-   authenticated Storage writes remain compatible. No-reservation legacy
-   finalizations remain allowed and emit `authorizationMode=legacy`.
+   leased-finalization, an exact-object storage ledger with indexed workspace
+   counters, deterministic orphan/legacy backfill, and deletion tombstones.
+   Direct authenticated Storage writes remain compatible. No-reservation
+   legacy finalizations remain allowed and emit `authorizationMode=legacy`.
 2. **Deploy web preflight:** deploy exact-path authorization, finalization, the
    daily cleanup job, and `SUPABASE_SERVICE_ROLE_KEY`. Confirm reservation
    grants, `x-signature` TUS creation, claim/release, targeted cleanup, cron
@@ -211,20 +213,22 @@ intentionally outside `supabase/migrations`, so expand cannot apply it.
    uploads with `x-signature`, and treats expired/busy authorization as
    retryable.
 4. **Hold a compatibility grace:** wait through the supported old-client window
-   and confirm direct authenticated audio INSERT traffic and
-   `authorizationMode=legacy` finalizations are both zero. Record the last old
-   write, signed-upload issuance, and TUS-session creation. Wait at least 26
-   hours after the latest timestamp (signed upload tokens last 2 hours; created
-   TUS URLs can last 24 hours), while monitoring late completions.
+   and confirm `direct_audio_storage_write` and `legacy_finalization` metrics
+   are both zero. Verify every live object has an exact ledger row, no live row
+   is unclassified, and every soft-deleted or recoverable hard-deleted parent
+   has a tombstone. Wait at least 28 hours after the ledger backfill and latest
+   legacy/direct write while monitoring late TUS completions.
 5. **Contract last, separate release:** only after step 4, review/apply
    `supabase/contract/20260712023000_server_validated_audio_finalization.sql`.
    Never place it in the expand PR's migration set. It blocks bearer writes in
-   both audio namespaces, rejects writes under deleted walkthrough prefixes,
-   protects attached identity, and flips reservation enforcement on.
+   both audio namespaces, protects attached identity, and flips reservation
+   enforcement on. The contract SQL refuses to run unless every gate passes.
 6. **Deferred purge gate:** keep the cleanup job running. SQL will not claim
-   soft-deleted walkthrough tombstones until contract enforcement itself is 26
-   hours old. The worker recursively removes retained Storage objects and then
-   atomically hard-cascades the walkthrough. Failed leases remain retryable.
+   walkthrough tombstones until contract enforcement itself is 28 hours old.
+   The worker removes only durable exact object names for recording and
+   walkthrough tombstones. Completion re-queries both the ledger and Storage,
+   refuses while bytes remain, then hard-cascades the parent while retaining
+   the completed audit tombstone. Failed leases remain retryable.
 
 Rollback before step 5 is code-only: retain expand state and redeploy the prior
 compatible client/web version. After step 5, roll back only the contract
@@ -233,9 +237,15 @@ tombstones while capabilities may exist. Never expose signed upload tokens,
 paths, provider errors, or service keys in rollout logs.
 
 `/api/internal/audio-cleanup` runs daily from `vercel.json` and requires
-`CRON_SECRET`. It performs bounded global reservation cleanup and leased
-walkthrough purge. Upload authorization does targeted cleanup for only its own
-recording; it must not synchronously drain the global backlog.
+`CRON_SECRET`. Each invocation drains up to five bounded pages in reservation,
+recording-tombstone, then walkthrough-tombstone order and reports before/after
+backlog age/count metrics. Upload authorization does targeted cleanup for only
+its own recording and then restarts full access/membership/identity checks; it
+must not synchronously drain the global backlog.
+
+Transient mobile audio upload/finalization failures retain capped backoff
+indefinitely while the captured local file exists. A missing local master or
+invalid immutable identity is terminal and visible in sync state.
 
 - Default handoff gate: `npm run verify`.
 - Use `npm run verify:lint` for lint-sensitive changes, broad refactors, or
@@ -254,7 +264,8 @@ recording; it must not synchronously drain the global backlog.
   - `npm run test -w @walkthrough/mobile`
   - `npm run typecheck -w @walkthrough/mobile`
 - For Supabase migration, RLS, RPC, or storage policy changes, validate against
-  the real linked Walkthru project without applying changes:
+  an executable local Postgres-compatible harness without Docker, then the real
+  linked Walkthru project without applying changes:
   - `supabase migration list --linked`
   - `supabase db push --linked --dry-run`
   - focused read-only `supabase db query --linked` schema checks

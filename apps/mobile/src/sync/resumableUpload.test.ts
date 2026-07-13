@@ -7,7 +7,11 @@ const mocks = vi.hoisted(() => {
     readBytes: vi.fn(),
     close: vi.fn(),
   };
-  const file = { open: vi.fn(() => handle) };
+  const file = {
+    exists: true,
+    isDirectory: false,
+    open: vi.fn(() => handle),
+  };
   const uploads: Array<{
     file: unknown;
     options: Record<string, any>;
@@ -103,12 +107,25 @@ beforeEach(() => {
   mocks.handle.size = baseInput.uploadSize;
   mocks.handle.offset = 0;
   mocks.file.open.mockClear();
+  mocks.file.exists = true;
+  mocks.file.isDirectory = false;
   mocks.setStartBehavior((upload) => {
     upload.options.onSuccess({});
   });
 });
 
 describe("mobile resumable audio upload", () => {
+  it("fails terminally when the retained local master no longer exists", async () => {
+    mocks.file.exists = false;
+
+    await expect(uploadToSupabaseStorageResumable(baseInput)).rejects.toMatchObject({
+      outboxFailureCode: "local_file_unavailable",
+      terminalOutboxFailure: true,
+    });
+
+    expect(mocks.file.open).not.toHaveBeenCalled();
+  });
+
   it("seeks directly to a large resume offset and rereads only the requested 6 MiB slice", async () => {
     const uploadSize = 512 * 1024 * 1024;
     const resumeOffset = 480 * 1024 * 1024;

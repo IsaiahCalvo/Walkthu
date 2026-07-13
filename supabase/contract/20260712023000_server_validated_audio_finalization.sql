@@ -1,66 +1,65 @@
--- KAL-321 contract artifact. Intentionally outside supabase/migrations so an
--- expand deploy cannot apply it accidentally. Move/apply it only after the
--- rollout runbook's old-client and signed-capability gates are satisfied.
+-- KAL-321 contract artifact. Intentionally outside supabase/migrations.
+-- Apply only after every assertion below passes in the live project and the
+-- rollout runbook confirms compatible web/mobile versions are deployed.
 
-create or replace function private.enforce_server_validated_audio_storage_path()
-returns trigger
-language plpgsql
-security definer
-set search_path = pg_catalog, public, pg_temp
-as $$
+do $$
 declare
-  protected_audio_identity_changed boolean;
+  v_ledger_backfilled_at timestamptz;
 begin
-  protected_audio_identity_changed := case
-    when tg_op = 'INSERT' then new.storage_path is not null
-    else new.storage_path is distinct from old.storage_path
-      or (
-        coalesce(new.storage_path, old.storage_path) is not null
-        and (
-          new.id is distinct from old.id
-          or new.owner_id is distinct from old.owner_id
-          or new.organization_id is distinct from old.organization_id
-          or new.walkthrough_id is distinct from old.walkthrough_id
-          or new.client_id is distinct from old.client_id
-          or new.version is distinct from old.version
-          or new.duration_ms is distinct from old.duration_ms
-          or new.started_at is distinct from old.started_at
-          or new.ended_at is distinct from old.ended_at
-        )
-      )
-  end;
-
-  if protected_audio_identity_changed
-     and coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role'
-     and session_user not in ('postgres', 'supabase_admin') then
-    raise exception 'audio storage path requires server validation'
-      using errcode = '42501';
+  select c.ledger_backfilled_at into v_ledger_backfilled_at
+  from private.audio_upload_rollout_config c
+  where c.singleton;
+  if v_ledger_backfilled_at is null
+     or not (v_ledger_backfilled_at <= now() - interval '28 hours') then
+    raise exception 'exact-path ledger grace is incomplete';
   end if;
-
-  return new;
+  if exists (
+    select 1
+    from storage.objects o
+    left join public.walkthrough_storage_ledger l
+      on l.bucket_id = o.bucket_id and l.object_name = o.name and l.present
+    where o.bucket_id = 'walkthrough-assets' and l.object_name is null
+  ) then
+    raise exception 'live Storage objects are missing from the exact-path ledger';
+  end if;
+  if exists (
+    select 1 from public.walkthrough_storage_ledger l
+    where l.present and l.workspace_kind = 'unclassified'
+  ) then
+    raise exception 'unclassified live Storage objects remain';
+  end if;
+  if exists (
+    select 1 from public.walkthroughs w
+    where w.deleted_at is not null and not exists (
+      select 1 from public.walkthrough_deletion_tombstones t
+      where t.walkthrough_id = w.id
+    )
+  ) then
+    raise exception 'soft-deleted walkthroughs are missing durable tombstones';
+  end if;
+  if exists (
+    select 1 from private.audio_upload_rollout_metrics m
+    where m.metric_name in ('direct_audio_storage_write', 'legacy_finalization')
+      and m.last_seen_at > now() - interval '28 hours'
+  ) then
+    raise exception 'legacy or direct audio writes remain inside the grace window';
+  end if;
 end;
 $$;
 
-revoke all on function private.enforce_server_validated_audio_storage_path()
-  from public, anon, authenticated;
-
-drop trigger if exists enforce_server_validated_audio_storage_path
-  on public.audio_recordings;
-
-create trigger enforce_server_validated_audio_storage_path
-  before insert or update on public.audio_recordings
-  for each row execute function private.enforce_server_validated_audio_storage_path();
-
--- Contract phase: audio bytes require a server-issued signed capability.
--- Existing capabilities cannot be revoked, so the runbook waits their full
--- lifetime before this artifact is applied and before deferred hard purges.
+-- Contract phase: only the server may create or delete objects in the two
+-- audio namespaces. Other authenticated writes retain canonical parent checks
+-- and are synchronously attributed by the exact-path ledger trigger.
 drop policy if exists walkthrough_assets_owner_insert on storage.objects;
-
 create policy walkthrough_assets_owner_insert on storage.objects
   for insert to authenticated
   with check (
     bucket_id = 'walkthrough-assets'
     and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not (
+      'recording-uploads' = any(storage.foldername(name))
+      or 'recordings' = any(storage.foldername(name))
+    )
     and case
       when (storage.foldername(name))[2] = 'walkthroughs' then
         (storage.foldername(name))[3]
@@ -75,19 +74,18 @@ create policy walkthrough_assets_owner_insert on storage.objects
         )
       else true
     end
-    and not (
-      'recording-uploads' = any (storage.foldername(name))
-      or 'recordings' = any (storage.foldername(name))
-    )
   );
 
 drop policy if exists walkthrough_assets_owner_delete on storage.objects;
-
 create policy walkthrough_assets_owner_delete on storage.objects
   for delete to authenticated
   using (
     bucket_id = 'walkthrough-assets'
     and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not (
+      'recording-uploads' = any(storage.foldername(name))
+      or 'recordings' = any(storage.foldername(name))
+    )
     and case
       when (storage.foldername(name))[2] = 'walkthroughs' then
         (storage.foldername(name))[3]
@@ -102,10 +100,6 @@ create policy walkthrough_assets_owner_delete on storage.objects
         )
       else true
     end
-    and not (
-      'recording-uploads' = any (storage.foldername(name))
-      or 'recordings' = any (storage.foldername(name))
-    )
   );
 
 update private.audio_upload_rollout_config

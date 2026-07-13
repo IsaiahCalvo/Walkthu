@@ -191,11 +191,21 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
         }
         throw guardError;
       }
-      const failure = planOutboxFailure({
-        error,
-        previousAttempts: operation.attempts,
-        now,
-      });
+      const failure = operation.entity === "audioRecording"
+        ? planOutboxFailure({
+            error,
+            previousAttempts: operation.attempts,
+            now,
+            // A captured local master is irreplaceable. Transient upload and
+            // finalization failures keep retrying with capped backoff until
+            // success or a terminal local-file/identity failure is observed.
+            maxAttempts: Number.POSITIVE_INFINITY,
+          })
+        : planOutboxFailure({
+            error,
+            previousAttempts: operation.attempts,
+            now,
+          });
       if (operation.entity === "audioRecording") {
         await markOutboxFailed(operation.id, failure, {
           entity: operation.entity,

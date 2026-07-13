@@ -687,6 +687,28 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ failed: 1, deadLettered: 0 });
   });
 
+  it("keeps transient audio failures retryable after the normal attempt cap", async () => {
+    mocks.resumableUpload.mockRejectedValueOnce(new Error("Network unavailable"));
+    mocks.listOutboxOperations.mockResolvedValue([
+      audioUploadOperation({ attempts: 100 }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "audio-upload:818d69cc-10d0-45bb-a47a-b447a52c26b4",
+      expect.objectContaining({
+        attempts: 101,
+        code: "transient_error",
+        state: "retrying",
+        terminal: false,
+        nextAttemptAt: expect.any(String),
+      }),
+      expect.objectContaining({ entity: "audioRecording" }),
+    );
+    expect(result).toMatchObject({ failed: 1, deadLettered: 0 });
+  });
+
   it("retries a transient server finalization failure without re-uploading", async () => {
     mocks.authorizeAudioUpload.mockImplementationOnce(async (input) => ({
       storagePath: input.storagePath,
@@ -800,6 +822,7 @@ describe("mobile sync outbox replay", () => {
 });
 
 function audioUploadOperation(input: {
+  attempts?: number;
   fileSizeBytes?: number;
   uploadCompletedAt?: string | null;
   uploadSession?: Record<string, unknown> | null;
@@ -810,6 +833,7 @@ function audioUploadOperation(input: {
     entity: "audioRecording",
     entity_id: id,
     operation: "upload",
+    attempts: input.attempts ?? 0,
     payload: JSON.stringify({
       id,
       owner_id: "owner-1",

@@ -1,5 +1,6 @@
 import { File, type FileHandle } from "expo-file-system";
 import * as tus from "tus-js-client";
+import { createOutboxReplayError } from "@walkthrough/shared";
 
 export const SUPABASE_TUS_CHUNK_SIZE_BYTES = 6 * 1024 * 1024;
 export const SUPABASE_TUS_SESSION_MAX_AGE_MS = 23 * 60 * 60 * 1000;
@@ -208,6 +209,14 @@ export function uploadToSupabaseStorageResumable(
     isValid,
   );
   const file = new File(input.localFileUri);
+  if (!file.exists) {
+    return Promise.reject(
+      createOutboxReplayError(
+        "local_file_unavailable",
+        "Recorded audio file is no longer available on this device.",
+      ),
+    );
+  }
   let source: ExpoFileSource | null = null;
   const fileReader = new ExpoTusFileReader(
     file,
