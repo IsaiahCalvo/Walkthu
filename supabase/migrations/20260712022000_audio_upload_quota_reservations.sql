@@ -3,6 +3,10 @@
 -- The restrictive Storage contract remains outside supabase/migrations until
 -- the compatibility gates in docs/operational-guardrails.md are satisfied.
 
+-- Linked migration execution does not provide the transaction required by the
+-- attribution snapshot's LOCK TABLE, so keep the complete expand atomic.
+begin;
+
 create table if not exists private.audio_upload_rollout_config (
   singleton boolean primary key default true check (singleton),
   enforce_reservations boolean not null default false,
@@ -2461,3 +2465,5 @@ revoke all on function public.audio_cleanup_backlog()
   from public, anon, authenticated;
 grant execute on function public.audio_cleanup_backlog()
   to service_role;
+
+commit;

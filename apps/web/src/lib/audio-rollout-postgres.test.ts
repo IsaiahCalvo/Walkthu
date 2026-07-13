@@ -45,6 +45,26 @@ afterEach(async () => {
 });
 
 describe("KAL-321 executable PostgreSQL 17 rollout contract", () => {
+  it("wraps top-level table locks in one explicit migration transaction", () => {
+    const executableLines = expandSql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith("--"));
+    const firstLockLine = executableLines.findIndex((line) =>
+      /^lock table\b/i.test(line),
+    );
+
+    expect(firstLockLine).toBeGreaterThan(0);
+    expect(executableLines[0]?.toLowerCase()).toBe("begin;");
+    expect(executableLines.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(
+      executableLines.filter((line) => /^begin\s*;$/i.test(line)),
+    ).toHaveLength(1);
+    expect(
+      executableLines.filter((line) => /^(commit|rollback)\s*;$/i.test(line)),
+    ).toEqual(["commit;"]);
+  });
+
   it("executes the complete expand migration and preserves legacy client mutations", async () => {
     const db = await createDatabase({ seedBackfill: true });
 
