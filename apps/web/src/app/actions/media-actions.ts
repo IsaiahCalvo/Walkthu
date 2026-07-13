@@ -164,8 +164,13 @@ export async function createSignedUploadUrlForPinMediaAction(
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
-    // Roll back the inserted row before returning (per planner-locked decision: delete on signed-URL error).
-    await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
+    // Keep the tombstone and let the cleanup queue reclaim any partial object.
+    // A hard delete would bypass offline sync and is denied after KAL-187 enforce.
+    await supabase
+      .from("media_assets")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", mediaAssetId)
+      .eq("owner_id", user.id);
     return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }
 
@@ -240,7 +245,11 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
-    await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
+    await supabase
+      .from("media_assets")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", mediaAssetId)
+      .eq("owner_id", user.id);
     return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }
 

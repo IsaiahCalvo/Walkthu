@@ -22,6 +22,7 @@
     "test:shared": "npm run test -w @walkthrough/shared",
     "test:web": "npm run test -w @walkthrough/web",
     "test:mobile": "npm run test -w @walkthrough/mobile",
+    "test:postgres:kal187": "node scripts/verify-kal-187-postgres.mjs",
     "test:web:smoke": "npm run test:smoke -w @walkthrough/web",
     "typecheck": "npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile",
     "verify": "npm run test && npm run typecheck && npm run build",
@@ -29,6 +30,7 @@
     "verify:supabase:local": "npm run supabase:db:reset && npm run supabase:db:lint"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.4",
     "@vitest/coverage-v8": "^4.1.5",
     "jsdom": "^29.1.0",
     "next": "^16.2.7",

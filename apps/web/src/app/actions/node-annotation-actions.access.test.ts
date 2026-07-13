@@ -540,99 +540,7 @@ describe("node actions walkthrough access", () => {
     expect(result).toEqual({ ok: false, reason: "Floor not found." });
   });
 
-  it("attributes a collaborator's new node note to the actor and canonical organization", async () => {
-    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("nodes", "select", {
-      data: { id: "node-1", walkthrough_id: "walkthrough-1" },
-      error: null,
-    });
-    fake.enqueue("notes", "select", { data: null, error: null });
-    fake.enqueue("audio_recordings", "select", { data: null, error: null });
-    fake.enqueue("notes", "insert", {
-      data: { updated_at: "2026-07-12T14:00:00.000Z" },
-      error: null,
-    });
-
-    const result = await upsertNodeNotesAction({
-      nodeId: "node-1",
-      text: '{"type":"doc","content":[]}',
-    });
-
-    expect(result.ok).toBe(true);
-    const insert = fake.operations.find(
-      (operation) => operation.table === "notes" && operation.kind === "insert",
-    );
-    expect(insert?.payload).toEqual(
-      expect.objectContaining({
-        owner_id: "organization-member",
-        organization_id: "organization-1",
-        walkthrough_id: "walkthrough-1",
-      }),
-    );
-  });
-
-  it("updates the actor's newest node note without touching another author's note", async () => {
-    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("nodes", "select", {
-      data: { id: "node-1", walkthrough_id: "walkthrough-1" },
-      error: null,
-    });
-    fake.enqueue("notes", "select", {
-      data: { id: "member-note-newest" },
-      error: null,
-    });
-    fake.enqueue("audio_recordings", "select", { data: null, error: null });
-    fake.enqueue("notes", "update", {
-      data: { updated_at: "2026-07-12T14:30:00.000Z" },
-      error: null,
-    });
-
-    const result = await upsertNodeNotesAction({
-      nodeId: "node-1",
-      text: '{"type":"doc","content":[]}',
-    });
-
-    expect(result.ok).toBe(true);
-    expect(
-      fake.operations.some(
-        (operation) =>
-          operation.table === "notes" && operation.kind === "insert",
-      ),
-    ).toBe(false);
-    const noteLookup = fake.operations.find(
-      (operation) => operation.table === "notes" && operation.kind === "select",
-    );
-    expect(noteLookup?.filters).toContainEqual({
-      method: "eq",
-      column: "owner_id",
-      value: "organization-member",
-    });
-    expect(noteLookup?.orders).toEqual([
-      { column: "updated_at", ascending: false },
-      { column: "id", ascending: false },
-    ]);
-    expect(noteLookup?.limit).toBe(1);
-    const update = fake.operations.find(
-      (operation) => operation.table === "notes" && operation.kind === "update",
-    );
-    expect(update?.filters).toContainEqual({
-      method: "eq",
-      column: "id",
-      value: "member-note-newest",
-    });
-    expect(update?.filters).toContainEqual({
-      method: "eq",
-      column: "owner_id",
-      value: "organization-member",
-    });
-    expect(update?.filters).toContainEqual({
-      method: "eq",
-      column: "walkthrough_id",
-      value: "walkthrough-1",
-    });
-  });
-
-  it("does not create a duplicate node note when the canonical lookup fails", async () => {
+  it("uses the auth-derived atomic RPC for a collaborator's node note", async () => {
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     fake.enqueue("nodes", "select", {
       data: {
@@ -642,9 +550,82 @@ describe("node actions walkthrough access", () => {
       },
       error: null,
     });
-    fake.enqueue("notes", "select", {
+    fake.enqueueRpc("upsert_node_note", {
+      data: [{ updated_at: "2026-07-12T14:00:00.000Z" }],
+      error: null,
+    });
+
+    const result = await upsertNodeNotesAction({
+      nodeId: "node-1",
+      text: '{"type":"doc","content":[]}',
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      updatedAt: "2026-07-12T14:00:00.000Z",
+    });
+    expect(fake.rpc).toHaveBeenCalledWith(
+      "upsert_node_note",
+      expect.objectContaining({
+        p_node_id: "node-1",
+        p_text: '{"type":"doc","content":[]}',
+        p_input_kind: "typed",
+      }),
+    );
+    expect(fake.rpc).toHaveBeenCalledWith(
+      "upsert_node_note",
+      expect.not.objectContaining({
+        p_owner_id: expect.anything(),
+        p_organization_id: expect.anything(),
+        p_recording_id: expect.anything(),
+      }),
+    );
+    expect(fake.operations.filter((operation) => operation.table === "notes"))
+      .toHaveLength(0);
+  });
+
+  it("maps stylus input at the atomic node-note boundary", async () => {
+    fake.enqueue("nodes", "select", {
+      data: {
+        id: "node-1",
+        walkthrough_id: "walkthrough-1",
+        owner_id: "personal-owner",
+      },
+      error: null,
+    });
+    fake.enqueueRpc("upsert_node_note", {
+      data: { updated_at: "2026-07-12T14:30:00.000Z" },
+      error: null,
+    });
+
+    const result = await upsertNodeNotesAction({
+      nodeId: "node-1",
+      text: '{"type":"doc","content":[]}',
+      inputKind: "stylus",
+    });
+
+    expect(result.ok).toBe(true);
+    expect(fake.rpc).toHaveBeenCalledWith("upsert_node_note", {
+      p_client_id: expect.any(String),
+      p_input_kind: "stylus",
+      p_node_id: "node-1",
+      p_text: '{"type":"doc","content":[]}',
+    });
+  });
+
+  it("fails closed when the atomic node-note RPC fails", async () => {
+    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
+    fake.enqueue("nodes", "select", {
+      data: {
+        id: "node-1",
+        walkthrough_id: "walkthrough-1",
+        owner_id: "organization-owner",
+      },
+      error: null,
+    });
+    fake.enqueueRpc("upsert_node_note", {
       data: null,
-      error: { message: "multiple active rows" },
+      error: { message: "raw provider and uniqueness detail" },
     });
 
     const result = await upsertNodeNotesAction({
@@ -653,19 +634,12 @@ describe("node actions walkthrough access", () => {
     });
 
     expect(result).toEqual({ ok: false, reason: "Note unavailable." });
-    expect(
-      fake.operations.some(
-        (operation) => operation.table === "notes" && operation.kind === "insert",
-      ),
-    ).toBe(false);
   });
 
-  it("attributes new walkthrough notes to the actor and canonical organization", async () => {
+  it("uses the auth-derived atomic RPC for a collaborator's walkthrough note", async () => {
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("notes", "select", { data: null, error: null });
-    fake.enqueue("audio_recordings", "select", { data: null, error: null });
-    fake.enqueue("notes", "insert", {
-      data: { updated_at: "2026-07-12T15:00:00.000Z" },
+    fake.enqueueRpc("upsert_walkthrough_note", {
+      data: [{ updated_at: "2026-07-12T15:00:00.000Z" }],
       error: null,
     });
 
@@ -674,70 +648,33 @@ describe("node actions walkthrough access", () => {
       text: '{"type":"doc","content":[]}',
     });
 
-    expect(result.ok).toBe(true);
-    const insert = fake.operations.find(
-      (operation) => operation.table === "notes" && operation.kind === "insert",
-    );
-    expect(insert?.payload).toEqual(
+    expect(result).toEqual({
+      ok: true,
+      updatedAt: "2026-07-12T15:00:00.000Z",
+    });
+    expect(fake.rpc).toHaveBeenCalledWith(
+      "upsert_walkthrough_note",
       expect.objectContaining({
-        owner_id: "organization-member",
-        organization_id: "organization-1",
-        walkthrough_id: "walkthrough-1",
+        p_walkthrough_id: "walkthrough-1",
+        p_text: '{"type":"doc","content":[]}',
       }),
     );
+    expect(fake.rpc).toHaveBeenCalledWith(
+      "upsert_walkthrough_note",
+      expect.not.objectContaining({
+        p_owner_id: expect.anything(),
+        p_organization_id: expect.anything(),
+        p_recording_id: expect.anything(),
+      }),
+    );
+    expect(fake.operations).toHaveLength(0);
   });
 
-  it("updates the actor's newest walkthrough note deterministically", async () => {
+  it("fails closed when the atomic walkthrough-note RPC fails", async () => {
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("notes", "select", {
-      data: { id: "member-walkthrough-note-newest" },
-      error: null,
-    });
-    fake.enqueue("audio_recordings", "select", { data: null, error: null });
-    fake.enqueue("notes", "update", {
-      data: { updated_at: "2026-07-12T15:30:00.000Z" },
-      error: null,
-    });
-
-    const result = await upsertWalkthroughNotesAction({
-      walkthroughId: "walkthrough-1",
-      text: '{"type":"doc","content":[]}',
-    });
-
-    expect(result.ok).toBe(true);
-    const lookup = fake.operations.find(
-      (operation) => operation.table === "notes" && operation.kind === "select",
-    );
-    expect(lookup?.filters).toContainEqual({
-      method: "eq",
-      column: "owner_id",
-      value: "organization-member",
-    });
-    expect(lookup?.orders).toEqual([
-      { column: "updated_at", ascending: false },
-      { column: "id", ascending: false },
-    ]);
-    expect(lookup?.limit).toBe(1);
-    const update = fake.operations.find(
-      (operation) => operation.table === "notes" && operation.kind === "update",
-    );
-    expect(update?.filters).toContainEqual({
-      method: "eq",
-      column: "id",
-      value: "member-walkthrough-note-newest",
-    });
-    expect(update?.filters).toContainEqual({
-      method: "eq",
-      column: "owner_id",
-      value: "organization-member",
-    });
-  });
-
-  it("does not create a duplicate walkthrough note when the canonical lookup fails", async () => {
-    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("notes", "select", {
+    fake.enqueueRpc("upsert_walkthrough_note", {
       data: null,
-      error: { message: "multiple active rows" },
+      error: { message: "raw database detail" },
     });
 
     const result = await upsertWalkthroughNotesAction({
@@ -746,11 +683,6 @@ describe("node actions walkthrough access", () => {
     });
 
     expect(result).toEqual({ ok: false, reason: "Note unavailable." });
-    expect(
-      fake.operations.some(
-        (operation) => operation.table === "notes" && operation.kind === "insert",
-      ),
-    ).toBe(false);
   });
 
   it("deletes a node and queues exact cleanup in one database RPC", async () => {

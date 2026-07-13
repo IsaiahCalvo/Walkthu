@@ -314,68 +314,20 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
   const resolved = await resolveWritableNode(supabase, input.nodeId);
   if (!resolved) return { ok: false, reason: "Node unavailable." };
 
-  // Find existing per-pin notes row, or insert.
-  const { data: existing, error: existingError } = await supabase
-    .from("notes")
-    .select("id")
-    .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", resolved.access.walkthroughId)
-    .eq("owner_id", resolved.access.actorId)
-    .is("deleted_at", null)
-    .order("updated_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (existingError) return { ok: false, reason: "Note unavailable." };
-
-  if (existing) {
-    const activeRecording = await findActiveRecordingId(
-      supabase,
-      resolved.access.actorId,
-      resolved.access.walkthroughId,
-    );
-    const { data, error } = await supabase
-      .from("notes")
-      .update({
-        text: input.text,
-        input_kind: input.inputKind ?? "typed",
-        ...(activeRecording ? { created_during_recording_id: activeRecording.id } : {}),
-      })
-      .eq("id", existing.id)
-      .eq("node_id", input.nodeId)
-      .eq("walkthrough_id", resolved.access.walkthroughId)
-      .eq("owner_id", resolved.access.actorId)
-      .is("deleted_at", null)
-      .select("updated_at")
-      .single();
-    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
-    return { ok: true, updatedAt: data.updated_at };
-  } else {
-    const activeRecording = await findActiveRecordingId(
-      supabase,
-      resolved.access.actorId,
-      resolved.access.walkthroughId,
-    );
-    const { data, error } = await supabase
-      .from("notes")
-      .insert({
-        owner_id: resolved.access.actorId,
-        organization_id: resolved.access.organizationId,
-        walkthrough_id: resolved.access.walkthroughId,
-        floor_id: null,
-        node_id: input.nodeId,
-        client_id: randomUUID(),
-        input_kind: input.inputKind ?? "typed",
-        text: input.text,
-        created_during_recording_id: activeRecording?.id ?? null,
-      })
-      .select("updated_at")
-      .single();
-    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
-    return { ok: true, updatedAt: data.updated_at };
+  const { data, error } = await supabase.rpc("upsert_node_note", {
+    p_node_id: input.nodeId,
+    p_text: input.text,
+    p_input_kind: input.inputKind ?? "typed",
+    p_client_id: randomUUID(),
+  });
+  const updatedAt = rpcUpdatedAt(data);
+  if (error || !updatedAt) {
+    return { ok: false, reason: "Note unavailable." };
   }
+
+  // The RPC uses a partial unique index plus ON CONFLICT, so concurrent
+  // debounced saves cannot create two active notes for the same actor/pin.
+  return { ok: true, updatedAt };
 }
 
 export type UpsertWalkthroughNotesInput = {
@@ -400,57 +352,21 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
   );
   if (!access) return { ok: false, reason: "Walkthrough unavailable." };
 
-  const { data: existing, error: existingError } = await supabase
-    .from("notes").select("id")
-    .eq("walkthrough_id", access.walkthroughId)
-    .eq("owner_id", access.actorId)
-    .is("node_id", null).is("floor_id", null).is("deleted_at", null)
-    .order("updated_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (existingError) return { ok: false, reason: "Note unavailable." };
-
-  if (existing) {
-    const activeRecording = await findActiveRecordingId(
-      supabase,
-      access.actorId,
-      access.walkthroughId,
-    );
-    const { data, error } = await supabase
-      .from("notes").update({
-        text: input.text,
-        input_kind: "typed",
-        ...(activeRecording ? { created_during_recording_id: activeRecording.id } : {}),
-      })
-      .eq("id", existing.id)
-      .eq("walkthrough_id", access.walkthroughId)
-      .eq("owner_id", access.actorId)
-      .is("node_id", null)
-      .is("floor_id", null)
-      .is("deleted_at", null)
-      .select("updated_at").single();
-    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
-    return { ok: true, updatedAt: data.updated_at };
-  } else {
-    const activeRecording = await findActiveRecordingId(
-      supabase,
-      access.actorId,
-      access.walkthroughId,
-    );
-    const { data, error } = await supabase
-      .from("notes").insert({
-        owner_id: access.actorId,
-        organization_id: access.organizationId,
-        walkthrough_id: access.walkthroughId,
-        floor_id: null, node_id: null, client_id: randomUUID(),
-        input_kind: "typed", text: input.text,
-        created_during_recording_id: activeRecording?.id ?? null,
-      })
-      .select("updated_at").single();
-    if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-    // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
-    return { ok: true, updatedAt: data.updated_at };
+  const { data, error } = await supabase.rpc("upsert_walkthrough_note", {
+    p_walkthrough_id: access.walkthroughId,
+    p_text: input.text,
+    p_client_id: randomUUID(),
+  });
+  const updatedAt = rpcUpdatedAt(data);
+  if (error || !updatedAt) {
+    return { ok: false, reason: "Note unavailable." };
   }
+
+  return { ok: true, updatedAt };
+}
+
+function rpcUpdatedAt(data: unknown): string | null {
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row !== "object" || !("updated_at" in row)) return null;
+  return typeof row.updated_at === "string" ? row.updated_at : null;
 }

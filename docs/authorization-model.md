@@ -90,11 +90,21 @@ Interactive node deletion is intentionally narrower than whole-walkthrough
 management. The authenticated node author must still have ordinary write
 access; collaborators cannot delete another author's node.
 
-`delete_node_with_cleanup` is the only supported node-deletion boundary. It
-locks the active node, tombstones its node, notes, media, note links, and audio
-ranges, and inserts the exact note-drawing and media Storage paths into
-`private.node_storage_cleanup_jobs` in one database transaction. Authenticated
-clients cannot hard-delete nodes directly.
+`delete_node_with_cleanup` is the supported application boundary. It locks the
+active node and each dependent set in a deterministic order, tombstones the
+node, notes, media, note links, and audio ranges, and queues Storage cleanup in
+one database transaction. The expand phase keeps legacy direct node
+tombstones working through the same trigger-backed boundary; the later
+contract phase rejects them. Authenticated clients cannot hard-delete nodes or
+their cleanup-sensitive children.
+
+Cleanup jobs reference immutable rows in `private.node_storage_objects`, not
+mutable `notes.drawing_path` or `media_assets.storage_path` values. Registry
+creation validates the exact canonical owner/walkthrough/node/source path.
+Once registered, those identity fields cannot be retargeted. A claim is
+refused while any active row still references the path, including a shared
+path outside the deleted node. Every allowed note or media removal queues its
+registered object, including standalone child tombstones.
 
 Storage removal is necessarily asynchronous because deleting `storage.objects`
 with SQL would orphan the underlying object. A service-role worker claims jobs
@@ -102,21 +112,41 @@ with `FOR UPDATE SKIP LOCKED`, removes only the recorded paths through the
 Storage API, and then completes or retries each durable job with bounded
 backoff. Raw provider errors are neither returned to clients nor persisted.
 
-The worker invocation schedule is an integration boundary owned by the shared
-background-job lane. Until that scheduler invokes
-`processNodeStorageCleanupJobs`, database deletion remains correct and cleanup
-jobs remain durable, but Storage reclamation is pending.
+The worker invocation schedule is an explicit KAL-321 integration dependency.
+Until KAL-321 invokes `processNodeStorageCleanupJobs`, database deletion stays
+correct and cleanup jobs remain durable, but Storage reclamation is pending.
+Do not apply the KAL-187 contract phase before that dependency is deployed and
+observed.
 
 ## Node authorization rollout
 
-This slice is database-first. Apply the KAL-187 migration before deploying the
-new node actions; the new action calls the actor-derived RPC signature and the
-old signature remains as an authenticated-actor compatibility wrapper. Then
-deploy the actions and wire a service-role schedule to
-`processNodeStorageCleanupJobs({ workerId })`. The schedule can run multiple
-workers because claims are leased with `SKIP LOCKED`.
+KAL-187 uses explicit expand/code/enforce phases:
 
-Monitor pending jobs, expired processing leases, attempts, and the redacted
-`last_error_code` before removing the legacy RPC signature. If the scheduler is
-delayed, do not roll back committed tombstones: exact cleanup paths are already
-durable and can be reclaimed when the worker starts.
+1. Apply
+   `20260713012232_kal_187_node_authorization_expand.sql`. It adds immutable
+   cleanup registration, durable jobs, actor-derived create/note RPCs, partial
+   note uniqueness, and trigger-backed deletion without breaking already-open
+   web/mobile clients. The legacy create signature remains an authenticated
+   assertion wrapper, and legacy direct node tombstones still perform the full
+   cascade and queue.
+2. Deploy the web code that calls the actor-derived RPCs and
+   `delete_node_with_cleanup`. Rolling this code back is safe while the expand
+   phase remains installed because the legacy paths still work.
+3. Complete KAL-321 scheduler integration. Monitor pending jobs, expired
+   leases, attempts, and redacted `last_error_code` values until cleanup is
+   healthy. Claims use leased `FOR UPDATE SKIP LOCKED`, so multiple workers are
+   safe.
+4. Apply the separately reviewed contract file
+   `supabase/contract/20260713012232_kal_187_node_authorization_enforce.sql`.
+   It rejects legacy direct node tombstones and revokes direct hard deletes.
+   This file is deliberately outside automatic migrations.
+
+If code must roll back after enforce, first apply
+`supabase/contract/rollback/20260713012232_kal_187_node_authorization_relax.sql`,
+then roll back the application. Do not remove the expand objects while cleanup
+jobs are pending. Delayed Storage reclamation is recoverable; dropping the
+durable queue is not.
+
+Run `npm run test:postgres:kal187` to execute the migration, attack, cleanup,
+enforce, and rollback contract against embedded PostgreSQL 17 without Docker
+or a live database write.
