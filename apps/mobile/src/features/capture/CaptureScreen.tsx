@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Modal,
+  PermissionsAndroid,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,11 +31,39 @@ import {
 } from "@/storage/walkthroughFiles";
 import { syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
+import {
+  runRecordingStartOnce,
+  startMasterAudioRecording,
+} from "./audioRecordingStartup";
 import { audioSyncMessage } from "./audioSyncMessage";
 import {
   masterAudioCaptureFailureCopy,
   persistMasterAudioCapture,
 } from "./masterAudioCapture";
+
+function chooseBackgroundRecording(): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      "Allow background recording?",
+      "Background recording needs notification access. You can keep Walkthrough open instead.",
+      [
+        {
+          text: "Keep app open",
+          style: "cancel",
+          onPress: () => resolve(false),
+        },
+        {
+          text: "Allow background",
+          onPress: () => resolve(true),
+        },
+      ],
+      {
+        cancelable: true,
+        onDismiss: () => resolve(false),
+      },
+    );
+  });
+}
 
 export function CaptureScreen({
   session,
@@ -56,7 +86,10 @@ export function CaptureScreen({
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
+  const [startingRecording, setStartingRecording] = useState(false);
+  const recordingStartInFlightRef = useRef(false);
 
   const recording = startedAt !== null;
 
@@ -87,21 +120,40 @@ export function CaptureScreen({
   }
 
   async function startRecording() {
-    const permission = await AudioModule.requestRecordingPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert("Microphone permission is required for master audio.");
-      return;
-    }
+    await runRecordingStartOnce(
+      recordingStartInFlightRef,
+      async () => {
+        setRecordingNotice(null);
+        const result = await startMasterAudioRecording({
+          platform: Platform.OS === "android" ? "android" : "ios",
+          androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
+          requestMicrophonePermission: () =>
+            AudioModule.requestRecordingPermissionsAsync(),
+          chooseBackgroundRecording,
+          requestNotificationPermission: () =>
+            PermissionsAndroid.request(
+              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+            ),
+          configureAudioMode: ({ allowsBackgroundRecording }) =>
+            setAudioModeAsync({
+              allowsRecording: true,
+              playsInSilentMode: true,
+              allowsBackgroundRecording,
+            }),
+          prepareRecorder: () => recorder.prepareToRecordAsync(),
+          startRecorder: () => recorder.record(),
+        });
+        if (!result.ok) {
+          Alert.alert(result.alert);
+          return;
+        }
 
-    await setAudioModeAsync({
-      allowsRecording: true,
-      playsInSilentMode: true,
-      allowsBackgroundRecording: true,
-    });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    setStartedAt(Date.now());
-    setElapsedMs(0);
+        setRecordingNotice(result.notice);
+        setStartedAt(Date.now());
+        setElapsedMs(0);
+      },
+      setStartingRecording,
+    );
   }
 
   async function stopRecording() {
@@ -111,6 +163,7 @@ export function CaptureScreen({
     const uri = recorder.uri;
     const endedAtMs = Date.now();
     setStartedAt(null);
+    setRecordingNotice(null);
 
     if (!uri || recordingStartedAt === null) {
       Alert.alert("The recorder did not produce a master audio file.");
@@ -282,10 +335,19 @@ export function CaptureScreen({
         <View style={styles.buttonRow}>
           <Pressable
             onPress={recording ? stopRecording : startRecording}
-            style={[styles.primaryButton, recording && styles.dangerButton]}
+            disabled={startingRecording}
+            style={[
+              styles.primaryButton,
+              recording && styles.dangerButton,
+              startingRecording && styles.disabledButton,
+            ]}
           >
             <Text style={styles.primaryButtonText}>
-              {recording ? "Stop master audio" : "Start walkthrough"}
+              {recording
+                ? "Stop master audio"
+                : startingRecording
+                  ? "Starting…"
+                  : "Start walkthrough"}
             </Text>
           </Pressable>
           <Pressable onPress={runSync} style={styles.secondaryButton}>
@@ -294,6 +356,9 @@ export function CaptureScreen({
         </View>
 
         {syncMessage ? <Text style={styles.syncMessage}>{syncMessage}</Text> : null}
+        {recordingNotice ? (
+          <Text style={styles.syncMessage}>{recordingNotice}</Text>
+        ) : null}
 
         <View style={styles.buttonRow}>
           <Pressable onPress={addNode} style={styles.secondaryButton}>
@@ -395,6 +460,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   dangerButton: { backgroundColor: "#b42318" },
+  disabledButton: { opacity: 0.55 },
   primaryButtonText: { color: "#fff", fontWeight: "700" },
   secondaryButton: {
     backgroundColor: "#fff",
