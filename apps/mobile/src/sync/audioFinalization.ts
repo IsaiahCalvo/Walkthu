@@ -4,6 +4,7 @@ import {
 } from "@walkthrough/shared";
 import { mobileAppUrl } from "@/lib/env";
 import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
+import { createMobileAuthenticationRefreshError } from "@/sync/mobileAuthenticationError";
 
 export type MobileAudioFinalizationInput = {
   accessToken: string;
@@ -96,6 +97,9 @@ export async function finalizeMobileAudioUpload(
     stage: "finalization",
     cause: "server_rejected",
   });
+  if (response.status === 401) {
+    throw createMobileAuthenticationRefreshError();
+  }
   const message = sanitizeOutboxErrorMessage(
     result.reason ?? "Audio upload could not be finalized.",
   );

@@ -99,6 +99,31 @@ describe("mobile audio upload authorization", () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain("secret");
   });
 
+  it("tags only an explicit unauthorized response for one session refresh", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: false,
+          code: "unauthorized",
+          reason: "Authentication required.",
+        }),
+        { status: 401 },
+      ),
+    );
+
+    await expect(
+      authorizeMobileAudioUpload(input, {
+        appUrl: "https://walkthru.example",
+        fetchImpl,
+      }),
+    ).rejects.toMatchObject({
+      message: "Authentication is temporarily unavailable.",
+      mobileAuthenticationRefreshRequired: true,
+      outboxFailureCode: "transient_error",
+      terminalOutboxFailure: false,
+    });
+  });
+
   it("bounds authorization and reports only a redacted timeout stage/cause", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const fetchImpl = vi.fn((_url: string | URL | Request, init?: RequestInit) =>

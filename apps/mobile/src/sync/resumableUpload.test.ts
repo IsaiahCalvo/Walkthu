@@ -91,7 +91,7 @@ import {
 } from "./resumableUpload";
 
 const baseInput = {
-  supabaseUrl: "https://project.supabase.co",
+  supabaseUrl: "https://abcdefghijklmnopqrst.supabase.co",
   uploadToken: "signed-upload-token",
   bucketName: "walkthrough-assets",
   objectPath: "owner-1/walkthroughs/wt-1/recording-uploads/audio-1.m4a",
@@ -168,6 +168,8 @@ describe("mobile resumable audio upload", () => {
       uploadUrl: previousSession.uploadUrl,
     });
     expect(mocks.uploads[0]?.options).toMatchObject({
+      endpoint:
+        "https://abcdefghijklmnopqrst.storage.supabase.co/storage/v1/upload/resumable/sign",
       uploadSize,
       chunkSize: 6 * 1024 * 1024,
       headers: {
@@ -232,7 +234,7 @@ describe("mobile resumable audio upload", () => {
             },
             creationTime: new Date().toISOString(),
             uploadUrl:
-              "https://project.supabase.co/storage/v1/upload/resumable/session-1",
+              "https://abcdefghijklmnopqrst.storage.supabase.co/storage/v1/upload/resumable/sign/session-1",
             parallelUploadUrls: null,
           }),
         )
@@ -251,7 +253,7 @@ describe("mobile resumable audio upload", () => {
 
     expect(persistedSession).toMatchObject({
       uploadUrl:
-        "https://project.supabase.co/storage/v1/upload/resumable/session-1",
+        "https://abcdefghijklmnopqrst.storage.supabase.co/storage/v1/upload/resumable/sign/session-1",
       size: baseInput.uploadSize,
     });
     expect(
@@ -273,7 +275,7 @@ describe("mobile resumable audio upload", () => {
     expect(mocks.uploads).toHaveLength(2);
     expect(mocks.uploads[1]?.resumed).toMatchObject({
       uploadUrl:
-        "https://project.supabase.co/storage/v1/upload/resumable/session-1",
+        "https://abcdefghijklmnopqrst.storage.supabase.co/storage/v1/upload/resumable/sign/session-1",
     });
     expect(seenSessions.at(-1)).toBeNull();
   });
@@ -292,6 +294,37 @@ describe("mobile resumable audio upload", () => {
     expect(mocks.uploads).toHaveLength(1);
     expect(mocks.uploads[0]?.resumed).toBeNull();
   });
+
+  it("keeps loopback and custom Supabase gateways on their configured origin", async () => {
+    await uploadToSupabaseStorageResumable({
+      ...baseInput,
+      supabaseUrl: "http://127.0.0.1:54321/",
+    });
+    await uploadToSupabaseStorageResumable({
+      ...baseInput,
+      supabaseUrl: "https://supabase.internal.example/base/",
+    });
+
+    expect(mocks.uploads[0]?.options.endpoint).toBe(
+      "http://127.0.0.1:54321/storage/v1/upload/resumable/sign",
+    );
+    expect(mocks.uploads[1]?.options.endpoint).toBe(
+      "https://supabase.internal.example/base/storage/v1/upload/resumable/sign",
+    );
+  });
+
+  it("rejects a persisted TUS URL from the project gateway instead of the signed direct endpoint", async () => {
+    const previousSession = uploadSessionFor(baseInput);
+    previousSession.uploadUrl =
+      "https://abcdefghijklmnopqrst.supabase.co/storage/v1/upload/resumable/sign/session-1";
+
+    await uploadToSupabaseStorageResumable({
+      ...baseInput,
+      previousSession,
+    });
+
+    expect(mocks.uploads[0]?.resumed).toBeNull();
+  });
 });
 
 function uploadSessionFor(input: typeof baseInput): DurableTusUploadSession {
@@ -307,7 +340,7 @@ function uploadSessionFor(input: typeof baseInput): DurableTusUploadSession {
     creationTime: new Date().toISOString(),
     urlStorageKey: `walkthrough-tus:${fingerprint}`,
     uploadUrl:
-      "https://project.supabase.co/storage/v1/upload/resumable/session-1",
+      "https://abcdefghijklmnopqrst.storage.supabase.co/storage/v1/upload/resumable/sign/session-1",
     parallelUploadUrls: null,
   };
 }

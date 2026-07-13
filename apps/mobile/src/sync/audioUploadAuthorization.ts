@@ -4,6 +4,7 @@ import {
 } from "@walkthrough/shared";
 import { mobileAppUrl } from "@/lib/env";
 import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
+import { createMobileAuthenticationRefreshError } from "@/sync/mobileAuthenticationError";
 
 export type MobileAudioUploadAuthorizationInput = {
   accessToken: string;
@@ -107,6 +108,9 @@ export async function authorizeMobileAudioUpload(
     stage: "authorization",
     cause: "server_rejected",
   });
+  if (response.status === 401) {
+    throw createMobileAuthenticationRefreshError();
+  }
   const message = sanitizeOutboxErrorMessage(
     result.reason ?? "Audio upload authorization failed.",
   );
