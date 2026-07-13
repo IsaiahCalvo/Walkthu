@@ -6,6 +6,7 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { useViewerActiveState } from "../viewer-active-state";
 import {
   annotationIdsForAvailableEvent,
   mergeEffectiveAnnotations,
@@ -21,6 +22,10 @@ export function useStrokeAnnotationState(
   } = {},
 ) {
   const { walkthroughId, lazyLoad = false } = options;
+  const activeViewer = useViewerActiveState();
+  const ownsActiveViewer =
+    activeViewer.isActive &&
+    activeViewer.walkthroughId === walkthroughId;
   const [loadedAnnotationsByPage, setLoadedAnnotationsByPage] = useState(
     annotationsByPage,
   );
@@ -166,33 +171,46 @@ export function useStrokeAnnotationState(
     [],
   );
 
-  const selectAnnotation = useCallback((annotationId: string) => {
-    setSelectedAnnotationIds(new Set([annotationId]));
-    dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
-      annotationIds: [annotationId],
-    });
-    console.log("[draw:canvas:annotation-selected]", { annotationId });
-  }, []);
+  const selectAnnotation = useCallback(
+    (annotationId: string) => {
+      setSelectedAnnotationIds(new Set([annotationId]));
+      if (walkthroughId && ownsActiveViewer) {
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+          walkthroughId,
+          annotationIds: [annotationId],
+        });
+      }
+      console.log("[draw:canvas:annotation-selected]", { annotationId });
+    },
+    [ownsActiveViewer, walkthroughId],
+  );
 
   const clearSelection = useCallback(() => {
     setSelectedAnnotationIds(new Set());
-    dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
-      annotationIds: [],
-    });
-  }, []);
+    if (walkthroughId && ownsActiveViewer) {
+      dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+        walkthroughId,
+        annotationIds: [],
+      });
+    }
+  }, [ownsActiveViewer, walkthroughId]);
 
   useEffect(() => {
+    if (!walkthroughId || !ownsActiveViewer) return;
     const removeSelection = addWalkthroughEventListener(
       "walkthrough.annotations.selection.changed",
       (e) => {
         const detail = e.detail;
-        setSelectedAnnotationIds(new Set(detail?.annotationIds ?? []));
+        if (!detail || detail.walkthroughId !== walkthroughId) return;
+        setSelectedAnnotationIds(new Set(detail.annotationIds ?? []));
       },
     );
     const removeDeleted = addWalkthroughEventListener(
       "walkthrough.annotations.deleted",
       (e) => {
-        const annotationIds = e.detail?.annotationIds ?? [];
+        const detail = e.detail;
+        if (!detail || detail.walkthroughId !== walkthroughId) return;
+        const annotationIds = detail.annotationIds ?? [];
         if (annotationIds.length === 0) return;
         markAnnotationsDeletedFromEvent(annotationIds);
       },
@@ -201,7 +219,7 @@ export function useStrokeAnnotationState(
       removeSelection();
       removeDeleted();
     };
-  }, [markAnnotationsDeletedFromEvent]);
+  }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId]);
 
   const effectiveByPage = useMemo(
     () =>
@@ -214,10 +232,12 @@ export function useStrokeAnnotationState(
   );
 
   useEffect(() => {
+    if (!walkthroughId || !ownsActiveViewer) return;
     dispatchWalkthroughEvent("walkthrough.annotations.available.changed", {
+      walkthroughId,
       annotationIds: annotationIdsForAvailableEvent(effectiveByPage),
     });
-  }, [effectiveByPage]);
+  }, [effectiveByPage, ownsActiveViewer, walkthroughId]);
 
   return {
     effectiveByPage,

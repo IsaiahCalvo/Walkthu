@@ -6,12 +6,14 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
+import { useViewerActiveState } from "../viewer-active-state";
 import { isSelectAllHotkey, shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import type { PinLayerAction } from "./pin-state";
 
 export function useAvailableAnnotationIds(
   annotationsByPage: Record<string, AnnotationRecord[]>,
 ): MutableRefObject<string[]> {
+  const { walkthroughId, isActive } = useViewerActiveState();
   const availableAnnotationIdsRef = useRef<string[]>(
     Object.values(annotationsByPage).flatMap((annotations) =>
       annotations.map((annotation) => annotation.id),
@@ -25,13 +27,16 @@ export function useAvailableAnnotationIds(
   }, [annotationsByPage]);
 
   useEffect(() => {
+    if (!walkthroughId || !isActive) return;
     return addWalkthroughEventListener(
       "walkthrough.annotations.available.changed",
       (e) => {
-        availableAnnotationIdsRef.current = e.detail?.annotationIds ?? [];
+        const detail = e.detail;
+        if (!detail || detail.walkthroughId !== walkthroughId) return;
+        availableAnnotationIdsRef.current = detail.annotationIds ?? [];
       },
     );
-  }, []);
+  }, [isActive, walkthroughId]);
 
   return availableAnnotationIdsRef;
 }
@@ -39,11 +44,14 @@ export function useAvailableAnnotationIds(
 export function useAnnotationSelectionChangedEvent(
   selectedAnnotationIds: ReadonlySet<string>,
 ) {
+  const { walkthroughId, isActive } = useViewerActiveState();
   useEffect(() => {
+    if (!walkthroughId || !isActive) return;
     dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+      walkthroughId,
       annotationIds: Array.from(selectedAnnotationIds),
     });
-  }, [selectedAnnotationIds]);
+  }, [isActive, selectedAnnotationIds, walkthroughId]);
 }
 
 export function useSelectAllHotkey({
@@ -55,7 +63,9 @@ export function useSelectAllHotkey({
   effectiveNodes: readonly NodeRecord[];
   availableAnnotationIdsRef: MutableRefObject<string[]>;
 }) {
+  const { walkthroughId, isActive } = useViewerActiveState();
   useEffect(() => {
+    if (!walkthroughId || !isActive) return;
     function onKeyDown(e: KeyboardEvent) {
       if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       if (!isSelectAllHotkey(e)) return;
@@ -69,5 +79,5 @@ export function useSelectAllHotkey({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [availableAnnotationIdsRef, dispatch, effectiveNodes]);
+  }, [availableAnnotationIdsRef, dispatch, effectiveNodes, isActive, walkthroughId]);
 }

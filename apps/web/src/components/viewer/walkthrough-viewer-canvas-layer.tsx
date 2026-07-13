@@ -14,6 +14,7 @@ import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import type { ToolId } from "./viewer-toolbar";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
 
 type WalkthroughViewerCanvasLayerProps = {
@@ -73,84 +74,88 @@ export function WalkthroughViewerCanvasLayer({
   onDeleteRecording,
 }: WalkthroughViewerCanvasLayerProps) {
   return (
-    <div
-      ref={zoomLayerRef}
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`,
-        transformOrigin: "0 0",
-        willChange: "transform",
-      }}
+    <ViewerActiveStateProvider
+      value={{ walkthroughId: initialData.id, isActive }}
     >
-      <div className="flex flex-col items-center gap-6">
-        {initialData.floors.map((floor) => {
-          const activeAsset = resolveActiveFloorAsset(floor);
-          if (!activeAsset) return null;
-          return (
-            <AssetCanvas
-              key={floor.id}
-              floorId={floor.id}
-              asset={activeAsset}
-              isActive={isActive}
-              scale={PAGE_LAYOUT_SCALE}
-              activeTool={activeTool}
-              onPagesLoaded={onPagesLoaded}
-              viewportRef={viewportRef}
-              onRendererReady={onRendererReady}
-              searchResultsByPage={searchResultsByPage}
-              activeSearchResultId={activeSearchResultId}
-            />
-          );
-        })}
+      <div
+        ref={zoomLayerRef}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`,
+          transformOrigin: "0 0",
+          willChange: "transform",
+        }}
+      >
+        <div className="flex flex-col items-center gap-6">
+          {initialData.floors.map((floor) => {
+            const activeAsset = resolveActiveFloorAsset(floor);
+            if (!activeAsset) return null;
+            return (
+              <AssetCanvas
+                key={floor.id}
+                floorId={floor.id}
+                asset={activeAsset}
+                isActive={isActive}
+                scale={PAGE_LAYOUT_SCALE}
+                activeTool={activeTool}
+                onPagesLoaded={onPagesLoaded}
+                viewportRef={viewportRef}
+                onRendererReady={onRendererReady}
+                searchResultsByPage={searchResultsByPage}
+                activeSearchResultId={activeSearchResultId}
+              />
+            );
+          })}
+        </div>
+        <PinLayer
+          walkthroughId={initialData.id}
+          floors={initialData.floors}
+          nodes={initialData.nodes}
+          nodeTypes={initialData.nodeTypes}
+          selectedNodeTypeId={selectedNodeTypeId}
+          pageCount={pdfPageCounts}
+          activeTool={activeTool}
+          accountPlan={accountPlan}
+          transcriptionMode={transcriptionMode}
+          nodeMedia={initialData.nodeMedia}
+          nodeAudio={initialData.nodeAudio}
+          globalMedia={initialData.globalMedia}
+          nodeNotes={initialData.nodeNotes}
+          nodeContentAudit={
+            initialData.detailLevel === "initial"
+              ? initialData.nodeContentAudit
+              : undefined
+          }
+          nodeContentAuditComplete={initialData.nodeContentAuditComplete}
+          walkthroughNotes={initialData.walkthroughNotes}
+          dispatchRef={pinLayerDispatchRef}
+          zoom={transform.scale}
+          playbackSeekRef={playbackSeekRef}
+          activeRecording={activeRecordingForUi}
+          hasActiveRecording={hasActiveRecording}
+          audioRecordings={mergedAudioRecordings}
+          latestCompletedRecording={latestCompletedRecording}
+          audioRanges={initialData.audioRanges}
+          transcripts={initialData.transcripts}
+          transcriptCues={initialData.transcriptCues}
+          transcriptInsights={initialData.transcriptInsights}
+          actionItems={initialData.actionItems}
+          annotationsByPage={initialData.annotationsByPage}
+          notesRailRootId={notesRailRootId}
+          pinSidebarRootId={pinSidebarRootId}
+          railControls={railControls}
+          onDeleteRecording={onDeleteRecording}
+        />
+        <StrokeLayer
+          walkthroughId={initialData.id}
+          floors={initialData.floors}
+          pageCount={pdfPageCounts}
+          activeTool={activeTool}
+          annotationsByPage={initialData.annotationsByPage}
+        />
       </div>
-      <PinLayer
-        walkthroughId={initialData.id}
-        floors={initialData.floors}
-        nodes={initialData.nodes}
-        nodeTypes={initialData.nodeTypes}
-        selectedNodeTypeId={selectedNodeTypeId}
-        pageCount={pdfPageCounts}
-        activeTool={activeTool}
-        accountPlan={accountPlan}
-        transcriptionMode={transcriptionMode}
-        nodeMedia={initialData.nodeMedia}
-        nodeAudio={initialData.nodeAudio}
-        globalMedia={initialData.globalMedia}
-        nodeNotes={initialData.nodeNotes}
-        nodeContentAudit={
-          initialData.detailLevel === "initial"
-            ? initialData.nodeContentAudit
-            : undefined
-        }
-        nodeContentAuditComplete={initialData.nodeContentAuditComplete}
-        walkthroughNotes={initialData.walkthroughNotes}
-        dispatchRef={pinLayerDispatchRef}
-        zoom={transform.scale}
-        playbackSeekRef={playbackSeekRef}
-        activeRecording={activeRecordingForUi}
-        hasActiveRecording={hasActiveRecording}
-        audioRecordings={mergedAudioRecordings}
-        latestCompletedRecording={latestCompletedRecording}
-        audioRanges={initialData.audioRanges}
-        transcripts={initialData.transcripts}
-        transcriptCues={initialData.transcriptCues}
-        transcriptInsights={initialData.transcriptInsights}
-        actionItems={initialData.actionItems}
-        annotationsByPage={initialData.annotationsByPage}
-        notesRailRootId={notesRailRootId}
-        pinSidebarRootId={pinSidebarRootId}
-        railControls={railControls}
-        onDeleteRecording={onDeleteRecording}
-      />
-      <StrokeLayer
-        walkthroughId={initialData.id}
-        floors={initialData.floors}
-        pageCount={pdfPageCounts}
-        activeTool={activeTool}
-        annotationsByPage={initialData.annotationsByPage}
-      />
-    </div>
+    </ViewerActiveStateProvider>
   );
 }
