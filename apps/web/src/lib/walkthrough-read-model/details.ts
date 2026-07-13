@@ -76,20 +76,17 @@ export async function getWalkthroughDetails(
   const detailLevel = options.detailLevel ?? "full";
   const includeSecondary = detailLevel === "full";
   const supabase = await createClient();
-  const { data: walkthrough, error } = await supabase
+  const walkthroughPromise = supabase
     .from("walkthroughs")
     .select("id,name,address,status,updated_at,owner_id")
     .eq("id", walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
 
-  if (error || !walkthrough) {
-    console.error("Failed to load walkthrough", error);
-    return null;
-  }
-
   // Capture every parallel query error so an RLS or embedded-resource failure
-  // cannot silently become an empty viewer payload.
+  // cannot silently become an empty viewer payload. Every read is protected by
+  // RLS, so starting them alongside the summary avoids a serialized network
+  // round trip without widening access for missing or unauthorized ids.
   const scopedNodeTypesPromise = loadScopedNodeTypes({ supabase, walkthroughId });
   const mediaDetailsPromise = includeSecondary
     ? supabase
@@ -119,6 +116,7 @@ export async function getWalkthroughDetails(
         .is("deleted_at", null);
 
   const [
+    { data: walkthrough, error },
     { data: floors, error: floorsErr },
     { data: shares, error: sharesErr },
     { data: nodes, error: nodesErr },
@@ -126,7 +124,12 @@ export async function getWalkthroughDetails(
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
     { data: transcripts, error: transcriptsErr },
+    {
+      nodeTypes: nodeTypeRows,
+      errors: nodeTypeErrors,
+    },
   ] = await Promise.all([
+    walkthroughPromise,
     supabase
       .from("floors")
       // The explicit FK avoids PostgREST ambiguity when embedding floor assets.
@@ -165,12 +168,13 @@ export async function getWalkthroughDetails(
           .is("deleted_at", null)
           .order("created_at", { ascending: false })
       : Promise.resolve({ data: [], error: null }),
+    scopedNodeTypesPromise,
   ]);
 
-  const {
-    nodeTypes: nodeTypeRows,
-    errors: nodeTypeErrors,
-  } = await scopedNodeTypesPromise;
+  if (error || !walkthrough) {
+    console.error("Failed to load walkthrough", error);
+    return null;
+  }
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
   const floorsWithUrlsPromise = Promise.all(

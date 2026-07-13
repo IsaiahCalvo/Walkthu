@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_ASSET_URL_REFRESH_PATHS,
   parseAssetUrlRefreshBody,
@@ -6,6 +6,8 @@ import {
 } from "./asset-url-refresh";
 
 describe("walkthrough asset URL refresh", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it("parses and deduplicates refresh request bodies", () => {
     expect(
       parseAssetUrlRefreshBody({
@@ -73,17 +75,20 @@ describe("walkthrough asset URL refresh", () => {
     expect(result.urls).toEqual([
       {
         storagePath: "floors/plan.jpg",
-        signedUrl: "https://signed.test/floors/plan.jpg",
+        signedUrl:
+          "https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/floors/plan.jpg?token=signed-900",
         signedUrlExpiresAt: expect.any(String),
       },
       {
         storagePath: "media/photo.jpg",
-        signedUrl: "https://signed.test/media/photo.jpg",
+        signedUrl:
+          "https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/media/photo.jpg?token=signed-900",
         signedUrlExpiresAt: expect.any(String),
       },
       {
         storagePath: "icons/pin.svg",
-        signedUrl: "https://signed.test/icons/pin.svg",
+        signedUrl:
+          "https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/icons/pin.svg?token=signed-900",
         signedUrlExpiresAt: expect.any(String),
       },
       {
@@ -97,6 +102,31 @@ describe("walkthrough asset URL refresh", () => {
       expect(eqCalls.some(([column]) => column === "owner_id")).toBe(false);
     }
   });
+
+  it("refreshes PDFs through the short-lived same-origin signing lane", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    const { supabase, createSignedUrls } = mockSupabase({
+      floorAssetPaths: ["floors/plan.pdf"],
+      mediaAssetPaths: [],
+      nodeTypeIconPaths: [],
+    });
+
+    const result = await refreshWalkthroughAssetUrls({
+      supabase: supabase as never,
+      walkthroughId: "walkthrough-1",
+      storagePaths: ["floors/plan.pdf"],
+    });
+
+    expect(createSignedUrls).toHaveBeenCalledWith(["floors/plan.pdf"], 300);
+    expect(result.urls).toEqual([
+      {
+        storagePath: "floors/plan.pdf",
+        signedUrl:
+          "/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=signed-300",
+        signedUrlExpiresAt: expect.any(String),
+      },
+    ]);
+  });
 });
 
 function mockSupabase({
@@ -108,11 +138,13 @@ function mockSupabase({
   mediaAssetPaths: string[];
   nodeTypeIconPaths: string[];
 }) {
-  const createSignedUrls = vi.fn(async (paths: string[]) => ({
+  const createSignedUrls = vi.fn(async (paths: string[], expiresIn: number) => ({
     data: paths.map((path) => ({
       error: null,
       path,
-      signedUrl: `https://signed.test/${path}`,
+      signedUrl:
+        `https://project.supabase.co/storage/v1/object/sign/` +
+        `walkthrough-assets/${path}?token=signed-${expiresIn}`,
     })),
     error: null,
   }));
@@ -165,7 +197,13 @@ function rowsForTable(
 ) {
   if (table === "floor_assets") {
     return floorAssetPaths.map((storagePath) => ({
+      id: `asset-${storagePath}`,
+      kind: "floor_plan",
       storage_path: storagePath,
+      format: storagePath.endsWith(".pdf") ? "pdf" : "jpg",
+      original_filename: storagePath,
+      width: null,
+      height: null,
     }));
   }
   if (table === "media_assets") {

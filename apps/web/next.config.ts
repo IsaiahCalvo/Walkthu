@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStripeDeploymentEnv } from "./src/lib/stripe-deployment-env";
+import { createStorageSignedUrlRewrite } from "./src/lib/storage-signed-url-proxy";
 
 validateStripeDeploymentEnv();
 
@@ -11,6 +12,14 @@ const workspaceRoot = path.resolve(
 );
 
 const config: NextConfig = {
+  async rewrites() {
+    // Keep PDF HEAD/Range traffic in the routing layer. A route handler would
+    // re-run app authorization and Storage signing for every pdf.js chunk.
+    const storageRewrite = createStorageSignedUrlRewrite(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+    );
+    return storageRewrite ? [storageRewrite] : [];
+  },
   turbopack: {
     root: workspaceRoot,
   },

@@ -7,6 +7,9 @@ import type {
 } from "@/lib/walkthroughs";
 
 export const SIGNED_URL_REFRESH_SKEW_MS = 10 * 60 * 1000;
+export const SIGNED_PDF_URL_REFRESH_SKEW_MS = 60 * 1000;
+export const MIN_ASSET_URL_REFRESH_TIMER_MS = 30 * 1000;
+export const MAX_ASSET_URL_REFRESH_TIMER_MS = 60 * 1000;
 
 export type RefreshedAssetUrl = {
   storagePath: string;
@@ -29,11 +32,13 @@ export function collectExpiringAssetStoragePaths(
 
   for (const floor of details.floors) {
     for (const asset of floor.floor_assets ?? []) {
-      if (asset.format === "pdf") continue;
       if (
         shouldRefreshSignedUrl(asset.signedUrl, asset.signedUrlExpiresAt, {
           nowMs,
-          refreshSkewMs,
+          refreshSkewMs:
+            asset.format === "pdf"
+              ? Math.min(refreshSkewMs, SIGNED_PDF_URL_REFRESH_SKEW_MS)
+              : refreshSkewMs,
         })
       ) {
         addPath(asset.storage_path);
@@ -66,6 +71,62 @@ export function collectExpiringAssetStoragePaths(
   }
 
   return paths;
+}
+
+export function nextAssetUrlRefreshDelayMs(
+  walkthroughs: Iterable<WalkthroughDetails>,
+  nowMs = Date.now(),
+  refreshSkewMs = SIGNED_URL_REFRESH_SKEW_MS,
+): number | null {
+  let nextRefreshAtMs: number | null = null;
+  const considerUrl = (
+    signedUrl: string | null | undefined,
+    signedUrlExpiresAt: string | null | undefined,
+    skewMs: number,
+  ) => {
+    const refreshAtMs = signedUrlRefreshAtMs(
+      signedUrl,
+      signedUrlExpiresAt,
+      skewMs,
+      nowMs,
+    );
+    if (refreshAtMs === null) return;
+    nextRefreshAtMs =
+      nextRefreshAtMs === null
+        ? refreshAtMs
+        : Math.min(nextRefreshAtMs, refreshAtMs);
+  };
+
+  for (const details of walkthroughs) {
+    for (const floor of details.floors) {
+      for (const asset of floor.floor_assets ?? []) {
+        considerUrl(
+          asset.signedUrl,
+          asset.signedUrlExpiresAt,
+          asset.format === "pdf"
+            ? Math.min(refreshSkewMs, SIGNED_PDF_URL_REFRESH_SKEW_MS)
+            : refreshSkewMs,
+        );
+      }
+    }
+    for (const media of details.mediaAssets) {
+      considerUrl(media.signedUrl, media.signedUrlExpiresAt, refreshSkewMs);
+    }
+    for (const nodeType of details.nodeTypes) {
+      if (!nodeType.icon_storage_path) continue;
+      considerUrl(
+        nodeType.iconSignedUrl,
+        nodeType.iconSignedUrlExpiresAt,
+        refreshSkewMs,
+      );
+    }
+  }
+
+  if (nextRefreshAtMs === null) return null;
+  return Math.min(
+    MAX_ASSET_URL_REFRESH_TIMER_MS,
+    Math.max(MIN_ASSET_URL_REFRESH_TIMER_MS, nextRefreshAtMs - nowMs),
+  );
 }
 
 export function applyRefreshedAssetUrls(
@@ -173,12 +234,27 @@ function shouldRefreshSignedUrl(
     refreshSkewMs: number;
   },
 ) {
-  if (!signedUrl) return false;
-  if (!signedUrlExpiresAt) return true;
+  const refreshAtMs = signedUrlRefreshAtMs(
+    signedUrl,
+    signedUrlExpiresAt,
+    refreshSkewMs,
+    nowMs,
+  );
+  return refreshAtMs !== null && refreshAtMs <= nowMs;
+}
+
+function signedUrlRefreshAtMs(
+  signedUrl: string | null | undefined,
+  signedUrlExpiresAt: string | null | undefined,
+  refreshSkewMs: number,
+  nowMs: number,
+) {
+  if (!signedUrl) return null;
+  if (!signedUrlExpiresAt) return nowMs;
 
   const expiresAtMs = Date.parse(signedUrlExpiresAt);
-  if (!Number.isFinite(expiresAtMs)) return true;
-  return expiresAtMs <= nowMs + refreshSkewMs;
+  if (!Number.isFinite(expiresAtMs)) return nowMs;
+  return expiresAtMs - refreshSkewMs;
 }
 
 function normalizeRefreshedAssetUrls(value: unknown): RefreshedAssetUrl[] {

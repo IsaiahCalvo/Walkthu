@@ -103,7 +103,10 @@ describe("TabShell viewer loading state", () => {
       </TabShell>,
     );
 
-    expect(screen.getByLabelText("Loading walkthrough")).toBeTruthy();
+    const shell = screen.getByTestId("walkthrough-viewer");
+    expect(shell.getAttribute("data-loading")).toBe("true");
+    expect(shell.textContent).toContain("Lobby");
+    expect(screen.getByLabelText("Loading walkthrough")).toBe(shell);
     expect(screen.queryByTestId("stale-route-content")).toBeNull();
   });
 

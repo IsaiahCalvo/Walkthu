@@ -1,8 +1,12 @@
 import type { FloorAssetRecord, NodeTypeRecord } from "./types";
 import { createClient } from "@/utils/supabase/server";
+import { toSameOriginStorageSignedUrl } from "../storage-signed-url-proxy";
 
 const WALKTHROUGH_ASSETS_BUCKET = "walkthrough-assets";
 export const SIGNED_URL_TTL_SECONDS = 15 * 60;
+// Bounds replay after access revocation while remaining long enough for the
+// viewer to refresh before pdf.js starts another range request.
+export const SIGNED_PDF_URL_TTL_SECONDS = 5 * 60;
 
 export type SignedStorageUrl = {
   signedUrl: string | null;
@@ -58,6 +62,7 @@ export type StorageUrlSigner = {
 
 export type StorageUrlSignerOptions = {
   signedUrlTtlSeconds?: number;
+  supabaseUrl?: string;
 };
 
 export function createStorageUrlSigner(
@@ -66,14 +71,19 @@ export function createStorageUrlSigner(
 ): StorageUrlSigner {
   const signedUrlTtlSeconds =
     normalizeSignedUrlTtlSeconds(options.signedUrlTtlSeconds);
-  const signedUrlCache = new Map<string, Promise<SignedStorageUrl>>();
-  const pending = new Map<
-    string,
+  const signingQueues = new Map<
+    number,
     {
-      resolve: (url: SignedStorageUrl) => void;
+      cache: Map<string, Promise<SignedStorageUrl>>;
+      pending: Map<
+        string,
+        {
+          resolve: (url: SignedStorageUrl) => void;
+        }
+      >;
+      flushScheduled: boolean;
     }
   >();
-  let flushScheduled = false;
   let clientPromise: Promise<StorageClient> | null = client
     ? Promise.resolve(client)
     : null;
@@ -83,39 +93,59 @@ export function createStorageUrlSigner(
     return clientPromise;
   }
 
-  function scheduleFlush() {
-    if (flushScheduled) return;
-    flushScheduled = true;
+  function signingQueue(ttlSeconds: number) {
+    let queue = signingQueues.get(ttlSeconds);
+    if (!queue) {
+      queue = {
+        cache: new Map(),
+        pending: new Map(),
+        flushScheduled: false,
+      };
+      signingQueues.set(ttlSeconds, queue);
+    }
+    return queue;
+  }
+
+  function scheduleFlush(ttlSeconds: number) {
+    const queue = signingQueue(ttlSeconds);
+    if (queue.flushScheduled) return;
+    queue.flushScheduled = true;
     queueMicrotask(() => {
-      void flushPending();
+      void flushPending(ttlSeconds);
     });
   }
 
-  async function flushPending() {
-    const entries = [...pending.entries()];
-    pending.clear();
-    flushScheduled = false;
+  async function flushPending(ttlSeconds: number) {
+    const queue = signingQueue(ttlSeconds);
+    const entries = [...queue.pending.entries()];
+    queue.pending.clear();
+    queue.flushScheduled = false;
 
     const signedUrls = await signStoragePaths(
       entries.map(([path]) => path),
       getClient,
-      signedUrlTtlSeconds,
+      ttlSeconds,
     );
     for (const [path, { resolve }] of entries) {
       resolve(signedUrls.get(path) ?? missingSignedStorageUrl());
     }
   }
 
-  function signedMediaUrlWithExpiry(storagePath: string) {
-    const cached = signedUrlCache.get(storagePath);
+  function signedStorageUrlWithExpiry(storagePath: string, ttlSeconds: number) {
+    const queue = signingQueue(ttlSeconds);
+    const cached = queue.cache.get(storagePath);
     if (cached) return cached;
 
     const promise = new Promise<SignedStorageUrl>((resolve) => {
-      pending.set(storagePath, { resolve });
-      scheduleFlush();
+      queue.pending.set(storagePath, { resolve });
+      scheduleFlush(ttlSeconds);
     });
-    signedUrlCache.set(storagePath, promise);
+    queue.cache.set(storagePath, promise);
     return promise;
+  }
+
+  function signedMediaUrlWithExpiry(storagePath: string) {
+    return signedStorageUrlWithExpiry(storagePath, signedUrlTtlSeconds);
   }
 
   async function signedMediaUrl(storagePath: string) {
@@ -148,9 +178,18 @@ export function createStorageUrlSigner(
 
   async function signedAssetUrlWithExpiry(asset: FloorAssetRecord) {
     if (asset.format === "pdf") {
+      const signed = await signedStorageUrlWithExpiry(
+        asset.storage_path,
+        SIGNED_PDF_URL_TTL_SECONDS,
+      );
       return {
-        signedUrl: `/api/floor-assets/${asset.id}/file`,
-        signedUrlExpiresAt: null,
+        ...signed,
+        signedUrl: signed.signedUrl
+          ? toSameOriginStorageSignedUrl(
+              signed.signedUrl,
+              options.supabaseUrl ?? process.env.NEXT_PUBLIC_SUPABASE_URL,
+            )
+          : null,
       };
     }
 
