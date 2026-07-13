@@ -34,6 +34,21 @@ vi.mock("@/lib/auth", () => ({
     })),
   }));
 
+vi.mock("@/lib/walkthrough-access", () => ({
+  resolveWalkthroughAccess: vi.fn(
+    async ({ walkthroughId }: { walkthroughId: string }) => ({
+      walkthroughId,
+      ownerId: "user-1",
+      organizationId: null,
+      actorId: "user-1",
+      actorRole: "owner",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    }),
+  ),
+}));
+
 // ---------------------------------------------------------------------------
 // Supabase client mock.
 //
@@ -106,7 +121,12 @@ const mockAssetsSelectIn = vi.fn(() => ({ eq: mockAssetsSelectEq }));
 const mockAssetsSelect = vi.fn(() => ({ in: mockAssetsSelectIn }));
 
 const mockMaybeSingleResult = vi.fn(async () => ({
-  data: { id: "type-camera" },
+  data: {
+    id: "type-camera",
+    owner_id: "user-1",
+    organization_id: null,
+    walkthrough_id: null,
+  },
   error: null,
 }));
 const mockMaybeSingle = vi.fn(() => mockMaybeSingleResult());
@@ -124,6 +144,18 @@ mockLookupQuery.order = vi.fn(() => mockLookupQuery);
 mockLookupQuery.limit = vi.fn(() => mockLookupQuery);
 mockLookupQuery.maybeSingle = mockMaybeSingle;
 const mockLookupSelect = vi.fn(() => mockLookupQuery);
+
+const mockFloorMaybeSingle = vi.fn(async () => ({
+  data: { id: "floor-1", walkthrough_id: "wt-1" },
+  error: null,
+}));
+const mockFloorQuery = {} as Pick<LookupQuery, "eq" | "is"> & {
+  maybeSingle: typeof mockFloorMaybeSingle;
+};
+mockFloorQuery.eq = vi.fn(() => mockFloorQuery);
+mockFloorQuery.is = vi.fn(() => mockFloorQuery);
+mockFloorQuery.maybeSingle = mockFloorMaybeSingle;
+const mockFloorSelect = vi.fn(() => mockFloorQuery);
 
 const mockActiveRecordingMaybeSingle = vi.fn(async () => ({ data: null, error: null }));
 const mockActiveRecordingLimit = vi.fn(() => ({ maybeSingle: mockActiveRecordingMaybeSingle }));
@@ -188,6 +220,9 @@ const mockFrom = vi.fn((table: string) => {
   }
   if (table === "floor_assets") {
     return { select: mockAssetsSelect };
+  }
+  if (table === "floors") {
+    return { select: mockFloorSelect };
   }
   if (table === "media_assets" || table === "transcripts" || table === "tts_assets") {
     return { select: mockAssetsSelect };
