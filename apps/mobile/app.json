@@ -7,7 +7,6 @@
     "icon": "./assets/app-icon-1024.png",
     "scheme": "walkthrough",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
