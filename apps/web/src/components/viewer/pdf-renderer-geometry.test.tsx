@@ -28,6 +28,7 @@ import type {
   PdfRendererRegistrationEvent,
 } from "./pdf-renderer";
 import { PdfRenderer } from "./pdf-renderer";
+import { PRELOAD_ROOT_MARGIN_PX } from "./pdf-base-scale-page";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import type { ViewerTransform } from "./viewer-transform";
 import type { ZoomMode } from "./zoom-controls";
@@ -193,6 +194,7 @@ class TestIntersectionObserver {
 
 type ControlledPdfIntersectionObserver = {
   callback: IntersectionObserverCallback;
+  options?: IntersectionObserverInit;
   observed: Element[];
   disconnected: boolean;
 };
@@ -202,7 +204,10 @@ function installControlledIntersectionObservers() {
   class ControlledIntersectionObserver {
     readonly observed: Element[] = [];
     disconnected = false;
-    constructor(readonly callback: IntersectionObserverCallback) {
+    constructor(
+      readonly callback: IntersectionObserverCallback,
+      readonly options?: IntersectionObserverInit,
+    ) {
       observers.push(this);
     }
     observe(target: Element) {
@@ -219,7 +224,11 @@ function installControlledIntersectionObservers() {
 function rendererPageWindowObserver(
   observers: ControlledPdfIntersectionObserver[],
 ) {
-  const observer = observers.find((candidate) => candidate.observed.length === 36);
+  const observer = observers.find(
+    (candidate) =>
+      candidate.observed.length === 36 &&
+      candidate.options?.rootMargin === `${PRELOAD_ROOT_MARGIN_PX}px 0px`,
+  );
   if (!observer) throw new Error("Missing renderer page-window observer");
   return observer;
 }
@@ -696,6 +705,237 @@ describe("PdfRenderer page geometry", () => {
     expect(pageShell(35).style.width).toBe("1632px");
   });
 
+  it("bounds rasters across direct 1 to 20 to 36 to 1 jumps", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+
+    const viewportRef = {
+      current: null,
+    } as MutableRefObject<HTMLDivElement | null>;
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <div
+        ref={(node) => {
+          viewportRef.current = node;
+        }}
+      >
+        <PdfRenderer
+          signedUrl="https://example.test/direct-jumps.pdf"
+          activeTool="select"
+          scale={1}
+          onPagesLoaded={vi.fn()}
+          floorId="floor-1"
+          viewportRef={viewportRef}
+          onReady={(_floorId, event) => {
+            if (event.status === "ready") rendererHandles.push(event.handle);
+          }}
+        />
+      </div>,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+
+    const viewportRect = {
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 1_000,
+      bottom: 628,
+      width: 1_000,
+      height: 628,
+      toJSON: () => ({}),
+    } as DOMRect;
+    const visiblePageRect = {
+      ...viewportRect,
+      bottom: 792,
+      height: 792,
+    } as DOMRect;
+    const offscreenPageRect = {
+      ...visiblePageRect,
+      top: 5_000,
+      bottom: 5_792,
+      y: 5_000,
+    } as DOMRect;
+    viewportRef.current!.getBoundingClientRect = () => viewportRect;
+    let actualPageIndex = 0;
+    for (let pageIndex = 0; pageIndex < 36; pageIndex += 1) {
+      pageShell(pageIndex).getBoundingClientRect = () =>
+        pageIndex === actualPageIndex ? visiblePageRect : offscreenPageRect;
+    }
+
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    expect(pageWindowObserver.options?.root).toBe(viewportRef.current);
+    expect(pageWindowObserver.options).toMatchObject({
+      rootMargin: `${PRELOAD_ROOT_MARGIN_PX}px 0px`,
+      threshold: 0,
+    });
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+
+    for (const pageNumber of [20, 36, 1]) {
+      await act(async () => {
+        await expect(
+          rendererHandles.at(-1)!.preparePage(pageNumber - 1, 2),
+        ).resolves.toMatchObject({ exact: true });
+      });
+      const pageIndex = pageNumber - 1;
+      const targetRaster = screen.getByTestId(`pdf-raster-${pageNumber}`);
+      actualPageIndex = pageIndex;
+      act(() => {
+        pageWindowObserver.callback(
+          [intersectionEntry(pageShell(pageIndex), true)],
+          {} as IntersectionObserver,
+        );
+      });
+      expect(screen.getByTestId(`pdf-raster-${pageNumber}`)).toBe(targetRaster);
+      expect(mountedRasterPageNumbers().length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("keeps the true viewport raster when a prepared target only enters the preload margin", async () => {
+    const observers = installControlledIntersectionObservers();
+    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal("cancelIdleCallback", vi.fn());
+
+    const viewportRef = {
+      current: null,
+    } as MutableRefObject<HTMLDivElement | null>;
+    const rendererHandles: PdfRendererHandle[] = [];
+    render(
+      <div
+        ref={(node) => {
+          viewportRef.current = node;
+        }}
+      >
+        <PdfRenderer
+          signedUrl="https://example.test/preload-margin-retention.pdf"
+          activeTool="select"
+          scale={1}
+          onPagesLoaded={vi.fn()}
+          floorId="floor-1"
+          viewportRef={viewportRef}
+          onReady={(_floorId, event) => {
+            if (event.status === "ready") rendererHandles.push(event.handle);
+          }}
+        />
+      </div>,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() => {
+      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
+        true,
+      );
+    });
+
+    const viewportRect = {
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 1_000,
+      bottom: 628,
+      width: 1_000,
+      height: 628,
+      toJSON: () => ({}),
+    } as DOMRect;
+    viewportRef.current!.getBoundingClientRect = () => viewportRect;
+    const offscreenRect = {
+      ...viewportRect,
+      top: 5_000,
+      bottom: 5_792,
+      y: 5_000,
+    } as DOMRect;
+    for (let pageIndex = 0; pageIndex < 36; pageIndex += 1) {
+      pageShell(pageIndex).getBoundingClientRect = () => offscreenRect;
+    }
+    const currentRect = {
+      ...viewportRect,
+      bottom: 792,
+      height: 792,
+    } as DOMRect;
+    const targetPreloadRect = {
+      ...viewportRect,
+      top: 1_000,
+      bottom: 1_792,
+      y: 1_000,
+      height: 792,
+    } as DOMRect;
+    pageShell(0).getBoundingClientRect = () => currentRect;
+    pageShell(19).getBoundingClientRect = () => targetPreloadRect;
+
+    const pageWindowObserver = rendererPageWindowObserver(observers);
+    expect(pageWindowObserver.options?.rootMargin).toBe(
+      `${PRELOAD_ROOT_MARGIN_PX}px 0px`,
+    );
+    expect(targetPreloadRect.top).toBeGreaterThan(viewportRect.bottom);
+    expect(targetPreloadRect.top).toBeLessThan(
+      viewportRect.bottom + PRELOAD_ROOT_MARGIN_PX,
+    );
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    await waitFor(() => {
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3]);
+    });
+    const currentRaster = screen.getByTestId("pdf-raster-1");
+
+    await act(async () => {
+      await expect(
+        rendererHandles.at(-1)!.preparePage(19, 2),
+      ).resolves.toMatchObject({ exact: true });
+    });
+    const preparedTargetRaster = screen.getByTestId("pdf-raster-20");
+    expect(mountedRasterPageNumbers()).toEqual([
+      1, 2, 3, 18, 19, 20, 21, 22,
+    ]);
+
+    act(() => {
+      pageWindowObserver.callback(
+        [
+          intersectionEntry(pageShell(19), true),
+          intersectionEntry(pageShell(35), true),
+        ],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(screen.getByTestId("pdf-raster-1")).toBe(currentRaster);
+    expect(screen.getByTestId("pdf-raster-20")).toBe(preparedTargetRaster);
+    expect(screen.queryByTestId("pdf-raster-36")).toBeNull();
+
+    pageShell(0).getBoundingClientRect = () => offscreenRect;
+    pageShell(19).getBoundingClientRect = () => currentRect;
+    act(() => {
+      pageWindowObserver.callback(
+        [intersectionEntry(pageShell(19), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(screen.getByTestId("pdf-raster-20")).toBe(preparedTargetRaster);
+    expect(mountedRasterPageNumbers()).toEqual([18, 19, 20, 21, 22]);
+    expect(mountedRasterPageNumbers().length).toBeLessThanOrEqual(5);
+  });
+
   it("keeps the current raster visible while a slow destination preflights", async () => {
     const observers = installControlledIntersectionObservers();
     vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
@@ -770,6 +1010,24 @@ describe("PdfRenderer page geometry", () => {
       1, 2, 3, 18, 19, 20, 21, 22,
     ]);
 
+    pageShell(0).getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 5_000,
+        right: 1_000,
+        bottom: 5_792,
+        width: 1_000,
+        height: 792,
+      }) as DOMRect;
+    pageShell(19).getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 1_000,
+        bottom: 628,
+        width: 1_000,
+        height: 628,
+      }) as DOMRect;
     act(() => {
       pageWindowObserver.callback(
         [

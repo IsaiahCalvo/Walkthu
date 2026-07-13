@@ -363,7 +363,27 @@ function PdfRendererSession({
             pageRegistry.setPageVisible(idx, false);
           }
         }
-        const visibleIndices = pageRegistry.getVisibleIndices();
+        let visibleIndices = pageRegistry.getVisibleIndices();
+        const preparedTarget = preparedPageWindowRef.current?.targetPageIndex;
+        if (
+          preparedTarget !== undefined &&
+          visibleIndices.has(preparedTarget)
+        ) {
+          const viewportRect = root?.getBoundingClientRect() ?? {
+            left: 0,
+            top: 0,
+            right: window.innerWidth,
+            bottom: window.innerHeight,
+          };
+          // This observer preloads 1600px beyond the viewport. Before treating
+          // a prepared target as current, replace its expanded-margin positives
+          // with synchronous, true viewport intersections. The prepared window
+          // remains mounted separately until its target genuinely arrives.
+          visibleIndices = pageRegistry.refreshVisiblePages({
+            viewportRect,
+            totalPages: pages,
+          }).visibleIndices;
+        }
         releasePreparedWindowIfVisible(visibleIndices);
         if (visibleIndices.size > 0) {
           ensureVisiblePagesReady(
