@@ -25,6 +25,8 @@ create table if not exists private.audio_upload_rollout_metrics (
   metric_name text primary key check (
     metric_name in (
       'direct_audio_storage_write',
+      'direct_audio_delete',
+      'direct_walkthrough_delete',
       'legacy_finalization',
       'quota_denial',
       'reservation_rate_limit'
@@ -279,7 +281,7 @@ revoke all on function private.record_audio_rollout_metric(text)
 
 -- Organization walkthrough access requires active membership even when the
 -- actor remains the historical creator in walkthroughs.owner_id.
-create or replace function private.user_can_write_walkthrough(
+create or replace function private.audio_actor_can_write_walkthrough(
   p_user_id uuid,
   p_walkthrough_id uuid
 )
@@ -309,7 +311,7 @@ as $$
     );
 $$;
 
-create or replace function private.user_can_manage_walkthrough(
+create or replace function private.audio_actor_can_manage_walkthrough(
   p_user_id uuid,
   p_walkthrough_id uuid
 )
@@ -340,25 +342,10 @@ as $$
     );
 $$;
 
-revoke all on function private.user_can_write_walkthrough(uuid, uuid)
+revoke all on function private.audio_actor_can_write_walkthrough(uuid, uuid)
   from public, anon, authenticated;
-revoke all on function private.user_can_manage_walkthrough(uuid, uuid)
+revoke all on function private.audio_actor_can_manage_walkthrough(uuid, uuid)
   from public, anon, authenticated;
-
-create or replace function private.current_user_can_write_walkthrough(
-  p_walkthrough_id uuid
-)
-returns boolean
-language sql
-security definer
-set search_path = pg_catalog, public
-stable
-as $$
-  select private.user_can_write_walkthrough((select auth.uid()), p_walkthrough_id);
-$$;
-
-grant execute on function private.current_user_can_write_walkthrough(uuid)
-  to authenticated;
 
 -- Only these two historical layouts are recording identities. Treating an
 -- arbitrary exact-row storage_path as a recording object would let a client
@@ -395,40 +382,70 @@ revoke all on function private.is_valid_audio_recording_storage_path(
   text, uuid, uuid, uuid
 ) from public, anon, authenticated;
 
-create or replace function private.protect_walkthrough_deletion_fields()
+create or replace function private.path_owner_can_attribute_organization(
+  p_path_owner_id uuid,
+  p_canonical_owner_id uuid,
+  p_organization_id uuid,
+  p_object_created_at timestamptz
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select p_path_owner_id is not null
+    and p_organization_id is not null
+    and (
+      p_path_owner_id = p_canonical_owner_id
+      or exists (
+        select 1
+        from public.organization_members m
+        where m.organization_id = p_organization_id
+          and m.user_id = p_path_owner_id
+          and coalesce(m.joined_at, m.created_at) <= p_object_created_at
+          and (
+            m.removed_at is null
+            or m.removed_at >= p_object_created_at
+          )
+      )
+    );
+$$;
+
+revoke all on function private.path_owner_can_attribute_organization(
+  uuid, uuid, uuid, timestamptz
+) from public, anon, authenticated;
+
+-- Expand only observes mutations that the later contract will restrict. It
+-- must not revoke or block capabilities that deployed web/mobile clients still
+-- use during the compatibility window.
+create or replace function private.observe_walkthrough_legacy_deletion()
 returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private, pg_temp
 as $$
 begin
-  if private.is_trusted_audio_server_request() then
-    return case when tg_op = 'DELETE' then old else new end;
+  if not private.is_trusted_audio_server_request()
+     and (
+       tg_op = 'DELETE'
+       or (tg_op = 'UPDATE' and new.deleted_at is distinct from old.deleted_at)
+     ) then
+    perform private.record_audio_rollout_metric('direct_walkthrough_delete');
   end if;
-  if tg_op = 'DELETE' then
-    raise exception 'walkthrough deletion requires trusted server scheduling'
-      using errcode = '42501';
-  end if;
-  if new.id is distinct from old.id
-     or new.owner_id is distinct from old.owner_id
-     or new.organization_id is distinct from old.organization_id
-     or new.client_id is distinct from old.client_id
-     or new.deleted_at is distinct from old.deleted_at then
-    raise exception 'protected walkthrough identity requires trusted server mutation'
-      using errcode = '42501';
-  end if;
-  return new;
+  return case when tg_op = 'DELETE' then old else new end;
 end;
 $$;
 
-revoke all on function private.protect_walkthrough_deletion_fields()
+revoke all on function private.observe_walkthrough_legacy_deletion()
   from public, anon, authenticated;
-drop trigger if exists protect_walkthrough_deletion_fields on public.walkthroughs;
-create trigger protect_walkthrough_deletion_fields
+drop trigger if exists observe_walkthrough_legacy_deletion
+  on public.walkthroughs;
+create trigger observe_walkthrough_legacy_deletion
   before update or delete on public.walkthroughs
-  for each row execute function private.protect_walkthrough_deletion_fields();
+  for each row execute function private.observe_walkthrough_legacy_deletion();
 
-create or replace function private.protect_audio_recording_deletion_fields()
+create or replace function private.observe_audio_recording_legacy_mutation()
 returns trigger
 language plpgsql
 security definer
@@ -438,35 +455,8 @@ declare
   v_enforce boolean;
   v_storage_identity_changed boolean;
 begin
-  if tg_op <> 'DELETE'
-     and new.storage_path is not null
-     and (tg_op = 'INSERT' or new.storage_path is distinct from old.storage_path)
-     and not private.is_valid_audio_recording_storage_path(
-       new.storage_path, new.id, new.owner_id, new.walkthrough_id
-     ) then
-    raise exception 'invalid audio storage identity' using errcode = '42501';
-  end if;
-  if private.is_trusted_audio_server_request() then
-    return case when tg_op = 'DELETE' then old else new end;
-  end if;
-  if tg_op = 'DELETE' then
-    raise exception 'audio recording deletion requires trusted server scheduling'
-      using errcode = '42501';
-  end if;
-
-  if tg_op = 'UPDATE' and (
-    new.id is distinct from old.id
-    or new.owner_id is distinct from old.owner_id
-    or new.organization_id is distinct from old.organization_id
-    or new.walkthrough_id is distinct from old.walkthrough_id
-    or new.client_id is distinct from old.client_id
-    or new.deleted_at is distinct from old.deleted_at
-  ) then
-    raise exception 'protected audio identity requires trusted server mutation'
-      using errcode = '42501';
-  end if;
-
   v_storage_identity_changed := case
+    when tg_op = 'DELETE' then false
     when tg_op = 'INSERT' then new.storage_path is not null
     else new.storage_path is distinct from old.storage_path
       or (
@@ -480,7 +470,8 @@ begin
       )
   end;
 
-  if v_storage_identity_changed then
+  if not private.is_trusted_audio_server_request()
+     and v_storage_identity_changed then
     select c.enforce_reservations into v_enforce
     from private.audio_upload_rollout_config c
     where c.singleton;
@@ -490,73 +481,29 @@ begin
     end if;
     perform private.record_audio_rollout_metric('direct_audio_storage_write');
   end if;
-  return new;
+  if not private.is_trusted_audio_server_request()
+     and (
+       tg_op = 'DELETE'
+       or (tg_op = 'UPDATE' and new.deleted_at is distinct from old.deleted_at)
+     ) then
+    perform private.record_audio_rollout_metric('direct_audio_delete');
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
 end;
 $$;
 
-revoke all on function private.protect_audio_recording_deletion_fields()
+revoke all on function private.observe_audio_recording_legacy_mutation()
   from public, anon, authenticated;
-drop trigger if exists protect_audio_recording_deletion_fields
+drop trigger if exists observe_audio_recording_legacy_mutation
   on public.audio_recordings;
-create trigger protect_audio_recording_deletion_fields
+create trigger observe_audio_recording_legacy_mutation
   before insert or update or delete on public.audio_recordings
-  for each row execute function private.protect_audio_recording_deletion_fields();
-
--- Replace broad FOR ALL policies so authenticated clients have no hard-delete
--- policy and cannot smuggle a soft-delete through an ordinary update.
-drop policy if exists walkthroughs_owner_all on public.walkthroughs;
-drop policy if exists walkthroughs_owner_or_org_all on public.walkthroughs;
-drop policy if exists walkthroughs_owner_or_org_select on public.walkthroughs;
-drop policy if exists walkthroughs_owner_or_org_insert on public.walkthroughs;
-drop policy if exists walkthroughs_owner_or_org_update on public.walkthroughs;
-create policy walkthroughs_owner_or_org_select on public.walkthroughs
-  for select to authenticated
-  using (private.user_can_write_walkthrough((select auth.uid()), id));
-create policy walkthroughs_owner_or_org_insert on public.walkthroughs
-  for insert to authenticated
-  with check (
-    owner_id = (select auth.uid())
-    and (
-      organization_id is null
-      or exists (
-        select 1 from public.organization_members m
-        where m.organization_id = walkthroughs.organization_id
-          and m.user_id = (select auth.uid())
-          and m.status = 'active'
-      )
-    )
-  );
-create policy walkthroughs_owner_or_org_update on public.walkthroughs
-  for update to authenticated
-  using (private.user_can_write_walkthrough((select auth.uid()), id))
-  with check (private.user_can_write_walkthrough((select auth.uid()), id));
-revoke delete on public.walkthroughs from authenticated;
-grant select, insert, update on public.walkthroughs to authenticated;
-
-drop policy if exists audio_recordings_owner_all on public.audio_recordings;
-drop policy if exists audio_recordings_owner_or_org_all on public.audio_recordings;
-drop policy if exists audio_recordings_owner_or_org_select on public.audio_recordings;
-drop policy if exists audio_recordings_owner_or_org_insert on public.audio_recordings;
-drop policy if exists audio_recordings_owner_or_org_update on public.audio_recordings;
-create policy audio_recordings_owner_or_org_select on public.audio_recordings
-  for select to authenticated
-  using (private.current_user_can_write_walkthrough(walkthrough_id));
-create policy audio_recordings_owner_or_org_insert on public.audio_recordings
-  for insert to authenticated
-  with check (
-    owner_id = (select auth.uid())
-    and private.current_user_can_write_walkthrough(walkthrough_id)
-  );
-create policy audio_recordings_owner_or_org_update on public.audio_recordings
-  for update to authenticated
-  using (private.current_user_can_write_walkthrough(walkthrough_id))
-  with check (private.current_user_can_write_walkthrough(walkthrough_id));
-revoke delete on public.audio_recordings from authenticated;
-grant select, insert, update on public.audio_recordings to authenticated;
+  for each row execute function private.observe_audio_recording_legacy_mutation();
 
 create or replace function private.resolve_walkthrough_storage_identity(
   p_bucket_id text,
-  p_object_name text
+  p_object_name text,
+  p_object_created_at timestamptz default null
 )
 returns table(
   resolved_path_owner_id uuid,
@@ -574,11 +521,14 @@ set search_path = pg_catalog, public, private, pg_temp
 as $$
 declare
   v_path_owner_id uuid;
+  v_path_walkthrough_id uuid;
   v_walkthrough_id uuid;
   v_recording_id uuid;
   v_owner_id uuid;
   v_organization_id uuid;
   v_existing public.walkthrough_storage_ledger%rowtype;
+  v_object_created_at timestamptz := coalesce(p_object_created_at, now());
+  v_path_attribution text;
   v_segment text;
 begin
   if p_bucket_id <> 'walkthrough-assets' then
@@ -587,20 +537,59 @@ begin
     return;
   end if;
 
+  v_segment := split_part(p_object_name, '/', 1);
+  if v_segment ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
+    v_path_owner_id := v_segment::uuid;
+  end if;
+
+  if split_part(p_object_name, '/', 2) = 'walkthroughs' then
+    v_segment := split_part(p_object_name, '/', 3);
+    if v_segment ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
+      v_path_walkthrough_id := v_segment::uuid;
+      v_path_attribution := 'canonical_path';
+    end if;
+  else
+    v_segment := split_part(p_object_name, '/', 2);
+    if v_segment ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
+      v_path_walkthrough_id := v_segment::uuid;
+      v_path_attribution := 'legacy_path';
+    end if;
+  end if;
+
   select * into v_existing
   from public.walkthrough_storage_ledger l
   where l.bucket_id = p_bucket_id and l.object_name = p_object_name;
   if found and v_existing.workspace_kind <> 'unclassified' then
-    return query select v_existing.path_owner_id, v_existing.owner_id,
-      v_existing.organization_id, v_existing.walkthrough_id,
-      v_existing.recording_id, v_existing.workspace_kind,
-      v_existing.workspace_id, 'existing_identity'::text;
+    if v_path_walkthrough_id is not null
+       and v_existing.walkthrough_id is distinct from v_path_walkthrough_id then
+      return query select v_path_owner_id, null::uuid, null::uuid,
+        v_path_walkthrough_id, null::uuid, 'unclassified'::text,
+        null::uuid, 'conflict'::text;
+      return;
+    end if;
+    if (
+      v_existing.workspace_kind = 'personal'
+      and v_existing.owner_id = v_path_owner_id
+      and v_existing.organization_id is null
+    ) or (
+      v_existing.workspace_kind = 'organization'
+      and private.path_owner_can_attribute_organization(
+        v_path_owner_id,
+        v_existing.owner_id,
+        v_existing.organization_id,
+        coalesce(v_existing.first_seen_at, v_object_created_at)
+      )
+    ) then
+      return query select v_existing.path_owner_id, v_existing.owner_id,
+        v_existing.organization_id, v_existing.walkthrough_id,
+        v_existing.recording_id, v_existing.workspace_kind,
+        v_existing.workspace_id, 'existing_identity'::text;
+      return;
+    end if;
+    return query select v_path_owner_id, null::uuid, null::uuid,
+      coalesce(v_path_walkthrough_id, v_existing.walkthrough_id), null::uuid,
+      'unclassified'::text, null::uuid, 'conflict'::text;
     return;
-  end if;
-
-  v_segment := split_part(p_object_name, '/', 1);
-  if v_segment ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
-    v_path_owner_id := v_segment::uuid;
   end if;
 
   select candidate.walkthrough_id, candidate.recording_id
@@ -635,6 +624,15 @@ begin
   order by candidate.priority, candidate.walkthrough_id
   limit 1;
 
+  if v_walkthrough_id is not null
+     and v_path_walkthrough_id is not null
+     and v_walkthrough_id <> v_path_walkthrough_id then
+    return query select v_path_owner_id, null::uuid, null::uuid,
+      v_path_walkthrough_id, null::uuid, 'unclassified'::text,
+      null::uuid, 'conflict'::text;
+    return;
+  end if;
+
   if v_walkthrough_id is null then
     select n.walkthrough_id, n.owner_id, n.organization_id
     into v_walkthrough_id, v_owner_id, v_organization_id
@@ -643,8 +641,15 @@ begin
     order by n.id
     limit 1;
     if found and v_walkthrough_id is null then
-      if v_organization_id is null
-         and v_path_owner_id is distinct from v_owner_id then
+      if (
+        v_organization_id is null
+        and v_path_owner_id is distinct from v_owner_id
+      ) or (
+        v_organization_id is not null
+        and not private.path_owner_can_attribute_organization(
+          v_path_owner_id, v_owner_id, v_organization_id, v_object_created_at
+        )
+      ) then
         return query select v_path_owner_id, null::uuid, null::uuid,
           null::uuid, null::uuid, 'unclassified'::text,
           null::uuid, 'conflict'::text;
@@ -659,19 +664,8 @@ begin
   end if;
 
   if v_walkthrough_id is null then
-    if split_part(p_object_name, '/', 2) = 'walkthroughs' then
-      v_segment := split_part(p_object_name, '/', 3);
-      if v_segment ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
-        v_walkthrough_id := v_segment::uuid;
-        resolved_attribution := 'canonical_path';
-      end if;
-    else
-      v_segment := split_part(p_object_name, '/', 2);
-      if v_segment ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
-        v_walkthrough_id := v_segment::uuid;
-        resolved_attribution := 'legacy_path';
-      end if;
-    end if;
+    v_walkthrough_id := v_path_walkthrough_id;
+    resolved_attribution := v_path_attribution;
   else
     resolved_attribution := 'exact_row';
   end if;
@@ -690,7 +684,15 @@ begin
     order by parent.priority
     limit 1;
     if found then
-      if v_organization_id is null and v_path_owner_id is distinct from v_owner_id then
+      if (
+        v_organization_id is null
+        and v_path_owner_id is distinct from v_owner_id
+      ) or (
+        v_organization_id is not null
+        and not private.path_owner_can_attribute_organization(
+          v_path_owner_id, v_owner_id, v_organization_id, v_object_created_at
+        )
+      ) then
         return query select v_path_owner_id, null::uuid, null::uuid,
           v_walkthrough_id, v_recording_id, 'unclassified'::text,
           null::uuid, 'conflict'::text;
@@ -725,7 +727,9 @@ begin
 end;
 $$;
 
-revoke all on function private.resolve_walkthrough_storage_identity(text, text)
+revoke all on function private.resolve_walkthrough_storage_identity(
+  text, text, timestamptz
+)
   from public, anon, authenticated;
 
 create or replace function private.adjust_walkthrough_workspace_usage(
@@ -743,6 +747,17 @@ begin
   if p_workspace_id is null or p_workspace_kind not in ('personal', 'organization') then
     return;
   end if;
+  update public.walkthrough_storage_workspace_usage u
+  set used_bytes = u.used_bytes + p_bytes_delta,
+      object_count = u.object_count + p_count_delta,
+      updated_at = now()
+  where u.workspace_kind = p_workspace_kind
+    and u.workspace_id = p_workspace_id;
+  if found then return; end if;
+  if p_bytes_delta < 0 or p_count_delta < 0 then
+    raise exception 'walkthrough storage usage counter underflow'
+      using errcode = '23514';
+  end if;
   insert into public.walkthrough_storage_workspace_usage(
     workspace_kind, workspace_id, used_bytes, object_count, updated_at
   ) values (
@@ -750,9 +765,9 @@ begin
   )
   on conflict (workspace_kind, workspace_id) do update
   set used_bytes = public.walkthrough_storage_workspace_usage.used_bytes
-        + excluded.used_bytes,
+        + p_bytes_delta,
       object_count = public.walkthrough_storage_workspace_usage.object_count
-        + excluded.object_count,
+        + p_count_delta,
       updated_at = now();
 end;
 $$;
@@ -770,6 +785,7 @@ declare
   v_old public.walkthrough_storage_ledger%rowtype;
   v_identity record;
   v_size bigint := 0;
+  v_enforce boolean := false;
 begin
   if tg_op in ('UPDATE', 'DELETE') and old.bucket_id = 'walkthrough-assets' then
     select * into v_old
@@ -791,14 +807,33 @@ begin
     return case when tg_op = 'DELETE' then old else new end;
   end if;
 
+  perform pg_advisory_xact_lock(
+    hashtextextended('audio-object:' || new.name, 0)
+  );
+  if exists (
+    select 1
+    from public.audio_recording_deletion_tombstones t
+    where new.name = any(t.object_names)
+  ) then
+    raise exception 'deleted recording rejects new Storage bytes'
+      using errcode = '23514';
+  end if;
+
   if new.metadata ? 'size' and (new.metadata->>'size') ~ '^[0-9]+$' then
     v_size := (new.metadata->>'size')::bigint;
   end if;
   select * into v_identity
-  from private.resolve_walkthrough_storage_identity(new.bucket_id, new.name);
+  from private.resolve_walkthrough_storage_identity(
+    new.bucket_id, new.name, new.created_at
+  );
   if v_identity.resolved_workspace_kind = 'unclassified' then
-    raise exception 'walkthrough Storage object has no durable workspace attribution'
-      using errcode = '23514';
+    select c.enforce_reservations into v_enforce
+    from private.audio_upload_rollout_config c
+    where c.singleton;
+    if coalesce(v_enforce, false) then
+      raise exception 'walkthrough Storage object has no durable workspace attribution'
+        using errcode = '23514';
+    end if;
   end if;
   if v_identity.resolved_walkthrough_id is not null and exists (
     select 1 from public.walkthrough_deletion_tombstones t
@@ -937,7 +972,7 @@ select o.bucket_id, o.name, identity.resolved_path_owner_id,
   true, coalesce(o.created_at, now()), now(), null, now()
 from storage.objects o
 cross join lateral private.resolve_walkthrough_storage_identity(
-  o.bucket_id, o.name
+  o.bucket_id, o.name, o.created_at
 ) identity
 where o.bucket_id = 'walkthrough-assets'
 on conflict (bucket_id, object_name) do update
@@ -1042,7 +1077,9 @@ begin
   for update;
   if not found or v_walkthrough.deleted_at is not null
      or v_walkthrough.organization_id is distinct from p_organization_id
-     or not private.user_can_write_walkthrough(p_owner_id, p_walkthrough_id) then
+     or not private.audio_actor_can_write_walkthrough(
+       p_owner_id, p_walkthrough_id
+     ) then
     return query select 'conflict'::text, null::timestamptz;
     return;
   end if;
@@ -1520,6 +1557,7 @@ declare
   v_recording public.audio_recordings%rowtype;
   v_walkthrough_id uuid;
   v_names text[];
+  v_name text;
   v_purge_after timestamptz;
   v_now timestamptz := now();
 begin
@@ -1543,7 +1581,7 @@ begin
   if not found or v_recording.walkthrough_id <> v_walkthrough_id then
     return false;
   end if;
-  if not private.user_can_write_walkthrough(
+  if not private.audio_actor_can_write_walkthrough(
     p_actor_id, v_recording.walkthrough_id
   ) then
     raise exception 'audio recording deletion authorization failed'
@@ -1554,6 +1592,11 @@ begin
     v_recording.id, v_recording.owner_id, v_recording.walkthrough_id,
     v_recording.storage_path
   );
+  foreach v_name in array v_names loop
+    perform pg_advisory_xact_lock(
+      hashtextextended('audio-object:' || v_name, 0)
+    );
+  end loop;
   select greatest(
     v_now + interval '28 hours',
     coalesce(max(r.expires_at), v_now + interval '28 hours')
@@ -1626,6 +1669,47 @@ revoke all on function public.schedule_audio_recording_deletion(uuid, uuid)
 grant execute on function public.schedule_audio_recording_deletion(uuid, uuid)
   to service_role;
 
+create or replace function public.schedule_audio_recording_deletion_for_walkthrough(
+  p_recording_id uuid,
+  p_actor_id uuid,
+  p_walkthrough_id uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+declare
+  v_matches boolean;
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(
+    hashtextextended('audio-walkthrough:' || p_walkthrough_id::text, 0)
+  );
+  perform pg_advisory_xact_lock(
+    hashtextextended('audio-recording:' || p_recording_id::text, 0)
+  );
+  select true into v_matches
+  from public.audio_recordings a
+  where a.id = p_recording_id
+    and a.walkthrough_id = p_walkthrough_id
+  for update;
+  if not coalesce(v_matches, false) then return false; end if;
+  return public.schedule_audio_recording_deletion(
+    p_recording_id, p_actor_id
+  );
+end;
+$$;
+
+revoke all on function public.schedule_audio_recording_deletion_for_walkthrough(
+  uuid, uuid, uuid
+) from public, anon, authenticated;
+grant execute on function public.schedule_audio_recording_deletion_for_walkthrough(
+  uuid, uuid, uuid
+) to service_role;
+
 -- Backfill legacy soft-deleted recordings into the same durable cleanup path.
 insert into public.audio_recording_deletion_tombstones(
   recording_id, owner_id, organization_id, walkthrough_id, object_names,
@@ -1676,7 +1760,10 @@ begin
         ) candidate
       ), array[]::text[]) as refreshed_object_names
     from public.audio_recording_deletion_tombstones t
-    where t.purge_after <= now()
+    cross join private.audio_upload_rollout_config c
+    where c.singleton and c.enforce_reservations
+      and c.contract_enforced_at <= now() - interval '28 hours'
+      and t.purge_after <= now()
       and t.status <> 'completed'
       and (t.status = 'pending'
         or (t.status = 'purging' and t.purge_lease_expires_at <= now()))
@@ -1773,6 +1860,15 @@ begin
   ) then
     return false;
   end if;
+  delete from public.audio_upload_reservations r
+  where r.recording_id = p_recording_id and r.expires_at <= now();
+  delete from public.audio_recordings a
+  where a.id = p_recording_id and a.deleted_at is not null;
+  if exists (
+    select 1 from public.audio_recordings a where a.id = p_recording_id
+  ) then
+    return false;
+  end if;
   update public.audio_recording_deletion_tombstones t
   set status = 'completed', purge_claim_id = null,
       purge_lease_expires_at = null, completed_at = now(), updated_at = now()
@@ -1839,7 +1935,7 @@ begin
     from public.walkthroughs w
     where w.id = any(v_requested_ids)
       and w.deleted_at is null
-      and private.user_can_manage_walkthrough(p_actor_id, w.id)
+      and private.audio_actor_can_manage_walkthrough(p_actor_id, w.id)
     order by w.id
     for update
   ) authorized;
@@ -1852,7 +1948,7 @@ begin
     select w.* from public.walkthroughs w
     where w.id = any(v_authorized_ids)
       and w.deleted_at is null
-      and private.user_can_manage_walkthrough(p_actor_id, w.id)
+      and private.audio_actor_can_manage_walkthrough(p_actor_id, w.id)
     order by w.id
     for update
   loop

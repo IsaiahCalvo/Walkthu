@@ -18,6 +18,13 @@ const reservationMigration = readFileSync(
   ),
   "utf8",
 );
+const contractRollback = readFileSync(
+  join(
+    repoRoot,
+    "supabase/contract/20260712024000_rollback_server_validated_audio_finalization.sql",
+  ),
+  "utf8",
+);
 const sessionHistoryMigration = readFileSync(
   join(
     repoRoot,
@@ -37,17 +44,20 @@ describe("server-validated audio database boundary", () => {
     ).not.toContain("20260712023000_server_validated_audio_finalization.sql");
     expect(contractMigration).toContain("set enforce_reservations = true");
   });
-  it("blocks direct authenticated storage_path attachment", () => {
+  it("observes direct writes during expand and blocks them only in contract", () => {
     expect(reservationMigration).toContain(
+      "create trigger observe_audio_recording_legacy_mutation",
+    );
+    expect(reservationMigration).not.toContain(
       "create trigger protect_audio_recording_deletion_fields",
     );
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain(
+      "create trigger protect_audio_recording_deletion_fields",
+    );
+    expect(contractMigration).toContain(
       "before insert or update or delete on public.audio_recordings",
     );
-    expect(reservationMigration).toContain(
-      "if coalesce(v_enforce, false) then",
-    );
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain(
       "raise exception 'audio storage path requires server validation'",
     );
     expect(reservationMigration).toContain(
@@ -59,11 +69,11 @@ describe("server-validated audio database boundary", () => {
     expect(reservationMigration).not.toContain("current_user not in");
     expect(reservationMigration).not.toContain("auth.role()");
     expect(reservationMigration).toContain("using errcode = '42501'");
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain(
       "new.walkthrough_id is distinct from old.walkthrough_id",
     );
-    expect(reservationMigration).toContain("new.owner_id is distinct from old.owner_id");
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain("new.owner_id is distinct from old.owner_id");
+    expect(contractMigration).toContain(
       "new.duration_ms is distinct from old.duration_ms",
     );
     expect(reservationMigration).toContain(
@@ -134,26 +144,26 @@ describe("server-validated audio database boundary", () => {
     );
   });
 
-  it("replaces broad parent/audio mutation policies with protected operation-specific writes", () => {
-    expect(reservationMigration).toContain(
+  it("replaces broad mutation policies only in contract and has an executable rollback", () => {
+    expect(contractMigration).toContain(
       "create policy walkthroughs_owner_or_org_update",
     );
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain(
       "create policy audio_recordings_owner_or_org_update",
     );
     expect(reservationMigration).not.toContain(
-      "create policy walkthroughs_owner_or_org_all",
-    );
-    expect(reservationMigration).not.toContain(
-      "create policy audio_recordings_owner_or_org_all",
-    );
-    expect(reservationMigration).toContain(
       "revoke delete on public.walkthroughs from authenticated",
     );
-    expect(reservationMigration).toContain(
+    expect(reservationMigration).not.toContain(
       "revoke delete on public.audio_recordings from authenticated",
     );
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain(
+      "revoke delete on public.walkthroughs from authenticated",
+    );
+    expect(contractMigration).toContain(
+      "revoke delete on public.audio_recordings from authenticated",
+    );
+    expect(contractMigration).toContain(
       "new.deleted_at is distinct from old.deleted_at",
     );
     expect(reservationMigration).toContain(
@@ -162,6 +172,13 @@ describe("server-validated audio database boundary", () => {
     expect(reservationMigration).toContain("m.status = 'active'");
     expect(reservationMigration).not.toContain(
       "w.organization_id is not null and w.owner_id = p_user_id",
+    );
+    expect(contractRollback).toContain("set enforce_reservations = false");
+    expect(contractRollback).toContain(
+      "create policy audio_recordings_owner_or_org_all",
+    );
+    expect(contractRollback).toContain(
+      "grant select, insert, update, delete on public.walkthroughs",
     );
   });
 
@@ -251,7 +268,7 @@ describe("server-validated audio database boundary", () => {
     expect(reservationMigration).toContain(
       "and private.is_valid_audio_recording_storage_path(\n        a.storage_path, a.id, a.owner_id, a.walkthrough_id",
     );
-    expect(reservationMigration).toContain(
+    expect(contractMigration).toContain(
       "raise exception 'invalid audio storage identity'",
     );
     expect(reservationMigration).toContain(

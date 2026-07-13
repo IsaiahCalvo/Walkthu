@@ -72,8 +72,9 @@ CRON_SECRET=...
 
 Production rollout is expand/contract: apply the reservation/lease migration,
 deploy web preflight and cleanup cron, release signed-TUS mobile, then wait
-through both the old-client window and a 26-hour capability horizon. Restrictive
-SQL stays in `supabase/contract/` for a separate release. See
+through both the old-client window and a 28-hour capability horizon. Expand
+keeps legacy writes available and measures them; restrictive SQL and its tested
+rollback stay in `supabase/contract/` for separate releases. See
 `docs/operational-guardrails.md`.
 
 Other optional server-only integrations are validated as provider groups and

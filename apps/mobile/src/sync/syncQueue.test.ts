@@ -44,6 +44,7 @@ const mocks = vi.hoisted(() => {
     resumableUpload: vi.fn(),
     authorizeAudioUpload: vi.fn(),
     finalizeAudioUpload: vi.fn(),
+    deleteAudioRecording: vi.fn(),
     walkthroughQuery,
   };
 });
@@ -80,6 +81,10 @@ vi.mock("@/sync/audioFinalization", () => ({
 
 vi.mock("@/sync/audioUploadAuthorization", () => ({
   authorizeMobileAudioUpload: mocks.authorizeAudioUpload,
+}));
+
+vi.mock("@/sync/audioDeletion", () => ({
+  deleteMobileAudioRecording: mocks.deleteAudioRecording,
 }));
 
 vi.mock("@/storage/localDatabase", () => ({
@@ -165,6 +170,7 @@ beforeEach(() => {
     reservationExpiresAt: "2026-07-11T22:00:00.000Z",
   }));
   mocks.finalizeAudioUpload.mockReset().mockResolvedValue(undefined);
+  mocks.deleteAudioRecording.mockReset().mockResolvedValue(undefined);
   mocks.walkthroughQuery.select.mockClear();
   mocks.walkthroughQuery.is.mockClear();
   mocks.walkthroughQuery.order.mockClear();
@@ -256,6 +262,30 @@ describe("mobile remote walkthrough cache", () => {
 });
 
 describe("mobile sync outbox replay", () => {
+  it("routes audio recording deletes through the authenticated server boundary", async () => {
+    const id = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
+    mocks.listOutboxOperations.mockResolvedValue([
+      queuedOperation({
+        id: `audio-delete:${id}`,
+        entity: "audioRecording",
+        entity_id: id,
+        operation: "delete",
+        payload: JSON.stringify({ id, walkthrough_id: "wt-1" }),
+      }),
+    ]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.deleteAudioRecording).toHaveBeenCalledWith({
+      accessToken: "access-token",
+      walkthroughId: "wt-1",
+      recordingId: id,
+    });
+    expect(mocks.tableApi.update).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith(`audio-delete:${id}`);
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
   it("skips replay while offline", async () => {
     mocks.netInfoFetch.mockResolvedValue({ isConnected: false });
 

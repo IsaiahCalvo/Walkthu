@@ -202,27 +202,33 @@ intentionally outside `supabase/migrations`, so expand cannot apply it.
    `20260712022000_audio_upload_quota_reservations.sql`. It adds reservation,
    leased-finalization, an exact-object storage ledger with indexed workspace
    counters, deterministic orphan/legacy backfill, and deletion tombstones.
-   Direct authenticated Storage writes remain compatible. No-reservation
-   legacy finalizations remain allowed and emit `authorizationMode=legacy`.
+   Direct authenticated table/Storage writes and deletes remain compatible.
+   Observers count direct storage attachment, recording/walkthrough deletion,
+   and no-reservation legacy finalization without revoking old capabilities.
 2. **Deploy web preflight:** deploy exact-path authorization, finalization, the
    daily cleanup job, and `SUPABASE_SERVICE_ROLE_KEY`. Confirm reservation
    grants, `x-signature` TUS creation, claim/release, targeted cleanup, cron
    cleanup, and quota-denial metrics. Every newly issued capability reserves
    the full 100 MiB bucket cap because signed tokens are not size-bound.
 3. **Release compatible mobile:** ship the client that preflights every replay,
-   uploads with `x-signature`, and treats expired/busy authorization as
-   retryable.
+   uploads with `x-signature`, routes recording deletion through the
+   authenticated server endpoint, and treats expired/busy authorization as
+   retryable. New `audioRecording` delete outbox rows must carry
+   `walkthrough_id`; they must never update `deleted_at` directly.
 4. **Hold a compatibility grace:** wait through the supported old-client window
-   and confirm `direct_audio_storage_write` and `legacy_finalization` metrics
-   are both zero. Verify every live object has an exact ledger row, no live row
-   is unclassified, and every soft-deleted or recoverable hard-deleted parent
-   has a tombstone. Wait at least 28 hours after the ledger backfill and latest
-   legacy/direct write while monitoring late TUS completions.
+   and confirm `direct_audio_storage_write`, `direct_audio_delete`,
+   `direct_walkthrough_delete`, and `legacy_finalization` metrics are all zero.
+   Verify every live object has an exact ledger row, no live row is unclassified
+   or tenant-poisoned, and every deleted parent/dependent/reservation/ledger
+   identity has a consistent tombstone. Wait at least 28 hours after the ledger
+   backfill and latest legacy/direct write while monitoring late TUS completions.
 5. **Contract last, separate release:** only after step 4, review/apply
    `supabase/contract/20260712023000_server_validated_audio_finalization.sql`.
    Never place it in the expand PR's migration set. It blocks bearer writes in
-   both audio namespaces, protects attached identity, and flips reservation
-   enforcement on. The contract SQL refuses to run unless every gate passes.
+   both audio namespaces, protects attached/deletion identity, and flips
+   reservation enforcement on. The contract SQL refuses to run unless every
+   walkthrough, recording, dependent, reservation, ledger, membership, and
+   tombstone gate passes.
 6. **Deferred purge gate:** keep the cleanup job running. SQL will not claim
    walkthrough tombstones until contract enforcement itself is 28 hours old.
    The worker removes only durable exact object names for recording and
@@ -231,10 +237,13 @@ intentionally outside `supabase/migrations`, so expand cannot apply it.
    the completed audit tombstone. Failed leases remain retryable.
 
 Rollback before step 5 is code-only: retain expand state and redeploy the prior
-compatible client/web version. After step 5, roll back only the contract
-policies, trigger, and rollout flag. Do not drop reservations or deletion
-tombstones while capabilities may exist. Never expose signed upload tokens,
-paths, provider errors, or service keys in rollout logs.
+compatible client/web version. After step 5, execute the tested
+`supabase/contract/20260712024000_rollback_server_validated_audio_finalization.sql`
+artifact. It restores legacy policies/helpers and disables enforcement while
+preserving reservations, ledgers, tombstones, observers, and cleanup state. Do
+not hand-edit rollback SQL or drop durable state while capabilities may exist.
+Never expose signed upload tokens, paths, provider errors, or service keys in
+rollout logs.
 
 `/api/internal/audio-cleanup` runs daily from `vercel.json` and requires
 `CRON_SECRET`. Each invocation drains up to five bounded pages in reservation,
@@ -264,8 +273,12 @@ invalid immutable identity is terminal and visible in sync state.
   - `npm run test -w @walkthrough/mobile`
   - `npm run typecheck -w @walkthrough/mobile`
 - For Supabase migration, RLS, RPC, or storage policy changes, validate against
-  an executable local Postgres-compatible harness without Docker, then the real
-  linked Walkthru project without applying changes:
+  the PostgreSQL 17 PGlite harness in
+  `apps/web/src/lib/audio-rollout-postgres.test.ts` without Docker, then the
+  real linked Walkthru project without applying changes. The harness executes
+  the complete expand, contract, and rollback artifacts and behaviorally covers
+  policies, triggers, attribution poison, counters, tombstones, claims, and
+  purge ordering:
   - `supabase migration list --linked`
   - `supabase db push --linked --dry-run`
   - focused read-only `supabase db query --linked` schema checks

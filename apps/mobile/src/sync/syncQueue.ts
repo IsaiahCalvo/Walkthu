@@ -26,6 +26,7 @@ import {
 } from "@/sync/resumableUpload";
 import { finalizeMobileAudioUpload } from "@/sync/audioFinalization";
 import { authorizeMobileAudioUpload } from "@/sync/audioUploadAuthorization";
+import { deleteMobileAudioRecording } from "@/sync/audioDeletion";
 import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
@@ -167,7 +168,10 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
         throw error;
       }
 
-      if (operation.entity === "audioRecording") {
+      if (
+        operation.entity === "audioRecording" &&
+        operation.operation === "upload"
+      ) {
         await markOutboxSynced(operation.id, {
           entity: operation.entity,
           entityId: operation.entity_id,
@@ -191,7 +195,8 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
         }
         throw guardError;
       }
-      const failure = operation.entity === "audioRecording"
+      const failure =
+        operation.entity === "audioRecording" && operation.operation === "upload"
         ? planOutboxFailure({
             error,
             previousAttempts: operation.attempts,
@@ -206,7 +211,10 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
             previousAttempts: operation.attempts,
             now,
           });
-      if (operation.entity === "audioRecording") {
+      if (
+        operation.entity === "audioRecording" &&
+        operation.operation === "upload"
+      ) {
         await markOutboxFailed(operation.id, failure, {
           entity: operation.entity,
           entityId: operation.entity_id,
@@ -251,6 +259,23 @@ async function replayOutboxPlan(
         .upsert(plan.payload, { onConflict: "id" });
     case "delete":
       await ownerGuard.assertActive();
+      if (plan.entity === "audioRecording") {
+        const walkthroughId = (plan.payload as Record<string, unknown>)[
+          "walkthrough_id"
+        ];
+        if (typeof walkthroughId !== "string" || walkthroughId.length === 0) {
+          throw createOutboxReplayError(
+            "payload_mismatch",
+            "Audio recording deletion is missing its walkthrough identity.",
+          );
+        }
+        await deleteMobileAudioRecording({
+          accessToken,
+          walkthroughId,
+          recordingId: plan.entityId,
+        });
+        return { error: null };
+      }
       return replayClient
         .from(plan.table)
         .update({ deleted_at: new Date().toISOString() })
