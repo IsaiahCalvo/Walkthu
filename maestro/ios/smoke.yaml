@@ -1,0 +1,14 @@
+appId: com.kalvoe.walkthrough
+---
+- launchApp:
+    clearState: true
+- openLink: ${EXPO_DEV_CLIENT_URL}
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- assertVisible: "Sign in before field capture"
