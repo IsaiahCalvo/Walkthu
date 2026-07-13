@@ -1,9 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
+// @vitest-environment jsdom
+
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
   activateHomeRoute,
   activateWalkthroughRoute,
   openWalkthroughFromApp,
+  useTabActivation,
 } from "./use-tab-activation";
+import type { UseTabStateReturn } from "./tab-state";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+});
 
 describe("tab activation routing", () => {
   it("uses history for cached home activation away from /", () => {
@@ -103,6 +115,80 @@ describe("tab activation routing", () => {
   });
 });
 
+describe("walkthrough.close routing", () => {
+  it("cleans up an active walkthrough and routes to Home", () => {
+    window.history.replaceState(null, "", "/walkthroughs/walk-1");
+    const env = renderActivationHook({
+      tabs: [
+        { kind: "home" },
+        { kind: "walkthrough", walkthroughId: "walk-1", name: "Lobby" },
+      ],
+      activeIndex: 1,
+      viewerIds: ["walk-1"],
+    });
+
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.close", {
+        walkthroughId: "walk-1",
+      });
+    });
+
+    expect(env.closeWalkthroughViewer).toHaveBeenCalledWith("walk-1");
+    expect(env.closeTab).toHaveBeenCalledWith(1);
+    expect(window.location.pathname).toBe("/");
+    expect(
+      env.closeWalkthroughViewer.mock.invocationCallOrder[0],
+    ).toBeLessThan(env.closeTab.mock.invocationCallOrder[0]!);
+  });
+
+  it("routes to the preceding walkthrough after closing the active tab", () => {
+    window.history.replaceState(null, "", "/walkthroughs/walk-2");
+    const env = renderActivationHook({
+      tabs: [
+        { kind: "home" },
+        { kind: "walkthrough", walkthroughId: "walk-1", name: "Lobby" },
+        { kind: "walkthrough", walkthroughId: "walk-2", name: "Roof" },
+      ],
+      activeIndex: 2,
+      viewerIds: ["walk-1", "walk-2"],
+    });
+
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.close", {
+        walkthroughId: "walk-2",
+      });
+    });
+
+    expect(env.closeWalkthroughViewer).toHaveBeenCalledWith("walk-2");
+    expect(env.closeTab).toHaveBeenCalledWith(2);
+    expect(window.location.pathname).toBe("/walkthroughs/walk-1");
+  });
+
+  it("does not change routes when the close event targets an inactive tab", () => {
+    window.history.replaceState(null, "", "/walkthroughs/walk-2");
+    const env = renderActivationHook({
+      tabs: [
+        { kind: "home" },
+        { kind: "walkthrough", walkthroughId: "walk-1", name: "Lobby" },
+        { kind: "walkthrough", walkthroughId: "walk-2", name: "Roof" },
+      ],
+      activeIndex: 2,
+      viewerIds: ["walk-1", "walk-2"],
+    });
+
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.close", {
+        walkthroughId: "walk-1",
+      });
+    });
+
+    expect(env.closeWalkthroughViewer).toHaveBeenCalledWith("walk-1");
+    expect(env.closeTab).toHaveBeenCalledWith(1);
+    expect(window.location.pathname).toBe("/walkthroughs/walk-2");
+    expect(env.routerPush).not.toHaveBeenCalled();
+  });
+});
+
 function mockActivationEnvironment(currentPath: string) {
   return {
     currentPath,
@@ -110,5 +196,48 @@ function mockActivationEnvironment(currentPath: string) {
     routerPush: vi.fn(),
     dispatchActivated: vi.fn(),
     logActivated: vi.fn(),
+  };
+}
+
+function renderActivationHook({
+  tabs,
+  activeIndex,
+  viewerIds,
+}: {
+  tabs: UseTabStateReturn["tabs"];
+  activeIndex: number;
+  viewerIds: string[];
+}) {
+  const closeTab = vi.fn();
+  const closeWalkthroughViewer = vi.fn();
+  const routerPush = vi.fn();
+  const tab = {
+    tabs,
+    activeIndex,
+    closeTab,
+    openWalkthrough: vi.fn(),
+    setActive: vi.fn(),
+    showRestorePrompt: false,
+    restoreTabCount: 0,
+    acceptRestore: vi.fn(),
+    declineRestore: vi.fn(),
+    applyHydratedTabs: vi.fn(),
+  } satisfies UseTabStateReturn;
+
+  renderHook(() =>
+    useTabActivation({
+      tab,
+      router: { push: routerPush },
+      hasCachedHome: true,
+      viewerRegistry: new Map(viewerIds.map((id) => [id, {}])),
+      warmWalkthrough: vi.fn(),
+      closeWalkthroughViewer,
+    }),
+  );
+
+  return {
+    closeTab,
+    closeWalkthroughViewer,
+    routerPush,
   };
 }

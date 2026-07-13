@@ -6,6 +6,7 @@ import {
   dispatchWalkthroughEvent,
   type WalkthroughBrowserEventPayloads,
 } from "@/lib/walkthrough-events";
+import { closeTabAndActivateFallback } from "./tab-shell-close";
 import type { UseTabStateReturn } from "./tab-state";
 
 type TabShellRouter = {
@@ -118,6 +119,37 @@ export function useTabActivation({
     tabRef.current = tab;
   }, [tab]);
 
+  const activateHome = useCallback(() => {
+    activateHomeRoute({
+      hasCachedHome,
+      currentPath: window.location.pathname,
+      historyPush: (path) => window.history.pushState(null, "", path),
+      routerPush: (path) => router.push(path, { scroll: false }),
+      dispatchActivated: (payload) =>
+        dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
+      logActivated: (payload) => console.log("[tab-shell:activate]", payload),
+    });
+  }, [hasCachedHome, router]);
+
+  const activateWalkthrough = useCallback(
+    (walkthroughId: string) => {
+      activateWalkthroughRoute({
+        walkthroughId,
+        cached: viewerRegistry.has(walkthroughId),
+        currentPath: window.location.pathname,
+        historyPush: (path) => window.history.pushState(null, "", path),
+        routerPush: (path) => router.push(path, { scroll: false }),
+        dispatchActivated: (payload) =>
+          dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
+        logActivated: (payload) => console.log("[tab-shell:activate]", payload),
+        warmWalkthrough: (id) => {
+          void warmWalkthrough(id);
+        },
+      });
+    },
+    [router, viewerRegistry, warmWalkthrough],
+  );
+
   useEffect(() => {
     const removeOpen = addWalkthroughEventListener("walkthrough.open", (e) => {
       if (!e.detail) return;
@@ -154,46 +186,33 @@ export function useTabActivation({
           tabId.kind === "walkthrough" &&
           tabId.walkthroughId === e.detail.walkthroughId,
       );
-      if (idx >= 0) currentTab.closeTab(idx);
-      closeWalkthroughViewer(e.detail.walkthroughId);
+      if (idx < 0) {
+        closeWalkthroughViewer(e.detail.walkthroughId);
+        return;
+      }
+      closeTabAndActivateFallback({
+        tabs: currentTab.tabs,
+        activeIndex: currentTab.activeIndex,
+        closingIndex: idx,
+        closeTab: currentTab.closeTab,
+        closeWalkthroughViewer,
+        activateHome,
+        activateWalkthrough,
+      });
     });
     return () => {
       removeOpen();
       removeRenamed();
       removeClose();
     };
-  }, [closeWalkthroughViewer, router, viewerRegistry, warmWalkthrough]);
-
-  const activateHome = useCallback(() => {
-    activateHomeRoute({
-      hasCachedHome,
-      currentPath: window.location.pathname,
-      historyPush: (path) => window.history.pushState(null, "", path),
-      routerPush: (path) => router.push(path, { scroll: false }),
-      dispatchActivated: (payload) =>
-        dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
-      logActivated: (payload) => console.log("[tab-shell:activate]", payload),
-    });
-  }, [hasCachedHome, router]);
-
-  const activateWalkthrough = useCallback(
-    (walkthroughId: string) => {
-      activateWalkthroughRoute({
-        walkthroughId,
-        cached: viewerRegistry.has(walkthroughId),
-        currentPath: window.location.pathname,
-        historyPush: (path) => window.history.pushState(null, "", path),
-        routerPush: (path) => router.push(path, { scroll: false }),
-        dispatchActivated: (payload) =>
-          dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
-        logActivated: (payload) => console.log("[tab-shell:activate]", payload),
-        warmWalkthrough: (id) => {
-          void warmWalkthrough(id);
-        },
-      });
-    },
-    [router, viewerRegistry, warmWalkthrough],
-  );
+  }, [
+    activateHome,
+    activateWalkthrough,
+    closeWalkthroughViewer,
+    router,
+    viewerRegistry,
+    warmWalkthrough,
+  ]);
 
   return { activateHome, activateWalkthrough };
 }

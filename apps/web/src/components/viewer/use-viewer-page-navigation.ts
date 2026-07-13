@@ -1,7 +1,9 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type MutableRefObject,
@@ -9,9 +11,18 @@ import {
   type SetStateAction,
 } from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
-import { deriveSheetEntries, type RailSearchResult } from "./floor-rail-model";
+import { settlePromiseUnlessAborted } from "./abortable-promise";
+import {
+  deriveSheetEntries,
+  resolveActiveFloorAsset,
+  type RailSearchResult,
+} from "./floor-rail-model";
 import { useActivePageObserver } from "./use-active-page-observer";
-import { usePdfRendererRegistry } from "./use-pdf-renderer-registry";
+import {
+  usePdfRendererRegistry,
+  type PdfRendererSnapshot,
+} from "./use-pdf-renderer-registry";
+import type { PdfPageGeometryPreparationResult } from "./use-pdf-page-geometry";
 import {
   getElementOffsetWithinLayer,
   getNavigationLayerSize,
@@ -29,6 +40,48 @@ import type { ViewerTransform } from "./viewer-transform";
 import type { ZoomMode } from "./zoom-controls";
 
 type SizeRef = MutableRefObject<{ w: number; h: number }>;
+
+type PdfFloorDocument = {
+  floorId: string;
+  assetId: string;
+  documentKey: string;
+};
+
+function activePdfFloorDocument(floor: FloorRecord): PdfFloorDocument | null {
+  const asset = resolveActiveFloorAsset(floor);
+  if (asset?.format !== "pdf" || !asset.signedUrl) return null;
+  return {
+    floorId: floor.id,
+    assetId: asset.id,
+    documentKey: asset.signedUrl,
+  };
+}
+
+function floorDocumentSignature(floors: FloorRecord[]) {
+  return JSON.stringify(
+    floors.map((floor) => {
+      const asset = resolveActiveFloorAsset(floor);
+      return [
+        floor.id,
+        asset?.id ?? null,
+        asset?.format ?? null,
+        asset?.signedUrl ?? null,
+      ];
+    }),
+  );
+}
+
+function hasExactCurrentGeometry(
+  result: PdfPageGeometryPreparationResult | null,
+  lastPageIndex: number,
+) {
+  return Boolean(
+    result?.current &&
+      result.complete &&
+      result.exact &&
+      result.lastPageIndex >= lastPageIndex,
+  );
+}
 
 type UseViewerPageNavigationOptions = {
   isActive: boolean;
@@ -65,7 +118,13 @@ export function useViewerPageNavigation({
   setZoomMode,
   notifyViewerInteraction,
 }: UseViewerPageNavigationOptions) {
-  const { handleRendererReady, preparePdfPage } = usePdfRendererRegistry({
+  const {
+    handleRendererReady,
+    capturePdfRenderer,
+    arePdfRendererSnapshotsCurrent,
+    preparePdfFloor,
+    preparePdfPage,
+  } = usePdfRendererRegistry({
     isActive,
     transformScale,
     transformRef,
@@ -83,6 +142,14 @@ export function useViewerPageNavigation({
     () => deriveSheetEntries(floors, nodes, pdfPageCounts),
     [floors, nodes, pdfPageCounts],
   );
+  const activePdfDocuments = useMemo(() => {
+    const documents = new Map<string, PdfFloorDocument>();
+    for (const floor of floors) {
+      const document = activePdfFloorDocument(floor);
+      if (document) documents.set(floor.id, document);
+    }
+    return documents;
+  }, [floors]);
   const { activePageKey, setActivePageKey } = useActivePageObserver({
     initialActivePageKey,
     isEmpty,
@@ -95,6 +162,20 @@ export function useViewerPageNavigation({
     () => getActiveSheetEntry(sheetEntries, activePageKey),
     [activePageKey, sheetEntries],
   );
+  const pageJumpAbortRef = useRef<AbortController | null>(null);
+  const currentFloorDocumentSignature = floorDocumentSignature(floors);
+  const floorDocumentSignatureRef = useRef(currentFloorDocumentSignature);
+
+  useEffect(() => {
+    return () => pageJumpAbortRef.current?.abort();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (floorDocumentSignatureRef.current !== currentFloorDocumentSignature) {
+      floorDocumentSignatureRef.current = currentFloorDocumentSignature;
+      pageJumpAbortRef.current?.abort();
+    }
+  }, [currentFloorDocumentSignature]);
 
   useLayoutEffect(() => {
     if (Object.keys(pdfPageCounts).length === 0) return;
@@ -110,16 +191,133 @@ export function useViewerPageNavigation({
     setPdfPageCounts((prev) => updatePdfPageCounts(prev, floorId, pageCount));
   }, []);
 
+  const beginPageJump = useCallback(() => {
+    pageJumpAbortRef.current?.abort();
+    const controller = new AbortController();
+    pageJumpAbortRef.current = controller;
+    return {
+      controller,
+      floorSignature: floorDocumentSignatureRef.current,
+    };
+  }, []);
+
+  const isCurrentPageJump = useCallback(
+    ({
+      controller,
+      floorSignature,
+      snapshots,
+    }: {
+      controller: AbortController;
+      floorSignature: string;
+      snapshots: PdfRendererSnapshot[];
+    }) =>
+      !controller.signal.aborted &&
+      pageJumpAbortRef.current === controller &&
+      floorDocumentSignatureRef.current === floorSignature &&
+      arePdfRendererSnapshotsCurrent(snapshots),
+    [arePdfRendererSnapshotsCurrent],
+  );
+
+  const prepareGeometryForJump = useCallback(
+    async (
+      floorId: string,
+      pageIndex: number,
+      request: { controller: AbortController; floorSignature: string },
+    ) => {
+      const targetFloorIndex = floors.findIndex((floor) => floor.id === floorId);
+      if (targetFloorIndex < 0) return null;
+
+      const requirements: Array<
+        | { document: PdfFloorDocument; kind: "document" }
+        | {
+            document: PdfFloorDocument;
+            kind: "page";
+            lastPageIndex: number;
+          }
+      > = [];
+      for (let index = 0; index <= targetFloorIndex; index += 1) {
+        const candidateFloorId = floors[index]?.id;
+        const document = candidateFloorId
+          ? activePdfDocuments.get(candidateFloorId)
+          : undefined;
+        if (!document) continue;
+        if (index === targetFloorIndex) {
+          requirements.push({
+            document,
+            kind: "page",
+            lastPageIndex: pageIndex,
+          });
+          continue;
+        }
+        requirements.push({
+          document,
+          kind: "document",
+        });
+      }
+
+      const snapshots = requirements.map(({ document }) =>
+        capturePdfRenderer(document.floorId, {
+          assetId: document.assetId,
+          documentKey: document.documentKey,
+        }),
+      );
+      if (snapshots.some((snapshot) => snapshot === null)) return null;
+      const capturedSnapshots = snapshots as PdfRendererSnapshot[];
+
+      for (let index = 0; index < requirements.length; index += 1) {
+        const requirement = requirements[index]!;
+        const snapshot = capturedSnapshots[index]!;
+        const settled = await settlePromiseUnlessAborted(
+          requirement.kind === "document"
+            ? preparePdfFloor(snapshot)
+            : preparePdfPage(snapshot, requirement.lastPageIndex),
+          request.controller.signal,
+        );
+        if (
+          settled.aborted ||
+          floorDocumentSignatureRef.current !== request.floorSignature
+        ) {
+          return null;
+        }
+        const requiredLastPageIndex =
+          requirement.kind === "document"
+            ? settled.value?.lastPageIndex ?? 0
+            : requirement.lastPageIndex;
+        if (
+          !hasExactCurrentGeometry(
+            settled.value,
+            requiredLastPageIndex,
+          )
+        ) {
+          return null;
+        }
+      }
+      return capturedSnapshots;
+    },
+    [
+      activePdfDocuments,
+      capturePdfRenderer,
+      floors,
+      preparePdfFloor,
+      preparePdfPage,
+    ],
+  );
+
   // The viewer has no native scroll; jumps query the mounted page wrapper or
   // asset canvas and reposition the zoom layer transform directly.
   const handleJump = useCallback(
-    (floorId: string, pageIndex: number) => {
+    async (floorId: string, pageIndex: number) => {
+      if (!zoomLayerRef.current || !viewportRef.current) return;
+
+      const request = beginPageJump();
+      const snapshots = await prepareGeometryForJump(floorId, pageIndex, request);
+      if (
+        !snapshots ||
+        !isCurrentPageJump({ ...request, snapshots })
+      ) return false;
       const layer = zoomLayerRef.current;
       const viewport = viewportRef.current;
-      if (!layer || !viewport) return;
-
-      setActivePageKey(`${floorId}:${pageIndex}`);
-      preparePdfPage(floorId, pageIndex);
+      if (!layer || !viewport) return false;
       const target =
         (document.querySelector(
           `[data-page-key="${floorId}:${pageIndex}"]`,
@@ -127,11 +325,22 @@ export function useViewerPageNavigation({
         (document.querySelector(
           `[data-testid="asset-canvas"][data-floor-id="${floorId}"]`,
         ) as HTMLElement | null);
-      if (!target) return;
+      if (!target) return false;
+
+      const targetPdfDocument = activePdfDocuments.get(floorId);
+      if (
+        targetPdfDocument &&
+        target.dataset.pdfAssetId !== targetPdfDocument.assetId
+      ) {
+        return false;
+      }
+
+      if (!isCurrentPageJump({ ...request, snapshots })) return false;
 
       const offset = getElementOffsetWithinLayer(target, layer);
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
+      setActivePageKey(`${floorId}:${pageIndex}`);
 
       setTransform((prev) => {
         const next = transformForPageJump({
@@ -148,11 +357,15 @@ export function useViewerPageNavigation({
         return next;
       });
       notifyViewerInteraction();
+      return true;
     },
     [
       layerNaturalRef,
+      beginPageJump,
+      activePdfDocuments,
+      isCurrentPageJump,
       notifyViewerInteraction,
-      preparePdfPage,
+      prepareGeometryForJump,
       setActivePageKey,
       setTransform,
       transformRef,
@@ -163,12 +376,23 @@ export function useViewerPageNavigation({
   );
 
   const handleJumpToSearchResult = useCallback(
-    (result: RailSearchResult) => {
-      setActiveSearchResultId(result.id);
-      setActivePageKey(result.sheetKey);
-      preparePdfPage(result.floorId, result.pageIndex);
+    async (result: RailSearchResult) => {
       if (!result.bounds) {
-        handleJump(result.floorId, result.pageIndex);
+        const jumped = await handleJump(result.floorId, result.pageIndex);
+        if (jumped) setActiveSearchResultId(result.id);
+        return;
+      }
+
+      const request = beginPageJump();
+      const snapshots = await prepareGeometryForJump(
+        result.floorId,
+        result.pageIndex,
+        request,
+      );
+      if (
+        !snapshots ||
+        !isCurrentPageJump({ ...request, snapshots })
+      ) {
         return;
       }
 
@@ -178,9 +402,20 @@ export function useViewerPageNavigation({
         `[data-page-key="${result.sheetKey}"]`,
       ) as HTMLElement | null;
       if (!layer || !viewport || !target) {
-        handleJump(result.floorId, result.pageIndex);
+        const jumped = await handleJump(result.floorId, result.pageIndex);
+        if (jumped) setActiveSearchResultId(result.id);
         return;
       }
+
+      const targetPdfDocument = activePdfDocuments.get(result.floorId);
+      if (
+        targetPdfDocument &&
+        target.dataset.pdfAssetId !== targetPdfDocument.assetId
+      ) {
+        return;
+      }
+
+      if (!isCurrentPageJump({ ...request, snapshots })) return;
 
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
@@ -194,14 +429,19 @@ export function useViewerPageNavigation({
         layerHeight: layerSize.h,
         currentScale: transformRef.current.scale,
       });
+      setActiveSearchResultId(result.id);
+      setActivePageKey(result.sheetKey);
       applyLiveTransform(next);
       setZoomMode("custom");
     },
     [
       applyLiveTransform,
+      activePdfDocuments,
+      beginPageJump,
       handleJump,
+      isCurrentPageJump,
       layerNaturalRef,
-      preparePdfPage,
+      prepareGeometryForJump,
       setActivePageKey,
       setZoomMode,
       transformRef,
@@ -213,7 +453,7 @@ export function useViewerPageNavigation({
   const handlePageNumberChange = useCallback(
     (pageNumber: number) => {
       const entry = findSheetEntryByPageNumber(sheetEntries, pageNumber);
-      if (entry) handleJump(entry.floorId, entry.pageIndex);
+      return entry ? handleJump(entry.floorId, entry.pageIndex) : undefined;
     },
     [handleJump, sheetEntries],
   );

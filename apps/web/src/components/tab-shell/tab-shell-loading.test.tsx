@@ -20,6 +20,10 @@ const registryMock = vi.hoisted(() => ({
 const tabStateMocks = vi.hoisted(() => ({
   closeTab: vi.fn(),
 }));
+const activationMocks = vi.hoisted(() => ({
+  activateHome: vi.fn(),
+  activateWalkthrough: vi.fn(),
+}));
 
 const tabs = [
   { kind: "home" as const },
@@ -55,10 +59,7 @@ vi.mock("./use-tab-shell-hydration", () => ({
 }));
 
 vi.mock("./use-tab-activation", () => ({
-  useTabActivation: () => ({
-    activateHome: vi.fn(),
-    activateWalkthrough: vi.fn(),
-  }),
+  useTabActivation: () => activationMocks,
 }));
 
 vi.mock("./use-walkthrough-viewer-registry", () => ({
@@ -88,6 +89,8 @@ beforeEach(() => {
   registryMock.retryWalkthrough.mockReset();
   registryMock.closeWalkthroughViewer.mockReset();
   tabStateMocks.closeTab.mockReset();
+  activationMocks.activateHome.mockReset();
+  activationMocks.activateWalkthrough.mockReset();
 });
 
 afterEach(cleanup);
@@ -153,7 +156,7 @@ describe("TabShell viewer loading state", () => {
     expect(registryMock.retryWalkthrough).toHaveBeenCalledWith("walk-1");
   });
 
-  it("cleans up the viewer registry before closing a walkthrough tab", () => {
+  it("cleans up and closes the active walkthrough before activating Home", () => {
     render(
       <TabShell user={user}>
         <div>Home</div>
@@ -164,9 +167,14 @@ describe("TabShell viewer loading state", () => {
 
     expect(registryMock.closeWalkthroughViewer).toHaveBeenCalledWith("walk-1");
     expect(tabStateMocks.closeTab).toHaveBeenCalledWith(1);
+    expect(activationMocks.activateHome).toHaveBeenCalledOnce();
+    expect(activationMocks.activateWalkthrough).not.toHaveBeenCalled();
     expect(
       registryMock.closeWalkthroughViewer.mock.invocationCallOrder[0],
     ).toBeLessThan(tabStateMocks.closeTab.mock.invocationCallOrder[0]!);
+    expect(
+      tabStateMocks.closeTab.mock.invocationCallOrder[0],
+    ).toBeLessThan(activationMocks.activateHome.mock.invocationCallOrder[0]!);
   });
 });
 

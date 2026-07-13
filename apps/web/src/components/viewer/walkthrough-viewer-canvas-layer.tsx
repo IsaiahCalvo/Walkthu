@@ -5,10 +5,13 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { AssetCanvas } from "./asset-canvas";
-import type { RailSearchResult } from "./floor-rail-model";
+import {
+  resolveActiveFloorAsset,
+  type RailSearchResult,
+} from "./floor-rail-model";
 import { PinLayer } from "./pin-layer";
 import type { PinLayerAction } from "./pin-layer/pin-state";
-import type { PdfRendererHandle } from "./pdf-renderer";
+import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import type { ToolId } from "./viewer-toolbar";
 import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
@@ -36,7 +39,10 @@ type WalkthroughViewerCanvasLayerProps = {
   searchResultsByPage: Record<string, RailSearchResult[]>;
   activeSearchResultId: string | null;
   onPagesLoaded: (floorId: string, pageCount: number) => void;
-  onRendererReady: (floorId: string, handle: PdfRendererHandle | null) => void;
+  onRendererReady: (
+    floorId: string,
+    event: PdfRendererRegistrationEvent,
+  ) => void;
   onDeleteRecording: (recordingId: string) => void;
 };
 
@@ -80,10 +86,7 @@ export function WalkthroughViewerCanvasLayer({
     >
       <div className="flex flex-col items-center gap-6">
         {initialData.floors.map((floor) => {
-          const activeAsset =
-            floor.floor_assets.find((a) => a.id === floor.active_asset_id) ??
-            floor.floor_assets.find((a) => a.signedUrl) ??
-            floor.floor_assets[0];
+          const activeAsset = resolveActiveFloorAsset(floor);
           if (!activeAsset) return null;
           return (
             <AssetCanvas

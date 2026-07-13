@@ -34,6 +34,9 @@ describe("PdfRendererPages initial scheduling", () => {
         pageBaseScales={{}}
         renderedPageIndices={new Set([0])}
         floorId="floor-1"
+        assetId="asset-1"
+        documentKey="large.pdf"
+        documentColumnWidth={612}
         activeTool="select"
       />,
     );

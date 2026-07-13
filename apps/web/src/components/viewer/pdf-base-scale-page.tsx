@@ -21,6 +21,8 @@ import {
   getPdfBaseScaleLayout,
   getPdfBaseScaleMetrics,
   getPdfCssSizeFromOriginalSize,
+  getPdfPageColumnAlignment,
+  type PdfPageSize,
 } from "./pdf-base-scale-model";
 import { PdfBaseScaleOverlays } from "./pdf-base-scale-overlays";
 
@@ -65,9 +67,13 @@ type BaseScalePageProps = {
   baseScale: number;
   shouldRender: boolean;
   floorId: string;
+  assetId: string;
   activeTool: ToolId;
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
+  layoutSize: PdfPageSize | null;
+  documentColumnWidth: number;
+  onPageLoadSuccess?: (pageIndex: number, naturalSize: PdfPageSize) => void;
   onPageRenderSuccess?: (pageIndex: number) => void;
 };
 
@@ -80,9 +86,13 @@ function BaseScalePage({
   baseScale,
   shouldRender,
   floorId,
+  assetId,
   activeTool,
   searchResults,
   activeSearchResultId,
+  layoutSize,
+  documentColumnWidth,
+  onPageLoadSuccess,
   onPageRenderSuccess,
 }: BaseScalePageProps) {
   const [naturalSize, setNaturalSize] = useState<{
@@ -201,11 +211,15 @@ function BaseScalePage({
     renderHeight,
     ratio,
   } = getPdfBaseScaleLayout({
-    naturalSize,
+    naturalSize: naturalSize ?? layoutSize,
     userScale,
     cheapPageRasterScale,
     shimmerWidth: SHIMMER_WIDTH_PX,
     shimmerHeight: SHIMMER_HEIGHT_PX,
+  });
+  const pageColumnAlignment = getPdfPageColumnAlignment({
+    columnWidth: documentColumnWidth,
+    pageWidth: outerWidth,
   });
 
   const {
@@ -276,12 +290,16 @@ function BaseScalePage({
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}
       data-page-key={pageKey}
-      className="relative bg-white shadow-lg mx-auto"
+      data-pdf-asset-id={assetId}
+      data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}
+      className="relative bg-white shadow-lg"
       style={{
         width: outerWidth,
         height: outerHeight,
         position: "relative",
         overflow: "hidden",
+        transform: pageColumnAlignment.transform,
+        transformOrigin: "top left",
       }}
     >
       <div
@@ -352,23 +370,22 @@ function BaseScalePage({
             }}
             onLoadSuccess={(p) => {
               const pageProxy = p as unknown as PdfPageWithAnnotations;
+              const nextNaturalSize = getPdfCssSizeFromOriginalSize({
+                originalWidth: p.originalWidth,
+                originalHeight: p.originalHeight,
+              });
               pdfPageRef.current = pageProxy;
               if (ENABLE_PDF_DEBUG_LOGS && naturalSize === null) {
                 console.log("[zoom:dpi]", { PDF_DPI_FACTOR });
               }
-              setNaturalSize((prev) =>
-                prev ??
-                getPdfCssSizeFromOriginalSize({
-                  originalWidth: p.originalWidth,
-                  originalHeight: p.originalHeight,
-                }),
-              );
+              setNaturalSize((prev) => prev ?? nextNaturalSize);
               setOriginalSize((prev) =>
                 prev ?? {
                   width: p.originalWidth,
                   height: p.originalHeight,
                 },
               );
+              onPageLoadSuccess?.(pageIndex, nextNaturalSize);
               if (ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY) {
                 void loadPdfAnnotations(pageProxy);
               }

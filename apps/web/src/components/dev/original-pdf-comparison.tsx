@@ -72,9 +72,14 @@ export function OriginalPdfComparison({ assetId, documentName }: Props) {
             scale={1}
             onPagesLoaded={setPageCount}
             floorId={`original:${assetId}`}
+            assetId={assetId}
             viewportRef={viewportRef}
-            onReady={(_, handle) => {
-              rendererRef.current = handle;
+            onReady={(_, event) => {
+              if (event.status === "ready") {
+                rendererRef.current = event.handle;
+              } else if (rendererRef.current === event.handle) {
+                rendererRef.current = null;
+              }
             }}
           />
         </div>

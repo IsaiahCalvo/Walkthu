@@ -16,6 +16,7 @@ import { useTabShellPreferences } from "./use-tab-shell-preferences";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
+import { closeTabAndActivateFallback } from "./tab-shell-close";
 
 type Props = {
   user: {
@@ -86,11 +87,15 @@ export function TabShell({ user, children }: Props) {
     closeWalkthroughViewer,
   });
   const closeTabWithViewerCleanup = (index: number) => {
-    const closingTab = tab.tabs[index];
-    if (closingTab?.kind === "walkthrough") {
-      closeWalkthroughViewer(closingTab.walkthroughId);
-    }
-    tab.closeTab(index);
+    closeTabAndActivateFallback({
+      tabs: tab.tabs,
+      activeIndex: tab.activeIndex,
+      closingIndex: index,
+      closeTab: tab.closeTab,
+      closeWalkthroughViewer,
+      activateHome,
+      activateWalkthrough,
+    });
   };
 
   return (

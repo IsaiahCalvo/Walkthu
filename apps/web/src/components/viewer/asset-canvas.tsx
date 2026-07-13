@@ -5,7 +5,7 @@ import type { RefObject } from "react";
 import type { FloorAssetRecord } from "@/lib/walkthroughs";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { ImageRenderer } from "./image-renderer";
-import type { PdfRendererHandle } from "./pdf-renderer";
+import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 
@@ -26,8 +26,8 @@ type Props = {
   asset: FloorAssetRecord;
   isActive?: boolean;
   /**
-   * Plan 02-23 — page CSS-box scale. Post Plan 02-23 the OUTER zoom layer
-   * transform owns the user-visible scale; this prop is held at
+   * Page CSS-box scale. The outer zoom-layer transform owns user-visible
+   * scale, so this remains at
    * `PAGE_LAYOUT_SCALE = 1` and just sizes each page's CSS box at its
    * natural width/height.
    */
@@ -35,20 +35,18 @@ type Props = {
   activeTool: ToolId;
   onPagesLoaded: (floorId: string, pageCount: number) => void;
   /**
-   * Plan 02-26 — viewer viewport ref forwarded into the PDF renderer
-   * so its IntersectionObserver can use the viewer's viewport (not the
-   * browser viewport) as `root`. Image / HEIC renderers ignore it.
+   * Forwarded so the PDF observer uses the viewer viewport as `root` instead
+   * of the browser viewport. Image / HEIC renderers ignore it.
    */
   viewportRef?: RefObject<HTMLElement | null>;
   /**
-   * Plan 02-26 — registration callback. The PdfRenderer mounts and
-   * calls `onRendererReady(floorId, handle)`; on unmount it calls
-   * `onRendererReady(floorId, null)`. The viewer uses this to fire
-   * `commitSettle(targetScale)` on the right renderer(s) after a
-   * zoom-settle debounce. Image / HEIC floors don't register —
-   * they have no rasterize cycle.
+   * Registers the PDF renderer's document identity and imperative handle.
+   * Image / HEIC floors have no raster cycle and do not register.
    */
-  onRendererReady?: (floorId: string, handle: PdfRendererHandle | null) => void;
+  onRendererReady?: (
+    floorId: string,
+    event: PdfRendererRegistrationEvent,
+  ) => void;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
 };
@@ -83,6 +81,7 @@ export function AssetCanvas({
     <div
       data-testid="asset-canvas"
       data-floor-id={floorId}
+      data-active-asset-id={asset.id}
       data-format={format}
       className="bg-[var(--bg-canvas-deep)] py-6 px-4 flex justify-center"
     >
@@ -95,17 +94,15 @@ export function AssetCanvas({
             scale={scale}
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
             floorId={floorId}
+            assetId={asset.id}
             viewportRef={viewportRef}
             onReady={onRendererReady}
             searchResultsByPage={searchResultsByPage}
             activeSearchResultId={activeSearchResultId}
           />
         ) : (
-          // Plan 02-16 FIX 2 — single-page asset wrapper carries
-          // `data-page-key="${floorId}:0"` (matching FloorRail's image-floor
-          // key shape, floor-rail.tsx:58). The cursor-anchor logic in
-          // walkthrough-viewer.tsx uses [data-page-key] uniformly across
-          // PDF and image / HEIC asset types.
+          // A single-page asset uses the same page-key shape as PDF pages so
+          // navigation and cursor anchoring can share one lookup contract.
           <div
             data-page-key={`${floorId}:0`}
             className="relative inline-block overflow-hidden"
