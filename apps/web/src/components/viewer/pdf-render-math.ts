@@ -1,21 +1,23 @@
 export const PDF_DPI_FACTOR = 96 / 72;
 
-// Plan 02-25 — cap react-pdf's `devicePixelRatio` prop. Without a cap,
+// Cap react-pdf's `devicePixelRatio` prop. Without a cap,
 // react-pdf multiplies the requested `<Page scale>` by the actual
 // `window.devicePixelRatio`. On 4K-laptop-at-200%-scale (DPR=3) and
 // `baseScale=4`, the bitmap would be `naturalW × 4 × 3 = 12×` natural.
 export const MAX_PDF_DEVICE_PIXEL_RATIO = 2;
 
-// Plan 02-28 — Chrome's hard 2D canvas limit is 16384 px per side.
+// Chrome's hard 2D canvas limit is 16384 px per side.
 // Use 15000 as a conservative ceiling under Chrome's hard limit to keep
 // headroom for edge-case DPR / multiplier interactions.
 export const MAX_BITMAP_PX = 15000;
 
 export const MAX_RASTER_SCALE = 14;
 export const MAX_FULL_PAGE_SHARP_BITMAP_PIXELS = 24_000_000;
-export const MAX_FULL_PAGE_SHARP_RASTER_SCALE = 6.5;
+// Above this scale, a viewport-sized detail tile owns sharpness while the
+// bounded full-page raster remains a cheap backdrop.
+export const MAX_FULL_PAGE_SHARP_RASTER_SCALE = 2.5;
 
-// Plan 02-30 — pageBaseScale at/above which we drop DPR to 1.
+// Drop DPR to 1 at high page scales.
 // This trades DPR multiplier for base-scale multiplier so high zoom levels
 // remain under Chrome's canvas dimension limit.
 export const ADAPTIVE_DPR_THRESHOLD = 7;

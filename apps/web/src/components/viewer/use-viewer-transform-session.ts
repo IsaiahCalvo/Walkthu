@@ -94,6 +94,8 @@ export function useViewerTransformSession({
 
   // High-frequency pan/zoom writes the CSS transform immediately so the
   // canvas responds per frame; React state catches up after interaction idle.
+  // Raster re-sharpening reads transformRef from viewer-interaction signals;
+  // keep this delayed sync for session persistence and page navigation.
   const applyLiveTransform = useCallback(
     (next: ViewerTransform) => {
       transformRef.current = next;

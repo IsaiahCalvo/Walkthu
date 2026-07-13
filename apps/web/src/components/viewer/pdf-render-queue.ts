@@ -128,7 +128,13 @@ export function createPdfRenderQueue({
   };
 }
 
-const sharedPdfRenderQueue = createPdfRenderQueue();
+// pdf.js rasterizes on its worker thread. Limited overlap sharpens nearby
+// pages and the visible detail tile without unbounded canvas allocation.
+const SHARED_PDF_RENDER_CONCURRENCY = 3;
+
+const sharedPdfRenderQueue = createPdfRenderQueue({
+  concurrency: SHARED_PDF_RENDER_CONCURRENCY,
+});
 
 export function enqueuePdfRender(
   label: string,

@@ -5,6 +5,10 @@ import {
   useRef,
   type RefObject,
 } from "react";
+import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  addWalkthroughSignalListener,
+} from "@/lib/walkthrough-events";
 import type {
   PdfRendererDocumentIdentity,
   PdfRendererHandle,
@@ -162,6 +166,33 @@ export function usePdfRendererRegistry({
     [isPdfRendererSnapshotCurrent],
   );
 
+  // The live CSS transform updates immediately while React/session state waits
+  // for interaction idle. Settle raster fidelity from the live ref shortly
+  // after the last input so zoom does not remain blurry for that full delay.
+  useEffect(() => {
+    if (!isActive) return;
+    let timer: number | null = null;
+    const removeInteractionListener = addWalkthroughSignalListener(
+      WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+      () => {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          timer = null;
+          const target = targetForCurrentTransform();
+          for (const entry of handlesRef.current.values()) {
+            entry.handle.commitSettle(target);
+          }
+        }, RASTERIZE_SETTLE_MS);
+      },
+    );
+    return () => {
+      removeInteractionListener();
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [isActive, targetForCurrentTransform]);
+
+  // Delayed React state remains a safety net for navigation-driven scale
+  // changes. commitSettle only raises the retained raster target.
   useEffect(() => {
     if (!isActive) return;
     const target = Math.min(
