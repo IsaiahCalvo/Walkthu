@@ -11,14 +11,17 @@ export function initialPageLoadIndices(pageCount: number): number[] {
   return Array.from({ length: initialCount }, (_, index) => index);
 }
 
-export function addRenderedPageIndices(
+export function replaceRenderedPageIndices(
   previous: Set<number>,
   indices: Iterable<number>,
 ): Set<number> {
-  const targets = Array.from(indices);
-  if (targets.every((index) => previous.has(index))) return previous;
-  const next = new Set(previous);
-  for (const index of targets) next.add(index);
+  const next = new Set(indices);
+  if (
+    next.size === previous.size &&
+    [...next].every((index) => previous.has(index))
+  ) {
+    return previous;
+  }
   return next;
 }
 
