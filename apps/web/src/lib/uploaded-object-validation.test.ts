@@ -97,10 +97,14 @@ describe("validateUploadedWalkthroughObjectRange", () => {
       sizeBytes: MP4_BYTES.byteLength,
       mimeType: "audio/mp4",
     });
-    expect(fetchImpl).toHaveBeenCalledWith("https://signed.example/audio", {
-      headers: { range: "bytes=0-63" },
-      cache: "no-store",
-    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://signed.example/audio",
+      expect.objectContaining({
+        headers: { range: "bytes=0-63" },
+        cache: "no-store",
+        signal: expect.any(AbortSignal),
+      }),
+    );
   });
 
   it("rejects MIME spoofing from ranged bytes", async () => {

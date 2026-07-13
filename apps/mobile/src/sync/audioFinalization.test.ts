@@ -49,6 +49,7 @@ describe("mobile audio finalization", () => {
           startedAt: "2026-07-10T20:00:00.000Z",
           endedAt: "2026-07-10T20:00:12.345Z",
         }),
+        signal: expect.any(AbortSignal),
       },
     );
   });
@@ -96,6 +97,58 @@ describe("mobile audio finalization", () => {
       }),
     ).rejects.toMatchObject({
       message: "retry [url]",
+      outboxFailureCode: "transient_error",
+      terminalOutboxFailure: false,
+    });
+  });
+
+  it("bounds finalization and reports only a redacted timeout stage/cause", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const fetchImpl = vi.fn((_url: string | URL | Request, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () =>
+          reject(new DOMException("timed out with token=secret", "AbortError")),
+        );
+      }),
+    );
+
+    await expect(
+      finalizeMobileAudioUpload(input, {
+        appUrl: "https://walkthru.example",
+        fetchImpl: fetchImpl as typeof fetch,
+        timeoutMs: 1,
+      }),
+    ).rejects.toMatchObject({
+      message: "Audio upload finalization is temporarily unavailable.",
+      outboxFailureCode: "transient_error",
+      terminalOutboxFailure: false,
+    });
+    expect(warn).toHaveBeenCalledWith("[audio.sync.failed]", {
+      stage: "finalization",
+      cause: "timeout",
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("secret");
+    warn.mockRestore();
+  });
+
+  it("keeps an expired reservation response retryable for reauthorization", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: false,
+          code: "authorization_required",
+          reason: "Audio upload authorization is missing or expired.",
+        }),
+        { status: 409 },
+      ),
+    );
+
+    await expect(
+      finalizeMobileAudioUpload(input, {
+        appUrl: "https://walkthru.example",
+        fetchImpl,
+      }),
+    ).rejects.toMatchObject({
       outboxFailureCode: "transient_error",
       terminalOutboxFailure: false,
     });

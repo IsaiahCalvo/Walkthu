@@ -42,6 +42,7 @@ const mocks = vi.hoisted(() => {
     authGetSession: vi.fn(),
     createReplayClient: vi.fn(),
     resumableUpload: vi.fn(),
+    authorizeAudioUpload: vi.fn(),
     finalizeAudioUpload: vi.fn(),
     walkthroughQuery,
   };
@@ -75,6 +76,10 @@ vi.mock("@/sync/resumableUpload", () => ({
 
 vi.mock("@/sync/audioFinalization", () => ({
   finalizeMobileAudioUpload: mocks.finalizeAudioUpload,
+}));
+
+vi.mock("@/sync/audioUploadAuthorization", () => ({
+  authorizeMobileAudioUpload: mocks.authorizeAudioUpload,
 }));
 
 vi.mock("@/storage/localDatabase", () => ({
@@ -153,6 +158,12 @@ beforeEach(() => {
     storage: { from: mocks.storageFrom },
   });
   mocks.resumableUpload.mockReset().mockResolvedValue(undefined);
+  mocks.authorizeAudioUpload.mockReset().mockImplementation(async (input) => ({
+    storagePath: input.storagePath,
+    uploadRequired: true,
+    uploadToken: "signed-upload-token",
+    reservationExpiresAt: "2026-07-11T22:00:00.000Z",
+  }));
   mocks.finalizeAudioUpload.mockReset().mockResolvedValue(undefined);
   mocks.walkthroughQuery.select.mockClear();
   mocks.walkthroughQuery.is.mockClear();
@@ -497,13 +508,16 @@ describe("mobile sync outbox replay", () => {
 
     const result = await syncOutbox("owner-1");
 
-    expect(mocks.storageBucket.list).toHaveBeenCalledWith("owner-1/walkthroughs/wt-1/recording-uploads", {
-      limit: 10,
-      search: "818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
-    });
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accessToken: "access-token",
+        recordingId: "818d69cc-10d0-45bb-a47a-b447a52c26b4",
+        fileSizeBytes: 197_520,
+      }),
+    );
     expect(mocks.resumableUpload).toHaveBeenCalledWith({
       supabaseUrl: "https://project.supabase.co",
-      accessToken: "access-token",
+      uploadToken: "signed-upload-token",
       bucketName: "walkthrough-assets",
       objectPath:
         "owner-1/walkthroughs/wt-1/recording-uploads/818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
@@ -557,13 +571,18 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });
 
-  it("aborts audio replay without queue mutation when the principal changes during storage lookup", async () => {
+  it("aborts audio replay without queue mutation when the principal changes during upload authorization", async () => {
     mocks.listOutboxOperations.mockResolvedValue([
       audioUploadOperation({ fileSizeBytes: 197_520 }),
     ]);
-    mocks.storageBucket.list.mockImplementationOnce(async () => {
+    mocks.authorizeAudioUpload.mockImplementationOnce(async (input) => {
       activeSessionOwnerId = "owner-2";
-      return { data: [], error: null };
+      return {
+        storagePath: input.storagePath,
+        uploadRequired: true,
+        uploadToken: "signed-upload-token",
+        reservationExpiresAt: "2026-07-11T22:00:00.000Z",
+      };
     });
 
     const result = await syncOutbox("owner-1");
@@ -595,6 +614,12 @@ describe("mobile sync outbox replay", () => {
   });
 
   it("retries server finalization after restart without uploading completed audio again", async () => {
+    mocks.authorizeAudioUpload.mockImplementationOnce(async (input) => ({
+      storagePath: input.storagePath,
+      uploadRequired: false,
+      uploadToken: null,
+      reservationExpiresAt: "2026-07-11T22:00:00.000Z",
+    }));
     mocks.listOutboxOperations.mockResolvedValue([
       audioUploadOperation({
         uploadCompletedAt: "2026-07-10T20:01:00.000Z",
@@ -603,7 +628,7 @@ describe("mobile sync outbox replay", () => {
 
     const result = await syncOutbox("owner-1");
 
-    expect(mocks.storageBucket.list).not.toHaveBeenCalled();
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
     expect(mocks.resumableUpload).not.toHaveBeenCalled();
     expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(1);
     expect(mocks.markOutboxSynced).toHaveBeenCalledTimes(1);
@@ -611,15 +636,12 @@ describe("mobile sync outbox replay", () => {
   });
 
   it("recognizes a matching uploaded object after a crash before the marker persisted", async () => {
-    mocks.storageBucket.list.mockResolvedValue({
-      data: [
-        {
-          name: "818d69cc-10d0-45bb-a47a-b447a52c26b4.m4a",
-          metadata: { size: 197_520 },
-        },
-      ],
-      error: null,
-    });
+    mocks.authorizeAudioUpload.mockImplementationOnce(async (input) => ({
+      storagePath: input.storagePath,
+      uploadRequired: false,
+      uploadToken: null,
+      reservationExpiresAt: "2026-07-11T22:00:00.000Z",
+    }));
     mocks.listOutboxOperations.mockResolvedValue([
       audioUploadOperation({ fileSizeBytes: 197_520 }),
     ]);
@@ -666,6 +688,12 @@ describe("mobile sync outbox replay", () => {
   });
 
   it("retries a transient server finalization failure without re-uploading", async () => {
+    mocks.authorizeAudioUpload.mockImplementationOnce(async (input) => ({
+      storagePath: input.storagePath,
+      uploadRequired: false,
+      uploadToken: null,
+      reservationExpiresAt: "2026-07-11T22:00:00.000Z",
+    }));
     mocks.finalizeAudioUpload.mockRejectedValueOnce(
       Object.assign(new Error("Audio finalization is temporarily unavailable."), {
         outboxFailureCode: "transient_error",

@@ -1,6 +1,6 @@
--- KAL-321: clients upload to immutable recording-uploads staging paths. Only
--- the server may promote validated bytes into canonical recordings paths or
--- attach those paths to audio_recordings.
+-- KAL-321 contract artifact. Intentionally outside supabase/migrations so an
+-- expand deploy cannot apply it accidentally. Move/apply it only after the
+-- rollout runbook's old-client and signed-capability gates are satisfied.
 
 create or replace function private.enforce_server_validated_audio_storage_path()
 returns trigger
@@ -31,7 +31,7 @@ begin
   end;
 
   if protected_audio_identity_changed
-     and coalesce((select auth.role()), '') <> 'service_role'
+     and coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role'
      and session_user not in ('postgres', 'supabase_admin') then
     raise exception 'audio storage path requires server validation'
       using errcode = '42501';
@@ -51,8 +51,9 @@ create trigger enforce_server_validated_audio_storage_path
   before insert or update on public.audio_recordings
   for each row execute function private.enforce_server_validated_audio_storage_path();
 
--- Authenticated clients may create staging objects but not canonical masters.
--- The bucket-level 100 MiB cap remains unchanged.
+-- Contract phase: audio bytes require a server-issued signed capability.
+-- Existing capabilities cannot be revoked, so the runbook waits their full
+-- lifetime before this artifact is applied and before deferred hard purges.
 drop policy if exists walkthrough_assets_owner_insert on storage.objects;
 
 create policy walkthrough_assets_owner_insert on storage.objects
@@ -60,11 +61,26 @@ create policy walkthrough_assets_owner_insert on storage.objects
   with check (
     bucket_id = 'walkthrough-assets'
     and (storage.foldername(name))[1] = (select auth.uid())::text
-    and coalesce((storage.foldername(name))[4], '') <> 'recordings'
+    and case
+      when (storage.foldername(name))[2] = 'walkthroughs' then
+        (storage.foldername(name))[3]
+          ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+        and private.current_user_can_write_walkthrough(
+          (storage.foldername(name))[3]::uuid
+        )
+      when (storage.foldername(name))[2]
+        ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
+        private.current_user_can_write_walkthrough(
+          (storage.foldername(name))[2]::uuid
+        )
+      else true
+    end
+    and not (
+      'recording-uploads' = any (storage.foldername(name))
+      or 'recordings' = any (storage.foldername(name))
+    )
   );
 
--- Staging and canonical audio stay immutable between validation and promotion.
--- Rejected staging cleanup and master deletion are server operations.
 drop policy if exists walkthrough_assets_owner_delete on storage.objects;
 
 create policy walkthrough_assets_owner_delete on storage.objects
@@ -72,6 +88,27 @@ create policy walkthrough_assets_owner_delete on storage.objects
   using (
     bucket_id = 'walkthrough-assets'
     and (storage.foldername(name))[1] = (select auth.uid())::text
-    and coalesce((storage.foldername(name))[4], '')
-      not in ('recording-uploads', 'recordings')
+    and case
+      when (storage.foldername(name))[2] = 'walkthroughs' then
+        (storage.foldername(name))[3]
+          ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+        and private.current_user_can_write_walkthrough(
+          (storage.foldername(name))[3]::uuid
+        )
+      when (storage.foldername(name))[2]
+        ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
+        private.current_user_can_write_walkthrough(
+          (storage.foldername(name))[2]::uuid
+        )
+      else true
+    end
+    and not (
+      'recording-uploads' = any (storage.foldername(name))
+      or 'recordings' = any (storage.foldername(name))
+    )
   );
+
+update private.audio_upload_rollout_config
+set enforce_reservations = true,
+    contract_enforced_at = now()
+where singleton;

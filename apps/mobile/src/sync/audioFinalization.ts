@@ -3,6 +3,7 @@ import {
   sanitizeOutboxErrorMessage,
 } from "@walkthrough/shared";
 import { mobileAppUrl } from "@/lib/env";
+import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
 
 export type MobileAudioFinalizationInput = {
   accessToken: string;
@@ -33,44 +34,76 @@ const TERMINAL_PAYLOAD_CODES = new Set([
   "wrong_storage_path",
 ]);
 
+const DEFAULT_FINALIZATION_TIMEOUT_MS = 15_000;
+
 export async function finalizeMobileAudioUpload(
   input: MobileAudioFinalizationInput,
   options: {
     appUrl?: string;
     fetchImpl?: typeof fetch;
+    timeoutMs?: number;
   } = {},
 ) {
   const baseUrl = (options.appUrl ?? mobileAppUrl()).replace(/\/+$/, "");
   const fetchImpl = options.fetchImpl ?? fetch;
-  const response = await fetchImpl(
-    `${baseUrl}/api/walkthroughs/${encodeURIComponent(input.walkthroughId)}/recordings/${encodeURIComponent(input.recordingId)}/finalize-upload`,
-    {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${input.accessToken}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        clientId: input.clientId,
-        version: input.version,
-        storagePath: input.storagePath,
-        contentType: input.contentType,
-        fileSizeBytes: input.fileSizeBytes,
-        durationMs: input.durationMs,
-        startedAt: input.startedAt,
-        endedAt: input.endedAt,
-      }),
-    },
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    options.timeoutMs ?? DEFAULT_FINALIZATION_TIMEOUT_MS,
   );
+  let response: Response;
+  let result: AudioFinalizationResponse;
+  try {
+    response = await fetchImpl(
+      `${baseUrl}/api/walkthroughs/${encodeURIComponent(input.walkthroughId)}/recordings/${encodeURIComponent(input.recordingId)}/finalize-upload`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${input.accessToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          clientId: input.clientId,
+          version: input.version,
+          storagePath: input.storagePath,
+          contentType: input.contentType,
+          fileSizeBytes: input.fileSizeBytes,
+          durationMs: input.durationMs,
+          startedAt: input.startedAt,
+          endedAt: input.endedAt,
+        }),
+        signal: controller.signal,
+      },
+    );
+    result = await readFinalizationResponse(response);
+  } catch {
+    emitMobileAudioSyncFailure({
+      stage: "finalization",
+      cause: controller.signal.aborted ? "timeout" : "network",
+    });
+    throw createOutboxReplayError(
+      "transient_error",
+      "Audio upload finalization is temporarily unavailable.",
+      false,
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
 
-  const result = await readFinalizationResponse(response);
   if (response.ok && result.ok === true) return;
 
+  emitMobileAudioSyncFailure({
+    stage: "finalization",
+    cause: "server_rejected",
+  });
   const message = sanitizeOutboxErrorMessage(
     result.reason ?? "Audio upload could not be finalized.",
   );
   if (result.code === "invalid_request") {
     throw createOutboxReplayError("malformed_payload", message);
+  }
+  if (result.code === "authorization_required") {
+    throw createOutboxReplayError("transient_error", message, false);
   }
   if (
     (result.code && TERMINAL_PAYLOAD_CODES.has(result.code)) ||

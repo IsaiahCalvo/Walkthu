@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { AccountPlan } from "@/lib/account-plan";
+import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import type {
   RangedUploadedObjectValidationResult,
 } from "@/lib/uploaded-object-validation";
@@ -29,12 +29,12 @@ export type MobileAudioFinalizationInput = {
   durationMs: number;
   startedAt: string;
   endedAt: string;
-  plan: AccountPlan;
+  personalPlan: AccountPlan;
 };
 
 export type ParsedAudioFinalizationBody = Omit<
   MobileAudioFinalizationInput,
-  "userId" | "walkthroughId" | "recordingId" | "plan"
+  "userId" | "walkthroughId" | "recordingId" | "personalPlan"
 >;
 
 export type AudioFinalizationResult =
@@ -44,11 +44,13 @@ export type AudioFinalizationResult =
       storagePath: string;
       sizeBytes: number;
       mimeType: string;
+      authorizationMode: "legacy" | "reserved";
     }
   | {
       ok: false;
       code:
         | "forbidden"
+        | "authorization_required"
         | "invalid_object"
         | "invalid_request"
         | "persistence_failed"
@@ -58,13 +60,66 @@ export type AudioFinalizationResult =
         | "wrong_storage_path";
       reason: string;
       status: number;
+      diagnostic: AudioFinalizationDiagnostic;
     };
+
+export type AudioFinalizationStage =
+  | "access"
+  | "authorization"
+  | "cleanup"
+  | "lookup"
+  | "persist"
+  | "promote"
+  | "validate";
+
+export type AudioFinalizationDiagnostic = {
+  stage: AudioFinalizationStage;
+  cause:
+    | "access_denied"
+    | "conflict"
+    | "database_unavailable"
+    | "invalid_request"
+    | "object_rejected"
+    | "reservation_busy"
+    | "reservation_missing"
+    | "storage_unavailable"
+    | "unexpected";
+};
 
 type WalkthroughIdentity = {
   id: string;
   ownerId: string;
   organizationId: string | null;
+  organizationBillingStatus: string | null;
 };
+
+export type AudioUploadReservationIdentity = {
+  recordingId: string;
+  ownerId: string;
+  organizationId: string | null;
+  walkthroughId: string;
+  storagePath: string;
+  contentType: string;
+  expectedSizeBytes: number;
+  plan: AccountPlan;
+  status: "finalizing";
+  expiresAt: string;
+  claimId: string;
+};
+
+export type AudioUploadReservationClaim =
+  | {
+      outcome: "claimed";
+      reservation: AudioUploadReservationIdentity;
+    }
+  | { outcome: "busy" | "legacy_allowed" | "missing" };
+
+export type LegacyAudioQuotaReservationResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: "cleanup_pending" | "conflict" | "quota_exceeded";
+    };
 
 type RecordingIdentity = {
   id: string;
@@ -77,6 +132,7 @@ type RecordingIdentity = {
   durationMs: number | null;
   startedAt: string;
   endedAt: string | null;
+  deletedAt: string | null;
 };
 
 type PersistAudioResult =
@@ -91,10 +147,24 @@ export type AudioFinalizationBoundary = {
     userId: string,
   ) => Promise<boolean>;
   getRecording: (id: string) => Promise<RecordingIdentity | null>;
+  claimReservation: (
+    recordingId: string,
+    ownerId: string,
+  ) => Promise<AudioUploadReservationClaim>;
+  reserveLegacyQuota: (input: {
+    recordingId: string;
+    ownerId: string;
+    organizationId: string | null;
+    walkthroughId: string;
+    storagePath: string;
+    contentType: string;
+    expectedSizeBytes: number;
+    plan: AccountPlan;
+    quotaLimitBytes: number | null;
+  }) => Promise<LegacyAudioQuotaReservationResult>;
   validateObject: (input: {
     storagePath: string;
     expectedSizeBytes: number;
-    plan: AccountPlan;
   }) => Promise<RangedUploadedObjectValidationResult>;
   persistRecording: (input: {
     userId: string;
@@ -110,6 +180,12 @@ export type AudioFinalizationBoundary = {
   }) => Promise<PersistAudioResult>;
   promoteObject: (uploadPath: string, storagePath: string) => Promise<void>;
   removeObject: (storagePath: string) => Promise<void>;
+  releaseReservation: (
+    recordingId: string,
+    ownerId: string,
+    status: "reserved" | "finalized" | "rejected",
+    claimId: string,
+  ) => Promise<void>;
 };
 
 export function parseAudioFinalizationBody(
@@ -186,6 +262,15 @@ export function audioUploadStoragePath(input: {
   return `${input.userId}/walkthroughs/${input.walkthroughId}/recording-uploads/${input.recordingId}.${extension}`;
 }
 
+export function effectiveAudioUploadPlan(input: {
+  personalPlan: AccountPlan;
+  organizationId: string | null;
+  organizationBillingStatus: string | null;
+}): AccountPlan {
+  if (!input.organizationId) return input.personalPlan;
+  return input.organizationBillingStatus === "active" ? "enterprise" : "free";
+}
+
 export async function finalizeMobileAudioUpload(
   input: MobileAudioFinalizationInput,
   boundary: AudioFinalizationBoundary,
@@ -197,26 +282,37 @@ export async function finalizeMobileAudioUpload(
       "wrong_storage_path",
       "Audio storage path is invalid.",
       409,
+      { stage: "authorization", cause: "invalid_request" },
     );
   }
 
+  let stage: AudioFinalizationStage = "access";
+  let activeReservation: AudioUploadReservationIdentity | null = null;
+  let authorizationMode: "legacy" | "reserved" = "reserved";
   try {
     const walkthrough = await boundary.getWalkthrough(input.walkthroughId);
     if (!walkthrough) return forbidden();
 
-    const canWrite =
-      walkthrough.ownerId === input.userId ||
-      (walkthrough.organizationId !== null &&
-        (await boundary.isActiveOrganizationMember(
+    const canWrite = walkthrough.organizationId === null
+      ? walkthrough.ownerId === input.userId
+      : await boundary.isActiveOrganizationMember(
           walkthrough.organizationId,
           input.userId,
-        )));
+        );
     if (!canWrite) return forbidden();
 
+    const effectivePlan = effectiveAudioUploadPlan({
+      personalPlan: input.personalPlan,
+      organizationId: walkthrough.organizationId,
+      organizationBillingStatus: walkthrough.organizationBillingStatus,
+    });
+
+    stage = "lookup";
     let canonicalReady = false;
     const existing = await boundary.getRecording(input.recordingId);
     if (existing) {
       if (
+        Boolean(existing.deletedAt) ||
         existing.ownerId !== input.userId ||
         existing.walkthroughId !== walkthrough.id ||
         (existing.organizationId !== null &&
@@ -231,72 +327,190 @@ export async function finalizeMobileAudioUpload(
         canonicalReady = true;
       }
       if (existing.storagePath && !canonicalReady) {
-        await removeRejectedUpload(boundary, uploadPath);
         return recordingConflict();
       }
     }
 
+    stage = "authorization";
+    let legacyAllowed = false;
+    const initialClaim = await boundary.claimReservation(
+      input.recordingId,
+      input.userId,
+    );
+    if (initialClaim.outcome === "claimed") {
+      activeReservation = initialClaim.reservation;
+      if (!reservationMatches(
+        activeReservation,
+        input,
+        walkthrough.organizationId,
+        effectivePlan,
+      )) {
+        await releaseActiveReservation(boundary, activeReservation, "reserved");
+        activeReservation = null;
+        return authorizationRequired();
+      }
+    } else if (initialClaim.outcome === "busy") {
+      if (!canonicalReady) {
+        return failure(
+          "storage_unavailable",
+          "Audio finalization is already in progress.",
+          503,
+          { stage: "authorization", cause: "reservation_busy" },
+        );
+      }
+    } else if (initialClaim.outcome === "legacy_allowed") {
+      legacyAllowed = !canonicalReady;
+      authorizationMode = legacyAllowed ? "legacy" : "reserved";
+    } else if (!canonicalReady) {
+      return authorizationRequired();
+    }
+
+    stage = "validate";
+    let validationPath = canonicalReady ? canonicalPath : uploadPath;
     let validation = await boundary.validateObject({
-      storagePath: canonicalReady ? canonicalPath : uploadPath,
+      storagePath: validationPath,
       expectedSizeBytes: input.fileSizeBytes,
-      plan: input.plan,
     });
     if (
       !canonicalReady &&
       !validation.ok &&
       validation.code === "object_missing"
     ) {
+      validationPath = canonicalPath;
       validation = await boundary.validateObject({
         storagePath: canonicalPath,
         expectedSizeBytes: input.fileSizeBytes,
-        plan: input.plan,
       });
       canonicalReady = validation.ok;
     }
     if (!validation.ok) {
-      if (!canonicalReady && validation.quarantine) {
-        await removeRejectedUpload(boundary, uploadPath);
+      if (activeReservation && validation.quarantine) {
+        stage = "cleanup";
+        await removeRejectedUpload(boundary, validationPath);
+        await releaseActiveReservation(boundary, activeReservation, "rejected");
+        activeReservation = null;
+      } else if (activeReservation) {
+        await releaseActiveReservation(boundary, activeReservation, "reserved");
+        activeReservation = null;
       }
       if (validation.code === "quota_exceeded") {
-        return failure("quota_exceeded", validation.reason, 422);
+        return failure("quota_exceeded", validation.reason, 422, {
+          stage: "validate",
+          cause: "object_rejected",
+        });
       }
       if (
         validation.code === "object_missing" ||
         validation.code === "storage_unavailable"
       ) {
-        return failure("storage_unavailable", validation.reason, 503);
+        return failure("storage_unavailable", validation.reason, 503, {
+          stage: "validate",
+          cause: "storage_unavailable",
+        });
       }
-      return failure("invalid_object", validation.reason, 422);
+      return failure("invalid_object", validation.reason, 422, {
+        stage: "validate",
+        cause: "object_rejected",
+      });
     }
+
+    if (legacyAllowed) {
+      stage = "authorization";
+      const storageGb = planConfigFor(effectivePlan).storageGb;
+      const legacyReservation = await boundary.reserveLegacyQuota({
+        recordingId: input.recordingId,
+        ownerId: input.userId,
+        organizationId: walkthrough.organizationId,
+        walkthroughId: walkthrough.id,
+        storagePath: uploadPath,
+        contentType: input.contentType,
+        expectedSizeBytes: input.fileSizeBytes,
+        plan: effectivePlan,
+        quotaLimitBytes:
+          storageGb === null ? null : storageGb * 1024 * 1024 * 1024,
+      });
+      if (!legacyReservation.ok) {
+        if (legacyReservation.code === "quota_exceeded") {
+          return failure(
+            "quota_exceeded",
+            "This upload would exceed the storage limit for this workspace.",
+            422,
+            { stage: "authorization", cause: "object_rejected" },
+          );
+        }
+        return authorizationRequired();
+      }
+      const legacyClaim = await boundary.claimReservation(
+        input.recordingId,
+        input.userId,
+      );
+      if (legacyClaim.outcome === "busy") {
+        return failure(
+          "storage_unavailable",
+          "Audio finalization is already in progress.",
+          503,
+          { stage: "authorization", cause: "reservation_busy" },
+        );
+      }
+      if (legacyClaim.outcome !== "claimed") return authorizationRequired();
+      activeReservation = legacyClaim.reservation;
+      if (!reservationMatches(
+        activeReservation,
+        input,
+        walkthrough.organizationId,
+        effectivePlan,
+      )) {
+        await releaseActiveReservation(boundary, activeReservation, "reserved");
+        activeReservation = null;
+        return authorizationRequired();
+      }
+    }
+
     if (validation.mimeType !== input.contentType) {
-      if (!canonicalReady) await removeRejectedUpload(boundary, uploadPath);
+      if (activeReservation) {
+        stage = "cleanup";
+        await removeRejectedUpload(boundary, validationPath);
+        await releaseActiveReservation(boundary, activeReservation, "rejected");
+        activeReservation = null;
+      }
       return failure(
         "invalid_object",
         "Uploaded audio type does not match the finalization request.",
         422,
+        { stage: "validate", cause: "object_rejected" },
       );
     }
 
     if (!canonicalReady) {
+      stage = "promote";
       try {
         await boundary.promoteObject(uploadPath, canonicalPath);
       } catch {
         const promoted = await boundary.validateObject({
           storagePath: canonicalPath,
           expectedSizeBytes: input.fileSizeBytes,
-          plan: input.plan,
         });
         if (!promoted.ok || promoted.mimeType !== input.contentType) {
+          if (activeReservation) {
+            await releaseActiveReservation(
+              boundary,
+              activeReservation,
+              "reserved",
+            );
+            activeReservation = null;
+          }
           return failure(
             "storage_unavailable",
             "Uploaded audio could not be promoted.",
             503,
+            { stage: "promote", cause: "storage_unavailable" },
           );
         }
         validation = promoted;
       }
     }
 
+    stage = "persist";
     const persisted = await boundary.persistRecording({
       userId: input.userId,
       organizationId: walkthrough.organizationId,
@@ -311,14 +525,25 @@ export async function finalizeMobileAudioUpload(
     });
     if (persisted === "conflict") {
       const winner = await boundary.getRecording(input.recordingId);
-      if (winner?.storagePath && winner.storagePath !== canonicalPath) {
+      if (winner?.storagePath !== canonicalPath) {
+        stage = "cleanup";
         try {
           await boundary.removeObject(canonicalPath);
         } catch {
-          // The winning immutable master remains attached; cleanup can retry later.
+          // Cleanup remains retryable from the reservation/tombstone sweep.
         }
       }
+      if (activeReservation) {
+        await releaseActiveReservation(boundary, activeReservation, "rejected");
+        activeReservation = null;
+      }
       return recordingConflict();
+    }
+
+    stage = "authorization";
+    if (activeReservation) {
+      await releaseActiveReservation(boundary, activeReservation, "finalized");
+      activeReservation = null;
     }
 
     return {
@@ -327,14 +552,82 @@ export async function finalizeMobileAudioUpload(
       storagePath: canonicalPath,
       sizeBytes: validation.sizeBytes,
       mimeType: validation.mimeType,
+      authorizationMode,
     };
   } catch {
+    if (activeReservation) {
+      try {
+        if (stage === "persist") {
+          const [currentWalkthrough, winner] = await Promise.all([
+            boundary.getWalkthrough(input.walkthroughId),
+            boundary.getRecording(input.recordingId),
+          ]);
+          if (!currentWalkthrough && winner?.storagePath !== canonicalPath) {
+            await boundary.removeObject(canonicalPath);
+          }
+        }
+        await releaseActiveReservation(boundary, activeReservation, "reserved");
+      } catch {
+        // The bounded claim lease lets the sweeper recover this attempt.
+      }
+      activeReservation = null;
+    }
     return failure(
       "persistence_failed",
       "Audio upload could not be finalized.",
       503,
+      {
+        stage,
+        cause:
+          stage === "validate" || stage === "promote"
+            ? "storage_unavailable"
+            : stage === "access" || stage === "lookup" || stage === "persist"
+              ? "database_unavailable"
+              : "unexpected",
+      },
     );
   }
+}
+
+function reservationMatches(
+  reservation: AudioUploadReservationIdentity | null,
+  input: MobileAudioFinalizationInput,
+  organizationId: string | null,
+  effectivePlan: AccountPlan,
+) {
+  return reservation !== null &&
+    reservation.status === "finalizing" &&
+    Date.parse(reservation.expiresAt) > Date.now() &&
+    reservation.recordingId === input.recordingId &&
+    reservation.ownerId === input.userId &&
+    reservation.organizationId === organizationId &&
+    reservation.walkthroughId === input.walkthroughId &&
+    reservation.storagePath === input.storagePath &&
+    reservation.contentType === input.contentType &&
+    reservation.expectedSizeBytes === input.fileSizeBytes &&
+    reservation.plan === effectivePlan;
+}
+
+async function releaseActiveReservation(
+  boundary: AudioFinalizationBoundary,
+  reservation: AudioUploadReservationIdentity,
+  status: "reserved" | "finalized" | "rejected",
+) {
+  await boundary.releaseReservation(
+    reservation.recordingId,
+    reservation.ownerId,
+    status,
+    reservation.claimId,
+  );
+}
+
+function authorizationRequired(): AudioFinalizationResult {
+  return failure(
+    "authorization_required",
+    "Audio upload authorization is missing or expired.",
+    409,
+    { stage: "authorization", cause: "reservation_missing" },
+  );
 }
 
 async function removeRejectedUpload(
@@ -421,6 +714,7 @@ function invalidRequest() {
       "invalid_request",
       "Audio finalization request is invalid.",
       400,
+      { stage: "authorization", cause: "invalid_request" },
     ),
   };
 }
@@ -430,6 +724,7 @@ function forbidden(): AudioFinalizationResult {
     "forbidden",
     "Audio finalization is not allowed for this walkthrough.",
     403,
+    { stage: "access", cause: "access_denied" },
   );
 }
 
@@ -438,6 +733,7 @@ function recordingConflict(): AudioFinalizationResult {
     "recording_conflict",
     "Audio recording identity conflicts with an existing recording.",
     409,
+    { stage: "persist", cause: "conflict" },
   );
 }
 
@@ -445,6 +741,7 @@ function failure(
   code: Extract<AudioFinalizationResult, { ok: false }>["code"],
   reason: string,
   status: number,
+  diagnostic: AudioFinalizationDiagnostic,
 ): Extract<AudioFinalizationResult, { ok: false }> {
-  return { ok: false, code, reason, status };
+  return { ok: false, code, reason, status, diagnostic };
 }

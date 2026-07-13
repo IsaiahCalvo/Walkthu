@@ -8,6 +8,7 @@ import {
   finalizeMobileAudioUpload,
   parseAudioFinalizationBody,
   type AudioFinalizationBoundary,
+  type AudioUploadReservationIdentity,
   type MobileAudioFinalizationInput,
 } from "./audio-upload-finalization";
 
@@ -28,17 +29,20 @@ const input: MobileAudioFinalizationInput = {
   durationMs: 12_345,
   startedAt: "2026-07-10T20:00:00.000Z",
   endedAt: "2026-07-10T20:00:12.345Z",
-  plan: "free",
+  personalPlan: "free",
 };
 
 const mocks = {
   getWalkthrough: vi.fn(),
   isActiveOrganizationMember: vi.fn(),
   getRecording: vi.fn(),
+  claimReservation: vi.fn(),
+  reserveLegacyQuota: vi.fn(),
   validateObject: vi.fn(),
   persistRecording: vi.fn(),
   promoteObject: vi.fn(),
   removeObject: vi.fn(),
+  releaseReservation: vi.fn(),
 };
 
 const boundary = mocks as unknown as AudioFinalizationBoundary;
@@ -49,9 +53,15 @@ beforeEach(() => {
     id: "walkthrough-1",
     ownerId: "owner-1",
     organizationId: "organization-1",
+    organizationBillingStatus: "active",
   });
   mocks.isActiveOrganizationMember.mockResolvedValue(true);
   mocks.getRecording.mockResolvedValue(null);
+  mocks.claimReservation.mockResolvedValue({
+    outcome: "claimed",
+    reservation: reservationFor(),
+  });
+  mocks.reserveLegacyQuota.mockResolvedValue({ ok: true });
   mocks.validateObject.mockResolvedValue({
     ok: true,
     sizeBytes: 197_520,
@@ -60,9 +70,28 @@ beforeEach(() => {
   mocks.persistRecording.mockResolvedValue("attached");
   mocks.promoteObject.mockResolvedValue(undefined);
   mocks.removeObject.mockResolvedValue(undefined);
+  mocks.releaseReservation.mockResolvedValue(undefined);
 });
 
 describe("mobile audio upload finalization", () => {
+  it("finalizes a personal walkthrough only for its owner", async () => {
+    mocks.getWalkthrough.mockResolvedValue({
+      id: "walkthrough-1",
+      ownerId: "user-1",
+      organizationId: null,
+      organizationBillingStatus: null,
+    });
+    mocks.claimReservation.mockResolvedValue({
+      outcome: "claimed",
+      reservation: reservationFor({ organizationId: null, plan: "free" }),
+    });
+
+    const result = await finalizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(mocks.isActiveOrganizationMember).not.toHaveBeenCalled();
+  });
+
   it("derives and persists one tenant-bound canonical recording", async () => {
     const result = await finalizeMobileAudioUpload(input, boundary);
 
@@ -73,7 +102,6 @@ describe("mobile audio upload finalization", () => {
     expect(mocks.validateObject).toHaveBeenCalledWith({
       storagePath: uploadPath,
       expectedSizeBytes: 197_520,
-      plan: "free",
     });
     expect(mocks.persistRecording).toHaveBeenCalledWith({
       userId: "user-1",
@@ -91,12 +119,19 @@ describe("mobile audio upload finalization", () => {
       uploadPath,
       canonicalPath,
     );
+    expect(mocks.releaseReservation).toHaveBeenCalledWith(
+      "recording-1",
+      "user-1",
+      "finalized",
+      "claim-1",
+    );
     expect(result).toEqual({
       ok: true,
       idempotent: false,
       storagePath: canonicalPath,
       sizeBytes: 197_520,
       mimeType: "audio/mp4",
+      authorizationMode: "reserved",
     });
   });
 
@@ -109,6 +144,22 @@ describe("mobile audio upload finalization", () => {
     expect(mocks.getRecording).not.toHaveBeenCalled();
     expect(mocks.validateObject).not.toHaveBeenCalled();
     expect(mocks.persistRecording).not.toHaveBeenCalled();
+  });
+
+  it("does not let a removed organization creator finalize as the row owner", async () => {
+    mocks.getWalkthrough.mockResolvedValue({
+      id: "walkthrough-1",
+      ownerId: "user-1",
+      organizationId: "organization-1",
+      organizationBillingStatus: "active",
+    });
+    mocks.isActiveOrganizationMember.mockResolvedValue(false);
+
+    const result = await finalizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({ ok: false, code: "forbidden", status: 403 });
+    expect(mocks.claimReservation).not.toHaveBeenCalled();
+    expect(mocks.validateObject).not.toHaveBeenCalled();
   });
 
   it("rejects a modified path before tenant or Storage queries", async () => {
@@ -142,6 +193,59 @@ describe("mobile audio upload finalization", () => {
     });
     expect(mocks.removeObject).not.toHaveBeenCalled();
     expect(mocks.persistRecording).not.toHaveBeenCalled();
+  });
+
+  it("does not validate or clean while another finalizer holds the claim", async () => {
+    mocks.claimReservation.mockResolvedValue({ outcome: "busy" });
+
+    const result = await finalizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: "storage_unavailable",
+      status: 503,
+      diagnostic: { cause: "reservation_busy" },
+    });
+    expect(mocks.validateObject).not.toHaveBeenCalled();
+    expect(mocks.removeObject).not.toHaveBeenCalled();
+  });
+
+  it("supports validated legacy staging during the expand grace", async () => {
+    mocks.claimReservation
+      .mockResolvedValueOnce({ outcome: "legacy_allowed" })
+      .mockResolvedValueOnce({
+        outcome: "claimed",
+        reservation: reservationFor(),
+      });
+
+    const result = await finalizeMobileAudioUpload(input, boundary);
+
+    expect(mocks.reserveLegacyQuota).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recordingId: "recording-1",
+        expectedSizeBytes: 197_520,
+        quotaLimitBytes: null,
+      }),
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      authorizationMode: "legacy",
+    });
+  });
+
+  it("rejects a missing claim without racing the expiry sweeper", async () => {
+    mocks.claimReservation.mockResolvedValue({ outcome: "missing" });
+
+    const result = await finalizeMobileAudioUpload(input, boundary);
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: "authorization_required",
+      status: 409,
+    });
+    expect(mocks.removeObject).not.toHaveBeenCalled();
+    expect(mocks.releaseReservation).not.toHaveBeenCalled();
+    expect(mocks.validateObject).not.toHaveBeenCalled();
   });
 
   it("rejects MIME-spoofed bytes and removes only the unattached object", async () => {
@@ -226,7 +330,6 @@ describe("mobile audio upload finalization", () => {
     expect(mocks.validateObject).toHaveBeenNthCalledWith(2, {
       storagePath: canonicalPath,
       expectedSizeBytes: 197_520,
-      plan: "free",
     });
     expect(mocks.promoteObject).not.toHaveBeenCalled();
     expect(mocks.persistRecording).toHaveBeenCalledTimes(1);
@@ -254,7 +357,6 @@ describe("mobile audio upload finalization", () => {
     expect(mocks.validateObject).toHaveBeenCalledWith({
       storagePath: canonicalPath,
       expectedSizeBytes: 197_520,
-      plan: "free",
     });
     expect(mocks.persistRecording).toHaveBeenCalledTimes(1);
     expect(mocks.removeObject).not.toHaveBeenCalled();
@@ -283,7 +385,7 @@ describe("mobile audio upload finalization", () => {
     expect(mocks.validateObject).not.toHaveBeenCalled();
   });
 
-  it("removes a rejected new object without deleting a different master", async () => {
+  it("does not mutate Storage before claiming a conflicting recording", async () => {
     mocks.getRecording.mockResolvedValue({
       id: "recording-1",
       ownerId: "user-1",
@@ -304,7 +406,7 @@ describe("mobile audio upload finalization", () => {
       ok: false,
       code: "recording_conflict",
     });
-    expect(mocks.removeObject).toHaveBeenCalledWith(uploadPath);
+    expect(mocks.removeObject).not.toHaveBeenCalledWith(uploadPath);
     expect(mocks.removeObject).not.toHaveBeenCalledWith(
       "user-1/walkthroughs/walkthrough-1/recordings/recording-1.webm",
     );
@@ -316,6 +418,39 @@ describe("mobile audio upload finalization", () => {
     const result = await finalizeMobileAudioUpload(input, boundary);
 
     expect(result).toMatchObject({ ok: true, idempotent: true });
+  });
+
+  it("attaches a completed second capture without treating the prior capture as a master conflict", async () => {
+    const secondUploadPath =
+      "user-1/walkthroughs/walkthrough-1/recording-uploads/recording-2.m4a";
+    mocks.claimReservation.mockResolvedValue({
+      outcome: "claimed",
+      reservation: reservationFor({
+        recordingId: "recording-2",
+        storagePath: secondUploadPath,
+      }),
+    });
+
+    const result = await finalizeMobileAudioUpload(
+      {
+        ...input,
+        recordingId: "recording-2",
+        clientId: "recording-2",
+        storagePath: secondUploadPath,
+      },
+      boundary,
+    );
+
+    expect(mocks.getRecording).toHaveBeenCalledWith("recording-2");
+    expect(mocks.persistRecording).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recordingId: "recording-2",
+        walkthroughId: "walkthrough-1",
+        endedAt: input.endedAt,
+      }),
+    );
+    expect(mocks.removeObject).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ ok: true });
   });
 
   it("cleans a promoted loser after a different immutable master wins", async () => {
@@ -348,6 +483,28 @@ describe("mobile audio upload finalization", () => {
     );
   });
 });
+
+function reservationFor(
+  overrides: Partial<AudioUploadReservationIdentity> = {},
+): AudioUploadReservationIdentity {
+  return { ...baseReservation(), ...overrides };
+}
+
+function baseReservation(): AudioUploadReservationIdentity {
+  return {
+    recordingId: "recording-1",
+    ownerId: "user-1",
+    organizationId: "organization-1",
+    walkthroughId: "walkthrough-1",
+    storagePath: uploadPath,
+    contentType: "audio/mp4",
+    expectedSizeBytes: 197_520,
+    plan: "enterprise" as const,
+    status: "finalizing" as const,
+    expiresAt: "2099-07-10T20:00:00.000Z",
+    claimId: "claim-1",
+  };
+}
 
 describe("audio finalization request validation", () => {
   const body = {

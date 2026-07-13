@@ -25,6 +25,8 @@ import {
   type DurableTusUploadSession,
 } from "@/sync/resumableUpload";
 import { finalizeMobileAudioUpload } from "@/sync/audioFinalization";
+import { authorizeMobileAudioUpload } from "@/sync/audioUploadAuthorization";
+import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 const MAX_AUDIO_UPLOAD_BYTES = 100 * 1024 * 1024;
@@ -251,7 +253,6 @@ async function replayOutboxPlan(
         return replayAudioRecordingUpload(
           plan,
           outboxId,
-          replayClient,
           ownerGuard,
           accessToken,
         );
@@ -268,28 +269,52 @@ async function replayOutboxPlan(
 async function replayAudioRecordingUpload(
   plan: Extract<OutboxReplayPlan, { action: "upload" }>,
   outboxId: string,
-  replayClient: ReplaySupabaseClient,
   ownerGuard: SyncOwnerGuard,
   accessToken: string,
 ) {
   const payload = normalizeAudioRecordingUploadPayload(plan.payload);
+  const request = {
+    accessToken,
+    walkthroughId: payload.walkthrough_id,
+    recordingId: payload.id,
+    clientId: payload.client_id,
+    version: payload.version,
+    storagePath: payload.storagePath,
+    contentType: payload.contentType,
+    fileSizeBytes: payload.fileSizeBytes,
+    durationMs: payload.duration_ms,
+    startedAt: payload.started_at,
+    endedAt: payload.ended_at,
+  };
 
-  if (!payload.uploadCompletedAt) {
-    await ownerGuard.assertActive();
-    const remoteObject = await findAudioStorageObject(payload, replayClient);
-    await ownerGuard.assertActive();
-    if (remoteObject) {
-      if (remoteObject.size !== payload.fileSizeBytes) {
-        throw createOutboxReplayError(
-          "payload_mismatch",
-          "Stored audio object does not match the local master file.",
-        );
-      }
-    } else {
+  await ownerGuard.assertActive();
+  const authorization = await authorizeMobileAudioUpload(request);
+  await ownerGuard.assertActive();
+  if (authorization.storagePath !== payload.storagePath) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Audio upload authorization returned an unexpected storage path.",
+    );
+  }
+
+  if (authorization.uploadRequired) {
+    if (!authorization.uploadToken) {
+      throw createOutboxReplayError(
+        "transient_error",
+        "Audio upload authorization is temporarily unavailable.",
+        false,
+      );
+    }
+    if (payload.uploadCompletedAt) {
+      payload.uploadCompletedAt = null;
+      payload.uploadSession = null;
+      await updateOutboxPayload(outboxId, { ...payload });
+    }
+    try {
       await ownerGuard.assertActive();
       await uploadToSupabaseStorageResumable({
         supabaseUrl: mobileSupabaseUrl,
-        accessToken,
+        uploadToken: authorization.uploadToken,
         bucketName: payload.bucketName,
         objectPath: payload.storagePath,
         localFileUri: payload.localPath,
@@ -303,56 +328,23 @@ async function replayAudioRecordingUpload(
         },
       });
       await ownerGuard.assertActive();
+    } catch (error) {
+      emitMobileAudioSyncFailure({ stage: "upload", cause: "network" });
+      throw error;
     }
 
-    await ownerGuard.assertActive();
     payload.uploadCompletedAt = new Date().toISOString();
+    await updateOutboxPayload(outboxId, { ...payload });
+  } else if (!payload.uploadCompletedAt || payload.uploadSession) {
+    payload.uploadCompletedAt = new Date().toISOString();
+    payload.uploadSession = null;
     await updateOutboxPayload(outboxId, { ...payload });
   }
 
   await ownerGuard.assertActive();
-  await finalizeMobileAudioUpload({
-    accessToken,
-    walkthroughId: payload.walkthrough_id,
-    recordingId: payload.id,
-    clientId: payload.client_id,
-    version: payload.version,
-    storagePath: payload.storagePath,
-    contentType: payload.contentType,
-    fileSizeBytes: payload.fileSizeBytes,
-    durationMs: payload.duration_ms,
-    startedAt: payload.started_at,
-    endedAt: payload.ended_at,
-  });
+  await finalizeMobileAudioUpload(request);
   await ownerGuard.assertActive();
   return { error: null };
-}
-
-async function findAudioStorageObject(
-  payload: AudioRecordingUploadPayload,
-  replayClient: ReplaySupabaseClient,
-) {
-  const separator = payload.storagePath.lastIndexOf("/");
-  const folder = payload.storagePath.slice(0, separator);
-  const filename = payload.storagePath.slice(separator + 1);
-  const { data, error } = await replayClient.storage
-    .from(payload.bucketName)
-    .list(folder, { limit: 10, search: filename });
-  if (error) throw error;
-
-  const match = data?.find((entry) => entry.name === filename);
-  if (!match) return null;
-
-  const rawSize = match.metadata?.size;
-  const size = typeof rawSize === "number" ? rawSize : Number(rawSize);
-  if (!Number.isFinite(size) || size <= 0) {
-    throw createOutboxReplayError(
-      "payload_mismatch",
-      "Stored audio object is missing file metadata.",
-    );
-  }
-
-  return { size };
 }
 
 async function replayMediaAssetUpload(

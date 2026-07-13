@@ -129,16 +129,18 @@ export async function validateUploadedWalkthroughObject(input: {
 
 const UPLOADED_OBJECT_HEAD_BYTES = 64;
 const UPLOADED_OBJECT_SIGNED_URL_SECONDS = 60;
+const UPLOADED_OBJECT_RANGE_TIMEOUT_MS = 15_000;
 
 export async function validateUploadedWalkthroughObjectRange(input: {
   supabase: RangedUploadedObjectValidationClient;
-  quotaSupabase: StorageQuotaClient;
+  quotaSupabase?: StorageQuotaClient;
   storagePath: string;
   maxBytes: number;
   expectedSizeBytes?: number;
-  plan: AccountPlan;
+  plan?: AccountPlan;
   allowedMimeTypes: ReadonlySet<string>;
   fetchImpl?: typeof fetch;
+  timeoutMs?: number;
 }): Promise<RangedUploadedObjectValidationResult> {
   const separator = input.storagePath.lastIndexOf("/");
   if (separator <= 0 || separator === input.storagePath.length - 1) {
@@ -217,6 +219,9 @@ export async function validateUploadedWalkthroughObjectRange(input: {
     response = await (input.fetchImpl ?? fetch)(signed.data.signedUrl, {
       headers: { range: `bytes=0-${UPLOADED_OBJECT_HEAD_BYTES - 1}` },
       cache: "no-store",
+      signal: AbortSignal.timeout(
+        input.timeoutMs ?? UPLOADED_OBJECT_RANGE_TIMEOUT_MS,
+      ),
     });
   } catch {
     return rangedFailure(
@@ -270,13 +275,15 @@ export async function validateUploadedWalkthroughObjectRange(input: {
     );
   }
 
-  const quota = await assertWalkthroughStorageAvailable({
-    supabase: input.quotaSupabase,
-    plan: input.plan,
-    additionalBytes: 0,
-  });
-  if (!quota.ok) {
-    return rangedFailure("quota_exceeded", quota.reason, false);
+  if (input.quotaSupabase && input.plan) {
+    const quota = await assertWalkthroughStorageAvailable({
+      supabase: input.quotaSupabase,
+      plan: input.plan,
+      additionalBytes: 0,
+    });
+    if (!quota.ok) {
+      return rangedFailure("quota_exceeded", quota.reason, true);
+    }
   }
 
   return { ok: true, sizeBytes, mimeType };

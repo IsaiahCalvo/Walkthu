@@ -2,6 +2,7 @@ import { File, type FileHandle } from "expo-file-system";
 import * as tus from "tus-js-client";
 
 export const SUPABASE_TUS_CHUNK_SIZE_BYTES = 6 * 1024 * 1024;
+export const SUPABASE_TUS_SESSION_MAX_AGE_MS = 23 * 60 * 60 * 1000;
 
 export type DurableTusUploadSession = {
   fingerprint: string;
@@ -15,7 +16,7 @@ export type DurableTusUploadSession = {
 
 type ResumableUploadInput = {
   supabaseUrl: string;
-  accessToken: string;
+  uploadToken: string;
   bucketName: string;
   objectPath: string;
   localFileUri: string;
@@ -224,7 +225,7 @@ export function uploadToSupabaseStorageResumable(
       chunkSize: SUPABASE_TUS_CHUNK_SIZE_BYTES,
       retryDelays: [0, 1000, 3000, 5000],
       headers: {
-        authorization: `Bearer ${input.accessToken}`,
+        "x-signature": input.uploadToken,
         "x-upsert": "false",
       },
       metadata,
@@ -277,10 +278,14 @@ function isValidUploadSession(
     uploadSize: number;
   },
 ) {
+  const creationTime = Date.parse(session.creationTime);
   if (
     session.fingerprint !== expected.fingerprint ||
     session.size !== expected.uploadSize ||
-    session.parallelUploadUrls !== null
+    session.parallelUploadUrls !== null ||
+    !Number.isFinite(creationTime) ||
+    creationTime <= Date.now() - SUPABASE_TUS_SESSION_MAX_AGE_MS ||
+    creationTime > Date.now() + 5 * 60 * 1000
   ) {
     return false;
   }

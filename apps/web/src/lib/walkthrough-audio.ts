@@ -130,26 +130,32 @@ export function startWalkthroughRecorder(args: {
     });
     if (!prep.ok) return { ok: false, reason: prep.reason };
 
-    try {
-      await new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open("PUT", prep.uploadUrl, true);
-        xhr.setRequestHeader("Content-Type", prep.mimeType || "application/octet-stream");
-        xhr.onload = () =>
-          xhr.status >= 200 && xhr.status < 300
-            ? resolve()
-            : reject(
-                new Error(
-                  `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
-                ),
-              );
-        xhr.onerror = () => reject(new Error("Upload failed — check connection."));
-        xhr.ontimeout = () => reject(new Error("Upload timed out."));
-        xhr.send(blob);
-      });
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : "Upload failed.";
-      return { ok: false, reason };
+    if (prep.uploadRequired) {
+      if (!prep.uploadUrl) {
+        return { ok: false, reason: "Upload authorization is unavailable." };
+      }
+      const uploadUrl = prep.uploadUrl;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("PUT", uploadUrl, true);
+          xhr.setRequestHeader("Content-Type", prep.mimeType || "application/octet-stream");
+          xhr.onload = () =>
+            xhr.status >= 200 && xhr.status < 300
+              ? resolve()
+              : reject(
+                  new Error(
+                    `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+                  ),
+                );
+          xhr.onerror = () => reject(new Error("Upload failed — check connection."));
+          xhr.ontimeout = () => reject(new Error("Upload timed out."));
+          xhr.send(blob);
+        });
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : "Upload failed.";
+        return { ok: false, reason };
+      }
     }
 
     const finalize = await attachWalkthroughRecordingStoragePathAction({

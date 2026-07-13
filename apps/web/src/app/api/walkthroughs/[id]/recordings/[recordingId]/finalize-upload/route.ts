@@ -9,7 +9,6 @@ import {
   emitObservabilityEvent,
 } from "@/lib/observability";
 import {
-  createBearerSupabaseClient,
   createSupabaseAudioFinalizationBoundary,
 } from "@/lib/supabase-audio-upload-finalization";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -60,25 +59,22 @@ export async function POST(request: Request, context: FinalizeRouteContext) {
 
   const metadata = auth.user.user_metadata as Record<string, unknown>;
   const appMetadata = auth.user.app_metadata as Record<string, unknown>;
-  const plan = accountPlanFromMetadata(
+  const personalPlan = accountPlanFromMetadata(
     metadata,
     auth.user.email,
     process.env,
     appMetadata,
   );
-  const quotaSupabase = createBearerSupabaseClient(accessToken);
   const result = await finalizeMobileAudioUpload(
     {
       userId: auth.user.id,
       walkthroughId,
       recordingId,
-      plan,
+      personalPlan,
       ...parsed.value,
     },
     createSupabaseAudioFinalizationBoundary({
       admin,
-      quotaSupabase,
-      plan,
     }),
   );
 
@@ -99,13 +95,39 @@ export async function POST(request: Request, context: FinalizeRouteContext) {
     metadata: result.ok
       ? {
           idempotent: result.idempotent,
+          authorizationMode: result.authorizationMode,
           mimeType: result.mimeType,
           sizeBytes: result.sizeBytes,
         }
-      : { reason: result.code },
+      : {
+          reason: result.code,
+          stage: result.diagnostic.stage,
+          cause: result.diagnostic.cause,
+        },
   });
 
-  return Response.json(result, { status: result.ok ? 200 : result.status });
+  return Response.json(publicResult(result), {
+    status: result.ok ? 200 : result.status,
+  });
+}
+
+function publicResult(
+  result: Awaited<ReturnType<typeof finalizeMobileAudioUpload>>,
+) {
+  if (result.ok) {
+    return {
+      ok: true as const,
+      idempotent: result.idempotent,
+      storagePath: result.storagePath,
+      sizeBytes: result.sizeBytes,
+      mimeType: result.mimeType,
+    };
+  }
+  return {
+    ok: false as const,
+    code: result.code,
+    reason: result.reason,
+  };
 }
 
 function bearerToken(value: string | null) {

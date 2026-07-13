@@ -81,13 +81,14 @@ vi.mock("expo-file-system", () => ({
 
 import {
   SUPABASE_TUS_CHUNK_SIZE_BYTES,
+  SUPABASE_TUS_SESSION_MAX_AGE_MS,
   uploadToSupabaseStorageResumable,
   type DurableTusUploadSession,
 } from "./resumableUpload";
 
 const baseInput = {
   supabaseUrl: "https://project.supabase.co",
-  accessToken: "access-token",
+  uploadToken: "signed-upload-token",
   bucketName: "walkthrough-assets",
   objectPath: "owner-1/walkthroughs/wt-1/recording-uploads/audio-1.m4a",
   localFileUri: "file:///documents/audio-1.m4a",
@@ -152,7 +153,12 @@ describe("mobile resumable audio upload", () => {
     expect(mocks.uploads[0]?.options).toMatchObject({
       uploadSize,
       chunkSize: 6 * 1024 * 1024,
+      headers: {
+        "x-signature": "signed-upload-token",
+        "x-upsert": "false",
+      },
     });
+    expect(mocks.uploads[0]?.options.headers).not.toHaveProperty("authorization");
     expect(SUPABASE_TUS_CHUNK_SIZE_BYTES).toBe(6 * 1024 * 1024);
     expect(seenOffsets).toEqual([resumeOffset, resumeOffset]);
     expect(mocks.handle.readBytes).toHaveBeenNthCalledWith(
@@ -207,7 +213,7 @@ describe("mobile resumable audio upload", () => {
               objectName: baseInput.objectPath,
               contentType: baseInput.contentType,
             },
-            creationTime: "2026-07-10T20:00:00.000Z",
+            creationTime: new Date().toISOString(),
             uploadUrl:
               "https://project.supabase.co/storage/v1/upload/resumable/session-1",
             parallelUploadUrls: null,
@@ -254,6 +260,21 @@ describe("mobile resumable audio upload", () => {
     });
     expect(seenSessions.at(-1)).toBeNull();
   });
+
+  it("does not resume a TUS URL near provider expiry", async () => {
+    const previousSession = uploadSessionFor(baseInput);
+    previousSession.creationTime = new Date(
+      Date.now() - SUPABASE_TUS_SESSION_MAX_AGE_MS - 1,
+    ).toISOString();
+
+    await uploadToSupabaseStorageResumable({
+      ...baseInput,
+      previousSession,
+    });
+
+    expect(mocks.uploads).toHaveLength(1);
+    expect(mocks.uploads[0]?.resumed).toBeNull();
+  });
 });
 
 function uploadSessionFor(input: typeof baseInput): DurableTusUploadSession {
@@ -266,7 +287,7 @@ function uploadSessionFor(input: typeof baseInput): DurableTusUploadSession {
       objectName: input.objectPath,
       contentType: input.contentType,
     },
-    creationTime: "2026-07-10T20:00:00.000Z",
+    creationTime: new Date().toISOString(),
     urlStorageKey: `walkthrough-tus:${fingerprint}`,
     uploadUrl:
       "https://project.supabase.co/storage/v1/upload/resumable/session-1",
