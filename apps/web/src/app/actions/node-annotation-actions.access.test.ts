@@ -47,11 +47,14 @@ type Operation = {
   payload?: unknown;
   columns?: string;
   filters: Filter[];
+  orders: Array<{ column: string; ascending: boolean }>;
+  limit?: number;
 };
 
 function createSupabaseFake() {
   const operations: Operation[] = [];
   const results = new Map<string, DbResult[]>();
+  const rpcResults = new Map<string, DbResult[]>();
 
   function enqueue(
     table: string,
@@ -67,11 +70,20 @@ function createSupabaseFake() {
     return results.get(key)?.shift() ?? { data: null, error: null };
   }
 
+  function enqueueRpc(functionName: string, ...queued: DbResult[]) {
+    rpcResults.set(functionName, [
+      ...(rpcResults.get(functionName) ?? []),
+      ...queued,
+    ]);
+  }
+
   const from = vi.fn((table: string) => {
     let kind: OperationKind | null = null;
     let payload: unknown;
     let columns: string | undefined;
     const filters: Filter[] = [];
+    const orders: Array<{ column: string; ascending: boolean }> = [];
+    let rowLimit: number | undefined;
     let recorded = false;
 
     const record = () => {
@@ -83,6 +95,8 @@ function createSupabaseFake() {
           payload,
           columns,
           filters: [...filters],
+          orders: [...orders],
+          limit: rowLimit,
         });
         recorded = true;
       }
@@ -117,8 +131,16 @@ function createSupabaseFake() {
       filters.push({ method: "is", column, value });
       return builder;
     });
-    builder.order = vi.fn(() => builder);
-    builder.limit = vi.fn(() => builder);
+    builder.order = vi.fn(
+      (column: string, options?: { ascending?: boolean }) => {
+        orders.push({ column, ascending: options?.ascending ?? true });
+        return builder;
+      },
+    );
+    builder.limit = vi.fn((value: number) => {
+      rowLimit = value;
+      return builder;
+    });
     builder.single = vi.fn(async () => record());
     builder.maybeSingle = vi.fn(async () => record());
     builder.then = (
@@ -129,22 +151,26 @@ function createSupabaseFake() {
     return builder;
   });
 
-  const rpc = vi.fn(async () => ({
-    data: [
-      {
-        id: "node-1",
-        title: "Node 1",
-        page_index: 0,
-        x_pct: 0.25,
-        y_pct: 0.75,
-        floor_id: "floor-1",
-        walkthrough_id: "walkthrough-1",
-        node_type_id: null,
-        updated_at: "2026-07-12T12:00:00.000Z",
-      },
-    ],
-    error: null,
-  }));
+  const rpc = vi.fn(async (functionName: string) => {
+    const queued = rpcResults.get(functionName)?.shift();
+    if (queued) return queued;
+    return {
+      data: [
+        {
+          id: "node-1",
+          title: "Node 1",
+          page_index: 0,
+          x_pct: 0.25,
+          y_pct: 0.75,
+          floor_id: "floor-1",
+          walkthrough_id: "walkthrough-1",
+          node_type_id: null,
+          updated_at: "2026-07-12T12:00:00.000Z",
+        },
+      ],
+      error: null,
+    };
+  });
   const storageRemove = vi.fn(
     async (): Promise<DbResult> => ({ data: [], error: null }),
   );
@@ -154,6 +180,7 @@ function createSupabaseFake() {
   return {
     client,
     enqueue,
+    enqueueRpc,
     operations,
     rpc,
     storageRemove,
@@ -228,7 +255,7 @@ beforeEach(() => {
 });
 
 describe("node actions walkthrough access", () => {
-  it("creates a personal-owner node with the resolver's actor id", async () => {
+  it("creates a personal-owner node without sending caller-owned attribution", async () => {
     enqueueFloor();
 
     const result = await createNodeAction(validNodeInput);
@@ -240,11 +267,11 @@ describe("node actions walkthrough access", () => {
     });
     expect(fake.rpc).toHaveBeenCalledWith(
       "create_node_with_auto_name",
-      expect.objectContaining({ p_owner_id: "personal-owner" }),
+      expect.not.objectContaining({ p_owner_id: expect.anything() }),
     );
   });
 
-  it("creates an organization-member node as the actor, not the parent owner", async () => {
+  it("lets the database derive organization-member node attribution", async () => {
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueFloor();
 
@@ -253,7 +280,7 @@ describe("node actions walkthrough access", () => {
     expect(result.ok).toBe(true);
     expect(fake.rpc).toHaveBeenCalledWith(
       "create_node_with_auto_name",
-      expect.objectContaining({ p_owner_id: "organization-member" }),
+      expect.not.objectContaining({ p_owner_id: expect.anything() }),
     );
   });
 
@@ -544,14 +571,14 @@ describe("node actions walkthrough access", () => {
     );
   });
 
-  it("updates the canonical existing node note instead of creating an actor duplicate", async () => {
+  it("updates the actor's newest node note without touching another author's note", async () => {
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     fake.enqueue("nodes", "select", {
       data: { id: "node-1", walkthrough_id: "walkthrough-1" },
       error: null,
     });
     fake.enqueue("notes", "select", {
-      data: { id: "owner-note" },
+      data: { id: "member-note-newest" },
       error: null,
     });
     fake.enqueue("audio_recordings", "select", { data: null, error: null });
@@ -575,12 +602,29 @@ describe("node actions walkthrough access", () => {
     const noteLookup = fake.operations.find(
       (operation) => operation.table === "notes" && operation.kind === "select",
     );
-    expect(noteLookup?.filters).not.toContainEqual(
-      expect.objectContaining({ column: "owner_id" }),
-    );
+    expect(noteLookup?.filters).toContainEqual({
+      method: "eq",
+      column: "owner_id",
+      value: "organization-member",
+    });
+    expect(noteLookup?.orders).toEqual([
+      { column: "updated_at", ascending: false },
+      { column: "id", ascending: false },
+    ]);
+    expect(noteLookup?.limit).toBe(1);
     const update = fake.operations.find(
       (operation) => operation.table === "notes" && operation.kind === "update",
     );
+    expect(update?.filters).toContainEqual({
+      method: "eq",
+      column: "id",
+      value: "member-note-newest",
+    });
+    expect(update?.filters).toContainEqual({
+      method: "eq",
+      column: "owner_id",
+      value: "organization-member",
+    });
     expect(update?.filters).toContainEqual({
       method: "eq",
       column: "walkthrough_id",
@@ -643,6 +687,52 @@ describe("node actions walkthrough access", () => {
     );
   });
 
+  it("updates the actor's newest walkthrough note deterministically", async () => {
+    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
+    fake.enqueue("notes", "select", {
+      data: { id: "member-walkthrough-note-newest" },
+      error: null,
+    });
+    fake.enqueue("audio_recordings", "select", { data: null, error: null });
+    fake.enqueue("notes", "update", {
+      data: { updated_at: "2026-07-12T15:30:00.000Z" },
+      error: null,
+    });
+
+    const result = await upsertWalkthroughNotesAction({
+      walkthroughId: "walkthrough-1",
+      text: '{"type":"doc","content":[]}',
+    });
+
+    expect(result.ok).toBe(true);
+    const lookup = fake.operations.find(
+      (operation) => operation.table === "notes" && operation.kind === "select",
+    );
+    expect(lookup?.filters).toContainEqual({
+      method: "eq",
+      column: "owner_id",
+      value: "organization-member",
+    });
+    expect(lookup?.orders).toEqual([
+      { column: "updated_at", ascending: false },
+      { column: "id", ascending: false },
+    ]);
+    expect(lookup?.limit).toBe(1);
+    const update = fake.operations.find(
+      (operation) => operation.table === "notes" && operation.kind === "update",
+    );
+    expect(update?.filters).toContainEqual({
+      method: "eq",
+      column: "id",
+      value: "member-walkthrough-note-newest",
+    });
+    expect(update?.filters).toContainEqual({
+      method: "eq",
+      column: "owner_id",
+      value: "organization-member",
+    });
+  });
+
   it("does not create a duplicate walkthrough note when the canonical lookup fails", async () => {
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     fake.enqueue("notes", "select", {
@@ -663,207 +753,37 @@ describe("node actions walkthrough access", () => {
     ).toBe(false);
   });
 
-  it("keeps cross-author node deletion disabled until cleanup is transactional", async () => {
-    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("nodes", "select", {
-      data: {
-        id: "node-1",
-        walkthrough_id: "walkthrough-1",
-        owner_id: "organization-owner",
-      },
-      error: null,
-    });
-
-    const result = await deleteNodeAction({ nodeId: "node-1" });
-
-    expect(result).toEqual({ ok: false, reason: "Node deletion unavailable." });
-    expect(fake.operations).toHaveLength(1);
-    expect(fake.storageRemove).not.toHaveBeenCalled();
-  });
-
-  it("fails before mutation when an actor-owned node has cross-author children", async () => {
-    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("nodes", "select", {
-      data: {
-        id: "node-1",
-        walkthrough_id: "walkthrough-1",
-        owner_id: "organization-member",
-      },
-      error: null,
-    });
-    fake.enqueue("notes", "select", {
-      data: [{ owner_id: "organization-owner" }],
-      error: null,
-    });
-    fake.enqueue("media_assets", "select", {
+  it("deletes a node and queues exact cleanup in one database RPC", async () => {
+    fake.enqueueRpc("delete_node_with_cleanup", {
       data: [
         {
-          owner_id: "organization-member",
-          storage_path: "organization-member/walkthrough-1/member.png",
+          job_id: "cleanup-1",
+          bucket_id: "walkthrough-assets",
+          storage_path: "personal-owner/walkthrough-1/media.png",
         },
       ],
-      error: null,
-    });
-
-    const result = await deleteNodeAction({ nodeId: "node-1" });
-
-    expect(result).toEqual({ ok: false, reason: "Node deletion unavailable." });
-    expect(
-      fake.operations.some((operation) => operation.kind === "update"),
-    ).toBe(false);
-    expect(fake.storageRemove).not.toHaveBeenCalled();
-  });
-
-  it.each(["notes", "media_assets"] as const)(
-    "fails before mutation when the %s inventory cannot be proven complete",
-    async (failedTable) => {
-      fake.enqueue("nodes", "select", {
-        data: {
-          id: "node-1",
-          walkthrough_id: "walkthrough-1",
-          owner_id: "personal-owner",
-        },
-        error: null,
-      });
-      fake.enqueue("notes", "select", {
-        data: [],
-        error:
-          failedTable === "notes" ? { message: "lookup failed" } : null,
-      });
-      fake.enqueue("media_assets", "select", {
-        data: [],
-        error:
-          failedTable === "media_assets"
-            ? { message: "lookup failed" }
-            : null,
-      });
-
-      const result = await deleteNodeAction({ nodeId: "node-1" });
-
-      expect(result).toEqual({
-        ok: false,
-        reason: "Node deletion unavailable.",
-      });
-      expect(
-        fake.operations.some((operation) => operation.kind === "update"),
-      ).toBe(false);
-    },
-  );
-
-  it("deletes an actor-owned node only when every dependent row is actor-owned", async () => {
-    mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
-    fake.enqueue("nodes", "select", {
-      data: {
-        id: "node-1",
-        walkthrough_id: "walkthrough-1",
-        owner_id: "organization-member",
-      },
-      error: null,
-    });
-    fake.enqueue("notes", "select", {
-      data: [{ owner_id: "organization-member" }],
-      error: null,
-    });
-    fake.enqueue("media_assets", "select", {
-      data: [
-        {
-          owner_id: "organization-member",
-          storage_path: "organization-member/walkthrough-1/member.png",
-        },
-      ],
-      error: null,
-    });
-    fake.enqueue("nodes", "update", { data: { id: "node-1" }, error: null });
-    fake.enqueue("notes", "update", { data: [{ id: "note-1" }], error: null });
-    fake.enqueue("media_assets", "update", {
-      data: [{ id: "media-1" }],
       error: null,
     });
 
     const result = await deleteNodeAction({ nodeId: "node-1" });
 
     expect(result).toEqual({ ok: true });
-    for (const table of ["nodes", "notes", "media_assets"]) {
-      const update = fake.operations.find(
-        (operation) => operation.table === table && operation.kind === "update",
-      );
-      expect(update?.filters).toContainEqual({
-        method: "eq",
-        column: "walkthrough_id",
-        value: "walkthrough-1",
-      });
-      expect(update?.filters).toContainEqual({
-        method: "eq",
-        column: "owner_id",
-        value: "organization-member",
-      });
-    }
-    expect(fake.storageRemove).toHaveBeenCalledWith([
-      "organization-member/walkthrough-1/member.png",
-    ]);
-    const mediaLookup = fake.operations.find(
-      (operation) =>
-        operation.table === "media_assets" && operation.kind === "select",
-    );
-    expect(mediaLookup?.columns).toBe("owner_id,storage_path");
-  });
-
-  it("does not report success when dependent cleanup fails", async () => {
-    fake.enqueue("nodes", "select", {
-      data: {
-        id: "node-1",
-        walkthrough_id: "walkthrough-1",
-        owner_id: "personal-owner",
-      },
-      error: null,
+    expect(fake.rpc).toHaveBeenCalledWith("delete_node_with_cleanup", {
+      p_node_id: "node-1",
     });
-    fake.enqueue("notes", "select", { data: [], error: null });
-    fake.enqueue("media_assets", "select", { data: [], error: null });
-    fake.enqueue("nodes", "update", { data: { id: "node-1" }, error: null });
-    fake.enqueue("notes", "update", {
-      data: null,
-      error: { message: "notes update failed" },
-    });
-
-    const result = await deleteNodeAction({ nodeId: "node-1" });
-
-    expect(result).toEqual({ ok: false, reason: "Delete failed." });
+    expect(fake.operations).toHaveLength(0);
     expect(fake.storageRemove).not.toHaveBeenCalled();
   });
 
-  it("does not report success when storage cleanup fails", async () => {
-    fake.enqueue("nodes", "select", {
-      data: {
-        id: "node-1",
-        walkthrough_id: "walkthrough-1",
-        owner_id: "personal-owner",
-      },
-      error: null,
-    });
-    fake.enqueue("notes", "select", { data: [], error: null });
-    fake.enqueue("media_assets", "select", {
-      data: [
-        {
-          owner_id: "personal-owner",
-          storage_path: "personal-owner/walkthrough-1/media.png",
-        },
-      ],
-      error: null,
-    });
-    fake.enqueue("nodes", "update", { data: { id: "node-1" }, error: null });
-    fake.enqueue("notes", "update", { data: [], error: null });
-    fake.enqueue("media_assets", "update", {
-      data: [{ id: "media-1" }],
-      error: null,
-    });
-    fake.storageRemove.mockResolvedValueOnce({
+  it("fails closed when transactional node deletion is unavailable", async () => {
+    fake.enqueueRpc("delete_node_with_cleanup", {
       data: null,
-      error: { message: "storage unavailable" },
+      error: { message: "raw database authorization detail" },
     });
 
     const result = await deleteNodeAction({ nodeId: "node-1" });
 
-    expect(result).toEqual({ ok: false, reason: "Delete failed." });
+    expect(result).toEqual({ ok: false, reason: "Node deletion unavailable." });
   });
 });
 

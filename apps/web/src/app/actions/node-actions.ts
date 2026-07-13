@@ -159,7 +159,6 @@ export async function createNodeAction(input: CreateNodeInput): Promise<CreateNo
   const { data, error } = await supabase.rpc("create_node_with_auto_name", {
     p_walkthrough_id: input.walkthroughId,
     p_floor_id: input.floorId,
-    p_owner_id: access.actorId,
     p_client_id: randomUUID(),
     p_page_index: input.pageIndex,
     p_x_pct: input.xPct,
@@ -280,85 +279,18 @@ export async function updateNodeAction(input: UpdateNodeInput): Promise<UpdateNo
 export type DeleteNodeResult = { ok: true } | { ok: false; reason: string };
 
 export async function deleteNodeAction(input: { nodeId: string }): Promise<DeleteNodeResult> {
+  if (!input.nodeId) {
+    return { ok: false, reason: "Node deletion unavailable." };
+  }
+
   const supabase = await createClient();
-  const resolved = await resolveWritableNode(supabase, input.nodeId);
-  if (!resolved) return { ok: false, reason: "Node unavailable." };
-  if (resolved.ownerId !== resolved.access.actorId) {
-    return { ok: false, reason: "Node deletion unavailable." };
-  }
+  const { error } = await supabase.rpc("delete_node_with_cleanup", {
+    p_node_id: input.nodeId,
+  });
+  if (error) return { ok: false, reason: "Node deletion unavailable." };
 
-  // Cross-author deletion stays disabled until the RLS/Storage lane can
-  // tombstone all dependent rows and remove their exact paths transactionally.
-  const { data: noteRows, error: noteLookupError } = await supabase
-    .from("notes")
-    .select("owner_id")
-    .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", resolved.access.walkthroughId)
-    .is("deleted_at", null);
-  const { data: mediaRows, error: mediaLookupError } = await supabase
-    .from("media_assets")
-    .select("owner_id,storage_path")
-    .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", resolved.access.walkthroughId)
-    .is("deleted_at", null);
-  if (noteLookupError || mediaLookupError) {
-    return { ok: false, reason: "Node deletion unavailable." };
-  }
-
-  const hasCrossAuthorRows = [
-    ...((noteRows as Array<{ owner_id: string }> | null) ?? []),
-    ...((mediaRows as Array<{ owner_id: string; storage_path: string }> | null) ?? []),
-  ].some((row) => row.owner_id !== resolved.access.actorId);
-  if (hasCrossAuthorRows) {
-    return { ok: false, reason: "Node deletion unavailable." };
-  }
-
-  // Soft-delete actor-owned rows so offline clients receive tombstones.
-  const now = new Date().toISOString();
-  const { data: deletedNode, error: nodeError } = await supabase
-    .from("nodes")
-    .update({ deleted_at: now })
-    .eq("id", input.nodeId)
-    .eq("walkthrough_id", resolved.access.walkthroughId)
-    .eq("owner_id", resolved.access.actorId)
-    .is("deleted_at", null)
-    .select("id")
-    .maybeSingle();
-  if (nodeError || !deletedNode) {
-    return { ok: false, reason: "Delete failed." };
-  }
-
-  const { error: noteDeleteError } = await supabase
-    .from("notes")
-    .update({ deleted_at: now })
-    .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", resolved.access.walkthroughId)
-    .eq("owner_id", resolved.access.actorId)
-    .is("deleted_at", null)
-    .select("id");
-  if (noteDeleteError) return { ok: false, reason: "Delete failed." };
-
-  const { error: mediaDeleteError } = await supabase
-    .from("media_assets")
-    .update({ deleted_at: now })
-    .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", resolved.access.walkthroughId)
-    .eq("owner_id", resolved.access.actorId)
-    .is("deleted_at", null)
-    .select("id");
-  if (mediaDeleteError) return { ok: false, reason: "Delete failed." };
-
-  // Remove exact DB-backed paths; prefix-derived cleanup is not safe.
-  const toRemove = ((mediaRows as Array<{ owner_id: string; storage_path: string }> | null) ?? [])
-    .map((row) => row.storage_path)
-    .filter(Boolean);
-  if (toRemove.length > 0) {
-    const { error: rmErr } = await supabase.storage.from("walkthrough-assets").remove(toRemove);
-    if (rmErr) return { ok: false, reason: "Delete failed." };
-  }
-
-  // The client applies the tombstone optimistically; revalidation would remount
-  // the PDF wrapper and visibly shift percentage-based pins.
+  // The RPC commits every tombstone and exact-path cleanup job atomically. The
+  // client applies that tombstone optimistically, so no PDF remount is needed.
   return { ok: true };
 }
 
@@ -388,7 +320,11 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
     .select("id")
     .eq("node_id", input.nodeId)
     .eq("walkthrough_id", resolved.access.walkthroughId)
+    .eq("owner_id", resolved.access.actorId)
     .is("deleted_at", null)
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1)
     .maybeSingle();
   if (existingError) return { ok: false, reason: "Note unavailable." };
 
@@ -408,6 +344,7 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
       .eq("id", existing.id)
       .eq("node_id", input.nodeId)
       .eq("walkthrough_id", resolved.access.walkthroughId)
+      .eq("owner_id", resolved.access.actorId)
       .is("deleted_at", null)
       .select("updated_at")
       .single();
@@ -466,7 +403,11 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
   const { data: existing, error: existingError } = await supabase
     .from("notes").select("id")
     .eq("walkthrough_id", access.walkthroughId)
+    .eq("owner_id", access.actorId)
     .is("node_id", null).is("floor_id", null).is("deleted_at", null)
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1)
     .maybeSingle();
   if (existingError) return { ok: false, reason: "Note unavailable." };
 
@@ -484,6 +425,7 @@ export async function upsertWalkthroughNotesAction(input: UpsertWalkthroughNotes
       })
       .eq("id", existing.id)
       .eq("walkthrough_id", access.walkthroughId)
+      .eq("owner_id", access.actorId)
       .is("node_id", null)
       .is("floor_id", null)
       .is("deleted_at", null)

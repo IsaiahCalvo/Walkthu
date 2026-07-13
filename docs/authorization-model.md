@@ -21,6 +21,12 @@ Do not migrate actions to rely on `canManage` until the matching restrictive
 RLS/share-policy migration is ready in the same rollout. The resolver exposes
 the intended decision consistently; it does not make the legacy policies safe.
 
+The KAL-187 node migration closes the ordinary node, note, and annotation
+write boundary independently: organization creators must still have active
+membership; inserts derive the authenticated author; tenant identity cannot be
+changed; and floor, node, and node-type references must belong to the active
+parent. It does not change whole-walkthrough or share administration.
+
 ## Permission matrix
 
 | Walkthrough | Actor | Read | Ordinary write | Manage share/delete |
@@ -77,3 +83,40 @@ dedicated read models must not be reused as mutation authorization.
 - Ship action adoption only with the matching RLS policy lane. Until then,
   `canManage` describes the target capability rather than proof that every
   downstream table currently permits or restricts that operation correctly.
+
+## Node deletion and Storage cleanup
+
+Interactive node deletion is intentionally narrower than whole-walkthrough
+management. The authenticated node author must still have ordinary write
+access; collaborators cannot delete another author's node.
+
+`delete_node_with_cleanup` is the only supported node-deletion boundary. It
+locks the active node, tombstones its node, notes, media, note links, and audio
+ranges, and inserts the exact note-drawing and media Storage paths into
+`private.node_storage_cleanup_jobs` in one database transaction. Authenticated
+clients cannot hard-delete nodes directly.
+
+Storage removal is necessarily asynchronous because deleting `storage.objects`
+with SQL would orphan the underlying object. A service-role worker claims jobs
+with `FOR UPDATE SKIP LOCKED`, removes only the recorded paths through the
+Storage API, and then completes or retries each durable job with bounded
+backoff. Raw provider errors are neither returned to clients nor persisted.
+
+The worker invocation schedule is an integration boundary owned by the shared
+background-job lane. Until that scheduler invokes
+`processNodeStorageCleanupJobs`, database deletion remains correct and cleanup
+jobs remain durable, but Storage reclamation is pending.
+
+## Node authorization rollout
+
+This slice is database-first. Apply the KAL-187 migration before deploying the
+new node actions; the new action calls the actor-derived RPC signature and the
+old signature remains as an authenticated-actor compatibility wrapper. Then
+deploy the actions and wire a service-role schedule to
+`processNodeStorageCleanupJobs({ workerId })`. The schedule can run multiple
+workers because claims are leased with `SKIP LOCKED`.
+
+Monitor pending jobs, expired processing leases, attempts, and the redacted
+`last_error_code` before removing the legacy RPC signature. If the scheduler is
+delayed, do not roll back committed tombstones: exact cleanup paths are already
+durable and can be reclaimed when the worker starts.
