@@ -91,6 +91,17 @@ type Props = {
 
 const ENABLE_PDF_DEBUG_LOGS = false;
 const PREPARED_PAGE_WINDOW_RELEASE_MS = 1_500;
+// PDF.js otherwise keeps its initial 200 response streaming while also issuing
+// range requests. With our same-origin signed-URL rewrite exposing range headers,
+// this stops the full-file download and fetches only the pages the viewer needs.
+// disableAutoFetch is effective only when streaming is disabled. A 512 KiB
+// chunk avoids the 14-request first-page waterfall measured with PDF.js's 64 KiB
+// default while still leaving most of the 6.3 MB test document unfetched.
+const PDF_DOCUMENT_RANGE_OPTIONS = {
+  disableStream: true,
+  disableAutoFetch: true,
+  rangeChunkSize: 512 * 1024,
+} as const;
 
 type PdfRendererSessionProps = Omit<Props, "signedUrl"> & { file: string };
 
@@ -563,6 +574,7 @@ function PdfRendererSession({
     >
       <Document
         file={file}
+        options={PDF_DOCUMENT_RANGE_OPTIONS}
         onLoadSuccess={(pdf) => {
           pagesRef.current = pdf.numPages;
           handleDocumentLoad(pdf);
