@@ -92,16 +92,37 @@ describe("executeTranscriptionJob", () => {
       expect.stringContaining("/recording-1/job-1/"),
       expect.stringContaining("/recording-1/job-1/"),
     ]);
-    expect(supabase.upserts.transcripts?.[0]).toHaveLength(2);
-	    expect(supabase.upserts.action_items?.[0]?.[0]).toMatchObject({
-	      title: "Isaiah: Call Lisa",
-	      transcript_id: buildTranscriptionJobOutputIdentity({
-        ownerId: "owner-1",
-        walkthroughId: "walk-1",
-        recordingId: "recording-1",
-        jobId: "job-1",
-      }).cleanedTranscriptId,
+    const output = buildTranscriptionJobOutputIdentity({
+      ownerId: "owner-1",
+      walkthroughId: "walk-1",
+      recordingId: "recording-1",
+      jobId: "job-1",
     });
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_transcription_job_outputs",
+      expect.objectContaining({
+        p_job_id: "job-1",
+        p_attempt_id: "attempt-1",
+        p_actor_id: "owner-1",
+        p_walkthrough_id: "walk-1",
+        p_recording_id: "recording-1",
+        p_raw_transcript_id: output.rawTranscriptId,
+        p_cleaned_transcript_id: output.cleanedTranscriptId,
+        p_provider: "offline",
+        p_model: "whisper-local",
+        p_cues: expect.any(Array),
+      }),
+    );
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_meeting_notes_job_outputs",
+      expect.objectContaining({
+        p_actor_id: "owner-1",
+        p_transcript_id: output.cleanedTranscriptId,
+        p_action_items: [
+          expect.objectContaining({ title: "Isaiah: Call Lisa", status: "open" }),
+        ],
+      }),
+    );
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({
       status: "succeeded",
       completed_at: expect.any(String),
@@ -111,6 +132,62 @@ describe("executeTranscriptionJob", () => {
       locked_at: null,
       locked_by: null,
     });
+  });
+
+  it("publishes shared recording outputs through the canonical transaction", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      existingTranscripts: [{ id: "other-member-transcript" }],
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttempt({ status: "succeeded" }),
+    });
+
+    await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ ownerId: "member-2" }),
+        attemptId: "attempt-1",
+        ownerId: "member-2",
+        walkthroughId: "shared-walkthrough",
+        recording: {
+          id: "shared-recording",
+          storage_path: "audio/source.webm",
+          duration_ms: 30_000,
+        },
+        effectiveMode: "offline",
+        estimatedSeconds: 30,
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "Shared recording transcript.",
+          provider: "offline" as const,
+          model: "whisper-local",
+        })),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "fallback" as const,
+          model: null,
+          rawOutput: null,
+          insight: {
+            summary: "Shared recording transcript.",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_transcription_job_outputs",
+      expect.objectContaining({
+        p_actor_id: "member-2",
+        p_walkthrough_id: "shared-walkthrough",
+        p_recording_id: "shared-recording",
+      }),
+    );
   });
 
   it("records cloud transcription billing with AI job idempotency metadata", async () => {
@@ -268,20 +345,59 @@ describe("executeTranscriptionJob", () => {
     expect(
       supabase.storageUploads.map((upload) => upload.path),
     ).toContainEqual(expect.stringContaining("/provider-comparisons/"));
-    expect(supabase.upserts.transcripts?.[0]).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          kind: "raw",
-          provider: "deepgram",
-          model: "nova-3",
-        }),
-        expect.objectContaining({
-          kind: "cleaned",
-          provider: "deepgram",
-          model: "nova-3",
-        }),
-      ]),
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_transcription_job_outputs",
+      expect.objectContaining({
+        p_provider: "deepgram",
+        p_model: "nova-3",
+      }),
     );
+  });
+
+  it("removes uploaded blobs and returns a safe error when publication is rejected", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      publicationError: "AI output publication authorization failed",
+      jobResult: makeJobRow({ status: "failed" }),
+      attemptResult: makeAttempt({ status: "failed" }),
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const result = await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ status: "running" }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: {
+          id: "recording-1",
+          storage_path: "audio/source.webm",
+          duration_ms: 30_000,
+        },
+        effectiveMode: "offline",
+        estimatedSeconds: 30,
+      },
+      {
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "No longer authorized.",
+          provider: "offline" as const,
+          model: "whisper-local",
+        })),
+      },
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Transcription could not be published. Try again.",
+    });
+    expect(supabase.storageRemovals).toHaveLength(1);
+    expect(supabase.storageRemovals[0]).toHaveLength(2);
+    expect(supabase.rpc).not.toHaveBeenCalledWith(
+      "publish_meeting_notes_job_outputs",
+      expect.anything(),
+    );
+    warn.mockRestore();
   });
 
   it("marks provider failures on the attempt without uploading outputs", async () => {
@@ -338,13 +454,17 @@ describe("executeTranscriptionJob", () => {
 });
 
 function createTranscriptionSupabaseMock(input: {
+  existingTranscripts?: Array<{ id: string }>;
+  publicationError?: string;
   jobResult: AiJobRow;
   attemptResult: AiJobAttemptRow;
 }) {
 	  const inserts: Record<string, unknown[][]> = {};
 	  const upserts: Record<string, unknown[][]> = {};
 	  const updates: Record<string, Array<Record<string, unknown>>> = {};
+	  const queries: QueryCall[] = [];
 	  const storageUploads: Array<{ path: string; body: Blob }> = [];
+	  const storageRemovals: string[][] = [];
 	  const meetingQueuedJob = makeJobRow({
 	    id: "meeting-job-1",
 	    surface: "meeting_notes",
@@ -385,13 +505,17 @@ function createTranscriptionSupabaseMock(input: {
 	    inserts,
     upserts,
     updates,
+	    queries,
     storageUploads,
+    storageRemovals,
     from(table: string) {
       return makeQueryBuilder({
         table,
         inserts,
 	        upserts,
 	        updates,
+	        queries,
+	        existingTranscripts: input.existingTranscripts ?? [],
 	        jobResult: input.jobResult,
 	        attemptResult: input.attemptResult,
 	        insertedMeetingJob: meetingQueuedJob,
@@ -399,15 +523,25 @@ function createTranscriptionSupabaseMock(input: {
 	        meetingAttemptResult: meetingSucceededAttempt,
 	      });
 	    },
-	    rpc: vi.fn(() => ({
-	      maybeSingle: vi.fn(async () => ({
-	        data: {
-	          job: meetingRunningJob,
-	          attempt: meetingRunningAttempt,
-	        },
-	        error: null,
-	      })),
-	    })),
+	    rpc: vi.fn((functionName: string) => {
+        if (functionName.startsWith("publish_")) {
+          return Promise.resolve({
+            data: input.publicationError ? null : true,
+            error: input.publicationError
+              ? { message: input.publicationError }
+              : null,
+          });
+        }
+        return {
+          maybeSingle: vi.fn(async () => ({
+            data: {
+              job: meetingRunningJob,
+              attempt: meetingRunningAttempt,
+            },
+            error: null,
+          })),
+        };
+	    }),
 	    storage: {
 	      from: vi.fn(() => ({
         download: vi.fn(async () => ({
@@ -418,7 +552,10 @@ function createTranscriptionSupabaseMock(input: {
           storageUploads.push({ path, body });
           return { error: null };
         }),
-        remove: vi.fn(async () => ({ error: null })),
+        remove: vi.fn(async (paths: string[]) => {
+          storageRemovals.push(paths);
+          return { error: null };
+        }),
       })),
     },
   };
@@ -431,6 +568,8 @@ function makeQueryBuilder(input: {
   inserts: Record<string, unknown[][]>;
   upserts: Record<string, unknown[][]>;
 	  updates: Record<string, Array<Record<string, unknown>>>;
+	  queries: QueryCall[];
+	  existingTranscripts: Array<{ id: string }>;
 	  jobResult: AiJobRow;
 	  attemptResult: AiJobAttemptRow;
 	  insertedMeetingJob: AiJobRow;
@@ -439,34 +578,69 @@ function makeQueryBuilder(input: {
 	}) {
 	  let operation: "select" | "insert" | "upsert" | "update" = "select";
 	  const filters: Record<string, unknown> = {};
+	  let query: QueryCall | null = null;
+	  const startQuery = (
+	    nextOperation: QueryCall["operation"],
+	    payload?: unknown,
+	  ) => {
+	    operation = nextOperation;
+	    if (!query) {
+	      query = { table: input.table, operation: nextOperation, payload, filters: [] };
+	      input.queries.push(query);
+	    }
+	  };
+	  const addFilter = (
+	    method: QueryFilter["method"],
+	    column: string,
+	    value: unknown,
+	  ) => {
+	    startQuery(operation);
+	    query?.filters.push({ method, column, value });
+	  };
 	  const builder = {
-	    select: vi.fn(() => builder),
+	    select: vi.fn(() => {
+	      startQuery(operation);
+	      return builder;
+	    }),
 	    insert: vi.fn((row: unknown) => {
-      operation = "insert";
+	      startQuery("insert", row);
       input.inserts[input.table] ??= [];
       input.inserts[input.table]?.push(Array.isArray(row) ? row : [row]);
       return builder;
     }),
     upsert: vi.fn((row: unknown) => {
-      operation = "upsert";
+	      startQuery("upsert", row);
       input.upserts[input.table] ??= [];
       input.upserts[input.table]?.push(Array.isArray(row) ? row : [row]);
       return builder;
     }),
 	    update: vi.fn((row: Record<string, unknown>) => {
-	      operation = "update";
+	      startQuery("update", row);
 	      input.updates[input.table] ??= [];
 	      input.updates[input.table]?.push(row);
 	      return builder;
 	    }),
 	    eq: vi.fn((column: string, value: unknown) => {
 	      filters[column] = value;
+	      addFilter("eq", column, value);
 	      return builder;
 	    }),
-	    neq: vi.fn(() => builder),
-	    in: vi.fn(() => builder),
-	    gte: vi.fn(() => builder),
-	    is: vi.fn(() => builder),
+	    neq: vi.fn((column: string, value: unknown) => {
+	      addFilter("neq", column, value);
+	      return builder;
+	    }),
+	    in: vi.fn((column: string, value: unknown[]) => {
+	      addFilter("in", column, value);
+	      return builder;
+	    }),
+	    gte: vi.fn((column: string, value: unknown) => {
+	      addFilter("gte", column, value);
+	      return builder;
+	    }),
+	    is: vi.fn((column: string, value: unknown) => {
+	      addFilter("is", column, value);
+	      return builder;
+	    }),
 	    order: vi.fn(() => builder),
 	    limit: vi.fn(() => builder),
 	    single: vi.fn(async () => ({
@@ -495,13 +669,29 @@ function makeQueryBuilder(input: {
       resolve: (value: { data: unknown; error: null }) => unknown,
       reject?: (reason: unknown) => unknown,
     ) =>
-      Promise.resolve({
-        data: operation === "select" && input.table === "transcripts" ? [] : null,
-        error: null,
-      }).then(resolve, reject),
+	      Promise.resolve({
+	        data:
+	          operation === "select" && input.table === "transcripts"
+	            ? input.existingTranscripts
+	            : null,
+	        error: null,
+	      }).then(resolve, reject),
   };
   return builder;
 }
+
+type QueryFilter = {
+  method: "eq" | "neq" | "in" | "is" | "gte";
+  column: string;
+  value: unknown;
+};
+
+type QueryCall = {
+  table: string;
+  operation: "select" | "insert" | "upsert" | "update";
+  payload?: unknown;
+  filters: QueryFilter[];
+};
 
 function makeJob(overrides: Partial<AiJobRecord> = {}): AiJobRecord {
   return {

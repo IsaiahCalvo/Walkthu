@@ -15,6 +15,7 @@ import {
   type PaidAiGuardSupabase,
 } from "@/lib/paid-ai-guard";
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
 export type EnqueueTtsInput = {
@@ -48,7 +49,9 @@ export type EnqueueTtsResult =
     }
   | { ok: false; reason: string };
 
-export async function enqueueTtsAction(input: EnqueueTtsInput): Promise<EnqueueTtsResult> {
+export async function enqueueTtsAction(
+  input: EnqueueTtsInput,
+): Promise<EnqueueTtsResult> {
   const user = await requireUser();
   const supabase = await createClient();
 
@@ -56,19 +59,13 @@ export async function enqueueTtsAction(input: EnqueueTtsInput): Promise<EnqueueT
     return { ok: false, reason: "Missing walkthrough reference." };
   }
 
-  const { data: walkthrough, error: walkthroughErr } = await supabase
-    .from("walkthroughs")
-    .select("id,organization_id")
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (walkthroughErr || !walkthrough) {
-    return {
-      ok: false,
-      reason: walkthroughErr?.message ?? "Walkthrough not found.",
-    };
-  }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
 
   const paidAiGuard = await assertPaidAiTextUsageAllowed({
     supabase: supabase as unknown as PaidAiGuardSupabase,
@@ -83,8 +80,8 @@ export async function enqueueTtsAction(input: EnqueueTtsInput): Promise<EnqueueT
   const enqueue = await enqueueTtsJob({
     supabase: aiSupabase as unknown as TtsJobSupabase,
     ownerId: user.id,
-    organizationId: walkthrough.organization_id ?? null,
-    walkthroughId: input.walkthroughId,
+    organizationId: access.organizationId,
+    walkthroughId: access.walkthroughId,
     anchor: input.anchor,
     sourceText: input.sourceText,
     source: input.source,
@@ -100,7 +97,7 @@ export async function enqueueTtsAction(input: EnqueueTtsInput): Promise<EnqueueT
     const usage = await recordBillingUsageEvent({
       supabase: aiSupabase,
       userId: user.id,
-      organizationId: walkthrough.organization_id ?? null,
+      organizationId: access.organizationId,
       feature: "tts",
       quantity: input.sourceText.length,
       unit: "characters",
@@ -111,7 +108,7 @@ export async function enqueueTtsAction(input: EnqueueTtsInput): Promise<EnqueueT
       providerModel: input.provider.model,
       providerProfile: input.provider.profile ?? null,
       metadata: {
-        walkthroughId: input.walkthroughId,
+        walkthroughId: access.walkthroughId,
         sourceTextHash: enqueue.identity.sourceTextHash,
         voiceId: enqueue.identity.voiceId,
       },
@@ -121,7 +118,7 @@ export async function enqueueTtsAction(input: EnqueueTtsInput): Promise<EnqueueT
     }
   }
 
-  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  revalidatePath(`/walkthroughs/${access.walkthroughId}`);
   return {
     ok: true,
     aiJobId: enqueue.job.id,

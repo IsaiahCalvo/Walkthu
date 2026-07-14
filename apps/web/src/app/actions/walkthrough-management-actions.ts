@@ -3,16 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
-  | { ok: true; updatedAt: string }
-  | { ok: false; reason: string };
+  { ok: true; updatedAt: string } | { ok: false; reason: string };
 
 export type DeleteWalkthroughsResult =
-  | { ok: true; deleted: number }
-  | { ok: false; reason: string };
+  { ok: true; deleted: number } | { ok: false; reason: string };
 
 export async function renameWalkthroughAction(input: {
   walkthroughId: string;
@@ -30,11 +28,18 @@ export async function renameWalkthroughAction(input: {
     return { ok: false, reason: "Name contains invalid characters." };
   }
 
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
+
   const { data, error } = await supabase
     .from("walkthroughs")
     .update({ name: trimmed })
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", user.id)
+    .eq("id", access.walkthroughId)
     .select("updated_at")
     .single();
   if (error || !data) {
@@ -56,31 +61,24 @@ export async function deleteWalkthroughsAction(
   }
 
   const walkthroughIds = [...new Set(ids)];
-  if (
-    walkthroughIds.length > 100 ||
-    walkthroughIds.some((id) => !isUuid(id))
-  ) {
+  if (walkthroughIds.length > 100 || walkthroughIds.some((id) => !isUuid(id))) {
     return { ok: false, reason: "Walkthrough deletion request is invalid." };
   }
 
   // Resolve canonical personal-owner or active organization owner/admin
   // access before entering the trusted scheduling boundary. The RPC repeats
   // the same check under row/advisory locks.
-  let access: Awaited<ReturnType<typeof resolveWalkthroughAccess>>[];
-  try {
-    access = await Promise.all(
-      walkthroughIds.map((walkthroughId) =>
-        resolveWalkthroughAccess({ supabase, walkthroughId })
-      ),
-    );
-  } catch {
-    return { ok: false, reason: "Walkthrough deletion is not allowed." };
-  }
-  if (
-    access.some(
-      (entry) => !entry || entry.actorId !== user.id || !entry.canManage,
-    )
-  ) {
+  const access = await Promise.all(
+    walkthroughIds.map((walkthroughId) =>
+      authorizeWalkthroughAction({
+        supabase,
+        userId: user.id,
+        walkthroughId,
+        permission: "manage",
+      }),
+    ),
+  );
+  if (access.some((entry) => !entry)) {
     return { ok: false, reason: "Walkthrough deletion is not allowed." };
   }
 
@@ -98,13 +96,17 @@ export async function deleteWalkthroughsAction(
     if (result.error) throw result.error;
     scheduled = result.data;
   } catch {
-    return { ok: false, reason: "Walkthrough deletion could not be scheduled." };
+    return {
+      ok: false,
+      reason: "Walkthrough deletion could not be scheduled.",
+    };
   }
 
   const scheduledIds = (Array.isArray(scheduled) ? scheduled : [])
     .map((row) =>
       row && typeof row === "object" && "scheduled_walkthrough_id" in row
-        ? (row as { scheduled_walkthrough_id?: unknown }).scheduled_walkthrough_id
+        ? (row as { scheduled_walkthrough_id?: unknown })
+            .scheduled_walkthrough_id
         : null,
     )
     .filter((id): id is string => typeof id === "string");
@@ -112,7 +114,10 @@ export async function deleteWalkthroughsAction(
     scheduledIds.length !== walkthroughIds.length ||
     walkthroughIds.some((id) => !scheduledIds.includes(id))
   ) {
-    return { ok: false, reason: "Walkthrough deletion could not be scheduled." };
+    return {
+      ok: false,
+      reason: "Walkthrough deletion could not be scheduled.",
+    };
   }
 
   revalidatePath("/");

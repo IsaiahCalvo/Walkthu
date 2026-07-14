@@ -9,16 +9,15 @@ import {
   shareTokenPrefix,
 } from "@/lib/share-links-server";
 import { requireUser } from "@/lib/auth";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
 export type GenerateReadOnlyShareLinkResult =
-  | { ok: true; url: string }
-  | { ok: false; reason: string };
+  { ok: true; url: string } | { ok: false; reason: string };
 
 type ShareActionSupabase = Awaited<ReturnType<typeof createClient>>;
 
-async function assertOwnsWalkthroughForSharing(input: {
+async function assertCanManageWalkthroughSharing(input: {
   supabase: ShareActionSupabase;
   userId: string;
   walkthroughId: string;
@@ -27,16 +26,13 @@ async function assertOwnsWalkthroughForSharing(input: {
     return { ok: false, reason: "Missing walkthrough reference." };
   }
 
-  const { data, error } = await input.supabase
-    .from("walkthroughs")
-    .select("id")
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", input.userId)
-    .is("deleted_at", null)
-    .maybeSingle();
-
-  if (error) return { ok: false, reason: error.message };
-  if (!data) return { ok: false, reason: "Walkthrough not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase: input.supabase,
+    userId: input.userId,
+    walkthroughId: input.walkthroughId,
+    permission: "manage",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
   return { ok: true };
 }
 
@@ -46,14 +42,13 @@ export async function generateReadOnlyShareLinkAction(input: {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("walkthroughs")
-    .select("id")
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", user.id)
-    .maybeSingle();
-
-  if (error || !data) {
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "manage",
+  });
+  if (!access) {
     return { ok: false, reason: "Walkthrough not found." };
   }
 
@@ -76,49 +71,50 @@ export async function inviteViewerAction(formData: FormData) {
     redirect(`/walkthroughs/${walkthroughId}?error=Email%20is%20required`);
   }
 
-  const ownership = await assertOwnsWalkthroughForSharing({
+  const access = await assertCanManageWalkthroughSharing({
     supabase,
     userId: user.id,
     walkthroughId,
   });
-  if (!ownership.ok) {
-    redirect(`/walkthroughs/${walkthroughId}?error=${encodeURIComponent(ownership.reason)}`);
+  if (!access.ok) {
+    redirect(
+      `/walkthroughs/${walkthroughId}?error=${encodeURIComponent(access.reason)}`,
+    );
   }
 
-  const adminSupabase = createSupabaseAdminClient();
-  const { error } = await adminSupabase.from("walkthrough_shares").upsert(
-    {
-      walkthrough_id: walkthroughId,
-      owner_id: user.id,
-      invitee_email: inviteeEmail,
-      role: "viewer",
-      revoked_at: null,
-    },
-    { onConflict: "walkthrough_id,invitee_email" },
-  );
+  const { data: existing, error: lookupError } = await supabase
+    .from("walkthrough_shares")
+    .select("id")
+    .eq("walkthrough_id", walkthroughId)
+    .eq("invitee_email", inviteeEmail)
+    .maybeSingle();
+  const { error } = lookupError
+    ? { error: lookupError }
+    : existing
+      ? await supabase
+          .from("walkthrough_shares")
+          .update({ role: "viewer", revoked_at: null })
+          .eq("id", existing.id)
+      : await supabase.from("walkthrough_shares").insert({
+          walkthrough_id: walkthroughId,
+          owner_id: user.id,
+          invitee_email: inviteeEmail,
+          role: "viewer",
+          revoked_at: null,
+        });
 
   if (error) {
-    redirect(`/walkthroughs/${walkthroughId}?error=${encodeURIComponent(error.message)}`);
+    redirect(
+      `/walkthroughs/${walkthroughId}?error=Could%20not%20invite%20viewer`,
+    );
   }
 
   revalidatePath(`/walkthroughs/${walkthroughId}`);
   redirect(`/walkthroughs/${walkthroughId}`);
 }
 
-// ---------------------------------------------------------------------------
-// SHARE-01 / SHARE-02 — Public share links with expiry.
-//
-// These three actions manage the `share_links` table created in
-// supabase/migrations/20260430210000_share_links.sql. Owner-only via
-// requireUser() + ownership check on the walkthrough. Tokens are minted
-// server-side (24 random bytes → 32-char base64url) so they never leave the
-// create response except as a persisted hash and short prefix.
-//
-// Diagnostic seams `[share:link-created]` / `[share:link-revoked]` per
-// memory/feedback_debug_when_asking_test.md. Token logged is masked
-// (first 8 chars + "...") so a transcript paste doesn't leak the secret.
-// Stripped at next phase close.
-// ---------------------------------------------------------------------------
+// Share-link management is restricted to a personal owner or active
+// organization owner/admin. Only a hash and short prefix are persisted.
 
 export type ShareLinkRecord = {
   id: string;
@@ -138,8 +134,7 @@ export type CreateShareLinkInput = {
   expiryPolicy: ExpiryPolicy;
 };
 export type CreateShareLinkResult =
-  | { ok: true; link: ShareLinkRecord }
-  | { ok: false; reason: string };
+  { ok: true; link: ShareLinkRecord } | { ok: false; reason: string };
 
 function shareLinkUrl(token: string): string {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
@@ -154,12 +149,12 @@ export async function createShareLinkAction(
   const user = await requireUser();
   const supabase = await createClient();
 
-  const ownership = await assertOwnsWalkthroughForSharing({
+  const access = await assertCanManageWalkthroughSharing({
     supabase,
     userId: user.id,
     walkthroughId: input.walkthroughId,
   });
-  if (!ownership.ok) return ownership;
+  if (!access.ok) return access;
 
   if (input.expiryPolicy === "never") {
     return { ok: false, reason: "Share links must expire within 30 days." };
@@ -167,14 +162,16 @@ export async function createShareLinkAction(
 
   const expiresAt = expiryPolicyToTimestamp(input.expiryPolicy);
   if (expiresAt === null) {
-    return { ok: false, reason: "Expiry must be a future date within 30 days." };
+    return {
+      ok: false,
+      reason: "Expiry must be a future date within 30 days.",
+    };
   }
 
   const token = generateShareToken();
   const tokenPrefix = shareTokenPrefix(token);
 
-  const adminSupabase = createSupabaseAdminClient();
-  const { data, error } = await adminSupabase
+  const { data, error } = await supabase
     .from("share_links")
     .insert({
       owner_id: user.id,
@@ -183,11 +180,13 @@ export async function createShareLinkAction(
       token_prefix: tokenPrefix,
       expires_at: expiresAt,
     })
-    .select("id, walkthrough_id, token_prefix, expires_at, revoked_at, view_count, last_viewed_at, created_at")
+    .select(
+      "id, walkthrough_id, token_prefix, expires_at, revoked_at, view_count, last_viewed_at, created_at",
+    )
     .single();
 
   if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Could not create link." };
+    return { ok: false, reason: "Could not create link." };
   }
 
   console.log("[share:link-created]", {
@@ -225,17 +224,24 @@ export async function listShareLinksAction(
   const user = await requireUser();
   const supabase = await createClient();
 
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "manage",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
+
   const { data, error } = await supabase
     .from("share_links")
     .select(
       "id, walkthrough_id, token_prefix, expires_at, revoked_at, view_count, last_viewed_at, created_at",
     )
-    .eq("walkthrough_id", input.walkthroughId)
-    .eq("owner_id", user.id)
+    .eq("walkthrough_id", access.walkthroughId)
     .order("created_at", { ascending: false });
 
   if (error) {
-    return { ok: false, reason: error.message };
+    return { ok: false, reason: "Could not list share links." };
   }
 
   const now = Date.now();
@@ -265,8 +271,7 @@ export async function listShareLinksAction(
   const active: ShareLinkRecord[] = [];
   const revoked: ShareLinkRecord[] = [];
   for (const r of (data as Row[] | null) ?? []) {
-    const isExpired =
-      r.expires_at !== null && Date.parse(r.expires_at) <= now;
+    const isExpired = r.expires_at !== null && Date.parse(r.expires_at) <= now;
     if (r.revoked_at !== null || isExpired) {
       revoked.push(map(r));
     } else {
@@ -278,8 +283,7 @@ export async function listShareLinksAction(
 
 export type RevokeShareLinkInput = { shareLinkId: string };
 export type RevokeShareLinkResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export async function revokeShareLinkAction(
   input: RevokeShareLinkInput,
@@ -290,22 +294,37 @@ export async function revokeShareLinkAction(
     return { ok: false, reason: "Missing share link reference." };
   }
 
-  const supabase = createSupabaseAdminClient();
+  const supabase = await createClient();
+  const { data: link, error: lookupError } = await supabase
+    .from("share_links")
+    .select("walkthrough_id")
+    .eq("id", input.shareLinkId)
+    .maybeSingle();
+  if (lookupError || !link) {
+    return { ok: false, reason: "Share link not found or already revoked." };
+  }
 
-  // Ownership-scoped update — the WHERE clause enforces the owner check
-  // (RLS policy `share_links_owner_all` already does the same, but a clean
-  // 0-row update gives us a clear "not yours / doesn't exist" message).
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: link.walkthrough_id,
+    permission: "manage",
+  });
+  if (!access) {
+    return { ok: false, reason: "Share link not found or already revoked." };
+  }
+
   const { data, error } = await supabase
     .from("share_links")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", input.shareLinkId)
-    .eq("owner_id", user.id)
+    .eq("walkthrough_id", access.walkthroughId)
     .is("revoked_at", null)
     .select("id")
     .maybeSingle();
 
   if (error) {
-    return { ok: false, reason: error.message };
+    return { ok: false, reason: "Could not revoke share link." };
   }
   if (!data) {
     return { ok: false, reason: "Share link not found or already revoked." };

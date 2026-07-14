@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ActionItemRecord,
@@ -108,6 +108,38 @@ function Harness({
       <output data-testid="audio-url">{workspace.audioTab.audioUrl ?? ""}</output>
       <output data-testid="copy-text">{workspace.audioTab.copyText}</output>
       <output data-testid="transcript-text">{workspace.transcriptText ?? ""}</output>
+      <output data-testid="transcript-revision">
+        {workspace.audioTab.visibleTranscriptRecord?.ai?.revision ?? 1}
+      </output>
+      <output data-testid="transcript-cue-count">
+        {workspace.audioTab.visibleTranscriptCues.length}
+      </output>
+      <button type="button" onClick={workspace.audioTab.onStartTranscriptEdit}>
+        Start edit
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          workspace.audioTab.onTranscriptCuesChange([
+            { startMs: 0, endMs: 1_000, text: "First edit" },
+          ])
+        }
+      >
+        First edit
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          workspace.audioTab.onTranscriptCuesChange([
+            { startMs: 0, endMs: 1_000, text: "Second edit" },
+          ])
+        }
+      >
+        Second edit
+      </button>
+      <button type="button" onClick={workspace.audioTab.onSaveTranscriptEdit}>
+        Save edit
+      </button>
     </>
   );
 }
@@ -120,7 +152,13 @@ describe("useGlobalWorkspaceAudio", () => {
     });
     deleteWalkthroughRecordingAction.mockResolvedValue({ ok: true });
     transcribeWalkthroughAudioAction.mockResolvedValue({ ok: false, reason: "disabled" });
-    updateTranscriptCuesAction.mockResolvedValue({ ok: true, text: "updated" });
+    updateTranscriptCuesAction.mockResolvedValue({
+      ok: true,
+      text: "updated",
+      revision: 2,
+      storagePath: "owner/walkthroughs/walk-1/transcripts/revision-2.txt",
+      updatedAt: "2026-07-14T12:00:00Z",
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -254,5 +292,52 @@ describe("useGlobalWorkspaceAudio", () => {
       expect.stringContaining("/recordings/recording-new/transcript-context"),
       expect.objectContaining({ cache: "no-store" }),
     );
+  });
+
+  it("uses locally committed transcript revisions and cues for consecutive saves", async () => {
+    updateTranscriptCuesAction
+      .mockResolvedValueOnce({
+        ok: true,
+        text: "First edit",
+        revision: 2,
+        storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r2.txt",
+        updatedAt: "2026-07-14T12:00:00Z",
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: "Second edit",
+        revision: 3,
+        storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r3.txt",
+        updatedAt: "2026-07-14T12:01:00Z",
+      });
+    render(<Harness activeTab="audio" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "First edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save edit" }));
+    await waitFor(() => {
+      expect(updateTranscriptCuesAction).toHaveBeenNthCalledWith(1, {
+        walkthroughId: "walkthrough-1",
+        transcriptId: "raw-1",
+        expectedRevision: 1,
+        cues: [{ startMs: 0, endMs: 1_000, text: "First edit" }],
+      });
+      expect(screen.getByTestId("transcript-revision")).toHaveTextContent("2");
+      expect(screen.getByTestId("transcript-cue-count")).toHaveTextContent("1");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Start edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Second edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save edit" }));
+    await waitFor(() => {
+      expect(updateTranscriptCuesAction).toHaveBeenNthCalledWith(2, {
+        walkthroughId: "walkthrough-1",
+        transcriptId: "raw-1",
+        expectedRevision: 2,
+        cues: [{ startMs: 0, endMs: 1_000, text: "Second edit" }],
+      });
+      expect(screen.getByTestId("transcript-revision")).toHaveTextContent("3");
+      expect(screen.getByTestId("transcript-cue-count")).toHaveTextContent("1");
+    });
   });
 });

@@ -118,38 +118,25 @@ describe("executeMeetingNotesJob", () => {
       insightModel: "gemini",
       aiJobId: "meeting-job-1",
     });
-    expect(supabase.updates.transcript_insights?.[0]).toMatchObject({
-      is_current: false,
-      superseded_at: "2026-05-30T00:00:00.000Z",
-    });
-    expect(supabase.updates.action_items?.[0]).toMatchObject({
-      deleted_at: "2026-05-30T00:00:00.000Z",
-    });
-    expect(supabase.upserts.action_items?.[0]?.[0]).toMatchObject({
-      owner_id: "owner-1",
-      walkthrough_id: "walk-1",
-      transcript_id: "transcript-1",
-      title: "Isaiah: Call Lisa",
-      status: "open",
-      deleted_at: null,
-    });
-    expect(supabase.upserts.transcript_insights?.[0]?.[0]).toMatchObject({
-      owner_id: "owner-1",
-      walkthrough_id: "walk-1",
-      recording_id: "recording-1",
-      transcript_id: "transcript-1",
-      provider: "cloud",
-      model: "gemini",
-      summary: "Panel access needs follow-up.",
-      generation_job_id: "meeting-job-1",
-      source_transcript_id: "transcript-1",
-      source_transcript_revision: 3,
-      provider_profile: "cloud",
-      is_current: true,
-      stale_at: null,
-      superseded_at: null,
-      deleted_at: null,
-    });
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_meeting_notes_job_outputs",
+      expect.objectContaining({
+        p_job_id: "meeting-job-1",
+        p_attempt_id: "meeting-attempt-1",
+        p_actor_id: "owner-1",
+        p_walkthrough_id: "walk-1",
+        p_recording_id: "recording-1",
+        p_transcript_id: "transcript-1",
+        p_provider: "cloud",
+        p_model: "gemini",
+        p_summary: "Panel access needs follow-up.",
+        p_source_revision: 3,
+        p_provider_profile: "cloud",
+        p_action_items: [
+          expect.objectContaining({ title: "Isaiah: Call Lisa", status: "open" }),
+        ],
+      }),
+    );
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({
       status: "succeeded",
     });
@@ -159,6 +146,65 @@ describe("executeMeetingNotesJob", () => {
         meetingNotesId: expect.any(String),
         actionItemCount: 1,
       }),
+    });
+  });
+
+  it("publishes shared meeting notes through the canonical transaction", async () => {
+    const supabase = createMeetingNotesSupabaseMock({
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttemptRow({ status: "succeeded" }),
+    });
+
+    await executeMeetingNotesJob(
+      {
+        supabase,
+        job: makeJob({ ownerId: "member-2", organizationId: "org-1" }),
+        attemptId: "meeting-attempt-1",
+        ownerId: "member-2",
+        walkthroughId: "shared-walkthrough",
+        recordingId: "shared-recording",
+        transcriptId: "other-member-transcript",
+        transcriptText: "Shared transcript.",
+        transcriptRevision: 2,
+        providerProfile: "cloud",
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "cloud" as const,
+          model: "gemini",
+          rawOutput: null,
+          insight: {
+            summary: "Shared transcript.",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [
+              {
+                owner: null,
+                title: "Follow up",
+                due: null,
+                evidenceQuote: null,
+              },
+            ],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_meeting_notes_job_outputs",
+      expect.objectContaining({
+        p_actor_id: "member-2",
+        p_walkthrough_id: "shared-walkthrough",
+        p_transcript_id: "other-member-transcript",
+      }),
+    );
+    expect(supabase.inserts.billing_usage_events?.[0]?.[0]).toMatchObject({
+      owner_id: "member-2",
+      organization_id: "org-1",
+      source_id: "other-member-transcript",
     });
   });
 
@@ -241,15 +287,60 @@ describe("executeMeetingNotesJob", () => {
         },
       ],
     };
-    const persisted = supabase.upserts.transcript_insights?.[0]?.[0] as {
-      document_json: unknown;
-    };
-    expect(persisted.document_json).toEqual(canonicalDocument);
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_meeting_notes_job_outputs",
+      expect.objectContaining({ p_document_json: canonicalDocument }),
+    );
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.insight.documentJson).toEqual(canonicalDocument);
-      expect(result.insight.documentJson).toEqual(persisted.document_json);
     }
+  });
+
+  it("returns a safe error when atomic publication rejects stale access", async () => {
+    const supabase = createMeetingNotesSupabaseMock({
+      publicationError: "AI output publication authorization failed",
+      jobResult: makeJobRow({ status: "failed" }),
+      attemptResult: makeAttemptRow({ status: "failed" }),
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const result = await executeMeetingNotesJob(
+      {
+        supabase,
+        job: makeJob({ status: "running" }),
+        attemptId: "meeting-attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recordingId: "recording-1",
+        transcriptId: "transcript-1",
+        transcriptText: "Access changed.",
+        transcriptRevision: 1,
+        providerProfile: "offline",
+      },
+      {
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "fallback" as const,
+          model: null,
+          rawOutput: null,
+          insight: {
+            summary: "Access changed.",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "Meeting notes could not be published. Try again.",
+    });
+    expect(supabase.inserts.billing_usage_events).toBeUndefined();
+    warn.mockRestore();
   });
 
   it("marks provider failures on the meeting-note attempt", async () => {
@@ -314,6 +405,7 @@ describe("executeMeetingNotesJob", () => {
 function createMeetingNotesSupabaseMock(input: {
   existingJob?: AiJobRow | null;
   insertedJob?: AiJobRow;
+  publicationError?: string;
   jobResult: AiJobRow;
   attemptResult: AiJobAttemptRow;
   claimJob?: AiJobRow;
@@ -322,31 +414,44 @@ function createMeetingNotesSupabaseMock(input: {
   const inserts: Record<string, unknown[][]> = {};
   const upserts: Record<string, unknown[][]> = {};
   const updates: Record<string, Array<Record<string, unknown>>> = {};
+  const queries: QueryCall[] = [];
   const supabase = {
     inserts,
     upserts,
     updates,
+    queries,
     from(table: string) {
       return makeQueryBuilder({
         table,
         inserts,
         upserts,
         updates,
+        queries,
         existingJob: input.existingJob ?? null,
         insertedJob: input.insertedJob ?? input.jobResult,
         jobResult: input.jobResult,
         attemptResult: input.attemptResult,
       });
     },
-    rpc: vi.fn(() => ({
-      maybeSingle: vi.fn(async () => ({
-        data: {
-          job: input.claimJob ?? input.jobResult,
-          attempt: input.claimAttempt ?? input.attemptResult,
-        },
-        error: null,
-      })),
-    })),
+    rpc: vi.fn((functionName: string) => {
+      if (functionName.startsWith("publish_")) {
+        return Promise.resolve({
+          data: input.publicationError ? null : true,
+          error: input.publicationError
+            ? { message: input.publicationError }
+            : null,
+        });
+      }
+      return {
+        maybeSingle: vi.fn(async () => ({
+          data: {
+            job: input.claimJob ?? input.jobResult,
+            attempt: input.claimAttempt ?? input.attemptResult,
+          },
+          error: null,
+        })),
+      };
+    }),
   };
 
   return supabase as typeof supabase & MeetingNotesJobSupabase;
@@ -357,36 +462,71 @@ function makeQueryBuilder(input: {
   inserts: Record<string, unknown[][]>;
   upserts: Record<string, unknown[][]>;
   updates: Record<string, Array<Record<string, unknown>>>;
+  queries: QueryCall[];
   existingJob: AiJobRow | null;
   insertedJob: AiJobRow;
   jobResult: AiJobRow;
   attemptResult: AiJobAttemptRow;
 }) {
   let operation: "select" | "insert" | "upsert" | "update" = "select";
+  let query: QueryCall | null = null;
+  const startQuery = (
+    nextOperation: QueryCall["operation"],
+    payload?: unknown,
+  ) => {
+    operation = nextOperation;
+    if (!query) {
+      query = { table: input.table, operation: nextOperation, payload, filters: [] };
+      input.queries.push(query);
+    }
+  };
+  const addFilter = (
+    method: QueryFilter["method"],
+    column: string,
+    value: unknown,
+  ) => {
+    startQuery(operation);
+    query?.filters.push({ method, column, value });
+  };
   const builder = {
-    select: vi.fn(() => builder),
+    select: vi.fn(() => {
+      startQuery(operation);
+      return builder;
+    }),
     insert: vi.fn((row: unknown) => {
-      operation = "insert";
+      startQuery("insert", row);
       input.inserts[input.table] ??= [];
       input.inserts[input.table]?.push(Array.isArray(row) ? row : [row]);
       return builder;
     }),
     upsert: vi.fn((row: unknown) => {
-      operation = "upsert";
+      startQuery("upsert", row);
       input.upserts[input.table] ??= [];
       input.upserts[input.table]?.push(Array.isArray(row) ? row : [row]);
       return builder;
     }),
     update: vi.fn((row: Record<string, unknown>) => {
-      operation = "update";
+      startQuery("update", row);
       input.updates[input.table] ??= [];
       input.updates[input.table]?.push(row);
       return builder;
     }),
-    eq: vi.fn(() => builder),
-    neq: vi.fn(() => builder),
-    in: vi.fn(() => builder),
-    is: vi.fn(() => builder),
+    eq: vi.fn((column: string, value: unknown) => {
+      addFilter("eq", column, value);
+      return builder;
+    }),
+    neq: vi.fn((column: string, value: unknown) => {
+      addFilter("neq", column, value);
+      return builder;
+    }),
+    in: vi.fn((column: string, value: unknown[]) => {
+      addFilter("in", column, value);
+      return builder;
+    }),
+    is: vi.fn((column: string, value: unknown) => {
+      addFilter("is", column, value);
+      return builder;
+    }),
     order: vi.fn(() => builder),
     limit: vi.fn(() => builder),
     single: vi.fn(async () => ({
@@ -411,6 +551,19 @@ function makeQueryBuilder(input: {
   };
   return builder;
 }
+
+type QueryFilter = {
+  method: "eq" | "neq" | "in" | "is";
+  column: string;
+  value: unknown;
+};
+
+type QueryCall = {
+  table: string;
+  operation: "select" | "insert" | "upsert" | "update";
+  payload?: unknown;
+  filters: QueryFilter[];
+};
 
 function makeJob(overrides: Partial<AiJobRecord> = {}): AiJobRecord {
   return {

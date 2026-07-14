@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
+import { enqueueNoteSave } from "./note-save-queue";
 import {
   updateNodeAction,
   upsertNodeNotesAction,
@@ -97,7 +98,6 @@ export function PinSidebar({
   const notesContent = sidebarState.notesContent;
 
   const [, startTitleSave] = useTransition();
-  const [, startNotesSave] = useTransition();
 
   // Notes auto-save with 750ms debounce (D-38 / UI-SPEC auto-save debounce).
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -162,9 +162,9 @@ export function PinSidebar({
     writeDraft(notesKey, json);
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
-      startNotesSave(async () => {
+      void enqueueNoteSave(notesKey, async () => {
         const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
-        if (result.ok) {
+        if (result.ok && readDraft(notesKey) === json) {
           clearDraft(notesKey);
           dispatchWalkthroughEvent("walkthrough.notes.saved", {
             walkthroughId,

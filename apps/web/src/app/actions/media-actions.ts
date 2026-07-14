@@ -1,32 +1,15 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   removeWalkthroughStorageObject,
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
-
-async function findActiveRecordingId(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  ownerId: string,
-  walkthroughId: string,
-): Promise<{ id: string; started_at: string } | null> {
-  const { data } = await supabase
-    .from("audio_recordings")
-    .select("id,started_at")
-    .eq("walkthrough_id", walkthroughId)
-    .eq("owner_id", ownerId)
-    .is("ended_at", null)
-    .is("deleted_at", null)
-    .order("started_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  return data ?? null;
-}
 
 export type CreateSignedUploadUrlForPinMediaInput = {
   nodeId: string;
@@ -64,9 +47,16 @@ export type CreateSignedUploadUrlForWalkthroughMediaResult =
     }
   | { ok: false; reason: string };
 
-const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;   // 100 MB cap, matches Phase 2.
+const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
-const ALLOWED_AUDIO_MIME = new Set(["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/x-m4a", "audio/aac"]);
+const ALLOWED_AUDIO_MIME = new Set([
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/wav",
+  "audio/webm",
+  "audio/x-m4a",
+  "audio/aac",
+]);
 const ALLOWED_PHOTO_MIME = new Set([
   "image/avif",
   "image/gif",
@@ -92,8 +82,10 @@ export async function createSignedUploadUrlForPinMediaAction(
   const supabase = await createClient();
 
   // 1. Validate file type / kind alignment.
-  if (!input.fileName || input.fileSize <= 0) return { ok: false, reason: "Empty or unnamed file." };
-  if (input.fileSize > MAX_PIN_UPLOAD_BYTES) return { ok: false, reason: "File too large (max 100 MB)." };
+  if (!input.fileName || input.fileSize <= 0)
+    return { ok: false, reason: "Empty or unnamed file." };
+  if (input.fileSize > MAX_PIN_UPLOAD_BYTES)
+    return { ok: false, reason: "File too large (max 100 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
@@ -101,9 +93,11 @@ export async function createSignedUploadUrlForPinMediaAction(
   });
   if (!storageQuota.ok) return storageQuota;
   if (input.kind === "photo") {
-    if (!input.fileType.startsWith("image/")) return { ok: false, reason: "Photo must be an image file." };
+    if (!input.fileType.startsWith("image/"))
+      return { ok: false, reason: "Photo must be an image file." };
   } else if (input.kind === "video") {
-    if (!input.fileType.startsWith("video/")) return { ok: false, reason: "Video must be a video file." };
+    if (!input.fileType.startsWith("video/"))
+      return { ok: false, reason: "Video must be a video file." };
   } else if (input.kind === "audio") {
     // Defensively strip any `;codecs=...` parameter — MediaRecorder emits e.g.
     // "audio/webm;codecs=opus" and clients may forward it without normalizing.
@@ -115,58 +109,70 @@ export async function createSignedUploadUrlForPinMediaAction(
     return { ok: false, reason: "Unsupported media kind." };
   }
 
-  // 2. Look up node + ownership (also resolves walkthrough_id and floor_id for the pre-insert row).
+  // 2. Resolve the node's walkthrough, then authorize against the workspace.
   const { data: node, error: nodeErr } = await supabase
     .from("nodes")
     .select("id, walkthrough_id, floor_id")
     .eq("id", input.nodeId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .single();
-  if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+  if (nodeErr || !node) return { ok: false, reason: "Node not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: node.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Node not found." };
 
-  // 3. Compute storage path (D-49). Extension derived from fileName, falling back to MIME.
-  const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
+  // Derive the extension from the file name, falling back to the MIME type.
+  const ext =
+    (input.fileName.split(".").pop() ?? "").toLowerCase() ||
+    mimeToExt(input.fileType);
   if (!ext) return { ok: false, reason: "Could not determine file extension." };
   const mediaAssetId = randomUUID();
   const folder = input.kind === "audio" ? "audio" : "media";
-  // Path MUST start with `${user.id}/` so the bucket's INSERT RLS policy
-  // (`walkthrough_assets_owner_insert`) accepts the signed-URL creation —
-  // it requires `(storage.foldername(name))[1] = auth.uid()::text` exactly,
-  // mirroring the Phase 2 floor_assets convention in
-  // packages/shared/src/storage.ts/walkthroughStoragePath.
+  // Preserve the uploader prefix for audit attribution. Storage authorization
+  // additionally requires this exact path to be referenced by the walkthrough.
   const storagePath = `${user.id}/walkthroughs/${node.walkthrough_id}/nodes/${node.id}/${folder}/${mediaAssetId}.${ext}`;
 
-  // 4. Pre-insert the media_assets row (captured_at_ms = Date.now() per planner-locked
-  //    decision; deleteMediaAction is the rollback path for a failed upload).
-  const activeRecording = await findActiveRecordingId(supabase, user.id, node.walkthrough_id);
-  const { error: insertErr } = await supabase
-    .from("media_assets")
-    .insert({
-      id: mediaAssetId,
-      owner_id: user.id,
-      walkthrough_id: node.walkthrough_id,
-      floor_id: node.floor_id,
-      node_id: node.id,
-      kind: input.kind,
-      storage_path: storagePath,
-      client_id: randomUUID(),
-      captured_at_ms: Date.now(),
-      created_during_recording_id: activeRecording?.id ?? null,
-    });
+  // Pre-insert the row so Storage can authorize the exact referenced path.
+  const activeRecording = await findActiveWalkthroughRecording(
+    supabase,
+    node.walkthrough_id,
+  );
+  const { error: insertErr } = await supabase.from("media_assets").insert({
+    id: mediaAssetId,
+    owner_id: user.id,
+    organization_id: access.organizationId,
+    walkthrough_id: node.walkthrough_id,
+    floor_id: node.floor_id,
+    node_id: node.id,
+    kind: input.kind,
+    storage_path: storagePath,
+    client_id: randomUUID(),
+    captured_at_ms: Date.now(),
+    created_during_recording_id: activeRecording?.id ?? null,
+  });
   if (insertErr) {
     return { ok: false, reason: insertErr.message };
   }
 
-  // 5. Generate the signed upload URL.
-  const { data: signed, error: signErr } = await supabase
-    .storage
+  // Generate the signed upload URL.
+  const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
-    // Roll back the inserted row before returning (per planner-locked decision: delete on signed-URL error).
-    await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
-    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+    // Roll back the row when signing fails; no upload capability was returned.
+    await supabase
+      .from("media_assets")
+      .delete()
+      .eq("id", mediaAssetId)
+      .eq("walkthrough_id", access.walkthroughId);
+    return {
+      ok: false,
+      reason: signErr?.message ?? "Could not create upload URL.",
+    };
   }
 
   return {
@@ -185,9 +191,12 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
   const user = await requireUser();
   const supabase = await createClient();
 
-  if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough." };
-  if (!input.fileName || input.fileSize <= 0) return { ok: false, reason: "Empty or unnamed file." };
-  if (input.fileSize > MAX_PIN_UPLOAD_BYTES) return { ok: false, reason: "File too large (max 100 MB)." };
+  if (!input.walkthroughId)
+    return { ok: false, reason: "Missing walkthrough." };
+  if (!input.fileName || input.fileSize <= 0)
+    return { ok: false, reason: "Empty or unnamed file." };
+  if (input.fileSize > MAX_PIN_UPLOAD_BYTES)
+    return { ok: false, reason: "File too large (max 100 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
@@ -195,53 +204,62 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
   });
   if (!storageQuota.ok) return storageQuota;
   if (input.kind === "photo") {
-    if (!input.fileType.startsWith("image/")) return { ok: false, reason: "Photo must be an image file." };
+    if (!input.fileType.startsWith("image/"))
+      return { ok: false, reason: "Photo must be an image file." };
   } else if (input.kind === "video") {
-    if (!input.fileType.startsWith("video/")) return { ok: false, reason: "Video must be a video file." };
+    if (!input.fileType.startsWith("video/"))
+      return { ok: false, reason: "Video must be a video file." };
   } else {
     return { ok: false, reason: "Unsupported media kind." };
   }
 
-  const { data: walkthrough, error: walkthroughErr } = await supabase
-    .from("walkthroughs")
-    .select("id")
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null)
-    .single();
-  if (walkthroughErr || !walkthrough) {
-    return { ok: false, reason: walkthroughErr?.message ?? "Walkthrough not found." };
-  }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
 
-  const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
+  const ext =
+    (input.fileName.split(".").pop() ?? "").toLowerCase() ||
+    mimeToExt(input.fileType);
   if (!ext) return { ok: false, reason: "Could not determine file extension." };
   const mediaAssetId = randomUUID();
-  const storagePath = `${user.id}/walkthroughs/${walkthrough.id}/global-media/${mediaAssetId}.${ext}`;
-  const activeRecording = await findActiveRecordingId(supabase, user.id, walkthrough.id);
+  const storagePath = `${user.id}/walkthroughs/${access.walkthroughId}/global-media/${mediaAssetId}.${ext}`;
+  const activeRecording = await findActiveWalkthroughRecording(
+    supabase,
+    access.walkthroughId,
+  );
 
-  const { error: insertErr } = await supabase
-    .from("media_assets")
-    .insert({
-      id: mediaAssetId,
-      owner_id: user.id,
-      walkthrough_id: walkthrough.id,
-      floor_id: null,
-      node_id: null,
-      kind: input.kind,
-      storage_path: storagePath,
-      client_id: randomUUID(),
-      captured_at_ms: Date.now(),
-      created_during_recording_id: activeRecording?.id ?? null,
-    });
+  const { error: insertErr } = await supabase.from("media_assets").insert({
+    id: mediaAssetId,
+    owner_id: user.id,
+    organization_id: access.organizationId,
+    walkthrough_id: access.walkthroughId,
+    floor_id: null,
+    node_id: null,
+    kind: input.kind,
+    storage_path: storagePath,
+    client_id: randomUUID(),
+    captured_at_ms: Date.now(),
+    created_during_recording_id: activeRecording?.id ?? null,
+  });
   if (insertErr) return { ok: false, reason: insertErr.message };
 
-  const { data: signed, error: signErr } = await supabase
-    .storage
+  const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
   if (signErr || !signed) {
-    await supabase.from("media_assets").delete().eq("id", mediaAssetId).eq("owner_id", user.id);
-    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+    await supabase
+      .from("media_assets")
+      .delete()
+      .eq("id", mediaAssetId)
+      .eq("walkthrough_id", access.walkthroughId);
+    return {
+      ok: false,
+      reason: signErr?.message ?? "Could not create upload URL.",
+    };
   }
 
   return {
@@ -257,7 +275,8 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
 // Local helper — keep alongside the action body, NOT exported.
 function mimeToExt(mime: string): string {
   if (mime === "audio/mpeg") return "mp3";
-  if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac") return "m4a";
+  if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac")
+    return "m4a";
   if (mime === "audio/wav") return "wav";
   if (mime === "audio/webm") return "webm";
   // SVG carries a "+xml" suffix on its image mime — strip it so the
@@ -271,7 +290,7 @@ function mimeToExt(mime: string): string {
 
 async function cleanupRejectedMediaUpload(input: {
   supabase: MediaActionSupabase;
-  ownerId: string;
+  walkthroughId: string;
   mediaAssetId: string;
   storagePath: string;
 }) {
@@ -280,12 +299,12 @@ async function cleanupRejectedMediaUpload(input: {
     .from("media_assets")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", input.mediaAssetId)
-    .eq("owner_id", input.ownerId);
+    .eq("walkthrough_id", input.walkthroughId);
 }
 
 async function validateMediaAssetUpload(input: {
   supabase: MediaActionSupabase;
-  ownerId: string;
+  userId: string;
   accountPlan: Parameters<typeof validateUploadedWalkthroughObject>[0]["plan"];
   mediaAssetId: string;
   nodeId?: string | null;
@@ -307,7 +326,6 @@ async function validateMediaAssetUpload(input: {
     .from("media_assets")
     .select("id, kind, node_id, storage_path, walkthrough_id")
     .eq("id", input.mediaAssetId)
-    .eq("owner_id", input.ownerId)
     .is("deleted_at", null);
 
   if (input.nodeId) {
@@ -316,8 +334,15 @@ async function validateMediaAssetUpload(input: {
 
   const { data: row, error } = await query.single();
   if (error || !row) {
-    return { ok: false, reason: error?.message ?? "Media asset not found." };
+    return { ok: false, reason: "Media asset not found." };
   }
+  const access = await authorizeWalkthroughAction({
+    supabase: input.supabase,
+    userId: input.userId,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Media asset not found." };
   if (input.requireGlobal && row.node_id !== null) {
     return { ok: false, reason: "Media asset is not global media." };
   }
@@ -339,7 +364,7 @@ async function validateMediaAssetUpload(input: {
   if (!validation.ok) {
     await cleanupRejectedMediaUpload({
       supabase: input.supabase,
-      ownerId: input.ownerId,
+      walkthroughId: access.walkthroughId,
       mediaAssetId: input.mediaAssetId,
       storagePath: row.storage_path,
     });
@@ -350,43 +375,50 @@ async function validateMediaAssetUpload(input: {
 }
 
 export type AttachMediaInput = { nodeId: string; mediaAssetId: string };
-export type AttachMediaResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type AttachMediaResult = { ok: true } | { ok: false; reason: string };
 
 export type FinalizeWalkthroughMediaInput = { mediaAssetId: string };
 export type FinalizeWalkthroughMediaResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
-export async function attachMediaAction(input: AttachMediaInput): Promise<AttachMediaResult> {
+export async function attachMediaAction(
+  input: AttachMediaInput,
+): Promise<AttachMediaResult> {
   const user = await requireUser();
   const supabase = await createClient();
 
-  if (!input.nodeId || !input.mediaAssetId) return { ok: false, reason: "Missing node or asset reference." };
+  if (!input.nodeId || !input.mediaAssetId)
+    return { ok: false, reason: "Missing node or asset reference." };
 
   const { data: node, error: nodeErr } = await supabase
-    .from("nodes").select("walkthrough_id").eq("id", input.nodeId).eq("owner_id", user.id).is("deleted_at", null).single();
-  if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+    .from("nodes")
+    .select("walkthrough_id")
+    .eq("id", input.nodeId)
+    .is("deleted_at", null)
+    .single();
+  if (nodeErr || !node) return { ok: false, reason: "Node not found." };
 
   const upload = await validateMediaAssetUpload({
     supabase,
-    ownerId: user.id,
+    userId: user.id,
     accountPlan: user.accountPlan,
     mediaAssetId: input.mediaAssetId,
     nodeId: input.nodeId,
   });
   if (!upload.ok) return upload;
+  if (upload.row.walkthrough_id !== node.walkthrough_id) {
+    return { ok: false, reason: "Media asset not found." };
+  }
 
   const { error } = await supabase
     .from("media_assets")
     .update({ captured_at_ms: Date.now() })
-    .eq("id", input.mediaAssetId).eq("node_id", input.nodeId).eq("owner_id", user.id);
+    .eq("id", input.mediaAssetId)
+    .eq("node_id", input.nodeId)
+    .eq("walkthrough_id", node.walkthrough_id);
   if (error) return { ok: false, reason: error.message };
 
-  // 03.5-09j: no revalidatePath — popup MEDIA_UPLOAD_CONFIRMED already
-  // pushes the new MediaRecord into client state via the optimistic
-  // chassis so the carousel updates without a full page reload.
+  // Client state adds the confirmed media without remounting the viewer.
   return { ok: true };
 }
 
@@ -402,7 +434,7 @@ export async function finalizeWalkthroughMediaAction(
 
   const upload = await validateMediaAssetUpload({
     supabase,
-    ownerId: user.id,
+    userId: user.id,
     accountPlan: user.accountPlan,
     mediaAssetId: input.mediaAssetId,
     requireGlobal: true,
@@ -413,32 +445,19 @@ export async function finalizeWalkthroughMediaAction(
     .from("media_assets")
     .update({ captured_at_ms: Date.now() })
     .eq("id", input.mediaAssetId)
-    .eq("owner_id", user.id)
+    .eq("walkthrough_id", upload.row.walkthrough_id)
     .is("deleted_at", null);
   if (error) return { ok: false, reason: error.message };
 
   return { ok: true };
 }
 
-// ---------------------------------------------------------------------------
-// Phase 03.5-04 (D-14) — return a 24h signed-read URL for a media_asset row.
-//
-// The TipTap image NodeView inserts an optimistic blob: URL on paste / drop /
-// upload, then must swap to a real URL the <img> tag can render. The base
-// `attachMediaAction` only returns `{ ok: true }` — it doesn't surface the
-// URL because the carousel reads URLs separately (server-side). For editor
-// inserts we need the URL up-front, so this action looks up the asset row,
-// validates ownership, and returns a fresh signed-read URL. Same 24h TTL as
-// the carousel's server-side `signedMediaUrl` helper in lib/walkthroughs.ts.
-//
-// IMPORTANT: this action does NOT call `revalidatePath` — Phase 03's
-// optimistic-no-revalidate chassis applies (Plan 04 RESEARCH §B / Risk #3).
-// ---------------------------------------------------------------------------
+// TipTap uploads start with an optimistic blob URL. Return a short-lived URL
+// for the persisted asset without remounting the editor.
 
 export type GetSignedReadUrlForMediaAssetInput = { mediaAssetId: string };
 export type GetSignedReadUrlForMediaAssetResult =
-  | { ok: true; signedReadUrl: string }
-  | { ok: false; reason: string };
+  { ok: true; signedReadUrl: string } | { ok: false; reason: string };
 
 export async function getSignedReadUrlForMediaAssetAction(
   input: GetSignedReadUrlForMediaAssetInput,
@@ -452,20 +471,29 @@ export async function getSignedReadUrlForMediaAssetAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("media_assets")
-    .select("storage_path")
+    .select("storage_path,walkthrough_id")
     .eq("id", input.mediaAssetId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .single();
   if (lookupErr || !row) {
-    return { ok: false, reason: lookupErr?.message ?? "Media asset not found." };
+    return { ok: false, reason: "Media asset not found." };
   }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "read",
+  });
+  if (!access) return { ok: false, reason: "Media asset not found." };
 
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUrl(row.storage_path, SIGNED_READ_URL_TTL_SECONDS);
   if (signErr || !signed) {
-    return { ok: false, reason: signErr?.message ?? "Could not create read URL." };
+    return {
+      ok: false,
+      reason: signErr?.message ?? "Could not create read URL.",
+    };
   }
 
   return { ok: true, signedReadUrl: signed.signedUrl };
@@ -474,74 +502,97 @@ export async function getSignedReadUrlForMediaAssetAction(
 export type DeleteMediaInput = { mediaAssetId: string };
 export type DeleteMediaResult = { ok: true } | { ok: false; reason: string };
 
-export async function deleteMediaAction(input: DeleteMediaInput): Promise<DeleteMediaResult> {
+export async function deleteMediaAction(
+  input: DeleteMediaInput,
+): Promise<DeleteMediaResult> {
   const user = await requireUser();
   const supabase = await createClient();
 
-  if (!input.mediaAssetId) return { ok: false, reason: "Missing media reference." };
+  if (!input.mediaAssetId)
+    return { ok: false, reason: "Missing media reference." };
 
-  // Look up the row first so we can read storage_path and walkthrough_id (for revalidate).
+  // Resolve the canonical parent before mutating the row or Storage object.
   const { data: row, error: lookupErr } = await supabase
     .from("media_assets")
     .select("id, storage_path, walkthrough_id")
     .eq("id", input.mediaAssetId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .single();
-  if (lookupErr || !row) return { ok: false, reason: lookupErr?.message ?? "Media not found." };
+  if (lookupErr || !row) return { ok: false, reason: "Media not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Media not found." };
 
-  // 1. Soft-delete the row (matches Phase 1 SyncableEntity convention; preserves audit trail).
+  // Preserve the row as an offline-replay tombstone.
   const now = new Date().toISOString();
   const { error: updateErr } = await supabase
     .from("media_assets")
     .update({ deleted_at: now })
     .eq("id", input.mediaAssetId)
-    .eq("owner_id", user.id);
+    .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) return { ok: false, reason: updateErr.message };
 
-  // 2. Remove the Storage object — best-effort. If it fails, log under non-production
-  //    and proceed; the soft-delete already hides the row from the UI.
-  const { error: rmErr } = await supabase.storage.from("walkthrough-assets").remove([row.storage_path]);
+  // Remove the exact referenced object best-effort; the tombstone already
+  // hides failed cleanup from readers.
+  const { error: rmErr } = await supabase.storage
+    .from("walkthrough-assets")
+    .remove([row.storage_path]);
   if (rmErr && process.env.NODE_ENV !== "production") {
     console.warn("[deleteMediaAction] storage removal failed", rmErr.message);
   }
 
-  // 03.5-09j: no revalidatePath — the carousel dispatches MEDIA_DELETED on
-  // success so the row tombstones in client state and the carousel re-renders
-  // without a full RSC restream (which would re-mount asset-canvas / pin
-  // overlays — see Plan 03-09 D-32).
+  // Client state applies the tombstone without remounting the viewer.
   return { ok: true };
 }
 
 export type AttachAudioInput = { nodeId: string; mediaAssetId: string };
 export type AttachAudioResult = { ok: true } | { ok: false; reason: string };
 
-export async function attachAudioAction(input: AttachAudioInput): Promise<AttachAudioResult> {
+export async function attachAudioAction(
+  input: AttachAudioInput,
+): Promise<AttachAudioResult> {
   const user = await requireUser();
   const supabase = await createClient();
 
-  if (!input.nodeId || !input.mediaAssetId) return { ok: false, reason: "Missing node or asset reference." };
+  if (!input.nodeId || !input.mediaAssetId)
+    return { ok: false, reason: "Missing node or asset reference." };
 
   // Audio-specific guard: confirm the row's kind is 'audio' before attaching.
   const { data: row, error: lookupErr } = await supabase
     .from("media_assets")
-    .select("id, kind")
+    .select("id, kind, walkthrough_id")
     .eq("id", input.mediaAssetId)
     .eq("node_id", input.nodeId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .single();
-  if (lookupErr || !row) return { ok: false, reason: lookupErr?.message ?? "Audio asset not found." };
-  if (row.kind !== "audio") return { ok: false, reason: "Asset is not an audio recording." };
+  if (lookupErr || !row) return { ok: false, reason: "Audio asset not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Audio asset not found." };
+  if (row.kind !== "audio")
+    return { ok: false, reason: "Asset is not an audio recording." };
 
   // Delegate to attachMediaAction for the actual update + revalidate.
-  return attachMediaAction({ nodeId: input.nodeId, mediaAssetId: input.mediaAssetId });
+  return attachMediaAction({
+    nodeId: input.nodeId,
+    mediaAssetId: input.mediaAssetId,
+  });
 }
 
 export type DeleteAudioInput = { audioId: string };
 export type DeleteAudioResult = { ok: true } | { ok: false; reason: string };
 
-export async function deleteAudioAction(input: DeleteAudioInput): Promise<DeleteAudioResult> {
+export async function deleteAudioAction(
+  input: DeleteAudioInput,
+): Promise<DeleteAudioResult> {
   const user = await requireUser();
   const supabase = await createClient();
 
@@ -550,13 +601,20 @@ export async function deleteAudioAction(input: DeleteAudioInput): Promise<Delete
   // Audio-specific guard: confirm the row's kind is 'audio' before delegating.
   const { data: row, error: lookupErr } = await supabase
     .from("media_assets")
-    .select("id, kind")
+    .select("id, kind, walkthrough_id")
     .eq("id", input.audioId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .single();
-  if (lookupErr || !row) return { ok: false, reason: lookupErr?.message ?? "Audio not found." };
-  if (row.kind !== "audio") return { ok: false, reason: "Asset is not an audio recording." };
+  if (lookupErr || !row) return { ok: false, reason: "Audio not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Audio not found." };
+  if (row.kind !== "audio")
+    return { ok: false, reason: "Asset is not an audio recording." };
 
   // Delegate to deleteMediaAction for the soft-delete + storage remove + revalidate.
   return deleteMediaAction({ mediaAssetId: input.audioId });

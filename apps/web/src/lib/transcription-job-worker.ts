@@ -145,45 +145,12 @@ export async function executeTranscriptionJob(
 
   const rawText = transcription.text;
   const cleanedText = cleanTranscriptText(rawText);
-  const now = (dependencies.now ?? (() => new Date()))().toISOString();
   const output = buildTranscriptionJobOutputIdentity({
     ownerId: input.ownerId,
     walkthroughId: input.walkthroughId,
     recordingId: input.recording.id,
     jobId: input.job.id,
   });
-
-  const oldTranscriptResult = (await input.supabase
-    .from("transcripts")
-    .select("id")
-    .eq("recording_id", input.recording.id)
-    .eq("owner_id", input.ownerId)
-    .is("deleted_at", null)) as TranscriptionJobQueryResult<Array<{ id: string }>>;
-  const oldTranscriptIds = (oldTranscriptResult.data ?? []).map((row) => row.id);
-  if (oldTranscriptIds.length > 0) {
-    await input.supabase
-      .from("action_items")
-      .update({ deleted_at: now })
-      .in("transcript_id", oldTranscriptIds)
-      .eq("owner_id", input.ownerId);
-    await input.supabase
-      .from("transcript_cues")
-      .update({ deleted_at: now })
-      .in("transcript_id", oldTranscriptIds)
-      .eq("owner_id", input.ownerId);
-    await input.supabase
-      .from("transcripts")
-      .update({ deleted_at: now })
-      .in("id", oldTranscriptIds)
-      .eq("owner_id", input.ownerId);
-  }
-  await input.supabase
-    .from("transcript_insights")
-    .update({ is_current: false, stale_at: now })
-    .eq("recording_id", input.recording.id)
-    .eq("owner_id", input.ownerId)
-    .is("deleted_at", null)
-    .is("stale_at", null);
 
   const rawUpload = await input.supabase.storage
     .from("walkthrough-assets")
@@ -251,51 +218,6 @@ export async function executeTranscriptionJob(
     }
   }
 
-  const transcriptOutputMetadata = {
-    generation_job_id: input.job.id,
-    provider: transcription.providerName ?? transcription.provider,
-    model: transcription.model,
-    provider_profile: input.effectiveMode,
-    source_table: "audio_recordings",
-    source_id: input.recording.id,
-    source_hash: input.job.source.hash,
-    source_revision: input.job.source.revision,
-    source_updated_at: input.job.source.updatedAt,
-    revision: 1,
-    is_current: true,
-    stale_at: null,
-    superseded_at: null,
-    edited_at: null,
-    edit_source: null,
-  };
-
-  const { error: transcriptErr } = await input.supabase.from("transcripts").upsert(
-    [
-      {
-        id: output.rawTranscriptId,
-        owner_id: input.ownerId,
-        walkthrough_id: input.walkthroughId,
-        recording_id: input.recording.id,
-        kind: "raw",
-        storage_path: output.rawPath,
-        ...transcriptOutputMetadata,
-      },
-      {
-        id: output.cleanedTranscriptId,
-        owner_id: input.ownerId,
-        walkthrough_id: input.walkthroughId,
-        recording_id: input.recording.id,
-        kind: "cleaned",
-        storage_path: output.cleanedPath,
-        ...transcriptOutputMetadata,
-      },
-    ],
-    { onConflict: "id" },
-  );
-  if (transcriptErr) {
-    return failJob(input, { reason: transcriptErr.message, errorCode: "unknown" });
-  }
-
   const rawCues = buildEvenTranscriptCues({
     text: rawText,
     durationMs: input.recording.duration_ms,
@@ -306,33 +228,42 @@ export async function executeTranscriptionJob(
   });
   const cueRows = [
     ...rawCues.map((cue, index) => ({
-      owner_id: input.ownerId,
-      walkthrough_id: input.walkthroughId,
-      recording_id: input.recording.id,
-      transcript_id: output.rawTranscriptId,
-      cue_index: index,
-      start_ms: cue.startMs,
-      end_ms: cue.endMs,
+      transcriptId: output.rawTranscriptId,
+      cueIndex: index,
+      startMs: cue.startMs,
+      endMs: cue.endMs,
       text: cue.text,
     })),
     ...cleanedCues.map((cue, index) => ({
-      owner_id: input.ownerId,
-      walkthrough_id: input.walkthroughId,
-      recording_id: input.recording.id,
-      transcript_id: output.cleanedTranscriptId,
-      cue_index: index,
-      start_ms: cue.startMs,
-      end_ms: cue.endMs,
+      transcriptId: output.cleanedTranscriptId,
+      cueIndex: index,
+      startMs: cue.startMs,
+      endMs: cue.endMs,
       text: cue.text,
     })),
   ];
-  if (cueRows.length > 0) {
-    const { error: cueErr } = await input.supabase
-      .from("transcript_cues")
-      .insert(cueRows);
-    if (cueErr) {
-      return failJob(input, { reason: cueErr.message, errorCode: "unknown" });
-    }
+
+  const publication = await publishTranscriptionOutputs(input, {
+    rawTranscriptId: output.rawTranscriptId,
+    cleanedTranscriptId: output.cleanedTranscriptId,
+    rawStoragePath: output.rawPath,
+    cleanedStoragePath: output.cleanedPath,
+    provider: transcription.providerName ?? transcription.provider,
+    model: transcription.model,
+    cues: cueRows,
+  });
+  if (!publication.ok) {
+    const uploadedPaths = [output.rawPath, output.cleanedPath];
+    if (comparisonOutput) uploadedPaths.push(comparisonOutput.storagePath);
+    await input.supabase.storage.from("walkthrough-assets").remove(uploadedPaths);
+    console.warn("[ai-output-publication] transcription rejected", {
+      jobId: input.job.id,
+      reason: publication.reason,
+    });
+    return failJob(input, {
+      reason: "Transcription could not be published. Try again.",
+      errorCode: "unknown",
+    });
   }
 
   if (transcription.provider === "cloud") {
@@ -500,6 +431,51 @@ function safePathPart(value: string): string {
   return value.trim().replace(/[^a-zA-Z0-9._-]+/g, "-") || "unknown";
 }
 
+async function publishTranscriptionOutputs(
+  input: ExecuteTranscriptionJobInput,
+  output: {
+    rawTranscriptId: string;
+    cleanedTranscriptId: string;
+    rawStoragePath: string;
+    cleanedStoragePath: string;
+    provider: string;
+    model: string;
+    cues: Array<{
+      transcriptId: string;
+      cueIndex: number;
+      startMs: number;
+      endMs: number;
+      text: string;
+    }>;
+  },
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const rpc = input.supabase.rpc?.("publish_transcription_job_outputs", {
+    p_job_id: input.job.id,
+    p_attempt_id: input.attemptId,
+    p_actor_id: input.ownerId,
+    p_walkthrough_id: input.walkthroughId,
+    p_recording_id: input.recording.id,
+    p_raw_transcript_id: output.rawTranscriptId,
+    p_cleaned_transcript_id: output.cleanedTranscriptId,
+    p_raw_storage_path: output.rawStoragePath,
+    p_cleaned_storage_path: output.cleanedStoragePath,
+    p_provider: output.provider,
+    p_model: output.model,
+    p_provider_profile: input.effectiveMode,
+    p_cues: output.cues,
+  }) as TranscriptionJobRpcBuilder | undefined;
+  if (!rpc) return { ok: false, reason: "Output publication is unavailable." };
+
+  const { data, error } = await rpc;
+  if (error || data !== true) {
+    return {
+      ok: false,
+      reason: error?.message ?? "Output publication was rejected.",
+    };
+  }
+  return { ok: true };
+}
+
 async function failJob(
   input: ExecuteTranscriptionJobInput,
   failure: { reason: string; errorCode: string },
@@ -595,6 +571,11 @@ export type TranscriptionJobSupabase = {
 type TranscriptionJobError = {
   message: string;
 };
+
+type TranscriptionJobRpcBuilder = PromiseLike<{
+  data: boolean | null;
+  error: TranscriptionJobError | null;
+}>;
 
 type TranscriptionJobQueryResult<TData = unknown> = {
   data: TData | null;

@@ -2,10 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
+  requireUser: vi.fn(),
   resolveWalkthroughAccess: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({
+  requireUser: mocks.requireUser,
+}));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: mocks.createClient,
 }));
@@ -55,10 +59,12 @@ function createSupabaseFake() {
   }
 
   function take(table: string, kind: Operation["kind"]): DbResult {
-    return results.get(`${table}:${kind}`)?.shift() ?? {
-      data: null,
-      error: null,
-    };
+    return (
+      results.get(`${table}:${kind}`)?.shift() ?? {
+        data: null,
+        error: null,
+      }
+    );
   }
 
   const from = vi.fn((table: string) => {
@@ -167,10 +173,7 @@ const createInput = {
 
 let fake: ReturnType<typeof createSupabaseFake>;
 
-function enqueueFloor(
-  floorId = FLOOR_ID,
-  walkthroughId = WALKTHROUGH_ID,
-) {
+function enqueueFloor(floorId = FLOOR_ID, walkthroughId = WALKTHROUGH_ID) {
   fake.enqueue("floors", "select", {
     data: { id: floorId, walkthrough_id: walkthroughId },
     error: null,
@@ -203,6 +206,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fake = createSupabaseFake();
   mocks.createClient.mockResolvedValue(fake.client);
+  mocks.requireUser.mockResolvedValue({ id: personalOwnerAccess.actorId });
   mocks.resolveWalkthroughAccess.mockResolvedValue(personalOwnerAccess);
 });
 
@@ -247,6 +251,7 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("creates an organization-member annotation with canonical actor and tenant attribution", async () => {
+    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueFloor();
     enqueueCreatedAnnotation();
@@ -308,6 +313,7 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("rejects removed members before insert", async () => {
+    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
     mocks.resolveWalkthroughAccess.mockResolvedValue(removedMemberAccess);
 
     const result = await createAnnotationAction(createInput);
@@ -346,7 +352,20 @@ describe("annotation action walkthrough authorization", () => {
     expect(fake.operations).toHaveLength(0);
   });
 
+  it("rejects access resolved for a different actor", async () => {
+    mocks.requireUser.mockResolvedValue({ id: "different-actor" });
+
+    const result = await createAnnotationAction(createInput);
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Walkthrough unavailable.",
+    });
+    expect(fake.operations).toHaveLength(0);
+  });
+
   it("scopes collaborator updates through the annotation's canonical parent", async () => {
+    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueAnnotationLookup();
     fake.enqueue("annotations", "update", {
@@ -375,6 +394,7 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("rejects removed members before update", async () => {
+    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
     mocks.resolveWalkthroughAccess.mockResolvedValue(removedMemberAccess);
     enqueueAnnotationLookup();
 
@@ -393,6 +413,7 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("scopes collaborator deletes through the annotation's canonical parent", async () => {
+    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueAnnotationLookup();
     fake.enqueue("annotations", "update", {

@@ -5,62 +5,50 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   removeWalkthroughStorageObject,
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
 
 export type CreateTemplateResult =
-  | { ok: true; templateId: string }
-  | { ok: false; reason: string };
+  { ok: true; templateId: string } | { ok: false; reason: string };
 
-export type UpdateTemplateResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type UpdateTemplateResult = { ok: true } | { ok: false; reason: string };
 
 export type CreateTemplateNodeTypeResult =
-  | { ok: true; nodeTypeId: string }
-  | { ok: false; reason: string };
+  { ok: true; nodeTypeId: string } | { ok: false; reason: string };
 
 export type UpdateTemplateNodeTypeResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export type CreateSignedUploadUrlForNodeTypeIconResult =
   | { ok: true; uploadUrl: string; storagePath: string }
   | { ok: false; reason: string };
 
 export type DeleteTemplatesResult =
-  | { ok: true; deleted: number }
-  | { ok: false; reason: string };
+  { ok: true; deleted: number } | { ok: false; reason: string };
 
 export type DuplicateTemplatesResult =
-  | { ok: true; duplicated: number }
-  | { ok: false; reason: string };
+  { ok: true; duplicated: number } | { ok: false; reason: string };
 
 export type DeleteTemplateNodeTypesResult =
-  | { ok: true; deleted: number }
-  | { ok: false; reason: string };
+  { ok: true; deleted: number } | { ok: false; reason: string };
 
 export type DuplicateTemplateNodeTypesResult =
-  | { ok: true; duplicated: number }
-  | { ok: false; reason: string };
+  { ok: true; duplicated: number } | { ok: false; reason: string };
 
 export type CopyTemplateNodeTypesResult =
-  | { ok: true; copied: number }
-  | { ok: false; reason: string };
+  { ok: true; copied: number } | { ok: false; reason: string };
 
 export type MoveTemplateNodeTypesResult =
-  | { ok: true; moved: number }
-  | { ok: false; reason: string };
+  { ok: true; moved: number } | { ok: false; reason: string };
 
 export type ReorderTemplateNodeTypesResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export type ShareTemplateLibraryItemResult =
-  | { ok: true; shareId: string }
-  | { ok: false; reason: string };
+  { ok: true; shareId: string } | { ok: false; reason: string };
 
 export type AcceptTemplateLibraryShareResult =
   | { ok: true; templateId: string; nodeTypeId: string | null }
@@ -113,14 +101,18 @@ const ALLOWED_NODE_TYPE_ICON_MIME = new Set([
 function cleanName(value: string, label: string): string | { reason: string } {
   const trimmed = value.trim();
   if (!trimmed) return { reason: `${label} cannot be blank.` };
-  if (trimmed.length > 80) return { reason: `${label} is too long (max 80 chars).` };
+  if (trimmed.length > 80)
+    return { reason: `${label} is too long (max 80 chars).` };
   return trimmed;
 }
 
-function cleanOptionalColor(value: string | null | undefined): string | null | { reason: string } {
+function cleanOptionalColor(
+  value: string | null | undefined,
+): string | null | { reason: string } {
   const trimmed = (value ?? "").trim();
   if (!trimmed) return null;
-  if (!HEX_COLOR_RE.test(trimmed)) return { reason: "Use a hex color like #2563eb." };
+  if (!HEX_COLOR_RE.test(trimmed))
+    return { reason: "Use a hex color like #2563eb." };
   return trimmed.toLowerCase();
 }
 
@@ -395,7 +387,9 @@ function shareTitle(payload: TemplateSharePayload) {
     : payload.nodeType.name;
 }
 
-function isMissingTemplateShareInviteTableError(error: { message?: string; code?: string } | null | undefined) {
+function isMissingTemplateShareInviteTableError(
+  error: { message?: string; code?: string } | null | undefined,
+) {
   const message = error?.message ?? "";
   return (
     error?.code === "PGRST205" ||
@@ -431,7 +425,8 @@ export async function createTemplateAction(input: {
     .select("id")
     .single();
 
-  if (error || !data) return { ok: false, reason: error?.message ?? "Create failed." };
+  if (error || !data)
+    return { ok: false, reason: error?.message ?? "Create failed." };
 
   revalidatePath("/");
   return { ok: true, templateId: data.id };
@@ -550,8 +545,8 @@ export async function duplicateTemplatesAction(
   if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
 
   const nodeTypesByTemplate = new Map<string, TemplateLibraryNodeTypeRow[]>();
-  for (const nodeType of
-    (nodeTypes as TemplateLibraryNodeTypeRow[] | null) ?? []) {
+  for (const nodeType of (nodeTypes as TemplateLibraryNodeTypeRow[] | null) ??
+    []) {
     if (!nodeType.template_id) continue;
     const existing = nodeTypesByTemplate.get(nodeType.template_id) ?? [];
     existing.push(nodeType);
@@ -569,7 +564,8 @@ export async function duplicateTemplatesAction(
   const { error: insertTemplatesErr } = await supabase
     .from("templates")
     .insert(copiedTemplates);
-  if (insertTemplatesErr) return { ok: false, reason: insertTemplatesErr.message };
+  if (insertTemplatesErr)
+    return { ok: false, reason: insertTemplatesErr.message };
 
   const copiedNodeTypes = sourceTemplates.flatMap((template, index) => {
     const copiedTemplate = copiedTemplates[index];
@@ -609,9 +605,11 @@ export async function createTemplateNodeTypeAction(input: {
   const name = cleanName(input.name, "Node type name");
   if (typeof name !== "string") return { ok: false, reason: name.reason };
   const color = cleanOptionalColor(input.color);
-  if (color && typeof color !== "string") return { ok: false, reason: color.reason };
+  if (color && typeof color !== "string")
+    return { ok: false, reason: color.reason };
   const fillColor = cleanOptionalColor(input.fillColor);
-  if (fillColor && typeof fillColor !== "string") return { ok: false, reason: fillColor.reason };
+  if (fillColor && typeof fillColor !== "string")
+    return { ok: false, reason: fillColor.reason };
 
   const { data: template, error: templateErr } = await supabase
     .from("templates")
@@ -637,7 +635,8 @@ export async function createTemplateNodeTypeAction(input: {
     .maybeSingle();
   if (sortErr) return { ok: false, reason: sortErr.message };
   const sortOrder =
-    ((lastNodeType as { sort_order: number | null } | null)?.sort_order ?? -1) + 1;
+    ((lastNodeType as { sort_order: number | null } | null)?.sort_order ?? -1) +
+    1;
 
   const { data, error } = await supabase
     .from("node_types")
@@ -654,7 +653,8 @@ export async function createTemplateNodeTypeAction(input: {
     .select("id")
     .single();
 
-  if (error || !data) return { ok: false, reason: error?.message ?? "Create failed." };
+  if (error || !data)
+    return { ok: false, reason: error?.message ?? "Create failed." };
 
   revalidatePath("/");
   return { ok: true, nodeTypeId: data.id };
@@ -677,6 +677,26 @@ export async function updateTemplateNodeTypeAction(input: {
   const supabase = await createClient();
 
   if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
+  const { data: nodeType, error: lookupError } = await supabase
+    .from("node_types")
+    .select("id,owner_id,walkthrough_id")
+    .eq("id", input.nodeTypeId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupError || !nodeType) {
+    return { ok: false, reason: "Category not found." };
+  }
+  if (nodeType.walkthrough_id) {
+    const access = await authorizeWalkthroughAction({
+      supabase,
+      userId: user.id,
+      walkthroughId: nodeType.walkthrough_id,
+      permission: "write",
+    });
+    if (!access) return { ok: false, reason: "Category not found." };
+  } else if (nodeType.owner_id !== user.id) {
+    return { ok: false, reason: "Category not found." };
+  }
   const patch: Record<string, string | number | null> = {};
 
   if (input.name !== undefined) {
@@ -686,14 +706,16 @@ export async function updateTemplateNodeTypeAction(input: {
   }
   if (input.color !== undefined) {
     const color = cleanOptionalColor(input.color);
-    if (color && typeof color !== "string") return { ok: false, reason: color.reason };
+    if (color && typeof color !== "string")
+      return { ok: false, reason: color.reason };
     // null = explicit "transparent / no ring" — persisted as null so the
     // render side knows to drop the border entirely.
     patch.color = color;
   }
   if (input.fillColor !== undefined) {
     const fillColor = cleanOptionalColor(input.fillColor);
-    if (fillColor && typeof fillColor !== "string") return { ok: false, reason: fillColor.reason };
+    if (fillColor && typeof fillColor !== "string")
+      return { ok: false, reason: fillColor.reason };
     patch.fill_color = fillColor;
   }
   if (input.textColor !== undefined) {
@@ -716,7 +738,10 @@ export async function updateTemplateNodeTypeAction(input: {
     if (input.iconStoragePath !== null) {
       const expectedPrefix = `${user.id}/templates/node-types/${input.nodeTypeId}/`;
       if (!input.iconStoragePath.startsWith(expectedPrefix)) {
-        return { ok: false, reason: "Icon storage path does not match category." };
+        return {
+          ok: false,
+          reason: "Icon storage path does not match category.",
+        };
       }
       const actualUpload = await validateUploadedWalkthroughObject({
         supabase,
@@ -744,15 +769,18 @@ export async function updateTemplateNodeTypeAction(input: {
     }
   }
   if (input.iconOffsetX !== undefined) {
-    if (!Number.isFinite(input.iconOffsetX)) return { ok: false, reason: "Invalid icon offset." };
+    if (!Number.isFinite(input.iconOffsetX))
+      return { ok: false, reason: "Invalid icon offset." };
     patch.icon_offset_x = clamp(input.iconOffsetX, -1, 1);
   }
   if (input.iconOffsetY !== undefined) {
-    if (!Number.isFinite(input.iconOffsetY)) return { ok: false, reason: "Invalid icon offset." };
+    if (!Number.isFinite(input.iconOffsetY))
+      return { ok: false, reason: "Invalid icon offset." };
     patch.icon_offset_y = clamp(input.iconOffsetY, -1, 1);
   }
   if (input.iconScale !== undefined) {
-    if (!Number.isFinite(input.iconScale)) return { ok: false, reason: "Invalid icon scale." };
+    if (!Number.isFinite(input.iconScale))
+      return { ok: false, reason: "Invalid icon scale." };
     patch.icon_scale = clamp(input.iconScale, 0.1, 4);
   }
   if (Object.keys(patch).length === 0) return { ok: true };
@@ -761,7 +789,6 @@ export async function updateTemplateNodeTypeAction(input: {
     .from("node_types")
     .update(patch)
     .eq("id", input.nodeTypeId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null);
 
   if (error) return { ok: false, reason: error.message };
@@ -787,7 +814,10 @@ export async function reorderTemplateNodeTypesAction(input: {
     return { ok: false, reason: "Category order contains duplicates." };
   }
   if (orderedIds.some((id) => id.startsWith("temp-"))) {
-    return { ok: false, reason: "Wait for new categories to finish saving before reordering." };
+    return {
+      ok: false,
+      reason: "Wait for new categories to finish saving before reordering.",
+    };
   }
 
   const { data: template, error: templateErr } = await supabase
@@ -818,7 +848,10 @@ export async function reorderTemplateNodeTypesAction(input: {
     currentIds.length !== orderedIds.length ||
     orderedIds.some((id) => !currentIdSet.has(id))
   ) {
-    return { ok: false, reason: "Category order is out of date. Refresh and try again." };
+    return {
+      ok: false,
+      reason: "Category order is out of date. Refresh and try again.",
+    };
   }
 
   const updates = await Promise.all(
@@ -886,8 +919,7 @@ export async function duplicateTemplateNodeTypesAction(
     nodeTypeIds,
   );
   if (error) return { ok: false, reason: error.message };
-  const sourceNodeTypes =
-    (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
+  const sourceNodeTypes = (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
   if (sourceNodeTypes.length === 0) return { ok: true, duplicated: 0 };
 
   const nextOrderByTemplate = new Map<string, number>();
@@ -901,7 +933,8 @@ export async function duplicateTemplateNodeTypesAction(
         userId: user.id,
         templateId: nodeType.template_id,
       });
-      if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+      if (typeof nextOrder !== "number")
+        return { ok: false, reason: nextOrder.reason };
       sortOrder = nextOrder;
     }
     copiedNodeTypes.push(
@@ -947,7 +980,10 @@ export async function copyTemplateNodeTypesAction(input: {
     .is("deleted_at", null)
     .maybeSingle();
   if (destinationErr || !destination) {
-    return { ok: false, reason: destinationErr?.message ?? "Template not found." };
+    return {
+      ok: false,
+      reason: destinationErr?.message ?? "Template not found.",
+    };
   }
 
   const { data, error } = await ownedActiveNodeTypes(
@@ -956,8 +992,7 @@ export async function copyTemplateNodeTypesAction(input: {
     nodeTypeIds,
   );
   if (error) return { ok: false, reason: error.message };
-  const sourceNodeTypes =
-    (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
+  const sourceNodeTypes = (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
   if (sourceNodeTypes.length === 0) return { ok: true, copied: 0 };
 
   const destinationTemplate = destination as TemplateLibraryTemplateRow;
@@ -966,7 +1001,8 @@ export async function copyTemplateNodeTypesAction(input: {
     userId: user.id,
     templateId: destinationTemplate.id,
   });
-  if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+  if (typeof nextOrder !== "number")
+    return { ok: false, reason: nextOrder.reason };
   const copiedNodeTypes = sourceNodeTypes.map((nodeType, index) =>
     copyNodeTypeInsert({
       source: nodeType,
@@ -1005,7 +1041,10 @@ export async function moveTemplateNodeTypesAction(input: {
     .is("deleted_at", null)
     .maybeSingle();
   if (destinationErr || !destination) {
-    return { ok: false, reason: destinationErr?.message ?? "Template not found." };
+    return {
+      ok: false,
+      reason: destinationErr?.message ?? "Template not found.",
+    };
   }
 
   const { data, error } = await ownedActiveNodeTypes(
@@ -1024,7 +1063,8 @@ export async function moveTemplateNodeTypesAction(input: {
     userId: user.id,
     templateId: destinationTemplate.id,
   });
-  if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+  if (typeof nextOrder !== "number")
+    return { ok: false, reason: nextOrder.reason };
   const updates = await Promise.all(
     ownedIds.map((id, index) =>
       supabase
@@ -1077,7 +1117,10 @@ export async function shareTemplateLibraryItemAction(input: {
       .is("deleted_at", null)
       .maybeSingle();
     if (templateErr || !template) {
-      return { ok: false, reason: templateErr?.message ?? "Template not found." };
+      return {
+        ok: false,
+        reason: templateErr?.message ?? "Template not found.",
+      };
     }
     const { data: nodeTypes, error: nodeTypesErr } = await supabase
       .from("node_types")
@@ -1112,7 +1155,10 @@ export async function shareTemplateLibraryItemAction(input: {
       .is("deleted_at", null)
       .maybeSingle();
     if (nodeTypeErr || !nodeType) {
-      return { ok: false, reason: nodeTypeErr?.message ?? "Category not found." };
+      return {
+        ok: false,
+        reason: nodeTypeErr?.message ?? "Category not found.",
+      };
     }
     const nodeTypeRow = nodeType as TemplateLibraryNodeTypeRow;
     sourceTemplateId = nodeTypeRow.template_id;
@@ -1136,7 +1182,10 @@ export async function shareTemplateLibraryItemAction(input: {
     status: "pending",
   });
   if (isMissingTemplateShareInviteTableError(error)) {
-    return { ok: false, reason: "Template sharing needs the latest database migration." };
+    return {
+      ok: false,
+      reason: "Template sharing needs the latest database migration.",
+    };
   }
   if (error) return { ok: false, reason: error.message };
 
@@ -1156,7 +1205,8 @@ export async function listTemplateLibrarySharesAction(): Promise<ListTemplateLib
     .eq("recipient_email", recipientEmail)
     .eq("status", "pending")
     .order("created_at", { ascending: false });
-  if (isMissingTemplateShareInviteTableError(error)) return { ok: true, shares: [] };
+  if (isMissingTemplateShareInviteTableError(error))
+    return { ok: true, shares: [] };
   if (error) return { ok: false, reason: error.message };
 
   const shares = ((data as TemplateShareInviteRow[] | null) ?? [])
@@ -1180,7 +1230,8 @@ export async function acceptTemplateLibraryShareAction(input: {
   const shareId = input.shareId.trim();
   const recipientEmail = (user.email ?? "").trim().toLowerCase();
   if (!shareId) return { ok: false, reason: "Missing share." };
-  if (!recipientEmail) return { ok: false, reason: "Your account has no email." };
+  if (!recipientEmail)
+    return { ok: false, reason: "Your account has no email." };
 
   const { data: share, error: shareErr } = await supabase
     .from("template_share_invites")
@@ -1190,7 +1241,10 @@ export async function acceptTemplateLibraryShareAction(input: {
     .eq("status", "pending")
     .maybeSingle();
   if (isMissingTemplateShareInviteTableError(shareErr)) {
-    return { ok: false, reason: "Template sharing needs the latest database migration." };
+    return {
+      ok: false,
+      reason: "Template sharing needs the latest database migration.",
+    };
   }
   if (shareErr || !share) {
     return { ok: false, reason: shareErr?.message ?? "Share not found." };
@@ -1262,7 +1316,10 @@ export async function acceptTemplateLibraryShareAction(input: {
       .is("deleted_at", null)
       .maybeSingle();
     if (destinationErr || !destination) {
-      return { ok: false, reason: destinationErr?.message ?? "Template not found." };
+      return {
+        ok: false,
+        reason: destinationErr?.message ?? "Template not found.",
+      };
     }
     const destinationTemplate = destination as TemplateLibraryTemplateRow;
     templateId = destinationTemplate.id;
@@ -1279,7 +1336,8 @@ export async function acceptTemplateLibraryShareAction(input: {
       userId: user.id,
       templateId,
     });
-    if (typeof nextOrder !== "number") return { ok: false, reason: nextOrder.reason };
+    if (typeof nextOrder !== "number")
+      return { ok: false, reason: nextOrder.reason };
     const copiedNodeType = copyNodeTypeInsert({
       source: payload.nodeType,
       ownerId: user.id,
@@ -1332,17 +1390,31 @@ export async function createSignedUploadUrlForNodeTypeIconAction(input: {
 
   const { data: nodeType, error: lookupErr } = await supabase
     .from("node_types")
-    .select("id")
+    .select("id,owner_id,walkthrough_id")
     .eq("id", input.nodeTypeId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !nodeType) {
-    return { ok: false, reason: lookupErr?.message ?? "Category not found." };
+    return { ok: false, reason: "Category not found." };
+  }
+  if (nodeType.walkthrough_id) {
+    const access = await authorizeWalkthroughAction({
+      supabase,
+      userId: user.id,
+      walkthroughId: nodeType.walkthrough_id,
+      permission: "write",
+    });
+    if (!access) return { ok: false, reason: "Category not found." };
+  } else if (nodeType.owner_id !== user.id) {
+    return { ok: false, reason: "Category not found." };
   }
 
-  const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
-  if (!["png", "jpg", "jpeg", "webp", "svg", "avif", "heic", "heif"].includes(ext)) {
+  const ext =
+    (input.fileName.split(".").pop() ?? "").toLowerCase() ||
+    mimeToExt(input.fileType);
+  if (
+    !["png", "jpg", "jpeg", "webp", "svg", "avif", "heic", "heif"].includes(ext)
+  ) {
     return { ok: false, reason: "Use PNG, JPG, WebP, SVG, AVIF, or HEIC." };
   }
   const storagePath = `${user.id}/templates/node-types/${input.nodeTypeId}/${randomUUID()}.${ext}`;
@@ -1351,7 +1423,10 @@ export async function createSignedUploadUrlForNodeTypeIconAction(input: {
     .createSignedUploadUrl(storagePath);
 
   if (signErr || !signed) {
-    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+    return {
+      ok: false,
+      reason: signErr?.message ?? "Could not create upload URL.",
+    };
   }
 
   return { ok: true, uploadUrl: signed.signedUrl, storagePath };

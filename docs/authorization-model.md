@@ -7,30 +7,22 @@ invite, public share, or the row's creator alone.
 
 ## Rollout status
 
-This document defines the target contract, not the permissions currently
-enforced by every production policy and action. The live system still has two
-opposing mismatches that the remaining KAL-187 lanes must ship together:
-
-- active organization members can currently update administrative parent
-  fields or delete a walkthrough through broad parent RLS;
-- organization admins cannot yet manage every share row through the
-  session-scoped client, while a removed creator can retain parent access from
-  the legacy owner fallback.
-
-Do not migrate actions to rely on `canManage` until the matching restrictive
-RLS/share-policy migration is ready in the same rollout. The resolver exposes
-the intended decision consistently; it does not make the legacy policies safe.
+The action and RLS changes for this contract ship together in KAL-187. Its
+migration fails closed unless the KAL-321 restrictive audio contract is already
+enforced. Apply the KAL-321 contract only after its compatibility grace, then
+deploy KAL-187; never apply the KAL-187 policy migration by itself ahead of the
+compatible web release.
 
 ## Permission matrix
 
-| Walkthrough | Actor | Read | Ordinary write | Manage share/delete |
-| --- | --- | --- | --- | --- |
-| Personal | canonical owner | Yes | Yes | Yes |
-| Personal | anyone else | No | No | No |
-| Organization | active organization owner | Yes | Yes | Yes |
-| Organization | active organization admin | Yes | Yes | Yes |
-| Organization | active organization member | Yes | Yes | No |
-| Organization | removed or missing member | No | No | No |
+| Walkthrough  | Actor                      | Read | Ordinary write | Manage share/delete |
+| ------------ | -------------------------- | ---- | -------------- | ------------------- |
+| Personal     | canonical owner            | Yes  | Yes            | Yes                 |
+| Personal     | anyone else                | No   | No             | No                  |
+| Organization | active organization owner  | Yes  | Yes            | Yes                 |
+| Organization | active organization admin  | Yes  | Yes            | Yes                 |
+| Organization | active organization member | Yes  | Yes            | No                  |
+| Organization | removed or missing member  | No   | No             | No                  |
 
 For an organization walkthrough, `walkthroughs.owner_id` records the canonical
 creator/owner value but does not grant access. An active
@@ -38,9 +30,8 @@ creator/owner value but does not grant access. An active
 column. Removing the creator therefore removes their organization access.
 
 `canWrite` covers ordinary content mutations. `canManage` is required for
-sharing and whole-walkthrough deletion. Billing and organization membership
-administration remain organization-level permissions and are outside this
-helper.
+sharing and whole-walkthrough deletion. Personal template-library ownership,
+billing, and organization membership administration are outside this helper.
 
 ## Resolver contract
 
@@ -65,6 +56,10 @@ dedicated read models must not be reused as mutation authorization.
   to resolve interactive access.
 - Require `canRead` before authenticated read models, `canWrite` before normal
   content changes, and `canManage` before share or delete operations.
+- RLS-backed detail/list loaders may issue their parent-scoped reads in
+  parallel without a serial resolver preflight. Their parent walkthrough
+  policy is the canonical `canRead` boundary; do not reintroduce creator
+  filters that both break collaboration and delay PDF loading.
 - Treat the returned `ownerId` and `organizationId` as canonical parent
   metadata; do not trust those values from request input or compare child-row
   ownership to the actor as an authorization check.
@@ -74,6 +69,38 @@ dedicated read models must not be reused as mutation authorization.
 - Keep RLS as the database enforcement boundary. The resolver is a consistent
   application guard, not a replacement for restrictive table and Storage
   policies.
-- Ship action adoption only with the matching RLS policy lane. Until then,
-  `canManage` describes the target capability rather than proof that every
-  downstream table currently permits or restricts that operation correctly.
+- A referenced Storage object follows its parent walkthrough even when its
+  immutable path prefix belongs to another or removed actor. Exact-reference
+  policies authorize collaborator reads, replacements, and cleanup; an owner
+  prefix alone does not override a database reference.
+- Audio staging/finalization remains bound to the actor who created the
+  immutable recording identity under KAL-321. Other active members can edit or
+  delete recording content, but cannot mint an upload capability for another
+  actor's capture.
+- Generated-output replacement is scoped to the canonical walkthrough and
+  source recording/transcript. Row ownership records the initiating actor; it
+  never partitions current transcripts, insights, or action items. After the
+  provider returns, a service-only publication transaction locks the source,
+  rechecks the initiating actor's live membership and the source revision,
+  and replaces the canonical output set atomically.
+- Manual transcript edits write text to a unique immutable revision path, then
+  use a service-only transaction to compare the expected transcript revision,
+  repoint the transcript, replace cues, and stale downstream insights. A stale
+  collaborator loses the revision compare without partially changing database
+  state; its unpublished Storage object is removed best-effort.
+- Node notes and walkthrough-level notes each have a one-live-row partial
+  uniqueness contract. Service-only atomic upserts serialize collaborator
+  races, preserve the original active row's actor attribution, and create a new
+  identity after soft deletion.
+- A member may abandon only the exact unfinished walkthrough/floor/asset
+  scaffold created with their signed upload URL. Metadata and a private,
+  server-minted proof are created together; successful registration atomically
+  activates the asset and consumes the proof. Cancellation must lock and
+  consume the still-pending proof plus reject any additional content, including
+  deleted rows and sync state. Mutable floor state is never accepted as proof.
+  While that proof is pending, the parent, children, and referenced Storage
+  object are visible and writable only by the scaffold actor. Normal workspace
+  collaboration begins only after finalization consumes the pending state.
+  Cancellation schedules the same durable deletion grace used for issued
+  Storage capabilities; ordinary whole-walkthrough deletion remains
+  owner/admin-only.
