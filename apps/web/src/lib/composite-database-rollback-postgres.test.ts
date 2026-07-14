@@ -29,6 +29,9 @@ const annotationMutationSql = sql(
 const annotationCreateRestoreSql = sql(
   "supabase/migrations/20260714171157_kal_352_annotation_create_restore_contract.sql",
 );
+const walkthroughPolicyCleanupSql = sql(
+  "supabase/migrations/20260714214602_kal_357_remove_redundant_walkthrough_policies.sql",
+);
 const rollbackSql = sql(
   "supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql",
 );
@@ -57,6 +60,171 @@ afterEach(async () => {
 });
 
 describe("KAL-355 composite database rollback", () => {
+  it("keeps the KAL-357 cleanup bounded to two guarded policy drops", () => {
+    const executable = walkthroughPolicyCleanupSql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(walkthroughPolicyCleanupSql).toContain("pg_advisory_xact_lock");
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "set local lock_timeout = '5s'",
+    );
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "set local statement_timeout = '2min'",
+    );
+    expect(
+      walkthroughPolicyCleanupSql.match(/drop policy if exists/gi),
+    ).toHaveLength(2);
+    expect(walkthroughPolicyCleanupSql).toMatch(
+      /drop policy if exists walkthroughs_owner_or_org_insert\s+on public\.walkthroughs/i,
+    );
+    expect(walkthroughPolicyCleanupSql).toMatch(
+      /drop policy if exists walkthroughs_owner_or_org_update\s+on public\.walkthroughs/i,
+    );
+    expect(walkthroughPolicyCleanupSql).not.toMatch(/create policy/i);
+    expect(walkthroughPolicyCleanupSql).not.toMatch(/\bdelete\s+from\b/i);
+    expect(walkthroughPolicyCleanupSql).not.toMatch(/\bupdate\s+public\./i);
+  });
+
+  it("removes the stale UPDATE predicate that bypasses the pending guard", async () => {
+    const database = await deployedDatabase({ applyPolicyCleanup: false });
+    await database.exec(`
+      insert into public.organizations(id, created_by)
+      values ('${ORGANIZATION}', '${REMOVED_CREATOR}');
+      insert into public.organization_members(
+        organization_id, user_id, role, status
+      ) values ('${ORGANIZATION}', '${ACTOR}', 'member', 'active');
+      insert into public.walkthroughs(
+        id, owner_id, organization_id, client_id, name
+      ) values (
+        '${PENDING_WALKTHROUGH}', '${REMOVED_CREATOR}', '${ORGANIZATION}',
+        'pending-policy-bypass', 'Original name'
+      );
+      insert into public.floors(
+        id, owner_id, walkthrough_id, client_id, name
+      ) values (
+        '${PENDING_FLOOR}', '${REMOVED_CREATOR}', '${PENDING_WALKTHROUGH}',
+        'pending-policy-bypass', 'Pending floor'
+      );
+      insert into public.floor_assets(
+        id, owner_id, walkthrough_id, floor_id, client_id, kind
+      ) values (
+        '${PENDING_ASSET}', '${REMOVED_CREATOR}', '${PENDING_WALKTHROUGH}',
+        '${PENDING_FLOOR}', 'pending-policy-bypass', 'source'
+      );
+      insert into private.walkthrough_upload_scaffolds(
+        walkthrough_id, floor_id, asset_id, actor_id, storage_path
+      ) values (
+        '${PENDING_WALKTHROUGH}', '${PENDING_FLOOR}', '${PENDING_ASSET}',
+        '${REMOVED_CREATOR}',
+        '${REMOVED_CREATOR}/walkthroughs/${PENDING_WALKTHROUGH}/source.pdf'
+      );
+
+      -- Isolate the RLS boundary: the trigger is separate defense in depth.
+      alter table public.walkthroughs
+        disable trigger enforce_pending_walkthrough_scaffold;
+    `);
+
+    await becomeAuthenticated(database, ACTOR);
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set name = 'Stale policy permission failure'
+        where id = '${PENDING_WALKTHROUGH}';
+      `),
+    ).rejects.toThrow("permission denied for function user_can_write_walkthrough");
+
+    await becomePostgres(database);
+    await database.exec(`
+      grant execute on function private.user_can_write_walkthrough(uuid, uuid)
+        to authenticated;
+    `);
+    await becomeAuthenticated(database, ACTOR);
+    const predicates = await database.query<{
+      legacyAllows: boolean;
+      canonicalAllows: boolean;
+    }>(`
+      select
+        private.user_can_write_walkthrough(
+          (select auth.uid()), '${PENDING_WALKTHROUGH}'
+        ) "legacyAllows",
+        private.current_user_can_write_walkthrough(
+          '${PENDING_WALKTHROUGH}'
+        ) "canonicalAllows";
+    `);
+    expect(predicates.rows).toEqual([
+      { legacyAllows: true, canonicalAllows: false },
+    ]);
+
+    // The canonical SELECT policy is separate defense in depth and keeps the
+    // row invisible even though the stale UPDATE predicate itself allows it.
+    const legacyWrite = await database.exec(`
+      update public.walkthroughs
+      set name = 'Legacy policy bypass'
+      where id = '${PENDING_WALKTHROUGH}';
+    `);
+    expect(legacyWrite.at(-1)?.affectedRows).toBe(0);
+
+    await becomePostgres(database);
+    await database.exec(`
+      update public.walkthroughs
+      set name = 'Original name'
+      where id = '${PENDING_WALKTHROUGH}';
+    `);
+    await database.exec(walkthroughPolicyCleanupSql);
+    expect(await walkthroughWritePolicyNames(database)).toEqual([
+      "walkthroughs_canonical_insert",
+      "walkthroughs_canonical_update",
+    ]);
+
+    await becomeAuthenticated(database, ACTOR);
+    const canonicalWrite = await database.exec(`
+      update public.walkthroughs
+      set name = 'Canonical policy blocks bypass'
+      where id = '${PENDING_WALKTHROUGH}';
+    `);
+    expect(canonicalWrite.at(-1)?.affectedRows).toBe(0);
+  });
+
+  it("fails closed before removing policies when prerequisites are absent", async () => {
+    const contractDatabase = await deployedDatabase({
+      applyPolicyCleanup: false,
+    });
+    await contractDatabase.exec(`
+      update private.audio_upload_rollout_config
+      set enforce_reservations = false,
+          contract_enforced_at = null
+      where singleton;
+    `);
+    await expect(contractDatabase.exec(walkthroughPolicyCleanupSql)).rejects.toThrow(
+      "KAL-357 requires the active KAL-321 contract",
+    );
+    await contractDatabase.exec("rollback");
+    expect(await walkthroughWritePolicyNames(contractDatabase)).toEqual([
+      "walkthroughs_canonical_insert",
+      "walkthroughs_canonical_update",
+      "walkthroughs_owner_or_org_insert",
+      "walkthroughs_owner_or_org_update",
+    ]);
+
+    const policyDatabase = await deployedDatabase({ applyPolicyCleanup: false });
+    await policyDatabase.exec(
+      "drop policy walkthroughs_canonical_update on public.walkthroughs",
+    );
+    await expect(policyDatabase.exec(walkthroughPolicyCleanupSql)).rejects.toThrow(
+      "KAL-357 requires canonical walkthrough write policies",
+    );
+    await policyDatabase.exec("rollback");
+    expect(await walkthroughWritePolicyNames(policyDatabase)).toEqual([
+      "walkthroughs_canonical_insert",
+      "walkthroughs_owner_or_org_insert",
+      "walkthroughs_owner_or_org_update",
+    ]);
+  });
+
   it("is one guarded transaction and contains no destructive application-data DDL", () => {
     const executable = rollbackSql
       .split(/\r?\n/)
@@ -160,7 +328,10 @@ describe("KAL-355 composite database rollback", () => {
       authenticatedCanMutate: false,
       receiptCount: 1,
       walkthroughCanonicalRead: true,
+      walkthroughCanonicalInsert: true,
+      walkthroughCanonicalUpdate: false,
       walkthroughLegacyAll: false,
+      walkthroughLegacyInsert: false,
       walkthroughLegacyUpdate: false,
       walkthroughRollbackUpdate: true,
       annotationCanonicalRead: true,
@@ -170,6 +341,7 @@ describe("KAL-355 composite database rollback", () => {
     await database.exec(contractSql);
     await database.exec(restoreAuthorizationSql);
     await database.exec(performanceSql);
+    await database.exec(walkthroughPolicyCleanupSql);
     await database.exec(restoreSql);
 
     expect(await deploymentState(database)).toEqual({
@@ -178,7 +350,10 @@ describe("KAL-355 composite database rollback", () => {
       authenticatedCanMutate: true,
       receiptCount: 1,
       walkthroughCanonicalRead: true,
+      walkthroughCanonicalInsert: true,
+      walkthroughCanonicalUpdate: true,
       walkthroughLegacyAll: false,
+      walkthroughLegacyInsert: false,
       walkthroughLegacyUpdate: false,
       walkthroughRollbackUpdate: false,
       annotationCanonicalRead: true,
@@ -371,7 +546,9 @@ describe("KAL-355 composite database rollback", () => {
   });
 });
 
-async function deployedDatabase() {
+async function deployedDatabase(
+  { applyPolicyCleanup = true }: { applyPolicyCleanup?: boolean } = {},
+) {
   const database = new PGlite();
   databases.push(database);
   await database.exec(baselineSql);
@@ -410,7 +587,27 @@ async function deployedDatabase() {
   await database.exec(performanceSql);
   await database.exec(annotationMutationSql);
   await database.exec(annotationCreateRestoreSql);
+  if (applyPolicyCleanup) {
+    await database.exec(walkthroughPolicyCleanupSql);
+  }
   return database;
+}
+
+async function walkthroughWritePolicyNames(database: PGlite) {
+  const result = await database.query<{ policyName: string }>(`
+    select policyname "policyName"
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'walkthroughs'
+      and policyname in (
+        'walkthroughs_canonical_insert',
+        'walkthroughs_canonical_update',
+        'walkthroughs_owner_or_org_insert',
+        'walkthroughs_owner_or_org_update'
+      )
+    order by policyname;
+  `);
+  return result.rows.map((row) => row.policyName);
 }
 
 async function deploymentState(database: PGlite) {
@@ -420,7 +617,10 @@ async function deploymentState(database: PGlite) {
     authenticatedCanMutate: boolean;
     receiptCount: number;
     walkthroughCanonicalRead: boolean;
+    walkthroughCanonicalInsert: boolean;
+    walkthroughCanonicalUpdate: boolean;
     walkthroughLegacyAll: boolean;
+    walkthroughLegacyInsert: boolean;
     walkthroughLegacyUpdate: boolean;
     walkthroughRollbackUpdate: boolean;
     annotationCanonicalRead: boolean;
@@ -444,8 +644,23 @@ async function deploymentState(database: PGlite) {
       exists (
         select 1 from pg_policies
         where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_canonical_insert'
+      ) "walkthroughCanonicalInsert",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_canonical_update'
+      ) "walkthroughCanonicalUpdate",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
           and policyname = 'walkthroughs_owner_or_org_all'
       ) "walkthroughLegacyAll",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_owner_or_org_insert'
+      ) "walkthroughLegacyInsert",
       exists (
         select 1 from pg_policies
         where schemaname = 'public' and tablename = 'walkthroughs'

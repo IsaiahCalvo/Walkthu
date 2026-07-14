@@ -14,6 +14,8 @@ The rollback is atomic and preserves application data:
   delete capability that KAL-321 removed.
 - KAL-351/KAL-352: revokes authenticated execution of the mutation RPC while
   preserving the function, helpers, annotation revisions, and every receipt.
+- KAL-357: removes the superseded KAL-321 walkthrough insert/update policies;
+  rollback and re-forward also leave exactly one policy per write operation.
 
 Do not use `supabase migration repair` as rollback. Migration history remains
 truthful because no migration is claimed to be unapplied.
@@ -25,6 +27,7 @@ Artifact SHA-256 values:
 - KAL-326 forward: `d4c457015907ae77872a3a34edf904de9305cc8ae28ef703ca0bd1a88f83f762`
 - KAL-351 forward: `9e47c4714b2dd7987774f245273a737694888df4ecfcad6725369019ee8276ba`
 - KAL-352 forward: `a9566db38ec730d2c65a3d9b6e406ffdc2d464195c7072bdb529c99a6a3ee2f5`
+- KAL-357 forward: `179fcb753b8e1ff60006be0e4922ee81439c1277acafcfed129331ffebb95793`
 - rollback: `2d550ae10c338a3f4b1907a0fcd3d67e84086139770b82761eeb302603aa4a1f`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
 - KAL-351/KAL-352 re-forward: `5ccb84f25676f30d427ef73d14e372af6b60c069d986e34eaeb1caf159b69b16`
@@ -89,9 +92,10 @@ before any forward write. Abort before cutover if any of these is true:
 - linked database lint/advisors report an error;
 - any rollback artifact or operator postcheck is unavailable.
 
-After the forward stack, run linked lint/advisors and verify KAL-321 enforcement,
-KAL-187/KAL-326 canonical policies, KAL-351/KAL-352 execute privilege, and a
-real authenticated upload/annotation smoke test. If a database transaction
+After the forward stack, apply KAL-357 after KAL-352. Run linked lint/advisors
+and verify KAL-321 enforcement, KAL-187/KAL-326 canonical policies, absence of
+the two superseded walkthrough policies, KAL-351/KAL-352 execute privilege, and
+a real authenticated upload/annotation smoke test. If a database transaction
 fails, stop: it is atomic, so do not run later files.
 
 After the forward database succeeds, deploy the reviewed forward web build. If
@@ -105,8 +109,9 @@ failures until the final RPC execute grant is restored.
 
 ## Rollback
 
-The rollback file guards the exact deployed stack and aborts before mutation if
-KAL-321, KAL-187/KAL-326, or KAL-351/KAL-352 is absent.
+The rollback file guards its required stack and aborts before mutation if
+KAL-321, KAL-187/KAL-326, or KAL-351/KAL-352 is absent. It is safe immediately
+before or after KAL-357 because it also removes both superseded policy names.
 
 ```sh
 npx supabase db query --linked \
@@ -133,7 +138,9 @@ from pg_policies
 where schemaname = 'public'
   and tablename = 'walkthroughs'
   and policyname in (
+    'walkthroughs_owner_or_org_insert',
     'walkthroughs_owner_or_org_update',
+    'walkthroughs_canonical_insert',
     'walkthroughs_canonical_update',
     'walkthroughs_capability_rollback_update'
   )
@@ -142,6 +149,7 @@ order by policyname;
 
 Expected: enforcement `false`, timestamp `null`, execute privilege `false`, and
 receipt count unchanged. The policy query must return only
+`walkthroughs_canonical_insert` and
 `walkthroughs_capability_rollback_update`.
 
 ## Re-forward
@@ -162,12 +170,15 @@ npx supabase db query --linked \
 npx supabase db query --linked \
   --file supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql
 npx supabase db query --linked \
+  --file supabase/migrations/20260714214602_kal_357_remove_redundant_walkthrough_policies.sql
+npx supabase db query --linked \
   --file supabase/contract/20260714195000_restore_kal_351_352_after_reforward.sql
 ```
 
 Then run linked lint/advisors and the same postcheck. Expected: enforcement
 `true`, timestamp non-null, execute privilege `true`, and receipt count still
-unchanged. The policy query must return only `walkthroughs_canonical_update`.
+unchanged. The policy query must return only `walkthroughs_canonical_insert`
+and `walkthroughs_canonical_update`.
 
 ## Verification
 
@@ -187,4 +198,5 @@ The test proves:
 - forward to rollback to re-forward execution;
 - durable receipt preservation;
 - KAL-187/KAL-326 canonical policy retention;
+- KAL-357 removal across forward, capability rollback, and re-forward;
 - removed historical organization creators do not regain write access.
