@@ -9,7 +9,7 @@
     "lint": "eslint",
     "audit:client-bundles": "node ./scripts/audit-client-bundles.mjs",
     "test": "vitest run",
-    "test:bundle-audit": "node --test ./scripts/audit-client-bundles.test.mjs",
+    "test:bundle-audit": "node --test ./scripts/audit-client-bundles.test.mjs ./scripts/client-runtime-probe.test.mjs",
     "test:smoke": "vitest run src/components/viewer/walkthrough-viewer.smoke.test.tsx",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

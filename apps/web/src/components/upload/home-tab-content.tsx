@@ -9,6 +9,7 @@ import {
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
+import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { ShareModal } from "@/components/viewer/share-modal";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
@@ -392,7 +393,13 @@ export function HomeTabContent({
           aria-hidden={homeSection === "templates" ? undefined : true}
         >
           <main className="min-h-0 h-full overflow-y-auto">
-            <DeferredTemplatesPanel templates={templates} />
+            <DynamicLoadErrorBoundary
+              title="Couldn’t load templates"
+              message="Templates failed to load. Try it again."
+              logTag="[templates:load-failed]"
+            >
+              <DeferredTemplatesPanel templates={templates} />
+            </DynamicLoadErrorBoundary>
           </main>
         </div>
       ) : null}

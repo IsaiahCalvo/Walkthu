@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentProps } from "react";
+import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { WalkthroughLoading } from "./walkthrough-loading";
 
 type WalkthroughViewerComponent =
@@ -17,5 +18,13 @@ const LazyWalkthroughViewer = dynamic<Props>(
 );
 
 export function DeferredWalkthroughViewer(props: Props) {
-  return <LazyWalkthroughViewer {...props} />;
+  return (
+    <DynamicLoadErrorBoundary
+      title="Couldn’t load walkthrough"
+      message="The viewer failed to load. Try it again."
+      logTag="[viewer:load-failed]"
+    >
+      <LazyWalkthroughViewer {...props} />
+    </DynamicLoadErrorBoundary>
+  );
 }

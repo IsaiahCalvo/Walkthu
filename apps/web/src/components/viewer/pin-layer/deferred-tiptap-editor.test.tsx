@@ -8,10 +8,14 @@ vi.mock("./tiptap-editor", () => {
   throw new Error("editor chunk failed");
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("DeferredTipTapEditor", () => {
   it("shows a recoverable error when the editor chunk fails", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <DeferredTipTapEditor
         content=""
@@ -25,5 +29,6 @@ describe("DeferredTipTapEditor", () => {
       "Couldn’t load notes editor",
     );
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+    expect(consoleError).toHaveBeenCalledWith("[notes:editor-load-failed]");
   });
 });

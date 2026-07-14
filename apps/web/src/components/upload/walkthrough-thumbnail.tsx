@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 
 type Thumbnail = {
@@ -17,6 +17,7 @@ type CachedPdfThumb = {
 };
 
 const pdfThumbMemoryCache = new Map<string, CachedPdfThumb>();
+const PDF_THUMBNAIL_INTENT_DELAY_MS = 300;
 
 function readCachedPdfThumb(key: string): CachedPdfThumb | null {
   const memory = pdfThumbMemoryCache.get(key);
@@ -98,6 +99,31 @@ function PdfThumbnail({
   // Match SSR first, then swap cached content into the fixed-size frame.
   const [thumb, setThumb] = useState<CachedPdfThumb | null>(null);
   const [renderRequested, setRenderRequested] = useState(false);
+  const renderIntentTimerRef = useRef<number | null>(null);
+
+  function cancelRenderIntent() {
+    if (renderIntentTimerRef.current !== null) {
+      window.clearTimeout(renderIntentTimerRef.current);
+      renderIntentTimerRef.current = null;
+    }
+    setRenderRequested(false);
+  }
+
+  function scheduleRenderIntent() {
+    if (renderIntentTimerRef.current !== null) return;
+    renderIntentTimerRef.current = window.setTimeout(() => {
+      renderIntentTimerRef.current = null;
+      setRenderRequested(true);
+    }, PDF_THUMBNAIL_INTENT_DELAY_MS);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (renderIntentTimerRef.current !== null) {
+        window.clearTimeout(renderIntentTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -106,8 +132,10 @@ function PdfThumbnail({
     async function renderThumb() {
       try {
         const { renderPdfThumbnail } = await import("./pdf-thumbnail-renderer");
+        if (cancelled) return;
         const next = await renderPdfThumbnail(url, (nextTask) => {
           task = nextTask;
+          if (cancelled) nextTask.destroy();
         });
         if (cancelled) return;
         if (!next) return;
@@ -138,8 +166,9 @@ function PdfThumbnail({
     <div
       className="w-full overflow-hidden bg-white"
       style={{ aspectRatio: fallbackAspect }}
-      onPointerEnter={() => setRenderRequested(true)}
-      onPointerDown={() => setRenderRequested(true)}
+      onPointerEnter={scheduleRenderIntent}
+      onPointerLeave={cancelRenderIntent}
+      onPointerDown={cancelRenderIntent}
     >
       {thumb ? (
         // Data URLs are generated client-side and already tiny.

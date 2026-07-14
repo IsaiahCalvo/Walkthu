@@ -22,6 +22,7 @@ import {
 import { WalkthroughThumbnail } from "./walkthrough-thumbnail";
 
 const pdfMocks = vi.hoisted(() => ({
+  destroy: vi.fn(),
   getDocument: vi.fn(),
 }));
 
@@ -64,9 +65,10 @@ describe("WalkthroughThumbnail PDF hydration", () => {
   });
 
   beforeEach(() => {
+    pdfMocks.destroy.mockReset();
     pdfMocks.getDocument.mockReset();
     pdfMocks.getDocument.mockReturnValue({
-      destroy: vi.fn(),
+      destroy: pdfMocks.destroy,
       promise: Promise.resolve({
         getPage: vi.fn(async () => ({
           getViewport: ({ scale }: { scale: number }) => ({
@@ -172,5 +174,34 @@ describe("WalkthroughThumbnail PDF hydration", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe(
       "data:image/jpeg;base64,dGh1bWI=",
     );
+
+    fireEvent.pointerDown(container.firstElementChild!);
+    await waitFor(() => expect(pdfMocks.destroy).toHaveBeenCalledOnce());
+  });
+
+  it("cancels pending thumbnail work when pointer intent becomes an open click", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <WalkthroughThumbnail
+          walkthroughId="walkthrough-open-click"
+          thumbnail={{
+            format: "pdf",
+            signedUrl: "https://example.test/open-click.pdf?token=uncached",
+            originalFilename: "open-click.pdf",
+            width: null,
+            height: null,
+          }}
+        />,
+      );
+
+      fireEvent.pointerEnter(container.firstElementChild!);
+      fireEvent.pointerDown(container.firstElementChild!);
+      await act(async () => vi.advanceTimersByTimeAsync(1_000));
+
+      expect(pdfMocks.getDocument).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
