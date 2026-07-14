@@ -110,15 +110,26 @@ export function mapNodes(
     floor_id: row.floor_id,
     nodeTypeId: row.node_type_id ?? null,
     title: row.title,
-    pageIndex: row.page_index ?? 0,
-    xPct: Number(row.x_pct ?? 0),
-    yPct: Number(row.y_pct ?? 0),
+    pageIndex: normalizeNodePageIndex(row.page_index),
+    xPct: normalizeNodePercentage(row.x_pct),
+    yPct: normalizeNodePercentage(row.y_pct),
     updated_at: row.updated_at,
     created_during_recording_id: row.created_during_recording_id,
     createdDuringRecordingStartedAt: row.created_during_recording_id
       ? recordingStartedAtById.get(row.created_during_recording_id) ?? null
       : null,
   }));
+}
+
+function normalizeNodePageIndex(value: number | null): number {
+  const numeric = Number(value ?? 0);
+  return Number.isInteger(numeric) && numeric >= 0 ? numeric : 0;
+}
+
+function normalizeNodePercentage(value: number | null): number {
+  const numeric = Number(value ?? 0);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.max(0, Math.min(1, numeric));
 }
 
 export async function mapMedia(

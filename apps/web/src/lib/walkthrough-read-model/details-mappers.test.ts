@@ -6,6 +6,7 @@ import {
   mapNodes,
   partitionMedia,
   partitionNotes,
+  type RawNode,
 } from "./details-mappers";
 import type { MediaRecord, NoteRecord } from "./types";
 
@@ -19,7 +20,7 @@ describe("walkthrough details mappers", () => {
           node_type_id: null,
           title: "Kitchen",
           page_index: null,
-          x_pct: "12.5" as unknown as number,
+          x_pct: "0.125" as unknown as number,
           y_pct: null,
           updated_at: "2026-01-02T00:00:00Z",
           created_during_recording_id: "rec-1",
@@ -35,12 +36,51 @@ describe("walkthrough details mappers", () => {
         nodeTypeId: null,
         title: "Kitchen",
         pageIndex: 0,
-        xPct: 12.5,
+        xPct: 0.125,
         yPct: 0,
         updated_at: "2026-01-02T00:00:00Z",
         created_during_recording_id: "rec-1",
         createdDuringRecordingStartedAt: "2026-01-01T00:00:00Z",
       },
+    ]);
+  });
+
+  it("normalizes invalid canonical node coordinates before rendering", () => {
+    const nodes = mapNodes(
+      [
+        makeRawNode({
+          id: "node-negative",
+          page_index: -1,
+          x_pct: -0.25,
+          y_pct: 1.25,
+        }),
+        makeRawNode({
+          id: "node-fractional",
+          page_index: 1.5,
+          x_pct: Number.NaN,
+          y_pct: Number.POSITIVE_INFINITY,
+        }),
+        makeRawNode({
+          id: "node-non-finite-page",
+          page_index: Number.POSITIVE_INFINITY,
+          x_pct: 0.25,
+          y_pct: 0.75,
+        }),
+      ],
+      new Map(),
+    );
+
+    expect(
+      nodes.map(({ id, pageIndex, xPct, yPct }) => ({
+        id,
+        pageIndex,
+        xPct,
+        yPct,
+      })),
+    ).toEqual([
+      { id: "node-negative", pageIndex: 0, xPct: 0, yPct: 1 },
+      { id: "node-fractional", pageIndex: 0, xPct: 0, yPct: 0 },
+      { id: "node-non-finite-page", pageIndex: 0, xPct: 0.25, yPct: 0.75 },
     ]);
   });
 
@@ -232,6 +272,21 @@ describe("walkthrough details mappers", () => {
     ]);
   });
 });
+
+function makeRawNode(overrides: Partial<RawNode>): RawNode {
+  return {
+    id: "node-1",
+    floor_id: "floor-1",
+    node_type_id: null,
+    title: "Node",
+    page_index: 0,
+    x_pct: 0.5,
+    y_pct: 0.5,
+    updated_at: "2026-01-01T00:00:00Z",
+    created_during_recording_id: null,
+    ...overrides,
+  };
+}
 
 function makeMedia(overrides: Partial<MediaRecord>): MediaRecord {
   return {
