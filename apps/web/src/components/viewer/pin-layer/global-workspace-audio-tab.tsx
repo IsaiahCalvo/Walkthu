@@ -1,7 +1,6 @@
 "use client";
 
 import { type AudioTranscriptionStatus } from "@walkthrough/shared";
-import { labelForAccountPlan } from "@/lib/account-plan";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
 import { TimedTranscript } from "./global-workspace-transcript";
@@ -18,7 +17,6 @@ const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
 export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState;
 
 export function GlobalWorkspaceAudioTab({
-  accountPlan,
   audioCurrentMs,
   audioError,
   audioUrl,
@@ -166,8 +164,7 @@ export function GlobalWorkspaceAudioTab({
         ) : null}
         {!cloudAllowed ? (
           <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
-            {labelForAccountPlan(accountPlan)} accounts use offline transcription from a device pack.
-            Cloud transcription is not available for this account.
+            Cloud transcription is not available for this account. Server-local processing is available only when configured.
           </p>
         ) : null}
         {deleteRecordingError ? (
