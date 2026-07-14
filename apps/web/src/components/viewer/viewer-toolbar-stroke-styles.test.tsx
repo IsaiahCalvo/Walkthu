@@ -117,4 +117,22 @@ describe("viewer saved-stroke style controls", () => {
     );
     expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
   });
+
+  it("uses pen style controls for shape tools", () => {
+    render(<ViewerToolbar activeTool="shape-arrow" onToolChange={() => {}} />);
+    expect(screen.getByTestId("stroke-style-panel").dataset.panelTool).toBe(
+      "shape-arrow",
+    );
+    expect(screen.getByText("Pen")).not.toBeNull();
+    expect(screen.queryByText("Highlighter")).toBeNull();
+  });
+
+  it("never exposes shape mutation styles in readonly mode", () => {
+    render(
+      <ViewerModeProvider value={{ mode: "readonly" }}>
+        <ViewerToolbar activeTool="shape-rect" onToolChange={() => {}} />
+      </ViewerModeProvider>,
+    );
+    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
+  });
 });

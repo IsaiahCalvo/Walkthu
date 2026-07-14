@@ -119,6 +119,16 @@ export type WalkthroughBrowserEventPayloads = {
     walkthroughId: string;
     selection: WalkthroughStrokeSelectionStyle | null;
   };
+  "walkthrough.annotations.history.requested": {
+    walkthroughId: string;
+    direction: "undo" | "redo";
+  };
+  "walkthrough.annotations.history.state.changed": {
+    walkthroughId: string;
+    canUndo: boolean;
+    canRedo: boolean;
+    busy: boolean;
+  };
 };
 
 export function isWalkthroughPdfAnnotationSelectionPayload(

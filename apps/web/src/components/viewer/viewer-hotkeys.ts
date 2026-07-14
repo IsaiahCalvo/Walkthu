@@ -6,6 +6,10 @@ export const VIEWER_TOOL_HOTKEYS = {
   p: "pen",
   h: "highlighter",
   e: "eraser",
+  r: "shape-rect",
+  o: "shape-ellipse",
+  l: "shape-line",
+  a: "shape-arrow",
 } as const satisfies Record<string, ToolId>;
 
 export function getViewerToolHotkey(key: string): ToolId | null {
@@ -28,6 +32,26 @@ export function isSelectAllHotkey(event: {
     (event.ctrlKey || event.metaKey) &&
     !event.altKey
   );
+}
+
+type UndoRedoKeyEvent = {
+  key: string;
+  code?: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+};
+
+export function annotationHistoryDirection(
+  event: UndoRedoKeyEvent,
+): "undo" | "redo" | null {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return null;
+  const key = event.key.toLowerCase();
+  const z = key === "z" || event.code === "KeyZ";
+  const y = key === "y" || event.code === "KeyY";
+  if (z) return event.shiftKey ? "redo" : "undo";
+  return y ? "redo" : null;
 }
 
 export function shouldIgnoreViewerHotkeyTarget(

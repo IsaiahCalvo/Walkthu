@@ -33,7 +33,11 @@ export function isToolId(value: unknown): value is ToolId {
     value === "place-node" ||
     value === "pen" ||
     value === "highlighter" ||
-    value === "eraser"
+    value === "eraser" ||
+    value === "shape-rect" ||
+    value === "shape-ellipse" ||
+    value === "shape-line" ||
+    value === "shape-arrow"
   );
 }
 

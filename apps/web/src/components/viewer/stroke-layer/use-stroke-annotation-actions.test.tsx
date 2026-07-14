@@ -7,6 +7,7 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationActions } from "./use-stroke-annotation-actions";
+import { shapeDraftStroke } from "./shape-geometry";
 
 const mutateSavedAnnotationsAction = vi.fn();
 const createAnnotationAction = vi.fn();
@@ -199,6 +200,98 @@ describe("useStrokeAnnotationActions", () => {
       updated_at: "2026-07-14T00:00:02.000Z",
     });
   });
+
+  it("retries a lost create response with the same annotation and mutation ids", async () => {
+    createAnnotationAction
+      .mockResolvedValueOnce({ ok: false, reason: "Connection interrupted." })
+      .mockResolvedValueOnce({
+        ok: true,
+        annotation: {
+          id: annotationId,
+          walkthroughId,
+          floorId,
+          pageIndex: 0,
+          kind: "pen",
+          stroke: previous,
+          revision: 1,
+          updatedAt: "2026-07-14T00:00:01.000Z",
+        },
+      });
+    const onCreateConfirmed = vi.fn();
+    const state = callbacks();
+    const { result } = renderHook(
+      () =>
+        useStrokeAnnotationActions({
+          walkthroughId,
+          ...state,
+          onCreateConfirmed,
+        }),
+      { wrapper: ({ children }) => wrapper({ children }) },
+    );
+    await act(() =>
+      result.current.handleStrokeFinalized({
+        pageKey: `${floorId}:0`,
+        floorId,
+        pageIndex: 0,
+        kind: "pen",
+        points: previous.points,
+        pointerId: 1,
+      }),
+    );
+    expect(result.current.mutationError?.retryable).toBe(true);
+    await act(() => result.current.retryMutation());
+    expect(createAnnotationAction).toHaveBeenCalledTimes(2);
+    const first = createAnnotationAction.mock.calls[0]![0];
+    const second = createAnnotationAction.mock.calls[1]![0];
+    expect(second.annotationId).toBe(first.annotationId);
+    expect(second.mutationId).toBe(first.mutationId);
+    expect(onCreateConfirmed).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["line", "arrow", "rect", "ellipse"] as const)(
+    "preserves the %s marker through a saved style update",
+    async (kind) => {
+      const shaped = shapeDraftStroke({
+        tool: `shape-${kind}`,
+        start: { xPct: 0.2, yPct: 0.2 },
+        end: { xPct: 0.7, yPct: 0.7 },
+        constrain: false,
+        pageWidth: 1_000,
+        pageHeight: 500,
+        color: "#000000",
+        widthPx: 2,
+      })!;
+      const styled = { ...shaped, color: "#ff0000", widthPx: 5 };
+      mutateSavedAnnotationsAction.mockResolvedValue({
+        ok: true,
+        mutationId: "33333333-3333-4333-8333-333333333333",
+        annotations: [
+          {
+            id: annotationId,
+            revision: 6,
+            updatedAt: "2026-07-14T00:00:01.000Z",
+            deletedAt: null,
+            stroke: styled,
+          },
+        ],
+      });
+      const { result, state } = renderActions();
+      await act(() =>
+        result.current.handleStrokeUpdated(
+          { ...annotation(), stroke: shaped },
+          styled,
+        ),
+      );
+      expect(
+        mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].stroke
+          .shape,
+      ).toEqual({ kind });
+      expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(
+        annotationId,
+        expect.objectContaining({ stroke: expect.objectContaining({ shape: { kind } }) }),
+      );
+    },
+  );
 
   it("uses the create result revision for an immediate saved-stroke delete", async () => {
     createAnnotationAction.mockResolvedValue({

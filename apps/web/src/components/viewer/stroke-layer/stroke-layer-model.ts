@@ -1,6 +1,7 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import type { ToolId } from "../viewer-toolbar";
+import { isShapeTool, type ShapeToolId } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 
 // Style defaults — keep in sync with tiptap-drawing-canvas-tools.ts so users
@@ -31,6 +32,8 @@ export type LiveStroke = {
   kind: StrokeKind;
   points: StrokePoint[];
   pointerId: number;
+  shapeTool?: ShapeToolId;
+  shapeStroke?: AnnotationStroke;
 };
 
 export type StrokeLayerPage = {
@@ -60,7 +63,7 @@ export function isDrawingTool(tool: ToolId): tool is StrokeKind {
 }
 
 export function isStrokeLayerTool(tool: ToolId): boolean {
-  return isDrawingTool(tool) || tool === "eraser";
+  return isDrawingTool(tool) || tool === "eraser" || isShapeTool(tool);
 }
 
 export function annotationPageKey(annotation: AnnotationRecord): string {
@@ -177,6 +180,7 @@ export function strokePayloadForLiveStroke(
   stroke: LiveStroke,
   styleOverride?: { color: string; widthPx: number },
 ): AnnotationStroke {
+  if (stroke.shapeStroke) return stroke.shapeStroke;
   const style = stroke.kind === "pen" ? PEN_DEFAULT : HIGHLIGHTER_DEFAULT;
   const points = stroke.points.map((p) => ({
     xPct: round4(p.xPct),

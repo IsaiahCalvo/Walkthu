@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { StrictMode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useLiveStrokeState } from "./use-live-stroke-state";
@@ -21,5 +22,18 @@ describe("useLiveStrokeState cancel", () => {
     act(() => result.current.handleStrokeCancel(7));
     expect(result.current.liveStroke).toBeNull();
     expect(finalized).not.toHaveBeenCalled();
+  });
+
+  it("finalizes exactly once under StrictMode and duplicate pointerup", () => {
+    const finalized = vi.fn();
+    const { result } = renderHook(() => useLiveStrokeState(finalized), {
+      wrapper: StrictMode,
+    });
+    act(() => result.current.handleStrokeStart(start));
+    act(() => {
+      result.current.handleStrokeEnd(7);
+      result.current.handleStrokeEnd(7);
+    });
+    expect(finalized).toHaveBeenCalledTimes(1);
   });
 });

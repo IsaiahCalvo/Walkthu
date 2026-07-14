@@ -60,6 +60,13 @@ describe("eraseStrokeGeometry", () => {
     });
   });
 
+  it("clears shape metadata when partial erase fragments its geometry", () => {
+    const result = erase({ ...base, shape: { kind: "line" } });
+    expect(result.kind).toBe("updated");
+    if (result.kind !== "updated") return;
+    expect(result.geometry.shape).toBeUndefined();
+  });
+
   it("fully deletes a stroke covered by the eraser", () => {
     const result = erase({ ...base, points: [{ xPct: 0.5, yPct: 0.5 }] }, [
       { xPct: 0.5, yPct: 0.5 },

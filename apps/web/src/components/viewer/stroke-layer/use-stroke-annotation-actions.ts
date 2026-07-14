@@ -9,6 +9,7 @@ import {
 import {
   isValidAnnotationRevision,
   type AnnotationMutationOperation,
+  type AnnotationMutationRow,
 } from "@/lib/annotation-mutation";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -21,6 +22,10 @@ import {
   type OptimisticAnnotationPatch,
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
+import {
+  useAnnotationMutationGate,
+  type AnnotationMutationGate,
+} from "./use-annotation-mutation-gate";
 
 export type SavedStrokeMutation = {
   annotation: AnnotationRecord;
@@ -36,6 +41,9 @@ export function useStrokeAnnotationActions({
   restoreAnnotationDeleted,
   setAnnotationPatch,
   strokeStyles,
+  mutationGate,
+  onCreateConfirmed,
+  onSavedMutationConfirmed,
 }: {
   walkthroughId: string;
   addOptimisticAnnotation: (annotation: AnnotationRecord) => void;
@@ -51,6 +59,12 @@ export function useStrokeAnnotationActions({
     patch: OptimisticAnnotationPatch,
   ) => void;
   strokeStyles?: StrokeStyleState;
+  mutationGate?: AnnotationMutationGate;
+  onCreateConfirmed?: (annotation: AnnotationRecord) => void;
+  onSavedMutationConfirmed?: (
+    changes: SavedStrokeMutation[],
+    rows: AnnotationMutationRow[],
+  ) => void;
 }) {
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
@@ -60,7 +74,9 @@ export function useStrokeAnnotationActions({
     retryable: boolean;
   } | null>(null);
   const retryRef = useRef<(() => Promise<void>) | null>(null);
-  const mutationInFlightRef = useRef(false);
+  const localMutationGate = useAnnotationMutationGate();
+  const gate = mutationGate ?? localMutationGate;
+  const [mutationBusy, setMutationBusy] = useState(false);
 
   const requireActiveViewer = useCallback(() => {
     if (ownsActiveViewer) return true;
@@ -80,6 +96,8 @@ export function useStrokeAnnotationActions({
         stroke,
         strokeStyles?.[stroke.kind],
       );
+      const annotationId = cryptoRandomUuid();
+      const mutationId = cryptoRandomUuid();
       const tempId = `optimistic-${cryptoRandomUuid()}`;
       const optimisticRecord = optimisticAnnotationRecord({
         id: tempId,
@@ -88,8 +106,6 @@ export function useStrokeAnnotationActions({
         payload,
         updatedAt: new Date().toISOString(),
       });
-      addOptimisticAnnotation(optimisticRecord);
-
       console.log("[draw:canvas:stroke-end]", {
         kind: stroke.kind,
         pointCount: stroke.points.length,
@@ -97,36 +113,63 @@ export function useStrokeAnnotationActions({
         tempId,
       });
 
-      let result: Awaited<ReturnType<typeof createAnnotationAction>>;
-      try {
-        result = await createAnnotationAction({
-          walkthroughId,
-          floorId: stroke.floorId,
-          pageIndex: stroke.pageIndex,
-          kind: stroke.kind,
-          stroke: payload,
-        });
-      } catch {
-        result = { ok: false, reason: "Connection interrupted." };
-      }
+      const commit = async () => {
+        if (!gate.tryAcquire()) {
+          setMutationError({
+            message: "Another annotation change is still saving. Try again.",
+            retryable: false,
+          });
+          return;
+        }
+        setMutationBusy(true);
+        setMutationError(null);
+        addOptimisticAnnotation(optimisticRecord);
+        let result: Awaited<ReturnType<typeof createAnnotationAction>>;
+        try {
+          result = await createAnnotationAction({
+            annotationId,
+            mutationId,
+            walkthroughId,
+            floorId: stroke.floorId,
+            pageIndex: stroke.pageIndex,
+            kind: stroke.kind,
+            stroke: payload,
+          });
+        } catch {
+          result = { ok: false, reason: "Connection interrupted." };
+        }
+        gate.release();
+        setMutationBusy(false);
 
-      if (result.ok) {
-        const real = savedAnnotationToRecord(result.annotation);
-        replaceOptimisticAnnotation(tempId, real);
-        console.log("[draw:canvas:stroke-saved]", {
-          annotationId: real.id,
-          kind: real.kind,
-          pageKey: stroke.pageKey,
-          revision: real.revision,
-        });
-      } else {
+        if (result.ok) {
+          const real = savedAnnotationToRecord(result.annotation);
+          replaceOptimisticAnnotation(tempId, real);
+          retryRef.current = null;
+          onCreateConfirmed?.(real);
+          console.log("[draw:canvas:stroke-saved]", {
+            annotationId: real.id,
+            kind: real.kind,
+            pageKey: stroke.pageKey,
+            revision: real.revision,
+          });
+          return;
+        }
         removeOptimisticAnnotation(tempId);
+        const retryable = !/invalid|unavailable|not found/i.test(result.reason);
+        retryRef.current = retryable ? commit : null;
+        setMutationError({
+          message: retryable
+            ? "Couldn’t save that stroke. Try again."
+            : "That stroke could not be saved safely.",
+          retryable,
+        });
         console.warn("[draw:canvas:stroke-save-failed]", {
           reason: result.reason,
           kind: stroke.kind,
           pageKey: stroke.pageKey,
         });
-      }
+      };
+      await commit();
     },
     [
       addOptimisticAnnotation,
@@ -135,13 +178,15 @@ export function useStrokeAnnotationActions({
       requireActiveViewer,
       strokeStyles,
       walkthroughId,
+      gate,
+      onCreateConfirmed,
     ],
   );
 
   const commitSavedStrokeMutation = useCallback(
     async (changes: SavedStrokeMutation[], mutationId: string) => {
       if (!requireActiveViewer()) return;
-      if (mutationInFlightRef.current) {
+      if (gate.isBusy()) {
         retryRef.current = null;
         setMutationError({
           message:
@@ -194,8 +239,8 @@ export function useStrokeAnnotationActions({
       if (operations.length === 0) return;
 
       const commit = async () => {
-        if (mutationInFlightRef.current) return;
-        mutationInFlightRef.current = true;
+        if (!gate.tryAcquire()) return;
+        setMutationBusy(true);
         setMutationError(null);
         for (const change of preparedChanges) {
           if (change.stroke) {
@@ -219,7 +264,8 @@ export function useStrokeAnnotationActions({
         } catch {
           result = { ok: false, reason: "Connection interrupted." };
         }
-        mutationInFlightRef.current = false;
+        gate.release();
+        setMutationBusy(false);
 
         if (result.ok) {
           for (let index = 0; index < preparedChanges.length; index += 1) {
@@ -235,6 +281,7 @@ export function useStrokeAnnotationActions({
           }
           retryRef.current = null;
           setMutationError(null);
+          onSavedMutationConfirmed?.(preparedChanges, result.annotations);
           return;
         }
 
@@ -267,6 +314,8 @@ export function useStrokeAnnotationActions({
     },
     [
       markAnnotationDeleted,
+      gate,
+      onSavedMutationConfirmed,
       requireActiveViewer,
       restoreAnnotationDeleted,
       setAnnotationPatch,
@@ -328,6 +377,8 @@ export function useStrokeAnnotationActions({
     mutationError,
     retryMutation,
     dismissMutationError,
+    discardMutationRetry: dismissMutationError,
+    mutationBusy,
   };
 }
 

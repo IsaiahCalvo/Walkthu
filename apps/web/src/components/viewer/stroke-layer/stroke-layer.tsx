@@ -22,6 +22,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import type { AnnotationMutationRow } from "@/lib/annotation-mutation";
 import type {
   AnnotationRecord as ServerAnnotationRecord,
   FloorRecord,
@@ -33,6 +34,10 @@ import {
 import { useIsReadonly } from "../viewer-mode";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
+import {
+  annotationHistoryDirection,
+  shouldIgnoreViewerHotkeyTarget,
+} from "../viewer-hotkeys";
 import {
   selectionBBox,
   transformStroke,
@@ -69,12 +74,28 @@ import {
   type LiveStroke,
 } from "./stroke-layer-model";
 import { useLiveStrokeState } from "./use-live-stroke-state";
+import { useAnnotationHistoryActions } from "./use-annotation-history-actions";
+import {
+  historyCommandForCreate,
+  historyCommandForSavedMutation,
+} from "./annotation-history-mutation";
+import {
+  onAnnotationHistoryRequest,
+  publishAnnotationHistoryState,
+} from "./undo-command-bus";
+import { useUndoStack } from "./use-undo-stack";
+import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
   useStrokeAnnotationActions,
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 import { useStrokeStyles } from "./stroke-style-store";
+import {
+  isShapeTool,
+  shapeDraftStroke,
+  shapeDragDistancePx,
+} from "./shape-geometry";
 import {
   isPartialErasePageWithinBudget,
   strokeInkPaddingPx,
@@ -159,6 +180,68 @@ export function StrokeLayer({
     lazyLoad: !isReadonly,
   });
 
+  const mutationGate = useAnnotationMutationGate();
+  const discardMutationRetryRef = useRef<() => void>(() => {});
+  const discardMutationRetryBeforeReplay = useCallback(
+    () => discardMutationRetryRef.current(),
+    [],
+  );
+  const [historyError, setHistoryError] = useState<{
+    message: string;
+    retryable: boolean;
+  } | null>(null);
+  const reportHistoryFailure = useCallback((reason: string) => {
+    const stale = /changed|refresh/i.test(reason);
+    setHistoryError({
+      message: stale
+        ? "That annotation changed elsewhere. Reload before retrying undo or redo."
+        : "Couldn’t apply undo or redo. The confirmed state was restored; try again.",
+      retryable: false,
+    });
+  }, []);
+  const clearHistoryError = useCallback(() => setHistoryError(null), []);
+  const applyHistory = useAnnotationHistoryActions({
+    walkthroughId,
+    setAnnotationPatch,
+    markAnnotationDeleted,
+    restoreAnnotationDeleted,
+    onFailure: reportHistoryFailure,
+    onSuccess: clearHistoryError,
+  });
+  const history = useUndoStack({
+    walkthroughId,
+    ownsActiveViewer,
+    apply: applyHistory,
+    mutationGate,
+    beforeReplay: discardMutationRetryBeforeReplay,
+  });
+  const {
+    commit: commitHistory,
+    undo: undoHistory,
+    redo: redoHistory,
+    canUndo,
+    canRedo,
+    busy: historyBusy,
+  } = history;
+  const recordCreateHistory = useCallback(
+    (annotation: AnnotationRecord) => {
+      const command = historyCommandForCreate(annotation);
+      if (command) commitHistory(command);
+    },
+    [commitHistory],
+  );
+  const recordSavedMutationHistory = useCallback(
+    (changes: SavedStrokeMutation[], rows: AnnotationMutationRow[]) => {
+      const command = historyCommandForSavedMutation({
+        walkthroughId,
+        changes,
+        rows,
+      });
+      if (command) commitHistory(command);
+    },
+    [commitHistory, walkthroughId],
+  );
+
   const {
     handleStrokeFinalized,
     handleEraseAnnotation,
@@ -168,6 +251,8 @@ export function StrokeLayer({
     retryMutation,
     reportPartialEraseRejected,
     dismissMutationError,
+    discardMutationRetry,
+    mutationBusy,
   } = useStrokeAnnotationActions({
     walkthroughId,
     addOptimisticAnnotation,
@@ -177,7 +262,60 @@ export function StrokeLayer({
     restoreAnnotationDeleted,
     setAnnotationPatch,
     strokeStyles,
+    mutationGate,
+    onCreateConfirmed: recordCreateHistory,
+    onSavedMutationConfirmed: recordSavedMutationHistory,
   });
+
+  useEffect(() => {
+    discardMutationRetryRef.current = discardMutationRetry;
+    return () => {
+      discardMutationRetryRef.current = () => {};
+    };
+  }, [discardMutationRetry]);
+
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    publishAnnotationHistoryState(walkthroughId, {
+      canUndo,
+      canRedo,
+      busy: historyBusy || mutationBusy,
+    });
+    const removeRequest = onAnnotationHistoryRequest(
+      walkthroughId,
+      (direction) => {
+        if (direction === "undo") void undoHistory();
+        else void redoHistory();
+      },
+    );
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      const direction = annotationHistoryDirection(event);
+      if (!direction) return;
+      event.preventDefault();
+      if (direction === "undo") void undoHistory();
+      else void redoHistory();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      removeRequest();
+      window.removeEventListener("keydown", handleKeyDown);
+      publishAnnotationHistoryState(walkthroughId, {
+        canUndo: false,
+        canRedo: false,
+        busy: false,
+      });
+    };
+  }, [
+    canRedo,
+    canUndo,
+    historyBusy,
+    mutationBusy,
+    ownsActiveViewer,
+    redoHistory,
+    undoHistory,
+    walkthroughId,
+  ]);
 
   useEffect(() => {
     if (!ownsActiveViewer) return;
@@ -263,15 +401,17 @@ export function StrokeLayer({
     [floors, pageCount],
   );
 
+  const visibleMutationError = mutationError ?? historyError;
+
   return (
     <>
-      {mutationError ? (
+      {visibleMutationError ? (
         <div
           role="status"
           className="fixed left-1/2 top-4 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg"
         >
-          <span>{mutationError.message}</span>
-          {mutationError.retryable ? (
+          <span>{visibleMutationError.message}</span>
+          {visibleMutationError.retryable ? (
             <button
               type="button"
               onClick={() => void retryMutation()}
@@ -283,7 +423,10 @@ export function StrokeLayer({
           <button
             type="button"
             aria-label="Dismiss stroke message"
-            onClick={dismissMutationError}
+            onClick={() => {
+              dismissMutationError();
+              setHistoryError(null);
+            }}
           >
             ×
           </button>
@@ -300,7 +443,7 @@ export function StrokeLayer({
             pageIndex={pageIndex}
             pageKey={pageKey}
             activeTool={activeTool}
-            canMutate={ownsActiveViewer}
+            canMutate={ownsActiveViewer && !mutationBusy && !historyBusy}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={strokeStyles.pen}
@@ -343,7 +486,10 @@ type PageStrokeOverlayProps = {
   liveStroke: LiveStroke | null;
   onStrokeStart: (stroke: LiveStroke) => void;
   onStrokePoint: (point: StrokePoint, pointerId: number) => void;
-  onStrokeEnd: (pointerId: number) => void;
+  onStrokeEnd: (
+    pointerId: number,
+    finalize?: (stroke: LiveStroke) => LiveStroke | null,
+  ) => void;
   onStrokeCancel: (pointerId: number) => void;
   onEraseAnnotation: (annotation: ServerAnnotationRecord) => void;
   onUpdateAnnotation: (
@@ -412,12 +558,16 @@ function PageStrokeOverlay({
     annotationId: string;
     stroke: AnnotationStroke;
   } | null>(null);
+  const [shapeConstrain, setShapeConstrain] = useState(false);
 
   const isDrawingToolActive = isDrawingTool(activeTool);
+  const isShapeToolActive = isShapeTool(activeTool);
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
   const partialEraserActive = isEraserTool && eraserMode === "partial";
-  const interactive = canMutate && (isDrawingToolActive || partialEraserActive);
+  const interactive =
+    canMutate &&
+    (isDrawingToolActive || isShapeToolActive || partialEraserActive);
   const rootPointerEvents =
     canMutate && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
@@ -635,7 +785,7 @@ function PageStrokeOverlay({
         previewPartialErase([point]);
         return;
       }
-      if (!isDrawingToolActive) return;
+      if (!isDrawingToolActive && !isShapeToolActive) return;
       // Drawing tools always start fresh ink; saved-stroke hit targets only
       // mount for select and whole-erase modes.
       const point = eventToPercent(e);
@@ -649,6 +799,25 @@ function PageStrokeOverlay({
         /* setPointerCapture can throw on some browsers; ignore. */
       }
       pointCounterRef.current = 0;
+      if (isShapeToolActive) {
+        setShapeConstrain(e.shiftKey);
+        console.log("[draw:canvas:shape-start]", {
+          tool: activeTool,
+          pageKey,
+          startXPct: point.xPct,
+          startYPct: point.yPct,
+        });
+        onStrokeStart({
+          pageKey,
+          floorId,
+          pageIndex,
+          kind: "pen",
+          shapeTool: activeTool,
+          points: [point],
+          pointerId: e.pointerId,
+        });
+        return;
+      }
       console.log("[draw:canvas:stroke-start]", {
         kind: activeTool,
         pageKey,
@@ -670,6 +839,7 @@ function PageStrokeOverlay({
       eventToPercent,
       floorId,
       isDrawingToolActive,
+      isShapeToolActive,
       onStrokeStart,
       partialEraserActive,
       pageIndex,
@@ -723,6 +893,11 @@ function PageStrokeOverlay({
       if (e.pointerId !== liveStroke.pointerId) return;
       const point = eventToPercent(e);
       if (!point) return;
+      if (liveStroke.shapeTool) {
+        setShapeConstrain(e.shiftKey);
+        onStrokePoint(point, e.pointerId);
+        return;
+      }
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -791,6 +966,38 @@ function PageStrokeOverlay({
       } catch {
         /* ignore */
       }
+      if (liveStroke.shapeTool) {
+        const end = eventToPercent(e);
+        setShapeConstrain(false);
+        onStrokeEnd(e.pointerId, (stroke) => {
+          const start = stroke.points[0];
+          if (!start || !end) return null;
+          if (
+            shapeDragDistancePx({
+              start,
+              end,
+              pageWidth: pageRect.w,
+              pageHeight: pageRect.h,
+            }) < 4
+          ) {
+            return null;
+          }
+          const shapeStroke = shapeDraftStroke({
+            tool: stroke.shapeTool!,
+            start,
+            end,
+            constrain: e.shiftKey,
+            pageWidth: pageRect.w,
+            pageHeight: pageRect.h,
+            color: penStyle.color,
+            widthPx: penStyle.widthPx,
+          });
+          return shapeStroke
+            ? { ...stroke, points: shapeStroke.points, shapeStroke }
+            : null;
+        });
+        return;
+      }
       onStrokeEnd(e.pointerId);
     },
     [
@@ -803,6 +1010,11 @@ function PageStrokeOverlay({
       onUpdateAnnotation,
       transformPreview,
       transformSession,
+      eventToPercent,
+      pageRect.h,
+      pageRect.w,
+      penStyle.color,
+      penStyle.widthPx,
     ],
   );
 
@@ -814,6 +1026,7 @@ function PageStrokeOverlay({
       setErasePreview(new Map());
       setTransformSession(null);
       setTransformPreview(null);
+      setShapeConstrain(false);
       if (liveStroke) onStrokeCancel(event.pointerId);
     },
     [liveStroke, onStrokeCancel],
@@ -825,6 +1038,19 @@ function PageStrokeOverlay({
     liveStroke?.kind === "highlighter"
       ? { ...HIGHLIGHTER_DEFAULT, ...highlighterStyle }
       : { ...PEN_DEFAULT, ...penStyle };
+  const liveShapeStroke =
+    liveStroke?.shapeTool && liveStroke.points[0]
+      ? shapeDraftStroke({
+          tool: liveStroke.shapeTool,
+          start: liveStroke.points[0],
+          end: liveStroke.points[liveStroke.points.length - 1]!,
+          constrain: shapeConstrain,
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+          color: penStyle.color,
+          widthPx: penStyle.widthPx,
+        })
+      : null;
   const selectedAnnotation = annotations.find((annotation) =>
     selectedAnnotationIds.has(annotation.id),
   );
@@ -858,7 +1084,7 @@ function PageStrokeOverlay({
           pointerEvents: rootPointerEvents,
           // Pen/highlighter: crosshair cursor matches place-node UX.
           cursor:
-            isDrawingToolActive || partialEraserActive
+            isDrawingToolActive || isShapeToolActive || partialEraserActive
               ? "crosshair"
               : isEraserTool
                 ? "pointer"
@@ -866,7 +1092,11 @@ function PageStrokeOverlay({
           // Interaction sits above the full-page pin overlay (z-50), while
           // imported PDF annotations remain authoritative above us (z-60).
           zIndex:
-            canMutate && (isDrawingToolActive || isEraserTool || isSelectTool)
+            canMutate &&
+            (isDrawingToolActive ||
+              isShapeToolActive ||
+              isEraserTool ||
+              isSelectTool)
               ? 55
               : 5,
         }}
@@ -960,7 +1190,16 @@ function PageStrokeOverlay({
         {liveStroke && pageRect.w > 0 ? (
           <path
             data-live-stroke=""
-            d={pointsToSvgPath(liveStroke.points, pageRect.w, pageRect.h)}
+            data-live-shape={liveStroke.shapeTool}
+            d={
+              liveShapeStroke?.geometry?.type === "centerline"
+                ? segmentsToSvgPath(
+                    liveShapeStroke.geometry.segments,
+                    pageRect.w,
+                    pageRect.h,
+                  )
+                : pointsToSvgPath(liveStroke.points, pageRect.w, pageRect.h)
+            }
             stroke={liveStyle.color}
             strokeOpacity={liveStyle.opacity}
             strokeWidth={liveStyle.widthPx}

@@ -35,6 +35,17 @@ describe("walkthrough browser events", () => {
     expectTypeOf<
       WalkthroughBrowserEventPayloads["walkthrough.stroke.selectionStyle.changed"]
     >().toMatchTypeOf<{ walkthroughId: string; selection: object | null }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.history.requested"]
+    >().toMatchTypeOf<{ walkthroughId: string; direction: "undo" | "redo" }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.history.state.changed"]
+    >().toMatchTypeOf<{
+      walkthroughId: string;
+      canUndo: boolean;
+      canRedo: boolean;
+      busy: boolean;
+    }>();
 
     const event = createWalkthroughEvent(
       "walkthrough.annotations.selection.changed",

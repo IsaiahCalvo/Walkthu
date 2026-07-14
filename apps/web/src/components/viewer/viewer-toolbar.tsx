@@ -19,9 +19,21 @@ import {
   type EraserMode,
 } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
+import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
+import {
+  onAnnotationHistoryState,
+  requestAnnotationHistory,
+  type UndoRedoAvailability,
+} from "./stroke-layer/undo-command-bus";
 
 export type ToolId =
-  "select" | "pan" | "place-node" | "pen" | "highlighter" | "eraser";
+  | "select"
+  | "pan"
+  | "place-node"
+  | "pen"
+  | "highlighter"
+  | "eraser"
+  | ShapeToolId;
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -31,7 +43,8 @@ export const VIEWER_TOOLS: Array<{
     | "record-node"
     | "survey-pen"
     | "survey-highlighter"
-    | "survey-eraser-ccw";
+    | "survey-eraser-ccw"
+    | ShapeToolId;
   label: string;
   ariaLabel: string;
 }> = [
@@ -60,6 +73,30 @@ export const VIEWER_TOOLS: Array<{
     icon: "survey-eraser-ccw",
     label: "Eraser",
     ariaLabel: "Eraser tool",
+  },
+  {
+    id: "shape-line",
+    icon: "shape-line",
+    label: "Line",
+    ariaLabel: "Line tool",
+  },
+  {
+    id: "shape-arrow",
+    icon: "shape-arrow",
+    label: "Arrow",
+    ariaLabel: "Arrow tool",
+  },
+  {
+    id: "shape-rect",
+    icon: "shape-rect",
+    label: "Rectangle",
+    ariaLabel: "Rectangle tool",
+  },
+  {
+    id: "shape-ellipse",
+    icon: "shape-ellipse",
+    label: "Ellipse",
+    ariaLabel: "Ellipse tool",
   },
 ];
 
@@ -160,6 +197,30 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
           </g>
         </svg>
       );
+    case "shape-line":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <line x1="5" y1="19" x2="19" y2="5" {...stroke} />
+        </svg>
+      );
+    case "shape-arrow":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <path d="M5 19 19 5M13 5h6v6" {...stroke} />
+        </svg>
+      );
+    case "shape-rect":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="4" y="6" width="16" height="12" rx="1" {...stroke} />
+        </svg>
+      );
+    case "shape-ellipse":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <ellipse cx="12" cy="12" rx="8" ry="6" {...stroke} />
+        </svg>
+      );
   }
 }
 
@@ -220,15 +281,89 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
           </button>
         );
       })}
+      {!isReadonly ? (
+        <UndoRedoControls
+          walkthroughId={activeViewer.walkthroughId}
+          ownsActiveViewer={activeViewer.isActive}
+        />
+      ) : null}
       {!isReadonly &&
-      ["select", "pen", "highlighter", "eraser"].includes(activeTool) ? (
+      ((["select", "pen", "highlighter", "eraser"] as ToolId[]).includes(
+        activeTool,
+      ) ||
+        isShapeTool(activeTool)) ? (
         <StrokeStyleFlyout
-          activeTool={activeTool as "select" | "pen" | "highlighter" | "eraser"}
+          activeTool={activeTool}
           activeWalkthroughId={activeViewer.walkthroughId}
           ownsActiveViewer={activeViewer.isActive}
           selectedStyle={selectedStrokeStyle}
         />
       ) : null}
+    </div>
+  );
+}
+
+function UndoRedoControls({
+  walkthroughId,
+  ownsActiveViewer,
+}: {
+  walkthroughId: string | null;
+  ownsActiveViewer: boolean;
+}) {
+  const [historyState, setHistoryState] = useState<{
+    walkthroughId: string;
+    availability: UndoRedoAvailability;
+  } | null>(null);
+  useEffect(() => {
+    if (!walkthroughId || !ownsActiveViewer) return;
+    return onAnnotationHistoryState(walkthroughId, (availability) => {
+      setHistoryState({ walkthroughId, availability });
+    });
+  }, [ownsActiveViewer, walkthroughId]);
+  const availability =
+    ownsActiveViewer && historyState?.walkthroughId === walkthroughId
+      ? historyState.availability
+      : { canUndo: false, canRedo: false, busy: false };
+
+  return (
+    <div className="mt-1 flex flex-col gap-1 border-t border-[var(--border-2)] pt-1">
+      {(["undo", "redo"] as const).map((direction) => {
+        const available =
+          direction === "undo" ? availability.canUndo : availability.canRedo;
+        const disabled =
+          !walkthroughId ||
+          !ownsActiveViewer ||
+          availability.busy ||
+          !available;
+        const label = direction === "undo" ? "Undo" : "Redo";
+        return (
+          <button
+            key={direction}
+            type="button"
+            aria-label={label}
+            title={label}
+            data-action={direction}
+            disabled={disabled}
+            onClick={() => {
+              if (!disabled && walkthroughId) {
+                requestAnnotationHistory(walkthroughId, direction);
+              }
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-[2px] text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+              <path
+                d={
+                  direction === "undo"
+                    ? "M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-3"
+                    : "m15 7 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"
+                }
+                {...lineAttrs()}
+              />
+            </svg>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -239,7 +374,7 @@ function StrokeStyleFlyout({
   ownsActiveViewer,
   selectedStyle,
 }: {
-  activeTool: "select" | "pen" | "highlighter" | "eraser";
+  activeTool: ToolId;
   activeWalkthroughId: string | null;
   ownsActiveViewer: boolean;
   selectedStyle: WalkthroughStrokeSelectionStyle | null;

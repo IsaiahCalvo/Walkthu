@@ -5,6 +5,7 @@ import {
   transformStroke,
   type StrokeTransform,
 } from "./stroke-selection-model";
+import { shapeDraftStroke } from "../stroke-layer/shape-geometry";
 
 const stroke: AnnotationStroke = {
   points: [
@@ -60,6 +61,30 @@ describe("saved stroke selection geometry", () => {
       transformStroke(stroke, { kind: "move", dx: 1000, dy: 0 }, 400, 200),
     ).toBeNull();
   });
+
+  it.each(["line", "arrow", "rect", "ellipse"] as const)(
+    "preserves the %s marker across transforms",
+    (kind) => {
+      const shaped = shapeDraftStroke({
+        tool: `shape-${kind}`,
+        start: { xPct: 0.2, yPct: 0.2 },
+        end: { xPct: 0.6, yPct: 0.6 },
+        constrain: false,
+        pageWidth: 400,
+        pageHeight: 200,
+        color: "#000000",
+        widthPx: 2,
+      });
+      expect(
+        transformStroke(
+          shaped!,
+          { kind: "move", dx: 10, dy: 10 },
+          400,
+          200,
+        )?.shape,
+      ).toEqual({ kind });
+    },
+  );
 
   it("rejects non-finite and over-budget input", () => {
     expect(

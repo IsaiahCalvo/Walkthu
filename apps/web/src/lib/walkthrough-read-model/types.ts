@@ -92,6 +92,7 @@ export type AnnotationStrokeShape = {
   color: string;
   opacity: number;
   widthPx: number;
+  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 export type AnnotationRecord = {
   id: string;
