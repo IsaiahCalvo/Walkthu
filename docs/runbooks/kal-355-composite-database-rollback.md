@@ -18,9 +18,10 @@ The rollback is atomic and preserves application data:
 - KAL-357: removes the superseded KAL-321 walkthrough insert/update policies;
   rollback and re-forward also leave exactly one policy per write operation.
 
-Do not use `supabase migration repair` as rollback. Except for the documented
-KAL-357 emergency state below, migration history remains truthful because no
-migration is claimed to be unapplied.
+Do not use `supabase migration repair` as rollback. Migration history remains
+truthful because no migration is claimed to be unapplied. The reviewed KAL-357
+migration was rerun idempotently through the normal migration push after its
+emergency payload and is recorded in production history.
 
 Artifact SHA-256 values:
 
@@ -38,12 +39,11 @@ Artifact SHA-256 values:
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
 - KAL-351/KAL-352/KAL-358 re-forward: `905b9219f9a423e905b2806e7108d82e569abf602669a6f834f50f1dc80a7b72`
 
-The emergency KAL-357 payload removed the two policies in production but its
-migration version was not recorded. Reconcile by applying the reviewed KAL-357
-migration through the normal migration push. Its stricter prerequisites run
-again and both policy drops are idempotent, so this records real execution
-without repeating application-data changes. Do not use migration repair to
-claim the version was applied.
+The emergency KAL-357 payload removed the two policies in production before the
+reviewed migration version was recorded. The reviewed KAL-357 migration then ran
+through the normal migration push: its stricter prerequisites reran, both policy
+drops remained idempotent, and version `20260714214602` entered production
+history without repeating application-data changes.
 
 ## Why exact historical restoration is unsafe
 
