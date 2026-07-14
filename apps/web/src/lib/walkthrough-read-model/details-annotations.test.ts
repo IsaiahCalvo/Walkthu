@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  importedPdfAnnotationEditPageKey,
   loadAnnotationsForPage,
+  loadImportedPdfAnnotationEditsByAssetPage,
+  mapImportedPdfAnnotationEditsByAssetPage,
   parseAnnotationPageSearchParams,
 } from "./details-annotations";
 import type { RawAnnotation } from "./details-mappers";
@@ -101,7 +104,84 @@ describe("walkthrough detail annotations", () => {
       ),
     ).toEqual({ ok: false, status: 400, error: "Invalid pageIndex" });
   });
+
+  it("loads bounded imported edits grouped by exact asset and page", async () => {
+    const rows = [importedEditRow()];
+    const { supabase, query } = mockSupabase({ rows });
+
+    await expect(
+      loadImportedPdfAnnotationEditsByAssetPage({
+        supabase,
+        walkthroughId: WALKTHROUGH,
+      }),
+    ).resolves.toEqual({
+      [importedPdfAnnotationEditPageKey(ASSET, 2)]: [
+        {
+          walkthroughId: WALKTHROUGH,
+          floorId: FLOOR,
+          assetId: ASSET,
+          sourceAssetId: SOURCE_ASSET,
+          pageIndex: 2,
+          sourceId: "ink-1",
+          box: {
+            leftPct: 0.1,
+            topPct: 0.2,
+            widthPct: 0.3,
+            heightPct: 0.2,
+          },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 3,
+          updatedAt: "2026-07-14T12:00:00.000Z",
+        },
+      ],
+    });
+    expect(query.select).toHaveBeenCalledWith(
+      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, revision, updated_at",
+    );
+    expect(query.eq).toHaveBeenCalledWith("walkthrough_id", WALKTHROUGH);
+    expect(query.limit).toHaveBeenCalledWith(10_001);
+  });
+
+  it("rejects the entire imported-edit snapshot on malformed or duplicate rows", () => {
+    expect(
+      mapImportedPdfAnnotationEditsByAssetPage(
+        [
+          importedEditRow(),
+          importedEditRow({
+            source_annotation_id: "bad",
+            rotation_deg: Number.NaN,
+          }),
+        ],
+        WALKTHROUGH,
+      ),
+    ).toEqual({});
+    expect(
+      mapImportedPdfAnnotationEditsByAssetPage(
+        [importedEditRow(), importedEditRow()],
+        WALKTHROUGH,
+      ),
+    ).toEqual({});
+    expect(
+      mapImportedPdfAnnotationEditsByAssetPage(
+        [importedEditRow({ walkthrough_id: OTHER_WALKTHROUGH })],
+        WALKTHROUGH,
+      ),
+    ).toEqual({});
+    expect(
+      mapImportedPdfAnnotationEditsByAssetPage(
+        Array.from({ length: 10_001 }, () => importedEditRow()),
+        WALKTHROUGH,
+      ),
+    ).toEqual({});
+  });
 });
+
+const WALKTHROUGH = "11111111-1111-4111-8111-111111111111";
+const OTHER_WALKTHROUGH = "22222222-2222-4222-8222-222222222222";
+const FLOOR = "33333333-3333-4333-8333-333333333333";
+const ASSET = "44444444-4444-4444-8444-444444444444";
+const SOURCE_ASSET = "55555555-5555-4555-8555-555555555555";
 
 function annotationRow(overrides: Partial<RawAnnotation> = {}): RawAnnotation {
   return {
@@ -122,18 +202,41 @@ function annotationRow(overrides: Partial<RawAnnotation> = {}): RawAnnotation {
   };
 }
 
+function importedEditRow(overrides: Record<string, unknown> = {}) {
+  return {
+    walkthrough_id: WALKTHROUGH,
+    floor_id: FLOOR,
+    asset_id: ASSET,
+    source_asset_id: SOURCE_ASSET,
+    page_index: 2,
+    source_annotation_id: "ink-1",
+    left_pct: 0.1,
+    top_pct: 0.2,
+    width_pct: 0.3,
+    height_pct: 0.2,
+    rotation_deg: 0,
+    hidden: false,
+    revision: 3,
+    updated_at: "2026-07-14T12:00:00.000Z",
+    ...overrides,
+  };
+}
+
 function mockSupabase({
   rows,
   error = null,
 }: {
-  rows: RawAnnotation[] | null;
+  rows: unknown[] | null;
   error?: unknown;
 }) {
-  const query = {
+  const result = { data: rows, error };
+  const query: Record<string, unknown> & PromiseLike<typeof result> = {
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
     is: vi.fn(() => query),
-    order: vi.fn(async () => ({ data: rows, error })),
+    order: vi.fn(() => query),
+    limit: vi.fn(() => query),
+    then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
   };
   const supabase = {
     from: vi.fn(() => query),

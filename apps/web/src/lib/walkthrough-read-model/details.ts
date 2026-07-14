@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
 import { loadAudioRanges } from "./details-audio";
+import { loadImportedPdfAnnotationEditsByAssetPage } from "./details-annotations";
 import {
   detailsQueryErrorSummary,
   logDetailsQueryErrors,
@@ -88,6 +89,8 @@ export async function getWalkthroughDetails(
   // RLS, so starting them alongside the summary avoids a serialized network
   // round trip without widening access for missing or unauthorized ids.
   const scopedNodeTypesPromise = loadScopedNodeTypes({ supabase, walkthroughId });
+  const importedPdfAnnotationEditsPromise =
+    loadImportedPdfAnnotationEditsByAssetPage({ supabase, walkthroughId });
   const mediaDetailsPromise = includeSecondary
     ? supabase
         .from("media_assets")
@@ -128,6 +131,7 @@ export async function getWalkthroughDetails(
       nodeTypes: nodeTypeRows,
       errors: nodeTypeErrors,
     },
+    importedPdfAnnotationEditsByAssetPage,
   ] = await Promise.all([
     walkthroughPromise,
     supabase
@@ -169,6 +173,7 @@ export async function getWalkthroughDetails(
           .order("created_at", { ascending: false })
       : Promise.resolve({ data: [], error: null }),
     scopedNodeTypesPromise,
+    importedPdfAnnotationEditsPromise,
   ]);
 
   if (error || !walkthrough) {
@@ -322,5 +327,6 @@ export async function getWalkthroughDetails(
     audioRanges,
     // Annotation stroke JSON remains page-scoped and loads on demand.
     annotationsByPage: {},
+    importedPdfAnnotationEditsByAssetPage,
   };
 }

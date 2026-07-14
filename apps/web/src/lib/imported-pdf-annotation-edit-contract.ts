@@ -1,0 +1,219 @@
+export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH = 64;
+export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX = 9_999;
+export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS = 10_000;
+export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAYLOAD_BYTES = 131_072;
+export const IMPORTED_PDF_ANNOTATION_SOURCE_ID_MAX_LENGTH = 256;
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const GEOMETRY_EPSILON = 0.000001;
+const MIN_GEOMETRY_SIZE = 0.000001;
+const MAX_REVISION = 2_147_483_646;
+
+export type ImportedPdfAnnotationEditBox = {
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+};
+
+export type ImportedPdfAnnotationEditProposal = {
+  sourceId: string;
+  box: ImportedPdfAnnotationEditBox;
+  rotationDeg: number;
+  hidden: boolean;
+  expectedRevision: number;
+};
+
+export type PersistedImportedPdfAnnotationEdit = Omit<
+  ImportedPdfAnnotationEditProposal,
+  "expectedRevision"
+> & {
+  revision: number;
+  updatedAt: string;
+};
+
+export type ImportedPdfAnnotationConflictState =
+  | {
+      sourceId: string;
+      present: false;
+      revision: 0;
+    }
+  | {
+      sourceId: string;
+      present: true;
+      revision: number;
+      edit: PersistedImportedPdfAnnotationEdit;
+    };
+
+export function isImportedPdfAnnotationEditUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+export function encodedImportedPdfAnnotationEditBytes(value: unknown): number {
+  try {
+    return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
+}
+
+export function rotatedImportedPdfAnnotationEditCorners(
+  box: ImportedPdfAnnotationEditBox,
+  rotationDeg: number,
+): Array<{ x: number; y: number }> {
+  const centerX = box.leftPct + box.widthPct / 2;
+  const centerY = box.topPct + box.heightPct / 2;
+  const radians = (rotationDeg * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+
+  return [
+    [-box.widthPct / 2, -box.heightPct / 2],
+    [box.widthPct / 2, -box.heightPct / 2],
+    [box.widthPct / 2, box.heightPct / 2],
+    [-box.widthPct / 2, box.heightPct / 2],
+  ].map(([x, y]) => ({
+    x: centerX + x! * cos - y! * sin,
+    y: centerY + x! * sin + y! * cos,
+  }));
+}
+
+export function validateImportedPdfAnnotationEditProposal(
+  value: unknown,
+): string | null {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value) ||
+    !hasExactKeys(value, [
+      "sourceId",
+      "box",
+      "rotationDeg",
+      "hidden",
+      "expectedRevision",
+    ])
+  ) {
+    return "Invalid edit payload.";
+  }
+  const candidate = value as Partial<ImportedPdfAnnotationEditProposal>;
+  if (
+    typeof candidate.sourceId !== "string" ||
+    candidate.sourceId.length === 0 ||
+    candidate.sourceId.length > IMPORTED_PDF_ANNOTATION_SOURCE_ID_MAX_LENGTH ||
+    candidate.sourceId.includes("\0")
+  ) {
+    return "Invalid edit source id.";
+  }
+  const box = candidate.box;
+  if (
+    !box ||
+    typeof box !== "object" ||
+    Array.isArray(box) ||
+    !hasExactKeys(box, ["leftPct", "topPct", "widthPct", "heightPct"])
+  ) {
+    return "Invalid edit box.";
+  }
+  const { leftPct, topPct, widthPct, heightPct } =
+    box as Partial<ImportedPdfAnnotationEditBox>;
+  for (const number of [leftPct, topPct, widthPct, heightPct]) {
+    if (typeof number !== "number" || !Number.isFinite(number)) {
+      return "Invalid edit box value.";
+    }
+  }
+  if (leftPct! < 0 || leftPct! > 1 || topPct! < 0 || topPct! > 1) {
+    return "Edit box out of page bounds.";
+  }
+  if (
+    widthPct! < MIN_GEOMETRY_SIZE ||
+    widthPct! > 1 ||
+    heightPct! < MIN_GEOMETRY_SIZE ||
+    heightPct! > 1
+  ) {
+    return "Invalid edit box size.";
+  }
+  if (
+    leftPct! + widthPct! > 1 + GEOMETRY_EPSILON ||
+    topPct! + heightPct! > 1 + GEOMETRY_EPSILON
+  ) {
+    return "Edit box exceeds page bounds.";
+  }
+  if (
+    typeof candidate.rotationDeg !== "number" ||
+    !Number.isFinite(candidate.rotationDeg) ||
+    candidate.rotationDeg < 0 ||
+    candidate.rotationDeg >= 360
+  ) {
+    return "Invalid edit rotation.";
+  }
+  if (
+    rotatedImportedPdfAnnotationEditCorners(
+      box as ImportedPdfAnnotationEditBox,
+      candidate.rotationDeg,
+    ).some(
+      ({ x, y }) =>
+        x < -GEOMETRY_EPSILON ||
+        x > 1 + GEOMETRY_EPSILON ||
+        y < -GEOMETRY_EPSILON ||
+        y > 1 + GEOMETRY_EPSILON,
+    )
+  ) {
+    return "Rotated edit exceeds page bounds.";
+  }
+  if (typeof candidate.hidden !== "boolean") {
+    return "Invalid edit hidden flag.";
+  }
+  if (
+    !Number.isInteger(candidate.expectedRevision) ||
+    candidate.expectedRevision! < 0 ||
+    candidate.expectedRevision! > MAX_REVISION
+  ) {
+    return "Invalid edit revision.";
+  }
+  return null;
+}
+
+function hasExactKeys(value: object, expected: readonly string[]): boolean {
+  const keys = Object.keys(value);
+  return (
+    keys.length === expected.length &&
+    expected.every((key) => Object.prototype.hasOwnProperty.call(value, key))
+  );
+}
+
+export function parsePersistedImportedPdfAnnotationEdit(
+  value: unknown,
+): PersistedImportedPdfAnnotationEdit | null {
+  if (!value || typeof value !== "object") return null;
+  const candidate = value as Partial<PersistedImportedPdfAnnotationEdit>;
+  if (
+    !Number.isInteger(candidate.revision) ||
+    candidate.revision! < 1 ||
+    candidate.revision! > MAX_REVISION + 1
+  ) {
+    return null;
+  }
+  if (
+    typeof candidate.updatedAt !== "string" ||
+    !candidate.updatedAt ||
+    !Number.isFinite(Date.parse(candidate.updatedAt))
+  ) {
+    return null;
+  }
+  const proposal = {
+    sourceId: candidate.sourceId,
+    box: candidate.box,
+    rotationDeg: candidate.rotationDeg,
+    hidden: candidate.hidden,
+    expectedRevision: candidate.revision! - 1,
+  };
+  if (validateImportedPdfAnnotationEditProposal(proposal) !== null) return null;
+  return {
+    sourceId: proposal.sourceId!,
+    box: proposal.box!,
+    rotationDeg: proposal.rotationDeg!,
+    hidden: proposal.hidden!,
+    revision: candidate.revision!,
+    updatedAt: candidate.updatedAt,
+  };
+}
