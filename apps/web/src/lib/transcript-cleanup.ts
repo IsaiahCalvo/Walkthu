@@ -71,6 +71,9 @@ export function applyTranscriptCleanup(input: {
     ...input.rules.map(normalizeRule),
     ...BUILTIN_TRANSCRIPT_CLEANUP_RULES,
   ]);
+  if (rules.length > MAX_RULES) {
+    throw new Error("Too many effective transcript cleanup rules.");
+  }
   assertStableRuleGraph(rules);
   const candidates = rules.flatMap((rule) => matchesForRule(input.text, rule));
   candidates.sort(compareApplications);
@@ -162,8 +165,8 @@ export function deriveTranscriptCorrectionCandidates(input: {
     const replacementText = replacementTokens.join(" ");
     if (
       sourceText === replacementText ||
-      sourceText.length > MAX_SOURCE_CHARACTERS ||
-      replacementText.length > MAX_REPLACEMENT_CHARACTERS
+      characterLength(sourceText) > MAX_SOURCE_CHARACTERS ||
+      characterLength(replacementText) > MAX_REPLACEMENT_CHARACTERS
     ) {
       continue;
     }
@@ -189,16 +192,22 @@ function normalizeRule(rule: TranscriptCleanupRule): TranscriptCleanupRule {
     !rule.id ||
     !["builtin", "organization", "personal"].includes(rule.source) ||
     !Number.isSafeInteger(rule.priority) ||
-    sourceText.length === 0 ||
-    sourceText.length > MAX_SOURCE_CHARACTERS ||
-    replacementText.length === 0 ||
-    replacementText.length > MAX_REPLACEMENT_CHARACTERS ||
+    characterLength(sourceText) === 0 ||
+    characterLength(sourceText) > MAX_SOURCE_CHARACTERS ||
+    characterLength(replacementText) === 0 ||
+    characterLength(replacementText) > MAX_REPLACEMENT_CHARACTERS ||
     lexicalTokens(sourceText).length === 0 ||
-    lexicalTokens(sourceText).length > MAX_RULE_TOKENS
+    lexicalTokens(sourceText).length > MAX_RULE_TOKENS ||
+    lexicalTokens(replacementText).length === 0 ||
+    lexicalTokens(replacementText).length > MAX_RULE_TOKENS
   ) {
     throw new Error("Transcript cleanup rule is invalid.");
   }
   return { ...rule, sourceText, replacementText };
+}
+
+function characterLength(value: string): number {
+  return Array.from(value).length;
 }
 
 function deduplicateRules(

@@ -4,6 +4,86 @@
 
 begin;
 
+create or replace function private.is_valid_transcript_cleanup_term(
+  p_value text,
+  p_max_characters integer
+)
+returns boolean
+language sql
+immutable
+parallel safe
+set search_path = pg_catalog, pg_temp
+as $function$
+  with normalized as (
+    select regexp_replace(trim(p_value), '\s+', ' ', 'g') value
+  )
+  select p_value is not null
+    and p_max_characters > 0
+    and char_length(normalized.value) between 1 and p_max_characters
+    and (
+      select count(*)
+      from regexp_matches(
+        normalized.value,
+        '[[:alnum:]_]+([-''’][[:alnum:]_]+)*',
+        'g'
+      )
+    ) between 1 and 8
+  from normalized
+$function$;
+
+create or replace function private.transcript_cleanup_builtin_rules()
+returns table(
+  rule_identifier text,
+  source_text text,
+  source_key text,
+  replacement_text text,
+  replacement_key text
+)
+language sql
+immutable
+parallel safe
+set search_path = pg_catalog, pg_temp
+as $function$
+  select * from (values
+    ('builtin:vercada', 'vercada', 'vercada', 'Verkada', 'verkada'),
+    ('builtin:verkata', 'verkata', 'verkata', 'Verkada', 'verkada'),
+    ('builtin:verkada', 'verkada', 'verkada', 'Verkada', 'verkada'),
+    (
+      'builtin:eastern-data-com', 'eastern data com', 'eastern data com',
+      'Eastern Datacom', 'eastern datacom'
+    ),
+    (
+      'builtin:eastern-datacom', 'eastern datacom', 'eastern datacom',
+      'Eastern Datacom', 'eastern datacom'
+    ),
+    ('builtin:command', 'command', 'command', 'Command', 'command'),
+    ('builtin:intercom', 'intercom', 'intercom', 'intercom', 'intercom'),
+    (
+      'builtin:access-control', 'access control', 'access control',
+      'access control', 'access control'
+    ),
+    (
+      'builtin:air-quality', 'air quality', 'air quality', 'air quality',
+      'air quality'
+    ),
+    ('builtin:archive', 'archive', 'archive', 'archive', 'archive'),
+    ('builtin:alerts', 'alerts', 'alerts', 'alerts', 'alerts'),
+    ('builtin:sensors', 'sensors', 'sensors', 'sensors', 'sensors')
+  ) builtin(
+    rule_identifier, source_text, source_key, replacement_text,
+    replacement_key
+  )
+$function$;
+
+revoke all on function private.is_valid_transcript_cleanup_term(text, integer)
+  from public, anon, authenticated;
+revoke all on function private.transcript_cleanup_builtin_rules()
+  from public, anon, authenticated;
+grant execute on function private.is_valid_transcript_cleanup_term(text, integer)
+  to service_role;
+grant execute on function private.transcript_cleanup_builtin_rules()
+  to service_role;
+
 create table public.transcript_cleanup_profiles (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid references auth.users(id) on delete cascade,
@@ -38,11 +118,19 @@ create table public.transcript_cleanup_rules (
     references public.transcript_cleanup_profiles(id) on delete cascade,
   created_by uuid not null,
   source_text text not null
-    check (char_length(trim(source_text)) between 1 and 100),
+    check (
+      private.is_valid_transcript_cleanup_term(source_text, 100)
+      and source_text = regexp_replace(trim(source_text), '\s+', ' ', 'g')
+    ),
   source_key text not null
     check (char_length(source_key) between 1 and 100),
   replacement_text text not null
-    check (char_length(trim(replacement_text)) between 1 and 200),
+    check (
+      private.is_valid_transcript_cleanup_term(replacement_text, 200)
+      and replacement_text = regexp_replace(
+        trim(replacement_text), '\s+', ' ', 'g'
+      )
+    ),
   priority integer not null default 0
     check (priority between -1000 and 1000),
   enabled boolean not null default true,
@@ -77,9 +165,9 @@ create table public.transcript_cleanup_applications (
   rule_identifier text not null
     check (char_length(rule_identifier) between 1 and 200),
   source_text text not null
-    check (char_length(source_text) between 1 and 100),
+    check (private.is_valid_transcript_cleanup_term(source_text, 100)),
   replacement_text text not null
-    check (char_length(replacement_text) between 1 and 200),
+    check (private.is_valid_transcript_cleanup_term(replacement_text, 200)),
   matched_text text not null
     check (char_length(matched_text) between 1 and 200),
   start_offset integer not null check (start_offset >= 0),
@@ -176,6 +264,8 @@ security definer
 set search_path = pg_catalog, public, private, pg_temp
 stable
 as $$
+declare
+  v_effective_rule_count integer;
 begin
   if not private.is_trusted_audio_server_request() then
     raise exception 'service role required' using errcode = '42501';
@@ -184,34 +274,76 @@ begin
     raise exception 'cleanup rule actor is required' using errcode = '22023';
   end if;
 
-  return query
-  select rule.id, rule.source_text, rule.replacement_text, profile.scope,
-    rule.priority
-  from public.transcript_cleanup_profiles profile
-  join public.transcript_cleanup_rules rule on rule.profile_id = profile.id
-  where profile.enabled and rule.enabled
-    and (
-      (
-        profile.scope = 'personal'
-        and profile.organization_id is null
-        and profile.owner_id = p_actor_id
-      )
-      or (
-        profile.scope = 'organization'
-        and profile.organization_id = p_organization_id
-        and exists (
-          select 1 from public.organization_members member
-          where member.organization_id = p_organization_id
-            and member.user_id = p_actor_id
-            and member.status = 'active'
+  select count(*)::integer into v_effective_rule_count
+  from (
+    select rule.source_key
+    from public.transcript_cleanup_profiles profile
+    join public.transcript_cleanup_rules rule on rule.profile_id = profile.id
+    where profile.enabled and rule.enabled
+      and (
+        (
+          profile.scope = 'personal'
+          and profile.organization_id is null
+          and profile.owner_id = p_actor_id
+        )
+        or (
+          profile.scope = 'organization'
+          and profile.organization_id = p_organization_id
+          and exists (
+            select 1 from public.organization_members member
+            where member.organization_id = p_organization_id
+              and member.user_id = p_actor_id
+              and member.status = 'active'
+          )
         )
       )
-    )
+    union
+    select builtin.source_key
+    from private.transcript_cleanup_builtin_rules() builtin
+  ) effective_source;
+  if v_effective_rule_count > 200 then
+    raise exception 'effective transcript cleanup rule limit exceeded'
+      using errcode = '54000';
+  end if;
+
+  return query
+  select effective.id, effective.source_text, effective.replacement_text,
+    effective.scope, effective.priority
+  from (
+    select distinct on (rule.source_key)
+      rule.id, rule.source_text, rule.replacement_text, profile.scope,
+      rule.priority
+    from public.transcript_cleanup_profiles profile
+    join public.transcript_cleanup_rules rule on rule.profile_id = profile.id
+    where profile.enabled and rule.enabled
+      and (
+        (
+          profile.scope = 'personal'
+          and profile.organization_id is null
+          and profile.owner_id = p_actor_id
+        )
+        or (
+          profile.scope = 'organization'
+          and profile.organization_id = p_organization_id
+          and exists (
+            select 1 from public.organization_members member
+            where member.organization_id = p_organization_id
+              and member.user_id = p_actor_id
+              and member.status = 'active'
+          )
+        )
+      )
+    order by rule.source_key,
+      case profile.scope when 'personal' then 0 else 1 end,
+      rule.priority desc,
+      char_length(rule.source_text) desc,
+      rule.id
+  ) effective
   order by
-    case profile.scope when 'personal' then 0 else 1 end,
-    rule.priority desc,
-    char_length(rule.source_text) desc,
-    rule.id;
+    case effective.scope when 'personal' then 0 else 1 end,
+    effective.priority desc,
+    char_length(effective.source_text) desc,
+    effective.id;
 end;
 $$;
 
@@ -244,6 +376,7 @@ declare
   v_profile_id uuid;
   v_result record;
   v_saved_count integer;
+  v_effective_rule_count integer;
 begin
   if not private.is_trusted_audio_server_request() then
     raise exception 'service role required' using errcode = '42501';
@@ -253,6 +386,17 @@ begin
     raise exception 'transcript cleanup corrections are invalid'
       using errcode = '22023';
   end if;
+  if p_actor_id is null then
+    raise exception 'cleanup rule actor is required' using errcode = '22023';
+  end if;
+
+  -- A personal profile may not exist yet, so lock the actor row before reading
+  -- the graph. Concurrent saves for one actor then validate against the
+  -- immediately preceding committed rule set.
+  perform 1
+  from auth.users actor
+  where actor.id = p_actor_id
+  for update;
 
   v_organization_id := private.lock_actor_walkthrough_write_access(
     p_actor_id, p_walkthrough_id
@@ -278,13 +422,56 @@ begin
       "sourceText" text,
       "replacementText" text
     )
-    where nullif(trim(coalesce(correction."sourceText", '')), '') is null
-      or char_length(trim(correction."sourceText")) > 100
-      or nullif(trim(coalesce(correction."replacementText", '')), '') is null
-      or char_length(trim(correction."replacementText")) > 200
+    where not private.is_valid_transcript_cleanup_term(
+        correction."sourceText", 100
+      )
+      or not private.is_valid_transcript_cleanup_term(
+        correction."replacementText", 200
+      )
   ) then
     raise exception 'transcript cleanup corrections are invalid'
       using errcode = '22023';
+  end if;
+
+  with incoming as (
+    select distinct lower(regexp_replace(
+      trim(correction."sourceText"), '\s+', ' ', 'g'
+    )) source_key
+    from jsonb_to_recordset(p_corrections) correction(
+      "sourceText" text,
+      "replacementText" text
+    )
+  ), effective_source as (
+    select incoming.source_key from incoming
+    union
+    select rule.source_key
+    from public.transcript_cleanup_profiles profile
+    join public.transcript_cleanup_rules rule on rule.profile_id = profile.id
+    where rule.enabled
+      and (
+        (
+          profile.scope = 'personal' and profile.owner_id = p_actor_id
+          and profile.organization_id is null
+        )
+        or (
+          profile.enabled and profile.scope = 'organization'
+          and profile.organization_id = v_organization_id
+          and exists (
+            select 1 from public.organization_members member
+            where member.organization_id = v_organization_id
+              and member.user_id = p_actor_id
+              and member.status = 'active'
+          )
+        )
+      )
+    union
+    select builtin.source_key
+    from private.transcript_cleanup_builtin_rules() builtin
+  )
+  select count(*)::integer into v_effective_rule_count from effective_source;
+  if v_effective_rule_count > 200 then
+    raise exception 'effective transcript cleanup rule limit exceeded'
+      using errcode = '54000';
   end if;
 
   -- Reject exact source/target chains so reprocessing stays idempotent. Case
@@ -297,7 +484,9 @@ begin
         lower(regexp_replace(
           trim(correction."replacementText"), '\s+', ' ', 'g'
         )) replacement_key,
-        trim(correction."replacementText") replacement_text
+        regexp_replace(
+          trim(correction."replacementText"), '\s+', ' ', 'g'
+        ) replacement_text
       from jsonb_to_recordset(p_corrections) correction(
         "sourceText" text,
         "replacementText" text
@@ -309,14 +498,14 @@ begin
         rule.replacement_text
       from public.transcript_cleanup_profiles profile
       join public.transcript_cleanup_rules rule on rule.profile_id = profile.id
-      where profile.enabled and rule.enabled
+      where rule.enabled
         and (
           (
             profile.scope = 'personal' and profile.owner_id = p_actor_id
             and profile.organization_id is null
           )
           or (
-            profile.scope = 'organization'
+            profile.enabled and profile.scope = 'organization'
             and profile.organization_id = v_organization_id
             and exists (
               select 1 from public.organization_members member
@@ -329,20 +518,7 @@ begin
       union all
       select builtin.source_key, builtin.replacement_key,
         builtin.replacement_text
-      from (values
-        ('vercada', 'verkada', 'Verkada'),
-        ('verkata', 'verkada', 'Verkada'),
-        ('verkada', 'verkada', 'Verkada'),
-        ('eastern data com', 'eastern datacom', 'Eastern Datacom'),
-        ('eastern datacom', 'eastern datacom', 'Eastern Datacom'),
-        ('command', 'command', 'Command'),
-        ('intercom', 'intercom', 'intercom'),
-        ('access control', 'access control', 'access control'),
-        ('air quality', 'air quality', 'air quality'),
-        ('archive', 'archive', 'archive'),
-        ('alerts', 'alerts', 'alerts'),
-        ('sensors', 'sensors', 'sensors')
-      ) builtin(source_key, replacement_key, replacement_text)
+      from private.transcript_cleanup_builtin_rules() builtin
     )
     select 1 from incoming candidate
     join effective_rules existing
@@ -388,9 +564,10 @@ begin
     priority, enabled, updated_at
   )
   select v_profile_id, p_actor_id,
-    trim(correction."sourceText"),
+    regexp_replace(trim(correction."sourceText"), '\s+', ' ', 'g'),
     lower(regexp_replace(trim(correction."sourceText"), '\s+', ' ', 'g')),
-    trim(correction."replacementText"), 100, true, now()
+    regexp_replace(trim(correction."replacementText"), '\s+', ' ', 'g'),
+    100, true, now()
   from jsonb_to_recordset(p_corrections) correction(
     "sourceText" text,
     "replacementText" text
@@ -480,30 +657,23 @@ begin
         'builtin', 'organization', 'personal'
       )
       or nullif(trim(coalesce(application."ruleId", '')), '') is null
-      or nullif(application."sourceText", '') is null
-      or char_length(application."sourceText") > 100
-      or nullif(application."replacementText", '') is null
-      or char_length(application."replacementText") > 200
+      or not private.is_valid_transcript_cleanup_term(
+        application."sourceText", 100
+      )
+      or not private.is_valid_transcript_cleanup_term(
+        application."replacementText", 200
+      )
       or nullif(application."matchedText", '') is null
       or char_length(application."matchedText") > 200
       or application."startOffset" < 0
       or application."endOffset" <= application."startOffset"
       or (
         application."ruleSource" = 'builtin'
-        and (application."ruleId", application."sourceText",
-             application."replacementText") not in (
-          ('builtin:vercada', 'vercada', 'Verkada'),
-          ('builtin:verkata', 'verkata', 'Verkada'),
-          ('builtin:verkada', 'verkada', 'Verkada'),
-          ('builtin:eastern-data-com', 'eastern data com', 'Eastern Datacom'),
-          ('builtin:eastern-datacom', 'eastern datacom', 'Eastern Datacom'),
-          ('builtin:command', 'command', 'Command'),
-          ('builtin:intercom', 'intercom', 'intercom'),
-          ('builtin:access-control', 'access control', 'access control'),
-          ('builtin:air-quality', 'air quality', 'air quality'),
-          ('builtin:archive', 'archive', 'archive'),
-          ('builtin:alerts', 'alerts', 'alerts'),
-          ('builtin:sensors', 'sensors', 'sensors')
+        and not exists (
+          select 1 from private.transcript_cleanup_builtin_rules() builtin
+          where builtin.rule_identifier = application."ruleId"
+            and builtin.source_text = application."sourceText"
+            and builtin.replacement_text = application."replacementText"
         )
       )
       or (

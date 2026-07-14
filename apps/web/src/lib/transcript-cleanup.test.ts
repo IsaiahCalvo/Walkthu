@@ -162,6 +162,108 @@ describe("applyTranscriptCleanup", () => {
       }),
     ).toThrow("Transcript cleanup produced too many applications.");
   });
+
+  it("counts built-ins inside the 200 effective-rule limit", () => {
+    const customRules = Array.from({ length: 189 }, (_, index) =>
+      rule(
+        `custom-${index}`,
+        `custom term ${index}`,
+        `Product ${index}`,
+        "personal",
+        0,
+      ),
+    );
+
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: customRules.slice(0, 188),
+      }),
+    ).not.toThrow();
+    expect(() =>
+      applyTranscriptCleanup({ text: "unrelated", rules: customRules }),
+    ).toThrow("Too many effective transcript cleanup rules.");
+  });
+
+  it("applies identical source and replacement token and length bounds", () => {
+    const eightTokens = "one two three four five six seven eight";
+    const nineTokens = `${eightTokens} nine`;
+
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [
+          rule("boundary", "x".repeat(100), "y".repeat(200), "personal", 0),
+          rule("tokens", eightTokens, eightTokens.toUpperCase(), "personal", 0),
+        ],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [rule("source-tokens", nineTokens, "Valid", "personal", 0)],
+      }),
+    ).toThrow("Transcript cleanup rule is invalid.");
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [rule("replacement-tokens", "valid", nineTokens, "personal", 0)],
+      }),
+    ).toThrow("Transcript cleanup rule is invalid.");
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [rule("replacement-lexical", "valid", "!!!", "personal", 0)],
+      }),
+    ).toThrow("Transcript cleanup rule is invalid.");
+  });
+
+  it("counts Unicode code points like PostgreSQL character length", () => {
+    const astralSymbol = "😀";
+
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [
+          rule(
+            "unicode-boundary",
+            `a${astralSymbol.repeat(99)}`,
+            `b${astralSymbol.repeat(199)}`,
+            "personal",
+            0,
+          ),
+        ],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [
+          rule(
+            "unicode-source-overflow",
+            `a${astralSymbol.repeat(100)}`,
+            "Valid",
+            "personal",
+            0,
+          ),
+        ],
+      }),
+    ).toThrow("Transcript cleanup rule is invalid.");
+    expect(() =>
+      applyTranscriptCleanup({
+        text: "unrelated",
+        rules: [
+          rule(
+            "unicode-replacement-overflow",
+            "valid",
+            `b${astralSymbol.repeat(200)}`,
+            "personal",
+            0,
+          ),
+        ],
+      }),
+    ).toThrow("Transcript cleanup rule is invalid.");
+  });
 });
 
 describe("deriveTranscriptCorrectionCandidates", () => {

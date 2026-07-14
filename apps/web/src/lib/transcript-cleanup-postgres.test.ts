@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BUILTIN_TRANSCRIPT_CLEANUP_RULES } from "./transcript-cleanup";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const migrationSql = readFileSync(
@@ -22,6 +23,7 @@ const ORG_WALKTHROUGH = "55555555-5555-4555-8555-555555555555";
 const PERSONAL_RECORDING = "66666666-6666-4666-8666-666666666666";
 const ORG_RECORDING = "77777777-7777-4777-8777-777777777777";
 const PERSONAL_TRANSCRIPT = "88888888-8888-4888-8888-888888888888";
+const SECOND_PERSONAL_TRANSCRIPT = "18181818-1818-4818-8818-181818181818";
 const ORG_TRANSCRIPT = "99999999-9999-4999-8999-999999999999";
 const RAW_TRANSCRIPT = "abababab-abab-4bab-8bab-abababababab";
 const JOB = "cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd";
@@ -33,6 +35,38 @@ afterEach(async () => {
 });
 
 describe("KAL-37 transcript cleanup persistence", () => {
+  it("keeps one SQL built-in manifest in exact parity with the runtime", async () => {
+    expect(migrationSql).toContain(
+      "create or replace function private.transcript_cleanup_builtin_rules",
+    );
+    const database = await deployedDatabase();
+    await becomeServiceRole(database);
+    const sqlBuiltins = await database.query<{
+      rule_identifier: string;
+      source_text: string;
+      source_key: string;
+      replacement_text: string;
+      replacement_key: string;
+    }>(`
+      select rule_identifier, source_text, source_key, replacement_text,
+        replacement_key
+      from private.transcript_cleanup_builtin_rules()
+      order by rule_identifier
+    `);
+    const runtimeBuiltins = BUILTIN_TRANSCRIPT_CLEANUP_RULES.map((rule) => ({
+      rule_identifier: rule.id,
+      source_text: rule.sourceText,
+      source_key: normalizedRuleKey(rule.sourceText),
+      replacement_text: rule.replacementText,
+      replacement_key: normalizedRuleKey(rule.replacementText),
+    })).sort((left, right) =>
+      left.rule_identifier.localeCompare(right.rule_identifier),
+    );
+
+    expect(sqlBuiltins.rows).toEqual(runtimeBuiltins);
+    expect(migrationSql.match(/'builtin:vercada'/g)).toHaveLength(1);
+  });
+
   it("indexes every application foreign key used for tenant and cascade lookups", async () => {
     const database = await deployedDatabase();
     const indexes = await one<{
@@ -171,9 +205,14 @@ describe("KAL-37 transcript cleanup persistence", () => {
         profile_id, created_by, source_text, source_key, replacement_text,
         priority
       )
-      select id, '${OWNER}', 'east data', 'east data', 'Eastern Datacom', 25
-      from public.transcript_cleanup_profiles
-      where organization_id = '${ORG}';
+      select profile.id, '${OWNER}', candidate.source_text,
+        candidate.source_key, candidate.replacement_text, 25
+      from public.transcript_cleanup_profiles profile
+      cross join (values
+        ('east data', 'east data', 'Eastern Datacom'),
+        ('server box', 'server box', 'Organization Connector')
+      ) candidate(source_text, source_key, replacement_text)
+      where profile.organization_id = '${ORG}';
       insert into public.transcript_cleanup_rules(
         profile_id, created_by, source_text, source_key, replacement_text,
         priority
@@ -189,6 +228,7 @@ describe("KAL-37 transcript cleanup persistence", () => {
     }>("select source_key from public.transcript_cleanup_rules order by source_key");
     expect(memberVisible.rows.map((row) => row.source_key)).toEqual([
       "east data",
+      "server box",
     ]);
 
     await becomeAuthenticated(database, OWNER);
@@ -197,6 +237,7 @@ describe("KAL-37 transcript cleanup persistence", () => {
     );
     expect(ownerVisible.rows.map((row) => row.source_key)).toEqual([
       "east data",
+      "server box",
       "server box",
     ]);
 
@@ -328,6 +369,277 @@ describe("KAL-37 transcript cleanup persistence", () => {
       `select revision from public.transcripts where id = '${PERSONAL_TRANSCRIPT}'`,
     );
     expect(revision.revision).toBe(2);
+  });
+
+  it("enforces the 200-rule effective budget including built-ins transactionally", async () => {
+    const database = await deployedDatabase();
+    await becomeServiceRole(database);
+    await database.exec(`
+      insert into public.transcript_cleanup_profiles(
+        owner_id, organization_id, scope, name
+      ) values ('${OWNER}', null, 'personal', 'Budget profile');
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select profile.id, '${OWNER}', 'term ' || value, 'term ' || value,
+        'Product ' || value
+      from public.transcript_cleanup_profiles profile
+      cross join generate_series(0, 186) value
+      where profile.owner_id = '${OWNER}';
+    `);
+
+    await database.exec(
+      saveEditSql({
+        actorId: OWNER,
+        walkthroughId: PERSONAL_WALKTHROUGH,
+        transcriptId: PERSONAL_TRANSCRIPT,
+        expectedRevision: 1,
+        correction: { sourceText: "term 187", replacementText: "Product 187" },
+      }),
+    );
+    const atLimit = await one<{ effective_count: number }>(
+      database,
+      `select (
+        select count(*) from public.effective_transcript_cleanup_rules(
+          '${OWNER}', null
+        )
+      ) + (
+        select count(*) from private.transcript_cleanup_builtin_rules()
+      ) effective_count`,
+    );
+    expect(atLimit.effective_count).toBe(200);
+
+    await expect(
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: PERSONAL_TRANSCRIPT,
+          expectedRevision: 2,
+          correction: { sourceText: "term 188", replacementText: "Product 188" },
+        }),
+      ),
+    ).rejects.toThrow("effective transcript cleanup rule limit exceeded");
+    const preserved = await one<{ revision: number; stored_rules: number }>(
+      database,
+      `select transcript.revision,
+        (select count(*)::integer from public.transcript_cleanup_rules)
+          stored_rules
+       from public.transcripts transcript
+       where transcript.id = '${PERSONAL_TRANSCRIPT}'`,
+    );
+    expect(preserved).toEqual({ revision: 2, stored_rules: 188 });
+
+    await database.exec(`
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select id, '${OWNER}', 'term 188', 'term 188', 'Product 188'
+      from public.transcript_cleanup_profiles where owner_id = '${OWNER}'
+    `);
+    await expect(
+      database.query(
+        `select * from public.effective_transcript_cleanup_rules('${OWNER}', null)`,
+      ),
+    ).rejects.toThrow("effective transcript cleanup rule limit exceeded");
+  });
+
+  it("validates every rule that a save reactivates from a disabled personal profile", async () => {
+    const database = await deployedDatabase();
+    await becomeServiceRole(database);
+    await database.exec(`
+      insert into public.transcript_cleanup_profiles(
+        owner_id, organization_id, scope, name, enabled
+      ) values ('${OWNER}', null, 'personal', 'Disabled profile', false);
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select id, '${OWNER}', 'alpha unit', 'alpha unit', 'bridge unit'
+      from public.transcript_cleanup_profiles where owner_id = '${OWNER}';
+    `);
+    await expect(
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: PERSONAL_TRANSCRIPT,
+          expectedRevision: 1,
+          correction: {
+            sourceText: "bridge unit",
+            replacementText: "omega unit",
+          },
+        }),
+      ),
+    ).rejects.toThrow("cleanup rule chain is not allowed");
+
+    await database.exec(`
+      delete from public.transcript_cleanup_rules;
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select profile.id, '${OWNER}', 'term ' || value, 'term ' || value,
+        'Product ' || value
+      from public.transcript_cleanup_profiles profile
+      cross join generate_series(0, 187) value
+      where profile.owner_id = '${OWNER}';
+    `);
+    await expect(
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: PERSONAL_TRANSCRIPT,
+          expectedRevision: 1,
+          correction: { sourceText: "term 188", replacementText: "Product 188" },
+        }),
+      ),
+    ).rejects.toThrow("effective transcript cleanup rule limit exceeded");
+    const preserved = await one<{ revision: number; enabled: boolean }>(
+      database,
+      `select transcript.revision, profile.enabled
+       from public.transcripts transcript
+       cross join public.transcript_cleanup_profiles profile
+       where transcript.id = '${PERSONAL_TRANSCRIPT}'
+         and profile.owner_id = '${OWNER}'`,
+    );
+    expect(preserved).toEqual({ revision: 1, enabled: false });
+  });
+
+  it("locks one actor before graph validation and rejects serialized chains", async () => {
+    const lockPosition = migrationSql.indexOf("from auth.users actor");
+    const graphPosition = migrationSql.indexOf(
+      "Reject exact source/target chains",
+    );
+    expect(lockPosition).toBeGreaterThan(-1);
+    expect(graphPosition).toBeGreaterThan(lockPosition);
+
+    const database = await deployedDatabase();
+    await becomeServiceRole(database);
+    // PGlite exposes one PostgreSQL backend, so the lock-order assertion above
+    // is the concurrency contract and this exercises the resulting serialized
+    // graph validation. Real PostgreSQL row locks serialize these statements.
+    const results = await Promise.allSettled([
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: PERSONAL_TRANSCRIPT,
+          expectedRevision: 1,
+          correction: {
+            sourceText: "alpha unit",
+            replacementText: "bridge unit",
+          },
+        }),
+      ),
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: SECOND_PERSONAL_TRANSCRIPT,
+          expectedRevision: 1,
+          correction: {
+            sourceText: "bridge unit",
+            replacementText: "omega unit",
+          },
+        }),
+      ),
+    ]);
+    expect(
+      results.filter((result) => result.status === "fulfilled"),
+    ).toHaveLength(1);
+    const rejected = results.filter(
+      (result): result is PromiseRejectedResult => result.status === "rejected",
+    );
+    expect(rejected).toHaveLength(1);
+    expect(String(rejected[0]?.reason)).toContain(
+      "cleanup rule chain is not allowed",
+    );
+    const graph = await database.query<{ source_key: string }>(`
+      select source_key from public.transcript_cleanup_rules
+      where source_key in ('alpha unit', 'bridge unit')
+    `);
+    expect(graph.rows).toHaveLength(1);
+  });
+
+  it("aligns SQL source and replacement validation for personal and org writes", async () => {
+    const database = await deployedDatabase();
+    await becomeServiceRole(database);
+    const eightTokens = "one two three four five six seven eight";
+    const nineTokens = `${eightTokens} nine`;
+    const astralSymbol = "😀";
+
+    await database.exec(`
+      insert into public.transcript_cleanup_profiles(
+        owner_id, organization_id, scope, name
+      ) values (null, '${ORG}', 'organization', 'Validation profile');
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select id, '${OWNER}', '${eightTokens}', '${eightTokens}',
+        'alpha beta gamma delta epsilon zeta eta theta'
+      from public.transcript_cleanup_profiles where organization_id = '${ORG}';
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select id, '${OWNER}', 'a${astralSymbol.repeat(99)}',
+        'a${astralSymbol.repeat(99)}', 'b${astralSymbol.repeat(199)}'
+      from public.transcript_cleanup_profiles where organization_id = '${ORG}';
+      insert into public.transcript_cleanup_rules(
+        profile_id, created_by, source_text, source_key, replacement_text
+      )
+      select id, '${OWNER}', '${"x".repeat(100)}', '${"x".repeat(100)}',
+        '${"y".repeat(200)}'
+      from public.transcript_cleanup_profiles where organization_id = '${ORG}';
+    `);
+
+    for (const [sourceText, replacementText] of [
+      [nineTokens, "Valid"],
+      ["valid replacement", nineTokens],
+      ["!!!", "Valid"],
+      ["x".repeat(101), "Valid"],
+      ["valid length", "y".repeat(201)],
+      [`a${astralSymbol.repeat(100)}`, "Valid"],
+      ["valid unicode length", `b${astralSymbol.repeat(200)}`],
+    ]) {
+      const sourceKey = sourceText.trim().replace(/\s+/gu, " ").toLowerCase();
+      await expect(
+        database.exec(`
+          insert into public.transcript_cleanup_rules(
+            profile_id, created_by, source_text, source_key, replacement_text
+          )
+          select id, '${OWNER}', '${sourceText}', '${sourceKey}',
+            '${replacementText}'
+          from public.transcript_cleanup_profiles
+          where organization_id = '${ORG}'
+        `),
+      ).rejects.toThrow();
+    }
+
+    await expect(
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: PERSONAL_TRANSCRIPT,
+          expectedRevision: 1,
+          correction: {
+            sourceText: "personal source",
+            replacementText: nineTokens,
+          },
+        }),
+      ),
+    ).rejects.toThrow("transcript cleanup corrections are invalid");
+    await expect(
+      database.exec(
+        saveEditSql({
+          actorId: OWNER,
+          walkthroughId: PERSONAL_WALKTHROUGH,
+          transcriptId: SECOND_PERSONAL_TRANSCRIPT,
+          expectedRevision: 1,
+          correction: { sourceText: nineTokens, replacementText: "Personal" },
+        }),
+      ),
+    ).rejects.toThrow("transcript cleanup corrections are invalid");
   });
 
   it("publishes transcript rows and bounded application traces in one RPC", async () => {
@@ -506,6 +818,10 @@ function publicationSql(input: {
   ) published`;
 }
 
+function normalizedRuleKey(value: string) {
+  return value.trim().replace(/\s+/gu, " ").toLocaleLowerCase("en-US");
+}
+
 function seedSql() {
   return `
     insert into auth.users(id) values
@@ -529,6 +845,9 @@ function seedSql() {
     ) values
       ('${PERSONAL_TRANSCRIPT}', '${OWNER}', null, '${PERSONAL_WALKTHROUGH}',
        '${PERSONAL_RECORDING}', 'cleaned', 'cleaned/personal.txt', 1, true),
+      ('${SECOND_PERSONAL_TRANSCRIPT}', '${OWNER}', null,
+       '${PERSONAL_WALKTHROUGH}', '${PERSONAL_RECORDING}', 'cleaned',
+       'cleaned/personal-second.txt', 1, true),
       ('${ORG_TRANSCRIPT}', '${OWNER}', '${ORG}', '${ORG_WALKTHROUGH}',
        '${ORG_RECORDING}', 'cleaned', 'cleaned/org.txt', 1, true),
       ('${RAW_TRANSCRIPT}', '${OWNER}', null, '${PERSONAL_WALKTHROUGH}',
