@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://walkthru.tools/schemas/stt-run-plan-v1.json",
+  "title": "Walkthru STT private run plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarkId", "generatedAt", "entries", "executionOrder"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "benchmarkId": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "runId",
+          "fixtureId",
+          "audioRef",
+          "sha256",
+          "durationMs",
+          "candidateId",
+          "provider",
+          "model",
+          "profile",
+          "billingKind",
+          "capabilities",
+          "requiresSpendApproval"
+        ],
+        "properties": {
+          "runId": { "type": "string" },
+          "fixtureId": { "type": "string" },
+          "audioRef": { "type": "string", "pattern": "^private://" },
+          "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+          "durationMs": { "type": "number", "minimum": 1 },
+          "candidateId": { "type": "string" },
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "profile": { "type": "string" },
+          "billingKind": { "type": "string" },
+          "capabilities": { "type": "object" },
+          "requiresSpendApproval": { "type": "boolean" }
+        }
+      }
+    },
+    "executionOrder": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^run-[a-f0-9]{16}$" }
+    }
+  }
+}

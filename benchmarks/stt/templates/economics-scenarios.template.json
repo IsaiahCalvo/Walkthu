@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "walkthru-stt-phase0",
+  "scenarios": [
+    {
+      "id": "replace-with-approved-plan-scenario",
+      "plan": "Replace with approved plan",
+      "candidateId": "replace-with-measured-candidate-id",
+      "monthlyPriceUsd": null,
+      "includedAudioHours": null,
+      "utilizationRates": [0.25, 0.5, 0.75, 1],
+      "fixedMonthlyCostUsd": null,
+      "otherVariableCostPerUsedHourUsd": null,
+      "providerCostPerAudioHourOverrideUsd": null
+    }
+  ]
+}

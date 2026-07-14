@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://walkthru.tools/schemas/stt-signoff-v1.json",
+  "title": "Walkthru STT human product signoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarkId", "status", "reviewer", "reviewedAt", "decisions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "benchmarkId": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["pending", "approved", "rejected"] },
+    "reviewer": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+    "reviewedAt": { "type": ["string", "null"], "format": "date-time" },
+    "decisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cloudStandardCandidateId",
+        "cloudPremiumBestCandidateId",
+        "localFinalCandidateId",
+        "fallbackOrder",
+        "freeCloudMinutesPerMonth",
+        "proEntitlements",
+        "enterprisePolicy",
+        "featureFlags"
+      ],
+      "properties": {
+        "cloudStandardCandidateId": { "type": ["string", "null"] },
+        "cloudPremiumBestCandidateId": { "type": ["string", "null"] },
+        "localFinalCandidateId": { "type": ["string", "null"] },
+        "fallbackOrder": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "freeCloudMinutesPerMonth": { "type": ["number", "null"], "minimum": 0 },
+        "proEntitlements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["plan", "candidateId", "includedCloudHours", "maximumJobHours"],
+            "properties": {
+              "plan": { "type": "string", "minLength": 1 },
+              "candidateId": { "$ref": "#/$defs/id" },
+              "includedCloudHours": { "type": "number", "minimum": 0 },
+              "maximumJobHours": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "enterprisePolicy": { "type": ["string", "null"] },
+        "featureFlags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" }
+  }
+}

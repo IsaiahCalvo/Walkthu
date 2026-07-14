@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://walkthru.tools/schemas/stt-reference-set-v1.json",
+  "title": "Walkthru STT private human reference set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarkId", "references"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "benchmarkId": { "$ref": "#/$defs/id" },
+    "references": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reference" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startMs", "endMs", "text"],
+      "properties": {
+        "startMs": { "type": "number", "minimum": 0 },
+        "endMs": { "type": "number", "minimum": 0 },
+        "text": { "type": "string", "minLength": 1 },
+        "speakerLabel": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "text", "aliases"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["domain_term", "name", "address", "quantity", "room", "device_model", "other"] },
+        "text": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixtureId", "transcript", "cues", "entities"],
+      "properties": {
+        "fixtureId": { "$ref": "#/$defs/id" },
+        "transcript": { "type": "string", "minLength": 1 },
+        "cues": { "type": "array", "items": { "$ref": "#/$defs/cue" } },
+        "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
+      }
+    }
+  }
+}

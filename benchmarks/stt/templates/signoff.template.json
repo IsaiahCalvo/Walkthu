@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "walkthru-stt-phase0",
+  "status": "pending",
+  "reviewer": null,
+  "reviewedAt": null,
+  "decisions": {
+    "cloudStandardCandidateId": null,
+    "cloudPremiumBestCandidateId": null,
+    "localFinalCandidateId": null,
+    "fallbackOrder": [],
+    "freeCloudMinutesPerMonth": null,
+    "proEntitlements": [],
+    "enterprisePolicy": null,
+    "featureFlags": []
+  }
+}

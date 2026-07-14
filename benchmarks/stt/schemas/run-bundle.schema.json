@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://walkthru.tools/schemas/stt-run-bundle-v1.json",
+  "title": "Walkthru STT private logical run bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarkId", "runs"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "benchmarkId": { "$ref": "#/$defs/id" },
+    "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
+    "nullableNonNegative": { "type": ["number", "null"], "minimum": 0 },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startMs", "endMs", "text"],
+      "properties": {
+        "startMs": { "type": "number", "minimum": 0 },
+        "endMs": { "type": "number", "minimum": 0 },
+        "text": { "type": "string", "minLength": 1 },
+        "speakerLabel": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+        "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "scope", "mean", "limitations"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "scope": { "enum": ["word", "utterance", "transcript", "none"] },
+        "mean": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "limitations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "not_returned",
+              "not_comparable",
+              "provider_calibrated",
+              "postprocessed",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "hypothesisEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "candidateId",
+        "fixtureId",
+        "status",
+        "wallClockMs",
+        "billableSeconds",
+        "costUsd",
+        "retryCount",
+        "fallbackUsed",
+        "providerReportedTruncated",
+        "longFileWarningShown"
+      ],
+      "properties": {
+        "runId": { "$ref": "#/$defs/id" },
+        "candidateId": { "$ref": "#/$defs/id" },
+        "fixtureId": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["succeeded", "failed", "timed_out", "skipped"] },
+        "transcript": { "type": "string", "minLength": 1 },
+        "cues": { "type": "array", "items": { "$ref": "#/$defs/cue" } },
+        "wallClockMs": { "$ref": "#/$defs/nullableNonNegative" },
+        "billableSeconds": { "$ref": "#/$defs/nullableNonNegative" },
+        "costUsd": { "$ref": "#/$defs/nullableNonNegative" },
+        "costBasis": { "enum": ["provider_reported", "invoice_rate", "measured_local_compute", "unknown"] },
+        "retryCount": { "type": "integer", "minimum": 0 },
+        "fallbackUsed": { "type": "boolean" },
+        "errorCode": { "type": ["string", "null"], "pattern": "^[a-z0-9_]+$" },
+        "requestIdHash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "providerReportedTruncated": { "type": "boolean" },
+        "longFileWarningShown": { "type": ["boolean", "null"] },
+        "longFileWarningEvidenceHash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "hypothesisEntities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/hypothesisEntity" }
+        },
+        "entityReviewConfirmed": { "type": "boolean" },
+        "peakMemoryMb": { "$ref": "#/$defs/nullableNonNegative" },
+        "batteryDeltaPercent": { "$ref": "#/$defs/nullableNonNegative" },
+        "installSizeMb": { "$ref": "#/$defs/nullableNonNegative" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "succeeded" } } },
+          "then": { "required": ["transcript", "cues", "hypothesisEntities", "entityReviewConfirmed"] }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["failed", "timed_out", "skipped"] } } },
+          "then": { "required": ["errorCode"] }
+        }
+      ]
+    }
+  }
+}

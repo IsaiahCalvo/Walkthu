@@ -1,0 +1,7 @@
+private/**
+artifacts/**
+*.private.json
+*.private.csv
+*.private.md
+!private/.gitkeep
+!artifacts/.gitkeep
