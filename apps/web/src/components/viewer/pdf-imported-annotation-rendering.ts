@@ -6,6 +6,7 @@ export const PDF_OP_DEPENDENCY = 1;
 export const PDF_OP_BEGIN_ANNOTATION = 80;
 export const PDF_OP_END_ANNOTATION = 81;
 export const MAX_PDF_ANNOTATION_APPEARANCES_PER_PAGE = 1_000;
+export const MAX_PDF_ANNOTATION_OPERATOR_COUNT = 1_000_000;
 export const MAX_PDF_ANNOTATION_APPEARANCE_PASSES = 12;
 export const MAX_PDF_ANNOTATION_ATLAS_PIXELS = 24_000_000;
 export const MAX_PDF_ANNOTATION_TOTAL_RENDER_PIXELS = 48_000_000;
@@ -260,6 +261,25 @@ export async function renderImportedPdfAnnotationAppearances({
     timeoutMs: PDF_ANNOTATION_APPEARANCE_DEADLINE_MS,
   });
   throwIfAborted(signal);
+  if (
+    operatorList.fnArray.length !== operatorList.argsArray.length ||
+    operatorList.fnArray.length > MAX_PDF_ANNOTATION_OPERATOR_COUNT
+  ) {
+    return {
+      appearances: new Map(),
+      passCount: 0,
+      rasterScale: 0,
+      unsupportedIds: annotations.map((annotation) => annotation.id),
+    };
+  }
+  if (now() - startedAt >= PDF_ANNOTATION_APPEARANCE_DEADLINE_MS) {
+    return {
+      appearances: new Map(),
+      passCount: 0,
+      rasterScale: 0,
+      unsupportedIds: annotations.map((annotation) => annotation.id),
+    };
+  }
   const ranges = annotationOperationRanges(
     operatorList.fnArray,
     operatorList.argsArray,
@@ -301,7 +321,11 @@ export async function renderImportedPdfAnnotationAppearances({
 
   const appearances = new Map<string, PdfImportedAnnotationAppearance>();
   let executedPassCount = 0;
-  for (let passIndex = 0; passIndex < passes.length; passIndex += 1) {
+  appearancePasses: for (
+    let passIndex = 0;
+    passIndex < passes.length;
+    passIndex += 1
+  ) {
     const pass = passes[passIndex];
     throwIfAborted(signal);
     const elapsedMs = now() - startedAt;
@@ -344,7 +368,24 @@ export async function renderImportedPdfAnnotationAppearances({
         timeoutMs: PDF_ANNOTATION_APPEARANCE_DEADLINE_MS - elapsedMs,
       });
       executedPassCount += 1;
-      for (const annotation of pass) {
+      for (
+        let annotationIndex = 0;
+        annotationIndex < pass.length;
+        annotationIndex += 1
+      ) {
+        throwIfAborted(signal);
+        if (now() - startedAt >= PDF_ANNOTATION_APPEARANCE_DEADLINE_MS) {
+          unsupportedIds.push(
+            ...pass.slice(annotationIndex).map((annotation) => annotation.id),
+          );
+          for (const remainingPass of passes.slice(passIndex + 1)) {
+            unsupportedIds.push(
+              ...remainingPass.map((annotation) => annotation.id),
+            );
+          }
+          break appearancePasses;
+        }
+        const annotation = pass[annotationIndex]!;
         const sourceX = Math.max(0, Math.floor(annotation.left * rasterScale));
         const sourceY = Math.max(0, Math.floor(annotation.top * rasterScale));
         const sourceWidth = Math.min(

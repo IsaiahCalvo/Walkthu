@@ -127,6 +127,7 @@ vi.mock("react-pdf", async () => {
       onLoadSuccess,
       onRenderSuccess,
       renderMode,
+      renderAnnotationLayer,
     }: {
       pageNumber: number;
       onLoadSuccess: (page: {
@@ -136,6 +137,7 @@ vi.mock("react-pdf", async () => {
       }) => void;
       onRenderSuccess: () => void;
       renderMode?: string;
+      renderAnnotationLayer?: boolean;
     }) => {
       const file = React.useContext(MockPdfFileContext);
       return (
@@ -143,6 +145,7 @@ vi.mock("react-pdf", async () => {
         data-testid={`pdf-raster-${pageNumber}`}
         data-file={file}
         data-render-mode={renderMode}
+        data-render-annotation-layer={String(renderAnnotationLayer)}
       >
         <button
           type="button"
@@ -525,6 +528,9 @@ describe("PdfRenderer page geometry", () => {
     );
     fireEvent.click(screen.getByTestId("load-pdf-document"));
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    expect(
+      screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer,
+    ).toBe("false");
 
     const pageObserver = observers.find(
       (candidate) =>
@@ -543,6 +549,9 @@ describe("PdfRenderer page geometry", () => {
     expect(pdfMocks.loadAnnotationAppearances).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    expect(
+      screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer,
+    ).toBe("true");
     await waitFor(() =>
       expect(pdfMocks.loadAnnotationAppearances).toHaveBeenCalledTimes(1),
     );

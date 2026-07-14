@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   MAX_PDF_ANNOTATION_APPEARANCE_PASSES,
+  MAX_PDF_ANNOTATION_OPERATOR_COUNT,
   annotationOperationRanges,
   isControlledImportedPdfAnnotation,
   planAnnotationAppearancePasses,
@@ -165,6 +166,32 @@ describe("imported PDF annotation appearance planning", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("fails closed before scanning or allocating for oversized operator lists", async () => {
+    const render = vi.fn();
+    const oversized = {
+      length: MAX_PDF_ANNOTATION_OPERATOR_COUNT + 1,
+    } as number[];
+
+    const result = await renderImportedPdfAnnotationAppearances({
+      page: {
+        getOperatorList: async () => ({ fnArray: oversized, argsArray: oversized }),
+        getViewport: () => ({ width: 10, height: 10 }),
+        render,
+      },
+      annotations: [
+        { id: "source-1", left: 0, top: 0, width: 10, height: 10 },
+      ],
+    });
+
+    expect(render).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      appearances: new Map(),
+      passCount: 0,
+      rasterScale: 0,
+      unsupportedIds: ["source-1"],
+    });
   });
 
   it("fails a rejected appearance pass closed and continues", async () => {

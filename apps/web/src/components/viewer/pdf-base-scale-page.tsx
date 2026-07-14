@@ -246,7 +246,6 @@ function BaseScalePage({
     selectedAnnotationIds: selectedPdfAnnotationIds,
     setAnnotations: setPdfAnnotations,
     setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
-    loadAnnotations: loadPdfAnnotations,
     loadAnnotationAppearances: loadPdfAnnotationAppearances,
   } = usePdfImportedAnnotations({
     floorId,
@@ -407,7 +406,7 @@ function BaseScalePage({
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
             renderTextLayer={false}
-            renderAnnotationLayer
+            renderAnnotationLayer={hasBaseCanvasRendered}
             renderForms
             filterAnnotations={nativePdfAnnotationsOnly}
             onRenderError={handlePageRenderError}
@@ -444,12 +443,6 @@ function BaseScalePage({
                 },
               );
               onPageLoadSuccess?.(pageIndex, nextNaturalSize);
-              if (ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY) {
-                void loadPdfAnnotations(
-                  pageProxy as unknown as PdfPageWithAnnotations &
-                    PdfAnnotationAppearancePage,
-                );
-              }
             }}
           >
             {({ page }) => (

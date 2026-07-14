@@ -183,6 +183,7 @@ export function usePdfImportedAnnotations({
             "name" in err &&
             err.name === "AbortError"
           ) {
+            appearanceLoadRef.current = null;
             return;
           }
           appearanceLoadRef.current = null;

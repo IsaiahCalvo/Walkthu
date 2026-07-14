@@ -222,4 +222,38 @@ describe("usePdfImportedAnnotations", () => {
     expect(getAnnotations).toHaveBeenCalledTimes(2);
     expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(1);
   });
+
+  it("allows appearance loading to retry after cancellation", async () => {
+    const pdfPage = page(async () => [
+      {
+        id: "ink-source-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[0, 0, 10, 10]],
+      },
+    ]);
+    const canceled = new Error("canceled");
+    canceled.name = "AbortError";
+    pdfPage.getOperatorList = vi
+      .fn<PdfAnnotationPage["getOperatorList"]>()
+      .mockRejectedValueOnce(canceled)
+      .mockResolvedValueOnce({
+        fnArray: [80, 81],
+        argsArray: [["ink-source-1"], null],
+      });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    render(<HookHarness pdfPage={pdfPage} />);
+
+    const button = screen.getByRole("button", { name: "Load appearances" });
+    fireEvent.click(button);
+    await waitFor(() => expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
+    );
+    expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(2);
+  });
 });
