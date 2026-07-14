@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
 import { RestorePrompt } from "./restore-prompt";
 import { TabStrip } from "./tab-strip";
-import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { useDisableNativeZoom } from "./use-disable-native-zoom";
@@ -199,7 +199,7 @@ export function TabShell({ user, children }: Props) {
             }}
             aria-hidden={id === activeWalkthroughId ? undefined : true}
           >
-            <WalkthroughViewer
+            <DeferredWalkthroughViewer
               initialData={details}
               isActive={id === activeWalkthroughId}
               accountPlan={user.accountPlan}

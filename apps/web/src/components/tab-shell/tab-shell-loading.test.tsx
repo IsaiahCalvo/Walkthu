@@ -77,8 +77,8 @@ vi.mock("./use-home-stat-deltas", () => ({ useHomeStatDeltas: () => undefined })
 vi.mock("./use-disable-native-zoom", () => ({
   useDisableNativeZoom: () => undefined,
 }));
-vi.mock("@/components/viewer/walkthrough-viewer", () => ({
-  WalkthroughViewer: () => <div data-testid="viewer" />,
+vi.mock("./deferred-walkthrough-viewer", () => ({
+  DeferredWalkthroughViewer: () => <div data-testid="viewer" />,
 }));
 
 beforeEach(() => {

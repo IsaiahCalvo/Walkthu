@@ -3,8 +3,35 @@
 import { act } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { WalkthroughThumbnail } from "./walkthrough-thumbnail";
+
+const pdfMocks = vi.hoisted(() => ({
+  destroy: vi.fn(),
+  getDocument: vi.fn(),
+}));
+
+vi.mock("react-pdf", () => ({
+  pdfjs: {
+    GlobalWorkerOptions: { workerSrc: "" },
+    getDocument: pdfMocks.getDocument,
+  },
+}));
 
 const reactActEnvironment = globalThis as typeof globalThis & {
   IS_REACT_ACT_ENVIRONMENT?: boolean;
@@ -37,11 +64,36 @@ describe("WalkthroughThumbnail PDF hydration", () => {
     delete reactActEnvironment.IS_REACT_ACT_ENVIRONMENT;
   });
 
+  beforeEach(() => {
+    pdfMocks.destroy.mockReset();
+    pdfMocks.getDocument.mockReset();
+    pdfMocks.getDocument.mockReturnValue({
+      destroy: pdfMocks.destroy,
+      promise: Promise.resolve({
+        getPage: vi.fn(async () => ({
+          getViewport: ({ scale }: { scale: number }) => ({
+            width: 180 * scale,
+            height: 120 * scale,
+          }),
+          render: () => ({ promise: Promise.resolve() }),
+        })),
+      }),
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      {} as CanvasRenderingContext2D,
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+      "data:image/jpeg;base64,dGh1bWI=",
+    );
+  });
+
   afterEach(async () => {
     if (root) {
       await act(async () => root?.unmount());
       root = null;
     }
+    cleanup();
+    vi.restoreAllMocks();
     document.body.replaceChildren();
     window.localStorage.clear();
   });
@@ -97,5 +149,59 @@ describe("WalkthroughThumbnail PDF hydration", () => {
     expect.soft((container.firstElementChild as HTMLElement).style.aspectRatio).toBe(
       stableAspect,
     );
+  });
+
+  it("waits for pointer intent before requesting an uncached PDF preview", async () => {
+    const { container } = render(
+      <WalkthroughThumbnail
+        walkthroughId="walkthrough-cold-home"
+        thumbnail={{
+          format: "pdf",
+          signedUrl: "https://example.test/cold-home.pdf?token=uncached",
+          originalFilename: "cold-home.pdf",
+          width: null,
+          height: null,
+        }}
+      />,
+    );
+
+    await act(async () => Promise.resolve());
+    expect(pdfMocks.getDocument).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(container.firstElementChild!);
+
+    await waitFor(() => expect(pdfMocks.getDocument).toHaveBeenCalledOnce());
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "data:image/jpeg;base64,dGh1bWI=",
+    );
+
+    fireEvent.pointerDown(container.firstElementChild!);
+    await waitFor(() => expect(pdfMocks.destroy).toHaveBeenCalledOnce());
+  });
+
+  it("cancels pending thumbnail work when pointer intent becomes an open click", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <WalkthroughThumbnail
+          walkthroughId="walkthrough-open-click"
+          thumbnail={{
+            format: "pdf",
+            signedUrl: "https://example.test/open-click.pdf?token=uncached",
+            originalFilename: "open-click.pdf",
+            width: null,
+            height: null,
+          }}
+        />,
+      );
+
+      fireEvent.pointerEnter(container.firstElementChild!);
+      fireEvent.pointerDown(container.firstElementChild!);
+      await act(async () => vi.advanceTimersByTimeAsync(1_000));
+
+      expect(pdfMocks.getDocument).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { HomeTabContent } from "./home-tab-content";
@@ -13,7 +13,7 @@ vi.mock("./home/settings-view", () => ({
   SettingsView: () => <div>Settings content</div>,
 }));
 vi.mock("./templates-panel", () => ({
-  TemplatesPanel: () => null,
+  TemplatesPanel: () => <div>Template editor content</div>,
 }));
 vi.mock("./home/home-index", () => ({
   HomeIndex: ({
@@ -84,5 +84,33 @@ describe("HomeTabContent settings layout", () => {
     expect(screen.getByTestId("home-reference-time").textContent).toBe(
       String(Date.parse("2026-07-13T12:00:00Z")),
     );
+    expect(screen.queryByText("Template editor content")).toBeNull();
+  });
+
+  it("mounts the template editor only after the user opens Templates", async () => {
+    render(
+      <HomeTabContent
+        initialUpdatedAtReferenceTimeMs={Date.parse("2026-07-13T12:00:00Z")}
+        user={{
+          id: "user-1",
+          email: "owner@example.com",
+          displayName: "Owner",
+          preferences: DEFAULT_USER_PREFERENCES,
+          accountPlan: "free",
+          billingPlanId: "free",
+        }}
+        walkthroughs={[]}
+        initialWalkthroughPageInfo={{
+          hasNextPage: false,
+          nextCursor: null,
+        }}
+        templates={[]}
+        initialWorkspace={null}
+      />,
+    );
+
+    expect(screen.queryByText("Template editor content")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Templates/i }));
+    expect(await screen.findByText("Template editor content")).toBeTruthy();
   });
 });

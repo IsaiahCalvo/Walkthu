@@ -9,7 +9,7 @@ import type {
   TranscriptInsightRecord,
 } from "@/lib/walkthroughs";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
-import { TipTapEditor } from "./tiptap-editor";
+import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
 import {
   documentJsonForInsight,
@@ -239,7 +239,7 @@ export function GlobalWorkspaceMeetingNotesTab({
           ) : null}
           {editingMeetingNotes ? (
             <section className="min-h-[420px] rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-              <TipTapEditor
+              <DeferredTipTapEditor
                 content={meetingNotesDraft}
                 placeholder="Edit the meeting notes document."
                 density="full"

@@ -4,6 +4,10 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
+  consumePendingWalkthroughOpen,
+  dispatchQueuedWalkthroughOpen,
+} from "@/lib/walkthrough-open-queue";
+import {
   activateHomeRoute,
   activateWalkthroughRoute,
   openWalkthroughFromApp,
@@ -12,6 +16,7 @@ import {
 import type { UseTabStateReturn } from "./tab-state";
 
 afterEach(() => {
+  consumePendingWalkthroughOpen();
   cleanup();
   vi.restoreAllMocks();
   window.history.replaceState(null, "", "/");
@@ -189,6 +194,28 @@ describe("walkthrough.close routing", () => {
   });
 });
 
+describe("walkthrough.open hydration queue", () => {
+  it("replays a Home click dispatched before the tab-shell listener mounts", () => {
+    dispatchQueuedWalkthroughOpen({
+      walkthroughId: "walk-early",
+      name: "Early lobby",
+    });
+
+    const env = renderActivationHook({
+      tabs: [{ kind: "home" }],
+      activeIndex: 0,
+      viewerIds: [],
+    });
+
+    expect(env.openWalkthrough).toHaveBeenCalledWith(
+      "walk-early",
+      "Early lobby",
+    );
+    expect(env.warmWalkthrough).toHaveBeenCalledWith("walk-early");
+    expect(window.location.pathname).toBe("/walkthroughs/walk-early");
+  });
+});
+
 function mockActivationEnvironment(currentPath: string) {
   return {
     currentPath,
@@ -210,12 +237,14 @@ function renderActivationHook({
 }) {
   const closeTab = vi.fn();
   const closeWalkthroughViewer = vi.fn();
+  const openWalkthrough = vi.fn();
+  const warmWalkthrough = vi.fn();
   const routerPush = vi.fn();
   const tab = {
     tabs,
     activeIndex,
     closeTab,
-    openWalkthrough: vi.fn(),
+    openWalkthrough,
     setActive: vi.fn(),
     showRestorePrompt: false,
     restoreTabCount: 0,
@@ -230,7 +259,7 @@ function renderActivationHook({
       router: { push: routerPush },
       hasCachedHome: true,
       viewerRegistry: new Map(viewerIds.map((id) => [id, {}])),
-      warmWalkthrough: vi.fn(),
+      warmWalkthrough,
       closeWalkthroughViewer,
     }),
   );
@@ -238,6 +267,8 @@ function renderActivationHook({
   return {
     closeTab,
     closeWalkthroughViewer,
+    openWalkthrough,
     routerPush,
+    warmWalkthrough,
   };
 }

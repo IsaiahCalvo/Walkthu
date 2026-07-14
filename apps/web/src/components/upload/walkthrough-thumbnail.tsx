@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 
 type Thumbnail = {
@@ -16,18 +16,8 @@ type CachedPdfThumb = {
   aspect: string;
 };
 
-type PdfDocumentProxyLike = {
-  getPage(pageNumber: number): Promise<{
-    getViewport(options: { scale: number }): { width: number; height: number };
-    render(options: {
-      canvas: HTMLCanvasElement;
-      canvasContext: CanvasRenderingContext2D;
-      viewport: { width: number; height: number };
-    }): { promise: Promise<void> };
-  }>;
-};
-
 const pdfThumbMemoryCache = new Map<string, CachedPdfThumb>();
+const PDF_THUMBNAIL_INTENT_DELAY_MS = 300;
 
 function readCachedPdfThumb(key: string): CachedPdfThumb | null {
   const memory = pdfThumbMemoryCache.get(key);
@@ -108,6 +98,32 @@ function PdfThumbnail({
   const cacheKey = useMemo(() => `walkthrough:pdf-thumb:v2:${url}`, [url]);
   // Match SSR first, then swap cached content into the fixed-size frame.
   const [thumb, setThumb] = useState<CachedPdfThumb | null>(null);
+  const [renderRequested, setRenderRequested] = useState(false);
+  const renderIntentTimerRef = useRef<number | null>(null);
+
+  function cancelRenderIntent() {
+    if (renderIntentTimerRef.current !== null) {
+      window.clearTimeout(renderIntentTimerRef.current);
+      renderIntentTimerRef.current = null;
+    }
+    setRenderRequested(false);
+  }
+
+  function scheduleRenderIntent() {
+    if (renderIntentTimerRef.current !== null) return;
+    renderIntentTimerRef.current = window.setTimeout(() => {
+      renderIntentTimerRef.current = null;
+      setRenderRequested(true);
+    }, PDF_THUMBNAIL_INTENT_DELAY_MS);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (renderIntentTimerRef.current !== null) {
+        window.clearTimeout(renderIntentTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,32 +131,14 @@ function PdfThumbnail({
 
     async function renderThumb() {
       try {
-        const { pdfjs } = await import("react-pdf");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        task = pdfjs.getDocument(url);
-        const pdf = (await task.promise) as PdfDocumentProxyLike;
+        const { renderPdfThumbnail } = await import("./pdf-thumbnail-renderer");
         if (cancelled) return;
-        const page = await pdf.getPage(1);
+        const next = await renderPdfThumbnail(url, (nextTask) => {
+          task = nextTask;
+          if (cancelled) nextTask.destroy();
+        });
         if (cancelled) return;
-        const base = page.getViewport({ scale: 1 });
-        const targetWidth = 180;
-        const scale = targetWidth / base.width;
-        const viewport = page.getViewport({ scale });
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-        if (!context) return;
-        canvas.width = Math.max(1, Math.ceil(viewport.width));
-        canvas.height = Math.max(1, Math.ceil(viewport.height));
-        await page.render({
-          canvas,
-          canvasContext: context,
-          viewport,
-        }).promise;
-        if (cancelled) return;
-        const next = {
-          dataUrl: canvas.toDataURL("image/jpeg", 0.58),
-          aspect: `${base.width} / ${base.height}`,
-        };
+        if (!next) return;
         writeCachedPdfThumb(cacheKey, next);
         setThumb(next);
       } catch {
@@ -155,19 +153,22 @@ function PdfThumbnail({
         setThumb(cached);
         return;
       }
-      void renderThumb();
+      if (renderRequested) void renderThumb();
     });
 
     return () => {
       cancelled = true;
       task?.destroy();
     };
-  }, [cacheKey, url]);
+  }, [cacheKey, renderRequested, url]);
 
   return (
     <div
       className="w-full overflow-hidden bg-white"
       style={{ aspectRatio: fallbackAspect }}
+      onPointerEnter={scheduleRenderIntent}
+      onPointerLeave={cancelRenderIntent}
+      onPointerDown={cancelRenderIntent}
     >
       {thumb ? (
         // Data URLs are generated client-side and already tiny.

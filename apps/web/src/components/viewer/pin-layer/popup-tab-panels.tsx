@@ -8,7 +8,8 @@ import type { MediaRecord, AudioRangeRecord, AudioRecordingRecord } from "@/lib/
 import type { PendingMediaUpload } from "./pin-state";
 import { POPUP_SECTION_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
-import { TipTapEditor, type TipTapEditorProps } from "./tiptap-editor";
+import type { TipTapEditorProps } from "./tiptap-editor";
+import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import type { PendingPopupAudioPreview } from "./use-popup-audio-upload";
 
 export function PopupNotesTabPanel({
@@ -36,7 +37,7 @@ export function PopupNotesTabPanel({
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0`}
     >
       <div className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full w-[215px] px-0 -mx-[10px]`}>
-        <TipTapEditor
+        <DeferredTipTapEditor
           content={content}
           placeholder="Type notes for this pin…"
           density="compact"
