@@ -506,7 +506,6 @@ describe("mobile local outbox database", () => {
     );
     expect(JSON.parse(String(queued?.[1]?.[6]))).toEqual({
       id: "11111111-1111-4111-8111-111111111111",
-      owner_id: "33333333-3333-4333-8333-333333333333",
       walkthrough_id: "22222222-2222-4222-8222-222222222222",
       base_updated_at: "2026-07-14T10:00:00.000Z",
       title: "Boiler room",
@@ -546,7 +545,6 @@ describe("mobile local outbox database", () => {
     );
     expect(payload).toEqual({
       id: "55555555-5555-4555-8555-555555555555",
-      owner_id: "33333333-3333-4333-8333-333333333333",
       walkthrough_id: "22222222-2222-4222-8222-222222222222",
       base_updated_at: "2026-07-14T10:00:00.000Z",
       text: "Updated",
@@ -581,19 +579,26 @@ describe("mobile local outbox database", () => {
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       2,
       expect.stringContaining("update notes"),
-      ["2026-07-14T11:00:00.000Z", "11111111-1111-4111-8111-111111111111"],
+      [
+        "2026-07-14T11:00:00.000Z",
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+      ],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       3,
       expect.stringContaining("update media_assets"),
-      ["2026-07-14T11:00:00.000Z", "11111111-1111-4111-8111-111111111111"],
+      [
+        "2026-07-14T11:00:00.000Z",
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+      ],
     );
     const payload = JSON.parse(
       String(sqliteMock.db.runAsync.mock.calls[3]?.[1]?.[6]),
     );
     expect(payload).toEqual({
       id: "11111111-1111-4111-8111-111111111111",
-      owner_id: "33333333-3333-4333-8333-333333333333",
       walkthrough_id: "22222222-2222-4222-8222-222222222222",
       base_updated_at: "2026-07-14T10:00:00.000Z",
       deleted_at: "2026-07-14T11:00:00.000Z",
@@ -629,7 +634,6 @@ describe("mobile local outbox database", () => {
       JSON.parse(String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6])),
     ).toEqual({
       id: "55555555-5555-4555-8555-555555555555",
-      owner_id: "33333333-3333-4333-8333-333333333333",
       walkthrough_id: "22222222-2222-4222-8222-222222222222",
       base_updated_at: "2026-07-14T10:00:00.000Z",
       deleted_at: "2026-07-14T11:00:00.000Z",

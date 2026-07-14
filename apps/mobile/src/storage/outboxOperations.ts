@@ -83,7 +83,6 @@ type OutboxReplayInput = {
 };
 
 export type OutboxMutationIdentity = {
-  ownerId: string;
   walkthroughId: string;
   baseUpdatedAt: string | null;
 };
@@ -411,7 +410,6 @@ function scopedMutationIdentity(
       `Update outbox replay is not supported for ${entity}.`,
     );
   }
-  const ownerId = requiredIdentityString(payload, "owner_id");
   const walkthroughId = requiredIdentityString(payload, "walkthrough_id");
   if (!hasOwnKey(payload, "base_updated_at")) {
     throw createOutboxReplayError(
@@ -426,7 +424,7 @@ function scopedMutationIdentity(
       "Update outbox payload has an invalid base_updated_at.",
     );
   }
-  return { ownerId, walkthroughId, baseUpdatedAt };
+  return { walkthroughId, baseUpdatedAt };
 }
 
 function mutablePatchForEntity(

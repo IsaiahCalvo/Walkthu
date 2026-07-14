@@ -411,7 +411,6 @@ async function replayOutboxPlan(
       };
     }
     case "update":
-      assertIdentityOwner(plan.identity.ownerId, ownerId);
       await ownerGuard.assertActive();
       return replayScopedUpdate(plan, replayClient, knownRevision);
     case "delete":
@@ -454,7 +453,6 @@ async function replayOutboxPlan(
         return { error: null };
       }
       if (plan.identity && plan.deletedAt && isRevisionedEntity(plan.entity)) {
-        assertIdentityOwner(plan.identity.ownerId, ownerId);
         return replayScopedDelete(
           {
             ...plan,
@@ -493,6 +491,7 @@ async function replayScopedUpdate(
   replayClient: ReplaySupabaseClient,
   knownRevision?: string,
 ) {
+  await assertAccessibleWalkthrough(replayClient, plan.identity.walkthroughId);
   const remote = await loadScopedRemoteRow({
     replayClient,
     table: plan.table,
@@ -527,7 +526,6 @@ async function replayScopedUpdate(
     .from(plan.table)
     .update(plan.patch)
     .eq("id", plan.entityId)
-    .eq("owner_id", plan.identity.ownerId)
     .eq("walkthrough_id", plan.identity.walkthroughId)
     .eq("updated_at", baseUpdatedAt)
     .is("deleted_at", null)
@@ -558,6 +556,7 @@ async function replayScopedDelete(
   replayClient: ReplaySupabaseClient,
   knownRevision?: string,
 ) {
+  await assertAccessibleWalkthrough(replayClient, plan.identity.walkthroughId);
   const remote = await loadScopedRemoteRow({
     replayClient,
     table: plan.table,
@@ -587,7 +586,6 @@ async function replayScopedDelete(
       .from(plan.table)
       .update({ deleted_at: plan.deletedAt })
       .eq("id", plan.entityId)
-      .eq("owner_id", plan.identity.ownerId)
       .eq("walkthrough_id", plan.identity.walkthroughId)
       .eq("updated_at", baseUpdatedAt)
       .is("deleted_at", null)
@@ -631,12 +629,11 @@ async function tombstoneNodeDependents(
   plan: OutboxDeleteReplayPlan & { identity: OutboxMutationIdentity },
   deletedAt: string,
 ) {
-  for (const table of ["notes", "media_assets"] as const) {
+  for (const table of ["notes", "media_assets", "audio_ranges"] as const) {
     const result = await replayClient
       .from(table)
       .update({ deleted_at: deletedAt })
       .eq("node_id", plan.entityId)
-      .eq("owner_id", plan.identity.ownerId)
       .eq("walkthrough_id", plan.identity.walkthroughId)
       .is("deleted_at", null);
     if (result.error) return result.error;
@@ -648,12 +645,11 @@ async function loadScopedRemoteRow(input: {
   replayClient: ReplaySupabaseClient;
   table: OutboxReplayPlan["table"];
   entityId: string;
-  identity: Pick<OutboxMutationIdentity, "ownerId" | "walkthroughId">;
+  identity: Pick<OutboxMutationIdentity, "walkthroughId">;
   selectedFields: string[];
 }) {
   const fields = [
     "id",
-    "owner_id",
     "walkthrough_id",
     "updated_at",
     "deleted_at",
@@ -674,10 +670,9 @@ async function loadScopedRemoteRow(input: {
   }
   if (
     data.id !== input.entityId ||
-    data.owner_id !== input.identity.ownerId ||
     data.walkthrough_id !== input.identity.walkthroughId
   ) {
-    throw replayConflict("The remote row does not match the queued owner and walkthrough.");
+    throw replayConflict("The remote row does not match the queued row and walkthrough.");
   }
   if (typeof data.updated_at !== "string") {
     throw replayConflict("The remote row has no usable concurrency revision.");
@@ -686,6 +681,24 @@ async function loadScopedRemoteRow(input: {
     updated_at: string;
     deleted_at: string | null;
   };
+}
+
+async function assertAccessibleWalkthrough(
+  replayClient: ReplaySupabaseClient,
+  walkthroughId: string,
+) {
+  const { data, error } = await replayClient
+    .from("walkthroughs")
+    .select("id")
+    .eq("id", walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || data.id !== walkthroughId) {
+    throw replayConflict(
+      "The walkthrough is no longer available to the active account.",
+    );
+  }
 }
 
 function patchMatchesRemote(
@@ -706,7 +719,7 @@ function remoteValuesEqual(expected: unknown, actual: unknown) {
 
 function insertIdentity(
   payload: Record<string, unknown>,
-): Pick<OutboxMutationIdentity, "ownerId" | "walkthroughId"> | null {
+): { ownerId: string; walkthroughId: string } | null {
   if (
     typeof payload.owner_id !== "string" ||
     typeof payload.walkthrough_id !== "string"

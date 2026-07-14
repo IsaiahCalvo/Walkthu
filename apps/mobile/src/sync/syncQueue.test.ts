@@ -21,16 +21,21 @@ const mocks = vi.hoisted(() => {
   };
   const walkthroughQuery: {
     select: ReturnType<typeof vi.fn>;
+    eq: ReturnType<typeof vi.fn>;
     is: ReturnType<typeof vi.fn>;
     order: ReturnType<typeof vi.fn>;
     range: ReturnType<typeof vi.fn>;
+    maybeSingle: ReturnType<typeof vi.fn>;
   } = {
     select: vi.fn(),
+    eq: vi.fn(),
     is: vi.fn(),
     order: vi.fn(),
     range: vi.fn(),
+    maybeSingle: vi.fn(),
   };
   walkthroughQuery.select.mockReturnValue(walkthroughQuery);
+  walkthroughQuery.eq.mockReturnValue(walkthroughQuery);
   walkthroughQuery.is.mockReturnValue(walkthroughQuery);
   walkthroughQuery.order.mockReturnValue(walkthroughQuery);
   const floorQuery: {
@@ -230,10 +235,15 @@ beforeEach(() => {
   mocks.finalizeAudioUpload.mockReset().mockResolvedValue(undefined);
   mocks.deleteAudioRecording.mockReset().mockResolvedValue(undefined);
   mocks.walkthroughQuery.select.mockClear();
+  mocks.walkthroughQuery.eq.mockClear();
   mocks.walkthroughQuery.is.mockClear();
   mocks.walkthroughQuery.order.mockClear();
   mocks.walkthroughQuery.range.mockReset().mockResolvedValue({
     data: [],
+    error: null,
+  });
+  mocks.walkthroughQuery.maybeSingle.mockReset().mockResolvedValue({
+    data: { id: "wt-1" },
     error: null,
   });
   mocks.floorQuery.select.mockClear();
@@ -675,7 +685,6 @@ describe("mobile sync outbox replay", () => {
     const result = await syncOutbox("owner-1");
 
     expect(mocks.tableApi.update).toHaveBeenCalledWith({ title: "Local title" });
-    expect(mocks.tableApi.eq).toHaveBeenCalledWith("owner_id", "owner-1");
     expect(mocks.tableApi.eq).toHaveBeenCalledWith("walkthrough_id", "wt-1");
     expect(mocks.tableApi.eq).toHaveBeenCalledWith(
       "updated_at",
@@ -750,14 +759,47 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });
 
-  it("rejects a remote row outside the queued owner and walkthrough scope", async () => {
+  it("allows an active collaborator to update a creator-owned remote row", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      nodeMutationOperation({ operation: "update", title: "Local title" }),
+    ]);
+    mocks.tableApi.maybeSingle
+      .mockResolvedValueOnce({
+        data: {
+          id: "node-1",
+          owner_id: "creator-owner",
+          walkthrough_id: "wt-1",
+          updated_at: "2026-07-14T10:00:00.000Z",
+          deleted_at: null,
+          title: "Server title",
+        },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          updated_at: "2026-07-14T10:01:00.000Z",
+          deleted_at: null,
+        },
+        error: null,
+      });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.tableApi.update).toHaveBeenCalledWith({ title: "Local title" });
+    expect(
+      mocks.tableApi.eq.mock.calls.filter(([field]) => field === "owner_id"),
+    ).toEqual([]);
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("rejects a remote row outside the queued walkthrough scope", async () => {
     mocks.listOutboxOperations.mockResolvedValue([
       nodeMutationOperation({ operation: "update", title: "Local title" }),
     ]);
     mocks.tableApi.maybeSingle.mockResolvedValueOnce({
       data: {
         id: "node-1",
-        owner_id: "owner-2",
+        owner_id: "creator-owner",
         walkthrough_id: "wt-other",
         updated_at: "2026-07-14T10:00:00.000Z",
         deleted_at: null,
@@ -768,6 +810,27 @@ describe("mobile sync outbox replay", () => {
 
     const result = await syncOutbox("owner-1");
 
+    expect(mocks.tableApi.update).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({ code: "conflict", state: "dead_letter" }),
+    );
+    expect(result).toMatchObject({ failed: 1, deadLettered: 1 });
+  });
+
+  it("dead-letters a mutation when RLS no longer exposes its walkthrough", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      nodeMutationOperation({ operation: "update", title: "Local title" }),
+    ]);
+    mocks.walkthroughQuery.maybeSingle.mockResolvedValueOnce({
+      data: null,
+      error: null,
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.walkthroughQuery.eq).toHaveBeenCalledWith("id", "wt-1");
+    expect(mocks.tableApi.maybeSingle).not.toHaveBeenCalled();
     expect(mocks.tableApi.update).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
       "op-1",
@@ -800,7 +863,7 @@ describe("mobile sync outbox replay", () => {
     const result = await syncOutbox("owner-1");
 
     expect(mocks.from.mock.calls.map(([table]) => table)).toEqual(
-      expect.arrayContaining(["nodes", "notes", "media_assets"]),
+      expect.arrayContaining(["nodes", "notes", "media_assets", "audio_ranges"]),
     );
     expect(mocks.tableApi.update).toHaveBeenNthCalledWith(1, {
       deleted_at: deletedAt,
@@ -811,13 +874,12 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.tableApi.update).toHaveBeenNthCalledWith(3, {
       deleted_at: deletedAt,
     });
+    expect(mocks.tableApi.update).toHaveBeenNthCalledWith(4, {
+      deleted_at: deletedAt,
+    });
     expect(
       mocks.tableApi.eq.mock.calls.filter(([field]) => field === "owner_id"),
-    ).toEqual([
-      ["owner_id", "owner-1"],
-      ["owner_id", "owner-1"],
-      ["owner_id", "owner-1"],
-    ]);
+    ).toEqual([]);
     expect(mocks.markOutboxSynced).toHaveBeenCalledWith(
       "op-1",
       expect.objectContaining({
@@ -825,6 +887,38 @@ describe("mobile sync outbox replay", () => {
         entityId: "node-1",
         deletedAt,
       }),
+    );
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("finishes dependent tombstones when retry finds the node already deleted", async () => {
+    const deletedAt = "2026-07-14T11:00:00.000Z";
+    mocks.listOutboxOperations.mockResolvedValue([
+      nodeMutationOperation({ operation: "delete", deletedAt }),
+    ]);
+    mocks.tableApi.maybeSingle.mockResolvedValueOnce({
+      data: {
+        id: "node-1",
+        owner_id: "creator-owner",
+        walkthrough_id: "wt-1",
+        updated_at: deletedAt,
+        deleted_at: deletedAt,
+      },
+      error: null,
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.tableApi.update).toHaveBeenCalledTimes(3);
+    expect(mocks.tableApi.update).toHaveBeenNthCalledWith(1, {
+      deleted_at: deletedAt,
+    });
+    expect(mocks.from.mock.calls.map(([table]) => table)).toEqual(
+      expect.arrayContaining(["notes", "media_assets", "audio_ranges"]),
+    );
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({ entity: "nodes", deletedAt }),
     );
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });

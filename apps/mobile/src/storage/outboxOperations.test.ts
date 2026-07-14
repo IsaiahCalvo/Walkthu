@@ -89,7 +89,6 @@ describe("mobile outbox replay planning", () => {
       entityId: "note-1",
       table: "notes",
       identity: {
-        ownerId: "owner-1",
         walkthroughId: "wt-1",
         baseUpdatedAt: "2026-07-14T10:00:00.000Z",
       },
@@ -198,7 +197,6 @@ describe("mobile outbox replay planning", () => {
         operation: "update",
         payload: {
           id: "node-1",
-          owner_id: "owner-1",
           walkthrough_id: "wt-1",
           title: "Updated",
         },
@@ -213,7 +211,6 @@ describe("mobile outbox replay planning", () => {
         operation: "delete",
         payload: {
           id: "node-1",
-          owner_id: "owner-1",
           walkthrough_id: "wt-1",
           base_updated_at: null,
           deleted_at: "2026-07-14T11:00:00.000Z",
@@ -222,12 +219,38 @@ describe("mobile outbox replay planning", () => {
       }),
     ).toMatchObject({
       identity: {
-        ownerId: "owner-1",
         walkthroughId: "wt-1",
         baseUpdatedAt: null,
       },
       deletedAt: "2026-07-14T11:00:00.000Z",
     });
+  });
+
+  it("does not treat immutable row attribution as mutation authorization", () => {
+    const plan = buildOutboxReplayPlan({
+      entity: "nodes",
+      entityId: "node-1",
+      operation: "update",
+      payload: {
+        id: "node-1",
+        owner_id: "creator-owner",
+        walkthrough_id: "wt-1",
+        base_updated_at: "2026-07-14T10:00:00.000Z",
+        title: "Collaborator edit",
+      },
+      version: 1,
+    });
+
+    expect(plan).toMatchObject({
+      identity: {
+        walkthroughId: "wt-1",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+      },
+      patch: { title: "Collaborator edit" },
+    });
+    expect((plan as { identity: Record<string, unknown> }).identity).not.toHaveProperty(
+      "ownerId",
+    );
   });
 
   it("builds replayable media and audio upload plans", () => {

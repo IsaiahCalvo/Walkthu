@@ -862,7 +862,6 @@ export async function updateNode(input: {
   const values: Array<string | number> = [];
   const payload: Record<string, unknown> = {
     id: input.id,
-    owner_id: input.ownerId,
     walkthrough_id: input.walkthroughId,
   };
   if (input.title !== undefined) {
@@ -930,7 +929,6 @@ export async function updateNote(input: {
     if (!local) throw new Error("Note is not available for offline editing.");
     const payload = {
       id: input.id,
-      owner_id: input.ownerId,
       walkthrough_id: input.walkthroughId,
       base_updated_at: local.base_updated_at,
       text: input.text,
@@ -966,7 +964,6 @@ export async function deleteNode(input: {
     if (!local) throw new Error("Node is not available for offline deletion.");
     const payload = {
       id: input.id,
-      owner_id: input.ownerId,
       walkthrough_id: input.walkthroughId,
       base_updated_at: local.base_updated_at,
       deleted_at: deletedAt,
@@ -978,13 +975,13 @@ export async function deleteNode(input: {
     );
     await transaction.runAsync(
       `update notes set deleted_at = ?, synced = 0
-       where node_id = ? and deleted_at is null`,
-      [deletedAt, input.id],
+       where node_id = ? and walkthrough_id = ? and deleted_at is null`,
+      [deletedAt, input.id, input.walkthroughId],
     );
     await transaction.runAsync(
       `update media_assets set deleted_at = ?, synced = 0
-       where node_id = ? and deleted_at is null`,
-      [deletedAt, input.id],
+       where node_id = ? and walkthrough_id = ? and deleted_at is null`,
+      [deletedAt, input.id, input.walkthroughId],
     );
     await enqueueOperationWithDatabase(
       transaction,
@@ -1011,7 +1008,6 @@ export async function deleteNote(input: {
     if (!local) throw new Error("Note is not available for offline deletion.");
     const payload = {
       id: input.id,
-      owner_id: input.ownerId,
       walkthrough_id: input.walkthroughId,
       base_updated_at: local.base_updated_at,
       deleted_at: deletedAt,
