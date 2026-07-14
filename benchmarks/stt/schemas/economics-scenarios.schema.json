@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://walkthru.tools/schemas/stt-economics-scenarios-v1.json",
+  "title": "Walkthru STT economics scenarios",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarkId", "scenarios"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "benchmarkId": { "$ref": "#/$defs/id" },
+    "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
+    "nullableNonNegative": { "type": ["number", "null"], "minimum": 0 },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "plan",
+        "candidateId",
+        "monthlyPriceUsd",
+        "includedAudioHours",
+        "utilizationRates",
+        "fixedMonthlyCostUsd",
+        "otherVariableCostPerUsedHourUsd",
+        "providerCostPerAudioHourOverrideUsd"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "plan": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "candidateId": { "$ref": "#/$defs/id" },
+        "monthlyPriceUsd": { "$ref": "#/$defs/nullableNonNegative" },
+        "includedAudioHours": { "$ref": "#/$defs/nullableNonNegative" },
+        "utilizationRates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "fixedMonthlyCostUsd": { "$ref": "#/$defs/nullableNonNegative" },
+        "otherVariableCostPerUsedHourUsd": { "$ref": "#/$defs/nullableNonNegative" },
+        "providerCostPerAudioHourOverrideUsd": { "$ref": "#/$defs/nullableNonNegative" }
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "walkthru-stt-phase0",
+  "datasetRules": {
+    "minimumFixtures": 20,
+    "minimumLongFixtures": 3,
+    "longThresholdMs": 1800000,
+    "over60MinuteThresholdMs": 3600000,
+    "requireOver60MinuteWhenApproved": true,
+    "requiredConditions": [
+      "quiet-near-field",
+      "far-field-room",
+      "construction-noise",
+      "multi-speaker",
+      "domain-entities"
+    ],
+    "requiredSources": ["browser", "mobile"],
+    "requireMobileM4a": true,
+    "requireFixtureSha256": true,
+    "requiredDurationBands": ["short", "medium", "long"],
+    "shortMaximumMs": 300000,
+    "mediumMaximumMs": 1800000,
+    "requireReferenceCues": true,
+    "requireSpeakerLabelsForMultiSpeaker": true,
+    "requireEntitiesForDomainFixtures": true,
+    "requiredEntityKinds": ["domain_term", "name", "address", "quantity", "room", "device_model"]
+  },
+  "scoring": {
+    "timestampTargetMs": 1000,
+    "truncationCoverageFloor": 0.9,
+    "initialAlignmentBandWords": 256,
+    "maximumAlignmentBandWords": 4096,
+    "longFileWarningThresholdMs": 600000,
+    "requireLongFileWarningEvidence": true
+  },
+  "candidates": [
+    {
+      "id": "cloud-standard-assemblyai-universal-2",
+      "provider": "assemblyai",
+      "model": "universal-2",
+      "profile": "cloud-standard-candidate",
+      "billingKind": "paid-cloud",
+      "capabilities": { "cues": true, "speakers": true, "confidence": true }
+    },
+    {
+      "id": "cloud-standard-deepgram-nova-3",
+      "provider": "deepgram",
+      "model": "nova-3",
+      "profile": "cloud-standard-candidate",
+      "billingKind": "paid-cloud",
+      "capabilities": { "cues": true, "speakers": true, "confidence": true }
+    },
+    {
+      "id": "cloud-premium-assemblyai-universal-3-5-pro",
+      "provider": "assemblyai",
+      "model": "universal-3.5-pro",
+      "profile": "cloud-premium-best-candidate",
+      "billingKind": "paid-cloud",
+      "capabilities": { "cues": true, "speakers": true, "confidence": true }
+    },
+    {
+      "id": "cloud-premium-deepgram-nova-3",
+      "provider": "deepgram",
+      "model": "nova-3",
+      "profile": "cloud-premium-best-candidate",
+      "billingKind": "paid-cloud",
+      "capabilities": { "cues": true, "speakers": true, "confidence": true }
+    },
+    {
+      "id": "local-final-parakeet-v3",
+      "provider": "parakeet",
+      "model": "tdt-0.6b-v3",
+      "profile": "local-final-candidate",
+      "billingKind": "local-compute",
+      "capabilities": { "cues": true, "speakers": false, "confidence": false }
+    },
+    {
+      "id": "local-final-whisper-turbo",
+      "provider": "whisper",
+      "model": "large-v3-turbo",
+      "profile": "local-final-candidate",
+      "billingKind": "local-compute",
+      "capabilities": { "cues": false, "speakers": false, "confidence": false }
+    }
+  ]
+}

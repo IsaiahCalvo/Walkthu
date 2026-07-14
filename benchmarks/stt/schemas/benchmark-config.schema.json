@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://walkthru.tools/schemas/stt-benchmark-config-v1.json",
+  "title": "Walkthru STT benchmark config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarkId", "datasetRules", "scoring", "candidates"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "benchmarkId": { "$ref": "#/$defs/id" },
+    "datasetRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimumFixtures",
+        "minimumLongFixtures",
+        "longThresholdMs",
+        "over60MinuteThresholdMs",
+        "requireOver60MinuteWhenApproved",
+        "requiredConditions",
+        "requiredSources",
+        "requireMobileM4a",
+        "requireFixtureSha256",
+        "requiredDurationBands",
+        "shortMaximumMs",
+        "mediumMaximumMs",
+        "requireReferenceCues",
+        "requireSpeakerLabelsForMultiSpeaker",
+        "requireEntitiesForDomainFixtures",
+        "requiredEntityKinds"
+      ],
+      "properties": {
+        "minimumFixtures": { "type": "integer", "minimum": 1 },
+        "minimumLongFixtures": { "type": "integer", "minimum": 0 },
+        "longThresholdMs": { "type": "integer", "minimum": 1 },
+        "over60MinuteThresholdMs": { "type": "integer", "minimum": 1 },
+        "requireOver60MinuteWhenApproved": { "type": "boolean" },
+        "requiredConditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/condition" }
+        },
+        "requiredSources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["browser", "mobile", "other-approved"] }
+        },
+        "requireMobileM4a": { "type": "boolean" },
+        "requireFixtureSha256": { "type": "boolean" },
+        "requiredDurationBands": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["short", "medium", "long"] }
+        },
+        "shortMaximumMs": { "type": "integer", "minimum": 1 },
+        "mediumMaximumMs": { "type": "integer", "minimum": 1 },
+        "requireReferenceCues": { "type": "boolean" },
+        "requireSpeakerLabelsForMultiSpeaker": { "type": "boolean" },
+        "requireEntitiesForDomainFixtures": { "type": "boolean" },
+        "requiredEntityKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["domain_term", "name", "address", "quantity", "room", "device_model", "other"] }
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timestampTargetMs",
+        "truncationCoverageFloor",
+        "initialAlignmentBandWords",
+        "maximumAlignmentBandWords",
+        "longFileWarningThresholdMs",
+        "requireLongFileWarningEvidence"
+      ],
+      "properties": {
+        "timestampTargetMs": { "type": "integer", "minimum": 1 },
+        "truncationCoverageFloor": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "initialAlignmentBandWords": { "type": "integer", "minimum": 8 },
+        "maximumAlignmentBandWords": { "type": "integer", "minimum": 8 },
+        "longFileWarningThresholdMs": { "type": "integer", "minimum": 1 },
+        "requireLongFileWarningEvidence": { "type": "boolean" }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/candidate" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
+    "condition": {
+      "enum": [
+        "quiet-near-field",
+        "far-field-room",
+        "construction-noise",
+        "multi-speaker",
+        "domain-entities"
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "provider", "model", "profile", "billingKind", "capabilities"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "profile": {
+          "enum": [
+            "cloud-standard-candidate",
+            "cloud-premium-best-candidate",
+            "local-final-candidate",
+            "text-only-fallback-candidate"
+          ]
+        },
+        "billingKind": { "enum": ["paid-cloud", "local-compute", "device-local", "no-provider"] },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cues", "speakers", "confidence"],
+          "properties": {
+            "cues": { "type": "boolean" },
+            "speakers": { "type": "boolean" },
+            "confidence": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}
