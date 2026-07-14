@@ -103,8 +103,6 @@ describe("public share read-model assembler", () => {
             page_index: 2,
             x_pct: 0.25,
             y_pct: 0.75,
-            x: null,
-            y: null,
             updated_at: "2026-05-03T00:00:00Z",
           },
         ],

@@ -21,8 +21,6 @@ describe("walkthrough details mappers", () => {
           page_index: null,
           x_pct: "12.5" as unknown as number,
           y_pct: null,
-          x: 1,
-          y: 2,
           updated_at: "2026-01-02T00:00:00Z",
           created_during_recording_id: "rec-1",
         },

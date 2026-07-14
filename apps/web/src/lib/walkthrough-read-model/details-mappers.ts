@@ -25,8 +25,6 @@ export type RawNode = {
   page_index: number | null;
   x_pct: number | null;
   y_pct: number | null;
-  x: number | null;
-  y: number | null;
   updated_at: string;
   created_during_recording_id: string | null;
 };

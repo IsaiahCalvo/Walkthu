@@ -44,8 +44,6 @@ export type PublicShareNodeRow = {
   page_index: number | null;
   x_pct: number | null;
   y_pct: number | null;
-  x: number | null;
-  y: number | null;
   updated_at: string;
   node_type_id?: string | null;
   created_during_recording_id?: string | null;
@@ -216,8 +214,6 @@ function toRawNodes(rows: PublicShareNodeRow[] | null): RawNode[] {
     page_index: row.page_index,
     x_pct: row.x_pct,
     y_pct: row.y_pct,
-    x: row.x,
-    y: row.y,
     updated_at: row.updated_at,
     created_during_recording_id: row.created_during_recording_id ?? null,
   }));
