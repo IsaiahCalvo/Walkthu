@@ -12,9 +12,9 @@ The rollback is atomic and preserves application data:
   repaired organization attribution, note deduplication, RPCs, and scaffolds.
 - KAL-326: retains consolidated policies; the rollback adds only the audio
   delete capability that KAL-321 removed.
-- KAL-351/KAL-352/KAL-358: revokes authenticated execution of both the public
-  invoker entrypoint and private privileged implementation while preserving
-  both functions, helpers, annotation revisions, and every receipt.
+- KAL-351/KAL-352/KAL-358 and KAL-353/KAL-359: revokes authenticated execution
+  of both public invoker entrypoints and both private privileged implementations
+  while preserving every function, helper, edit/revision row, and receipt.
 - KAL-357: removes the superseded KAL-321 walkthrough insert/update policies;
   rollback and re-forward also leave exactly one policy per write operation.
 
@@ -35,9 +35,11 @@ Artifact SHA-256 values:
 - KAL-357 reviewed migration/history reconciliation:
   `d78873c072721dd6c9dbfeae89c296a06a3d841eeac6baa250a5e8dbcefcc70b`
 - KAL-358 forward: `fdbaeae2e4ed1e2d62026f00576a25a07f4a65b621e4d6d615e92fcf72691f82`
-- rollback: `edb08ff8414ca6638a0602f5a14529ec273538e45101dec56e80522667b28742`
+- KAL-353 forward: `999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277`
+- KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
+- rollback: `b79f76b2313fc250d2cee814fed6cade4c9a5b5a8d791c5486e5e5df00dce03b`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-351/KAL-352/KAL-358 re-forward: `905b9219f9a423e905b2806e7108d82e569abf602669a6f834f50f1dc80a7b72`
+- KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `295a16c0382d32183e0dc2bcc58e5f1ce49270d6e4c844da778ff5a62ef82cb8`
 
 The emergency KAL-357 payload removed the two policies in production before the
 reviewed migration version was recorded. The reviewed KAL-357 migration then ran
@@ -85,6 +87,22 @@ definer. The private definer remains authenticated-executable by design and is
 outside the exposed schemas. PGlite verifies the catalog boundary locally; the
 linked advisor result must be confirmed after deployment.
 
+## KAL-359 imported-PDF RPC security boundary
+
+KAL-359 applies the same boundary to
+`public.commit_imported_pdf_annotation_edits(...)`: the exact public signature
+is a `SECURITY INVOKER` wrapper, and the unchanged KAL-353 body lives at
+`private.commit_imported_pdf_annotation_edits_internal(...)` as a
+`SECURITY DEFINER`. `authenticated` has execute on both layers; `PUBLIC`,
+`anon`, and `service_role` do not. The private schema is not exposed to
+PostgREST.
+
+The hosted advisor must not report
+`authenticated_security_definer_function_executable` for either public RPC.
+PGlite proves exact catalog, ACL, behavior, anonymous denial, and rollback
+semantics; linked advisor and authenticated PostgREST smoke remain deployment
+gates.
+
 ## Pre-cutover recovery snapshot without Docker or paid PITR
 
 The capability rollback does not require a snapshot. A snapshot is required
@@ -130,15 +148,17 @@ before any forward write. Abort before cutover if any of these is true:
 - any rollback artifact or operator postcheck is unavailable.
 
 After the forward stack, apply KAL-357 after KAL-352, then KAL-358 after
-KAL-357. KAL-358 fails closed unless KAL-321 enforcement is active and the
+KAL-357. Apply KAL-353, then KAL-359; KAL-359 fails closed unless both the
+reviewed KAL-353 RPC and exact KAL-358 split are present. KAL-358 fails closed
+unless KAL-321 enforcement is active and the
 walkthrough write policies are already in the exact canonical-only KAL-357
 state. Run linked lint/advisors
 and verify KAL-321 enforcement, KAL-187/KAL-326 canonical policies, absence of
-the two superseded walkthrough policies, the public invoker/private definer
-catalog split, exact KAL-358 execute privileges, and a real authenticated
-upload/annotation smoke test. The advisor must no longer report the public
-definer finding. If a database transaction fails, stop: it is atomic, so do not
-run later files.
+the two superseded walkthrough policies, both public-invoker/private-definer
+catalog splits, exact KAL-358/KAL-359 execute privileges, and real authenticated
+upload/annotation/imported-edit smoke tests. The advisor must no longer report
+either public-definer finding. If a database transaction fails, stop: it is
+atomic, so do not run later files.
 
 After the forward database succeeds, deploy the reviewed forward web build. If
 that web build must be rolled back, run and verify the database capability
@@ -152,8 +172,8 @@ failures until the final RPC execute grant is restored.
 ## Rollback
 
 The rollback file guards its required stack and aborts before mutation if
-KAL-321, KAL-187/KAL-326, KAL-351/KAL-352, or the KAL-358 split is absent. It
-removes both superseded KAL-357 policy names.
+KAL-321, KAL-187/KAL-326, KAL-351/KAL-352, KAL-353, or either KAL-358/KAL-359
+split is absent. It removes both superseded KAL-357 policy names.
 
 ```sh
 npx supabase db query --linked \
@@ -186,6 +206,26 @@ where public_function.oid =
   and internal_function.oid =
     'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'::regprocedure;
 
+select has_function_privilege(
+  'authenticated',
+  'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)',
+  'execute'
+) imported_public_execute,
+has_function_privilege(
+  'authenticated',
+  'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)',
+  'execute'
+) imported_internal_execute;
+
+select public_function.prosecdef public_security_definer,
+  internal_function.prosecdef internal_security_definer
+from pg_proc public_function
+cross join pg_proc internal_function
+where public_function.oid =
+    'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+  and internal_function.oid =
+    'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure;
+
 select count(*)
 from private.annotation_mutation_receipts;
 
@@ -203,9 +243,9 @@ where schemaname = 'public'
 order by policyname;
 ```
 
-Expected: enforcement `false`, timestamp `null`, both execute privileges
-`false`, public definer `false`, private definer `true`, and receipt count
-unchanged. The policy query must return only
+Expected: enforcement `false`, timestamp `null`, all four execute privileges
+`false`, both public definers `false`, both private definers `true`, and receipt
+counts unchanged. The policy query must return only
 `walkthroughs_canonical_insert` and
 `walkthroughs_capability_rollback_update`.
 
@@ -233,11 +273,11 @@ npx supabase db query --linked \
 ```
 
 Then run linked lint/advisors and the same postcheck. Expected: enforcement
-`true`, timestamp non-null, both execute privileges `true`, public definer
-`false`, private definer `true`, and receipt count still unchanged. The policy
-query must return only `walkthroughs_canonical_insert` and
-`walkthroughs_canonical_update`. The public-definer advisor finding must be
-absent.
+`true`, timestamp non-null, all four execute privileges `true`, both public
+definers `false`, both private definers `true`, and receipt counts still
+unchanged. The policy query must return only `walkthroughs_canonical_insert`
+and `walkthroughs_canonical_update`. Both public-definer advisor findings must
+be absent.
 
 ## Verification
 
@@ -248,7 +288,8 @@ npm run test -w @walkthrough/web -- \
   src/lib/composite-database-rollback-postgres.test.ts \
   src/lib/audio-rollout-postgres.test.ts \
   src/lib/walkthrough-authorization-postgres.test.ts \
-  src/lib/annotation-mutation-postgres.test.ts
+  src/lib/annotation-mutation-postgres.test.ts \
+  src/lib/imported-pdf-annotation-edits-postgres.test.ts
 ```
 
 The test proves:
@@ -260,4 +301,7 @@ The test proves:
 - KAL-357 removal across forward, capability rollback, and re-forward;
 - KAL-358 fail-closed dependency ordering, invoker/definer catalog placement,
   exact role privileges, and two-layer rollback/re-forward capability control;
+- KAL-359 KAL-353/KAL-358 dependency guards, unchanged privileged body,
+  exact catalog/ACL/anonymous denial, advisor expectation, and two-layer
+  rollback/re-forward capability control;
 - removed historical organization creators do not regain write access.

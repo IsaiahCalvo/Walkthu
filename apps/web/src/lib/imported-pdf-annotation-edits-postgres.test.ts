@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,6 +17,13 @@ const migrationPath = join(
   "supabase/migrations/20260714183404_kal_353_imported_pdf_annotation_edit_contract.sql",
 );
 const migrationSql = readFileSync(migrationPath, "utf8");
+const rpcInvokerMigrationPath = join(
+  repoRoot,
+  "supabase/migrations/20260714233000_kal_359_imported_pdf_annotation_rpc_invoker.sql",
+);
+const rpcInvokerMigrationSql = existsSync(rpcInvokerMigrationPath)
+  ? readFileSync(rpcInvokerMigrationPath, "utf8")
+  : "";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const MEMBER = "22222222-2222-4222-8222-222222222222";
@@ -38,6 +45,237 @@ const databases: PGlite[] = [];
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map((database) => database.close()));
+});
+
+describe("KAL-359 imported PDF annotation RPC boundary", () => {
+  it("is a bounded additive transaction with an invoker-only public entrypoint", () => {
+    const executable = rpcInvokerMigrationSql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(rpcInvokerMigrationSql).toContain("set local lock_timeout = '5s'");
+    expect(rpcInvokerMigrationSql).toContain(
+      "set local statement_timeout = '2min'",
+    );
+    expect(rpcInvokerMigrationSql).toContain("set local search_path = pg_catalog");
+    expect(rpcInvokerMigrationSql).toContain("pg_advisory_xact_lock");
+    expect(rpcInvokerMigrationSql).toMatch(
+      /alter function public\.commit_imported_pdf_annotation_edits[\s\S]+?set schema private/i,
+    );
+    expect(rpcInvokerMigrationSql).toMatch(
+      /rename to commit_imported_pdf_annotation_edits_internal/i,
+    );
+    expect(rpcInvokerMigrationSql).toMatch(
+      /create function public\.commit_imported_pdf_annotation_edits[\s\S]+?security invoker/i,
+    );
+    expect(rpcInvokerMigrationSql).toMatch(/notify pgrst, 'reload schema'/i);
+  });
+
+  it("keeps the exact public signature and body behavior behind a private definer", async () => {
+    const before = await deployedDatabase({ applyKal359: false });
+    const beforeBody = await functionBody(
+      before,
+      "public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)",
+    );
+
+    const after = await deployedDatabase();
+    const afterBody = await functionBody(
+      after,
+      "private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)",
+    );
+    expect(afterBody.source).toBe(beforeBody.source);
+    expect(afterBody.securityDefiner).toBe(true);
+
+    const boundary = await after.query<{
+      publicSecurityDefiner: boolean;
+      publicReturnsSet: boolean;
+      publicReturnType: string;
+      internalSecurityDefiner: boolean;
+    }>(`
+      select
+        public_function.prosecdef "publicSecurityDefiner",
+        public_function.proretset "publicReturnsSet",
+        public_function.prorettype::regtype::text "publicReturnType",
+        internal_function.prosecdef "internalSecurityDefiner"
+      from pg_proc public_function
+      cross join pg_proc internal_function
+      where public_function.oid =
+        'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+        and internal_function.oid =
+        'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+    `);
+    expect(boundary.rows).toEqual([
+      {
+        publicSecurityDefiner: false,
+        publicReturnsSet: true,
+        publicReturnType: "record",
+        internalSecurityDefiner: true,
+      },
+    ]);
+
+    await becomeAuthenticated(after, MEMBER);
+    await expect(
+      commit(after, {
+        mutationId: MUTATION_ONE,
+        edits: [proposal("boundary-proof", 0)],
+      }),
+    ).resolves.toEqual([
+      expect.objectContaining({
+        status: "committed",
+        source_id: "boundary-proof",
+        revision: 1,
+      }),
+    ]);
+  });
+
+  it("grants only authenticated execution and leaves no exposed authenticated definer", async () => {
+    const database = await deployedDatabase();
+    const privileges = await database.query<{
+      authenticatedPublic: boolean;
+      authenticatedInternal: boolean;
+      anonPublic: boolean;
+      anonInternal: boolean;
+      servicePublic: boolean;
+      serviceInternal: boolean;
+      publicDefinerAdvisorCount: number;
+      publicNonOwnerGrantees: string[];
+      internalNonOwnerGrantees: string[];
+    }>(`
+      select
+        has_function_privilege('authenticated', public_function.oid, 'execute')
+          "authenticatedPublic",
+        has_function_privilege('authenticated', internal_function.oid, 'execute')
+          "authenticatedInternal",
+        has_function_privilege('anon', public_function.oid, 'execute')
+          "anonPublic",
+        has_function_privilege('anon', internal_function.oid, 'execute')
+          "anonInternal",
+        has_function_privilege('service_role', public_function.oid, 'execute')
+          "servicePublic",
+        has_function_privilege('service_role', internal_function.oid, 'execute')
+          "serviceInternal",
+        (
+          select count(*)::integer
+          from pg_proc candidate
+          join pg_namespace namespace_record
+            on namespace_record.oid = candidate.pronamespace
+          where namespace_record.nspname = 'public'
+            and candidate.proname = 'commit_imported_pdf_annotation_edits'
+            and candidate.prosecdef
+            and has_function_privilege('authenticated', candidate.oid, 'execute')
+        ) "publicDefinerAdvisorCount",
+        (
+          select array_agg(coalesce(grantee.rolname, 'PUBLIC') order by grantee.rolname)
+          from aclexplode(public_function.proacl) privilege
+          left join pg_roles grantee on grantee.oid = privilege.grantee
+          where privilege.privilege_type = 'EXECUTE'
+            and privilege.grantee <> public_function.proowner
+        ) "publicNonOwnerGrantees",
+        (
+          select array_agg(coalesce(grantee.rolname, 'PUBLIC') order by grantee.rolname)
+          from aclexplode(internal_function.proacl) privilege
+          left join pg_roles grantee on grantee.oid = privilege.grantee
+          where privilege.privilege_type = 'EXECUTE'
+            and privilege.grantee <> internal_function.proowner
+        ) "internalNonOwnerGrantees"
+      from pg_proc public_function
+      cross join pg_proc internal_function
+      where public_function.oid =
+        'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+        and internal_function.oid =
+        'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+    `);
+    expect(privileges.rows).toEqual([
+      {
+        authenticatedPublic: true,
+        authenticatedInternal: true,
+        anonPublic: false,
+        anonInternal: false,
+        servicePublic: false,
+        serviceInternal: false,
+        publicDefinerAdvisorCount: 0,
+        publicNonOwnerGrantees: ["authenticated"],
+        internalNonOwnerGrantees: ["authenticated"],
+      },
+    ]);
+
+    await becomeAnon(database);
+    await expect(
+      commit(database, {
+        actorId: MEMBER,
+        mutationId: MUTATION_ONE,
+        edits: [proposal("anon-denied", 0)],
+      }),
+    ).rejects.toThrow(/permission denied/i);
+    await expect(
+      database.query(`select * from private.commit_imported_pdf_annotation_edits_internal(
+        '${MEMBER}'::uuid, '${WALKTHROUGH}'::uuid, '${FLOOR}'::uuid,
+        '${ASSET}'::uuid, '${SOURCE}'::uuid, 0,
+        '${MUTATION_ONE}'::uuid, '[]'::jsonb
+      )`),
+    ).rejects.toThrow(/permission denied/i);
+  });
+
+  it("fails closed before mutation when KAL-353 or KAL-358 catalog state drifts", async () => {
+    const kal353Drift = await deployedDatabase({ applyKal359: false });
+    await kal353Drift.exec(`
+      alter function public.commit_imported_pdf_annotation_edits(
+        uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+      ) security invoker;
+    `);
+    await expect(kal353Drift.exec(rpcInvokerMigrationSql)).rejects.toThrow(
+      "KAL-359 requires the reviewed KAL-353 RPC",
+    );
+    await kal353Drift.exec("rollback");
+    expect(
+      await kal353Drift.query(
+        "select to_regprocedure('private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)')",
+      ),
+    ).toMatchObject({ rows: [{ to_regprocedure: null }] });
+
+    const kal358Drift = await deployedDatabase({ applyKal359: false });
+    await kal358Drift.exec(`
+      revoke execute on function private.mutate_saved_annotations_internal(
+        uuid, uuid, jsonb
+      ) from authenticated;
+    `);
+    await expect(kal358Drift.exec(rpcInvokerMigrationSql)).rejects.toThrow(
+      "KAL-359 requires the reviewed KAL-358 RPC boundary",
+    );
+    await kal358Drift.exec("rollback");
+    expect(
+      await kal358Drift.query(
+        "select to_regprocedure('private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)')",
+      ),
+    ).toMatchObject({ rows: [{ to_regprocedure: null }] });
+
+    const kal353AclDrift = await deployedDatabase({ applyKal359: false });
+    await kal353AclDrift.exec(`
+      create role unexpected_executor nologin;
+      grant execute on function public.commit_imported_pdf_annotation_edits(
+        uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+      ) to unexpected_executor;
+    `);
+    await expect(kal353AclDrift.exec(rpcInvokerMigrationSql)).rejects.toThrow(
+      "KAL-359 requires the reviewed KAL-353 RPC",
+    );
+    await kal353AclDrift.exec("rollback");
+
+    const kal358AclDrift = await deployedDatabase({ applyKal359: false });
+    await kal358AclDrift.exec(`
+      create role unexpected_executor nologin;
+      grant execute on function private.mutate_saved_annotations_internal(
+        uuid, uuid, jsonb
+      ) to unexpected_executor;
+    `);
+    await expect(kal358AclDrift.exec(rpcInvokerMigrationSql)).rejects.toThrow(
+      "KAL-359 requires the reviewed KAL-358 RPC boundary",
+    );
+    await kal358AclDrift.exec("rollback");
+  });
 });
 
 describe("KAL-353 imported PDF annotation edit migration", () => {
@@ -916,7 +1154,11 @@ async function fillRetainedReceiptWindow(
   `);
 }
 
-async function deployedDatabase(): Promise<PGlite> {
+async function deployedDatabase({
+  applyKal359 = true,
+}: {
+  applyKal359?: boolean;
+} = {}): Promise<PGlite> {
   const database = new PGlite();
   databases.push(database);
   await database.exec(baselineSql);
@@ -963,7 +1205,58 @@ async function deployedDatabase(): Promise<PGlite> {
     );
   `);
   await database.exec(migrationSql);
+  await installKal358BoundaryFixture(database);
+  if (applyKal359 && rpcInvokerMigrationSql) {
+    await database.exec(rpcInvokerMigrationSql);
+  }
   return database;
+}
+
+async function installKal358BoundaryFixture(database: PGlite) {
+  await database.exec(`
+    create function private.mutate_saved_annotations_internal(
+      p_walkthrough_id uuid,
+      p_mutation_id uuid,
+      p_operations jsonb
+    ) returns jsonb
+    language sql
+    security definer
+    set search_path = ''
+    as 'select jsonb_build_object(''ok'', true)';
+    revoke all on function private.mutate_saved_annotations_internal(
+      uuid, uuid, jsonb
+    ) from public, anon, authenticated, service_role;
+    grant execute on function private.mutate_saved_annotations_internal(
+      uuid, uuid, jsonb
+    ) to authenticated;
+
+    create function public.mutate_saved_annotations(
+      p_walkthrough_id uuid,
+      p_mutation_id uuid,
+      p_operations jsonb
+    ) returns jsonb
+    language sql
+    security invoker
+    set search_path = ''
+    as 'select private.mutate_saved_annotations_internal($1, $2, $3)';
+    revoke all on function public.mutate_saved_annotations(uuid, uuid, jsonb)
+      from public, anon, authenticated, service_role;
+    grant execute on function public.mutate_saved_annotations(uuid, uuid, jsonb)
+      to authenticated;
+  `);
+}
+
+async function functionBody(database: PGlite, identity: string) {
+  const result = await database.query<{
+    source: string;
+    securityDefiner: boolean;
+  }>(`
+    select prosrc source, prosecdef "securityDefiner"
+    from pg_proc
+    where oid = '${identity}'::regprocedure
+  `);
+  expect(result.rows).toHaveLength(1);
+  return result.rows[0]!;
 }
 
 async function becomeAuthenticated(database: PGlite, actorId: string) {
@@ -971,6 +1264,14 @@ async function becomeAuthenticated(database: PGlite, actorId: string) {
     reset session authorization;
     select set_config('request.jwt.claim.sub', '${actorId}', false);
     set session authorization authenticated;
+  `);
+}
+
+async function becomeAnon(database: PGlite) {
+  await database.exec(`
+    reset session authorization;
+    select set_config('request.jwt.claim.sub', '', false);
+    set session authorization anon;
   `);
 }
 
