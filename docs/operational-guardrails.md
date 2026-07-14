@@ -291,6 +291,19 @@ invalid immutable identity is terminal and visible in sync state.
 - For security/RLS changes, add deterministic, read-only linked schema checks
   and static contract tests. Run post-deploy write-path smoke checks only in the
   explicit rollout window.
+- KAL-351 saved-stroke receipts are durable and private, with RLS enabled and
+  all direct grants revoked. A receipt stores a 32-byte SHA-256 payload hash
+  plus compact result metadata (at most 50 id/revision/timestamp/tombstone
+  entries), not geometry or the operation payload. Expect roughly sub-10 KiB
+  per maximum-size mutation before table/index overhead. Retention is
+  intentionally indefinite so delayed replay remains truthful. The
+  `created_at` index supports measurement and a future explicit client-aware
+  cleanup policy; do not delete receipts ad hoc or add TTL cleanup without a
+  product replay-window decision.
+- Deploy the KAL-351 additive migration only after KAL-187. Dry-run and advisor
+  checks are review-safe; applying it and running linked two-client write
+  verification require the explicit production rollout step. No Docker or
+  local Supabase database is part of this contract.
 - Viewer stress replay is Tier 2 and manual-only. It requires Playwright
   installed manually, a running web app, Supabase service-role auth env, and
   explicit large fixture walkthrough ids. Use

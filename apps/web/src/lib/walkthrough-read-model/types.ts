@@ -76,9 +76,19 @@ export type NodeContentAudit = {
 };
 
 // VIEW-08 — pen / highlighter stroke captured on the floor-plan canvas.
-// `stroke` is JSONB: { points: [{xPct, yPct}, ...], color, opacity, widthPx }.
+// `geometry` is canonical for disconnected centerlines or filled outlines
+// with holes. Legacy rows may only carry `points`.
 export type AnnotationStrokeShape = {
   points: Array<{ xPct: number; yPct: number }>;
+  geometry?:
+    | {
+        type: "centerline";
+        segments: Array<Array<{ xPct: number; yPct: number }>>;
+      }
+    | {
+        type: "outline";
+        polygons: Array<Array<Array<{ xPct: number; yPct: number }>>>;
+      };
   color: string;
   opacity: number;
   widthPx: number;
@@ -90,6 +100,7 @@ export type AnnotationRecord = {
   pageIndex: number;
   kind: "pen" | "highlighter";
   stroke: AnnotationStrokeShape;
+  revision?: number;
   updated_at: string;
 };
 

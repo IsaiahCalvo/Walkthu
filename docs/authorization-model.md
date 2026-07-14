@@ -104,3 +104,33 @@ dedicated read models must not be reused as mutation authorization.
   Cancellation schedules the same durable deletion grace used for issued
   Storage capabilities; ordinary whole-walkthrough deletion remains
   owner/admin-only.
+
+## Saved-stroke mutation contract
+
+`mutate_saved_annotations` is the only atomic multi-stroke update/delete
+boundary. The authenticated action supplies one exact walkthrough, a mutation
+UUID, and at most 50 unique annotation targets with current integer revisions.
+The database locks the live parent, active membership, replay receipt, and
+every target annotation in deterministic order. It rejects every still-pending
+upload scaffold because that surface remains server-managed until finalization. It
+validates every live target and revision before changing any annotation; a
+missing, deleted, foreign, duplicated, stale, unauthorized, or malformed row
+rolls the entire transaction back.
+
+Canonical stroke JSON retains `points` for legacy readers and adds exactly one
+geometry variant: `{type: "centerline", segments}` or `{type: "outline",
+polygons}`. An outline polygon contains one outer ring followed by zero or more
+hole rings. `points` must exactly equal the first centerline segment or first
+outer ring. Existing flat-point input is normalized to a one-segment
+centerline. The action and SQL enforce matching operation, JSON, nested
+geometry, point, coordinate, color, opacity, width, and integer-revision
+budgets; invalid geometry is rejected rather than clamped.
+
+The privileged function exists only because durable replay receipts are in the
+private schema. It requires `auth.uid()`, reuses KAL-187's locked authorization
+and pending-scaffold boundaries, has an empty search path, grants execute only
+to `authenticated`, rejects pending scaffolds, and returns only authoritative revision/timestamp/tombstone
+metadata plus the caller's validated update stroke. Compatibility single-row
+actions read the current revision and route through this RPC, but cannot detect
+an edit that predates that server read. New clients must send the revision from
+the read model directly.

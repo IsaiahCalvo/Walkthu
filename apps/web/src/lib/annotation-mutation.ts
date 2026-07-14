@@ -1,0 +1,382 @@
+export const ANNOTATION_MUTATION_LIMITS = {
+  maxOperations: 50,
+  maxSegmentsPerStroke: 64,
+  maxPolygonsPerStroke: 32,
+  maxRingsPerPolygon: 32,
+  maxRingsPerStroke: 128,
+  maxPointsPerStroke: 10_000,
+  maxPointsPerBatch: 20_000,
+  maxJsonBytes: 512 * 1024,
+  maxColorLength: 16,
+  maxWidthPx: 200,
+  maxRevision: 2_147_483_647,
+} as const;
+
+export type AnnotationPoint = { xPct: number; yPct: number };
+
+export type CanonicalAnnotationStroke = {
+  points: AnnotationPoint[];
+  geometry:
+    | { type: "centerline"; segments: AnnotationPoint[][] }
+    | { type: "outline"; polygons: AnnotationPoint[][][] };
+  color: string;
+  opacity: number;
+  widthPx: number;
+};
+
+export type AnnotationMutationOperation =
+  | {
+      type: "update";
+      annotationId: string;
+      expectedRevision: number;
+      stroke: CanonicalAnnotationStroke;
+    }
+  | {
+      type: "delete";
+      annotationId: string;
+      expectedRevision: number;
+    };
+
+export type CanonicalAnnotationMutation = {
+  walkthroughId: string;
+  mutationId: string;
+  operations: AnnotationMutationOperation[];
+};
+
+export type AnnotationMutationRow = {
+  id: string;
+  revision: number;
+  updatedAt: string;
+  deletedAt: string | null;
+  stroke?: CanonicalAnnotationStroke;
+};
+
+export type AnnotationMutationResult =
+  | { ok: true; mutationId: string; annotations: AnnotationMutationRow[] }
+  | { ok: false; reason: string };
+
+type ValidationResult =
+  | { ok: true; value: CanonicalAnnotationMutation }
+  | { ok: false; reason: string };
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, allowed: string[]): boolean {
+  const allowedKeys = new Set(allowed);
+  return Object.keys(value).every((key) => allowedKeys.has(key));
+}
+
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+export function isValidAnnotationRevision(value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    Number(value) > 0 &&
+    Number(value) <= ANNOTATION_MUTATION_LIMITS.maxRevision
+  );
+}
+
+function validPoint(value: unknown): value is AnnotationPoint {
+  if (!isRecord(value) || !hasOnlyKeys(value, ["xPct", "yPct"])) return false;
+  return (
+    Number.isFinite(value.xPct) &&
+    Number.isFinite(value.yPct) &&
+    Number(value.xPct) >= 0 &&
+    Number(value.xPct) <= 1 &&
+    Number(value.yPct) >= 0 &&
+    Number(value.yPct) <= 1
+  );
+}
+
+function samePoints(left: AnnotationPoint[], right: AnnotationPoint[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every(
+      (point, index) =>
+        point.xPct === right[index]?.xPct && point.yPct === right[index]?.yPct,
+    )
+  );
+}
+
+function distinctPointCount(points: AnnotationPoint[]): number {
+  return new Set(points.map((point) => `${point.xPct}:${point.yPct}`)).size;
+}
+
+export function normalizeAnnotationStroke(
+  value: unknown,
+): { ok: true; value: CanonicalAnnotationStroke; points: number } | { ok: false } {
+  if (
+    !isRecord(value) ||
+    !hasOnlyKeys(value, ["points", "geometry", "color", "opacity", "widthPx"]) ||
+    !Array.isArray(value.points)
+  ) {
+    return { ok: false };
+  }
+
+  const points = value.points;
+  if (
+    points.length === 0 ||
+    points.length > ANNOTATION_MUTATION_LIMITS.maxPointsPerStroke ||
+    !points.every(validPoint)
+  ) {
+    return { ok: false };
+  }
+
+  let pointCount = 0;
+  let geometry: CanonicalAnnotationStroke["geometry"];
+  if (value.geometry === undefined) {
+    geometry = {
+      type: "centerline",
+      segments: [points as AnnotationPoint[]],
+    };
+    pointCount = points.length;
+  } else if (
+    isRecord(value.geometry) &&
+    value.geometry.type === "centerline" &&
+    hasOnlyKeys(value.geometry, ["type", "segments"]) &&
+    Array.isArray(value.geometry.segments) &&
+    value.geometry.segments.length > 0 &&
+    value.geometry.segments.length <=
+      ANNOTATION_MUTATION_LIMITS.maxSegmentsPerStroke
+  ) {
+    const segments: AnnotationPoint[][] = [];
+    for (const rawSegment of value.geometry.segments) {
+      if (!Array.isArray(rawSegment) || rawSegment.length === 0) return { ok: false };
+      if (!rawSegment.every(validPoint)) return { ok: false };
+      pointCount += rawSegment.length;
+      if (pointCount > ANNOTATION_MUTATION_LIMITS.maxPointsPerStroke) {
+        return { ok: false };
+      }
+      segments.push(rawSegment as AnnotationPoint[]);
+    }
+    if (!samePoints(points as AnnotationPoint[], segments[0]!)) return { ok: false };
+    geometry = { type: "centerline", segments };
+  } else if (
+    isRecord(value.geometry) &&
+    value.geometry.type === "outline" &&
+    hasOnlyKeys(value.geometry, ["type", "polygons"]) &&
+    Array.isArray(value.geometry.polygons) &&
+    value.geometry.polygons.length > 0 &&
+    value.geometry.polygons.length <=
+      ANNOTATION_MUTATION_LIMITS.maxPolygonsPerStroke
+  ) {
+    let ringCount = 0;
+    const polygons: AnnotationPoint[][][] = [];
+    for (const rawPolygon of value.geometry.polygons) {
+      if (
+        !Array.isArray(rawPolygon) ||
+        rawPolygon.length === 0 ||
+        rawPolygon.length > ANNOTATION_MUTATION_LIMITS.maxRingsPerPolygon
+      ) {
+        return { ok: false };
+      }
+      ringCount += rawPolygon.length;
+      if (ringCount > ANNOTATION_MUTATION_LIMITS.maxRingsPerStroke) {
+        return { ok: false };
+      }
+      const polygon: AnnotationPoint[][] = [];
+      for (const rawRing of rawPolygon) {
+        if (!Array.isArray(rawRing) || !rawRing.every(validPoint)) return { ok: false };
+        const ring = rawRing as AnnotationPoint[];
+        if (ring.length < 3 || distinctPointCount(ring) < 3) return { ok: false };
+        pointCount += ring.length;
+        if (pointCount > ANNOTATION_MUTATION_LIMITS.maxPointsPerStroke) {
+          return { ok: false };
+        }
+        polygon.push(ring);
+      }
+      polygons.push(polygon);
+    }
+    if (!samePoints(points as AnnotationPoint[], polygons[0]![0]!)) {
+      return { ok: false };
+    }
+    geometry = { type: "outline", polygons };
+  } else {
+    return { ok: false };
+  }
+  if (
+    typeof value.color !== "string" ||
+    value.color.length > ANNOTATION_MUTATION_LIMITS.maxColorLength ||
+    !COLOR_PATTERN.test(value.color) ||
+    !Number.isFinite(value.opacity) ||
+    Number(value.opacity) < 0 ||
+    Number(value.opacity) > 1 ||
+    !Number.isFinite(value.widthPx) ||
+    Number(value.widthPx) <= 0 ||
+    Number(value.widthPx) > ANNOTATION_MUTATION_LIMITS.maxWidthPx
+  ) {
+    return { ok: false };
+  }
+
+  return {
+    ok: true,
+    value: {
+      points: points as AnnotationPoint[],
+      geometry,
+      color: value.color,
+      opacity: Number(value.opacity),
+      widthPx: Number(value.widthPx),
+    },
+    points: pointCount,
+  };
+}
+
+export function normalizeAnnotationMutation(input: unknown): ValidationResult {
+  if (
+    !isRecord(input) ||
+    !hasOnlyKeys(input, ["walkthroughId", "mutationId", "operations"]) ||
+    !isUuid(input.walkthroughId) ||
+    !isUuid(input.mutationId) ||
+    !Array.isArray(input.operations) ||
+    input.operations.length === 0 ||
+    input.operations.length > ANNOTATION_MUTATION_LIMITS.maxOperations
+  ) {
+    return { ok: false, reason: "Invalid annotation mutation." };
+  }
+
+  let json: string;
+  try {
+    json = JSON.stringify(input);
+  } catch {
+    return { ok: false, reason: "Invalid annotation mutation." };
+  }
+  if (new TextEncoder().encode(json).byteLength > ANNOTATION_MUTATION_LIMITS.maxJsonBytes) {
+    return { ok: false, reason: "Annotation mutation is too large." };
+  }
+
+  const seen = new Set<string>();
+  const operations: AnnotationMutationOperation[] = [];
+  let totalPoints = 0;
+
+  for (const rawOperation of input.operations) {
+    if (
+      !isRecord(rawOperation) ||
+      !isUuid(rawOperation.annotationId) ||
+      !isValidAnnotationRevision(rawOperation.expectedRevision) ||
+      seen.has(rawOperation.annotationId)
+    ) {
+      return { ok: false, reason: "Invalid annotation mutation." };
+    }
+    seen.add(rawOperation.annotationId);
+
+    if (rawOperation.type === "delete") {
+      if (
+        !hasOnlyKeys(rawOperation, ["type", "annotationId", "expectedRevision"])
+      ) {
+        return { ok: false, reason: "Invalid annotation mutation." };
+      }
+      operations.push({
+        type: "delete",
+        annotationId: rawOperation.annotationId,
+        expectedRevision: rawOperation.expectedRevision,
+      });
+      continue;
+    }
+
+    if (
+      rawOperation.type !== "update" ||
+      !hasOnlyKeys(rawOperation, [
+        "type",
+        "annotationId",
+        "expectedRevision",
+        "stroke",
+      ])
+    ) {
+      return { ok: false, reason: "Invalid annotation mutation." };
+    }
+    const normalized = normalizeAnnotationStroke(rawOperation.stroke);
+    if (!normalized.ok) {
+      return { ok: false, reason: "Invalid annotation stroke." };
+    }
+    totalPoints += normalized.points;
+    if (totalPoints > ANNOTATION_MUTATION_LIMITS.maxPointsPerBatch) {
+      return { ok: false, reason: "Annotation mutation is too large." };
+    }
+    operations.push({
+      type: "update",
+      annotationId: rawOperation.annotationId,
+      expectedRevision: rawOperation.expectedRevision,
+      stroke: normalized.value,
+    });
+  }
+
+  return {
+    ok: true,
+    value: {
+      walkthroughId: input.walkthroughId,
+      mutationId: input.mutationId,
+      operations,
+    },
+  };
+}
+
+export function parseAnnotationMutationResult(
+  mutation: CanonicalAnnotationMutation,
+  value: unknown,
+): AnnotationMutationResult {
+  if (
+    !isRecord(value) ||
+    value.mutationId !== mutation.mutationId ||
+    !Array.isArray(value.annotations) ||
+    value.annotations.length !== mutation.operations.length
+  ) {
+    return { ok: false, reason: "Save failed." };
+  }
+
+  const annotations: AnnotationMutationRow[] = [];
+  for (const [index, rawRow] of value.annotations.entries()) {
+    const operation = mutation.operations[index]!;
+    if (
+      !isRecord(rawRow) ||
+      rawRow.id !== operation.annotationId ||
+      !isValidAnnotationRevision(rawRow.revision) ||
+      rawRow.revision !== operation.expectedRevision + 1 ||
+      typeof rawRow.updatedAt !== "string" ||
+      !Number.isFinite(Date.parse(rawRow.updatedAt)) ||
+      !(
+        rawRow.deletedAt === null ||
+        (typeof rawRow.deletedAt === "string" &&
+          Number.isFinite(Date.parse(rawRow.deletedAt)))
+      )
+    ) {
+      return { ok: false, reason: "Save failed." };
+    }
+
+    if (operation.type === "update") {
+      if (rawRow.deletedAt !== null) {
+        return { ok: false, reason: "Save failed." };
+      }
+      const stroke = normalizeAnnotationStroke(rawRow.stroke);
+      if (!stroke.ok || JSON.stringify(stroke.value) !== JSON.stringify(operation.stroke)) {
+        return { ok: false, reason: "Save failed." };
+      }
+      annotations.push({
+        id: rawRow.id,
+        revision: rawRow.revision,
+        updatedAt: rawRow.updatedAt,
+        deletedAt: rawRow.deletedAt,
+        stroke: stroke.value,
+      });
+    } else {
+      if (typeof rawRow.deletedAt !== "string") {
+        return { ok: false, reason: "Save failed." };
+      }
+      annotations.push({
+        id: rawRow.id,
+        revision: rawRow.revision,
+        updatedAt: rawRow.updatedAt,
+        deletedAt: rawRow.deletedAt,
+      });
+    }
+  }
+
+  return { ok: true, mutationId: mutation.mutationId, annotations };
+}

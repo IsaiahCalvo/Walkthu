@@ -1,0 +1,626 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+const baselineSql = readFileSync(
+  join(repoRoot, "apps/web/src/test/annotation-mutation-postgres-baseline.sql"),
+  "utf8",
+);
+
+const OWNER = "11111111-1111-4111-8111-111111111111";
+const MEMBER = "22222222-2222-4222-8222-222222222222";
+const OUTSIDER = "33333333-3333-4333-8333-333333333333";
+const ORG = "44444444-4444-4444-8444-444444444444";
+const PERSONAL_WALKTHROUGH = "55555555-5555-4555-8555-555555555555";
+const ORG_WALKTHROUGH = "66666666-6666-4666-8666-666666666666";
+const OTHER_WALKTHROUGH = "77777777-7777-4777-8777-777777777777";
+const FIRST = "88888888-8888-4888-8888-888888888888";
+const SECOND = "99999999-9999-4999-8999-999999999999";
+const ORG_ANNOTATION = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const FOREIGN = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const DELETED = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const THIRD = "26262626-2626-4626-8626-262626262626";
+const PENDING_WALKTHROUGH = "17171717-1717-4717-8717-171717171717";
+const PENDING_ANNOTATION = "18181818-1818-4818-8818-181818181818";
+const databases: PGlite[] = [];
+
+const canonicalStroke = {
+  points: [
+    { xPct: 0.1, yPct: 0.2 },
+    { xPct: 0.2, yPct: 0.3 },
+  ],
+  geometry: {
+    type: "centerline",
+    segments: [
+      [
+        { xPct: 0.1, yPct: 0.2 },
+        { xPct: 0.2, yPct: 0.3 },
+      ],
+      [
+        { xPct: 0.8, yPct: 0.7 },
+        { xPct: 0.9, yPct: 0.8 },
+      ],
+    ],
+  },
+  color: "#111111",
+  opacity: 1,
+  widthPx: 2,
+};
+const outlineOuter = [
+  { xPct: 0.1, yPct: 0.1 },
+  { xPct: 0.9, yPct: 0.1 },
+  { xPct: 0.9, yPct: 0.9 },
+  { xPct: 0.1, yPct: 0.9 },
+];
+const outlineStroke = {
+  points: outlineOuter,
+  geometry: {
+    type: "outline",
+    polygons: [
+      [
+        outlineOuter,
+        [
+          { xPct: 0.4, yPct: 0.4 },
+          { xPct: 0.6, yPct: 0.4 },
+          { xPct: 0.5, yPct: 0.6 },
+        ],
+      ],
+    ],
+  },
+  color: "#1234",
+  opacity: 0.75,
+  widthPx: 3,
+};
+
+afterEach(async () => {
+  await Promise.all(databases.splice(0).map((database) => database.close()));
+});
+
+describe("KAL-351 annotation mutation migration", () => {
+  it("exists as one additive transaction with minimum RPC grants", () => {
+    const migrationName = migrationFileName();
+    expect(migrationName).toBeDefined();
+    if (!migrationName) return;
+
+    const path = join(repoRoot, "supabase/migrations", migrationName);
+    expect(existsSync(path)).toBe(true);
+    const sql = readFileSync(path, "utf8");
+    const executable = sql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(sql).toMatch(/security definer/i);
+    expect(sql).toMatch(/set search_path\s*=\s*''/i);
+    expect(sql).toMatch(/revoke all on function public\.mutate_saved_annotations/i);
+    expect(sql).toMatch(/grant execute on function public\.mutate_saved_annotations[^;]+to authenticated/i);
+    expect(sql).not.toMatch(/grant execute on function public\.mutate_saved_annotations[^;]+to (?:anon|service_role)/i);
+    const receiptDefinition = sql.slice(
+      sql.indexOf("create table private.annotation_mutation_receipts"),
+      sql.indexOf("create index annotation_mutation_receipts_created_at_idx"),
+    );
+    expect(receiptDefinition).toContain("payload_hash bytea");
+    expect(receiptDefinition).not.toMatch(/\bpayload\s+jsonb/i);
+    expect(receiptDefinition).not.toMatch(/\bstroke\b/i);
+    expect(sql).toMatch(/alter table private\.annotation_mutation_receipts enable row level security/i);
+    expect(sql).not.toMatch(/alter column version type bigint/i);
+  });
+
+  it("executes and returns authoritative disconnected geometry and revisions", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const mutationId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const operations = [update(FIRST, 1, canonicalStroke)];
+
+    const first = await mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations);
+    expect(first).toMatchObject({
+      mutationId,
+      annotations: [
+        {
+          id: FIRST,
+          revision: 2,
+          deletedAt: null,
+          stroke: canonicalStroke,
+        },
+      ],
+    });
+    const replay = await mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations);
+    expect(replay).toEqual(first);
+    await expect(
+      mutate(
+        database,
+        PERSONAL_WALKTHROUGH,
+        "15151515-1515-4515-8515-151515151515",
+        [update(FIRST, 2, outlineStroke)],
+      ),
+    ).resolves.toMatchObject({
+      annotations: [{ revision: 3, stroke: outlineStroke }],
+    });
+    await expect(
+      mutate(
+        database,
+        PERSONAL_WALKTHROUGH,
+        "20202020-2020-4020-8020-202020202020",
+        [{ type: "delete", annotationId: FIRST, expectedRevision: 3 }],
+      ),
+    ).resolves.toMatchObject({
+      annotations: [
+        {
+          id: FIRST,
+          revision: 4,
+          deletedAt: expect.any(String),
+        },
+      ],
+    });
+  });
+
+  it("enforces SQL nested and payload budgets at their boundaries", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(30), [
+        update(FIRST, 1, pgCenterlineSegments(64)),
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(31), [
+        update(FIRST, 2, pgCenterlineSegments(65)),
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(32), [
+        update(FIRST, 2, pgOutlineStroke(Array(32).fill(1))),
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 3 }] });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(33), [
+        update(FIRST, 3, pgOutlineStroke(Array(33).fill(1))),
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(34), [
+        update(FIRST, 3, pgOutlineStroke([32])),
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 4 }] });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(35), [
+        update(FIRST, 4, pgOutlineStroke([33])),
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(36), [
+        update(FIRST, 4, pgOutlineStroke([32, 32, 32, 32])),
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 5 }] });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(37), [
+        update(FIRST, 5, pgOutlineStroke([32, 32, 32, 32, 1])),
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+
+    const exactPointLimit = [
+      update(FIRST, 5, pgCenterlinePoints(10_000, { xPct: 0, yPct: 0 })),
+      update(SECOND, 1, pgCenterlinePoints(10_000, { xPct: 0, yPct: 0 })),
+    ];
+    expect(encodedBytes(exactPointLimit)).toBeLessThan(524_288);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(38), exactPointLimit),
+    ).resolves.toMatchObject({
+      annotations: [{ revision: 6 }, { revision: 2 }],
+    });
+
+    const onePointOver = [
+      update(FIRST, 6, pgCenterlinePoints(10_000, { xPct: 0, yPct: 0 })),
+      update(SECOND, 2, pgCenterlinePoints(10_000, { xPct: 0, yPct: 0 })),
+      update(THIRD, 1, pgCenterlinePoints(1, { xPct: 0, yPct: 0 })),
+    ];
+    expect(encodedBytes(onePointOver)).toBeLessThan(524_288);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(39), onePointOver),
+    ).rejects.toMatchObject({ code: "22023" });
+
+    const oversizedJson = [
+      update(
+        FIRST,
+        6,
+        pgCenterlinePoints(10_000, {
+          xPct: 0.12345678901234568,
+          yPct: 0.8765432109876543,
+        }),
+      ),
+    ];
+    expect(encodedBytes(oversizedJson)).toBeGreaterThan(524_288);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(40), oversizedJson),
+    ).rejects.toMatchObject({ code: "22023" });
+  }, 60_000);
+
+  it("commits a valid mixed batch atomically and returns input order", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const result = await mutate(
+      database,
+      PERSONAL_WALKTHROUGH,
+      "21212121-2121-4121-8121-212121212121",
+      [
+        { type: "delete", annotationId: SECOND, expectedRevision: 1 },
+        update(FIRST, 1, outlineStroke),
+      ],
+    );
+
+    expect(result).toMatchObject({
+      annotations: [
+        { id: SECOND, revision: 2, deletedAt: expect.any(String) },
+        { id: FIRST, revision: 2, deletedAt: null, stroke: outlineStroke },
+      ],
+    });
+  });
+
+  it("allows active organization collaborators and denies outsiders", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, MEMBER);
+    await expect(
+      mutate(
+        database,
+        ORG_WALKTHROUGH,
+        "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        [update(ORG_ANNOTATION, 1, canonicalStroke)],
+      ),
+    ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
+
+    await becomeAuthenticated(database, OUTSIDER);
+    await expect(
+      mutate(
+        database,
+        ORG_WALKTHROUGH,
+        "ffffffff-ffff-4fff-8fff-ffffffffffff",
+        [update(ORG_ANNOTATION, 2, canonicalStroke)],
+      ),
+    ).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it("keeps receipts private and RPC execution authenticated-only", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    await mutate(
+      database,
+      PERSONAL_WALKTHROUGH,
+      "23232323-2323-4323-8323-232323232323",
+      [update(FIRST, 1, canonicalStroke)],
+    );
+    await expect(
+      database.query("select * from private.annotation_mutation_receipts"),
+    ).rejects.toMatchObject({ code: "42501" });
+
+    for (const role of ["anon", "service_role"] as const) {
+      await becomeRole(database, role, OWNER);
+      await expect(
+        mutate(
+          database,
+          PERSONAL_WALKTHROUGH,
+          role === "anon"
+            ? "24242424-2424-4424-8424-242424242424"
+            : "25252525-2525-4525-8525-252525252525",
+          [update(FIRST, 2, canonicalStroke)],
+        ),
+      ).rejects.toMatchObject({ code: "42501" });
+    }
+  });
+
+  it("rejects every pending scaffold actor before receipt or annotation writes", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, MEMBER);
+    const memberMutation = "19191919-1919-4919-8919-191919191919";
+    await expect(
+      mutate(database, PENDING_WALKTHROUGH, memberMutation, [
+        update(PENDING_ANNOTATION, 1, canonicalStroke),
+      ]),
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      database.exec(`
+        update public.annotations set stroke = stroke
+        where id = '${PENDING_ANNOTATION}';
+      `),
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      mutate(database, ORG_WALKTHROUGH, memberMutation, [
+        update(ORG_ANNOTATION, 1, canonicalStroke),
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
+
+    await becomeAuthenticated(database, OWNER);
+    const ownerMutation = "22222222-2222-4222-8222-222222222224";
+    await expect(
+      mutate(database, PENDING_WALKTHROUGH, ownerMutation, [
+        update(PENDING_ANNOTATION, 1, canonicalStroke),
+      ]),
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      database.exec(`
+        update public.annotations set stroke = stroke
+        where id = '${PENDING_ANNOTATION}';
+      `),
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, ownerMutation, [
+        update(FIRST, 1, canonicalStroke),
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
+    await becomeBootstrap(database);
+    const pending = await database.query<{ version: number }>(
+      `select version from public.annotations where id = '${PENDING_ANNOTATION}'`,
+    );
+    expect(pending.rows).toEqual([{ version: 1 }]);
+    const receipts = await database.query<{
+      mutation_id: string;
+      walkthrough_id: string;
+    }>(`
+      select mutation_id, walkthrough_id
+      from private.annotation_mutation_receipts
+      where mutation_id in ('${memberMutation}', '${ownerMutation}')
+      order by mutation_id
+    `);
+    expect(receipts.rows).toEqual([
+      { mutation_id: memberMutation, walkthrough_id: ORG_WALKTHROUGH },
+      { mutation_id: ownerMutation, walkthrough_id: PERSONAL_WALKTHROUGH },
+    ]);
+  });
+
+  it("rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes", async () => {
+    const cases: Array<{ operations: unknown[]; code: string }> = [
+      {
+        operations: [
+          update(FIRST, 1, canonicalStroke),
+          update(SECOND, 9, canonicalStroke),
+        ],
+        code: "40001",
+      },
+      { operations: [update(FOREIGN, 1, canonicalStroke)], code: "P0002" },
+      { operations: [update(DELETED, 1, canonicalStroke)], code: "P0002" },
+      {
+        operations: [
+          update("12121212-1212-4212-8212-121212121212", 1, canonicalStroke),
+        ],
+        code: "P0002",
+      },
+      {
+        operations: [
+          update(FIRST, 1, canonicalStroke),
+          { type: "delete", annotationId: FIRST, expectedRevision: 1 },
+        ],
+        code: "22023",
+      },
+      {
+        operations: [update(FIRST, 1, { ...canonicalStroke, color: "#12345" })],
+        code: "22023",
+      },
+      {
+        operations: [
+          update(FIRST, 1, {
+            ...outlineStroke,
+            points: [
+              { xPct: 0.1, yPct: 0.1 },
+              { xPct: 0.1, yPct: 0.1 },
+              { xPct: 0.2, yPct: 0.2 },
+            ],
+            geometry: {
+              type: "outline",
+              polygons: [
+                [
+                  [
+                    { xPct: 0.1, yPct: 0.1 },
+                    { xPct: 0.1, yPct: 0.1 },
+                    { xPct: 0.2, yPct: 0.2 },
+                  ],
+                ],
+              ],
+            },
+          }),
+        ],
+        code: "22023",
+      },
+      {
+        operations: [
+          update(FIRST, 1, {
+            ...canonicalStroke,
+            points: [{ xPct: 0.3, yPct: 0.4 }],
+          }),
+        ],
+        code: "22023",
+      },
+    ];
+
+    for (const [index, testCase] of cases.entries()) {
+      const database = await deployedDatabase();
+      await becomeAuthenticated(database, OWNER);
+      await expect(
+        mutate(
+          database,
+          PERSONAL_WALKTHROUGH,
+          `13131313-1313-4313-8313-${String(index).padStart(12, "0")}`,
+          testCase.operations,
+        ),
+      ).rejects.toMatchObject({ code: testCase.code });
+      await expect(
+        mutate(
+          database,
+          PERSONAL_WALKTHROUGH,
+          `16161616-1616-4616-8616-${String(index).padStart(12, "0")}`,
+          [update(FIRST, 1, canonicalStroke)],
+        ),
+      ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
+    }
+  }, 20_000);
+
+  it("keeps queued same-session replays deterministic and rejects key reuse", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const mutationId = "14141414-1414-4414-8414-141414141414";
+    const operations = [update(FIRST, 1, canonicalStroke)];
+    // PGlite queues these promises on one session. True two-client concurrency
+    // remains a linked-Supabase post-apply verification gate.
+    const [left, right] = await Promise.all([
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations),
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations),
+    ]);
+    expect(left).toEqual(right);
+    expect(left).toMatchObject({ annotations: [{ revision: 2 }] });
+
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId, [
+        { type: "delete", annotationId: FIRST, expectedRevision: 2 },
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations),
+    ).resolves.toEqual(left);
+  });
+});
+
+function migrationFileName(): string | undefined {
+  return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
+    name.endsWith("_kal_351_annotation_mutation_contract.sql"),
+  );
+}
+
+async function deployedDatabase(): Promise<PGlite> {
+  const database = new PGlite();
+  databases.push(database);
+  await database.exec(baselineSql);
+  await database.exec(`
+    insert into public.organizations(id, created_by)
+    values ('${ORG}', '${OWNER}');
+    insert into public.organization_members(organization_id, user_id, role, status)
+    values
+      ('${ORG}', '${OWNER}', 'owner', 'active'),
+      ('${ORG}', '${MEMBER}', 'member', 'active');
+    insert into public.walkthroughs(id, owner_id, organization_id)
+    values
+      ('${PERSONAL_WALKTHROUGH}', '${OWNER}', null),
+      ('${ORG_WALKTHROUGH}', '${OWNER}', '${ORG}'),
+      ('${OTHER_WALKTHROUGH}', '${OUTSIDER}', null),
+      ('${PENDING_WALKTHROUGH}', '${OWNER}', '${ORG}');
+    insert into private.walkthrough_upload_scaffolds(
+      walkthrough_id, actor_id, status
+    ) values ('${PENDING_WALKTHROUGH}', '${OWNER}', 'pending');
+    insert into public.annotations(
+      id, owner_id, organization_id, walkthrough_id, stroke, deleted_at
+    ) values
+      ('${FIRST}', '${OWNER}', null, '${PERSONAL_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', null),
+      ('${SECOND}', '${OWNER}', null, '${PERSONAL_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', null),
+      ('${THIRD}', '${OWNER}', null, '${PERSONAL_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', null),
+      ('${ORG_ANNOTATION}', '${OWNER}', '${ORG}', '${ORG_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', null),
+      ('${FOREIGN}', '${OUTSIDER}', null, '${OTHER_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', null),
+      ('${DELETED}', '${OWNER}', null, '${PERSONAL_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', now()),
+      ('${PENDING_ANNOTATION}', '${OWNER}', '${ORG}', '${PENDING_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', null);
+  `);
+  const migrationName = migrationFileName();
+  if (!migrationName) throw new Error("KAL-351 migration missing");
+  await database.exec(
+    readFileSync(join(repoRoot, "supabase/migrations", migrationName), "utf8"),
+  );
+  return database;
+}
+
+async function becomeAuthenticated(database: PGlite, actorId: string) {
+  await database.exec(`
+    reset session authorization;
+    select set_config('request.jwt.claim.sub', '${actorId}', false);
+    set session authorization authenticated;
+  `);
+}
+
+async function becomeRole(
+  database: PGlite,
+  role: "anon" | "service_role",
+  actorId: string,
+) {
+  await database.exec(`
+    reset session authorization;
+    select set_config('request.jwt.claim.sub', '${actorId}', false);
+    set session authorization ${role};
+  `);
+}
+
+async function becomeBootstrap(database: PGlite) {
+  await database.exec(`
+    reset session authorization;
+    set session authorization postgres;
+  `);
+}
+
+function update(annotationId: string, expectedRevision: number, stroke: unknown) {
+  return { type: "update", annotationId, expectedRevision, stroke };
+}
+
+function mutationId(index: number) {
+  return `${index.toString(16).padStart(8, "0")}-3333-4333-8333-333333333333`;
+}
+
+function pgCenterlineSegments(segmentCount: number) {
+  const segments = Array.from({ length: segmentCount }, (_, index) => [
+    { xPct: index / Math.max(segmentCount, 1), yPct: 0 },
+  ]);
+  return {
+    ...canonicalStroke,
+    points: segments[0],
+    geometry: { type: "centerline", segments },
+  };
+}
+
+function pgCenterlinePoints(
+  pointCount: number,
+  point: { xPct: number; yPct: number },
+) {
+  const first = [point];
+  const remainder = Array.from({ length: Math.max(pointCount - 1, 0) }, () => point);
+  return {
+    ...canonicalStroke,
+    points: first,
+    geometry: {
+      type: "centerline",
+      segments: remainder.length > 0 ? [first, remainder] : [first],
+    },
+  };
+}
+
+function pgOutlineStroke(ringsByPolygon: number[]) {
+  const ring = [
+    { xPct: 0, yPct: 0 },
+    { xPct: 1, yPct: 0 },
+    { xPct: 0, yPct: 1 },
+  ];
+  const polygons = ringsByPolygon.map((ringCount) =>
+    Array.from({ length: ringCount }, () => ring),
+  );
+  return {
+    ...canonicalStroke,
+    points: ring,
+    geometry: { type: "outline", polygons },
+  };
+}
+
+function encodedBytes(value: unknown) {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+async function mutate(
+  database: PGlite,
+  walkthroughId: string,
+  mutationId: string,
+  operations: unknown[],
+): Promise<Record<string, unknown>> {
+  const result = await database.query<{ result: Record<string, unknown> }>(
+    `select public.mutate_saved_annotations($1::uuid, $2::uuid, $3::jsonb) result`,
+    [walkthroughId, mutationId, JSON.stringify(operations)],
+  );
+  return result.rows[0]!.result;
+}
