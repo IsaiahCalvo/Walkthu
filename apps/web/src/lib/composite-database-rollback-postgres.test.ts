@@ -75,6 +75,21 @@ describe("KAL-355 composite database rollback", () => {
     expect(walkthroughPolicyCleanupSql).toContain(
       "set local statement_timeout = '2min'",
     );
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "set local search_path = pg_catalog",
+    );
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "from pg_catalog.pg_policy policy_record",
+    );
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "policy_record.polpermissive",
+    );
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "array['authenticated'::regrole::oid]",
+    );
+    expect(walkthroughPolicyCleanupSql).toContain(
+      "pg_catalog.pg_get_expr",
+    );
     expect(
       walkthroughPolicyCleanupSql.match(/drop policy if exists/gi),
     ).toHaveLength(2);
@@ -89,7 +104,7 @@ describe("KAL-355 composite database rollback", () => {
     expect(walkthroughPolicyCleanupSql).not.toMatch(/\bupdate\s+public\./i);
   });
 
-  it("removes the stale UPDATE predicate that bypasses the pending guard", async () => {
+  it("removes the 42501 failure while preserving the pending guard", async () => {
     const database = await deployedDatabase({ applyPolicyCleanup: false });
     await database.exec(`
       insert into public.organizations(id, created_by)
@@ -99,9 +114,14 @@ describe("KAL-355 composite database rollback", () => {
       ) values ('${ORGANIZATION}', '${ACTOR}', 'member', 'active');
       insert into public.walkthroughs(
         id, owner_id, organization_id, client_id, name
-      ) values (
+      ) values
+      (
         '${PENDING_WALKTHROUGH}', '${REMOVED_CREATOR}', '${ORGANIZATION}',
         'pending-policy-bypass', 'Original name'
+      ),
+      (
+        '${PERSONAL_WALKTHROUGH}', '${ACTOR}', null,
+        'policy-cleanup-positive', 'Original personal name'
       );
       insert into public.floors(
         id, owner_id, walkthrough_id, client_id, name
@@ -133,16 +153,29 @@ describe("KAL-355 composite database rollback", () => {
       database.exec(`
         update public.walkthroughs
         set name = 'Stale policy permission failure'
-        where id = '${PENDING_WALKTHROUGH}';
+        where id = '${PERSONAL_WALKTHROUGH}';
       `),
     ).rejects.toThrow("permission denied for function user_can_write_walkthrough");
 
     await becomePostgres(database);
-    await database.exec(`
-      grant execute on function private.user_can_write_walkthrough(uuid, uuid)
-        to authenticated;
-    `);
+    await database.exec(walkthroughPolicyCleanupSql);
+    expect(await walkthroughWritePolicyNames(database)).toEqual([
+      "walkthroughs_canonical_insert",
+      "walkthroughs_canonical_update",
+    ]);
+
     await becomeAuthenticated(database, ACTOR);
+    const legitimateWrite = await database.exec(`
+      update public.walkthroughs
+      set name = 'Canonical policy succeeds'
+      where id = '${PERSONAL_WALKTHROUGH}';
+    `);
+    expect(legitimateWrite.at(-1)?.affectedRows).toBe(1);
+
+    await becomePostgres(database);
+    await database.exec(
+      `select set_config('request.jwt.claim.sub', '${ACTOR}', false);`,
+    );
     const predicates = await database.query<{
       legacyAllows: boolean;
       canonicalAllows: boolean;
@@ -157,27 +190,6 @@ describe("KAL-355 composite database rollback", () => {
     `);
     expect(predicates.rows).toEqual([
       { legacyAllows: true, canonicalAllows: false },
-    ]);
-
-    // The canonical SELECT policy is separate defense in depth and keeps the
-    // row invisible even though the stale UPDATE predicate itself allows it.
-    const legacyWrite = await database.exec(`
-      update public.walkthroughs
-      set name = 'Legacy policy bypass'
-      where id = '${PENDING_WALKTHROUGH}';
-    `);
-    expect(legacyWrite.at(-1)?.affectedRows).toBe(0);
-
-    await becomePostgres(database);
-    await database.exec(`
-      update public.walkthroughs
-      set name = 'Original name'
-      where id = '${PENDING_WALKTHROUGH}';
-    `);
-    await database.exec(walkthroughPolicyCleanupSql);
-    expect(await walkthroughWritePolicyNames(database)).toEqual([
-      "walkthroughs_canonical_insert",
-      "walkthroughs_canonical_update",
     ]);
 
     await becomeAuthenticated(database, ACTOR);
@@ -220,6 +232,44 @@ describe("KAL-355 composite database rollback", () => {
     await policyDatabase.exec("rollback");
     expect(await walkthroughWritePolicyNames(policyDatabase)).toEqual([
       "walkthroughs_canonical_insert",
+      "walkthroughs_owner_or_org_insert",
+      "walkthroughs_owner_or_org_update",
+    ]);
+
+    const predicateDatabase = await deployedDatabase({
+      applyPolicyCleanup: false,
+    });
+    await predicateDatabase.exec(`
+      drop policy walkthroughs_canonical_update on public.walkthroughs;
+      create policy walkthroughs_canonical_update on public.walkthroughs
+        for update to authenticated using (true) with check (true);
+    `);
+    await expect(
+      predicateDatabase.exec(walkthroughPolicyCleanupSql),
+    ).rejects.toThrow("KAL-357 requires canonical walkthrough write policies");
+    await predicateDatabase.exec("rollback");
+    expect(await walkthroughWritePolicyNames(predicateDatabase)).toEqual([
+      "walkthroughs_canonical_insert",
+      "walkthroughs_canonical_update",
+      "walkthroughs_owner_or_org_insert",
+      "walkthroughs_owner_or_org_update",
+    ]);
+
+    const insertPolicyDatabase = await deployedDatabase({
+      applyPolicyCleanup: false,
+    });
+    await insertPolicyDatabase.exec(`
+      drop policy walkthroughs_canonical_insert on public.walkthroughs;
+      create policy walkthroughs_canonical_insert on public.walkthroughs
+        as restrictive for insert to anon with check (true);
+    `);
+    await expect(
+      insertPolicyDatabase.exec(walkthroughPolicyCleanupSql),
+    ).rejects.toThrow("KAL-357 requires canonical walkthrough write policies");
+    await insertPolicyDatabase.exec("rollback");
+    expect(await walkthroughWritePolicyNames(insertPolicyDatabase)).toEqual([
+      "walkthroughs_canonical_insert",
+      "walkthroughs_canonical_update",
       "walkthroughs_owner_or_org_insert",
       "walkthroughs_owner_or_org_update",
     ]);
