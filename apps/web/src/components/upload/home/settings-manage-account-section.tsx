@@ -13,6 +13,7 @@ import {
   PlanPickerSection,
   type PlanPickerView,
 } from "./settings-plan-picker";
+import { CURRENT_PLAN_TRANSCRIPTION_COPY } from "./settings-plan-picker-model";
 
 export function ManageAccountSection({
   user,
@@ -143,9 +144,7 @@ export function ManageAccountSection({
               {labelForBillingPlan(user.billingPlanId)}
             </span>
             <FieldDesc>
-              {user.accountPlan === "free"
-                ? "Free includes 60 cloud transcription minutes per month."
-                : "Cloud transcription is available for this account."}
+              {CURRENT_PLAN_TRANSCRIPTION_COPY}
             </FieldDesc>
           </div>
         </FieldRow>
