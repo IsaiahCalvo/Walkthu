@@ -32,6 +32,28 @@ export type LegacyOutboxEntity = "notes" | "media_assets";
 
 export const MOBILE_OUTBOX_VERSION = OUTBOX_ENTRY_VERSION;
 
+export const MOBILE_REVISION_ENTITY_REGISTRY = {
+  nodes: { table: "nodes", outboxAliases: ["nodes"] },
+  noteBlock: { table: "notes", outboxAliases: ["noteBlock", "notes"] },
+} as const;
+
+export type MobileRevisionEntity = keyof typeof MOBILE_REVISION_ENTITY_REGISTRY;
+
+export function mobileRevisionEntityFor(
+  entity: string,
+): MobileRevisionEntity | null {
+  for (const [canonical, config] of Object.entries(
+    MOBILE_REVISION_ENTITY_REGISTRY,
+  ) as Array<
+    [MobileRevisionEntity, (typeof MOBILE_REVISION_ENTITY_REGISTRY)[MobileRevisionEntity]]
+  >) {
+    if ((config.outboxAliases as readonly string[]).includes(entity)) {
+      return canonical;
+    }
+  }
+  return null;
+}
+
 const sharedOutboxReplayTables = {
   walkthrough: "walkthroughs",
   floor: "floors",
@@ -60,12 +82,28 @@ type OutboxReplayInput = {
   version?: number | null;
 };
 
-export type OutboxMutationReplayPlan = {
-  action: "insert" | "update";
+export type OutboxMutationIdentity = {
+  ownerId: string;
+  walkthroughId: string;
+  baseUpdatedAt: string | null;
+};
+
+export type OutboxInsertReplayPlan = {
+  action: "insert";
   entity: string;
   entityId: string;
   table: OutboxReplayTable;
   payload: Record<string, unknown>;
+  version: typeof OUTBOX_ENTRY_VERSION;
+};
+
+export type OutboxUpdateReplayPlan = {
+  action: "update";
+  entity: string;
+  entityId: string;
+  table: OutboxReplayTable;
+  identity: OutboxMutationIdentity;
+  patch: Record<string, unknown>;
   version: typeof OUTBOX_ENTRY_VERSION;
 };
 
@@ -74,7 +112,9 @@ export type OutboxDeleteReplayPlan = {
   entity: string;
   entityId: string;
   table: OutboxReplayTable;
-  payload: DeletePayload;
+  payload: DeletePayload & Record<string, unknown>;
+  identity?: OutboxMutationIdentity;
+  deletedAt?: string;
   version: typeof OUTBOX_ENTRY_VERSION;
 };
 
@@ -89,7 +129,8 @@ export type OutboxUploadReplayPlan = {
 };
 
 export type OutboxReplayPlan =
-  | OutboxMutationReplayPlan
+  | OutboxInsertReplayPlan
+  | OutboxUpdateReplayPlan
   | OutboxDeleteReplayPlan
   | OutboxUploadReplayPlan;
 
@@ -180,24 +221,36 @@ export function buildOutboxReplayPlan(
 
   switch (action) {
     case "insert":
-    case "update":
       return {
         action,
         entity: input.entity,
         entityId: input.entityId,
         table,
-        payload,
+        payload: insertPayloadForEntity(input.entity, payload),
         version,
       };
-    case "delete":
+    case "update": {
+      const identity = scopedMutationIdentity(input.entity, payload);
+      const patch = mutablePatchForEntity(input.entity, payload);
       return {
+        action,
+        entity: input.entity,
+        entityId: input.entityId,
+        table,
+        identity,
+        patch,
+        version,
+      };
+    }
+    case "delete":
+      return scopedDeletePlan({
         action,
         entity: input.entity,
         entityId: input.entityId,
         table,
         payload: typedPayload,
         version,
-      };
+      });
     case "upload":
       return {
         action,
@@ -212,4 +265,280 @@ export function buildOutboxReplayPlan(
             : "Upload outbox replay is only implemented for mediaAsset and audioRecording payloads on mobile.",
       };
   }
+}
+
+const NODE_ENTITIES = new Set(
+  MOBILE_REVISION_ENTITY_REGISTRY.nodes.outboxAliases as readonly string[],
+);
+const NOTE_ENTITIES = new Set(
+  MOBILE_REVISION_ENTITY_REGISTRY.noteBlock.outboxAliases as readonly string[],
+);
+
+const NODE_INSERT_FIELDS = [
+  "id",
+  "owner_id",
+  "walkthrough_id",
+  "floor_id",
+  "client_id",
+  "title",
+  "page_index",
+  "x_pct",
+  "y_pct",
+  // Retained only so already-queued v1 inserts remain replayable.
+  "x",
+  "y",
+] as const;
+
+const NOTE_INSERT_FIELDS = [
+  "id",
+  "owner_id",
+  "walkthrough_id",
+  "floor_id",
+  "node_id",
+  "client_id",
+  "input_kind",
+  "text",
+  "drawing_path",
+] as const;
+
+const NODE_MUTABLE_FIELDS = [
+  "title",
+  "page_index",
+  "x_pct",
+  "y_pct",
+] as const;
+
+const NOTE_MUTABLE_FIELDS = [
+  "text",
+  "input_kind",
+  "drawing_path",
+] as const;
+
+function insertPayloadForEntity(
+  entity: string,
+  payload: Record<string, unknown>,
+) {
+  if (NODE_ENTITIES.has(entity)) {
+    const picked = pickPresent(payload, NODE_INSERT_FIELDS);
+    validateCanonicalNodeInsert(picked);
+    return picked;
+  }
+  if (NOTE_ENTITIES.has(entity)) {
+    const picked = pickPresent(payload, NOTE_INSERT_FIELDS);
+    validateCanonicalNoteInsert(picked);
+    return picked;
+  }
+
+  // Inserts for legacy queue entities remain compatible, but never forward
+  // remote-generated or tenant-assignment columns from persisted JSON.
+  const {
+    created_at: _createdAt,
+    updated_at: _updatedAt,
+    deleted_at: _deletedAt,
+    organization_id: _organizationId,
+    ...safe
+  } = payload;
+  return safe;
+}
+
+function validateCanonicalNodeInsert(payload: Record<string, unknown>) {
+  const canonical =
+    hasOwnKey(payload, "page_index") ||
+    hasOwnKey(payload, "x_pct") ||
+    hasOwnKey(payload, "y_pct");
+  if (!canonical) return;
+  const valid =
+    typeof payload.owner_id === "string" &&
+    typeof payload.walkthrough_id === "string" &&
+    typeof payload.floor_id === "string" &&
+    typeof payload.client_id === "string" &&
+    typeof payload.title === "string" &&
+    Number.isInteger(payload.page_index) &&
+    Number(payload.page_index) >= 0 &&
+    typeof payload.x_pct === "number" &&
+    Number.isFinite(payload.x_pct) &&
+    payload.x_pct >= 0 &&
+    payload.x_pct <= 1 &&
+    typeof payload.y_pct === "number" &&
+    Number.isFinite(payload.y_pct) &&
+    payload.y_pct >= 0 &&
+    payload.y_pct <= 1;
+  if (!valid) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Outbox payload has an invalid canonical node insert.",
+    );
+  }
+}
+
+function validateCanonicalNoteInsert(payload: Record<string, unknown>) {
+  const canonical =
+    hasOwnKey(payload, "owner_id") ||
+    hasOwnKey(payload, "walkthrough_id") ||
+    hasOwnKey(payload, "client_id") ||
+    hasOwnKey(payload, "input_kind");
+  if (!canonical) return;
+  const valid =
+    typeof payload.owner_id === "string" &&
+    typeof payload.walkthrough_id === "string" &&
+    typeof payload.client_id === "string" &&
+    (payload.input_kind === "typed" || payload.input_kind === "freehand") &&
+    (payload.text === null || typeof payload.text === "string") &&
+    (!hasOwnKey(payload, "floor_id") ||
+      payload.floor_id === null ||
+      typeof payload.floor_id === "string") &&
+    (!hasOwnKey(payload, "node_id") ||
+      payload.node_id === null ||
+      typeof payload.node_id === "string") &&
+    (!hasOwnKey(payload, "drawing_path") ||
+      payload.drawing_path === null ||
+      typeof payload.drawing_path === "string");
+  if (!valid) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Outbox payload has an invalid canonical note insert.",
+    );
+  }
+}
+
+function scopedMutationIdentity(
+  entity: string,
+  payload: Record<string, unknown>,
+): OutboxMutationIdentity {
+  if (!NODE_ENTITIES.has(entity) && !NOTE_ENTITIES.has(entity)) {
+    throw createOutboxReplayError(
+      "unsupported_action",
+      `Update outbox replay is not supported for ${entity}.`,
+    );
+  }
+  const ownerId = requiredIdentityString(payload, "owner_id");
+  const walkthroughId = requiredIdentityString(payload, "walkthrough_id");
+  if (!hasOwnKey(payload, "base_updated_at")) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Update outbox payload is missing base_updated_at.",
+    );
+  }
+  const baseUpdatedAt = payload.base_updated_at;
+  if (baseUpdatedAt !== null && typeof baseUpdatedAt !== "string") {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Update outbox payload has an invalid base_updated_at.",
+    );
+  }
+  return { ownerId, walkthroughId, baseUpdatedAt };
+}
+
+function mutablePatchForEntity(
+  entity: string,
+  payload: Record<string, unknown>,
+) {
+  const fields = NODE_ENTITIES.has(entity)
+    ? NODE_MUTABLE_FIELDS
+    : NOTE_ENTITIES.has(entity)
+      ? NOTE_MUTABLE_FIELDS
+      : [];
+  const patch = pickPresent(payload, fields);
+  validateMutablePatch(entity, patch);
+  if (Object.keys(patch).length === 0) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Update outbox payload has no mutable fields.",
+    );
+  }
+  return patch;
+}
+
+function validateMutablePatch(
+  entity: string,
+  patch: Record<string, unknown>,
+) {
+  if (NODE_ENTITIES.has(entity)) {
+    if ("title" in patch && typeof patch.title !== "string") invalidPatch("title");
+    if (
+      "page_index" in patch &&
+      (!Number.isInteger(patch.page_index) || Number(patch.page_index) < 0)
+    ) {
+      invalidPatch("page_index");
+    }
+    for (const field of ["x_pct", "y_pct"] as const) {
+      if (
+        field in patch &&
+        (typeof patch[field] !== "number" ||
+          !Number.isFinite(patch[field]) ||
+          patch[field] < 0 ||
+          patch[field] > 1)
+      ) {
+        invalidPatch(field);
+      }
+    }
+    return;
+  }
+
+  if ("text" in patch && patch.text !== null && typeof patch.text !== "string") {
+    invalidPatch("text");
+  }
+  if (
+    "input_kind" in patch &&
+    patch.input_kind !== "typed" &&
+    patch.input_kind !== "freehand"
+  ) {
+    invalidPatch("input_kind");
+  }
+  for (const field of ["drawing_path"] as const) {
+    if (
+      field in patch &&
+      patch[field] !== null &&
+      typeof patch[field] !== "string"
+    ) {
+      invalidPatch(field);
+    }
+  }
+}
+
+function scopedDeletePlan(plan: OutboxDeleteReplayPlan): OutboxDeleteReplayPlan {
+  if (!NODE_ENTITIES.has(plan.entity) && !NOTE_ENTITIES.has(plan.entity)) {
+    return plan;
+  }
+  const identity = scopedMutationIdentity(plan.entity, plan.payload);
+  const deletedAt = plan.payload.deleted_at;
+  if (typeof deletedAt !== "string" || Number.isNaN(Date.parse(deletedAt))) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Delete outbox payload has an invalid deleted_at.",
+    );
+  }
+  return { ...plan, identity, deletedAt };
+}
+
+function requiredIdentityString(
+  payload: Record<string, unknown>,
+  field: "owner_id" | "walkthrough_id",
+) {
+  const value = payload[field];
+  if (typeof value !== "string" || value.length === 0) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      `Outbox payload is missing ${field}.`,
+    );
+  }
+  return value;
+}
+
+function pickPresent(
+  payload: Record<string, unknown>,
+  fields: readonly string[],
+) {
+  const picked: Record<string, unknown> = {};
+  for (const field of fields) {
+    if (hasOwnKey(payload, field)) picked[field] = payload[field];
+  }
+  return picked;
+}
+
+function invalidPatch(field: string): never {
+  throw createOutboxReplayError(
+    "malformed_payload",
+    `Update outbox payload has an invalid ${field}.`,
+  );
 }
