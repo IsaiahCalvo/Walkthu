@@ -29,6 +29,7 @@ const OTHER_WALKTHROUGH_ID = "22222222-2222-4222-8222-222222222222";
 const FLOOR_ID = "33333333-3333-4333-8333-333333333333";
 const OTHER_FLOOR_ID = "44444444-4444-4444-8444-444444444444";
 const ANNOTATION_ID = "55555555-5555-4555-8555-555555555555";
+const CREATE_MUTATION_ID = "56565656-5656-4656-8656-565656565656";
 
 type DbResult = {
   data: unknown;
@@ -183,6 +184,8 @@ const validStroke = {
 };
 
 const createInput = {
+  annotationId: ANNOTATION_ID,
+  mutationId: CREATE_MUTATION_ID,
   walkthroughId: WALKTHROUGH_ID,
   floorId: FLOOR_ID,
   pageIndex: 0,
@@ -200,16 +203,21 @@ function enqueueFloor(floorId = FLOOR_ID, walkthroughId = WALKTHROUGH_ID) {
 }
 
 function enqueueCreatedAnnotation(version: unknown = 1) {
-  fake.enqueue("annotations", "insert", {
+  fake.enqueueRpc({
     data: {
-      id: ANNOTATION_ID,
-      walkthrough_id: WALKTHROUGH_ID,
-      floor_id: FLOOR_ID,
-      page_index: 0,
-      kind: "pen",
-      stroke: validStroke,
-      version,
-      updated_at: "2026-07-12T16:00:00.000Z",
+      mutationId: CREATE_MUTATION_ID,
+      annotations: [
+        {
+          id: ANNOTATION_ID,
+          revision: version,
+          deletedAt: null,
+          stroke: {
+            ...validStroke,
+            geometry: { type: "centerline", segments: [validStroke.points] },
+          },
+          updatedAt: "2026-07-12T16:00:00.000Z",
+        },
+      ],
     },
     error: null,
   });
@@ -223,28 +231,33 @@ function enqueueAnnotationLookup() {
 }
 
 function enqueueMutation({ deleted = false }: { deleted?: boolean } = {}) {
-  fake.rpc.mockImplementationOnce(async (_name: string, args: Record<string, unknown>) => ({
-    data: {
-      mutationId: args.p_mutation_id,
-      annotations: [
-        {
-          id: ANNOTATION_ID,
-          revision: 2,
-          updatedAt: "2026-07-12T17:00:00.000Z",
-          deletedAt: deleted ? "2026-07-12T17:00:00.000Z" : null,
-          ...(deleted
-            ? {}
-            : {
-                stroke: {
-                  ...validStroke,
-                  geometry: { type: "centerline", segments: [validStroke.points] },
-                },
-              }),
-        },
-      ],
-    },
-    error: null,
-  }));
+  fake.rpc.mockImplementationOnce(
+    async (_name: string, args: Record<string, unknown>) => ({
+      data: {
+        mutationId: args.p_mutation_id,
+        annotations: [
+          {
+            id: ANNOTATION_ID,
+            revision: 2,
+            updatedAt: "2026-07-12T17:00:00.000Z",
+            deletedAt: deleted ? "2026-07-12T17:00:00.000Z" : null,
+            ...(deleted
+              ? {}
+              : {
+                  stroke: {
+                    ...validStroke,
+                    geometry: {
+                      type: "centerline",
+                      segments: [validStroke.points],
+                    },
+                  },
+                }),
+          },
+        ],
+      },
+      error: null,
+    }),
+  );
 }
 
 beforeEach(() => {
@@ -273,6 +286,15 @@ describe("annotation action walkthrough authorization", () => {
         floorId: "not-a-uuid",
       }),
     ).resolves.toEqual({ ok: false, reason: "Floor not found." });
+    await expect(
+      createAnnotationAction({ ...createInput, annotationId: "bad" }),
+    ).resolves.toEqual({ ok: false, reason: "Missing annotation id." });
+    await expect(
+      createAnnotationAction({ ...createInput, mutationId: "bad" }),
+    ).resolves.toEqual({ ok: false, reason: "Invalid annotation mutation." });
+    await expect(
+      createAnnotationAction({ ...createInput, pageIndex: 2_147_483_648 }),
+    ).resolves.toEqual({ ok: false, reason: "Invalid page index." });
     await expect(updateAnnotationAction(null as never)).resolves.toEqual({
       ok: false,
       reason: "Missing annotation id.",
@@ -295,8 +317,10 @@ describe("annotation action walkthrough authorization", () => {
     expect(mocks.resolveWalkthroughAccess).not.toHaveBeenCalled();
   });
 
-  it("creates an organization-member annotation with canonical actor and tenant attribution", async () => {
-    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
+  it("creates for an authorized organization member through the canonical RPC", async () => {
+    mocks.requireUser.mockResolvedValue({
+      id: organizationMemberAccess.actorId,
+    });
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueFloor();
     enqueueCreatedAnnotation();
@@ -311,37 +335,46 @@ describe("annotation action walkthrough authorization", () => {
       supabase: fake.client,
       walkthroughId: WALKTHROUGH_ID,
     });
-    const insert = fake.operations.find(
-      (operation) =>
-        operation.table === "annotations" && operation.kind === "insert",
-    );
-    expect(insert?.payload).toEqual(
-      expect.objectContaining({
-        owner_id: "organization-member",
-        organization_id: "organization-1",
-        walkthrough_id: WALKTHROUGH_ID,
-      }),
-    );
-    expect(insert?.selectedColumns).toContain("version");
+    expect(fake.rpc).toHaveBeenCalledWith("mutate_saved_annotations", {
+      p_walkthrough_id: WALKTHROUGH_ID,
+      p_mutation_id: CREATE_MUTATION_ID,
+      p_operations: [
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: FLOOR_ID,
+          pageIndex: 0,
+          kind: "pen",
+          stroke: {
+            ...validStroke,
+            geometry: { type: "centerline", segments: [validStroke.points] },
+          },
+        },
+      ],
+    });
+    expect(
+      fake.operations.some(
+        (operation) =>
+          operation.table === "annotations" && operation.kind === "insert",
+      ),
+    ).toBe(false);
   });
 
-  it("uses canonical personal-owner attribution", async () => {
+  it("returns the authoritative personal-owner create result", async () => {
     enqueueFloor();
     enqueueCreatedAnnotation();
 
     const result = await createAnnotationAction(createInput);
 
     expect(result.ok).toBe(true);
-    const insert = fake.operations.find(
-      (operation) =>
-        operation.table === "annotations" && operation.kind === "insert",
-    );
-    expect(insert?.payload).toEqual(
-      expect.objectContaining({
-        owner_id: "personal-owner",
-        organization_id: null,
-      }),
-    );
+    expect(result).toMatchObject({
+      annotation: {
+        id: ANNOTATION_ID,
+        walkthroughId: WALKTHROUGH_ID,
+        floorId: FLOOR_ID,
+        revision: 1,
+      },
+    });
   });
 
   it.each([0, 2_147_483_648, 1.5, "1", null])(
@@ -375,7 +408,9 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("rejects removed members before insert", async () => {
-    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
+    mocks.requireUser.mockResolvedValue({
+      id: organizationMemberAccess.actorId,
+    });
     mocks.resolveWalkthroughAccess.mockResolvedValue(removedMemberAccess);
 
     const result = await createAnnotationAction(createInput);
@@ -427,7 +462,9 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("scopes collaborator updates through the annotation's canonical parent", async () => {
-    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
+    mocks.requireUser.mockResolvedValue({
+      id: organizationMemberAccess.actorId,
+    });
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueAnnotationLookup();
     enqueueMutation();
@@ -454,7 +491,9 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("rejects removed members before update", async () => {
-    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
+    mocks.requireUser.mockResolvedValue({
+      id: organizationMemberAccess.actorId,
+    });
     mocks.resolveWalkthroughAccess.mockResolvedValue(removedMemberAccess);
     enqueueAnnotationLookup();
 
@@ -468,7 +507,9 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("scopes collaborator deletes through the annotation's canonical parent", async () => {
-    mocks.requireUser.mockResolvedValue({ id: organizationMemberAccess.actorId });
+    mocks.requireUser.mockResolvedValue({
+      id: organizationMemberAccess.actorId,
+    });
     mocks.resolveWalkthroughAccess.mockResolvedValue(organizationMemberAccess);
     enqueueAnnotationLookup();
     enqueueMutation({ deleted: true });
@@ -522,24 +563,29 @@ describe("annotation action walkthrough authorization", () => {
 
   it("sends one canonical expected-revision batch and returns authoritative rows", async () => {
     const mutationId = "77777777-7777-4777-8777-777777777777";
-    fake.rpc.mockImplementationOnce(async (_name: string, args: Record<string, unknown>) => ({
-      data: {
-        mutationId: args.p_mutation_id,
-        annotations: [
-          {
-            id: ANNOTATION_ID,
-            revision: 2,
-            updatedAt: "2026-07-12T18:00:00.000Z",
-            deletedAt: null,
-            stroke: {
-              ...validStroke,
-              geometry: { type: "centerline", segments: [validStroke.points] },
+    fake.rpc.mockImplementationOnce(
+      async (_name: string, args: Record<string, unknown>) => ({
+        data: {
+          mutationId: args.p_mutation_id,
+          annotations: [
+            {
+              id: ANNOTATION_ID,
+              revision: 2,
+              updatedAt: "2026-07-12T18:00:00.000Z",
+              deletedAt: null,
+              stroke: {
+                ...validStroke,
+                geometry: {
+                  type: "centerline",
+                  segments: [validStroke.points],
+                },
+              },
             },
-          },
-        ],
-      },
-      error: null,
-    }));
+          ],
+        },
+        error: null,
+      }),
+    );
 
     const result = await mutateSavedAnnotationsAction({
       walkthroughId: WALKTHROUGH_ID,
@@ -574,6 +620,87 @@ describe("annotation action walkthrough authorization", () => {
     });
   });
 
+  it("maps create and restore through one atomic RPC in request order", async () => {
+    const restoredId = "67676767-6767-4767-8767-676767676767";
+    fake.rpc.mockImplementationOnce(
+      async (_name: string, args: Record<string, unknown>) => ({
+        data: {
+          mutationId: args.p_mutation_id,
+          annotations: [
+            {
+              id: ANNOTATION_ID,
+              revision: 1,
+              updatedAt: "2026-07-14T18:00:00.000Z",
+              deletedAt: null,
+              stroke: {
+                ...validStroke,
+                geometry: {
+                  type: "centerline",
+                  segments: [validStroke.points],
+                },
+              },
+            },
+            {
+              id: restoredId,
+              revision: 4,
+              updatedAt: "2026-07-14T18:00:00.000Z",
+              deletedAt: null,
+              stroke: {
+                ...validStroke,
+                geometry: {
+                  type: "centerline",
+                  segments: [validStroke.points],
+                },
+              },
+            },
+          ],
+        },
+        error: null,
+      }),
+    );
+    const result = await mutateSavedAnnotationsAction({
+      walkthroughId: WALKTHROUGH_ID.toUpperCase(),
+      mutationId: CREATE_MUTATION_ID.toUpperCase(),
+      operations: [
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID.toUpperCase(),
+          floorId: FLOOR_ID.toUpperCase(),
+          pageIndex: 0,
+          kind: "pen",
+          stroke: validStroke,
+        },
+        {
+          type: "restore",
+          annotationId: restoredId.toUpperCase(),
+          expectedRevision: 3,
+        },
+      ],
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      annotations: [
+        { id: ANNOTATION_ID, revision: 1 },
+        { id: restoredId, revision: 4 },
+      ],
+    });
+    expect(fake.rpc).toHaveBeenCalledTimes(1);
+    expect(fake.rpc).toHaveBeenCalledWith(
+      "mutate_saved_annotations",
+      expect.objectContaining({
+        p_walkthrough_id: WALKTHROUGH_ID,
+        p_mutation_id: CREATE_MUTATION_ID,
+        p_operations: [
+          expect.objectContaining({
+            annotationId: ANNOTATION_ID,
+            floorId: FLOOR_ID,
+          }),
+          expect.objectContaining({ annotationId: restoredId }),
+        ],
+      }),
+    );
+  });
+
   it("fails batch conflicts closed without leaking database details", async () => {
     fake.enqueueRpc({
       data: null,
@@ -596,7 +723,9 @@ describe("annotation action walkthrough authorization", () => {
   });
 
   it("maps a thrown RPC transport failure to a safe result", async () => {
-    fake.rpc.mockRejectedValueOnce(new Error("provider host and socket details"));
+    fake.rpc.mockRejectedValueOnce(
+      new Error("provider host and socket details"),
+    );
 
     const result = await mutateSavedAnnotationsAction({
       walkthroughId: WALKTHROUGH_ID,

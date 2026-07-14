@@ -62,6 +62,19 @@ create table public.walkthroughs (
   deleted_at timestamptz
 );
 
+create table public.floors (
+  id uuid primary key,
+  owner_id uuid not null,
+  walkthrough_id uuid not null,
+  client_id text not null,
+  version integer not null default 1,
+  name text not null,
+  level_index integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
 create table public.annotations (
   id uuid primary key,
   owner_id uuid not null,

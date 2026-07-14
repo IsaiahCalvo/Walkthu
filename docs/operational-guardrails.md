@@ -291,16 +291,19 @@ invalid immutable identity is terminal and visible in sync state.
 - For security/RLS changes, add deterministic, read-only linked schema checks
   and static contract tests. Run post-deploy write-path smoke checks only in the
   explicit rollout window.
-- KAL-351 saved-stroke receipts are durable and private, with RLS enabled and
+- KAL-351/KAL-352 saved-stroke receipts are durable and private, with RLS enabled and
   all direct grants revoked. A receipt stores a 32-byte SHA-256 payload hash
-  plus compact result metadata (at most 50 id/revision/timestamp/tombstone
-  entries), not geometry or the operation payload. Expect roughly sub-10 KiB
-  per maximum-size mutation before table/index overhead. Retention is
+  plus bounded result metadata. Create/update geometry is reconstructed from
+  the hashed canonical request; restore metadata must retain the authoritative
+  tombstone stroke so replay remains truthful even after later edits. Both the
+  request and stored result metadata have a 512 KiB cap, and the batch has a
+  20,000-point cap. Retention is
   intentionally indefinite so delayed replay remains truthful. The
   `created_at` index supports measurement and a future explicit client-aware
   cleanup policy; do not delete receipts ad hoc or add TTL cleanup without a
   product replay-window decision.
-- Deploy the KAL-351 additive migration only after KAL-187. Dry-run and advisor
+- Deploy the KAL-351 additive migration only after KAL-187, then KAL-352 after
+  KAL-351. Dry-run and advisor
   checks are review-safe; applying it and running linked two-client write
   verification require the explicit production rollout step. No Docker or
   local Supabase database is part of this contract.

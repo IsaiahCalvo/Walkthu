@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import {
+  ANNOTATION_MUTATION_LIMITS,
   isValidAnnotationRevision,
   normalizeAnnotationMutation,
   normalizeAnnotationStroke,
@@ -47,7 +48,8 @@ async function resolveWritableAnnotation(
     walkthroughId: annotation.walkthrough_id,
     permission: "write",
   });
-  if (!access || access.walkthroughId !== annotation.walkthrough_id) return null;
+  if (!access || access.walkthroughId !== annotation.walkthrough_id)
+    return null;
 
   if (!isValidAnnotationRevision(annotation.version)) return null;
   return { ...access, annotationRevision: annotation.version };
@@ -67,9 +69,7 @@ async function floorBelongsToWalkthrough(
     .maybeSingle();
 
   return (
-    !error &&
-    floor?.id === floorId &&
-    floor.walkthrough_id === walkthroughId
+    !error && floor?.id === floorId && floor.walkthrough_id === walkthroughId
   );
 }
 
@@ -90,9 +90,12 @@ export type AnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
+  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 
 export type CreateAnnotationInput = {
+  annotationId?: string;
+  mutationId?: string;
   walkthroughId: string;
   floorId: string | null;
   pageIndex: number;
@@ -124,7 +127,17 @@ export async function createAnnotationAction(
   if (input.floorId !== null && !isUuid(input.floorId)) {
     return { ok: false, reason: "Floor not found." };
   }
-  if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
+  if (input.annotationId !== undefined && !isUuid(input.annotationId)) {
+    return { ok: false, reason: "Missing annotation id." };
+  }
+  if (input.mutationId !== undefined && !isUuid(input.mutationId)) {
+    return { ok: false, reason: "Invalid annotation mutation." };
+  }
+  if (
+    !Number.isInteger(input.pageIndex) ||
+    input.pageIndex < 0 ||
+    input.pageIndex > ANNOTATION_MUTATION_LIMITS.maxPageIndex
+  )
     return { ok: false, reason: "Invalid page index." };
   if (input.kind !== "pen" && input.kind !== "highlighter")
     return { ok: false, reason: "Invalid annotation kind." };
@@ -132,65 +145,61 @@ export async function createAnnotationAction(
   if (!normalizedStroke.ok) {
     return { ok: false, reason: "Invalid annotation stroke." };
   }
+  const walkthroughId = input.walkthroughId.toLowerCase();
+  const floorId = input.floorId?.toLowerCase() ?? null;
 
   const user = await requireUser();
   const supabase = await createClient();
   const access = await authorizeWalkthroughAction({
     supabase,
     userId: user.id,
-    walkthroughId: input.walkthroughId,
+    walkthroughId,
     permission: "write",
   });
   if (!access) return { ok: false, reason: "Walkthrough unavailable." };
   if (
-    input.floorId !== null &&
-    !(await floorBelongsToWalkthrough(
-      supabase,
-      input.floorId,
-      access.walkthroughId,
-    ))
+    floorId !== null &&
+    !(await floorBelongsToWalkthrough(supabase, floorId, access.walkthroughId))
   ) {
     return { ok: false, reason: "Floor not found." };
   }
 
-  const { data, error } = await supabase
-    .from("annotations")
-    .insert({
-      owner_id: access.actorId,
-      organization_id: access.organizationId,
-      walkthrough_id: access.walkthroughId,
-      floor_id: input.floorId ?? null,
-      page_index: input.pageIndex,
-      kind: input.kind,
-      stroke: normalizedStroke.value,
-      client_id: randomUUID(),
-    })
-    .select(
-      "id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at",
-    )
-    .single();
-
-  if (
-    error ||
-    !data ||
-    data.walkthrough_id !== access.walkthroughId ||
-    data.floor_id !== (input.floorId ?? null) ||
-    !isValidAnnotationRevision(data.version)
-  ) {
+  const annotationId = input.annotationId?.toLowerCase() ?? randomUUID();
+  const mutation = normalizeAnnotationMutation({
+    walkthroughId: access.walkthroughId,
+    mutationId: input.mutationId?.toLowerCase() ?? randomUUID(),
+    operations: [
+      {
+        type: "create",
+        annotationId,
+        floorId,
+        pageIndex: input.pageIndex,
+        kind: input.kind,
+        stroke: normalizedStroke.value,
+      },
+    ],
+  });
+  if (!mutation.ok) return { ok: false, reason: mutation.reason };
+  const createOperation = mutation.value.operations[0];
+  if (!createOperation || createOperation.type !== "create") {
     return { ok: false, reason: "Save failed." };
   }
+  const result = await executeAnnotationMutation(supabase, mutation.value);
+  if (!result.ok) return result;
+  const annotation = result.annotations[0];
+  if (!annotation?.stroke) return { ok: false, reason: "Save failed." };
 
   return {
     ok: true,
     annotation: {
-      id: data.id,
-      walkthroughId: data.walkthrough_id,
-      floorId: data.floor_id,
-      pageIndex: data.page_index,
-      kind: data.kind as "pen" | "highlighter",
-      stroke: data.stroke as AnnotationStroke,
-      revision: data.version,
-      updatedAt: data.updated_at,
+      id: annotation.id,
+      walkthroughId: mutation.value.walkthroughId,
+      floorId: createOperation.floorId,
+      pageIndex: createOperation.pageIndex,
+      kind: createOperation.kind,
+      stroke: annotation.stroke,
+      revision: annotation.revision,
+      updatedAt: annotation.updatedAt,
     },
   };
 }
@@ -200,8 +209,7 @@ export type UpdateAnnotationInput = {
   stroke: AnnotationStroke;
 };
 export type UpdateAnnotationResult =
-  | { ok: true; updatedAt: string }
-  | { ok: false; reason: string };
+  { ok: true; updatedAt: string } | { ok: false; reason: string };
 
 export async function updateAnnotationAction(
   input: UpdateAnnotationInput,
@@ -240,7 +248,8 @@ export async function updateAnnotationAction(
   return { ok: true, updatedAt: result.annotations[0]!.updatedAt };
 }
 
-export type DeleteAnnotationResult = { ok: true } | { ok: false; reason: string };
+export type DeleteAnnotationResult =
+  { ok: true } | { ok: false; reason: string };
 
 export async function deleteAnnotationAction(input: {
   annotationId: string;

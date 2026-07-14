@@ -107,30 +107,43 @@ dedicated read models must not be reused as mutation authorization.
 
 ## Saved-stroke mutation contract
 
-`mutate_saved_annotations` is the only atomic multi-stroke update/delete
+`mutate_saved_annotations` is the only atomic multi-stroke
+create/restore/update/delete
 boundary. The authenticated action supplies one exact walkthrough, a mutation
-UUID, and at most 50 unique annotation targets with current integer revisions.
+UUID, and at most 50 unique annotation targets. Creates supply a deterministic
+annotation UUID; restores, updates, and deletes supply a current integer
+revision. A repeated mutation UUID with the same canonical payload returns the
+same authoritative result. Reusing it with a different payload fails.
 The database locks the live parent, active membership, replay receipt, and
 every target annotation in deterministic order. It rejects every still-pending
 upload scaffold because that surface remains server-managed until finalization. It
-validates every live target and revision before changing any annotation; a
-missing, deleted, foreign, duplicated, stale, unauthorized, or malformed row
-rolls the entire transaction back.
+validates every target and revision before changing any annotation. Create
+rejects any pre-existing identity. Restore accepts only the exact tombstone,
+preserves its stored stroke, clears `deleted_at`, and increments its revision.
+A missing, wrong-liveness, foreign, duplicated, stale, unauthorized, malformed,
+or over-budget row rolls the entire transaction back.
 
 Canonical stroke JSON retains `points` for legacy readers and adds exactly one
 geometry variant: `{type: "centerline", segments}` or `{type: "outline",
 polygons}`. An outline polygon contains one outer ring followed by zero or more
 hole rings. `points` must exactly equal the first centerline segment or first
 outer ring. Existing flat-point input is normalized to a one-segment
-centerline. The action and SQL enforce matching operation, JSON, nested
+centerline. An optional canonical `shape` marker may identify `line`, `arrow`,
+`rect`, or `ellipse`; its bounded centerline topology is validated without
+pixel, angle, or axis assumptions so document-relative transforms remain valid.
+The action and SQL enforce matching operation, JSON, nested
 geometry, point, coordinate, color, opacity, width, and integer-revision
 budgets; invalid geometry is rejected rather than clamped.
+Restore alone also accepts a bounded pre-KAL-351 four-key flat tombstone,
+preserves its stored payload, and lets the client normalize it on read.
 
 The privileged function exists only because durable replay receipts are in the
 private schema. It requires `auth.uid()`, reuses KAL-187's locked authorization
 and pending-scaffold boundaries, has an empty search path, grants execute only
-to `authenticated`, rejects pending scaffolds, and returns only authoritative revision/timestamp/tombstone
-metadata plus the caller's validated update stroke. Compatibility single-row
+to `authenticated`, rejects pending scaffolds, and returns authoritative rows
+in request order. Receipt metadata remains bounded; restore stores the
+authoritative tombstone stroke required for truthful replay, while create and
+update reconstruct their stroke from the hashed canonical request. Compatibility single-row
 actions read the current revision and route through this RPC, but cannot detect
 an edit that predates that server read. New clients must send the revision from
 the read model directly.
