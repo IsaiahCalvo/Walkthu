@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   arePinOverlayPropsEqual,
@@ -9,6 +16,21 @@ import {
   type PinOverlayProps,
 } from "./pin-overlay";
 import type { NodeRecord } from "@/lib/walkthroughs";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
+
+function render(
+  ui: ReactElement,
+  {
+    walkthroughId = "walkthrough-1",
+    isActive = true,
+  }: { walkthroughId?: string | null; isActive?: boolean } = {},
+) {
+  return rtlRender(
+    <ViewerActiveStateProvider value={{ walkthroughId, isActive }}>
+      {ui}
+    </ViewerActiveStateProvider>,
+  );
+}
 
 vi.mock("@/app/actions/node-actions", () => ({
   createNodeAction: vi.fn(async () => ({ ok: false })),
@@ -313,6 +335,7 @@ describe("PinOverlay cursor", () => {
       annotationIds: [],
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
     });
@@ -406,6 +429,7 @@ describe("PinOverlay cursor", () => {
       selectionMode: "add",
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
       selectionMode: "add",
@@ -488,6 +512,7 @@ describe("PinOverlay cursor", () => {
       selectionMode: "subtract",
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
       selectionMode: "subtract",
@@ -565,6 +590,7 @@ describe("PinOverlay cursor", () => {
       annotationIds: [],
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
     });
@@ -636,6 +662,7 @@ describe("PinOverlay cursor", () => {
     });
 
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: [],
       pageKey: "floor-1:0",
     });
@@ -709,6 +736,7 @@ describe("PinOverlay cursor", () => {
       shiftKey: true,
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
       selectionMode: "add",
@@ -730,6 +758,7 @@ describe("PinOverlay cursor", () => {
       shiftKey: true,
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
       selectionMode: "subtract",
@@ -750,6 +779,7 @@ describe("PinOverlay cursor", () => {
       altKey: true,
     });
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["pdf-ink-1"],
       pageKey: "floor-1:0",
       selectionMode: "subtract",
@@ -827,9 +857,160 @@ describe("PinOverlay cursor", () => {
     });
 
     expect(events.at(-1)?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: [],
       pageKey: "floor-1:0",
     });
+
+    window.removeEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+  });
+
+  it("cancels ownership-lost marquee state before accepting a fresh active gesture", async () => {
+    const dispatch = vi.fn();
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    window.addEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+
+    const viewer = (isActive: boolean) => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive }}>
+        <div>
+          <button
+            type="button"
+            data-pdf-imported-annotation-id="pdf-ink-1"
+            aria-label="Select imported PDF annotation"
+          />
+          <PinOverlay
+            walkthroughId="walkthrough-1"
+            floorId="floor-1"
+            pageIndex={0}
+            nodes={[]}
+            overlayState={{ ...baseOverlayState, activeTool: "select" }}
+            dispatch={dispatch}
+            onPinMount={vi.fn()}
+          />
+        </div>
+      </ViewerActiveStateProvider>
+    );
+
+    const { rerender } = rtlRender(viewer(true));
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const importedAnnotation = document.querySelector(
+      "[data-pdf-imported-annotation-id='pdf-ink-1']",
+    ) as HTMLElement;
+    vi.spyOn(importedAnnotation, "getBoundingClientRect").mockReturnValue({
+      left: 40,
+      top: 40,
+      right: 80,
+      bottom: 80,
+      width: 40,
+      height: 40,
+      x: 40,
+      y: 40,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 9,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(overlay, {
+      pointerId: 9,
+      clientX: 100,
+      clientY: 100,
+    });
+    expect(screen.getByTestId("marquee-selection")).toBeTruthy();
+
+    rerender(viewer(false));
+    await waitFor(() => {
+      expect(screen.queryByTestId("marquee-selection")).toBeNull();
+    });
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 60,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 60,
+      clientY: 60,
+    });
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 2,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(overlay, {
+      pointerId: 2,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerUp(overlay, {
+      button: 0,
+      pointerId: 2,
+      clientX: 100,
+      clientY: 100,
+    });
+
+    expect(events).toHaveLength(0);
+    expect(dispatch).not.toHaveBeenCalled();
+
+    rerender(viewer(true));
+    const activeOverlay = screen.getByTestId("pin-overlay");
+    fireEvent.pointerDown(activeOverlay, {
+      button: 0,
+      pointerId: 3,
+      clientX: 60,
+      clientY: 60,
+    });
+    fireEvent.pointerUp(activeOverlay, {
+      button: 0,
+      pointerId: 3,
+      clientX: 60,
+      clientY: 60,
+    });
+    fireEvent.pointerDown(activeOverlay, {
+      button: 0,
+      pointerId: 4,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(activeOverlay, {
+      pointerId: 4,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerUp(activeOverlay, {
+      button: 0,
+      pointerId: 4,
+      clientX: 100,
+      clientY: 100,
+    });
+
+    expect(events.map((event) => event.detail)).toEqual([
+      {
+        walkthroughId: "walkthrough-1",
+        annotationIds: ["pdf-ink-1"],
+        pageKey: "floor-1:0",
+      },
+      {
+        walkthroughId: "walkthrough-1",
+        annotationIds: ["pdf-ink-1"],
+        pageKey: "floor-1:0",
+      },
+    ]);
 
     window.removeEventListener(
       "walkthrough.pdfAnnotations.selection.changed",

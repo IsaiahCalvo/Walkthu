@@ -8,11 +8,12 @@ import {
   createWalkthroughSignal,
   dispatchWalkthroughEvent,
   dispatchWalkthroughSignal,
+  isWalkthroughPdfAnnotationSelectionPayload,
   type WalkthroughBrowserEventPayloads,
 } from "./walkthrough-events";
 
 describe("walkthrough browser events", () => {
-  it("requires walkthrough identity on saved annotation events", () => {
+  it("requires walkthrough identity on saved and imported PDF annotation events", () => {
     expectTypeOf<
       WalkthroughBrowserEventPayloads["walkthrough.annotations.selection.changed"]
     >().toMatchTypeOf<{ walkthroughId: string }>();
@@ -22,12 +23,25 @@ describe("walkthrough browser events", () => {
     expectTypeOf<
       WalkthroughBrowserEventPayloads["walkthrough.annotations.deleted"]
     >().toMatchTypeOf<{ walkthroughId: string }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.pdfAnnotations.selection.changed"]
+    >().toMatchTypeOf<{ walkthroughId: string }>();
 
     const event = createWalkthroughEvent(
       "walkthrough.annotations.selection.changed",
       { walkthroughId: "walk-1", annotationIds: ["annotation-1"] },
     );
     expect(event.detail.walkthroughId).toBe("walk-1");
+
+    const pdfEvent = createWalkthroughEvent(
+      "walkthrough.pdfAnnotations.selection.changed",
+      {
+        walkthroughId: "walk-1",
+        annotationIds: ["pdf-annotation-1"],
+        pageKey: "floor-1:0",
+      },
+    );
+    expect(pdfEvent.detail.walkthroughId).toBe("walk-1");
   });
 
   it("creates typed CustomEvents with stable names and payloads", () => {
@@ -41,6 +55,39 @@ describe("walkthrough browser events", () => {
 
     expect(event.type).toBe("walkthrough.media.confirmed");
     expect(event.detail.mediaId).toBe("media-1");
+  });
+
+  it("recognizes only well-formed imported PDF selection payloads", () => {
+    expect(
+      isWalkthroughPdfAnnotationSelectionPayload({
+        walkthroughId: "walk-1",
+        annotationIds: ["annotation-1"],
+        pageKey: "floor-1:0",
+        subtype: "Ink",
+        selectionMode: "add",
+      }),
+    ).toBe(true);
+    expect(
+      isWalkthroughPdfAnnotationSelectionPayload({ walkthroughId: "walk-1" }),
+    ).toBe(true);
+
+    for (const malformed of [
+      undefined,
+      null,
+      "walk-1",
+      {},
+      { walkthroughId: "" },
+      { walkthroughId: "   " },
+      { walkthroughId: 1 },
+      { walkthroughId: "walk-1", annotationIds: "annotation-1" },
+      { walkthroughId: "walk-1", annotationIds: [""] },
+      { walkthroughId: "walk-1", pageKey: 1 },
+      { walkthroughId: "walk-1", pageKey: "" },
+      { walkthroughId: "walk-1", subtype: 1 },
+      { walkthroughId: "walk-1", selectionMode: "toggle" },
+    ]) {
+      expect(isWalkthroughPdfAnnotationSelectionPayload(malformed)).toBe(false);
+    }
   });
 
   it("dispatches through the typed helper target", () => {

@@ -73,12 +73,8 @@ type WalkthroughAnnotationSelectionPayload = {
   selectionMode?: "replace" | "add" | "subtract";
 };
 
-type WalkthroughPdfAnnotationSelectionPayload = Omit<
-  WalkthroughAnnotationSelectionPayload,
-  "walkthroughId"
-> & {
-  walkthroughId?: string;
-};
+type WalkthroughPdfAnnotationSelectionPayload =
+  WalkthroughAnnotationSelectionPayload;
 
 export type WalkthroughBrowserEventPayloads = {
   "walkthrough.open": { walkthroughId: string; name: string };
@@ -110,6 +106,54 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
 };
+
+export function isWalkthroughPdfAnnotationSelectionPayload(
+  value: unknown,
+): value is WalkthroughBrowserEventPayloads["walkthrough.pdfAnnotations.selection.changed"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  try {
+    const detail = value as Record<string, unknown>;
+    if (
+      typeof detail.walkthroughId !== "string" ||
+      detail.walkthroughId.trim().length === 0
+    ) {
+      return false;
+    }
+    if (
+      detail.annotationIds !== undefined &&
+      (!Array.isArray(detail.annotationIds) ||
+        !Array.from(detail.annotationIds).every(
+          (id) => typeof id === "string" && id.trim().length > 0,
+        ))
+    ) {
+      return false;
+    }
+    if (
+      detail.pageKey !== undefined &&
+      (typeof detail.pageKey !== "string" || detail.pageKey.trim().length === 0)
+    ) {
+      return false;
+    }
+    if (
+      detail.subtype !== undefined &&
+      detail.subtype !== null &&
+      typeof detail.subtype !== "string"
+    ) {
+      return false;
+    }
+    if (
+      detail.selectionMode !== undefined &&
+      detail.selectionMode !== "replace" &&
+      detail.selectionMode !== "add" &&
+      detail.selectionMode !== "subtract"
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export type WalkthroughBrowserEventType =
   keyof WalkthroughBrowserEventPayloads;

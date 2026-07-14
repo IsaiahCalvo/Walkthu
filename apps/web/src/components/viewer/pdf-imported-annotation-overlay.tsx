@@ -10,6 +10,7 @@ import {
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
+  isWalkthroughPdfAnnotationSelectionPayload,
 } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
@@ -26,6 +27,7 @@ import {
   scaledImportedAnnotationBox,
   type ImportedAnnotationDragMode,
 } from "./pdf-imported-annotation-overlay-model";
+import { useViewerActiveState } from "./viewer-active-state";
 
 function mergeImportedAnnotationSelection(
   current: ReadonlySet<string>,
@@ -70,6 +72,9 @@ export function PdfImportedAnnotationOverlay({
   onSelectionChange?: (ids: string[]) => void;
   onAnnotationsChange: (annotations: PdfImportedAnnotation[]) => void;
 }) {
+  const activeViewer = useViewerActiveState();
+  const ownsActiveViewer =
+    activeViewer.isActive && Boolean(activeViewer.walkthroughId);
   const layerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{
     id: string;
@@ -82,7 +87,12 @@ export function PdfImportedAnnotationOverlay({
   } | null>(null);
   const suppressNextLayerClickRef = useRef(false);
 
-  const interactive = activeTool === "select";
+  const interactive = ownsActiveViewer && activeTool === "select";
+  useEffect(() => {
+    if (interactive) return;
+    dragRef.current = null;
+    suppressNextLayerClickRef.current = false;
+  }, [interactive]);
   const effectiveSelectedAnnotationIds = useMemo(
     () =>
       selectedAnnotationIds ??
@@ -113,15 +123,18 @@ export function PdfImportedAnnotationOverlay({
         selectionMode?: PdfImportedAnnotationSelectionMode;
       } = {},
     ) => {
+      const walkthroughId = activeViewer.walkthroughId;
+      if (!ownsActiveViewer || !walkthroughId) return;
       const { selectionMode = "replace", ...rest } = detail;
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+        walkthroughId,
         annotationIds: ids,
         pageKey,
         ...rest,
         ...(selectionMode === "replace" ? {} : { selectionMode }),
       });
     },
-    [pageKey],
+    [activeViewer.walkthroughId, ownsActiveViewer, pageKey],
   );
 
   useEffect(() => {
@@ -135,31 +148,41 @@ export function PdfImportedAnnotationOverlay({
   }, [interactive, selectImportedAnnotations]);
 
   useEffect(() => {
+    if (!ownsActiveViewer || !activeViewer.walkthroughId) return;
+    const walkthroughId = activeViewer.walkthroughId;
     return addWalkthroughEventListener(
       "walkthrough.pdfAnnotations.selection.changed",
       (e) => {
         const detail = e.detail;
-        if (detail?.pageKey && detail.pageKey !== pageKey) {
+        if (
+          !isWalkthroughPdfAnnotationSelectionPayload(detail) ||
+          detail.walkthroughId !== walkthroughId
+        ) {
+          return;
+        }
+        if (detail.pageKey && detail.pageKey !== pageKey) {
           if ((detail.selectionMode ?? "replace") === "replace") {
             setSelectionFromExternal([]);
           }
           return;
         }
-        const ids = (detail?.annotationIds ?? []).filter((id) =>
+        const ids = (detail.annotationIds ?? []).filter((id) =>
           annotationIdsOnPage.has(id),
         );
         setSelectionFromExternal(
           mergeImportedAnnotationSelection(
             effectiveSelectedAnnotationIds,
             ids,
-            detail?.selectionMode ?? "replace",
+            detail.selectionMode ?? "replace",
           ),
         );
       },
     );
   }, [
     annotationIdsOnPage,
+    activeViewer.walkthroughId,
     effectiveSelectedAnnotationIds,
+    ownsActiveViewer,
     pageKey,
     setSelectionFromExternal,
   ]);
