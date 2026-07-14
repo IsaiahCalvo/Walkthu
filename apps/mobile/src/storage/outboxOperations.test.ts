@@ -39,14 +39,34 @@ describe("mobile outbox replay planning", () => {
         entity: "nodes",
         entityId: "node-1",
         operation: "insert",
-        payload: { id: "node-1", title: "Pin" },
+        payload: {
+          id: "node-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          floor_id: "floor-1",
+          client_id: "node-1",
+          title: "Pin",
+          page_index: 0,
+          x_pct: 0.5,
+          y_pct: 0.25,
+        },
         version: 1,
       }),
     ).toMatchObject({
       action: "insert",
       entityId: "node-1",
       table: "nodes",
-      payload: { id: "node-1", title: "Pin" },
+      payload: {
+        id: "node-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        floor_id: "floor-1",
+        client_id: "node-1",
+        title: "Pin",
+        page_index: 0,
+        x_pct: 0.5,
+        y_pct: 0.25,
+      },
     });
 
     expect(
@@ -54,13 +74,25 @@ describe("mobile outbox replay planning", () => {
         entity: "noteBlock",
         entityId: "note-1",
         operation: "update",
-        payload: { id: "note-1", text: "Updated" },
+        payload: {
+          id: "note-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          base_updated_at: "2026-07-14T10:00:00.000Z",
+          text: "Updated",
+          input_kind: "typed",
+        },
         version: 1,
       }),
     ).toMatchObject({
       action: "update",
       entityId: "note-1",
       table: "notes",
+      identity: {
+        walkthroughId: "wt-1",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+      },
+      patch: { text: "Updated", input_kind: "typed" },
     });
 
     expect(
@@ -77,6 +109,178 @@ describe("mobile outbox replay planning", () => {
       table: "media_assets",
       payload: { id: "media-1" },
     });
+  });
+
+  it("strips server-owned fields from node inserts and note updates", () => {
+    const insert = buildOutboxReplayPlan({
+      entity: "nodes",
+      entityId: "node-1",
+      operation: "insert",
+      payload: {
+        id: "node-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        floor_id: "floor-1",
+        node_type_id: "forged-cross-scope-type",
+        client_id: "node-1",
+        title: "Pin",
+        page_index: 0,
+        x_pct: 0.5,
+        y_pct: 0.25,
+        created_at: "forged",
+        updated_at: "forged",
+        deleted_at: "forged",
+        organization_id: "forged",
+      },
+      version: 1,
+    });
+    expect(insert).toMatchObject({
+      action: "insert",
+      payload: {
+        id: "node-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        floor_id: "floor-1",
+        client_id: "node-1",
+        title: "Pin",
+        page_index: 0,
+        x_pct: 0.5,
+        y_pct: 0.25,
+      },
+    });
+    expect((insert as { payload: Record<string, unknown> }).payload).not.toHaveProperty(
+      "updated_at",
+    );
+    expect((insert as { payload: Record<string, unknown> }).payload).not.toHaveProperty(
+      "node_type_id",
+    );
+
+    const update = buildOutboxReplayPlan({
+      entity: "noteBlock",
+      entityId: "note-1",
+      operation: "update",
+      payload: {
+        id: "note-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        base_updated_at: "2026-07-14T10:00:00.000Z",
+        text: "Updated",
+        input_kind: "typed",
+        floor_id: "forged-cross-scope-floor",
+        node_id: "forged-cross-scope-node",
+        updated_at: "forged",
+        version: 999,
+        deleted_at: "forged",
+      },
+      version: 1,
+    });
+    expect(update).toMatchObject({
+      action: "update",
+      patch: { text: "Updated", input_kind: "typed" },
+    });
+    expect((update as { patch: Record<string, unknown> }).patch).not.toHaveProperty(
+      "version",
+    );
+    expect((update as { patch: Record<string, unknown> }).patch).not.toHaveProperty(
+      "floor_id",
+    );
+    expect((update as { patch: Record<string, unknown> }).patch).not.toHaveProperty(
+      "node_id",
+    );
+  });
+
+  it("requires scoped CAS identity for node and note mutations", () => {
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-1",
+        operation: "update",
+        payload: {
+          id: "node-1",
+          walkthrough_id: "wt-1",
+          title: "Updated",
+        },
+        version: 1,
+      }),
+    ).toThrow("base_updated_at");
+
+    expect(
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-1",
+        operation: "delete",
+        payload: {
+          id: "node-1",
+          walkthrough_id: "wt-1",
+          base_updated_at: null,
+          deleted_at: "2026-07-14T11:00:00.000Z",
+        },
+        version: 1,
+      }),
+    ).toMatchObject({
+      identity: {
+        walkthroughId: "wt-1",
+        baseUpdatedAt: null,
+      },
+      deletedAt: "2026-07-14T11:00:00.000Z",
+    });
+  });
+
+  it("keeps legitimate v1 node inserts with x/y coordinates replayable", () => {
+    expect(
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "legacy-node-1",
+        operation: "insert",
+        payload: {
+          id: "legacy-node-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          title: "Legacy pin",
+          x: 320,
+          y: 180,
+        },
+        version: 1,
+      }),
+    ).toMatchObject({
+      action: "insert",
+      entity: "nodes",
+      payload: {
+        id: "legacy-node-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        title: "Legacy pin",
+        x: 320,
+        y: 180,
+      },
+    });
+  });
+
+  it("does not treat immutable row attribution as mutation authorization", () => {
+    const plan = buildOutboxReplayPlan({
+      entity: "nodes",
+      entityId: "node-1",
+      operation: "update",
+      payload: {
+        id: "node-1",
+        owner_id: "creator-owner",
+        walkthrough_id: "wt-1",
+        base_updated_at: "2026-07-14T10:00:00.000Z",
+        title: "Collaborator edit",
+      },
+      version: 1,
+    });
+
+    expect(plan).toMatchObject({
+      identity: {
+        walkthroughId: "wt-1",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+      },
+      patch: { title: "Collaborator edit" },
+    });
+    expect((plan as { identity: Record<string, unknown> }).identity).not.toHaveProperty(
+      "ownerId",
+    );
   });
 
   it("builds replayable media and audio upload plans", () => {
@@ -137,5 +341,42 @@ describe("mobile outbox replay planning", () => {
         version: 1,
       }),
     ).toThrow("does not match queued entity_id");
+
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-1",
+        operation: "insert",
+        payload: {
+          id: "node-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          floor_id: "floor-1",
+          client_id: "node-1",
+          title: "Pin",
+          page_index: -1,
+          x_pct: 2,
+          y_pct: 0.5,
+        },
+        version: 1,
+      }),
+    ).toThrow("canonical node insert");
+
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "noteBlock",
+        entityId: "note-1",
+        operation: "insert",
+        payload: {
+          id: "note-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          client_id: "note-1",
+          input_kind: "voice",
+          text: "Note",
+        },
+        version: 1,
+      }),
+    ).toThrow("canonical note insert");
   });
 });

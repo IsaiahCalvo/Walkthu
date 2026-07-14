@@ -69,6 +69,7 @@ export type OutboxRecoveryState = (typeof OUTBOX_RECOVERY_STATES)[number];
 
 export type OutboxFailureCode =
   | "transient_error"
+  | "conflict"
   | "malformed_payload"
   | "unsupported_entity"
   | "unsupported_action"
@@ -305,6 +306,26 @@ export function planOutboxFailure(input: {
     state: "retrying",
     nextAttemptAt: new Date(now.getTime() + delayMs).toISOString(),
   };
+}
+
+export type OutboxMutationReplayDecision =
+  | "apply"
+  | "accept_duplicate"
+  | "conflict";
+
+export function decideOutboxMutationReplay(input: {
+  operation: "update" | "delete";
+  baseUpdatedAt: string | null;
+  remoteUpdatedAt: string;
+  remoteDeletedAt: string | null;
+  mutationAlreadyApplied: boolean;
+}): OutboxMutationReplayDecision {
+  if (input.remoteDeletedAt) {
+    return input.operation === "delete" ? "accept_duplicate" : "conflict";
+  }
+  if (!input.baseUpdatedAt) return "conflict";
+  if (input.remoteUpdatedAt === input.baseUpdatedAt) return "apply";
+  return input.mutationAlreadyApplied ? "accept_duplicate" : "conflict";
 }
 
 export namespace WalkthroughOutbox {

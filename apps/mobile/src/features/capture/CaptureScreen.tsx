@@ -20,9 +20,13 @@ import {
   createMediaAsset,
   createNode,
   createNote,
+  deleteNode,
+  deleteNote,
   getLocalAudioRecording,
   listNodes,
   listNotes,
+  updateNode,
+  updateNote,
 } from "@/storage/localDatabase";
 import {
   copyIntoWalkthroughMedia,
@@ -83,6 +87,8 @@ export function CaptureScreen({
   const [nodes, setNodes] = useState<LocalNode[]>([]);
   const [notes, setNotes] = useState<LocalNote[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [nodeTitle, setNodeTitle] = useState("");
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -107,6 +113,10 @@ export function CaptureScreen({
     () => nodes.find((node) => node.id === selectedNodeId) ?? null,
     [nodes, selectedNodeId],
   );
+
+  useEffect(() => {
+    setNodeTitle(selectedNode?.title ?? "");
+  }, [selectedNode?.id, selectedNode?.title]);
 
   async function bootstrap() {
     await ensureWalkthroughFolders(walkthrough.id);
@@ -212,13 +222,21 @@ export function CaptureScreen({
   }
 
   async function addNode() {
+    if (!walkthrough.default_floor_id) {
+      Alert.alert(
+        "This walkthrough has no active floor. Add a floor on the web app, then refresh mobile before capturing nodes.",
+      );
+      return;
+    }
     const index = nodes.length + 1;
     const id = await createNode({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
+      floorId: walkthrough.default_floor_id,
       title: `Node ${index}`,
-      x: 50,
-      y: 50,
+      pageIndex: 0,
+      xPct: 0.5,
+      yPct: 0.5,
       recordingMs: elapsedMs,
     });
     setSelectedNodeId(id);
@@ -228,18 +246,104 @@ export function CaptureScreen({
   async function saveNote() {
     if (!noteText.trim()) return;
 
-    await createNote({
+    if (selectedNoteId) {
+      await updateNote({
+        id: selectedNoteId,
+        ownerId: session.user.id,
+        walkthroughId: walkthrough.id,
+        text: noteText.trim(),
+      });
+    } else {
+      await createNote({
+        ownerId: session.user.id,
+        walkthroughId: walkthrough.id,
+        nodeId: selectedNodeId,
+        text: noteText.trim(),
+      });
+    }
+    setSelectedNoteId(null);
+    setNoteText("");
+    await reloadLocalContent();
+  }
+
+  async function renameSelectedNode() {
+    if (!selectedNode || !nodeTitle.trim()) return;
+    await updateNode({
+      id: selectedNode.id,
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
-      nodeId: selectedNodeId,
-      text: noteText.trim(),
+      title: nodeTitle,
     });
+    await reloadLocalContent();
+  }
+
+  function confirmDeleteSelectedNode() {
+    if (!selectedNode) return;
+    Alert.alert(
+      "Delete node?",
+      "Its linked notes and media will also be removed when this change syncs.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => void removeSelectedNode(selectedNode.id),
+        },
+      ],
+    );
+  }
+
+  async function removeSelectedNode(nodeId: string) {
+    await deleteNode({
+      id: nodeId,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+    });
+    setSelectedNodeId(null);
+    setSelectedNoteId(null);
+    setNoteText("");
+    await reloadLocalContent();
+  }
+
+  function selectNoteForEditing(note: LocalNote) {
+    setSelectedNoteId(note.id);
+    setSelectedNodeId(note.node_id);
+    setNoteText(note.text);
+  }
+
+  function cancelNoteEditing() {
+    setSelectedNoteId(null);
+    setNoteText("");
+  }
+
+  function confirmDeleteSelectedNote() {
+    if (!selectedNoteId) return;
+    Alert.alert("Delete note?", "This note will be removed when changes sync.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => void removeSelectedNote(selectedNoteId),
+      },
+    ]);
+  }
+
+  async function removeSelectedNote(noteId: string) {
+    await deleteNote({
+      id: noteId,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+    });
+    setSelectedNoteId(null);
     setNoteText("");
     await reloadLocalContent();
   }
 
   async function copySelectedNote() {
-    const selectedNote = notes.find((note) => note.node_id === selectedNodeId) ?? notes[0];
+    const selectedNote =
+      notes.find((note) => note.id === selectedNoteId) ??
+      notes.find((note) => note.node_id === selectedNodeId) ??
+      notes[0];
     if (selectedNote) {
       await Clipboard.setStringAsync(selectedNote.text);
     }
@@ -369,9 +473,36 @@ export function CaptureScreen({
           </Pressable>
         </View>
 
+        {selectedNode ? (
+          <View style={styles.panel}>
+            <Text style={styles.panelTitle}>Selected node</Text>
+            <TextInput
+              value={nodeTitle}
+              onChangeText={setNodeTitle}
+              placeholder="Node title"
+              style={styles.singleLineInput}
+            />
+            <View style={styles.buttonRow}>
+              <Pressable onPress={renameSelectedNode} style={styles.secondaryButton}>
+                <Text style={styles.secondaryButtonText}>Rename node</Text>
+              </Pressable>
+              <Pressable
+                onPress={confirmDeleteSelectedNode}
+                style={[styles.secondaryButton, styles.destructiveOutlineButton]}
+              >
+                <Text style={styles.destructiveOutlineButtonText}>Delete node</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
         <View style={styles.panel}>
           <Text style={styles.panelTitle}>
-            {selectedNode ? `Notes for ${selectedNode.title}` : "Global notes"}
+            {selectedNoteId
+              ? "Edit note"
+              : selectedNode
+                ? `Notes for ${selectedNode.title}`
+                : "Global notes"}
           </Text>
           <TextInput
             multiline
@@ -382,7 +513,9 @@ export function CaptureScreen({
           />
           <View style={styles.buttonRow}>
             <Pressable onPress={saveNote} style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>Save note</Text>
+              <Text style={styles.primaryButtonText}>
+                {selectedNoteId ? "Update note" : "Save note"}
+              </Text>
             </Pressable>
             <Pressable onPress={copySelectedNote} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>Copy</Text>
@@ -390,15 +523,37 @@ export function CaptureScreen({
             <Pressable onPress={pasteNoteText} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>Paste</Text>
             </Pressable>
+            {selectedNoteId ? (
+              <>
+                <Pressable onPress={cancelNoteEditing} style={styles.secondaryButton}>
+                  <Text style={styles.secondaryButtonText}>Cancel edit</Text>
+                </Pressable>
+                <Pressable
+                  onPress={confirmDeleteSelectedNote}
+                  style={[styles.secondaryButton, styles.destructiveOutlineButton]}
+                >
+                  <Text style={styles.destructiveOutlineButtonText}>Delete note</Text>
+                </Pressable>
+              </>
+            ) : null}
           </View>
         </View>
 
         <View style={styles.panel}>
           <Text style={styles.panelTitle}>Recent notes</Text>
           {notes.map((note) => (
-            <Text key={note.id} style={styles.noteRow}>
-              {note.node_id ? "Linked" : "Global"} · {note.text}
-            </Text>
+            <Pressable
+              key={note.id}
+              onPress={() => selectNoteForEditing(note)}
+              style={[
+                styles.noteRow,
+                selectedNoteId === note.id && styles.selectedNoteRow,
+              ]}
+            >
+              <Text style={styles.noteRowText}>
+                {note.node_id ? "Linked" : "Global"} · {note.text}
+              </Text>
+            </Pressable>
           ))}
         </View>
       </ScrollView>
@@ -471,6 +626,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   secondaryButtonText: { color: "#344054", fontWeight: "700" },
+  destructiveOutlineButton: { borderColor: "#fda29b" },
+  destructiveOutlineButtonText: { color: "#b42318", fontWeight: "700" },
   syncMessage: {
     borderRadius: 6,
     backgroundColor: "#eff6ff",
@@ -494,10 +651,17 @@ const styles = StyleSheet.create({
     minHeight: 88,
     textAlignVertical: "top",
   },
+  singleLineInput: {
+    borderWidth: 1,
+    borderColor: "#cbd3df",
+    borderRadius: 6,
+    padding: 10,
+  },
   noteRow: {
     backgroundColor: "#f1f4f9",
     borderRadius: 6,
     padding: 10,
-    color: "#344054",
   },
+  selectedNoteRow: { borderWidth: 1, borderColor: "#2563eb" },
+  noteRowText: { color: "#344054" },
 });

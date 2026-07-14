@@ -3,6 +3,7 @@ import {
   OUTBOX_ENTRY_VERSION,
   classifyOutboxReplayError,
   createOutboxReplayError,
+  decideOutboxMutationReplay,
   isDeletePayload,
   isOutboxEntity,
   isOutboxOperation,
@@ -284,6 +285,62 @@ describe("typed outbox", () => {
       terminal: true,
       nextAttemptAt: null,
     });
+  });
+
+  it("persists optimistic concurrency conflicts as inspectable dead letters", () => {
+    expect(
+      planOutboxFailure({
+        error: createOutboxReplayError(
+          "conflict",
+          "Remote row changed after this offline edit was based.",
+        ),
+        previousAttempts: 0,
+      }),
+    ).toMatchObject({
+      code: "conflict",
+      state: "dead_letter",
+      terminal: true,
+      nextAttemptAt: null,
+    });
+  });
+
+  it("decides local-newer, server-newer, duplicate, and tombstone replay", () => {
+    expect(
+      decideOutboxMutationReplay({
+        operation: "update",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+        remoteUpdatedAt: "2026-07-14T10:00:00.000Z",
+        remoteDeletedAt: null,
+        mutationAlreadyApplied: false,
+      }),
+    ).toBe("apply");
+    expect(
+      decideOutboxMutationReplay({
+        operation: "update",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+        remoteUpdatedAt: "2026-07-14T10:05:00.000Z",
+        remoteDeletedAt: null,
+        mutationAlreadyApplied: false,
+      }),
+    ).toBe("conflict");
+    expect(
+      decideOutboxMutationReplay({
+        operation: "update",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+        remoteUpdatedAt: "2026-07-14T10:05:00.000Z",
+        remoteDeletedAt: null,
+        mutationAlreadyApplied: true,
+      }),
+    ).toBe("accept_duplicate");
+    expect(
+      decideOutboxMutationReplay({
+        operation: "delete",
+        baseUpdatedAt: "2026-07-14T10:00:00.000Z",
+        remoteUpdatedAt: "2026-07-14T10:05:00.000Z",
+        remoteDeletedAt: "2026-07-14T10:05:00.000Z",
+        mutationAlreadyApplied: false,
+      }),
+    ).toBe("accept_duplicate");
   });
 
   it("dead-letters transient failures after the configured attempt ceiling", () => {

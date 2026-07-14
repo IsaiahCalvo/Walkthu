@@ -4,13 +4,17 @@ import type {
   OutboxFailurePlan,
   OutboxRecoveryState,
 } from "@walkthrough/shared";
-import { createLocalId } from "@/lib/ids";
+import { createLocalId, createUuid } from "@/lib/ids";
 import type {
   LocalOutboxAction,
+  MobileRevisionEntity,
   MobileOutboxEntity,
   MobileQueuedOutboxAction,
 } from "@/storage/outboxOperations";
-import { MOBILE_OUTBOX_VERSION } from "@/storage/outboxOperations";
+import {
+  MOBILE_OUTBOX_VERSION,
+  MOBILE_REVISION_ENTITY_REGISTRY,
+} from "@/storage/outboxOperations";
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 let initializationPromise: Promise<void> | null = null;
@@ -22,6 +26,7 @@ export type LocalWalkthrough = {
   status: string;
   owner_id: string;
   updated_at: string;
+  default_floor_id: string | null;
 };
 
 export type LocalNode = {
@@ -31,8 +36,11 @@ export type LocalNode = {
   title: string;
   x: number;
   y: number;
+  page_index: number;
   recording_ms: number;
   synced: number;
+  base_updated_at: string | null;
+  deleted_at: string | null;
 };
 
 export type LocalNote = {
@@ -41,6 +49,8 @@ export type LocalNote = {
   node_id: string | null;
   text: string;
   synced: number;
+  base_updated_at: string | null;
+  deleted_at: string | null;
 };
 
 export type LocalAudioRecording = {
@@ -97,12 +107,43 @@ export type AudioRecordingOutboxTarget = {
   attachedAt?: string;
 };
 
+export type EntityRevisionOutboxTarget = {
+  entity: MobileRevisionEntity;
+  entityId: string;
+  updatedAt: string;
+  previousBaseUpdatedAt: string | null;
+  deletedAt: string | null;
+};
+
+export type OutboxSyncTarget =
+  | AudioRecordingOutboxTarget
+  | EntityRevisionOutboxTarget;
+
 type LocalTableInfoRow = {
   name: string;
 };
 
+type LegacyLocalIdRow = {
+  id: string;
+};
+
+type LegacyNodeInsertRepairRow = {
+  outbox_id: string;
+  entity_id: string;
+  owner_id: string;
+  walkthrough_id: string;
+  floor_id: string | null;
+  title: string;
+  page_index: number;
+  x: number;
+  y: number;
+};
+
 type TransactionCapableDatabase = SQLite.SQLiteDatabase & {
   withTransactionAsync?: (task: () => Promise<void>) => Promise<void>;
+  withExclusiveTransactionAsync?: (
+    task: (transaction: SQLite.SQLiteDatabase) => Promise<void>,
+  ) => Promise<void>;
 };
 
 export async function database() {
@@ -131,7 +172,8 @@ async function initializeLocalDatabaseOnce() {
       address text,
       status text not null,
       owner_id text not null,
-      updated_at text not null
+      updated_at text not null,
+      default_floor_id text
     );
 
     create table if not exists walkthrough_cache_access (
@@ -147,8 +189,11 @@ async function initializeLocalDatabaseOnce() {
       title text not null,
       x real not null,
       y real not null,
+      page_index integer not null default 0,
       recording_ms integer not null,
-      synced integer not null default 0
+      synced integer not null default 0,
+      base_updated_at text,
+      deleted_at text
     );
 
     create table if not exists notes (
@@ -156,7 +201,9 @@ async function initializeLocalDatabaseOnce() {
       walkthrough_id text not null,
       node_id text,
       text text not null,
-      synced integer not null default 0
+      synced integer not null default 0,
+      base_updated_at text,
+      deleted_at text
     );
 
     create table if not exists media_assets (
@@ -166,7 +213,8 @@ async function initializeLocalDatabaseOnce() {
       kind text not null,
       local_path text not null,
       captured_at_ms integer not null,
-      synced integer not null default 0
+      synced integer not null default 0,
+      deleted_at text
     );
 
     create table if not exists audio_recordings (
@@ -219,9 +267,14 @@ async function initializeLocalDatabaseOnce() {
       last_error_message text
     );
   `);
+  await ensureWalkthroughDefaultFloorColumn(db);
+  await ensureOfflineMutationColumns(db);
   await ensureOutboxOwnerColumn(db);
   await ensureOutboxVersionColumn(db);
   await ensureOutboxRecoveryColumns(db);
+  await migrateLegacyOfflineIds(db);
+  await repairLegacyNodeInsertPayloads(db);
+  await deadLetterUnownedOutboxRows(db);
   await db.execAsync(`
     create index if not exists walkthroughs_updated_at_idx
       on walkthroughs (updated_at desc);
@@ -242,6 +295,44 @@ async function initializeLocalDatabaseOnce() {
     create index if not exists outbox_replay_owner_state_idx
       on outbox (owner_id, state, next_attempt_at);
   `);
+}
+
+async function ensureOfflineMutationColumns(db: SQLite.SQLiteDatabase) {
+  await ensureColumns(db, "nodes", [
+    ["page_index", "integer not null default 0"],
+    ["base_updated_at", "text"],
+    ["deleted_at", "text"],
+  ]);
+  await ensureColumns(db, "notes", [
+    ["base_updated_at", "text"],
+    ["deleted_at", "text"],
+  ]);
+  await ensureColumns(db, "media_assets", [["deleted_at", "text"]]);
+}
+
+async function ensureColumns(
+  db: SQLite.SQLiteDatabase,
+  table: "nodes" | "notes" | "media_assets",
+  columns: ReadonlyArray<readonly [name: string, sqlType: string]>,
+) {
+  const existing = await db.getAllAsync<LocalTableInfoRow>(
+    `pragma table_info(${table})`,
+  );
+  const names = new Set(existing.map((column) => column.name));
+  for (const [name, sqlType] of columns) {
+    if (!names.has(name)) {
+      await db.execAsync(`alter table ${table} add column ${name} ${sqlType}`);
+    }
+  }
+}
+
+async function ensureWalkthroughDefaultFloorColumn(db: SQLite.SQLiteDatabase) {
+  const columns = await db.getAllAsync<LocalTableInfoRow>(
+    "pragma table_info(walkthroughs)",
+  );
+  if (!columns.some((column) => column.name === "default_floor_id")) {
+    await db.execAsync("alter table walkthroughs add column default_floor_id text");
+  }
 }
 
 async function ensureOutboxOwnerColumn(db: SQLite.SQLiteDatabase) {
@@ -295,22 +386,262 @@ async function ensureOutboxRecoveryColumns(db: SQLite.SQLiteDatabase) {
   );
 }
 
+async function deadLetterUnownedOutboxRows(db: SQLite.SQLiteDatabase) {
+  const message = "Legacy outbox row has no recoverable account identity.";
+  await db.runAsync(
+    `update outbox
+     set state = 'dead_letter',
+         next_attempt_at = null,
+         last_error = ?,
+         last_error_code = ?,
+         last_error_message = ?
+     where owner_id is null or owner_id = ''`,
+    [message, "malformed_payload", message],
+  );
+}
+
+async function migrateLegacyOfflineIds(db: SQLite.SQLiteDatabase) {
+  const nodeRows = (
+    await db.getAllAsync<LegacyLocalIdRow>(
+      "select id from nodes where synced = 0 and id like 'node_%'",
+    )
+  ).filter(
+    (row) => typeof row.id === "string" && row.id.startsWith("node_"),
+  );
+  const noteRows = (
+    await db.getAllAsync<LegacyLocalIdRow>(
+      "select id from notes where synced = 0 and id like 'note_%'",
+    )
+  ).filter(
+    (row) => typeof row.id === "string" && row.id.startsWith("note_"),
+  );
+  const mediaRows = (
+    await db.getAllAsync<LegacyLocalIdRow>(
+      `select id from media_assets
+       where synced = 0 and (id like 'photo_%' or id like 'video_%')`,
+    )
+  ).filter(
+    (row) =>
+      typeof row.id === "string" &&
+      (row.id.startsWith("photo_") || row.id.startsWith("video_")),
+  );
+  if (nodeRows.length + noteRows.length + mediaRows.length === 0) return;
+
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const row of nodeRows) {
+      const nextId = createUuid();
+      await transaction.runAsync("update nodes set id = ? where id = ?", [
+        nextId,
+        row.id,
+      ]);
+      await transaction.runAsync(
+        "update notes set node_id = ? where node_id = ?",
+        [nextId, row.id],
+      );
+      await transaction.runAsync(
+        "update media_assets set node_id = ? where node_id = ?",
+        [nextId, row.id],
+      );
+      await resetRemappedOutboxEntityId(transaction, {
+        aliases: MOBILE_REVISION_ENTITY_REGISTRY.nodes.outboxAliases,
+        previousId: row.id,
+        nextId,
+      });
+      await transaction.runAsync(
+        `update outbox
+         set payload = json_set(payload, '$.node_id', ?)
+         where json_valid(payload)
+           and json_extract(payload, '$.node_id') = ?`,
+        [nextId, row.id],
+      );
+    }
+
+    for (const row of noteRows) {
+      const nextId = createUuid();
+      await transaction.runAsync("update notes set id = ? where id = ?", [
+        nextId,
+        row.id,
+      ]);
+      await resetRemappedOutboxEntityId(transaction, {
+        aliases: MOBILE_REVISION_ENTITY_REGISTRY.noteBlock.outboxAliases,
+        previousId: row.id,
+        nextId,
+      });
+    }
+
+    for (const row of mediaRows) {
+      const nextId = createUuid();
+      await transaction.runAsync("update media_assets set id = ? where id = ?", [
+        nextId,
+        row.id,
+      ]);
+      await resetRemappedOutboxEntityId(transaction, {
+        aliases: ["mediaAsset"],
+        previousId: row.id,
+        nextId,
+      });
+    }
+  });
+}
+
+async function resetRemappedOutboxEntityId(
+  db: SQLite.SQLiteDatabase,
+  input: { aliases: readonly string[]; previousId: string; nextId: string },
+) {
+  const placeholders = input.aliases.map(() => "?").join(", ");
+  await db.runAsync(
+    `update outbox
+     set entity_id = ?,
+         payload = case
+           when json_valid(payload)
+             then json_set(payload, '$.id', ?, '$.client_id', ?)
+           else payload
+         end,
+         version = ?,
+         attempts = 0,
+         state = 'pending',
+         next_attempt_at = null,
+         last_error = null,
+         last_error_code = null,
+         last_error_message = null
+     where entity_id = ? and entity in (${placeholders})`,
+    [
+      input.nextId,
+      input.nextId,
+      input.nextId,
+      MOBILE_OUTBOX_VERSION,
+      input.previousId,
+      ...input.aliases,
+    ],
+  );
+}
+
+async function repairLegacyNodeInsertPayloads(db: SQLite.SQLiteDatabase) {
+  const candidates = await db.getAllAsync<LegacyNodeInsertRepairRow>(
+    `select
+       legacy.id as outbox_id,
+       legacy.entity_id,
+       legacy.owner_id,
+       node.walkthrough_id,
+       coalesce(node.floor_id, walkthrough.default_floor_id) as floor_id,
+       node.title,
+       node.page_index,
+       node.x,
+       node.y
+     from outbox legacy
+     join nodes node on node.id = legacy.entity_id
+     join walkthroughs walkthrough on walkthrough.id = node.walkthrough_id
+     where legacy.entity = 'nodes'
+       and legacy.operation = 'insert'
+       and legacy.state in ('pending', 'retrying', 'dead_letter')
+       and json_valid(legacy.payload)
+       and json_type(legacy.payload, '$.page_index') is null`,
+  );
+  const repairable = candidates.filter(
+    (row) =>
+      typeof row.outbox_id === "string" &&
+      typeof row.entity_id === "string" &&
+      typeof row.owner_id === "string" &&
+      typeof row.walkthrough_id === "string" &&
+      typeof row.floor_id === "string" &&
+      row.floor_id.length > 0 &&
+      typeof row.title === "string" &&
+      Number.isInteger(row.page_index) &&
+      typeof row.x === "number" &&
+      typeof row.y === "number",
+  );
+  if (repairable.length === 0) return;
+
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const row of repairable) {
+      const payload = {
+        id: row.entity_id,
+        owner_id: row.owner_id,
+        walkthrough_id: row.walkthrough_id,
+        floor_id: row.floor_id,
+        client_id: row.entity_id,
+        title: row.title,
+        page_index: row.page_index,
+        x_pct: normalizeLegacyCoordinate(row.x),
+        y_pct: normalizeLegacyCoordinate(row.y),
+      };
+      await transaction.runAsync(
+        `update nodes
+         set floor_id = ?, page_index = ?
+         where id = ?`,
+        [row.floor_id, row.page_index, row.entity_id],
+      );
+      await transaction.runAsync(
+        `update outbox set payload = ?, attempts = 0, state = 'pending',
+           next_attempt_at = null, last_error = null,
+           last_error_code = null, last_error_message = null
+         where id = ?`,
+        [JSON.stringify(payload), row.outbox_id],
+      );
+    }
+  });
+}
+
+function normalizeLegacyCoordinate(value: number) {
+  const normalized = value > 1 ? value / 100 : value;
+  return Math.min(1, Math.max(0, normalized));
+}
+
+async function deadLetterLegacyNodesWithoutFloor(
+  db: SQLite.SQLiteDatabase,
+  walkthroughs: LocalWalkthrough[],
+) {
+  const walkthroughIds = walkthroughs
+    .filter((walkthrough) => walkthrough.default_floor_id === null)
+    .map((walkthrough) => walkthrough.id);
+  if (walkthroughIds.length === 0) return;
+  const message =
+    "Offline node cannot sync because its walkthrough has no active floor.";
+
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const walkthroughId of walkthroughIds) {
+      await transaction.runAsync(
+        `update outbox
+         set state = 'dead_letter',
+             next_attempt_at = null,
+             last_error = ?,
+             last_error_code = ?,
+             last_error_message = ?
+         where entity = 'nodes'
+           and operation = 'insert'
+           and state in ('pending', 'retrying')
+           and json_valid(payload)
+           and json_type(payload, '$.page_index') is null
+           and json_type(payload, '$.x') in ('integer', 'real')
+           and json_type(payload, '$.y') in ('integer', 'real')
+           and exists (
+             select 1 from nodes node
+             where node.id = outbox.entity_id
+               and node.walkthrough_id = ?
+           )`,
+        [message, "payload_mismatch", message, walkthroughId],
+      );
+    }
+  });
+}
+
 export async function upsertCachedWalkthroughs(
   walkthroughs: LocalWalkthrough[],
 ) {
   if (walkthroughs.length === 0) return;
   const db = await database();
-  await runInLocalTransaction(db, async () => {
+  await runInLocalTransaction(db, async (transaction) => {
     for (const walkthrough of walkthroughs) {
-      await db.runAsync(
-        `insert into walkthroughs (id, name, address, status, owner_id, updated_at)
-         values (?, ?, ?, ?, ?, ?)
+      await transaction.runAsync(
+        `insert into walkthroughs (id, name, address, status, owner_id, updated_at, default_floor_id)
+         values (?, ?, ?, ?, ?, ?, ?)
          on conflict(id) do update set
           name = excluded.name,
           address = excluded.address,
           status = excluded.status,
           owner_id = excluded.owner_id,
-          updated_at = excluded.updated_at`,
+          updated_at = excluded.updated_at,
+          default_floor_id = excluded.default_floor_id`,
         [
           walkthrough.id,
           walkthrough.name,
@@ -318,10 +649,13 @@ export async function upsertCachedWalkthroughs(
           walkthrough.status,
           walkthrough.owner_id,
           walkthrough.updated_at,
+          walkthrough.default_floor_id,
         ],
       );
     }
   });
+  await repairLegacyNodeInsertPayloads(db);
+  await deadLetterLegacyNodesWithoutFloor(db, walkthroughs);
 }
 
 export async function replaceCachedWalkthroughAccess(
@@ -330,19 +664,47 @@ export async function replaceCachedWalkthroughAccess(
 ) {
   const db = await database();
   const uniqueIds = [...new Set(walkthroughIds)];
-  await runInLocalTransaction(db, async () => {
-    await db.runAsync(
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
       "delete from walkthrough_cache_access where user_id = ?",
       [userId],
     );
     for (const walkthroughId of uniqueIds) {
-      await db.runAsync(
+      await transaction.runAsync(
         `insert into walkthrough_cache_access (user_id, walkthrough_id)
          values (?, ?)
          on conflict(user_id, walkthrough_id) do nothing`,
         [userId, walkthroughId],
       );
     }
+    const message =
+      "Legacy node cannot sync because its walkthrough is no longer accessible.";
+    await transaction.runAsync(
+      `update outbox
+       set state = 'dead_letter',
+           next_attempt_at = null,
+           last_error = ?,
+           last_error_code = ?,
+           last_error_message = ?
+       where owner_id = ?
+         and entity = 'nodes'
+         and operation = 'insert'
+         and state in ('pending', 'retrying')
+         and json_valid(payload)
+         and json_type(payload, '$.page_index') is null
+         and json_type(payload, '$.x') in ('integer', 'real')
+         and json_type(payload, '$.y') in ('integer', 'real')
+         and exists (
+           select 1 from nodes node
+           where node.id = outbox.entity_id
+             and not exists (
+               select 1 from walkthrough_cache_access access
+               where access.user_id = ?
+                 and access.walkthrough_id = node.walkthrough_id
+             )
+         )`,
+      [message, "payload_mismatch", message, userId, userId],
+    );
   });
 }
 
@@ -363,6 +725,7 @@ export async function listNodes(walkthroughId: string, userId: string) {
   return db.getAllAsync<LocalNode>(
     `select n.* from nodes n
      where n.walkthrough_id = ?
+       and n.deleted_at is null
        and exists (
          select 1 from walkthrough_cache_access cache_access
          where cache_access.walkthrough_id = n.walkthrough_id
@@ -378,6 +741,7 @@ export async function listNotes(walkthroughId: string, userId: string) {
   return db.getAllAsync<LocalNote>(
     `select note.* from notes note
      where note.walkthrough_id = ?
+       and note.deleted_at is null
        and exists (
          select 1 from walkthrough_cache_access cache_access
          where cache_access.walkthrough_id = note.walkthrough_id
@@ -399,39 +763,52 @@ export async function getLocalAudioRecording(id: string) {
 export async function createNode(input: {
   walkthroughId: string;
   ownerId: string;
-  floorId?: string | null;
+  floorId: string;
   title: string;
-  x: number;
-  y: number;
+  pageIndex: number;
+  xPct: number;
+  yPct: number;
   recordingMs: number;
 }) {
   const db = await database();
-  const id = createLocalId("node");
+  const id = createUuid();
   const payload = {
     id,
     owner_id: input.ownerId,
     walkthrough_id: input.walkthroughId,
-    floor_id: input.floorId ?? null,
+    floor_id: input.floorId,
     client_id: id,
     title: input.title,
-    x: input.x,
-    y: input.y,
+    page_index: input.pageIndex,
+    x_pct: input.xPct,
+    y_pct: input.yPct,
   };
 
-  await db.runAsync(
-    `insert into nodes (id, walkthrough_id, floor_id, title, x, y, recording_ms, synced)
-     values (?, ?, ?, ?, ?, ?, ?, 0)`,
-    [
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
+      `insert into nodes (id, walkthrough_id, floor_id, title, x, y, page_index, recording_ms, synced)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        input.walkthroughId,
+        input.floorId,
+        input.title,
+        input.xPct * 100,
+        input.yPct * 100,
+        input.pageIndex,
+        input.recordingMs,
+        0,
+      ],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "nodes",
       id,
-      input.walkthroughId,
-      input.floorId ?? null,
-      input.title,
-      input.x,
-      input.y,
-      input.recordingMs,
-    ],
-  );
-  await enqueueOperation("nodes", id, "insert", payload, input.ownerId);
+      "insert",
+      payload,
+      input.ownerId,
+    );
+  });
   return id;
 }
 
@@ -442,7 +819,7 @@ export async function createNote(input: {
   text: string;
 }) {
   const db = await database();
-  const id = createLocalId("note");
+  const id = createUuid();
   const payload = {
     id,
     owner_id: input.ownerId,
@@ -453,13 +830,238 @@ export async function createNote(input: {
     text: input.text,
   };
 
-  await db.runAsync(
-    `insert into notes (id, walkthrough_id, node_id, text, synced)
-     values (?, ?, ?, ?, 0)`,
-    [id, input.walkthroughId, input.nodeId ?? null, input.text],
-  );
-  await enqueueOperation("noteBlock", id, "insert", payload, input.ownerId);
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
+      `insert into notes (id, walkthrough_id, node_id, text, synced)
+       values (?, ?, ?, ?, 0)`,
+      [id, input.walkthroughId, input.nodeId ?? null, input.text],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "noteBlock",
+      id,
+      "insert",
+      payload,
+      input.ownerId,
+    );
+  });
   return id;
+}
+
+export async function updateNode(input: {
+  id: string;
+  walkthroughId: string;
+  ownerId: string;
+  title?: string;
+  pageIndex?: number;
+  xPct?: number;
+  yPct?: number;
+}) {
+  const db = await database();
+  const assignments: string[] = [];
+  const values: Array<string | number> = [];
+  const payload: Record<string, unknown> = {
+    id: input.id,
+    walkthrough_id: input.walkthroughId,
+  };
+  if (input.title !== undefined) {
+    const title = input.title.trim();
+    if (title.length > 200) throw new Error("Node title is too long.");
+    const normalized = title || "Untitled node";
+    assignments.push("title = ?");
+    values.push(normalized);
+    payload.title = normalized;
+  }
+  if (input.pageIndex !== undefined) {
+    if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0) {
+      throw new Error("Node page index is invalid.");
+    }
+    assignments.push("page_index = ?");
+    values.push(input.pageIndex);
+    payload.page_index = input.pageIndex;
+  }
+  if (input.xPct !== undefined) {
+    assertUnitCoordinate(input.xPct, "x");
+    assignments.push("x = ?");
+    values.push(input.xPct * 100);
+    payload.x_pct = input.xPct;
+  }
+  if (input.yPct !== undefined) {
+    assertUnitCoordinate(input.yPct, "y");
+    assignments.push("y = ?");
+    values.push(input.yPct * 100);
+    payload.y_pct = input.yPct;
+  }
+  if (assignments.length === 0) throw new Error("No node fields were changed.");
+
+  await runInLocalTransaction(db, async (transaction) => {
+    const local = await findActiveLocalNode(transaction, input);
+    if (!local) throw new Error("Node is not available for offline editing.");
+    payload.base_updated_at = local.base_updated_at;
+    await transaction.runAsync(
+      `update nodes
+       set ${assignments.join(", ")}, synced = 0
+       where id = ? and deleted_at is null`,
+      [...values, input.id],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "nodes",
+      input.id,
+      "update",
+      payload,
+      input.ownerId,
+    );
+  });
+}
+
+export async function updateNote(input: {
+  id: string;
+  walkthroughId: string;
+  ownerId: string;
+  text: string;
+}) {
+  if (input.text.length > 1_000_000) throw new Error("Note is too large.");
+  const db = await database();
+
+  await runInLocalTransaction(db, async (transaction) => {
+    const local = await findActiveLocalNote(transaction, input);
+    if (!local) throw new Error("Note is not available for offline editing.");
+    const payload = {
+      id: input.id,
+      walkthrough_id: input.walkthroughId,
+      base_updated_at: local.base_updated_at,
+      text: input.text,
+      input_kind: "typed",
+    };
+    await transaction.runAsync(
+      `update notes set text = ?, synced = 0
+       where id = ? and deleted_at is null`,
+      [input.text, input.id],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "noteBlock",
+      input.id,
+      "update",
+      payload,
+      input.ownerId,
+    );
+  });
+}
+
+export async function deleteNode(input: {
+  id: string;
+  walkthroughId: string;
+  ownerId: string;
+  deletedAt?: string;
+}) {
+  const db = await database();
+  const deletedAt = input.deletedAt ?? new Date().toISOString();
+
+  await runInLocalTransaction(db, async (transaction) => {
+    const local = await findActiveLocalNode(transaction, input);
+    if (!local) throw new Error("Node is not available for offline deletion.");
+    const payload = {
+      id: input.id,
+      walkthrough_id: input.walkthroughId,
+      base_updated_at: local.base_updated_at,
+      deleted_at: deletedAt,
+    };
+    await transaction.runAsync(
+      `update nodes set deleted_at = ?, synced = 0
+       where id = ? and deleted_at is null`,
+      [deletedAt, input.id],
+    );
+    await transaction.runAsync(
+      `update notes set deleted_at = ?, synced = 0
+       where node_id = ? and walkthrough_id = ? and deleted_at is null`,
+      [deletedAt, input.id, input.walkthroughId],
+    );
+    await transaction.runAsync(
+      `update media_assets set deleted_at = ?, synced = 0
+       where node_id = ? and walkthrough_id = ? and deleted_at is null`,
+      [deletedAt, input.id, input.walkthroughId],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "nodes",
+      input.id,
+      "delete",
+      payload,
+      input.ownerId,
+    );
+  });
+}
+
+export async function deleteNote(input: {
+  id: string;
+  walkthroughId: string;
+  ownerId: string;
+  deletedAt?: string;
+}) {
+  const db = await database();
+  const deletedAt = input.deletedAt ?? new Date().toISOString();
+
+  await runInLocalTransaction(db, async (transaction) => {
+    const local = await findActiveLocalNote(transaction, input);
+    if (!local) throw new Error("Note is not available for offline deletion.");
+    const payload = {
+      id: input.id,
+      walkthrough_id: input.walkthroughId,
+      base_updated_at: local.base_updated_at,
+      deleted_at: deletedAt,
+    };
+    await transaction.runAsync(
+      `update notes set deleted_at = ?, synced = 0
+       where id = ? and deleted_at is null`,
+      [deletedAt, input.id],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "noteBlock",
+      input.id,
+      "delete",
+      payload,
+      input.ownerId,
+    );
+  });
+}
+
+async function findActiveLocalNode(
+  db: SQLite.SQLiteDatabase,
+  input: { id: string; walkthroughId: string; ownerId: string },
+) {
+  return db.getFirstAsync<LocalNode>(
+    `select n.* from nodes n
+     where n.id = ? and n.walkthrough_id = ? and n.deleted_at is null
+       and exists (
+         select 1 from walkthrough_cache_access access
+         where access.walkthrough_id = n.walkthrough_id and access.user_id = ?
+       )`,
+    [input.id, input.walkthroughId, input.ownerId],
+  );
+}
+
+async function findActiveLocalNote(
+  db: SQLite.SQLiteDatabase,
+  input: { id: string; walkthroughId: string; ownerId: string },
+) {
+  return db.getFirstAsync<LocalNote>(
+    `select note.* from notes note
+     where note.id = ? and note.walkthrough_id = ? and note.deleted_at is null
+       and exists (
+         select 1 from walkthrough_cache_access access
+         where access.walkthrough_id = note.walkthrough_id and access.user_id = ?
+       )`,
+    [input.id, input.walkthroughId, input.ownerId],
+  );
+}
+
+function assertUnitCoordinate(value: number, axis: "x" | "y") {
+  if (!Number.isFinite(value) || value < 0 || value > 1) {
+    throw new Error(`Node ${axis} coordinate is invalid.`);
+  }
 }
 
 export async function createMediaAsset(input: {
@@ -471,7 +1073,7 @@ export async function createMediaAsset(input: {
   capturedAtMs: number;
 }) {
   const db = await database();
-  const id = createLocalId(input.kind);
+  const id = createUuid();
   const contentType = mediaContentTypeForLocalPath(input.kind, input.localPath);
   const storagePath = deterministicMediaStoragePath({
     ownerId: input.ownerId,
@@ -497,19 +1099,28 @@ export async function createMediaAsset(input: {
     uploadCompletedAt: null,
   };
 
-  await db.runAsync(
-    `insert into media_assets (id, walkthrough_id, node_id, kind, local_path, captured_at_ms, synced)
-     values (?, ?, ?, ?, ?, ?, 0)`,
-    [
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
+      `insert into media_assets (id, walkthrough_id, node_id, kind, local_path, captured_at_ms, synced)
+       values (?, ?, ?, ?, ?, ?, 0)`,
+      [
+        id,
+        input.walkthroughId,
+        input.nodeId ?? null,
+        input.kind,
+        input.localPath,
+        input.capturedAtMs,
+      ],
+    );
+    await enqueueOperationWithDatabase(
+      transaction,
+      "mediaAsset",
       id,
-      input.walkthroughId,
-      input.nodeId ?? null,
-      input.kind,
-      input.localPath,
-      input.capturedAtMs,
-    ],
-  );
-  await enqueueOperation("mediaAsset", id, "upload", payload, input.ownerId);
+      "upload",
+      payload,
+      input.ownerId,
+    );
+  });
   return id;
 }
 
@@ -610,8 +1221,8 @@ export async function finalizeAudioCaptureIntent(input: {
     uploadSession: null,
   };
 
-  await runInLocalTransaction(db, async () => {
-    await db.runAsync(
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
       `insert into audio_recordings (
         id,
         owner_id,
@@ -639,7 +1250,7 @@ export async function finalizeAudioCaptureIntent(input: {
         intent.ended_at,
       ],
     );
-    await db.runAsync(
+    await transaction.runAsync(
       `insert or ignore into outbox (
         id,
         owner_id,
@@ -666,7 +1277,7 @@ export async function finalizeAudioCaptureIntent(input: {
         JSON.stringify(payload),
       ],
     );
-    await db.runAsync("delete from audio_capture_intents where id = ?", [
+    await transaction.runAsync("delete from audio_capture_intents where id = ?", [
       intent.id,
     ]);
   });
@@ -682,6 +1293,26 @@ export async function enqueueOperation<Entity extends MobileOutboxEntity>(
   ownerId: string,
 ) {
   const db = await database();
+  await enqueueOperationWithDatabase(
+    db,
+    entity,
+    entityId,
+    operation,
+    payload,
+    ownerId,
+  );
+}
+
+async function enqueueOperationWithDatabase<
+  Entity extends MobileOutboxEntity,
+>(
+  db: SQLite.SQLiteDatabase,
+  entity: Entity,
+  entityId: string,
+  operation: MobileQueuedOutboxAction<Entity>,
+  payload: unknown,
+  ownerId: string,
+) {
   const id = createLocalId("op");
   await db.runAsync(
     `insert into outbox (
@@ -712,16 +1343,65 @@ export async function enqueueOperation<Entity extends MobileOutboxEntity>(
   );
 }
 
+const LEGACY_NODE_INSERT_SQL = `
+  candidate.entity = 'nodes'
+  and candidate.operation = 'insert'
+  and json_valid(candidate.payload)
+  and json_type(candidate.payload, '$.page_index') is null
+  and json_type(candidate.payload, '$.x') in ('integer', 'real')
+  and json_type(candidate.payload, '$.y') in ('integer', 'real')
+`;
+
+const OUTBOX_CAUSALITY_SQL = `not exists (
+  select 1 from outbox blocker
+  where blocker.owner_id = candidate.owner_id
+    and blocker.rowid < candidate.rowid
+    and (
+      (
+        blocker.state = 'dead_letter'
+        and (
+          (
+            blocker.entity_id = candidate.entity_id
+            and (
+              blocker.entity = candidate.entity
+              or (
+                blocker.entity in ('noteBlock', 'notes')
+                and candidate.entity in ('noteBlock', 'notes')
+              )
+            )
+          )
+          or (
+            blocker.entity = 'nodes'
+            and blocker.operation = 'insert'
+            and json_valid(candidate.payload)
+            and json_extract(candidate.payload, '$.node_id') = blocker.entity_id
+          )
+        )
+      )
+      or (
+        blocker.state in ('pending', 'retrying')
+        and blocker.entity = 'nodes'
+        and blocker.operation = 'insert'
+        and json_valid(blocker.payload)
+        and json_type(blocker.payload, '$.page_index') is null
+        and json_type(blocker.payload, '$.x') in ('integer', 'real')
+        and json_type(blocker.payload, '$.y') in ('integer', 'real')
+      )
+    )
+)`;
+
 export async function listOutboxOperations(options: {
   ownerId: string;
   limit?: number;
 }) {
   const db = await database();
   return db.getAllAsync<LocalOutboxOperation>(
-    `select * from outbox
-     where owner_id = ?
-       and state in ('pending', 'retrying')
-     order by rowid asc
+    `select candidate.* from outbox candidate
+     where candidate.owner_id = ?
+       and candidate.state in ('pending', 'retrying')
+       and not (${LEGACY_NODE_INSERT_SQL})
+       and ${OUTBOX_CAUSALITY_SQL}
+     order by candidate.rowid asc
      limit ?`,
     [options.ownerId, options.limit ?? 25],
   );
@@ -730,10 +1410,12 @@ export async function listOutboxOperations(options: {
 export async function getNextOutboxReplay(ownerId: string) {
   const db = await database();
   const row = await db.getFirstAsync<{ next_attempt_at: string | null }>(
-    `select next_attempt_at from outbox
-     where owner_id = ?
-       and state in ('pending', 'retrying')
-     order by rowid asc
+    `select candidate.next_attempt_at from outbox candidate
+     where candidate.owner_id = ?
+       and candidate.state in ('pending', 'retrying')
+       and not (${LEGACY_NODE_INSERT_SQL})
+       and ${OUTBOX_CAUSALITY_SQL}
+     order by candidate.rowid asc
      limit 1`,
     [ownerId],
   );
@@ -754,9 +1436,23 @@ export async function listTerminalOutboxOperations(
   );
 }
 
+export async function listUnassignedTerminalOutboxOperations(
+  options: { limit?: number } = {},
+) {
+  const db = await database();
+  return db.getAllAsync<LocalOutboxOperation>(
+    `select * from outbox
+     where state = 'dead_letter'
+       and (owner_id is null or owner_id = '')
+     order by rowid asc
+     limit ?`,
+    [options.limit ?? 25],
+  );
+}
+
 export async function markOutboxSynced(
   id: string,
-  target?: AudioRecordingOutboxTarget,
+  target?: OutboxSyncTarget,
 ) {
   const db = await database();
   if (!target) {
@@ -764,8 +1460,79 @@ export async function markOutboxSynced(
     return;
   }
 
-  await runInLocalTransaction(db, async () => {
-    await db.runAsync(
+  if (target.entity !== "audioRecording") {
+    const localTable = target.entity === "nodes" ? "nodes" : "notes";
+    const queuedEntities =
+      MOBILE_REVISION_ENTITY_REGISTRY[target.entity].outboxAliases;
+    const entityPlaceholders = queuedEntities.map(() => "?").join(", ");
+    const unresolvedMutation = `exists (
+      select 1 from outbox pending
+      where pending.id <> ?
+        and pending.entity_id = ?
+        and pending.entity in (${entityPlaceholders})
+        and pending.state in ('pending', 'retrying', 'dead_letter')
+    )`;
+    await runInLocalTransaction(db, async (transaction) => {
+      const syncedOperation = await transaction.getFirstAsync<{
+        rowid: number;
+        owner_id: string;
+      }>(
+        `select rowid, owner_id from outbox
+         where id = ?`,
+        [id],
+      );
+      if (
+        !syncedOperation ||
+        typeof syncedOperation.owner_id !== "string" ||
+        syncedOperation.owner_id.trim().length === 0 ||
+        !Number.isInteger(syncedOperation.rowid)
+      ) {
+        return;
+      }
+      await transaction.runAsync(
+        `update outbox
+         set payload = json_set(payload, '$.base_updated_at', ?)
+         where owner_id = ?
+           and rowid > ?
+           and entity_id = ?
+           and entity in (${entityPlaceholders})
+           and state in ('pending', 'retrying')
+           and json_valid(payload)
+           and json_extract(payload, '$.base_updated_at') is ?`,
+        [
+          target.updatedAt,
+          syncedOperation.owner_id,
+          syncedOperation.rowid,
+          target.entityId,
+          ...queuedEntities,
+          target.previousBaseUpdatedAt,
+        ],
+      );
+      await transaction.runAsync(
+        `update ${localTable}
+         set base_updated_at = ?,
+             synced = case when ${unresolvedMutation} then 0 else 1 end,
+             deleted_at = case when ${unresolvedMutation} then deleted_at else ? end
+         where id = ?`,
+        [
+          target.updatedAt,
+          id,
+          target.entityId,
+          ...queuedEntities,
+          id,
+          target.entityId,
+          ...queuedEntities,
+          target.deletedAt,
+          target.entityId,
+        ],
+      );
+      await transaction.runAsync("delete from outbox where id = ?", [id]);
+    });
+    return;
+  }
+
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
       `update audio_recordings
        set upload_state = 'attached',
            attached_at = ?,
@@ -774,7 +1541,7 @@ export async function markOutboxSynced(
        where id = ?`,
       [target.attachedAt ?? new Date().toISOString(), target.entityId],
     );
-    await db.runAsync("delete from outbox where id = ?", [id]);
+    await transaction.runAsync("delete from outbox where id = ?", [id]);
   });
 }
 
@@ -792,8 +1559,8 @@ export async function markOutboxFailed(
   target?: AudioRecordingOutboxTarget,
 ) {
   const db = await database();
-  const persistOutboxFailure = () =>
-    db.runAsync(
+  const persistOutboxFailure = (databaseHandle = db) =>
+    databaseHandle.runAsync(
       `update outbox
        set attempts = ?,
            state = ?,
@@ -818,9 +1585,9 @@ export async function markOutboxFailed(
     return;
   }
 
-  await runInLocalTransaction(db, async () => {
-    await persistOutboxFailure();
-    await db.runAsync(
+  await runInLocalTransaction(db, async (transaction) => {
+    await persistOutboxFailure(transaction);
+    await transaction.runAsync(
       `update audio_recordings
        set upload_state = ?,
            upload_attempts = ?,
@@ -905,12 +1672,19 @@ function mediaExtensionForLocalPath(kind: "photo" | "video", localPath: string) 
 
 async function runInLocalTransaction(
   db: SQLite.SQLiteDatabase,
-  task: () => Promise<void>,
+  task: (transaction: SQLite.SQLiteDatabase) => Promise<void>,
 ) {
-  const transaction = (db as TransactionCapableDatabase).withTransactionAsync;
-  if (typeof transaction === "function") {
-    await transaction.call(db, task);
+  const transactionDatabase = db as TransactionCapableDatabase;
+  const exclusiveTransaction =
+    transactionDatabase.withExclusiveTransactionAsync;
+  if (typeof exclusiveTransaction === "function") {
+    await exclusiveTransaction.call(db, task);
     return;
   }
-  await task();
+  const transaction = transactionDatabase.withTransactionAsync;
+  if (typeof transaction === "function") {
+    await transaction.call(db, () => task(db));
+    return;
+  }
+  await task(db);
 }
