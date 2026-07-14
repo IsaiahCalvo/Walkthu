@@ -211,6 +211,9 @@ describe("usePdfHighFidelityTiles settle timing", () => {
       await Promise.resolve();
     });
     expect(page.render).toHaveBeenCalledTimes(1);
+    expect(page.render).toHaveBeenCalledWith(
+      expect.objectContaining({ annotationMode: 0 }),
+    );
 
     act(() => {
       vi.advanceTimersByTime(RASTERIZE_SETTLE_MS);

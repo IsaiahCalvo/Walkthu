@@ -5,6 +5,8 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from "react";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
+import { PdfRasterCanvasHost } from "./pdf-raster-canvas";
 import {
   IMPORTED_ANNOTATION_HANDLE_SIZE,
   importedAnnotationEditSupport,
@@ -119,6 +121,7 @@ function selectionModeForModifiers(
 
 export function PdfImportedAnnotationItem({
   annotation,
+  appearance,
   selected,
   interactive,
   userScale,
@@ -129,6 +132,7 @@ export function PdfImportedAnnotationItem({
   stopDrag,
 }: {
   annotation: PdfImportedAnnotation;
+  appearance?: PdfImportedAnnotationAppearance;
   selected: boolean;
   interactive: boolean;
   userScale: number;
@@ -191,6 +195,21 @@ export function PdfImportedAnnotationItem({
         pointerEvents: "none",
       }}
     >
+      {appearance ? (
+        <PdfRasterCanvasHost
+          canvas={appearance.canvas}
+          data-pdf-imported-annotation-visual
+          data-pdf-imported-annotation-appearance-id={annotation.id}
+          data-raster-scale={appearance.rasterScale}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
       {hasGeometryHitTarget ? (
         <svg
           role="button"
@@ -234,6 +253,23 @@ export function PdfImportedAnnotationItem({
           }}
         >
           <title>{annotation.label}</title>
+          {!appearance
+            ? geometryPaths.map((path, index) => (
+                <polyline
+                  key={`visual-${index}`}
+                  data-pdf-imported-annotation-visual
+                  points={path
+                    .map((point) => `${point.x},${point.y}`)
+                    .join(" ")}
+                  fill="none"
+                  stroke={annotation.metadata.color ?? "#111827"}
+                  strokeWidth={inkStrokeWidth}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pointerEvents="none"
+                />
+              ))
+            : null}
           {geometryPaths.map((path, index) => (
             <polyline
               key={index}

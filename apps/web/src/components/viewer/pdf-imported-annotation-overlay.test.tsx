@@ -163,7 +163,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     ).toBeTruthy();
   });
 
-  it("does not paint a duplicate visible copy of imported PDF ink", () => {
+  it("paints no-appearance ink in the separately controlled visual layer", () => {
     render(
       <PdfImportedAnnotationOverlay
         width={200}
@@ -192,9 +192,11 @@ describe("PdfImportedAnnotationOverlay", () => {
       />,
     );
 
-    expect(
-      document.querySelector("[data-pdf-imported-annotation-visual]"),
-    ).toBeNull();
+    const visual = document.querySelector(
+      "[data-pdf-imported-annotation-visual]",
+    );
+    expect(visual).toBeTruthy();
+    expect(visual?.getAttribute("stroke")).toBe("#ef4444");
     const hitTarget = document.querySelector(
       "[data-pdf-imported-annotation-hit-target]",
     );
@@ -202,6 +204,85 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(hitTarget?.getAttribute("pointer-events")).toBe("stroke");
     expect(
       document.querySelector("button[data-pdf-imported-annotation-id='ink-1']"),
+    ).toBeNull();
+  });
+
+  it("adopts a source-id appearance canvas without baking it into page rasters", () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 120;
+    canvas.height = 80;
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation({ id: "ap-source-1" })]}
+        annotationAppearances={
+          new Map([["ap-source-1", { canvas, rasterScale: 2 }]])
+        }
+        selectedAnnotationId={null}
+        onSelect={vi.fn()}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    expect(
+      document.querySelector(
+        "[data-pdf-imported-annotation-appearance-id='ap-source-1'] canvas",
+      ),
+    ).toBe(canvas);
+  });
+
+  it("fails closed for controlled annotations without a supported appearance", () => {
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation({ id: "unsupported-1" })]}
+        unsupportedAppearanceIds={new Set(["unsupported-1"])}
+        selectedAnnotationId={null}
+        onSelect={vi.fn()}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", {
+        name: "Select imported PDF annotation: Panel note",
+      }).style.pointerEvents,
+    ).toBe("none");
+  });
+
+  it("removes hidden source appearances instead of leaving stale pixels", () => {
+    const canvas = document.createElement("canvas");
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({ id: "hidden-source-1", hidden: true }),
+        ]}
+        annotationAppearances={
+          new Map([["hidden-source-1", { canvas, rasterScale: 2 }]])
+        }
+        selectedAnnotationId={null}
+        onSelect={vi.fn()}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    expect(
+      document.querySelector(
+        "[data-pdf-imported-annotation-appearance-id='hidden-source-1']",
+      ),
     ).toBeNull();
   });
 
