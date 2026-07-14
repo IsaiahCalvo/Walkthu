@@ -3,6 +3,7 @@
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import { PdfRasterCanvasHost } from "./pdf-raster-canvas";
 import { SearchHighlightOverlay } from "./pdf-search-highlight-overlay";
@@ -20,6 +21,8 @@ export function PdfBaseScaleOverlays({
   isPageNearViewport,
   importedAnnotationOverlayEnabled,
   pdfAnnotations,
+  annotationAppearances,
+  unsupportedAppearanceIds,
   selectedPdfAnnotationIds,
   setSelectedPdfAnnotationIds,
   setPdfAnnotations,
@@ -37,6 +40,11 @@ export function PdfBaseScaleOverlays({
   isPageNearViewport: boolean;
   importedAnnotationOverlayEnabled: boolean;
   pdfAnnotations: PdfImportedAnnotation[];
+  annotationAppearances: ReadonlyMap<
+    string,
+    PdfImportedAnnotationAppearance
+  >;
+  unsupportedAppearanceIds: ReadonlySet<string>;
   selectedPdfAnnotationIds: ReadonlySet<string>;
   setSelectedPdfAnnotationIds: (annotationIds: string[]) => void;
   setPdfAnnotations: (
@@ -101,6 +109,8 @@ export function PdfBaseScaleOverlays({
               pageKey={pageKey}
               activeTool={activeTool}
               annotations={pdfAnnotations}
+              annotationAppearances={annotationAppearances}
+              unsupportedAppearanceIds={unsupportedAppearanceIds}
               selectedAnnotationIds={selectedPdfAnnotationIds}
               onSelectionChange={setSelectedPdfAnnotationIds}
               onAnnotationsChange={setPdfAnnotations}

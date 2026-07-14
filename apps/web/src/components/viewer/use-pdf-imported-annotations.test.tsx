@@ -14,6 +14,8 @@ function page(
   return {
     getAnnotations,
     getViewport: ({ scale }) => ({
+      width: 100 * scale,
+      height: 80 * scale,
       convertToViewportRectangle: ([x1, y1, x2, y2]) => [
         x1 * scale,
         y1 * scale,
@@ -22,6 +24,8 @@ function page(
       ],
       convertToViewportPoint: (x, y) => [x * scale, y * scale],
     }),
+    getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
+    render: vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() })),
   };
 }
 
@@ -32,6 +36,8 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
     setAnnotations,
     setSelectedAnnotationId,
     loadAnnotations,
+    loadAnnotationAppearances,
+    annotationAppearances,
   } = usePdfImportedAnnotations({
     floorId: "floor-1",
     pageIndex: 0,
@@ -44,6 +50,7 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
       <span data-testid="count">{annotations.length}</span>
       <span data-testid="first-left">{annotations[0]?.left ?? "none"}</span>
       <span data-testid="selected">{selectedAnnotationId ?? "none"}</span>
+      <span data-testid="appearance-count">{annotationAppearances.size}</span>
       <button type="button" onClick={() => void loadAnnotations(pdfPage)}>
         Load
       </button>
@@ -71,6 +78,12 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
       </button>
       <button type="button" onClick={() => setSelectedAnnotationId("manual")}>
         Select
+      </button>
+      <button
+        type="button"
+        onClick={() => void loadAnnotationAppearances(pdfPage)}
+      >
+        Load appearances
       </button>
     </div>
   );
@@ -111,7 +124,7 @@ describe("usePdfImportedAnnotations", () => {
       .fn<PdfAnnotationPage["getAnnotations"]>()
       .mockRejectedValueOnce(new Error("nope"))
       .mockResolvedValueOnce([
-        { id: "annotation-1", rect: [1, 1, 3, 3], subtype: "Text" },
+        { id: "annotation-1", rect: [1, 1, 3, 3], subtype: "FreeText" },
       ]);
     render(<HookHarness pdfPage={page(getAnnotations)} />);
 
@@ -139,5 +152,108 @@ describe("usePdfImportedAnnotations", () => {
 
     expect(screen.getByTestId("count").textContent).toBe("1");
     expect(screen.getByTestId("selected").textContent).toBe("manual");
+  });
+
+  it("does not start the bounded appearance pass until explicitly requested", async () => {
+    const pdfPage = page(async () => [
+      {
+        id: "ink-source-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[0, 0, 10, 10]],
+      },
+    ]);
+    pdfPage.getOperatorList = vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["ink-source-1"], null],
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    render(<HookHarness pdfPage={pdfPage} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+    await waitFor(() => expect(screen.getByTestId("count").textContent).toBe("1"));
+    expect(pdfPage.getOperatorList).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
+    );
+    expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows appearance loading to retry after annotation metadata fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const getAnnotations = vi
+      .fn<PdfAnnotationPage["getAnnotations"]>()
+      .mockRejectedValueOnce(new Error("temporary metadata failure"))
+      .mockResolvedValueOnce([
+        {
+          id: "ink-source-1",
+          rect: [0, 0, 10, 10],
+          subtype: "Ink",
+          inkLists: [[0, 0, 10, 10]],
+        },
+      ]);
+    const pdfPage = page(getAnnotations);
+    pdfPage.getOperatorList = vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["ink-source-1"], null],
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    render(<HookHarness pdfPage={pdfPage} />);
+
+    const button = screen.getByRole("button", { name: "Load appearances" });
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(warn).toHaveBeenCalledWith(
+        "[pdf:annotations:load-failed]",
+        expect.objectContaining({ pageKey: "floor-1:0" }),
+      ),
+    );
+
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
+    );
+    expect(getAnnotations).toHaveBeenCalledTimes(2);
+    expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows appearance loading to retry after cancellation", async () => {
+    const pdfPage = page(async () => [
+      {
+        id: "ink-source-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[0, 0, 10, 10]],
+      },
+    ]);
+    const canceled = new Error("canceled");
+    canceled.name = "AbortError";
+    pdfPage.getOperatorList = vi
+      .fn<PdfAnnotationPage["getOperatorList"]>()
+      .mockRejectedValueOnce(canceled)
+      .mockResolvedValueOnce({
+        fnArray: [80, 81],
+        argsArray: [["ink-source-1"], null],
+      });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    render(<HookHarness pdfPage={pdfPage} />);
+
+    const button = screen.getByRole("button", { name: "Load appearances" });
+    fireEvent.click(button);
+    await waitFor(() => expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
+    );
+    expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(2);
   });
 });

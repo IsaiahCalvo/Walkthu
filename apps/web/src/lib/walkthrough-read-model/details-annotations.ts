@@ -1,12 +1,22 @@
 import { pgrErrorFields } from "./errors";
 import { mapAnnotationsByPage, type RawAnnotation } from "./details-mappers";
-import type { AnnotationRecord } from "./types";
+import {
+  IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX,
+  IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS,
+  isImportedPdfAnnotationEditUuid,
+  parsePersistedImportedPdfAnnotationEdit,
+} from "@/lib/imported-pdf-annotation-edit-contract";
+import type {
+  AnnotationRecord,
+  ImportedPdfAnnotationEditRecord,
+} from "./types";
 
 type QueryResult<T> = { data: T | null; error: unknown };
 
 type QueryBuilder<T> = PromiseLike<QueryResult<T>> & {
   eq(column: string, value: string | number): QueryBuilder<T>;
   is(column: string, value: null): QueryBuilder<T>;
+  limit(count: number): QueryBuilder<T>;
   order(column: string, options?: { ascending?: boolean }): QueryBuilder<T>;
 };
 
@@ -79,6 +89,117 @@ export async function loadAnnotationsForPage({
   }
 
   return mapAnnotationsByPage(annotationRows)[annotationPageKey(floorId, pageIndex)] ?? [];
+}
+
+export type RawImportedPdfAnnotationEdit = {
+  walkthrough_id: unknown;
+  floor_id: unknown;
+  asset_id: unknown;
+  source_asset_id: unknown;
+  page_index: unknown;
+  source_annotation_id: unknown;
+  left_pct: unknown;
+  top_pct: unknown;
+  width_pct: unknown;
+  height_pct: unknown;
+  rotation_deg: unknown;
+  hidden: unknown;
+  revision: unknown;
+  updated_at: unknown;
+};
+
+export async function loadImportedPdfAnnotationEditsByAssetPage({
+  supabase,
+  walkthroughId,
+}: {
+  supabase: unknown;
+  walkthroughId: string;
+}): Promise<Record<string, ImportedPdfAnnotationEditRecord[]>> {
+  const db = supabase as SupabaseClient;
+  const { data, error } = await db
+    .from<RawImportedPdfAnnotationEdit[]>("imported_pdf_annotation_edits")
+    .select(
+      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, revision, updated_at",
+    )
+    .eq("walkthrough_id", walkthroughId)
+    .order("asset_id", { ascending: true })
+    .order("page_index", { ascending: true })
+    .order("source_annotation_id", { ascending: true })
+    .limit(IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS + 1);
+
+  if (error) {
+    console.error("[getWalkthroughDetails:imported-pdf-annotation-edits]", {
+      walkthroughId,
+      ...pgrErrorFields(error),
+    });
+    return {};
+  }
+
+  return mapImportedPdfAnnotationEditsByAssetPage(data, walkthroughId);
+}
+
+export function mapImportedPdfAnnotationEditsByAssetPage(
+  rows: RawImportedPdfAnnotationEdit[] | null | undefined,
+  expectedWalkthroughId: string,
+): Record<string, ImportedPdfAnnotationEditRecord[]> {
+  if (
+    !Array.isArray(rows) ||
+    rows.length > IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS ||
+    !isImportedPdfAnnotationEditUuid(expectedWalkthroughId)
+  ) {
+    return {};
+  }
+  const grouped: Record<string, ImportedPdfAnnotationEditRecord[]> = {};
+  const identities = new Set<string>();
+  for (const row of rows) {
+    if (
+      row.walkthrough_id !== expectedWalkthroughId ||
+      !isImportedPdfAnnotationEditUuid(row.floor_id) ||
+      !isImportedPdfAnnotationEditUuid(row.asset_id) ||
+      !isImportedPdfAnnotationEditUuid(row.source_asset_id) ||
+      !Number.isInteger(row.page_index) ||
+      (row.page_index as number) < 0 ||
+      (row.page_index as number) >
+        IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX
+    ) {
+      return {};
+    }
+    const parsed = parsePersistedImportedPdfAnnotationEdit({
+      sourceId: row.source_annotation_id,
+      box: {
+        leftPct: row.left_pct,
+        topPct: row.top_pct,
+        widthPct: row.width_pct,
+        heightPct: row.height_pct,
+      },
+      rotationDeg: row.rotation_deg,
+      hidden: row.hidden,
+      revision: row.revision,
+      updatedAt: row.updated_at,
+    });
+    if (!parsed) return {};
+    const pageIndex = row.page_index as number;
+    const identity = `${row.asset_id}:${pageIndex}:${parsed.sourceId}`;
+    if (identities.has(identity)) return {};
+    identities.add(identity);
+    const key = importedPdfAnnotationEditPageKey(row.asset_id, pageIndex);
+    (grouped[key] ??= []).push({
+      walkthroughId: expectedWalkthroughId,
+      floorId: row.floor_id,
+      assetId: row.asset_id,
+      sourceAssetId: row.source_asset_id,
+      pageIndex,
+      ...parsed,
+    });
+  }
+  return grouped;
+}
+
+export function importedPdfAnnotationEditPageKey(
+  assetId: string,
+  pageIndex: number,
+): string {
+  return `${assetId}:${pageIndex}`;
 }
 
 export type AnnotationPageRequest =

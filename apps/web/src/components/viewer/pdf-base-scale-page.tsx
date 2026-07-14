@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, memo, useRef, useState } from "react";
+import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
@@ -25,6 +25,14 @@ import {
   type PdfPageSize,
 } from "./pdf-base-scale-model";
 import { PdfBaseScaleOverlays } from "./pdf-base-scale-overlays";
+import {
+  PdfAnnotationSuppressedCanvas,
+  type PdfAnnotationSuppressedCanvasPage,
+} from "./pdf-imported-annotation-canvas";
+import {
+  isControlledImportedPdfAnnotation,
+  type PdfAnnotationAppearancePage,
+} from "./pdf-imported-annotation-rendering";
 
 export {
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
@@ -41,6 +49,16 @@ type PdfPageWithAnnotations = PdfTileRenderablePage & {
   originalHeight: number;
   getAnnotations: (params?: { intent?: string }) => Promise<RawPdfAnnotation[]>;
 };
+
+function nativePdfAnnotationsOnly({
+  annotations,
+}: {
+  annotations: RawPdfAnnotation[];
+}) {
+  return annotations.filter(
+    (annotation) => !isControlledImportedPdfAnnotation(annotation.subtype),
+  );
+}
 
 const ENABLE_PDF_DEBUG_LOGS = false;
 const ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY = true;
@@ -223,10 +241,12 @@ function BaseScalePage({
 
   const {
     annotations: pdfAnnotations,
+    annotationAppearances,
+    unsupportedAppearanceIds,
     selectedAnnotationIds: selectedPdfAnnotationIds,
     setAnnotations: setPdfAnnotations,
     setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
-    loadAnnotations: loadPdfAnnotations,
+    loadAnnotationAppearances: loadPdfAnnotationAppearances,
   } = usePdfImportedAnnotations({
     floorId,
     pageIndex,
@@ -279,6 +299,73 @@ function BaseScalePage({
     effectiveVisibleDpr,
   ]);
 
+  useEffect(() => {
+    if (!hasBaseCanvasRendered || !isPageNearViewport) return;
+    const page = pdfPageRef.current;
+    if (!page) return;
+    void loadPdfAnnotationAppearances(
+      page as unknown as PdfPageWithAnnotations & PdfAnnotationAppearancePage,
+    );
+  }, [
+    hasBaseCanvasRendered,
+    isPageNearViewport,
+    loadPdfAnnotationAppearances,
+  ]);
+
+  const handlePageRenderError = useCallback(
+    (err: unknown) =>
+      console.error("[zoom:render-error]", {
+        floorId,
+        pageIndex,
+        pageKey,
+        rasterScale: cheapPageRasterScale,
+        targetRasterScale: safeRasterScale,
+        dpr: effectiveVisibleDpr,
+        targetDpr: dpr,
+        err,
+      }),
+    [
+      cheapPageRasterScale,
+      dpr,
+      effectiveVisibleDpr,
+      floorId,
+      pageIndex,
+      pageKey,
+      safeRasterScale,
+    ],
+  );
+
+  const handlePageRenderSuccess = useCallback(() => {
+    setHasBaseCanvasRendered(true);
+    onPageRenderSuccess?.(pageIndex);
+    const startedAt = renderStartedAtRef.current;
+    if (ENABLE_PDF_DEBUG_LOGS) {
+      console.log("[pdf:page-render-success]", {
+        floorId,
+        pageIndex,
+        pageKey,
+        baseScale,
+        rasterScale: cheapPageRasterScale,
+        targetRasterScale: safeRasterScale,
+        dpr,
+        targetDpr: dpr,
+        renderMs:
+          startedAt === null
+            ? null
+            : Math.round((performance.now() - startedAt) * 10) / 10,
+      });
+    }
+  }, [
+    baseScale,
+    cheapPageRasterScale,
+    dpr,
+    floorId,
+    onPageRenderSuccess,
+    pageIndex,
+    pageKey,
+    safeRasterScale,
+  ]);
+
   return (
     <div
       ref={pageShellRef}
@@ -317,20 +404,12 @@ function BaseScalePage({
           <Page
             pageNumber={pageIndex + 1}
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
+            renderMode="none"
             renderTextLayer={false}
-            renderAnnotationLayer={false}
-            onRenderError={(err) =>
-              console.error("[zoom:render-error]", {
-                floorId,
-                pageIndex,
-                pageKey,
-                rasterScale: cheapPageRasterScale,
-                targetRasterScale: safeRasterScale,
-                dpr: effectiveVisibleDpr,
-                targetDpr: dpr,
-                err,
-              })
-            }
+            renderAnnotationLayer={hasBaseCanvasRendered}
+            renderForms
+            filterAnnotations={nativePdfAnnotationsOnly}
+            onRenderError={handlePageRenderError}
             devicePixelRatio={dpr}
             loading={
               naturalSize ? (
@@ -345,27 +424,7 @@ function BaseScalePage({
                 />
               )
             }
-            onRenderSuccess={() => {
-              setHasBaseCanvasRendered(true);
-              onPageRenderSuccess?.(pageIndex);
-              const startedAt = renderStartedAtRef.current;
-              if (ENABLE_PDF_DEBUG_LOGS) {
-                console.log("[pdf:page-render-success]", {
-                  floorId,
-                  pageIndex,
-                  pageKey,
-                  baseScale,
-                  rasterScale: cheapPageRasterScale,
-                  targetRasterScale: safeRasterScale,
-                  dpr,
-                  targetDpr: dpr,
-                  renderMs:
-                    startedAt === null
-                      ? null
-                      : Math.round((performance.now() - startedAt) * 10) / 10,
-                });
-              }
-            }}
+            onRenderSuccess={handlePageRenderSuccess}
             onLoadSuccess={(p) => {
               const pageProxy = p as unknown as PdfPageWithAnnotations;
               const nextNaturalSize = getPdfCssSizeFromOriginalSize({
@@ -384,11 +443,18 @@ function BaseScalePage({
                 },
               );
               onPageLoadSuccess?.(pageIndex, nextNaturalSize);
-              if (ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY) {
-                void loadPdfAnnotations(pageProxy);
-              }
             }}
-          />
+          >
+            {({ page }) => (
+              <PdfAnnotationSuppressedCanvas
+                page={page as unknown as PdfAnnotationSuppressedCanvasPage}
+                scale={cheapPageRasterScale * PDF_DPI_FACTOR}
+                devicePixelRatio={dpr}
+                onRenderSuccess={handlePageRenderSuccess}
+                onRenderError={handlePageRenderError}
+              />
+            )}
+          </Page>
         ) : naturalSize ? (
           <div
             data-pdf-retained-loading
@@ -409,6 +475,8 @@ function BaseScalePage({
         isPageNearViewport={isPageNearViewport}
         importedAnnotationOverlayEnabled={ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY}
         pdfAnnotations={pdfAnnotations}
+        annotationAppearances={annotationAppearances}
+        unsupportedAppearanceIds={unsupportedAppearanceIds}
         selectedPdfAnnotationIds={selectedPdfAnnotationIds}
         setSelectedPdfAnnotationIds={setSelectedPdfAnnotationIds}
         setPdfAnnotations={setPdfAnnotations}

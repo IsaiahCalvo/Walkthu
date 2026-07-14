@@ -26,6 +26,24 @@ describe("public share read-model assembler", () => {
       audio_recordings: null,
       transcripts: null,
       action_items: null,
+      imported_pdf_annotation_edits: [
+        {
+          walkthrough_id: PUBLIC_WALKTHROUGH,
+          floor_id: PUBLIC_FLOOR,
+          asset_id: PUBLIC_ASSET,
+          source_asset_id: PUBLIC_ASSET,
+          page_index: 0,
+          source_annotation_id: "ink-1",
+          left_pct: 0.1,
+          top_pct: 0.1,
+          width_pct: 0.2,
+          height_pct: 0.2,
+          rotation_deg: 0,
+          hidden: false,
+          revision: 1,
+          updated_at: "2026-07-14T12:00:00.000Z",
+        },
+      ],
     });
 
     expect(bundle).toEqual({
@@ -49,6 +67,9 @@ describe("public share read-model assembler", () => {
         audioRecordings: [],
         transcripts: [],
         actionItems: [],
+        importedPdfAnnotationEdits: [
+          expect.objectContaining({ source_annotation_id: "ink-1" }),
+        ],
       },
     });
   });
@@ -76,7 +97,7 @@ describe("public share read-model assembler", () => {
     const details = await assemblePublicShareDetails({
       rows: {
         walkthrough: {
-          id: "walk-1",
+          id: PUBLIC_WALKTHROUGH,
           name: "Shared walkthrough",
           address: "100 Main St",
           status: "review",
@@ -157,11 +178,29 @@ describe("public share read-model assembler", () => {
             created_at: "2026-05-04T00:04:00Z",
           },
         ],
+        importedPdfAnnotationEdits: [
+          {
+            walkthrough_id: PUBLIC_WALKTHROUGH,
+            floor_id: PUBLIC_FLOOR,
+            asset_id: PUBLIC_ASSET,
+            source_asset_id: PUBLIC_ASSET,
+            page_index: 2,
+            source_annotation_id: "ink-1",
+            left_pct: 0.1,
+            top_pct: 0.2,
+            width_pct: 0.3,
+            height_pct: 0.2,
+            rotation_deg: 0,
+            hidden: false,
+            revision: 2,
+            updated_at: "2026-07-14T12:00:00.000Z",
+          },
+        ],
       },
       signer: { signedMediaUrl } satisfies Pick<StorageUrlSigner, "signedMediaUrl">,
     });
 
-    expect(details.id).toBe("walk-1");
+    expect(details.id).toBe(PUBLIC_WALKTHROUGH);
     expect(details.floors[0]?.floor_assets.map((asset) => asset.signedUrl)).toEqual([
       "https://signed.test/floors/plan.pdf",
       "https://signed.test/floors/plan.png",
@@ -194,6 +233,17 @@ describe("public share read-model assembler", () => {
     expect(details.transcriptInsights).toEqual([]);
     expect(details.audioRanges).toEqual([]);
     expect(details.annotationsByPage).toEqual({});
+    expect(details.importedPdfAnnotationEditsByAssetPage).toEqual({
+      [`${PUBLIC_ASSET}:2`]: [
+        expect.objectContaining({
+          walkthroughId: PUBLIC_WALKTHROUGH,
+          floorId: PUBLIC_FLOOR,
+          assetId: PUBLIC_ASSET,
+          sourceId: "ink-1",
+          revision: 2,
+        }),
+      ],
+    });
     expect(signedMediaUrl).toHaveBeenCalledWith("floors/plan.pdf");
     expect(signedMediaUrl).toHaveBeenCalledWith("media/photo.jpg");
   });
@@ -243,6 +293,10 @@ describe("public share read-model assembler", () => {
     );
   });
 });
+
+const PUBLIC_WALKTHROUGH = "11111111-1111-4111-8111-111111111111";
+const PUBLIC_FLOOR = "22222222-2222-4222-8222-222222222222";
+const PUBLIC_ASSET = "33333333-3333-4333-8333-333333333333";
 
 function makeRows(overrides: Partial<PublicShareRows> = {}): PublicShareRows {
   return {

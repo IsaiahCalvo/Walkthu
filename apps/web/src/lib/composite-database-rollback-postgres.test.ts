@@ -341,6 +341,12 @@ describe("KAL-355 composite database rollback", () => {
     expect(rollbackSql).toMatch(
       /revoke all on function\s+private\.mutate_saved_annotations_internal/i,
     );
+    expect(rollbackSql).toMatch(
+      /revoke all on function public\.commit_imported_pdf_annotation_edits/i,
+    );
+    expect(rollbackSql).toMatch(
+      /revoke all on function\s+private\.commit_imported_pdf_annotation_edits_internal/i,
+    );
     expect(rollbackSql).not.toMatch(/\bdrop\s+table\b/i);
     expect(rollbackSql).not.toMatch(/\btruncate\b/i);
     expect(rollbackSql).not.toMatch(/\bdelete\s+from\b/i);
@@ -352,10 +358,22 @@ describe("KAL-355 composite database rollback", () => {
       /grant execute on function\s+private\.mutate_saved_annotations_internal/i,
     );
     expect(restoreSql).toMatch(
+      /grant execute on function public\.commit_imported_pdf_annotation_edits/i,
+    );
+    expect(restoreSql).toMatch(
+      /grant execute on function\s+private\.commit_imported_pdf_annotation_edits_internal/i,
+    );
+    expect(restoreSql).toMatch(
       /revoke all on function public\.mutate_saved_annotations/i,
     );
     expect(restoreSql).toMatch(
       /revoke all on function\s+private\.mutate_saved_annotations_internal/i,
+    );
+    expect(restoreSql).toMatch(
+      /revoke all on function public\.commit_imported_pdf_annotation_edits/i,
+    );
+    expect(restoreSql).toMatch(
+      /revoke all on function\s+private\.commit_imported_pdf_annotation_edits_internal/i,
     );
   });
 
@@ -396,6 +414,12 @@ describe("KAL-355 composite database rollback", () => {
       annotationCanonicalRead: true,
     });
     expect(await rpcExecutionBoundary(database)).toEqual({
+      authenticatedPublic: true,
+      authenticatedInternal: true,
+      publicSecurityDefiner: false,
+      internalSecurityDefiner: true,
+    });
+    expect(await importedPdfRpcExecutionBoundary(database)).toEqual({
       authenticatedPublic: true,
       authenticatedInternal: true,
       publicSecurityDefiner: false,
@@ -459,6 +483,12 @@ describe("KAL-355 composite database rollback", () => {
       publicSecurityDefiner: false,
       internalSecurityDefiner: true,
     });
+    expect(await importedPdfRpcExecutionBoundary(database)).toEqual({
+      authenticatedPublic: false,
+      authenticatedInternal: false,
+      publicSecurityDefiner: false,
+      internalSecurityDefiner: true,
+    });
 
     await database.exec(contractSql);
     await database.exec(restoreAuthorizationSql);
@@ -482,6 +512,12 @@ describe("KAL-355 composite database rollback", () => {
       scaffoldTableRetained: true,
     });
     expect(await rpcExecutionBoundary(database)).toEqual({
+      authenticatedPublic: true,
+      authenticatedInternal: true,
+      publicSecurityDefiner: false,
+      internalSecurityDefiner: true,
+    });
+    expect(await importedPdfRpcExecutionBoundary(database)).toEqual({
       authenticatedPublic: true,
       authenticatedInternal: true,
       publicSecurityDefiner: false,
@@ -515,7 +551,7 @@ describe("KAL-355 composite database rollback", () => {
       "drop function private.annotation_restorable_stroke_point_count(jsonb)",
     );
     await expect(rollbackDatabase.exec(rollbackSql)).rejects.toThrow(
-      "KAL-355 requires the deployed KAL-351/KAL-352/KAL-358 contract",
+      "KAL-355 requires the deployed KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 contract",
     );
     await rollbackDatabase.exec("rollback");
     expect(await deploymentState(rollbackDatabase)).toMatchObject({
@@ -533,13 +569,64 @@ describe("KAL-355 composite database rollback", () => {
       "drop function private.annotation_restorable_stroke_point_count(jsonb)",
     );
     await expect(restoreDatabase.exec(restoreSql)).rejects.toThrow(
-      "KAL-355 re-forward requires retained KAL-351/KAL-352/KAL-358 state",
+      "KAL-355 re-forward requires retained KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 state",
     );
     await restoreDatabase.exec("rollback");
     expect(await deploymentState(restoreDatabase)).toMatchObject({
       enforceReservations: true,
       contractEnforced: true,
       authenticatedCanMutate: false,
+    });
+  });
+
+  it("fails rollback and re-forward closed when RPC execute ACLs drift", async () => {
+    const rollbackDatabase = await deployedDatabase();
+    await rollbackDatabase.exec(`
+      create role unexpected_executor nologin;
+      grant execute on function
+        private.commit_imported_pdf_annotation_edits_internal(
+          uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+        ) to unexpected_executor;
+    `);
+    await expect(rollbackDatabase.exec(rollbackSql)).rejects.toThrow(
+      "KAL-355 requires the deployed KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 contract",
+    );
+    await rollbackDatabase.exec("rollback");
+    expect(await deploymentState(rollbackDatabase)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+    });
+    const unexpectedPrivilege = await rollbackDatabase.query<{
+      allowed: boolean;
+    }>(`
+      select has_function_privilege(
+        'unexpected_executor',
+        'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)',
+        'execute'
+      ) allowed
+    `);
+    expect(unexpectedPrivilege.rows).toEqual([{ allowed: true }]);
+
+    const restoreDatabase = await deployedDatabase();
+    await restoreDatabase.exec(rollbackSql);
+    await restoreDatabase.exec(contractSql);
+    await restoreDatabase.exec(restoreAuthorizationSql);
+    await restoreDatabase.exec(performanceSql);
+    await restoreDatabase.exec(walkthroughPolicyCleanupSql);
+    await restoreDatabase.exec(`
+      grant execute on function public.mutate_saved_annotations(
+        uuid, uuid, jsonb
+      ) to authenticated with grant option;
+    `);
+    await expect(restoreDatabase.exec(restoreSql)).rejects.toThrow(
+      "KAL-355 re-forward requires retained KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 state",
+    );
+    await restoreDatabase.exec("rollback");
+    expect(await deploymentState(restoreDatabase)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
     });
   });
 
@@ -724,8 +811,91 @@ async function deployedDatabase({
   }
   if (applyRpcInvoker) {
     await database.exec(rpcInvokerSql);
+    await installImportedPdfRpcBoundaryFixture(database);
   }
   return database;
+}
+
+async function installImportedPdfRpcBoundaryFixture(database: PGlite) {
+  await database.exec(`
+    create function private.commit_imported_pdf_annotation_edits_internal(
+      p_actor_id uuid,
+      p_walkthrough_id uuid,
+      p_floor_id uuid,
+      p_asset_id uuid,
+      p_source_asset_id uuid,
+      p_page_index integer,
+      p_mutation_id uuid,
+      p_edits jsonb
+    ) returns table (
+      status text,
+      walkthrough_id uuid,
+      floor_id uuid,
+      asset_id uuid,
+      source_asset_id uuid,
+      page_index integer,
+      source_id text,
+      present boolean,
+      left_pct double precision,
+      top_pct double precision,
+      width_pct double precision,
+      height_pct double precision,
+      rotation_deg double precision,
+      hidden boolean,
+      revision integer,
+      updated_at timestamptz
+    ) language sql security definer set search_path = ''
+    as 'select null::text, null::uuid, null::uuid, null::uuid, null::uuid,
+      null::integer, null::text, null::boolean, null::double precision,
+      null::double precision, null::double precision, null::double precision,
+      null::double precision, null::boolean, null::integer, null::timestamptz
+      where false';
+    revoke all on function
+      private.commit_imported_pdf_annotation_edits_internal(
+        uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+      ) from public, anon, authenticated, service_role;
+    grant execute on function
+      private.commit_imported_pdf_annotation_edits_internal(
+        uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+      ) to authenticated;
+
+    create function public.commit_imported_pdf_annotation_edits(
+      p_actor_id uuid,
+      p_walkthrough_id uuid,
+      p_floor_id uuid,
+      p_asset_id uuid,
+      p_source_asset_id uuid,
+      p_page_index integer,
+      p_mutation_id uuid,
+      p_edits jsonb
+    ) returns table (
+      status text,
+      walkthrough_id uuid,
+      floor_id uuid,
+      asset_id uuid,
+      source_asset_id uuid,
+      page_index integer,
+      source_id text,
+      present boolean,
+      left_pct double precision,
+      top_pct double precision,
+      width_pct double precision,
+      height_pct double precision,
+      rotation_deg double precision,
+      hidden boolean,
+      revision integer,
+      updated_at timestamptz
+    ) language sql security invoker set search_path = ''
+    as 'select * from private.commit_imported_pdf_annotation_edits_internal(
+      $1, $2, $3, $4, $5, $6, $7, $8
+    )';
+    revoke all on function public.commit_imported_pdf_annotation_edits(
+      uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+    ) from public, anon, authenticated, service_role;
+    grant execute on function public.commit_imported_pdf_annotation_edits(
+      uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+    ) to authenticated;
+  `);
 }
 
 async function rpcExecutionBoundary(database: PGlite) {
@@ -753,6 +923,34 @@ async function rpcExecutionBoundary(database: PGlite) {
   `);
   const row = result.rows[0];
   if (!row) throw new Error("missing KAL-358 RPC boundary");
+  return row;
+}
+
+async function importedPdfRpcExecutionBoundary(database: PGlite) {
+  const result = await database.query<{
+    authenticatedPublic: boolean;
+    authenticatedInternal: boolean;
+    publicSecurityDefiner: boolean;
+    internalSecurityDefiner: boolean;
+  }>(`
+    select
+      has_function_privilege(
+        'authenticated', public_function.oid, 'execute'
+      ) "authenticatedPublic",
+      has_function_privilege(
+        'authenticated', internal_function.oid, 'execute'
+      ) "authenticatedInternal",
+      public_function.prosecdef "publicSecurityDefiner",
+      internal_function.prosecdef "internalSecurityDefiner"
+    from pg_proc public_function
+    cross join pg_proc internal_function
+    where public_function.oid =
+      'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+      and internal_function.oid =
+        'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure;
+  `);
+  const row = result.rows[0];
+  if (!row) throw new Error("missing KAL-359 RPC boundary");
   return row;
 }
 
