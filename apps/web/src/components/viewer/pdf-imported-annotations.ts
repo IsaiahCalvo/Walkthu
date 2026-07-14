@@ -57,17 +57,10 @@ export function canRepaintImportedPdfAnnotation(
     "subtype" | "contents" | "geometryPaths" | "inkPaths"
   >,
 ): boolean {
-  const paths = annotation.geometryPaths ?? annotation.inkPaths;
-  if (paths && paths.length > 0) return true;
-  const subtype = annotation.subtype.toLowerCase();
-  if (
-    subtype === "highlight" ||
-    subtype === "square" ||
-    subtype === "circle"
-  ) {
-    return true;
-  }
-  return subtype === "freetext" && annotation.contents.length > 0;
+  void annotation;
+  // PDF.js can synthesize a fallback appearance after hasAppearance is set.
+  // Repainting is unsafe until the base render can omit the source appearance.
+  return false;
 }
 
 export function annotationText(annotation: RawPdfAnnotation): string {
@@ -83,6 +76,7 @@ export function annotationText(annotation: RawPdfAnnotation): string {
 export function annotationColor(annotation: RawPdfAnnotation): string | undefined {
   const color = annotation.color;
   if (!color || color.length < 3) return undefined;
+  if (!Array.from(color).slice(0, 3).every(Number.isFinite)) return undefined;
   const [r, g, b] = Array.from(color).map((value) =>
     Math.max(0, Math.min(255, Math.round(value))),
   );
@@ -98,6 +92,25 @@ function isPointLike(value: unknown): value is { x: number; y: number } {
     typeof (value as { x?: unknown }).x === "number" &&
     typeof (value as { y?: unknown }).y === "number"
   );
+}
+
+function mapViewportPoint(
+  viewport: PdfViewportWithRect,
+  x: number,
+  y: number,
+  left: number,
+  top: number,
+): { x: number; y: number } | null {
+  const viewportPoint = viewport.convertToViewportPoint?.(x, y) ?? [x, y];
+  if (
+    viewportPoint.length < 2 ||
+    !Number.isFinite(viewportPoint[0]) ||
+    !Number.isFinite(viewportPoint[1])
+  ) {
+    return null;
+  }
+  const point = { x: viewportPoint[0] - left, y: viewportPoint[1] - top };
+  return Number.isFinite(point.x) && Number.isFinite(point.y) ? point : null;
 }
 
 export function mapInkPaths(
@@ -125,12 +138,16 @@ export function mapInkPaths(
             x = point[0];
             y = point[1];
           }
-          if (x === null || y === null) continue;
-          const viewportPoint = viewport.convertToViewportPoint?.(x, y) ?? [x, y];
-          points.push({
-            x: viewportPoint[0] - left,
-            y: viewportPoint[1] - top,
-          });
+          if (
+            x === null ||
+            y === null ||
+            !Number.isFinite(x) ||
+            !Number.isFinite(y)
+          ) {
+            continue;
+          }
+          const mappedPoint = mapViewportPoint(viewport, x, y, left, top);
+          if (mappedPoint) points.push(mappedPoint);
         }
         return points;
       }
@@ -141,8 +158,8 @@ export function mapInkPaths(
         const x = values[index]!;
         const y = values[index + 1]!;
         if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-        const viewportPoint = viewport.convertToViewportPoint?.(x, y) ?? [x, y];
-        points.push({ x: viewportPoint[0] - left, y: viewportPoint[1] - top });
+        const mappedPoint = mapViewportPoint(viewport, x, y, left, top);
+        if (mappedPoint) points.push(mappedPoint);
       }
       return points;
     })
@@ -187,11 +204,8 @@ export function mapVertexPath(
     const x = values[index]!;
     const y = values[index + 1]!;
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-    const viewportPoint = viewport.convertToViewportPoint?.(x, y) ?? [x, y];
-    points.push({
-      x: viewportPoint[0] - left,
-      y: viewportPoint[1] - top,
-    });
+    const mappedPoint = mapViewportPoint(viewport, x, y, left, top);
+    if (mappedPoint) points.push(mappedPoint);
   }
   if (points.length < 2) return undefined;
   if (annotation.subtype?.toLowerCase() === "polygon") {
@@ -211,14 +225,30 @@ export function mapPdfAnnotation(
   pageKey: string,
   viewportScale: number,
 ): PdfImportedAnnotation | null {
-  if (!annotation.rect || annotation.rect.length !== 4) return null;
+  if (
+    !annotation.rect ||
+    annotation.rect.length !== 4 ||
+    !annotation.rect.every(Number.isFinite)
+  ) {
+    return null;
+  }
   const viewport = source.getViewport({ scale: viewportScale });
-  const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(annotation.rect);
+  const viewportRect = viewport.convertToViewportRectangle(annotation.rect);
+  if (viewportRect.length !== 4 || !viewportRect.every(Number.isFinite)) {
+    return null;
+  }
+  const [x1, y1, x2, y2] = viewportRect;
   const left = Math.min(x1, x2);
   const top = Math.min(y1, y2);
   const width = Math.abs(x2 - x1);
   const height = Math.abs(y2 - y1);
-  if (width <= 0 || height <= 0) return null;
+  if (
+    ![left, top, width, height].every(Number.isFinite) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return null;
+  }
   const subtype = annotation.subtype ?? "Annotation";
   const contents = annotationText(annotation);
   const inkPaths = mapInkPaths(annotation, viewport, left, top);

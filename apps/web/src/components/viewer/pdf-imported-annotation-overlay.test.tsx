@@ -347,7 +347,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(["note-1"]);
   });
 
-  it("renders selection handles and clears selection on Escape", () => {
+  it("renders a read-only selection outline and clears selection on Escape", () => {
     const onSelect = vi.fn();
     render(
       <PdfImportedAnnotationOverlay
@@ -370,17 +370,17 @@ describe("PdfImportedAnnotationOverlay", () => {
     ).toBeTruthy();
     expect(
       document.querySelectorAll("[data-pdf-imported-annotation-handle]"),
-    ).toHaveLength(8);
+    ).toHaveLength(0);
     expect(
       document
         .querySelector("[data-pdf-imported-annotation-selection-box]")
         ?.getAttribute("style"),
     ).toContain("pointer-events: none");
     expect(
-      document
-        .querySelector("[data-pdf-imported-annotation-handle]")
-        ?.getAttribute("style"),
-    ).toContain("pointer-events: auto");
+      document.querySelector(
+        "[data-pdf-imported-annotation-rotation-handle]",
+      ),
+    ).toBeNull();
 
     fireEvent.keyDown(window, { key: "Escape" });
 
@@ -597,7 +597,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelectionChangeB).toHaveBeenCalledWith(["annotation-b"]);
   });
 
-  it("cancels ownership-lost drag state before accepting fresh click and Escape input", () => {
+  it("ignores unsafe pointer transforms across ownership changes", () => {
     const events: CustomEvent[] = [];
     const onAnnotationsChange = vi.fn();
     const onSelect = vi.fn();
@@ -657,7 +657,7 @@ describe("PdfImportedAnnotationOverlay", () => {
       clientX: 30,
       clientY: 30,
     });
-    expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
     expect(events).toHaveLength(0);
 
     rerender(viewer(false));
@@ -668,14 +668,14 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(
       document.querySelector("[data-pdf-imported-annotation-selection-box]"),
     ).toBeNull();
-    expect(onAnnotationsChange).toHaveBeenCalledTimes(2);
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
 
     fireEvent.pointerMove(hiddenHitTarget, {
       pointerId: 7,
       clientX: 40,
       clientY: 40,
     });
-    expect(onAnnotationsChange).toHaveBeenCalledTimes(2);
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
     fireEvent.click(hiddenHitTarget);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(events).toHaveLength(0);
@@ -816,7 +816,10 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     expect(
       document.querySelector("[data-pdf-imported-annotation-selection-box]"),
-    ).toBeNull();
+    ).toBeTruthy();
+    expect(
+      document.querySelectorAll("[data-pdf-imported-annotation-handle]"),
+    ).toHaveLength(0);
     expect(
       screen.getByRole("button", {
         name: "Select imported PDF annotation: Panel note",
@@ -826,7 +829,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onAnnotationsChange).not.toHaveBeenCalled();
   });
 
-  it("commits pointer and keyboard transforms with finite page geometry", () => {
+  it("keeps imported annotations selectable but never persists unsafe transforms", () => {
     const onAnnotationsChange = vi.fn();
     const onCommitEdit = vi.fn();
     render(
@@ -846,46 +849,23 @@ describe("PdfImportedAnnotationOverlay", () => {
     const target = screen.getByRole("button", {
       name: "Select imported PDF annotation: Panel note",
     });
-    Object.defineProperty(target, "setPointerCapture", {
-      configurable: true,
-      value: vi.fn(),
-    });
-    Object.defineProperty(target, "releasePointerCapture", {
-      configurable: true,
-      value: vi.fn(),
-    });
-    const layer = document.querySelector(
-      "[data-pdf-imported-annotation-layer]",
-    ) as HTMLElement;
-    vi.spyOn(layer, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      right: 200,
-      bottom: 200,
-      width: 200,
-      height: 200,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    } as DOMRect);
-
     fireEvent.pointerDown(target, { pointerId: 4, clientX: 20, clientY: 20 });
     fireEvent.pointerMove(target, { pointerId: 4, clientX: 30, clientY: 25 });
     fireEvent.pointerUp(target, { pointerId: 4, clientX: 30, clientY: 25 });
-
-    expect(onCommitEdit).toHaveBeenCalledWith({
-      before: expect.objectContaining({ left: 10, top: 12 }),
-      after: expect.objectContaining({ left: 20, top: 17 }),
-    });
-
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(onCommitEdit).toHaveBeenLastCalledWith({
-      before: expect.objectContaining({ left: 10 }),
-      after: expect.objectContaining({ left: 11 }),
-    });
+    fireEvent.keyDown(window, { key: "Delete" });
+
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
+    expect(onCommitEdit).not.toHaveBeenCalled();
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-selection-box]"),
+    ).toBeTruthy();
+    expect(
+      document.querySelectorAll("[data-pdf-imported-annotation-handle]"),
+    ).toHaveLength(0);
   });
 
-  it("renders a nondestructive persisted-transform indicator and retry status", () => {
+  it("never covers base PDF pixels for dormant persisted edits", () => {
     const onRetry = vi.fn();
     render(
       <PdfImportedAnnotationOverlay
@@ -907,15 +887,17 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     expect(
       document.querySelector("[data-pdf-imported-annotation-source-mask]"),
-    ).toBeTruthy();
+    ).toBeNull();
     expect(
       document.querySelector("[data-pdf-imported-annotation-live-paint]"),
     ).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Retry PDF edit" }));
-    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("button", { name: "Retry PDF edit" }),
+    ).toBeNull();
+    expect(onRetry).not.toHaveBeenCalled();
   });
 
-  it("masks the source pixels and repaints transformed geometry at the saved location", () => {
+  it("does not mask or duplicate a transformed source annotation", () => {
     render(
       <PdfImportedAnnotationOverlay
         walkthroughId="walkthrough-1"
@@ -940,7 +922,11 @@ describe("PdfImportedAnnotationOverlay", () => {
                 { x: 30, y: 20 },
               ],
             ],
-            metadata: { color: "#ef4444", borderWidth: 3 },
+            metadata: {
+              color: "#ef4444",
+              borderWidth: 3,
+              hasAppearance: false,
+            },
           }),
         ]}
         selectedAnnotationId={null}
@@ -954,11 +940,8 @@ describe("PdfImportedAnnotationOverlay", () => {
     const paint = document.querySelector(
       "[data-pdf-imported-annotation-live-paint='ink-1']",
     );
-    expect(mask).toBeTruthy();
-    expect(mask?.getAttribute("x")).toBe("6");
-    expect(paint).toBeTruthy();
-    expect(paint?.querySelector("svg")?.getAttribute("x")).toBe("60");
-    expect(paint?.querySelector("svg")?.getAttribute("width")).toBe("40");
+    expect(mask).toBeNull();
+    expect(paint).toBeNull();
   });
 
   it("does not expose transform handles for annotations that cannot be repainted", () => {
@@ -980,14 +963,14 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     expect(
       document.querySelector("[data-pdf-imported-annotation-selection-box]"),
-    ).toBeNull();
+    ).toBeTruthy();
+    expect(
+      document.querySelectorAll("[data-pdf-imported-annotation-handle]"),
+    ).toHaveLength(0);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(onCommitEdit).not.toHaveBeenCalled();
 
     fireEvent.keyDown(window, { key: "Delete" });
-    expect(onCommitEdit).toHaveBeenCalledWith({
-      before: expect.objectContaining({ id: "annotation-1" }),
-      after: expect.objectContaining({ id: "annotation-1", hidden: true }),
-    });
+    expect(onCommitEdit).not.toHaveBeenCalled();
   });
 });

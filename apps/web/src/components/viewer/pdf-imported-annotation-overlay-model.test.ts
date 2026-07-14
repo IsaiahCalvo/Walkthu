@@ -38,11 +38,12 @@ describe("PDF imported annotation overlay model", () => {
     expect(importedAnnotationEditSupport("Ink").canEditText).toBe(false);
   });
 
-  it("allows geometry transforms only when the annotation can be repainted faithfully", () => {
+  it("fails every transform closed until the base renderer can suppress source appearances", () => {
     expect(
       canRepaintImportedAnnotation(
         annotation({
           subtype: "Ink",
+          metadata: { hasAppearance: false },
           geometryPaths: [
             [
               { x: 0, y: 0 },
@@ -51,15 +52,28 @@ describe("PDF imported annotation overlay model", () => {
           ],
         }),
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       canRepaintImportedAnnotation(
-        annotation({ subtype: "FreeText", contents: "Visible note" }),
+        annotation({
+          subtype: "FreeText",
+          contents: "Visible note",
+          metadata: { hasAppearance: false },
+        }),
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       canRepaintImportedAnnotation(
-        annotation({ subtype: "FreeText", contents: "" }),
+        annotation({
+          subtype: "Ink",
+          metadata: { hasAppearance: true },
+          geometryPaths: [
+            [
+              { x: 0, y: 0 },
+              { x: 10, y: 10 },
+            ],
+          ],
+        }),
       ),
     ).toBe(false);
     expect(canRepaintImportedAnnotation(annotation({ subtype: "Stamp" }))).toBe(

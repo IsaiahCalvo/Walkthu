@@ -270,7 +270,7 @@ export function applyImportedPdfAnnotationEdit(
       ? edit.box.heightPct * pageHeight
       : annotation.height,
     rotation: canApplyGeometry ? edit.rotationDeg : annotation.rotation,
-    hidden: edit.hidden,
+    hidden: canApplyGeometry ? edit.hidden : Boolean(annotation.hidden),
     editRevision: edit.revision,
   };
 }

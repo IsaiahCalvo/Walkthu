@@ -49,6 +49,28 @@ describe("PDF imported annotation mapping", () => {
     expect(
       mapPdfAnnotation({ rect: [1, 1, 1, 4] }, 0, source(), "page-1", 2),
     ).toBeNull();
+    expect(
+      mapPdfAnnotation(
+        { rect: [0, 0, Number.NaN, 4] },
+        0,
+        source(),
+        "page-1",
+        2,
+      ),
+    ).toBeNull();
+    expect(
+      mapPdfAnnotation(
+        { rect: [0, 0, 4, 4] },
+        0,
+        {
+          getViewport: () => ({
+            convertToViewportRectangle: () => [0, 0, Infinity, 4],
+          }),
+        },
+        "page-1",
+        2,
+      ),
+    ).toBeNull();
   });
 
   it("maps viewport rectangles and metadata", () => {
@@ -114,6 +136,56 @@ describe("PDF imported annotation mapping", () => {
       ],
     ]);
     expect(mapped?.geometryPaths).toEqual(mapped?.inkPaths);
+  });
+
+  it("drops non-finite object ink points at the PDF boundary", () => {
+    const mapped = mapPdfAnnotation(
+      {
+        id: "ink-finite",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [
+          [
+            { x: 1, y: 2 },
+            { x: Number.NaN, y: 3 },
+            [4, 5],
+          ],
+        ],
+      },
+      0,
+      source(),
+      "floor-1:0",
+      2,
+    );
+
+    expect(mapped?.inkPaths).toEqual([
+      [
+        { x: 2, y: 4 },
+        { x: 8, y: 10 },
+      ],
+    ]);
+  });
+
+  it("drops malformed viewport points before they enter annotation geometry", () => {
+    const mapped = mapPdfAnnotation(
+      {
+        id: "ink-viewport-boundary",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[{ x: 1, y: 2 }, { x: 4, y: 5 }]],
+      },
+      0,
+      {
+        getViewport: () => ({
+          convertToViewportRectangle: (rect) => rect,
+          convertToViewportPoint: (x, y) => (x === 1 ? [] : [x, y]),
+        }),
+      },
+      "floor-1:0",
+      1,
+    );
+
+    expect(mapped?.inkPaths).toBeUndefined();
   });
 
   it("maps ink paths from PDF.js numeric point lists", () => {

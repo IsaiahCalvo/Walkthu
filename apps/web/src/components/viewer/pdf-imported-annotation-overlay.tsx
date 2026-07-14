@@ -15,8 +15,6 @@ import {
 import type { ToolId } from "./viewer-toolbar";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
-  ImportedPdfAnnotationLivePaint,
-  ImportedPdfAnnotationSourceMask,
   PdfImportedAnnotationItem,
   PdfImportedAnnotationSelectionBox,
   type PdfImportedAnnotationSelectionMode,
@@ -153,13 +151,8 @@ export function PdfImportedAnnotationOverlay({
   const selectedAnnotations = visibleAnnotations.filter((annotation) =>
     effectiveSelectedAnnotationIds.has(annotation.id),
   );
-  const replacedAnnotations = annotations.filter(
-    (annotation) => annotation.hidden || annotationTransformChanged(annotation),
-  );
-  const repaintedAnnotations = replacedAnnotations.filter(
-    (annotation) =>
-      !annotation.hidden && canRepaintImportedAnnotation(annotation),
-  );
+  const canRetryEdit =
+    canEdit && selectedAnnotations.some(canRepaintImportedAnnotation);
   const safeUserScale =
     Number.isFinite(userScale) && userScale > 0 ? userScale : 1;
   const pageWidth = width / safeUserScale;
@@ -266,7 +259,10 @@ export function PdfImportedAnnotationOverlay({
           pageWidth,
           pageHeight,
         );
-      } else if (e.key === "Delete" || e.key === "Backspace") {
+      } else if (
+        (e.key === "Delete" || e.key === "Backspace") &&
+        canTransform
+      ) {
         next = { ...selected, hidden: true };
       }
       if (!next || !annotationGeometryChanged(selected, next)) return;
@@ -443,40 +439,6 @@ export function PdfImportedAnnotationOverlay({
   return (
     <>
       <div
-        data-pdf-imported-annotation-paint-layer
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width,
-          height,
-          overflow: "hidden",
-          pointerEvents: "none",
-          zIndex: 4,
-        }}
-      >
-        <svg
-          width={width}
-          height={height}
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-        >
-          {replacedAnnotations.map((annotation) => (
-            <ImportedPdfAnnotationSourceMask
-              key={`mask-${annotation.id}`}
-              annotation={annotation}
-              userScale={safeUserScale}
-            />
-          ))}
-          {repaintedAnnotations.map((annotation) => (
-            <ImportedPdfAnnotationLivePaint
-              key={`paint-${annotation.id}`}
-              annotation={annotation}
-              userScale={safeUserScale}
-            />
-          ))}
-        </svg>
-      </div>
-      <div
         ref={layerRef}
         data-pdf-imported-annotation-layer
         data-pdf-imported-annotation-count={annotations.length}
@@ -528,13 +490,15 @@ export function PdfImportedAnnotationOverlay({
             />
           </div>
         ))}
-        {canEdit
+        {selectionInteractive
           ? selectedAnnotations
-              .filter(canRepaintImportedAnnotation)
               .map((selectedAnnotation) => (
                 <PdfImportedAnnotationSelectionBox
                   key={selectedAnnotation.id}
                   selectedAnnotation={selectedAnnotation}
+                  canTransform={
+                    canEdit && canRepaintImportedAnnotation(selectedAnnotation)
+                  }
                   selectedBox={scaledImportedAnnotationBox(
                     selectedAnnotation,
                     safeUserScale,
@@ -569,7 +533,7 @@ export function PdfImportedAnnotationOverlay({
             }}
           >
             <span>{saveMessage}</span>
-            {saveStatus === "error" && onRetry && canRetry && canEdit ? (
+            {saveStatus === "error" && onRetry && canRetry && canRetryEdit ? (
               <button
                 type="button"
                 aria-label="Retry PDF edit"
@@ -592,18 +556,6 @@ export function PdfImportedAnnotationOverlay({
         ) : null}
       </div>
     </>
-  );
-}
-
-function annotationTransformChanged(
-  annotation: PdfImportedAnnotation,
-): boolean {
-  return (
-    annotation.left !== annotation.sourceBox.left ||
-    annotation.top !== annotation.sourceBox.top ||
-    annotation.width !== annotation.sourceBox.width ||
-    annotation.height !== annotation.sourceBox.height ||
-    annotation.rotation !== 0
   );
 }
 

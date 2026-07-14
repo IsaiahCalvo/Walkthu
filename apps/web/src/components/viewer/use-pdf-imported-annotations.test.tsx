@@ -149,7 +149,7 @@ describe("usePdfImportedAnnotations", () => {
     expect(getAnnotations).toHaveBeenCalledTimes(2);
   });
 
-  it("hydrates matching persisted edits before exposing imported annotations", async () => {
+  it("hydrates matching edit revisions without applying unsafe pixels", async () => {
     const getAnnotations = vi.fn(async () => [
       {
         id: "ink-1",
@@ -182,7 +182,7 @@ describe("usePdfImportedAnnotations", () => {
     fireEvent.click(screen.getByRole("button", { name: "Load" }));
 
     await waitFor(() => {
-      expect(screen.getByTestId("first-left").textContent).toBe("50");
+      expect(screen.getByTestId("first-left").textContent).toBe("20");
     });
   });
 

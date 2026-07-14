@@ -93,7 +93,7 @@ describe("persisted imported PDF annotation edits", () => {
     ).toBe("Rotated edit exceeds page bounds.");
   });
 
-  it("applies only matching, valid persisted edits and carries the new revision", () => {
+  it("hydrates revision metadata without changing PDF pixels while edits are disabled", () => {
     const persisted = parsePersistedImportedPdfAnnotationEdit({
       sourceId: "source-1",
       box: {
@@ -125,12 +125,12 @@ describe("persisted imported PDF annotation edits", () => {
       ),
     ).toMatchObject({
       id: "source-1",
-      left: 50,
-      top: 20,
-      width: 60,
-      height: 40,
-      rotation: 15,
-      hidden: true,
+      left: 20,
+      top: 10,
+      width: 40,
+      height: 20,
+      rotation: 0,
+      hidden: false,
       editRevision: 7,
     });
     expect(
@@ -143,7 +143,7 @@ describe("persisted imported PDF annotation edits", () => {
     ).toEqual(annotation({ id: "different-source" }));
   });
 
-  it("keeps unsupported appearance-stream geometry at its source while honoring hide", () => {
+  it("ignores persisted hide for unsupported source appearances", () => {
     const persisted = parsePersistedImportedPdfAnnotationEdit({
       sourceId: "source-1",
       box: {
@@ -171,7 +171,7 @@ describe("persisted imported PDF annotation edits", () => {
       width: 40,
       height: 20,
       rotation: 0,
-      hidden: true,
+      hidden: false,
       editRevision: 2,
     });
   });
