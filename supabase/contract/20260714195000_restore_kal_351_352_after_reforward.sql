@@ -1,6 +1,6 @@
 -- Run only after reapplying, in order, KAL-321 contract, KAL-187, and KAL-326.
--- KAL-351/KAL-352 schema and receipts remain deployed during rollback, so the
--- only required re-forward step is restoring the authenticated capability.
+-- KAL-351/KAL-352/KAL-358 schema and receipts remain deployed during rollback,
+-- so the only required re-forward step is restoring both authenticated grants.
 
 begin;
 
@@ -31,8 +31,27 @@ begin
        'public.mutate_saved_annotations(uuid,uuid,jsonb)'
      ) is null
      or to_regprocedure(
+       'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'
+     ) is null
+     or to_regprocedure(
        'private.annotation_restorable_stroke_point_count(jsonb)'
      ) is null
+     or exists (
+       select 1
+       from pg_proc procedure_record
+       where procedure_record.oid = to_regprocedure(
+         'public.mutate_saved_annotations(uuid,uuid,jsonb)'
+       )
+         and procedure_record.prosecdef
+     )
+     or not exists (
+       select 1
+       from pg_proc procedure_record
+       where procedure_record.oid = to_regprocedure(
+         'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'
+       )
+         and procedure_record.prosecdef
+     )
      or not exists (
        select 1
        from pg_constraint constraint_record
@@ -41,7 +60,7 @@ begin
          and constraint_record.conname =
            'annotation_mutation_receipts_result_metadata_size'
      ) then
-    raise exception 'KAL-355 re-forward requires retained KAL-351/KAL-352 state';
+    raise exception 'KAL-355 re-forward requires retained KAL-351/KAL-352/KAL-358 state';
   end if;
   if not exists (
     select 1
@@ -61,6 +80,15 @@ begin
 end;
 $$;
 
+revoke all on function
+  private.mutate_saved_annotations_internal(uuid, uuid, jsonb)
+  from public, anon, authenticated, service_role;
+revoke all on function public.mutate_saved_annotations(uuid, uuid, jsonb)
+  from public, anon, authenticated, service_role;
+
+grant execute on function
+  private.mutate_saved_annotations_internal(uuid, uuid, jsonb)
+  to authenticated;
 grant execute on function public.mutate_saved_annotations(uuid, uuid, jsonb)
   to authenticated;
 

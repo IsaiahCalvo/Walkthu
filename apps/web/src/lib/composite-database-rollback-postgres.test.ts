@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const sql = (path: string) => readFileSync(join(repoRoot, path), "utf8");
 
-const baselineSql = sql("apps/web/src/test/audio-rollout-postgres-baseline.sql");
+const baselineSql = sql(
+  "apps/web/src/test/audio-rollout-postgres-baseline.sql",
+);
 const authorizationBaselineSql = sql(
   "apps/web/src/test/walkthrough-authorization-postgres-baseline.sql",
 );
@@ -32,6 +34,9 @@ const annotationCreateRestoreSql = sql(
 const walkthroughPolicyCleanupSql = sql(
   "supabase/migrations/20260714214602_kal_357_remove_redundant_walkthrough_policies.sql",
 );
+const rpcInvokerSql = sql(
+  "supabase/migrations/20260714221610_kal_358_rpc_invoker_entrypoint.sql",
+);
 const rollbackSql = sql(
   "supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql",
 );
@@ -54,6 +59,8 @@ const PENDING_WALKTHROUGH = "99999999-9999-4999-8999-999999999999";
 const PENDING_FLOOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const PENDING_ASSET = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const databases: PGlite[] = [];
+
+vi.setConfig({ testTimeout: 15_000 });
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map((database) => database.close()));
@@ -87,9 +94,7 @@ describe("KAL-355 composite database rollback", () => {
     expect(walkthroughPolicyCleanupSql).toContain(
       "array['authenticated'::regrole::oid]",
     );
-    expect(walkthroughPolicyCleanupSql).toContain(
-      "pg_catalog.pg_get_expr",
-    );
+    expect(walkthroughPolicyCleanupSql).toContain("pg_catalog.pg_get_expr");
     expect(
       walkthroughPolicyCleanupSql.match(/drop policy if exists/gi),
     ).toHaveLength(2);
@@ -155,7 +160,9 @@ describe("KAL-355 composite database rollback", () => {
         set name = 'Stale policy permission failure'
         where id = '${PERSONAL_WALKTHROUGH}';
       `),
-    ).rejects.toThrow("permission denied for function user_can_write_walkthrough");
+    ).rejects.toThrow(
+      "permission denied for function user_can_write_walkthrough",
+    );
 
     await becomePostgres(database);
     await database.exec(walkthroughPolicyCleanupSql);
@@ -211,9 +218,9 @@ describe("KAL-355 composite database rollback", () => {
           contract_enforced_at = null
       where singleton;
     `);
-    await expect(contractDatabase.exec(walkthroughPolicyCleanupSql)).rejects.toThrow(
-      "KAL-357 requires the active KAL-321 contract",
-    );
+    await expect(
+      contractDatabase.exec(walkthroughPolicyCleanupSql),
+    ).rejects.toThrow("KAL-357 requires the active KAL-321 contract");
     await contractDatabase.exec("rollback");
     expect(await walkthroughWritePolicyNames(contractDatabase)).toEqual([
       "walkthroughs_canonical_insert",
@@ -222,13 +229,15 @@ describe("KAL-355 composite database rollback", () => {
       "walkthroughs_owner_or_org_update",
     ]);
 
-    const policyDatabase = await deployedDatabase({ applyPolicyCleanup: false });
+    const policyDatabase = await deployedDatabase({
+      applyPolicyCleanup: false,
+    });
     await policyDatabase.exec(
       "drop policy walkthroughs_canonical_update on public.walkthroughs",
     );
-    await expect(policyDatabase.exec(walkthroughPolicyCleanupSql)).rejects.toThrow(
-      "KAL-357 requires canonical walkthrough write policies",
-    );
+    await expect(
+      policyDatabase.exec(walkthroughPolicyCleanupSql),
+    ).rejects.toThrow("KAL-357 requires canonical walkthrough write policies");
     await policyDatabase.exec("rollback");
     expect(await walkthroughWritePolicyNames(policyDatabase)).toEqual([
       "walkthroughs_canonical_insert",
@@ -275,6 +284,42 @@ describe("KAL-355 composite database rollback", () => {
     ]);
   });
 
+  it("fails KAL-358 closed when KAL-321 or canonical-only KAL-357 state is absent", async () => {
+    const contractDatabase = await deployedDatabase({
+      applyRpcInvoker: false,
+    });
+    await contractDatabase.exec(`
+      update private.audio_upload_rollout_config
+      set enforce_reservations = false,
+          contract_enforced_at = null
+      where singleton;
+    `);
+    await expect(contractDatabase.exec(rpcInvokerSql)).rejects.toThrow(
+      "KAL-358 requires the active KAL-321 contract",
+    );
+    await contractDatabase.exec("rollback");
+    expect(
+      await contractDatabase.query(
+        "select to_regprocedure('private.mutate_saved_annotations_internal(uuid,uuid,jsonb)')",
+      ),
+    ).toMatchObject({ rows: [{ to_regprocedure: null }] });
+
+    const policyDatabase = await deployedDatabase({ applyRpcInvoker: false });
+    await policyDatabase.exec(`
+      create policy walkthroughs_owner_or_org_update on public.walkthroughs
+        for update to authenticated using (true) with check (true);
+    `);
+    await expect(policyDatabase.exec(rpcInvokerSql)).rejects.toThrow(
+      "KAL-358 requires KAL-357 canonical-only walkthrough writes",
+    );
+    await policyDatabase.exec("rollback");
+    expect(
+      await policyDatabase.query(
+        "select to_regprocedure('private.mutate_saved_annotations_internal(uuid,uuid,jsonb)')",
+      ),
+    ).toMatchObject({ rows: [{ to_regprocedure: null }] });
+  });
+
   it("is one guarded transaction and contains no destructive application-data DDL", () => {
     const executable = rollbackSql
       .split(/\r?\n/)
@@ -284,12 +329,17 @@ describe("KAL-355 composite database rollback", () => {
     expect(executable[0]?.toLowerCase()).toBe("begin;");
     expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
     expect(executable.filter((line) => /^begin;$/i.test(line))).toHaveLength(1);
-    expect(executable.filter((line) => /^commit;$/i.test(line))).toHaveLength(1);
+    expect(executable.filter((line) => /^commit;$/i.test(line))).toHaveLength(
+      1,
+    );
     expect(rollbackSql).toContain("pg_advisory_xact_lock");
     expect(rollbackSql).toContain("set local lock_timeout = '5s'");
     expect(rollbackSql).toContain("set local statement_timeout = '2min'");
     expect(rollbackSql).toMatch(
       /revoke all on function public\.mutate_saved_annotations/i,
+    );
+    expect(rollbackSql).toMatch(
+      /revoke all on function\s+private\.mutate_saved_annotations_internal/i,
     );
     expect(rollbackSql).not.toMatch(/\bdrop\s+table\b/i);
     expect(rollbackSql).not.toMatch(/\btruncate\b/i);
@@ -297,6 +347,15 @@ describe("KAL-355 composite database rollback", () => {
     expect(rollbackSql).not.toMatch(/\bupdate\s+public\./i);
     expect(restoreSql).toMatch(
       /grant execute on function public\.mutate_saved_annotations/i,
+    );
+    expect(restoreSql).toMatch(
+      /grant execute on function\s+private\.mutate_saved_annotations_internal/i,
+    );
+    expect(restoreSql).toMatch(
+      /revoke all on function public\.mutate_saved_annotations/i,
+    );
+    expect(restoreSql).toMatch(
+      /revoke all on function\s+private\.mutate_saved_annotations_internal/i,
     );
   });
 
@@ -336,6 +395,12 @@ describe("KAL-355 composite database rollback", () => {
       walkthroughCanonicalRead: true,
       annotationCanonicalRead: true,
     });
+    expect(await rpcExecutionBoundary(database)).toEqual({
+      authenticatedPublic: true,
+      authenticatedInternal: true,
+      publicSecurityDefiner: false,
+      internalSecurityDefiner: true,
+    });
 
     await database.exec(rollbackSql);
     expect(await canWrite(database, REMOVED_CREATOR, ORG_WALKTHROUGH)).toBe(
@@ -370,8 +435,9 @@ describe("KAL-355 composite database rollback", () => {
     expect(audioTriggers.rows.every((trigger) => trigger.securityDefiner)).toBe(
       true,
     );
-    expect(audioTriggers.rows.every((trigger) => trigger.ownerName === "postgres"))
-      .toBe(true);
+    expect(
+      audioTriggers.rows.every((trigger) => trigger.ownerName === "postgres"),
+    ).toBe(true);
     expect(await deploymentState(database)).toEqual({
       enforceReservations: false,
       contractEnforced: false,
@@ -386,6 +452,12 @@ describe("KAL-355 composite database rollback", () => {
       walkthroughRollbackUpdate: true,
       annotationCanonicalRead: true,
       scaffoldTableRetained: true,
+    });
+    expect(await rpcExecutionBoundary(database)).toEqual({
+      authenticatedPublic: false,
+      authenticatedInternal: false,
+      publicSecurityDefiner: false,
+      internalSecurityDefiner: true,
     });
 
     await database.exec(contractSql);
@@ -408,6 +480,12 @@ describe("KAL-355 composite database rollback", () => {
       walkthroughRollbackUpdate: false,
       annotationCanonicalRead: true,
       scaffoldTableRetained: true,
+    });
+    expect(await rpcExecutionBoundary(database)).toEqual({
+      authenticatedPublic: true,
+      authenticatedInternal: true,
+      publicSecurityDefiner: false,
+      internalSecurityDefiner: true,
     });
   });
 
@@ -437,7 +515,7 @@ describe("KAL-355 composite database rollback", () => {
       "drop function private.annotation_restorable_stroke_point_count(jsonb)",
     );
     await expect(rollbackDatabase.exec(rollbackSql)).rejects.toThrow(
-      "KAL-355 requires the deployed KAL-351/KAL-352 contract",
+      "KAL-355 requires the deployed KAL-351/KAL-352/KAL-358 contract",
     );
     await rollbackDatabase.exec("rollback");
     expect(await deploymentState(rollbackDatabase)).toMatchObject({
@@ -455,7 +533,7 @@ describe("KAL-355 composite database rollback", () => {
       "drop function private.annotation_restorable_stroke_point_count(jsonb)",
     );
     await expect(restoreDatabase.exec(restoreSql)).rejects.toThrow(
-      "KAL-355 re-forward requires retained KAL-351/KAL-352 state",
+      "KAL-355 re-forward requires retained KAL-351/KAL-352/KAL-358 state",
     );
     await restoreDatabase.exec("rollback");
     expect(await deploymentState(restoreDatabase)).toMatchObject({
@@ -596,9 +674,13 @@ describe("KAL-355 composite database rollback", () => {
   });
 });
 
-async function deployedDatabase(
-  { applyPolicyCleanup = true }: { applyPolicyCleanup?: boolean } = {},
-) {
+async function deployedDatabase({
+  applyPolicyCleanup = true,
+  applyRpcInvoker = applyPolicyCleanup,
+}: {
+  applyPolicyCleanup?: boolean;
+  applyRpcInvoker?: boolean;
+} = {}) {
   const database = new PGlite();
   databases.push(database);
   await database.exec(baselineSql);
@@ -640,7 +722,38 @@ async function deployedDatabase(
   if (applyPolicyCleanup) {
     await database.exec(walkthroughPolicyCleanupSql);
   }
+  if (applyRpcInvoker) {
+    await database.exec(rpcInvokerSql);
+  }
   return database;
+}
+
+async function rpcExecutionBoundary(database: PGlite) {
+  const result = await database.query<{
+    authenticatedPublic: boolean;
+    authenticatedInternal: boolean;
+    publicSecurityDefiner: boolean;
+    internalSecurityDefiner: boolean;
+  }>(`
+    select
+      has_function_privilege(
+        'authenticated', public_function.oid, 'execute'
+      ) "authenticatedPublic",
+      has_function_privilege(
+        'authenticated', internal_function.oid, 'execute'
+      ) "authenticatedInternal",
+      public_function.prosecdef "publicSecurityDefiner",
+      internal_function.prosecdef "internalSecurityDefiner"
+    from pg_proc public_function
+    cross join pg_proc internal_function
+    where public_function.oid =
+      'public.mutate_saved_annotations(uuid,uuid,jsonb)'::regprocedure
+      and internal_function.oid =
+        'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'::regprocedure;
+  `);
+  const row = result.rows[0];
+  if (!row) throw new Error("missing KAL-358 RPC boundary");
+  return row;
 }
 
 async function walkthroughWritePolicyNames(database: PGlite) {
@@ -736,7 +849,11 @@ async function deploymentState(database: PGlite) {
   return row;
 }
 
-async function canWrite(database: PGlite, actorId: string, walkthroughId: string) {
+async function canWrite(
+  database: PGlite,
+  actorId: string,
+  walkthroughId: string,
+) {
   const result = await database.query<{ allowed: boolean }>(
     `select private.user_can_write_walkthrough($1::uuid, $2::uuid) allowed`,
     [actorId, walkthroughId],

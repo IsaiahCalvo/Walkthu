@@ -124,6 +124,102 @@ describe("KAL-351 annotation mutation migration", () => {
     expect(sql).not.toMatch(/alter column version type bigint/i);
   });
 
+  it("keeps the public RPC invoker-only and the privileged body private", async () => {
+    const migrationName = kal358MigrationFileName();
+    expect(migrationName).toBeDefined();
+    if (!migrationName) return;
+
+    const sql = readFileSync(
+      join(repoRoot, "supabase/migrations", migrationName),
+      "utf8",
+    );
+    const executable = sql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(sql).toContain("set local lock_timeout = '5s'");
+    expect(sql).toContain("set local statement_timeout = '2min'");
+    expect(sql).toMatch(
+      /alter function public\.mutate_saved_annotations\(uuid, uuid, jsonb\)\s+set schema private/i,
+    );
+    expect(sql).toMatch(/rename to mutate_saved_annotations_internal/i);
+    expect(sql).toMatch(
+      /create function public\.mutate_saved_annotations[\s\S]+security invoker/i,
+    );
+    expect(sql).toMatch(
+      /grant execute on function\s+private\.mutate_saved_annotations_internal\(uuid, uuid, jsonb\)\s+to authenticated/i,
+    );
+    expect(sql).not.toMatch(
+      /grant execute on function\s+(?:public\.)?mutate_saved_annotations(?:_internal)?[^;]+to (?:anon|service_role)/i,
+    );
+    expect(sql).toContain("notify pgrst, 'reload schema'");
+
+    const config = readFileSync(join(repoRoot, "supabase/config.toml"), "utf8");
+    const exposedSchemas = config.match(
+      /\[api\][\s\S]*?schemas\s*=\s*\[([^\]]+)\]/,
+    )?.[1];
+    expect(exposedSchemas).toBeDefined();
+    expect(exposedSchemas).not.toMatch(/private/);
+
+    const database = await deployedDatabase();
+    const boundary = await database.query<{
+      publicSecurityDefiner: boolean;
+      internalSecurityDefiner: boolean;
+      authenticatedPublic: boolean;
+      authenticatedInternal: boolean;
+      anonPublic: boolean;
+      anonInternal: boolean;
+      servicePublic: boolean;
+      serviceInternal: boolean;
+    }>(`
+      select
+        public_function.prosecdef "publicSecurityDefiner",
+        internal_function.prosecdef "internalSecurityDefiner",
+        has_function_privilege(
+          'authenticated', public_function.oid, 'execute'
+        ) "authenticatedPublic",
+        has_function_privilege(
+          'authenticated', internal_function.oid, 'execute'
+        ) "authenticatedInternal",
+        has_function_privilege('anon', public_function.oid, 'execute')
+          "anonPublic",
+        has_function_privilege('anon', internal_function.oid, 'execute')
+          "anonInternal",
+        has_function_privilege('service_role', public_function.oid, 'execute')
+          "servicePublic",
+        has_function_privilege('service_role', internal_function.oid, 'execute')
+          "serviceInternal"
+      from pg_proc public_function
+      join pg_namespace public_schema
+        on public_schema.oid = public_function.pronamespace
+      cross join pg_proc internal_function
+      join pg_namespace internal_schema
+        on internal_schema.oid = internal_function.pronamespace
+      where public_schema.nspname = 'public'
+        and public_function.proname = 'mutate_saved_annotations'
+        and public_function.oid =
+          'public.mutate_saved_annotations(uuid,uuid,jsonb)'::regprocedure
+        and internal_schema.nspname = 'private'
+        and internal_function.proname = 'mutate_saved_annotations_internal'
+        and internal_function.oid =
+          'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'::regprocedure;
+    `);
+    expect(boundary.rows).toEqual([
+      {
+        publicSecurityDefiner: false,
+        internalSecurityDefiner: true,
+        authenticatedPublic: true,
+        authenticatedInternal: true,
+        anonPublic: false,
+        anonInternal: false,
+        servicePublic: false,
+        serviceInternal: false,
+      },
+    ]);
+  });
+
   it("executes and returns authoritative disconnected geometry and revisions", async () => {
     const database = await deployedDatabase();
     await becomeAuthenticated(database, OWNER);
@@ -334,6 +430,20 @@ describe("KAL-351 annotation mutation migration", () => {
             ? "24242424-2424-4424-8424-242424242424"
             : "25252525-2525-4525-8525-252525252525",
           [update(FIRST, 2, canonicalStroke)],
+        ),
+      ).rejects.toMatchObject({ code: "42501" });
+      await expect(
+        database.query(
+          `select private.mutate_saved_annotations_internal(
+            $1::uuid, $2::uuid, $3::jsonb
+          )`,
+          [
+            PERSONAL_WALKTHROUGH,
+            role === "anon"
+              ? "34343434-3434-4434-8434-343434343434"
+              : "35353535-3535-4535-8535-353535353535",
+            JSON.stringify([update(FIRST, 2, canonicalStroke)]),
+          ],
         ),
       ).rejects.toMatchObject({ code: "42501" });
     }
@@ -953,6 +1063,12 @@ function kal352MigrationFileName(): string | undefined {
   );
 }
 
+function kal358MigrationFileName(): string | undefined {
+  return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
+    name.endsWith("_kal_358_rpc_invoker_entrypoint.sql"),
+  );
+}
+
 async function deployedDatabase(): Promise<PGlite> {
   const database = new PGlite();
   databases.push(database);
@@ -999,7 +1115,57 @@ async function deployedDatabase(): Promise<PGlite> {
       "utf8",
     ),
   );
+  await installKal358Prerequisites(database);
+  const kal358Migration = kal358MigrationFileName();
+  if (!kal358Migration) throw new Error("KAL-358 migration missing");
+  await database.exec(
+    readFileSync(
+      join(repoRoot, "supabase/migrations", kal358Migration),
+      "utf8",
+    ),
+  );
   return database;
+}
+
+async function installKal358Prerequisites(database: PGlite) {
+  await database.exec(`
+    create table private.audio_upload_rollout_config (
+      singleton boolean primary key,
+      enforce_reservations boolean not null,
+      contract_enforced_at timestamptz
+    );
+    insert into private.audio_upload_rollout_config
+      (singleton, enforce_reservations, contract_enforced_at)
+    values (true, true, now());
+
+    create or replace function private.current_user_can_write_walkthrough(
+      p_walkthrough_id uuid
+    )
+    returns boolean
+    language sql
+    stable
+    set search_path = ''
+    as $$ select p_walkthrough_id is not null $$;
+
+    create policy walkthroughs_canonical_insert on public.walkthroughs
+      for insert to authenticated
+      with check (
+        owner_id = (select auth.uid())
+        and (
+          organization_id is null
+          or exists (
+            select 1 from public.organization_members member
+            where member.organization_id = walkthroughs.organization_id
+              and member.user_id = (select auth.uid())
+              and member.status = 'active'
+          )
+        )
+      );
+    create policy walkthroughs_canonical_update on public.walkthroughs
+      for update to authenticated
+      using (private.current_user_can_write_walkthrough(id))
+      with check (private.current_user_can_write_walkthrough(id));
+  `);
 }
 
 async function becomeAuthenticated(database: PGlite, actorId: string) {

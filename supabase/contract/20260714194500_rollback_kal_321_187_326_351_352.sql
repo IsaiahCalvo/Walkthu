@@ -1,8 +1,8 @@
 -- KAL-355 composite capability rollback for the KAL-321/KAL-187/KAL-326/
--- KAL-351/KAL-352 stack. This intentionally preserves all additive schema,
--- mutation receipts, canonical attribution repairs, and security hardening.
--- KAL-351/KAL-352 are disabled by removing the only client capability. The
--- remainder is the tested KAL-321 rollback, inlined so the rollback is atomic.
+-- KAL-351/KAL-352/KAL-358 stack. This intentionally preserves all additive
+-- schema, mutation receipts, canonical attribution repairs, and hardening.
+-- The annotation RPC is disabled by revoking both entrypoint and internal
+-- execution. The tested KAL-321 rollback is inlined to keep this atomic.
 
 begin;
 
@@ -33,8 +33,27 @@ begin
        'public.mutate_saved_annotations(uuid,uuid,jsonb)'
      ) is null
      or to_regprocedure(
+       'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'
+     ) is null
+     or to_regprocedure(
        'private.annotation_restorable_stroke_point_count(jsonb)'
      ) is null
+     or exists (
+       select 1
+       from pg_proc procedure_record
+       where procedure_record.oid = to_regprocedure(
+         'public.mutate_saved_annotations(uuid,uuid,jsonb)'
+       )
+         and procedure_record.prosecdef
+     )
+     or not exists (
+       select 1
+       from pg_proc procedure_record
+       where procedure_record.oid = to_regprocedure(
+         'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'
+       )
+         and procedure_record.prosecdef
+     )
      or not exists (
        select 1
        from pg_constraint constraint_record
@@ -43,7 +62,7 @@ begin
          and constraint_record.conname =
            'annotation_mutation_receipts_result_metadata_size'
      ) then
-    raise exception 'KAL-355 requires the deployed KAL-351/KAL-352 contract';
+    raise exception 'KAL-355 requires the deployed KAL-351/KAL-352/KAL-358 contract';
   end if;
   if not exists (
     select 1
@@ -57,9 +76,12 @@ begin
 end;
 $$;
 
--- Disable the additive annotation mutation surface without deleting the RPC,
--- receipts, helper functions, annotation revisions, or user data.
+-- Disable both layers of the additive annotation mutation surface without
+-- deleting either function, receipts, helpers, revisions, or user data.
 revoke all on function public.mutate_saved_annotations(uuid, uuid, jsonb)
+  from public, anon, authenticated, service_role;
+revoke all on function
+  private.mutate_saved_annotations_internal(uuid, uuid, jsonb)
   from public, anon, authenticated, service_role;
 
 update private.audio_upload_rollout_config
