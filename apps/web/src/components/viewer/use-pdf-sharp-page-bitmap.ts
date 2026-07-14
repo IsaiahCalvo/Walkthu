@@ -12,6 +12,7 @@ import {
 } from "./pdf-render-math";
 import type { PdfTileRenderablePage } from "./use-pdf-high-fidelity-tiles";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
+import { PDF_ANNOTATION_MODE_DISABLE } from "./pdf-imported-annotation-rendering";
 
 export type SharpPageBitmap = {
   rasterScale: number;
@@ -195,6 +196,7 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
       let nextRenderTask: PdfRenderTask;
       try {
         nextRenderTask = page.render({
+          annotationMode: PDF_ANNOTATION_MODE_DISABLE,
           canvasContext: ctx,
           viewport: page.getViewport({
             scale: targetRasterScale * PDF_DPI_FACTOR,

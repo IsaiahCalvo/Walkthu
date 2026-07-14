@@ -80,6 +80,56 @@ describe("walkthrough detail query shape", () => {
     expect(details?.nodeContentAuditComplete).toBe(true);
   });
 
+  it("hydrates bounded imported PDF edit rows in the authenticated details payload", async () => {
+    const walkthroughId = "11111111-1111-4111-8111-111111111111";
+    const floorId = "22222222-2222-4222-8222-222222222222";
+    const assetId = "33333333-3333-4333-8333-333333333333";
+    const rowsByTable: RowsByTable = {
+      imported_pdf_annotation_edits: [
+        {
+          walkthrough_id: walkthroughId,
+          floor_id: floorId,
+          asset_id: assetId,
+          source_asset_id: assetId,
+          page_index: 0,
+          source_annotation_id: "ink-1",
+          left_pct: 0.1,
+          top_pct: 0.1,
+          width_pct: 0.2,
+          height_pct: 0.2,
+          rotation_deg: 0,
+          hidden: false,
+          revision: 1,
+          updated_at: "2026-07-14T12:00:00.000Z",
+        },
+      ],
+    };
+    const supabase = {
+      from: vi.fn((table: string) => makeQuery(table, rowsByTable)),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    const details = await getWalkthroughDetails(walkthroughId, {
+      detailLevel: "initial",
+    });
+    expect(details?.importedPdfAnnotationEditsByAssetPage).toEqual({
+      [`${assetId}:0`]: [
+        expect.objectContaining({
+          walkthroughId,
+          floorId,
+          assetId,
+          sourceId: "ink-1",
+          revision: 1,
+        }),
+      ],
+    });
+  });
+
   it("starts initial detail reads before the summary row returns", async () => {
     let finishWalkthrough: () => void = () => {
       throw new Error("Walkthrough query did not start");
@@ -275,6 +325,7 @@ function makeQuery(
     in: vi.fn(() => query),
     is: vi.fn(() => query),
     order: vi.fn(() => query),
+    limit: vi.fn(() => query),
     maybeSingle: vi.fn(async () => ({
       data:
         table === "walkthroughs"

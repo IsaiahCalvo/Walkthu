@@ -1,12 +1,19 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   mapPdfAnnotation,
   type PdfAnnotationViewportSource,
   type PdfImportedAnnotation,
   type RawPdfAnnotation,
 } from "./pdf-imported-annotations";
+import {
+  isControlledImportedPdfAnnotation,
+  renderImportedPdfAnnotationAppearances,
+  type PdfAnnotationAppearancePage,
+  type PdfImportedAnnotationAppearance,
+} from "./pdf-imported-annotation-rendering";
 
-export type PdfAnnotationPage = PdfAnnotationViewportSource & {
+export type PdfAnnotationPage = PdfAnnotationViewportSource &
+  PdfAnnotationAppearancePage & {
   getAnnotations: (params?: { intent?: string }) => Promise<RawPdfAnnotation[]>;
 };
 
@@ -24,12 +31,23 @@ export function usePdfImportedAnnotations({
   debugLogs?: boolean;
 }) {
   const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
+  const [annotationAppearances, setAnnotationAppearances] = useState<
+    ReadonlyMap<string, PdfImportedAnnotationAppearance>
+  >(new Map());
+  const [unsupportedAppearanceIds, setUnsupportedAppearanceIds] = useState<
+    ReadonlySet<string>
+  >(new Set());
   const [selectedAnnotationIds, setSelectedAnnotationIdSet] = useState<
     ReadonlySet<string>
   >(
     new Set(),
   );
-  const loadStartedRef = useRef(false);
+  const annotationLoadRef = useRef<Promise<PdfImportedAnnotation[]> | null>(null);
+  const appearanceLoadRef = useRef<Promise<void> | null>(null);
+  const appearanceAbortRef = useRef<AbortController | null>(null);
+  const appearancesRef = useRef<
+    ReadonlyMap<string, PdfImportedAnnotationAppearance>
+  >(new Map());
   const selectedAnnotationId = useMemo(
     () => Array.from(selectedAnnotationIds)[0] ?? null,
     [selectedAnnotationIds],
@@ -43,52 +61,155 @@ export function usePdfImportedAnnotations({
     setSelectedAnnotationIdSet(new Set(ids));
   }, []);
 
+  useEffect(() => {
+    appearancesRef.current = annotationAppearances;
+  }, [annotationAppearances]);
+
+  useEffect(
+    () => () => {
+      appearanceAbortRef.current?.abort();
+      for (const appearance of appearancesRef.current.values()) {
+        appearance.canvas.width = 0;
+        appearance.canvas.height = 0;
+      }
+    },
+    [],
+  );
+
   const loadAnnotations = useCallback(
-    async (page: PdfAnnotationPage) => {
-      if (loadStartedRef.current) return;
-      loadStartedRef.current = true;
+    (page: PdfAnnotationPage): Promise<PdfImportedAnnotation[]> => {
+      if (annotationLoadRef.current) return annotationLoadRef.current;
       const startedAt = performance.now();
-      try {
-        const rawAnnotations = await page.getAnnotations({ intent: "display" });
-        const mapped = rawAnnotations
-          .map((annotation, index) =>
-            mapPdfAnnotation(annotation, index, page, pageKey, viewportScale),
-          )
-          .filter((annotation): annotation is PdfImportedAnnotation =>
-            Boolean(annotation),
-          );
-        setAnnotations(mapped);
-        if (debugLogs) {
-          console.log("[pdf:annotations:loaded]", {
+      const promise = (async () => {
+        try {
+          const rawAnnotations = await page.getAnnotations({ intent: "display" });
+          const mapped = rawAnnotations
+            .filter((annotation) =>
+              isControlledImportedPdfAnnotation(annotation.subtype),
+            )
+            .map((annotation, index) =>
+              mapPdfAnnotation(annotation, index, page, pageKey, viewportScale),
+            )
+            .filter((annotation): annotation is PdfImportedAnnotation =>
+              Boolean(annotation),
+            );
+          setAnnotations(mapped);
+          if (debugLogs) {
+            console.log("[pdf:annotations:loaded]", {
+              floorId,
+              pageIndex,
+              pageKey,
+              total: rawAnnotations.length,
+              selectable: mapped.length,
+              ms: Math.round((performance.now() - startedAt) * 10) / 10,
+              subtypes: Array.from(new Set(mapped.map((a) => a.subtype))).slice(
+                0,
+                8,
+              ),
+            });
+          }
+          return mapped;
+        } catch (err) {
+          annotationLoadRef.current = null;
+          console.warn("[pdf:annotations:load-failed]", {
             floorId,
             pageIndex,
             pageKey,
-            total: rawAnnotations.length,
-            selectable: mapped.length,
-            ms: Math.round((performance.now() - startedAt) * 10) / 10,
-            subtypes: Array.from(new Set(mapped.map((a) => a.subtype))).slice(0, 8),
+            err,
           });
+          return [];
         }
-      } catch (err) {
-        loadStartedRef.current = false;
-        console.warn("[pdf:annotations:load-failed]", {
-          floorId,
-          pageIndex,
-          pageKey,
-          err,
-        });
-      }
+      })();
+      annotationLoadRef.current = promise;
+      return promise;
     },
     [debugLogs, floorId, pageIndex, pageKey, viewportScale],
   );
 
+  const loadAnnotationAppearances = useCallback(
+    (page: PdfAnnotationPage) => {
+      if (appearanceLoadRef.current) return appearanceLoadRef.current;
+      const promise = (async () => {
+        const mapped = await loadAnnotations(page);
+        if (mapped.length === 0) {
+          appearanceLoadRef.current = null;
+          return;
+        }
+        const controller = new AbortController();
+        appearanceAbortRef.current?.abort();
+        appearanceAbortRef.current = controller;
+        const startedAt = performance.now();
+        try {
+          const result = await renderImportedPdfAnnotationAppearances({
+            page,
+            annotations: mapped,
+            signal: controller.signal,
+          });
+          if (controller.signal.aborted) return;
+          for (const appearance of appearancesRef.current.values()) {
+            appearance.canvas.width = 0;
+            appearance.canvas.height = 0;
+          }
+          appearancesRef.current = result.appearances;
+          setAnnotationAppearances(result.appearances);
+          const geometryFallbackIds = new Set(
+            mapped
+              .filter((annotation) => annotation.geometryPaths?.length)
+              .map((annotation) => annotation.id),
+          );
+          setUnsupportedAppearanceIds(
+            new Set(
+              result.unsupportedIds.filter(
+                (id) => !geometryFallbackIds.has(id),
+              ),
+            ),
+          );
+          if (debugLogs) {
+            console.log("[pdf:annotations:appearances-loaded]", {
+              floorId,
+              pageIndex,
+              pageKey,
+              appearanceCount: result.appearances.size,
+              unsupportedCount: result.unsupportedIds.length,
+              passCount: result.passCount,
+              rasterScale: result.rasterScale,
+              ms: Math.round((performance.now() - startedAt) * 10) / 10,
+            });
+          }
+        } catch (err) {
+          if (
+            typeof err === "object" &&
+            err !== null &&
+            "name" in err &&
+            err.name === "AbortError"
+          ) {
+            appearanceLoadRef.current = null;
+            return;
+          }
+          appearanceLoadRef.current = null;
+          console.warn("[pdf:annotations:appearance-load-failed]", {
+            floorId,
+            pageIndex,
+            pageKey,
+            err,
+          });
+        }
+      })();
+      appearanceLoadRef.current = promise;
+      return promise;
+    }, [debugLogs, floorId, loadAnnotations, pageIndex, pageKey],
+  );
+
   return {
     annotations,
+    annotationAppearances,
+    unsupportedAppearanceIds,
     selectedAnnotationId,
     selectedAnnotationIds,
     setAnnotations,
     setSelectedAnnotationId,
     setSelectedAnnotationIds,
     loadAnnotations,
+    loadAnnotationAppearances,
   };
 }
