@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUser } from "@/lib/auth";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
+
+async function getRequestReferenceTimeMs() {
+  await connection();
+  return Date.now();
+}
 
 export default async function Home() {
   const user = await getCurrentUser();
@@ -50,13 +56,16 @@ export default async function Home() {
     );
   }
 
-  const [walkthroughPage, templates] = await Promise.all([
-    getWalkthroughsPage(),
-    getTemplates(),
-  ]);
+  const [walkthroughPage, templates, initialUpdatedAtReferenceTimeMs] =
+    await Promise.all([
+      getWalkthroughsPage(),
+      getTemplates(),
+      getRequestReferenceTimeMs(),
+    ]);
 
   return (
     <HomeTabContent
+      initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
       user={{
         id: user.id,
         email: user.email ?? null,

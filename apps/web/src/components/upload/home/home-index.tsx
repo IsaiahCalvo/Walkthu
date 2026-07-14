@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { EmptyHomeHero } from "./empty-home-hero";
@@ -8,6 +8,7 @@ import { NewWalkthroughPanel } from "./new-walkthrough-panel";
 import { WalkthroughCard } from "./walkthrough-card";
 
 export function HomeIndex({
+  initialUpdatedAtReferenceTimeMs,
   walkthroughs,
   templates,
   selectMode,
@@ -29,6 +30,7 @@ export function HomeIndex({
   uploadError,
   onRetryUpload,
 }: {
+  initialUpdatedAtReferenceTimeMs: number;
   walkthroughs: Walkthrough[];
   templates: TemplateRecord[];
   selectMode: boolean;
@@ -53,6 +55,24 @@ export function HomeIndex({
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
+  // The server serializes one request-scoped clock value, so SSR and hydration
+  // use the same relative-date thresholds. Refresh only after hydration.
+  const [updatedAtReferenceTimeMs, setUpdatedAtReferenceTimeMs] = useState(
+    initialUpdatedAtReferenceTimeMs,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshTime = () => {
+      if (!cancelled) setUpdatedAtReferenceTimeMs(Date.now());
+    };
+    queueMicrotask(refreshTime);
+    const timer = window.setInterval(refreshTime, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     return walkthroughs.filter((w) => {
@@ -307,6 +327,7 @@ export function HomeIndex({
                 <WalkthroughCard
                   key={w.id}
                   w={w}
+                  updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
                   layout="grid"
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}
@@ -324,6 +345,7 @@ export function HomeIndex({
                 <WalkthroughCard
                   key={w.id}
                   w={w}
+                  updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
                   layout="list"
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}

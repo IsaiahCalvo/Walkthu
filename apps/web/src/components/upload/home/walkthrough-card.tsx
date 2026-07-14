@@ -11,12 +11,14 @@ import type { Walkthrough } from "./home-types";
 
 export function WalkthroughCard({
   w,
+  updatedAtReferenceTimeMs,
   layout,
   selectMode,
   selected,
   onClick,
 }: {
   w: Walkthrough;
+  updatedAtReferenceTimeMs: number;
   layout: "list" | "grid";
   selectMode: boolean;
   selected: boolean;
@@ -105,7 +107,7 @@ export function WalkthroughCard({
               className="ml-auto lowercase tracking-normal"
               style={{ color: "var(--ink-muted)" }}
             >
-              {fmtUpdated(w.updated_at)}
+              {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
             </span>
           </div>
         </div>
@@ -182,7 +184,7 @@ export function WalkthroughCard({
           {statusLabel}
         </span>
         <span className="text-[12px]" style={{ color: "var(--ink-quiet)" }}>
-          {fmtUpdated(w.updated_at)}
+          {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
         </span>
       </div>
     </button>
