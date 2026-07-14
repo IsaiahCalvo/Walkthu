@@ -2,6 +2,13 @@ import type { FloorAssetRecord, NodeTypeRecord } from "./types";
 import { createClient } from "@/utils/supabase/server";
 import { toSameOriginStorageSignedUrl } from "../storage-signed-url-proxy";
 
+// Client-safe proxy URL helpers live separately so browser callers do not
+// pull this module's Supabase server client (and next/headers) into their graph.
+export {
+  floorAssetFileProxyUrl,
+  floorAssetFileVersion,
+} from "./floor-asset-proxy-url";
+
 const WALKTHROUGH_ASSETS_BUCKET = "walkthrough-assets";
 export const SIGNED_URL_TTL_SECONDS = 15 * 60;
 // Bounds replay after access revocation while remaining long enough for the

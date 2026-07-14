@@ -7,7 +7,8 @@ import { ShareModal } from "./share-modal";
 import { RecordingToggle } from "./recording-toggle";
 import { useViewerMode } from "./viewer-mode";
 import { formatExpiryLabel } from "@/lib/share-links";
-import type { AudioRecordingRecord } from "@/lib/walkthroughs";
+import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
+import { PdfExportButton } from "./pdf-export-button";
 
 type Props = {
   walkthroughId: string;
@@ -23,6 +24,8 @@ type Props = {
   onRecordingCompleted?: (record: AudioRecordingRecord) => void;
   onTitleSaved: (name: string, savedAtMs: number) => void;
   onTitleError: (reason: string) => void;
+  floors: ReadonlyArray<FloorRecord>;
+  activeFloorId: string | null;
 };
 
 export function ViewerTopBar({
@@ -39,6 +42,8 @@ export function ViewerTopBar({
   onRecordingCompleted,
   onTitleSaved,
   onTitleError,
+  floors,
+  activeFloorId,
 }: Props) {
   const [shareOpen, setShareOpen] = useState(false);
   const { mode, shareCreatedAt, shareExpiresAt } = useViewerMode();
@@ -115,8 +120,12 @@ export function ViewerTopBar({
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          {/* Phase 5 Plan 01 — Start/Stop Walkthrough toggle + recording-status
-              indicator (red pulsing dot when active). Hidden in readonly mode. */}
+          <PdfExportButton
+            walkthroughId={walkthroughId}
+            floors={floors}
+            activeFloorId={activeFloorId}
+            title={title}
+          />
           <RecordingToggle
             walkthroughId={walkthroughId}
             activeRecordingId={activeRecordingId}
