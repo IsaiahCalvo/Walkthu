@@ -1473,10 +1473,27 @@ export async function markOutboxSynced(
         and pending.state in ('pending', 'retrying', 'dead_letter')
     )`;
     await runInLocalTransaction(db, async (transaction) => {
+      const syncedOperation = await transaction.getFirstAsync<{
+        rowid: number;
+        owner_id: string;
+      }>(
+        `select rowid, owner_id from outbox
+         where id = ?`,
+        [id],
+      );
+      if (
+        !syncedOperation ||
+        typeof syncedOperation.owner_id !== "string" ||
+        syncedOperation.owner_id.trim().length === 0 ||
+        !Number.isInteger(syncedOperation.rowid)
+      ) {
+        return;
+      }
       await transaction.runAsync(
         `update outbox
          set payload = json_set(payload, '$.base_updated_at', ?)
-         where id <> ?
+         where owner_id = ?
+           and rowid > ?
            and entity_id = ?
            and entity in (${entityPlaceholders})
            and state in ('pending', 'retrying')
@@ -1484,7 +1501,8 @@ export async function markOutboxSynced(
            and json_extract(payload, '$.base_updated_at') is ?`,
         [
           target.updatedAt,
-          id,
+          syncedOperation.owner_id,
+          syncedOperation.rowid,
           target.entityId,
           ...queuedEntities,
           target.previousBaseUpdatedAt,

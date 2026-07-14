@@ -226,6 +226,36 @@ describe("mobile outbox replay planning", () => {
     });
   });
 
+  it("keeps legitimate v1 node inserts with x/y coordinates replayable", () => {
+    expect(
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "legacy-node-1",
+        operation: "insert",
+        payload: {
+          id: "legacy-node-1",
+          owner_id: "owner-1",
+          walkthrough_id: "wt-1",
+          title: "Legacy pin",
+          x: 320,
+          y: 180,
+        },
+        version: 1,
+      }),
+    ).toMatchObject({
+      action: "insert",
+      entity: "nodes",
+      payload: {
+        id: "legacy-node-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        title: "Legacy pin",
+        x: 320,
+        y: 180,
+      },
+    });
+  });
+
   it("does not treat immutable row attribution as mutation authorization", () => {
     const plan = buildOutboxReplayPlan({
       entity: "nodes",

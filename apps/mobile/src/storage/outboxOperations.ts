@@ -319,11 +319,13 @@ function insertPayloadForEntity(
 ) {
   if (NODE_ENTITIES.has(entity)) {
     const picked = pickPresent(payload, NODE_INSERT_FIELDS);
+    validateRevisionInsertIdentity(picked);
     validateCanonicalNodeInsert(picked);
     return picked;
   }
   if (NOTE_ENTITIES.has(entity)) {
     const picked = pickPresent(payload, NOTE_INSERT_FIELDS);
+    validateRevisionInsertIdentity(picked);
     validateCanonicalNoteInsert(picked);
     return picked;
   }
@@ -338,6 +340,11 @@ function insertPayloadForEntity(
     ...safe
   } = payload;
   return safe;
+}
+
+function validateRevisionInsertIdentity(payload: Record<string, unknown>) {
+  requiredIdentityString(payload, "owner_id");
+  requiredIdentityString(payload, "walkthrough_id");
 }
 
 function validateCanonicalNodeInsert(payload: Record<string, unknown>) {
@@ -514,7 +521,7 @@ function requiredIdentityString(
   field: "owner_id" | "walkthrough_id",
 ) {
   const value = payload[field];
-  if (typeof value !== "string" || value.length === 0) {
+  if (typeof value !== "string" || value.trim().length === 0) {
     throw createOutboxReplayError(
       "malformed_payload",
       `Outbox payload is missing ${field}.`,

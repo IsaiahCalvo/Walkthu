@@ -175,11 +175,11 @@ function queuedOperation(
 ): QueuedOutboxOperation {
   return {
     id: "op-1",
-    entity: "nodes",
-    entity_id: "node-1",
+    entity: "mediaAsset",
+    entity_id: "media-1",
     operation: "insert",
     version: OUTBOX_ENTRY_VERSION,
-    payload: JSON.stringify({ id: "node-1", title: "Pin" }),
+    payload: JSON.stringify(validMediaInsertPayload()),
     attempts: 0,
     state: "pending",
     next_attempt_at: null,
@@ -187,6 +187,25 @@ function queuedOperation(
     last_error_code: null,
     last_error_message: null,
     ...overrides,
+  };
+}
+
+function validMediaInsertPayload(id = "media-1") {
+  return {
+    id,
+    owner_id: "owner-1",
+    walkthrough_id: "wt-1",
+    client_id: id,
+    version: 1,
+    floor_id: null,
+    node_id: null,
+    kind: "photo",
+    storage_path: `owner-1/walkthroughs/wt-1/media/${id}.jpg`,
+    local_path: null,
+    captured_at_ms: 0,
+    audio_start_ms: null,
+    audio_end_ms: null,
+    duration_ms: null,
   };
 }
 
@@ -508,8 +527,8 @@ describe("mobile sync outbox replay", () => {
       queuedOperation(),
       queuedOperation({
         id: "op-2",
-        entity_id: "node-2",
-        payload: JSON.stringify({ id: "node-2", title: "Second pin" }),
+        entity_id: "media-2",
+        payload: JSON.stringify(validMediaInsertPayload("media-2")),
       }),
     ]);
     mocks.markOutboxSynced.mockImplementationOnce(async () => {
@@ -545,17 +564,58 @@ describe("mobile sync outbox replay", () => {
 
     const result = await syncOutbox("owner-1");
 
-    expect(mocks.from).toHaveBeenCalledWith("nodes");
+    expect(mocks.from).toHaveBeenCalledWith("media_assets");
     expect(mocks.listOutboxOperations).toHaveBeenCalledWith({
       ownerId: "owner-1",
     });
     expect(mocks.tableApi.upsert).toHaveBeenCalledWith(
-      { id: "node-1", title: "Pin" },
+      validMediaInsertPayload(),
       { onConflict: "id" },
     );
     expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
     expect(result).toMatchObject({ synced: 1, failed: 0, skipped: false });
+  });
+
+  it.each([
+    {
+      label: "legacy node without a queue principal",
+      operation: queuedOperation({
+        entity: "nodes",
+        entity_id: "legacy-node-1",
+        payload: JSON.stringify({
+          id: "legacy-node-1",
+          walkthrough_id: "wt-1",
+          title: "Legacy pin",
+          x: 320,
+          y: 180,
+        }),
+      }),
+    },
+    {
+      label: "legacy note without tenant identity",
+      operation: queuedOperation({
+        entity: "noteBlock",
+        entity_id: "legacy-note-1",
+        payload: JSON.stringify({ id: "legacy-note-1", text: "Field note" }),
+      }),
+    },
+  ])("dead-letters $label before any Supabase call", async ({ operation }) => {
+    mocks.listOutboxOperations.mockResolvedValue([operation]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.tableApi.upsert).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      operation.id,
+      expect.objectContaining({
+        code: "malformed_payload",
+        state: "dead_letter",
+        terminal: true,
+      }),
+    );
+    expect(result).toMatchObject({ synced: 0, failed: 1, deadLettered: 1 });
   });
 
   it("inserts a canonical node without overwriting an existing server row", async () => {
@@ -1029,8 +1089,8 @@ describe("mobile sync outbox replay", () => {
       queuedOperation({ id: "op-head" }),
       queuedOperation({
         id: "op-younger",
-        entity_id: "node-2",
-        payload: JSON.stringify({ id: "node-2", title: "Younger" }),
+        entity_id: "media-2",
+        payload: JSON.stringify(validMediaInsertPayload("media-2")),
       }),
     ]);
 
@@ -1051,8 +1111,8 @@ describe("mobile sync outbox replay", () => {
       }),
       queuedOperation({
         id: "op-ready",
-        entity_id: "node-2",
-        payload: JSON.stringify({ id: "node-2", title: "Second pin" }),
+        entity_id: "media-2",
+        payload: JSON.stringify(validMediaInsertPayload("media-2")),
       }),
     ]);
 

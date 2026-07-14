@@ -963,6 +963,10 @@ describe("mobile local outbox database", () => {
 
   it("advances local and queued base revisions after a successful CAS replay", async () => {
     const { markOutboxSynced } = await importLocalDatabase();
+    sqliteMock.db.getFirstAsync.mockResolvedValueOnce({
+      owner_id: "owner-1",
+      rowid: 41,
+    });
 
     await markOutboxSynced("op-1", {
       entity: "nodes",
@@ -973,15 +977,23 @@ describe("mobile local outbox database", () => {
     });
 
     expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.getFirstAsync).toHaveBeenCalledWith(
+      expect.stringContaining("select rowid, owner_id from outbox"),
+      ["op-1"],
+    );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining("json_set(payload, '$.base_updated_at', ?)"),
-      expect.arrayContaining([
+      expect.stringMatching(
+        /json_set\(payload, '\$\.base_updated_at', \?\)[\s\S]*owner_id = \?[\s\S]*rowid > \?/,
+      ),
+      [
         "2026-07-14T10:01:00.000Z",
-        "op-1",
+        "owner-1",
+        41,
         "node-1",
+        "nodes",
         "2026-07-14T10:00:00.000Z",
-      ]),
+      ],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       2,
@@ -999,5 +1011,40 @@ describe("mobile local outbox database", () => {
       "delete from outbox where id = ?",
       ["op-1"],
     );
+  });
+
+  it("keeps cross-principal mutations unresolved without rebasing them", async () => {
+    const { markOutboxSynced } = await importLocalDatabase();
+    sqliteMock.db.getFirstAsync.mockResolvedValueOnce({
+      owner_id: "owner-1",
+      rowid: 9,
+    });
+
+    await markOutboxSynced("owner-1-op", {
+      entity: "noteBlock",
+      entityId: "shared-note",
+      updatedAt: "2026-07-14T10:01:00.000Z",
+      previousBaseUpdatedAt: "2026-07-14T10:00:00.000Z",
+      deletedAt: null,
+    });
+
+    const [rebaseSql, rebaseParameters] =
+      sqliteMock.db.runAsync.mock.calls[0] ?? [];
+    expect(String(rebaseSql)).toContain("owner_id = ?");
+    expect(rebaseParameters).toEqual([
+      "2026-07-14T10:01:00.000Z",
+      "owner-1",
+      9,
+      "shared-note",
+      "noteBlock",
+      "notes",
+      "2026-07-14T10:00:00.000Z",
+    ]);
+
+    const [localStateSql] = sqliteMock.db.runAsync.mock.calls[1] ?? [];
+    expect(String(localStateSql)).toContain(
+      "pending.state in ('pending', 'retrying', 'dead_letter')",
+    );
+    expect(String(localStateSql)).not.toContain("pending.owner_id =");
   });
 });
