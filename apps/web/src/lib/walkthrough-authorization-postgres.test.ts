@@ -21,6 +21,9 @@ const contractSql = sql(
 const authorizationSql = sql(
   "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
 );
+const performanceSql = sql(
+  "supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql",
+);
 
 const ORG = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const ORG_OWNER = "11111111-1111-4111-8111-111111111111";
@@ -177,6 +180,265 @@ describe("KAL-187 canonical walkthrough authorization", () => {
          ) is not null index_exists`,
     );
     expect(schema).toEqual({ column_exists: true, index_exists: true });
+  });
+
+  it("consolidates public RLS policies without direct auth init plans", async () => {
+    const executable = performanceSql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(performanceSql).toContain("(select auth.uid())");
+    expect(performanceSql).toContain("(select auth.jwt()) ->> 'email'");
+    expect(performanceSql).not.toContain("select auth.jwt() ->>");
+
+    const database = await deployedDatabase();
+    const contentTables = [
+      "action_items",
+      "annotations",
+      "audio_ranges",
+      "audio_recordings",
+      "floor_assets",
+      "floors",
+      "media_assets",
+      "movement_paths",
+      "node_types",
+      "nodes",
+      "note_links",
+      "notes",
+      "transcript_cues",
+      "transcript_insights",
+      "transcripts",
+      "tts_assets",
+    ];
+    const policies = await database.query<{
+      tablename: string;
+      policyname: string;
+      cmd: string;
+      roles: string[];
+    }>(`
+      select tablename, policyname, cmd, roles
+      from pg_policies
+      where schemaname = 'public'
+        and permissive = 'PERMISSIVE'
+        and tablename = any(array[${contentTables
+          .map((table) => `'${table}'`)
+          .join(", ")}])
+      order by tablename, cmd, policyname
+    `);
+    for (const table of contentTables) {
+      const tablePolicies = policies.rows.filter(
+        (policy) => policy.tablename === table,
+      );
+      expect(tablePolicies.map((policy) => policy.cmd).sort(), table).toEqual(
+        table === "audio_recordings"
+          ? ["INSERT", "SELECT", "UPDATE"]
+          : ["DELETE", "INSERT", "SELECT", "UPDATE"],
+      );
+      expect(tablePolicies.every((policy) => policy.roles.includes("authenticated"))).toBe(
+        true,
+      );
+      expect(tablePolicies.every((policy) => policy.policyname.includes("canonical"))).toBe(
+        true,
+      );
+    }
+
+    const overlaps = await database.query<{ count: number }>(`
+      with expanded as (
+        select tablename, role_name, operation, count(*) policy_count
+        from pg_policies
+        cross join lateral unnest(roles) role_name
+        cross join lateral unnest(
+          case cmd
+            when 'ALL' then array['SELECT', 'INSERT', 'UPDATE', 'DELETE']
+            else array[cmd]
+          end
+        ) operation
+        where schemaname = 'public'
+          and permissive = 'PERMISSIVE'
+          and role_name = 'authenticated'
+          and tablename in (
+            ${[...contentTables, "walkthrough_shares", "template_share_invites"]
+              .map((table) => `'${table}'`)
+              .join(", ")}
+          )
+        group by tablename, role_name, operation
+        having count(*) > 1
+      )
+      select count(*)::integer count from expanded
+    `);
+    expect(overlaps.rows).toEqual([{ count: 0 }]);
+
+    const boundaryPolicies = await database.query<{
+      policyname: string;
+      cmd: string;
+      qual: string | null;
+      with_check: string | null;
+    }>(`
+      select policyname, cmd, qual, with_check
+      from pg_policies
+      where schemaname = 'public'
+        and tablename in (
+          'organization_invites',
+          'template_share_invites',
+          'walkthrough_shares'
+        )
+      order by policyname
+    `);
+    expect(
+      boundaryPolicies.rows.map(({ policyname, cmd }) => ({ policyname, cmd })),
+    ).toEqual([
+      {
+        policyname: "organization_invites_select_admin_or_self",
+        cmd: "SELECT",
+      },
+      { policyname: "template_share_invites_canonical_read", cmd: "SELECT" },
+      {
+        policyname: "template_share_invites_canonical_update",
+        cmd: "UPDATE",
+      },
+      { policyname: "template_share_invites_sender_insert", cmd: "INSERT" },
+      { policyname: "walkthrough_shares_canonical_delete", cmd: "DELETE" },
+      { policyname: "walkthrough_shares_canonical_insert", cmd: "INSERT" },
+      { policyname: "walkthrough_shares_canonical_read", cmd: "SELECT" },
+      { policyname: "walkthrough_shares_canonical_update", cmd: "UPDATE" },
+    ]);
+    for (const policy of boundaryPolicies.rows) {
+      const source = `${policy.qual ?? ""} ${policy.with_check ?? ""}`;
+      if (source.includes("auth.jwt()")) {
+        expect(source, policy.policyname).not.toContain("auth.jwt() ->>");
+      }
+    }
+  });
+
+  it("rolls back the entire consolidation when cutover fails", async () => {
+    const database = await authorizedDatabase();
+    const forcedFailure = performanceSql.replace(
+      /\ncommit;\s*$/i,
+      "\nselect private.kal_326_force_failure();\ncommit;",
+    );
+    await expect(database.exec(forcedFailure)).rejects.toThrow(
+      "kal_326_force_failure",
+    );
+    await database.exec("rollback");
+
+    const policies = await database.query<{ policyname: string }>(`
+      select policyname
+      from pg_policies
+      where schemaname = 'public' and tablename = 'floors'
+      order by policyname
+    `);
+    expect(policies.rows).toEqual([
+      { policyname: "floors_owner_or_org_all" },
+    ]);
+  });
+
+  it("retains KAL-321 audio attribution and no-client-delete guards", async () => {
+    const database = await deployedDatabase();
+    const recordingId = "58585858-5858-4858-8858-585858585858";
+
+    await becomeAuthenticated(database, MEMBER);
+    await expect(
+      database.exec(`
+        insert into public.audio_recordings(
+          id, owner_id, organization_id, walkthrough_id, client_id, started_at
+        ) values (
+          '${recordingId}', '${OUTSIDER}', '${ORG}', '${ORG_WALKTHROUGH}',
+          '${recordingId}', now()
+        );
+      `),
+    ).rejects.toThrow();
+    await database.exec(`
+      insert into public.audio_recordings(
+        id, owner_id, organization_id, walkthrough_id, client_id, started_at
+      ) values (
+        '${recordingId}', '${MEMBER}', '${ORG}', '${ORG_WALKTHROUGH}',
+        '${recordingId}', now()
+      );
+    `);
+    await expect(
+      database.exec(
+        `delete from public.audio_recordings where id = '${recordingId}'`,
+      ),
+    ).rejects.toThrow("permission denied");
+  });
+
+  it("preserves invite, share, anonymous, and service-role boundaries", async () => {
+    const database = await deployedDatabase();
+    const templateInvite = "56565656-5656-4656-8656-565656565656";
+    const orgInvite = "57575757-5757-4757-8757-575757575757";
+
+    await becomeServiceRole(database);
+    await database.exec(`
+      insert into public.template_share_invites(
+        id, sender_id, recipient_email, status
+      ) values (
+        '${templateInvite}', '${ORG_OWNER}', 'recipient@example.com', 'pending'
+      );
+      insert into public.organization_invites(
+        id, organization_id, invited_email
+      ) values (
+        '${orgInvite}', '${ORG}', 'org-invitee@example.com'
+      );
+      insert into public.walkthrough_shares(
+        owner_id, walkthrough_id, invitee_user_id, invitee_email, revoked_at
+      ) values (
+        '${ORG_OWNER}', '${ORG_WALKTHROUGH}', '${OUTSIDER}',
+        'revoked@example.com', now()
+      );
+    `);
+
+    await becomeAuthenticated(database, ORG_OWNER, "sender@example.com");
+    expect(
+      await database.query(`select id from public.template_share_invites`),
+    ).toMatchObject({ rows: [{ id: templateInvite }] });
+    expect(
+      await database.query(`select id from public.organization_invites`),
+    ).toMatchObject({ rows: [{ id: orgInvite }] });
+
+    await becomeAuthenticated(database, OUTSIDER, "recipient@example.com");
+    const accepted = await database.exec(`
+      update public.template_share_invites
+      set status = 'accepted', accepted_by = '${OUTSIDER}'
+      where id = '${templateInvite}';
+    `);
+    expect(accepted.at(-1)?.affectedRows).toBe(1);
+    expect(
+      await database.query(`select id from public.walkthrough_shares`),
+    ).toMatchObject({ rows: [] });
+    expect(
+      await database.query(
+        `select id from public.walkthroughs where id = '${ORG_WALKTHROUGH}'`,
+      ),
+    ).toMatchObject({ rows: [] });
+
+    await becomeAuthenticated(database, REMOVED_CREATOR, "other@example.com");
+    expect(
+      await database.query(`select id from public.template_share_invites`),
+    ).toMatchObject({ rows: [] });
+    expect(
+      await database.query(`select id from public.organization_invites`),
+    ).toMatchObject({ rows: [] });
+
+    await becomeAuthenticated(
+      database,
+      REMOVED_CREATOR,
+      "org-invitee@example.com",
+    );
+    expect(
+      await database.query(`select id from public.organization_invites`),
+    ).toMatchObject({ rows: [{ id: orgInvite }] });
+
+    await becomeAnon(database);
+    await expect(
+      database.query(`select id from public.template_share_invites`),
+    ).rejects.toThrow("permission denied");
+
+    await becomeServiceRole(database);
+    expect(
+      await database.query(`select id from public.template_share_invites`),
+    ).toMatchObject({ rows: [{ id: templateInvite }] });
   });
 
   it("enforces the actor matrix across rows, sharing, and Storage", async () => {
@@ -1353,7 +1615,7 @@ async function createDatabase() {
   return database;
 }
 
-async function deployedDatabase() {
+async function authorizedDatabase() {
   const database = await createDatabase();
   await database.exec(expandSql);
   await database.exec(`
@@ -1376,11 +1638,22 @@ async function deployedDatabase() {
   return database;
 }
 
-async function becomeAuthenticated(database: PGlite, actorId: string) {
+async function deployedDatabase() {
+  const database = await authorizedDatabase();
+  await database.exec(performanceSql);
+  return database;
+}
+
+async function becomeAuthenticated(
+  database: PGlite,
+  actorId: string,
+  email = "",
+) {
   await database.exec(`
     reset session authorization;
     select set_config('request.jwt.claim.sub', '${actorId}', false);
     select set_config('request.jwt.claim.role', 'authenticated', false);
+    select set_config('request.jwt.claim.email', '${email}', false);
     set session authorization authenticated;
   `);
 }
@@ -1390,6 +1663,16 @@ async function becomeServiceRole(database: PGlite) {
     reset session authorization;
     select set_config('request.jwt.claim.role', 'service_role', false);
     set session authorization service_role;
+  `);
+}
+
+async function becomeAnon(database: PGlite) {
+  await database.exec(`
+    reset session authorization;
+    select set_config('request.jwt.claim.sub', '', false);
+    select set_config('request.jwt.claim.role', 'anon', false);
+    select set_config('request.jwt.claim.email', '', false);
+    set session authorization anon;
   `);
 }
 
