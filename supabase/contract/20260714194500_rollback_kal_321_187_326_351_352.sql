@@ -76,6 +76,50 @@ begin
        )
          and procedure_record.prosecdef
      )
+     or exists (
+       select 1
+       from pg_proc procedure_record
+       where procedure_record.oid in (
+         to_regprocedure(
+           'public.mutate_saved_annotations(uuid,uuid,jsonb)'
+         )::oid,
+         to_regprocedure(
+           'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'
+         )::oid,
+         to_regprocedure(
+           'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'
+         )::oid,
+         to_regprocedure(
+           'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'
+         )::oid
+       )
+         and (
+           not has_function_privilege(
+             'authenticated', procedure_record.oid, 'execute'
+           )
+           or has_function_privilege(
+             'anon', procedure_record.oid, 'execute'
+           )
+           or has_function_privilege(
+             'service_role', procedure_record.oid, 'execute'
+           )
+           or exists (
+             select 1
+             from aclexplode(procedure_record.proacl) privilege
+             where privilege.privilege_type = 'EXECUTE'
+               and (
+                 privilege.grantee not in (
+                   procedure_record.proowner,
+                   'authenticated'::regrole::oid
+                 )
+                 or (
+                   privilege.grantee = 'authenticated'::regrole::oid
+                   and privilege.is_grantable
+                 )
+               )
+           )
+         )
+     )
      or not exists (
        select 1
        from pg_constraint constraint_record
@@ -112,6 +156,29 @@ revoke all on function
   private.commit_imported_pdf_annotation_edits_internal(
     uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
   ) from public, anon, authenticated, service_role;
+
+do $$
+begin
+  if exists (
+    select 1
+    from pg_proc procedure_record
+    where procedure_record.oid in (
+      'public.mutate_saved_annotations(uuid,uuid,jsonb)'::regprocedure::oid,
+      'private.mutate_saved_annotations_internal(uuid,uuid,jsonb)'::regprocedure::oid,
+      'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure::oid,
+      'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure::oid
+    )
+      and exists (
+        select 1
+        from aclexplode(procedure_record.proacl) privilege
+        where privilege.privilege_type = 'EXECUTE'
+          and privilege.grantee <> procedure_record.proowner
+      )
+  ) then
+    raise exception 'KAL-355 rollback RPC revocation postcondition failed';
+  end if;
+end;
+$$;
 
 update private.audio_upload_rollout_config
 set enforce_reservations = false,

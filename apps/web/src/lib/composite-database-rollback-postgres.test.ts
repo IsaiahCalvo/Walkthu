@@ -579,6 +579,57 @@ describe("KAL-355 composite database rollback", () => {
     });
   });
 
+  it("fails rollback and re-forward closed when RPC execute ACLs drift", async () => {
+    const rollbackDatabase = await deployedDatabase();
+    await rollbackDatabase.exec(`
+      create role unexpected_executor nologin;
+      grant execute on function
+        private.commit_imported_pdf_annotation_edits_internal(
+          uuid, uuid, uuid, uuid, uuid, integer, uuid, jsonb
+        ) to unexpected_executor;
+    `);
+    await expect(rollbackDatabase.exec(rollbackSql)).rejects.toThrow(
+      "KAL-355 requires the deployed KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 contract",
+    );
+    await rollbackDatabase.exec("rollback");
+    expect(await deploymentState(rollbackDatabase)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+    });
+    const unexpectedPrivilege = await rollbackDatabase.query<{
+      allowed: boolean;
+    }>(`
+      select has_function_privilege(
+        'unexpected_executor',
+        'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)',
+        'execute'
+      ) allowed
+    `);
+    expect(unexpectedPrivilege.rows).toEqual([{ allowed: true }]);
+
+    const restoreDatabase = await deployedDatabase();
+    await restoreDatabase.exec(rollbackSql);
+    await restoreDatabase.exec(contractSql);
+    await restoreDatabase.exec(restoreAuthorizationSql);
+    await restoreDatabase.exec(performanceSql);
+    await restoreDatabase.exec(walkthroughPolicyCleanupSql);
+    await restoreDatabase.exec(`
+      grant execute on function public.mutate_saved_annotations(
+        uuid, uuid, jsonb
+      ) to authenticated with grant option;
+    `);
+    await expect(restoreDatabase.exec(restoreSql)).rejects.toThrow(
+      "KAL-355 re-forward requires retained KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 state",
+    );
+    await restoreDatabase.exec("rollback");
+    expect(await deploymentState(restoreDatabase)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+    });
+  });
+
   it("keeps legacy soft deletes available during capability rollback", async () => {
     const database = await deployedDatabase();
     await database.exec(`

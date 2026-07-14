@@ -37,9 +37,9 @@ Artifact SHA-256 values:
 - KAL-358 forward: `fdbaeae2e4ed1e2d62026f00576a25a07f4a65b621e4d6d615e92fcf72691f82`
 - KAL-353 forward: `999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277`
 - KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
-- rollback: `b79f76b2313fc250d2cee814fed6cade4c9a5b5a8d791c5486e5e5df00dce03b`
+- rollback: `ecc189ddefbd758cebae079ac556eddae7d1c5f4a8eb76a35e6c219204254cb8`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `295a16c0382d32183e0dc2bcc58e5f1ce49270d6e4c844da778ff5a62ef82cb8`
+- KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
 reviewed migration version was recorded. The reviewed KAL-357 migration then ran
@@ -160,6 +160,29 @@ upload/annotation/imported-edit smoke tests. The advisor must no longer report
 either public-definer finding. If a database transaction fails, stop: it is
 atomic, so do not run later files.
 
+KAL-353 has an earlier timestamp than the already-recorded KAL-357/KAL-358
+migrations, so a normal migration push will omit or refuse it. Preview the
+linked plan with the historical-migration flag:
+
+```sh
+npx supabase db push --linked --dry-run --include-all
+```
+
+The preview must list exactly these two files, in this order, and no others:
+
+1. `20260714183404_kal_353_imported_pdf_annotation_edit_contract.sql`
+2. `20260714233000_kal_359_imported_pdf_annotation_rpc_invoker.sql`
+
+If that exact allowlist matches, apply the same reviewed plan:
+
+```sh
+npx supabase db push --linked --include-all
+```
+
+Do not run the non-`--include-all` form for this cutover. Confirm both versions
+in linked migration history before continuing to lint, advisors, catalog/ACL
+checks, and authenticated smoke tests.
+
 After the forward database succeeds, deploy the reviewed forward web build. If
 that web build must be rolled back, run and verify the database capability
 rollback first, then roll back the web deploy. That ensures the old web build
@@ -172,8 +195,10 @@ failures until the final RPC execute grant is restored.
 ## Rollback
 
 The rollback file guards its required stack and aborts before mutation if
-KAL-321, KAL-187/KAL-326, KAL-351/KAL-352, KAL-353, or either KAL-358/KAL-359
-split is absent. It removes both superseded KAL-357 policy names.
+KAL-321, KAL-187/KAL-326, KAL-351/KAL-352, KAL-353, either KAL-358/KAL-359
+split, or either split's exact pre-rollback execute ACL is absent. Unexpected
+execute grantees and authenticated grant options fail closed. It removes both
+superseded KAL-357 policy names.
 
 ```sh
 npx supabase db query --linked \
@@ -256,6 +281,9 @@ order. First repeat the full KAL-321 grace/ledger preflight from
 [operational-guardrails.md](../operational-guardrails.md). The rollback restores
 legacy capabilities, so any observed legacy/direct write starts a fresh 28-hour
 clean window. The KAL-321 contract will fail closed until that window passes.
+The final re-forward artifact also fails closed unless all four RPC functions
+have the exact rollback ACL (owner-only execution); it then restores only the
+non-grantable authenticated execute grants and verifies that postcondition.
 
 Then run:
 
@@ -304,4 +332,5 @@ The test proves:
 - KAL-359 KAL-353/KAL-358 dependency guards, unchanged privileged body,
   exact catalog/ACL/anonymous denial, advisor expectation, and two-layer
   rollback/re-forward capability control;
+- rollback/re-forward rejection of unexpected RPC executors and grant options;
 - removed historical organization creators do not regain write access.

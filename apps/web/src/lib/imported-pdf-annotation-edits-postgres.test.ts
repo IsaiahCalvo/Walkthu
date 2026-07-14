@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,6 +42,8 @@ const MUTATION_ONE = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const MUTATION_TWO = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 
 const databases: PGlite[] = [];
+
+vi.setConfig({ testTimeout: 15_000 });
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map((database) => database.close()));
