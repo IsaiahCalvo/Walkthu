@@ -6,6 +6,10 @@ import {
   dispatchWalkthroughEvent,
   type WalkthroughBrowserEventPayloads,
 } from "@/lib/walkthrough-events";
+import {
+  clearPendingWalkthroughOpen,
+  consumePendingWalkthroughOpen,
+} from "@/lib/walkthrough-open-queue";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import type { UseTabStateReturn } from "./tab-state";
 
@@ -151,9 +155,11 @@ export function useTabActivation({
   );
 
   useEffect(() => {
-    const removeOpen = addWalkthroughEventListener("walkthrough.open", (e) => {
-      if (!e.detail) return;
-      const { walkthroughId, name } = e.detail;
+    function handleOpen(
+      detail: WalkthroughBrowserEventPayloads["walkthrough.open"],
+    ) {
+      clearPendingWalkthroughOpen(detail);
+      const { walkthroughId, name } = detail;
       openWalkthroughFromApp({
         walkthroughId,
         name,
@@ -170,7 +176,14 @@ export function useTabActivation({
           void warmWalkthrough(id);
         },
       });
+    }
+
+    const removeOpen = addWalkthroughEventListener("walkthrough.open", (e) => {
+      if (!e.detail) return;
+      handleOpen(e.detail);
     });
+    const pendingOpen = consumePendingWalkthroughOpen();
+    if (pendingOpen) handleOpen(pendingOpen);
     const removeRenamed = addWalkthroughEventListener(
       "walkthrough.renamed",
       (e) => {

@@ -1,8 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { TabShell } from "./tab-shell";
 import type { CurrentUser } from "@/lib/auth";
+
+const TabShell = dynamic(() =>
+  import("./tab-shell").then((mod) => mod.TabShell),
+);
 
 type Props = {
   user: CurrentUser;

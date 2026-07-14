@@ -18,7 +18,7 @@ import {
 } from "./pin-sidebar-styles";
 import { POPUP_BTN_GHOST_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
-import { TipTapEditor } from "./tiptap-editor";
+import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import type { ImageUploadHandler } from "./tiptap-image-upload";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
@@ -179,7 +179,7 @@ export function PinSidebarPanel({
             <section className={SIDEBAR_SECTION_CLASS}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
               <div className={TIPTAP_EDITOR_FULL_MIN_H}>
-                <TipTapEditor
+                <DeferredTipTapEditor
                   content={notesContent}
                   placeholder="Type notes for this pin…"
                   density="full"

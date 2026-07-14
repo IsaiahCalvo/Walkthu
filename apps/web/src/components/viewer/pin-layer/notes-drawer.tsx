@@ -7,7 +7,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NoteRecord } from "@/lib/walkthroughs";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
-import { TipTapEditor } from "./tiptap-editor";
+import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { isNotesEmpty } from "./smart-delete-behavior";
 import {
   DRAWER_BODY_CLASS,
@@ -182,7 +182,7 @@ export function NotesDrawer({
               If walkthrough-scoped images are wanted later, that's a
               follow-up: extend pin-media.ts for walkthrough scope (rejected
               base64-inline path doesn't apply — DoS risk per Pitfall 3). */}
-          <TipTapEditor
+          <DeferredTipTapEditor
             content={content}
             placeholder="Notes for the whole walkthrough - type anything you want to remember."
             density="full"

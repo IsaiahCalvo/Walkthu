@@ -3,8 +3,34 @@
 import { act } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { WalkthroughThumbnail } from "./walkthrough-thumbnail";
+
+const pdfMocks = vi.hoisted(() => ({
+  getDocument: vi.fn(),
+}));
+
+vi.mock("react-pdf", () => ({
+  pdfjs: {
+    GlobalWorkerOptions: { workerSrc: "" },
+    getDocument: pdfMocks.getDocument,
+  },
+}));
 
 const reactActEnvironment = globalThis as typeof globalThis & {
   IS_REACT_ACT_ENVIRONMENT?: boolean;
@@ -37,11 +63,35 @@ describe("WalkthroughThumbnail PDF hydration", () => {
     delete reactActEnvironment.IS_REACT_ACT_ENVIRONMENT;
   });
 
+  beforeEach(() => {
+    pdfMocks.getDocument.mockReset();
+    pdfMocks.getDocument.mockReturnValue({
+      destroy: vi.fn(),
+      promise: Promise.resolve({
+        getPage: vi.fn(async () => ({
+          getViewport: ({ scale }: { scale: number }) => ({
+            width: 180 * scale,
+            height: 120 * scale,
+          }),
+          render: () => ({ promise: Promise.resolve() }),
+        })),
+      }),
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      {} as CanvasRenderingContext2D,
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+      "data:image/jpeg;base64,dGh1bWI=",
+    );
+  });
+
   afterEach(async () => {
     if (root) {
       await act(async () => root?.unmount());
       root = null;
     }
+    cleanup();
+    vi.restoreAllMocks();
     document.body.replaceChildren();
     window.localStorage.clear();
   });
@@ -96,6 +146,31 @@ describe("WalkthroughThumbnail PDF hydration", () => {
     expect.soft(container.firstElementChild).toBe(serverFrame);
     expect.soft((container.firstElementChild as HTMLElement).style.aspectRatio).toBe(
       stableAspect,
+    );
+  });
+
+  it("waits for pointer intent before requesting an uncached PDF preview", async () => {
+    const { container } = render(
+      <WalkthroughThumbnail
+        walkthroughId="walkthrough-cold-home"
+        thumbnail={{
+          format: "pdf",
+          signedUrl: "https://example.test/cold-home.pdf?token=uncached",
+          originalFilename: "cold-home.pdf",
+          width: null,
+          height: null,
+        }}
+      />,
+    );
+
+    await act(async () => Promise.resolve());
+    expect(pdfMocks.getDocument).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(container.firstElementChild!);
+
+    await waitFor(() => expect(pdfMocks.getDocument).toHaveBeenCalledOnce());
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "data:image/jpeg;base64,dGh1bWI=",
     );
   });
 });

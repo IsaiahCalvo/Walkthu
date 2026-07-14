@@ -6,10 +6,10 @@ import {
   useState,
   useTransition,
 } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
-import { TemplatesPanel } from "./templates-panel";
 import { ShareModal } from "@/components/viewer/share-modal";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import {
@@ -27,15 +27,19 @@ import type {
 } from "@/lib/walkthroughs";
 import {
   addWalkthroughEventListener,
-  dispatchWalkthroughEvent,
   walkthroughHomeStatDeltaEventTypes,
   type WalkthroughHomeStatDeltaEvent,
   type WalkthroughHomeStatDeltaEventType,
 } from "@/lib/walkthrough-events";
+import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { SettingsView } from "./home/settings-view";
+
+const DeferredTemplatesPanel = dynamic(() =>
+  import("./templates-panel").then((mod) => mod.TemplatesPanel),
+);
 
 // Editorial "ink" palette from Walkthrough Redesign v1c.
 // Scoped via inline CSS vars on the wrapper so it doesn't leak into the
@@ -120,12 +124,23 @@ export function HomeTabContent({
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
     return parseHomeSection(searchParams?.get("section")) ?? "home";
   });
+  const [hasOpenedTemplates, setHasOpenedTemplates] = useState(
+    () => parseHomeSection(searchParams?.get("section")) === "templates",
+  );
 
   useEffect(() => {
     const next = parseHomeSection(searchParams?.get("section"));
     if (!next) return;
-    return deferStateSync(() => setHomeSection(next));
+    return deferStateSync(() => {
+      setHomeSection(next);
+      if (next === "templates") setHasOpenedTemplates(true);
+    });
   }, [searchParams]);
+
+  function selectHomeSection(next: HomeSection) {
+    if (next === "templates") setHasOpenedTemplates(true);
+    setHomeSection(next);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -248,13 +263,9 @@ export function HomeTabContent({
   }, []);
 
   function openWalkthroughTab(id: string, name: string) {
-    dispatchWalkthroughEvent("walkthrough.open", { walkthroughId: id, name });
-    const shellMounted = (
-      window as { __walkthroughTabShellMounted?: boolean }
-    ).__walkthroughTabShellMounted;
-    if (!shellMounted) {
-      window.location.href = `/walkthroughs/${id}`;
-    }
+    // Authenticated Home is owned by TabShell. A location fallback remounts
+    // the app before the shell listener can paint its immediate loading state.
+    dispatchQueuedWalkthroughOpen({ walkthroughId: id, name });
   }
 
   async function handleUpload(file: File) {
@@ -369,20 +380,22 @@ export function HomeTabContent({
     >
       <EditorialSidebar
         section={homeSection}
-        onChange={setHomeSection}
+        onChange={selectHomeSection}
         templateCount={templates.length}
         walkthroughCount={visibleWalkthroughs.length}
       />
 
-      <div
-        className="min-h-0 flex-1"
-        style={{ display: homeSection === "templates" ? "block" : "none" }}
-        aria-hidden={homeSection === "templates" ? undefined : true}
-      >
-        <main className="min-h-0 h-full overflow-y-auto">
-          <TemplatesPanel templates={templates} />
-        </main>
-      </div>
+      {hasOpenedTemplates ? (
+        <div
+          className="min-h-0 flex-1"
+          style={{ display: homeSection === "templates" ? "block" : "none" }}
+          aria-hidden={homeSection === "templates" ? undefined : true}
+        >
+          <main className="min-h-0 h-full overflow-y-auto">
+            <DeferredTemplatesPanel templates={templates} />
+          </main>
+        </div>
+      ) : null}
       <div
         className="min-h-full flex-1"
         style={{ display: homeSection === "settings" ? "block" : "none" }}
@@ -414,7 +427,7 @@ export function HomeTabContent({
           isLoadingMoreWalkthroughs={isLoadingMoreWalkthroughs}
           loadMoreWalkthroughsError={loadMoreWalkthroughsError}
           onLoadMoreWalkthroughs={handleLoadMoreWalkthroughs}
-          onJumpToTemplates={() => setHomeSection("templates")}
+          onJumpToTemplates={() => selectHomeSection("templates")}
           onUpload={(f) => {
             startTransition(() => {
               void handleUpload(f);

@@ -17,8 +17,8 @@ import { render, fireEvent, screen, cleanup } from "@testing-library/react";
 // --- Mocks (registered before importing the component under test) ----------
 // TipTap pulls in ProseMirror DOM ops that are expensive to set up in jsdom
 // and not relevant to the D-24 contract. Replace with a plain stub.
-vi.mock("./tiptap-editor", () => ({
-  TipTapEditor: () => null,
+vi.mock("./deferred-tiptap-editor", () => ({
+  DeferredTipTapEditor: () => null,
 }));
 vi.mock("./media-carousel", () => ({
   MediaCarousel: () => null,

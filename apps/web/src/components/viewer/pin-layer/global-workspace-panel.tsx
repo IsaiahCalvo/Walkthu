@@ -15,7 +15,7 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
-import { TipTapEditor } from "./tiptap-editor";
+import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import {
   GlobalWorkspaceRail,
   RAIL_CLOSED_WIDTH,
@@ -150,7 +150,7 @@ export function GlobalWorkspacePanel({
     >
       {activeTab === "notes" ? (
         <div className="h-full p-3">
-          <TipTapEditor
+          <DeferredTipTapEditor
             content={content}
             placeholder="Notes for the whole walkthrough - type anything you want to remember."
             density="full"

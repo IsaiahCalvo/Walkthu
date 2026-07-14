@@ -13,8 +13,8 @@ vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(),
 }));
 
-vi.mock("@/components/viewer/walkthrough-viewer", () => ({
-  WalkthroughViewer: vi.fn(() => null),
+vi.mock("@/components/viewer/public-share-viewer", () => ({
+  PublicShareViewer: vi.fn(() => null),
 }));
 
 const createSupabaseAdminClientMock = vi.mocked(createSupabaseAdminClient);

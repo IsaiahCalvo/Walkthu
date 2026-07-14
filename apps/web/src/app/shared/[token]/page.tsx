@@ -3,7 +3,7 @@
 
 import { notFound } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import {
   assemblePublicShareDetails,
@@ -43,7 +43,7 @@ export default async function SharedWalkthroughPage({
   });
 
   return (
-    <WalkthroughViewer
+    <PublicShareViewer
       initialData={result.details}
       mode="readonly"
       shareCreatedAt={result.linkMeta.createdAt}
