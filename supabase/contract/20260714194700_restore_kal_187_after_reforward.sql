@@ -64,6 +64,8 @@ drop policy if exists walkthroughs_shared_select on public.walkthroughs;
 drop policy if exists walkthroughs_owner_or_org_select on public.walkthroughs;
 drop policy if exists walkthroughs_owner_or_org_insert on public.walkthroughs;
 drop policy if exists walkthroughs_owner_or_org_update on public.walkthroughs;
+drop policy if exists walkthroughs_capability_rollback_update
+  on public.walkthroughs;
 drop policy if exists walkthroughs_canonical_read on public.walkthroughs;
 drop policy if exists walkthroughs_canonical_insert on public.walkthroughs;
 drop policy if exists walkthroughs_canonical_update on public.walkthroughs;

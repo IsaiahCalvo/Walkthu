@@ -31,7 +31,18 @@ begin
   if to_regclass('private.annotation_mutation_receipts') is null
      or to_regprocedure(
        'public.mutate_saved_annotations(uuid,uuid,jsonb)'
-     ) is null then
+     ) is null
+     or to_regprocedure(
+       'private.annotation_restorable_stroke_point_count(jsonb)'
+     ) is null
+     or not exists (
+       select 1
+       from pg_constraint constraint_record
+       where constraint_record.conrelid =
+         to_regclass('private.annotation_mutation_receipts')
+         and constraint_record.conname =
+           'annotation_mutation_receipts_result_metadata_size'
+     ) then
     raise exception 'KAL-355 requires the deployed KAL-351/KAL-352 contract';
   end if;
   if not exists (
@@ -67,6 +78,30 @@ drop function if exists private.protect_audio_recording_deletion_fields();
 -- those would let a removed historical organization creator back into every
 -- KAL-326 child-table policy. KAL-321's browser delete capability only needs
 -- the table grant because KAL-187 already has an explicit canonical policy.
+-- Its canonical UPDATE check intentionally excludes a proposed soft-deleted
+-- row, so replace only that check while rollback compatibility is active. The
+-- retained trigger keeps parent identity immutable and blocks pending uploads;
+-- USING still evaluates canonical access against the existing active row.
+drop policy if exists walkthroughs_owner_or_org_insert on public.walkthroughs;
+drop policy if exists walkthroughs_owner_or_org_update on public.walkthroughs;
+drop policy if exists walkthroughs_capability_rollback_update
+  on public.walkthroughs;
+drop policy if exists walkthroughs_canonical_update on public.walkthroughs;
+create policy walkthroughs_capability_rollback_update on public.walkthroughs
+  for update to authenticated
+  using (private.current_user_can_write_walkthrough(id))
+  with check (
+    (organization_id is null and owner_id = (select auth.uid()))
+    or (
+      organization_id is not null
+      and exists (
+        select 1 from public.organization_members member
+        where member.organization_id = walkthroughs.organization_id
+          and member.user_id = (select auth.uid())
+          and member.status = 'active'
+      )
+    )
+  );
 grant select, insert, update, delete on public.walkthroughs to authenticated;
 
 -- Retain KAL-326's read/insert/update policies and restore only the browser

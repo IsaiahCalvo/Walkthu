@@ -20,9 +20,14 @@ truthful because no migration is claimed to be unapplied.
 
 Artifact SHA-256 values:
 
-- rollback: `2e2869b28ed418a9421e0c204a78cd55a129f2cf58bebb291bb4c2c373d78527`
-- KAL-187 re-forward: `73e0b3539666bf5fbce75521fe1cbdc09427e1fb6186d598bffbe8ea3ddef696`
-- KAL-351/KAL-352 re-forward: `bf454379de67268c2acf0cd4870224f1f361901802aeb6506d3e276ec4962577`
+- KAL-321 forward: `9f13901523f2157d1402496623bc4b86dc6c9a829ad653f290d825865fe89fad`
+- KAL-187 forward: `db67aa07a6705bd8de8e1b5ccb0c272282e8122f9816cc59d73d38e832fd91fe`
+- KAL-326 forward: `d4c457015907ae77872a3a34edf904de9305cc8ae28ef703ca0bd1a88f83f762`
+- KAL-351 forward: `9e47c4714b2dd7987774f245273a737694888df4ecfcad6725369019ee8276ba`
+- KAL-352 forward: `a9566db38ec730d2c65a3d9b6e406ffdc2d464195c7072bdb529c99a6a3ee2f5`
+- rollback: `2d550ae10c338a3f4b1907a0fcd3d67e84086139770b82761eeb302603aa4a1f`
+- KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
+- KAL-351/KAL-352 re-forward: `5ccb84f25676f30d427ef73d14e372af6b60c069d986e34eaeb1caf159b69b16`
 
 ## Why exact historical restoration is unsafe
 
@@ -122,15 +127,32 @@ select has_function_privilege(
 
 select count(*)
 from private.annotation_mutation_receipts;
+
+select policyname
+from pg_policies
+where schemaname = 'public'
+  and tablename = 'walkthroughs'
+  and policyname in (
+    'walkthroughs_owner_or_org_update',
+    'walkthroughs_canonical_update',
+    'walkthroughs_capability_rollback_update'
+  )
+order by policyname;
 ```
 
 Expected: enforcement `false`, timestamp `null`, execute privilege `false`, and
-receipt count unchanged.
+receipt count unchanged. The policy query must return only
+`walkthroughs_capability_rollback_update`.
 
 ## Re-forward
 
 Do not replay KAL-187 or KAL-351/KAL-352 wholesale. Re-forward in this exact
-order:
+order. First repeat the full KAL-321 grace/ledger preflight from
+[operational-guardrails.md](../operational-guardrails.md). The rollback restores
+legacy capabilities, so any observed legacy/direct write starts a fresh 28-hour
+clean window. The KAL-321 contract will fail closed until that window passes.
+
+Then run:
 
 ```sh
 npx supabase db query --linked \
@@ -145,7 +167,7 @@ npx supabase db query --linked \
 
 Then run linked lint/advisors and the same postcheck. Expected: enforcement
 `true`, timestamp non-null, execute privilege `true`, and receipt count still
-unchanged.
+unchanged. The policy query must return only `walkthroughs_canonical_update`.
 
 ## Verification
 

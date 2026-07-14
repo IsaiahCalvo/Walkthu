@@ -29,7 +29,18 @@ begin
   if to_regclass('private.annotation_mutation_receipts') is null
      or to_regprocedure(
        'public.mutate_saved_annotations(uuid,uuid,jsonb)'
-     ) is null then
+     ) is null
+     or to_regprocedure(
+       'private.annotation_restorable_stroke_point_count(jsonb)'
+     ) is null
+     or not exists (
+       select 1
+       from pg_constraint constraint_record
+       where constraint_record.conrelid =
+         to_regclass('private.annotation_mutation_receipts')
+         and constraint_record.conname =
+           'annotation_mutation_receipts_result_metadata_size'
+     ) then
     raise exception 'KAL-355 re-forward requires retained KAL-351/KAL-352 state';
   end if;
   if not exists (

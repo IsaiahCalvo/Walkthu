@@ -45,6 +45,11 @@ const WALKTHROUGH = "33333333-3333-4333-8333-333333333333";
 const ORGANIZATION = "44444444-4444-4444-8444-444444444444";
 const REMOVED_CREATOR = "55555555-5555-4555-8555-555555555555";
 const ORG_WALKTHROUGH = "66666666-6666-4666-8666-666666666666";
+const PERSONAL_WALKTHROUGH = "77777777-7777-4777-8777-777777777777";
+const PERSONAL_RECORDING = "88888888-8888-4888-8888-888888888888";
+const PENDING_WALKTHROUGH = "99999999-9999-4999-8999-999999999999";
+const PENDING_FLOOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const PENDING_ASSET = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const databases: PGlite[] = [];
 
 afterEach(async () => {
@@ -156,6 +161,8 @@ describe("KAL-355 composite database rollback", () => {
       receiptCount: 1,
       walkthroughCanonicalRead: true,
       walkthroughLegacyAll: false,
+      walkthroughLegacyUpdate: false,
+      walkthroughRollbackUpdate: true,
       annotationCanonicalRead: true,
       scaffoldTableRetained: true,
     });
@@ -172,6 +179,8 @@ describe("KAL-355 composite database rollback", () => {
       receiptCount: 1,
       walkthroughCanonicalRead: true,
       walkthroughLegacyAll: false,
+      walkthroughLegacyUpdate: false,
+      walkthroughRollbackUpdate: false,
       annotationCanonicalRead: true,
       scaffoldTableRetained: true,
     });
@@ -195,6 +204,170 @@ describe("KAL-355 composite database rollback", () => {
       walkthroughLegacyAll: false,
       annotationCanonicalRead: true,
     });
+  });
+
+  it("rejects rollback and re-forward when the KAL-352 marker is absent", async () => {
+    const rollbackDatabase = await deployedDatabase();
+    await rollbackDatabase.exec(
+      "drop function private.annotation_restorable_stroke_point_count(jsonb)",
+    );
+    await expect(rollbackDatabase.exec(rollbackSql)).rejects.toThrow(
+      "KAL-355 requires the deployed KAL-351/KAL-352 contract",
+    );
+    await rollbackDatabase.exec("rollback");
+    expect(await deploymentState(rollbackDatabase)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+    });
+
+    const restoreDatabase = await deployedDatabase();
+    await restoreDatabase.exec(rollbackSql);
+    await restoreDatabase.exec(contractSql);
+    await restoreDatabase.exec(restoreAuthorizationSql);
+    await restoreDatabase.exec(performanceSql);
+    await restoreDatabase.exec(
+      "drop function private.annotation_restorable_stroke_point_count(jsonb)",
+    );
+    await expect(restoreDatabase.exec(restoreSql)).rejects.toThrow(
+      "KAL-355 re-forward requires retained KAL-351/KAL-352 state",
+    );
+    await restoreDatabase.exec("rollback");
+    expect(await deploymentState(restoreDatabase)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: false,
+    });
+  });
+
+  it("keeps legacy soft deletes available during capability rollback", async () => {
+    const database = await deployedDatabase();
+    await database.exec(`
+      insert into public.walkthroughs(
+        id, owner_id, organization_id, client_id, name
+      ) values (
+        '${PERSONAL_WALKTHROUGH}', '${ACTOR}', null,
+        'legacy-soft-delete', 'Legacy soft delete'
+      );
+      insert into public.audio_recordings(
+        id, owner_id, organization_id, walkthrough_id, client_id, started_at
+      ) values (
+        '${PERSONAL_RECORDING}', '${ACTOR}', null, '${PERSONAL_WALKTHROUGH}',
+        'legacy-soft-delete', now()
+      );
+      insert into public.organizations(id, created_by)
+      values ('${ORGANIZATION}', '${REMOVED_CREATOR}');
+      insert into public.organization_members(
+        organization_id, user_id, role, status
+      ) values
+        ('${ORGANIZATION}', '${REMOVED_CREATOR}', 'member', 'removed'),
+        ('${ORGANIZATION}', '${ACTOR}', 'member', 'active');
+      insert into public.walkthroughs(
+        id, owner_id, organization_id, client_id, name
+      ) values (
+        '${ORG_WALKTHROUGH}', '${REMOVED_CREATOR}', '${ORGANIZATION}',
+        'removed-creator-test', 'Removed creator test'
+      );
+      insert into public.walkthroughs(
+        id, owner_id, organization_id, client_id, name
+      ) values (
+        '${PENDING_WALKTHROUGH}', '${ACTOR}', null,
+        'pending-soft-delete', 'Pending soft delete'
+      );
+      insert into public.floors(
+        id, owner_id, walkthrough_id, client_id, name
+      ) values (
+        '${PENDING_FLOOR}', '${ACTOR}', '${PENDING_WALKTHROUGH}',
+        'pending-soft-delete', 'Pending floor'
+      );
+      insert into public.floor_assets(
+        id, owner_id, walkthrough_id, floor_id, client_id, kind
+      ) values (
+        '${PENDING_ASSET}', '${ACTOR}', '${PENDING_WALKTHROUGH}',
+        '${PENDING_FLOOR}', 'pending-soft-delete', 'source'
+      );
+      insert into private.walkthrough_upload_scaffolds(
+        walkthrough_id, floor_id, asset_id, actor_id, storage_path
+      ) values (
+        '${PENDING_WALKTHROUGH}', '${PENDING_FLOOR}', '${PENDING_ASSET}',
+        '${ACTOR}', '${ACTOR}/walkthroughs/${PENDING_WALKTHROUGH}/source.pdf'
+      );
+    `);
+    await database.exec(rollbackSql);
+
+    await becomeAuthenticated(database, REMOVED_CREATOR);
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set deleted_at = now()
+        where id in ('${PERSONAL_WALKTHROUGH}', '${ORG_WALKTHROUGH}');
+      `),
+    ).resolves.toBeDefined();
+    await becomePostgres(database);
+    const deniedRows = await database.query<{ deleted: boolean }>(`
+      select deleted_at is not null deleted
+      from public.walkthroughs
+      where id in ('${PERSONAL_WALKTHROUGH}', '${ORG_WALKTHROUGH}')
+      order by id
+    `);
+    expect(deniedRows.rows).toEqual([{ deleted: false }, { deleted: false }]);
+
+    await becomeAuthenticated(database, ACTOR);
+    const writeAccess = await database.query<{ allowed: boolean }>(`
+      select private.current_user_can_write_walkthrough(
+        '${PERSONAL_WALKTHROUGH}'
+      ) allowed
+    `);
+    expect(writeAccess.rows[0]?.allowed).toBe(true);
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set owner_id = '${REMOVED_CREATOR}'
+        where id = '${PERSONAL_WALKTHROUGH}';
+      `),
+    ).rejects.toThrow("walkthrough identity is immutable");
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set deleted_at = now()
+        where id = '${PENDING_WALKTHROUGH}';
+      `),
+    ).rejects.toThrow("pending upload scaffold is server-managed");
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set deleted_at = now()
+        where id = '${ORG_WALKTHROUGH}';
+      `),
+    ).resolves.toBeDefined();
+    await expect(
+      database.exec(`
+        update public.audio_recordings
+        set deleted_at = now()
+        where id = '${PERSONAL_RECORDING}';
+      `),
+    ).resolves.toBeDefined();
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set deleted_at = now()
+        where id = '${PERSONAL_WALKTHROUGH}';
+      `),
+    ).resolves.toBeDefined();
+    await expect(
+      database.exec(`
+        update public.walkthroughs
+        set deleted_at = null
+        where id = '${PERSONAL_WALKTHROUGH}';
+      `),
+    ).resolves.toBeDefined();
+    await becomePostgres(database);
+    const deletedState = await database.query<{ deleted: boolean }>(`
+      select deleted_at is not null deleted
+      from public.walkthroughs
+      where id = '${PERSONAL_WALKTHROUGH}'
+    `);
+    expect(deletedState.rows).toEqual([{ deleted: true }]);
   });
 });
 
@@ -248,6 +421,8 @@ async function deploymentState(database: PGlite) {
     receiptCount: number;
     walkthroughCanonicalRead: boolean;
     walkthroughLegacyAll: boolean;
+    walkthroughLegacyUpdate: boolean;
+    walkthroughRollbackUpdate: boolean;
     annotationCanonicalRead: boolean;
     scaffoldTableRetained: boolean;
   }>(`
@@ -273,6 +448,16 @@ async function deploymentState(database: PGlite) {
       ) "walkthroughLegacyAll",
       exists (
         select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_owner_or_org_update'
+      ) "walkthroughLegacyUpdate",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_capability_rollback_update'
+      ) "walkthroughRollbackUpdate",
+      exists (
+        select 1 from pg_policies
         where schemaname = 'public' and tablename = 'annotations'
           and policyname = 'annotations_canonical_read'
       ) "annotationCanonicalRead",
@@ -292,4 +477,22 @@ async function canWrite(database: PGlite, actorId: string, walkthroughId: string
     [actorId, walkthroughId],
   );
   return result.rows[0]?.allowed ?? false;
+}
+
+async function becomeAuthenticated(database: PGlite, actorId: string) {
+  await database.exec(`
+    reset session authorization;
+    select set_config('request.jwt.claim.sub', '${actorId}', false);
+    select set_config('request.jwt.claim.role', 'authenticated', false);
+    set session authorization authenticated;
+  `);
+}
+
+async function becomePostgres(database: PGlite) {
+  await database.exec(`
+    reset session authorization;
+    set session authorization postgres;
+    select set_config('request.jwt.claim.sub', '', false);
+    select set_config('request.jwt.claim.role', '', false);
+  `);
 }
