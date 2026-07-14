@@ -195,4 +195,22 @@ describe("GlobalWorkspaceAudioTab", () => {
       "The provider timed out. Retry in a moment.",
     );
   });
+
+  it("describes non-cloud transcription without promising a device-local pack", () => {
+    render(
+      <GlobalWorkspaceAudioTab
+        {...audioTabProps({
+          accountPlan: "free",
+          cloudAllowed: false,
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        "Cloud transcription is not available for this account. Server-local processing is available only when configured.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/device pack/i)).not.toBeInTheDocument();
+  });
 });
