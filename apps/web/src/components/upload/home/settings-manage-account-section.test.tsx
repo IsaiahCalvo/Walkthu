@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
-import { CURRENT_PLAN_TRANSCRIPTION_COPY } from "./settings-plan-picker-model";
+import {
+  billingPlanDisplayLabel,
+  CURRENT_PLAN_TRANSCRIPTION_COPY,
+} from "./settings-plan-picker-model";
 import { ManageAccountSection } from "./settings-manage-account-section";
 
 vi.mock("@stripe/stripe-js", () => ({
@@ -49,6 +52,16 @@ describe("ManageAccountSection", () => {
         />,
       );
 
+      const currentPlanSection = screen
+        .getByRole("heading", { name: "Current plan" })
+        .closest("section");
+
+      expect(currentPlanSection).not.toBeNull();
+      expect(
+        within(currentPlanSection as HTMLElement).getByText(
+          billingPlanDisplayLabel(billingPlanId),
+        ),
+      ).toBeTruthy();
       expect(screen.getByText(CURRENT_PLAN_TRANSCRIPTION_COPY)).toBeTruthy();
       expect(
         screen.queryByText(/60 cloud transcription minutes per month/i),
@@ -58,6 +71,7 @@ describe("ManageAccountSection", () => {
       ).toBeNull();
       expect(screen.queryByText(/cloud\s*\+\s*offline/i)).toBeNull();
       expect(screen.queryByText(/offline transcription pack included/i)).toBeNull();
+      expect(screen.queryByText(/\bPro (?:50|75|100|150)\b/)).toBeNull();
     },
   );
 });

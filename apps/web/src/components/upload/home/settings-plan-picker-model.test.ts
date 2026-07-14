@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { PRO_CLOUD_TIERS } from "@/lib/account-plan";
+import { PRO_CLOUD_TIERS, type BillingPlanId } from "@/lib/account-plan";
 import {
+  billingPlanDisplayLabel,
   CURRENT_PLAN_TRANSCRIPTION_COPY,
   PLAN_ORDER,
   planPickerSubtitle,
   planPickerTitle,
   planTierCardState,
   planTierFeatures,
+  proTierDisplayName,
   proTierFeatures,
 } from "./settings-plan-picker-model";
 
@@ -94,6 +96,36 @@ describe("settings plan picker model", () => {
     }
   });
 
+  it("uses neutral display labels for every billing tier", () => {
+    expect(PRO_CLOUD_TIERS.map(proTierDisplayName)).toEqual([
+      "Pro",
+      "Pro",
+      "Pro",
+      "Pro",
+    ]);
+    expect(
+      (
+        [
+          "free",
+          "pro_50",
+          "pro_75",
+          "pro_100",
+          "pro_150",
+          "enterprise",
+          "developer",
+        ] satisfies BillingPlanId[]
+      ).map(billingPlanDisplayLabel),
+    ).toEqual([
+      "Free",
+      "Pro",
+      "Pro",
+      "Pro",
+      "Pro",
+      "Enterprise",
+      "Developer",
+    ]);
+  });
+
   it("keeps current-plan copy neutral across account types", () => {
     expect(CURRENT_PLAN_TRANSCRIPTION_COPY).toBe(
       "Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured.",
@@ -104,6 +136,7 @@ describe("settings plan picker model", () => {
     const visibleCopy = [
       ...PLAN_ORDER.flatMap(planTierFeatures),
       ...PRO_CLOUD_TIERS.flatMap(proTierFeatures),
+      ...PRO_CLOUD_TIERS.map(proTierDisplayName),
       planPickerSubtitle("pro"),
       CURRENT_PLAN_TRANSCRIPTION_COPY,
     ].join("\n");
@@ -113,5 +146,6 @@ describe("settings plan picker model", () => {
     );
     expect(visibleCopy).not.toMatch(/cloud\s*\+\s*offline/i);
     expect(visibleCopy).not.toMatch(/offline transcription pack included/i);
+    expect(visibleCopy).not.toMatch(/\bPro (?:50|75|100|150)\b/);
   });
 });

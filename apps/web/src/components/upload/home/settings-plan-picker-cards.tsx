@@ -9,6 +9,7 @@ import {
   PLAN_ORDER,
   planTierCardState,
   planTierFeatures,
+  proTierDisplayName,
   proTierFeatures,
   type PlanPickerView,
   type VisiblePlan,
@@ -245,7 +246,9 @@ export function ProTierCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-[15px] font-semibold">{tier.name}</h3>
+          <h3 className="text-[15px] font-semibold">
+            {proTierDisplayName(tier)}
+          </h3>
           <p
             className="mt-2 text-[18px] font-semibold leading-none"
             style={{ color: "var(--ink)" }}

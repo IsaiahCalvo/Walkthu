@@ -8,6 +8,7 @@ import {
   PlanPickerSection,
   PlanTierCards,
   ProTierCard,
+  ProTierCards,
   planTierCardDetails,
 } from "./settings-plan-picker";
 
@@ -103,7 +104,31 @@ describe("settings plan picker components", () => {
       screen.queryByText(/cloud transcription hours per month/i),
     ).toBeNull();
     expect(screen.queryByText(/offline transcription pack included/i)).toBeNull();
+    expect(screen.getByRole("heading", { name: "Pro", level: 3 })).toBeTruthy();
+    expect(
+      screen.queryByRole("heading", { name: "Pro 100", level: 3 }),
+    ).toBeNull();
     expect(onSelectTier).toHaveBeenCalledWith("pro_100");
+  });
+
+  it("renders every Pro tier with a neutral heading", () => {
+    render(
+      <ProTierCards
+        billingPlanId="free"
+        pending={false}
+        isDeveloper={false}
+        onSelectTier={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("heading", { name: "Pro", level: 3 }),
+    ).toHaveLength(PRO_CLOUD_TIERS.length);
+    for (const tier of PRO_CLOUD_TIERS) {
+      expect(
+        screen.queryByRole("heading", { name: tier.name, level: 3 }),
+      ).toBeNull();
+    }
   });
 
   it("keeps enterprise checkout disabled until a company name is present", () => {

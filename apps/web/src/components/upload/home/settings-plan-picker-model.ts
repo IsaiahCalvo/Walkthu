@@ -1,4 +1,9 @@
-import type { AccountPlan, ProCloudTier } from "@/lib/account-plan";
+import {
+  labelForBillingPlan,
+  type AccountPlan,
+  type BillingPlanId,
+  type ProCloudTier,
+} from "@/lib/account-plan";
 
 export type PlanPickerView = "tiers" | "pro" | "enterprise";
 export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
@@ -119,4 +124,14 @@ export function proTierFeatures(tier: ProCloudTier): string[] {
     "Transcripts and summaries",
     "Talking points, action items, and next steps",
   ];
+}
+
+export function proTierDisplayName(tier: ProCloudTier): string {
+  // Preserve the billing-tier input while interim copy remains entitlement-neutral.
+  void tier;
+  return "Pro";
+}
+
+export function billingPlanDisplayLabel(id: BillingPlanId): string {
+  return id.startsWith("pro_") ? "Pro" : labelForBillingPlan(id);
 }
