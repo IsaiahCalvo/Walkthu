@@ -16,7 +16,8 @@ as $$
     coalesce(
       nullif(current_setting('request.jwt.claim.role', true), ''),
       current_user::text
-    )
+    ),
+    'email', nullif(current_setting('request.jwt.claim.email', true), '')
   );
 $$;
 
@@ -46,6 +47,96 @@ create table public.share_links (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create table public.organization_invites (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null,
+  invited_email text not null
+);
+
+create table public.template_share_invites (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null,
+  recipient_email text not null,
+  status text not null default 'pending',
+  accepted_by uuid
+);
+
+create or replace function private.is_org_member(p_organization_id uuid)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, public
+stable
+as $$
+  select exists (
+    select 1
+    from public.organization_members member
+    where member.organization_id = p_organization_id
+      and member.user_id = (select auth.uid())
+      and member.status = 'active'
+  );
+$$;
+
+create or replace function private.can_manage_org(p_organization_id uuid)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, public
+stable
+as $$
+  select exists (
+    select 1
+    from public.organization_members member
+    where member.organization_id = p_organization_id
+      and member.user_id = (select auth.uid())
+      and member.status = 'active'
+      and member.role in ('owner', 'admin')
+  );
+$$;
+
+alter table public.organization_invites enable row level security;
+alter table public.template_share_invites enable row level security;
+
+create policy organization_invites_select_admin_or_self
+  on public.organization_invites
+  for select to authenticated
+  using (
+    private.can_manage_org(organization_id)
+    or lower(invited_email) = lower((select auth.jwt() ->> 'email'))
+  );
+
+create policy template_share_invites_sender_select
+  on public.template_share_invites
+  for select to authenticated
+  using (sender_id = (select auth.uid()));
+create policy template_share_invites_recipient_select
+  on public.template_share_invites
+  for select to authenticated
+  using (lower(recipient_email) = lower((select auth.jwt() ->> 'email')));
+create policy template_share_invites_sender_insert
+  on public.template_share_invites
+  for insert to authenticated
+  with check (sender_id = (select auth.uid()) and status = 'pending');
+create policy template_share_invites_sender_update
+  on public.template_share_invites
+  for update to authenticated
+  using (sender_id = (select auth.uid()))
+  with check (sender_id = (select auth.uid()));
+create policy template_share_invites_recipient_update
+  on public.template_share_invites
+  for update to authenticated
+  using (
+    status = 'pending'
+    and lower(recipient_email) = lower((select auth.jwt() ->> 'email'))
+  )
+  with check (
+    lower(recipient_email) = lower((select auth.jwt() ->> 'email'))
+    and accepted_by = (select auth.uid())
+  );
+
+grant select on public.organization_invites to authenticated;
+grant select, insert, update on public.template_share_invites to authenticated;
 
 create table public.floors (
   id uuid primary key default gen_random_uuid(),
