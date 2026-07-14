@@ -12,9 +12,8 @@
 //     `l` the M alone renders nothing.
 //   - 2+ points → standard M + L… polyline.
 //
-// Filters non-finite or out-of-range values defensively so a bad payload
-// can't crash render. xPct/yPct are clamped to [0..1] (matches Phase 1
-// canonical convention; see packages/shared/src/coords.ts:116 clampUnit).
+// Filters non-finite values defensively so a bad live point can't crash
+// render. Persisted canonical geometry is strictly validated before this.
 
 export type StrokePoint = { xPct: number; yPct: number };
 
@@ -28,12 +27,7 @@ export function pointsToSvgPath(
   if (pageWidth <= 0 || pageHeight <= 0) return "";
 
   const sanitized = points
-    .filter(
-      (p) =>
-        p &&
-        Number.isFinite(p.xPct) &&
-        Number.isFinite(p.yPct),
-    )
+    .filter((p) => p && Number.isFinite(p.xPct) && Number.isFinite(p.yPct))
     .map((p) => ({
       x: clampUnit(p.xPct) * pageWidth,
       y: clampUnit(p.yPct) * pageHeight,
@@ -54,6 +48,18 @@ export function pointsToSvgPath(
     d += ` L ${round2(p.x)} ${round2(p.y)}`;
   }
   return d;
+}
+
+export function segmentsToSvgPath(
+  segments: ReadonlyArray<ReadonlyArray<StrokePoint>>,
+  pageWidth: number,
+  pageHeight: number,
+): string {
+  if (!Array.isArray(segments)) return "";
+  return segments
+    .map((segment) => pointsToSvgPath(segment, pageWidth, pageHeight))
+    .filter(Boolean)
+    .join(" ");
 }
 
 function clampUnit(n: number): number {

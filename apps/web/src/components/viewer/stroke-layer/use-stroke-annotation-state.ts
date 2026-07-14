@@ -12,6 +12,7 @@ import {
   mergeEffectiveAnnotations,
   mergeFetchedAnnotationsByPage,
   pageAnnotationsApiUrl,
+  type OptimisticAnnotationPatch,
 } from "./stroke-layer-model";
 
 export function useStrokeAnnotationState(
@@ -24,11 +25,9 @@ export function useStrokeAnnotationState(
   const { walkthroughId, lazyLoad = false } = options;
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
-    activeViewer.isActive &&
-    activeViewer.walkthroughId === walkthroughId;
-  const [loadedAnnotationsByPage, setLoadedAnnotationsByPage] = useState(
-    annotationsByPage,
-  );
+    activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+  const [loadedAnnotationsByPage, setLoadedAnnotationsByPage] =
+    useState(annotationsByPage);
   const pageRequestCacheRef = useRef<ReadonlyMap<string, Promise<void>>>(
     new Map(),
   );
@@ -41,25 +40,31 @@ export function useStrokeAnnotationState(
     setLoadedAnnotationsByPage(annotationsByPage);
   }, [annotationsByPage, walkthroughId]);
 
-  // Optimistic state: locally-added annotations (by id) and locally-deleted
-  // ids. Both clear on full reload (matches Phase 03.5 chassis).
+  // Optimistic state stays local to this mounted walkthrough and clears on a
+  // full reload, when the authoritative annotation payload is read again.
   const [optimisticAdded, setOptimisticAdded] = useState<
     ReadonlyMap<string, AnnotationRecord>
   >(new Map());
   const [optimisticDeleted, setOptimisticDeleted] = useState<
     ReadonlySet<string>
   >(new Set());
+  const [optimisticUpdated, setOptimisticUpdated] = useState<
+    ReadonlyMap<string, OptimisticAnnotationPatch>
+  >(new Map());
   const [selectedAnnotationIds, setSelectedAnnotationIds] = useState<
     ReadonlySet<string>
   >(new Set());
 
-  const addOptimisticAnnotation = useCallback((annotation: AnnotationRecord) => {
-    setOptimisticAdded((prev) => {
-      const next = new Map(prev);
-      next.set(annotation.id, annotation);
-      return next;
-    });
-  }, []);
+  const addOptimisticAnnotation = useCallback(
+    (annotation: AnnotationRecord) => {
+      setOptimisticAdded((prev) => {
+        const next = new Map(prev);
+        next.set(annotation.id, annotation);
+        return next;
+      });
+    },
+    [],
+  );
 
   const replaceOptimisticAnnotation = useCallback(
     (tempId: string, annotation: AnnotationRecord) => {
@@ -155,6 +160,17 @@ export function useStrokeAnnotationState(
     });
   }, []);
 
+  const setAnnotationPatch = useCallback(
+    (annotationId: string, patch: OptimisticAnnotationPatch) => {
+      setOptimisticUpdated((previous) => {
+        const next = new Map(previous);
+        next.set(annotationId, patch);
+        return next;
+      });
+    },
+    [],
+  );
+
   const markAnnotationsDeletedFromEvent = useCallback(
     (annotationIds: string[]) => {
       setSelectedAnnotationIds((prev) => {
@@ -227,8 +243,14 @@ export function useStrokeAnnotationState(
         loadedAnnotationsByPage,
         optimisticAdded,
         optimisticDeleted,
+        optimisticUpdated,
       ),
-    [loadedAnnotationsByPage, optimisticAdded, optimisticDeleted],
+    [
+      loadedAnnotationsByPage,
+      optimisticAdded,
+      optimisticDeleted,
+      optimisticUpdated,
+    ],
   );
 
   useEffect(() => {
@@ -247,6 +269,7 @@ export function useStrokeAnnotationState(
     removeOptimisticAnnotation,
     markAnnotationDeleted,
     restoreAnnotationDeleted,
+    setAnnotationPatch,
     selectAnnotation,
     clearSelection,
     loadPageAnnotations,

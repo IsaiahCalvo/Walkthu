@@ -38,10 +38,17 @@ export function useLiveStrokeState(
     [onStrokeFinalized],
   );
 
+  const handleStrokeCancel = useCallback((pointerId: number) => {
+    setLiveStroke((previous) =>
+      previous?.pointerId === pointerId ? null : previous,
+    );
+  }, []);
+
   return {
     liveStroke,
     handleStrokeStart,
     handleStrokePoint,
     handleStrokeEnd,
+    handleStrokeCancel,
   };
 }

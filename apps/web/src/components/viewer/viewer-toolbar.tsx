@@ -1,14 +1,27 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import {
+  addWalkthroughEventListener,
+  dispatchWalkthroughEvent,
+  type WalkthroughStrokeSelectionStyle,
+} from "@/lib/walkthrough-events";
+import { useViewerActiveState } from "./viewer-active-state";
+import {
+  ERASER_MAX_RADIUS_PX,
+  ERASER_MIN_RADIUS_PX,
+  HIGHLIGHTER_COLOR_PRESETS,
+  HIGHLIGHTER_WIDTH_PRESETS,
+  PEN_COLOR_PRESETS,
+  PEN_WIDTH_PRESETS,
+  getStrokeStyleStore,
+  useStrokeStyles,
+  type EraserMode,
+} from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 
 export type ToolId =
-  | "select"
-  | "pan"
-  | "place-node"
-  | "pen"
-  | "highlighter"
-  | "eraser";
+  "select" | "pan" | "place-node" | "pen" | "highlighter" | "eraser";
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -92,13 +105,27 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
 
   switch (icon) {
     case "select-option-1":
-      return <MaskedToolIcon src="/toolbar-select.svg" className="h-[22px] w-[22px]" />;
+      return (
+        <MaskedToolIcon
+          src="/toolbar-select.svg"
+          className="h-[22px] w-[22px]"
+        />
+      );
     case "pan-option-2":
-      return <MaskedToolIcon src="/toolbar-pan.svg" className="h-[22px] w-[22px]" />;
+      return (
+        <MaskedToolIcon src="/toolbar-pan.svg" className="h-[22px] w-[22px]" />
+      );
     case "record-node":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <circle
+            cx="12"
+            cy="12"
+            r="7.2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
           <circle cx="12" cy="12" r="3.4" fill="currentColor" />
         </svg>
       );
@@ -109,7 +136,8 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
           aria-hidden="true"
           className="h-5 w-5"
           style={{
-            transform: "matrix(1, 0, 0, 1, 0, -0.298866) rotate(630deg) scaleY(-1)",
+            transform:
+              "matrix(1, 0, 0, 1, 0, -0.298866) rotate(630deg) scaleY(-1)",
           }}
         >
           <path
@@ -120,9 +148,7 @@ function ViewerToolIcon({ icon }: { icon: IconName }) {
         </svg>
       );
     case "survey-highlighter":
-      return (
-        <MaskedToolIcon src="/highlighter-icon.svg" />
-      );
+      return <MaskedToolIcon src="/highlighter-icon.svg" />;
     case "survey-eraser-ccw":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -145,6 +171,11 @@ const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 
 export function ViewerToolbar({ activeTool, onToolChange }: Props) {
   const isReadonly = useIsReadonly();
+  const activeViewer = useViewerActiveState();
+  const selectedStrokeStyle = useSelectedStrokeStyle(
+    activeViewer.walkthroughId,
+    activeViewer.isActive,
+  );
   const visibleTools = isReadonly
     ? VIEWER_TOOLS.filter((t) => READONLY_VISIBLE_TOOLS.has(t.id))
     : VIEWER_TOOLS;
@@ -167,12 +198,11 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
     >
       {visibleTools.map((tool) => {
         const isActive = tool.id === activeTool;
-        const iconColorClass =
-          isActive
-            ? "text-[var(--accent)]"
-            : tool.id === "highlighter"
-              ? "text-[var(--text-secondary)]"
-              : "text-[var(--text-muted)]";
+        const iconColorClass = isActive
+          ? "text-[var(--accent)]"
+          : tool.id === "highlighter"
+            ? "text-[var(--text-secondary)]"
+            : "text-[var(--text-muted)]";
         return (
           <button
             key={tool.id}
@@ -190,6 +220,222 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
           </button>
         );
       })}
+      {!isReadonly &&
+      ["select", "pen", "highlighter", "eraser"].includes(activeTool) ? (
+        <StrokeStyleFlyout
+          activeTool={activeTool as "select" | "pen" | "highlighter" | "eraser"}
+          activeWalkthroughId={activeViewer.walkthroughId}
+          ownsActiveViewer={activeViewer.isActive}
+          selectedStyle={selectedStrokeStyle}
+        />
+      ) : null}
     </div>
+  );
+}
+
+function StrokeStyleFlyout({
+  activeTool,
+  activeWalkthroughId,
+  ownsActiveViewer,
+  selectedStyle,
+}: {
+  activeTool: "select" | "pen" | "highlighter" | "eraser";
+  activeWalkthroughId: string | null;
+  ownsActiveViewer: boolean;
+  selectedStyle: WalkthroughStrokeSelectionStyle | null;
+}) {
+  const styles = useStrokeStyles();
+  const store = getStrokeStyleStore();
+  const selected = activeTool === "select";
+  const inkTool = selected
+    ? (selectedStyle?.kind ?? null)
+    : activeTool === "highlighter"
+      ? "highlighter"
+      : "pen";
+  const applyInk = (patch: { color?: string; widthPx?: number }) => {
+    if (selected) {
+      if (selectedStyle && ownsActiveViewer && activeWalkthroughId) {
+        dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
+          walkthroughId: activeWalkthroughId,
+          patch,
+        });
+      }
+      return;
+    }
+    if (inkTool === "pen") store.setPenStyle(patch);
+    else store.setHighlighterStyle(patch);
+  };
+
+  return (
+    <div
+      data-testid="stroke-style-panel"
+      data-panel-tool={activeTool}
+      className="absolute left-full top-0 ml-2 flex w-[168px] flex-col gap-2 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-2 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+    >
+      {activeTool === "eraser" ? (
+        <EraserControls
+          radiusPx={styles.eraser.radiusPx}
+          mode={styles.eraser.mode}
+          onChange={(patch) => store.setEraserSettings(patch)}
+        />
+      ) : selected && !selectedStyle ? (
+        <span className="text-[11px] text-[var(--text-muted)]">
+          Select a stroke
+        </span>
+      ) : inkTool ? (
+        <InkControls
+          label={
+            selected
+              ? "Selected stroke"
+              : inkTool === "pen"
+                ? "Pen"
+                : "Highlighter"
+          }
+          colors={withCurrentValue(
+            inkTool === "pen" ? PEN_COLOR_PRESETS : HIGHLIGHTER_COLOR_PRESETS,
+            selectedStyle?.color,
+          )}
+          widths={withCurrentValue(
+            inkTool === "pen" ? PEN_WIDTH_PRESETS : HIGHLIGHTER_WIDTH_PRESETS,
+            selectedStyle?.widthPx,
+          )}
+          current={selectedStyle ?? styles[inkTool]}
+          onChange={applyInk}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function useSelectedStrokeStyle(
+  walkthroughId: string | null,
+  isActive: boolean,
+): WalkthroughStrokeSelectionStyle | null {
+  const [selectionState, setSelectionState] = useState<{
+    walkthroughId: string;
+    style: WalkthroughStrokeSelectionStyle | null;
+  } | null>(null);
+  useEffect(
+    () =>
+      addWalkthroughEventListener(
+        "walkthrough.stroke.selectionStyle.changed",
+        ({ detail }) => {
+          setSelectionState({
+            walkthroughId: detail.walkthroughId,
+            style: detail.selection,
+          });
+        },
+      ),
+    [],
+  );
+  return isActive &&
+    walkthroughId &&
+    selectionState?.walkthroughId === walkthroughId
+    ? selectionState.style
+    : null;
+}
+
+function withCurrentValue<T extends string | number>(
+  values: ReadonlyArray<T>,
+  current: T | undefined,
+): ReadonlyArray<T> {
+  return current === undefined || values.includes(current)
+    ? values
+    : [current, ...values];
+}
+
+function InkControls({
+  label,
+  colors,
+  widths,
+  current,
+  onChange,
+}: {
+  label: string;
+  colors: ReadonlyArray<string>;
+  widths: ReadonlyArray<number>;
+  current: { color: string; widthPx: number };
+  onChange: (patch: { color?: string; widthPx?: number }) => void;
+}) {
+  return (
+    <>
+      <span className="text-[11px] text-[var(--text-muted)]">{label}</span>
+      <div className="flex items-center gap-1.5">
+        {colors.map((color) => (
+          <button
+            key={color}
+            type="button"
+            aria-label={`Ink color ${color}`}
+            aria-pressed={color === current.color}
+            data-stroke-color={color}
+            onClick={() => onChange({ color })}
+            className={`h-6 w-6 rounded-full border ${color === current.color ? "border-[var(--accent)] ring-1 ring-[var(--accent)]" : "border-[var(--border-2)]"}`}
+            style={{ backgroundColor: color }}
+          />
+        ))}
+      </div>
+      <div className="flex gap-1">
+        {widths.map((widthPx) => (
+          <button
+            key={widthPx}
+            type="button"
+            aria-label={`Stroke width ${widthPx} pixels`}
+            aria-pressed={widthPx === current.widthPx}
+            data-stroke-width={widthPx}
+            onClick={() => onChange({ widthPx })}
+            className={`h-7 flex-1 rounded-[2px] border text-[11px] transition-colors ${
+              widthPx === current.widthPx
+                ? "border-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--accent)]"
+                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
+            }`}
+          >
+            {widthPx}px
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function EraserControls({
+  radiusPx,
+  mode,
+  onChange,
+}: {
+  radiusPx: number;
+  mode: EraserMode;
+  onChange: (patch: { radiusPx?: number; mode?: EraserMode }) => void;
+}) {
+  return (
+    <>
+      <div className="flex gap-1">
+        {(["partial", "entire"] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-label={`${value === "partial" ? "Partial" : "Whole"} erase mode`}
+            data-eraser-mode={value}
+            onClick={() => onChange({ mode: value })}
+            className={`h-7 flex-1 rounded-[2px] text-[11px] ${mode === value ? "bg-[var(--bg-elev-2)] text-[var(--accent)]" : "text-[var(--text-muted)]"}`}
+          >
+            {value === "partial" ? "Partial" : "Whole"}
+          </button>
+        ))}
+      </div>
+      <label className="text-[11px] text-[var(--text-muted)]">
+        Size · {Math.round(radiusPx)}px
+        <input
+          aria-label="Eraser size"
+          type="range"
+          min={ERASER_MIN_RADIUS_PX}
+          max={ERASER_MAX_RADIUS_PX}
+          value={radiusPx}
+          onChange={(event) =>
+            onChange({ radiusPx: Number(event.target.value) })
+          }
+          className="w-full accent-[var(--accent)]"
+        />
+      </label>
+    </>
   );
 }

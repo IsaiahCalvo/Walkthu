@@ -76,6 +76,12 @@ type WalkthroughAnnotationSelectionPayload = {
 type WalkthroughPdfAnnotationSelectionPayload =
   WalkthroughAnnotationSelectionPayload;
 
+export type WalkthroughStrokeSelectionStyle = {
+  kind: "pen" | "highlighter";
+  color: string;
+  widthPx: number;
+};
+
 export type WalkthroughBrowserEventPayloads = {
   "walkthrough.open": { walkthroughId: string; name: string };
   "walkthrough.renamed": { walkthroughId: string; name: string };
@@ -105,6 +111,14 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
+  "walkthrough.stroke.style.requested": {
+    walkthroughId: string;
+    patch: { color?: string; widthPx?: number };
+  };
+  "walkthrough.stroke.selectionStyle.changed": {
+    walkthroughId: string;
+    selection: WalkthroughStrokeSelectionStyle | null;
+  };
 };
 
 export function isWalkthroughPdfAnnotationSelectionPayload(
@@ -155,8 +169,7 @@ export function isWalkthroughPdfAnnotationSelectionPayload(
   }
 }
 
-export type WalkthroughBrowserEventType =
-  keyof WalkthroughBrowserEventPayloads;
+export type WalkthroughBrowserEventType = keyof WalkthroughBrowserEventPayloads;
 
 export const WALKTHROUGH_VIEWER_INTERACTION_EVENT =
   "walkthrough:viewer-interaction" as const;
@@ -202,7 +215,9 @@ export type WalkthroughHomeStatDeltaEventType =
 export type WalkthroughHomeStatDeltaEvent =
   WalkthroughBrowserEvent<WalkthroughHomeStatDeltaEventType>;
 
-export function createWalkthroughEvent<TType extends WalkthroughBrowserEventType>(
+export function createWalkthroughEvent<
+  TType extends WalkthroughBrowserEventType,
+>(
   type: TType,
   detail: WalkthroughBrowserEventPayloads[TType],
 ): WalkthroughBrowserEvent<TType> {
@@ -220,8 +235,9 @@ export function dispatchWalkthroughEvent<
 >(
   type: TType,
   detail: WalkthroughBrowserEventPayloads[TType],
-  target: EventTarget | undefined =
-    typeof window === "undefined" ? undefined : window,
+  target: EventTarget | undefined = typeof window === "undefined"
+    ? undefined
+    : window,
 ) {
   return target?.dispatchEvent(createWalkthroughEvent(type, detail)) ?? false;
 }
@@ -230,8 +246,9 @@ export function dispatchWalkthroughSignal<
   TType extends WalkthroughBrowserSignalType,
 >(
   type: TType,
-  target: EventTarget | undefined =
-    typeof window === "undefined" ? undefined : window,
+  target: EventTarget | undefined = typeof window === "undefined"
+    ? undefined
+    : window,
 ) {
   return target?.dispatchEvent(createWalkthroughSignal(type)) ?? false;
 }
@@ -242,8 +259,9 @@ export function addWalkthroughEventListener<
   type: TType,
   listener: (event: WalkthroughBrowserEvent<TType>) => void,
   options?: boolean | AddEventListenerOptions,
-  target: EventTarget | undefined =
-    typeof window === "undefined" ? undefined : window,
+  target: EventTarget | undefined = typeof window === "undefined"
+    ? undefined
+    : window,
 ) {
   if (!target) return () => {};
   const eventListener = listener as EventListener;
@@ -257,8 +275,9 @@ export function addWalkthroughSignalListener<
   type: TType,
   listener: (event: WalkthroughBrowserSignal<TType>) => void,
   options?: boolean | AddEventListenerOptions,
-  target: EventTarget | undefined =
-    typeof window === "undefined" ? undefined : window,
+  target: EventTarget | undefined = typeof window === "undefined"
+    ? undefined
+    : window,
 ) {
   if (!target) return () => {};
   const eventListener = listener as EventListener;
