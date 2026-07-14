@@ -25,6 +25,12 @@ const DELETED = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const THIRD = "26262626-2626-4626-8626-262626262626";
 const PENDING_WALKTHROUGH = "17171717-1717-4717-8717-171717171717";
 const PENDING_ANNOTATION = "18181818-1818-4818-8818-181818181818";
+const FLOOR = "27272727-2727-4727-8727-272727272727";
+const CREATED = "28282828-2828-4828-8828-282828282828";
+const DELETED_TWO = "31313131-3131-4131-8131-313131313131";
+const DELETED_THREE = "32323232-3232-4232-8232-323232323232";
+const FLOOR_TWO = "33333334-3333-4333-8333-333333333334";
+const CASED_CREATE = "abababab-abab-4bab-8bab-abababababab";
 const databases: PGlite[] = [];
 
 const canonicalStroke = {
@@ -96,9 +102,15 @@ describe("KAL-351 annotation mutation migration", () => {
     expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
     expect(sql).toMatch(/security definer/i);
     expect(sql).toMatch(/set search_path\s*=\s*''/i);
-    expect(sql).toMatch(/revoke all on function public\.mutate_saved_annotations/i);
-    expect(sql).toMatch(/grant execute on function public\.mutate_saved_annotations[^;]+to authenticated/i);
-    expect(sql).not.toMatch(/grant execute on function public\.mutate_saved_annotations[^;]+to (?:anon|service_role)/i);
+    expect(sql).toMatch(
+      /revoke all on function public\.mutate_saved_annotations/i,
+    );
+    expect(sql).toMatch(
+      /grant execute on function public\.mutate_saved_annotations[^;]+to authenticated/i,
+    );
+    expect(sql).not.toMatch(
+      /grant execute on function public\.mutate_saved_annotations[^;]+to (?:anon|service_role)/i,
+    );
     const receiptDefinition = sql.slice(
       sql.indexOf("create table private.annotation_mutation_receipts"),
       sql.indexOf("create index annotation_mutation_receipts_created_at_idx"),
@@ -106,7 +118,9 @@ describe("KAL-351 annotation mutation migration", () => {
     expect(receiptDefinition).toContain("payload_hash bytea");
     expect(receiptDefinition).not.toMatch(/\bpayload\s+jsonb/i);
     expect(receiptDefinition).not.toMatch(/\bstroke\b/i);
-    expect(sql).toMatch(/alter table private\.annotation_mutation_receipts enable row level security/i);
+    expect(sql).toMatch(
+      /alter table private\.annotation_mutation_receipts enable row level security/i,
+    );
     expect(sql).not.toMatch(/alter column version type bigint/i);
   });
 
@@ -116,7 +130,12 @@ describe("KAL-351 annotation mutation migration", () => {
     const mutationId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
     const operations = [update(FIRST, 1, canonicalStroke)];
 
-    const first = await mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations);
+    const first = await mutate(
+      database,
+      PERSONAL_WALKTHROUGH,
+      mutationId,
+      operations,
+    );
     expect(first).toMatchObject({
       mutationId,
       annotations: [
@@ -128,7 +147,12 @@ describe("KAL-351 annotation mutation migration", () => {
         },
       ],
     });
-    const replay = await mutate(database, PERSONAL_WALKTHROUGH, mutationId, operations);
+    const replay = await mutate(
+      database,
+      PERSONAL_WALKTHROUGH,
+      mutationId,
+      operations,
+    );
     expect(replay).toEqual(first);
     await expect(
       mutate(
@@ -485,9 +509,447 @@ describe("KAL-351 annotation mutation migration", () => {
   });
 });
 
+describe("KAL-352 annotation create and restore migration", () => {
+  it("is additive, bounded, hardened, and authenticated-only", () => {
+    const migrationName = kal352MigrationFileName();
+    expect(migrationName).toBeDefined();
+    if (!migrationName) return;
+    const sql = readFileSync(
+      join(repoRoot, "supabase/migrations", migrationName),
+      "utf8",
+    );
+    const executable = sql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(sql).toMatch(/security definer/i);
+    expect(sql).toMatch(/set search_path\s*=\s*''/i);
+    expect(sql).toMatch(/annotation_mutation_receipts_result_metadata_size/i);
+    expect(sql).toMatch(/order by floor\.id\s+for share of floor/i);
+    expect(sql).toMatch(
+      /v_restore_points\s*:=\s*private\.annotation_restorable_stroke_point_count\(v_row\.stroke\);[\s\S]{0,500}v_total_points\s*:=\s*v_total_points\s*\+\s*v_restore_points;[\s\S]{0,200}if v_total_points > 20000/i,
+    );
+    expect(sql).toMatch(
+      /revoke all on function public\.mutate_saved_annotations/i,
+    );
+    expect(sql).toMatch(
+      /grant execute on function public\.mutate_saved_annotations[^;]+to authenticated/i,
+    );
+    expect(sql).not.toMatch(
+      /grant execute on function public\.mutate_saved_annotations[^;]+to (?:anon|service_role)/i,
+    );
+  });
+
+  it("creates with deterministic identity and replays after response loss", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const id = mutationId(70);
+    const operations = [create(CREATED, FLOOR, canonicalStroke)];
+    const first = await mutate(database, PERSONAL_WALKTHROUGH, id, operations);
+    expect(first).toMatchObject({
+      mutationId: id,
+      annotations: [
+        { id: CREATED, revision: 1, deletedAt: null, stroke: canonicalStroke },
+      ],
+    });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, id, operations),
+    ).resolves.toEqual(first);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, id, [
+        { ...operations[0], pageIndex: 2 },
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(71), operations),
+    ).rejects.toMatchObject({ code: "22023" });
+    await becomeBootstrap(database);
+    const rows = await database.query<{
+      id: string;
+      client_id: string;
+      version: number;
+    }>(
+      `select id, client_id, version from public.annotations where id = '${CREATED}'`,
+    );
+    expect(rows.rows).toEqual([
+      { id: CREATED, client_id: CREATED, version: 1 },
+    ]);
+  });
+
+  it("restores the exact tombstone payload and replays its durable result", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const id = mutationId(72);
+    const operation = {
+      type: "restore",
+      annotationId: DELETED,
+      expectedRevision: 1,
+    };
+    const first = await mutate(database, PERSONAL_WALKTHROUGH, id, [operation]);
+    expect(first).toMatchObject({
+      annotations: [
+        { id: DELETED, revision: 2, deletedAt: null, stroke: canonicalStroke },
+      ],
+    });
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(73), [
+      update(DELETED, 2, outlineStroke),
+    ]);
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(74), [
+      { type: "delete", annotationId: DELETED, expectedRevision: 3 },
+    ]);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, id, [operation]),
+    ).resolves.toEqual(first);
+  });
+
+  it("commits create, restore, update, and delete atomically in request order", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const result = await mutate(
+      database,
+      PERSONAL_WALKTHROUGH,
+      mutationId(75),
+      [
+        create(CREATED, null, {
+          ...canonicalStroke,
+          shape: { kind: "line" },
+          geometry: { type: "centerline", segments: [canonicalStroke.points] },
+        }),
+        { type: "restore", annotationId: DELETED, expectedRevision: 1 },
+        update(FIRST, 1, outlineStroke),
+        { type: "delete", annotationId: SECOND, expectedRevision: 1 },
+      ],
+    );
+    expect(result).toMatchObject({
+      annotations: [
+        { id: CREATED, revision: 1, stroke: { shape: { kind: "line" } } },
+        { id: DELETED, revision: 2, stroke: canonicalStroke },
+        { id: FIRST, revision: 2, stroke: outlineStroke },
+        { id: SECOND, revision: 2, deletedAt: expect.any(String) },
+      ],
+    });
+  });
+
+  it("rejects invalid create/restore targets, shape markers, duplicates, and pending/outsider writes atomically", async () => {
+    const cases: Array<{ operations: unknown[]; code: string }> = [
+      { operations: [create(FIRST, null, canonicalStroke)], code: "22023" },
+      {
+        operations: [
+          { type: "restore", annotationId: FIRST, expectedRevision: 1 },
+        ],
+        code: "P0002",
+      },
+      {
+        operations: [
+          { type: "restore", annotationId: DELETED, expectedRevision: 9 },
+        ],
+        code: "40001",
+      },
+      {
+        operations: [
+          { type: "restore", annotationId: FOREIGN, expectedRevision: 1 },
+        ],
+        code: "P0002",
+      },
+      {
+        operations: [
+          {
+            type: "restore",
+            annotationId: "29292929-2929-4929-8929-292929292929",
+            expectedRevision: 1,
+          },
+        ],
+        code: "P0002",
+      },
+      {
+        operations: [
+          create(CREATED, null, canonicalStroke),
+          { type: "restore", annotationId: CREATED, expectedRevision: 1 },
+        ],
+        code: "22023",
+      },
+      {
+        operations: [
+          create(CREATED, null, {
+            ...canonicalStroke,
+            shape: { kind: "line" },
+          }),
+        ],
+        code: "22023",
+      },
+      {
+        operations: [
+          create(
+            CREATED,
+            "29292929-2929-4929-8929-292929292929",
+            canonicalStroke,
+          ),
+        ],
+        code: "P0002",
+      },
+    ];
+    for (const [index, testCase] of cases.entries()) {
+      const database = await deployedDatabase();
+      await becomeAuthenticated(database, OWNER);
+      await expect(
+        mutate(
+          database,
+          PERSONAL_WALKTHROUGH,
+          mutationId(80 + index),
+          testCase.operations,
+        ),
+      ).rejects.toMatchObject({ code: testCase.code });
+      await becomeBootstrap(database);
+      const unchanged = await database.query<{ count: number }>(
+        `select count(*)::integer count from public.annotations where id = '${CREATED}'`,
+      );
+      expect(unchanged.rows).toEqual([{ count: 0 }]);
+    }
+
+    const pending = await deployedDatabase();
+    await becomeAuthenticated(pending, OWNER);
+    await expect(
+      mutate(pending, PENDING_WALKTHROUGH, mutationId(90), [
+        create(CREATED, null, canonicalStroke),
+      ]),
+    ).rejects.toMatchObject({ code: "42501" });
+    await becomeAuthenticated(pending, OUTSIDER);
+    await expect(
+      mutate(pending, PERSONAL_WALKTHROUGH, mutationId(91), [
+        create(CREATED, null, canonicalStroke),
+      ]),
+    ).rejects.toMatchObject({ code: "42501" });
+  }, 20_000);
+
+  it("allows an active organization collaborator to create and restore", async () => {
+    const database = await deployedDatabase();
+    await becomeBootstrap(database);
+    await database.exec(
+      `insert into public.annotations(id, owner_id, organization_id, walkthrough_id, stroke, deleted_at) values ('${CREATED}', '${OWNER}', '${ORG}', '${ORG_WALKTHROUGH}', '${JSON.stringify(canonicalStroke)}', now())`,
+    );
+    await becomeAuthenticated(database, MEMBER);
+    await expect(
+      mutate(database, ORG_WALKTHROUGH, mutationId(92), [
+        { type: "restore", annotationId: CREATED, expectedRevision: 1 },
+      ]),
+    ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
+    const memberCreate = "30303030-3030-4030-8030-303030303030";
+    await expect(
+      mutate(database, ORG_WALKTHROUGH, mutationId(93), [
+        create(memberCreate, null, canonicalStroke),
+      ]),
+    ).resolves.toMatchObject({
+      annotations: [{ id: memberCreate, revision: 1 }],
+    });
+  });
+
+  it("enforces aggregate restore points at the exact boundary before writes", async () => {
+    const database = await deployedDatabase();
+    const largeStroke = pgCenterlinePoints(10_000, { xPct: 0, yPct: 0 });
+    await becomeBootstrap(database);
+    await database.query(
+      `update public.annotations set stroke = $1::jsonb where id = $2::uuid`,
+      [JSON.stringify(largeStroke), DELETED],
+    );
+    await database.query(
+      `insert into public.annotations(id, owner_id, walkthrough_id, stroke, deleted_at) values ($1::uuid, $2::uuid, $3::uuid, $4::jsonb, now()), ($5::uuid, $2::uuid, $3::uuid, $6::jsonb, now())`,
+      [
+        DELETED_TWO,
+        OWNER,
+        PERSONAL_WALKTHROUGH,
+        JSON.stringify(largeStroke),
+        DELETED_THREE,
+        JSON.stringify(pgCenterlinePoints(1, { xPct: 0, yPct: 0 })),
+      ],
+    );
+    await becomeAuthenticated(database, OWNER);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(94), [
+        { type: "restore", annotationId: DELETED, expectedRevision: 1 },
+        { type: "restore", annotationId: DELETED_TWO, expectedRevision: 1 },
+      ]),
+    ).resolves.toMatchObject({
+      annotations: [{ revision: 2 }, { revision: 2 }],
+    });
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(95), [
+      { type: "delete", annotationId: DELETED, expectedRevision: 2 },
+      { type: "delete", annotationId: DELETED_TWO, expectedRevision: 2 },
+    ]);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(96), [
+        { type: "restore", annotationId: DELETED, expectedRevision: 3 },
+        { type: "restore", annotationId: DELETED_TWO, expectedRevision: 3 },
+        { type: "restore", annotationId: DELETED_THREE, expectedRevision: 1 },
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+    await becomeBootstrap(database);
+    const rows = await database.query<{ id: string; deleted: boolean }>(
+      `select id, deleted_at is not null deleted from public.annotations where id in ('${DELETED}', '${DELETED_TWO}', '${DELETED_THREE}') order by id`,
+    );
+    expect(rows.rows.every((row) => row.deleted)).toBe(true);
+  }, 30_000);
+
+  it("rolls back restore when durable receipt metadata exceeds its cap", async () => {
+    const database = await deployedDatabase();
+    const oversizedStoredStroke = pgCenterlinePoints(10_000, {
+      xPct: 0.12345678901234568,
+      yPct: 0.8765432109876543,
+    });
+    expect(encodedBytes(oversizedStoredStroke)).toBeGreaterThan(524_288);
+    await becomeBootstrap(database);
+    await database.query(
+      `update public.annotations set stroke = $1::jsonb where id = $2::uuid`,
+      [JSON.stringify(oversizedStoredStroke), DELETED],
+    );
+    await becomeAuthenticated(database, OWNER);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(97), [
+        { type: "restore", annotationId: DELETED, expectedRevision: 1 },
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+    await becomeBootstrap(database);
+    const row = await database.query<{ version: number; deleted: boolean }>(
+      `select version, deleted_at is not null deleted from public.annotations where id = '${DELETED}'`,
+    );
+    expect(row.rows).toEqual([{ version: 1, deleted: true }]);
+  }, 30_000);
+
+  it("locks all create floors in UUID order independent of operation order", async () => {
+    const database = await deployedDatabase();
+    await becomeBootstrap(database);
+    await database.exec(
+      `insert into public.floors(id, owner_id, walkthrough_id, client_id, name) values ('${FLOOR_TWO}', '${OWNER}', '${PERSONAL_WALKTHROUGH}', 'floor-2', 'Floor 2')`,
+    );
+    await becomeAuthenticated(database, OWNER);
+    const left = [
+      create("34343434-3434-4434-8434-343434343434", FLOOR, canonicalStroke),
+      create(
+        "35353535-3535-4535-8535-353535353535",
+        FLOOR_TWO,
+        canonicalStroke,
+      ),
+    ];
+    const right = [
+      create(
+        "36363636-3636-4636-8636-363636363636",
+        FLOOR_TWO,
+        canonicalStroke,
+      ),
+      create("37373737-3737-4737-8737-373737373737", FLOOR, canonicalStroke),
+    ];
+    // PGlite queues one-session promises; the migration's catalog/static check
+    // above proves the production lock query sorts distinct floor UUIDs.
+    await expect(
+      Promise.all([
+        mutate(database, PERSONAL_WALKTHROUGH, mutationId(98), left),
+        mutate(database, PERSONAL_WALKTHROUGH, mutationId(99), right),
+      ]),
+    ).resolves.toHaveLength(2);
+  });
+
+  it("rejects restoring a tombstone anchored to a deleted floor", async () => {
+    const database = await deployedDatabase();
+    await becomeBootstrap(database);
+    await database.exec(
+      `update public.annotations set floor_id = '${FLOOR}' where id = '${DELETED}'; update public.floors set deleted_at = now() where id = '${FLOOR}';`,
+    );
+    await becomeAuthenticated(database, OWNER);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(100), [
+        { type: "restore", annotationId: DELETED, expectedRevision: 1 },
+      ]),
+    ).rejects.toMatchObject({ code: "P0002" });
+  });
+
+  it("canonicalizes uppercase UUID output and rejects case-variant duplicates", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const result = await mutate(
+      database,
+      PERSONAL_WALKTHROUGH.toUpperCase(),
+      mutationId(101).toUpperCase(),
+      [create(CASED_CREATE.toUpperCase(), null, canonicalStroke)],
+    );
+    expect(result).toMatchObject({
+      mutationId: mutationId(101),
+      annotations: [{ id: CASED_CREATE }],
+    });
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(102), [
+        create("acacacac-acac-4cac-8cac-acacacacacac", null, canonicalStroke),
+        create("ACACACAC-ACAC-4CAC-8CAC-ACACACACACAC", null, canonicalStroke),
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+  });
+
+  it("restores and replays a bounded legacy flat stroke without rewriting storage", async () => {
+    const database = await deployedDatabase();
+    const legacyStroke = {
+      points: canonicalStroke.points,
+      color: canonicalStroke.color,
+      opacity: canonicalStroke.opacity,
+      widthPx: canonicalStroke.widthPx,
+    };
+    await becomeBootstrap(database);
+    await database.query(
+      `update public.annotations set stroke = $1::jsonb where id = $2::uuid`,
+      [JSON.stringify(legacyStroke), DELETED],
+    );
+    await becomeAuthenticated(database, OWNER);
+    const id = mutationId(103);
+    const operation = {
+      type: "restore",
+      annotationId: DELETED,
+      expectedRevision: 1,
+    };
+    const first = await mutate(database, PERSONAL_WALKTHROUGH, id, [operation]);
+    expect(first).toMatchObject({ annotations: [{ stroke: legacyStroke }] });
+    expect(
+      (first.annotations as Array<{ stroke: object }>)[0]?.stroke,
+    ).not.toHaveProperty("geometry");
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(104), [
+      update(DELETED, 2, canonicalStroke),
+    ]);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, id, [operation]),
+    ).resolves.toEqual(first);
+  });
+
+  it("fails closed on a malformed stored legacy tombstone", async () => {
+    const database = await deployedDatabase();
+    await becomeBootstrap(database);
+    await database.query(
+      `update public.annotations set stroke = $1::jsonb where id = $2::uuid`,
+      [
+        JSON.stringify({
+          points: [{ xPct: 2, yPct: 0 }],
+          color: "#111111",
+          opacity: 1,
+          widthPx: 2,
+        }),
+        DELETED,
+      ],
+    );
+    await becomeAuthenticated(database, OWNER);
+    await expect(
+      mutate(database, PERSONAL_WALKTHROUGH, mutationId(105), [
+        { type: "restore", annotationId: DELETED, expectedRevision: 1 },
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+  });
+});
+
 function migrationFileName(): string | undefined {
   return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
     name.endsWith("_kal_351_annotation_mutation_contract.sql"),
+  );
+}
+
+function kal352MigrationFileName(): string | undefined {
+  return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
+    name.endsWith("_kal_352_annotation_create_restore_contract.sql"),
   );
 }
 
@@ -508,6 +970,8 @@ async function deployedDatabase(): Promise<PGlite> {
       ('${ORG_WALKTHROUGH}', '${OWNER}', '${ORG}'),
       ('${OTHER_WALKTHROUGH}', '${OUTSIDER}', null),
       ('${PENDING_WALKTHROUGH}', '${OWNER}', '${ORG}');
+    insert into public.floors(id, owner_id, walkthrough_id, client_id, name)
+    values ('${FLOOR}', '${OWNER}', '${PERSONAL_WALKTHROUGH}', 'floor-1', 'Floor 1');
     insert into private.walkthrough_upload_scaffolds(
       walkthrough_id, actor_id, status
     ) values ('${PENDING_WALKTHROUGH}', '${OWNER}', 'pending');
@@ -526,6 +990,14 @@ async function deployedDatabase(): Promise<PGlite> {
   if (!migrationName) throw new Error("KAL-351 migration missing");
   await database.exec(
     readFileSync(join(repoRoot, "supabase/migrations", migrationName), "utf8"),
+  );
+  const kal352Migration = kal352MigrationFileName();
+  if (!kal352Migration) throw new Error("KAL-352 migration missing");
+  await database.exec(
+    readFileSync(
+      join(repoRoot, "supabase/migrations", kal352Migration),
+      "utf8",
+    ),
   );
   return database;
 }
@@ -557,8 +1029,23 @@ async function becomeBootstrap(database: PGlite) {
   `);
 }
 
-function update(annotationId: string, expectedRevision: number, stroke: unknown) {
+function update(
+  annotationId: string,
+  expectedRevision: number,
+  stroke: unknown,
+) {
   return { type: "update", annotationId, expectedRevision, stroke };
+}
+
+function create(annotationId: string, floorId: string | null, stroke: unknown) {
+  return {
+    type: "create",
+    annotationId,
+    floorId,
+    pageIndex: 0,
+    kind: "pen",
+    stroke,
+  };
 }
 
 function mutationId(index: number) {
@@ -581,7 +1068,10 @@ function pgCenterlinePoints(
   point: { xPct: number; yPct: number },
 ) {
   const first = [point];
-  const remainder = Array.from({ length: Math.max(pointCount - 1, 0) }, () => point);
+  const remainder = Array.from(
+    { length: Math.max(pointCount - 1, 0) },
+    () => point,
+  );
   return {
     ...canonicalStroke,
     points: first,

@@ -9,6 +9,7 @@ import {
 const WALKTHROUGH_ID = "11111111-1111-4111-8111-111111111111";
 const MUTATION_ID = "22222222-2222-4222-8222-222222222222";
 const ANNOTATION_ID = "33333333-3333-4333-8333-333333333333";
+const FLOOR_ID = "44444444-4444-4444-8444-444444444444";
 
 const stroke = {
   points: [
@@ -21,6 +22,294 @@ const stroke = {
 };
 
 describe("annotation mutation contract", () => {
+  it("normalizes deterministic create and restore operations", () => {
+    const shapeStroke = {
+      ...stroke,
+      shape: { kind: "line" },
+      geometry: { type: "centerline", segments: [stroke.points] },
+    };
+    const result = normalizeAnnotationMutation({
+      walkthroughId: WALKTHROUGH_ID,
+      mutationId: MUTATION_ID,
+      operations: [
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: FLOOR_ID,
+          pageIndex: 2,
+          kind: "pen",
+          stroke: shapeStroke,
+        },
+        {
+          type: "restore",
+          annotationId: "55555555-5555-4555-8555-555555555555",
+          expectedRevision: 4,
+        },
+      ],
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [
+          {
+            type: "create",
+            annotationId: ANNOTATION_ID,
+            floorId: FLOOR_ID,
+            pageIndex: 2,
+            kind: "pen",
+            stroke: shapeStroke,
+          },
+          {
+            type: "restore",
+            annotationId: "55555555-5555-4555-8555-555555555555",
+            expectedRevision: 4,
+          },
+        ],
+      },
+    });
+  });
+
+  it("accepts safe integer boundaries and rejects Postgres int4 overflow", () => {
+    expect(
+      normalizeAnnotationMutation({
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [
+          {
+            type: "create",
+            annotationId: ANNOTATION_ID,
+            floorId: null,
+            pageIndex: ANNOTATION_MUTATION_LIMITS.maxPageIndex,
+            kind: "pen",
+            stroke,
+          },
+        ],
+      }),
+    ).toMatchObject({ ok: true });
+    expect(
+      normalizeAnnotationMutation({
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [
+          {
+            type: "create",
+            annotationId: ANNOTATION_ID,
+            floorId: null,
+            pageIndex: ANNOTATION_MUTATION_LIMITS.maxPageIndex + 1,
+            kind: "pen",
+            stroke,
+          },
+        ],
+      }),
+    ).toMatchObject({ ok: false });
+    expect(
+      normalizeAnnotationMutation(
+        mutation([
+          {
+            type: "restore",
+            annotationId: ANNOTATION_ID,
+            expectedRevision: ANNOTATION_MUTATION_LIMITS.maxExpectedRevision,
+          },
+        ]),
+      ),
+    ).toMatchObject({ ok: true });
+    expect(
+      normalizeAnnotationMutation(
+        mutation([
+          {
+            type: "restore",
+            annotationId: ANNOTATION_ID,
+            expectedRevision: ANNOTATION_MUTATION_LIMITS.maxRevision,
+          },
+        ]),
+      ),
+    ).toMatchObject({ ok: false });
+  });
+
+  it("canonicalizes uppercase UUIDs before duplicate detection and result parsing", () => {
+    const uppercase = normalizeAnnotationMutation({
+      walkthroughId: WALKTHROUGH_ID.toUpperCase(),
+      mutationId: MUTATION_ID.toUpperCase(),
+      operations: [
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID.toUpperCase(),
+          floorId: FLOOR_ID.toUpperCase(),
+          pageIndex: 0,
+          kind: "pen",
+          stroke,
+        },
+      ],
+    });
+    expect(uppercase).toMatchObject({
+      ok: true,
+      value: {
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [{ annotationId: ANNOTATION_ID, floorId: FLOOR_ID }],
+      },
+    });
+    expect(
+      normalizeAnnotationMutation(
+        mutation([
+          { type: "delete", annotationId: ANNOTATION_ID, expectedRevision: 1 },
+          {
+            type: "restore",
+            annotationId: ANNOTATION_ID.toUpperCase(),
+            expectedRevision: 2,
+          },
+        ]),
+      ),
+    ).toMatchObject({ ok: false });
+  });
+
+  it.each([
+    [
+      "line",
+      { kind: "line" },
+      [
+        [
+          { xPct: 0.1, yPct: 0.2 },
+          { xPct: 0.3, yPct: 0.4 },
+        ],
+      ],
+    ],
+    [
+      "arrow",
+      { kind: "arrow" },
+      [
+        [
+          { xPct: 0.1, yPct: 0.2 },
+          { xPct: 0.8, yPct: 0.7 },
+        ],
+        [
+          { xPct: 0.7, yPct: 0.6 },
+          { xPct: 0.8, yPct: 0.7 },
+          { xPct: 0.7, yPct: 0.8 },
+        ],
+      ],
+    ],
+    [
+      "rect",
+      { kind: "rect" },
+      [
+        [
+          { xPct: 0.1, yPct: 0.1 },
+          { xPct: 0.8, yPct: 0.1 },
+          { xPct: 0.8, yPct: 0.7 },
+          { xPct: 0.1, yPct: 0.7 },
+          { xPct: 0.1, yPct: 0.1 },
+        ],
+      ],
+    ],
+    [
+      "ellipse",
+      { kind: "ellipse" },
+      [
+        [
+          { xPct: 0.5, yPct: 0.1 },
+          { xPct: 0.9, yPct: 0.5 },
+          { xPct: 0.5, yPct: 0.9 },
+          { xPct: 0.1, yPct: 0.5 },
+          { xPct: 0.5, yPct: 0.1 },
+        ],
+      ],
+    ],
+  ])(
+    "accepts and preserves a structurally valid %s marker",
+    (_label, shape, segments) => {
+      const result = normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            points: segments[0],
+            geometry: { type: "centerline", segments },
+            shape,
+          }),
+        ]),
+      );
+      expect(result).toMatchObject({
+        ok: true,
+        value: { operations: [{ stroke: { shape } }] },
+      });
+    },
+  );
+
+  it("reconstructs the optional shape marker as plain canonical data", () => {
+    const shape = Object.freeze({ kind: "line" as const });
+    const result = normalizeAnnotationMutation(
+      mutation([
+        update(1, {
+          ...stroke,
+          geometry: { type: "centerline", segments: [stroke.points] },
+          shape,
+        }),
+      ]),
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const operation = result.value.operations[0];
+    if (!operation || operation.type !== "update") return;
+    expect(operation.stroke.shape).toEqual({ kind: "line" });
+    expect(operation.stroke.shape).not.toBe(shape);
+    expect(Object.getPrototypeOf(operation.stroke.shape)).toBe(
+      Object.prototype,
+    );
+  });
+
+  it.each([
+    [
+      "line outline",
+      { kind: "line" },
+      {
+        type: "outline",
+        polygons: [[stroke.points.concat({ xPct: 0.5, yPct: 0.8 })]],
+      },
+    ],
+    [
+      "line topology",
+      { kind: "line" },
+      { type: "centerline", segments: [[stroke.points[0]]] },
+    ],
+    [
+      "arrow topology",
+      { kind: "arrow" },
+      { type: "centerline", segments: [stroke.points] },
+    ],
+    [
+      "rect topology",
+      { kind: "rect" },
+      { type: "centerline", segments: [[...stroke.points, stroke.points[0]]] },
+    ],
+    [
+      "ellipse topology",
+      { kind: "ellipse" },
+      {
+        type: "centerline",
+        segments: [[stroke.points[0], stroke.points[1], stroke.points[0]]],
+      },
+    ],
+    [
+      "unknown kind",
+      { kind: "triangle" },
+      { type: "centerline", segments: [stroke.points] },
+    ],
+    [
+      "shape extra key",
+      { kind: "line", extra: true },
+      { type: "centerline", segments: [stroke.points] },
+    ],
+  ])("rejects malformed shape geometry: %s", (_label, shape, geometry) => {
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, { ...stroke, geometry, shape })]),
+      ),
+    ).toMatchObject({ ok: false });
+  });
+
   it("normalizes legacy points to one canonical segment", () => {
     const result = normalizeAnnotationMutation({
       walkthroughId: WALKTHROUGH_ID,
@@ -117,7 +406,11 @@ describe("annotation mutation contract", () => {
       ok: true,
       value: {
         operations: [
-          { stroke: { geometry: { type: "outline", polygons: [[outer, hole]] } } },
+          {
+            stroke: {
+              geometry: { type: "outline", polygons: [[outer, hole]] },
+            },
+          },
         ],
       },
     });
@@ -125,8 +418,18 @@ describe("annotation mutation contract", () => {
 
   it.each([
     ["missing payload", null],
-    ["bad mutation id", { walkthroughId: WALKTHROUGH_ID, mutationId: "bad", operations: [] }],
-    ["empty batch", { walkthroughId: WALKTHROUGH_ID, mutationId: MUTATION_ID, operations: [] }],
+    [
+      "bad mutation id",
+      { walkthroughId: WALKTHROUGH_ID, mutationId: "bad", operations: [] },
+    ],
+    [
+      "empty batch",
+      {
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [],
+      },
+    ],
     [
       "duplicate target",
       {
@@ -204,6 +507,48 @@ describe("annotation mutation contract", () => {
         ],
       },
     ],
+    [
+      "create without deterministic id",
+      {
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [
+          { type: "create", floorId: null, pageIndex: 0, kind: "pen", stroke },
+        ],
+      },
+    ],
+    [
+      "create with invalid location",
+      {
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [
+          {
+            type: "create",
+            annotationId: ANNOTATION_ID,
+            floorId: "bad",
+            pageIndex: -1,
+            kind: "pen",
+            stroke,
+          },
+        ],
+      },
+    ],
+    [
+      "restore with create fields",
+      {
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [
+          {
+            type: "restore",
+            annotationId: ANNOTATION_ID,
+            expectedRevision: 1,
+            stroke,
+          },
+        ],
+      },
+    ],
   ])("rejects %s", (_label, input) => {
     expect(normalizeAnnotationMutation(input)).toMatchObject({ ok: false });
   });
@@ -244,11 +589,15 @@ describe("annotation mutation contract", () => {
         ],
         geometry: {
           type: "outline",
-          polygons: [[[
-            { xPct: 0.1, yPct: 0.1 },
-            { xPct: 0.1, yPct: 0.1 },
-            { xPct: 0.2, yPct: 0.2 },
-          ]]],
+          polygons: [
+            [
+              [
+                { xPct: 0.1, yPct: 0.1 },
+                { xPct: 0.1, yPct: 0.1 },
+                { xPct: 0.2, yPct: 0.2 },
+              ],
+            ],
+          ],
         },
       },
       {
@@ -277,30 +626,58 @@ describe("annotation mutation contract", () => {
   });
 
   it("accepts exact nested geometry and total-point limits and rejects one-over", () => {
-    expect(normalizeAnnotationMutation(mutation([update(1, centerlineSegments(64))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, centerlineSegments(64))]),
+      ),
+    ).toMatchObject({
       ok: true,
     });
-    expect(normalizeAnnotationMutation(mutation([update(1, centerlineSegments(65))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, centerlineSegments(65))]),
+      ),
+    ).toMatchObject({
       ok: false,
     });
 
-    expect(normalizeAnnotationMutation(mutation([update(1, outlineStroke([1, ...Array(31).fill(1)]))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, outlineStroke([1, ...Array(31).fill(1)]))]),
+      ),
+    ).toMatchObject({
       ok: true,
     });
-    expect(normalizeAnnotationMutation(mutation([update(1, outlineStroke(Array(33).fill(1)))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, outlineStroke(Array(33).fill(1)))]),
+      ),
+    ).toMatchObject({
       ok: false,
     });
 
-    expect(normalizeAnnotationMutation(mutation([update(1, outlineStroke([32]))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(mutation([update(1, outlineStroke([32]))])),
+    ).toMatchObject({
       ok: true,
     });
-    expect(normalizeAnnotationMutation(mutation([update(1, outlineStroke([33]))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(mutation([update(1, outlineStroke([33]))])),
+    ).toMatchObject({
       ok: false,
     });
-    expect(normalizeAnnotationMutation(mutation([update(1, outlineStroke([32, 32, 32, 32]))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, outlineStroke([32, 32, 32, 32]))]),
+      ),
+    ).toMatchObject({
       ok: true,
     });
-    expect(normalizeAnnotationMutation(mutation([update(1, outlineStroke([32, 32, 32, 32, 1]))]))).toMatchObject({
+    expect(
+      normalizeAnnotationMutation(
+        mutation([update(1, outlineStroke([32, 32, 32, 32, 1]))]),
+      ),
+    ).toMatchObject({
       ok: false,
     });
 
@@ -311,7 +688,9 @@ describe("annotation mutation contract", () => {
     expect(encodedBytes(exactPointLimit)).toBeLessThan(
       ANNOTATION_MUTATION_LIMITS.maxJsonBytes,
     );
-    expect(normalizeAnnotationMutation(exactPointLimit)).toMatchObject({ ok: true });
+    expect(normalizeAnnotationMutation(exactPointLimit)).toMatchObject({
+      ok: true,
+    });
     expect(
       normalizeAnnotationMutation(
         mutation([
@@ -333,7 +712,9 @@ describe("annotation mutation contract", () => {
     expect(encodedBytes(oversizedJson)).toBeGreaterThan(
       ANNOTATION_MUTATION_LIMITS.maxJsonBytes,
     );
-    expect(normalizeAnnotationMutation(oversizedJson)).toMatchObject({ ok: false });
+    expect(normalizeAnnotationMutation(oversizedJson)).toMatchObject({
+      ok: false,
+    });
   });
 
   it("accepts only the exact authoritative next revision and live update row", () => {
@@ -371,6 +752,166 @@ describe("annotation mutation contract", () => {
       }),
     ).toEqual({ ok: false, reason: "Save failed." });
   });
+
+  it("accepts authoritative create and restore rows in request order", () => {
+    const restoreId = "55555555-5555-4555-8555-555555555555";
+    const normalized = normalizeAnnotationMutation({
+      walkthroughId: WALKTHROUGH_ID,
+      mutationId: MUTATION_ID,
+      operations: [
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: null,
+          pageIndex: 0,
+          kind: "highlighter",
+          stroke,
+        },
+        { type: "restore", annotationId: restoreId, expectedRevision: 7 },
+      ],
+    });
+    expect(normalized.ok).toBe(true);
+    if (!normalized.ok) return;
+    const canonicalStroke = normalized.value.operations[0];
+    if (!canonicalStroke || canonicalStroke.type !== "create") return;
+    const timestamp = "2026-07-14T16:00:00.000Z";
+    const restoredStroke = {
+      ...canonicalStroke.stroke,
+      color: "#abcdef",
+      shape: { kind: "line" as const },
+    };
+    const result = parseAnnotationMutationResult(normalized.value, {
+      mutationId: MUTATION_ID,
+      annotations: [
+        {
+          id: ANNOTATION_ID,
+          revision: 1,
+          updatedAt: timestamp,
+          deletedAt: null,
+          stroke: canonicalStroke.stroke,
+        },
+        {
+          id: restoreId,
+          revision: 8,
+          updatedAt: timestamp,
+          deletedAt: null,
+          stroke: restoredStroke,
+        },
+      ],
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      annotations: [
+        { id: ANNOTATION_ID, revision: 1, stroke: canonicalStroke.stroke },
+        { id: restoreId, revision: 8, stroke: restoredStroke },
+      ],
+    });
+
+    expect(
+      parseAnnotationMutationResult(normalized.value, {
+        mutationId: MUTATION_ID,
+        annotations: [
+          {
+            id: restoreId,
+            revision: 8,
+            updatedAt: timestamp,
+            deletedAt: null,
+            stroke: restoredStroke,
+          },
+          {
+            id: ANNOTATION_ID,
+            revision: 1,
+            updatedAt: timestamp,
+            deletedAt: null,
+            stroke: canonicalStroke.stroke,
+          },
+        ],
+      }),
+    ).toEqual({ ok: false, reason: "Save failed." });
+  });
+
+  it("requires create revision one and a live restore result", () => {
+    const createMutation = normalizeAnnotationMutation({
+      walkthroughId: WALKTHROUGH_ID,
+      mutationId: MUTATION_ID,
+      operations: [
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: null,
+          pageIndex: 0,
+          kind: "pen",
+          stroke,
+        },
+      ],
+    });
+    expect(createMutation.ok).toBe(true);
+    if (!createMutation.ok) return;
+    const operation = createMutation.value.operations[0];
+    if (!operation || operation.type !== "create") return;
+    const row = {
+      id: ANNOTATION_ID,
+      revision: 2,
+      updatedAt: "2026-07-14T16:00:00.000Z",
+      deletedAt: null,
+      stroke: operation.stroke,
+    };
+    expect(
+      parseAnnotationMutationResult(createMutation.value, {
+        mutationId: MUTATION_ID,
+        annotations: [row],
+      }),
+    ).toEqual({ ok: false, reason: "Save failed." });
+
+    const restoreMutation = normalizeAnnotationMutation(
+      mutation([
+        { type: "restore", annotationId: ANNOTATION_ID, expectedRevision: 2 },
+      ]),
+    );
+    expect(restoreMutation.ok).toBe(true);
+    if (!restoreMutation.ok) return;
+    expect(
+      parseAnnotationMutationResult(restoreMutation.value, {
+        mutationId: MUTATION_ID,
+        annotations: [
+          { ...row, revision: 3, deletedAt: "2026-07-14T16:00:00.000Z" },
+        ],
+      }),
+    ).toEqual({ ok: false, reason: "Save failed." });
+  });
+
+  it("normalizes a valid legacy tombstone stroke returned by restore", () => {
+    const normalized = normalizeAnnotationMutation(
+      mutation([
+        { type: "restore", annotationId: ANNOTATION_ID, expectedRevision: 1 },
+      ]),
+    );
+    expect(normalized.ok).toBe(true);
+    if (!normalized.ok) return;
+    const result = parseAnnotationMutationResult(normalized.value, {
+      mutationId: MUTATION_ID,
+      annotations: [
+        {
+          id: ANNOTATION_ID,
+          revision: 2,
+          updatedAt: "2026-07-14T16:00:00.000Z",
+          deletedAt: null,
+          stroke,
+        },
+      ],
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      annotations: [
+        {
+          stroke: {
+            ...stroke,
+            geometry: { type: "centerline", segments: [stroke.points] },
+          },
+        },
+      ],
+    });
+  });
 });
 
 function annotationId(index: number) {
@@ -406,7 +947,10 @@ function centerlinePoints(
   point: { xPct: number; yPct: number },
 ) {
   const first = [point];
-  const remainder = Array.from({ length: Math.max(pointCount - 1, 0) }, () => point);
+  const remainder = Array.from(
+    { length: Math.max(pointCount - 1, 0) },
+    () => point,
+  );
   return {
     ...stroke,
     points: first,
