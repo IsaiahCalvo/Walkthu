@@ -188,7 +188,7 @@ class OutboxTusUrlStorage {
 export function uploadToSupabaseStorageResumable(
   input: ResumableUploadInput,
 ) {
-  const endpoint = `${input.supabaseUrl}/storage/v1/upload/resumable`;
+  const endpoint = signedResumableUploadEndpoint(input.supabaseUrl);
   const fingerprint = buildAudioUploadFingerprint(input);
   const metadata = {
     bucketName: input.bucketName,
@@ -268,6 +268,19 @@ export function uploadToSupabaseStorageResumable(
         reject(error);
       });
   });
+}
+
+function signedResumableUploadEndpoint(supabaseUrl: string) {
+  const url = new URL(supabaseUrl);
+  const hostedProject = /^([a-z0-9-]+)\.supabase\.co$/.exec(url.hostname);
+  if (hostedProject) {
+    url.hostname = `${hostedProject[1]}.storage.supabase.co`;
+  }
+  const basePath = url.pathname.replace(/\/+$/, "");
+  url.pathname = `${basePath}/storage/v1/upload/resumable/sign`;
+  url.search = "";
+  url.hash = "";
+  return url.toString().replace(/\/$/, "");
 }
 
 function buildAudioUploadFingerprint(input: {
