@@ -1,0 +1,295 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+const sql = (path: string) => readFileSync(join(repoRoot, path), "utf8");
+
+const baselineSql = sql("apps/web/src/test/audio-rollout-postgres-baseline.sql");
+const authorizationBaselineSql = sql(
+  "apps/web/src/test/walkthrough-authorization-postgres-baseline.sql",
+);
+const expandSql = sql(
+  "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+);
+const contractSql = sql(
+  "supabase/contract/20260712023000_server_validated_audio_finalization.sql",
+);
+const authorizationSql = sql(
+  "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+);
+const performanceSql = sql(
+  "supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql",
+);
+const annotationMutationSql = sql(
+  "supabase/migrations/20260714153411_kal_351_annotation_mutation_contract.sql",
+);
+const annotationCreateRestoreSql = sql(
+  "supabase/migrations/20260714171157_kal_352_annotation_create_restore_contract.sql",
+);
+const rollbackSql = sql(
+  "supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql",
+);
+const restoreAuthorizationSql = sql(
+  "supabase/contract/20260714194700_restore_kal_187_after_reforward.sql",
+);
+const restoreSql = sql(
+  "supabase/contract/20260714195000_restore_kal_351_352_after_reforward.sql",
+);
+
+const ACTOR = "11111111-1111-4111-8111-111111111111";
+const MUTATION = "22222222-2222-4222-8222-222222222222";
+const WALKTHROUGH = "33333333-3333-4333-8333-333333333333";
+const ORGANIZATION = "44444444-4444-4444-8444-444444444444";
+const REMOVED_CREATOR = "55555555-5555-4555-8555-555555555555";
+const ORG_WALKTHROUGH = "66666666-6666-4666-8666-666666666666";
+const databases: PGlite[] = [];
+
+afterEach(async () => {
+  await Promise.all(databases.splice(0).map((database) => database.close()));
+});
+
+describe("KAL-355 composite database rollback", () => {
+  it("is one guarded transaction and contains no destructive application-data DDL", () => {
+    const executable = rollbackSql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(executable.filter((line) => /^begin;$/i.test(line))).toHaveLength(1);
+    expect(executable.filter((line) => /^commit;$/i.test(line))).toHaveLength(1);
+    expect(rollbackSql).toContain("pg_advisory_xact_lock");
+    expect(rollbackSql).toContain("set local lock_timeout = '5s'");
+    expect(rollbackSql).toContain("set local statement_timeout = '2min'");
+    expect(rollbackSql).toMatch(
+      /revoke all on function public\.mutate_saved_annotations/i,
+    );
+    expect(rollbackSql).not.toMatch(/\bdrop\s+table\b/i);
+    expect(rollbackSql).not.toMatch(/\btruncate\b/i);
+    expect(rollbackSql).not.toMatch(/\bdelete\s+from\b/i);
+    expect(rollbackSql).not.toMatch(/\bupdate\s+public\./i);
+    expect(restoreSql).toMatch(
+      /grant execute on function public\.mutate_saved_annotations/i,
+    );
+  });
+
+  it("preserves receipts through forward, rollback, and re-forward", async () => {
+    const database = await deployedDatabase();
+    await database.exec(`
+      insert into public.organizations(id, created_by)
+      values ('${ORGANIZATION}', '${ACTOR}');
+      insert into public.organization_members(
+        organization_id, user_id, role, status
+      ) values ('${ORGANIZATION}', '${REMOVED_CREATOR}', 'member', 'removed');
+      insert into public.walkthroughs(
+        id, owner_id, organization_id, client_id, name
+      ) values
+      (
+        '${ORG_WALKTHROUGH}', '${REMOVED_CREATOR}', '${ORGANIZATION}',
+        'removed-creator-test', 'Removed creator test'
+      );
+      insert into private.annotation_mutation_receipts(
+        actor_id, mutation_id, walkthrough_id, payload_hash,
+        result_metadata, completed_at
+      ) values (
+        '${ACTOR}', '${MUTATION}', '${WALKTHROUGH}',
+        decode(repeat('ab', 32), 'hex'),
+        '{"mutationId":"${MUTATION}","annotations":[]}'::jsonb,
+        now()
+      );
+    `);
+    expect(await canWrite(database, REMOVED_CREATOR, ORG_WALKTHROUGH)).toBe(
+      false,
+    );
+    expect(await deploymentState(database)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+      receiptCount: 1,
+      walkthroughCanonicalRead: true,
+      annotationCanonicalRead: true,
+    });
+
+    await database.exec(rollbackSql);
+    expect(await canWrite(database, REMOVED_CREATOR, ORG_WALKTHROUGH)).toBe(
+      false,
+    );
+    const mutationPrivilege = await database.query<{ allowed: boolean }>(`
+      select has_table_privilege(
+        'authenticated', 'public.audio_recordings', 'select,update,delete'
+      ) allowed
+    `);
+    expect(mutationPrivilege.rows[0]?.allowed).toBe(true);
+    const audioTriggers = await database.query<{
+      triggerName: string;
+      securityDefiner: boolean;
+      ownerName: string;
+    }>(`
+      select trigger.tgname "triggerName",
+        procedure.prosecdef "securityDefiner",
+        owner.rolname "ownerName"
+      from pg_trigger trigger
+      join pg_proc procedure on procedure.oid = trigger.tgfoid
+      join pg_roles owner on owner.oid = procedure.proowner
+      where trigger.tgrelid = 'public.audio_recordings'::regclass
+        and not trigger.tgisinternal
+      order by trigger.tgname
+    `);
+    expect(audioTriggers.rows).not.toContainEqual(
+      expect.objectContaining({
+        triggerName: "protect_audio_recording_deletion_fields",
+      }),
+    );
+    expect(audioTriggers.rows.every((trigger) => trigger.securityDefiner)).toBe(
+      true,
+    );
+    expect(audioTriggers.rows.every((trigger) => trigger.ownerName === "postgres"))
+      .toBe(true);
+    expect(await deploymentState(database)).toEqual({
+      enforceReservations: false,
+      contractEnforced: false,
+      authenticatedCanMutate: false,
+      receiptCount: 1,
+      walkthroughCanonicalRead: true,
+      walkthroughLegacyAll: false,
+      annotationCanonicalRead: true,
+      scaffoldTableRetained: true,
+    });
+
+    await database.exec(contractSql);
+    await database.exec(restoreAuthorizationSql);
+    await database.exec(performanceSql);
+    await database.exec(restoreSql);
+
+    expect(await deploymentState(database)).toEqual({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+      receiptCount: 1,
+      walkthroughCanonicalRead: true,
+      walkthroughLegacyAll: false,
+      annotationCanonicalRead: true,
+      scaffoldTableRetained: true,
+    });
+  });
+
+  it("rolls back every change when an in-transaction step fails", async () => {
+    const database = await deployedDatabase();
+    const failingRollback = rollbackSql.replace(
+      /commit;\s*$/i,
+      "select 1 / 0;\ncommit;",
+    );
+
+    await expect(database.exec(failingRollback)).rejects.toThrow();
+    await database.exec("rollback;");
+
+    expect(await deploymentState(database)).toMatchObject({
+      enforceReservations: true,
+      contractEnforced: true,
+      authenticatedCanMutate: true,
+      walkthroughCanonicalRead: true,
+      walkthroughLegacyAll: false,
+      annotationCanonicalRead: true,
+    });
+  });
+});
+
+async function deployedDatabase() {
+  const database = new PGlite();
+  databases.push(database);
+  await database.exec(baselineSql);
+  await database.exec(authorizationBaselineSql);
+  await database.exec(`
+    alter table public.notes
+      add column floor_id uuid,
+      add column node_id uuid,
+      add column client_id text not null default 'legacy-client',
+      add column version integer not null default 1,
+      add column input_kind text not null default 'typed',
+      add column text text,
+      add column created_at timestamptz not null default now(),
+      add column updated_at timestamptz not null default now(),
+      add column created_during_recording_id uuid;
+
+    alter table public.annotations
+      add column floor_id uuid,
+      add column page_index integer not null default 0,
+      add column kind text not null default 'pen',
+      add column stroke jsonb not null default '{"points":[]}'::jsonb,
+      add column client_id uuid not null default gen_random_uuid(),
+      add column version integer not null default 1,
+      add column created_at timestamptz not null default now(),
+      add column updated_at timestamptz not null default now();
+  `);
+  await database.exec(expandSql);
+  await database.exec(`
+    update private.audio_upload_rollout_config
+    set ledger_backfilled_at = now() - interval '29 hours'
+    where singleton;
+    delete from private.audio_upload_rollout_metrics;
+  `);
+  await database.exec(contractSql);
+  await database.exec(authorizationSql);
+  await database.exec(performanceSql);
+  await database.exec(annotationMutationSql);
+  await database.exec(annotationCreateRestoreSql);
+  return database;
+}
+
+async function deploymentState(database: PGlite) {
+  const result = await database.query<{
+    enforceReservations: boolean;
+    contractEnforced: boolean;
+    authenticatedCanMutate: boolean;
+    receiptCount: number;
+    walkthroughCanonicalRead: boolean;
+    walkthroughLegacyAll: boolean;
+    annotationCanonicalRead: boolean;
+    scaffoldTableRetained: boolean;
+  }>(`
+    select
+      config.enforce_reservations "enforceReservations",
+      config.contract_enforced_at is not null "contractEnforced",
+      has_function_privilege(
+        'authenticated',
+        'public.mutate_saved_annotations(uuid,uuid,jsonb)',
+        'execute'
+      ) "authenticatedCanMutate",
+      (select count(*)::integer
+       from private.annotation_mutation_receipts) "receiptCount",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_canonical_read'
+      ) "walkthroughCanonicalRead",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'walkthroughs'
+          and policyname = 'walkthroughs_owner_or_org_all'
+      ) "walkthroughLegacyAll",
+      exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'annotations'
+          and policyname = 'annotations_canonical_read'
+      ) "annotationCanonicalRead",
+      to_regclass('private.walkthrough_upload_scaffolds') is not null
+        "scaffoldTableRetained"
+    from private.audio_upload_rollout_config config
+    where config.singleton;
+  `);
+  const row = result.rows[0];
+  if (!row) throw new Error("missing deployment state");
+  return row;
+}
+
+async function canWrite(database: PGlite, actorId: string, walkthroughId: string) {
+  const result = await database.query<{ allowed: boolean }>(
+    `select private.user_can_write_walkthrough($1::uuid, $2::uuid) allowed`,
+    [actorId, walkthroughId],
+  );
+  return result.rows[0]?.allowed ?? false;
+}

@@ -1,0 +1,105 @@
+-- KAL-355 composite capability rollback for the KAL-321/KAL-187/KAL-326/
+-- KAL-351/KAL-352 stack. This intentionally preserves all additive schema,
+-- mutation receipts, canonical attribution repairs, and security hardening.
+-- KAL-351/KAL-352 are disabled by removing the only client capability. The
+-- remainder is the tested KAL-321 rollback, inlined so the rollback is atomic.
+
+begin;
+
+set local lock_timeout = '5s';
+set local statement_timeout = '2min';
+
+select pg_advisory_xact_lock(
+  hashtextextended('walkthru:kal-355:composite-database-rollback', 0)
+);
+
+do $$
+declare
+  v_enforce_reservations boolean;
+  v_contract_enforced_at timestamptz;
+begin
+  select enforce_reservations, contract_enforced_at
+    into v_enforce_reservations, v_contract_enforced_at
+  from private.audio_upload_rollout_config
+  where singleton;
+
+  if not found
+     or not coalesce(v_enforce_reservations, false)
+     or v_contract_enforced_at is null then
+    raise exception 'KAL-355 requires the active KAL-321 contract';
+  end if;
+  if to_regclass('private.annotation_mutation_receipts') is null
+     or to_regprocedure(
+       'public.mutate_saved_annotations(uuid,uuid,jsonb)'
+     ) is null then
+    raise exception 'KAL-355 requires the deployed KAL-351/KAL-352 contract';
+  end if;
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'annotations'
+      and policyname = 'annotations_canonical_read'
+  ) then
+    raise exception 'KAL-355 requires the deployed KAL-187/KAL-326 policies';
+  end if;
+end;
+$$;
+
+-- Disable the additive annotation mutation surface without deleting the RPC,
+-- receipts, helper functions, annotation revisions, or user data.
+revoke all on function public.mutate_saved_annotations(uuid, uuid, jsonb)
+  from public, anon, authenticated, service_role;
+
+update private.audio_upload_rollout_config
+set enforce_reservations = false,
+    contract_enforced_at = null
+where singleton;
+
+drop trigger if exists protect_walkthrough_deletion_fields
+  on public.walkthroughs;
+drop trigger if exists protect_audio_recording_deletion_fields
+  on public.audio_recordings;
+drop function if exists private.protect_walkthrough_deletion_fields();
+drop function if exists private.protect_audio_recording_deletion_fields();
+
+-- Retain KAL-187's canonical helpers and walkthrough policies. Reverting
+-- those would let a removed historical organization creator back into every
+-- KAL-326 child-table policy. KAL-321's browser delete capability only needs
+-- the table grant because KAL-187 already has an explicit canonical policy.
+grant select, insert, update, delete on public.walkthroughs to authenticated;
+
+-- Retain KAL-326's read/insert/update policies and restore only the browser
+-- delete capability removed by KAL-321.
+drop policy if exists audio_recordings_owner_or_org_select
+  on public.audio_recordings;
+drop policy if exists audio_recordings_owner_or_org_insert
+  on public.audio_recordings;
+drop policy if exists audio_recordings_owner_or_org_update
+  on public.audio_recordings;
+drop policy if exists audio_recordings_owner_or_org_all
+  on public.audio_recordings;
+drop policy if exists audio_recordings_canonical_delete
+  on public.audio_recordings;
+create policy audio_recordings_canonical_delete on public.audio_recordings
+  for delete to authenticated
+  using (private.current_user_can_write_walkthrough(walkthrough_id));
+grant select, insert, update, delete on public.audio_recordings to authenticated;
+
+drop policy if exists walkthrough_assets_owner_insert on storage.objects;
+create policy walkthrough_assets_owner_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'walkthrough-assets'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+drop policy if exists walkthrough_assets_owner_delete on storage.objects;
+create policy walkthrough_assets_owner_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'walkthrough-assets'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+commit;
