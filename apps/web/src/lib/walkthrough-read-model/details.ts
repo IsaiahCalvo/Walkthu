@@ -146,8 +146,7 @@ export async function getWalkthroughDetails(
       : Promise.resolve({ data: [], error: null }),
     supabase
       .from("nodes")
-      // Legacy x/y remain selected while older rows are normalized by mapNodes.
-      .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,x,y,updated_at,created_during_recording_id")
+      .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),

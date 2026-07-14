@@ -136,13 +136,12 @@ export type NodeRecord = {
   floor_id: string;
   nodeTypeId?: string | null;
   title: string;
-  pageIndex: number;   // Plan 01 column (page_index)
-  xPct: number;        // Plan 01 column (x_pct)
-  yPct: number;        // Plan 01 column (y_pct)
+  pageIndex: number;
+  xPct: number;
+  yPct: number;
   updated_at: string;
   created_during_recording_id?: string | null;
   createdDuringRecordingStartedAt?: string | null;
-  // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
 };
 
 export type NodeTypeRecord = {

@@ -36,6 +36,29 @@ describe("walkthrough detail query shape", () => {
     expect(notesEqCalls.some(([column]) => column === "owner_id")).toBe(false);
   });
 
+  it("selects only canonical node coordinates", async () => {
+    const queries: QueryForTest[] = [];
+    const supabase = {
+      from: vi.fn((table: string) => {
+        const query = makeQuery(table);
+        queries.push(query);
+        return query;
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    await getWalkthroughDetails("walkthrough-1");
+
+    expect(queries.find((query) => query.table === "nodes")?.select).toHaveBeenCalledWith(
+      "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
+    );
+  });
+
   it("loads only content-presence columns for the initial viewer payload", async () => {
     const queries: QueryForTest[] = [];
     const rowsByTable: RowsByTable = {
