@@ -15,6 +15,7 @@ import type { TabId } from "./tab-state";
 import {
   applyRefreshedAssetUrlsToRegistry,
   collectExpiringAssetStoragePaths,
+  nextAssetUrlRefreshDelayMs,
   refreshWalkthroughViewerAssetUrls,
 } from "./walkthrough-viewer-registry-asset-urls";
 
@@ -59,6 +60,7 @@ export function useWalkthroughViewerRegistry({
   const [viewerLoadErrors, setViewerLoadErrors] = useState<
     Map<string, WalkthroughViewerLoadError>
   >(() => new Map());
+  const [assetUrlRefreshTick, setAssetUrlRefreshTick] = useState(0);
   const viewerRegistryRef = useRef(viewerRegistry);
   const warmingControllersRef = useRef<Map<string, AbortController>>(new Map());
   const fullDetailsControllersRef = useRef<Map<string, AbortController>>(new Map());
@@ -413,8 +415,22 @@ export function useWalkthroughViewerRegistry({
   }, []);
 
   useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        setAssetUrlRefreshTick((tick) => tick + 1);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    if (document.visibilityState !== "visible") return;
+
+    const nowMs = Date.now();
     for (const [walkthroughId, details] of viewerRegistry) {
-      const storagePaths = collectExpiringAssetStoragePaths(details);
+      const storagePaths = collectExpiringAssetStoragePaths(details, nowMs);
       if (storagePaths.length === 0) continue;
 
       const refreshKey = `${walkthroughId}:${[...storagePaths].sort().join("\n")}`;
@@ -446,7 +462,19 @@ export function useWalkthroughViewerRegistry({
           refreshingAssetUrlKeysRef.current.delete(refreshKey);
         });
     }
-  }, [viewerRegistry]);
+
+    const nextRefreshDelayMs = nextAssetUrlRefreshDelayMs(
+      viewerRegistry.values(),
+      nowMs,
+    );
+    if (nextRefreshDelayMs === null) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState === "visible") {
+        setAssetUrlRefreshTick((tick) => tick + 1);
+      }
+    }, nextRefreshDelayMs);
+    return () => window.clearTimeout(timer);
+  }, [assetUrlRefreshTick, viewerRegistry]);
 
   const mountedViewerEntries = useMemo(
     () => Array.from(viewerRegistry.entries()),

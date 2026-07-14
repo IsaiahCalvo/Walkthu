@@ -283,6 +283,96 @@ describe("useWalkthroughViewerRegistry", () => {
     expect(result.current.mountedViewerEntries).toHaveLength(0);
     expect(window.__walkthroughPayloadRegistry?.has("walk-1")).toBe(false);
   });
+
+  it("refreshes a signed PDF before expiry without starting a request storm", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime("2026-07-13T12:00:00.000Z");
+    const details = makeDetailsWithPdf({
+      signedUrl: "/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=old",
+      signedUrlExpiresAt: "2026-07-13T12:05:00.000Z",
+    });
+    window.__walkthroughPayloadRegistry = new Map([[details.id, details]]);
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          urls: [
+            {
+              storagePath: "floors/plan.pdf",
+              signedUrl:
+                "/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=fresh",
+              signedUrlExpiresAt: "2026-07-13T12:09:00.000Z",
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { result, unmount } = renderHook(() =>
+      useWalkthroughViewerRegistry({ tabs: [] }),
+    );
+
+    await act(async () => {});
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4 * 60 * 1000);
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/walkthroughs/walk-1/asset-urls",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ storagePaths: ["floors/plan.pdf"] }),
+      }),
+    );
+    expect(
+      result.current.viewerRegistry.get("walk-1")?.floors[0]?.floor_assets[0]
+        ?.signedUrl,
+    ).toContain("token=fresh");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    unmount();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("defers signed URL refresh while hidden and catches up when visible", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime("2026-07-13T12:05:00.000Z");
+    let visibilityState: DocumentVisibilityState = "hidden";
+    vi.spyOn(document, "visibilityState", "get").mockImplementation(
+      () => visibilityState,
+    );
+    const details = makeDetailsWithPdf({
+      signedUrl: "/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=old",
+      signedUrlExpiresAt: "2026-07-13T12:04:00.000Z",
+    });
+    window.__walkthroughPayloadRegistry = new Map([[details.id, details]]);
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ urls: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    renderHook(() => useWalkthroughViewerRegistry({ tabs: [] }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    visibilityState = "visible";
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 function makeDetails(id: string): WalkthroughDetails {
@@ -317,5 +407,39 @@ function makeDetails(id: string): WalkthroughDetails {
     hasCleanedTranscript: false,
     audioRanges: [],
     annotationsByPage: {},
+  };
+}
+
+function makeDetailsWithPdf({
+  signedUrl,
+  signedUrlExpiresAt,
+}: {
+  signedUrl: string;
+  signedUrlExpiresAt: string;
+}): WalkthroughDetails {
+  return {
+    ...makeDetails("walk-1"),
+    detailLevel: "full",
+    floors: [
+      {
+        id: "floor-1",
+        name: "Floor 1",
+        level_index: 0,
+        active_asset_id: "asset-1",
+        floor_assets: [
+          {
+            id: "asset-1",
+            kind: "floor_plan",
+            format: "pdf",
+            storage_path: "floors/plan.pdf",
+            original_filename: "plan.pdf",
+            width: null,
+            height: null,
+            signedUrl,
+            signedUrlExpiresAt,
+          },
+        ],
+      },
+    ],
   };
 }

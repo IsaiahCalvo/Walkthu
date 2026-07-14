@@ -1,7 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
+import { isStorageSignedUrlProxyPath } from "@/lib/storage-signed-url-proxy";
 
 export async function proxy(request: NextRequest) {
+  // The short-lived Storage signature is the authorization for this exact
+  // object. Avoid refreshing the app session again for every pdf.js range.
+  if (
+    isStorageSignedUrlProxyPath(request.nextUrl.pathname) &&
+    request.nextUrl.searchParams.get("token")
+  ) {
+    return NextResponse.next();
+  }
+
   // SHARE-01 / SHARE-02 — public share-link routes (`/shared/<token>`) bypass
   // the Supabase auth session refresh entirely. They rely on token-bound
   // SECURITY DEFINER RPCs, so an unauthenticated visitor with a valid token can

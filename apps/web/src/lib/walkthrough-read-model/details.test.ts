@@ -80,6 +80,55 @@ describe("walkthrough detail query shape", () => {
     expect(details?.nodeContentAuditComplete).toBe(true);
   });
 
+  it("starts initial detail reads before the summary row returns", async () => {
+    let finishWalkthrough: () => void = () => {
+      throw new Error("Walkthrough query did not start");
+    };
+    const supabase = {
+      from: vi.fn((table: string) => {
+        const query = makeQuery(table);
+        if (table === "walkthroughs") {
+          query.maybeSingle.mockImplementation(
+            () =>
+              new Promise((resolve) => {
+                finishWalkthrough = () =>
+                  resolve({
+                    data: {
+                      id: "walkthrough-1",
+                      name: "Org walkthrough",
+                      address: null,
+                      status: "draft",
+                      updated_at: "2026-05-31T00:00:00.000Z",
+                      owner_id: "owner-1",
+                    },
+                    error: null,
+                  });
+              }),
+          );
+        }
+        return query;
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    const detailsPromise = getWalkthroughDetails("walkthrough-1", {
+      detailLevel: "initial",
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(supabase.from).toHaveBeenCalledWith("floors");
+    expect(supabase.from).toHaveBeenCalledWith("nodes");
+
+    finishWalkthrough();
+    await detailsPromise;
+  });
+
   it.each(["media_assets", "notes"])(
     "marks the content audit incomplete when %s fails",
     async (failingTable) => {

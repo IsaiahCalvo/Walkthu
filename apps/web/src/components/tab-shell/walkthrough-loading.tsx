@@ -1,17 +1,22 @@
 const SHIMMER = "animate-pulse rounded bg-[var(--bg-elev-1)]";
 
-export function WalkthroughLoading() {
+export function WalkthroughLoading({ name = "Walkthrough" }: { name?: string }) {
   return (
     <div
-      data-testid="walkthrough-loading"
+      data-testid="walkthrough-viewer"
+      data-loading="true"
       aria-busy="true"
       aria-label="Loading walkthrough"
       className="viewer-editorial flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"
     >
       <div className="flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-4 py-3">
         <div className="min-w-0 flex-1">
-          <div className={`${SHIMMER} h-5 w-[260px] max-w-full`} />
-          <div className={`${SHIMMER} mt-2 h-3 w-[180px] max-w-full`} />
+          <div className="truncate text-[14px] font-medium text-[var(--text-primary)]">
+            {name}
+          </div>
+          <div className="mt-1 text-[11px] text-[var(--text-muted)]">
+            Loading floor plan…
+          </div>
         </div>
         <div className={`${SHIMMER} h-8 w-[88px]`} />
       </div>

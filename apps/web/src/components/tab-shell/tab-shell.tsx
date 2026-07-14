@@ -166,7 +166,13 @@ export function TabShell({ user, children }: Props) {
           }
         >
           {isActiveWalkthroughWarming ? (
-            <WalkthroughLoading />
+            <WalkthroughLoading
+              name={
+                activeTab?.kind === "walkthrough"
+                  ? activeTab.name
+                  : "Walkthrough"
+              }
+            />
           ) : activeWalkthroughId &&
             activeWalkthroughLoadError?.stage === "initial" ? (
             <WalkthroughLoadFailure

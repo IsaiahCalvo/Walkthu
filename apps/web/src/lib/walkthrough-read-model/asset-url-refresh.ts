@@ -4,6 +4,7 @@ import {
   missingSignedStorageUrl,
   type SignedStorageUrl,
 } from "./storage-urls";
+import type { FloorAssetRecord } from "./types";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -69,8 +70,18 @@ export async function refreshWalkthroughAssetUrls({
   const refreshablePaths = requestedPaths.filter((path) =>
     allowedPaths.has(path),
   );
-  const signedUrls = await createStorageUrlSigner(supabase).signedMediaUrlsWithExpiry(
-    refreshablePaths,
+  const signer = createStorageUrlSigner(supabase);
+  const signedUrls = new Map(
+    await Promise.all(
+      refreshablePaths.map(async (storagePath) => [
+        storagePath,
+        allowedPaths.get(storagePath)?.format === "pdf"
+          ? await signer.signedAssetUrlWithExpiry(
+              allowedPaths.get(storagePath)!,
+            )
+          : await signer.signedMediaUrlWithExpiry(storagePath),
+      ] as const),
+    ),
   );
 
   return {
@@ -93,7 +104,9 @@ async function loadRefreshableAssetPaths({
   const [floorAssets, mediaAssets, nodeTypes] = await Promise.all([
     supabase
       .from("floor_assets")
-      .select("storage_path")
+      .select(
+        "id,kind,format,storage_path,original_filename,width,height",
+      )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .in("storage_path", storagePaths),
@@ -111,17 +124,21 @@ async function loadRefreshableAssetPaths({
       .in("icon_storage_path", storagePaths),
   ]);
 
-  const allowedPaths = new Set<string>();
-  for (const row of rowsOrEmpty<{ storage_path: string | null }>(floorAssets)) {
-    if (row.storage_path) allowedPaths.add(row.storage_path);
+  const allowedPaths = new Map<string, FloorAssetRecord | null>();
+  for (const row of rowsOrEmpty<FloorAssetRecord>(floorAssets)) {
+    if (row.storage_path) allowedPaths.set(row.storage_path, row);
   }
   for (const row of rowsOrEmpty<{ storage_path: string | null }>(mediaAssets)) {
-    if (row.storage_path) allowedPaths.add(row.storage_path);
+    if (row.storage_path && !allowedPaths.has(row.storage_path)) {
+      allowedPaths.set(row.storage_path, null);
+    }
   }
   for (const row of rowsOrEmpty<{ icon_storage_path: string | null }>(
     nodeTypes,
   )) {
-    if (row.icon_storage_path) allowedPaths.add(row.icon_storage_path);
+    if (row.icon_storage_path && !allowedPaths.has(row.icon_storage_path)) {
+      allowedPaths.set(row.icon_storage_path, null);
+    }
   }
   return allowedPaths;
 }

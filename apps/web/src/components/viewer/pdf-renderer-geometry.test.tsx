@@ -77,6 +77,7 @@ vi.mock("react-pdf", async () => {
       onLoadError,
       className,
       style,
+      options,
     }: {
       children: React.ReactNode;
       file: string;
@@ -84,11 +85,19 @@ vi.mock("react-pdf", async () => {
       onLoadError: (error: Error) => void;
       className?: string;
       style?: React.CSSProperties;
+      options?: {
+        disableStream?: boolean;
+        disableAutoFetch?: boolean;
+        rangeChunkSize?: number;
+      };
     }) => (
       <MockPdfFileContext.Provider value={file}>
         <div
           data-testid="mock-pdf-document"
           data-file={file}
+          data-disable-stream={String(options?.disableStream)}
+          data-disable-auto-fetch={String(options?.disableAutoFetch)}
+          data-range-chunk-size={String(options?.rangeChunkSize)}
           className={className}
           style={style}
         >
@@ -468,6 +477,26 @@ afterEach(() => {
 });
 
 describe("PdfRenderer page geometry", () => {
+  it("requests only needed PDF ranges instead of streaming the whole file", () => {
+    render(
+      <PdfRenderer
+        signedUrl="/storage/v1/object/sign/walkthrough-assets/floor.pdf?token=test"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+      />,
+    );
+
+    expect(screen.getByTestId("mock-pdf-document")).toMatchObject({
+      dataset: expect.objectContaining({
+        disableStream: "true",
+        disableAutoFetch: "true",
+        rangeChunkSize: "524288",
+      }),
+    });
+  });
+
   it("does not hydrate retained inactive PDF documents in the background", async () => {
     const requestIdleCallback = vi.fn(() => 1);
     vi.stubGlobal("requestIdleCallback", requestIdleCallback);

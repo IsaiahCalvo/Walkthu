@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   attachNodeTypeIconUrls,
   createStorageUrlSigner,
+  SIGNED_PDF_URL_TTL_SECONDS,
   signedStorageUrlExpiresAt,
 } from "./storage-urls";
 import type { FloorAssetRecord, NodeTypeRecord } from "./types";
@@ -299,20 +300,58 @@ describe("walkthrough read-model storage URLs", () => {
     );
   });
 
-  it("returns the PDF floor asset proxy URL without touching storage", async () => {
-    const from = vi.fn<StorageClientForTest["storage"]["from"]>();
-    const signer = createStorageUrlSigner({ storage: { from } });
+  it("batches PDFs into short-lived same-origin Storage URLs", async () => {
+    const createSignedUrls = vi.fn<CreateSignedUrlsForTest>(
+      async (paths, expiresIn) => ({
+        data: paths.map((path) => ({
+          error: null,
+          path,
+          signedUrl:
+            `https://project.supabase.co/storage/v1/object/sign/` +
+            `walkthrough-assets/${encodeURIComponent(path)}?token=pdf-${expiresIn}`,
+        })),
+        error: null,
+      }),
+    );
+    const signer = createStorageUrlSigner(
+      mockStorageClient({ createSignedUrls }),
+      { supabaseUrl: "https://project.supabase.co" },
+    );
 
-    await expect(
-      signer.signedAssetUrl(makeAsset({ format: "pdf" })),
-    ).resolves.toBe("/api/floor-assets/asset-1/file");
-    await expect(
-      signer.signedAssetUrlWithExpiry(makeAsset({ format: "pdf" })),
-    ).resolves.toEqual({
-      signedUrl: "/api/floor-assets/asset-1/file",
-      signedUrlExpiresAt: null,
-    });
-    expect(from).not.toHaveBeenCalled();
+    const beforeExpiresAt = Date.now() + SIGNED_PDF_URL_TTL_SECONDS * 1000;
+    const [first, second] = await Promise.all([
+      signer.signedAssetUrlWithExpiry(
+        makeAsset({ format: "pdf", storage_path: "floors/one.pdf" }),
+      ),
+      signer.signedAssetUrlWithExpiry(
+        makeAsset({
+          id: "asset-2",
+          format: "pdf",
+          storage_path: "floors/two.pdf",
+        }),
+      ),
+    ]);
+    const afterExpiresAt = Date.now() + SIGNED_PDF_URL_TTL_SECONDS * 1000;
+
+    expect(first.signedUrl).toBe(
+      "/storage/v1/object/sign/walkthrough-assets/floors%2Fone.pdf?token=pdf-300",
+    );
+    expect(second.signedUrl).toBe(
+      "/storage/v1/object/sign/walkthrough-assets/floors%2Ftwo.pdf?token=pdf-300",
+    );
+    for (const signed of [first, second]) {
+      expect(Date.parse(signed.signedUrlExpiresAt ?? "")).toBeGreaterThanOrEqual(
+        beforeExpiresAt,
+      );
+      expect(Date.parse(signed.signedUrlExpiresAt ?? "")).toBeLessThanOrEqual(
+        afterExpiresAt,
+      );
+    }
+    expect(createSignedUrls).toHaveBeenCalledTimes(1);
+    expect(createSignedUrls).toHaveBeenCalledWith(
+      ["floors/one.pdf", "floors/two.pdf"],
+      SIGNED_PDF_URL_TTL_SECONDS,
+    );
   });
 });
 

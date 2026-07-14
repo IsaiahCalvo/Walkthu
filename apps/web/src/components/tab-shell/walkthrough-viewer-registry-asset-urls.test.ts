@@ -8,6 +8,9 @@ import type {
 import {
   applyRefreshedAssetUrls,
   collectExpiringAssetStoragePaths,
+  MAX_ASSET_URL_REFRESH_TIMER_MS,
+  MIN_ASSET_URL_REFRESH_TIMER_MS,
+  nextAssetUrlRefreshDelayMs,
   refreshWalkthroughViewerAssetUrls,
 } from "./walkthrough-viewer-registry-asset-urls";
 
@@ -31,8 +34,17 @@ describe("walkthrough viewer registry asset URLs", () => {
               id: "asset-pdf",
               format: "pdf",
               storage_path: "floors/source.pdf",
-              signedUrl: "/api/floor-assets/asset-pdf/file",
-              signedUrlExpiresAt: null,
+              signedUrl:
+                "/storage/v1/object/sign/walkthrough-assets/floors/source.pdf?token=signed",
+              signedUrlExpiresAt: "2026-05-30T12:00:30.000Z",
+            }),
+            makeFloorAsset({
+              id: "asset-pdf-fresh",
+              format: "pdf",
+              storage_path: "floors/fresh.pdf",
+              signedUrl:
+                "/storage/v1/object/sign/walkthrough-assets/floors/fresh.pdf?token=signed",
+              signedUrlExpiresAt: "2026-05-30T12:04:00.000Z",
             }),
           ],
         },
@@ -61,9 +73,44 @@ describe("walkthrough viewer registry asset URLs", () => {
 
     expect(collectExpiringAssetStoragePaths(details, nowMs)).toEqual([
       "floors/near-expiry.jpg",
+      "floors/source.pdf",
       "media/legacy.jpg",
       "icons/expired.svg",
     ]);
+  });
+
+  it("bounds the next expiry check without scheduling empty registries", () => {
+    const nowMs = Date.parse("2026-05-30T12:00:00.000Z");
+    const details = makeDetails({
+      floors: [
+        {
+          id: "floor-1",
+          name: "Floor 1",
+          level_index: 0,
+          active_asset_id: "asset-pdf",
+          floor_assets: [
+            makeFloorAsset({
+              id: "asset-pdf",
+              format: "pdf",
+              signedUrl:
+                "/storage/v1/object/sign/walkthrough-assets/floors/source.pdf?token=signed",
+              signedUrlExpiresAt: "2026-05-30T12:05:00.000Z",
+            }),
+          ],
+        },
+      ],
+    });
+
+    expect(nextAssetUrlRefreshDelayMs([details], nowMs)).toBe(
+      MAX_ASSET_URL_REFRESH_TIMER_MS,
+    );
+    expect(
+      nextAssetUrlRefreshDelayMs(
+        [details],
+        Date.parse("2026-05-30T12:04:30.000Z"),
+      ),
+    ).toBe(MIN_ASSET_URL_REFRESH_TIMER_MS);
+    expect(nextAssetUrlRefreshDelayMs([], nowMs)).toBeNull();
   });
 
   it("applies refreshed URLs across detail asset copies", () => {
