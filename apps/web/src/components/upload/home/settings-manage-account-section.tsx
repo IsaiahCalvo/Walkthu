@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
-import { labelForBillingPlan, type BillingPlanId } from "@/lib/account-plan";
+import type { BillingPlanId } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
 import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
@@ -13,6 +13,10 @@ import {
   PlanPickerSection,
   type PlanPickerView,
 } from "./settings-plan-picker";
+import {
+  billingPlanDisplayLabel,
+  CURRENT_PLAN_TRANSCRIPTION_COPY,
+} from "./settings-plan-picker-model";
 
 export function ManageAccountSection({
   user,
@@ -140,12 +144,10 @@ export function ManageAccountSection({
                 color: "var(--ink-soft)",
               }}
             >
-              {labelForBillingPlan(user.billingPlanId)}
+              {billingPlanDisplayLabel(user.billingPlanId)}
             </span>
             <FieldDesc>
-              {user.accountPlan === "free"
-                ? "Free includes 60 cloud transcription minutes per month."
-                : "Cloud transcription is available for this account."}
+              {CURRENT_PLAN_TRANSCRIPTION_COPY}
             </FieldDesc>
           </div>
         </FieldRow>

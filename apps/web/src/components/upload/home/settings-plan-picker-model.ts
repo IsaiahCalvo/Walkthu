@@ -1,9 +1,17 @@
-import type { AccountPlan, ProCloudTier } from "@/lib/account-plan";
+import {
+  labelForBillingPlan,
+  type AccountPlan,
+  type BillingPlanId,
+  type ProCloudTier,
+} from "@/lib/account-plan";
 
 export type PlanPickerView = "tiers" | "pro" | "enterprise";
 export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
 
 export const PLAN_ORDER: VisiblePlan[] = ["free", "pro", "enterprise"];
+
+export const CURRENT_PLAN_TRANSCRIPTION_COPY =
+  "Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured.";
 
 export type PlanTierCardDetails = {
   featureLimit: string;
@@ -15,7 +23,8 @@ export type PlanTierCardDetails = {
 const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   free: {
     featureLimit: "2 walks / 1 template",
-    transcription: "60 cloud minutes/month",
+    transcription:
+      "Cloud access depends on account; server-local when configured",
     storage: "2 GB",
     features: [
       "Create walkthroughs",
@@ -28,12 +37,13 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   pro: {
     featureLimit: "Unlimited personal",
-    transcription: "Cloud + offline",
+    transcription:
+      "Cloud access depends on account; server-local when configured",
     storage: "100 GB",
     features: [
       "Unlimited walkthroughs",
       "Templates + node styles",
-      "Cloud transcription",
+      "Transcription access by account configuration",
       "Transcript + summary",
       "Actions + next steps",
       "Playback + exports",
@@ -41,7 +51,8 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   enterprise: {
     featureLimit: "Unlimited team",
-    transcription: "Team cloud + offline",
+    transcription:
+      "Cloud access depends on account; server-local when configured",
     storage: "Scales with team",
     features: [
       "Everything in Pro",
@@ -64,7 +75,7 @@ export function planPickerTitle(view: PlanPickerView): string {
 
 export function planPickerSubtitle(view: PlanPickerView): string {
   return view === "pro"
-    ? "Pick the monthly cloud transcription amount that fits your work."
+    ? "Choose a Pro subscription. Transcription availability and usage limits depend on account configuration."
     : view === "enterprise"
       ? "Enterprise is billed per seat, with dynamic AI usage metered separately."
       : "A visual breakdown of what each account level unlocks.";
@@ -105,10 +116,22 @@ export function planTierCardState({
 }
 
 export function proTierFeatures(tier: ProCloudTier): string[] {
+  // Preserve the billing-tier input while interim copy remains entitlement-neutral.
+  void tier;
   return [
-    `${tier.cloudHours} cloud transcription hours per month`,
-    `${tier.maxTranscriptionHours} hour max per transcription`,
-    "Offline transcription pack included",
-    "Summaries, talking points, action items, and next steps",
+    "Cloud transcription availability depends on account configuration",
+    "Server-local processing is available only when configured",
+    "Transcripts and summaries",
+    "Talking points, action items, and next steps",
   ];
+}
+
+export function proTierDisplayName(tier: ProCloudTier): string {
+  // Preserve the billing-tier input while interim copy remains entitlement-neutral.
+  void tier;
+  return "Pro";
+}
+
+export function billingPlanDisplayLabel(id: BillingPlanId): string {
+  return id.startsWith("pro_") ? "Pro" : labelForBillingPlan(id);
 }
