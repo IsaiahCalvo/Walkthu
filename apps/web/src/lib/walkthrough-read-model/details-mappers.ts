@@ -89,6 +89,7 @@ export type RawAnnotation = {
   page_index: number;
   kind: string;
   stroke: unknown;
+  version: number;
   updated_at: string;
 };
 
@@ -400,6 +401,7 @@ export function mapAnnotationsByPage(
       pageIndex: row.page_index,
       kind: row.kind,
       stroke,
+      revision: row.version,
       updated_at: row.updated_at,
     };
     const key = `${row.floor_id ?? "all"}:${row.page_index}`;

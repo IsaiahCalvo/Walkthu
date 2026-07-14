@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   enqueueAiJob: vi.fn(),
   claimAiJob: vi.fn(),
   executeTranscriptionJob: vi.fn(),
+  authorizeWalkthroughAction: vi.fn(),
 }));
 
 vi.mock("@/utils/supabase/server", () => ({
@@ -27,6 +28,10 @@ vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
 }));
 
+vi.mock("node:crypto", () => ({
+  randomUUID: () => "edit-uuid",
+}));
+
 vi.mock("@/lib/paid-ai-guard", () => ({
   assertPaidAiUsageAllowed: mocks.assertPaidAiUsageAllowed,
 }));
@@ -40,6 +45,10 @@ vi.mock("@/lib/transcription-job-worker", () => ({
   executeTranscriptionJob: mocks.executeTranscriptionJob,
 }));
 
+vi.mock("@/lib/walkthrough-action-access", () => ({
+  authorizeWalkthroughAction: mocks.authorizeWalkthroughAction,
+}));
+
 import {
   transcribeWalkthroughAudioAction,
   updateTranscriptCuesAction,
@@ -51,10 +60,23 @@ describe("updateTranscriptCuesAction", () => {
     vi.clearAllMocks();
   });
 
-  it("increments transcript revision and marks downstream meeting notes stale", async () => {
+  it("publishes a unique transcript revision through the transactional RPC", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-05-30T00:00:00Z"));
     const supabase = createTranscriptActionSupabaseMock();
+    const adminSupabase = createTranscriptActionSupabaseMock({
+      rpcResult: {
+        data: [
+          {
+            revision: 4,
+            storage_path:
+              "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
+            updated_at: "2026-05-30T00:00:00.000Z",
+          },
+        ],
+        error: null,
+      },
+    });
     mocks.requireUser.mockResolvedValue({
       id: "owner-1",
       email: "owner@example.com",
@@ -64,49 +86,217 @@ describe("updateTranscriptCuesAction", () => {
       preferences: {},
     });
     mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
 
     const result = await updateTranscriptCuesAction({
       walkthroughId: "walk-1",
       transcriptId: "transcript-1",
+      expectedRevision: 3,
       cues: [{ startMs: 0, endMs: 1500, text: "Updated transcript text." }],
     });
 
     expect(result).toEqual({
       ok: true,
       text: "Updated transcript text.",
+      revision: 4,
+      storagePath:
+        "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
       updatedAt: "2026-05-30T00:00:00.000Z",
     });
-    expect(supabase.storageUploads).toEqual([
+    expect(adminSupabase.storageUploads).toEqual([
       {
-        path: "transcripts/transcript-1.txt",
+        path:
+          "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
         body: expect.any(Blob),
+        options: {
+          contentType: "text/plain;charset=utf-8",
+          upsert: false,
+        },
       },
     ]);
-    expect(supabase.inserts.transcript_cues?.[0]?.[0]).toMatchObject({
-      owner_id: "owner-1",
-      walkthrough_id: "walk-1",
-      recording_id: "recording-1",
-      transcript_id: "transcript-1",
-      cue_index: 0,
-      text: "Updated transcript text.",
-    });
-    expect(supabase.updates.transcripts?.[0]).toMatchObject({
-      updated_at: "2026-05-30T00:00:00.000Z",
-      revision: 4,
-      edited_at: "2026-05-30T00:00:00.000Z",
-      edit_source: "user",
-    });
-    expect(supabase.updates.transcript_insights).toEqual([
+    expect(adminSupabase.rpcCalls).toEqual([
       {
-        is_current: false,
-        stale_at: "2026-05-30T00:00:00.000Z",
+        name: "commit_transcript_cue_edit",
+        args: {
+          p_actor_id: "owner-1",
+          p_walkthrough_id: "walk-1",
+          p_transcript_id: "transcript-1",
+          p_expected_revision: 3,
+          p_storage_path:
+            "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
+          p_cues: [
+            {
+              cueIndex: 0,
+              startMs: 0,
+              endMs: 1500,
+              text: "Updated transcript text.",
+            },
+          ],
+        },
       },
-      {
-        is_current: false,
-        stale_at: "2026-05-30T00:00:00.000Z",
-      },
+    ]);
+    expect(supabase.inserts).toEqual({});
+    expect(supabase.updates).toEqual({});
+    expect(adminSupabase.storageRemoves).toEqual([
+      ["transcripts/transcript-1.txt"],
     ]);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/walkthroughs/walk-1");
+  });
+
+  it("removes an unpublished revision and returns a safe conflict on CAS loss", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    const adminSupabase = createTranscriptActionSupabaseMock({
+      rpcResult: {
+        data: null,
+        error: { code: "40001", message: "transcript revision conflict" },
+      },
+    });
+    mocks.requireUser.mockResolvedValue({ id: "owner-1" });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const result = await updateTranscriptCuesAction({
+      walkthroughId: "walk-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 3,
+      cues: [{ startMs: 0, endMs: 1500, text: "Losing edit." }],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Transcript changed. Refresh and try again.",
+    });
+    expect(adminSupabase.storageRemoves).toEqual([
+      [
+        "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
+      ],
+    ]);
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("does not call the commit RPC when revision upload fails", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    const adminSupabase = createTranscriptActionSupabaseMock({
+      uploadError: { message: "provider details" },
+    });
+    mocks.requireUser.mockResolvedValue({ id: "owner-1" });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const result = await updateTranscriptCuesAction({
+      walkthroughId: "walk-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 3,
+      cues: [{ startMs: 0, endMs: 1500, text: "Updated transcript text." }],
+    });
+
+    expect(result).toEqual({ ok: false, reason: "Could not save transcript." });
+    expect(adminSupabase.rpcCalls).toEqual([]);
+    expect(adminSupabase.storageRemoves).toEqual([]);
+  });
+
+  it("does not delete a possibly committed revision after a network failure", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    const adminSupabase = createTranscriptActionSupabaseMock({
+      rpcResult: {
+        data: null,
+        error: { code: "", message: "FetchError: response was lost" },
+      },
+    });
+    mocks.requireUser.mockResolvedValue({ id: "owner-1" });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const result = await updateTranscriptCuesAction({
+      walkthroughId: "walk-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 3,
+      cues: [{ startMs: 0, endMs: 1500, text: "Uncertain edit." }],
+    });
+
+    expect(result).toEqual({ ok: false, reason: "Could not save transcript." });
+    expect(adminSupabase.storageRemoves).toEqual([]);
+  });
+
+  it("reconciles a committed revision when the RPC response is lost", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    const adminSupabase = createTranscriptActionSupabaseMock({
+      rpcResult: {
+        data: null,
+        error: { code: "", message: "FetchError: response was lost" },
+      },
+      transcriptRow: {
+        id: "transcript-1",
+        walkthrough_id: "walk-1",
+        recording_id: "recording-1",
+        storage_path:
+          "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
+        revision: 4,
+        updated_at: "2026-05-30T00:00:00.000Z",
+      },
+    });
+    mocks.requireUser.mockResolvedValue({ id: "owner-1" });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const result = await updateTranscriptCuesAction({
+      walkthroughId: "walk-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 3,
+      cues: [{ startMs: 0, endMs: 1500, text: "Committed edit." }],
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      text: "Committed edit.",
+      revision: 4,
+      storagePath:
+        "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
+      updatedAt: "2026-05-30T00:00:00.000Z",
+    });
+    expect(adminSupabase.storageRemoves).toEqual([
+      ["transcripts/transcript-1.txt"],
+    ]);
   });
 });
 
@@ -126,6 +316,14 @@ describe("transcribeWalkthroughAudioAction", () => {
       preferences: {},
     });
     mocks.createClient.mockResolvedValue(supabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiUsageAllowed.mockResolvedValue({
       ok: false,
       reason: "AI rate limit reached. Try again later.",
@@ -166,6 +364,14 @@ describe("transcribeWalkthroughAudioAction", () => {
     });
     mocks.createClient.mockResolvedValue(supabase);
     mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiUsageAllowed.mockResolvedValue({ ok: true });
     mocks.enqueueAiJob.mockResolvedValue({
       ok: true,
@@ -214,30 +420,60 @@ describe("transcribeWalkthroughAudioAction", () => {
   });
 });
 
-function createTranscriptActionSupabaseMock() {
+function createTranscriptActionSupabaseMock(options?: {
+  uploadError?: { message: string };
+  rpcResult?: {
+    data: unknown;
+    error: { code?: string; message?: string } | null;
+  };
+  transcriptRow?: Record<string, unknown>;
+}) {
   const inserts: Record<string, unknown[][]> = {};
   const updates: Record<string, Array<Record<string, unknown>>> = {};
-  const storageUploads: Array<{ path: string; body: Blob }> = [];
+  const storageUploads: Array<{
+    path: string;
+    body: Blob;
+    options: Record<string, unknown> | undefined;
+  }> = [];
+  const storageRemoves: string[][] = [];
+  const rpcCalls: Array<{ name: string; args: Record<string, unknown> }> = [];
 
   const supabase = {
     inserts,
     updates,
     storageUploads,
+    storageRemoves,
+    rpcCalls,
     from(table: string) {
       return makeTranscriptActionQueryBuilder({
         table,
         inserts,
         updates,
+        transcriptRow: options?.transcriptRow,
       });
     },
     storage: {
       from: vi.fn(() => ({
-        upload: vi.fn(async (path: string, body: Blob) => {
-          storageUploads.push({ path, body });
-          return { error: null };
+        upload: vi.fn(
+          async (
+            path: string,
+            body: Blob,
+            uploadOptions?: Record<string, unknown>,
+          ) => {
+            storageUploads.push({ path, body, options: uploadOptions });
+            return { error: options?.uploadError ?? null };
+          },
+        ),
+        remove: vi.fn(async (paths: string[]) => {
+          storageRemoves.push(paths);
+          return { data: null, error: null };
         }),
       })),
     },
+    rpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+      rpcCalls.push({ name, args });
+      return options?.rpcResult ?? { data: null, error: null };
+    }),
   };
 
   return supabase;
@@ -247,6 +483,7 @@ function makeTranscriptActionQueryBuilder(input: {
   table: string;
   inserts: Record<string, unknown[][]>;
   updates: Record<string, Array<Record<string, unknown>>>;
+  transcriptRow?: Record<string, unknown>;
 }) {
   const builder = {
     select: vi.fn(() => builder),
@@ -265,13 +502,13 @@ function makeTranscriptActionQueryBuilder(input: {
     maybeSingle: vi.fn(async () => ({
       data:
         input.table === "transcripts"
-          ? {
+          ? (input.transcriptRow ?? {
               id: "transcript-1",
               walkthrough_id: "walk-1",
               recording_id: "recording-1",
               storage_path: "transcripts/transcript-1.txt",
               revision: 3,
-            }
+            })
           : input.table === "audio_recordings"
             ? {
                 id: "recording-1",
@@ -281,7 +518,7 @@ function makeTranscriptActionQueryBuilder(input: {
                 duration_ms: 30_000,
                 updated_at: "2026-05-30T00:00:00Z",
               }
-          : null,
+            : null,
       error: null,
     })),
     then: (

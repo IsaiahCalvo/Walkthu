@@ -30,6 +30,14 @@ const NON_EMPTY_DOC = JSON.stringify({
   ],
 });
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+}
+
 const upsertNodeNotesMock = vi.mocked(upsertNodeNotesAction);
 
 function HookHarness({
@@ -192,6 +200,57 @@ describe("usePopupNotes", () => {
     ]);
 
     removeNotesSaved();
+  });
+
+  it("serializes overlapping saves and preserves the newer draft until it is saved", async () => {
+    vi.useFakeTimers();
+    const first = deferred<{ ok: true; updatedAt: string }>();
+    const second = deferred<{ ok: true; updatedAt: string }>();
+    upsertNodeNotesMock
+      .mockImplementationOnce(() => first.promise)
+      .mockImplementationOnce(() => second.promise);
+
+    render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+
+    await act(async () => {
+      vi.advanceTimersByTime(POPUP_NOTES_DEBOUNCE_MS);
+      await Promise.resolve();
+    });
+    expect(upsertNodeNotesMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    await act(async () => {
+      vi.advanceTimersByTime(POPUP_NOTES_DEBOUNCE_MS);
+      await Promise.resolve();
+    });
+
+    const notesKey = draftKey.node("walkthrough-1", "node-1", "notes");
+    expect(upsertNodeNotesMock).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem(notesKey)).toBe(EMPTY_DOC);
+
+    await act(async () => {
+      first.resolve({ ok: true, updatedAt: "2026-05-29T12:00:00Z" });
+      await first.promise;
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(upsertNodeNotesMock).toHaveBeenCalledTimes(2);
+    expect(upsertNodeNotesMock).toHaveBeenLastCalledWith({
+      nodeId: "node-1",
+      text: EMPTY_DOC,
+    });
+    expect(window.localStorage.getItem(notesKey)).toBe(EMPTY_DOC);
+
+    await act(async () => {
+      second.resolve({ ok: true, updatedAt: "2026-05-29T12:00:01Z" });
+      await second.promise;
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(window.localStorage.getItem(notesKey)).toBeNull();
   });
 
   it("cleans up the pending debounced save on unmount", () => {

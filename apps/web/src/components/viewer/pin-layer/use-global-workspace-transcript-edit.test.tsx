@@ -78,6 +78,8 @@ describe("useGlobalWorkspaceTranscriptEdit", () => {
     updateTranscriptCuesMock.mockResolvedValue({
       ok: true,
       text: "Edited cue",
+      revision: 2,
+      storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r2.txt",
       updatedAt: "2026-05-29T12:02:00Z",
     });
   });
@@ -116,6 +118,7 @@ describe("useGlobalWorkspaceTranscriptEdit", () => {
       expect(updateTranscriptCuesMock).toHaveBeenCalledWith({
         walkthroughId: "walkthrough-1",
         transcriptId: "transcript-1",
+        expectedRevision: 1,
         cues: [{ startMs: 0, endMs: 1000, text: "Edited cue" }],
       });
     });
@@ -124,6 +127,9 @@ describe("useGlobalWorkspaceTranscriptEdit", () => {
         transcript,
         cues: [{ startMs: 0, endMs: 1000, text: "Edited cue" }],
         text: "Edited cue",
+        revision: 2,
+        storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r2.txt",
+        updatedAt: "2026-05-29T12:02:00Z",
       });
     });
     expect(screen.getByTestId("editing").textContent).toBe("");

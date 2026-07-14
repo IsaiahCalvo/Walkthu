@@ -2,22 +2,100 @@
 
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
+import {
+  ANNOTATION_MUTATION_LIMITS,
+  isValidAnnotationRevision,
+  normalizeAnnotationMutation,
+  normalizeAnnotationStroke,
+  parseAnnotationMutationResult,
+  type AnnotationMutationResult,
+  type CanonicalAnnotationMutation,
+} from "@/lib/annotation-mutation";
+import type { WalkthroughAccess } from "@/lib/walkthrough-access";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
-// =============================================================================
-// VIEW-08 / DRAW-01..03 — Floor-plan canvas pen + highlighter annotations.
-// All return discriminated unions; never call redirect(). No revalidatePath —
-// matches the optimistic-no-revalidate chassis from Phase 03.5 (Plan 03-09).
-// =============================================================================
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+type WritableAnnotationAccess = WalkthroughAccess & {
+  annotationRevision: number;
+};
+
+function isUuid(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+  );
+}
+
+async function resolveWritableAnnotation(
+  supabase: SupabaseClient,
+  userId: string,
+  annotationId: string,
+): Promise<WritableAnnotationAccess | null> {
+  const { data: annotation, error } = await supabase
+    .from("annotations")
+    .select("id,walkthrough_id,version")
+    .eq("id", annotationId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error || !annotation) return null;
+
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId,
+    walkthroughId: annotation.walkthrough_id,
+    permission: "write",
+  });
+  if (!access || access.walkthroughId !== annotation.walkthrough_id)
+    return null;
+
+  if (!isValidAnnotationRevision(annotation.version)) return null;
+  return { ...access, annotationRevision: annotation.version };
+}
+
+async function floorBelongsToWalkthrough(
+  supabase: SupabaseClient,
+  floorId: string,
+  walkthroughId: string,
+): Promise<boolean> {
+  const { data: floor, error } = await supabase
+    .from("floors")
+    .select("id,walkthrough_id")
+    .eq("id", floorId)
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  return (
+    !error && floor?.id === floorId && floor.walkthrough_id === walkthroughId
+  );
+}
+
+// Canvas pen/highlighter mutations leave rendering updates to optimistic
+// client state, so these actions intentionally do not revalidate the route.
 
 export type AnnotationStroke = {
   points: Array<{ xPct: number; yPct: number }>;
+  geometry?:
+    | {
+        type: "centerline";
+        segments: Array<Array<{ xPct: number; yPct: number }>>;
+      }
+    | {
+        type: "outline";
+        polygons: Array<Array<Array<{ xPct: number; yPct: number }>>>;
+      };
   color: string;
   opacity: number;
   widthPx: number;
+  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 
 export type CreateAnnotationInput = {
+  annotationId?: string;
+  mutationId?: string;
   walkthroughId: string;
   floorId: string | null;
   pageIndex: number;
@@ -34,87 +112,94 @@ export type CreateAnnotationResult =
         pageIndex: number;
         kind: "pen" | "highlighter";
         stroke: AnnotationStroke;
+        revision: number;
         updatedAt: string;
       };
     }
   | { ok: false; reason: string };
 
-function validateStroke(stroke: AnnotationStroke): string | null {
-  if (!stroke || typeof stroke !== "object") return "Missing stroke payload.";
-  if (!Array.isArray(stroke.points)) return "Stroke points must be an array.";
-  if (stroke.points.length === 0) return "Stroke has no points.";
-  if (stroke.points.length > 10000) return "Stroke too long (max 10000 points).";
-  for (const p of stroke.points) {
-    if (
-      !p ||
-      typeof p !== "object" ||
-      !Number.isFinite(p.xPct) ||
-      !Number.isFinite(p.yPct) ||
-      p.xPct < 0 ||
-      p.xPct > 1 ||
-      p.yPct < 0 ||
-      p.yPct > 1
-    ) {
-      return "Invalid point in stroke.";
-    }
-  }
-  if (typeof stroke.color !== "string" || stroke.color.length === 0)
-    return "Invalid stroke color.";
-  if (
-    !Number.isFinite(stroke.opacity) ||
-    stroke.opacity < 0 ||
-    stroke.opacity > 1
-  )
-    return "Invalid stroke opacity.";
-  if (!Number.isFinite(stroke.widthPx) || stroke.widthPx <= 0 || stroke.widthPx > 200)
-    return "Invalid stroke width.";
-  return null;
-}
-
 export async function createAnnotationAction(
   input: CreateAnnotationInput,
 ): Promise<CreateAnnotationResult> {
-  const user = await requireUser();
-  const supabase = await createClient();
-
-  if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough." };
-  if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
+  if (!input || typeof input !== "object" || !isUuid(input.walkthroughId)) {
+    return { ok: false, reason: "Missing walkthrough." };
+  }
+  if (input.floorId !== null && !isUuid(input.floorId)) {
+    return { ok: false, reason: "Floor not found." };
+  }
+  if (input.annotationId !== undefined && !isUuid(input.annotationId)) {
+    return { ok: false, reason: "Missing annotation id." };
+  }
+  if (input.mutationId !== undefined && !isUuid(input.mutationId)) {
+    return { ok: false, reason: "Invalid annotation mutation." };
+  }
+  if (
+    !Number.isInteger(input.pageIndex) ||
+    input.pageIndex < 0 ||
+    input.pageIndex > ANNOTATION_MUTATION_LIMITS.maxPageIndex
+  )
     return { ok: false, reason: "Invalid page index." };
   if (input.kind !== "pen" && input.kind !== "highlighter")
     return { ok: false, reason: "Invalid annotation kind." };
-  const strokeErr = validateStroke(input.stroke);
-  if (strokeErr) return { ok: false, reason: strokeErr };
-
-  const { data, error } = await supabase
-    .from("annotations")
-    .insert({
-      owner_id: user.id,
-      walkthrough_id: input.walkthroughId,
-      floor_id: input.floorId ?? null,
-      page_index: input.pageIndex,
-      kind: input.kind,
-      stroke: input.stroke,
-      client_id: randomUUID(),
-    })
-    .select(
-      "id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at",
-    )
-    .single();
-
-  if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Save failed." };
+  const normalizedStroke = normalizeAnnotationStroke(input.stroke);
+  if (!normalizedStroke.ok) {
+    return { ok: false, reason: "Invalid annotation stroke." };
   }
+  const walkthroughId = input.walkthroughId.toLowerCase();
+  const floorId = input.floorId?.toLowerCase() ?? null;
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough unavailable." };
+  if (
+    floorId !== null &&
+    !(await floorBelongsToWalkthrough(supabase, floorId, access.walkthroughId))
+  ) {
+    return { ok: false, reason: "Floor not found." };
+  }
+
+  const annotationId = input.annotationId?.toLowerCase() ?? randomUUID();
+  const mutation = normalizeAnnotationMutation({
+    walkthroughId: access.walkthroughId,
+    mutationId: input.mutationId?.toLowerCase() ?? randomUUID(),
+    operations: [
+      {
+        type: "create",
+        annotationId,
+        floorId,
+        pageIndex: input.pageIndex,
+        kind: input.kind,
+        stroke: normalizedStroke.value,
+      },
+    ],
+  });
+  if (!mutation.ok) return { ok: false, reason: mutation.reason };
+  const createOperation = mutation.value.operations[0];
+  if (!createOperation || createOperation.type !== "create") {
+    return { ok: false, reason: "Save failed." };
+  }
+  const result = await executeAnnotationMutation(supabase, mutation.value);
+  if (!result.ok) return result;
+  const annotation = result.annotations[0];
+  if (!annotation?.stroke) return { ok: false, reason: "Save failed." };
 
   return {
     ok: true,
     annotation: {
-      id: data.id,
-      walkthroughId: data.walkthrough_id,
-      floorId: data.floor_id,
-      pageIndex: data.page_index,
-      kind: data.kind as "pen" | "highlighter",
-      stroke: data.stroke as AnnotationStroke,
-      updatedAt: data.updated_at,
+      id: annotation.id,
+      walkthroughId: mutation.value.walkthroughId,
+      floorId: createOperation.floorId,
+      pageIndex: createOperation.pageIndex,
+      kind: createOperation.kind,
+      stroke: annotation.stroke,
+      revision: annotation.revision,
+      updatedAt: annotation.updatedAt,
     },
   };
 }
@@ -124,49 +209,115 @@ export type UpdateAnnotationInput = {
   stroke: AnnotationStroke;
 };
 export type UpdateAnnotationResult =
-  | { ok: true; updatedAt: string }
-  | { ok: false; reason: string };
+  { ok: true; updatedAt: string } | { ok: false; reason: string };
 
 export async function updateAnnotationAction(
   input: UpdateAnnotationInput,
 ): Promise<UpdateAnnotationResult> {
+  if (!input || typeof input !== "object" || !isUuid(input.annotationId)) {
+    return { ok: false, reason: "Missing annotation id." };
+  }
+  if (!normalizeAnnotationStroke(input.stroke).ok) {
+    return { ok: false, reason: "Invalid annotation stroke." };
+  }
+
   const user = await requireUser();
   const supabase = await createClient();
-
-  if (!input.annotationId) return { ok: false, reason: "Missing annotation id." };
-  const strokeErr = validateStroke(input.stroke);
-  if (strokeErr) return { ok: false, reason: strokeErr };
-
-  const { data, error } = await supabase
-    .from("annotations")
-    .update({ stroke: input.stroke, updated_at: new Date().toISOString() })
-    .eq("id", input.annotationId)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null)
-    .select("updated_at")
-    .single();
-
-  if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
-  return { ok: true, updatedAt: data.updated_at };
+  const access = await resolveWritableAnnotation(
+    supabase,
+    user.id,
+    input.annotationId,
+  );
+  if (!access) return { ok: false, reason: "Annotation unavailable." };
+  const annotationRevision = access.annotationRevision;
+  const mutation = normalizeAnnotationMutation({
+    walkthroughId: access.walkthroughId,
+    mutationId: randomUUID(),
+    operations: [
+      {
+        type: "update",
+        annotationId: input.annotationId,
+        expectedRevision: annotationRevision,
+        stroke: input.stroke,
+      },
+    ],
+  });
+  if (!mutation.ok) return { ok: false, reason: mutation.reason };
+  const result = await executeAnnotationMutation(supabase, mutation.value);
+  if (!result.ok) return result;
+  return { ok: true, updatedAt: result.annotations[0]!.updatedAt };
 }
 
-export type DeleteAnnotationResult = { ok: true } | { ok: false; reason: string };
+export type DeleteAnnotationResult =
+  { ok: true } | { ok: false; reason: string };
 
 export async function deleteAnnotationAction(input: {
   annotationId: string;
 }): Promise<DeleteAnnotationResult> {
+  if (!input || typeof input !== "object" || !isUuid(input.annotationId)) {
+    return { ok: false, reason: "Missing annotation id." };
+  }
+
   const user = await requireUser();
   const supabase = await createClient();
+  const access = await resolveWritableAnnotation(
+    supabase,
+    user.id,
+    input.annotationId,
+  );
+  if (!access) return { ok: false, reason: "Annotation unavailable." };
+  const annotationRevision = access.annotationRevision;
+  const mutation = normalizeAnnotationMutation({
+    walkthroughId: access.walkthroughId,
+    mutationId: randomUUID(),
+    operations: [
+      {
+        type: "delete",
+        annotationId: input.annotationId,
+        expectedRevision: annotationRevision,
+      },
+    ],
+  });
+  if (!mutation.ok) return { ok: false, reason: mutation.reason };
+  const result = await executeAnnotationMutation(supabase, mutation.value);
+  return result.ok ? { ok: true } : result;
+}
 
-  if (!input.annotationId) return { ok: false, reason: "Missing annotation id." };
+export async function mutateSavedAnnotationsAction(
+  input: unknown,
+): Promise<AnnotationMutationResult> {
+  const mutation = normalizeAnnotationMutation(input);
+  if (!mutation.ok) return mutation;
 
-  const { error } = await supabase
-    .from("annotations")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", input.annotationId)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null);
+  await requireUser();
+  const supabase = await createClient();
+  return executeAnnotationMutation(supabase, mutation.value);
+}
 
-  if (error) return { ok: false, reason: error.message };
-  return { ok: true };
+async function executeAnnotationMutation(
+  supabase: SupabaseClient,
+  mutation: CanonicalAnnotationMutation,
+): Promise<AnnotationMutationResult> {
+  try {
+    const { data, error } = await supabase.rpc("mutate_saved_annotations", {
+      p_walkthrough_id: mutation.walkthroughId,
+      p_mutation_id: mutation.mutationId,
+      p_operations: mutation.operations,
+    });
+    if (error) return { ok: false, reason: mutationErrorReason(error) };
+    return parseAnnotationMutationResult(mutation, data);
+  } catch {
+    return { ok: false, reason: "Save failed." };
+  }
+}
+
+function mutationErrorReason(error: unknown): string {
+  const code =
+    error && typeof error === "object" && "code" in error
+      ? String(error.code)
+      : "";
+  if (code === "40001") return "Annotation changed. Refresh and try again.";
+  if (code === "42501" || code === "P0002") return "Annotation unavailable.";
+  if (code === "22023") return "Invalid annotation mutation.";
+  return "Save failed.";
 }

@@ -11,6 +11,9 @@ type TranscriptEditSavedPayload = {
   transcript: TranscriptRecord;
   cues: TranscriptCue[];
   text: string;
+  revision: number;
+  storagePath: string;
+  updatedAt: string;
 };
 
 type UseGlobalWorkspaceTranscriptEditArgs = {
@@ -73,6 +76,7 @@ export function useGlobalWorkspaceTranscriptEdit({
       const result = await updateTranscriptCuesAction({
         walkthroughId,
         transcriptId: visibleTranscriptRecord.id,
+        expectedRevision: visibleTranscriptRecord.ai?.revision ?? 1,
         cues: normalized,
       });
       if (!result.ok) {
@@ -83,6 +87,9 @@ export function useGlobalWorkspaceTranscriptEdit({
         transcript: visibleTranscriptRecord,
         cues: normalized,
         text: result.text,
+        revision: result.revision,
+        storagePath: result.storagePath,
+        updatedAt: result.updatedAt,
       });
       setEditingTranscriptId(null);
       setEditableCues([]);

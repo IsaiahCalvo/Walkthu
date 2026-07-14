@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type Dispatch } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NoteRecord } from "@/lib/walkthroughs";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
+import { enqueueNoteSave } from "./note-save-queue";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { isNotesEmpty } from "./smart-delete-behavior";
@@ -101,7 +102,6 @@ export function NotesDrawer({
   );
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [, startSave] = useTransition();
 
   function handleChange(json: string) {
     const hasNotesNow = !isNotesEmpty(json);
@@ -122,9 +122,9 @@ export function NotesDrawer({
     dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
-      startSave(async () => {
+      void enqueueNoteSave(drawerKey, async () => {
         const result = await upsertWalkthroughNotesAction({ walkthroughId, text: json });
-        if (result.ok) {
+        if (result.ok && readDraft(drawerKey) === json) {
           clearDraft(drawerKey);
           dispatchWalkthroughEvent("walkthrough.notes.saved", {
             walkthroughId,

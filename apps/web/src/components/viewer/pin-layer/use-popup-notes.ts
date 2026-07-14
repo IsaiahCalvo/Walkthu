@@ -5,12 +5,12 @@ import {
   useEffect,
   useRef,
   useState,
-  useTransition,
   type Dispatch,
 } from "react";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
+import { enqueueNoteSave } from "./note-save-queue";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
@@ -42,7 +42,6 @@ export function usePopupNotes({
   const [content, setContent] = useState<string | null>(initialContent);
   const [focusRequestId, setFocusRequestId] = useState(0);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [, startSave] = useTransition();
 
   useEffect(() => {
     return () => {
@@ -71,9 +70,9 @@ export function usePopupNotes({
       dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       debounceTimer.current = setTimeout(() => {
-        startSave(async () => {
+        void enqueueNoteSave(notesKey, async () => {
           const result = await upsertNodeNotesAction({ nodeId, text: json });
-          if (result.ok) {
+          if (result.ok && readDraft(notesKey) === json) {
             clearDraft(notesKey);
             dispatchWalkthroughEvent("walkthrough.notes.saved", {
               walkthroughId,
@@ -84,7 +83,7 @@ export function usePopupNotes({
         });
       }, POPUP_NOTES_DEBOUNCE_MS);
     },
-    [dispatch, nodeId, notesKey, startSave, walkthroughId],
+    [dispatch, nodeId, notesKey, walkthroughId],
   );
 
   return {

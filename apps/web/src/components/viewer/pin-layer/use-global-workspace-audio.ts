@@ -197,15 +197,23 @@ export function useGlobalWorkspaceAudio({
   const allTranscripts = useMemo(
     () =>
       workspaceAudioActive
-        ? [...activeTranscripts, ...localTranscripts]
+        ? mergeRecordsById(activeTranscripts, localTranscripts)
         : EMPTY_TRANSCRIPTS,
     [activeTranscripts, localTranscripts, workspaceAudioActive],
   );
   const allTranscriptCues = useMemo(
-    () =>
-      workspaceAudioActive
-        ? [...activeTranscriptCues, ...localTranscriptCues]
-        : EMPTY_TRANSCRIPT_CUES,
+    () => {
+      if (!workspaceAudioActive) return EMPTY_TRANSCRIPT_CUES;
+      const localTranscriptIds = new Set(
+        localTranscriptCues.map((cue) => cue.transcript_id),
+      );
+      return [
+        ...activeTranscriptCues.filter(
+          (cue) => !localTranscriptIds.has(cue.transcript_id),
+        ),
+        ...localTranscriptCues,
+      ];
+    },
     [activeTranscriptCues, localTranscriptCues, workspaceAudioActive],
   );
   const allActionItems = useMemo(
@@ -392,10 +400,43 @@ export function useGlobalWorkspaceAudio({
     ].join(":"),
     visibleTranscriptRecord: audioTabActive ? visibleTranscriptRecord : null,
     visibleTranscriptCues: audioTabActive ? visibleTranscriptCues : [],
-    onTranscriptSaved: ({ transcript, cues, text }) => {
+    onTranscriptSaved: ({
+      transcript,
+      cues,
+      text,
+      revision,
+      storagePath,
+      updatedAt,
+    }) => {
       setLocalTranscripts((prev) => [
         ...prev.filter((item) => item.id !== transcript.id),
-        { ...transcript, text },
+        {
+          ...transcript,
+          text,
+          storage_path: storagePath,
+          ai: {
+            ...(transcript.ai ?? {
+              generationJobId: null,
+              provider: null,
+              model: null,
+              providerProfile: null,
+              source: {
+                table: null,
+                id: null,
+                hash: null,
+                revision: null,
+                updatedAt: null,
+              },
+              isCurrent: true,
+              staleAt: null,
+              supersededAt: null,
+              freshness: "current",
+            }),
+            revision,
+            editedAt: updatedAt,
+            editSource: "user",
+          },
+        },
       ]);
       setLocalTranscriptCues((prev) => [
         ...prev.filter((cue) => cue.transcript_id !== transcript.id),

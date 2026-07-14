@@ -166,7 +166,6 @@ create table public.transcript_cues (
 create table public.transcript_insights (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null,
-  organization_id uuid,
   walkthrough_id uuid not null,
   recording_id uuid,
   transcript_id uuid,
@@ -228,16 +227,27 @@ alter table storage.objects enable row level security;
 
 create policy walkthroughs_owner_or_org_all on public.walkthroughs
   for all to authenticated
-  using (private.current_user_can_write_walkthrough(id))
+  using (
+    owner_id = (select auth.uid())
+    or (
+      organization_id is not null
+      and exists (
+        select 1 from public.organization_members member
+        where member.organization_id = walkthroughs.organization_id
+          and member.user_id = (select auth.uid())
+          and member.status = 'active'
+      )
+    )
+  )
   with check (
     owner_id = (select auth.uid())
-    and (
-      organization_id is null
-      or exists (
-        select 1 from public.organization_members m
-        where m.organization_id = walkthroughs.organization_id
-          and m.user_id = (select auth.uid())
-          and m.status = 'active'
+    or (
+      organization_id is not null
+      and exists (
+        select 1 from public.organization_members member
+        where member.organization_id = walkthroughs.organization_id
+          and member.user_id = (select auth.uid())
+          and member.status = 'active'
       )
     )
   );

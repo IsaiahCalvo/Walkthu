@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import {
+  cancelFloorAssetUploadAction,
   createSignedUploadUrlAction,
   registerFloorAssetAction,
 } from "./walkthrough-upload-actions";
@@ -24,6 +25,24 @@ vi.mock("@/lib/auth", () => ({
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(),
+}));
+
+const adminMocks = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  remove: vi.fn(),
+}));
+vi.mock("@/lib/supabase-admin", () => ({
+  createSupabaseAdminClient: vi.fn(() => ({
+    rpc: adminMocks.rpc,
+    storage: {
+      from: vi.fn(() => ({ remove: adminMocks.remove })),
+    },
+  })),
+}));
+
+const mockAuthorizeWalkthroughAction = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/walkthrough-action-access", () => ({
+  authorizeWalkthroughAction: mockAuthorizeWalkthroughAction,
 }));
 
 const requireUserMock = vi.mocked(requireUser);
@@ -62,6 +81,14 @@ describe("walkthrough upload quota actions", () => {
         from: mockStorageFrom,
       },
     } as never);
+    mockAuthorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "user-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
   });
 
   it("blocks new floor-plan upload before storage signing when aggregate usage exceeds plan quota", async () => {
@@ -93,15 +120,26 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
       accountPlan: "free",
       billingPlanId: "free",
     } as never);
+    mockAuthorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "user-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
   });
 
   it("persists the object path returned by Supabase signed upload creation", async () => {
-    const insertedRows: Record<string, unknown>[] = [];
-    const floorAssetUpdate = vi.fn(() => ({
-      eq: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({ error: null })),
-      })),
-    }));
+    adminMocks.rpc.mockImplementation((functionName: string) => {
+      if (
+        functionName === "create_walkthrough_upload_scaffold" ||
+        functionName === "rebind_walkthrough_upload_scaffold_path"
+      ) {
+        return Promise.resolve({ data: true, error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    });
 
     createClientMock.mockResolvedValue({
       rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
@@ -111,15 +149,6 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
             select: vi.fn(() => ({
               eq: vi.fn(() => ({
                 is: vi.fn(() => Promise.resolve({ count: 0, error: null })),
-              })),
-            })),
-            insert: vi.fn((row: Record<string, unknown>) => {
-              insertedRows.push(row);
-              return Promise.resolve({ error: null });
-            }),
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
               })),
             })),
           };
@@ -135,33 +164,6 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
                     ),
                   })),
                 })),
-              })),
-            })),
-          };
-        }
-        if (table === "floors") {
-          return {
-            insert: vi.fn((row: Record<string, unknown>) => {
-              insertedRows.push(row);
-              return Promise.resolve({ error: null });
-            }),
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
-              })),
-            })),
-          };
-        }
-        if (table === "floor_assets") {
-          return {
-            insert: vi.fn((row: Record<string, unknown>) => {
-              insertedRows.push(row);
-              return Promise.resolve({ error: null });
-            }),
-            update: floorAssetUpdate,
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
               })),
             })),
           };
@@ -194,15 +196,16 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
     if (!result.ok) return;
     expect(result.storagePath).toMatch(/\/New document\.pdf$/);
     expect(result.storagePath).not.toContain("%20");
-    expect(floorAssetUpdate).toHaveBeenCalledWith({
-      storage_path: result.storagePath,
-    });
-    expect(insertedRows).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          original_filename: "New document.pdf",
-        }),
-      ]),
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "create_walkthrough_upload_scaffold",
+      expect.objectContaining({
+        p_original_filename: "New document.pdf",
+        p_storage_path: expect.stringContaining("New%20document.pdf"),
+      }),
+    );
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rebind_walkthrough_upload_scaffold_path",
+      expect.objectContaining({ p_storage_path: result.storagePath }),
     );
   });
 });
@@ -216,23 +219,21 @@ describe("registerFloorAssetAction storage path fallback", () => {
       accountPlan: "free",
       billingPlanId: "free",
     } as never);
+    mockAuthorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "user-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
   });
 
   it("finalizes stale signed uploads whose row kept an encoded storage path", async () => {
-    const encodedPath =
-      "user-1/walk-1/source/asset-1/v1/New%20document.pdf";
+    const encodedPath = "user-1/walk-1/source/asset-1/v1/New%20document.pdf";
     const decodedPath = "user-1/walk-1/source/asset-1/v1/New document.pdf";
     const downloadedPaths: string[] = [];
-    const floorAssetUpdate = vi.fn(() => ({
-      eq: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({ error: null })),
-      })),
-    }));
-    const floorUpdate = vi.fn(() => ({
-      eq: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({ error: null })),
-      })),
-    }));
+    adminMocks.rpc.mockResolvedValue({ data: true, error: null });
 
     createClientMock.mockResolvedValue({
       rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
@@ -241,39 +242,17 @@ describe("registerFloorAssetAction storage path fallback", () => {
           return {
             select: vi.fn(() => ({
               eq: vi.fn(() => ({
-                eq: vi.fn(() => ({
-                  maybeSingle: vi.fn(() =>
-                    Promise.resolve({
-                      data: { storage_path: encodedPath },
-                      error: null,
-                    }),
-                  ),
-                })),
-              })),
-            })),
-            update: floorAssetUpdate,
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
-              })),
-            })),
-          };
-        }
-        if (table === "floors") {
-          return {
-            update: floorUpdate,
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
-              })),
-            })),
-          };
-        }
-        if (table === "walkthroughs") {
-          return {
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
+                maybeSingle: vi.fn(() =>
+                  Promise.resolve({
+                    data: {
+                      storage_path: encodedPath,
+                      walkthrough_id: "walk-1",
+                      floor_id: "floor-1",
+                      owner_id: "user-1",
+                    },
+                    error: null,
+                  }),
+                ),
               })),
             })),
           };
@@ -310,9 +289,138 @@ describe("registerFloorAssetAction storage path fallback", () => {
 
     expect(result).toEqual({ ok: true });
     expect(downloadedPaths).toEqual([encodedPath, decodedPath]);
-    expect(floorAssetUpdate).toHaveBeenCalledWith({
-      storage_path: decodedPath,
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rebind_walkthrough_upload_scaffold_path",
+      expect.objectContaining({ p_storage_path: decodedPath }),
+    );
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "finalize_walkthrough_upload_scaffold",
+      expect.objectContaining({ p_storage_path: decodedPath }),
+    );
+  });
+
+  it("rolls back an invalid member-owned upload through the narrow server RPC", async () => {
+    const path = "user-1/walkthroughs/walk-1/source/asset-1.pdf";
+    const clientRpc = vi.fn().mockResolvedValue({ data: 0, error: null });
+    createClientMock.mockResolvedValue({
+      rpc: clientRpc,
+      from: vi.fn((table: string) => {
+        if (table !== "floor_assets") return {};
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              maybeSingle: vi.fn(() =>
+                Promise.resolve({
+                  data: {
+                    storage_path: path,
+                    walkthrough_id: "walk-1",
+                    floor_id: "floor-1",
+                    owner_id: "user-1",
+                  },
+                  error: null,
+                }),
+              ),
+            })),
+          })),
+        };
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn(() =>
+            Promise.resolve({
+              data: null,
+              error: { message: "Object not found" },
+            }),
+          ),
+        })),
+      },
+    } as never);
+    mockAuthorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: "org-1",
+      actorId: "user-1",
+      actorRole: "member",
+      canRead: true,
+      canWrite: true,
+      canManage: false,
     });
-    expect(floorUpdate).toHaveBeenCalledWith({ active_asset_id: "asset-1" });
+    adminMocks.rpc.mockResolvedValue({ data: path, error: null });
+    adminMocks.remove.mockResolvedValue({ data: [], error: null });
+
+    const result = await registerFloorAssetAction({
+      walkthroughId: "walk-1",
+      floorId: "floor-1",
+      assetId: "asset-1",
+    });
+
+    expect(result).toEqual({ ok: false, reason: "Object not found" });
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rollback_unfinished_walkthrough_upload",
+      {
+        p_walkthrough_id: "walk-1",
+        p_floor_id: "floor-1",
+        p_asset_id: "asset-1",
+        p_actor_id: "user-1",
+      },
+    );
+    expect(adminMocks.remove).toHaveBeenCalledWith([path]);
+    expect(clientRpc).not.toHaveBeenCalledWith(
+      "rollback_unfinished_walkthrough_upload",
+      expect.anything(),
+    );
+  });
+});
+
+describe("cancelFloorAssetUploadAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireUserMock.mockResolvedValue({
+      id: "user-1",
+      email: "member@example.com",
+      accountPlan: "developer",
+      billingPlanId: "developer",
+    } as never);
+    mockAuthorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: "org-1",
+      actorId: "user-1",
+      actorRole: "member",
+      canRead: true,
+      canWrite: true,
+      canManage: false,
+    });
+    createClientMock.mockResolvedValue({} as never);
+    adminMocks.rpc.mockResolvedValue({
+      data: "user-1/walkthroughs/walk-1/source/asset-1.pdf",
+      error: null,
+    });
+    adminMocks.remove.mockResolvedValue({ data: [], error: null });
+  });
+
+  it("lets a member cancel only through the actor-bound unfinished scaffold RPC", async () => {
+    await expect(
+      cancelFloorAssetUploadAction({
+        walkthroughId: "walk-1",
+        floorId: "floor-1",
+        assetId: "asset-1",
+      }),
+    ).resolves.toEqual({ ok: true });
+
+    expect(mockAuthorizeWalkthroughAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        walkthroughId: "walk-1",
+        permission: "write",
+      }),
+    );
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rollback_unfinished_walkthrough_upload",
+      {
+        p_walkthrough_id: "walk-1",
+        p_floor_id: "floor-1",
+        p_asset_id: "asset-1",
+        p_actor_id: "user-1",
+      },
+    );
   });
 });

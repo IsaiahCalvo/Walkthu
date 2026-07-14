@@ -28,7 +28,7 @@ export async function loadAnnotationsByPage({
   const db = supabase as SupabaseClient;
   const { data: annotationRows, error: annotationsErr } = await db
     .from<RawAnnotation[]>("annotations")
-    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at")
+    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at")
     .eq("walkthrough_id", walkthroughId)
     .is("deleted_at", null)
     .order("created_at", { ascending: true });
@@ -57,7 +57,7 @@ export async function loadAnnotationsForPage({
   const db = supabase as SupabaseClient;
   let query = db
     .from<RawAnnotation[]>("annotations")
-    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at")
+    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at")
     .eq("walkthrough_id", walkthroughId)
     .eq("page_index", pageIndex)
     .is("deleted_at", null);

@@ -24,11 +24,12 @@ describe("walkthrough detail annotations", () => {
         id: "ann-1",
         floor_id: "floor-1",
         pageIndex: 2,
+        revision: 1,
       }),
     ]);
 
     expect(query.select).toHaveBeenCalledWith(
-      "id, walkthrough_id, floor_id, page_index, kind, stroke, updated_at",
+      "id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at",
     );
     expect(query.eq).toHaveBeenCalledWith("walkthrough_id", "walkthrough-1");
     expect(query.eq).toHaveBeenCalledWith("page_index", 2);
@@ -115,6 +116,7 @@ function annotationRow(overrides: Partial<RawAnnotation> = {}): RawAnnotation {
       opacity: 1,
       widthPx: 2,
     },
+    version: 1,
     updated_at: "2026-05-29T12:00:00.000Z",
     ...overrides,
   };

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   assertPaidAiTextUsageAllowed: vi.fn(),
   enqueueAndRunMeetingNotesJob: vi.fn(),
+  authorizeWalkthroughAction: vi.fn(),
 }));
 
 vi.mock("@/utils/supabase/server", () => ({
@@ -33,6 +34,10 @@ vi.mock("@/lib/meeting-notes-job-worker", () => ({
   enqueueAndRunMeetingNotesJob: mocks.enqueueAndRunMeetingNotesJob,
 }));
 
+vi.mock("@/lib/walkthrough-action-access", () => ({
+  authorizeWalkthroughAction: mocks.authorizeWalkthroughAction,
+}));
+
 import { generateMeetingNotesForTranscriptAction } from "./meeting-note-actions";
 
 describe("generateMeetingNotesForTranscriptAction", () => {
@@ -53,6 +58,14 @@ describe("generateMeetingNotesForTranscriptAction", () => {
     });
     mocks.createClient.mockResolvedValue(supabase);
     mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiTextUsageAllowed.mockResolvedValue({ ok: true });
     mocks.enqueueAndRunMeetingNotesJob.mockResolvedValue({
       ok: true,
@@ -90,31 +103,26 @@ describe("generateMeetingNotesForTranscriptAction", () => {
 function createMeetingNoteActionSupabaseMock() {
   return {
     from(table: string) {
-      return {
-        select: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            eq: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                is: vi.fn(() => ({
-                  maybeSingle: vi.fn(async () => ({
-                    data:
-                      table === "transcripts"
-                        ? {
-                            id: "transcript-1",
-                            walkthrough_id: "walk-1",
-                            recording_id: "recording-1",
-                            storage_path: "transcripts/cleaned.txt",
-                            kind: "cleaned",
-                            revision: 4,
-                          }
-                        : null,
-                    error: null,
-                  })),
-                })),
-              })),
-            })),
-          })),
+      const builder = {
+        eq: vi.fn(() => builder),
+        is: vi.fn(() => builder),
+        maybeSingle: vi.fn(async () => ({
+          data:
+            table === "transcripts"
+              ? {
+                  id: "transcript-1",
+                  walkthrough_id: "walk-1",
+                  recording_id: "recording-1",
+                  storage_path: "transcripts/cleaned.txt",
+                  kind: "cleaned",
+                  revision: 4,
+                }
+              : null,
+          error: null,
         })),
+      };
+      return {
+        select: vi.fn(() => builder),
       };
     },
     storage: {
