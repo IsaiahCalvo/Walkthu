@@ -1,10 +1,21 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SearchPanel } from "./floor-rail-search-panel";
 import type { RailSearchResult, SheetEntry } from "./floor-rail-model";
 import { loadPageTextData } from "./floor-rail-pdf";
+import {
+  ViewerActiveStateProvider,
+  type ViewerActiveState,
+} from "./viewer-active-state";
 
 vi.mock("./floor-rail-pdf", () => ({
   buildRectanglesForMatch: vi.fn(() => [
@@ -14,7 +25,8 @@ vi.mock("./floor-rail-pdf", () => ({
 }));
 
 function sheet(
-  overrides: Partial<SheetEntry> & Pick<SheetEntry, "key" | "floorId" | "sheetNumber">,
+  overrides: Partial<SheetEntry> &
+    Pick<SheetEntry, "key" | "floorId" | "sheetNumber">,
 ): SheetEntry {
   return {
     key: overrides.key,
@@ -47,6 +59,7 @@ function searchResult(id: string, sheetNumber = 1): RailSearchResult {
 
 function renderSearchPanel(
   overrides: Partial<Parameters<typeof SearchPanel>[0]> = {},
+  activeViewer: ViewerActiveState | null = null,
 ) {
   const props: Parameters<typeof SearchPanel>[0] = {
     entries: [sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })],
@@ -59,7 +72,16 @@ function renderSearchPanel(
     pageTextCache: new Map(),
     ...overrides,
   };
-  render(<SearchPanel {...props} />);
+  const panel = <SearchPanel {...props} />;
+  render(
+    activeViewer ? (
+      <ViewerActiveStateProvider value={activeViewer}>
+        {panel}
+      </ViewerActiveStateProvider>
+    ) : (
+      panel
+    ),
+  );
   return props;
 }
 
@@ -135,10 +157,13 @@ describe("SearchPanel", () => {
   it("navigates search results with buttons, Enter, and F3", () => {
     const first = searchResult("first", 1);
     const second = searchResult("second", 2);
-    const props = renderSearchPanel({
-      searchResults: [first, second],
-      activeSearchResultId: "first",
-    });
+    const props = renderSearchPanel(
+      {
+        searchResults: [first, second],
+        activeSearchResultId: "first",
+      },
+      { walkthroughId: "walkthrough-1", isActive: true },
+    );
     const input = screen.getByPlaceholderText("Search text in PDF...");
 
     fireEvent.click(screen.getByTitle("Next match (Enter)"));
@@ -151,5 +176,192 @@ describe("SearchPanel", () => {
 
     fireEvent.keyDown(document, { key: "F3" });
     expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
+  });
+
+  it("bounds rows, shows the logical total, and paginates to distant results", () => {
+    const results = Array.from({ length: 500 }, (_, index) =>
+      searchResult(`result-${index}`, index + 1),
+    );
+    const onJumpToSearchResult = vi.fn();
+
+    function Harness() {
+      const [activeId, setActiveId] = useState<string | null>("result-0");
+      return (
+        <ViewerActiveStateProvider
+          value={{ walkthroughId: "walkthrough-1", isActive: true }}
+        >
+          <SearchPanel
+            entries={[]}
+            searchResults={results}
+            activeSearchResultId={activeId}
+            onSearchResultsChange={vi.fn()}
+            onActiveSearchResultChange={setActiveId}
+            onJumpToSearchResult={onJumpToSearchResult}
+            pdfCache={new Map()}
+            pageTextCache={new Map()}
+          />
+        </ViewerActiveStateProvider>
+      );
+    }
+
+    render(<Harness />);
+
+    expect(screen.getByTestId("search-result-counter").textContent).toBe(
+      "1 of 500",
+    );
+    expect(document.querySelectorAll("[data-result-index]")).toHaveLength(120);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
+
+    const rows = document.querySelectorAll("[data-result-index]");
+    expect(rows).toHaveLength(120);
+    expect(document.querySelector('[data-result-index="450"]')).toBeTruthy();
+    expect(screen.getByTestId("search-result-counter").textContent).toBe(
+      "361 of 500",
+    );
+
+    fireEvent.click(document.querySelector('[data-result-index="450"]')!);
+    expect(screen.getByTestId("search-result-counter").textContent).toBe(
+      "451 of 500",
+    );
+    expect(onJumpToSearchResult).toHaveBeenLastCalledWith(results[450]);
+  });
+
+  it("moves the bounded result window across an Enter boundary", () => {
+    const results = Array.from({ length: 240 }, (_, index) =>
+      searchResult(`result-${index}`, index + 1),
+    );
+
+    function Harness() {
+      const [activeId, setActiveId] = useState<string | null>("result-119");
+      return (
+        <ViewerActiveStateProvider
+          value={{ walkthroughId: "walkthrough-1", isActive: true }}
+        >
+          <SearchPanel
+            entries={[]}
+            searchResults={results}
+            activeSearchResultId={activeId}
+            onSearchResultsChange={vi.fn()}
+            onActiveSearchResultChange={setActiveId}
+            onJumpToSearchResult={vi.fn()}
+            pdfCache={new Map()}
+            pageTextCache={new Map()}
+          />
+        </ViewerActiveStateProvider>
+      );
+    }
+
+    render(<Harness />);
+    const input = screen.getByPlaceholderText("Search text in PDF...");
+    input.focus();
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(document.querySelector('[data-result-index="119"]')).toBeNull();
+    expect(document.querySelector('[data-result-index="120"]')).toBeTruthy();
+    expect(screen.getByTestId("search-result-counter").textContent).toBe(
+      "121 of 240",
+    );
+  });
+
+  it("fails closed without an exact active viewer identity", () => {
+    const first = searchResult("first", 1);
+    const second = searchResult("second", 2);
+    const props = renderSearchPanel(
+      {
+        searchResults: [first, second],
+        activeSearchResultId: "first",
+      },
+      { walkthroughId: null, isActive: true },
+    );
+    const input = screen.getByPlaceholderText("Search text in PDF...");
+    fireEvent.change(input, { target: { value: "door" } });
+    input.focus();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.keyDown(document, { key: "F3" });
+    fireEvent.keyDown(document, { key: "g", metaKey: true });
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(props.onJumpToSearchResult).not.toHaveBeenCalled();
+    expect((input as HTMLInputElement).value).toBe("door");
+  });
+
+  it("fails closed when rendered outside a viewer provider", () => {
+    const props = renderSearchPanel({
+      searchResults: [searchResult("first"), searchResult("second")],
+      activeSearchResultId: "first",
+    });
+    const input = screen.getByPlaceholderText("Search text in PDF...");
+    fireEvent.change(input, { target: { value: "door" } });
+    input.focus();
+
+    fireEvent.keyDown(document, { key: "F3" });
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(props.onJumpToSearchResult).not.toHaveBeenCalled();
+    expect((input as HTMLInputElement).value).toBe("door");
+  });
+
+  it("ignores shortcuts for an identified inactive viewer", () => {
+    const props = renderSearchPanel(
+      {
+        searchResults: [searchResult("first"), searchResult("second")],
+        activeSearchResultId: "first",
+      },
+      { walkthroughId: "walkthrough-1", isActive: false },
+    );
+
+    fireEvent.keyDown(document, { key: "F3" });
+    fireEvent.keyDown(document, { key: "g", ctrlKey: true });
+
+    expect(props.onJumpToSearchResult).not.toHaveBeenCalled();
+  });
+
+  it("handles viewer shortcuts only for the active identified viewer", () => {
+    const first = searchResult("first", 1);
+    const second = searchResult("second", 2);
+    const props = renderSearchPanel(
+      {
+        searchResults: [first, second],
+        activeSearchResultId: "first",
+      },
+      { walkthroughId: "walkthrough-1", isActive: true },
+    );
+    const input = screen.getByPlaceholderText("Search text in PDF...");
+    fireEvent.change(input, { target: { value: "door" } });
+    input.focus();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.keyDown(document, { key: "F3", shiftKey: true });
+    fireEvent.keyDown(document, { key: "g", ctrlKey: true });
+    expect(props.onJumpToSearchResult).toHaveBeenCalledTimes(3);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(props.onSearchResultsChange).toHaveBeenCalledWith([]);
+    expect((input as HTMLInputElement).value).toBe("");
+  });
+
+  it("leaves unrelated Escape handling alone", () => {
+    const props = renderSearchPanel(
+      { searchResults: [searchResult("first")] },
+      { walkthroughId: "walkthrough-1", isActive: true },
+    );
+    const input = screen.getByPlaceholderText("Search text in PDF...");
+    fireEvent.change(input, { target: { value: "door" } });
+    input.blur();
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+
+    document.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(props.onSearchResultsChange).not.toHaveBeenCalledWith([]);
+    expect((input as HTMLInputElement).value).toBe("door");
   });
 });

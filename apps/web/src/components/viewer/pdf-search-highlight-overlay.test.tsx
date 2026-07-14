@@ -2,7 +2,10 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { SearchHighlightOverlay } from "./pdf-search-highlight-overlay";
+import {
+  prepareHighlightsForRender,
+  SearchHighlightOverlay,
+} from "./pdf-search-highlight-overlay";
 import type { RailSearchResult } from "./floor-rail-model";
 
 function result(
@@ -103,11 +106,49 @@ describe("SearchHighlightOverlay", () => {
     );
 
     const rects = document.querySelectorAll("[data-search-highlight-rect]");
-    expect(rects[0].getAttribute("data-active")).toBe("false");
-    expect(rects[1].getAttribute("data-active")).toBe("true");
-    const activeStyle = (rects[1] as HTMLElement).style;
+    expect(rects[0].getAttribute("data-active")).toBe("true");
+    expect(rects[1].getAttribute("data-active")).toBe("false");
+    const activeStyle = (rects[0] as HTMLElement).style;
     expect(activeStyle.background).toBe("rgba(255, 180, 0, 0.55)");
     expect(activeStyle.border).toBe("2px solid rgba(255, 140, 0, 0.9)");
     expect(screen.queryByText("Search snippet")).toBeNull();
+  });
+
+  it("bounds inactive page matches deterministically", () => {
+    const rectangle = { x: 1, y: 2, width: 3, height: 4 };
+    const highlights = Array.from({ length: 200 }, (_, index) =>
+      result(`match-${index}`, [rectangle]),
+    );
+
+    const prepared = prepareHighlightsForRender(highlights, null);
+
+    expect(prepared).toHaveLength(60);
+    expect(prepared[0].id).toBe("match-0");
+    expect(prepared.at(-1)?.id).toBe("match-59");
+  });
+
+  it("keeps the active match complete while bounding inactive rectangles", () => {
+    const rectangle = { x: 1, y: 2, width: 3, height: 4 };
+    const activeRectangles = Array.from({ length: 1_000 }, () => rectangle);
+    const highlights = [
+      ...Array.from({ length: 150 }, (_, index) =>
+        result(
+          `match-${index}`,
+          Array.from({ length: 10 }, () => rectangle),
+        ),
+      ),
+      result("active", activeRectangles),
+    ];
+
+    const prepared = prepareHighlightsForRender(highlights, "active");
+    const active = prepared.find((match) => match.id === "active");
+    const inactiveRectangleCount = prepared
+      .filter((match) => !match.isActive)
+      .reduce((count, match) => count + match.rectangles.length, 0);
+
+    expect(prepared.length).toBeLessThanOrEqual(140);
+    expect(prepared[0].id).toBe("active");
+    expect(active?.rectangles).toHaveLength(1_000);
+    expect(inactiveRectangleCount).toBe(900);
   });
 });
