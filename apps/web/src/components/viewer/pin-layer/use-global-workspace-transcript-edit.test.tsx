@@ -2,11 +2,15 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { updateTranscriptCuesAction } from "@/app/actions/transcript-actions";
+import {
+  saveTranscriptCorrectionsForFutureAction,
+  updateTranscriptCuesAction,
+} from "@/app/actions/transcript-actions";
 import type { TranscriptRecord } from "@/lib/walkthroughs";
 import { useGlobalWorkspaceTranscriptEdit } from "./use-global-workspace-transcript-edit";
 
 vi.mock("@/app/actions/transcript-actions", () => ({
+  saveTranscriptCorrectionsForFutureAction: vi.fn(),
   updateTranscriptCuesAction: vi.fn(),
 }));
 
@@ -20,18 +24,23 @@ const transcript: TranscriptRecord = {
 };
 
 const updateTranscriptCuesMock = vi.mocked(updateTranscriptCuesAction);
+const saveTranscriptCorrectionsMock = vi.mocked(
+  saveTranscriptCorrectionsForFutureAction,
+);
 
 function HookHarness({
   resetKey = "recording-1:raw",
   onTranscriptSaved = vi.fn(),
+  visibleTranscript = transcript,
 }: {
   resetKey?: string;
   onTranscriptSaved?: Parameters<typeof useGlobalWorkspaceTranscriptEdit>[0]["onTranscriptSaved"];
+  visibleTranscript?: TranscriptRecord;
 }) {
   const edit = useGlobalWorkspaceTranscriptEdit({
     walkthroughId: "walkthrough-1",
     resetKey,
-    visibleTranscriptRecord: transcript,
+    visibleTranscriptRecord: visibleTranscript,
     visibleTranscriptCues: [{ startMs: 0, endMs: 1_000, text: "Original cue" }],
     onTranscriptSaved,
   });
@@ -42,6 +51,9 @@ function HookHarness({
       <output data-testid="cue-text">{edit.editableCues[0]?.text ?? ""}</output>
       <output data-testid="error">{edit.transcriptEditError ?? ""}</output>
       <output data-testid="status">{edit.transcriptEditStatus}</output>
+      <output data-testid="save-future">
+        {edit.saveCorrectionsForFuture ? "yes" : "no"}
+      </output>
       <button type="button" onClick={edit.onStartTranscriptEdit}>
         Start
       </button>
@@ -69,6 +81,9 @@ function HookHarness({
       <button type="button" onClick={edit.onSaveTranscriptEdit}>
         Save
       </button>
+      <button type="button" onClick={edit.onSaveCorrectionsForFutureChange}>
+        Toggle future
+      </button>
     </div>
   );
 }
@@ -81,6 +96,14 @@ describe("useGlobalWorkspaceTranscriptEdit", () => {
       revision: 2,
       storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r2.txt",
       updatedAt: "2026-05-29T12:02:00Z",
+    });
+    saveTranscriptCorrectionsMock.mockResolvedValue({
+      ok: true,
+      text: "Edited cue",
+      revision: 2,
+      storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r2.txt",
+      updatedAt: "2026-05-29T12:02:00Z",
+      savedCorrectionCount: 1,
     });
   });
 
@@ -145,6 +168,32 @@ describe("useGlobalWorkspaceTranscriptEdit", () => {
 
     expect(updateTranscriptCuesMock).not.toHaveBeenCalled();
     expect(screen.getByTestId("error").textContent).toBe("Transcript cannot be blank.");
+  });
+
+  it("uses the explicit save-for-future action only for a cleaned transcript", async () => {
+    const cleanedTranscript: TranscriptRecord = {
+      ...transcript,
+      kind: "cleaned",
+      storage_path: "cleaned.txt",
+    };
+    render(<HookHarness visibleTranscript={cleanedTranscript} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Toggle future" }));
+    expect(screen.getByTestId("save-future").textContent).toBe("yes");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(saveTranscriptCorrectionsMock).toHaveBeenCalledWith({
+        walkthroughId: "walkthrough-1",
+        transcriptId: "transcript-1",
+        expectedRevision: 1,
+        cues: [{ startMs: 0, endMs: 1000, text: "Edited cue" }],
+      });
+    });
+    expect(updateTranscriptCuesMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("status").textContent).toBe("saved_for_future");
   });
 
   it("resets edit state when the selected transcript context changes", async () => {

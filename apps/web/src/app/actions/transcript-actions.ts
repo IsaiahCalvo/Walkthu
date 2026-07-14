@@ -30,6 +30,7 @@ import {
 } from "@/lib/transcription-job-worker";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import { deriveTranscriptCorrectionCandidates } from "@/lib/transcript-cleanup";
 
 export type TranscribeWalkthroughAudioInput = {
   walkthroughId: string;
@@ -240,9 +241,36 @@ export type UpdateTranscriptCuesResult =
   }
   | { ok: false; reason: string };
 
+export type SaveTranscriptCorrectionsForFutureResult =
+  | (Extract<UpdateTranscriptCuesResult, { ok: true }> & {
+      savedCorrectionCount: number;
+    })
+  | { ok: false; reason: string };
+
 export async function updateTranscriptCuesAction(
   input: UpdateTranscriptCuesInput,
 ): Promise<UpdateTranscriptCuesResult> {
+  const result = await commitTranscriptCueEdit(input, false);
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    text: result.text,
+    revision: result.revision,
+    storagePath: result.storagePath,
+    updatedAt: result.updatedAt,
+  };
+}
+
+export async function saveTranscriptCorrectionsForFutureAction(
+  input: UpdateTranscriptCuesInput,
+): Promise<SaveTranscriptCorrectionsForFutureResult> {
+  return commitTranscriptCueEdit(input, true);
+}
+
+async function commitTranscriptCueEdit(
+  input: UpdateTranscriptCuesInput,
+  saveCorrectionsForFuture: boolean,
+): Promise<SaveTranscriptCorrectionsForFutureResult> {
   const user = await requireUser();
   const supabase = await createClient();
   if (
@@ -271,7 +299,7 @@ export async function updateTranscriptCuesAction(
 
   const { data: transcript, error: transcriptErr } = await supabase
     .from("transcripts")
-    .select("id,walkthrough_id,recording_id,storage_path,revision")
+    .select("id,walkthrough_id,recording_id,storage_path,revision,kind")
     .eq("id", input.transcriptId)
     .eq("walkthrough_id", access.walkthroughId)
     .eq("is_current", true)
@@ -287,6 +315,43 @@ export async function updateTranscriptCuesAction(
       ok: false,
       reason: "Transcript changed. Refresh and try again.",
     };
+  }
+  if (saveCorrectionsForFuture && transcript.kind !== "cleaned") {
+    return {
+      ok: false,
+      reason: "Only polished transcripts can save future corrections.",
+    };
+  }
+
+  let corrections: ReturnType<typeof deriveTranscriptCorrectionCandidates> = [];
+  if (saveCorrectionsForFuture) {
+    const { data: currentCueRows, error: currentCuesError } = await supabase
+      .from("transcript_cues")
+      .select("cue_index,start_ms,end_ms,text")
+      .eq("transcript_id", input.transcriptId)
+      .eq("walkthrough_id", access.walkthroughId)
+      .is("deleted_at", null)
+      .order("cue_index", { ascending: true });
+    if (currentCuesError || !Array.isArray(currentCueRows)) {
+      return { ok: false, reason: "Could not read the current transcript." };
+    }
+    const originalCues = normalizeTranscriptCues(
+      currentCueRows.map((row) => ({
+        startMs: Number(row.start_ms),
+        endMs: Number(row.end_ms),
+        text: typeof row.text === "string" ? row.text : "",
+      })),
+    );
+    corrections = deriveTranscriptCorrectionCandidates({
+      original: originalCues,
+      edited: cues,
+    });
+    if (corrections.length === 0) {
+      return {
+        ok: false,
+        reason: "Make a word or phrase correction before saving it for future transcripts.",
+      };
+    }
   }
 
   const nextRevision = input.expectedRevision + 1;
@@ -315,7 +380,9 @@ export async function updateTranscriptCuesAction(
   }
 
   const { data: committed, error: commitError } = await adminSupabase.rpc(
-    "commit_transcript_cue_edit",
+    saveCorrectionsForFuture
+      ? "commit_transcript_cue_edit_with_cleanup_rules"
+      : "commit_transcript_cue_edit",
     {
       p_actor_id: user.id,
       p_walkthrough_id: access.walkthroughId,
@@ -323,6 +390,9 @@ export async function updateTranscriptCuesAction(
       p_expected_revision: input.expectedRevision,
       p_storage_path: storagePath,
       p_cues: cues.map((cue, cueIndex) => ({ ...cue, cueIndex })),
+      ...(saveCorrectionsForFuture
+        ? { p_corrections: corrections }
+        : {}),
     },
   );
   let commit = Array.isArray(committed) ? committed[0] : committed;
@@ -370,6 +440,9 @@ export async function updateTranscriptCuesAction(
     revision: Number(commit.revision),
     storagePath: String(commit.storage_path),
     updatedAt: String(commit.updated_at),
+    savedCorrectionCount: saveCorrectionsForFuture
+      ? Number(commit.saved_correction_count ?? corrections.length)
+      : 0,
   };
 }
 

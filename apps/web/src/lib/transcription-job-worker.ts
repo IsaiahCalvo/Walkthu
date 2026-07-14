@@ -19,6 +19,8 @@ import {
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
 import { enqueueAndRunMeetingNotesJob } from "@/lib/meeting-notes-job-worker";
 import { verifyCloudAudioDuration } from "@/lib/audio-duration-verification";
+import { applyTranscriptCleanup } from "@/lib/transcript-cleanup";
+import { loadEffectiveTranscriptCleanupRules } from "@/lib/transcript-cleanup-repository";
 
 export type TranscriptionMode = "auto" | "offline" | "cloud";
 
@@ -144,7 +146,29 @@ export async function executeTranscriptionJob(
   }
 
   const rawText = transcription.text;
-  const cleanedText = cleanTranscriptText(rawText);
+  const effectiveRules = await loadEffectiveTranscriptCleanupRules({
+    supabase: input.supabase as Parameters<
+      typeof loadEffectiveTranscriptCleanupRules
+    >[0]["supabase"],
+    actorId: input.ownerId,
+    organizationId: input.job.organizationId,
+  });
+  if (!effectiveRules.ok) {
+    return failJob(input, {
+      reason: effectiveRules.reason,
+      errorCode: "correction_load_failed",
+    });
+  }
+  let cleanup: ReturnType<typeof applyTranscriptCleanup>;
+  try {
+    cleanup = applyTranscriptCleanup({ text: rawText, rules: effectiveRules.rules });
+  } catch {
+    return failJob(input, {
+      reason: "Transcript corrections are temporarily unavailable.",
+      errorCode: "correction_load_failed",
+    });
+  }
+  const cleanedText = cleanTranscriptText(cleanup.text);
   const output = buildTranscriptionJobOutputIdentity({
     ownerId: input.ownerId,
     walkthroughId: input.walkthroughId,
@@ -251,6 +275,7 @@ export async function executeTranscriptionJob(
     provider: transcription.providerName ?? transcription.provider,
     model: transcription.model,
     cues: cueRows,
+    cleanupApplications: cleanup.applications,
   });
   if (!publication.ok) {
     const uploadedPaths = [output.rawPath, output.cleanedPath];
@@ -447,23 +472,30 @@ async function publishTranscriptionOutputs(
       endMs: number;
       text: string;
     }>;
+    cleanupApplications: ReturnType<
+      typeof applyTranscriptCleanup
+    >["applications"];
   },
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
-  const rpc = input.supabase.rpc?.("publish_transcription_job_outputs", {
-    p_job_id: input.job.id,
-    p_attempt_id: input.attemptId,
-    p_actor_id: input.ownerId,
-    p_walkthrough_id: input.walkthroughId,
-    p_recording_id: input.recording.id,
-    p_raw_transcript_id: output.rawTranscriptId,
-    p_cleaned_transcript_id: output.cleanedTranscriptId,
-    p_raw_storage_path: output.rawStoragePath,
-    p_cleaned_storage_path: output.cleanedStoragePath,
-    p_provider: output.provider,
-    p_model: output.model,
-    p_provider_profile: input.effectiveMode,
-    p_cues: output.cues,
-  }) as TranscriptionJobRpcBuilder | undefined;
+  const rpc = input.supabase.rpc?.(
+    "publish_transcription_job_outputs_with_cleanup",
+    {
+      p_job_id: input.job.id,
+      p_attempt_id: input.attemptId,
+      p_actor_id: input.ownerId,
+      p_walkthrough_id: input.walkthroughId,
+      p_recording_id: input.recording.id,
+      p_raw_transcript_id: output.rawTranscriptId,
+      p_cleaned_transcript_id: output.cleanedTranscriptId,
+      p_raw_storage_path: output.rawStoragePath,
+      p_cleaned_storage_path: output.cleanedStoragePath,
+      p_provider: output.provider,
+      p_model: output.model,
+      p_provider_profile: input.effectiveMode,
+      p_cues: output.cues,
+      p_cleanup_applications: output.cleanupApplications,
+    },
+  ) as TranscriptionJobRpcBuilder | undefined;
   if (!rpc) return { ok: false, reason: "Output publication is unavailable." };
 
   const { data, error } = await rpc;

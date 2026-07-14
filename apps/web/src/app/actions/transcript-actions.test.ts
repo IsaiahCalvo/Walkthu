@@ -50,6 +50,7 @@ vi.mock("@/lib/walkthrough-action-access", () => ({
 }));
 
 import {
+  saveTranscriptCorrectionsForFutureAction,
   transcribeWalkthroughAudioAction,
   updateTranscriptCuesAction,
 } from "./transcript-actions";
@@ -300,6 +301,133 @@ describe("updateTranscriptCuesAction", () => {
   });
 });
 
+describe("saveTranscriptCorrectionsForFutureAction", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("atomically commits a cleaned edit and personal correction rules", async () => {
+    const supabase = createTranscriptActionSupabaseMock({
+      transcriptCueRows: [
+        {
+          cue_index: 0,
+          start_ms: 0,
+          end_ms: 1_500,
+          text: "We use vercada cameras.",
+        },
+        {
+          cue_index: 1,
+          start_ms: 1_500,
+          end_ms: 3_000,
+          text: "Open the server box today.",
+        },
+      ],
+    });
+    const adminSupabase = createTranscriptActionSupabaseMock({
+      rpcResult: {
+        data: [
+          {
+            revision: 4,
+            storage_path:
+              "owner-1/walkthroughs/walk-1/transcripts/recording-1/transcript-1/r4-edit-uuid.txt",
+            updated_at: "2026-05-30T00:00:00.000Z",
+            saved_correction_count: 2,
+          },
+        ],
+        error: null,
+      },
+    });
+    mocks.requireUser.mockResolvedValue({ id: "owner-1" });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const result = await saveTranscriptCorrectionsForFutureAction({
+      walkthroughId: "walk-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 3,
+      cues: [
+        { startMs: 0, endMs: 1_500, text: "We use Verkada cameras." },
+        {
+          startMs: 1_500,
+          endMs: 3_000,
+          text: "Open the Command Connector today.",
+        },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      revision: 4,
+      savedCorrectionCount: 2,
+    });
+    expect(adminSupabase.rpcCalls).toEqual([
+      {
+        name: "commit_transcript_cue_edit_with_cleanup_rules",
+        args: expect.objectContaining({
+          p_actor_id: "owner-1",
+          p_walkthrough_id: "walk-1",
+          p_transcript_id: "transcript-1",
+          p_expected_revision: 3,
+          p_corrections: [
+            { sourceText: "vercada", replacementText: "Verkada" },
+            {
+              sourceText: "server box",
+              replacementText: "Command Connector",
+            },
+          ],
+        }),
+      },
+    ]);
+  });
+
+  it("rejects non-cleaned transcripts before uploading or persisting rules", async () => {
+    const supabase = createTranscriptActionSupabaseMock({
+      transcriptRow: {
+        id: "raw-1",
+        walkthrough_id: "walk-1",
+        recording_id: "recording-1",
+        storage_path: "transcripts/raw-1.txt",
+        revision: 1,
+        kind: "raw",
+      },
+    });
+    const adminSupabase = createTranscriptActionSupabaseMock();
+    mocks.requireUser.mockResolvedValue({ id: "owner-1" });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const result = await saveTranscriptCorrectionsForFutureAction({
+      walkthroughId: "walk-1",
+      transcriptId: "raw-1",
+      expectedRevision: 1,
+      cues: [{ startMs: 0, endMs: 1_000, text: "Changed raw text." }],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Only polished transcripts can save future corrections.",
+    });
+    expect(adminSupabase.storageUploads).toEqual([]);
+    expect(adminSupabase.rpcCalls).toEqual([]);
+  });
+});
+
 describe("transcribeWalkthroughAudioAction", () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -427,6 +555,7 @@ function createTranscriptActionSupabaseMock(options?: {
     error: { code?: string; message?: string } | null;
   };
   transcriptRow?: Record<string, unknown>;
+  transcriptCueRows?: Array<Record<string, unknown>>;
 }) {
   const inserts: Record<string, unknown[][]> = {};
   const updates: Record<string, Array<Record<string, unknown>>> = {};
@@ -450,6 +579,7 @@ function createTranscriptActionSupabaseMock(options?: {
         inserts,
         updates,
         transcriptRow: options?.transcriptRow,
+        transcriptCueRows: options?.transcriptCueRows,
       });
     },
     storage: {
@@ -484,6 +614,7 @@ function makeTranscriptActionQueryBuilder(input: {
   inserts: Record<string, unknown[][]>;
   updates: Record<string, Array<Record<string, unknown>>>;
   transcriptRow?: Record<string, unknown>;
+  transcriptCueRows?: Array<Record<string, unknown>>;
 }) {
   const builder = {
     select: vi.fn(() => builder),
@@ -499,6 +630,7 @@ function makeTranscriptActionQueryBuilder(input: {
     }),
     eq: vi.fn(() => builder),
     is: vi.fn(() => builder),
+    order: vi.fn(() => builder),
     maybeSingle: vi.fn(async () => ({
       data:
         input.table === "transcripts"
@@ -508,6 +640,7 @@ function makeTranscriptActionQueryBuilder(input: {
               recording_id: "recording-1",
               storage_path: "transcripts/transcript-1.txt",
               revision: 3,
+              kind: "cleaned",
             })
           : input.table === "audio_recordings"
             ? {
@@ -524,7 +657,14 @@ function makeTranscriptActionQueryBuilder(input: {
     then: (
       resolve: (value: { data: unknown; error: null }) => unknown,
       reject?: (reason: unknown) => unknown,
-    ) => Promise.resolve({ data: null, error: null }).then(resolve, reject),
+    ) =>
+      Promise.resolve({
+        data:
+          input.table === "transcript_cues"
+            ? (input.transcriptCueRows ?? [])
+            : null,
+        error: null,
+      }).then(resolve, reject),
   };
   return builder;
 }
