@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RawPdfAnnotation } from "./pdf-imported-annotations";
+import type { PersistedImportedPdfAnnotationEdit } from "./pdf-imported-annotation-edits";
 import {
   usePdfImportedAnnotations,
   type PdfAnnotationPage,
@@ -14,6 +21,8 @@ function page(
   return {
     getAnnotations,
     getViewport: ({ scale }) => ({
+      width: 100 * scale,
+      height: 200 * scale,
       convertToViewportRectangle: ([x1, y1, x2, y2]) => [
         x1 * scale,
         y1 * scale,
@@ -25,7 +34,13 @@ function page(
   };
 }
 
-function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
+function HookHarness({
+  pdfPage,
+  initialEdits = [],
+}: {
+  pdfPage: PdfAnnotationPage;
+  initialEdits?: PersistedImportedPdfAnnotationEdit[];
+}) {
   const {
     annotations,
     selectedAnnotationId,
@@ -37,6 +52,7 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
     pageIndex: 0,
     pageKey: "floor-1:0",
     viewportScale: 2,
+    initialEdits,
   });
 
   return (
@@ -61,6 +77,8 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
               width: 3,
               height: 4,
               rotation: 0,
+              sourceBox: { left: 1, top: 2, width: 3, height: 4 },
+              editRevision: 0,
               originalRect: [1, 2, 3, 4],
               metadata: {},
             },
@@ -129,6 +147,43 @@ describe("usePdfImportedAnnotations", () => {
       expect(screen.getByTestId("count").textContent).toBe("1");
     });
     expect(getAnnotations).toHaveBeenCalledTimes(2);
+  });
+
+  it("hydrates matching persisted edits before exposing imported annotations", async () => {
+    const getAnnotations = vi.fn(async () => [
+      {
+        id: "ink-1",
+        rect: [10, 20, 30, 50],
+        subtype: "Ink",
+        inkLists: [[10, 20, 30, 50]],
+      },
+    ]);
+    render(
+      <HookHarness
+        pdfPage={page(getAnnotations)}
+        initialEdits={[
+          {
+            sourceId: "ink-1",
+            box: {
+              leftPct: 0.25,
+              topPct: 0.2,
+              widthPct: 0.2,
+              heightPct: 0.1,
+            },
+            rotationDeg: 15,
+            hidden: true,
+            revision: 4,
+            updatedAt: "2026-07-14T12:00:00.000Z",
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("first-left").textContent).toBe("50");
+    });
   });
 
   it("exposes annotation and selected-id setters for overlay edits", () => {

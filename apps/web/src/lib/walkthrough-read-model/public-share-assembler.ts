@@ -10,6 +10,10 @@ import {
   type RawNote,
 } from "./details-mappers";
 import type { StorageUrlSigner } from "./storage-urls";
+import {
+  mapImportedPdfAnnotationEditsByAssetPage,
+  type RawImportedPdfAnnotationEdit,
+} from "./details-annotations";
 import type {
   ActionItemRecord,
   AudioRecordingRecord,
@@ -86,6 +90,7 @@ export type PublicShareRows = {
   audioRecordings: PublicShareAudioRecordingRow[] | null;
   transcripts: TranscriptRecord[] | null;
   actionItems: ActionItemRecord[] | null;
+  importedPdfAnnotationEdits: RawImportedPdfAnnotationEdit[];
 };
 
 export type PublicShareBundleRow = {
@@ -103,6 +108,7 @@ export type PublicShareBundleRow = {
 
 export function rowsFromPublicShareBundle(
   row: PublicShareBundleRow | null | undefined,
+  importedPdfAnnotationEdits: RawImportedPdfAnnotationEdit[] = [],
 ): { rows: PublicShareRows; linkMeta: PublicShareLinkMeta } | null {
   if (!row?.walkthrough) return null;
 
@@ -116,6 +122,7 @@ export function rowsFromPublicShareBundle(
       audioRecordings: asArray(row.audio_recordings),
       transcripts: asArray(row.transcripts),
       actionItems: asArray(row.action_items),
+      importedPdfAnnotationEdits: asArray(importedPdfAnnotationEdits),
     },
     linkMeta: {
       createdAt: row.link_created_at,
@@ -187,6 +194,10 @@ export async function assemblePublicShareDetails({
     hasCleanedTranscript,
     audioRanges: [],
     annotationsByPage: {},
+    importedPdfAnnotationEditsByAssetPage:
+      mapImportedPdfAnnotationEditsByAssetPage(
+        rows.importedPdfAnnotationEdits,
+      ),
   };
 }
 

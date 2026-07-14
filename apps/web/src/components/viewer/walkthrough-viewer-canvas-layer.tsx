@@ -91,6 +91,7 @@ export function WalkthroughViewerCanvasLayer({
             return (
               <AssetCanvas
                 key={floor.id}
+                walkthroughId={initialData.id}
                 floorId={floor.id}
                 asset={activeAsset}
                 isActive={isActive}
@@ -101,6 +102,9 @@ export function WalkthroughViewerCanvasLayer({
                 onRendererReady={onRendererReady}
                 searchResultsByPage={searchResultsByPage}
                 activeSearchResultId={activeSearchResultId}
+                importedPdfAnnotationEditsByAssetPage={
+                  initialData.importedPdfAnnotationEditsByAssetPage ?? {}
+                }
               />
             );
           })}

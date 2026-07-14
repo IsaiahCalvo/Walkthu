@@ -1,10 +1,16 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   mapPdfAnnotation,
   type PdfAnnotationViewportSource,
   type PdfImportedAnnotation,
   type RawPdfAnnotation,
 } from "./pdf-imported-annotations";
+import {
+  applyImportedPdfAnnotationEdits,
+  type PersistedImportedPdfAnnotationEdit,
+} from "./pdf-imported-annotation-edits";
+
+const EMPTY_PERSISTED_EDITS: readonly PersistedImportedPdfAnnotationEdit[] = [];
 
 export type PdfAnnotationPage = PdfAnnotationViewportSource & {
   getAnnotations: (params?: { intent?: string }) => Promise<RawPdfAnnotation[]>;
@@ -15,12 +21,14 @@ export function usePdfImportedAnnotations({
   pageIndex,
   pageKey,
   viewportScale,
+  initialEdits = EMPTY_PERSISTED_EDITS,
   debugLogs = false,
 }: {
   floorId: string;
   pageIndex: number;
   pageKey: string;
   viewportScale: number;
+  initialEdits?: readonly PersistedImportedPdfAnnotationEdit[];
   debugLogs?: boolean;
 }) {
   const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
@@ -30,6 +38,11 @@ export function usePdfImportedAnnotations({
     new Set(),
   );
   const loadStartedRef = useRef(false);
+  const pageSizeRef = useRef<{ width: number; height: number } | null>(null);
+  const initialEditsRef = useRef(initialEdits);
+  useEffect(() => {
+    initialEditsRef.current = initialEdits;
+  }, [initialEdits]);
   const selectedAnnotationId = useMemo(
     () => Array.from(selectedAnnotationIds)[0] ?? null,
     [selectedAnnotationIds],
@@ -50,6 +63,7 @@ export function usePdfImportedAnnotations({
       const startedAt = performance.now();
       try {
         const rawAnnotations = await page.getAnnotations({ intent: "display" });
+        const viewport = page.getViewport({ scale: viewportScale });
         const mapped = rawAnnotations
           .map((annotation, index) =>
             mapPdfAnnotation(annotation, index, page, pageKey, viewportScale),
@@ -57,7 +71,25 @@ export function usePdfImportedAnnotations({
           .filter((annotation): annotation is PdfImportedAnnotation =>
             Boolean(annotation),
           );
-        setAnnotations(mapped);
+        const pageWidth = viewport.width ?? 0;
+        const pageHeight = viewport.height ?? 0;
+        pageSizeRef.current =
+          Number.isFinite(pageWidth) &&
+          pageWidth > 0 &&
+          Number.isFinite(pageHeight) &&
+          pageHeight > 0
+            ? { width: pageWidth, height: pageHeight }
+            : null;
+        setAnnotations(
+          pageSizeRef.current
+            ? applyImportedPdfAnnotationEdits(
+                mapped,
+                initialEditsRef.current,
+                pageSizeRef.current.width,
+                pageSizeRef.current.height,
+              )
+            : mapped,
+        );
         if (debugLogs) {
           console.log("[pdf:annotations:loaded]", {
             floorId,
@@ -82,6 +114,22 @@ export function usePdfImportedAnnotations({
     [debugLogs, floorId, pageIndex, pageKey, viewportScale],
   );
 
+  const applyPersistedEdits = useCallback(
+    (edits: readonly PersistedImportedPdfAnnotationEdit[]) => {
+      const pageSize = pageSizeRef.current;
+      if (!pageSize || edits.length === 0) return;
+      setAnnotations((current) =>
+        applyImportedPdfAnnotationEdits(
+          current,
+          edits,
+          pageSize.width,
+          pageSize.height,
+        ),
+      );
+    },
+    [],
+  );
+
   return {
     annotations,
     selectedAnnotationId,
@@ -90,5 +138,6 @@ export function usePdfImportedAnnotations({
     setSelectedAnnotationId,
     setSelectedAnnotationIds,
     loadAnnotations,
+    applyPersistedEdits,
   };
 }

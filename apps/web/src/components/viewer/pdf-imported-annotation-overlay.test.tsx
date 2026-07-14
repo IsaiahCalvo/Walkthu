@@ -11,18 +11,26 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { ViewerModeProvider } from "./viewer-mode";
 
 function render(
   ui: ReactElement,
   {
     walkthroughId = "walkthrough-1",
     isActive = true,
-  }: { walkthroughId?: string | null; isActive?: boolean } = {},
+    mode = "edit",
+  }: {
+    walkthroughId?: string | null;
+    isActive?: boolean;
+    mode?: "edit" | "readonly";
+  } = {},
 ) {
   const wrap = (nextUi: ReactElement) => (
-    <ViewerActiveStateProvider value={{ walkthroughId, isActive }}>
-      {nextUi}
-    </ViewerActiveStateProvider>
+    <ViewerModeProvider value={{ mode }}>
+      <ViewerActiveStateProvider value={{ walkthroughId, isActive }}>
+        {nextUi}
+      </ViewerActiveStateProvider>
+    </ViewerModeProvider>
   );
   const result = rtlRender(wrap(ui));
   return {
@@ -31,7 +39,9 @@ function render(
   };
 }
 
-function annotation(overrides: Partial<PdfImportedAnnotation> = {}): PdfImportedAnnotation {
+function annotation(
+  overrides: Partial<PdfImportedAnnotation> = {},
+): PdfImportedAnnotation {
   return {
     id: "annotation-1",
     subtype: "FreeText",
@@ -42,6 +52,8 @@ function annotation(overrides: Partial<PdfImportedAnnotation> = {}): PdfImported
     width: 30,
     height: 20,
     rotation: 0,
+    sourceBox: { left: 10, top: 12, width: 30, height: 20 },
+    editRevision: 0,
     originalRect: [10, 12, 40, 32],
     metadata: {},
     ...overrides,
@@ -88,6 +100,7 @@ describe("PdfImportedAnnotationOverlay", () => {
   it("scales annotation boxes and marks text-editable subtypes", () => {
     render(
       <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
         width={200}
         height={200}
         userScale={2}
@@ -108,9 +121,9 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(wrapper.style.top).toBe("24px");
     expect(wrapper.style.width).toBe("60px");
     expect(wrapper.style.height).toBe("40px");
-    expect(button.getAttribute("data-pdf-imported-annotation-editable-text")).toBe(
-      "true",
-    );
+    expect(
+      button.getAttribute("data-pdf-imported-annotation-editable-text"),
+    ).toBe("true");
     expect(
       document
         .querySelector("[data-pdf-imported-annotation-layer]")
@@ -122,6 +135,7 @@ describe("PdfImportedAnnotationOverlay", () => {
   it("exposes normalized ink geometry for marquee hit testing", () => {
     render(
       <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
         width={200}
         height={200}
         userScale={1}
@@ -133,6 +147,7 @@ describe("PdfImportedAnnotationOverlay", () => {
             subtype: "Ink",
             width: 100,
             height: 50,
+            sourceBox: { left: 10, top: 12, width: 100, height: 50 },
             metadata: { borderWidth: 6 },
             inkPaths: [
               [
@@ -155,9 +170,9 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(hitRegion.getAttribute("data-pdf-imported-annotation-points")).toBe(
       "0.1,0.1 0.9,0.5",
     );
-    expect(hitRegion.getAttribute("data-pdf-imported-annotation-stroke-width")).toBe(
-      "6",
-    );
+    expect(
+      hitRegion.getAttribute("data-pdf-imported-annotation-stroke-width"),
+    ).toBe("6");
     expect(
       document.querySelector("[data-pdf-imported-annotation-hit-target]"),
     ).toBeTruthy();
@@ -336,6 +351,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     const onSelect = vi.fn();
     render(
       <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
         width={200}
         height={200}
         userScale={1}
@@ -345,11 +361,16 @@ describe("PdfImportedAnnotationOverlay", () => {
         selectedAnnotationId="note-1"
         onSelect={onSelect}
         onAnnotationsChange={vi.fn()}
+        onCommitEdit={vi.fn()}
       />,
     );
 
-    expect(document.querySelector("[data-pdf-imported-annotation-selection-box]")).toBeTruthy();
-    expect(document.querySelectorAll("[data-pdf-imported-annotation-handle]")).toHaveLength(8);
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-selection-box]"),
+    ).toBeTruthy();
+    expect(
+      document.querySelectorAll("[data-pdf-imported-annotation-handle]"),
+    ).toHaveLength(8);
     expect(
       document
         .querySelector("[data-pdf-imported-annotation-selection-box]")
@@ -371,19 +392,41 @@ describe("PdfImportedAnnotationOverlay", () => {
     const selectedAnnotationIds = new Set(["ink-1", "polyline-1"]);
     render(
       <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
         width={200}
         height={200}
         userScale={1}
         pageKey="floor-1:0"
         activeTool="select"
         annotations={[
-          annotation({ id: "ink-1", label: "Ink", subtype: "Ink" }),
-          annotation({ id: "polyline-1", label: "Line", subtype: "PolyLine" }),
+          annotation({
+            id: "ink-1",
+            label: "Ink",
+            subtype: "Ink",
+            geometryPaths: [
+              [
+                { x: 0, y: 0 },
+                { x: 30, y: 20 },
+              ],
+            ],
+          }),
+          annotation({
+            id: "polyline-1",
+            label: "Line",
+            subtype: "PolyLine",
+            geometryPaths: [
+              [
+                { x: 0, y: 0 },
+                { x: 30, y: 20 },
+              ],
+            ],
+          }),
           annotation({ id: "other-page", label: "Other", subtype: "Ink" }),
         ]}
         selectedAnnotationIds={selectedAnnotationIds}
         onSelectionChange={onSelectionChange}
         onAnnotationsChange={vi.fn()}
+        onCommitEdit={vi.fn()}
       />,
     );
 
@@ -477,7 +520,10 @@ describe("PdfImportedAnnotationOverlay", () => {
     const viewers = (activeViewerId: string) => (
       <>
         <ViewerActiveStateProvider
-          value={{ walkthroughId: "walk-a", isActive: activeViewerId === "walk-a" }}
+          value={{
+            walkthroughId: "walk-a",
+            isActive: activeViewerId === "walk-a",
+          }}
         >
           <PdfImportedAnnotationOverlay
             width={200}
@@ -492,7 +538,10 @@ describe("PdfImportedAnnotationOverlay", () => {
           />
         </ViewerActiveStateProvider>
         <ViewerActiveStateProvider
-          value={{ walkthroughId: "walk-b", isActive: activeViewerId === "walk-b" }}
+          value={{
+            walkthroughId: "walk-b",
+            isActive: activeViewerId === "walk-b",
+          }}
         >
           <PdfImportedAnnotationOverlay
             width={200}
@@ -561,6 +610,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     const viewer = (isActive: boolean) => (
       <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive }}>
         <PdfImportedAnnotationOverlay
+          walkthroughId="walk-a"
           width={200}
           height={200}
           userScale={1}
@@ -570,6 +620,7 @@ describe("PdfImportedAnnotationOverlay", () => {
           selectedAnnotationId="annotation-a"
           onSelect={onSelect}
           onAnnotationsChange={onAnnotationsChange}
+          onCommitEdit={vi.fn()}
         />
       </ViewerActiveStateProvider>
     );
@@ -617,14 +668,14 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(
       document.querySelector("[data-pdf-imported-annotation-selection-box]"),
     ).toBeNull();
-    expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+    expect(onAnnotationsChange).toHaveBeenCalledTimes(2);
 
     fireEvent.pointerMove(hiddenHitTarget, {
       pointerId: 7,
       clientX: 40,
       clientY: 40,
     });
-    expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+    expect(onAnnotationsChange).toHaveBeenCalledTimes(2);
     fireEvent.click(hiddenHitTarget);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(events).toHaveLength(0);
@@ -714,5 +765,229 @@ describe("PdfImportedAnnotationOverlay", () => {
       }),
     );
     expect(onSelectionChange).toHaveBeenCalledWith(["annotation-a"]);
+  });
+
+  it("blocks imported PDF edit interactions in readonly mode", () => {
+    const onAnnotationsChange = vi.fn();
+    const onCommitEdit = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation()]}
+        selectedAnnotationId="annotation-1"
+        onAnnotationsChange={onAnnotationsChange}
+        onCommitEdit={onCommitEdit}
+      />,
+      { mode: "readonly" },
+    );
+
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-selection-box]"),
+    ).toBeNull();
+    const target = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    expect(target.style.pointerEvents).toBe("none");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
+    expect(onCommitEdit).not.toHaveBeenCalled();
+  });
+
+  it("keeps selection available but disables transforms without a persistence boundary", () => {
+    const onAnnotationsChange = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation()]}
+        selectedAnnotationId="annotation-1"
+        onAnnotationsChange={onAnnotationsChange}
+      />,
+    );
+
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-selection-box]"),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Select imported PDF annotation: Panel note",
+      }),
+    ).toBeTruthy();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
+  });
+
+  it("commits pointer and keyboard transforms with finite page geometry", () => {
+    const onAnnotationsChange = vi.fn();
+    const onCommitEdit = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation()]}
+        selectedAnnotationId="annotation-1"
+        onAnnotationsChange={onAnnotationsChange}
+        onCommitEdit={onCommitEdit}
+      />,
+    );
+    const target = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    Object.defineProperty(target, "setPointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    Object.defineProperty(target, "releasePointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const layer = document.querySelector(
+      "[data-pdf-imported-annotation-layer]",
+    ) as HTMLElement;
+    vi.spyOn(layer, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 200,
+      width: 200,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(target, { pointerId: 4, clientX: 20, clientY: 20 });
+    fireEvent.pointerMove(target, { pointerId: 4, clientX: 30, clientY: 25 });
+    fireEvent.pointerUp(target, { pointerId: 4, clientX: 30, clientY: 25 });
+
+    expect(onCommitEdit).toHaveBeenCalledWith({
+      before: expect.objectContaining({ left: 10, top: 12 }),
+      after: expect.objectContaining({ left: 20, top: 17 }),
+    });
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(onCommitEdit).toHaveBeenLastCalledWith({
+      before: expect.objectContaining({ left: 10 }),
+      after: expect.objectContaining({ left: 11 }),
+    });
+  });
+
+  it("renders a nondestructive persisted-transform indicator and retry status", () => {
+    const onRetry = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation({ left: 30, hidden: true, editRevision: 2 })]}
+        selectedAnnotationId={null}
+        onAnnotationsChange={vi.fn()}
+        onCommitEdit={vi.fn()}
+        saveStatus="error"
+        saveMessage="Could not save imported PDF edits."
+        onRetry={onRetry}
+      />,
+    );
+
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-source-mask]"),
+    ).toBeTruthy();
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-live-paint]"),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry PDF edit" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("masks the source pixels and repaints transformed geometry at the saved location", () => {
+    render(
+      <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[
+          annotation({
+            id: "ink-1",
+            subtype: "Ink",
+            left: 60,
+            top: 50,
+            width: 40,
+            height: 30,
+            sourceBox: { left: 10, top: 12, width: 30, height: 20 },
+            editRevision: 3,
+            geometryPaths: [
+              [
+                { x: 0, y: 0 },
+                { x: 30, y: 20 },
+              ],
+            ],
+            metadata: { color: "#ef4444", borderWidth: 3 },
+          }),
+        ]}
+        selectedAnnotationId={null}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    const mask = document.querySelector(
+      "[data-pdf-imported-annotation-source-mask='ink-1']",
+    );
+    const paint = document.querySelector(
+      "[data-pdf-imported-annotation-live-paint='ink-1']",
+    );
+    expect(mask).toBeTruthy();
+    expect(mask?.getAttribute("x")).toBe("6");
+    expect(paint).toBeTruthy();
+    expect(paint?.querySelector("svg")?.getAttribute("x")).toBe("60");
+    expect(paint?.querySelector("svg")?.getAttribute("width")).toBe("40");
+  });
+
+  it("does not expose transform handles for annotations that cannot be repainted", () => {
+    const onCommitEdit = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        walkthroughId="walkthrough-1"
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-1:0"
+        activeTool="select"
+        annotations={[annotation({ subtype: "Stamp" })]}
+        selectedAnnotationId="annotation-1"
+        onAnnotationsChange={vi.fn()}
+        onCommitEdit={onCommitEdit}
+      />,
+    );
+
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-selection-box]"),
+    ).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(onCommitEdit).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "Delete" });
+    expect(onCommitEdit).toHaveBeenCalledWith({
+      before: expect.objectContaining({ id: "annotation-1" }),
+      after: expect.objectContaining({ id: "annotation-1", hidden: true }),
+    });
   });
 });

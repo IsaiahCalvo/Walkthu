@@ -12,11 +12,9 @@ import {
   type ImportedAnnotationBox,
   type ImportedAnnotationDragMode,
 } from "./pdf-imported-annotation-overlay-model";
+import { PDF_DPI_FACTOR } from "./pdf-render-math";
 
-export type PdfImportedAnnotationSelectionMode =
-  | "replace"
-  | "add"
-  | "subtract";
+export type PdfImportedAnnotationSelectionMode = "replace" | "add" | "subtract";
 
 type AnnotationPointerEvent = ReactPointerEvent<Element>;
 type AnnotationMouseEvent = ReactMouseEvent<Element>;
@@ -89,15 +87,17 @@ function importedAnnotationPointsDataAttribute(
 ): string | undefined {
   const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
   if (!geometryPaths || geometryPaths.length === 0) return undefined;
-  if (annotation.width <= 0 || annotation.height <= 0) return undefined;
+  if (annotation.sourceBox.width <= 0 || annotation.sourceBox.height <= 0) {
+    return undefined;
+  }
   return geometryPaths
     .map((path) =>
       path
         .map(
           (point) =>
-            `${normalizedCoordinate(point.x, annotation.width)},${normalizedCoordinate(
+            `${normalizedCoordinate(point.x, annotation.sourceBox.width)},${normalizedCoordinate(
               point.y,
-              annotation.height,
+              annotation.sourceBox.height,
             )}`,
         )
         .join(" "),
@@ -107,9 +107,7 @@ function importedAnnotationPointsDataAttribute(
 
 function selectionModeForModifiers(
   event:
-    | AnnotationPointerEvent
-    | AnnotationMouseEvent
-    | ReactKeyboardEvent<Element>,
+    AnnotationPointerEvent | AnnotationMouseEvent | ReactKeyboardEvent<Element>,
   selected: boolean,
 ): PdfImportedAnnotationSelectionMode {
   if (event.altKey) return "subtract";
@@ -121,6 +119,7 @@ export function PdfImportedAnnotationItem({
   annotation,
   selected,
   interactive,
+  canTransform,
   userScale,
   pageKey,
   onSelect,
@@ -131,6 +130,7 @@ export function PdfImportedAnnotationItem({
   annotation: PdfImportedAnnotation;
   selected: boolean;
   interactive: boolean;
+  canTransform: boolean;
   userScale: number;
   pageKey: string;
   onSelect: (
@@ -175,7 +175,7 @@ export function PdfImportedAnnotationItem({
       onSelect(annotation.id, selectionMode);
       return;
     }
-    startDrag(e, annotation, "move");
+    if (canTransform) startDrag(e, annotation, "move");
   }
 
   return (
@@ -206,7 +206,7 @@ export function PdfImportedAnnotationItem({
             inkPoints ? inkStrokeWidth : undefined
           }
           aria-label={`Select imported PDF annotation: ${annotation.label}`}
-          viewBox={`0 0 ${annotation.width} ${annotation.height}`}
+          viewBox={`0 0 ${annotation.sourceBox.width} ${annotation.sourceBox.height}`}
           preserveAspectRatio="none"
           style={{
             position: "absolute",
@@ -215,7 +215,11 @@ export function PdfImportedAnnotationItem({
             height: "100%",
             overflow: "visible",
             pointerEvents: "none",
-            cursor: interactive ? "move" : "default",
+            cursor: interactive
+              ? canTransform
+                ? "move"
+                : "pointer"
+              : "default",
             touchAction: "none",
           }}
           onPointerDown={onMovePointerDown}
@@ -269,7 +273,11 @@ export function PdfImportedAnnotationItem({
             border: "0",
             background: "transparent",
             boxSizing: "border-box",
-            cursor: interactive ? "move" : "default",
+            cursor: interactive
+              ? canTransform
+                ? "move"
+                : "pointer"
+              : "default",
             opacity: 1,
             pointerEvents: interactive ? "auto" : "none",
             touchAction: "none",
@@ -284,6 +292,197 @@ export function PdfImportedAnnotationItem({
           }}
         />
       )}
+    </div>
+  );
+}
+
+export function ImportedPdfAnnotationSourceMask({
+  annotation,
+  userScale,
+}: {
+  annotation: PdfImportedAnnotation;
+  userScale: number;
+}) {
+  const box = scaledImportedAnnotationBox(annotation.sourceBox, userScale);
+  const strokeWidth =
+    (annotation.metadata.borderWidth ?? 2) * PDF_DPI_FACTOR * userScale;
+  const pad = Math.max(3, strokeWidth / 2 + 2);
+  return (
+    <rect
+      data-pdf-imported-annotation-source-mask={annotation.id}
+      x={box.left - pad}
+      y={box.top - pad}
+      width={box.width + pad * 2}
+      height={box.height + pad * 2}
+      fill="#ffffff"
+      pointerEvents="none"
+    />
+  );
+}
+
+export function ImportedPdfAnnotationLivePaint({
+  annotation,
+  userScale,
+}: {
+  annotation: PdfImportedAnnotation;
+  userScale: number;
+}) {
+  const box = scaledImportedAnnotationBox(annotation, userScale);
+  const centerX = box.left + box.width / 2;
+  const centerY = box.top + box.height / 2;
+  const paths = annotation.geometryPaths ?? annotation.inkPaths;
+  const color = annotation.metadata.color ?? "#b45309";
+  const naturalStrokeWidth = Math.max(
+    (annotation.metadata.borderWidth ?? 2) * PDF_DPI_FACTOR,
+    1,
+  );
+  const subtype = annotation.subtype.toLowerCase();
+
+  return (
+    <g
+      data-pdf-imported-annotation-live-paint={annotation.id}
+      transform={
+        annotation.rotation
+          ? `rotate(${annotation.rotation}, ${centerX}, ${centerY})`
+          : undefined
+      }
+      pointerEvents="none"
+    >
+      {paths?.length ? (
+        <svg
+          x={box.left}
+          y={box.top}
+          width={Math.max(box.width, 1)}
+          height={Math.max(box.height, 1)}
+          viewBox={`0 0 ${annotation.sourceBox.width} ${annotation.sourceBox.height}`}
+          preserveAspectRatio="none"
+          style={{ overflow: "visible" }}
+          pointerEvents="none"
+        >
+          {paths.map((path, index) =>
+            subtype === "polygon" ? (
+              <polygon
+                key={index}
+                points={path.map((point) => `${point.x},${point.y}`).join(" ")}
+                fill="none"
+                stroke={color}
+                strokeWidth={naturalStrokeWidth}
+                strokeLinejoin="round"
+              />
+            ) : (
+              <polyline
+                key={index}
+                points={path.map((point) => `${point.x},${point.y}`).join(" ")}
+                fill="none"
+                stroke={color}
+                strokeWidth={naturalStrokeWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ),
+          )}
+        </svg>
+      ) : subtype === "highlight" ? (
+        <rect
+          x={box.left}
+          y={box.top}
+          width={box.width}
+          height={box.height}
+          fill={annotation.metadata.color ?? "#fde047"}
+          fillOpacity={0.35}
+        />
+      ) : subtype === "circle" ? (
+        <ellipse
+          cx={centerX}
+          cy={centerY}
+          rx={box.width / 2}
+          ry={box.height / 2}
+          fill="none"
+          stroke={color}
+          strokeWidth={naturalStrokeWidth * userScale}
+        />
+      ) : (
+        <>
+          <rect
+            x={box.left}
+            y={box.top}
+            width={box.width}
+            height={box.height}
+            fill="none"
+            stroke={color}
+            strokeWidth={naturalStrokeWidth * userScale}
+          />
+          {subtype === "freetext" && annotation.contents ? (
+            <text
+              x={box.left + 3 * userScale}
+              y={box.top + 3 * userScale}
+              dominantBaseline="hanging"
+              fill="#111827"
+              fontSize={12 * userScale}
+              style={{ userSelect: "none" }}
+            >
+              {annotation.contents}
+            </text>
+          ) : null}
+        </>
+      )}
+    </g>
+  );
+}
+
+export function PdfImportedAnnotationEditPatch({
+  annotation,
+  userScale,
+}: {
+  annotation: PdfImportedAnnotation;
+  userScale: number;
+}) {
+  const box = scaledImportedAnnotationBox(annotation, userScale);
+  const changed =
+    annotation.editRevision > 0 ||
+    annotation.hidden === true ||
+    annotation.left !== annotation.sourceBox.left ||
+    annotation.top !== annotation.sourceBox.top ||
+    annotation.width !== annotation.sourceBox.width ||
+    annotation.height !== annotation.sourceBox.height ||
+    annotation.rotation !== 0;
+  if (!changed) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      data-pdf-imported-annotation-edit-patch
+      data-pdf-imported-annotation-hidden={annotation.hidden ? "true" : "false"}
+      style={{
+        position: "absolute",
+        left: box.left,
+        top: box.top,
+        width: box.width,
+        height: box.height,
+        border: annotation.hidden
+          ? "1.5px dashed rgba(220, 38, 38, 0.92)"
+          : "1.5px dashed rgba(37, 99, 235, 0.78)",
+        boxSizing: "border-box",
+        pointerEvents: "none",
+        transform: `rotate(${annotation.rotation}deg)`,
+        transformOrigin: "50% 50%",
+        zIndex: 1,
+      }}
+    >
+      <span
+        style={{
+          position: "absolute",
+          left: 0,
+          top: -19,
+          color: annotation.hidden ? "rgb(185, 28, 28)" : "rgb(29, 78, 216)",
+          fontSize: 10,
+          lineHeight: "14px",
+          fontWeight: 600,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {annotation.hidden ? "Hidden PDF annotation" : "Edited PDF annotation"}
+      </span>
     </div>
   );
 }

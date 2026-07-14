@@ -67,6 +67,12 @@ export type WalkthroughDetails = WalkthroughSummary & {
   // VIEW-08 — floor-plan canvas annotations (pen + highlighter strokes),
   // grouped by `${floorId}:${pageIndex}` so StrokeLayer can splat them per-page.
   annotationsByPage: Record<string, AnnotationRecord[]>;
+  // KAL-344 — nondestructive transforms for annotations baked into imported
+  // PDF assets, grouped by the exact `${assetId}:${pageIndex}` viewer scope.
+  importedPdfAnnotationEditsByAssetPage?: Record<
+    string,
+    ImportedPdfAnnotationEditRecord[]
+  >;
 };
 
 export type NodeContentAudit = {
@@ -91,6 +97,23 @@ export type AnnotationRecord = {
   kind: "pen" | "highlighter";
   stroke: AnnotationStrokeShape;
   updated_at: string;
+};
+
+export type ImportedPdfAnnotationEditRecord = {
+  assetId: string;
+  sourceAssetId: string;
+  pageIndex: number;
+  sourceId: string;
+  box: {
+    leftPct: number;
+    topPct: number;
+    widthPct: number;
+    heightPct: number;
+  };
+  rotationDeg: number;
+  hidden: boolean;
+  revision: number;
+  updatedAt: string;
 };
 
 export type FloorRecord = {

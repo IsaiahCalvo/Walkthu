@@ -48,7 +48,8 @@ describe("public share read-model assembler", () => {
         notes: [],
         audioRecordings: [],
         transcripts: [],
-        actionItems: [],
+      actionItems: [],
+      importedPdfAnnotationEdits: [],
       },
     });
   });
@@ -159,6 +160,22 @@ describe("public share read-model assembler", () => {
             created_at: "2026-05-04T00:04:00Z",
           },
         ],
+        importedPdfAnnotationEdits: [
+          {
+            asset_id: "asset-1",
+            source_asset_id: "asset-1",
+            page_index: 2,
+            source_annotation_id: "ink-1",
+            left_pct: 0.1,
+            top_pct: 0.2,
+            width_pct: 0.3,
+            height_pct: 0.2,
+            rotation_deg: 15,
+            hidden: false,
+            revision: 2,
+            updated_at: "2026-07-14T12:00:00.000Z",
+          },
+        ],
       },
       signer: { signedMediaUrl } satisfies Pick<StorageUrlSigner, "signedMediaUrl">,
     });
@@ -196,6 +213,16 @@ describe("public share read-model assembler", () => {
     expect(details.transcriptInsights).toEqual([]);
     expect(details.audioRanges).toEqual([]);
     expect(details.annotationsByPage).toEqual({});
+    expect(details.importedPdfAnnotationEditsByAssetPage).toEqual({
+      "asset-1:2": [
+        expect.objectContaining({
+          assetId: "asset-1",
+          sourceAssetId: "asset-1",
+          sourceId: "ink-1",
+          revision: 2,
+        }),
+      ],
+    });
     expect(signedMediaUrl).toHaveBeenCalledWith("floors/plan.pdf");
     expect(signedMediaUrl).toHaveBeenCalledWith("media/photo.jpg");
   });
@@ -263,6 +290,7 @@ function makeRows(overrides: Partial<PublicShareRows> = {}): PublicShareRows {
     audioRecordings: [],
     transcripts: [],
     actionItems: [],
+    importedPdfAnnotationEdits: [],
     ...overrides,
   };
 }

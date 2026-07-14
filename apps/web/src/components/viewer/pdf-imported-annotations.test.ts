@@ -74,6 +74,8 @@ describe("PDF imported annotation mapping", () => {
       width: 40,
       height: 60,
       rotation: 0,
+      sourceBox: { left: 20, top: 20, width: 40, height: 60 },
+      editRevision: 0,
       inkPaths: undefined,
       geometryPaths: undefined,
       originalRect: [30, 10, 10, 40],

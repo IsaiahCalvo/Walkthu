@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, memo, useRef, useState } from "react";
+import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
@@ -10,7 +10,10 @@ import {
   pdfDevicePixelRatioForBaseScale,
   roundMetric,
 } from "./pdf-render-math";
-import type { RawPdfAnnotation } from "./pdf-imported-annotations";
+import type {
+  PdfImportedAnnotation,
+  RawPdfAnnotation,
+} from "./pdf-imported-annotations";
 import { usePdfImportedAnnotations } from "./use-pdf-imported-annotations";
 import {
   usePdfHighFidelityTiles,
@@ -25,6 +28,8 @@ import {
   type PdfPageSize,
 } from "./pdf-base-scale-model";
 import { PdfBaseScaleOverlays } from "./pdf-base-scale-overlays";
+import type { PersistedImportedPdfAnnotationEdit } from "./pdf-imported-annotation-edits";
+import { useImportedPdfAnnotationEditActions } from "./use-imported-pdf-annotation-edit-actions";
 
 export {
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
@@ -62,6 +67,7 @@ export function PageShimmer({
 }
 
 type BaseScalePageProps = {
+  walkthroughId: string;
   pageIndex: number;
   userScale: number;
   baseScale: number;
@@ -75,12 +81,14 @@ type BaseScalePageProps = {
   documentColumnWidth: number;
   onPageLoadSuccess?: (pageIndex: number, naturalSize: PdfPageSize) => void;
   onPageRenderSuccess?: (pageIndex: number) => void;
+  initialImportedAnnotationEdits?: readonly PersistedImportedPdfAnnotationEdit[];
 };
 
 // Renders a cheap retained react-pdf canvas, then composes sharper generated
 // bitmaps and overlays above it. The outer shell owns the natural CSS page box;
 // the inner shell owns the cheap raster box and scales it into that page box.
 function BaseScalePage({
+  walkthroughId,
   pageIndex,
   userScale,
   baseScale,
@@ -94,6 +102,7 @@ function BaseScalePage({
   documentColumnWidth,
   onPageLoadSuccess,
   onPageRenderSuccess,
+  initialImportedAnnotationEdits = [],
 }: BaseScalePageProps) {
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
@@ -227,13 +236,39 @@ function BaseScalePage({
     setAnnotations: setPdfAnnotations,
     setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
     loadAnnotations: loadPdfAnnotations,
+    applyPersistedEdits: applyPersistedPdfAnnotationEdits,
   } = usePdfImportedAnnotations({
     floorId,
     pageIndex,
     pageKey,
     viewportScale: PDF_DPI_FACTOR,
+    initialEdits: initialImportedAnnotationEdits,
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
   });
+
+  const rollbackPdfAnnotation = useCallback(
+    (snapshot: PdfImportedAnnotation) => {
+      setPdfAnnotations((current) =>
+        current.map((annotation) =>
+          annotation.id === snapshot.id ? snapshot : annotation,
+        ),
+      );
+    },
+    [setPdfAnnotations],
+  );
+  const annotationCoordinateScale =
+    Number.isFinite(userScale) && userScale > 0 ? userScale : 1;
+  const importedPdfAnnotationEditActions =
+    useImportedPdfAnnotationEditActions({
+      walkthroughId,
+      floorId,
+      assetId,
+      pageIndex,
+      pageWidth: outerWidth / annotationCoordinateScale,
+      pageHeight: outerHeight / annotationCoordinateScale,
+      rollbackAnnotation: rollbackPdfAnnotation,
+      applyPersistedEdits: applyPersistedPdfAnnotationEdits,
+    });
 
   const { highFidelityTiles } = usePdfHighFidelityTiles({
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
@@ -399,6 +434,7 @@ function BaseScalePage({
         )}
       </div>
       <PdfBaseScaleOverlays
+        walkthroughId={walkthroughId}
         outerWidth={outerWidth}
         outerHeight={outerHeight}
         userScale={userScale}
@@ -412,6 +448,21 @@ function BaseScalePage({
         selectedPdfAnnotationIds={selectedPdfAnnotationIds}
         setSelectedPdfAnnotationIds={setSelectedPdfAnnotationIds}
         setPdfAnnotations={setPdfAnnotations}
+        onCommitImportedAnnotationEdit={
+          importedPdfAnnotationEditActions.commitEdit
+        }
+        importedAnnotationSaveStatus={
+          importedPdfAnnotationEditActions.status
+        }
+        importedAnnotationSaveMessage={
+          importedPdfAnnotationEditActions.message
+        }
+        onRetryImportedAnnotationEdit={
+          importedPdfAnnotationEditActions.retry
+        }
+        canRetryImportedAnnotationEdit={
+          importedPdfAnnotationEditActions.canRetry
+        }
         sharpPageBitmap={sharpPageBitmap}
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}

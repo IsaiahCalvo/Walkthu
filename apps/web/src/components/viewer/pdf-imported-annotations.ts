@@ -15,6 +15,8 @@ export type RawPdfAnnotation = {
 };
 
 export type PdfViewportWithRect = {
+  width?: number;
+  height?: number;
   convertToViewportRectangle: (rect: number[]) => number[];
   convertToViewportPoint?: (x: number, y: number) => number[];
 };
@@ -33,6 +35,9 @@ export type PdfImportedAnnotation = {
   width: number;
   height: number;
   rotation: number;
+  sourceBox: { left: number; top: number; width: number; height: number };
+  hidden?: boolean;
+  editRevision: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
   geometryPaths?: Array<Array<{ x: number; y: number }>>;
   originalRect: number[];
@@ -45,6 +50,25 @@ export type PdfImportedAnnotation = {
     modificationDate?: string;
   };
 };
+
+export function canRepaintImportedPdfAnnotation(
+  annotation: Pick<
+    PdfImportedAnnotation,
+    "subtype" | "contents" | "geometryPaths" | "inkPaths"
+  >,
+): boolean {
+  const paths = annotation.geometryPaths ?? annotation.inkPaths;
+  if (paths && paths.length > 0) return true;
+  const subtype = annotation.subtype.toLowerCase();
+  if (
+    subtype === "highlight" ||
+    subtype === "square" ||
+    subtype === "circle"
+  ) {
+    return true;
+  }
+  return subtype === "freetext" && annotation.contents.length > 0;
+}
 
 export function annotationText(annotation: RawPdfAnnotation): string {
   return (
@@ -209,6 +233,8 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
+    sourceBox: { left, top, width, height },
+    editRevision: 0,
     inkPaths,
     geometryPaths: inkPaths ?? vertexPaths,
     originalRect: [...annotation.rect],

@@ -10,6 +10,7 @@ import type { SharpPageBitmap } from "./use-pdf-sharp-page-bitmap";
 import type { PdfHighFidelityTile } from "./use-pdf-high-fidelity-tiles";
 
 export function PdfBaseScaleOverlays({
+  walkthroughId,
   outerWidth,
   outerHeight,
   userScale,
@@ -26,7 +27,13 @@ export function PdfBaseScaleOverlays({
   sharpPageBitmap,
   highFidelityTiles,
   fullPageRasterScale,
+  onCommitImportedAnnotationEdit,
+  importedAnnotationSaveStatus,
+  importedAnnotationSaveMessage,
+  onRetryImportedAnnotationEdit,
+  canRetryImportedAnnotationEdit,
 }: {
+  walkthroughId: string;
   outerWidth: number;
   outerHeight: number;
   userScale: number;
@@ -49,6 +56,14 @@ export function PdfBaseScaleOverlays({
   sharpPageBitmap: SharpPageBitmap | null;
   highFidelityTiles: PdfHighFidelityTile[];
   fullPageRasterScale: number;
+  onCommitImportedAnnotationEdit?: (edit: {
+    before: PdfImportedAnnotation;
+    after: PdfImportedAnnotation;
+  }) => void | Promise<boolean>;
+  importedAnnotationSaveStatus?: "idle" | "saving" | "saved" | "error";
+  importedAnnotationSaveMessage?: string | null;
+  onRetryImportedAnnotationEdit?: () => void | Promise<boolean>;
+  canRetryImportedAnnotationEdit?: boolean;
 }) {
   return (
     <>
@@ -95,6 +110,7 @@ export function PdfBaseScaleOverlays({
         <>
           {importedAnnotationOverlayEnabled ? (
             <PdfImportedAnnotationOverlay
+              walkthroughId={walkthroughId}
               width={outerWidth}
               height={outerHeight}
               userScale={userScale}
@@ -104,6 +120,11 @@ export function PdfBaseScaleOverlays({
               selectedAnnotationIds={selectedPdfAnnotationIds}
               onSelectionChange={setSelectedPdfAnnotationIds}
               onAnnotationsChange={setPdfAnnotations}
+              onCommitEdit={onCommitImportedAnnotationEdit}
+              saveStatus={importedAnnotationSaveStatus}
+              saveMessage={importedAnnotationSaveMessage}
+              onRetry={onRetryImportedAnnotationEdit}
+              canRetry={canRetryImportedAnnotationEdit}
             />
           ) : null}
           <SearchHighlightOverlay

@@ -43,6 +43,7 @@ import {
   usePdfPageGeometry,
   type PdfPageGeometryPreparationResult,
 } from "./use-pdf-page-geometry";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
@@ -72,6 +73,7 @@ export type PdfRendererRegistrationEvent = {
 };
 
 type Props = {
+  walkthroughId?: string;
   signedUrl: string;
   isActive?: boolean;
   activeTool: ToolId;
@@ -87,6 +89,7 @@ type Props = {
   onReady?: (floorId: string, event: PdfRendererRegistrationEvent) => void;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
+  importedPdfAnnotationEditsByAssetPage?: WalkthroughDetails["importedPdfAnnotationEditsByAssetPage"];
 };
 
 const ENABLE_PDF_DEBUG_LOGS = false;
@@ -118,6 +121,7 @@ export function PdfRenderer(props: Props) {
 
 function PdfRendererSession({
   file,
+  walkthroughId,
   isActive = true,
   activeTool,
   scale,
@@ -128,6 +132,7 @@ function PdfRendererSession({
   onReady,
   searchResultsByPage,
   activeSearchResultId,
+  importedPdfAnnotationEditsByAssetPage,
 }: PdfRendererSessionProps) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -596,6 +601,7 @@ function PdfRendererSession({
         className="flex w-full flex-col gap-6"
       >
         <PdfRendererPages
+          walkthroughId={walkthroughId ?? ""}
           pages={pages}
           scale={scale}
           pageBaseScales={pageBaseScales}
@@ -605,6 +611,9 @@ function PdfRendererSession({
           activeTool={activeTool}
           searchResultsByPage={searchResultsByPage}
           activeSearchResultId={activeSearchResultId}
+          importedPdfAnnotationEditsByAssetPage={
+            importedPdfAnnotationEditsByAssetPage
+          }
           documentKey={file}
           documentColumnWidth={documentColumnWidth}
           defaultPageSize={defaultPageSize}

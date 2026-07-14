@@ -12,6 +12,7 @@ import {
   type PublicShareLinkMeta,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
 import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
+import type { RawImportedPdfAnnotationEdit } from "@/lib/walkthrough-read-model/details-annotations";
 
 type Params = Promise<{ token: string }>;
 
@@ -57,24 +58,44 @@ async function fetchWalkthroughForShare(
 ): Promise<{ details: WalkthroughDetails; linkMeta: PublicShareLinkMeta } | null> {
   const supabase = createSupabaseAdminClient();
 
-  const { data, error } = await supabase.rpc(
-    "get_public_share_walkthrough",
-    { p_token: token },
-  );
+  const [bundleResult, importedEditResult] = await Promise.all([
+    supabase.rpc("get_public_share_walkthrough", { p_token: token }),
+    supabase.rpc("get_public_imported_pdf_annotation_edits", {
+      p_token: token,
+    }),
+  ]);
 
-  if (error) {
+  if (bundleResult.error) {
     console.warn("[share:public-resolve-error] get_public_share_walkthrough failed", {
       tokenPrefix: token.slice(0, 8) + "...",
-      message: error.message,
+      message: bundleResult.error.message,
     });
     return null;
   }
+  if (importedEditResult.error) {
+    console.warn(
+      "[share:public-resolve-error] imported PDF edit lookup failed",
+      {
+        tokenPrefix: token.slice(0, 8) + "...",
+        message: importedEditResult.error.message,
+      },
+    );
+    return null;
+  }
 
-  const row = (Array.isArray(data) ? data[0] : data) as
+  const row = (Array.isArray(bundleResult.data)
+    ? bundleResult.data[0]
+    : bundleResult.data) as
     | PublicShareBundleRow
     | null
     | undefined;
-  const bundle = rowsFromPublicShareBundle(row);
+  const importedPdfAnnotationEdits = (
+    Array.isArray(importedEditResult.data) ? importedEditResult.data : []
+  ) as RawImportedPdfAnnotationEdit[];
+  const bundle = rowsFromPublicShareBundle(
+    row,
+    importedPdfAnnotationEdits,
+  );
   if (!bundle) return null;
 
   const details = await assemblePublicShareDetails({

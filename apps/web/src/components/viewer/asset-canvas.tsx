@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { RefObject } from "react";
-import type { FloorAssetRecord } from "@/lib/walkthroughs";
+import type { FloorAssetRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { ImageRenderer } from "./image-renderer";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
@@ -22,6 +22,7 @@ const PdfRenderer = dynamic(
 );
 
 type Props = {
+  walkthroughId: string;
   floorId: string;
   asset: FloorAssetRecord;
   isActive?: boolean;
@@ -49,9 +50,11 @@ type Props = {
   ) => void;
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
+  importedPdfAnnotationEditsByAssetPage?: WalkthroughDetails["importedPdfAnnotationEditsByAssetPage"];
 };
 
 export function AssetCanvas({
+  walkthroughId,
   floorId,
   asset,
   isActive = true,
@@ -62,6 +65,7 @@ export function AssetCanvas({
   onRendererReady,
   searchResultsByPage,
   activeSearchResultId,
+  importedPdfAnnotationEditsByAssetPage,
 }: Props) {
   if (!asset.signedUrl) {
     return (
@@ -88,6 +92,7 @@ export function AssetCanvas({
       <div className="max-w-full">
         {format === "pdf" ? (
           <PdfRenderer
+            walkthroughId={walkthroughId}
             signedUrl={asset.signedUrl}
             isActive={isActive}
             activeTool={activeTool}
@@ -99,6 +104,9 @@ export function AssetCanvas({
             onReady={onRendererReady}
             searchResultsByPage={searchResultsByPage}
             activeSearchResultId={activeSearchResultId}
+            importedPdfAnnotationEditsByAssetPage={
+              importedPdfAnnotationEditsByAssetPage
+            }
           />
         ) : (
           // A single-page asset uses the same page-key shape as PDF pages so

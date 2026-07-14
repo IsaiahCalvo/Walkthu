@@ -5,10 +5,12 @@ import {
 } from "./pdf-base-scale-page";
 import type { PdfPageSize } from "./pdf-base-scale-model";
 import type { ToolId } from "./viewer-toolbar";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 const EMPTY_SEARCH_RESULTS: RailSearchResult[] = [];
 
 export function PdfRendererPages({
+  walkthroughId,
   pages,
   scale,
   pageBaseScales,
@@ -24,7 +26,9 @@ export function PdfRendererPages({
   pageSizes,
   onPageLoadSuccess,
   onPageRenderSuccess,
+  importedPdfAnnotationEditsByAssetPage,
 }: {
+  walkthroughId?: string;
   pages: number | null;
   scale: number;
   pageBaseScales: Record<number, number>;
@@ -40,6 +44,7 @@ export function PdfRendererPages({
   pageSizes?: Record<number, PdfPageSize>;
   onPageLoadSuccess?: (pageIndex: number, naturalSize: PdfPageSize) => void;
   onPageRenderSuccess?: (pageIndex: number) => void;
+  importedPdfAnnotationEditsByAssetPage?: WalkthroughDetails["importedPdfAnnotationEditsByAssetPage"];
 }) {
   if (!pages) return null;
 
@@ -51,6 +56,7 @@ export function PdfRendererPages({
       <MemoBaseScalePage
         key={`${documentKey}:${pageIndex}`}
         pageIndex={pageIndex}
+        walkthroughId={walkthroughId ?? ""}
         userScale={scale}
         baseScale={pageBaseScales[pageIndex] ?? INITIAL_BASE_SCALE}
         shouldRender={renderedPageIndices.has(pageIndex)}
@@ -65,6 +71,10 @@ export function PdfRendererPages({
         documentColumnWidth={documentColumnWidth}
         onPageLoadSuccess={onPageLoadSuccess}
         onPageRenderSuccess={onPageRenderSuccess}
+        initialImportedAnnotationEdits={
+          importedPdfAnnotationEditsByAssetPage?.[`${assetId}:${pageIndex}`] ??
+          []
+        }
       />
     );
   });

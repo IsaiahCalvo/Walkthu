@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
+  canRepaintImportedAnnotation,
   importedAnnotationAngleForPoint,
   importedAnnotationEditSupport,
   movedImportedAnnotation,
@@ -22,6 +23,8 @@ function annotation(
     width: 30,
     height: 20,
     rotation: 0,
+    sourceBox: { left: 10, top: 12, width: 30, height: 20 },
+    editRevision: 0,
     originalRect: [10, 12, 40, 32],
     metadata: {},
     ...overrides,
@@ -33,6 +36,35 @@ describe("PDF imported annotation overlay model", () => {
     expect(importedAnnotationEditSupport("FreeText").canEditText).toBe(true);
     expect(importedAnnotationEditSupport("STAMP").canEditText).toBe(true);
     expect(importedAnnotationEditSupport("Ink").canEditText).toBe(false);
+  });
+
+  it("allows geometry transforms only when the annotation can be repainted faithfully", () => {
+    expect(
+      canRepaintImportedAnnotation(
+        annotation({
+          subtype: "Ink",
+          geometryPaths: [
+            [
+              { x: 0, y: 0 },
+              { x: 10, y: 10 },
+            ],
+          ],
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      canRepaintImportedAnnotation(
+        annotation({ subtype: "FreeText", contents: "Visible note" }),
+      ),
+    ).toBe(true);
+    expect(
+      canRepaintImportedAnnotation(
+        annotation({ subtype: "FreeText", contents: "" }),
+      ),
+    ).toBe(false);
+    expect(canRepaintImportedAnnotation(annotation({ subtype: "Stamp" }))).toBe(
+      false,
+    );
   });
 
   it("scales display boxes without allowing negative origins or tiny boxes", () => {
@@ -84,6 +116,31 @@ describe("PDF imported annotation overlay model", () => {
     });
   });
 
+  it("resizes rotated handles in the annotation's local axes", () => {
+    expect(
+      resizedImportedAnnotation(
+        "resize-e",
+        annotation({
+          left: 40,
+          top: 40,
+          width: 20,
+          height: 10,
+          rotation: 90,
+        }),
+        0,
+        10,
+        100,
+        100,
+      ),
+    ).toMatchObject({
+      left: 35,
+      top: 45,
+      width: 30,
+      height: 10,
+      rotation: 90,
+    });
+  });
+
   it("computes rotation from the annotation center and rounds to tenths", () => {
     const start = annotation({
       left: 0,
@@ -99,5 +156,26 @@ describe("PDF imported annotation overlay model", () => {
     ).toMatchObject({
       rotation: 105,
     });
+  });
+
+  it("keeps rotated corners inside the finite page geometry", () => {
+    const rotated = rotatedImportedAnnotation(
+      annotation({ left: 70, top: 70, width: 30, height: 30 }),
+      0,
+      { x: 100, y: 100 },
+      100,
+      100,
+    );
+
+    expect(Number.isFinite(rotated.left)).toBe(true);
+    expect(Number.isFinite(rotated.top)).toBe(true);
+    expect(rotated.left).toBeLessThan(70);
+    expect(rotated.top).toBeLessThan(70);
+  });
+
+  it("sanitizes non-finite drag input instead of leaking invalid geometry", () => {
+    expect(
+      movedImportedAnnotation(annotation(), Number.NaN, Infinity, 100, 80),
+    ).toMatchObject({ left: 10, top: 12, width: 30, height: 20 });
   });
 });

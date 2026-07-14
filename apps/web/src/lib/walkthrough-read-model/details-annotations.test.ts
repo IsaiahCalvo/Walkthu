@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  importedPdfAnnotationEditPageKey,
   loadAnnotationsForPage,
+  loadImportedPdfAnnotationEditsByAssetPage,
   parseAnnotationPageSearchParams,
 } from "./details-annotations";
 import type { RawAnnotation } from "./details-mappers";
@@ -100,6 +102,51 @@ describe("walkthrough detail annotations", () => {
       ),
     ).toEqual({ ok: false, status: 400, error: "Invalid pageIndex" });
   });
+
+  it("loads validated imported PDF edits grouped by exact asset and page", async () => {
+    const rows = [
+      importedEditRow(),
+      importedEditRow({
+        source_annotation_id: "bad-rotation",
+        rotation_deg: Number.NaN,
+      }),
+    ];
+    const { supabase, query } = mockSupabase({ rows });
+
+    await expect(
+      loadImportedPdfAnnotationEditsByAssetPage({
+        supabase,
+        walkthroughId: "walkthrough-1",
+      }),
+    ).resolves.toEqual({
+      [importedPdfAnnotationEditPageKey("asset-1", 2)]: [
+        {
+          assetId: "asset-1",
+          sourceAssetId: "source-asset-1",
+          pageIndex: 2,
+          sourceId: "ink-1",
+          box: {
+            leftPct: 0.1,
+            topPct: 0.2,
+            widthPct: 0.3,
+            heightPct: 0.2,
+          },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 3,
+          updatedAt: "2026-07-14T12:00:00.000Z",
+        },
+      ],
+    });
+
+    expect(query.select).toHaveBeenCalledWith(
+      "asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, revision, updated_at",
+    );
+    expect(query.eq).toHaveBeenCalledWith("walkthrough_id", "walkthrough-1");
+    expect(query.order).toHaveBeenCalledWith("source_annotation_id", {
+      ascending: true,
+    });
+  });
 });
 
 function annotationRow(overrides: Partial<RawAnnotation> = {}): RawAnnotation {
@@ -120,11 +167,29 @@ function annotationRow(overrides: Partial<RawAnnotation> = {}): RawAnnotation {
   };
 }
 
+function importedEditRow(overrides: Record<string, unknown> = {}) {
+  return {
+    asset_id: "asset-1",
+    source_asset_id: "source-asset-1",
+    page_index: 2,
+    source_annotation_id: "ink-1",
+    left_pct: 0.1,
+    top_pct: 0.2,
+    width_pct: 0.3,
+    height_pct: 0.2,
+    rotation_deg: 0,
+    hidden: false,
+    revision: 3,
+    updated_at: "2026-07-14T12:00:00.000Z",
+    ...overrides,
+  };
+}
+
 function mockSupabase({
   rows,
   error = null,
 }: {
-  rows: RawAnnotation[] | null;
+  rows: unknown[] | null;
   error?: unknown;
 }) {
   const query = {
