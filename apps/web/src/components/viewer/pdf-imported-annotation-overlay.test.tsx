@@ -1,9 +1,35 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render as rtlRender,
+  screen,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
+
+function render(
+  ui: ReactElement,
+  {
+    walkthroughId = "walkthrough-1",
+    isActive = true,
+  }: { walkthroughId?: string | null; isActive?: boolean } = {},
+) {
+  const wrap = (nextUi: ReactElement) => (
+    <ViewerActiveStateProvider value={{ walkthroughId, isActive }}>
+      {nextUi}
+    </ViewerActiveStateProvider>
+  );
+  const result = rtlRender(wrap(ui));
+  return {
+    ...result,
+    rerender: (nextUi: ReactElement) => result.rerender(wrap(nextUi)),
+  };
+}
 
 function annotation(overrides: Partial<PdfImportedAnnotation> = {}): PdfImportedAnnotation {
   return {
@@ -211,6 +237,7 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     expect(onSelect).toHaveBeenCalledWith("note-1");
     expect(events[0]?.detail).toEqual({
+      walkthroughId: "walkthrough-1",
       annotationIds: ["note-1"],
       pageKey: "floor-1:0",
       subtype: "Stamp",
@@ -367,6 +394,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     window.dispatchEvent(
       new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
         detail: {
+          walkthroughId: "walkthrough-1",
           annotationIds: ["other-page"],
           pageKey: "floor-1:1",
         },
@@ -398,6 +426,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     window.dispatchEvent(
       new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
         detail: {
+          walkthroughId: "walkthrough-1",
           annotationIds: ["polyline-1"],
           pageKey: "floor-1:0",
           selectionMode: "add",
@@ -430,6 +459,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     window.dispatchEvent(
       new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
         detail: {
+          walkthroughId: "walkthrough-1",
           annotationIds: ["ink-1"],
           pageKey: "floor-1:0",
           selectionMode: "subtract",
@@ -438,5 +468,251 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
 
     expect(onSelectionChange).toHaveBeenCalledWith(["polyline-1"]);
+  });
+
+  it("only the active matching walkthrough receives imported PDF selection events", () => {
+    const onSelectionChangeA = vi.fn();
+    const onSelectionChangeB = vi.fn();
+
+    const viewers = (activeViewerId: string) => (
+      <>
+        <ViewerActiveStateProvider
+          value={{ walkthroughId: "walk-a", isActive: activeViewerId === "walk-a" }}
+        >
+          <PdfImportedAnnotationOverlay
+            width={200}
+            height={200}
+            userScale={1}
+            pageKey="floor-a:0"
+            activeTool="select"
+            annotations={[annotation({ id: "annotation-a" })]}
+            selectedAnnotationIds={new Set()}
+            onSelectionChange={onSelectionChangeA}
+            onAnnotationsChange={vi.fn()}
+          />
+        </ViewerActiveStateProvider>
+        <ViewerActiveStateProvider
+          value={{ walkthroughId: "walk-b", isActive: activeViewerId === "walk-b" }}
+        >
+          <PdfImportedAnnotationOverlay
+            width={200}
+            height={200}
+            userScale={1}
+            pageKey="floor-b:0"
+            activeTool="select"
+            annotations={[annotation({ id: "annotation-b" })]}
+            selectedAnnotationIds={new Set()}
+            onSelectionChange={onSelectionChangeB}
+            onAnnotationsChange={vi.fn()}
+          />
+        </ViewerActiveStateProvider>
+      </>
+    );
+
+    const { rerender } = rtlRender(viewers("walk-a"));
+
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          walkthroughId: "walk-a",
+          annotationIds: ["annotation-a"],
+          pageKey: "floor-a:0",
+        },
+      }),
+    );
+    expect(onSelectionChangeA).toHaveBeenCalledWith(["annotation-a"]);
+    expect(onSelectionChangeB).not.toHaveBeenCalled();
+
+    rerender(viewers("walk-b"));
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          walkthroughId: "walk-a",
+          annotationIds: ["annotation-a"],
+          pageKey: "floor-a:0",
+        },
+      }),
+    );
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          walkthroughId: "walk-b",
+          annotationIds: ["annotation-b"],
+          pageKey: "floor-b:0",
+        },
+      }),
+    );
+
+    expect(onSelectionChangeA).toHaveBeenCalledTimes(1);
+    expect(onSelectionChangeB).toHaveBeenCalledTimes(1);
+    expect(onSelectionChangeB).toHaveBeenCalledWith(["annotation-b"]);
+  });
+
+  it("cancels ownership-lost drag state before accepting fresh click and Escape input", () => {
+    const events: CustomEvent[] = [];
+    const onAnnotationsChange = vi.fn();
+    const onSelect = vi.fn();
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    window.addEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+
+    const viewer = (isActive: boolean) => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive }}>
+        <PdfImportedAnnotationOverlay
+          width={200}
+          height={200}
+          userScale={1}
+          pageKey="floor-a:0"
+          activeTool="select"
+          annotations={[annotation({ id: "annotation-a" })]}
+          selectedAnnotationId="annotation-a"
+          onSelect={onSelect}
+          onAnnotationsChange={onAnnotationsChange}
+        />
+      </ViewerActiveStateProvider>
+    );
+
+    const { rerender } = rtlRender(viewer(true));
+    const dragTarget = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    Object.defineProperty(dragTarget, "setPointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const activeLayer = document.querySelector(
+      "[data-pdf-imported-annotation-layer]",
+    ) as HTMLElement;
+    vi.spyOn(activeLayer, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 200,
+      width: 200,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    fireEvent.pointerDown(dragTarget, {
+      pointerId: 7,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(dragTarget, {
+      pointerId: 7,
+      clientX: 30,
+      clientY: 30,
+    });
+    expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+    expect(events).toHaveLength(0);
+
+    rerender(viewer(false));
+    const hiddenHitTarget = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    expect(hiddenHitTarget.style.pointerEvents).toBe("none");
+    expect(
+      document.querySelector("[data-pdf-imported-annotation-selection-box]"),
+    ).toBeNull();
+    expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerMove(hiddenHitTarget, {
+      pointerId: 7,
+      clientX: 40,
+      clientY: 40,
+    });
+    expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+    fireEvent.click(hiddenHitTarget);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(events).toHaveLength(0);
+
+    rerender(viewer(true));
+    const activeHitTarget = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    expect(activeHitTarget.style.pointerEvents).toBe("auto");
+    fireEvent.click(
+      document.querySelector(
+        "[data-pdf-imported-annotation-layer]",
+      ) as HTMLElement,
+    );
+    fireEvent.click(activeHitTarget);
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(events.map((event) => event.detail)).toEqual([
+      {
+        walkthroughId: "walk-a",
+        annotationIds: [],
+        pageKey: "floor-a:0",
+      },
+      {
+        walkthroughId: "walk-a",
+        annotationIds: ["annotation-a"],
+        pageKey: "floor-a:0",
+        subtype: "FreeText",
+      },
+      {
+        walkthroughId: "walk-a",
+        annotationIds: [],
+        pageKey: "floor-a:0",
+      },
+    ]);
+
+    window.removeEventListener(
+      "walkthrough.pdfAnnotations.selection.changed",
+      listener,
+    );
+  });
+
+  it("fails closed for missing, malformed, and mismatched selection details", () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey="floor-a:0"
+        activeTool="select"
+        annotations={[annotation({ id: "annotation-a" })]}
+        selectedAnnotationIds={new Set()}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+      { walkthroughId: "walk-a" },
+    );
+
+    for (const detail of [
+      undefined,
+      null,
+      "walk-a",
+      {},
+      { walkthroughId: "walk-b", annotationIds: ["annotation-a"] },
+      { walkthroughId: "walk-a", annotationIds: "annotation-a" },
+      { walkthroughId: "walk-a", pageKey: 1 },
+      { walkthroughId: "walk-a", selectionMode: "toggle" },
+    ]) {
+      expect(() =>
+        window.dispatchEvent(
+          new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+            detail,
+          }),
+        ),
+      ).not.toThrow();
+    }
+    expect(onSelectionChange).not.toHaveBeenCalled();
+
+    window.dispatchEvent(
+      new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {
+        detail: {
+          walkthroughId: "walk-a",
+          annotationIds: ["annotation-a"],
+          pageKey: "floor-a:0",
+        },
+      }),
+    );
+    expect(onSelectionChange).toHaveBeenCalledWith(["annotation-a"]);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 import {
   memo,
+  useEffect,
   useRef,
   useState,
   useTransition,
@@ -33,6 +34,7 @@ import type {
   PinLayerAction,
 } from "./pin-state";
 import type { ToolId } from "../viewer-toolbar";
+import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 
 export type PinOverlayProps = {
@@ -99,6 +101,16 @@ function selectionModeFromModifiers({
 
 function selectionModeDetail(selectionMode: MarqueeSelectionMode) {
   return selectionMode === "replace" ? {} : { selectionMode };
+}
+
+function deferStateSync(callback: () => void) {
+  let cancelled = false;
+  queueMicrotask(() => {
+    if (!cancelled) callback();
+  });
+  return () => {
+    cancelled = true;
+  };
 }
 
 function annotationGeometryFromElement(
@@ -221,6 +233,9 @@ function PinOverlayComponent({
   onPlaybackSeek,
   zoom = 1,
 }: PinOverlayProps) {
+  const activeViewer = useViewerActiveState();
+  const ownsActiveViewer =
+    activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [, startTransition] = useTransition();
   const [marquee, setMarquee] = useState<{
     rect: MarqueeRect;
@@ -230,9 +245,17 @@ function PinOverlayComponent({
   const isPlaceMode = overlayState.activeTool === "place-node";
   const isEraserMode = overlayState.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
-  const isMarqueeActive = marquee !== null;
+  const isMarqueeActive = ownsActiveViewer && marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
+
+  useEffect(() => {
+    if (ownsActiveViewer) return;
+    marqueeDragRef.current = null;
+    suppressNextOverlayClickRef.current = false;
+    if (!marquee) return;
+    return deferStateSync(() => setMarquee(null));
+  }, [marquee, ownsActiveViewer]);
 
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
   const cursorClass = isPlaceMode
@@ -518,6 +541,7 @@ function PinOverlayComponent({
       ...selectionModeDetail(selectionMode),
     });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+      walkthroughId,
       annotationIds: [annotationId],
       pageKey: `${floorId}:${pageIndex}`,
       ...selectionModeDetail(selectionMode),
@@ -581,6 +605,7 @@ function PinOverlayComponent({
       ...selectionModeDetail(drag.selectionMode),
     });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+      walkthroughId,
       annotationIds: importedPdfAnnotationIds,
       pageKey: `${floorId}:${pageIndex}`,
       ...selectionModeDetail(drag.selectionMode),
@@ -678,6 +703,7 @@ function PinOverlayComponent({
   }
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (!ownsActiveViewer) return;
     if (e.button !== 0) return;
     if (suppressNextOverlayClickRef.current) {
       suppressNextOverlayClickRef.current = false;
@@ -715,6 +741,7 @@ function PinOverlayComponent({
     if (!isPlaceMode) {
       dispatch({ type: "PIN_DESELECTED" });
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+        walkthroughId,
         annotationIds: [],
         pageKey: `${floorId}:${pageIndex}`,
       });
@@ -728,7 +755,7 @@ function PinOverlayComponent({
       data-testid="pin-overlay"
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
-        pointerEvents: "auto",
+        pointerEvents: ownsActiveViewer ? "auto" : "none",
         cursor: isMarqueeActive
           ? "crosshair"
           : isPlaceMode
@@ -741,6 +768,7 @@ function PinOverlayComponent({
       }}
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
+        if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         if (isPlaceMode) {
@@ -767,6 +795,7 @@ function PinOverlayComponent({
         }
       }}
       onPointerMove={(e) => {
+        if (!ownsActiveViewer) return;
         const drag = marqueeDragRef.current;
         if (!drag || drag.input !== "pointer" || drag.pointerId !== e.pointerId) return;
         updateMarqueeDrag({
@@ -776,6 +805,7 @@ function PinOverlayComponent({
         });
       }}
       onMouseDown={(e) => {
+        if (!ownsActiveViewer) return;
         if (e.button !== 0 || marqueeDragRef.current || isPlaceMode) return;
         if (suppressNextOverlayClickRef.current) return;
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
@@ -790,6 +820,7 @@ function PinOverlayComponent({
         });
       }}
       onMouseMove={(e) => {
+        if (!ownsActiveViewer) return;
         const drag = marqueeDragRef.current;
         if (!drag || drag.input !== "mouse" || (e.buttons & 1) !== 1) return;
         updateMarqueeDrag({
@@ -799,6 +830,7 @@ function PinOverlayComponent({
         });
       }}
       onMouseUp={(e) => {
+        if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
         if (suppressNextOverlayClickRef.current) {
           suppressNextOverlayClickRef.current = false;
