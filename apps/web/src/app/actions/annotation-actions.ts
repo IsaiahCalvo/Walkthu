@@ -1,14 +1,78 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { requireUser } from "@/lib/auth";
+import {
+  resolveWalkthroughAccess,
+  type WalkthroughAccess,
+} from "@/lib/walkthrough-access";
 import { createClient } from "@/utils/supabase/server";
 
-// =============================================================================
-// VIEW-08 / DRAW-01..03 — Floor-plan canvas pen + highlighter annotations.
-// All return discriminated unions; never call redirect(). No revalidatePath —
-// matches the optimistic-no-revalidate chassis from Phase 03.5 (Plan 03-09).
-// =============================================================================
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+function isUuid(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+  );
+}
+
+async function resolveWritableWalkthrough(
+  supabase: SupabaseClient,
+  walkthroughId: string,
+): Promise<WalkthroughAccess | null> {
+  try {
+    const access = await resolveWalkthroughAccess({ supabase, walkthroughId });
+    return access?.canWrite ? access : null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveWritableAnnotation(
+  supabase: SupabaseClient,
+  annotationId: string,
+): Promise<WalkthroughAccess | null> {
+  const { data: annotation, error } = await supabase
+    .from("annotations")
+    .select("id,walkthrough_id")
+    .eq("id", annotationId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error || !annotation) return null;
+
+  const access = await resolveWritableWalkthrough(
+    supabase,
+    annotation.walkthrough_id,
+  );
+  if (!access || access.walkthroughId !== annotation.walkthrough_id) return null;
+
+  return access;
+}
+
+async function floorBelongsToWalkthrough(
+  supabase: SupabaseClient,
+  floorId: string,
+  walkthroughId: string,
+): Promise<boolean> {
+  const { data: floor, error } = await supabase
+    .from("floors")
+    .select("id,walkthrough_id")
+    .eq("id", floorId)
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  return (
+    !error &&
+    floor?.id === floorId &&
+    floor.walkthrough_id === walkthroughId
+  );
+}
+
+// Canvas pen/highlighter mutations leave rendering updates to optimistic
+// client state, so these actions intentionally do not revalidate the route.
 
 export type AnnotationStroke = {
   points: Array<{ xPct: number; yPct: number }>;
@@ -74,10 +138,12 @@ function validateStroke(stroke: AnnotationStroke): string | null {
 export async function createAnnotationAction(
   input: CreateAnnotationInput,
 ): Promise<CreateAnnotationResult> {
-  const user = await requireUser();
-  const supabase = await createClient();
-
-  if (!input.walkthroughId) return { ok: false, reason: "Missing walkthrough." };
+  if (!input || typeof input !== "object" || !isUuid(input.walkthroughId)) {
+    return { ok: false, reason: "Missing walkthrough." };
+  }
+  if (input.floorId !== null && !isUuid(input.floorId)) {
+    return { ok: false, reason: "Floor not found." };
+  }
   if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
     return { ok: false, reason: "Invalid page index." };
   if (input.kind !== "pen" && input.kind !== "highlighter")
@@ -85,11 +151,29 @@ export async function createAnnotationAction(
   const strokeErr = validateStroke(input.stroke);
   if (strokeErr) return { ok: false, reason: strokeErr };
 
+  const supabase = await createClient();
+  const access = await resolveWritableWalkthrough(
+    supabase,
+    input.walkthroughId,
+  );
+  if (!access) return { ok: false, reason: "Walkthrough unavailable." };
+  if (
+    input.floorId !== null &&
+    !(await floorBelongsToWalkthrough(
+      supabase,
+      input.floorId,
+      access.walkthroughId,
+    ))
+  ) {
+    return { ok: false, reason: "Floor not found." };
+  }
+
   const { data, error } = await supabase
     .from("annotations")
     .insert({
-      owner_id: user.id,
-      walkthrough_id: input.walkthroughId,
+      owner_id: access.actorId,
+      organization_id: access.organizationId,
+      walkthrough_id: access.walkthroughId,
       floor_id: input.floorId ?? null,
       page_index: input.pageIndex,
       kind: input.kind,
@@ -101,8 +185,13 @@ export async function createAnnotationAction(
     )
     .single();
 
-  if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Save failed." };
+  if (
+    error ||
+    !data ||
+    data.walkthrough_id !== access.walkthroughId ||
+    data.floor_id !== (input.floorId ?? null)
+  ) {
+    return { ok: false, reason: "Save failed." };
   }
 
   return {
@@ -130,23 +219,29 @@ export type UpdateAnnotationResult =
 export async function updateAnnotationAction(
   input: UpdateAnnotationInput,
 ): Promise<UpdateAnnotationResult> {
-  const user = await requireUser();
-  const supabase = await createClient();
-
-  if (!input.annotationId) return { ok: false, reason: "Missing annotation id." };
+  if (!input || typeof input !== "object" || !isUuid(input.annotationId)) {
+    return { ok: false, reason: "Missing annotation id." };
+  }
   const strokeErr = validateStroke(input.stroke);
   if (strokeErr) return { ok: false, reason: strokeErr };
+
+  const supabase = await createClient();
+  const access = await resolveWritableAnnotation(
+    supabase,
+    input.annotationId,
+  );
+  if (!access) return { ok: false, reason: "Annotation unavailable." };
 
   const { data, error } = await supabase
     .from("annotations")
     .update({ stroke: input.stroke, updated_at: new Date().toISOString() })
     .eq("id", input.annotationId)
-    .eq("owner_id", user.id)
+    .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .select("updated_at")
-    .single();
+    .maybeSingle();
 
-  if (error || !data) return { ok: false, reason: error?.message ?? "Save failed." };
+  if (error || !data) return { ok: false, reason: "Save failed." };
   return { ok: true, updatedAt: data.updated_at };
 }
 
@@ -155,18 +250,28 @@ export type DeleteAnnotationResult = { ok: true } | { ok: false; reason: string 
 export async function deleteAnnotationAction(input: {
   annotationId: string;
 }): Promise<DeleteAnnotationResult> {
-  const user = await requireUser();
+  if (!input || typeof input !== "object" || !isUuid(input.annotationId)) {
+    return { ok: false, reason: "Missing annotation id." };
+  }
+
   const supabase = await createClient();
+  const access = await resolveWritableAnnotation(
+    supabase,
+    input.annotationId,
+  );
+  if (!access) return { ok: false, reason: "Annotation unavailable." };
 
-  if (!input.annotationId) return { ok: false, reason: "Missing annotation id." };
-
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("annotations")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", input.annotationId)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null);
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle();
 
-  if (error) return { ok: false, reason: error.message };
+  if (error || !data) {
+    return { ok: false, reason: "Annotation unavailable." };
+  }
   return { ok: true };
 }
