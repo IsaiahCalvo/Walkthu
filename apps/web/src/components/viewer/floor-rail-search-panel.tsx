@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   calculateSearchBounds,
   createSnippet,
@@ -14,10 +14,12 @@ import {
   type PdfDocumentLike,
 } from "./floor-rail-pdf";
 import { RailIcon } from "./floor-rail-icons";
+import { useViewerActiveState } from "./viewer-active-state";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const SEARCH_DEBOUNCE_MS = 200;
+const MAX_RENDERED_SEARCH_ROWS = 120;
 const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_HOVER_BG = "var(--bg-elev-2)";
 const RAIL_STRONG_HOVER_BG = "var(--surface-hover-strong)";
@@ -27,7 +29,11 @@ const RAIL_ACCENT_BG = "var(--accent-bg)";
 const RAIL_TEXT_SECONDARY = "var(--text-secondary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 
-function highlightSnippet(text: string, matchIndex: number, queryLength: number) {
+function highlightSnippet(
+  text: string,
+  matchIndex: number,
+  queryLength: number,
+) {
   if (matchIndex < 0 || queryLength <= 0) return text;
   return (
     <>
@@ -39,6 +45,90 @@ function highlightSnippet(text: string, matchIndex: number, queryLength: number)
     </>
   );
 }
+
+type IndexedSearchResult = {
+  index: number;
+  result: RailSearchResult;
+};
+
+type SearchResultWindow = {
+  endIndex: number;
+  results: IndexedSearchResult[];
+  startIndex: number;
+};
+
+function selectSearchResultWindow(
+  searchResults: RailSearchResult[],
+  activeIndex: number,
+): SearchResultWindow {
+  const windowSize = Math.min(searchResults.length, MAX_RENDERED_SEARCH_ROWS);
+  const anchorIndex = activeIndex >= 0 ? activeIndex : 0;
+  const startIndex =
+    Math.floor(anchorIndex / MAX_RENDERED_SEARCH_ROWS) *
+    MAX_RENDERED_SEARCH_ROWS;
+  const results = searchResults
+    .slice(startIndex, startIndex + windowSize)
+    .map((result, offset) => ({ result, index: startIndex + offset }));
+  return {
+    endIndex: startIndex + results.length,
+    results,
+    startIndex,
+  };
+}
+
+const SearchResultRow = memo(function SearchResultRow({
+  result,
+  index,
+  isActive,
+  queryLength,
+  onSelect,
+}: {
+  result: RailSearchResult;
+  index: number;
+  isActive: boolean;
+  queryLength: number;
+  onSelect: (result: RailSearchResult) => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-result-index={index}
+      onClick={() => onSelect(result)}
+      className="rounded-md border px-3 py-[10px] text-left text-[12px] text-[var(--text-primary)] transition-colors"
+      style={{
+        background: isActive ? RAIL_ACCENT_BG : RAIL_PANEL_BG,
+        borderColor: isActive ? RAIL_ACCENT : RAIL_BORDER,
+      }}
+      onMouseEnter={(event) => {
+        if (!isActive) event.currentTarget.style.background = RAIL_HOVER_BG;
+      }}
+      onMouseLeave={(event) => {
+        if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
+      }}
+    >
+      <div className="mb-1 flex items-center gap-2">
+        <span
+          className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
+          style={{
+            background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG,
+          }}
+        >
+          {index + 1}
+        </span>
+        <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
+          Sheet {result.sheetNumber}
+        </span>
+      </div>
+      <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
+        {highlightSnippet(
+          result.snippet,
+          result.snippetMatchIndex,
+          queryLength,
+        )}
+      </div>
+    </button>
+  );
+});
 
 export function SearchPanel({
   entries,
@@ -59,6 +149,7 @@ export function SearchPanel({
   pdfCache: Map<string, Promise<PdfDocumentLike>>;
   pageTextCache: Map<string, Promise<PageTextData | null>>;
 }) {
+  const activeViewer = useViewerActiveState();
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
@@ -71,6 +162,10 @@ export function SearchPanel({
     : searchResults.length > 0
       ? 0
       : -1;
+  const renderedResultWindow = useMemo(
+    () => selectSearchResultWindow(searchResults, activeIndex),
+    [activeIndex, searchResults],
+  );
 
   useEffect(() => {
     const runId = searchRunRef.current + 1;
@@ -169,7 +264,8 @@ export function SearchPanel({
   const navigateToIndex = useCallback(
     (index: number) => {
       if (searchResults.length === 0) return;
-      const normalizedIndex = (index + searchResults.length) % searchResults.length;
+      const normalizedIndex =
+        (index + searchResults.length) % searchResults.length;
       const result = searchResults[normalizedIndex];
       onActiveSearchResultChange(result.id);
       onJumpToSearchResult(result);
@@ -177,25 +273,64 @@ export function SearchPanel({
     [onActiveSearchResultChange, onJumpToSearchResult, searchResults],
   );
 
+  const shortcutStateRef = useRef<{
+    clearSearch: () => void;
+    hasResults: boolean;
+    isActive: boolean;
+    navigateStep: (step: number) => void;
+    walkthroughId: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    shortcutStateRef.current = {
+      clearSearch,
+      hasResults: searchResults.length > 0,
+      isActive: activeViewer.isActive,
+      navigateStep: (step) => navigateToIndex(activeIndex + step),
+      walkthroughId: activeViewer.walkthroughId,
+    };
+  }, [
+    activeIndex,
+    activeViewer.isActive,
+    activeViewer.walkthroughId,
+    clearSearch,
+    navigateToIndex,
+    searchResults.length,
+  ]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      const state = shortcutStateRef.current;
+      if (!state?.walkthroughId || !state.isActive) return;
       const isInputFocused = document.activeElement === inputRef.current;
       const isCmdOrCtrlG =
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&
         event.key.toLowerCase() === "g";
-      if (event.key === "Enter" && isInputFocused) {
+      if (event.key === "Enter" && isInputFocused && state.hasResults) {
         event.preventDefault();
-        navigateToIndex(activeIndex + (event.shiftKey ? -1 : 1));
+        state.navigateStep(event.shiftKey ? -1 : 1);
       }
-      if (event.key === "F3" || isCmdOrCtrlG) {
+      if ((event.key === "F3" || isCmdOrCtrlG) && state.hasResults) {
         event.preventDefault();
-        navigateToIndex(activeIndex + (event.shiftKey ? -1 : 1));
+        state.navigateStep(event.shiftKey ? -1 : 1);
+      }
+      if (event.key === "Escape" && isInputFocused) {
+        event.preventDefault();
+        state.clearSearch();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, navigateToIndex]);
+  }, []);
+
+  const selectResult = useCallback(
+    (result: RailSearchResult) => {
+      onActiveSearchResultChange(result.id);
+      onJumpToSearchResult(result);
+    },
+    [onActiveSearchResultChange, onJumpToSearchResult],
+  );
 
   return (
     <div
@@ -229,12 +364,17 @@ export function SearchPanel({
 
         {searchResults.length > 0 ? (
           <div className="mt-[10px] flex items-center justify-between rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px]">
-            <div className="text-[12px] font-medium text-[var(--text-primary)]">
+            <div
+              data-testid="search-result-counter"
+              className="text-[12px] font-medium text-[var(--text-primary)]"
+            >
               <span className="text-[var(--accent)]">
                 {activeIndex >= 0 ? activeIndex + 1 : 0}
               </span>
               <span className="text-[var(--text-muted)]"> of </span>
-              <span className="text-[var(--accent)]">{searchResults.length}</span>
+              <span className="text-[var(--accent)]">
+                {searchResults.length}
+              </span>
             </div>
             <div className="flex gap-1">
               <button
@@ -243,7 +383,11 @@ export function SearchPanel({
                 className="rounded border border-[var(--border-1)] px-2 py-1 hover:bg-[var(--bg-elev-2)]"
                 title="Previous match (Shift+Enter)"
               >
-                <RailIcon name="chevronUp" size={14} color={RAIL_TEXT_SECONDARY} />
+                <RailIcon
+                  name="chevronUp"
+                  size={14}
+                  color={RAIL_TEXT_SECONDARY}
+                />
               </button>
               <button
                 type="button"
@@ -251,7 +395,11 @@ export function SearchPanel({
                 className="rounded border border-[var(--border-1)] px-2 py-1 hover:bg-[var(--bg-elev-2)]"
                 title="Next match (Enter)"
               >
-                <RailIcon name="chevronDown" size={14} color={RAIL_TEXT_SECONDARY} />
+                <RailIcon
+                  name="chevronDown"
+                  size={14}
+                  color={RAIL_TEXT_SECONDARY}
+                />
               </button>
             </div>
           </div>
@@ -267,7 +415,10 @@ export function SearchPanel({
         ) : null}
       </div>
 
-      <div ref={resultsRef} className="flex-1 overflow-y-auto p-2 app-scrollbar">
+      <div
+        ref={resultsRef}
+        className="flex-1 overflow-y-auto p-2 app-scrollbar"
+      >
         {isSearching ? (
           <div className="p-5 text-center text-[13px] text-[var(--text-muted)]">
             Searching... ({progress.current}/{progress.total} sheets)
@@ -285,52 +436,44 @@ export function SearchPanel({
         ) : null}
         {!isSearching && searchResults.length > 0 ? (
           <div className="flex flex-col gap-[2px]">
-            {searchResults.map((result, index) => {
-              const isActive = result.id === activeSearchResultId;
-              return (
-                <button
-                  key={result.id}
-                  type="button"
-                  data-result-index={index}
-                  onClick={() => {
-                    onActiveSearchResultChange(result.id);
-                    onJumpToSearchResult(result);
-                  }}
-                  className="rounded-md border px-3 py-[10px] text-left text-[12px] text-[var(--text-primary)] transition-colors"
-                  style={{
-                    background: isActive ? RAIL_ACCENT_BG : RAIL_PANEL_BG,
-                    borderColor: isActive ? RAIL_ACCENT : RAIL_BORDER,
-                  }}
-                  onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_HOVER_BG;
-                  }}
-                  onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-                  }}
-                >
-                  <div className="mb-1 flex items-center gap-2">
-                    <span
-                      className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
-                      style={{
-                        background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG,
-                      }}
-                    >
-                      {index + 1}
-                    </span>
-                    <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
-                      Sheet {result.sheetNumber}
-                    </span>
-                  </div>
-                  <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
-                    {highlightSnippet(
-                      result.snippet,
-                      result.snippetMatchIndex,
-                      query.trim().length,
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+            {renderedResultWindow.startIndex > 0 ? (
+              <button
+                type="button"
+                aria-label="Previous result page"
+                onClick={() =>
+                  navigateToIndex(
+                    Math.max(
+                      renderedResultWindow.startIndex -
+                        MAX_RENDERED_SEARCH_ROWS,
+                      0,
+                    ),
+                  )
+                }
+                className="mb-1 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+              >
+                Previous results
+              </button>
+            ) : null}
+            {renderedResultWindow.results.map(({ result, index }) => (
+              <SearchResultRow
+                key={result.id}
+                result={result}
+                index={index}
+                isActive={result.id === activeSearchResultId}
+                queryLength={query.trim().length}
+                onSelect={selectResult}
+              />
+            ))}
+            {renderedResultWindow.endIndex < searchResults.length ? (
+              <button
+                type="button"
+                aria-label="Next result page"
+                onClick={() => navigateToIndex(renderedResultWindow.endIndex)}
+                className="mt-1 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+              >
+                Next results
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>

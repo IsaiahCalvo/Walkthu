@@ -1,6 +1,52 @@
-import type { RailSearchResult } from "./floor-rail-model";
+import { memo, useMemo } from "react";
+import type { RailSearchResult, SearchRectangle } from "./floor-rail-model";
 
-export function SearchHighlightOverlay({
+const MAX_RENDERED_MATCHES_PER_PAGE = 140;
+const MAX_RENDERED_RECTANGLES_PER_PAGE = 900;
+const INACTIVE_PAGE_MATCH_LIMIT = 60;
+
+type PreparedHighlight = {
+  id: string;
+  isActive: boolean;
+  rectangles: SearchRectangle[];
+};
+
+export function prepareHighlightsForRender(
+  highlights: RailSearchResult[],
+  activeSearchResultId: string | null,
+): PreparedHighlight[] {
+  if (highlights.length === 0) return [];
+
+  const activeMatch = activeSearchResultId
+    ? (highlights.find((match) => match.id === activeSearchResultId) ?? null)
+    : null;
+  const matchBudget = activeMatch
+    ? MAX_RENDERED_MATCHES_PER_PAGE
+    : INACTIVE_PAGE_MATCH_LIMIT;
+  const selected: RailSearchResult[] = [];
+  if (activeMatch) selected.push(activeMatch);
+  for (const match of highlights) {
+    if (match.id === activeMatch?.id) continue;
+    if (selected.length >= matchBudget) break;
+    selected.push(match);
+  }
+
+  const prepared: PreparedHighlight[] = [];
+  let remainingInactiveRectangles = MAX_RENDERED_RECTANGLES_PER_PAGE;
+  for (const match of selected) {
+    if (match.rectangles.length === 0) continue;
+    const isActive = match.id === activeMatch?.id;
+    if (!isActive && remainingInactiveRectangles <= 0) break;
+    const rectangles = isActive
+      ? match.rectangles
+      : match.rectangles.slice(0, remainingInactiveRectangles);
+    if (!isActive) remainingInactiveRectangles -= rectangles.length;
+    prepared.push({ id: match.id, isActive, rectangles });
+  }
+  return prepared;
+}
+
+export const SearchHighlightOverlay = memo(function SearchHighlightOverlay({
   width,
   height,
   userScale,
@@ -13,7 +59,11 @@ export function SearchHighlightOverlay({
   highlights: RailSearchResult[];
   activeSearchResultId: string | null;
 }) {
-  if (!width || !height || highlights.length === 0) return null;
+  const preparedHighlights = useMemo(
+    () => prepareHighlightsForRender(highlights, activeSearchResultId),
+    [activeSearchResultId, highlights],
+  );
+  if (!width || !height || preparedHighlights.length === 0) return null;
 
   return (
     <div
@@ -30,9 +80,9 @@ export function SearchHighlightOverlay({
         contain: "layout style paint",
       }}
     >
-      {highlights.map((match) =>
+      {preparedHighlights.map((match) =>
         match.rectangles.map((rect, rectIndex) => {
-          const isActive = match.id === activeSearchResultId;
+          const isActive = match.isActive;
           return (
             <div
               key={`${match.id}-${rectIndex}`}
@@ -62,4 +112,4 @@ export function SearchHighlightOverlay({
       )}
     </div>
   );
-}
+});

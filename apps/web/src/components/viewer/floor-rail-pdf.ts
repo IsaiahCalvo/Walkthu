@@ -1,9 +1,6 @@
-import type {
-  SearchRectangle,
-  SheetEntry,
-} from "./floor-rail-model";
+import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
 
-type PdfjsModule = typeof import("react-pdf")["pdfjs"];
+type PdfjsModule = (typeof import("react-pdf"))["pdfjs"];
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
 let pdfjsResolved: PdfjsModule | null = null;
 
@@ -13,7 +10,7 @@ export type PdfDocumentLike = {
 };
 
 type PdfPageLike = {
-  getTextContent: () => Promise<{ items?: unknown[] }>;
+  getTextContent: () => Promise<{ items?: unknown[]; styles?: unknown }>;
   getViewport: (input: { scale: number }) => {
     width: number;
     height: number;
@@ -31,18 +28,215 @@ export type TextItemLike = {
   width?: number;
   height?: number;
   transform?: number[];
+  fontName?: string;
 };
+
+export type PageTextStyles = Record<string, { fontFamily?: string }>;
 
 export type PageTextData = {
   text: string;
   items: TextItemLike[];
   ranges: Array<{ start: number; end: number; itemIndex: number }>;
   viewportTransform: number[];
+  styles?: PageTextStyles;
 };
 
 const PDF_DPI_FACTOR = 96 / 72;
 const THUMBNAIL_SCALE = 0.18;
 const THUMBNAIL_JPEG_QUALITY = 0.72;
+
+// These ratios pad measured glyph bounds enough to remain legible across
+// PDF fonts while scaling with the rendered text instead of CSS pixels.
+const TEXT_HIGHLIGHT_MIN_HEIGHT = 5;
+const TEXT_HIGHLIGHT_ASCENT_RATIO = 0.74;
+const TEXT_HIGHLIGHT_TOP_PAD_RATIO = 0.02;
+const TEXT_HIGHLIGHT_BOTTOM_PAD_RATIO = 0.1;
+const TEXT_HIGHLIGHT_BOUNDARY_LEFT_PAD_RATIO = 0.015;
+const TEXT_HIGHLIGHT_INTERNAL_LEFT_PAD_RATIO = 0.006;
+const TEXT_HIGHLIGHT_BOUNDARY_RIGHT_PAD_RATIO = 0.18;
+const TEXT_HIGHLIGHT_INTERNAL_RIGHT_PAD_RATIO = 0.035;
+const TEXT_HIGHLIGHT_MAX_SIDE_PAD_RATIO = 0.22;
+const SEARCH_TEXT_WORD_CHAR_REGEX = /[\p{L}\p{N}\p{M}]/u;
+const SEARCH_TEXT_FALLBACK_FONT_FAMILY =
+  'Helvetica, Arial, "Liberation Sans", sans-serif';
+// A single PDF text item can contain thousands of characters. After this
+// fixed native-work budget, geometry falls back to average glyph advances.
+const MAX_CANVAS_MEASUREMENTS_PER_TEXT_ITEM = 256;
+
+export type TextMeasurer = (font: string, text: string) => number | null;
+
+type TextMeasurementCache = Map<string, number | null>;
+
+let searchTextMeasureContext: CanvasRenderingContext2D | null | undefined;
+const searchTextMeasurementCaches = new WeakMap<
+  TextItemLike,
+  WeakMap<TextMeasurer, TextMeasurementCache>
+>();
+
+function getSearchTextMeasureContext() {
+  if (typeof document === "undefined") return null;
+  if (searchTextMeasureContext === undefined) {
+    searchTextMeasureContext = document
+      .createElement("canvas")
+      .getContext("2d");
+  }
+  return searchTextMeasureContext;
+}
+
+export const measureTextWidthWithCanvas: TextMeasurer = (font, text) => {
+  const context = getSearchTextMeasureContext();
+  if (!context || !font || !text) return null;
+  try {
+    context.font = font;
+    const width = context.measureText(text).width;
+    return Number.isFinite(width) && width > 0 ? width : null;
+  } catch {
+    return null;
+  }
+};
+
+function getTextMeasurementCache(
+  textItem: TextItemLike,
+  measureTextWidth: TextMeasurer,
+) {
+  let cachesByMeasurer = searchTextMeasurementCaches.get(textItem);
+  if (!cachesByMeasurer) {
+    cachesByMeasurer = new WeakMap();
+    searchTextMeasurementCaches.set(textItem, cachesByMeasurer);
+  }
+  let cache = cachesByMeasurer.get(measureTextWidth);
+  if (!cache) {
+    cache = new Map();
+    cachesByMeasurer.set(measureTextWidth, cache);
+  }
+  return cache;
+}
+
+function measureTextWidthCached(
+  measureTextWidth: TextMeasurer,
+  cache: TextMeasurementCache | undefined,
+  font: string,
+  text: string,
+) {
+  if (!cache) return measureTextWidth(font, text);
+  const key = `${font}\u0000${text}`;
+  if (cache.has(key)) return cache.get(key) ?? null;
+  if (cache.size >= MAX_CANVAS_MEASUREMENTS_PER_TEXT_ITEM) return null;
+  const width = measureTextWidth(font, text);
+  cache.set(key, width);
+  return width;
+}
+
+function isSearchTextWordChar(char: string) {
+  return char.length > 0 && SEARCH_TEXT_WORD_CHAR_REGEX.test(char);
+}
+
+function resolveTextSegmentContext(
+  itemText: string,
+  relativeStart: number,
+  relativeLength: number,
+) {
+  const segmentEnd = relativeStart + relativeLength;
+  const previousChar =
+    relativeStart > 0 ? itemText.slice(relativeStart - 1, relativeStart) : "";
+  const nextChar =
+    segmentEnd < itemText.length
+      ? itemText.slice(segmentEnd, segmentEnd + 1)
+      : "";
+  return {
+    startsAtBoundary: !isSearchTextWordChar(previousChar),
+    endsAtBoundary: !isSearchTextWordChar(nextChar),
+  };
+}
+
+function resolveTextHighlightPad(
+  fontHeight: number,
+  ratio: number,
+  minimum: number,
+  viewportScale: number,
+) {
+  const maxSidePad = Math.max(
+    viewportScale,
+    fontHeight * TEXT_HIGHLIGHT_MAX_SIDE_PAD_RATIO,
+  );
+  return Math.min(
+    Math.max(minimum * viewportScale, fontHeight * ratio),
+    maxSidePad,
+  );
+}
+
+// Canvas measurement preserves proportional advances. PDF item width remains
+// the source of truth, so browser font differences affect only the ratios.
+export function resolveTextSegmentAdvance({
+  itemText,
+  itemWidth,
+  fontHeight,
+  glyphCount,
+  relativeStart,
+  relativeLength,
+  fontFamily,
+  measureTextWidth,
+  measurementCache,
+}: {
+  itemText: string;
+  itemWidth: number;
+  fontHeight: number;
+  glyphCount: number;
+  relativeStart: number;
+  relativeLength: number;
+  fontFamily?: string;
+  measureTextWidth: TextMeasurer;
+  measurementCache?: TextMeasurementCache;
+}): { start: number; width: number; method: "average" | "canvas-ratio" } {
+  const fallbackScale = itemWidth / glyphCount;
+  const fallback = {
+    start: fallbackScale * relativeStart,
+    width: Math.max(fallbackScale * relativeLength, 2),
+    method: "average" as const,
+  };
+
+  if (!itemText || relativeStart < 0 || relativeLength <= 0) return fallback;
+
+  const fontSize = Math.max(1, clampFinite(fontHeight, 12) || 12);
+  const family =
+    fontFamily && fontFamily.trim()
+      ? fontFamily
+      : SEARCH_TEXT_FALLBACK_FONT_FAMILY;
+  const font = `${fontSize}px ${family}`;
+  const measure = (text: string) =>
+    measureTextWidthCached(measureTextWidth, measurementCache, font, text);
+  const fullWidth = measure(itemText);
+  if (!fullWidth) return fallback;
+
+  const prefixText = itemText.slice(0, relativeStart);
+  const prefixWidth = prefixText ? (measure(prefixText) ?? NaN) : 0;
+  const segmentEndWidth = measure(
+    itemText.slice(0, relativeStart + relativeLength),
+  );
+  const matchWidth = Number.isFinite(segmentEndWidth)
+    ? (segmentEndWidth as number) - prefixWidth
+    : (measure(itemText.slice(relativeStart, relativeStart + relativeLength)) ??
+      NaN);
+
+  if (
+    !Number.isFinite(prefixWidth) ||
+    !Number.isFinite(matchWidth) ||
+    matchWidth <= 0
+  ) {
+    return fallback;
+  }
+
+  const startRatio = Math.max(0, Math.min(prefixWidth / fullWidth, 1));
+  const widthRatio = Math.max(
+    0,
+    Math.min(matchWidth / fullWidth, 1 - startRatio),
+  );
+  return {
+    start: itemWidth * startRatio,
+    width: Math.max(itemWidth * widthRatio, 2),
+    method: "canvas-ratio",
+  };
+}
 
 function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsPromise) {
@@ -66,10 +260,29 @@ export function normalizeTextItem(item: unknown): TextItemLike | null {
   const width = typeof entry.width === "number" ? entry.width : 0;
   const height = typeof entry.height === "number" ? entry.height : 0;
   const transform = Array.isArray(entry.transform)
-    ? entry.transform.filter((value): value is number => typeof value === "number")
+    ? entry.transform.filter(
+        (value): value is number => typeof value === "number",
+      )
     : null;
   if (!transform || transform.length < 6) return null;
-  return { str, width, height, transform };
+  const fontName =
+    typeof entry.fontName === "string" ? entry.fontName : undefined;
+  return { str, width, height, transform, fontName };
+}
+
+export function normalizeTextStyles(styles: unknown): PageTextStyles {
+  if (!styles || typeof styles !== "object") return {};
+  const normalized: PageTextStyles = {};
+  for (const [fontName, style] of Object.entries(
+    styles as Record<string, unknown>,
+  )) {
+    if (!style || typeof style !== "object") continue;
+    const fontFamily = (style as Record<string, unknown>).fontFamily;
+    if (typeof fontFamily === "string" && fontFamily.trim()) {
+      normalized[fontName] = { fontFamily };
+    }
+  }
+  return normalized;
 }
 
 function transformPdfMatrices(m1: number[], m2: number[]): number[] {
@@ -85,9 +298,16 @@ export function buildRectanglesForMatch(
   matchStart: number,
   matchLength: number,
   transformMatrices = transformPdfMatrices,
+  measureTextWidth: TextMeasurer = measureTextWidthWithCanvas,
 ): SearchRectangle[] {
   const matchEnd = matchStart + matchLength;
   const rects: SearchRectangle[] = [];
+  // Magnitude stays correct for the 90-degree viewport matrices PDF.js emits.
+  const viewportScale =
+    Math.hypot(
+      clampFinite(pageData.viewportTransform[0] ?? 0),
+      clampFinite(pageData.viewportTransform[1] ?? 0),
+    ) || 1;
 
   for (const range of pageData.ranges) {
     if (range.end <= matchStart) continue;
@@ -102,19 +322,116 @@ export function buildRectanglesForMatch(
     const relativeLength = overlapEnd - overlapStart;
     if (relativeLength <= 0) continue;
 
-    const glyphCount = Math.max(textItem.str.length, 1);
-    const horizontalScale = clampFinite(textItem.width ?? 0, glyphCount * 2) / glyphCount;
-    const transformed = transformMatrices(pageData.viewportTransform, textItem.transform);
+    const transformed = transformMatrices(
+      pageData.viewportTransform,
+      textItem.transform,
+    );
     if (transformed.length < 6) continue;
+    const glyphCount = Math.max(textItem.str.length, 1);
+    const itemWidth =
+      clampFinite(textItem.width ?? 0) * viewportScale || glyphCount * 2;
     const fontHeight =
       Math.hypot(clampFinite(transformed[2]), clampFinite(transformed[3])) ||
-      clampFinite(textItem.height ?? 0, 12);
+      clampFinite(textItem.height ?? 0, 12) * viewportScale ||
+      12;
+    const fontFamily = textItem.fontName
+      ? pageData.styles?.[textItem.fontName]?.fontFamily
+      : undefined;
+    const segmentAdvance = resolveTextSegmentAdvance({
+      itemText: textItem.str,
+      itemWidth,
+      fontHeight,
+      glyphCount,
+      relativeStart,
+      relativeLength,
+      fontFamily,
+      measureTextWidth,
+      measurementCache: getTextMeasurementCache(textItem, measureTextWidth),
+    });
+    const segmentContext = resolveTextSegmentContext(
+      textItem.str,
+      relativeStart,
+      relativeLength,
+    );
+    const topPad = Math.max(
+      0.35 * viewportScale,
+      fontHeight * TEXT_HIGHLIGHT_TOP_PAD_RATIO,
+    );
+    const bottomPad = Math.max(
+      viewportScale,
+      fontHeight * TEXT_HIGHLIGHT_BOTTOM_PAD_RATIO,
+    );
+    const leftPad = segmentContext.startsAtBoundary
+      ? resolveTextHighlightPad(
+          fontHeight,
+          TEXT_HIGHLIGHT_BOUNDARY_LEFT_PAD_RATIO,
+          0.25,
+          viewportScale,
+        )
+      : resolveTextHighlightPad(
+          fontHeight,
+          TEXT_HIGHLIGHT_INTERNAL_LEFT_PAD_RATIO,
+          0.08,
+          viewportScale,
+        );
+    const rightPad = segmentContext.endsAtBoundary
+      ? resolveTextHighlightPad(
+          fontHeight,
+          TEXT_HIGHLIGHT_BOUNDARY_RIGHT_PAD_RATIO,
+          0.75,
+          viewportScale,
+        )
+      : resolveTextHighlightPad(
+          fontHeight,
+          TEXT_HIGHLIGHT_INTERNAL_RIGHT_PAD_RATIO,
+          0.12,
+          viewportScale,
+        );
+
+    // Project all corners through the text axes. This avoids assuming that
+    // advance is screen-x and ascent is screen-y on rotated pages.
+    const advanceLength = Math.hypot(
+      clampFinite(transformed[0]),
+      clampFinite(transformed[1]),
+    );
+    const advanceUnit: [number, number] =
+      advanceLength > 0
+        ? [transformed[0] / advanceLength, transformed[1] / advanceLength]
+        : [1, 0];
+    const upLength = Math.hypot(
+      clampFinite(transformed[2]),
+      clampFinite(transformed[3]),
+    );
+    const upUnit: [number, number] =
+      upLength > 0
+        ? [transformed[2] / upLength, transformed[3] / upLength]
+        : [0, -1];
+    const startOffset = segmentAdvance.start - leftPad;
+    const endOffset =
+      segmentAdvance.start + Math.max(segmentAdvance.width, 2) + rightPad;
+    const ascent = fontHeight * TEXT_HIGHLIGHT_ASCENT_RATIO + topPad;
+    const descent = fontHeight * (1 - TEXT_HIGHLIGHT_ASCENT_RATIO) + bottomPad;
+
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const offset of [startOffset, endOffset]) {
+      for (const rise of [ascent, -descent]) {
+        const x = transformed[4] + advanceUnit[0] * offset + upUnit[0] * rise;
+        const y = transformed[5] + advanceUnit[1] * offset + upUnit[1] * rise;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
 
     rects.push({
-      x: transformed[4] + horizontalScale * relativeStart,
-      y: transformed[5] - fontHeight,
-      width: Math.max(horizontalScale * relativeLength, 2),
-      height: Math.max(fontHeight, 6),
+      x: minX,
+      y: minY,
+      width: Math.max(maxX - minX, 2),
+      height: Math.max(maxY - minY, TEXT_HIGHLIGHT_MIN_HEIGHT * viewportScale),
     });
   }
 
@@ -128,7 +445,8 @@ async function loadPdfDocument(
   let promise = cache.get(signedUrl);
   if (!promise) {
     promise = getPdfjs().then(
-      (pdfjs) => pdfjs.getDocument(signedUrl).promise as unknown as PdfDocumentLike,
+      (pdfjs) =>
+        pdfjs.getDocument(signedUrl).promise as unknown as PdfDocumentLike,
     );
     cache.set(signedUrl, promise);
   }
@@ -161,7 +479,13 @@ export async function loadPageTextData(
         ranges.push({ start, end: start + str.length, itemIndex });
       });
 
-      return { text, items, ranges, viewportTransform: viewport.transform };
+      return {
+        text,
+        items,
+        ranges,
+        viewportTransform: viewport.transform,
+        styles: normalizeTextStyles(textContent.styles),
+      };
     })();
     pageCache.set(entry.key, promise);
   }

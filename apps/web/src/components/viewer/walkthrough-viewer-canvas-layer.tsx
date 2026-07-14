@@ -14,7 +14,6 @@ import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import type { ToolId } from "./viewer-toolbar";
-import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
 
 type WalkthroughViewerCanvasLayerProps = {
@@ -74,9 +73,6 @@ export function WalkthroughViewerCanvasLayer({
   onDeleteRecording,
 }: WalkthroughViewerCanvasLayerProps) {
   return (
-    <ViewerActiveStateProvider
-      value={{ walkthroughId: initialData.id, isActive }}
-    >
       <div
         ref={zoomLayerRef}
         style={{
@@ -156,6 +152,5 @@ export function WalkthroughViewerCanvasLayer({
           annotationsByPage={initialData.annotationsByPage}
         />
       </div>
-    </ViewerActiveStateProvider>
   );
 }

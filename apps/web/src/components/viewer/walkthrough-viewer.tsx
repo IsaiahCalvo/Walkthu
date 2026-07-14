@@ -32,6 +32,7 @@ import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -259,6 +260,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
 
   return (
+    <ViewerActiveStateProvider
+      value={{ walkthroughId: initialData.id, isActive }}
+    >
     <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
     <div
       data-testid="walkthrough-viewer"
@@ -394,6 +398,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
       </div>
     </div>
     </ViewerModeProvider>
+    </ViewerActiveStateProvider>
   );
 });
 
