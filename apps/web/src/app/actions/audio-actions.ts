@@ -6,12 +6,13 @@ import {
   computeRecordingDurationMs,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
+import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
 } from "@/lib/observability";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { authorizeMobileAudioUpload } from "@/lib/audio-upload-authorization";
 import {
   audioUploadStoragePath,
@@ -29,8 +30,20 @@ import { createClient } from "@/utils/supabase/server";
 
 export type StartWalkthroughRecordingInput = { walkthroughId: string };
 export type StartWalkthroughRecordingResult =
-  | { ok: true; recordingId: string }
-  | { ok: false; reason: string };
+  { ok: true; recordingId: string } | { ok: false; reason: string };
+
+const ACTIVE_RECORDING_CONFLICT_REASON =
+  "Another collaborator is currently recording this walkthrough.";
+
+function resolveActiveRecording(
+  recording: { id: string; owner_id: string },
+  userId: string,
+): StartWalkthroughRecordingResult {
+  if (recording.owner_id !== userId) {
+    return { ok: false, reason: ACTIVE_RECORDING_CONFLICT_REASON };
+  }
+  return { ok: true, recordingId: recording.id };
+}
 
 export async function startWalkthroughRecordingAction(
   input: StartWalkthroughRecordingInput,
@@ -42,38 +55,22 @@ export async function startWalkthroughRecordingAction(
     return { ok: false, reason: "Missing walkthrough reference." };
   }
 
-  // Ownership check — also lets us bail with a clear message if the
-  // walkthrough was deleted or doesn't belong to the caller.
-  const { data: wt, error: wtErr } = await supabase
-    .from("walkthroughs")
-    .select("id")
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", user.id)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (wtErr || !wt) {
-    return { ok: false, reason: wtErr?.message ?? "Walkthrough not found." };
-  }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
 
-  // If there's already an active (ended_at IS NULL, deleted_at IS NULL)
-  // recording for this walkthrough, return its id instead of creating a
-  // second. The database's
-  // `audio_recordings_one_active_per_walkthrough_idx` enforces this only for
-  // rows whose ended_at is NULL; completed capture history remains valid. The
-  // pre-check gives us a clean `{ ok: true }` instead
-  // of a unique-violation error in the common "user double-clicks Start" path.
-  const { data: existing } = await supabase
-    .from("audio_recordings")
-    .select("id")
-    .eq("walkthrough_id", input.walkthroughId)
-    .eq("owner_id", user.id)
-    .is("ended_at", null)
-    .is("deleted_at", null)
-    .order("started_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // The unique index is the concurrency boundary; this pre-check only avoids
+  // an expected violation for ordinary repeat clicks.
+  const existing = await findActiveWalkthroughRecording(
+    supabase,
+    access.walkthroughId,
+  );
   if (existing) {
-    return { ok: true, recordingId: existing.id };
+    return resolveActiveRecording(existing, user.id);
   }
 
   const recordingId = randomUUID();
@@ -82,15 +79,25 @@ export async function startWalkthroughRecordingAction(
     .insert({
       id: recordingId,
       owner_id: user.id,
-      walkthrough_id: input.walkthroughId,
+      organization_id: access.organizationId,
+      walkthrough_id: access.walkthroughId,
       client_id: randomUUID(),
       started_at: new Date().toISOString(),
       // storage_path stays NULL until validated bytes are finalized.
     })
     .select("id")
     .single();
+  if (error?.code === "23505") {
+    const racedRecording = await findActiveWalkthroughRecording(
+      supabase,
+      access.walkthroughId,
+    );
+    if (racedRecording) {
+      return resolveActiveRecording(racedRecording, user.id);
+    }
+  }
   if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Could not start recording." };
+    return { ok: false, reason: "Could not start recording." };
   }
 
   // The viewer top bar uses `router.refresh()` to pick up the new state. A
@@ -100,8 +107,7 @@ export async function startWalkthroughRecordingAction(
 
 export type EndWalkthroughRecordingInput = { recordingId: string };
 export type EndWalkthroughRecordingResult =
-  | { ok: true; durationMs: number }
-  | { ok: false; reason: string };
+  { ok: true; durationMs: number } | { ok: false; reason: string };
 
 export async function endWalkthroughRecordingAction(
   input: EndWalkthroughRecordingInput,
@@ -117,9 +123,10 @@ export async function endWalkthroughRecordingAction(
   // recording is already ended (idempotent end is a no-op success).
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, started_at, ended_at, duration_ms, paused_at, paused_duration_ms")
+    .select(
+      "id, walkthrough_id, started_at, ended_at, duration_ms, paused_at, paused_duration_ms",
+    )
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !row) {
@@ -128,6 +135,13 @@ export async function endWalkthroughRecordingAction(
       reason: lookupErr ? "Could not load recording." : "Recording not found.",
     };
   }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Recording not found." };
 
   if (row.ended_at) {
     // Already ended — return the stored duration without overwriting.
@@ -155,7 +169,7 @@ export async function endWalkthroughRecordingAction(
       paused_duration_ms: pausedDurationMs,
     })
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id);
+    .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) {
     return { ok: false, reason: updateErr.message };
   }
@@ -165,8 +179,7 @@ export async function endWalkthroughRecordingAction(
 
 export type PauseWalkthroughRecordingInput = { recordingId: string };
 export type PauseWalkthroughRecordingResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export async function pauseWalkthroughRecordingAction(
   input: PauseWalkthroughRecordingInput,
@@ -180,9 +193,8 @@ export async function pauseWalkthroughRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, ended_at, paused_at")
+    .select("id, walkthrough_id, ended_at, paused_at")
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !row) {
@@ -191,22 +203,29 @@ export async function pauseWalkthroughRecordingAction(
       reason: lookupErr ? "Could not load recording." : "Recording not found.",
     };
   }
-  if (row.ended_at) return { ok: false, reason: "Recording has already ended." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Recording not found." };
+  if (row.ended_at)
+    return { ok: false, reason: "Recording has already ended." };
   if (row.paused_at) return { ok: true };
 
   const { error: updateErr } = await supabase
     .from("audio_recordings")
     .update({ paused_at: new Date().toISOString() })
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id);
+    .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) return { ok: false, reason: updateErr.message };
   return { ok: true };
 }
 
 export type ResumeWalkthroughRecordingInput = { recordingId: string };
 export type ResumeWalkthroughRecordingResult =
-  | { ok: true; pausedDurationMs: number }
-  | { ok: false; reason: string };
+  { ok: true; pausedDurationMs: number } | { ok: false; reason: string };
 
 export async function resumeWalkthroughRecordingAction(
   input: ResumeWalkthroughRecordingInput,
@@ -220,15 +239,22 @@ export async function resumeWalkthroughRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, ended_at, paused_at, paused_duration_ms")
+    .select("id, walkthrough_id, ended_at, paused_at, paused_duration_ms")
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !row) {
-    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+    return { ok: false, reason: "Recording not found." };
   }
-  if (row.ended_at) return { ok: false, reason: "Recording has already ended." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Recording not found." };
+  if (row.ended_at)
+    return { ok: false, reason: "Recording has already ended." };
 
   const pausedDurationMs = computePausedDurationMs({
     existingPausedDurationMs: row.paused_duration_ms ?? 0,
@@ -243,7 +269,7 @@ export async function resumeWalkthroughRecordingAction(
       paused_duration_ms: pausedDurationMs,
     })
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id);
+    .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) return { ok: false, reason: updateErr.message };
   return { ok: true, pausedDurationMs };
 }
@@ -264,7 +290,8 @@ const ALLOWED_WALKTHROUGH_AUDIO_MIME = new Set([
 
 function mimeToExt(mime: string): string {
   if (mime === "audio/mpeg") return "mp3";
-  if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac") return "m4a";
+  if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac")
+    return "m4a";
   if (mime === "audio/wav") return "wav";
   if (mime === "audio/webm") return "webm";
   if (mime === "image/svg+xml") return "svg";
@@ -295,7 +322,8 @@ export async function createWalkthroughRecordingUploadUrlAction(
   const user = await requireUser();
   const supabase = await createClient();
 
-  if (!input.recordingId) return { ok: false, reason: "Missing recording reference." };
+  if (!input.recordingId)
+    return { ok: false, reason: "Missing recording reference." };
   if (input.sizeBytes <= 0) return { ok: false, reason: "Empty audio." };
   if (input.sizeBytes > MAX_PIN_UPLOAD_BYTES) {
     return { ok: false, reason: "Audio too large (max 100 MB)." };
@@ -311,10 +339,9 @@ export async function createWalkthroughRecordingUploadUrlAction(
   const { data: rec, error: lookupErr } = await supabase
     .from("audio_recordings")
     .select(
-      "id,organization_id,walkthrough_id,storage_path,client_id,version,duration_ms,started_at,ended_at",
+      "id,owner_id,organization_id,walkthrough_id,storage_path,client_id,version,duration_ms,started_at,ended_at",
     )
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !rec) {
@@ -331,7 +358,18 @@ export async function createWalkthroughRecordingUploadUrlAction(
       },
       error: lookupErr,
     });
-    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+    return { ok: false, reason: "Recording not found." };
+  }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: rec.walkthrough_id,
+    permission: "write",
+  });
+  // The KAL-321 upload capability is bound to the capture actor's immutable
+  // recording identity even though workspace members may edit its metadata.
+  if (!access || rec.owner_id !== user.id) {
+    return { ok: false, reason: "Recording upload is not allowed." };
   }
   if (rec.storage_path) {
     emitObservabilityEvent({
@@ -431,8 +469,7 @@ export type AttachWalkthroughRecordingStoragePathInput = {
   storagePath: string;
 };
 export type AttachWalkthroughRecordingStoragePathResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export async function attachWalkthroughRecordingStoragePathAction(
   input: AttachWalkthroughRecordingStoragePathInput,
@@ -447,10 +484,9 @@ export async function attachWalkthroughRecordingStoragePathAction(
   const { data: rec, error: lookupErr } = await supabase
     .from("audio_recordings")
     .select(
-      "id,storage_path,walkthrough_id,client_id,version,duration_ms,started_at,ended_at",
+      "id,owner_id,storage_path,walkthrough_id,client_id,version,duration_ms,started_at,ended_at",
     )
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !rec) {
@@ -467,7 +503,16 @@ export async function attachWalkthroughRecordingStoragePathAction(
       },
       error: lookupErr,
     });
-    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+    return { ok: false, reason: "Recording not found." };
+  }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: rec.walkthrough_id,
+    permission: "write",
+  });
+  if (!access || rec.owner_id !== user.id) {
+    return { ok: false, reason: "Recording upload is not allowed." };
   }
   const admin = createSupabaseAdminClient();
   const { data: reservation, error: reservationError } = await admin
@@ -495,7 +540,8 @@ export async function attachWalkthroughRecordingStoragePathAction(
     });
     return { ok: false, reason: "Audio upload authorization is missing." };
   }
-  const contentType = reservation?.content_type ?? mimeForAudioUploadPath(input.storagePath);
+  const contentType =
+    reservation?.content_type ?? mimeForAudioUploadPath(input.storagePath);
   if (
     !contentType ||
     (reservation && reservation.storage_path !== input.storagePath) ||
@@ -555,8 +601,7 @@ export async function attachWalkthroughRecordingStoragePathAction(
 
 export type DeleteWalkthroughRecordingInput = { recordingId: string };
 export type DeleteWalkthroughRecordingResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export async function deleteWalkthroughRecordingAction(
   input: DeleteWalkthroughRecordingInput,
@@ -591,16 +636,13 @@ export async function deleteWalkthroughRecordingAction(
     return { ok: false, reason: "Recording deletion is not allowed." };
   }
 
-  let access;
-  try {
-    access = await resolveWalkthroughAccess({
-      supabase,
-      walkthroughId: rec.walkthrough_id,
-    });
-  } catch {
-    access = null;
-  }
-  if (!access || access.actorId !== user.id || !access.canWrite) {
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: rec.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) {
     emitObservabilityEvent({
       name: OBSERVABILITY_EVENTS.audioRecordingDeleteFailed,
       severity: "warn",
@@ -667,8 +709,7 @@ export type AttachNodeAudioRangeInput = {
   endMs?: number | null;
 };
 export type AttachNodeAudioRangeResult =
-  | { ok: true; rangeId: string }
-  | { ok: false; reason: string };
+  { ok: true; rangeId: string } | { ok: false; reason: string };
 
 export async function attachNodeAudioRangeAction(
   input: AttachNodeAudioRangeInput,
@@ -690,31 +731,39 @@ export async function attachNodeAudioRangeAction(
     return { ok: false, reason: "Invalid endMs." };
   }
 
-  // Resolve the recording's walkthrough_id (also enforces ownership).
+  // Resolve both rows and enforce one writable walkthrough boundary.
   const { data: rec, error: recErr } = await supabase
     .from("audio_recordings")
     .select("id, walkthrough_id")
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (recErr || !rec) {
-    return { ok: false, reason: recErr?.message ?? "Recording not found." };
+    return { ok: false, reason: "Recording not found." };
   }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: rec.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Recording not found." };
 
-  // Sanity-check the node belongs to the same walkthrough + same owner.
+  // Sanity-check the node belongs to the same walkthrough.
   const { data: node, error: nodeErr } = await supabase
     .from("nodes")
     .select("id, walkthrough_id")
     .eq("id", input.nodeId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (nodeErr || !node) {
-    return { ok: false, reason: nodeErr?.message ?? "Node not found." };
+    return { ok: false, reason: "Node not found." };
   }
   if (node.walkthrough_id !== rec.walkthrough_id) {
-    return { ok: false, reason: "Node and recording belong to different walkthroughs." };
+    return {
+      ok: false,
+      reason: "Node and recording belong to different walkthroughs.",
+    };
   }
 
   const endMs = input.endMs ?? null;
@@ -726,6 +775,7 @@ export async function attachNodeAudioRangeAction(
     .insert({
       id: rangeId,
       owner_id: user.id,
+      organization_id: access.organizationId,
       walkthrough_id: rec.walkthrough_id,
       recording_id: input.recordingId,
       node_id: input.nodeId,
@@ -746,15 +796,14 @@ export async function attachNodeAudioRangeAction(
 
 export type GetSignedReadUrlForRecordingInput = { recordingId: string };
 export type GetSignedReadUrlForRecordingResult =
-  | { ok: true; signedReadUrl: string }
-  | { ok: false; reason: string };
+  { ok: true; signedReadUrl: string } | { ok: false; reason: string };
 
 /**
  * Create a short-lived read URL for an `audio_recordings.storage_path`.
  *
  * Recordings live in `audio_recordings`, NOT `media_assets`, so the existing
  * `getSignedReadUrlForMediaAssetAction` cannot be reused — it queries
- * `media_assets` by id. Same 24h TTL pattern.
+ * `media_assets` by id.
  *
  * Returns `{ ok: false }` if the recording row exists but has no
  * `storage_path` while capture/upload is still pending.
@@ -771,14 +820,20 @@ export async function getSignedReadUrlForRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("storage_path")
+    .select("storage_path,walkthrough_id")
     .eq("id", input.recordingId)
-    .eq("owner_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
   if (lookupErr || !row) {
-    return { ok: false, reason: lookupErr?.message ?? "Recording not found." };
+    return { ok: false, reason: "Recording not found." };
   }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "read",
+  });
+  if (!access) return { ok: false, reason: "Recording not found." };
   if (!row.storage_path) {
     return {
       ok: false,
@@ -801,8 +856,7 @@ export async function getSignedReadUrlForRecordingAction(
 
 export type DeleteAudioRangeInput = { rangeId: string };
 export type DeleteAudioRangeResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 /**
  * Soft-delete an `audio_ranges` row while preserving its offline replay
@@ -818,12 +872,27 @@ export async function deleteAudioRangeAction(
     return { ok: false, reason: "Missing range reference." };
   }
 
+  const { data: row, error: lookupError } = await supabase
+    .from("audio_ranges")
+    .select("walkthrough_id")
+    .eq("id", input.rangeId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (lookupError || !row) return { ok: false, reason: "Range not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Range not found." };
+
   const now = new Date().toISOString();
   const { error } = await supabase
     .from("audio_ranges")
     .update({ deleted_at: now })
     .eq("id", input.rangeId)
-    .eq("owner_id", user.id)
+    .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null);
   if (error) {
     return { ok: false, reason: error.message };

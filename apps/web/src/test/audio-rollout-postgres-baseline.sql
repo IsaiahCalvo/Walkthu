@@ -166,7 +166,6 @@ create table public.transcript_cues (
 create table public.transcript_insights (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null,
-  organization_id uuid,
   walkthrough_id uuid not null,
   recording_id uuid,
   transcript_id uuid,

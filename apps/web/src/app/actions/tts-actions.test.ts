@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   assertPaidAiTextUsageAllowed: vi.fn(),
   enqueueTtsJob: vi.fn(),
+  authorizeWalkthroughAction: vi.fn(),
 }));
 
 vi.mock("@/utils/supabase/server", () => ({
@@ -33,6 +34,10 @@ vi.mock("@/lib/tts-job-repository", () => ({
   enqueueTtsJob: mocks.enqueueTtsJob,
 }));
 
+vi.mock("@/lib/walkthrough-action-access", () => ({
+  authorizeWalkthroughAction: mocks.authorizeWalkthroughAction,
+}));
+
 import { enqueueTtsAction } from "./tts-actions";
 
 describe("enqueueTtsAction", () => {
@@ -53,6 +58,14 @@ describe("enqueueTtsAction", () => {
     });
     mocks.createClient.mockResolvedValue(supabase);
     mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiTextUsageAllowed.mockResolvedValue({ ok: true });
     mocks.enqueueTtsJob.mockResolvedValue({
       ok: true,
@@ -104,6 +117,14 @@ describe("enqueueTtsAction", () => {
       preferences: {},
     });
     mocks.createClient.mockResolvedValue(supabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiTextUsageAllowed.mockResolvedValue({
       ok: false,
       reason: "AI rate limit reached. Try again later.",

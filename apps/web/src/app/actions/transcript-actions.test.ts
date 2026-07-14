@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   enqueueAiJob: vi.fn(),
   claimAiJob: vi.fn(),
   executeTranscriptionJob: vi.fn(),
+  authorizeWalkthroughAction: vi.fn(),
 }));
 
 vi.mock("@/utils/supabase/server", () => ({
@@ -40,6 +41,10 @@ vi.mock("@/lib/transcription-job-worker", () => ({
   executeTranscriptionJob: mocks.executeTranscriptionJob,
 }));
 
+vi.mock("@/lib/walkthrough-action-access", () => ({
+  authorizeWalkthroughAction: mocks.authorizeWalkthroughAction,
+}));
+
 import {
   transcribeWalkthroughAudioAction,
   updateTranscriptCuesAction,
@@ -64,6 +69,14 @@ describe("updateTranscriptCuesAction", () => {
       preferences: {},
     });
     mocks.createClient.mockResolvedValue(supabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
 
     const result = await updateTranscriptCuesAction({
       walkthroughId: "walk-1",
@@ -126,6 +139,14 @@ describe("transcribeWalkthroughAudioAction", () => {
       preferences: {},
     });
     mocks.createClient.mockResolvedValue(supabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiUsageAllowed.mockResolvedValue({
       ok: false,
       reason: "AI rate limit reached. Try again later.",
@@ -166,6 +187,14 @@ describe("transcribeWalkthroughAudioAction", () => {
     });
     mocks.createClient.mockResolvedValue(supabase);
     mocks.createSupabaseAdminClient.mockReturnValue(adminSupabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
     mocks.assertPaidAiUsageAllowed.mockResolvedValue({ ok: true });
     mocks.enqueueAiJob.mockResolvedValue({
       ok: true,
@@ -281,7 +310,7 @@ function makeTranscriptActionQueryBuilder(input: {
                 duration_ms: 30_000,
                 updated_at: "2026-05-30T00:00:00Z",
               }
-          : null,
+            : null,
       error: null,
     })),
     then: (

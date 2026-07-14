@@ -213,77 +213,24 @@ export async function executeMeetingNotesJob(
     createdAt: now,
   }));
 
-  const { error: insightErr } = await input.supabase
-    .from("transcript_insights")
-    .upsert(
-      {
-        id: insightId,
-        owner_id: input.ownerId,
-        walkthrough_id: input.walkthroughId,
-        recording_id: input.recordingId,
-        transcript_id: input.transcriptId,
-        provider: meeting.provider,
-        model: meeting.model,
-        summary: safeInsight.summary,
-        talking_points: safeInsight.talkingPoints,
-        sections: safeInsight.sections,
-        next_steps: safeInsight.nextSteps,
-        document_json: safeInsight.documentJson,
-        raw_output: meeting.rawOutput,
-        generation_job_id: input.job.id,
-        source_transcript_id: input.transcriptId,
-        source_transcript_revision: input.transcriptRevision,
-        source_hash: sourceHash,
-        provider_profile: input.providerProfile,
-        is_current: true,
-        stale_at: null,
-        superseded_at: null,
-        deleted_at: null,
-      },
-      { onConflict: "id" },
-    );
-  if (insightErr) {
+  const publication = await publishMeetingNotesOutputs(input, {
+    insightId,
+    provider: meeting.provider,
+    model: meeting.model,
+    insight: safeInsight,
+    rawOutput: meeting.rawOutput,
+    sourceHash,
+    actionItems,
+  });
+  if (!publication.ok) {
+    console.warn("[ai-output-publication] meeting notes rejected", {
+      jobId: input.job.id,
+      reason: publication.reason,
+    });
     return failMeetingNotesJob(input, {
-      reason: insightErr.message,
+      reason: "Meeting notes could not be published. Try again.",
       errorCode: "unknown",
-      });
-  }
-
-  await input.supabase
-    .from("transcript_insights")
-    .update({ is_current: false, superseded_at: now })
-    .eq("owner_id", input.ownerId)
-    .eq("source_transcript_id", input.transcriptId)
-    .neq("id", insightId)
-    .is("deleted_at", null)
-    .is("superseded_at", null);
-
-  await input.supabase
-    .from("action_items")
-    .update({ deleted_at: now })
-    .eq("owner_id", input.ownerId)
-    .eq("transcript_id", input.transcriptId)
-    .is("deleted_at", null);
-
-  if (actionItems.length > 0) {
-    const { error: actionErr } = await input.supabase.from("action_items").upsert(
-      actionItems.map((item) => ({
-        id: item.id,
-        owner_id: input.ownerId,
-        walkthrough_id: input.walkthroughId,
-        transcript_id: input.transcriptId,
-        title: item.title,
-        status: item.status,
-        deleted_at: null,
-      })),
-      { onConflict: "id" },
-    );
-    if (actionErr) {
-      return failMeetingNotesJob(input, {
-        reason: actionErr.message,
-        errorCode: "unknown",
-      });
-    }
+    });
   }
 
   const completedJob = await completeAiJobAttempt({
@@ -390,6 +337,60 @@ function stableUuid(input: string): string {
   ].join("-");
 }
 
+async function publishMeetingNotesOutputs(
+  input: ExecuteMeetingNotesJobInput,
+  output: {
+    insightId: string;
+    provider: "offline" | "cloud" | "fallback";
+    model: string | null;
+    insight: MeetingIntelligence;
+    rawOutput: unknown;
+    sourceHash: string;
+    actionItems: Array<{
+      id: string;
+      title: string;
+      status: "open";
+      createdAt: string;
+    }>;
+  },
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const rpc = input.supabase.rpc?.("publish_meeting_notes_job_outputs", {
+    p_job_id: input.job.id,
+    p_attempt_id: input.attemptId,
+    p_actor_id: input.ownerId,
+    p_walkthrough_id: input.walkthroughId,
+    p_recording_id: input.recordingId,
+    p_transcript_id: input.transcriptId,
+    p_insight_id: output.insightId,
+    p_provider: output.provider,
+    p_model: output.model,
+    p_summary: output.insight.summary,
+    p_talking_points: output.insight.talkingPoints,
+    p_sections: output.insight.sections,
+    p_next_steps: output.insight.nextSteps,
+    p_document_json: output.insight.documentJson,
+    p_raw_output: output.rawOutput,
+    p_source_hash: output.sourceHash,
+    p_source_revision: input.transcriptRevision,
+    p_provider_profile: input.providerProfile,
+    p_action_items: output.actionItems.map((item) => ({
+      id: item.id,
+      title: item.title,
+      status: item.status,
+    })),
+  }) as MeetingNotesJobRpcBuilder | undefined;
+  if (!rpc) return { ok: false, reason: "Output publication is unavailable." };
+
+  const { data, error } = await rpc;
+  if (error || data !== true) {
+    return {
+      ok: false,
+      reason: error?.message ?? "Output publication was rejected.",
+    };
+  }
+  return { ok: true };
+}
+
 export type MeetingNotesJobSupabase = {
   from: (table: string) => MeetingNotesJobTableBuilder;
   rpc?: (functionName: string, args: Record<string, unknown>) => unknown;
@@ -420,3 +421,8 @@ type MeetingNotesJobQueryBuilder<TData = unknown> =
 type MeetingNotesJobError = {
   message: string;
 };
+
+type MeetingNotesJobRpcBuilder = PromiseLike<{
+  data: boolean | null;
+  error: MeetingNotesJobError | null;
+}>;

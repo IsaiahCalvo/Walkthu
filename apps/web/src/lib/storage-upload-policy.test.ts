@@ -27,7 +27,19 @@ describe("walkthrough-assets storage insert policy", () => {
     const policy = latestOwnerInsertPolicySql();
 
     expect(policy).toContain("bucket_id = 'walkthrough-assets'");
-    expect(policy).toContain("(storage.foldername(name))[1] = (select auth.uid())::text");
+    expect(policy).toContain(
+      "(storage.foldername(name))[1] = (select auth.uid())::text",
+    );
     expect(policy).not.toContain("metadata->>'size'");
+  });
+
+  it("allows exact collaborator upserts without reopening server-only audio namespaces", () => {
+    const policy = latestOwnerInsertPolicySql();
+
+    expect(policy).toContain(
+      "private.current_user_can_write_walkthrough_storage_object(name)",
+    );
+    expect(policy).toContain("'recording-uploads'");
+    expect(policy).toContain("'recordings'");
   });
 });

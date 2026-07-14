@@ -1,9 +1,9 @@
-// SHARE-01 / SHARE-02 — server-action ownership tests for share link
+// SHARE-01 / SHARE-02 — server-action access tests for share link
 // management. The pure-function token / expiry-label tests live in
 // lib/share-links.test.ts; this file exercises the action surface with a
 // minimal Supabase mock to confirm:
-//   - revokeShareLinkAction enforces the owner_id WHERE clause and returns
-//     a clean error when the row doesn't belong to the caller.
+//   - revokeShareLinkAction requires canonical manage access and returns a
+//     clean error when the row is not visible to the caller.
 //   - createShareLinkAction inserts the expected row shape.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -29,17 +29,13 @@ vi.mock("@/lib/auth", () => ({
   })),
 }));
 
+const mockAuthorizeWalkthroughAction = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/walkthrough-action-access", () => ({
+  authorizeWalkthroughAction: mockAuthorizeWalkthroughAction,
+}));
+
 // Configurable terminal results — each test rewires these per scenario.
 type SbResult<T> = { data: T | null; error: { message: string } | null };
-
-// Walkthrough ownership lookup: from('walkthroughs').select('id').eq('id', x)
-//   .eq('owner_id', y).is('deleted_at', null).maybeSingle()
-const mockWalkthroughMaybeSingle = vi.fn(
-  async (): Promise<SbResult<{ id: string }>> => ({
-    data: { id: "wt-1" },
-    error: null,
-  }),
-);
 
 // Insert into share_links, returning the new row.
 const mockShareInsertSingle = vi.fn(
@@ -77,6 +73,29 @@ const mockShareRevokeMaybeSingle = vi.fn(
   }),
 );
 
+const mockShareLookupMaybeSingle = vi.fn(
+  async (): Promise<SbResult<{ walkthrough_id: string }>> => ({
+    data: { walkthrough_id: "wt-1" },
+    error: null,
+  }),
+);
+
+const mockInviteLookupMaybeSingle = vi.fn(
+  async (): Promise<SbResult<{ id: string }>> => ({
+    data: { id: "invite-1" },
+    error: null,
+  }),
+);
+const mockInviteUpdateEq = vi.fn(async () => ({ error: null }));
+const mockInviteUpdate = vi.fn((patch: unknown) => {
+  void patch;
+  return { eq: mockInviteUpdateEq };
+});
+const mockInviteInsert = vi.fn(async (row: unknown) => {
+  void row;
+  return { error: null };
+});
+
 const mockShareInsert = vi.fn((row: unknown) => {
   void row;
   return {
@@ -87,21 +106,12 @@ const mockShareInsert = vi.fn((row: unknown) => {
 });
 
 const mockFrom = vi.fn((table: string) => {
-  if (table === "walkthroughs") {
-    return {
-      select: () => ({
-        eq: () => ({
-          eq: () => ({
-            is: () => ({
-              maybeSingle: mockWalkthroughMaybeSingle,
-            }),
-          }),
-        }),
-      }),
-    };
-  }
   if (table === "share_links") {
     return {
+      // Lookup chain: .select(cols).eq('id', id).maybeSingle()
+      select: () => ({
+        eq: () => ({ maybeSingle: mockShareLookupMaybeSingle }),
+      }),
       // Insert chain: .insert(row).select(cols).single()
       insert: mockShareInsert,
       // Revoke chain: .update(patch).eq.eq.is.select.maybeSingle
@@ -116,6 +126,17 @@ const mockFrom = vi.fn((table: string) => {
           }),
         }),
       }),
+    };
+  }
+  if (table === "walkthrough_shares") {
+    return {
+      select: () => ({
+        eq: () => ({
+          eq: () => ({ maybeSingle: mockInviteLookupMaybeSingle }),
+        }),
+      }),
+      update: mockInviteUpdate,
+      insert: mockInviteInsert,
     };
   }
   return {};
@@ -138,16 +159,25 @@ process.env.NEXT_PUBLIC_APP_URL = "http://test.local";
 
 import {
   createShareLinkAction,
+  inviteViewerAction,
   revokeShareLinkAction,
 } from "./actions";
+
+const managerAccess = {
+  walkthroughId: "wt-1",
+  ownerId: "historical-owner",
+  organizationId: "org-1",
+  actorId: "user-1",
+  actorRole: "admin",
+  canRead: true,
+  canWrite: true,
+  canManage: true,
+};
 
 describe("createShareLinkAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockWalkthroughMaybeSingle.mockResolvedValue({
-      data: { id: "wt-1" },
-      error: null,
-    });
+    mockAuthorizeWalkthroughAction.mockResolvedValue(managerAccess);
     mockShareInsertSingle.mockResolvedValue({
       data: {
         id: "link-1",
@@ -183,11 +213,8 @@ describe("createShareLinkAction", () => {
     expect(out.ok).toBe(false);
   });
 
-  it("rejects when the walkthrough is not owned by the caller", async () => {
-    mockWalkthroughMaybeSingle.mockResolvedValueOnce({
-      data: null,
-      error: null,
-    });
+  it("rejects when the caller cannot manage the walkthrough", async () => {
+    mockAuthorizeWalkthroughAction.mockResolvedValueOnce(null);
     const out = await createShareLinkAction({
       walkthroughId: "someone-elses-wt",
       expiryPolicy: "7d",
@@ -221,9 +248,14 @@ describe("createShareLinkAction", () => {
   });
 });
 
-describe("revokeShareLinkAction — ownership check", () => {
+describe("revokeShareLinkAction — manage-access check", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockShareLookupMaybeSingle.mockResolvedValue({
+      data: { walkthrough_id: "wt-1" },
+      error: null,
+    });
+    mockAuthorizeWalkthroughAction.mockResolvedValue(managerAccess);
     mockShareRevokeMaybeSingle.mockResolvedValue({
       data: { id: "link-1" },
       error: null,
@@ -235,11 +267,8 @@ describe("revokeShareLinkAction — ownership check", () => {
     expect(out).toEqual({ ok: true });
   });
 
-  it("returns 'not found' when the row doesn't belong to the caller", async () => {
-    // Update returns 0 rows (the .eq('owner_id', user.id) filter excluded
-    // all rows). The action surfaces this as a clean 'not found / already
-    // revoked' message rather than a permission error.
-    mockShareRevokeMaybeSingle.mockResolvedValueOnce({
+  it("returns 'not found' when the row is not visible to the caller", async () => {
+    mockShareLookupMaybeSingle.mockResolvedValueOnce({
       data: null,
       error: null,
     });
@@ -253,5 +282,56 @@ describe("revokeShareLinkAction — ownership check", () => {
     const out = await revokeShareLinkAction({ shareLinkId: "" });
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("Missing share link reference.");
+  });
+});
+
+describe("inviteViewerAction — manager attribution", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockAuthorizeWalkthroughAction.mockResolvedValue(managerAccess);
+    mockInviteLookupMaybeSingle.mockResolvedValue({
+      data: { id: "invite-1" },
+      error: null,
+    });
+    mockInviteUpdateEq.mockResolvedValue({ error: null });
+    mockInviteInsert.mockResolvedValue({ error: null });
+  });
+
+  it("reactivates an existing invite without rewriting its creator", async () => {
+    const formData = new FormData();
+    formData.set("walkthroughId", "wt-1");
+    formData.set("inviteeEmail", "viewer@example.com");
+
+    await expect(inviteViewerAction(formData)).rejects.toThrow(
+      "NEXT_REDIRECT: /walkthroughs/wt-1",
+    );
+    expect(mockInviteUpdate).toHaveBeenCalledWith({
+      role: "viewer",
+      revoked_at: null,
+    });
+    expect(mockInviteUpdate.mock.calls[0]?.[0]).not.toHaveProperty("owner_id");
+    expect(mockInviteUpdateEq).toHaveBeenCalledWith("id", "invite-1");
+    expect(mockInviteInsert).not.toHaveBeenCalled();
+  });
+
+  it("attributes a new invite to the manager who creates it", async () => {
+    mockInviteLookupMaybeSingle.mockResolvedValueOnce({
+      data: null,
+      error: null,
+    });
+    const formData = new FormData();
+    formData.set("walkthroughId", "wt-1");
+    formData.set("inviteeEmail", "new@example.com");
+
+    await expect(inviteViewerAction(formData)).rejects.toThrow(
+      "NEXT_REDIRECT: /walkthroughs/wt-1",
+    );
+    expect(mockInviteInsert).toHaveBeenCalledWith({
+      walkthrough_id: "wt-1",
+      owner_id: "user-1",
+      invitee_email: "new@example.com",
+      role: "viewer",
+      revoked_at: null,
+    });
   });
 });

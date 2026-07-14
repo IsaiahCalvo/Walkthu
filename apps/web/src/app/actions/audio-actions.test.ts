@@ -13,6 +13,7 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 const mockAudioMaybeSingle = vi.fn();
+const mockAudioInsertSingle = vi.fn();
 const mockAudioUpdateResult = vi.fn();
 const mockTranscriptSelectResult = vi.fn();
 const mockAudioRangesUpdateResult = vi.fn();
@@ -41,9 +42,8 @@ function reservationQuery() {
   };
   query.eq.mockImplementation(() => query);
   query.in.mockImplementation(() => query);
-  query.then = (
-    resolve: (value: unknown) => unknown,
-  ) => resolve(audioBoundaryMocks.reservationUpdateResult());
+  query.then = (resolve: (value: unknown) => unknown) =>
+    resolve(audioBoundaryMocks.reservationUpdateResult());
   return query;
 }
 
@@ -51,10 +51,14 @@ function eqEqIsMaybeSingleChain() {
   const query = {
     eq: vi.fn(),
     is: vi.fn(),
+    order: vi.fn(),
+    limit: vi.fn(),
     maybeSingle: mockAudioMaybeSingle,
   };
   query.eq.mockImplementation(() => query);
   query.is.mockImplementation(() => query);
+  query.order.mockImplementation(() => query);
+  query.limit.mockImplementation(() => query);
   return query;
 }
 
@@ -80,6 +84,9 @@ const mockFrom = vi.fn((table: string) => {
   if (table === "audio_recordings") {
     return {
       select: vi.fn(() => eqEqIsMaybeSingleChain()),
+      insert: vi.fn(() => ({
+        select: vi.fn(() => ({ single: mockAudioInsertSingle })),
+      })),
       update: vi.fn(() => eqEqUpdateChain(mockAudioUpdateResult)),
     };
   }
@@ -168,6 +175,7 @@ import {
   attachWalkthroughRecordingStoragePathAction,
   createWalkthroughRecordingUploadUrlAction,
   deleteWalkthroughRecordingAction,
+  startWalkthroughRecordingAction,
 } from "./audio-actions";
 
 const requireUserMock = vi.mocked(requireUser);
@@ -194,6 +202,7 @@ describe("audio action observability", () => {
     mockAudioMaybeSingle.mockResolvedValue({
       data: {
         id: "rec-1",
+        owner_id: "user-1",
         organization_id: null,
         walkthrough_id: "wt-1",
         storage_path: null,
@@ -230,8 +239,7 @@ describe("audio action observability", () => {
     });
     audioBoundaryMocks.reservationMaybeSingle.mockResolvedValue({
       data: {
-        storage_path:
-          "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
+        storage_path: "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
         content_type: "audio/webm",
         expected_size_bytes: 1_024,
       },
@@ -310,8 +318,7 @@ describe("audio action observability", () => {
     });
     expect(audioBoundaryMocks.authorizeAudioUpload).toHaveBeenCalledWith(
       expect.objectContaining({
-        storagePath:
-          "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
+        storagePath: "user-1/walkthroughs/wt-1/recording-uploads/rec-1.webm",
         fileSizeBytes: 1024,
       }),
       expect.any(Object),
@@ -469,5 +476,132 @@ describe("audio action observability", () => {
       deleteWalkthroughRecordingAction({ recordingId: "rec-1" }),
     ).resolves.toEqual({ ok: true });
     expect(mockAdminRpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("recording ownership conflicts", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockAudioMaybeSingle.mockReset();
+    mockAudioInsertSingle.mockReset();
+    requireUserMock.mockResolvedValue({
+      id: "user-1",
+      email: "owner@example.com",
+      accountPlan: "developer",
+      billingPlanId: "developer",
+    } as never);
+    mockResolveWalkthroughAccess.mockResolvedValue({
+      walkthroughId: "wt-1",
+      actorId: "user-1",
+      actorRole: "member",
+      canRead: true,
+      canWrite: true,
+      canManage: false,
+    });
+    mockAudioMaybeSingle.mockResolvedValue({ data: null, error: null });
+    mockAudioInsertSingle.mockResolvedValue({
+      data: { id: "rec-new" },
+      error: null,
+    });
+  });
+
+  it("reuses the actor's own active recording", async () => {
+    mockAudioMaybeSingle.mockResolvedValue({
+      data: { id: "rec-1", owner_id: "user-1" },
+      error: null,
+    });
+
+    await expect(
+      startWalkthroughRecordingAction({ walkthroughId: "wt-1" }),
+    ).resolves.toEqual({ ok: true, recordingId: "rec-1" });
+  });
+
+  it("reports a conflict for another collaborator's active recording", async () => {
+    mockAudioMaybeSingle.mockResolvedValue({
+      data: { id: "rec-2", owner_id: "user-2" },
+      error: null,
+    });
+
+    await expect(
+      startWalkthroughRecordingAction({ walkthroughId: "wt-1" }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Another collaborator is currently recording this walkthrough.",
+    });
+  });
+
+  it("reuses the actor's recording when its insert loses the active-recording race", async () => {
+    mockAudioMaybeSingle
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({
+        data: { id: "rec-race", owner_id: "user-1" },
+        error: null,
+      });
+    mockAudioInsertSingle.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: "23505",
+        message: "duplicate key leaks database internals",
+      },
+    });
+
+    await expect(
+      startWalkthroughRecordingAction({ walkthroughId: "wt-1" }),
+    ).resolves.toEqual({ ok: true, recordingId: "rec-race" });
+    expect(mockAudioMaybeSingle).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a collaborator conflict when their insert wins the active-recording race", async () => {
+    mockAudioMaybeSingle
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({
+        data: { id: "rec-race", owner_id: "user-2" },
+        error: null,
+      });
+    mockAudioInsertSingle.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: "23505",
+        message: "duplicate key leaks database internals",
+      },
+    });
+
+    await expect(
+      startWalkthroughRecordingAction({ walkthroughId: "wt-1" }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Another collaborator is currently recording this walkthrough.",
+    });
+    expect(mockAudioMaybeSingle).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns a safe failure when a unique race cannot be reconciled", async () => {
+    mockAudioInsertSingle.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: "23505",
+        message: "duplicate key leaks database internals",
+      },
+    });
+
+    await expect(
+      startWalkthroughRecordingAction({ walkthroughId: "wt-1" }),
+    ).resolves.toEqual({ ok: false, reason: "Could not start recording." });
+    expect(mockAudioMaybeSingle).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns a safe failure for non-race insert errors", async () => {
+    mockAudioInsertSingle.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: "42501",
+        message: "permission details should not escape",
+      },
+    });
+
+    await expect(
+      startWalkthroughRecordingAction({ walkthroughId: "wt-1" }),
+    ).resolves.toEqual({ ok: false, reason: "Could not start recording." });
+    expect(mockAudioMaybeSingle).toHaveBeenCalledTimes(1);
   });
 });

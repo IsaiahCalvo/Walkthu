@@ -12,16 +12,15 @@ import {
 import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   removeWalkthroughStorageObject,
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
 
-// ---------------------------------------------------------------------------
-// Type exports for the new client-orchestrator-driven Server Actions.
-// These three actions return discriminated-union results — they MUST NEVER
-// call redirect() mid-flow (CONC-01 root-cause fix; see 02-PLAN-02 §objective).
-// ---------------------------------------------------------------------------
+// Client-orchestrated upload actions return results instead of redirecting so
+// callers can finish or cancel each upload exactly once.
 
 export type CreateSignedUploadUrlInput = {
   fileName: string;
@@ -41,12 +40,10 @@ export type CreateSignedUploadUrlResult =
   | { ok: false; reason: string };
 
 export type RegisterFloorAssetResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 export type CancelFloorAssetUploadResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const ALLOWED_FLOOR_ASSET_MIME = new Set([
@@ -59,9 +56,6 @@ const ALLOWED_FLOOR_ASSET_MIME = new Set([
 ]);
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
-
-
-
 
 async function assertCanCreateWalkthrough(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -207,14 +201,25 @@ export async function updateWalkthroughDetailsAction(formData: FormData) {
     redirect(`/walkthroughs/${walkthroughId}?error=Name%20cannot%20be%20blank`);
   }
 
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId,
+    permission: "write",
+  });
+  if (!access) {
+    redirect(`/walkthroughs/${walkthroughId}?error=Walkthrough%20not%20found`);
+  }
+
   const { error } = await supabase
     .from("walkthroughs")
     .update({ name, address })
-    .eq("id", walkthroughId)
-    .eq("owner_id", user.id);
+    .eq("id", access.walkthroughId);
 
   if (error) {
-    redirect(`/walkthroughs/${walkthroughId}?error=${encodeURIComponent(error.message)}`);
+    redirect(
+      `/walkthroughs/${walkthroughId}?error=${encodeURIComponent(error.message)}`,
+    );
   }
 
   revalidatePath("/");
@@ -225,7 +230,8 @@ export async function updateWalkthroughDetailsAction(formData: FormData) {
 export async function addFloorPlanAction(formData: FormData) {
   const user = await requireUser();
   const walkthroughId = String(formData.get("walkthroughId") ?? "");
-  const floorName = String(formData.get("floorName") ?? "").trim() || "New floor";
+  const floorName =
+    String(formData.get("floorName") ?? "").trim() || "New floor";
   const levelIndex = Number(formData.get("levelIndex") ?? 0);
   const floorPlan = formData.get("floorPlan");
 
@@ -233,15 +239,25 @@ export async function addFloorPlanAction(formData: FormData) {
     redirect(`/walkthroughs/${walkthroughId}?error=Choose%20a%20floor%20plan`);
   }
   if (floorPlan.size > MAX_UPLOAD_BYTES) {
-    redirect(`/walkthroughs/${walkthroughId}?error=File%20too%20large%20%E2%80%94%20100%20MB%20max.`);
+    redirect(
+      `/walkthroughs/${walkthroughId}?error=File%20too%20large%20%E2%80%94%20100%20MB%20max.`,
+    );
   }
   if (await fileHasSvgPrefix(floorPlan)) {
-    redirect(`/walkthroughs/${walkthroughId}?error=Upload%20rejected%3A%20SVG%20content%20detected.`);
+    redirect(
+      `/walkthroughs/${walkthroughId}?error=Upload%20rejected%3A%20SVG%20content%20detected.`,
+    );
   }
 
   try {
     const supabase = await createClient();
-    const organizationId = await activeOrganizationIdForUser(supabase, user.id);
+    const access = await authorizeWalkthroughAction({
+      supabase,
+      userId: user.id,
+      walkthroughId,
+      permission: "write",
+    });
+    if (!access) throw new Error("Walkthrough not found.");
     const storageQuota = await assertWalkthroughStorageAvailable({
       supabase,
       plan: user.accountPlan,
@@ -251,8 +267,8 @@ export async function addFloorPlanAction(formData: FormData) {
 
     await uploadFloorPlan({
       userId: user.id,
-      organizationId,
-      walkthroughId,
+      organizationId: access.organizationId,
+      walkthroughId: access.walkthroughId,
       floorName,
       file: floorPlan,
       levelIndex: Number.isFinite(levelIndex) ? levelIndex : 0,
@@ -263,7 +279,9 @@ export async function addFloorPlanAction(formData: FormData) {
   } catch (err) {
     if (isNextRedirectError(err)) throw err;
     const reason = err instanceof Error ? err.message : "Upload failed";
-    redirect(`/walkthroughs/${walkthroughId}?error=${encodeURIComponent(reason)}`);
+    redirect(
+      `/walkthroughs/${walkthroughId}?error=${encodeURIComponent(reason)}`,
+    );
   }
 }
 
@@ -278,11 +296,11 @@ export async function createSignedUploadUrlAction(
   const user = await requireUser();
   const supabase = await createClient();
 
-  // (b) Empty-file guard
+  // Reject empty uploads before creating any metadata.
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
     return { ok: false, reason: "Empty file" };
   }
-  // (c) 100 MB cap
+  // Keep floor uploads within the same 100 MB server cap used at validation.
   if (input.fileSize > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 100 MB max." };
   }
@@ -299,7 +317,7 @@ export async function createSignedUploadUrlAction(
   });
   if (!storageQuota.ok) return storageQuota;
 
-  // (d) Re-derive format SERVER-SIDE — never trust input.fileType for routing.
+  // Re-derive format server-side; request MIME data is not trusted for routing.
   const lowerName = input.fileName.toLowerCase();
   if (lowerName.endsWith(".svg") || input.fileType === "image/svg+xml") {
     return {
@@ -336,89 +354,36 @@ export async function createSignedUploadUrlAction(
 
   const name = deriveWalkthroughName({ fileName: input.fileName });
 
-  // (h-k) Insert metadata rows BEFORE generating the signed URL — order:
-  // walkthroughs → floors → floor_assets. Roll back in reverse order on failure.
-  const { error: walkthroughErr } = await supabase
-    .from("walkthroughs")
-    .insert({
-      id: walkthroughId,
-      owner_id: user.id,
-      organization_id: organizationId,
-      client_id: randomUUID(),
-      name,
-      address: null,
-      status: "field-ready",
+  // Metadata and its private pending proof are created together. The proof is
+  // consumed by either registration or cancellation and cannot be minted by a
+  // browser mutating an existing walkthrough into an "unfinished" shape.
+  const admin = createSupabaseAdminClient();
+  const { data: scaffoldCreated, error: scaffoldErr } = await admin.rpc(
+    "create_walkthrough_upload_scaffold",
+    {
+      p_walkthrough_id: walkthroughId,
+      p_floor_id: floorId,
+      p_asset_id: assetId,
+      p_actor_id: user.id,
+      p_organization_id: organizationId,
+      p_walkthrough_client_id: randomUUID(),
+      p_floor_client_id: randomUUID(),
+      p_asset_client_id: randomUUID(),
+      p_name: name,
+      p_format: format,
+      p_storage_path: storagePath,
+      p_original_filename: input.fileName,
+    },
+  );
+  if (scaffoldErr || scaffoldCreated !== true) {
+    console.error("[createSignedUploadUrlAction] scaffold creation failed", {
+      reason: scaffoldErr?.message ?? "scaffold was not created",
+      fileName: input.fileName,
     });
-
-  if (walkthroughErr) {
-    console.error(
-      "[createSignedUploadUrlAction] walkthroughs insert failed",
-      { reason: walkthroughErr.message, fileName: input.fileName },
-    );
-    return { ok: false, reason: walkthroughErr.message };
+    return { ok: false, reason: "Could not prepare this upload." };
   }
 
-  const { error: floorErr } = await supabase.from("floors").insert({
-    id: floorId,
-    owner_id: user.id,
-    organization_id: organizationId,
-    walkthrough_id: walkthroughId,
-    client_id: randomUUID(),
-    name,
-    level_index: 0,
-  });
-
-  if (floorErr) {
-    console.error(
-      "[createSignedUploadUrlAction] floors insert failed — rolling back walkthroughs row",
-      { reason: floorErr.message, walkthroughId, fileName: input.fileName },
-    );
-    await supabase
-      .from("walkthroughs")
-      .delete()
-      .eq("id", walkthroughId)
-      .eq("owner_id", user.id);
-    return { ok: false, reason: floorErr.message };
-  }
-
-  const { error: assetErr } = await supabase.from("floor_assets").insert({
-    id: assetId,
-    owner_id: user.id,
-    organization_id: organizationId,
-    walkthrough_id: walkthroughId,
-    floor_id: floorId,
-    client_id: randomUUID(),
-    kind: "source",
-    format,
-    storage_path: storagePath,
-    original_filename: input.fileName,
-  });
-
-  if (assetErr) {
-    console.error(
-      "[createSignedUploadUrlAction] floor_assets insert failed — rolling back floors + walkthroughs rows",
-      {
-        reason: assetErr.message,
-        walkthroughId,
-        floorId,
-        assetId,
-        fileName: input.fileName,
-      },
-    );
-    await supabase
-      .from("floors")
-      .delete()
-      .eq("id", floorId)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("walkthroughs")
-      .delete()
-      .eq("id", walkthroughId)
-      .eq("owner_id", user.id);
-    return { ok: false, reason: assetErr.message };
-  }
-
-  // (l) Three inserts succeeded — now generate the signed upload URL.
+  // The exact reference now exists, so Storage can mint the upload capability.
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
@@ -435,22 +400,12 @@ export async function createSignedUploadUrlAction(
         fileName: input.fileName,
       },
     );
-    // Roll back all three inserts in reverse order.
-    await supabase
-      .from("floor_assets")
-      .delete()
-      .eq("id", assetId)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("floors")
-      .delete()
-      .eq("id", floorId)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("walkthroughs")
-      .delete()
-      .eq("id", walkthroughId)
-      .eq("owner_id", user.id);
+    await rollbackUnfinishedWalkthroughUpload({
+      userId: user.id,
+      walkthroughId,
+      floorId,
+      assetId,
+    });
     return {
       ok: false,
       reason: signErr?.message ?? "Failed to create signed upload URL",
@@ -459,16 +414,21 @@ export async function createSignedUploadUrlAction(
 
   const signedStoragePath = signed.path || storagePath;
   if (signedStoragePath !== storagePath) {
-    const { error: pathErr } = await supabase
-      .from("floor_assets")
-      .update({ storage_path: signedStoragePath })
-      .eq("id", assetId)
-      .eq("owner_id", user.id);
-    if (pathErr) {
+    const { data: rebound, error: pathErr } = await admin.rpc(
+      "rebind_walkthrough_upload_scaffold_path",
+      {
+        p_walkthrough_id: walkthroughId,
+        p_floor_id: floorId,
+        p_asset_id: assetId,
+        p_actor_id: user.id,
+        p_storage_path: signedStoragePath,
+      },
+    );
+    if (pathErr || rebound !== true) {
       console.error(
         "[createSignedUploadUrlAction] canonical storage path update failed — rolling back all three rows",
         {
-          reason: pathErr.message,
+          reason: pathErr?.message ?? "scaffold path was not rebound",
           walkthroughId,
           floorId,
           assetId,
@@ -477,27 +437,18 @@ export async function createSignedUploadUrlAction(
           fileName: input.fileName,
         },
       );
-      await supabase
-        .from("floor_assets")
-        .delete()
-        .eq("id", assetId)
-        .eq("owner_id", user.id);
-      await supabase
-        .from("floors")
-        .delete()
-        .eq("id", floorId)
-        .eq("owner_id", user.id);
-      await supabase
-        .from("walkthroughs")
-        .delete()
-        .eq("id", walkthroughId)
-        .eq("owner_id", user.id);
-      return { ok: false, reason: pathErr.message };
+      await rollbackUnfinishedWalkthroughUpload({
+        userId: user.id,
+        walkthroughId,
+        floorId,
+        assetId,
+      });
+      return { ok: false, reason: "Could not prepare this upload." };
     }
   }
 
-  // (m) NOTE: do NOT revalidatePath here — the walkthrough is not "complete"
-  // until registerFloorAssetAction confirms the bytes uploaded.
+  // Do not expose the walkthrough through revalidation until registration has
+  // validated the uploaded bytes and activated the asset.
   return {
     ok: true,
     walkthroughId,
@@ -518,22 +469,31 @@ export async function registerFloorAssetAction(input: {
 
   const { data: assetRow, error: assetErr } = await supabase
     .from("floor_assets")
-    .select("storage_path")
+    .select("storage_path,walkthrough_id,floor_id,owner_id")
     .eq("id", input.assetId)
-    .eq("owner_id", user.id)
     .maybeSingle();
 
-  if (assetErr || !assetRow) {
-    console.error(
-      "[registerFloorAssetAction] asset row not found",
-      {
-        assetId: input.assetId,
-        walkthroughId: input.walkthroughId,
-        reason: assetErr?.message ?? null,
-      },
-    );
-    return { ok: false, reason: assetErr?.message ?? "Asset not found." };
+  if (
+    assetErr ||
+    !assetRow ||
+    assetRow.walkthrough_id !== input.walkthroughId ||
+    assetRow.floor_id !== input.floorId ||
+    assetRow.owner_id !== user.id
+  ) {
+    console.error("[registerFloorAssetAction] asset row not found", {
+      assetId: input.assetId,
+      walkthroughId: input.walkthroughId,
+      reason: assetErr?.message ?? null,
+    });
+    return { ok: false, reason: "Asset not found." };
   }
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: assetRow.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Asset not found." };
 
   const uploadValidation = await validateFloorAssetUploadWithFallback({
     supabase,
@@ -550,69 +510,66 @@ export async function registerFloorAssetAction(input: {
         reason: actualUpload.reason,
       },
     );
-    await removeUploadedFloorAssetCandidates(supabase, assetRow.storage_path);
-    await supabase
-      .from("floor_assets")
-      .delete()
-      .eq("id", input.assetId)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("floors")
-      .delete()
-      .eq("id", input.floorId)
-      .eq("owner_id", user.id);
-    await supabase
-      .from("walkthroughs")
-      .delete()
-      .eq("id", input.walkthroughId)
-      .eq("owner_id", user.id);
+    await rollbackUnfinishedWalkthroughUpload({
+      userId: user.id,
+      walkthroughId: access.walkthroughId,
+      floorId: input.floorId,
+      assetId: input.assetId,
+    });
     return { ok: false, reason: actualUpload.reason };
   }
 
+  const admin = createSupabaseAdminClient();
   if (storagePath !== assetRow.storage_path) {
-    const { error: pathErr } = await supabase
-      .from("floor_assets")
-      .update({ storage_path: storagePath })
-      .eq("id", input.assetId)
-      .eq("owner_id", user.id);
-    if (pathErr) {
+    const { data: rebound, error: pathErr } = await admin.rpc(
+      "rebind_walkthrough_upload_scaffold_path",
+      {
+        p_walkthrough_id: access.walkthroughId,
+        p_floor_id: input.floorId,
+        p_asset_id: input.assetId,
+        p_actor_id: user.id,
+        p_storage_path: storagePath,
+      },
+    );
+    if (pathErr || rebound !== true) {
       console.error(
         "[registerFloorAssetAction] canonical storage path update failed",
         {
-          reason: pathErr.message,
+          reason: pathErr?.message ?? "scaffold path was not rebound",
           assetId: input.assetId,
           storagePath,
           previousStoragePath: assetRow.storage_path,
           walkthroughId: input.walkthroughId,
         },
       );
-      return { ok: false, reason: pathErr.message };
+      return { ok: false, reason: "Could not finalize this upload." };
     }
   }
 
-  // (c) UNCONDITIONAL active_asset_id update — this is the line-206 bug fix
-  // from the legacy uploadFloorPlan helper. PDFs need active_asset_id set so
-  // getWalkthroughDetails can find the source asset.
-  const { error: updateErr } = await supabase
-    .from("floors")
-    .update({ active_asset_id: input.assetId })
-    .eq("id", input.floorId)
-    .eq("owner_id", user.id);
-
-  if (updateErr) {
+  const { data: finalized, error: updateErr } = await admin.rpc(
+    "finalize_walkthrough_upload_scaffold",
+    {
+      p_walkthrough_id: access.walkthroughId,
+      p_floor_id: input.floorId,
+      p_asset_id: input.assetId,
+      p_actor_id: user.id,
+      p_storage_path: storagePath,
+    },
+  );
+  if (updateErr || finalized !== true) {
     console.error(
-      "[registerFloorAssetAction] floors.active_asset_id update failed — walkthrough left in inconsistent state",
+      "[registerFloorAssetAction] scaffold finalization failed",
       {
-        reason: updateErr.message,
+        reason: updateErr?.message ?? "scaffold was not finalized",
         floorId: input.floorId,
         assetId: input.assetId,
         walkthroughId: input.walkthroughId,
       },
     );
-    return { ok: false, reason: updateErr.message };
+    return { ok: false, reason: "Could not finalize this upload." };
   }
 
-  // (e) Now safe to revalidate — walkthrough is fully assembled.
+  // The validated active asset makes the walkthrough ready for read models.
   revalidatePath("/");
   revalidatePath(`/walkthroughs/${input.walkthroughId}`);
   return { ok: true };
@@ -673,7 +630,40 @@ async function removeUploadedFloorAssetCandidates(
   const paths = [storagePath];
   const decodedPath = decodedStoragePathCandidate(storagePath);
   if (decodedPath) paths.push(decodedPath);
-  await Promise.all(paths.map((path) => removeWalkthroughStorageObject(supabase, path)));
+  await Promise.all(
+    paths.map((path) => removeWalkthroughStorageObject(supabase, path)),
+  );
+}
+
+async function rollbackUnfinishedWalkthroughUpload(input: {
+  userId: string;
+  walkthroughId: string;
+  floorId: string;
+  assetId: string;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const admin = createSupabaseAdminClient();
+  const { data: storagePath, error } = await admin.rpc(
+    "rollback_unfinished_walkthrough_upload",
+    {
+      p_walkthrough_id: input.walkthroughId,
+      p_floor_id: input.floorId,
+      p_asset_id: input.assetId,
+      p_actor_id: input.userId,
+    },
+  );
+  if (error || typeof storagePath !== "string" || !storagePath) {
+    console.error("[rollbackUnfinishedWalkthroughUpload] rollback denied", {
+      walkthroughId: input.walkthroughId,
+      floorId: input.floorId,
+      assetId: input.assetId,
+      userId: input.userId,
+      reason: error?.message ?? "scaffold is not actor-owned and unfinished",
+    });
+    return { ok: false, reason: "Upload cancellation is not allowed." };
+  }
+
+  await removeUploadedFloorAssetCandidates(admin, storagePath);
+  return { ok: true };
 }
 
 export async function cancelFloorAssetUploadAction(input: {
@@ -684,28 +674,21 @@ export async function cancelFloorAssetUploadAction(input: {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { data: assetRow, error: assetErr } = await supabase
-    .from("floor_assets")
-    .select("storage_path")
-    .eq("id", input.assetId)
-    .eq("floor_id", input.floorId)
-    .eq("walkthrough_id", input.walkthroughId)
-    .eq("owner_id", user.id)
-    .maybeSingle();
-  if (assetErr) return { ok: false, reason: assetErr.message };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access)
+    return { ok: false, reason: "Upload cancellation is not allowed." };
 
-  if (assetRow?.storage_path) {
-    await removeWalkthroughStorageObject(supabase, assetRow.storage_path);
-  }
-
-  const { error: deleteErr } = await supabase
-    .from("walkthroughs")
-    .delete()
-    .eq("id", input.walkthroughId)
-    .eq("owner_id", user.id);
-  if (deleteErr) return { ok: false, reason: deleteErr.message };
-
-  return { ok: true };
+  return rollbackUnfinishedWalkthroughUpload({
+    userId: user.id,
+    walkthroughId: access.walkthroughId,
+    floorId: input.floorId,
+    assetId: input.assetId,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -779,8 +762,7 @@ async function uploadFloorPlan(input: UploadFloorPlanInput) {
     throw new Error(assetError.message ?? "Failed to insert floor_asset row");
   }
 
-  // UNCONDITIONAL active_asset_id update — line-206 PDF special-case removed
-  // (RESEARCH.md §Q5). PDFs are now treated consistently with images.
+  // PDFs and images use the same active-asset read-model contract.
   await supabase
     .from("floors")
     .update({ active_asset_id: assetId })

@@ -13,6 +13,7 @@ import {
   type PaidAiGuardSupabase,
 } from "@/lib/paid-ai-guard";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
 export type GenerateMeetingNotesForTranscriptInput = {
@@ -52,16 +53,23 @@ export async function generateMeetingNotesForTranscriptAction(
     return { ok: false, reason: "Missing transcript reference." };
   }
 
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Transcript not found." };
+
   const { data: transcript, error: transcriptErr } = await supabase
     .from("transcripts")
     .select("id,walkthrough_id,recording_id,storage_path,kind,revision")
     .eq("id", input.transcriptId)
-    .eq("walkthrough_id", input.walkthroughId)
-    .eq("owner_id", user.id)
+    .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
   if (transcriptErr || !transcript) {
-    return { ok: false, reason: transcriptErr?.message ?? "Transcript not found." };
+    return { ok: false, reason: "Transcript not found." };
   }
   if (transcript.kind !== "cleaned") {
     return { ok: false, reason: "Meeting notes require a cleaned transcript." };
@@ -103,8 +111,8 @@ export async function generateMeetingNotesForTranscriptAction(
   const result = await enqueueAndRunMeetingNotesJob({
     supabase: aiSupabase as unknown as MeetingNotesJobSupabase,
     ownerId: user.id,
-    organizationId: null,
-    walkthroughId: input.walkthroughId,
+    organizationId: access.organizationId,
+    walkthroughId: access.walkthroughId,
     recordingId: transcript.recording_id,
     transcriptId: transcript.id,
     transcriptText,
@@ -115,7 +123,7 @@ export async function generateMeetingNotesForTranscriptAction(
   });
   if (!result.ok) return { ok: false, reason: result.reason };
 
-  revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+  revalidatePath(`/walkthroughs/${access.walkthroughId}`);
   return {
     ok: true,
     meetingNotesJobId: result.job.id,

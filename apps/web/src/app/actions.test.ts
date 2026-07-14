@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { WalkthroughAccess } from "@/lib/walkthrough-access";
 
 vi.mock("server-only", () => ({}));
 
@@ -20,21 +21,34 @@ vi.mock("next/navigation", () => ({
 
 // Mock requireUser — every action calls it first.
 vi.mock("@/lib/auth", () => ({
-    requireUser: vi.fn(async () => ({
-      id: "user-1",
-      email: "test@example.com",
-      accountPlan: "developer",
-      billingPlanId: "developer",
-    })),
-    getCurrentUser: vi.fn(async () => ({
-      id: "user-1",
-      email: "test@example.com",
-      accountPlan: "developer",
-      billingPlanId: "developer",
-    })),
-  }));
+  requireUser: vi.fn(async () => ({
+    id: "user-1",
+    email: "test@example.com",
+    accountPlan: "developer",
+    billingPlanId: "developer",
+  })),
+  getCurrentUser: vi.fn(async () => ({
+    id: "user-1",
+    email: "test@example.com",
+    accountPlan: "developer",
+    billingPlanId: "developer",
+  })),
+}));
 
-const mockResolveWalkthroughAccess = vi.hoisted(() => vi.fn());
+const mockResolveWalkthroughAccess = vi.hoisted(() =>
+  vi.fn<
+    (input: { walkthroughId: string }) => Promise<WalkthroughAccess | null>
+  >(async ({ walkthroughId }) => ({
+    walkthroughId,
+    ownerId: "user-1",
+    organizationId: null,
+    actorId: "user-1",
+    actorRole: "owner",
+    canRead: true,
+    canWrite: true,
+    canManage: true,
+  })),
+);
 vi.mock("@/lib/walkthrough-access", () => ({
   resolveWalkthroughAccess: mockResolveWalkthroughAccess,
 }));
@@ -66,14 +80,18 @@ const mockSingle = vi.fn(async () => ({
   data: { updated_at: "2026-04-25T00:00:00Z" },
   error: null,
 }));
-const mockSelectAfterUpdate = vi.fn(() => ({ single: mockSingle }));
-const mockIsAfterUpdate = vi.fn(async () => ({ error: null }));
-const mockEqAfterEqUpdate = vi.fn(() => ({
-  select: mockSelectAfterUpdate,
-  is: mockIsAfterUpdate,
-}));
-const mockEqAfterUpdate = vi.fn(() => ({ eq: mockEqAfterEqUpdate }));
-const mockUpdate = vi.fn(() => ({ eq: mockEqAfterUpdate }));
+const mockUpdateQuery = {
+  eq: vi.fn(),
+  is: vi.fn(),
+  select: vi.fn(),
+  single: mockSingle,
+  then: (resolve: (value: { data: null; error: null }) => unknown) =>
+    resolve({ data: null, error: null }),
+};
+mockUpdateQuery.eq.mockImplementation(() => mockUpdateQuery);
+mockUpdateQuery.is.mockImplementation(() => mockUpdateQuery);
+mockUpdateQuery.select.mockImplementation(() => mockUpdateQuery);
+const mockUpdate = vi.fn(() => mockUpdateQuery);
 
 // deleteWalkthroughsAction — terminal awaits resolve to {data, error}.
 // Each terminal step lives behind a configurable vi.fn so tests can swap behavior.
@@ -88,7 +106,8 @@ const mockOwnedSelectEqResult = vi.fn(
   }),
 );
 const mockOwnedSelectIs = vi.fn(() => ({
-  then: (resolve: (v: unknown) => unknown) => resolve(mockOwnedSelectEqResult()),
+  then: (resolve: (v: unknown) => unknown) =>
+    resolve(mockOwnedSelectEqResult()),
 }));
 const mockOwnedSelectEq = vi.fn(() => ({
   is: mockOwnedSelectIs,
@@ -110,7 +129,11 @@ const mockAssetsSelectIn = vi.fn(() => ({ eq: mockAssetsSelectEq }));
 const mockAssetsSelect = vi.fn(() => ({ in: mockAssetsSelectIn }));
 
 const mockMaybeSingleResult = vi.fn(async () => ({
-  data: { id: "type-camera" },
+  data: {
+    id: "type-camera",
+    owner_id: "user-1",
+    walkthrough_id: null,
+  },
   error: null,
 }));
 const mockMaybeSingle = vi.fn(() => mockMaybeSingleResult());
@@ -129,18 +152,28 @@ mockLookupQuery.limit = vi.fn(() => mockLookupQuery);
 mockLookupQuery.maybeSingle = mockMaybeSingle;
 const mockLookupSelect = vi.fn(() => mockLookupQuery);
 
-const mockActiveRecordingMaybeSingle = vi.fn(async () => ({ data: null, error: null }));
-const mockActiveRecordingLimit = vi.fn(() => ({ maybeSingle: mockActiveRecordingMaybeSingle }));
-const mockActiveRecordingOrder = vi.fn(() => ({ limit: mockActiveRecordingLimit }));
-const mockActiveRecordingIsDeleted = vi.fn(() => ({ order: mockActiveRecordingOrder }));
-const mockActiveRecordingIsEnded = vi.fn(() => ({ is: mockActiveRecordingIsDeleted }));
-const mockActiveRecordingEqOwner = vi.fn(() => ({ is: mockActiveRecordingIsEnded }));
-const mockActiveRecordingEqWalkthrough = vi.fn(() => ({ eq: mockActiveRecordingEqOwner }));
-const mockActiveRecordingSelect = vi.fn(() => ({ eq: mockActiveRecordingEqWalkthrough }));
+const mockActiveRecordingMaybeSingle = vi.fn(async () => ({
+  data: null,
+  error: null,
+}));
+const mockActiveRecordingQuery = {
+  eq: vi.fn(),
+  is: vi.fn(),
+  order: vi.fn(),
+  limit: vi.fn(),
+  maybeSingle: mockActiveRecordingMaybeSingle,
+};
+mockActiveRecordingQuery.eq.mockImplementation(() => mockActiveRecordingQuery);
+mockActiveRecordingQuery.is.mockImplementation(() => mockActiveRecordingQuery);
+mockActiveRecordingQuery.order.mockImplementation(
+  () => mockActiveRecordingQuery,
+);
+mockActiveRecordingQuery.limit.mockImplementation(
+  () => mockActiveRecordingQuery,
+);
+const mockActiveRecordingSelect = vi.fn(() => mockActiveRecordingQuery);
 const mockAudioRecordingsSelect = vi.fn((columns?: string) =>
-  columns === "storage_path"
-    ? mockAssetsSelect()
-    : mockActiveRecordingSelect(),
+  columns === "storage_path" ? mockAssetsSelect() : mockActiveRecordingSelect(),
 );
 
 const mockInsertSingle = vi.fn(async () => ({
@@ -160,15 +193,18 @@ const mockDeleteIn = vi.fn(() => ({ eq: mockDeleteEq }));
 const mockDelete = vi.fn(() => ({ in: mockDeleteIn }));
 
 // Storage mock — supabase.storage.from(bucket).remove(paths).
-const mockStorageRemove = vi.fn(
-  async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
-);
+const mockStorageRemove = vi.fn(async (): Promise<SbResult<unknown[]>> => ({
+  data: [],
+  error: null,
+}));
 const mockStorageFrom = vi.fn(() => ({ remove: mockStorageRemove }));
 const mockAdminStorageRemove = vi.fn(
   async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
 );
 const mockAdminStorageList = vi.fn(
-  async (folder: string): Promise<SbResult<Array<{ id: string; name: string }>>> => ({
+  async (
+    folder: string,
+  ): Promise<SbResult<Array<{ id: string; name: string }>>> => ({
     data: [
       {
         id: `${folder}-object`,
@@ -183,24 +219,26 @@ const mockAdminStorageFrom = vi.fn(() => ({
   remove: mockAdminStorageRemove,
 }));
 const mockRpc = vi.fn(async () => ({
-  data: [{
-    id: "node-1",
-    title: "Node 1",
-    page_index: 0,
-    x_pct: 0.25,
-    y_pct: 0.75,
-    floor_id: "floor-1",
-    walkthrough_id: "wt-1",
-    node_type_id: "type-camera",
-    updated_at: "2026-04-30T00:00:00Z",
-  }],
+  data: [
+    {
+      id: "node-1",
+      title: "Node 1",
+      page_index: 0,
+      x_pct: 0.25,
+      y_pct: 0.75,
+      floor_id: "floor-1",
+      walkthrough_id: "wt-1",
+      node_type_id: "type-camera",
+      updated_at: "2026-04-30T00:00:00Z",
+    },
+  ],
   error: null,
 }));
 const mockAdminRpc = vi.fn(
-  async (): Promise<
-    SbResult<Array<{ scheduled_walkthrough_id: string }>>
-  > => ({
-    data: [{ scheduled_walkthrough_id: "11111111-1111-4111-8111-111111111111" }],
+  async (): Promise<SbResult<Array<{ scheduled_walkthrough_id: string }>>> => ({
+    data: [
+      { scheduled_walkthrough_id: "11111111-1111-4111-8111-111111111111" },
+    ],
     error: null,
   }),
 );
@@ -219,7 +257,14 @@ const mockFrom = vi.fn((table: string) => {
   if (table === "floor_assets") {
     return { select: mockAssetsSelect };
   }
-  if (table === "media_assets" || table === "transcripts" || table === "tts_assets") {
+  if (table === "floors") {
+    return { select: mockLookupSelect };
+  }
+  if (
+    table === "media_assets" ||
+    table === "transcripts" ||
+    table === "tts_assets"
+  ) {
     return { select: mockAssetsSelect };
   }
   if (table === "audio_recordings") {
@@ -259,9 +304,7 @@ vi.mock("@/lib/supabase-admin", () => ({
             : table === "audio_upload_reservations"
               ? { data: [], error: null }
               : {
-                  data: [
-                    { storage_path: "user-1/wt-1/asset-1/source.pdf" },
-                  ],
+                  data: [{ storage_path: "user-1/wt-1/asset-1/source.pdf" }],
                   error: null,
                 },
       }),
@@ -350,7 +393,7 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // Default: caller owns wt-1 with one storage-backed asset; delete succeeds.
+    // Default: caller can manage wt-1 with one storage-backed asset.
     mockOwnedSelectEqResult.mockResolvedValue({
       data: [{ id: walkthroughId }],
       error: null,
@@ -422,7 +465,12 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     mockResolveWalkthroughAccess
       .mockResolvedValueOnce({
         walkthroughId,
+        ownerId: "user-1",
+        organizationId: null,
         actorId: "user-1",
+        actorRole: "owner",
+        canRead: true,
+        canWrite: true,
         canManage: true,
       })
       .mockResolvedValueOnce(null);
@@ -458,8 +506,12 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
   it("allows an active organization admin to schedule deletion", async () => {
     mockResolveWalkthroughAccess.mockResolvedValueOnce({
       walkthroughId,
+      ownerId: "historical-creator",
+      organizationId: "org-1",
       actorId: "user-1",
       actorRole: "admin",
+      canRead: true,
+      canWrite: true,
       canManage: true,
     });
 
@@ -544,17 +596,19 @@ describe("templates MVP actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockRpc.mockResolvedValue({
-      data: [{
-        id: "node-1",
-        title: "Node 1",
-        page_index: 0,
-        x_pct: 0.25,
-        y_pct: 0.75,
-        floor_id: "floor-1",
-        walkthrough_id: "wt-1",
-        node_type_id: "type-camera",
-        updated_at: "2026-04-30T00:00:00Z",
-      }],
+      data: [
+        {
+          id: "node-1",
+          title: "Node 1",
+          page_index: 0,
+          x_pct: 0.25,
+          y_pct: 0.75,
+          floor_id: "floor-1",
+          walkthrough_id: "wt-1",
+          node_type_id: "type-camera",
+          updated_at: "2026-04-30T00:00:00Z",
+        },
+      ],
       error: null,
     });
   });
@@ -585,9 +639,12 @@ describe("templates MVP actions", () => {
     });
 
     expect(out.ok).toBe(true);
-    expect(mockRpc).toHaveBeenCalledWith("create_node_with_auto_name", expect.objectContaining({
-      p_node_type_id: "type-camera",
-    }));
+    expect(mockRpc).toHaveBeenCalledWith(
+      "create_node_with_auto_name",
+      expect.objectContaining({
+        p_node_type_id: "type-camera",
+      }),
+    );
     if (out.ok) expect(out.node.nodeTypeId).toBe("type-camera");
   });
 

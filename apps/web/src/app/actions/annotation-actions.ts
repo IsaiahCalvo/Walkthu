@@ -1,10 +1,9 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import {
-  resolveWalkthroughAccess,
-  type WalkthroughAccess,
-} from "@/lib/walkthrough-access";
+import { requireUser } from "@/lib/auth";
+import type { WalkthroughAccess } from "@/lib/walkthrough-access";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
@@ -18,20 +17,9 @@ function isUuid(value: unknown): value is string {
   );
 }
 
-async function resolveWritableWalkthrough(
-  supabase: SupabaseClient,
-  walkthroughId: string,
-): Promise<WalkthroughAccess | null> {
-  try {
-    const access = await resolveWalkthroughAccess({ supabase, walkthroughId });
-    return access?.canWrite ? access : null;
-  } catch {
-    return null;
-  }
-}
-
 async function resolveWritableAnnotation(
   supabase: SupabaseClient,
+  userId: string,
   annotationId: string,
 ): Promise<WalkthroughAccess | null> {
   const { data: annotation, error } = await supabase
@@ -42,10 +30,12 @@ async function resolveWritableAnnotation(
     .maybeSingle();
   if (error || !annotation) return null;
 
-  const access = await resolveWritableWalkthrough(
+  const access = await authorizeWalkthroughAction({
     supabase,
-    annotation.walkthrough_id,
-  );
+    userId,
+    walkthroughId: annotation.walkthrough_id,
+    permission: "write",
+  });
   if (!access || access.walkthroughId !== annotation.walkthrough_id) return null;
 
   return access;
@@ -151,11 +141,14 @@ export async function createAnnotationAction(
   const strokeErr = validateStroke(input.stroke);
   if (strokeErr) return { ok: false, reason: strokeErr };
 
+  const user = await requireUser();
   const supabase = await createClient();
-  const access = await resolveWritableWalkthrough(
+  const access = await authorizeWalkthroughAction({
     supabase,
-    input.walkthroughId,
-  );
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
   if (!access) return { ok: false, reason: "Walkthrough unavailable." };
   if (
     input.floorId !== null &&
@@ -225,9 +218,11 @@ export async function updateAnnotationAction(
   const strokeErr = validateStroke(input.stroke);
   if (strokeErr) return { ok: false, reason: strokeErr };
 
+  const user = await requireUser();
   const supabase = await createClient();
   const access = await resolveWritableAnnotation(
     supabase,
+    user.id,
     input.annotationId,
   );
   if (!access) return { ok: false, reason: "Annotation unavailable." };
@@ -254,9 +249,11 @@ export async function deleteAnnotationAction(input: {
     return { ok: false, reason: "Missing annotation id." };
   }
 
+  const user = await requireUser();
   const supabase = await createClient();
   const access = await resolveWritableAnnotation(
     supabase,
+    user.id,
     input.annotationId,
   );
   if (!access) return { ok: false, reason: "Annotation unavailable." };
