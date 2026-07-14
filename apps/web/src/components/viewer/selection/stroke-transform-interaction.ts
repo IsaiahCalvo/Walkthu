@@ -1,0 +1,207 @@
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import {
+  canonicalGeometry,
+  type CanonicalAnnotationStroke,
+} from "../stroke-layer/geometry-eraser";
+import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
+
+export type ResizeCorner = "tl" | "tr" | "bl" | "br";
+
+export type TransformSession = {
+  annotationId: string;
+  initialStroke: AnnotationStroke;
+  start: { x: number; y: number };
+  bbox: SelectionBBox;
+  mode: "move" | "resize" | "rotate";
+  handle?: ResizeCorner;
+  pointerId: number;
+};
+
+export type StrokeHitRegion = {
+  index: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  angleDeg: number;
+};
+
+export function strokeHitRegions(
+  stroke: CanonicalAnnotationStroke,
+  pageWidth: number,
+  pageHeight: number,
+  screenToLocal: number,
+): StrokeHitRegion[] {
+  if (
+    !Number.isFinite(pageWidth) ||
+    !Number.isFinite(pageHeight) ||
+    !Number.isFinite(screenToLocal) ||
+    pageWidth <= 0 ||
+    pageHeight <= 0 ||
+    screenToLocal <= 0 ||
+    !Number.isFinite(stroke.widthPx) ||
+    stroke.widthPx <= 0
+  ) {
+    return [];
+  }
+  const geometry = canonicalGeometry(stroke);
+  if (!geometry) return [];
+  const hitHeight = Math.max(stroke.widthPx, 10) * screenToLocal;
+  const chains =
+    geometry.type === "centerline"
+      ? geometry.segments.map((points) => ({ points, closed: false }))
+      : geometry.polygons.flatMap((polygon) =>
+          polygon.map((points) => ({ points, closed: true })),
+        );
+  const regions: StrokeHitRegion[] = [];
+  let regionIndex = 0;
+  for (const chain of chains) {
+    const points = chain.points.map((point) => ({
+      x: point.xPct * pageWidth,
+      y: point.yPct * pageHeight,
+    }));
+    if (
+      points.some(
+        (point) => !Number.isFinite(point.x) || !Number.isFinite(point.y),
+      )
+    ) {
+      return [];
+    }
+    if (points.length === 1) {
+      const point = points[0]!;
+      regions.push({
+        index: regionIndex++,
+        left: point.x - hitHeight / 2,
+        top: point.y - hitHeight / 2,
+        width: hitHeight,
+        height: hitHeight,
+        angleDeg: 0,
+      });
+      continue;
+    }
+    const edgeCount = chain.closed ? points.length : points.length - 1;
+    for (let index = 0; index < edgeCount; index += 1) {
+      const start = points[index]!;
+      const end = points[(index + 1) % points.length]!;
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const length = Math.hypot(dx, dy);
+      if (length <= 0.001) {
+        regions.push({
+          index: regionIndex++,
+          left: start.x - hitHeight / 2,
+          top: start.y - hitHeight / 2,
+          width: hitHeight,
+          height: hitHeight,
+          angleDeg: 0,
+        });
+        continue;
+      }
+      regions.push({
+        index: regionIndex++,
+        left: start.x,
+        top: start.y - hitHeight / 2,
+        width: length,
+        height: hitHeight,
+        angleDeg: (Math.atan2(dy, dx) * 180) / Math.PI,
+      });
+    }
+  }
+  return regions;
+}
+
+export function clientPointInSvg(
+  svg: SVGSVGElement,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } | null {
+  const matrix = svg.getScreenCTM?.();
+  if (matrix && typeof svg.createSVGPoint === "function") {
+    try {
+      const point = svg.createSVGPoint();
+      point.x = clientX;
+      point.y = clientY;
+      const local = point.matrixTransform(matrix.inverse());
+      if (Number.isFinite(local.x) && Number.isFinite(local.y)) return local;
+    } catch {
+      // Detached or singular SVG matrices use the rect fallback.
+    }
+  }
+  const rect = svg.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  const width = svg.clientWidth || rect.width;
+  const height = svg.clientHeight || rect.height;
+  return {
+    x: ((clientX - rect.left) / rect.width) * width,
+    y: ((clientY - rect.top) / rect.height) * height,
+  };
+}
+
+export function screenToLocalScale(svg: SVGSVGElement | null): number {
+  const matrix = svg?.getScreenCTM?.();
+  if (!matrix) return 1;
+  const xScale = Math.hypot(matrix.a, matrix.b);
+  const yScale = Math.hypot(matrix.c, matrix.d);
+  const average = (xScale + yScale) / 2;
+  return Number.isFinite(average) && average > 0 ? 1 / average : 1;
+}
+
+export function resizeCornerPoints(
+  bbox: SelectionBBox,
+): Record<ResizeCorner, { x: number; y: number }> {
+  return {
+    tl: { x: bbox.left, y: bbox.top },
+    tr: { x: bbox.left + bbox.width, y: bbox.top },
+    bl: { x: bbox.left, y: bbox.top + bbox.height },
+    br: { x: bbox.left + bbox.width, y: bbox.top + bbox.height },
+  };
+}
+
+export function transformForSession(
+  session: TransformSession,
+  current: { x: number; y: number },
+  snapRotation: boolean,
+): StrokeTransform {
+  if (session.mode === "move") {
+    return {
+      kind: "move",
+      dx: current.x - session.start.x,
+      dy: current.y - session.start.y,
+    };
+  }
+  const center = {
+    x: session.bbox.left + session.bbox.width / 2,
+    y: session.bbox.top + session.bbox.height / 2,
+  };
+  if (session.mode === "rotate") {
+    const startAngle = Math.atan2(
+      session.start.y - center.y,
+      session.start.x - center.x,
+    );
+    const currentAngle = Math.atan2(current.y - center.y, current.x - center.x);
+    let angleDeg = ((currentAngle - startAngle) * 180) / Math.PI;
+    if (snapRotation) angleDeg = Math.round(angleDeg / 15) * 15;
+    return { kind: "rotate", angleDeg, cx: center.x, cy: center.y };
+  }
+
+  const handle = session.handle ?? "br";
+  const corners = resizeCornerPoints(session.bbox);
+  const anchorKey: Record<ResizeCorner, ResizeCorner> = {
+    tl: "br",
+    tr: "bl",
+    bl: "tr",
+    br: "tl",
+  };
+  const start = corners[handle];
+  const anchor = corners[anchorKey[handle]];
+  const scaleX = Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
+  const scaleY = Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
+  const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;
+  return {
+    kind: "resize",
+    anchorX: anchor.x,
+    anchorY: anchor.y,
+    scaleX: scale,
+    scaleY: scale,
+  };
+}

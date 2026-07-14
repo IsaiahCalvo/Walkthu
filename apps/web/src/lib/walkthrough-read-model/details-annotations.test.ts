@@ -58,6 +58,39 @@ describe("walkthrough detail annotations", () => {
     expect(query.eq).not.toHaveBeenCalledWith("floor_id", expect.anything());
   });
 
+  it.each(["line", "arrow", "rect", "ellipse"] as const)(
+    "preserves a persisted %s marker when the page reloads",
+    async (kind) => {
+      const row = annotationRow({
+        stroke: {
+          points: [
+            { xPct: 0.1, yPct: 0.2 },
+            { xPct: 0.8, yPct: 0.7 },
+          ],
+          geometry: {
+            type: "centerline",
+            segments: [[
+              { xPct: 0.1, yPct: 0.2 },
+              { xPct: 0.8, yPct: 0.7 },
+            ]],
+          },
+          color: "#000000",
+          opacity: 1,
+          widthPx: 2,
+          shape: { kind },
+        },
+      });
+      const { supabase } = mockSupabase({ rows: [row] });
+      const result = await loadAnnotationsForPage({
+        supabase,
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+      });
+      expect(result[0]?.stroke.shape).toEqual({ kind });
+    },
+  );
+
   it("returns an empty list and logs when the page query fails", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const { supabase } = mockSupabase({

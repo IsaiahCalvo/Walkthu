@@ -1,0 +1,150 @@
+// Map Walkthrough's stored annotation shapes into the normalized
+// ExportAnnotation model the adapters consume. This is the ONLY module that
+// knows about AnnotationStroke's storage layout (freehand centerline, post-
+// erase `outline` rings, `shape` marker) — the writer stays storage-agnostic.
+//
+// A stroke is classified in the same priority order the renderer uses:
+//   1. shape marker present   → square / circle / line (via ../shape kind)
+//   2. outline rings present  → filled polygon (post-erase cookie-cutter)
+//   3. otherwise              → freehand ink
+//
+// Highlighter strokes (kind='highlighter') export as ink, not /Highlight:
+// Walkthrough highlighter is freehand translucent ink over the plan, not a
+// text-markup quad, so /Ink with a CA opacity is the faithful representation.
+
+import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import type { PctPoint } from "./coordinate-space";
+import type { ExportAnnotation } from "./export-annotation";
+import { UnsupportedPdfExportError } from "./errors";
+
+/** Minimal shape of a stored annotation row needed for export. */
+export type ExportSourceAnnotation = {
+  id: string;
+  kind: "pen" | "highlighter";
+  stroke: CanonicalAnnotationStroke;
+};
+
+function toPctPoints(
+  points: ReadonlyArray<{ xPct: number; yPct: number }>,
+): PctPoint[] {
+  return points
+    .filter(
+      (p) =>
+        p &&
+        Number.isFinite(p.xPct) &&
+        Number.isFinite(p.yPct),
+    )
+    .map((p) => ({ xPct: p.xPct, yPct: p.yPct }));
+}
+
+function mapShape(
+  source: ExportSourceAnnotation,
+  shapeKind: NonNullable<CanonicalAnnotationStroke["shape"]>["kind"],
+): ExportAnnotation[] {
+  if (source.stroke.geometry.type !== "centerline") return [];
+  const color = source.stroke.color;
+  const strokeWidthPx = source.stroke.widthPx;
+  const opacity = source.stroke.opacity;
+
+  if (shapeKind === "line") {
+    const shaft = source.stroke.geometry.segments[0];
+    const endpoints = toPctPoints(shaft ?? []);
+    if (endpoints.length !== 2) return [];
+    return [{
+      type: "line",
+      id: source.id,
+      start: endpoints[0]!,
+      end: endpoints[1]!,
+      color,
+      strokeWidthPx,
+      opacity,
+      arrow: false,
+    }];
+  }
+
+  // Arrow heads and transformed rect/ellipse centerlines are already stored
+  // as exact canonical segments. /Line arrow endings and axis-aligned
+  // /Square or /Circle would change those pixels, so preserve them as /Ink.
+  const paths = source.stroke.geometry.segments
+    .map((segment) => toPctPoints(segment))
+    .filter((segment) => segment.length >= 2);
+  if (paths.length === 0) return [];
+  return [{ type: "ink", id: source.id, paths, color, strokeWidthPx, opacity }];
+}
+
+/**
+ * Map one confirmed stored annotation into native export objects.
+ */
+export function mapSourceAnnotation(
+  source: ExportSourceAnnotation,
+): ExportAnnotation[] {
+  const stroke = source.stroke;
+  if (!stroke || typeof stroke !== "object") {
+    throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+  }
+
+  // 1) Shape marker wins.
+  const shapeKind = stroke.shape?.kind;
+  if (shapeKind) {
+    const mapped = mapShape(source, shapeKind);
+    if (mapped.length === 0) {
+      throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+    }
+    return mapped;
+  }
+
+  // 2) Post-erase outline → filled polygon.
+  if (stroke.geometry.type === "outline") {
+    const mapped: ExportAnnotation[] = [];
+    for (const [polygonIndex, polygon] of stroke.geometry.polygons.entries()) {
+      if (polygon.length > 1) {
+        throw new UnsupportedPdfExportError(
+          "This PDF contains an erased annotation with a hole, which cannot be exported safely yet.",
+        );
+      }
+      const outer = toPctPoints(polygon[0] ?? []);
+      if (outer.length >= 3) {
+        mapped.push({
+        type: "polygon",
+        id: polygonIndex === 0 ? source.id : `${source.id}:outline:${polygonIndex}`,
+        rings: [outer],
+        color: stroke.color,
+        fill: stroke.color,
+        strokeWidthPx: stroke.widthPx,
+        opacity: stroke.opacity,
+        });
+      }
+    }
+    if (mapped.length === 0) {
+      throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+    }
+    return mapped;
+  }
+
+  // 3) Freehand ink (pen or highlighter).
+  const paths = stroke.geometry.segments
+    .map((segment) => toPctPoints(segment))
+    .filter((segment) => segment.length >= 2);
+  if (paths.length === 0) {
+    throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+  }
+  return [{
+    type: "ink",
+    id: source.id,
+    paths,
+    color: stroke.color,
+    strokeWidthPx: stroke.widthPx,
+    opacity: stroke.opacity,
+  }];
+}
+
+/** Map every confirmed row; unsupported geometry fails the whole export. */
+export function mapSourceAnnotations(
+  sources: ReadonlyArray<ExportSourceAnnotation>,
+): ExportAnnotation[] {
+  const out: ExportAnnotation[] = [];
+  for (const source of sources) {
+    out.push(...mapSourceAnnotation(source));
+  }
+  return out;
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pointsToSvgPath } from "./stroke-path";
+import { pointsToSvgPath, segmentsToSvgPath } from "./stroke-path";
 
 describe("pointsToSvgPath", () => {
   it("returns empty string for empty points array", () => {
@@ -78,5 +78,26 @@ describe("pointsToSvgPath", () => {
         100,
       ),
     ).toBe("M 0 0 L 100 100");
+  });
+});
+
+describe("segmentsToSvgPath", () => {
+  it("renders disconnected fragments without joining the erased gap", () => {
+    expect(
+      segmentsToSvgPath(
+        [
+          [
+            { xPct: 0.1, yPct: 0.5 },
+            { xPct: 0.4, yPct: 0.5 },
+          ],
+          [
+            { xPct: 0.6, yPct: 0.5 },
+            { xPct: 0.9, yPct: 0.5 },
+          ],
+        ],
+        100,
+        100,
+      ),
+    ).toBe("M 10 50 L 40 50 M 60 50 L 90 50");
   });
 });

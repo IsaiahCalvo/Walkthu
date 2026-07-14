@@ -100,6 +100,40 @@ describe("stroke layer model", () => {
     ).toEqual({ "floor-a:0": [saved] });
   });
 
+  it("keeps the authoritative revision with an optimistic stroke update", () => {
+    const saved = makeAnnotation({ id: "saved-1", revision: 5 });
+    const stroke = {
+      ...saved.stroke,
+      points: [{ xPct: 0.4, yPct: 0.5 }],
+    };
+    expect(
+      mergeEffectiveAnnotations(
+        { "floor-a:0": [saved] },
+        new Map(),
+        new Set(),
+        new Map([
+          [
+            saved.id,
+            {
+              stroke,
+              revision: 6,
+              updated_at: "2026-01-01T00:00:01.000Z",
+            },
+          ],
+        ]),
+      ),
+    ).toEqual({
+      "floor-a:0": [
+        {
+          ...saved,
+          stroke,
+          revision: 6,
+          updated_at: "2026-01-01T00:00:01.000Z",
+        },
+      ],
+    });
+  });
+
   it("replaces one fetched page without dropping other server pages", () => {
     const pageZero = makeAnnotation({ id: "page-0" });
     const pageOne = makeAnnotation({ id: "page-1", pageIndex: 1 });
@@ -136,10 +170,7 @@ describe("stroke layer model", () => {
     expect(
       annotationIdsForAvailableEvent({
         "floor-a:0": [makeAnnotation({ id: "a" })],
-        "floor-a:1": [
-          makeAnnotation({ id: "b" }),
-          makeAnnotation({ id: "c" }),
-        ],
+        "floor-a:1": [makeAnnotation({ id: "b" }), makeAnnotation({ id: "c" })],
       }),
     ).toEqual(["a", "b", "c"]);
   });
@@ -147,10 +178,7 @@ describe("stroke layer model", () => {
   it("summarizes hydrated annotations", () => {
     expect(
       annotationHydrationSummary({
-        "floor-a:0": [
-          makeAnnotation({ id: "a" }),
-          makeAnnotation({ id: "b" }),
-        ],
+        "floor-a:0": [makeAnnotation({ id: "a" }), makeAnnotation({ id: "b" })],
         "floor-a:1": [],
       }),
     ).toEqual({ totalStrokes: 2, pages: 2 });
@@ -168,6 +196,10 @@ describe("stroke layer model", () => {
 
     expect(strokePayloadForLiveStroke(liveStroke)).toEqual({
       points: [{ xPct: 0.1235, yPct: 0.9877 }],
+      geometry: {
+        type: "centerline",
+        segments: [[{ xPct: 0.1235, yPct: 0.9877 }]],
+      },
       color: HIGHLIGHTER_DEFAULT.color,
       opacity: HIGHLIGHTER_DEFAULT.opacity,
       widthPx: HIGHLIGHTER_DEFAULT.widthPx,
@@ -203,9 +235,10 @@ describe("stroke layer model", () => {
         pageIndex: 0,
         kind: "pen",
         stroke: payload,
+        revision: 1,
         updatedAt: "2026-01-01T00:00:00.000Z",
       }),
-    ).toEqual(makeAnnotation({ id: "saved-1", stroke: payload }));
+    ).toEqual(makeAnnotation({ id: "saved-1", stroke: payload, revision: 1 }));
   });
 
   it("keys null-floor annotations under all", () => {

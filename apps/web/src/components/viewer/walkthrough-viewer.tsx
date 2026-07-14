@@ -284,6 +284,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         onRecordingCompleted={handleRecordingCompleted}
         onTitleSaved={handleTitleSaved}
         onTitleError={handleTitleError}
+        floors={initialData.floors}
+        activeFloorId={activeSheetEntry?.floorId ?? null}
       />
       {titleError ? (
         <div
