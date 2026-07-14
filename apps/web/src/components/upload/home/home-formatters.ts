@@ -4,16 +4,19 @@ export function fmtBytes(n: number) {
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export function fmtUpdated(iso: string) {
+export function fmtUpdated(iso: string, referenceTimeMs = Date.now()) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  const now = Date.now();
-  const diff = (now - d.getTime()) / 1000;
+  const diff = (referenceTimeMs - d.getTime()) / 1000;
   if (diff < 60) return "just now";
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}d ago`;
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function fmtDuration(ms: number): string {

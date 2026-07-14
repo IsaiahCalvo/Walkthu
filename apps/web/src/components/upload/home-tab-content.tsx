@@ -76,12 +76,14 @@ function deferStateSync(callback: () => void) {
 }
 
 export function HomeTabContent({
+  initialUpdatedAtReferenceTimeMs,
   user,
   walkthroughs,
   initialWalkthroughPageInfo,
   templates,
   initialWorkspace,
 }: {
+  initialUpdatedAtReferenceTimeMs: number;
   user: SettingsUser;
   walkthroughs: Walkthrough[];
   initialWalkthroughPageInfo: WalkthroughListPageInfo;
@@ -396,6 +398,7 @@ export function HomeTabContent({
         aria-hidden={homeSection === "home" ? undefined : true}
       >
         <HomeIndex
+          initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
           walkthroughs={visibleWalkthroughs}
           templates={templates}
           selectMode={selectMode}

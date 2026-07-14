@@ -33,10 +33,53 @@ describe("home formatters", () => {
   });
 
   it("formats recent update age", () => {
+    const referenceTime = Date.parse("2026-05-29T12:00:00Z");
+    expect(fmtUpdated("2026-05-29T11:58:00Z", referenceTime)).toBe("2m ago");
+    expect(fmtUpdated("not a date", referenceTime)).toBe("—");
+  });
+
+  it("keeps current-time formatting for existing one-argument callers", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-05-29T12:00:00Z"));
-    expect(fmtUpdated("2026-05-29T11:58:00Z")).toBe("2m ago");
-    expect(fmtUpdated("not a date")).toBe("—");
-    vi.useRealTimers();
+
+    try {
+      expect(fmtUpdated("2026-05-29T11:58:00Z")).toBe("2m ago");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("formats near-midnight dates identically across server and browser timezones", () => {
+    const originalTimezone = process.env.TZ;
+
+    try {
+      const referenceTime = Date.parse("2026-07-13T12:00:00Z");
+      process.env.TZ = "UTC";
+      const serverText = fmtUpdated("2026-06-04T00:30:00Z", referenceTime);
+      process.env.TZ = "America/New_York";
+      const browserText = fmtUpdated("2026-06-04T00:30:00Z", referenceTime);
+
+      expect(serverText).toBe("Jun 4");
+      expect(browserText).toBe(serverText);
+    } finally {
+      if (originalTimezone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTimezone;
+    }
+  });
+
+  it("uses a shared render time across relative-date thresholds", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-13T00:00:01Z"));
+
+    try {
+      expect(
+        fmtUpdated(
+          "2026-07-06T00:00:00Z",
+          Date.parse("2026-07-12T23:59:59Z"),
+        ),
+      ).toBe("6d ago");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

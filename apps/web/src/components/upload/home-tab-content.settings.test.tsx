@@ -16,7 +16,15 @@ vi.mock("./templates-panel", () => ({
   TemplatesPanel: () => null,
 }));
 vi.mock("./home/home-index", () => ({
-  HomeIndex: () => null,
+  HomeIndex: ({
+    initialUpdatedAtReferenceTimeMs,
+  }: {
+    initialUpdatedAtReferenceTimeMs: number;
+  }) => (
+    <div data-testid="home-reference-time">
+      {initialUpdatedAtReferenceTimeMs}
+    </div>
+  ),
 }));
 vi.mock("./upload-progress-overlay", () => ({
   UploadProgressOverlay: () => null,
@@ -35,9 +43,10 @@ describe("HomeTabContent settings layout", () => {
     cleanup();
   });
 
-  it("keeps scrolling on the outer page instead of the settings panel", () => {
+  it("keeps outer-page scrolling and forwards the server reference time", () => {
     render(
       <HomeTabContent
+        initialUpdatedAtReferenceTimeMs={Date.parse("2026-07-13T12:00:00Z")}
         user={{
           id: "user-1",
           email: "owner@example.com",
@@ -72,5 +81,8 @@ describe("HomeTabContent settings layout", () => {
     expect(homePage.style.scrollbarGutter).toBe("");
     expect(settingsPanel?.style.scrollbarGutter).toBe("");
     expect(settingsSection?.style.scrollbarGutter).toBe("");
+    expect(screen.getByTestId("home-reference-time").textContent).toBe(
+      String(Date.parse("2026-07-13T12:00:00Z")),
+    );
   });
 });
