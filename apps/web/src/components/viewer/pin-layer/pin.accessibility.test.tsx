@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Pin, type PinProps } from "./pin";
 
@@ -59,5 +65,40 @@ describe("Pin accessibility", () => {
     });
 
     expect(onEraserClick).toHaveBeenCalledWith("pin-1");
+  });
+
+  it("renders canonical coordinates in its own page rotation", async () => {
+    const wrapper = document.createElement("div");
+    wrapper.dataset.pageKey = "floor-1:0";
+    wrapper.dataset.pageRotation = "90";
+    document.body.append(wrapper);
+    const props: PinProps = {
+      pinId: "pin-rotated",
+      title: "Rotated",
+      xPct: 0.2,
+      yPct: 0.7,
+      pageIndex: 0,
+      floorId: "floor-1",
+      isSelected: false,
+      isPopupOpen: false,
+      isDragging: false,
+      dragEnabled: true,
+      activeTool: "select",
+      dispatch: vi.fn(),
+      onPinMount: vi.fn(),
+    };
+    const rendered = render(<Pin {...props} />, { container: wrapper });
+    const pin = rendered.getByRole("button", { name: "Pin Rotated" });
+
+    await waitFor(() => {
+      expect(Number.parseFloat(pin.style.left)).toBeCloseTo(30);
+      expect(Number.parseFloat(pin.style.top)).toBeCloseTo(20);
+    });
+
+    wrapper.dataset.pageRotation = "180";
+    await waitFor(() => {
+      expect(Number.parseFloat(pin.style.left)).toBeCloseTo(80);
+      expect(Number.parseFloat(pin.style.top)).toBeCloseTo(30);
+    });
   });
 });

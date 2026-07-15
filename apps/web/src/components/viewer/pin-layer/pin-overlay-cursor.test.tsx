@@ -37,8 +37,15 @@ vi.mock("@/app/actions/node-actions", () => ({
   updateNodeAction: vi.fn(async () => ({ ok: true })),
 }));
 
+const originalElementFromPoint = document.elementFromPoint;
+
 afterEach(() => {
   cleanup();
+  Object.defineProperty(document, "elementFromPoint", {
+    configurable: true,
+    writable: true,
+    value: originalElementFromPoint,
+  });
 });
 
 const cssGlobal = globalThis as unknown as {
@@ -120,6 +127,56 @@ function makeProps(overrides: Partial<PinOverlayProps> = {}): PinOverlayProps {
 }
 
 describe("PinOverlay cursor", () => {
+  it("persists edge placement with display-space rotation clamping", () => {
+    const dispatch = vi.fn();
+    const rendered = render(
+      <div data-page-key="floor-1:0" data-page-rotation="90">
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "place-node" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+    const wrapper = rendered.container.querySelector<HTMLElement>("[data-page-key]")!;
+    const overlay = screen.getByTestId("pin-overlay");
+    Object.defineProperties(wrapper, {
+      offsetWidth: { configurable: true, value: 300 },
+      offsetHeight: { configurable: true, value: 400 },
+    });
+    vi.spyOn(wrapper, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 300,
+      bottom: 400,
+      width: 300,
+      height: 400,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: () => overlay,
+    });
+
+    fireEvent.pointerDown(overlay, {
+      button: 0,
+      pointerId: 1,
+      clientX: 299,
+      clientY: 200,
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: expect.objectContaining({ pageIndex: 0, xPct: 0.5, yPct: 0.0367 }),
+    });
+  });
+
   it("uses crosshair only while a select-mode marquee drag is active", () => {
     render(
       <PinOverlay
