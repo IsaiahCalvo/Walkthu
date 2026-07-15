@@ -63,17 +63,15 @@ const createClientMock = vi.mocked(createClient);
 const emitObservabilityEventMock = vi.mocked(emitObservabilityEvent);
 const mockRpc = vi.fn();
 const mockStorageFrom = vi.fn();
-const previewStorageVersion = {
-  storage_object_id: "00000000-0000-4000-8000-000000000001",
-  storage_updated_at: "2026-07-15T00:00:00.000Z",
-  storage_metadata: { eTag: "validated-bytes" },
+const previewStorageVersionToken = {
+  storage_version_token: "b".repeat(64),
 };
 
 function successfulAdminRpc(name: string) {
   return Promise.resolve({
     data:
-      name === "get_pdf_first_page_preview_storage_version"
-        ? [previewStorageVersion]
+      name === "get_pdf_first_page_preview_storage_version_token"
+        ? [previewStorageVersionToken]
         : true,
     error: null,
   });
@@ -863,16 +861,15 @@ describe("registerFloorAssetAction storage path fallback", () => {
     expect(download).toHaveBeenCalledWith(
       previewPath,
       {
-        cacheNonce: `${previewStorageVersion.storage_object_id}:${previewStorageVersion.storage_updated_at}`,
+        cacheNonce: previewStorageVersionToken.storage_version_token,
       },
       { cache: "no-store" },
     );
     expect(adminMocks.rpc).toHaveBeenCalledWith(
-      "attest_pdf_first_page_preview",
+      "attest_pdf_first_page_preview_version",
       expect.objectContaining({
-        p_storage_object_id: previewStorageVersion.storage_object_id,
-        p_storage_updated_at: previewStorageVersion.storage_updated_at,
-        p_storage_metadata: previewStorageVersion.storage_metadata,
+        p_storage_version_token:
+          previewStorageVersionToken.storage_version_token,
       }),
     );
     expect(adminMocks.rpc).toHaveBeenCalledWith(
@@ -931,10 +928,10 @@ describe("registerFloorAssetAction storage path fallback", () => {
       },
     } as never);
     adminMocks.rpc.mockImplementation(async (name: string) => {
-      if (name === "get_pdf_first_page_preview_storage_version") {
-        return { data: [previewStorageVersion], error: null };
+      if (name === "get_pdf_first_page_preview_storage_version_token") {
+        return { data: [previewStorageVersionToken], error: null };
       }
-      if (name === "attest_pdf_first_page_preview") {
+      if (name === "attest_pdf_first_page_preview_version") {
         return {
           data: null,
           error: { code: "XX000", message: "attestation unavailable" },
@@ -1040,8 +1037,8 @@ describe("registerFloorAssetAction storage path fallback", () => {
       },
     } as never);
     adminMocks.rpc.mockImplementation(async (name: string) =>
-      name === "get_pdf_first_page_preview_storage_version"
-        ? { data: [previewStorageVersion], error: null }
+      name === "get_pdf_first_page_preview_storage_version_token"
+        ? { data: [previewStorageVersionToken], error: null }
         : name === combined
         ? {
             data: null,
@@ -1112,9 +1109,9 @@ describe("registerFloorAssetAction storage path fallback", () => {
       },
     } as never);
     adminMocks.rpc.mockImplementation(async (name: string) =>
-      name === "get_pdf_first_page_preview_storage_version"
-        ? { data: [previewStorageVersion], error: null }
-        : name === "attest_pdf_first_page_preview"
+      name === "get_pdf_first_page_preview_storage_version_token"
+        ? { data: [previewStorageVersionToken], error: null }
+        : name === "attest_pdf_first_page_preview_version"
         ? { data: true, error: null }
         : {
             data: null,
@@ -1263,8 +1260,8 @@ describe("registerFloorAssetAction storage path fallback", () => {
     } as never);
     adminMocks.rpc.mockImplementation(async (name: string) => ({
       data:
-        name === "get_pdf_first_page_preview_storage_version"
-          ? [previewStorageVersion]
+        name === "get_pdf_first_page_preview_storage_version_token"
+          ? [previewStorageVersionToken]
           : name === "rollback_unfinished_walkthrough_upload"
             ? sourcePath
             : true,

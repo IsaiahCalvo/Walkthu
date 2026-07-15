@@ -18,6 +18,9 @@ const uploadBaselineSql = sql(
 const migrationSql = sql(
   "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
 );
+const attestationVersionTokenSql = sql(
+  "supabase/migrations/20260715151831_kal_360_preview_attestation_version_token.sql",
+);
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const OUTSIDER = "22222222-2222-4222-8222-222222222222";
@@ -36,6 +39,7 @@ const EXISTING_ASSET = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const IMAGE_FLOOR = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const IMAGE_SOURCE = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const IMAGE_PATH = `${OWNER}/${WALKTHROUGH}/source/${IMAGE_SOURCE}/v1/floor.png`;
+const PREVIEW_CLIENT = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 
 const databases: PGlite[] = [];
 
@@ -392,6 +396,328 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         )
       `),
     ).rejects.toThrow(/storage object is missing/i);
+  });
+
+  it("binds validation to an opaque server token for the exact storage version", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${PREVIEW_PATH}', '{"eTag":"validated"}')
+    `);
+    const version = await database.query<{ token: string }>(`
+      select storage_version_token token
+      from public.get_pdf_first_page_preview_storage_version_token(
+        '${PREVIEW_PATH}'
+      )
+    `);
+    expect(version.rows[0]?.token).toMatch(/^[0-9a-f]{64}$/);
+
+    await database.exec(`
+      update storage.objects
+      set updated_at = updated_at + interval '1 microsecond'
+      where bucket_id = 'walkthrough-assets' and name = '${PREVIEW_PATH}'
+    `);
+
+    await expect(
+      database.query(`
+        select public.attest_pdf_first_page_preview_version(
+          '${PREVIEW}', '${SOURCE}', '${PREVIEW_PATH}', 800, 1000, 50,
+          '${"a".repeat(64)}', '${version.rows[0]?.token}'
+        )
+      `),
+    ).rejects.toThrow(/storage version changed/i);
+  });
+
+  it("keeps token, atomic publication, and cleanup acknowledgement service-only", async () => {
+    const database = await deployedDatabase();
+    const privileges = await database.query<{
+      serviceToken: boolean;
+      authenticatedToken: boolean;
+      serviceLegacyVersion: boolean;
+      serviceLegacyAttest: boolean;
+      servicePublish: boolean;
+      authenticatedPublish: boolean;
+      serviceConfirm: boolean;
+      authenticatedConfirm: boolean;
+      serviceAcknowledge: boolean;
+      authenticatedAcknowledge: boolean;
+    }>(`
+      select
+        has_function_privilege(
+          'service_role',
+          'public.get_pdf_first_page_preview_storage_version_token(text)',
+          'execute'
+        ) "serviceToken",
+        has_function_privilege(
+          'authenticated',
+          'public.get_pdf_first_page_preview_storage_version_token(text)',
+          'execute'
+        ) "authenticatedToken",
+        has_function_privilege(
+          'service_role',
+          'public.get_pdf_first_page_preview_storage_version(text)',
+          'execute'
+        ) "serviceLegacyVersion",
+        has_function_privilege(
+          'service_role',
+          'public.attest_pdf_first_page_preview(uuid,uuid,text,integer,integer,bigint,text,uuid,timestamptz,jsonb)',
+          'execute'
+        ) "serviceLegacyAttest",
+        has_function_privilege(
+          'service_role',
+          'public.publish_pdf_first_page_preview_attestation(uuid,uuid,uuid,text,integer,integer,bigint,text,text,text)',
+          'execute'
+        ) "servicePublish",
+        has_function_privilege(
+          'authenticated',
+          'public.publish_pdf_first_page_preview_attestation(uuid,uuid,uuid,text,integer,integer,bigint,text,text,text)',
+          'execute'
+        ) "authenticatedPublish",
+        has_function_privilege(
+          'service_role',
+          'public.pdf_first_page_preview_publication_current(uuid,uuid,text,text,text)',
+          'execute'
+        ) "serviceConfirm",
+        has_function_privilege(
+          'authenticated',
+          'public.pdf_first_page_preview_publication_current(uuid,uuid,text,text,text)',
+          'execute'
+        ) "authenticatedConfirm",
+        has_function_privilege(
+          'service_role',
+          'public.acknowledge_pdf_preview_object_cleanup(text)',
+          'execute'
+        ) "serviceAcknowledge",
+        has_function_privilege(
+          'authenticated',
+          'public.acknowledge_pdf_preview_object_cleanup(text)',
+          'execute'
+        ) "authenticatedAcknowledge"
+    `);
+    expect(privileges.rows).toEqual([{
+      serviceToken: true,
+      authenticatedToken: false,
+      serviceLegacyVersion: true,
+      serviceLegacyAttest: true,
+      servicePublish: true,
+      authenticatedPublish: false,
+      serviceConfirm: true,
+      authenticatedConfirm: false,
+      serviceAcknowledge: true,
+      authenticatedAcknowledge: false,
+    }]);
+  });
+
+  it("atomically switches, attests, and queues the old preview object", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name, metadata) values
+        ('walkthrough-assets', '${PREVIEW_PATH}', '{"eTag":"old"}'),
+        ('walkthrough-assets', '${REBOUND_PREVIEW_PATH}', '{"eTag":"new"}')
+    `);
+    const version = await database.query<{ token: string }>(`
+      select storage_version_token token
+      from public.get_pdf_first_page_preview_storage_version_token(
+        '${REBOUND_PREVIEW_PATH}'
+      )
+    `);
+
+    const published = await database.query<{ oldPath: string }>(`
+      select public.publish_pdf_first_page_preview_attestation(
+        '${PREVIEW}', '${SOURCE}', '${PREVIEW_CLIENT}',
+        '${REBOUND_PREVIEW_PATH}', 800, 1000, 50,
+        '${"a".repeat(64)}', '${version.rows[0]?.token}', '${PREVIEW_PATH}'
+      ) "oldPath"
+    `);
+
+    expect(published.rows).toEqual([{ oldPath: PREVIEW_PATH }]);
+    const state = await database.query<{
+      storagePath: string;
+      attested: boolean;
+      cleanupStatus: string;
+    }>(`
+      select
+        preview.storage_path "storagePath",
+        private.pdf_first_page_preview_is_attested(
+          preview.id,
+          preview.storage_path
+        ) attested,
+        cleanup.status "cleanupStatus"
+      from public.floor_assets preview
+      join private.pdf_preview_object_cleanup_outbox cleanup
+        on cleanup.storage_path = '${PREVIEW_PATH}'
+      where preview.id = '${PREVIEW}'
+    `);
+    expect(state.rows).toEqual([{
+      storagePath: REBOUND_PREVIEW_PATH,
+      attested: true,
+      cleanupStatus: "pending",
+    }]);
+    const confirmation = await database.query<{ current: boolean }>(`
+      select public.pdf_first_page_preview_publication_current(
+        '${PREVIEW}', '${SOURCE}', '${REBOUND_PREVIEW_PATH}',
+        '${version.rows[0]?.token}', '${PREVIEW_PATH}'
+      ) current
+    `);
+    expect(confirmation.rows).toEqual([{ current: true }]);
+    const rejectedConfirmations = await database.query<{
+      wrongToken: boolean;
+      wrongSource: boolean;
+      wrongOldPath: boolean;
+    }>(`
+      select
+        public.pdf_first_page_preview_publication_current(
+          '${PREVIEW}', '${SOURCE}', '${REBOUND_PREVIEW_PATH}',
+          '${"c".repeat(64)}', '${PREVIEW_PATH}'
+        ) "wrongToken",
+        public.pdf_first_page_preview_publication_current(
+          '${PREVIEW}', '${SECOND_PREVIEW}', '${REBOUND_PREVIEW_PATH}',
+          '${version.rows[0]?.token}', '${PREVIEW_PATH}'
+        ) "wrongSource",
+        public.pdf_first_page_preview_publication_current(
+          '${PREVIEW}', '${SOURCE}', '${REBOUND_PREVIEW_PATH}',
+          '${version.rows[0]?.token}', 'unrelated/old-preview.jpg'
+        ) "wrongOldPath"
+    `);
+    expect(rejectedConfirmations.rows).toEqual([{
+      wrongToken: false,
+      wrongSource: false,
+      wrongOldPath: false,
+    }]);
+  });
+
+  it("rejects unbounded client IDs and preview identity drift before publication", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name)
+      values ('walkthrough-assets', '${REBOUND_PREVIEW_PATH}')
+    `);
+    const version = await database.query<{ token: string }>(`
+      select storage_version_token token
+      from public.get_pdf_first_page_preview_storage_version_token(
+        '${REBOUND_PREVIEW_PATH}'
+      )
+    `);
+
+    await expect(
+      database.query(`
+        select public.publish_pdf_first_page_preview_attestation(
+          '${PREVIEW}', '${SOURCE}', 'not-a-uuid',
+          '${REBOUND_PREVIEW_PATH}', 800, 1000, 50,
+          '${"a".repeat(64)}', '${version.rows[0]?.token}', '${PREVIEW_PATH}'
+        )
+      `),
+    ).rejects.toThrow(/uuid/i);
+
+    await database.exec(`
+      set session_replication_role = replica;
+      update public.floor_assets set owner_id = '${OUTSIDER}'
+      where id = '${PREVIEW}';
+      set session_replication_role = origin;
+    `);
+    await expect(
+      database.query(`
+        select public.publish_pdf_first_page_preview_attestation(
+          '${PREVIEW}', '${SOURCE}', '${PREVIEW_CLIENT}',
+          '${REBOUND_PREVIEW_PATH}', 800, 1000, 50,
+          '${"a".repeat(64)}', '${version.rows[0]?.token}', '${PREVIEW_PATH}'
+        )
+      `),
+    ).rejects.toThrow(/repair state changed/i);
+  });
+
+  it("rolls back the preview switch and cleanup record when attestation fails", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${REBOUND_PREVIEW_PATH}', '{"eTag":"validated"}')
+    `);
+    const version = await database.query<{ token: string }>(`
+      select storage_version_token token
+      from public.get_pdf_first_page_preview_storage_version_token(
+        '${REBOUND_PREVIEW_PATH}'
+      )
+    `);
+    await database.exec(`
+      update storage.objects
+      set metadata = '{"eTag":"changed"}'
+      where bucket_id = 'walkthrough-assets' and name = '${REBOUND_PREVIEW_PATH}'
+    `);
+
+    await expect(
+      database.query(`
+        select public.publish_pdf_first_page_preview_attestation(
+          '${PREVIEW}', '${SOURCE}', '${PREVIEW_CLIENT}',
+          '${REBOUND_PREVIEW_PATH}', 800, 1000, 50,
+          '${"a".repeat(64)}', '${version.rows[0]?.token}', '${PREVIEW_PATH}'
+        )
+      `),
+    ).rejects.toThrow(/storage version changed/i);
+    const state = await database.query<{
+      storagePath: string;
+      cleanupCount: number;
+    }>(`
+      select preview.storage_path "storagePath", (
+        select count(*)::integer
+        from private.pdf_preview_object_cleanup_outbox
+      ) "cleanupCount"
+      from public.floor_assets preview
+      where preview.id = '${PREVIEW}'
+    `);
+    expect(state.rows).toEqual([{
+      storagePath: PREVIEW_PATH,
+      cleanupCount: 0,
+    }]);
+  });
+
+  it("never publishes a new preview row when atomic attestation fails", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      delete from public.floor_assets where id = '${PREVIEW}';
+      insert into storage.objects(bucket_id, name, metadata)
+      values ('walkthrough-assets', '${PREVIEW_PATH}', '{"eTag":"validated"}')
+    `);
+    const version = await database.query<{ token: string }>(`
+      select storage_version_token token
+      from public.get_pdf_first_page_preview_storage_version_token(
+        '${PREVIEW_PATH}'
+      )
+    `);
+    await database.exec(`
+      update storage.objects
+      set metadata = '{"eTag":"changed"}'
+      where bucket_id = 'walkthrough-assets' and name = '${PREVIEW_PATH}'
+    `);
+
+    await expect(
+      database.query(`
+        select public.publish_pdf_first_page_preview_attestation(
+          '${PREVIEW}', '${SOURCE}', '${PREVIEW_CLIENT}',
+          '${PREVIEW_PATH}', 800, 1000, 50,
+          '${"a".repeat(64)}', '${version.rows[0]?.token}', null
+        )
+      `),
+    ).rejects.toThrow(/storage version changed/i);
+    const state = await database.query<{
+      previewCount: number;
+      cleanupCount: number;
+    }>(`
+      select
+        (
+          select count(*)::integer from public.floor_assets
+          where id = '${PREVIEW}'
+        ) "previewCount",
+        (
+          select count(*)::integer
+          from private.pdf_preview_object_cleanup_outbox
+        ) "cleanupCount"
+    `);
+    expect(state.rows).toEqual([{ previewCount: 0, cleanupCount: 0 }]);
   });
 
   it("rebinds and finalizes only when both exact storage objects exist", async () => {
@@ -1173,6 +1499,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
 async function deployedDatabase() {
   const database = await databaseBeforeMigration();
   await database.exec(migrationSql);
+  await database.exec(attestationVersionTokenSql);
   await database.exec(`
     insert into auth.users(id) values ('${OWNER}'), ('${OUTSIDER}')
   `);

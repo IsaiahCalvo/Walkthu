@@ -773,7 +773,7 @@ async function registerUploadedFloorAsset(
   const admin = createSupabaseAdminClient();
   if (assetRow.format === "pdf" && previewRow) {
     const { data: previewVersions, error: previewVersionError } = await admin.rpc(
-      "get_pdf_first_page_preview_storage_version",
+      "get_pdf_first_page_preview_storage_version_token",
       {
         p_storage_path: previewRow.storage_path,
       },
@@ -781,8 +781,7 @@ async function registerUploadedFloorAsset(
     const previewVersion = previewVersions?.[0];
     if (
       previewVersionError ||
-      !previewVersion?.storage_object_id ||
-      !previewVersion.storage_updated_at
+      !/^[0-9a-f]{64}$/.test(previewVersion?.storage_version_token ?? "")
     ) {
       return rollbackAfterFailure("Could not verify the PDF preview.");
     }
@@ -791,13 +790,13 @@ async function registerUploadedFloorAsset(
       storagePath: previewRow.storage_path,
       expectedWidth: previewRow.width,
       expectedHeight: previewRow.height,
-      cacheNonce: `${previewVersion.storage_object_id}:${previewVersion.storage_updated_at}`,
+      cacheNonce: previewVersion.storage_version_token,
     });
     if (!previewValidation.ok) {
       return rollbackAfterFailure(previewValidation.reason);
     }
     const { data: attested, error: attestationError } = await admin.rpc(
-      "attest_pdf_first_page_preview",
+      "attest_pdf_first_page_preview_version",
       {
         p_preview_asset_id: previewRow.id,
         p_source_asset_id: input.assetId,
@@ -806,9 +805,7 @@ async function registerUploadedFloorAsset(
         p_height: previewRow.height,
         p_byte_size: previewValidation.byteSize,
         p_sha256: previewValidation.sha256,
-        p_storage_object_id: previewVersion.storage_object_id,
-        p_storage_updated_at: previewVersion.storage_updated_at,
-        p_storage_metadata: previewVersion.storage_metadata,
+        p_storage_version_token: previewVersion.storage_version_token,
       },
     );
     if (attestationError || attested !== true) {
