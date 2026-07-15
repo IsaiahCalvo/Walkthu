@@ -1,10 +1,14 @@
 "use client";
 
 import {
+  cancelExistingFloorAssetUploadAction,
   cancelFloorAssetUploadAction,
+  createExistingFloorUploadUrlAction,
   createSignedUploadUrlAction,
+  registerExistingFloorAssetAction,
   registerFloorAssetAction,
 } from "@/app/actions/walkthrough-upload-actions";
+import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 
 export type UploadProgress = {
   percent: number;
@@ -13,11 +17,7 @@ export type UploadProgress = {
 };
 
 export type UploadResultErrorCode =
-  | "unsupported_format"
-  | "too_large"
-  | "empty"
-  | "network"
-  | "server";
+  "unsupported_format" | "too_large" | "empty" | "network" | "server";
 
 export type UploadResult =
   | { ok: true; walkthroughId: string; floorId: string }
@@ -45,6 +45,80 @@ async function sniffSvgPrefix(file: File): Promise<boolean> {
   // never satisfy the regex (regex requires `<svg` ASCII bytes near the start).
   const text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
   return SVG_PREFIX_RE.test(text);
+}
+
+function putSignedUpload({
+  uploadUrl,
+  body,
+  onProgress,
+  signal,
+}: {
+  uploadUrl: string;
+  body: Blob;
+  onProgress?: (event: ProgressEvent) => void;
+  signal: AbortSignal;
+}) {
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    let settled = false;
+    const settle = (callback: () => void) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener("abort", abort);
+      callback();
+    };
+    const abort = () => xhr.abort();
+    xhr.open("PUT", uploadUrl, true);
+    xhr.setRequestHeader(
+      "Content-Type",
+      body.type || "application/octet-stream",
+    );
+    if (onProgress) xhr.upload.onprogress = onProgress;
+    xhr.onload = () =>
+      settle(() =>
+        xhr.status >= 200 && xhr.status < 300
+          ? resolve()
+          : reject(
+              new Error(
+                `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+              ),
+            ),
+      );
+    xhr.onerror = () =>
+      settle(() => reject(new Error("Upload failed — check your connection.")));
+    xhr.ontimeout = () =>
+      settle(() => reject(new Error("Upload session expired — try again.")));
+    xhr.onabort = () =>
+      settle(() => reject(new DOMException("Upload aborted", "AbortError")));
+    signal.addEventListener("abort", abort, { once: true });
+    if (signal.aborted) {
+      abort();
+      return;
+    }
+    xhr.send(body);
+  });
+}
+
+async function putSignedUploads(
+  uploads: Array<{
+    uploadUrl: string;
+    body: Blob;
+    onProgress?: (event: ProgressEvent) => void;
+  }>,
+) {
+  const controller = new AbortController();
+  let firstFailure: unknown;
+  const pending = uploads.map((upload) =>
+    putSignedUpload({ ...upload, signal: controller.signal }).catch((error) => {
+      if (firstFailure === undefined) {
+        firstFailure = error;
+        controller.abort();
+      }
+      throw error;
+    }),
+  );
+  await Promise.allSettled(pending);
+  if (firstFailure !== undefined) throw firstFailure;
 }
 
 export async function uploadAndCreateWalkthrough({
@@ -89,9 +163,26 @@ export async function uploadAndCreateWalkthrough({
   if (await sniffSvgPrefix(file)) {
     return {
       ok: false,
-      reason: "SVG files aren't supported. Please upload a PDF, PNG, JPG, or HEIC.",
+      reason:
+        "SVG files aren't supported. Please upload a PDF, PNG, JPG, or HEIC.",
       code: "unsupported_format",
     };
+  }
+
+  let pdfPreview: PdfFirstPagePreview | null = null;
+  if (ext === "pdf") {
+    try {
+      const { createPdfFirstPagePreview } = await import(
+        "./pdf-first-page-preview"
+      );
+      pdfPreview = await createPdfFirstPagePreview(file);
+    } catch {
+      return {
+        ok: false,
+        reason: "Couldn\u2019t prepare the PDF preview. Try the file again.",
+        code: "server",
+      };
+    }
   }
 
   // Step 1: Server Action creates metadata rows + returns signed upload URL.
@@ -99,6 +190,14 @@ export async function uploadAndCreateWalkthrough({
     fileName: file.name,
     fileSize: file.size,
     fileType: file.type,
+    preview: pdfPreview
+      ? {
+          fileSize: pdfPreview.blob.size,
+          fileType: pdfPreview.blob.type,
+          width: pdfPreview.width,
+          height: pdfPreview.height,
+        }
+      : undefined,
   });
   if (!prep.ok) {
     return { ok: false, reason: prep.reason, code: "server" };
@@ -106,36 +205,36 @@ export async function uploadAndCreateWalkthrough({
 
   // Step 2: Browser → Storage direct PUT via XHR (gives us upload progress).
   try {
-    await new Promise<void>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open("PUT", prep.uploadUrl, true);
-      xhr.setRequestHeader(
-        "Content-Type",
-        file.type || "application/octet-stream",
-      );
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) {
-          onProgress({
-            percent: Math.round((e.loaded / e.total) * 100),
-            bytesUploaded: e.loaded,
-            bytesTotal: e.total,
-          });
-        }
-      };
-      xhr.onload = () =>
-        xhr.status >= 200 && xhr.status < 300
-          ? resolve()
-          : reject(
-              new Error(
-                `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
-              ),
-            );
-      xhr.onerror = () =>
-        reject(new Error("Upload failed — check your connection."));
-      xhr.ontimeout = () =>
-        reject(new Error("Upload session expired — try again."));
-      xhr.send(file);
-    });
+    if (
+      pdfPreview &&
+      prep.previewPersistence === "persisted" &&
+      !prep.previewUpload
+    ) {
+      throw new Error("PDF preview upload was not prepared.");
+    }
+    await putSignedUploads([
+      {
+        uploadUrl: prep.uploadUrl,
+        body: file,
+        onProgress: (e) => {
+          if (e.lengthComputable) {
+            onProgress({
+              percent: Math.round((e.loaded / e.total) * 100),
+              bytesUploaded: e.loaded,
+              bytesTotal: e.total,
+            });
+          }
+        },
+      },
+      ...(pdfPreview && prep.previewUpload
+        ? [
+            {
+              uploadUrl: prep.previewUpload.uploadUrl,
+              body: pdfPreview.blob,
+            },
+          ]
+        : []),
+    ]);
   } catch (err) {
     await cancelFloorAssetUploadAction({
       walkthroughId: prep.walkthroughId,
@@ -163,6 +262,148 @@ export async function uploadAndCreateWalkthrough({
       reason: `Couldn't open the walkthrough — your file uploaded, try again. (${finalize.reason})`,
       code: "server",
     };
+  }
+
+  return {
+    ok: true,
+    walkthroughId: prep.walkthroughId,
+    floorId: prep.floorId,
+  };
+}
+
+export async function uploadFloorPlanToWalkthrough({
+  walkthroughId,
+  floorName,
+  levelIndex,
+  file,
+  onProgress,
+}: {
+  walkthroughId: string;
+  floorName: string;
+  levelIndex: number;
+  file: File;
+  onProgress: (p: UploadProgress) => void;
+}): Promise<UploadResult> {
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (
+    !SUPPORTED_EXTENSIONS.includes(ext as (typeof SUPPORTED_EXTENSIONS)[number])
+  ) {
+    return {
+      ok: false,
+      reason: "That file type isn't supported — try PDF, PNG, JPG, or HEIC.",
+      code: "unsupported_format",
+    };
+  }
+  if (file.size <= 0) {
+    return { ok: false, reason: "Empty file", code: "empty" };
+  }
+  if (file.size > MAX_BYTES) {
+    return {
+      ok: false,
+      reason: "File too large — 100 MB max.",
+      code: "too_large",
+    };
+  }
+  if (await sniffSvgPrefix(file)) {
+    return {
+      ok: false,
+      reason:
+        "SVG files aren't supported. Please upload a PDF, PNG, JPG, or HEIC.",
+      code: "unsupported_format",
+    };
+  }
+
+  let pdfPreview: PdfFirstPagePreview | null = null;
+  if (ext === "pdf") {
+    try {
+      const { createPdfFirstPagePreview } = await import(
+        "./pdf-first-page-preview"
+      );
+      pdfPreview = await createPdfFirstPagePreview(file);
+    } catch {
+      return {
+        ok: false,
+        reason: "Couldn’t prepare the PDF preview. Try the file again.",
+        code: "server",
+      };
+    }
+  }
+
+  const prep = await createExistingFloorUploadUrlAction({
+    walkthroughId,
+    floorName,
+    levelIndex,
+    fileName: file.name,
+    fileSize: file.size,
+    fileType: file.type,
+    preview: pdfPreview
+      ? {
+          fileSize: pdfPreview.blob.size,
+          fileType: pdfPreview.blob.type,
+          width: pdfPreview.width,
+          height: pdfPreview.height,
+        }
+      : undefined,
+  });
+  if (!prep.ok) {
+    return { ok: false, reason: prep.reason, code: "server" };
+  }
+
+  try {
+    if (
+      pdfPreview &&
+      prep.previewPersistence === "persisted" &&
+      !prep.previewUpload
+    ) {
+      throw new Error("PDF preview upload was not prepared.");
+    }
+    await putSignedUploads([
+      {
+        uploadUrl: prep.uploadUrl,
+        body: file,
+        onProgress: (event) => {
+          if (!event.lengthComputable) return;
+          onProgress({
+            percent: Math.round((event.loaded / event.total) * 100),
+            bytesUploaded: event.loaded,
+            bytesTotal: event.total,
+          });
+        },
+      },
+      ...(pdfPreview && prep.previewUpload
+        ? [
+            {
+              uploadUrl: prep.previewUpload.uploadUrl,
+              body: pdfPreview.blob,
+            },
+          ]
+        : []),
+    ]);
+  } catch (err) {
+    await cancelExistingFloorAssetUploadAction({
+      walkthroughId: prep.walkthroughId,
+      floorId: prep.floorId,
+      assetId: prep.assetId,
+    }).catch(() => {});
+    return {
+      ok: false,
+      reason: err instanceof Error ? err.message : "Upload failed",
+      code: "network",
+    };
+  }
+
+  const finalized = await registerExistingFloorAssetAction({
+    walkthroughId: prep.walkthroughId,
+    floorId: prep.floorId,
+    assetId: prep.assetId,
+  });
+  if (!finalized.ok) {
+    await cancelExistingFloorAssetUploadAction({
+      walkthroughId: prep.walkthroughId,
+      floorId: prep.floorId,
+      assetId: prep.assetId,
+    }).catch(() => {});
+    return { ok: false, reason: finalized.reason, code: "server" };
   }
 
   return {

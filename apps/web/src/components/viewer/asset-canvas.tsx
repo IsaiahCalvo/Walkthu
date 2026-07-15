@@ -89,6 +89,7 @@ export function AssetCanvas({
         {format === "pdf" ? (
           <PdfRenderer
             signedUrl={asset.signedUrl}
+            preview={asset.preview}
             isActive={isActive}
             activeTool={activeTool}
             scale={scale}

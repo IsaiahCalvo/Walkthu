@@ -10,6 +10,7 @@ type Props = {
   logTag: string;
   compact?: boolean;
   onRetry?: () => void;
+  onError?: () => void;
 };
 
 export class DynamicLoadErrorBoundary extends Component<
@@ -24,6 +25,7 @@ export class DynamicLoadErrorBoundary extends Component<
 
   componentDidCatch() {
     console.error(this.props.logTag);
+    this.props.onError?.();
   }
 
   render() {

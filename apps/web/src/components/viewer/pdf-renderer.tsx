@@ -73,6 +73,11 @@ export type PdfRendererRegistrationEvent = {
 
 type Props = {
   signedUrl: string;
+  preview?: {
+    url: string;
+    width: number;
+    height: number;
+  } | null;
   isActive?: boolean;
   activeTool: ToolId;
   /** CSS layout scale before the outer viewer transform. */
@@ -107,7 +112,7 @@ export function PdfRenderer(props: Props) {
   const { signedUrl, ...sessionProps } = props;
   return (
     <PdfRendererSession
-      key={signedUrl}
+      key={`${signedUrl}\u0000${sessionProps.preview?.url ?? ""}`}
       {...sessionProps}
       file={signedUrl}
     />
@@ -116,6 +121,7 @@ export function PdfRenderer(props: Props) {
 
 function PdfRendererSession({
   file,
+  preview,
   isActive = true,
   activeTool,
   scale,
@@ -129,15 +135,24 @@ function PdfRendererSession({
 }: PdfRendererSessionProps) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
-  const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(null);
+  const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
+    null,
+  );
+  const [previewDismissedFor, setPreviewDismissedFor] = useState<string | null>(
+    null,
+  );
+  const [previewFailed, setPreviewFailed] = useState(false);
   const firstPageReadyForRef = useRef<string | null>(null);
+  const previewDismissalFrameRef = useRef<number | null>(null);
   const onPagesLoadedRef = useRef(onPagesLoaded);
   useEffect(() => {
     onPagesLoadedRef.current = onPagesLoaded;
   }, [onPagesLoaded]);
 
   // Fidelity is page-scoped so zoom settling never re-renders the whole PDF.
-  const [pageBaseScales, setPageBaseScales] = useState<Record<number, number>>({});
+  const [pageBaseScales, setPageBaseScales] = useState<Record<number, number>>(
+    {},
+  );
   const [renderedPageIndices, setRenderedPageIndices] = useState<Set<number>>(
     initialRenderedPageIndices,
   );
@@ -209,40 +224,40 @@ function PdfRendererSession({
   const documentColumnWidth =
     (pageSizes[0]?.width ?? defaultPageSize?.width ?? SHIMMER_WIDTH_PX) * scale;
 
-  const ensurePagesReady = useCallback((indices: number[], targetScale: number) => {
-    if (!isActiveRef.current) return;
-    const totalPages = pagesRef.current;
-    if (!totalPages) return;
-    const inRange = boundedPageIndices(indices, totalPages);
-    if (inRange.length === 0) return;
-    activePageWindowRef.current = inRange;
-    const mountedWindow = boundedPageIndices(
-      [
-        ...inRange,
-        ...(preparedPageWindowRef.current?.indices ?? []),
-      ],
-      totalPages,
-    );
-
-    const nextTarget = Math.max(INITIAL_BASE_SCALE, targetScale);
-    latestTargetRasterScaleRef.current = Math.max(
-      latestTargetRasterScaleRef.current,
-      nextTarget,
-    );
-
-    setRenderedPageIndices((prev) =>
-      replaceRenderedPageIndices(prev, mountedWindow),
-    );
-
-    setPageBaseScales((prev) => {
-      return bumpPageBaseScales(
-        prev,
-        mountedWindow,
-        nextTarget,
-        INITIAL_BASE_SCALE,
+  const ensurePagesReady = useCallback(
+    (indices: number[], targetScale: number) => {
+      if (!isActiveRef.current) return;
+      const totalPages = pagesRef.current;
+      if (!totalPages) return;
+      const inRange = boundedPageIndices(indices, totalPages);
+      if (inRange.length === 0) return;
+      activePageWindowRef.current = inRange;
+      const mountedWindow = boundedPageIndices(
+        [...inRange, ...(preparedPageWindowRef.current?.indices ?? [])],
+        totalPages,
       );
-    });
-  }, []);
+
+      const nextTarget = Math.max(INITIAL_BASE_SCALE, targetScale);
+      latestTargetRasterScaleRef.current = Math.max(
+        latestTargetRasterScaleRef.current,
+        nextTarget,
+      );
+
+      setRenderedPageIndices((prev) =>
+        replaceRenderedPageIndices(prev, mountedWindow),
+      );
+
+      setPageBaseScales((prev) => {
+        return bumpPageBaseScales(
+          prev,
+          mountedWindow,
+          nextTarget,
+          INITIAL_BASE_SCALE,
+        );
+      });
+    },
+    [],
+  );
 
   const ensureVisiblePagesReady = useCallback(
     (windowScale: number, rasterScale: number) => {
@@ -255,7 +270,8 @@ function PdfRendererSession({
         targetScale: windowScale,
         viewportRect,
       });
-      const visibleIndices = pageVisibilityRegistryRef.current.getVisibleIndices();
+      const visibleIndices =
+        pageVisibilityRegistryRef.current.getVisibleIndices();
       // IO refreshes and zoom settle must share one retention policy. Otherwise
       // they alternately mount radius-two and radius-one windows after each zoom.
       if (
@@ -279,7 +295,10 @@ function PdfRendererSession({
   const releasePreparedWindowIfVisible = useCallback(
     (visibleIndices: Set<number>) => {
       const preparedWindow = preparedPageWindowRef.current;
-      if (!preparedWindow || !visibleIndices.has(preparedWindow.targetPageIndex)) {
+      if (
+        !preparedWindow ||
+        !visibleIndices.has(preparedWindow.targetPageIndex)
+      ) {
         return;
       }
       clearPreparedPageWindow(preparedWindow.requestId);
@@ -302,11 +321,10 @@ function PdfRendererSession({
       pageRegistry.discover({ floorId });
     }
 
-    const { visibleIndices } =
-      pageRegistry.refreshVisiblePages({
-        viewportRect,
-        totalPages,
-      });
+    const { visibleIndices } = pageRegistry.refreshVisiblePages({
+      viewportRect,
+      totalPages,
+    });
     releasePreparedWindowIfVisible(visibleIndices);
     if (visibleIndices.size > 0) {
       ensureVisiblePagesReady(
@@ -314,13 +332,36 @@ function PdfRendererSession({
         latestTargetRasterScaleRef.current,
       );
     }
-  }, [ensureVisiblePagesReady, floorId, releasePreparedWindowIfVisible, viewportRef]);
+  }, [
+    ensureVisiblePagesReady,
+    floorId,
+    releasePreparedWindowIfVisible,
+    viewportRef,
+  ]);
 
-  const handlePageRenderSuccess = useCallback((pageIndex: number) => {
-    if (pageIndex !== 0 || firstPageReadyForRef.current === file) return;
-    firstPageReadyForRef.current = file;
-    setFirstPageReadyFor(file);
-  }, [file]);
+  const handlePageRenderSuccess = useCallback(
+    (pageIndex: number) => {
+      if (pageIndex !== 0 || firstPageReadyForRef.current === file) return;
+      firstPageReadyForRef.current = file;
+      setFirstPageReadyFor(file);
+      previewDismissalFrameRef.current = window.requestAnimationFrame(() => {
+        previewDismissalFrameRef.current = window.requestAnimationFrame(() => {
+          previewDismissalFrameRef.current = null;
+          setPreviewDismissedFor(file);
+        });
+      });
+    },
+    [file],
+  );
+
+  useEffect(
+    () => () => {
+      if (previewDismissalFrameRef.current !== null) {
+        window.cancelAnimationFrame(previewDismissalFrameRef.current);
+      }
+    },
+    [],
+  );
 
   // Do not schedule neighboring pages until page one has painted. Afterwards,
   // the viewport observer and spacer estimate keep only the nearby window hot.
@@ -568,8 +609,30 @@ function PdfRendererSession({
       data-state={isActive ? "active" : "inactive"}
       data-floor-id={floorId}
       data-pdf-asset-id={assetId}
+      className="relative"
       style={{ width: documentColumnWidth }}
     >
+      {preview && previewDismissedFor !== file && !previewFailed ? (
+        <div
+          className="pointer-events-none absolute left-1/2 top-0 z-[1] -translate-x-1/2 overflow-hidden bg-white"
+          style={{
+            width: SHIMMER_WIDTH_PX * scale,
+            height: SHIMMER_WIDTH_PX * scale * (preview.height / preview.width),
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- private no-store preview proxy. */}
+          <img
+            data-testid="pdf-first-page-preview"
+            data-pdf-first-page-preview="true"
+            src={preview.url}
+            alt="PDF first page preview"
+            decoding="async"
+            fetchPriority="high"
+            className="block h-full w-full object-contain"
+            onError={() => setPreviewFailed(true)}
+          />
+        </div>
+      ) : null}
       <Document
         file={file}
         options={PDF_DOCUMENT_RANGE_OPTIONS}

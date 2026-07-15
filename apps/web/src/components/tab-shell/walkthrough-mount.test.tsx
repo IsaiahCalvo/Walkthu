@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WalkthroughMount } from "./walkthrough-mount";
 
@@ -12,38 +19,51 @@ afterEach(() => {
 
 describe("WalkthroughMount", () => {
   it("shows the viewer-shaped shell before initial details resolve", async () => {
-    let resolveRequest: (response: Response) => void = () => {
-      throw new Error("request did not start");
-    };
-    vi.spyOn(globalThis, "fetch").mockImplementationOnce(
-      () =>
-        new Promise<Response>((resolve) => {
-          resolveRequest = resolve;
-        }),
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:walk-1-preview");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async (input) => {
+        const url = String(input);
+        if (url.endsWith("/first-page-preview")) {
+          return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), {
+            status: 200,
+            headers: { "Content-Type": "image/jpeg" },
+          });
+        }
+        return new Response(JSON.stringify({ details: walkthroughDetails() }), {
+          status: 200,
+        });
+      },
     );
 
     render(<WalkthroughMount walkthroughId="walk-1" />);
 
     expect(screen.getByLabelText("Loading walkthrough")).toBeTruthy();
-    expect(fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       "/api/walkthroughs/walk-1/details?level=initial",
       { signal: expect.any(AbortSignal) },
     );
-
-    resolveRequest(
-      new Response(JSON.stringify({ details: walkthroughDetails() }), {
-        status: 200,
-      }),
-    );
     await waitFor(() =>
-      expect(window.__walkthroughPayloadRegistry?.get("walk-1")).toEqual(
-        walkthroughDetails(),
+      expect(screen.getByTestId("pdf-first-page-preview").getAttribute("src")).toBe(
+        "blob:walk-1-preview",
       ),
     );
+    expect(
+      window.__walkthroughPayloadRegistry?.get("walk-1")?.floors[0]
+        ?.floor_assets[0]?.preview?.url,
+    ).toBe("blob:walk-1-preview");
+    expect(
+      fetchMock.mock.calls.filter(([url]) =>
+        String(url).endsWith("/first-page-preview"),
+      ),
+    ).toHaveLength(1);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('link[rel="preload"][as="image"]')).toBeNull();
   });
 
   it("shows a not-found state for inaccessible walkthroughs", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(null, { status: 404 }),
     );
 
@@ -54,23 +74,28 @@ describe("WalkthroughMount", () => {
   });
 
   it("retries transient failures", async () => {
-    vi.spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(new Response(null, { status: 500 }))
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ details: walkthroughDetails() }), {
-          status: 200,
-        }),
-      );
+    let detailsAttempts = 0;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).endsWith("/first-page-preview")) {
+        return new Response(null, { status: 404 });
+      }
+      detailsAttempts += 1;
+      return detailsAttempts === 1
+        ? new Response(null, { status: 500 })
+        : new Response(JSON.stringify({ details: walkthroughDetails() }), {
+            status: 200,
+          });
+    });
 
     render(<WalkthroughMount walkthroughId="walk-1" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(detailsAttempts).toBe(2));
   });
 
   it("aborts the detail request when unmounted", () => {
     let requestSignal: AbortSignal | undefined;
-    vi.spyOn(globalThis, "fetch").mockImplementationOnce((_url, init) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((_url, init) => {
       requestSignal = init?.signal ?? undefined;
       return new Promise(() => {});
     });
@@ -79,6 +104,37 @@ describe("WalkthroughMount", () => {
     view.unmount();
 
     expect(requestSignal?.aborted).toBe(true);
+  });
+
+  it("does not let a hung preview request block the native viewer payload", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).endsWith("/first-page-preview")) {
+        return new Promise<Response>(() => {});
+      }
+      return new Response(JSON.stringify({ details: walkthroughDetails() }), {
+        status: 200,
+      });
+    });
+
+    render(<WalkthroughMount walkthroughId="walk-1" />);
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(999);
+    });
+    expect(window.__walkthroughPayloadRegistry?.has("walk-1")).not.toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(window.__walkthroughPayloadRegistry?.get("walk-1")?.id).toBe("walk-1");
+    vi.useRealTimers();
   });
 });
 
@@ -91,7 +147,31 @@ function walkthroughDetails() {
     updated_at: "2026-07-09T00:00:00Z",
     owner_id: "user-1",
     detailLevel: "initial" as const,
-    floors: [],
+    floors: [
+      {
+        id: "floor-1",
+        name: "Floor 1",
+        level_index: 0,
+        active_asset_id: "pdf-1",
+        floor_assets: [
+          {
+            id: "pdf-1",
+            kind: "source",
+            format: "pdf",
+            storage_path: "floors/plan.pdf",
+            original_filename: "plan.pdf",
+            width: null,
+            height: null,
+            preview: {
+              assetId: "preview-1",
+              url: "/api/walkthroughs/walk-1/first-page-preview",
+              width: 990,
+              height: 1280,
+            },
+          },
+        ],
+      },
+    ],
     shares: [],
     nodes: [],
     nodeTypes: [],

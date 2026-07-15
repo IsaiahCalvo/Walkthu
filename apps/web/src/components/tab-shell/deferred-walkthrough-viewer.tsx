@@ -1,13 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
+import { readViewerSession } from "@/components/viewer/viewer-session";
+import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { WalkthroughLoading } from "./walkthrough-loading";
+import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
 type WalkthroughViewerComponent =
   (typeof import("@/components/viewer/walkthrough-viewer"))["WalkthroughViewer"];
 type Props = ComponentProps<WalkthroughViewerComponent>;
+const PREVIEW_HANDOFF_TIMEOUT_MS = 10_000;
 
 const LazyWalkthroughViewer = dynamic<Props>(
   () =>
@@ -18,13 +22,96 @@ const LazyWalkthroughViewer = dynamic<Props>(
 );
 
 export function DeferredWalkthroughViewer(props: Props) {
+  const previewUrl = firstActivePreviewUrl(props.initialData);
+  const [handoffReady, setHandoffReady] = useState(previewUrl === null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!previewUrl || handoffReady) return;
+    let frameId = 0;
+    const timeoutId = window.setTimeout(
+      () => setHandoffReady(true),
+      PREVIEW_HANDOFF_TIMEOUT_MS,
+    );
+    const checkHandoff = () => {
+      const root = rootRef.current;
+      const preview = root?.querySelector<HTMLImageElement>(
+        "[data-viewer-content] [data-pdf-first-page-preview=true]",
+      );
+      const canvas = root?.querySelector<HTMLCanvasElement>(
+        '[data-viewer-content] [data-page-index="0"] canvas',
+      );
+      if (
+        (preview?.complete &&
+          preview.naturalWidth > 0 &&
+          hasVisibleBox(preview)) ||
+        (canvas &&
+          canvas.width > 0 &&
+          canvas.height > 0 &&
+          hasVisibleBox(canvas))
+      ) {
+        setHandoffReady(true);
+        return;
+      }
+      frameId = window.requestAnimationFrame(checkHandoff);
+    };
+    frameId = window.requestAnimationFrame(checkHandoff);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [handoffReady, previewUrl]);
+
+  useEffect(() => {
+    if (!previewUrl?.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
   return (
-    <DynamicLoadErrorBoundary
-      title="Couldn’t load walkthrough"
-      message="The viewer failed to load. Try it again."
-      logTag="[viewer:load-failed]"
-    >
-      <LazyWalkthroughViewer {...props} />
-    </DynamicLoadErrorBoundary>
+    <div ref={rootRef} className="relative h-full min-h-0">
+      <div data-viewer-content className="h-full min-h-0">
+        <DynamicLoadErrorBoundary
+          title="Couldn’t load walkthrough"
+          message="The viewer failed to load. Try it again."
+          logTag="[viewer:load-failed]"
+          onError={() => setHandoffReady(true)}
+        >
+          <LazyWalkthroughViewer {...props} />
+        </DynamicLoadErrorBoundary>
+      </div>
+      {previewUrl && !handoffReady ? (
+        <div
+          data-bootstrap-preview-shell
+          className="absolute inset-0 z-10 bg-[var(--bg-canvas)]"
+        >
+          <WalkthroughLoading
+            previewUrl={previewUrl}
+            onPreviewError={() => setHandoffReady(true)}
+          />
+        </div>
+      ) : null}
+    </div>
   );
+}
+
+function hasVisibleBox(element: HTMLElement) {
+  const rect = element.getBoundingClientRect();
+  const style = window.getComputedStyle(element);
+  return (
+    rect.width > 0 &&
+    rect.height > 0 &&
+    style.display !== "none" &&
+    style.visibility !== "hidden"
+  );
+}
+
+function firstActivePreviewUrl(
+  initialData: Props["initialData"],
+): string | null {
+  const restoredPageKey = readViewerSession(initialData.id, {
+    min: MIN_SCALE,
+    max: MAX_SCALE,
+  })?.activePageKey;
+  return selectedBootstrapPreview(initialData, restoredPageKey)?.asset.preview
+    ?.url ?? null;
 }

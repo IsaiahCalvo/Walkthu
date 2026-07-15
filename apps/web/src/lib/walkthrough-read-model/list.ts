@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
 import { pgrErrorFields } from "./errors";
+import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
 
@@ -60,10 +61,14 @@ export async function getWalkthroughsPage(
   const lastRow = pageRows.at(-1);
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
+  const pdfRasterThumbnails = await loadPdfRasterThumbnails(supabase, pageRows);
 
   const walkthroughs = await Promise.all(
     pageRows.map(async (w) => {
       const thumbnailAsset = thumbnailAssetFromRow(w);
+      const rasterThumbnail = thumbnailAsset
+        ? pdfRasterThumbnails.get(thumbnailAsset.id)
+        : undefined;
       return {
         id: w.id,
         name: w.name,
@@ -71,15 +76,26 @@ export async function getWalkthroughsPage(
         status: w.status,
         updated_at: w.updated_at,
         owner_id: w.owner_id,
-        thumbnail: thumbnailAsset
+        thumbnail: rasterThumbnail
           ? {
-              format: thumbnailAsset.format,
-              signedUrl: await storageUrlSigner.signedAssetUrl(thumbnailAsset),
-              originalFilename: w.thumbnail_asset_original_filename,
-              width: w.thumbnail_asset_width,
-              height: w.thumbnail_asset_height,
+              format: rasterThumbnail.format,
+              signedUrl: floorAssetPreviewProxyUrl(
+                rasterThumbnail.source_asset_id,
+              ),
+              originalFilename: rasterThumbnail.original_filename,
+              width: rasterThumbnail.width,
+              height: rasterThumbnail.height,
             }
-          : undefined,
+          : thumbnailAsset
+            ? {
+                format: thumbnailAsset.format,
+                signedUrl:
+                  await storageUrlSigner.signedAssetUrl(thumbnailAsset),
+                originalFilename: w.thumbnail_asset_original_filename,
+                width: w.thumbnail_asset_width,
+                height: w.thumbnail_asset_height,
+              }
+            : undefined,
         stats: {
           floors: numberOrZero(w.floors_count),
           nodes: numberOrZero(w.nodes_count),
@@ -164,6 +180,80 @@ type WalkthroughHomeSummaryRow = {
   thumbnail_asset_width: number | null;
   thumbnail_asset_height: number | null;
 };
+
+type PdfRasterThumbnail = {
+  id: string;
+  source_asset_id: string;
+  kind: "raster";
+  format: "jpeg";
+  storage_path: string;
+  original_filename: string;
+  width: number;
+  height: number;
+};
+
+async function loadPdfRasterThumbnails(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  rows: WalkthroughHomeSummaryRow[],
+) {
+  const sourceAssetIds = [
+    ...new Set(
+      rows
+        .filter(
+          (row) =>
+            row.file_format?.toLowerCase() === "pdf" &&
+            row.thumbnail_asset_format?.toLowerCase() === "pdf" &&
+            row.thumbnail_asset_id,
+        )
+        .map((row) => row.thumbnail_asset_id as string),
+    ),
+  ];
+  const bySourceAssetId = new Map<string, PdfRasterThumbnail>();
+  if (sourceAssetIds.length === 0) return bySourceAssetId;
+
+  const { data, error } = await supabase
+    .from("floor_assets")
+    .select(
+      "id,source_asset_id,kind,format,storage_path,original_filename,width,height",
+    )
+    .in("source_asset_id", sourceAssetIds)
+    .eq("kind", "raster")
+    .eq("format", "jpeg")
+    .eq("original_filename", "first-page.jpg")
+    .is("deleted_at", null);
+
+  if (error) {
+    console.error(
+      "[getWalkthroughs:pdf-raster-thumbnails]",
+      pgrErrorFields(error),
+    );
+    return bySourceAssetId;
+  }
+
+  for (const raw of data ?? []) {
+    if (!isPdfRasterThumbnail(raw)) continue;
+    bySourceAssetId.set(raw.source_asset_id, raw);
+  }
+  return bySourceAssetId;
+}
+
+function isPdfRasterThumbnail(value: unknown): value is PdfRasterThumbnail {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Partial<PdfRasterThumbnail>;
+  return (
+    typeof row.id === "string" &&
+    typeof row.source_asset_id === "string" &&
+    row.kind === "raster" &&
+    row.format === "jpeg" &&
+    row.original_filename === "first-page.jpg" &&
+    typeof row.storage_path === "string" &&
+    typeof row.original_filename === "string" &&
+    typeof row.width === "number" &&
+    row.width > 0 &&
+    typeof row.height === "number" &&
+    row.height > 0
+  );
+}
 
 function thumbnailAssetFromRow(
   row: WalkthroughHomeSummaryRow,
