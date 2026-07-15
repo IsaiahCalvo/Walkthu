@@ -86,6 +86,8 @@ export function clampImportedAnnotationToPage(
     GEOMETRY_EPSILON,
     pageHeight,
   );
+  const requestedCenterX = finiteOr(annotation.left, 0) + width / 2;
+  const requestedCenterY = finiteOr(annotation.top, 0) + height / 2;
   const extentX = () => (cos * width + sin * height) / 2;
   const extentY = () => (sin * width + cos * height) / 2;
   const fitScale = Math.min(
@@ -97,8 +99,6 @@ export function clampImportedAnnotationToPage(
   height = Math.max(height * fitScale, GEOMETRY_EPSILON);
   const halfExtentX = Math.max(extentX(), width / 2);
   const halfExtentY = Math.max(extentY(), height / 2);
-  const requestedCenterX = finiteOr(annotation.left, 0) + width / 2;
-  const requestedCenterY = finiteOr(annotation.top, 0) + height / 2;
   const centerX = clamp(
     requestedCenterX,
     halfExtentX,

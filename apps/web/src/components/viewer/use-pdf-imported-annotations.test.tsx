@@ -49,6 +49,7 @@ function HookHarness({
   appearanceLoadPromiseRef?: { current: Promise<void> | null };
 }) {
   const [appearanceLoadStatus, setAppearanceLoadStatus] = useState("idle");
+  const [loadedLeft, setLoadedLeft] = useState<number | null>(null);
   const {
     annotations,
     selectedAnnotationId,
@@ -84,13 +85,21 @@ function HookHarness({
       <span data-testid="first-revision">
         {annotations[0]?.editRevision ?? "none"}
       </span>
+      <span data-testid="loaded-left">{loadedLeft ?? "none"}</span>
       <span data-testid="selected">{selectedAnnotationId ?? "none"}</span>
       <span data-testid="appearance-count">{annotationAppearances.size}</span>
       <span data-testid="appearance-width">
         {annotationAppearances.values().next().value?.canvas.width ?? "none"}
       </span>
       <span data-testid="appearance-load-status">{appearanceLoadStatus}</span>
-      <button type="button" onClick={() => void loadAnnotations(pdfPage)}>
+      <button
+        type="button"
+        onClick={() => {
+          void loadAnnotations(pdfPage).then((loaded) => {
+            setLoadedLeft(loaded[0]?.left ?? null);
+          });
+        }}
+      >
         Load
       </button>
       <button
@@ -228,6 +237,79 @@ describe("usePdfImportedAnnotations", () => {
     expect(screen.getByTestId("first-rotation").textContent).toBe("90");
     expect(screen.getByTestId("first-hidden").textContent).toBe("true");
     expect(screen.getByTestId("first-revision").textContent).toBe("5");
+    expect(screen.getByTestId("loaded-left").textContent).toBe("100");
+    expect(getAnnotations).toHaveBeenCalledTimes(1);
+  });
+
+  it("rehydrates cached annotation metadata when the exact edit scope arrives", async () => {
+    const walkthroughId = "11111111-1111-4111-8111-111111111111";
+    const floorId = "22222222-2222-4222-8222-222222222222";
+    const assetId = "33333333-3333-4333-8333-333333333333";
+    const sourceAssetId = "44444444-4444-4444-8444-444444444444";
+    const getAnnotations = vi.fn(async () => [
+      {
+        id: "ink-source-1",
+        rect: [10, 20, 30, 40] as [number, number, number, number],
+        subtype: "Ink",
+        inkLists: [[10, 20, 30, 40]],
+      },
+    ]);
+    const pdfPage = page(getAnnotations);
+    const editsByAssetPage = {
+      [`${assetId}:0`]: [
+        {
+          walkthroughId,
+          floorId,
+          assetId,
+          sourceAssetId,
+          pageIndex: 0,
+          sourceId: "ink-source-1",
+          box: {
+            leftPct: 0.5,
+            topPct: 0.25,
+            widthPct: 0.2,
+            heightPct: 0.25,
+          },
+          rotationDeg: 90,
+          hidden: false,
+          revision: 5,
+          updatedAt: "2026-07-15T12:00:00.000Z",
+        },
+      ],
+    };
+    const renderHarness = (activeAssetId: string | null) => (
+      <ImportedPdfAnnotationEditProvider
+        walkthroughId={walkthroughId}
+        floors={[
+          {
+            id: floorId,
+            active_asset_id: activeAssetId,
+            floor_assets: [{ id: assetId, source_asset_id: sourceAssetId }],
+          },
+        ]}
+        editsByAssetPage={editsByAssetPage}
+      >
+        <HookHarness
+          pdfPage={pdfPage}
+          floorId={floorId}
+          pageKey={`${floorId}:0`}
+        />
+      </ImportedPdfAnnotationEditProvider>
+    );
+    const { rerender } = render(renderHarness(null));
+
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("loaded-left").textContent).toBe("20");
+    });
+
+    rerender(renderHarness(assetId));
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("first-left").textContent).toBe("100");
+      expect(screen.getByTestId("loaded-left").textContent).toBe("100");
+    });
     expect(getAnnotations).toHaveBeenCalledTimes(1);
   });
 
@@ -399,9 +481,10 @@ describe("usePdfImportedAnnotations", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
-    await waitFor(() =>
-      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1");
+      expect(appearanceCanvasRef.current).not.toBeNull();
+    });
     const retainedWidth = Number(
       screen.getByTestId("appearance-width").textContent,
     );

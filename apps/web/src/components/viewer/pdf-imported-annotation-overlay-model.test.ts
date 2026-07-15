@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
+  clampImportedAnnotationToPage,
   importedAnnotationAngleForPoint,
   importedAnnotationEditSupport,
   movedImportedAnnotation,
@@ -54,6 +55,25 @@ describe("PDF imported annotation overlay model", () => {
       width: 30,
       height: 20,
     });
+  });
+
+  it("preserves the requested center when rotated geometry scales to fit", () => {
+    const fitted = clampImportedAnnotationToPage(
+      annotation({
+        left: 10,
+        top: 60,
+        width: 80,
+        height: 80,
+        rotation: 45,
+      }),
+      100,
+      200,
+    );
+
+    expect(fitted.width).toBeCloseTo(70.710678, 6);
+    expect(fitted.height).toBeCloseTo(70.710678, 6);
+    expect(fitted.left + fitted.width / 2).toBeCloseTo(50, 6);
+    expect(fitted.top + fitted.height / 2).toBeCloseTo(100, 6);
   });
 
   it("resizes from west and north edges while preserving minimum size", () => {
