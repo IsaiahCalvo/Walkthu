@@ -1,5 +1,5 @@
 -- KAL-355 composite capability rollback for the KAL-321/KAL-187/KAL-326/
--- KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 stack. This preserves all additive
+-- KAL-351/KAL-352/KAL-358/KAL-353/KAL-359/KAL-362 stack. This preserves all additive
 -- schema, mutation receipts, canonical attribution repairs, and hardening.
 -- The annotation RPC is disabled by revoking both entrypoint and internal
 -- execution. The tested KAL-321 rollback is inlined to keep this atomic.
@@ -27,6 +27,89 @@ begin
      or not coalesce(v_enforce_reservations, false)
      or v_contract_enforced_at is null then
     raise exception 'KAL-355 requires the active KAL-321 contract';
+  end if;
+  if to_regclass('private.account_deletion_requests') is null
+     or to_regclass(
+       'private.account_deletion_organization_candidates'
+     ) is null
+     or to_regclass(
+       'private.account_deletion_organization_transfers'
+     ) is null
+     or to_regprocedure(
+       'private.current_user_account_is_active()'
+     ) is null
+     or to_regprocedure(
+       'private.prepare_supabase_auth_user_delete_cascade()'
+     ) is null
+     or to_regprocedure(
+       'private.is_supabase_auth_user_delete_cascade(uuid,uuid)'
+     ) is null
+     or to_regprocedure(
+       'private.account_deletion_has_untransferred_shared_ownership(uuid)'
+     ) is null
+     or to_regprocedure(
+       'public.prepare_account_deletion(uuid)'
+     ) is null
+     or to_regprocedure(
+       'public.list_account_deletion_owned_storage(uuid)'
+     ) is null
+     or to_regprocedure(
+       'private.prevent_deleting_account_reservation_write()'
+     ) is null
+     or to_regprocedure(
+       'private.prevent_deleting_account_storage_owner_write()'
+     ) is null
+     or not exists (
+       select 1 from pg_catalog.pg_trigger trigger
+       where trigger.tgrelid = to_regclass('auth.users')
+         and trigger.tgname = 'prepare_walkthru_auth_user_delete_cascade'
+         and trigger.tgfoid =
+           'private.prepare_supabase_auth_user_delete_cascade()'::regprocedure
+         and trigger.tgenabled = 'O'
+         and trigger.tgtype::integer = 11
+         and not trigger.tgisinternal
+     ) or not exists (
+       select 1 from pg_catalog.pg_trigger trigger
+       where trigger.tgrelid = 'public.audio_upload_reservations'::regclass
+         and trigger.tgname = 'prevent_deleting_account_reservation_write'
+         and trigger.tgfoid =
+           'private.prevent_deleting_account_reservation_write()'::regprocedure
+         and trigger.tgenabled = 'O'
+         and trigger.tgtype::integer = 23
+         and not trigger.tgisinternal
+     ) or not exists (
+       select 1 from pg_catalog.pg_trigger trigger
+       where trigger.tgrelid = 'storage.objects'::regclass
+         and trigger.tgname = 'prevent_deleting_account_storage_owner_write'
+         and trigger.tgfoid =
+           'private.prevent_deleting_account_storage_owner_write()'::regprocedure
+         and trigger.tgenabled = 'O'
+         and trigger.tgtype::integer = 23
+         and not trigger.tgisinternal
+     ) or not exists (
+       select 1 from pg_catalog.pg_policy policy
+       where policy.polrelid = 'storage.objects'::regclass
+         and policy.polname = 'account_deletion_active_insert'
+         and not policy.polpermissive
+         and policy.polcmd = 'a'
+         and policy.polroles = array['authenticated'::regrole::oid]
+         and position(
+           'current_user_account_is_active' in
+           pg_catalog.pg_get_expr(policy.polwithcheck, policy.polrelid)
+         ) > 0
+     ) or not exists (
+       select 1 from pg_catalog.pg_policy policy
+       where policy.polrelid = 'storage.objects'::regclass
+         and policy.polname = 'account_deletion_active_update'
+         and not policy.polpermissive
+         and policy.polcmd = 'w'
+         and policy.polroles = array['authenticated'::regrole::oid]
+         and position(
+           'current_user_account_is_active' in
+           pg_catalog.pg_get_expr(policy.polwithcheck, policy.polrelid)
+         ) > 0
+     ) then
+    raise exception 'KAL-355 requires the deployed KAL-362 account deletion boundary';
   end if;
   if to_regclass('private.annotation_mutation_receipts') is null
      or to_regprocedure(

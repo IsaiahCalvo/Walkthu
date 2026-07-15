@@ -43,6 +43,9 @@ const rollbackSql = sql(
 const restoreAuthorizationSql = sql(
   "supabase/contract/20260714194700_restore_kal_187_after_reforward.sql",
 );
+const restoreAccountDeletionSql = sql(
+  "supabase/contract/20260715072000_restore_kal_362_after_reforward.sql",
+);
 const restoreSql = sql(
   "supabase/contract/20260714195000_restore_kal_351_352_after_reforward.sql",
 );
@@ -351,6 +354,18 @@ describe("KAL-355 composite database rollback", () => {
     expect(rollbackSql).not.toMatch(/\btruncate\b/i);
     expect(rollbackSql).not.toMatch(/\bdelete\s+from\b/i);
     expect(rollbackSql).not.toMatch(/\bupdate\s+public\./i);
+    expect(rollbackSql).toContain(
+      "private.current_user_account_is_active()",
+    );
+    expect(rollbackSql).toContain(
+      "KAL-355 requires the deployed KAL-362 account deletion boundary",
+    );
+    expect(restoreAccountDeletionSql).toContain(
+      "private.current_user_account_is_active()",
+    );
+    expect(restoreAccountDeletionSql).toContain(
+      "private.is_supabase_auth_user_delete_cascade(uuid, uuid)",
+    );
     expect(restoreSql).toMatch(
       /grant execute on function public\.mutate_saved_annotations/i,
     );
@@ -492,6 +507,7 @@ describe("KAL-355 composite database rollback", () => {
 
     await database.exec(contractSql);
     await database.exec(restoreAuthorizationSql);
+    await database.exec(restoreAccountDeletionSql);
     await database.exec(performanceSql);
     await database.exec(walkthroughPolicyCleanupSql);
     await database.exec(restoreSql);
@@ -564,6 +580,7 @@ describe("KAL-355 composite database rollback", () => {
     await restoreDatabase.exec(rollbackSql);
     await restoreDatabase.exec(contractSql);
     await restoreDatabase.exec(restoreAuthorizationSql);
+    await restoreDatabase.exec(restoreAccountDeletionSql);
     await restoreDatabase.exec(performanceSql);
     await restoreDatabase.exec(
       "drop function private.annotation_restorable_stroke_point_count(jsonb)",
@@ -612,6 +629,7 @@ describe("KAL-355 composite database rollback", () => {
     await restoreDatabase.exec(rollbackSql);
     await restoreDatabase.exec(contractSql);
     await restoreDatabase.exec(restoreAuthorizationSql);
+    await restoreDatabase.exec(restoreAccountDeletionSql);
     await restoreDatabase.exec(performanceSql);
     await restoreDatabase.exec(walkthroughPolicyCleanupSql);
     await restoreDatabase.exec(`
@@ -806,6 +824,7 @@ async function deployedDatabase({
   await database.exec(performanceSql);
   await database.exec(annotationMutationSql);
   await database.exec(annotationCreateRestoreSql);
+  await installAccountDeletionBoundaryFixture(database);
   if (applyPolicyCleanup) {
     await database.exec(walkthroughPolicyCleanupSql);
   }
@@ -814,6 +833,117 @@ async function deployedDatabase({
     await installImportedPdfRpcBoundaryFixture(database);
   }
   return database;
+}
+
+async function installAccountDeletionBoundaryFixture(database: PGlite) {
+  await database.exec(`
+    create role supabase_auth_admin nologin;
+    create table auth.users(id uuid primary key);
+    insert into auth.users(id) values
+      ('${ACTOR}'),
+      ('${REMOVED_CREATOR}');
+
+    create table private.account_deletion_requests(
+      user_id uuid primary key,
+      requested_at timestamptz not null default now(),
+      cascade_transaction_id bigint,
+      cascade_started_at timestamptz,
+      completed_at timestamptz
+    );
+    create table private.account_deletion_organization_candidates(
+      user_id uuid not null,
+      organization_id uuid not null,
+      primary key (user_id, organization_id)
+    );
+    create table private.account_deletion_organization_transfers(
+      user_id uuid not null,
+      organization_id uuid not null,
+      successor_id uuid not null,
+      prepared_at timestamptz not null default now(),
+      primary key (user_id, organization_id)
+    );
+
+    create or replace function private.current_user_account_is_active()
+    returns boolean language sql stable security definer
+    set search_path = pg_catalog, auth, private, pg_temp
+    as $$
+      select exists (
+        select 1 from auth.users where id = (select auth.uid())
+      ) and not exists (
+        select 1 from private.account_deletion_requests
+        where user_id = (select auth.uid())
+      );
+    $$;
+
+    create policy account_deletion_active_insert on storage.objects
+      as restrictive for insert to authenticated
+      with check (private.current_user_account_is_active());
+    create policy account_deletion_active_update on storage.objects
+      as restrictive for update to authenticated
+      using (true)
+      with check (private.current_user_account_is_active());
+
+    create or replace function private.is_supabase_auth_user_delete_cascade(
+      p_owner_id uuid,
+      p_walkthrough_id uuid default null
+    ) returns boolean language sql volatile security invoker
+    set search_path = pg_catalog, pg_temp
+    as $$ select false $$;
+
+    create or replace function private.account_deletion_has_untransferred_shared_ownership(
+      p_user_id uuid
+    ) returns boolean language sql volatile security definer
+    set search_path = pg_catalog, pg_temp
+    as $$ select false $$;
+
+    create or replace function private.prevent_deleting_account_reservation_write()
+    returns trigger language plpgsql security definer
+    set search_path = pg_catalog, pg_temp
+    as $$
+    begin
+      return new;
+    end;
+    $$;
+    create trigger prevent_deleting_account_reservation_write
+      before insert or update on public.audio_upload_reservations
+      for each row
+      execute function private.prevent_deleting_account_reservation_write();
+
+    create or replace function private.prevent_deleting_account_storage_owner_write()
+    returns trigger language plpgsql security definer
+    set search_path = pg_catalog, pg_temp
+    as $$
+    begin
+      return new;
+    end;
+    $$;
+    create trigger prevent_deleting_account_storage_owner_write
+      before insert or update on storage.objects
+      for each row
+      execute function private.prevent_deleting_account_storage_owner_write();
+
+    create or replace function private.prepare_supabase_auth_user_delete_cascade()
+    returns trigger language plpgsql security definer
+    set search_path = pg_catalog, private, pg_temp
+    as $$
+    begin
+      return old;
+    end;
+    $$;
+    create trigger prepare_walkthru_auth_user_delete_cascade
+      before delete on auth.users
+      for each row execute function private.prepare_supabase_auth_user_delete_cascade();
+
+    create or replace function public.prepare_account_deletion(p_user_id uuid)
+    returns table(bucket_id text, object_name text)
+    language sql security invoker set search_path = pg_catalog, pg_temp
+    as $$ select null::text, null::text where false $$;
+    create or replace function public.list_account_deletion_owned_storage(
+      p_user_id uuid
+    ) returns table(bucket_id text, object_name text)
+    language sql security invoker set search_path = pg_catalog, pg_temp
+    as $$ select null::text, null::text where false $$;
+  `);
 }
 
 async function installImportedPdfRpcBoundaryFixture(database: PGlite) {

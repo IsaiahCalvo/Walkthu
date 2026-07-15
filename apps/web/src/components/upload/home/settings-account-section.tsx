@@ -2,16 +2,16 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import {
+  deleteAccountAction,
+  updateAccountSettingsAction,
+} from "@/app/actions/account-actions";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { fmtUpdated } from "./home-formatters";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SelectInput, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
 
 export function AccountSection({ user }: { user: SettingsUser }) {
-  // Display name + preferences persist to Supabase Auth `user_metadata` via
-  // `updateAccountSettingsAction`. Sessions and "Delete account" are still
-  // stubs — neither has a concrete back-end story yet.
   const initialName = user.displayName ?? "";
   const initialPrefs = user.preferences;
   const [displayName, setDisplayName] = useState(initialName);
@@ -26,6 +26,10 @@ export function AccountSection({ user }: { user: SettingsUser }) {
   const [dirty, setDirty] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savePending, startSaveTransition] = useTransition();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletePending, startDeleteTransition] = useTransition();
   const router = useRouter();
 
   function markDirty<T>(setter: (v: T) => void) {
@@ -88,6 +92,29 @@ export function AccountSection({ user }: { user: SettingsUser }) {
     setSaveError(null);
     setDirty(false);
   }
+
+  function handleDeleteAccount() {
+    setDeleteError(null);
+    startDeleteTransition(async () => {
+      try {
+        const result = await deleteAccountAction({
+          confirmation: deleteConfirmation,
+        });
+        if (!result.ok) {
+          setDeleteError(result.reason);
+          return;
+        }
+        router.replace("/auth");
+        router.refresh();
+      } catch {
+        setDeleteError("Couldn’t delete account. Refresh and try again.");
+      }
+    });
+  }
+
+  const deletionConfirmed =
+    Boolean(email) &&
+    deleteConfirmation.trim().toLowerCase() === email.trim().toLowerCase();
 
   return (
     <>
@@ -192,25 +219,102 @@ export function AccountSection({ user }: { user: SettingsUser }) {
             className="mb-4 max-w-[56ch] text-[13px] leading-[1.5]"
             style={{ color: "var(--ink-muted)" }}
           >
-            Permanently removes your account, all walkthroughs, all recordings,
-            and any active share links. Files already downloaded by recipients
-            are not affected.
+            Permanently removes your account and personal content. Shared
+            organization content transfers to a surviving member when one is
+            available. An organization with no surviving member is removed.
+            Files already downloaded by recipients are not affected.
           </p>
-          <button
-            type="button"
-            disabled
-            title="Account deletion isn’t wired yet"
-            className="px-4 py-2 text-[13px]"
-            style={{
-              border: "1px solid var(--accent)",
-              color: "var(--accent)",
-              background: "transparent",
-              opacity: 0.6,
-              cursor: "not-allowed",
-            }}
-          >
-            Delete this account
-          </button>
+          {deleteOpen ? (
+            <div className="max-w-[420px]">
+              <label
+                htmlFor="delete-account-confirmation"
+                className="mb-2 block text-[13px] font-medium"
+                style={{ color: "var(--ink)" }}
+              >
+                Type {email || "your full email address"} to confirm
+              </label>
+              <input
+                id="delete-account-confirmation"
+                type="email"
+                autoComplete="off"
+                value={deleteConfirmation}
+                disabled={deletePending}
+                onChange={(event) => setDeleteConfirmation(event.target.value)}
+                className="mb-3 w-full px-3 py-2 text-[14px] focus:outline-none"
+                style={{
+                  background: "var(--paper-deep)",
+                  border: "1px solid var(--rule)",
+                  color: "var(--ink)",
+                }}
+              />
+              {deleteError ? (
+                <p
+                  role="alert"
+                  className="mb-3 text-[13px]"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {deleteError}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={!deletionConfirmed || deletePending}
+                  onClick={handleDeleteAccount}
+                  className="px-4 py-2 text-[13px] font-medium"
+                  style={{
+                    border: "1px solid var(--accent)",
+                    color: "var(--paper)",
+                    background: "var(--accent)",
+                    opacity: deletionConfirmed && !deletePending ? 1 : 0.5,
+                    cursor:
+                      deletionConfirmed && !deletePending
+                        ? "pointer"
+                        : "not-allowed",
+                  }}
+                >
+                  {deletePending
+                    ? "Deleting account…"
+                    : "Permanently delete account"}
+                </button>
+                <button
+                  type="button"
+                  disabled={deletePending}
+                  onClick={() => {
+                    setDeleteOpen(false);
+                    setDeleteConfirmation("");
+                    setDeleteError(null);
+                  }}
+                  className="px-4 py-2 text-[13px]"
+                  style={{
+                    border: "1px solid var(--rule)",
+                    color: "var(--ink)",
+                    background: "transparent",
+                    cursor: deletePending ? "not-allowed" : "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={!email}
+              title={email ? undefined : "A verified email address is required"}
+              onClick={() => setDeleteOpen(true)}
+              className="px-4 py-2 text-[13px]"
+              style={{
+                border: "1px solid var(--accent)",
+                color: "var(--accent)",
+                background: "transparent",
+                opacity: email ? 1 : 0.6,
+                cursor: email ? "pointer" : "not-allowed",
+              }}
+            >
+              Delete this account
+            </button>
+          )}
         </div>
       </SettingsBlock>
 
