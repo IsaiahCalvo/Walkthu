@@ -16,6 +16,10 @@ import {
   type OrganizationRole,
 } from "@/lib/organizations";
 import { sendOrganizationInviteEmail } from "@/lib/email-server";
+import {
+  deletePreparedSupabaseAccount,
+  type AccountDeletionResult,
+} from "@/lib/account-deletion";
 
 // ---------------------------------------------------------------------------
 // Settings — display name + account preferences persist to Supabase Auth
@@ -81,6 +85,47 @@ export async function updateAccountSettingsAction(
     typeof meta.display_name === "string" ? meta.display_name : trimmedName;
   const savedPrefs = parseUserPreferences(meta.preferences);
   return { ok: true, displayName: savedName, preferences: savedPrefs };
+}
+
+export async function deleteAccountAction(input: {
+  confirmation: string;
+}): Promise<AccountDeletionResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  const verifiedEmail = data.user?.email?.trim().toLowerCase() ?? "";
+  const confirmation =
+    typeof input?.confirmation === "string"
+      ? input.confirmation.trim().toLowerCase()
+      : "";
+  if (
+    error ||
+    data.user?.id !== user.id ||
+    !verifiedEmail ||
+    confirmation !== verifiedEmail
+  ) {
+    return {
+      ok: false,
+      reason: "Confirm account deletion with your full email address.",
+    };
+  }
+  const admin = createSupabaseAdminClient();
+  const result = await deletePreparedSupabaseAccount({
+    admin,
+    userId: user.id,
+  });
+  if (result.ok) {
+    const { error: signOutError } = await supabase.auth.signOut({
+      scope: "local",
+    });
+    if (signOutError) {
+      console.error(
+        "[account-deletion] local session cleanup failed after deletion",
+        { userId: user.id },
+      );
+    }
+  }
+  return result;
 }
 
 export type InviteOrganizationMemberResult =

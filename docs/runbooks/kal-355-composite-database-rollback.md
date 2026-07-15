@@ -17,6 +17,9 @@ The rollback is atomic and preserves application data:
   while preserving every function, helper, edit/revision row, and receipt.
 - KAL-357: removes the superseded KAL-321 walkthrough insert/update policies;
   rollback and re-forward also leave exactly one policy per write operation.
+- KAL-362: retains prepared account-deletion state and the Auth boundary. Both
+  rollback and re-forward keep the upload freeze; re-forward restores the
+  narrow prepared Auth-cascade exception after KAL-321 replaces its guards.
 
 Do not use `supabase migration repair` as rollback. Migration history remains
 truthful because no migration is claimed to be unapplied. The reviewed KAL-357
@@ -37,8 +40,11 @@ Artifact SHA-256 values:
 - KAL-358 forward: `fdbaeae2e4ed1e2d62026f00576a25a07f4a65b621e4d6d615e92fcf72691f82`
 - KAL-353 forward: `999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277`
 - KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
-- rollback: `ecc189ddefbd758cebae079ac556eddae7d1c5f4a8eb76a35e6c219204254cb8`
+- KAL-362 Auth-cascade forward: `784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97`
+- KAL-362 orchestration forward: `fb2b32f0df5e34e9e8ec5c981344269306a486f955e739ab60c77a3a8f43d6c3`
+- rollback: `d87d55f341114b3e5122e53311ea3f33ad82e4d491bfdd4eb7c2cc6af66c2771`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
+- KAL-362 re-forward: `aa005fc8d260d828a2b7f3e74a9da6cb9fab636b79580204ed15b7395b46aceb`
 - KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
@@ -102,6 +108,33 @@ The hosted advisor must not report
 PGlite proves exact catalog, ACL, behavior, anonymous denial, and rollback
 semantics; linked advisor and authenticated PostgREST smoke remain deployment
 gates.
+
+## KAL-362 account-deletion boundary
+
+Account deletion must use the server workflow, never a direct Dashboard or SQL
+Auth deletion. The server verifies the current user, prepares the deletion,
+and the database deterministically transfers every discoverable public
+`owner_id -> auth.users(id)` row in a surviving organization. Reservation,
+ledger, and actual Storage ownership transfer with that organization graph.
+Only personal or no-survivor-organization Storage remains in the purge
+manifest. The server removes those exact objects through the Storage API,
+verifies no owned objects remain, and only then calls Auth Admin deletion.
+
+Preparation freezes new writes by the deleting account. If any surviving
+organization row cannot transfer, the preparation statement rolls back
+atomically and Auth deletion does not run. Do not delete `storage.objects`
+with SQL; use the Storage API for purges. KAL-355 retains the prepared state and
+Auth trigger, while its KAL-321 rollback temporarily removes the protected
+child triggers. The KAL-362 re-forward companion restores the exact narrow
+exception after KAL-321 is reapplied.
+
+The freeze uses restrictive Storage INSERT/UPDATE policies, so it composes with
+KAL-187/KAL-360 permissive policies instead of replacing them. A reservation
+trigger also blocks new signed-audio staging authorization and updates once
+preparation starts. A signed URL issued before preparation can still race; the
+final Storage-owner check makes Auth deletion fail safely if that upload lands
+before deletion, and the retained reservation/tombstone gives later staging
+uploads the 28-hour purge path.
 
 ## Pre-cutover recovery snapshot without Docker or paid PITR
 
@@ -196,7 +229,7 @@ failures until the final RPC execute grant is restored.
 
 The rollback file guards its required stack and aborts before mutation if
 KAL-321, KAL-187/KAL-326, KAL-351/KAL-352, KAL-353, either KAL-358/KAL-359
-split, or either split's exact pre-rollback execute ACL is absent. Unexpected
+split, KAL-362, or either split's exact pre-rollback execute ACL is absent. Unexpected
 execute grantees and authenticated grant options fail closed. It removes both
 superseded KAL-357 policy names.
 
@@ -266,13 +299,33 @@ where schemaname = 'public'
     'walkthroughs_capability_rollback_update'
   )
 order by policyname;
+
+select trigger.tgname, trigger.tgenabled, trigger.tgtype::integer
+from pg_trigger trigger
+where trigger.tgrelid = 'auth.users'::regclass
+  and trigger.tgname = 'prepare_walkthru_auth_user_delete_cascade'
+  and not trigger.tgisinternal;
+
+select policy.polname, policy.polpermissive,
+  pg_get_expr(policy.polwithcheck, policy.polrelid) write_check
+from pg_policy policy
+where policy.polrelid = 'storage.objects'::regclass
+  and policy.polname in (
+    'account_deletion_active_insert',
+    'account_deletion_active_update'
+  )
+order by policy.polname;
 ```
 
 Expected: enforcement `false`, timestamp `null`, all four execute privileges
 `false`, both public definers `false`, both private definers `true`, and receipt
 counts unchanged. The policy query must return only
 `walkthroughs_canonical_insert` and
-`walkthroughs_capability_rollback_update`.
+`walkthroughs_capability_rollback_update`. The Auth trigger must be enabled
+with type `11`; the Storage insert check must include
+`current_user_account_is_active`. Both account-deletion policies must be
+restrictive (`polpermissive = false`), so they compose with KAL-187/KAL-360
+permissive policies without replacing finalized-preview immutability.
 
 ## Re-forward
 
@@ -292,6 +345,8 @@ npx supabase db query --linked \
   --file supabase/contract/20260712023000_server_validated_audio_finalization.sql
 npx supabase db query --linked \
   --file supabase/contract/20260714194700_restore_kal_187_after_reforward.sql
+npx supabase db query --linked \
+  --file supabase/contract/20260715072000_restore_kal_362_after_reforward.sql
 npx supabase db query --linked \
   --file supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql
 npx supabase db query --linked \
@@ -314,6 +369,7 @@ No Docker or production database is used by the executable test:
 ```sh
 npm run test -w @walkthrough/web -- \
   src/lib/composite-database-rollback-postgres.test.ts \
+  src/lib/auth-account-delete-cascade-postgres.test.ts \
   src/lib/audio-rollout-postgres.test.ts \
   src/lib/walkthrough-authorization-postgres.test.ts \
   src/lib/annotation-mutation-postgres.test.ts \
@@ -327,6 +383,8 @@ The test proves:
 - durable receipt preservation;
 - KAL-187/KAL-326 canonical policy retention;
 - KAL-357 removal across forward, capability rollback, and re-forward;
+- KAL-362 prepared survivor-organization transfer, personal-only purge
+  manifest, exact Auth trigger, upload freeze, and rollback/re-forward restore;
 - KAL-358 fail-closed dependency ordering, invoker/definer catalog placement,
   exact role privileges, and two-layer rollback/re-forward capability control;
 - KAL-359 KAL-353/KAL-358 dependency guards, unchanged privileged body,
