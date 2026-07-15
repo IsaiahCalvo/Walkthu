@@ -32,6 +32,7 @@ export function GlobalWorkspaceAudioTab({
   hasActiveRecording,
   recordingId,
   recordingIndex,
+  saveCorrectionsForFuture,
   savingTranscript,
   selectedInsight,
   selectedRecording,
@@ -58,6 +59,7 @@ export function GlobalWorkspaceAudioTab({
   onNextRecording,
   onPreviousRecording,
   onRunTranscription,
+  onSaveCorrectionsForFutureChange,
   onSaveTranscriptEdit,
   onStartTranscriptEdit,
   onTranscriptCuesChange,
@@ -266,9 +268,26 @@ export function GlobalWorkspaceAudioTab({
             {transcriptEditError}
           </p>
         ) : null}
+        {editingTranscriptId === visibleTranscriptRecord?.id &&
+        visibleTranscriptRecord?.kind === "cleaned" ? (
+          <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12px] leading-5 text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={saveCorrectionsForFuture}
+              onChange={onSaveCorrectionsForFutureChange}
+              className="mt-1"
+            />
+            <span>Use word and phrase corrections in future transcripts</span>
+          </label>
+        ) : null}
         {transcriptEditStatus === "saved" ? (
           <p className="mt-2 text-[12px] text-[var(--text-muted)]">
             Transcript saved. Use Copy meeting notes or regenerate later if the summary needs to change.
+          </p>
+        ) : null}
+        {transcriptEditStatus === "saved_for_future" ? (
+          <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+            Transcript saved. Its word and phrase corrections will be reused in future transcripts.
           </p>
         ) : null}
       </section>

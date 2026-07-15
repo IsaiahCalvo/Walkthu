@@ -26,6 +26,26 @@ describe("walkthrough browser events", () => {
     expectTypeOf<
       WalkthroughBrowserEventPayloads["walkthrough.pdfAnnotations.selection.changed"]
     >().toMatchTypeOf<{ walkthroughId: string }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.stroke.style.requested"]
+    >().toMatchTypeOf<{
+      walkthroughId: string;
+      patch: { color?: string; widthPx?: number };
+    }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.stroke.selectionStyle.changed"]
+    >().toMatchTypeOf<{ walkthroughId: string; selection: object | null }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.history.requested"]
+    >().toMatchTypeOf<{ walkthroughId: string; direction: "undo" | "redo" }>();
+    expectTypeOf<
+      WalkthroughBrowserEventPayloads["walkthrough.annotations.history.state.changed"]
+    >().toMatchTypeOf<{
+      walkthroughId: string;
+      canUndo: boolean;
+      canRedo: boolean;
+      busy: boolean;
+    }>();
 
     const event = createWalkthroughEvent(
       "walkthrough.annotations.selection.changed",
@@ -153,12 +173,15 @@ describe("walkthrough browser events", () => {
     const event = createWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
     expect(event.type).toBe("walkthrough:viewer-interaction");
 
-    expect(dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT, target)).toBe(
-      true,
-    );
+    expect(
+      dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT, target),
+    ).toBe(true);
     remove();
     expect(
-      dispatchWalkthroughSignal(WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT, target),
+      dispatchWalkthroughSignal(
+        WALKTHROUGH_NODE_DOCK_ORDER_CHANGED_EVENT,
+        target,
+      ),
     ).toBe(true);
 
     expect(listener).toHaveBeenCalledTimes(1);

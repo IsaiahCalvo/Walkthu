@@ -14,6 +14,7 @@ import {
 } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import {
   PdfImportedAnnotationItem,
   PdfImportedAnnotationSelectionBox,
@@ -54,6 +55,8 @@ export function PdfImportedAnnotationOverlay({
   pageKey,
   activeTool,
   annotations,
+  annotationAppearances = new Map(),
+  unsupportedAppearanceIds = new Set(),
   selectedAnnotationId,
   selectedAnnotationIds,
   onSelect,
@@ -66,6 +69,11 @@ export function PdfImportedAnnotationOverlay({
   pageKey: string;
   activeTool: ToolId;
   annotations: PdfImportedAnnotation[];
+  annotationAppearances?: ReadonlyMap<
+    string,
+    PdfImportedAnnotationAppearance
+  >;
+  unsupportedAppearanceIds?: ReadonlySet<string>;
   selectedAnnotationId?: string | null;
   selectedAnnotationIds?: ReadonlySet<string>;
   onSelect?: (id: string | null) => void;
@@ -99,11 +107,15 @@ export function PdfImportedAnnotationOverlay({
       new Set(selectedAnnotationId ? [selectedAnnotationId] : []),
     [selectedAnnotationId, selectedAnnotationIds],
   );
-  const annotationIdsOnPage = useMemo(
-    () => new Set(annotations.map((annotation) => annotation.id)),
+  const visibleAnnotations = useMemo(
+    () => annotations.filter((annotation) => !annotation.hidden),
     [annotations],
   );
-  const selectedAnnotations = annotations.filter((annotation) =>
+  const annotationIdsOnPage = useMemo(
+    () => new Set(visibleAnnotations.map((annotation) => annotation.id)),
+    [visibleAnnotations],
+  );
+  const selectedAnnotations = visibleAnnotations.filter((annotation) =>
     effectiveSelectedAnnotationIds.has(annotation.id),
   );
 
@@ -187,7 +199,7 @@ export function PdfImportedAnnotationOverlay({
     setSelectionFromExternal,
   ]);
 
-  if (!width || !height || annotations.length === 0) return null;
+  if (!width || !height || visibleAnnotations.length === 0) return null;
 
   function localDelta(e: ReactPointerEvent<Element>) {
     const rect = layerRef.current?.getBoundingClientRect();
@@ -294,7 +306,7 @@ export function PdfImportedAnnotationOverlay({
     <div
       ref={layerRef}
       data-pdf-imported-annotation-layer
-      data-pdf-imported-annotation-count={annotations.length}
+      data-pdf-imported-annotation-count={visibleAnnotations.length}
       style={{
         position: "absolute",
         top: 0,
@@ -319,12 +331,15 @@ export function PdfImportedAnnotationOverlay({
           : undefined
       }
     >
-      {annotations.map((annotation) => (
+      {visibleAnnotations.map((annotation) => (
         <PdfImportedAnnotationItem
           key={annotation.id}
           annotation={annotation}
+          appearance={annotationAppearances.get(annotation.id)}
           selected={effectiveSelectedAnnotationIds.has(annotation.id)}
-          interactive={interactive}
+          interactive={
+            interactive && !unsupportedAppearanceIds.has(annotation.id)
+          }
           userScale={userScale}
           pageKey={pageKey}
           onSelect={(id, selectionMode = "replace") => {

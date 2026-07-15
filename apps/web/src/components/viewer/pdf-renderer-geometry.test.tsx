@@ -62,6 +62,7 @@ const pdfMocks = vi.hoisted(() => ({
     string,
     Record<number, { width: number; height: number }>
   >,
+  loadAnnotationAppearances: vi.fn(),
 }));
 
 vi.mock("react-pdf", async () => {
@@ -125,6 +126,8 @@ vi.mock("react-pdf", async () => {
       pageNumber,
       onLoadSuccess,
       onRenderSuccess,
+      renderMode,
+      renderAnnotationLayer,
     }: {
       pageNumber: number;
       onLoadSuccess: (page: {
@@ -133,10 +136,17 @@ vi.mock("react-pdf", async () => {
         getAnnotations: () => Promise<[]>;
       }) => void;
       onRenderSuccess: () => void;
+      renderMode?: string;
+      renderAnnotationLayer?: boolean;
     }) => {
       const file = React.useContext(MockPdfFileContext);
       return (
-      <div data-testid={`pdf-raster-${pageNumber}`} data-file={file}>
+      <div
+        data-testid={`pdf-raster-${pageNumber}`}
+        data-file={file}
+        data-render-mode={renderMode}
+        data-render-annotation-layer={String(renderAnnotationLayer)}
+      >
         <button
           type="button"
           data-testid={`load-pdf-page-${pageNumber}`}
@@ -172,10 +182,13 @@ vi.mock("react-pdf", async () => {
 vi.mock("./use-pdf-imported-annotations", () => ({
   usePdfImportedAnnotations: () => ({
     annotations: [],
+    annotationAppearances: new Map(),
+    unsupportedAppearanceIds: new Set<string>(),
     selectedAnnotationIds: new Set<string>(),
     setAnnotations: vi.fn(),
     setSelectedAnnotationIds: vi.fn(),
     loadAnnotations: vi.fn(),
+    loadAnnotationAppearances: pdfMocks.loadAnnotationAppearances,
   }),
 }));
 
@@ -462,6 +475,7 @@ beforeEach(() => {
   pdfMocks.pageOriginalSizes = {};
   pdfMocks.documentsByFile = {};
   pdfMocks.pageOriginalSizesByFile = {};
+  pdfMocks.loadAnnotationAppearances.mockReset();
   pdfMocks.document.getPage.mockReset();
   pdfMocks.document.getPage.mockImplementation(async () => ({
     getViewport: ({ scale }: { scale: number }) => ({
@@ -495,6 +509,52 @@ describe("PdfRenderer page geometry", () => {
         rangeChunkSize: "524288",
       }),
     });
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    expect(
+      screen.getByTestId("pdf-raster-1").getAttribute("data-render-mode"),
+    ).toBe("none");
+  });
+
+  it("starts annotation appearance work only after the base canvas is visible", async () => {
+    const observers = installControlledIntersectionObservers();
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/annotations.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+      />,
+    );
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    expect(
+      screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer,
+    ).toBe("false");
+
+    const pageObserver = observers.find(
+      (candidate) =>
+        candidate.observed.includes(pageShell(0)) &&
+        candidate.options?.rootMargin === `${PRELOAD_ROOT_MARGIN_PX}px 0px`,
+    );
+    expect(pageObserver).toBeDefined();
+    expect(pdfMocks.loadAnnotationAppearances).not.toHaveBeenCalled();
+
+    act(() => {
+      pageObserver?.callback(
+        [intersectionEntry(pageShell(0), true)],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(pdfMocks.loadAnnotationAppearances).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    expect(
+      screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer,
+    ).toBe("true");
+    await waitFor(() =>
+      expect(pdfMocks.loadAnnotationAppearances).toHaveBeenCalledTimes(1),
+    );
   });
 
   it("does not hydrate retained inactive PDF documents in the background", async () => {

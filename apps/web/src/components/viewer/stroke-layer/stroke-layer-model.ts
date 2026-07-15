@@ -1,6 +1,7 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import type { ToolId } from "../viewer-toolbar";
+import { isShapeTool, type ShapeToolId } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 
 // Style defaults — keep in sync with tiptap-drawing-canvas-tools.ts so users
@@ -31,6 +32,8 @@ export type LiveStroke = {
   kind: StrokeKind;
   points: StrokePoint[];
   pointerId: number;
+  shapeTool?: ShapeToolId;
+  shapeStroke?: AnnotationStroke;
 };
 
 export type StrokeLayerPage = {
@@ -46,15 +49,21 @@ export type SavedAnnotation = {
   pageIndex: number;
   kind: StrokeKind;
   stroke: AnnotationStroke;
+  revision: number;
   updatedAt: string;
 };
+
+export type OptimisticAnnotationPatch = Pick<
+  AnnotationRecord,
+  "stroke" | "revision" | "updated_at"
+>;
 
 export function isDrawingTool(tool: ToolId): tool is StrokeKind {
   return tool === "pen" || tool === "highlighter";
 }
 
 export function isStrokeLayerTool(tool: ToolId): boolean {
-  return isDrawingTool(tool) || tool === "eraser";
+  return isDrawingTool(tool) || tool === "eraser" || isShapeTool(tool);
 }
 
 export function annotationPageKey(annotation: AnnotationRecord): string {
@@ -90,7 +99,11 @@ export function enumerateStrokeLayerPages(
   for (const f of floors) {
     const count = pageCount[f.id] ?? 1;
     for (let i = 0; i < count; i++) {
-      result.push({ floorId: f.id, pageIndex: i, pageKey: pageKeyFor(f.id, i) });
+      result.push({
+        floorId: f.id,
+        pageIndex: i,
+        pageKey: pageKeyFor(f.id, i),
+      });
     }
   }
   return result;
@@ -101,8 +114,13 @@ export function mergeEffectiveAnnotations(
   annotationsByPage: Record<string, AnnotationRecord[]>,
   optimisticAdded: ReadonlyMap<string, AnnotationRecord>,
   optimisticDeleted: ReadonlySet<string>,
+  optimisticUpdated: ReadonlyMap<string, OptimisticAnnotationPatch> = new Map(),
 ): Record<string, AnnotationRecord[]> {
-  if (optimisticAdded.size === 0 && optimisticDeleted.size === 0) {
+  if (
+    optimisticAdded.size === 0 &&
+    optimisticDeleted.size === 0 &&
+    optimisticUpdated.size === 0
+  ) {
     return annotationsByPage;
   }
   const merged: Record<string, AnnotationRecord[]> = {};
@@ -110,14 +128,18 @@ export function mergeEffectiveAnnotations(
     const filtered = optimisticDeleted.size
       ? list.filter((a) => !optimisticDeleted.has(a.id))
       : list;
-    merged[pageKey] = filtered;
+    merged[pageKey] = filtered.map((annotation) => {
+      const patch = optimisticUpdated.get(annotation.id);
+      return patch ? { ...annotation, ...patch } : annotation;
+    });
   }
   for (const a of optimisticAdded.values()) {
     if (optimisticDeleted.has(a.id)) continue;
     const pageKey = annotationPageKey(a);
     const pageAnnotations = (merged[pageKey] ??= []);
     if (!pageAnnotations.some((existing) => existing.id === a.id)) {
-      pageAnnotations.push(a);
+      const patch = optimisticUpdated.get(a.id);
+      pageAnnotations.push(patch ? { ...a, ...patch } : a);
     }
   }
   return merged;
@@ -156,16 +178,20 @@ export function annotationHydrationSummary(
 
 export function strokePayloadForLiveStroke(
   stroke: LiveStroke,
+  styleOverride?: { color: string; widthPx: number },
 ): AnnotationStroke {
+  if (stroke.shapeStroke) return stroke.shapeStroke;
   const style = stroke.kind === "pen" ? PEN_DEFAULT : HIGHLIGHTER_DEFAULT;
+  const points = stroke.points.map((p) => ({
+    xPct: round4(p.xPct),
+    yPct: round4(p.yPct),
+  }));
   return {
-    points: stroke.points.map((p) => ({
-      xPct: round4(p.xPct),
-      yPct: round4(p.yPct),
-    })),
-    color: style.color,
+    points,
+    geometry: { type: "centerline", segments: [points] },
+    color: styleOverride?.color ?? style.color,
     opacity: style.opacity,
-    widthPx: style.widthPx,
+    widthPx: styleOverride?.widthPx ?? style.widthPx,
   };
 }
 
@@ -203,6 +229,7 @@ export function savedAnnotationToRecord(
     pageIndex: annotation.pageIndex,
     kind: annotation.kind,
     stroke: annotation.stroke,
+    revision: annotation.revision,
     updated_at: annotation.updatedAt,
   };
 }

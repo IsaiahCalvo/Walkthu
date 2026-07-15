@@ -36,6 +36,29 @@ describe("walkthrough detail query shape", () => {
     expect(notesEqCalls.some(([column]) => column === "owner_id")).toBe(false);
   });
 
+  it("selects only canonical node coordinates", async () => {
+    const queries: QueryForTest[] = [];
+    const supabase = {
+      from: vi.fn((table: string) => {
+        const query = makeQuery(table);
+        queries.push(query);
+        return query;
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    await getWalkthroughDetails("walkthrough-1");
+
+    expect(queries.find((query) => query.table === "nodes")?.select).toHaveBeenCalledWith(
+      "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
+    );
+  });
+
   it("loads only content-presence columns for the initial viewer payload", async () => {
     const queries: QueryForTest[] = [];
     const rowsByTable: RowsByTable = {
@@ -78,6 +101,56 @@ describe("walkthrough detail query shape", () => {
       "node-1": { mediaCount: 1, audioCount: 1, hasNotes: true },
     });
     expect(details?.nodeContentAuditComplete).toBe(true);
+  });
+
+  it("hydrates bounded imported PDF edit rows in the authenticated details payload", async () => {
+    const walkthroughId = "11111111-1111-4111-8111-111111111111";
+    const floorId = "22222222-2222-4222-8222-222222222222";
+    const assetId = "33333333-3333-4333-8333-333333333333";
+    const rowsByTable: RowsByTable = {
+      imported_pdf_annotation_edits: [
+        {
+          walkthrough_id: walkthroughId,
+          floor_id: floorId,
+          asset_id: assetId,
+          source_asset_id: assetId,
+          page_index: 0,
+          source_annotation_id: "ink-1",
+          left_pct: 0.1,
+          top_pct: 0.1,
+          width_pct: 0.2,
+          height_pct: 0.2,
+          rotation_deg: 0,
+          hidden: false,
+          revision: 1,
+          updated_at: "2026-07-14T12:00:00.000Z",
+        },
+      ],
+    };
+    const supabase = {
+      from: vi.fn((table: string) => makeQuery(table, rowsByTable)),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    const details = await getWalkthroughDetails(walkthroughId, {
+      detailLevel: "initial",
+    });
+    expect(details?.importedPdfAnnotationEditsByAssetPage).toEqual({
+      [`${assetId}:0`]: [
+        expect.objectContaining({
+          walkthroughId,
+          floorId,
+          assetId,
+          sourceId: "ink-1",
+          revision: 1,
+        }),
+      ],
+    });
   });
 
   it("starts initial detail reads before the summary row returns", async () => {
@@ -275,6 +348,7 @@ function makeQuery(
     in: vi.fn(() => query),
     is: vi.fn(() => query),
     order: vi.fn(() => query),
+    limit: vi.fn(() => query),
     maybeSingle: vi.fn(async () => ({
       data:
         table === "walkthroughs"

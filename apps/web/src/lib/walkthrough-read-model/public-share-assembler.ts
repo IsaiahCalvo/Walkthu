@@ -10,6 +10,10 @@ import {
   type RawNote,
 } from "./details-mappers";
 import type { StorageUrlSigner } from "./storage-urls";
+import {
+  mapImportedPdfAnnotationEditsByAssetPage,
+  type RawImportedPdfAnnotationEdit,
+} from "./details-annotations";
 import type {
   ActionItemRecord,
   AudioRecordingRecord,
@@ -44,8 +48,6 @@ export type PublicShareNodeRow = {
   page_index: number | null;
   x_pct: number | null;
   y_pct: number | null;
-  x: number | null;
-  y: number | null;
   updated_at: string;
   node_type_id?: string | null;
   created_during_recording_id?: string | null;
@@ -86,6 +88,7 @@ export type PublicShareRows = {
   audioRecordings: PublicShareAudioRecordingRow[] | null;
   transcripts: TranscriptRecord[] | null;
   actionItems: ActionItemRecord[] | null;
+  importedPdfAnnotationEdits?: RawImportedPdfAnnotationEdit[];
 };
 
 export type PublicShareBundleRow = {
@@ -99,6 +102,7 @@ export type PublicShareBundleRow = {
   audio_recordings: PublicShareAudioRecordingRow[] | null;
   transcripts: TranscriptRecord[] | null;
   action_items: ActionItemRecord[] | null;
+  imported_pdf_annotation_edits?: RawImportedPdfAnnotationEdit[] | null;
 };
 
 export function rowsFromPublicShareBundle(
@@ -116,6 +120,7 @@ export function rowsFromPublicShareBundle(
       audioRecordings: asArray(row.audio_recordings),
       transcripts: asArray(row.transcripts),
       actionItems: asArray(row.action_items),
+      importedPdfAnnotationEdits: asArray(row.imported_pdf_annotation_edits),
     },
     linkMeta: {
       createdAt: row.link_created_at,
@@ -187,6 +192,11 @@ export async function assemblePublicShareDetails({
     hasCleanedTranscript,
     audioRanges: [],
     annotationsByPage: {},
+    importedPdfAnnotationEditsByAssetPage:
+      mapImportedPdfAnnotationEditsByAssetPage(
+        rows.importedPdfAnnotationEdits ?? [],
+        rows.walkthrough.id,
+      ),
   };
 }
 
@@ -216,8 +226,6 @@ function toRawNodes(rows: PublicShareNodeRow[] | null): RawNode[] {
     page_index: row.page_index,
     x_pct: row.x_pct,
     y_pct: row.y_pct,
-    x: row.x,
-    y: row.y,
     updated_at: row.updated_at,
     created_during_recording_id: row.created_during_recording_id ?? null,
   }));

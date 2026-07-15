@@ -19,6 +19,10 @@ describe("viewer toolbar icon contract", () => {
       ["pen", "Pen", "survey-pen"],
       ["highlighter", "Highlighter", "survey-highlighter"],
       ["eraser", "Eraser", "survey-eraser-ccw"],
+      ["shape-line", "Line", "shape-line"],
+      ["shape-arrow", "Arrow", "shape-arrow"],
+      ["shape-rect", "Rectangle", "shape-rect"],
+      ["shape-ellipse", "Ellipse", "shape-ellipse"],
     ]);
   });
 
@@ -44,6 +48,10 @@ describe("viewer toolbar icon contract", () => {
       p: "pen",
       h: "highlighter",
       e: "eraser",
+      r: "shape-rect",
+      o: "shape-ellipse",
+      l: "shape-line",
+      a: "shape-arrow",
     });
     expect(getViewerToolHotkey("V")).toBe("select");
     expect(getViewerToolHotkey("n")).toBe("place-node");

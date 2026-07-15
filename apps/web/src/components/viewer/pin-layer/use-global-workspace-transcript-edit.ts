@@ -2,10 +2,13 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { normalizeTranscriptCues, type TranscriptCue } from "@walkthrough/shared";
-import { updateTranscriptCuesAction } from "@/app/actions/transcript-actions";
+import {
+  saveTranscriptCorrectionsForFutureAction,
+  updateTranscriptCuesAction,
+} from "@/app/actions/transcript-actions";
 import type { TranscriptRecord } from "@/lib/walkthroughs";
 
-export type TranscriptEditStatus = "idle" | "saved";
+export type TranscriptEditStatus = "idle" | "saved" | "saved_for_future";
 
 type TranscriptEditSavedPayload = {
   transcript: TranscriptRecord;
@@ -36,6 +39,8 @@ export function useGlobalWorkspaceTranscriptEdit({
   const [transcriptEditError, setTranscriptEditError] = useState<string | null>(null);
   const [transcriptEditStatus, setTranscriptEditStatus] =
     useState<TranscriptEditStatus>("idle");
+  const [saveCorrectionsForFuture, setSaveCorrectionsForFuture] =
+    useState(false);
   const [savingTranscript, startTranscriptSave] = useTransition();
 
   useEffect(() => {
@@ -44,6 +49,7 @@ export function useGlobalWorkspaceTranscriptEdit({
       setEditableCues([]);
       setTranscriptEditError(null);
       setTranscriptEditStatus("idle");
+      setSaveCorrectionsForFuture(false);
     });
   }, [resetKey]);
 
@@ -53,6 +59,7 @@ export function useGlobalWorkspaceTranscriptEdit({
     setTranscriptEditStatus("idle");
     setEditingTranscriptId(visibleTranscriptRecord.id);
     setEditableCues(visibleTranscriptCues);
+    setSaveCorrectionsForFuture(false);
   }
 
   function cancelTranscriptEdit() {
@@ -60,6 +67,7 @@ export function useGlobalWorkspaceTranscriptEdit({
     setEditableCues([]);
     setTranscriptEditError(null);
     setTranscriptEditStatus("idle");
+    setSaveCorrectionsForFuture(false);
   }
 
   function saveTranscriptEdit() {
@@ -73,7 +81,10 @@ export function useGlobalWorkspaceTranscriptEdit({
     }
     setTranscriptEditError(null);
     startTranscriptSave(async () => {
-      const result = await updateTranscriptCuesAction({
+      const action = saveCorrectionsForFuture
+        ? saveTranscriptCorrectionsForFutureAction
+        : updateTranscriptCuesAction;
+      const result = await action({
         walkthroughId,
         transcriptId: visibleTranscriptRecord.id,
         expectedRevision: visibleTranscriptRecord.ai?.revision ?? 1,
@@ -93,18 +104,26 @@ export function useGlobalWorkspaceTranscriptEdit({
       });
       setEditingTranscriptId(null);
       setEditableCues([]);
-      setTranscriptEditStatus("saved");
+      setTranscriptEditStatus(
+        saveCorrectionsForFuture ? "saved_for_future" : "saved",
+      );
+      setSaveCorrectionsForFuture(false);
     });
   }
 
   return {
     editableCues,
     editingTranscriptId,
+    saveCorrectionsForFuture,
     savingTranscript,
     transcriptEditError,
     transcriptEditStatus,
     onCancelTranscriptEdit: cancelTranscriptEdit,
     onSaveTranscriptEdit: saveTranscriptEdit,
+    onSaveCorrectionsForFutureChange: () => {
+      if (visibleTranscriptRecord?.kind !== "cleaned") return;
+      setSaveCorrectionsForFuture((current) => !current);
+    },
     onStartTranscriptEdit: startTranscriptEdit,
     onTranscriptCuesChange: (next: TranscriptCue[]) => {
       setEditableCues(next);

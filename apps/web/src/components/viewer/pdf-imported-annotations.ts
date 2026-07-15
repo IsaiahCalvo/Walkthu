@@ -33,6 +33,7 @@ export type PdfImportedAnnotation = {
   width: number;
   height: number;
   rotation: number;
+  hidden?: boolean;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
   geometryPaths?: Array<Array<{ x: number; y: number }>>;
   originalRect: number[];

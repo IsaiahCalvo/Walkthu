@@ -7,7 +7,7 @@ const sqliteMock = vi.hoisted(() => {
     getAllAsync: vi.fn(),
     getFirstAsync: vi.fn(),
     runAsync: vi.fn(),
-    withTransactionAsync: vi.fn(),
+    withExclusiveTransactionAsync: vi.fn(),
   };
 
   return {
@@ -45,14 +45,18 @@ async function importLocalDatabase() {
 }
 
 beforeEach(() => {
+  vi.unstubAllGlobals();
   vi.resetModules();
   sqliteMock.db.execAsync.mockReset().mockResolvedValue(undefined);
   sqliteMock.db.getAllAsync.mockReset().mockResolvedValue(currentOutboxColumns);
   sqliteMock.db.getFirstAsync.mockReset().mockResolvedValue(null);
   sqliteMock.db.runAsync.mockReset().mockResolvedValue(undefined);
-  sqliteMock.db.withTransactionAsync
+  sqliteMock.db.withExclusiveTransactionAsync
     .mockReset()
-    .mockImplementation(async (task: () => Promise<void>) => task());
+    .mockImplementation(
+      async (task: (transaction: typeof sqliteMock.db) => Promise<void>) =>
+        task(sqliteMock.db),
+    );
   sqliteMock.openDatabaseAsync.mockReset().mockResolvedValue(sqliteMock.db);
 });
 
@@ -71,6 +75,9 @@ describe("mobile local outbox database", () => {
     expect(execStatements).toContain("create table if not exists audio_capture_intents");
     expect(execStatements).toContain(
       "create table if not exists walkthrough_cache_access",
+    );
+    expect(execStatements).toContain(
+      "alter table walkthroughs add column default_floor_id text",
     );
     expect(execStatements).toContain(
       "alter table outbox add column version integer not null default 1",
@@ -102,6 +109,14 @@ describe("mobile local outbox database", () => {
     expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
       "update outbox set state = 'pending' where state is null or state = ''",
     );
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("where owner_id is null or owner_id = ''"),
+      [
+        "Legacy outbox row has no recoverable account identity.",
+        "malformed_payload",
+        "Legacy outbox row has no recoverable account identity.",
+      ],
+    );
   });
 
   it("does not reapply outbox column migrations when columns already exist", async () => {
@@ -115,6 +130,69 @@ describe("mobile local outbox database", () => {
     expect(alterStatements).toEqual([]);
   });
 
+  it("atomically remaps queued legacy capture ids and their local references", async () => {
+    const nodeId = "11111111-1111-4111-8111-111111111111";
+    const noteId = "55555555-5555-4555-8555-555555555555";
+    const mediaId = "66666666-6666-4666-8666-666666666666";
+    vi.stubGlobal("crypto", {
+      randomUUID: vi
+        .fn()
+        .mockReturnValueOnce(nodeId)
+        .mockReturnValueOnce(noteId)
+        .mockReturnValueOnce(mediaId),
+    });
+    sqliteMock.db.getAllAsync.mockImplementation(async (statement) => {
+      const sql = String(statement);
+      if (sql.includes("from nodes") && sql.includes("node_%")) {
+        return [{ id: "node_legacy" }];
+      }
+      if (sql.includes("from notes") && sql.includes("note_%")) {
+        return [{ id: "note_legacy" }];
+      }
+      if (sql.includes("from media_assets") && sql.includes("photo_%")) {
+        return [{ id: "photo_legacy" }];
+      }
+      return currentOutboxColumns;
+    });
+    const { initializeLocalDatabase } = await importLocalDatabase();
+
+    await initializeLocalDatabase();
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalled();
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("update nodes set id = ?"),
+      [nodeId, "node_legacy"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("update notes set node_id = ?"),
+      [nodeId, "node_legacy"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("update media_assets set node_id = ?"),
+      [nodeId, "node_legacy"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("update notes set id = ?"),
+      [noteId, "note_legacy"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("update media_assets set id = ?"),
+      [mediaId, "photo_legacy"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("json_set(payload, '$.node_id', ?)"),
+      [nodeId, "node_legacy"],
+    );
+    expect(
+      sqliteMock.db.runAsync.mock.calls.some(
+        ([sql, values]) =>
+          String(sql).includes("state = 'pending'") &&
+          Array.isArray(values) &&
+          values.includes("node_legacy"),
+      ),
+    ).toBe(true);
+  });
+
   it("shares one initialization run across concurrent callers", async () => {
     const { initializeLocalDatabase } = await importLocalDatabase();
 
@@ -123,7 +201,8 @@ describe("mobile local outbox database", () => {
 
     expect(second).toBe(first);
     await Promise.all([first, second]);
-    expect(sqliteMock.db.execAsync).toHaveBeenCalledTimes(2);
+    expect(sqliteMock.openDatabaseAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.execAsync).toHaveBeenCalled();
   });
 
   it("persists retry failure state with sanitized code and next attempt", async () => {
@@ -164,6 +243,7 @@ describe("mobile local outbox database", () => {
         status: "field-ready",
         owner_id: "owner-1",
         updated_at: "2026-05-30T12:00:00Z",
+        default_floor_id: "floor-1",
       },
       {
         id: "wt-2",
@@ -172,10 +252,11 @@ describe("mobile local outbox database", () => {
         status: "draft",
         owner_id: "owner-1",
         updated_at: "2026-05-30T11:00:00Z",
+        default_floor_id: "floor-2",
       },
     ]);
 
-    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
     expect(sqliteMock.db.runAsync).toHaveBeenCalledTimes(2);
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       1,
@@ -187,6 +268,7 @@ describe("mobile local outbox database", () => {
         "field-ready",
         "owner-1",
         "2026-05-30T12:00:00Z",
+        "floor-1",
       ],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
@@ -199,8 +281,391 @@ describe("mobile local outbox database", () => {
         "draft",
         "owner-1",
         "2026-05-30T11:00:00Z",
+        "floor-2",
       ],
     );
+  });
+
+  it("upgrades a remapped legacy node insert once its cached floor is known", async () => {
+    sqliteMock.db.getAllAsync.mockImplementation(async (statement) => {
+      const sql = String(statement);
+      if (sql.includes("from outbox legacy") && sql.includes("join nodes")) {
+        return [
+          {
+            outbox_id: "op-legacy",
+            entity_id: "11111111-1111-4111-8111-111111111111",
+            owner_id: "33333333-3333-4333-8333-333333333333",
+            walkthrough_id: "22222222-2222-4222-8222-222222222222",
+            floor_id: "44444444-4444-4444-8444-444444444444",
+            title: "Legacy node",
+            page_index: 0,
+            x: 50,
+            y: 25,
+          },
+        ];
+      }
+      return currentOutboxColumns;
+    });
+    const { upsertCachedWalkthroughs } = await importLocalDatabase();
+
+    await upsertCachedWalkthroughs([
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        name: "Walkthrough 1",
+        address: null,
+        status: "draft",
+        owner_id: "33333333-3333-4333-8333-333333333333",
+        updated_at: "2026-07-14T10:00:00.000Z",
+        default_floor_id: "44444444-4444-4444-8444-444444444444",
+      },
+    ]);
+
+    const payloadUpdate = sqliteMock.db.runAsync.mock.calls.find(([sql]) =>
+      String(sql).includes("update outbox set payload = ?"),
+    );
+    expect(payloadUpdate?.[1]?.[1]).toBe("op-legacy");
+    expect(JSON.parse(String(payloadUpdate?.[1]?.[0]))).toEqual({
+      id: "11111111-1111-4111-8111-111111111111",
+      owner_id: "33333333-3333-4333-8333-333333333333",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      floor_id: "44444444-4444-4444-8444-444444444444",
+      client_id: "11111111-1111-4111-8111-111111111111",
+      title: "Legacy node",
+      page_index: 0,
+      x_pct: 0.5,
+      y_pct: 0.25,
+    });
+  });
+
+  it("dead-letters an inspectable legacy node when the walkthrough has no floor", async () => {
+    const { upsertCachedWalkthroughs } = await importLocalDatabase();
+
+    await upsertCachedWalkthroughs([
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        name: "Walkthrough without floors",
+        address: null,
+        status: "draft",
+        owner_id: "33333333-3333-4333-8333-333333333333",
+        updated_at: "2026-07-14T10:00:00.000Z",
+        default_floor_id: null,
+      },
+    ]);
+
+    expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining("state = 'dead_letter'"),
+      [
+        "Offline node cannot sync because its walkthrough has no active floor.",
+        "payload_mismatch",
+        "Offline node cannot sync because its walkthrough has no active floor.",
+        "22222222-2222-4222-8222-222222222222",
+      ],
+    );
+  });
+
+  it("atomically creates a server-compatible node with canonical floor coordinates", async () => {
+    const nodeId = "11111111-1111-4111-8111-111111111111";
+    vi.stubGlobal("crypto", { randomUUID: vi.fn(() => nodeId) });
+    const { createNode } = await importLocalDatabase();
+
+    await expect(
+      createNode({
+        walkthroughId: "22222222-2222-4222-8222-222222222222",
+        ownerId: "33333333-3333-4333-8333-333333333333",
+        floorId: "44444444-4444-4444-8444-444444444444",
+        title: "Node 1",
+        pageIndex: 0,
+        xPct: 0.5,
+        yPct: 0.25,
+        recordingMs: 1_250,
+      }),
+    ).resolves.toBe(nodeId);
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("insert into nodes"),
+      [
+        nodeId,
+        "22222222-2222-4222-8222-222222222222",
+        "44444444-4444-4444-8444-444444444444",
+        "Node 1",
+        50,
+        25,
+        0,
+        1_250,
+        0,
+      ],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("insert into outbox"),
+      expect.arrayContaining([
+        "33333333-3333-4333-8333-333333333333",
+        "nodes",
+        nodeId,
+        "insert",
+      ]),
+    );
+    const payload = JSON.parse(
+      String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6]),
+    );
+    expect(payload).toEqual({
+      id: nodeId,
+      owner_id: "33333333-3333-4333-8333-333333333333",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      floor_id: "44444444-4444-4444-8444-444444444444",
+      client_id: nodeId,
+      title: "Node 1",
+      page_index: 0,
+      x_pct: 0.5,
+      y_pct: 0.25,
+    });
+    expect(payload).not.toHaveProperty("x");
+    expect(payload).not.toHaveProperty("y");
+  });
+
+  it("atomically creates a UUID note and its insert outbox row", async () => {
+    const noteId = "55555555-5555-4555-8555-555555555555";
+    vi.stubGlobal("crypto", { randomUUID: vi.fn(() => noteId) });
+    const { createNote } = await importLocalDatabase();
+
+    await expect(
+      createNote({
+        walkthroughId: "22222222-2222-4222-8222-222222222222",
+        ownerId: "33333333-3333-4333-8333-333333333333",
+        nodeId: "11111111-1111-4111-8111-111111111111",
+        text: "Field note",
+      }),
+    ).resolves.toBe(noteId);
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("insert into notes"),
+      [
+        noteId,
+        "22222222-2222-4222-8222-222222222222",
+        "11111111-1111-4111-8111-111111111111",
+        "Field note",
+      ],
+    );
+    const payload = JSON.parse(
+      String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6]),
+    );
+    expect(payload).toMatchObject({
+      id: noteId,
+      owner_id: "33333333-3333-4333-8333-333333333333",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      node_id: "11111111-1111-4111-8111-111111111111",
+      client_id: noteId,
+      input_kind: "typed",
+      text: "Field note",
+    });
+  });
+
+  it("atomically applies an allowlisted node patch and queues its base revision", async () => {
+    sqliteMock.db.getFirstAsync.mockResolvedValue({
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      floor_id: "44444444-4444-4444-8444-444444444444",
+      title: "Node 1",
+      x: 50,
+      y: 25,
+      recording_ms: 1_250,
+      synced: 1,
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      deleted_at: null,
+    });
+    const { updateNode } = await importLocalDatabase();
+
+    await updateNode({
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthroughId: "22222222-2222-4222-8222-222222222222",
+      ownerId: "33333333-3333-4333-8333-333333333333",
+      title: "  Boiler room  ",
+      pageIndex: 2,
+      xPct: 0.75,
+      yPct: 0.125,
+    });
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("update nodes"),
+      ["Boiler room", 2, 75, 12.5, "11111111-1111-4111-8111-111111111111"],
+    );
+    const queued = sqliteMock.db.runAsync.mock.calls[1];
+    expect(queued?.[1]).toEqual(
+      expect.arrayContaining([
+        "33333333-3333-4333-8333-333333333333",
+        "nodes",
+        "11111111-1111-4111-8111-111111111111",
+        "update",
+      ]),
+    );
+    expect(JSON.parse(String(queued?.[1]?.[6]))).toEqual({
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      title: "Boiler room",
+      page_index: 2,
+      x_pct: 0.75,
+      y_pct: 0.125,
+    });
+  });
+
+  it("atomically updates note text without queuing server-owned columns", async () => {
+    sqliteMock.db.getFirstAsync.mockResolvedValue({
+      id: "55555555-5555-4555-8555-555555555555",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      node_id: "11111111-1111-4111-8111-111111111111",
+      text: "Old",
+      synced: 1,
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      deleted_at: null,
+    });
+    const { updateNote } = await importLocalDatabase();
+
+    await updateNote({
+      id: "55555555-5555-4555-8555-555555555555",
+      walkthroughId: "22222222-2222-4222-8222-222222222222",
+      ownerId: "33333333-3333-4333-8333-333333333333",
+      text: "Updated",
+    });
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("update notes"),
+      ["Updated", "55555555-5555-4555-8555-555555555555"],
+    );
+    const payload = JSON.parse(
+      String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6]),
+    );
+    expect(payload).toEqual({
+      id: "55555555-5555-4555-8555-555555555555",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      text: "Updated",
+      input_kind: "typed",
+    });
+    expect(payload).not.toHaveProperty("updated_at");
+    expect(payload).not.toHaveProperty("version");
+  });
+
+  it("atomically tombstones a node, its dependents, and queues one CAS delete", async () => {
+    sqliteMock.db.getFirstAsync.mockResolvedValue({
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      deleted_at: null,
+    });
+    const { deleteNode } = await importLocalDatabase();
+
+    await deleteNode({
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthroughId: "22222222-2222-4222-8222-222222222222",
+      ownerId: "33333333-3333-4333-8333-333333333333",
+      deletedAt: "2026-07-14T11:00:00.000Z",
+    });
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("update nodes"),
+      ["2026-07-14T11:00:00.000Z", "11111111-1111-4111-8111-111111111111"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("update notes"),
+      [
+        "2026-07-14T11:00:00.000Z",
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+      ],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      3,
+      expect.stringContaining("update media_assets"),
+      [
+        "2026-07-14T11:00:00.000Z",
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+      ],
+    );
+    const payload = JSON.parse(
+      String(sqliteMock.db.runAsync.mock.calls[3]?.[1]?.[6]),
+    );
+    expect(payload).toEqual({
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      deleted_at: "2026-07-14T11:00:00.000Z",
+    });
+  });
+
+  it("atomically tombstones a note and queues its CAS delete", async () => {
+    sqliteMock.db.getFirstAsync.mockResolvedValue({
+      id: "55555555-5555-4555-8555-555555555555",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      node_id: null,
+      text: "Field note",
+      synced: 1,
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      deleted_at: null,
+    });
+    const { deleteNote } = await importLocalDatabase();
+
+    await deleteNote({
+      id: "55555555-5555-4555-8555-555555555555",
+      walkthroughId: "22222222-2222-4222-8222-222222222222",
+      ownerId: "33333333-3333-4333-8333-333333333333",
+      deletedAt: "2026-07-14T11:00:00.000Z",
+    });
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("update notes"),
+      ["2026-07-14T11:00:00.000Z", "55555555-5555-4555-8555-555555555555"],
+    );
+    expect(
+      JSON.parse(String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6])),
+    ).toEqual({
+      id: "55555555-5555-4555-8555-555555555555",
+      walkthrough_id: "22222222-2222-4222-8222-222222222222",
+      base_updated_at: "2026-07-14T10:00:00.000Z",
+      deleted_at: "2026-07-14T11:00:00.000Z",
+    });
+  });
+
+  it("atomically creates a UUID media upload row", async () => {
+    const mediaId = "66666666-6666-4666-8666-666666666666";
+    vi.stubGlobal("crypto", { randomUUID: vi.fn(() => mediaId) });
+    const { createMediaAsset } = await importLocalDatabase();
+
+    await expect(
+      createMediaAsset({
+        walkthroughId: "22222222-2222-4222-8222-222222222222",
+        ownerId: "33333333-3333-4333-8333-333333333333",
+        nodeId: null,
+        kind: "photo",
+        localPath: "file:///capture/photo.jpg",
+        capturedAtMs: 1_250,
+      }),
+    ).resolves.toBe(mediaId);
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    const payload = JSON.parse(
+      String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6]),
+    );
+    expect(payload).toMatchObject({
+      id: mediaId,
+      client_id: mediaId,
+      storagePath:
+        `33333333-3333-4333-8333-333333333333/walkthroughs/22222222-2222-4222-8222-222222222222/media/${mediaId}.jpg`,
+    });
   });
 
   it("atomically replaces one principal's walkthrough cache access", async () => {
@@ -208,7 +673,7 @@ describe("mobile local outbox database", () => {
 
     await replaceCachedWalkthroughAccess("user-1", ["wt-shared", "wt-owned"]);
 
-    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       1,
       "delete from walkthrough_cache_access where user_id = ?",
@@ -223,6 +688,29 @@ describe("mobile local outbox database", () => {
       3,
       expect.stringContaining("insert into walkthrough_cache_access"),
       ["user-1", "wt-owned"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      4,
+      expect.stringContaining("and not exists ("),
+      [
+        "Legacy node cannot sync because its walkthrough is no longer accessible.",
+        "payload_mismatch",
+        "Legacy node cannot sync because its walkthrough is no longer accessible.",
+        "user-1",
+        "user-1",
+      ],
+    );
+  });
+
+  it("lists unassigned terminal rows through an explicit diagnostic surface", async () => {
+    const { listUnassignedTerminalOutboxOperations } =
+      await importLocalDatabase();
+
+    await listUnassignedTerminalOutboxOperations({ limit: 7 });
+
+    expect(sqliteMock.db.getAllAsync).toHaveBeenCalledWith(
+      expect.stringContaining("owner_id is null or owner_id = ''"),
+      [7],
     );
   });
 
@@ -292,7 +780,7 @@ describe("mobile local outbox database", () => {
       nextAttemptAt: "2026-07-10T20:00:05.000Z",
     });
     expect(sqliteMock.db.getFirstAsync).toHaveBeenCalledWith(
-      expect.stringContaining("order by rowid asc"),
+      expect.stringContaining("order by candidate.rowid asc"),
       ["owner-1"],
     );
   });
@@ -311,7 +799,7 @@ describe("mobile local outbox database", () => {
     await listOutboxOperations({ ownerId: "owner-1", limit: 10 });
     expect(sqliteMock.db.getAllAsync).toHaveBeenNthCalledWith(
       2,
-      expect.stringContaining("owner_id = ?"),
+      expect.stringContaining("blocker.state = 'dead_letter'"),
       ["owner-1", 10],
     );
   });
@@ -374,7 +862,7 @@ describe("mobile local outbox database", () => {
       contentType: "audio/mp4",
     });
 
-    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
     expect(sqliteMock.db.runAsync).toHaveBeenCalledTimes(3);
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       1,
@@ -444,7 +932,7 @@ describe("mobile local outbox database", () => {
       entityId: "audio-1",
     });
 
-    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       2,
       expect.stringContaining("update audio_recordings"),
@@ -452,14 +940,14 @@ describe("mobile local outbox database", () => {
     );
 
     sqliteMock.db.runAsync.mockClear();
-    sqliteMock.db.withTransactionAsync.mockClear();
+    sqliteMock.db.withExclusiveTransactionAsync.mockClear();
     await markOutboxSynced("op-1", {
       entity: "audioRecording",
       entityId: "audio-1",
       attachedAt: "2026-07-10T20:02:00.000Z",
     });
 
-    expect(sqliteMock.db.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       1,
       expect.stringContaining("set upload_state = 'attached'"),
@@ -471,9 +959,92 @@ describe("mobile local outbox database", () => {
       ["op-1"],
     );
 
-    if (false) {
-      // @ts-expect-error Only the typed audioRecording target may use mirrored state.
-      await markOutboxSynced("op-2", { entity: "nodes", entityId: "node-1" });
-    }
+  });
+
+  it("advances local and queued base revisions after a successful CAS replay", async () => {
+    const { markOutboxSynced } = await importLocalDatabase();
+    sqliteMock.db.getFirstAsync.mockResolvedValueOnce({
+      owner_id: "owner-1",
+      rowid: 41,
+    });
+
+    await markOutboxSynced("op-1", {
+      entity: "nodes",
+      entityId: "node-1",
+      updatedAt: "2026-07-14T10:01:00.000Z",
+      previousBaseUpdatedAt: "2026-07-14T10:00:00.000Z",
+      deletedAt: null,
+    });
+
+    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(sqliteMock.db.getFirstAsync).toHaveBeenCalledWith(
+      expect.stringContaining("select rowid, owner_id from outbox"),
+      ["op-1"],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.stringMatching(
+        /json_set\(payload, '\$\.base_updated_at', \?\)[\s\S]*owner_id = \?[\s\S]*rowid > \?/,
+      ),
+      [
+        "2026-07-14T10:01:00.000Z",
+        "owner-1",
+        41,
+        "node-1",
+        "nodes",
+        "2026-07-14T10:00:00.000Z",
+      ],
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("synced = case when exists"),
+      expect.arrayContaining([
+        "2026-07-14T10:01:00.000Z",
+        "op-1",
+        "node-1",
+        null,
+        "node-1",
+      ]),
+    );
+    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
+      3,
+      "delete from outbox where id = ?",
+      ["op-1"],
+    );
+  });
+
+  it("keeps cross-principal mutations unresolved without rebasing them", async () => {
+    const { markOutboxSynced } = await importLocalDatabase();
+    sqliteMock.db.getFirstAsync.mockResolvedValueOnce({
+      owner_id: "owner-1",
+      rowid: 9,
+    });
+
+    await markOutboxSynced("owner-1-op", {
+      entity: "noteBlock",
+      entityId: "shared-note",
+      updatedAt: "2026-07-14T10:01:00.000Z",
+      previousBaseUpdatedAt: "2026-07-14T10:00:00.000Z",
+      deletedAt: null,
+    });
+
+    const [rebaseSql, rebaseParameters] =
+      sqliteMock.db.runAsync.mock.calls[0] ?? [];
+    expect(String(rebaseSql)).toContain("owner_id = ?");
+    expect(rebaseParameters).toEqual([
+      "2026-07-14T10:01:00.000Z",
+      "owner-1",
+      9,
+      "shared-note",
+      "noteBlock",
+      "notes",
+      "2026-07-14T10:00:00.000Z",
+    ]);
+
+    const [localStateSql] = sqliteMock.db.runAsync.mock.calls[1] ?? [];
+    expect(String(localStateSql)).toContain(
+      "pending.state in ('pending', 'retrying', 'dead_letter')",
+    );
+    expect(String(localStateSql)).not.toContain("pending.owner_id =");
   });
 });

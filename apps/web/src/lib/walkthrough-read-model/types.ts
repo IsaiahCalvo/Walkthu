@@ -67,6 +67,10 @@ export type WalkthroughDetails = WalkthroughSummary & {
   // VIEW-08 — floor-plan canvas annotations (pen + highlighter strokes),
   // grouped by `${floorId}:${pageIndex}` so StrokeLayer can splat them per-page.
   annotationsByPage: Record<string, AnnotationRecord[]>;
+  importedPdfAnnotationEditsByAssetPage?: Record<
+    string,
+    ImportedPdfAnnotationEditRecord[]
+  >;
 };
 
 export type NodeContentAudit = {
@@ -92,6 +96,7 @@ export type AnnotationStrokeShape = {
   color: string;
   opacity: number;
   widthPx: number;
+  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 export type AnnotationRecord = {
   id: string;
@@ -102,6 +107,25 @@ export type AnnotationRecord = {
   stroke: AnnotationStrokeShape;
   revision?: number;
   updated_at: string;
+};
+
+export type ImportedPdfAnnotationEditRecord = {
+  walkthroughId: string;
+  floorId: string;
+  assetId: string;
+  sourceAssetId: string;
+  pageIndex: number;
+  sourceId: string;
+  box: {
+    leftPct: number;
+    topPct: number;
+    widthPct: number;
+    heightPct: number;
+  };
+  rotationDeg: number;
+  hidden: boolean;
+  revision: number;
+  updatedAt: string;
 };
 
 export type FloorRecord = {
@@ -136,13 +160,12 @@ export type NodeRecord = {
   floor_id: string;
   nodeTypeId?: string | null;
   title: string;
-  pageIndex: number;   // Plan 01 column (page_index)
-  xPct: number;        // Plan 01 column (x_pct)
-  yPct: number;        // Plan 01 column (y_pct)
+  pageIndex: number;
+  xPct: number;
+  yPct: number;
   updated_at: string;
   created_during_recording_id?: string | null;
   createdDuringRecordingStartedAt?: string | null;
-  // TODO Plan 04: switch to xPct/yPct for all rendering; legacy x/y fetched for transition only
 };
 
 export type NodeTypeRecord = {

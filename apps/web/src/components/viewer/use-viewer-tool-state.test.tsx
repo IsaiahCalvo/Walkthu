@@ -46,6 +46,11 @@ describe("useViewerToolState", () => {
 
     fireEvent.keyDown(window, { key: "v" });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+
+    fireEvent.keyDown(window, { key: "a" });
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe(
+      "shape-arrow",
+    );
   });
 
   it("temporarily switches to pan while space is held", () => {
@@ -65,6 +70,7 @@ describe("useViewerToolState", () => {
     render(<ToolHarness />);
 
     fireEvent.keyDown(screen.getByLabelText("Text field"), { key: "p" });
+    fireEvent.keyDown(screen.getByLabelText("Text field"), { key: "r" });
 
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
   });

@@ -76,6 +76,7 @@ export type GlobalWorkspaceAudioTabState = {
   hasActiveRecording: boolean;
   recordingId: string | null;
   recordingIndex: number;
+  saveCorrectionsForFuture: boolean;
   savingTranscript: boolean;
   selectedInsight: TranscriptInsightRecord | null;
   selectedRecording: AudioRecordingRecord | null;
@@ -102,6 +103,7 @@ export type GlobalWorkspaceAudioTabState = {
   onNextRecording: () => void;
   onPreviousRecording: () => void;
   onRunTranscription: () => void;
+  onSaveCorrectionsForFutureChange: () => void;
   onSaveTranscriptEdit: () => void;
   onStartTranscriptEdit: () => void;
   onTranscriptCuesChange: (cues: TranscriptCue[]) => void;
@@ -631,6 +633,7 @@ export function useGlobalWorkspaceAudio({
       hasActiveRecording,
       recordingId,
       recordingIndex,
+      saveCorrectionsForFuture: transcriptEdit.saveCorrectionsForFuture,
       savingTranscript: transcriptEdit.savingTranscript,
       selectedInsight,
       selectedRecording,
@@ -660,6 +663,8 @@ export function useGlobalWorkspaceAudio({
         ),
       onPreviousRecording: () => setRecordingIndex(previousRecordingIndex),
       onRunTranscription: transcription.onRunTranscription,
+      onSaveCorrectionsForFutureChange:
+        transcriptEdit.onSaveCorrectionsForFutureChange,
       onSaveTranscriptEdit: transcriptEdit.onSaveTranscriptEdit,
       onStartTranscriptEdit: transcriptEdit.onStartTranscriptEdit,
       onTranscriptCuesChange: transcriptEdit.onTranscriptCuesChange,

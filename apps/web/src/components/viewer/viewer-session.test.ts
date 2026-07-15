@@ -29,6 +29,7 @@ describe("viewer session", () => {
 
   it("keeps only recognized tool and zoom modes", () => {
     expect(isToolId("place-node")).toBe(true);
+    expect(isToolId("shape-arrow")).toBe(true);
     expect(isToolId("lasso")).toBe(false);
     expect(isZoomMode("fit-width")).toBe(true);
     expect(isZoomMode("full-page")).toBe(false);

@@ -22,16 +22,16 @@ vi.mock("./viewer-perf-telemetry", () => ({
   recordViewerPerfEvent: vi.fn(),
 }));
 
-function fakePage(): PdfTileRenderablePage {
+function fakePage(render = vi.fn(() => ({
+  promise: Promise.resolve(),
+  cancel: vi.fn(),
+}))): PdfTileRenderablePage {
   return {
     getViewport: () =>
       ({ width: 100, height: 100 }) as unknown as ReturnType<
         PdfTileRenderablePage["getViewport"]
       >,
-    render: () => ({
-      promise: Promise.resolve(),
-      cancel: vi.fn(),
-    }),
+    render,
   };
 }
 
@@ -137,7 +137,11 @@ describe("usePdfSharpPageBitmap raster retention", () => {
   });
 
   it("releases a sharp canvas when its page leaves the render window", async () => {
-    const page = fakePage();
+    const renderPage = vi.fn(() => ({
+      promise: Promise.resolve(),
+      cancel: vi.fn(),
+    }));
+    const page = fakePage(renderPage);
     const { getByTestId, rerender } = render(
       <Harness isPageNearViewport baseScale={2.4} page={page} />,
     );
@@ -145,6 +149,9 @@ describe("usePdfSharpPageBitmap raster retention", () => {
 
     expect(getByTestId("page-shell").dataset.hasSharp).toBe("yes");
     expect(capturedCanvases).toHaveLength(1);
+    expect(renderPage).toHaveBeenCalledWith(
+      expect.objectContaining({ annotationMode: 0 }),
+    );
     const canvas = capturedCanvases[0];
     expect(canvas.width).toBeGreaterThan(0);
 

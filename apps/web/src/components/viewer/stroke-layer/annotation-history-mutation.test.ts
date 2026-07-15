@@ -1,0 +1,143 @@
+import { describe, expect, it, vi } from "vitest";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
+import {
+  historyCommandForCreate,
+  historyCommandForSavedMutation,
+  renewHistoryCommand,
+} from "./annotation-history-mutation";
+import { shapeDraftStroke } from "./shape-geometry";
+
+const walkthroughId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const annotationId = "11111111-1111-4111-8111-111111111111";
+const stroke = {
+  points: [{ xPct: 0.1, yPct: 0.2 }],
+  geometry: {
+    type: "centerline" as const,
+    segments: [[{ xPct: 0.1, yPct: 0.2 }]],
+  },
+  color: "#000000",
+  opacity: 1,
+  widthPx: 2,
+};
+const annotation: AnnotationRecord = {
+  id: annotationId,
+  walkthrough_id: walkthroughId,
+  floor_id: null,
+  pageIndex: 0,
+  kind: "pen",
+  stroke,
+  revision: 1,
+  updated_at: "2026-07-14T00:00:00.000Z",
+};
+
+describe("annotation history mutation commands", () => {
+  it("turns a confirmed create into delete/restore CAS and renews revision", () => {
+    vi.stubGlobal("crypto", { randomUUID: vi.fn(() => cryptoUuid()) });
+    const command = historyCommandForCreate(annotation)!;
+    expect(command.undo.changes[0]?.operation).toMatchObject({
+      type: "delete",
+      expectedRevision: 1,
+    });
+    const renewed = renewHistoryCommand(command, "undo", [
+      {
+        id: annotationId,
+        revision: 2,
+        updatedAt: "2026-07-14T00:00:01.000Z",
+        deletedAt: "2026-07-14T00:00:01.000Z",
+      },
+    ]);
+    expect(renewed?.redo.changes[0]?.operation).toMatchObject({
+      type: "restore",
+      expectedRevision: 2,
+    });
+    vi.unstubAllGlobals();
+  });
+
+  it("records authoritative update state and rejects mixed walkthroughs", () => {
+    const after = { ...stroke, color: "#ff0000" };
+    const rows = [
+      {
+        id: annotationId,
+        revision: 2,
+        updatedAt: "2026-07-14T00:00:01.000Z",
+        deletedAt: null,
+        stroke: after,
+      },
+    ];
+    const command = historyCommandForSavedMutation({
+      walkthroughId,
+      changes: [{ annotation, stroke: after }],
+      rows,
+    });
+    expect(command?.undo.changes[0]?.operation).toMatchObject({
+      type: "update",
+      expectedRevision: 2,
+      stroke,
+    });
+    expect(
+      historyCommandForSavedMutation({
+        walkthroughId,
+        changes: [
+          {
+            annotation: { ...annotation, walkthrough_id: cryptoUuid() },
+            stroke: after,
+          },
+        ],
+        rows,
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects unconfirmed create identities and revisions", () => {
+    expect(historyCommandForCreate({ ...annotation, id: "temp" })).toBeNull();
+    expect(historyCommandForCreate({ ...annotation, revision: undefined })).toBeNull();
+  });
+
+  it.each(["line", "arrow", "rect", "ellipse"] as const)(
+    "preserves the %s marker through delete and restore history rows",
+    (kind) => {
+      const shaped = shapeDraftStroke({
+        tool: `shape-${kind}`,
+        start: { xPct: 0.2, yPct: 0.2 },
+        end: { xPct: 0.7, yPct: 0.7 },
+        constrain: false,
+        pageWidth: 1_000,
+        pageHeight: 500,
+        color: "#000000",
+        widthPx: 2,
+      })!;
+      const command = historyCommandForCreate({ ...annotation, stroke: shaped })!;
+      const canonical = normalizeAnnotationStroke(shaped);
+      expect(canonical.ok).toBe(true);
+      if (!canonical.ok) return;
+      const afterDelete = renewHistoryCommand(command, "undo", [
+        {
+          id: annotationId,
+          revision: 2,
+          updatedAt: "2026-07-14T00:00:01.000Z",
+          deletedAt: "2026-07-14T00:00:01.000Z",
+        },
+      ])!;
+      expect(afterDelete.redo.changes[0]?.annotation.stroke.shape).toEqual({
+        kind,
+      });
+      const afterRestore = renewHistoryCommand(afterDelete, "redo", [
+        {
+          id: annotationId,
+          revision: 3,
+          updatedAt: "2026-07-14T00:00:02.000Z",
+          deletedAt: null,
+          stroke: canonical.value,
+        },
+      ])!;
+      expect(afterRestore.undo.changes[0]?.annotation.stroke.shape).toEqual({
+        kind,
+      });
+    },
+  );
+});
+
+function cryptoUuid() {
+  return "22222222-2222-4222-8222-222222222222";
+}

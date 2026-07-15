@@ -1,6 +1,7 @@
 import NetInfo from "@react-native-community/netinfo";
 import {
   createOutboxReplayError,
+  decideOutboxMutationReplay,
   planOutboxFailure,
 } from "@walkthrough/shared";
 import {
@@ -9,6 +10,7 @@ import {
   supabase,
 } from "@/lib/supabase";
 import {
+  type EntityRevisionOutboxTarget,
   getLocalAudioRecording,
   listOutboxOperations,
   markOutboxFailed,
@@ -19,7 +21,12 @@ import {
 } from "@/storage/localDatabase";
 import {
   buildOutboxReplayPlan,
+  mobileRevisionEntityFor,
+  type OutboxDeleteReplayPlan,
+  type OutboxInsertReplayPlan,
+  type OutboxMutationIdentity,
   type OutboxReplayPlan,
+  type OutboxUpdateReplayPlan,
 } from "@/storage/outboxOperations";
 import {
   uploadToSupabaseStorageResumable,
@@ -77,7 +84,36 @@ export async function cacheRemoteWalkthroughs(
     const rows = data ?? [];
     if (rows.length === 0) break;
 
-    await upsertCachedWalkthroughs(rows);
+    const walkthroughIds = rows.map((row) => row.id);
+    const { data: floors, error: floorsError } = await supabase
+      .from("floors")
+      .select("id,walkthrough_id,level_index")
+      .in("walkthrough_id", walkthroughIds)
+      .is("deleted_at", null)
+      .order("level_index", { ascending: true });
+    if (floorsError) {
+      throw floorsError;
+    }
+
+    const defaultFloorByWalkthrough = new Map<
+      string,
+      { id: string; levelIndex: number }
+    >();
+    for (const floor of floors ?? []) {
+      const current = defaultFloorByWalkthrough.get(floor.walkthrough_id);
+      if (!current || floor.level_index < current.levelIndex) {
+        defaultFloorByWalkthrough.set(floor.walkthrough_id, {
+          id: floor.id,
+          levelIndex: floor.level_index,
+        });
+      }
+    }
+    await upsertCachedWalkthroughs(
+      rows.map((row) => ({
+        ...row,
+        default_floor_id: defaultFloorByWalkthrough.get(row.id)?.id ?? null,
+      })),
+    );
     accessibleWalkthroughIds.push(...rows.map((row) => row.id));
     cached += rows.length;
 
@@ -147,6 +183,7 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
   let delayed = 0;
   let deadLettered = 0;
   let aborted = false;
+  const replayedRevisions = new Map<string, string>();
 
   for (const operation of operations) {
     if (!isOutboxOperationDue(operation.next_attempt_at, now)) {
@@ -164,18 +201,19 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
         payload,
         version: operation.version,
       });
-      const { error } = await replayOutboxPlan(
+      const replay = await replayOutboxPlan(
         plan,
         operation.id,
         replayClient,
         ownerGuard,
         accessToken,
         ownerId,
+        replayedRevisions.get(revisionKey(plan.entity, plan.entityId)),
       );
 
       await ownerGuard.assertActive();
-      if (error) {
-        throw error;
+      if (replay.error) {
+        throw replay.error;
       }
 
       if (
@@ -187,6 +225,12 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
           entityId: operation.entity_id,
           attachedAt: new Date().toISOString(),
         });
+      } else if (replay.revisionTarget) {
+        await markOutboxSynced(operation.id, replay.revisionTarget);
+        replayedRevisions.set(
+          revisionKey(plan.entity, plan.entityId),
+          replay.revisionTarget.updatedAt,
+        );
       } else {
         await markOutboxSynced(operation.id);
       }
@@ -236,6 +280,7 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
       if (failure.state === "dead_letter") {
         deadLettered += 1;
       }
+      break;
     }
   }
 
@@ -319,14 +364,55 @@ async function replayOutboxPlan(
   ownerGuard: SyncOwnerGuard,
   accessToken: string,
   ownerId: string,
-) {
+  knownRevision?: string,
+): Promise<{
+  error: unknown | null;
+  revisionTarget?: EntityRevisionOutboxTarget;
+}> {
   switch (plan.action) {
-    case "insert":
+    case "insert": {
+      assertQueuedOwner(plan.payload, ownerId);
+      const identity = insertIdentity(plan.payload);
+      const protectsExistingRow = Boolean(identity && isRevisionedEntity(plan.entity));
+      if (identity && isRevisionedEntity(plan.entity)) {
+        await validateInsertRelationships(plan, replayClient, identity);
+      }
+      await ownerGuard.assertActive();
+      const result = await replayClient
+        .from(plan.table)
+        .upsert(plan.payload, {
+          onConflict: "id",
+          ...(protectsExistingRow ? { ignoreDuplicates: true } : {}),
+        });
+      if (result.error) return { error: result.error };
+      if (!identity || !isRevisionedEntity(plan.entity)) {
+        return { error: null };
+      }
+      const remote = await loadScopedRemoteRow({
+        replayClient,
+        table: plan.table,
+        entityId: plan.entityId,
+        identity,
+        selectedFields: Object.keys(plan.payload),
+      });
+      if (remote.deleted_at !== null || !patchMatchesRemote(plan.payload, remote)) {
+        throw replayConflict(
+          "The remote row with this offline insert id contains different data.",
+        );
+      }
+      return {
+        error: null,
+        revisionTarget: revisionTarget({
+          entity: plan.entity,
+          entityId: plan.entityId,
+          remote,
+          previousBaseUpdatedAt: null,
+        }),
+      };
+    }
     case "update":
       await ownerGuard.assertActive();
-      return replayClient
-        .from(plan.table)
-        .upsert(plan.payload, { onConflict: "id" });
+      return replayScopedUpdate(plan, replayClient, knownRevision);
     case "delete":
       await ownerGuard.assertActive();
       if (plan.entity === "audioRecording") {
@@ -366,32 +452,423 @@ async function replayOutboxPlan(
         });
         return { error: null };
       }
-      return replayClient
-        .from(plan.table)
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("id", plan.entityId);
+      if (plan.identity && plan.deletedAt && isRevisionedEntity(plan.entity)) {
+        return replayScopedDelete(
+          {
+            ...plan,
+            identity: plan.identity,
+            deletedAt: plan.deletedAt,
+          },
+          replayClient,
+          knownRevision,
+        );
+      }
+      return {
+        error: createOutboxReplayError(
+          "unsupported_action",
+          `Delete outbox replay is not supported for ${plan.entity}.`,
+        ),
+      };
     case "upload":
       if (plan.unsupportedReason) {
         throw createOutboxReplayError("unsupported_upload", plan.unsupportedReason);
       }
       if (plan.entity === "audioRecording") {
-        return replayAudioRecordingUpload(plan, outboxId, ownerGuard);
+        return replayAudioRecordingUpload(plan, outboxId, ownerGuard, ownerId);
       }
       return replayMediaAssetUpload(
         plan,
         outboxId,
         replayClient,
         ownerGuard,
+        ownerId,
       );
   }
+}
+
+async function replayScopedUpdate(
+  plan: OutboxUpdateReplayPlan,
+  replayClient: ReplaySupabaseClient,
+  knownRevision?: string,
+) {
+  await assertAccessibleWalkthrough(replayClient, plan.identity.walkthroughId);
+  const remote = await loadScopedRemoteRow({
+    replayClient,
+    table: plan.table,
+    entityId: plan.entityId,
+    identity: plan.identity,
+    selectedFields: Object.keys(plan.patch),
+  });
+  const baseUpdatedAt = knownRevision ?? plan.identity.baseUpdatedAt;
+  const decision = decideOutboxMutationReplay({
+    operation: "update",
+    baseUpdatedAt: baseUpdatedAt ?? null,
+    remoteUpdatedAt: remote.updated_at,
+    remoteDeletedAt: remote.deleted_at,
+    mutationAlreadyApplied: patchMatchesRemote(plan.patch, remote),
+  });
+  if (decision === "accept_duplicate") {
+    return {
+      error: null,
+      revisionTarget: revisionTarget({
+        entity: plan.entity,
+        entityId: plan.entityId,
+        remote,
+        previousBaseUpdatedAt: baseUpdatedAt ?? null,
+      }),
+    };
+  }
+  if (decision === "conflict" || !baseUpdatedAt) {
+    throw replayConflict("The remote row changed after this offline edit was based.");
+  }
+
+  const { data, error } = await replayClient
+    .from(plan.table)
+    .update(plan.patch)
+    .eq("id", plan.entityId)
+    .eq("walkthrough_id", plan.identity.walkthroughId)
+    .eq("updated_at", baseUpdatedAt)
+    .is("deleted_at", null)
+    .select("updated_at,deleted_at")
+    .maybeSingle();
+  if (error) return { error };
+  if (!data || typeof data.updated_at !== "string") {
+    throw replayConflict("The remote row changed while this offline edit replayed.");
+  }
+
+  return {
+    error: null,
+    revisionTarget: {
+      entity: normalizedRevisionEntity(plan.entity),
+      entityId: plan.entityId,
+      updatedAt: data.updated_at,
+      previousBaseUpdatedAt: baseUpdatedAt,
+      deletedAt: typeof data.deleted_at === "string" ? data.deleted_at : null,
+    } satisfies EntityRevisionOutboxTarget,
+  };
+}
+
+async function replayScopedDelete(
+  plan: OutboxDeleteReplayPlan & {
+    identity: OutboxMutationIdentity;
+    deletedAt: string;
+  },
+  replayClient: ReplaySupabaseClient,
+  knownRevision?: string,
+) {
+  await assertAccessibleWalkthrough(replayClient, plan.identity.walkthroughId);
+  const remote = await loadScopedRemoteRow({
+    replayClient,
+    table: plan.table,
+    entityId: plan.entityId,
+    identity: plan.identity,
+    selectedFields: [],
+  });
+  const baseUpdatedAt = knownRevision ?? plan.identity.baseUpdatedAt;
+  const decision = decideOutboxMutationReplay({
+    operation: "delete",
+    baseUpdatedAt: baseUpdatedAt ?? null,
+    remoteUpdatedAt: remote.updated_at,
+    remoteDeletedAt: remote.deleted_at,
+    mutationAlreadyApplied: false,
+  });
+  let updatedAt: string;
+  let deletedAt: string;
+
+  if (decision === "accept_duplicate" && typeof remote.deleted_at === "string") {
+    updatedAt = remote.updated_at;
+    deletedAt = remote.deleted_at;
+  } else {
+    if (decision === "conflict" || !baseUpdatedAt) {
+      throw replayConflict("The remote row changed before this offline delete replayed.");
+    }
+    const { data, error } = await replayClient
+      .from(plan.table)
+      .update({ deleted_at: plan.deletedAt })
+      .eq("id", plan.entityId)
+      .eq("walkthrough_id", plan.identity.walkthroughId)
+      .eq("updated_at", baseUpdatedAt)
+      .is("deleted_at", null)
+      .select("updated_at,deleted_at")
+      .maybeSingle();
+    if (error) return { error };
+    if (
+      !data ||
+      typeof data.updated_at !== "string" ||
+      typeof data.deleted_at !== "string"
+    ) {
+      throw replayConflict("The remote row changed while this offline delete replayed.");
+    }
+    updatedAt = data.updated_at;
+    deletedAt = data.deleted_at;
+  }
+
+  if (plan.entity === "nodes") {
+    const dependentError = await tombstoneNodeDependents(
+      replayClient,
+      plan,
+      deletedAt,
+    );
+    if (dependentError) return { error: dependentError };
+  }
+
+  return {
+    error: null,
+    revisionTarget: {
+      entity: normalizedRevisionEntity(plan.entity),
+      entityId: plan.entityId,
+      updatedAt,
+      previousBaseUpdatedAt: baseUpdatedAt,
+      deletedAt,
+    } satisfies EntityRevisionOutboxTarget,
+  };
+}
+
+async function tombstoneNodeDependents(
+  replayClient: ReplaySupabaseClient,
+  plan: OutboxDeleteReplayPlan & { identity: OutboxMutationIdentity },
+  deletedAt: string,
+) {
+  for (const table of ["notes", "media_assets", "audio_ranges"] as const) {
+    const result = await replayClient
+      .from(table)
+      .update({ deleted_at: deletedAt })
+      .eq("node_id", plan.entityId)
+      .eq("walkthrough_id", plan.identity.walkthroughId)
+      .is("deleted_at", null);
+    if (result.error) return result.error;
+  }
+  return null;
+}
+
+async function loadScopedRemoteRow(input: {
+  replayClient: ReplaySupabaseClient;
+  table: OutboxReplayPlan["table"];
+  entityId: string;
+  identity: Pick<OutboxMutationIdentity, "walkthroughId">;
+  selectedFields: string[];
+}) {
+  const fields = [
+    "id",
+    "walkthrough_id",
+    "updated_at",
+    "deleted_at",
+    ...input.selectedFields,
+  ];
+  const query = input.replayClient
+    .from(input.table)
+    .select([...new Set(fields)].join(","))
+    .eq("id", input.entityId)
+    .maybeSingle();
+  const { data, error } = (await query) as unknown as {
+    data: Record<string, unknown> | null;
+    error: unknown | null;
+  };
+  if (error) throw error;
+  if (!data) {
+    throw replayConflict("The remote row is missing or unavailable to this account.");
+  }
+  if (
+    data.id !== input.entityId ||
+    data.walkthrough_id !== input.identity.walkthroughId
+  ) {
+    throw replayConflict("The remote row does not match the queued row and walkthrough.");
+  }
+  if (typeof data.updated_at !== "string") {
+    throw replayConflict("The remote row has no usable concurrency revision.");
+  }
+  return data as Record<string, unknown> & {
+    updated_at: string;
+    deleted_at: string | null;
+  };
+}
+
+async function assertAccessibleWalkthrough(
+  replayClient: ReplaySupabaseClient,
+  walkthroughId: string,
+) {
+  const { data, error } = await replayClient
+    .from("walkthroughs")
+    .select("id")
+    .eq("id", walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || data.id !== walkthroughId) {
+    throw replayConflict(
+      "The walkthrough is no longer available to the active account.",
+    );
+  }
+}
+
+function patchMatchesRemote(
+  patch: Record<string, unknown>,
+  remote: Record<string, unknown>,
+) {
+  return Object.entries(patch).every(([field, value]) =>
+    remoteValuesEqual(value, remote[field]),
+  );
+}
+
+function remoteValuesEqual(expected: unknown, actual: unknown) {
+  if (typeof expected === "number" && typeof actual === "number") {
+    return Math.abs(expected - actual) < 0.000001;
+  }
+  return Object.is(expected, actual);
+}
+
+function insertIdentity(
+  payload: Record<string, unknown>,
+): { ownerId: string; walkthroughId: string } | null {
+  if (
+    typeof payload.owner_id !== "string" ||
+    typeof payload.walkthrough_id !== "string"
+  ) {
+    return null;
+  }
+  return {
+    ownerId: payload.owner_id,
+    walkthroughId: payload.walkthrough_id,
+  };
+}
+
+async function validateInsertRelationships(
+  plan: OutboxInsertReplayPlan,
+  replayClient: ReplaySupabaseClient,
+  identity: Pick<OutboxMutationIdentity, "walkthroughId">,
+) {
+  if (plan.entity === "nodes") {
+    const floorId = plan.payload.floor_id;
+    if (typeof floorId === "string") {
+      await assertScopedRelationship({
+        replayClient,
+        table: "floors",
+        id: floorId,
+        walkthroughId: identity.walkthroughId,
+        label: "floor",
+      });
+    }
+    return;
+  }
+
+  if (mobileRevisionEntityFor(plan.entity) === "noteBlock") {
+    const floorId = plan.payload.floor_id;
+    if (typeof floorId === "string") {
+      await assertScopedRelationship({
+        replayClient,
+        table: "floors",
+        id: floorId,
+        walkthroughId: identity.walkthroughId,
+        label: "floor",
+      });
+    }
+    const nodeId = plan.payload.node_id;
+    if (typeof nodeId === "string") {
+      await assertScopedRelationship({
+        replayClient,
+        table: "nodes",
+        id: nodeId,
+        walkthroughId: identity.walkthroughId,
+        label: "node",
+      });
+    }
+  }
+}
+
+async function assertScopedRelationship(input: {
+  replayClient: ReplaySupabaseClient;
+  table: "floors" | "nodes";
+  id: string;
+  walkthroughId: string;
+  label: "floor" | "node";
+}) {
+  const { data, error } = await input.replayClient
+    .from(input.table)
+    .select("id,walkthrough_id")
+    .eq("id", input.id)
+    .eq("walkthrough_id", input.walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (
+    !data ||
+    data.id !== input.id ||
+    data.walkthrough_id !== input.walkthroughId
+  ) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      `The queued ${input.label} is not available in this walkthrough.`,
+    );
+  }
+}
+
+function assertQueuedOwner(payload: Record<string, unknown>, ownerId: string) {
+  if (payload.owner_id === undefined) return;
+  if (typeof payload.owner_id !== "string") {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Insert outbox payload has an invalid owner_id.",
+    );
+  }
+  assertIdentityOwner(payload.owner_id, ownerId);
+}
+
+function assertIdentityOwner(queuedOwnerId: string, activeOwnerId: string) {
+  if (queuedOwnerId !== activeOwnerId) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "Outbox payload owner does not match the active account.",
+    );
+  }
+}
+
+function isRevisionedEntity(entity: string) {
+  return mobileRevisionEntityFor(entity) !== null;
+}
+
+function normalizedRevisionEntity(entity: string): "nodes" | "noteBlock" {
+  const normalized = mobileRevisionEntityFor(entity);
+  if (!normalized) {
+    throw createOutboxReplayError(
+      "unsupported_entity",
+      `Outbox entity ${entity} does not carry a replay revision.`,
+    );
+  }
+  return normalized;
+}
+
+function revisionTarget(input: {
+  entity: string;
+  entityId: string;
+  remote: { updated_at: string; deleted_at: string | null };
+  previousBaseUpdatedAt: string | null;
+}): EntityRevisionOutboxTarget {
+  return {
+    entity: normalizedRevisionEntity(input.entity),
+    entityId: input.entityId,
+    updatedAt: input.remote.updated_at,
+    previousBaseUpdatedAt: input.previousBaseUpdatedAt,
+    deletedAt: input.remote.deleted_at,
+  };
+}
+
+function revisionKey(entity: string, entityId: string) {
+  const normalized = mobileRevisionEntityFor(entity) ?? entity;
+  return `${normalized}:${entityId}`;
+}
+
+function replayConflict(message: string) {
+  return createOutboxReplayError("conflict", message);
 }
 
 async function replayAudioRecordingUpload(
   plan: Extract<OutboxReplayPlan, { action: "upload" }>,
   outboxId: string,
   ownerGuard: SyncOwnerGuard,
+  ownerId: string,
 ) {
   const payload = normalizeAudioRecordingUploadPayload(plan.payload);
+  assertIdentityOwner(payload.owner_id, ownerId);
   const request = {
     walkthroughId: payload.walkthrough_id,
     recordingId: payload.id,
@@ -496,8 +973,20 @@ async function replayMediaAssetUpload(
   outboxId: string,
   replayClient: ReplaySupabaseClient,
   ownerGuard: SyncOwnerGuard,
+  ownerId: string,
 ) {
   const payload = normalizeMediaAssetUploadPayload(plan.payload);
+  assertIdentityOwner(payload.owner_id, ownerId);
+  if (payload.node_id) {
+    await assertScopedRelationship({
+      replayClient,
+      table: "nodes",
+      id: payload.node_id,
+      walkthroughId: payload.walkthrough_id,
+      label: "node",
+    });
+    await ownerGuard.assertActive();
+  }
 
   if (!payload.uploadCompletedAt) {
     const file = await blobFromLocalUri(payload.localPath, "media");

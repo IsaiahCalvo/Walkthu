@@ -35,6 +35,7 @@ import {
   type PdfRenderTask,
 } from "./pdf-high-fidelity-tiles-lifecycle";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
+import { PDF_ANNOTATION_MODE_DISABLE } from "./pdf-imported-annotation-rendering";
 
 export {
   replacePdfHighFidelityTiles,
@@ -51,6 +52,7 @@ const HIGH_FIDELITY_TILE_DEBOUNCE_MS = 80;
 export type PdfTileRenderablePage = {
   getViewport: (params: { scale: number }) => PdfViewportWithRect;
   render: (params: {
+    annotationMode?: number;
     canvasContext: CanvasRenderingContext2D;
     viewport: PdfViewportWithRect;
     transform?: number[];
@@ -348,6 +350,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
             let renderTask: PdfRenderTask;
             try {
               renderTask = page.render({
+                annotationMode: PDF_ANNOTATION_MODE_DISABLE,
                 canvasContext: ctx,
                 viewport: page.getViewport({
                   scale: renderRequest.viewportScale,

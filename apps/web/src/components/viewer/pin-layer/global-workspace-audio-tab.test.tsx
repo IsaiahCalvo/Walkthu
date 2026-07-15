@@ -66,6 +66,7 @@ function audioTabProps(
     hasActiveRecording: false,
     recordingId: "recording-1",
     recordingIndex: 0,
+    saveCorrectionsForFuture: false,
     savingTranscript: false,
     selectedInsight: null,
     selectedRecording: recording,
@@ -92,6 +93,7 @@ function audioTabProps(
     onNextRecording: vi.fn(),
     onPreviousRecording: vi.fn(),
     onRunTranscription: vi.fn(),
+    onSaveCorrectionsForFutureChange: vi.fn(),
     onSaveTranscriptEdit: vi.fn(),
     onStartTranscriptEdit: vi.fn(),
     onTranscriptCuesChange: vi.fn(),
@@ -127,6 +129,54 @@ describe("GlobalWorkspaceAudioTab", () => {
 
     expect(onTranscriptViewChange).toHaveBeenCalledWith("cleaned");
     expect(onStartTranscriptEdit).toHaveBeenCalled();
+  });
+
+  it("offers explicit future reuse only while editing a polished transcript", () => {
+    const onSaveCorrectionsForFutureChange = vi.fn();
+    const cleanedTranscript: TranscriptRecord = {
+      ...transcript,
+      kind: "cleaned",
+      storage_path: "cleaned.txt",
+    };
+
+    const { rerender } = render(
+      <GlobalWorkspaceAudioTab
+        {...audioTabProps({
+          editingTranscriptId: cleanedTranscript.id,
+          visibleTranscript: "First cue",
+          visibleTranscriptCues: [
+            { startMs: 0, endMs: 1_000, text: "First cue" },
+          ],
+          visibleTranscriptRecord: cleanedTranscript,
+          onSaveCorrectionsForFutureChange,
+        })}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Use word and phrase corrections in future transcripts",
+      }),
+    );
+    expect(onSaveCorrectionsForFutureChange).toHaveBeenCalled();
+
+    rerender(
+      <GlobalWorkspaceAudioTab
+        {...audioTabProps({
+          editingTranscriptId: transcript.id,
+          visibleTranscript: "First cue",
+          visibleTranscriptCues: [
+            { startMs: 0, endMs: 1_000, text: "First cue" },
+          ],
+          visibleTranscriptRecord: transcript,
+        })}
+      />,
+    );
+    expect(
+      screen.queryByRole("checkbox", {
+        name: "Use word and phrase corrections in future transcripts",
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps delete confirmation actions wired", () => {

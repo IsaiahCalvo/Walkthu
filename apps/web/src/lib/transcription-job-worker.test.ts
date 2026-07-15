@@ -99,7 +99,7 @@ describe("executeTranscriptionJob", () => {
       jobId: "job-1",
     });
     expect(supabase.rpc).toHaveBeenCalledWith(
-      "publish_transcription_job_outputs",
+      "publish_transcription_job_outputs_with_cleanup",
       expect.objectContaining({
         p_job_id: "job-1",
         p_attempt_id: "attempt-1",
@@ -111,6 +111,7 @@ describe("executeTranscriptionJob", () => {
         p_provider: "offline",
         p_model: "whisper-local",
         p_cues: expect.any(Array),
+        p_cleanup_applications: [],
       }),
     );
     expect(supabase.rpc).toHaveBeenCalledWith(
@@ -181,7 +182,7 @@ describe("executeTranscriptionJob", () => {
     );
 
     expect(supabase.rpc).toHaveBeenCalledWith(
-      "publish_transcription_job_outputs",
+      "publish_transcription_job_outputs_with_cleanup",
       expect.objectContaining({
         p_actor_id: "member-2",
         p_walkthrough_id: "shared-walkthrough",
@@ -346,10 +347,80 @@ describe("executeTranscriptionJob", () => {
       supabase.storageUploads.map((upload) => upload.path),
     ).toContainEqual(expect.stringContaining("/provider-comparisons/"));
     expect(supabase.rpc).toHaveBeenCalledWith(
-      "publish_transcription_job_outputs",
+      "publish_transcription_job_outputs_with_cleanup",
       expect.objectContaining({
         p_provider: "deepgram",
         p_model: "nova-3",
+      }),
+    );
+  });
+
+  it("applies effective rules before polish and publishes the trace atomically", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      cleanupRules: [
+        {
+          id: "rule-personal",
+          source_text: "server box",
+          replacement_text: "Command Connector",
+          scope: "personal",
+          priority: 50,
+        },
+      ],
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttempt({ status: "succeeded" }),
+    });
+
+    const result = await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ organizationId: "org-1" }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: {
+          id: "recording-1",
+          storage_path: "audio/source.webm",
+          duration_ms: 30_000,
+        },
+        effectiveMode: "offline",
+        estimatedSeconds: 30,
+      },
+      {
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "Um, use the server box with vercada.",
+          provider: "offline" as const,
+          model: "whisper-local",
+        })),
+      },
+    );
+
+    expect(result).toMatchObject({
+      ok: true,
+      rawText: "Um, use the server box with vercada.",
+      cleanedText: "Use the Command Connector with Verkada.",
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "effective_transcript_cleanup_rules",
+      { p_actor_id: "owner-1", p_organization_id: "org-1" },
+    );
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_transcription_job_outputs_with_cleanup",
+      expect.objectContaining({
+        p_cleanup_applications: [
+          expect.objectContaining({
+            ruleId: "rule-personal",
+            ruleSource: "personal",
+            sourceText: "server box",
+            replacementText: "Command Connector",
+          }),
+          expect.objectContaining({
+            ruleId: "builtin:vercada",
+            ruleSource: "builtin",
+            sourceText: "vercada",
+            replacementText: "Verkada",
+          }),
+        ],
       }),
     );
   });
@@ -454,6 +525,8 @@ describe("executeTranscriptionJob", () => {
 });
 
 function createTranscriptionSupabaseMock(input: {
+  cleanupRules?: Array<Record<string, unknown>>;
+  cleanupRuleError?: string;
   existingTranscripts?: Array<{ id: string }>;
   publicationError?: string;
   jobResult: AiJobRow;
@@ -524,6 +597,14 @@ function createTranscriptionSupabaseMock(input: {
 	      });
 	    },
 	    rpc: vi.fn((functionName: string) => {
+        if (functionName === "effective_transcript_cleanup_rules") {
+          return Promise.resolve({
+            data: input.cleanupRuleError ? null : (input.cleanupRules ?? []),
+            error: input.cleanupRuleError
+              ? { message: input.cleanupRuleError }
+              : null,
+          });
+        }
         if (functionName.startsWith("publish_")) {
           return Promise.resolve({
             data: input.publicationError ? null : true,
