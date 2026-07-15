@@ -42,6 +42,26 @@ describe("annotation history", () => {
     ).toBe(state);
   });
 
+  it("clears stale redo when a confirmed edit cannot be recorded", () => {
+    const recorded = pushConfirmedHistory(emptyAnnotationHistory<unknown>(), {
+      walkthroughId: "walk-1",
+      undo: 1,
+      redo: 2,
+    });
+    const undone = {
+      past: [],
+      future: recorded.past,
+    };
+
+    expect(
+      pushConfirmedHistory(undone, {
+        walkthroughId: "walk-1",
+        undo: "x".repeat(ANNOTATION_HISTORY_LIMITS.maxCommandBytes),
+        redo: null,
+      }),
+    ).toEqual({ past: [], future: [] });
+  });
+
   it("pops undo and redo from deterministic ends", () => {
     const command = { walkthroughId: "walk-1", undo: 1, redo: 2 };
     const state = pushConfirmedHistory(emptyAnnotationHistory<number>(), command);
