@@ -13,6 +13,8 @@ select pg_advisory_xact_lock(
 );
 
 do $$
+declare
+  v_generation_expression text;
 begin
   if to_regclass('private.account_deletion_requests') is null
      or to_regclass(
@@ -50,6 +52,24 @@ begin
        'private.enforce_pending_walkthrough_scaffold()'
      ) is null then
     raise exception 'KAL-355 KAL-362 re-forward requires retained account deletion state';
+  end if;
+
+  select lower(pg_catalog.pg_get_expr(
+    default_record.adbin, default_record.adrelid
+  )) into v_generation_expression
+  from pg_catalog.pg_attribute attribute
+  join pg_catalog.pg_attrdef default_record
+    on default_record.adrelid = attribute.attrelid
+   and default_record.adnum = attribute.attnum
+  where attribute.attrelid = 'storage.objects'::regclass
+    and attribute.attname = 'path_tokens'
+    and attribute.attgenerated = 's'
+    and not attribute.attisdropped;
+
+  if v_generation_expression is null
+     or position('string_to_array' in v_generation_expression) = 0
+     or position('name' in v_generation_expression) = 0 then
+    raise exception 'KAL-355 KAL-362 re-forward requires generated Storage path_tokens';
   end if;
 
   if not exists (
@@ -151,10 +171,10 @@ security definer
 set search_path = pg_catalog, private, pg_temp
 as $$
 begin
-  if tg_op = 'UPDATE' then
-    if new is not distinct from old then
-      return new;
-    end if;
+  if tg_op = 'UPDATE'
+     and (to_jsonb(new) - 'path_tokens') is not distinct from
+       (to_jsonb(old) - 'path_tokens') then
+    return new;
   end if;
   if new.owner_id is not null and exists (
     select 1
@@ -383,9 +403,13 @@ revoke all on function private.protect_audio_recording_deletion_fields()
 
 do $$
 declare
+  v_storage_definition text;
   v_scaffold_definition text;
   v_walkthrough_definition text;
 begin
+  select lower(pg_catalog.pg_get_functiondef(
+    'private.prevent_deleting_account_storage_owner_write()'::regprocedure
+  )) into v_storage_definition;
   select lower(pg_catalog.pg_get_functiondef(
     'private.protect_pending_upload_scaffold_delete()'::regprocedure
   )) into v_scaffold_definition;
@@ -464,6 +488,12 @@ begin
   ) or to_regprocedure(
     'private.account_deletion_has_untransferred_shared_ownership(uuid)'
   ) is null
+     or position(
+       'to_jsonb(new) - ''path_tokens''' in v_storage_definition
+     ) = 0
+     or position(
+       'to_jsonb(old) - ''path_tokens''' in v_storage_definition
+     ) = 0
      or position(
        'is_supabase_auth_user_delete_cascade' in v_scaffold_definition
      ) = 0

@@ -26,10 +26,17 @@ const storageReconcileNoopMigrationSql = readFileSync(
   ),
   "utf8",
 );
-const rollbackStorageReconcileNoopSql = readFileSync(
+const storageGeneratedColumnNoopMigrationSql = readFileSync(
   join(
     repoRoot,
-    "supabase/contract/20260715182639_rollback_kal_362_storage_reconcile_noop.sql",
+    "supabase/migrations/20260715201000_kal_362_allow_storage_reconcile_with_generated_path_tokens.sql",
+  ),
+  "utf8",
+);
+const rollbackStorageGeneratedColumnNoopSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/contract/20260715201000_rollback_kal_362_storage_generated_column_noop.sql",
   ),
   "utf8",
 );
@@ -875,6 +882,17 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
 
     await expect(
       prepareAccountDeletion(database, DELETING_USER),
+    ).rejects.toMatchObject({
+      code: "42501",
+      message: "account deletion is in progress",
+    });
+    await database.exec("rollback");
+    await database.exec("set session authorization postgres");
+
+    await database.exec(storageGeneratedColumnNoopMigrationSql);
+
+    await expect(
+      prepareAccountDeletion(database, DELETING_USER),
     ).resolves.toBeUndefined();
 
     await database.exec("set session authorization postgres");
@@ -898,6 +916,7 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
     await database.exec(migrationSql);
     await database.exec(orchestrationMigrationSql);
     await database.exec(storageReconcileNoopMigrationSql);
+    await database.exec(storageGeneratedColumnNoopMigrationSql);
     await prepareAccountDeletion(database, DELETING_USER);
 
     await expect(
@@ -1026,15 +1045,16 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
     ).resolves.toBeDefined();
   });
 
-  it("rolls the Storage no-op exception back and restores it after re-forward", async () => {
+  it("rolls the generated-column Storage no-op back and restores it after re-forward", async () => {
     const database = await createDatabase();
     await installKal321FloorAssetStorageReconciliation(database);
     await database.exec(migrationSql);
     await database.exec(orchestrationMigrationSql);
     await database.exec(storageReconcileNoopMigrationSql);
+    await database.exec(storageGeneratedColumnNoopMigrationSql);
     await prepareAccountDeletion(database, DELETING_USER);
 
-    await database.exec(rollbackStorageReconcileNoopSql);
+    await database.exec(rollbackStorageGeneratedColumnNoopSql);
     await expect(
       database.exec(`
         set session authorization service_role;
@@ -1044,6 +1064,18 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
       `),
     ).rejects.toThrow("account deletion is in progress");
     await database.exec("rollback");
+
+    await database.exec(storageGeneratedColumnNoopMigrationSql);
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update storage.objects
+        set updated_at = updated_at
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).resolves.toBeDefined();
+    await database.exec("set session authorization postgres");
+    await database.exec(rollbackStorageGeneratedColumnNoopSql);
 
     await database.exec(restoreAccountDeletionSql);
     await expect(
@@ -1741,6 +1773,9 @@ const BASELINE_SQL = `
     bucket_id text not null,
     name text not null,
     owner_id text,
+    path_tokens text[] generated always as (
+      string_to_array(name, '/')
+    ) stored,
     unique(bucket_id, name)
   );
   alter table storage.objects enable row level security;
