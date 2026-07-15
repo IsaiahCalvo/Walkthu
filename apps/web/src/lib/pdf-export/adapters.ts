@@ -27,6 +27,11 @@ import {
   pdfString,
   registerAnnotationDict,
 } from "./pdf-export-shared";
+import {
+  pdfNumberToken,
+  registerNormalAppearance,
+  strokePaddedPdfRect,
+} from "./appearance-stream";
 
 /** Page context handed to every adapter. */
 export type AdapterContext = {
@@ -34,6 +39,7 @@ export type AdapterContext = {
   page: PDFPage;
   media: MediaBoxSize;
   rotation: PageRotation;
+  userUnit: number;
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -60,10 +66,53 @@ function boundsFromPdfPoints(points: { x: number; y: number }[]): {
   return { minX, minY, maxX, maxY };
 }
 
+function appearancePoint(
+  point: { x: number; y: number },
+  rect: { x1: number; y1: number },
+): string {
+  return `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
+}
+
+function rectDifferences(
+  rect: { x1: number; y1: number; x2: number; y2: number },
+  geometry: { x1: number; y1: number; x2: number; y2: number },
+): [number, number, number, number] {
+  return [
+    Math.max(0, geometry.x1 - rect.x1),
+    Math.max(0, rect.y2 - geometry.y2),
+    Math.max(0, rect.x2 - geometry.x2),
+    Math.max(0, geometry.y1 - rect.y1),
+  ];
+}
+
+function strokeAndFillCommands({
+  strokeWidth,
+  stroke,
+  fill,
+  path,
+}: {
+  strokeWidth: number;
+  stroke: [number, number, number];
+  fill: [number, number, number] | null;
+  path: string;
+}): string {
+  return [
+    `${pdfNumberToken(strokeWidth)} w`,
+    "1 J",
+    "1 j",
+    `${stroke.map(pdfNumberToken).join(" ")} RG`,
+    fill ? `${fill.map(pdfNumberToken).join(" ")} rg` : null,
+    path,
+    fill ? "B" : "S",
+  ]
+    .filter((value): value is string => value !== null)
+    .join("\n");
+}
+
 // --- Ink ---------------------------------------------------------------------
 // Freehand ink → /Ink with an InkList (array of [x,y,x,y,...] sub-paths).
 export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
-  const { media, rotation, pdfDoc, page } = ctx;
+  const { media, rotation, pdfDoc, page, userUnit } = ctx;
   const inkList: number[][] = [];
   const bboxPoints: { x: number; y: number }[] = [];
   for (const path of annotation.paths) {
@@ -79,17 +128,54 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   if (inkList.length === 0) return null;
 
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const rect = strokePaddedPdfRect(
+    { x1: minX, y1: minY, x2: maxX, y2: maxY },
+    strokeWidth,
+    media,
+  );
+  const color = cssColorToRgbTriplet(annotation.color);
+  const opacity = clampOpacity(annotation.opacity);
+  const pathCommands = inkList
+    .map((path) => {
+      const [x, y, ...rest] = path;
+      const commands = [
+        `${pdfNumberToken(x! - rect.x1)} ${pdfNumberToken(y! - rect.y1)} m`,
+      ];
+      for (let index = 0; index < rest.length; index += 2) {
+        commands.push(
+          `${pdfNumberToken(rest[index]! - rect.x1)} ${pdfNumberToken(rest[index + 1]! - rect.y1)} l`,
+        );
+      }
+      commands.push("S");
+      return commands.join("\n");
+    })
+    .join("\n");
+  const appearance = registerNormalAppearance({
+    pdfDoc,
+    rect,
+    opacity,
+    commands: [
+      `${pdfNumberToken(strokeWidth)} w`,
+      "1 J",
+      "1 j",
+      `${color.map(pdfNumberToken).join(" ")} RG`,
+      pathCommands,
+    ].join("\n"),
+  });
   const dict = {
     Type: "Annot",
     Subtype: "Ink",
-    Rect: [minX, minY, maxX, maxY],
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     InkList: inkList,
-    C: cssColorToRgbTriplet(annotation.color),
-    Border: borderArray(cssPixelsToPdfPoints(annotation.strokeWidthPx)),
-    CA: clampOpacity(annotation.opacity),
+    C: color,
+    Border: borderArray(strokeWidth),
+    CA: opacity,
     Contents: pdfString(""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   };
   return registerAnnotationDict(pdfDoc, dict);
 };
@@ -98,7 +184,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
 // Hole-bearing outlines are rejected during mapping rather than silently
 // flattening their geometry into a visually incorrect polygon.
 export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
-  const { media, rotation, pdfDoc, page } = ctx;
+  const { media, rotation, pdfDoc, page, userUnit } = ctx;
   const outer = annotation.rings[0];
   if (!Array.isArray(outer) || outer.length < 3) return null;
 
@@ -110,85 +196,219 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
     bboxPoints.push(p);
   }
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const rect = strokePaddedPdfRect(
+    { x1: minX, y1: minY, x2: maxX, y2: maxY },
+    strokeWidth,
+    media,
+  );
+  const stroke = cssColorToRgbTriplet(annotation.color);
+  const fill = annotation.fill
+    ? cssColorToRgbTriplet(annotation.fill)
+    : null;
+  const opacity = clampOpacity(annotation.opacity);
+  const appearance = registerNormalAppearance({
+    pdfDoc,
+    rect,
+    opacity,
+    commands: strokeAndFillCommands({
+      strokeWidth,
+      stroke,
+      fill,
+      path: [
+        `${appearancePoint(bboxPoints[0]!, rect)} m`,
+        ...bboxPoints.slice(1).map((point) => `${appearancePoint(point, rect)} l`),
+        "h",
+      ].join("\n"),
+    }),
+  });
 
   const dict: Record<string, unknown> = {
     Type: "Annot",
     Subtype: "Polygon",
-    Rect: [minX, minY, maxX, maxY],
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     Vertices: vertices,
-    C: cssColorToRgbTriplet(annotation.color),
-    Border: borderArray(cssPixelsToPdfPoints(annotation.strokeWidthPx)),
-    CA: clampOpacity(annotation.opacity),
+    C: stroke,
+    Border: borderArray(strokeWidth),
+    CA: opacity,
     Contents: pdfString(""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   };
-  if (annotation.fill) dict.IC = cssColorToRgbTriplet(annotation.fill);
+  if (fill) dict.IC = fill;
   return registerAnnotationDict(pdfDoc, dict);
 };
 
 // --- Square ------------------------------------------------------------------
 export const adaptSquare: Adapter<ExportSquare> = (annotation, ctx) => {
-  const { media, rotation, pdfDoc, page } = ctx;
+  const { media, rotation, pdfDoc, page, userUnit } = ctx;
   if (annotation.widthPct <= 0 || annotation.heightPct <= 0) return null;
-  const rect = pctRectToPdfRect(annotation, media, rotation);
+  const geometryRect = pctRectToPdfRect(annotation, media, rotation);
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const rect = strokePaddedPdfRect(geometryRect, strokeWidth, media);
+  const stroke = cssColorToRgbTriplet(annotation.color);
+  const fill = annotation.fill
+    ? cssColorToRgbTriplet(annotation.fill)
+    : null;
+  const opacity = clampOpacity(annotation.opacity);
+  const appearance = registerNormalAppearance({
+    pdfDoc,
+    rect,
+    opacity,
+    commands: strokeAndFillCommands({
+      strokeWidth,
+      stroke,
+      fill,
+      path: `${pdfNumberToken(geometryRect.x1 - rect.x1)} ${pdfNumberToken(geometryRect.y1 - rect.y1)} ${pdfNumberToken(geometryRect.x2 - geometryRect.x1)} ${pdfNumberToken(geometryRect.y2 - geometryRect.y1)} re`,
+    }),
+  });
 
   const dict: Record<string, unknown> = {
     Type: "Annot",
     Subtype: "Square",
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    C: cssColorToRgbTriplet(annotation.color),
-    Border: borderArray(cssPixelsToPdfPoints(annotation.strokeWidthPx)),
-    CA: clampOpacity(annotation.opacity),
+    C: stroke,
+    Border: borderArray(strokeWidth),
+    RD: rectDifferences(rect, geometryRect),
+    CA: opacity,
     Contents: pdfString(""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   };
-  if (annotation.fill) dict.IC = cssColorToRgbTriplet(annotation.fill);
+  if (fill) dict.IC = fill;
   return registerAnnotationDict(pdfDoc, dict);
 };
 
 // --- Circle ------------------------------------------------------------------
 export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
-  const { media, rotation, pdfDoc, page } = ctx;
+  const { media, rotation, pdfDoc, page, userUnit } = ctx;
   if (annotation.widthPct <= 0 || annotation.heightPct <= 0) return null;
-  const rect = pctRectToPdfRect(annotation, media, rotation);
+  const geometryRect = pctRectToPdfRect(annotation, media, rotation);
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const rect = strokePaddedPdfRect(geometryRect, strokeWidth, media);
+  const stroke = cssColorToRgbTriplet(annotation.color);
+  const fill = annotation.fill
+    ? cssColorToRgbTriplet(annotation.fill)
+    : null;
+  const opacity = clampOpacity(annotation.opacity);
+  const left = geometryRect.x1 - rect.x1;
+  const bottom = geometryRect.y1 - rect.y1;
+  const width = geometryRect.x2 - geometryRect.x1;
+  const height = geometryRect.y2 - geometryRect.y1;
+  const cx = left + width / 2;
+  const cy = bottom + height / 2;
+  const rx = width / 2;
+  const ry = height / 2;
+  const k = 0.552284749831;
+  const ellipsePath = [
+    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} m`,
+    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy + ry)} c`,
+    `${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy)} c`,
+    `${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy - ry)} c`,
+    `${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} c`,
+    "h",
+  ].join("\n");
+  const appearance = registerNormalAppearance({
+    pdfDoc,
+    rect,
+    opacity,
+    commands: strokeAndFillCommands({
+      strokeWidth,
+      stroke,
+      fill,
+      path: ellipsePath,
+    }),
+  });
 
   const dict: Record<string, unknown> = {
     Type: "Annot",
     Subtype: "Circle",
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    C: cssColorToRgbTriplet(annotation.color),
-    Border: borderArray(cssPixelsToPdfPoints(annotation.strokeWidthPx)),
-    CA: clampOpacity(annotation.opacity),
+    C: stroke,
+    Border: borderArray(strokeWidth),
+    RD: rectDifferences(rect, geometryRect),
+    CA: opacity,
     Contents: pdfString(""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   };
-  if (annotation.fill) dict.IC = cssColorToRgbTriplet(annotation.fill);
+  if (fill) dict.IC = fill;
   return registerAnnotationDict(pdfDoc, dict);
 };
 
 // --- Line / Arrow ------------------------------------------------------------
 // /Line with /L endpoints. /LE applies OpenArrow to the destination endpoint.
 export const adaptLine: Adapter<ExportLine> = (annotation, ctx) => {
-  const { media, rotation, pdfDoc, page } = ctx;
+  const { media, rotation, pdfDoc, page, userUnit } = ctx;
   const a = pctPointToPdfPoint(annotation.start, media, rotation);
   const b = pctPointToPdfPoint(annotation.end, media, rotation);
   if (a.x === b.x && a.y === b.y) return null;
 
-  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([a, b]);
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const appearancePoints = [a, b];
+  let arrowPoints: [{ x: number; y: number }, { x: number; y: number }] | null = null;
+  if (annotation.arrow) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
+    const arrowLength = Math.max(strokeWidth * 4, 8 / userUnit);
+    const arrowWidth = arrowLength * 0.5;
+    const baseX = b.x - ux * arrowLength;
+    const baseY = b.y - uy * arrowLength;
+    arrowPoints = [
+      { x: baseX + -uy * arrowWidth, y: baseY + ux * arrowWidth },
+      { x: baseX - -uy * arrowWidth, y: baseY - ux * arrowWidth },
+    ];
+    appearancePoints.push(...arrowPoints);
+  }
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(appearancePoints);
+  const rect = strokePaddedPdfRect(
+    { x1: minX, y1: minY, x2: maxX, y2: maxY },
+    strokeWidth,
+    media,
+  );
+  const color = cssColorToRgbTriplet(annotation.color);
+  const opacity = clampOpacity(annotation.opacity);
+  const appearance = registerNormalAppearance({
+    pdfDoc,
+    rect,
+    opacity,
+    commands: [
+      `${pdfNumberToken(strokeWidth)} w`,
+      "1 J",
+      "1 j",
+      `${color.map(pdfNumberToken).join(" ")} RG`,
+      `${appearancePoint(a, rect)} m`,
+      `${appearancePoint(b, rect)} l`,
+      "S",
+      arrowPoints
+        ? `${appearancePoint(arrowPoints[0], rect)} m\n${appearancePoint(b, rect)} l\n${appearancePoint(arrowPoints[1], rect)} l\nS`
+        : null,
+    ]
+      .filter((value): value is string => value !== null)
+      .join("\n"),
+  });
   const dict: Record<string, unknown> = {
     Type: "Annot",
     Subtype: "Line",
-    Rect: [minX, minY, maxX, maxY],
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     L: [a.x, a.y, b.x, b.y],
-    C: cssColorToRgbTriplet(annotation.color),
-    Border: borderArray(cssPixelsToPdfPoints(annotation.strokeWidthPx)),
-    CA: clampOpacity(annotation.opacity),
+    C: color,
+    Border: borderArray(strokeWidth),
+    CA: opacity,
     Contents: pdfString(""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   };
   if (annotation.arrow) {
     dict.LE = [PDFName.of("None"), PDFName.of("OpenArrow")];
@@ -232,17 +452,36 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     br.x, br.y,
   ];
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints([tl, tr, bl, br]);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  const color = cssColorToRgbTriplet(annotation.color, "#FFFF00");
+  const opacity = clampOpacity(annotation.opacity);
+  const appearance = registerNormalAppearance({
+    pdfDoc,
+    rect,
+    opacity,
+    commands: [
+      `${color.map(pdfNumberToken).join(" ")} rg`,
+      `${appearancePoint(tl, rect)} m`,
+      `${appearancePoint(tr, rect)} l`,
+      `${appearancePoint(br, rect)} l`,
+      `${appearancePoint(bl, rect)} l`,
+      "h",
+      "f",
+    ].join("\n"),
+  });
 
   const dict = {
     Type: "Annot",
     Subtype: "Highlight",
-    Rect: [minX, minY, maxX, maxY],
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     QuadPoints: quadPoints,
-    C: cssColorToRgbTriplet(annotation.color, "#FFFF00"),
-    CA: clampOpacity(annotation.opacity),
+    C: color,
+    CA: opacity,
     Contents: pdfString(""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   };
   return registerAnnotationDict(pdfDoc, dict);
 };

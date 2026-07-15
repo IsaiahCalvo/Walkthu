@@ -60,6 +60,7 @@ describe("buildAnnotatedPdfBlob", () => {
     expect(source).toEqual(original);
     expect(fetchImpl).toHaveBeenCalledWith("/api/floor-assets/asset-1/file", expect.objectContaining({ signal: expect.any(AbortSignal) }));
     expect(result.fileName).toBe("My Plan.pdf");
+    expect(result.updated).toBe(0);
     const reads = await readAnnotationsFromBytes(new Uint8Array(await result.blob.arrayBuffer()));
     expect(reads).toEqual([expect.objectContaining({ subtype: "Square", nm: "saved-1" })]);
   });

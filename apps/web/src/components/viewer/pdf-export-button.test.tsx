@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PdfExportButton } from "./pdf-export-button";
@@ -10,6 +10,7 @@ import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset
 
 const mocks = vi.hoisted(() => ({
   snapshot: vi.fn(),
+  importedSnapshot: vi.fn(),
   exportPdf: vi.fn(),
   client: {},
 }));
@@ -17,6 +18,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => mocks.client }));
 vi.mock("@/lib/pdf-export/annotation-snapshot", () => ({
   fetchConfirmedFloorAnnotationSnapshot: (...args: unknown[]) => mocks.snapshot(...args),
+}));
+vi.mock("@/lib/pdf-export/imported-edit-snapshot", () => ({
+  fetchConfirmedImportedPdfAnnotationEditSnapshot: (...args: unknown[]) =>
+    mocks.importedSnapshot(...args),
 }));
 vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
@@ -33,7 +38,7 @@ function pdfFloor(id: string, assetId: string): FloorRecord {
     name: id === floorA ? "A" : "B",
     level_index: 0,
     active_asset_id: assetId,
-    floor_assets: [{ id: assetId, kind: "floorplan", format: "pdf", storage_path: `${id}.pdf`, original_filename: `${id}.pdf`, width: null, height: null }],
+    floor_assets: [{ id: assetId, kind: "floorplan", format: "pdf", storage_path: `${id}.pdf`, original_filename: `${id}.pdf`, width: null, height: null, source_asset_id: `${assetId}-source` }],
   };
 }
 
@@ -57,11 +62,44 @@ function view(isActive: boolean, activeFloorId: string | null) {
   );
 }
 
+function cachedViews(active: "a" | "b") {
+  const floors = [pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")];
+  return (
+    <>
+      <ViewerActiveStateProvider
+        value={{ walkthroughId, isActive: active === "a" }}
+      >
+        <PdfExportButton
+          walkthroughId={walkthroughId}
+          floors={floors}
+          activeFloorId={floorA}
+          title="Walk"
+        />
+      </ViewerActiveStateProvider>
+      <ViewerActiveStateProvider
+        value={{ walkthroughId, isActive: active === "b" }}
+      >
+        <PdfExportButton
+          walkthroughId={walkthroughId}
+          floors={floors}
+          activeFloorId={floorB}
+          title="Walk"
+        />
+      </ViewerActiveStateProvider>
+    </>
+  );
+}
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   mocks.snapshot.mockReset();
+  mocks.importedSnapshot.mockReset();
   mocks.exportPdf.mockReset();
+});
+
+beforeEach(() => {
+  mocks.importedSnapshot.mockResolvedValue([]);
 });
 
 describe("PdfExportButton", () => {
@@ -76,14 +114,44 @@ describe("PdfExportButton", () => {
 
   it("loads confirmed state and exports only the exact active floor", async () => {
     mocks.snapshot.mockResolvedValue([confirmedRecord(floorB)]);
-    mocks.exportPdf.mockResolvedValue({ blob: new Blob(), fileName: "b.pdf", written: 1, removed: 0 });
+    const importedEdit = {
+      walkthroughId,
+      floorId: floorB,
+      assetId: "asset-b",
+      sourceAssetId: "asset-b-source",
+      pageIndex: 0,
+      sourceId: "12R",
+      box: { leftPct: 0.1, topPct: 0.1, widthPct: 0.2, heightPct: 0.2 },
+      rotationDeg: 0,
+      hidden: true,
+      revision: 1,
+      updatedAt: "2026-07-15T20:00:00.000Z",
+    };
+    mocks.importedSnapshot.mockResolvedValue([importedEdit]);
+    mocks.exportPdf.mockResolvedValue({
+      blob: new Blob(),
+      fileName: "b.pdf",
+      written: 1,
+      removed: 0,
+      updated: 0,
+    });
     render(view(true, floorB));
     fireEvent.click(screen.getByTestId("pdf-export-button"));
     await waitFor(() => expect(mocks.exportPdf).toHaveBeenCalledTimes(1));
     expect(mocks.snapshot).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId, floorId: floorB, client: mocks.client }));
+    expect(mocks.importedSnapshot).toHaveBeenCalledWith(
+      expect.objectContaining({
+        walkthroughId,
+        floorId: floorB,
+        assetId: "asset-b",
+        sourceAssetId: "asset-b-source",
+        client: mocks.client,
+      }),
+    );
     expect(mocks.exportPdf).toHaveBeenCalledWith(expect.objectContaining({
       sourceUrl: floorAssetFileProxyUrl({ id: "asset-b", storage_path: `${floorB}.pdf` }),
       annotationsByPage: { 1: [expect.objectContaining({ id: confirmedRecord(floorB).id })] },
+      importedEdits: [importedEdit],
     }));
   });
 
@@ -101,12 +169,86 @@ describe("PdfExportButton", () => {
     expect(mocks.exportPdf).not.toHaveBeenCalled();
   });
 
+  it("isolates two cached viewers and aborts only the viewer losing ownership", async () => {
+    let floorASignal: AbortSignal | null = null;
+    mocks.snapshot.mockImplementation(
+      ({ floorId, signal }: { floorId: string; signal: AbortSignal }) => {
+        if (floorId === floorA) {
+          floorASignal = signal;
+          return new Promise(() => {});
+        }
+        return Promise.resolve([confirmedRecord(floorB)]);
+      },
+    );
+    mocks.exportPdf.mockResolvedValue({
+      blob: new Blob(),
+      fileName: "b.pdf",
+      written: 1,
+      removed: 0,
+      updated: 0,
+    });
+
+    const { rerender } = render(cachedViews("a"));
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+    await waitFor(() => expect(floorASignal).not.toBeNull());
+
+    rerender(cachedViews("b"));
+    expect((floorASignal as AbortSignal | null)?.aborted).toBe(true);
+    expect(mocks.exportPdf).not.toHaveBeenCalled();
+    expect(screen.getByTestId("pdf-export-button").textContent).toContain(
+      "Download PDF",
+    );
+
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+    await waitFor(() => expect(mocks.exportPdf).toHaveBeenCalledTimes(1));
+    expect(mocks.exportPdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sourceUrl: floorAssetFileProxyUrl({
+          id: "asset-b",
+          storage_path: `${floorB}.pdf`,
+        }),
+      }),
+    );
+  });
+
   it("does not expose provider details on unexpected failure", async () => {
     mocks.snapshot.mockRejectedValue(new Error("Supabase provider secret"));
     render(view(true, floorA));
     fireEvent.click(screen.getByTestId("pdf-export-button"));
     await waitFor(() => expect(screen.getByTestId("pdf-export-error").textContent).toContain("Could not export"));
     expect(screen.getByTestId("pdf-export-error").textContent).not.toContain("Supabase");
+  });
+
+  it("aborts and awaits a pending imported-edit snapshot when the saved snapshot fails", async () => {
+    let importedSignal: AbortSignal | null = null;
+    let settleImported: (() => void) | null = null;
+    mocks.snapshot.mockRejectedValue(new Error("saved snapshot failed"));
+    mocks.importedSnapshot.mockImplementation(
+      ({ signal }: { signal: AbortSignal }) => {
+        importedSignal = signal;
+        return new Promise((_resolve, reject) => {
+          settleImported = () =>
+            reject(new DOMException("snapshot aborted", "AbortError"));
+        });
+      },
+    );
+    render(view(true, floorA));
+
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+
+    await waitFor(() =>
+      expect((importedSignal as AbortSignal | null)?.aborted).toBe(true),
+    );
+    expect(screen.queryByTestId("pdf-export-error")).toBeNull();
+    await act(async () => {
+      (settleImported as (() => void) | null)?.();
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("pdf-export-error").textContent).toContain(
+        "Could not export",
+      ),
+    );
+    expect(mocks.exportPdf).not.toHaveBeenCalled();
   });
 
   it("times out a never-settling confirmed snapshot and clears working state", async () => {

@@ -1,10 +1,12 @@
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import { PdfExportError } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
+import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 type RequestMessage = {
   sourceBytes: ArrayBuffer;
   annotationsByPage: ExportAnnotationsByPage;
+  importedEdits: ConfirmedImportedPdfAnnotationEdit[];
 };
 
 type WorkerScope = {
@@ -20,7 +22,7 @@ workerScope.onmessage = (event) => {
       const result = await bakeAnnotationsIntoPdf(
         new Uint8Array(event.data.sourceBytes),
         event.data.annotationsByPage,
-        { returnAudit: true },
+        { returnAudit: true, importedEdits: event.data.importedEdits },
       ) as BakeResult;
       const bytes = result.bytes.slice();
       workerScope.postMessage(

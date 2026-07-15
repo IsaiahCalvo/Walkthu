@@ -62,11 +62,17 @@ export function borderArray(strokeWidth: number): [number, number, number] {
   return [0, 0, width];
 }
 
-export function cssPixelsToPdfPoints(widthPx: number): number {
+export function cssPixelsToPdfPoints(
+  widthPx: number,
+  userUnit = 1,
+): number {
   if (!Number.isFinite(widthPx) || widthPx <= 0) {
     throw new Error("PDF annotation width must be positive.");
   }
-  return Math.min(widthPx, 200) * PDF_POINTS_PER_CSS_PIXEL;
+  if (!Number.isFinite(userUnit) || userUnit <= 0) {
+    throw new Error("PDF page UserUnit must be positive.");
+  }
+  return (Math.min(widthPx, 200) * PDF_POINTS_PER_CSS_PIXEL) / userUnit;
 }
 
 /** Register a plain annotation dict as an indirect object and return its ref. */
