@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RawPdfAnnotation } from "./pdf-imported-annotations";
 import {
@@ -34,11 +34,14 @@ function HookHarness({
   pdfPage,
   retainAnnotationAppearances = true,
   appearanceCanvasRef,
+  appearanceLoadPromiseRef,
 }: {
   pdfPage: PdfAnnotationPage;
   retainAnnotationAppearances?: boolean;
   appearanceCanvasRef?: { current: HTMLCanvasElement | null };
+  appearanceLoadPromiseRef?: { current: Promise<void> | null };
 }) {
+  const [appearanceLoadStatus, setAppearanceLoadStatus] = useState("idle");
   const {
     annotations,
     selectedAnnotationId,
@@ -70,6 +73,7 @@ function HookHarness({
       <span data-testid="appearance-width">
         {annotationAppearances.values().next().value?.canvas.width ?? "none"}
       </span>
+      <span data-testid="appearance-load-status">{appearanceLoadStatus}</span>
       <button type="button" onClick={() => void loadAnnotations(pdfPage)}>
         Load
       </button>
@@ -100,7 +104,16 @@ function HookHarness({
       </button>
       <button
         type="button"
-        onClick={() => void loadAnnotationAppearances(pdfPage)}
+        onClick={() => {
+          setAppearanceLoadStatus("loading");
+          const promise = loadAnnotationAppearances(pdfPage);
+          if (appearanceLoadPromiseRef) {
+            appearanceLoadPromiseRef.current = promise;
+          }
+          void promise.then(() => {
+            setAppearanceLoadStatus("settled");
+          });
+        }}
       >
         Load appearances
       </button>
@@ -340,5 +353,93 @@ describe("usePdfImportedAnnotations", () => {
     );
     expect(getAnnotations).toHaveBeenCalledTimes(1);
     expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retain appearances when metadata finishes after the page goes offscreen", async () => {
+    let resolveAnnotations: (annotations: RawPdfAnnotation[]) => void = () => {};
+    const getAnnotations = vi.fn(
+      () =>
+        new Promise<RawPdfAnnotation[]>((resolve) => {
+          resolveAnnotations = resolve;
+        }),
+    );
+    const pdfPage = page(getAnnotations);
+    pdfPage.getOperatorList = vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["ink-source-1"], null],
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+
+    const { rerender } = render(
+      <HookHarness pdfPage={pdfPage} retainAnnotationAppearances />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() => expect(getAnnotations).toHaveBeenCalledTimes(1));
+
+    rerender(
+      <HookHarness
+        pdfPage={pdfPage}
+        retainAnnotationAppearances={false}
+      />,
+    );
+    resolveAnnotations([
+      {
+        id: "ink-source-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[0, 0, 10, 10]],
+      },
+    ]);
+
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-load-status").textContent).toBe(
+        "settled",
+      ),
+    );
+    expect(pdfPage.getOperatorList).not.toHaveBeenCalled();
+    expect(screen.getByTestId("appearance-count").textContent).toBe("0");
+  });
+
+  it("cancels appearance work when the page unmounts during metadata loading", async () => {
+    let resolveAnnotations: (annotations: RawPdfAnnotation[]) => void = () => {};
+    const getAnnotations = vi.fn(
+      () =>
+        new Promise<RawPdfAnnotation[]>((resolve) => {
+          resolveAnnotations = resolve;
+        }),
+    );
+    const pdfPage = page(getAnnotations);
+    pdfPage.getOperatorList = vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["ink-source-1"], null],
+    }));
+    const appearanceLoadPromiseRef: { current: Promise<void> | null } = {
+      current: null,
+    };
+
+    const { unmount } = render(
+      <HookHarness
+        pdfPage={pdfPage}
+        appearanceLoadPromiseRef={appearanceLoadPromiseRef}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() => expect(getAnnotations).toHaveBeenCalledTimes(1));
+
+    unmount();
+    resolveAnnotations([
+      {
+        id: "ink-source-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[0, 0, 10, 10]],
+      },
+    ]);
+    await appearanceLoadPromiseRef.current;
+
+    expect(pdfPage.getOperatorList).not.toHaveBeenCalled();
+    expect(pdfPage.render).not.toHaveBeenCalled();
   });
 });

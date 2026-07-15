@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   mapPdfAnnotation,
   type PdfAnnotationViewportSource,
@@ -47,6 +54,20 @@ export function usePdfImportedAnnotations({
   const annotationLoadRef = useRef<Promise<PdfImportedAnnotation[]> | null>(null);
   const appearanceLoadRef = useRef<Promise<void> | null>(null);
   const appearanceAbortRef = useRef<AbortController | null>(null);
+  const appearanceRetentionRef = useRef({
+    retain: retainAnnotationAppearances,
+    generation: 0,
+  });
+  useLayoutEffect(() => {
+    if (appearanceRetentionRef.current.retain === retainAnnotationAppearances) {
+      return;
+    }
+    // Invalidate at commit so metadata microtasks cannot beat eviction.
+    appearanceRetentionRef.current = {
+      retain: retainAnnotationAppearances,
+      generation: appearanceRetentionRef.current.generation + 1,
+    };
+  }, [retainAnnotationAppearances]);
   const appearancesRef = useRef<
     ReadonlyMap<string, PdfImportedAnnotationAppearance>
   >(new Map());
@@ -67,8 +88,12 @@ export function usePdfImportedAnnotations({
     appearancesRef.current = annotationAppearances;
   }, [annotationAppearances]);
 
-  useEffect(
+  useLayoutEffect(
     () => () => {
+      appearanceRetentionRef.current = {
+        retain: false,
+        generation: appearanceRetentionRef.current.generation + 1,
+      };
       appearanceAbortRef.current?.abort();
       for (const appearance of appearancesRef.current.values()) {
         appearance.canvas.width = 0;
@@ -153,15 +178,25 @@ export function usePdfImportedAnnotations({
   const loadAnnotationAppearances = useCallback(
     (page: PdfAnnotationPage) => {
       if (appearanceLoadRef.current) return appearanceLoadRef.current;
+      const retentionGeneration = appearanceRetentionRef.current.generation;
+      const shouldRetainThisLoad = () =>
+        appearanceRetentionRef.current.retain &&
+        appearanceRetentionRef.current.generation === retentionGeneration;
+      const controller = new AbortController();
+      appearanceAbortRef.current?.abort();
+      appearanceAbortRef.current = controller;
       const promise = (async () => {
         const mapped = await loadAnnotations(page);
-        if (mapped.length === 0) {
-          appearanceLoadRef.current = null;
+        if (
+          controller.signal.aborted ||
+          !shouldRetainThisLoad() ||
+          mapped.length === 0
+        ) {
+          if (appearanceAbortRef.current === controller) {
+            appearanceLoadRef.current = null;
+          }
           return;
         }
-        const controller = new AbortController();
-        appearanceAbortRef.current?.abort();
-        appearanceAbortRef.current = controller;
         const startedAt = performance.now();
         try {
           const result = await renderImportedPdfAnnotationAppearances({
@@ -169,7 +204,13 @@ export function usePdfImportedAnnotations({
             annotations: mapped,
             signal: controller.signal,
           });
-          if (controller.signal.aborted) return;
+          if (controller.signal.aborted || !shouldRetainThisLoad()) {
+            for (const appearance of result.appearances.values()) {
+              appearance.canvas.width = 0;
+              appearance.canvas.height = 0;
+            }
+            return;
+          }
           for (const appearance of appearancesRef.current.values()) {
             appearance.canvas.width = 0;
             appearance.canvas.height = 0;
@@ -207,10 +248,14 @@ export function usePdfImportedAnnotations({
             "name" in err &&
             err.name === "AbortError"
           ) {
-            appearanceLoadRef.current = null;
+            if (appearanceAbortRef.current === controller) {
+              appearanceLoadRef.current = null;
+            }
             return;
           }
-          appearanceLoadRef.current = null;
+          if (appearanceAbortRef.current === controller) {
+            appearanceLoadRef.current = null;
+          }
           console.warn("[pdf:annotations:appearance-load-failed]", {
             floorId,
             pageIndex,

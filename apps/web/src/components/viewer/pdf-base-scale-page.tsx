@@ -241,6 +241,8 @@ function BaseScalePage({
     columnWidth: documentColumnWidth,
     pageWidth: outerWidth,
   });
+  const retainAnnotationAppearances =
+    shouldRender && hasBaseCanvasRendered && isPageNearViewport;
 
   const {
     annotations: pdfAnnotations,
@@ -255,8 +257,7 @@ function BaseScalePage({
     pageIndex,
     pageKey,
     viewportScale: PDF_DPI_FACTOR,
-    retainAnnotationAppearances:
-      shouldRender && hasBaseCanvasRendered && isPageNearViewport,
+    retainAnnotationAppearances,
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
   });
 
@@ -305,15 +306,14 @@ function BaseScalePage({
   ]);
 
   useEffect(() => {
-    if (!hasBaseCanvasRendered || !isPageNearViewport) return;
+    if (!retainAnnotationAppearances) return;
     const page = pdfPageRef.current;
     if (!page) return;
     void loadPdfAnnotationAppearances(
       page as unknown as PdfPageWithAnnotations & PdfAnnotationAppearancePage,
     );
   }, [
-    hasBaseCanvasRendered,
-    isPageNearViewport,
+    retainAnnotationAppearances,
     loadPdfAnnotationAppearances,
   ]);
 
