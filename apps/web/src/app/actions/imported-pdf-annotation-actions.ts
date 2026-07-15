@@ -6,6 +6,7 @@ import {
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH,
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX,
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAYLOAD_BYTES,
+  IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON,
   isImportedPdfAnnotationEditUuid,
   parsePersistedImportedPdfAnnotationEdit,
   validateImportedPdfAnnotationEditProposal,
@@ -15,9 +16,6 @@ import {
 } from "@/lib/imported-pdf-annotation-edit-contract";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
-
-export const IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON =
-  "Could not save imported PDF edits. Try again.";
 
 export type CommitImportedPdfAnnotationEditsInput = {
   walkthroughId: string;

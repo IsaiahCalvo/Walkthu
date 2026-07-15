@@ -24,6 +24,37 @@ const rpcInvokerMigrationPath = join(
 const rpcInvokerMigrationSql = existsSync(rpcInvokerMigrationPath)
   ? readFileSync(rpcInvokerMigrationPath, "utf8")
   : "";
+const aspectBoundsMigrationPath = join(
+  repoRoot,
+  "supabase/migrations/20260715225557_kal_363_aspect_truthful_imported_pdf_bounds.sql",
+);
+const aspectBoundsMigrationSql = readFileSync(
+  aspectBoundsMigrationPath,
+  "utf8",
+);
+const falseRotatedBoundsDeclarations = `  v_center_x double precision;
+  v_center_y double precision;
+  v_extent_x double precision;
+  v_extent_y double precision;
+`;
+const falseRotatedBoundsValidation = `    v_center_x := v_left + v_width / 2;
+    v_center_y := v_top + v_height / 2;
+    v_extent_x := (
+      abs(cos(v_rotation * pi() / 180)) * v_width
+      + abs(sin(v_rotation * pi() / 180)) * v_height
+    ) / 2;
+    v_extent_y := (
+      abs(sin(v_rotation * pi() / 180)) * v_width
+      + abs(cos(v_rotation * pi() / 180)) * v_height
+    ) / 2;
+    if v_center_x - v_extent_x < -0.000001
+       or v_center_x + v_extent_x > 1.000001
+       or v_center_y - v_extent_y < -0.000001
+       or v_center_y + v_extent_y > 1.000001 then
+      raise exception 'rotated edit exceeds page bounds'
+        using errcode = '22023';
+    end if;
+`;
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const MEMBER = "22222222-2222-4222-8222-222222222222";
@@ -83,7 +114,7 @@ describe("KAL-359 imported PDF annotation RPC boundary", () => {
       "public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)",
     );
 
-    const after = await deployedDatabase();
+    const after = await deployedDatabase({ applyKal363: false });
     const afterBody = await functionBody(
       after,
       "private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)",
@@ -277,6 +308,162 @@ describe("KAL-359 imported PDF annotation RPC boundary", () => {
       "KAL-359 requires the reviewed KAL-358 RPC boundary",
     );
     await kal358AclDrift.exec("rollback");
+  });
+});
+
+describe("KAL-363 aspect-truthful imported PDF annotation bounds", () => {
+  it("is a bounded focused migration that removes the square-coordinate checks", () => {
+    const executable = aspectBoundsMigrationSql
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("--"));
+
+    expect(executable[0]?.toLowerCase()).toBe("begin;");
+    expect(executable.at(-1)?.toLowerCase()).toBe("commit;");
+    expect(aspectBoundsMigrationSql).toContain("set local lock_timeout = '5s'");
+    expect(aspectBoundsMigrationSql).toContain(
+      "set local statement_timeout = '2min'",
+    );
+    expect(aspectBoundsMigrationSql).toMatch(
+      /drop constraint imported_pdf_annotation_edits_rotated_bounds/i,
+    );
+    expect(aspectBoundsMigrationSql).toMatch(
+      /private\.commit_imported_pdf_annotation_edits_internal/i,
+    );
+  });
+
+  it("changes only the false table constraint and internal validation", async () => {
+    const before = await deployedDatabase({ applyKal363: false });
+    const after = await deployedDatabase();
+    const identity =
+      "private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)";
+    const beforeBody = await functionBody(before, identity);
+    const afterBody = await functionBody(after, identity);
+    expect(afterBody).toEqual({
+      source: beforeBody.source
+        .replace(falseRotatedBoundsDeclarations, "")
+        .replace(falseRotatedBoundsValidation, ""),
+      securityDefiner: true,
+    });
+
+    const beforeConstraints = await checkConstraintNames(before);
+    const afterConstraints = await checkConstraintNames(after);
+    expect(afterConstraints).toEqual(
+      beforeConstraints.filter(
+        (name) => name !== "imported_pdf_annotation_edits_rotated_bounds",
+      ),
+    );
+  });
+
+  it("persists landscape and portrait per-axis geometry unchanged", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, MEMBER);
+
+    await expect(
+      commit(database, {
+        mutationId: MUTATION_ONE,
+        edits: [
+          proposal("landscape-ink", 0, {
+            leftPct: 10 / 200,
+            topPct: 30 / 100,
+            widthPct: 20 / 200,
+            heightPct: 40 / 100,
+            rotationDeg: 90,
+          }),
+          proposal("portrait-ink", 0, {
+            leftPct: 30 / 100,
+            topPct: 10 / 200,
+            widthPct: 40 / 100,
+            heightPct: 20 / 200,
+            rotationDeg: 90,
+          }),
+        ],
+      }),
+    ).resolves.toEqual([
+      expect.objectContaining({
+        status: "committed",
+        source_id: "landscape-ink",
+        left_pct: 10 / 200,
+        top_pct: 30 / 100,
+        width_pct: 20 / 200,
+        height_pct: 40 / 100,
+        rotation_deg: 90,
+        revision: 1,
+      }),
+      expect.objectContaining({
+        status: "committed",
+        source_id: "portrait-ink",
+        left_pct: 30 / 100,
+        top_pct: 10 / 200,
+        width_pct: 40 / 100,
+        height_pct: 20 / 200,
+        rotation_deg: 90,
+        revision: 1,
+      }),
+    ]);
+  });
+
+  it("keeps finite axis bounds and the invoker-only RPC access boundary", async () => {
+    const database = await deployedDatabase();
+    const catalog = await database.query<{
+      constraints: string[];
+      publicSecurityDefiner: boolean;
+      internalSecurityDefiner: boolean;
+      authenticatedPublic: boolean;
+      authenticatedInternal: boolean;
+      anonPublic: boolean;
+      anonInternal: boolean;
+    }>(`
+      select
+        (
+          select array_agg(constraint_record.conname order by constraint_record.conname)
+          from pg_constraint constraint_record
+          where constraint_record.conrelid =
+            'public.imported_pdf_annotation_edits'::regclass
+            and constraint_record.contype = 'c'
+        ) constraints,
+        public_function.prosecdef "publicSecurityDefiner",
+        internal_function.prosecdef "internalSecurityDefiner",
+        has_function_privilege('authenticated', public_function.oid, 'execute')
+          "authenticatedPublic",
+        has_function_privilege('authenticated', internal_function.oid, 'execute')
+          "authenticatedInternal",
+        has_function_privilege('anon', public_function.oid, 'execute')
+          "anonPublic",
+        has_function_privilege('anon', internal_function.oid, 'execute')
+          "anonInternal"
+      from pg_proc public_function
+      cross join pg_proc internal_function
+      where public_function.oid =
+        'public.commit_imported_pdf_annotation_edits(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+        and internal_function.oid =
+        'private.commit_imported_pdf_annotation_edits_internal(uuid,uuid,uuid,uuid,uuid,integer,uuid,jsonb)'::regprocedure
+    `);
+    expect(catalog.rows).toEqual([
+      {
+        constraints: expect.arrayContaining([
+          "imported_pdf_annotation_edits_axis_bounds",
+          "imported_pdf_annotation_edits_finite_geometry",
+        ]),
+        publicSecurityDefiner: false,
+        internalSecurityDefiner: true,
+        authenticatedPublic: true,
+        authenticatedInternal: true,
+        anonPublic: false,
+        anonInternal: false,
+      },
+    ]);
+    expect(catalog.rows[0]?.constraints).not.toContain(
+      "imported_pdf_annotation_edits_rotated_bounds",
+    );
+
+    await becomeAuthenticated(database, MEMBER);
+    await expect(
+      commit(database, {
+        mutationId: MUTATION_ONE,
+        edits: [proposal("axis-overflow", 0, { leftPct: 0.9, widthPct: 0.2 })],
+      }),
+    ).rejects.toMatchObject({ code: "22023" });
   });
 });
 
@@ -547,7 +734,7 @@ describe("KAL-353 imported PDF annotation edit migration", () => {
     ]);
   });
 
-  it("rejects cross-scope, malformed, non-finite, oversized, and rotated inputs", async () => {
+  it("rejects cross-scope, malformed, non-finite, oversized, and axis-overflow inputs", async () => {
     const database = await deployedDatabase();
     await becomeAuthenticated(database, MEMBER);
 
@@ -628,12 +815,9 @@ describe("KAL-353 imported PDF annotation edit migration", () => {
       commit(database, {
         mutationId: mutationId(25),
         edits: [
-          proposal("rotate", 0, {
-            leftPct: 0,
-            topPct: 0,
-            widthPct: 1,
-            heightPct: 1,
-            rotationDeg: 45,
+          proposal("axis-overflow", 0, {
+            leftPct: 0.9,
+            widthPct: 0.2,
           }),
         ],
       }),
@@ -1158,8 +1342,10 @@ async function fillRetainedReceiptWindow(
 
 async function deployedDatabase({
   applyKal359 = true,
+  applyKal363 = true,
 }: {
   applyKal359?: boolean;
+  applyKal363?: boolean;
 } = {}): Promise<PGlite> {
   const database = new PGlite();
   databases.push(database);
@@ -1211,6 +1397,9 @@ async function deployedDatabase({
   if (applyKal359 && rpcInvokerMigrationSql) {
     await database.exec(rpcInvokerMigrationSql);
   }
+  if (applyKal359 && applyKal363) {
+    await database.exec(aspectBoundsMigrationSql);
+  }
   return database;
 }
 
@@ -1259,6 +1448,18 @@ async function functionBody(database: PGlite, identity: string) {
   `);
   expect(result.rows).toHaveLength(1);
   return result.rows[0]!;
+}
+
+async function checkConstraintNames(database: PGlite) {
+  const result = await database.query<{ name: string }>(`
+    select constraint_record.conname name
+    from pg_constraint constraint_record
+    where constraint_record.conrelid =
+      'public.imported_pdf_annotation_edits'::regclass
+      and constraint_record.contype = 'c'
+    order by constraint_record.conname
+  `);
+  return result.rows.map(({ name }) => name);
 }
 
 async function becomeAuthenticated(database: PGlite, actorId: string) {
