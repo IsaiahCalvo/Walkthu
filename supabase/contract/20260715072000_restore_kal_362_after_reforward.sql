@@ -119,6 +119,32 @@ begin
 end;
 $$;
 
+create or replace function private.prevent_deleting_account_storage_owner_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, private, pg_temp
+as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new is not distinct from old then
+      return new;
+    end if;
+  end if;
+  if new.owner_id is not null and exists (
+    select 1
+    from private.account_deletion_requests request
+    where request.user_id::text = new.owner_id::text
+  ) then
+    raise exception 'account deletion is in progress' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.prevent_deleting_account_storage_owner_write()
+  from public, anon, authenticated, service_role, supabase_auth_admin;
+
 drop policy if exists account_deletion_active_insert on storage.objects;
 create policy account_deletion_active_insert on storage.objects
   as restrictive for insert to authenticated

@@ -42,9 +42,11 @@ Artifact SHA-256 values:
 - KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
 - KAL-362 Auth-cascade forward: `784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97`
 - KAL-362 orchestration forward: `a1061b2f7bccdb279d5cd88792c6af990217c1ce248dc471a0906f905d50cbfe`
+- KAL-362 Storage reconcile no-op forward: `61f54c40ca57c9f2ec1ac99e0dd863f4bc8c840a134ec8e93e3d18c4b654c6a2`
+- KAL-362 Storage reconcile no-op rollback: `0ea09a8e217064ca01c77962a65dd79fbf62aae8bf9ca2a76864941b82a5ce25`
 - rollback: `f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-362 re-forward: `a882e82e6df475537e345d16080dbc7238903cd9419de8b41ef96e7bf678e3dc`
+- KAL-362 re-forward: `61294d6444fc9bb91ac5e101dd8f83c826f9e54b2cc320c4e9ee1ec404f3f673`
 - KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
@@ -137,6 +139,10 @@ also rejects privileged INSERT/UPDATE metadata that retains the deleting owner,
 including writes from signed-upload tokens that bypass RLS. The retained request
 keeps that fence active after completion. A reservation trigger blocks new
 signed-audio staging authorization and updates once preparation starts.
+KAL-321's reference reconciliation performs an exact row-no-op Storage UPDATE;
+that unchanged row alone is allowed through the trigger so organization owner
+transfer can refresh deferred ledger validation. Inserts and semantic updates
+owned by the deleting account remain blocked.
 
 ## Pre-cutover recovery snapshot without Docker or paid PITR
 
@@ -229,6 +235,19 @@ failures until the final RPC execute grant is restored.
 
 ## Rollback
 
+Do not routinely roll back the Storage reconcile no-op when rolling back only
+the web deploy; older web builds are compatible with the narrower database
+exception. Run its standalone capability rollback only if the no-op exception
+itself is suspected or the selected database rollback target explicitly
+requires the pre-fix strict fence. When combining it with the composite
+rollback, run it first while the KAL-362 request table and exact Storage trigger
+are present, then run the composite rollback:
+
+```sh
+npx supabase db query --linked \
+  --file supabase/contract/20260715182639_rollback_kal_362_storage_reconcile_noop.sql
+```
+
 The rollback file guards its required stack and aborts before mutation if
 KAL-321, KAL-187/KAL-326, KAL-351/KAL-352, KAL-353, either KAL-358/KAL-359
 split, KAL-362, or either split's exact pre-rollback execute ACL is absent. Unexpected
@@ -239,6 +258,10 @@ superseded KAL-357 policy names.
 npx supabase db query --linked \
   --file supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql
 ```
+
+After re-forwarding KAL-321/KAL-187, run the updated
+`20260715072000_restore_kal_362_after_reforward.sql` after those restores. It
+restores both the prepared Auth cascade and the exact Storage no-op exception.
 
 Postcheck:
 
@@ -386,7 +409,8 @@ The test proves:
 - KAL-187/KAL-326 canonical policy retention;
 - KAL-357 removal across forward, capability rollback, and re-forward;
 - KAL-362 prepared survivor-organization transfer, personal-only purge
-  manifest, exact Auth trigger, upload freeze, and rollback/re-forward restore;
+  manifest, exact Auth trigger, upload freeze, KAL-321 reconcile no-op, semantic
+  Storage-write rejection, and rollback/re-forward restore;
 - KAL-358 fail-closed dependency ordering, invoker/definer catalog placement,
   exact role privileges, and two-layer rollback/re-forward capability control;
 - KAL-359 KAL-353/KAL-358 dependency guards, unchanged privileged body,

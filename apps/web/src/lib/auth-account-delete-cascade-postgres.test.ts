@@ -19,6 +19,27 @@ const orchestrationMigrationSql = readFileSync(
   ),
   "utf8",
 );
+const storageReconcileNoopMigrationSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/migrations/20260715182639_kal_362_allow_storage_reconcile_noop.sql",
+  ),
+  "utf8",
+);
+const rollbackStorageReconcileNoopSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/contract/20260715182639_rollback_kal_362_storage_reconcile_noop.sql",
+  ),
+  "utf8",
+);
+const audioUploadMigrationSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+  ),
+  "utf8",
+);
 const restoreAccountDeletionSql = readFileSync(
   join(
     repoRoot,
@@ -783,6 +804,179 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
     ).toBe(1);
   });
 
+  it("prepares surviving organization ownership through the KAL-321 Storage reconciliation chain", async () => {
+    const database = await createDatabase();
+    await installKal321FloorAssetStorageReconciliation(database);
+    await database.exec(`
+      update public.organizations
+      set created_by = '${DELETING_USER}'
+      where id = '${ORGANIZATION}';
+      update public.organization_members
+      set role = case when user_id = '${DELETING_USER}' then 'owner' else 'admin' end;
+      update public.walkthroughs
+      set owner_id = '${DELETING_USER}'
+      where id = '${ORGANIZATION_WALKTHROUGH}';
+      insert into public.floors(
+        id, owner_id, organization_id, walkthrough_id
+      ) values (
+        '${ORGANIZATION_FLOOR}', '${DELETING_USER}', '${ORGANIZATION}',
+        '${ORGANIZATION_WALKTHROUGH}'
+      );
+      insert into public.floor_assets(
+        id, owner_id, organization_id, walkthrough_id, floor_id, storage_path
+      ) values (
+        '${ORGANIZATION_ASSET}', '${DELETING_USER}', '${ORGANIZATION}',
+        '${ORGANIZATION_WALKTHROUGH}', '${ORGANIZATION_FLOOR}',
+        '${ORGANIZATION_OBJECT}'
+      );
+      update public.walkthrough_storage_ledger
+      set owner_id = '${DELETING_USER}'
+      where object_name = '${ORGANIZATION_OBJECT}';
+      update storage.objects
+      set owner_id = '${DELETING_USER}'
+      where name = '${ORGANIZATION_OBJECT}';
+    `);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+
+    await expect(
+      prepareAccountDeletion(database, DELETING_USER),
+    ).rejects.toMatchObject({
+      code: "42501",
+      message: "account deletion is in progress",
+    });
+    await database.exec("rollback");
+    await database.exec("set session authorization postgres");
+
+    await database.exec(storageReconcileNoopMigrationSql);
+
+    await expect(
+      prepareAccountDeletion(database, DELETING_USER),
+    ).resolves.toBeUndefined();
+
+    await database.exec("set session authorization postgres");
+    const transferred = await database.query<{ table_name: string; owner_id: string }>(`
+      select 'floor_assets' table_name, owner_id::text owner_id
+      from public.floor_assets where id = '${ORGANIZATION_ASSET}'
+      union all
+      select 'storage.objects', owner_id::text
+      from storage.objects where name = '${ORGANIZATION_OBJECT}'
+      order by table_name;
+    `);
+    expect(transferred.rows).toEqual([
+      { table_name: "floor_assets", owner_id: SURVIVING_USER },
+      { table_name: "storage.objects", owner_id: SURVIVING_USER },
+    ]);
+  });
+
+  it("allows only exact Storage no-op reconciliation while deletion is pending", async () => {
+    const database = await createDatabase();
+    await installKal321FloorAssetStorageReconciliation(database);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(storageReconcileNoopMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update storage.objects
+        set updated_at = updated_at
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).resolves.toBeDefined();
+
+    await expect(
+      database.exec(`
+        update storage.objects
+        set metadata = '{"qa": true}'::jsonb
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update storage.objects
+        set name = name || '.changed'
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update storage.objects
+        set owner_id = '${DELETING_USER}'
+        where name = '${ORGANIZATION_OBJECT}';
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        insert into storage.objects(bucket_id, name, owner_id)
+        values (
+          'walkthrough-assets', '${DELETING_USER}/signed-after-prepare.pdf',
+          '${DELETING_USER}'
+        );
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+  });
+
+  it("rolls the Storage no-op exception back and restores it after re-forward", async () => {
+    const database = await createDatabase();
+    await installKal321FloorAssetStorageReconciliation(database);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(storageReconcileNoopMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await database.exec(rollbackStorageReconcileNoopSql);
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update storage.objects
+        set updated_at = updated_at
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await database.exec(restoreAccountDeletionSql);
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update storage.objects
+        set updated_at = updated_at
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).resolves.toBeDefined();
+
+    await expect(
+      database.exec(`
+        update storage.objects
+        set metadata = '{"qa": true}'::jsonb
+        where name = '${PERSONAL_OBJECT}';
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        insert into storage.objects(bucket_id, name, owner_id)
+        values (
+          'walkthrough-assets', '${DELETING_USER}/restored-fence.pdf',
+          '${DELETING_USER}'
+        );
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+  });
+
   it("fails closed when shared organization content appears after preparation", async () => {
     const database = await createDatabase();
     await database.exec(migrationSql);
@@ -1242,6 +1436,33 @@ async function insertCollaboratorAudio(database: PGlite) {
       ('walkthrough-assets', '${COLLABORATOR_OBJECT}', '${DELETING_USER}'),
       ('walkthrough-assets', '${SURVIVOR_OWNED_OBJECT}', '${SURVIVING_USER}');
   `);
+}
+
+async function installKal321FloorAssetStorageReconciliation(database: PGlite) {
+  await database.exec(`
+    alter table storage.objects
+      add column updated_at timestamptz not null default now(),
+      add column metadata jsonb not null default '{}'::jsonb;
+    ${migrationSection(
+      audioUploadMigrationSql,
+      "create or replace function private.refresh_walkthrough_storage_ledger_object(",
+      "drop trigger if exists reconcile_audio_upload_reservation_storage_reference",
+    )}
+    ${migrationSection(
+      audioUploadMigrationSql,
+      "drop trigger if exists reconcile_floor_asset_storage_reference",
+      "drop trigger if exists reconcile_media_asset_storage_reference",
+    )}
+  `);
+}
+
+function migrationSection(sql: string, start: string, end: string) {
+  const startIndex = sql.indexOf(start);
+  const endIndex = sql.indexOf(end, startIndex);
+  if (startIndex < 0 || endIndex < 0) {
+    throw new Error(`Missing migration section: ${start}`);
+  }
+  return sql.slice(startIndex, endIndex);
 }
 
 function seedSql() {
