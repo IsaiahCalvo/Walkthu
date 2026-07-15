@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import {
   canonicalToDisplayFraction,
+  clampCanonicalCoordinate,
   draggedCanonicalCoordinate,
   parsePageKey,
   pinScreenStyle,
@@ -153,6 +154,28 @@ describe("pinScreenStyle", () => {
         halfYFrac: 0,
       }),
     ).toEqual({ pageIndex: 6, xPct: 0.2444, yPct: 0.6556 });
+  });
+
+  it("clamps placement in display space before rounded canonical persistence", () => {
+    expect(
+      clampCanonicalCoordinate({
+        coord: { pageIndex: 4, xPct: 0.5, yPct: 0.0033 },
+        pageRect: { width: 300, height: 400 },
+        rotation: 90,
+        halfXFrac: 11 / 300,
+        halfYFrac: 11 / 400,
+      }),
+    ).toEqual({ pageIndex: 4, xPct: 0.5, yPct: 0.0367 });
+
+    expect(
+      clampCanonicalCoordinate({
+        coord: { pageIndex: 5, xPct: 0.001, yPct: 0.5 },
+        pageRect: { width: 612, height: 792 },
+        rotation: 0,
+        halfXFrac: 11 / 612,
+        halfYFrac: 11 / 792,
+      }),
+    ).toEqual({ pageIndex: 5, xPct: 0.018, yPct: 0.5 });
   });
 });
 

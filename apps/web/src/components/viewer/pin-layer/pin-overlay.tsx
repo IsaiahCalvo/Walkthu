@@ -10,7 +10,11 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Pin } from "./pin";
-import { tapToCanonical } from "./pin-coords";
+import {
+  clampCanonicalCoordinate,
+  pageRotation,
+  tapToCanonical,
+} from "./pin-coords";
 import { nextDefaultNodeTitleFromCount } from "./node-default-title";
 import { PIN_OVERLAY_CLASS, PIN_OVERLAY_PLACE_CURSOR_CLASS } from "./pin-layer-styles";
 import {
@@ -284,8 +288,15 @@ function PinOverlayComponent({
     if (wrapper && wrapper.offsetWidth > 0 && wrapper.offsetHeight > 0) {
       const halfXFrac = 11 / wrapper.offsetWidth;
       const halfYFrac = 11 / wrapper.offsetHeight;
-      coord.xPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, coord.xPct));
-      coord.yPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, coord.yPct));
+      const clamped = clampCanonicalCoordinate({
+        coord,
+        pageRect: { width: wrapper.offsetWidth, height: wrapper.offsetHeight },
+        rotation: pageRotation(wrapper),
+        halfXFrac,
+        halfYFrac,
+      });
+      coord.xPct = clamped.xPct;
+      coord.yPct = clamped.yPct;
     }
 
     const tempId = createTempNodeId();

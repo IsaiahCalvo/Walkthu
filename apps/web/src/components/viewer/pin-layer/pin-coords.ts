@@ -71,6 +71,31 @@ export function canonicalToDisplayFraction(
   return { xPct: displayed.pxX, yPct: displayed.pxY };
 }
 
+export function clampCanonicalCoordinate({
+  coord,
+  pageRect,
+  rotation,
+  halfXFrac,
+  halfYFrac,
+}: {
+  coord: PinCoord;
+  pageRect: PageRect;
+  rotation: PageRotation;
+  halfXFrac: number;
+  halfYFrac: number;
+}): PinCoord {
+  const displayed = canonicalToDisplayFraction(coord, rotation);
+  const displayedXPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, displayed.xPct));
+  const displayedYPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, displayed.yPct));
+  return toCanonical({
+    pageIndex: coord.pageIndex,
+    pxX: displayedXPct * pageRect.width,
+    pxY: displayedYPct * pageRect.height,
+    pageRect,
+    rotation,
+  });
+}
+
 export function draggedCanonicalCoordinate({
   coord,
   dx,
