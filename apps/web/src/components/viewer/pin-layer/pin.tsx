@@ -137,17 +137,36 @@ export function Pin({
   }, [pinId, onPinMount]);
 
   useEffect(() => {
-    const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
-    if (!wrapper) return;
-    const syncRotation = () => setIntrinsicPageRotation(pageRotation(wrapper));
-    syncRotation();
-    if (typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(syncRotation);
-    observer.observe(wrapper, {
-      attributes: true,
-      attributeFilter: ["data-page-rotation"],
-    });
-    return () => observer.disconnect();
+    let observer: MutationObserver | undefined;
+    let currentWrapper: HTMLElement | null = null;
+    let rafId: number | null = null;
+
+    function checkWrapper() {
+      const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
+      if (wrapper !== currentWrapper) {
+        // Wrapper changed; disconnect old observer and attach to new wrapper
+        observer?.disconnect();
+        currentWrapper = wrapper;
+        if (wrapper) {
+          const syncRotation = () => setIntrinsicPageRotation(pageRotation(wrapper));
+          syncRotation();
+          if (typeof MutationObserver !== "undefined") {
+            observer = new MutationObserver(syncRotation);
+            observer.observe(wrapper, {
+              attributes: true,
+              attributeFilter: ["data-page-rotation"],
+            });
+          }
+        }
+      }
+      rafId = requestAnimationFrame(checkWrapper);
+    }
+
+    rafId = requestAnimationFrame(checkWrapper);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
   }, [floorId, pageIndex]);
 
   usePinDrag(elRef, pinId, dragEnabled, {
