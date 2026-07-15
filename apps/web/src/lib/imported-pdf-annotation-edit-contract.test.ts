@@ -25,7 +25,34 @@ describe("imported PDF annotation edit contract", () => {
     ]);
   });
 
-  it("rejects non-finite, fractional revision, oversized id, and rotated overflow", () => {
+  it("accepts per-axis landscape and portrait geometry bounded at 90 degrees", () => {
+    expect(
+      validateImportedPdfAnnotationEditProposal({
+        ...proposal,
+        box: {
+          leftPct: 10 / 200,
+          topPct: 30 / 100,
+          widthPct: 20 / 200,
+          heightPct: 40 / 100,
+        },
+        rotationDeg: 90,
+      }),
+    ).toBeNull();
+    expect(
+      validateImportedPdfAnnotationEditProposal({
+        ...proposal,
+        box: {
+          leftPct: 30 / 100,
+          topPct: 10 / 200,
+          widthPct: 40 / 100,
+          heightPct: 20 / 200,
+        },
+        rotationDeg: 90,
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects non-finite, fractional revision, oversized id, and axis overflow", () => {
     expect(
       validateImportedPdfAnnotationEditProposal({ ...proposal, extra: true }),
     ).toBe("Invalid edit payload.");
@@ -56,10 +83,9 @@ describe("imported PDF annotation edit contract", () => {
     expect(
       validateImportedPdfAnnotationEditProposal({
         ...proposal,
-        box: { leftPct: 0, topPct: 0, widthPct: 1, heightPct: 1 },
-        rotationDeg: 45,
+        box: { ...proposal.box, leftPct: 0.9 },
       }),
-    ).toBe("Rotated edit exceeds page bounds.");
+    ).toBe("Edit box exceeds page bounds.");
   });
 
   it("parses only complete persisted rows with real timestamps", () => {

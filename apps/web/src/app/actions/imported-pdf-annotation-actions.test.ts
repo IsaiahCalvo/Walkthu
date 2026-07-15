@@ -14,10 +14,8 @@ vi.mock("@/utils/supabase/server", () => ({
   createClient: mocks.createClient,
 }));
 
-import {
-  commitImportedPdfAnnotationEditsAction,
-  IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON,
-} from "./imported-pdf-annotation-actions";
+import { IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON } from "@/lib/imported-pdf-annotation-edit-contract";
+import { commitImportedPdfAnnotationEditsAction } from "./imported-pdf-annotation-actions";
 
 const WALKTHROUGH = "11111111-1111-4111-8111-111111111111";
 const FLOOR = "22222222-2222-4222-8222-222222222222";
@@ -138,6 +136,101 @@ describe("commitImportedPdfAnnotationEditsAction", () => {
         },
       ],
     });
+  });
+
+  it("persists per-axis landscape and portrait geometry unchanged", async () => {
+    const landscapeEdit = {
+      ...edit,
+      sourceId: "landscape-ink",
+      box: {
+        leftPct: 10 / 200,
+        topPct: 30 / 100,
+        widthPct: 20 / 200,
+        heightPct: 40 / 100,
+      },
+      rotationDeg: 90,
+    };
+    const portraitEdit = {
+      ...edit,
+      sourceId: "portrait-ink",
+      box: {
+        leftPct: 30 / 100,
+        topPct: 10 / 200,
+        widthPct: 40 / 100,
+        heightPct: 20 / 200,
+      },
+      rotationDeg: 90,
+    };
+    rpc.mockResolvedValueOnce({
+      data: [
+        rpcRow({
+          source_id: landscapeEdit.sourceId,
+          left_pct: landscapeEdit.box.leftPct,
+          top_pct: landscapeEdit.box.topPct,
+          width_pct: landscapeEdit.box.widthPct,
+          height_pct: landscapeEdit.box.heightPct,
+          rotation_deg: landscapeEdit.rotationDeg,
+        }),
+        rpcRow({
+          source_id: portraitEdit.sourceId,
+          left_pct: portraitEdit.box.leftPct,
+          top_pct: portraitEdit.box.topPct,
+          width_pct: portraitEdit.box.widthPct,
+          height_pct: portraitEdit.box.heightPct,
+          rotation_deg: portraitEdit.rotationDeg,
+        }),
+      ],
+      error: null,
+    });
+
+    await expect(
+      commitImportedPdfAnnotationEditsAction({
+        ...input,
+        edits: [landscapeEdit, portraitEdit],
+      }),
+    ).resolves.toEqual({
+      ok: true,
+      idempotent: false,
+      edits: [
+        {
+          sourceId: landscapeEdit.sourceId,
+          box: landscapeEdit.box,
+          rotationDeg: 90,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-14T12:00:00.000Z",
+        },
+        {
+          sourceId: portraitEdit.sourceId,
+          box: portraitEdit.box,
+          rotationDeg: 90,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-14T12:00:00.000Z",
+        },
+      ],
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      "commit_imported_pdf_annotation_edits",
+      expect.objectContaining({
+        p_edits: [
+          expect.objectContaining({
+            leftPct: 10 / 200,
+            topPct: 30 / 100,
+            widthPct: 20 / 200,
+            heightPct: 40 / 100,
+            rotationDeg: 90,
+          }),
+          expect.objectContaining({
+            leftPct: 30 / 100,
+            topPct: 10 / 200,
+            widthPct: 40 / 100,
+            heightPct: 20 / 200,
+            rotationDeg: 90,
+          }),
+        ],
+      }),
+    );
   });
 
   it("accepts a complete conflict including authoritative absence", async () => {

@@ -3,6 +3,8 @@ export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX = 9_999;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS = 10_000;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAYLOAD_BYTES = 131_072;
 export const IMPORTED_PDF_ANNOTATION_SOURCE_ID_MAX_LENGTH = 256;
+export const IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON =
+  "Could not save imported PDF edits. Try again.";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -145,20 +147,6 @@ export function validateImportedPdfAnnotationEditProposal(
     candidate.rotationDeg >= 360
   ) {
     return "Invalid edit rotation.";
-  }
-  if (
-    rotatedImportedPdfAnnotationEditCorners(
-      box as ImportedPdfAnnotationEditBox,
-      candidate.rotationDeg,
-    ).some(
-      ({ x, y }) =>
-        x < -GEOMETRY_EPSILON ||
-        x > 1 + GEOMETRY_EPSILON ||
-        y < -GEOMETRY_EPSILON ||
-        y > 1 + GEOMETRY_EPSILON,
-    )
-  ) {
-    return "Rotated edit exceeds page bounds.";
   }
   if (typeof candidate.hidden !== "boolean") {
     return "Invalid edit hidden flag.";
