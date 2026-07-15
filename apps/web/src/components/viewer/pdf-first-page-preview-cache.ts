@@ -16,10 +16,10 @@ export type PdfFirstPagePreview = {
 export async function readPdfFirstPagePreview(
   assetId: string,
 ): Promise<PdfFirstPagePreview | null> {
-  if (typeof window === "undefined" || !("caches" in window)) return null;
+  if (typeof window === "undefined" || !("caches" in globalThis)) return null;
 
   try {
-    const cache = await window.caches.open(PDF_FIRST_PAGE_PREVIEW_CACHE);
+    const cache = await globalThis.caches.open(PDF_FIRST_PAGE_PREVIEW_CACHE);
     const request = previewRequest(assetId);
     const response = await cache.match(request);
     if (!response) return null;
@@ -55,7 +55,7 @@ export async function writePdfFirstPagePreview(
   sourceCanvas: HTMLCanvasElement,
   naturalSize: { width: number; height: number },
 ): Promise<void> {
-  if (typeof window === "undefined" || !("caches" in window)) return;
+  if (typeof window === "undefined" || !("caches" in globalThis)) return;
   if (
     sourceCanvas.width <= 0 ||
     sourceCanvas.height <= 0 ||
@@ -84,7 +84,7 @@ export async function writePdfFirstPagePreview(
     previewCanvas.width = 0;
     previewCanvas.height = 0;
     if (!blob) return;
-    const cache = await window.caches.open(PDF_FIRST_PAGE_PREVIEW_CACHE);
+    const cache = await globalThis.caches.open(PDF_FIRST_PAGE_PREVIEW_CACHE);
     const request = previewRequest(assetId);
     await cache.put(
       request,
