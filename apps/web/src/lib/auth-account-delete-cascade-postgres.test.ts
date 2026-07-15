@@ -33,10 +33,31 @@ const rollbackStorageReconcileNoopSql = readFileSync(
   ),
   "utf8",
 );
+const pendingScaffoldAuthCascadeMigrationSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/migrations/20260715190859_kal_362_allow_prepared_auth_pending_scaffold_cascade.sql",
+  ),
+  "utf8",
+);
+const rollbackPendingScaffoldAuthCascadeSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/contract/20260715190859_rollback_kal_362_pending_scaffold_auth_cascade.sql",
+  ),
+  "utf8",
+);
 const audioUploadMigrationSql = readFileSync(
   join(
     repoRoot,
     "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+  ),
+  "utf8",
+);
+const kal187MigrationSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
   ),
   "utf8",
 );
@@ -62,6 +83,8 @@ const LONE_ORGANIZATION = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const LONE_MEMBER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const ORGANIZATION_FLOOR = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const ORGANIZATION_ASSET = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+const PENDING_FLOOR = "14141414-1414-4414-8414-141414141414";
+const PENDING_ASSET = "15151515-1515-4515-8515-151515151515";
 const PERSONAL_OBJECT = `${DELETING_USER}/walkthroughs/${PERSONAL_WALKTHROUGH}/recordings/${PERSONAL_RECORDING}.m4a`;
 const ORGANIZATION_OBJECT = `${SURVIVING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/recordings/${ORGANIZATION_RECORDING}.m4a`;
 const COLLABORATOR_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/recordings/${COLLABORATOR_RECORDING}.m4a`;
@@ -927,6 +950,82 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
     ).rejects.toThrow("account deletion is in progress");
   });
 
+  it("cascades a prepared Auth deletion through a pending upload scaffold", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(storageReconcileNoopMigrationSql);
+    await insertPendingScaffold(database);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await expect(
+      deleteAuthUser(database, DELETING_USER),
+    ).rejects.toMatchObject({
+      code: "42501",
+      message: "pending upload scaffold is server-managed",
+    });
+    await database.exec("rollback");
+    await database.exec("set session authorization postgres");
+
+    await database.exec(pendingScaffoldAuthCascadeMigrationSql);
+    await expect(
+      deleteAuthUser(database, DELETING_USER),
+    ).resolves.toBeDefined();
+    expect(await count(database, "auth.users", `id = '${DELETING_USER}'`)).toBe(0);
+    expect(
+      await count(
+        database,
+        "private.walkthrough_upload_scaffolds",
+        `walkthrough_id = '${PERSONAL_WALKTHROUGH}'`,
+      ),
+    ).toBe(0);
+  });
+
+  it("keeps unprepared pending-scaffold Auth deletes blocked", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(storageReconcileNoopMigrationSql);
+    await database.exec(pendingScaffoldAuthCascadeMigrationSql);
+    await insertPendingScaffold(database);
+
+    await expect(
+      deleteAuthUser(database, DELETING_USER),
+    ).rejects.toThrow("account deletion requires prepared server orchestration");
+    await database.exec("rollback");
+    await database.exec("set session authorization postgres");
+
+    await prepareAccountDeletion(database, DELETING_USER);
+    await expectDirectPendingDeletesBlocked(database);
+    expect(pendingScaffoldAuthCascadeMigrationSql).not.toMatch(
+      /session_user\s*=\s*'supabase_auth_admin'/i,
+    );
+  });
+
+  it("restores strict pending-scaffold guards on rollback and re-forward", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(storageReconcileNoopMigrationSql);
+    await database.exec(pendingScaffoldAuthCascadeMigrationSql);
+    await insertPendingScaffold(database);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await database.exec(rollbackPendingScaffoldAuthCascadeSql);
+    await expectDirectPendingDeletesBlocked(database);
+    await expect(
+      deleteAuthUser(database, DELETING_USER),
+    ).rejects.toThrow("pending upload scaffold is server-managed");
+    await database.exec("rollback");
+    await database.exec("set session authorization postgres");
+
+    await database.exec(restoreAccountDeletionSql);
+    await expectDirectPendingDeletesBlocked(database);
+    await expect(
+      deleteAuthUser(database, DELETING_USER),
+    ).resolves.toBeDefined();
+  });
+
   it("rolls the Storage no-op exception back and restores it after re-forward", async () => {
     const database = await createDatabase();
     await installKal321FloorAssetStorageReconciliation(database);
@@ -1392,6 +1491,7 @@ async function createDatabase() {
   databases.push(database);
   await database.exec(BASELINE_SQL);
   await database.exec(seedSql());
+  await installKal187PendingScaffoldGuards(database);
   return database;
 }
 
@@ -1454,6 +1554,76 @@ async function installKal321FloorAssetStorageReconciliation(database: PGlite) {
       "drop trigger if exists reconcile_media_asset_storage_reference",
     )}
   `);
+}
+
+async function installKal187PendingScaffoldGuards(database: PGlite) {
+  await database.exec(`
+    ${migrationSection(
+      kal187MigrationSql,
+      "create table if not exists private.walkthrough_upload_scaffolds (",
+      "-- A pending upload is not yet workspace content.",
+    )}
+    ${migrationSection(
+      kal187MigrationSql,
+      "create or replace function private.protect_pending_upload_scaffold_delete()",
+      "-- The metadata rows and private proof are born in one transaction.",
+    )}
+    ${migrationSection(
+      kal187MigrationSql,
+      "create or replace function private.enforce_pending_walkthrough_scaffold()",
+      "create or replace function private.enforce_pending_sync_scaffold()",
+    )}
+  `);
+}
+
+async function insertPendingScaffold(database: PGlite) {
+  await database.exec(`
+    insert into public.floors(
+      id, owner_id, walkthrough_id
+    ) values (
+      '${PENDING_FLOOR}', '${DELETING_USER}', '${PERSONAL_WALKTHROUGH}'
+    );
+    insert into public.floor_assets(
+      id, owner_id, walkthrough_id, floor_id, storage_path
+    ) values (
+      '${PENDING_ASSET}', '${DELETING_USER}', '${PERSONAL_WALKTHROUGH}',
+      '${PENDING_FLOOR}', '${DELETING_USER}/pending-upload.pdf'
+    );
+    insert into private.walkthrough_upload_scaffolds(
+      walkthrough_id, floor_id, asset_id, actor_id, storage_path, status
+    ) values (
+      '${PERSONAL_WALKTHROUGH}', '${PENDING_FLOOR}', '${PENDING_ASSET}',
+      '${DELETING_USER}', '${DELETING_USER}/pending-upload.pdf', 'pending'
+    );
+  `);
+}
+
+async function expectDirectPendingDeletesBlocked(database: PGlite) {
+  await database.exec(`
+    set session authorization postgres;
+    alter role supabase_auth_admin bypassrls;
+    grant usage on schema private to supabase_auth_admin;
+    grant select, delete on public.walkthroughs,
+      private.walkthrough_upload_scaffolds to supabase_auth_admin;
+  `);
+  await expect(
+    database.exec(`
+      set session authorization supabase_auth_admin;
+      delete from public.walkthroughs
+      where id = '${PERSONAL_WALKTHROUGH}';
+    `),
+  ).rejects.toThrow("pending upload scaffold is server-managed");
+  await database.exec("rollback");
+
+  await expect(
+    database.exec(`
+      set session authorization supabase_auth_admin;
+      delete from private.walkthrough_upload_scaffolds
+      where walkthrough_id = '${PERSONAL_WALKTHROUGH}';
+    `),
+  ).rejects.toThrow("pending upload scaffold is server-managed");
+  await database.exec("rollback");
+  await database.exec("set session authorization postgres");
 }
 
 function migrationSection(sql: string, start: string, end: string) {

@@ -19,7 +19,8 @@ The rollback is atomic and preserves application data:
   rollback and re-forward also leave exactly one policy per write operation.
 - KAL-362: retains prepared account-deletion state and the Auth boundary. Both
   rollback and re-forward keep the upload freeze; re-forward restores the
-  narrow prepared Auth-cascade exception after KAL-321 replaces its guards.
+  narrow prepared Auth-cascade exceptions after KAL-321/KAL-187 replace their
+  walkthrough, audio, and pending-upload guards.
 
 Do not use `supabase migration repair` as rollback. Migration history remains
 truthful because no migration is claimed to be unapplied. The reviewed KAL-357
@@ -44,9 +45,11 @@ Artifact SHA-256 values:
 - KAL-362 orchestration forward: `a1061b2f7bccdb279d5cd88792c6af990217c1ce248dc471a0906f905d50cbfe`
 - KAL-362 Storage reconcile no-op forward: `61f54c40ca57c9f2ec1ac99e0dd863f4bc8c840a134ec8e93e3d18c4b654c6a2`
 - KAL-362 Storage reconcile no-op rollback: `0ea09a8e217064ca01c77962a65dd79fbf62aae8bf9ca2a76864941b82a5ce25`
+- KAL-362 pending-scaffold Auth-cascade forward: `64356343fc84a3b3bac0b3999f4a3aa87504097d04346b10eaa63eb8bfb5b3d7`
+- KAL-362 pending-scaffold Auth-cascade rollback: `f0169957e27528b341f7cf4752629e9e4e2fda0fd2fa7ec07d9fc139b4cad933`
 - rollback: `f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-362 re-forward: `61294d6444fc9bb91ac5e101dd8f83c826f9e54b2cc320c4e9ee1ec404f3f673`
+- KAL-362 re-forward: `52bd8365e685933fcc806a8cabb2fbeaa5d279562ef8cdce7fbe445831b36043`
 - KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
@@ -131,7 +134,9 @@ successor before retrying. Do not delete `storage.objects` with SQL; use the
 Storage API for purges. KAL-355 retains the prepared state and Auth trigger,
 while its KAL-321 rollback temporarily removes the protected child triggers.
 The KAL-362 re-forward companion restores the exact narrow exception after
-KAL-321 is reapplied.
+KAL-321/KAL-187 are reapplied. This includes pending upload scaffolds only
+inside the exact prepared, nested Auth cascade. Direct scaffold/walkthrough
+deletes and unprepared Auth deletion remain blocked.
 
 The freeze uses restrictive Storage INSERT/UPDATE policies, so it composes with
 KAL-187/KAL-360 permissive policies instead of replacing them. A Storage trigger
@@ -235,6 +240,18 @@ failures until the final RPC execute grant is restored.
 
 ## Rollback
 
+Do not routinely roll back the pending-scaffold Auth-cascade exception when
+rolling back only the web deploy; older web builds are compatible. Run its
+standalone capability rollback only if that exception is suspected or the
+selected database target explicitly requires KAL-187's strict predecessor.
+When combining rollbacks, run it before the Storage no-op rollback and before
+the composite rollback, while the KAL-187 guards and KAL-362 predicate exist:
+
+```sh
+npx supabase db query --linked \
+  --file supabase/contract/20260715190859_rollback_kal_362_pending_scaffold_auth_cascade.sql
+```
+
 Do not routinely roll back the Storage reconcile no-op when rolling back only
 the web deploy; older web builds are compatible with the narrower database
 exception. Run its standalone capability rollback only if the no-op exception
@@ -261,7 +278,8 @@ npx supabase db query --linked \
 
 After re-forwarding KAL-321/KAL-187, run the updated
 `20260715072000_restore_kal_362_after_reforward.sql` after those restores. It
-restores both the prepared Auth cascade and the exact Storage no-op exception.
+restores the prepared Auth cascade across the protected child and pending
+scaffold guards, plus the exact Storage no-op exception.
 
 Postcheck:
 
@@ -410,7 +428,8 @@ The test proves:
 - KAL-357 removal across forward, capability rollback, and re-forward;
 - KAL-362 prepared survivor-organization transfer, personal-only purge
   manifest, exact Auth trigger, upload freeze, KAL-321 reconcile no-op, semantic
-  Storage-write rejection, and rollback/re-forward restore;
+  Storage-write rejection, pending-scaffold cascade with unprepared denial,
+  and rollback/re-forward restore;
 - KAL-358 fail-closed dependency ordering, invoker/definer catalog placement,
   exact role privileges, and two-layer rollback/re-forward capability control;
 - KAL-359 KAL-353/KAL-358 dependency guards, unchanged privileged body,
