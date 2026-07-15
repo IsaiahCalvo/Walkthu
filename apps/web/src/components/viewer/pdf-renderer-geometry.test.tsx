@@ -492,14 +492,16 @@ afterEach(() => {
 
 describe("PdfRenderer page geometry", () => {
   it("paints a cached real first-page preview before the PDF document resolves", async () => {
+    const cachedBlob = new Blob(["cached-page"], { type: "image/jpeg" });
     const match = vi.fn(async () =>
-      new Response(new Blob(["cached-page"], { type: "image/jpeg" }), {
-        headers: {
+      ({
+        blob: async () => cachedBlob,
+        headers: new Headers({
           "x-walkthrough-pdf-preview-created-at": String(Date.now()),
           "x-walkthrough-pdf-preview-width": "816",
           "x-walkthrough-pdf-preview-height": "1056",
-        },
-      }),
+        }),
+      }) as Response,
     );
     vi.stubGlobal("caches", {
       open: vi.fn(async () => ({ match })),

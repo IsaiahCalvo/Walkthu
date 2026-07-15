@@ -15,6 +15,16 @@ describe("PDF first-page preview cache", () => {
     vi.stubGlobal("caches", {
       open: vi.fn(async () => ({ put, keys, delete: vi.fn() })),
     });
+    vi.stubGlobal(
+      "Response",
+      class {
+        headers: Headers;
+
+        constructor(_body: BodyInit | null, init?: ResponseInit) {
+          this.headers = new Headers(init?.headers);
+        }
+      },
+    );
     const drawImage = vi.fn();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       drawImage,
