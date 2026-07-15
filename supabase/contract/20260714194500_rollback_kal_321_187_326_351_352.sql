@@ -56,6 +56,9 @@ begin
      or to_regprocedure(
        'private.prevent_deleting_account_reservation_write()'
      ) is null
+     or to_regprocedure(
+       'private.prevent_deleting_account_storage_owner_write()'
+     ) is null
      or not exists (
        select 1 from pg_catalog.pg_trigger trigger
        where trigger.tgrelid = to_regclass('auth.users')
@@ -71,6 +74,15 @@ begin
          and trigger.tgname = 'prevent_deleting_account_reservation_write'
          and trigger.tgfoid =
            'private.prevent_deleting_account_reservation_write()'::regprocedure
+         and trigger.tgenabled = 'O'
+         and trigger.tgtype::integer = 23
+         and not trigger.tgisinternal
+     ) or not exists (
+       select 1 from pg_catalog.pg_trigger trigger
+       where trigger.tgrelid = 'storage.objects'::regclass
+         and trigger.tgname = 'prevent_deleting_account_storage_owner_write'
+         and trigger.tgfoid =
+           'private.prevent_deleting_account_storage_owner_write()'::regprocedure
          and trigger.tgenabled = 'O'
          and trigger.tgtype::integer = 23
          and not trigger.tgisinternal

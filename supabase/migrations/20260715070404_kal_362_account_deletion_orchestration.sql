@@ -178,6 +178,34 @@ create trigger prevent_deleting_account_reservation_write
   for each row
   execute function private.prevent_deleting_account_reservation_write();
 
+create or replace function private.prevent_deleting_account_storage_owner_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, private, pg_temp
+as $$
+begin
+  if new.owner_id is not null and exists (
+    select 1
+    from private.account_deletion_requests request
+    where request.user_id::text = new.owner_id::text
+  ) then
+    raise exception 'account deletion is in progress' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.prevent_deleting_account_storage_owner_write()
+  from public, anon, authenticated, service_role, supabase_auth_admin;
+
+drop trigger if exists prevent_deleting_account_storage_owner_write
+  on storage.objects;
+create trigger prevent_deleting_account_storage_owner_write
+  before insert or update on storage.objects
+  for each row
+  execute function private.prevent_deleting_account_storage_owner_write();
+
 drop policy if exists account_deletion_active_insert on storage.objects;
 create policy account_deletion_active_insert on storage.objects
   as restrictive for insert to authenticated
@@ -1106,6 +1134,15 @@ begin
       and trigger.tgname = 'prevent_deleting_account_reservation_write'
       and trigger.tgfoid =
         'private.prevent_deleting_account_reservation_write()'::regprocedure
+      and trigger.tgenabled = 'O'
+      and trigger.tgtype::integer = 23
+      and not trigger.tgisinternal
+  ) or not exists (
+    select 1 from pg_catalog.pg_trigger trigger
+    where trigger.tgrelid = 'storage.objects'::regclass
+      and trigger.tgname = 'prevent_deleting_account_storage_owner_write'
+      and trigger.tgfoid =
+        'private.prevent_deleting_account_storage_owner_write()'::regprocedure
       and trigger.tgenabled = 'O'
       and trigger.tgtype::integer = 23
       and not trigger.tgisinternal

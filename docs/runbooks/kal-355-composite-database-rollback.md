@@ -41,10 +41,10 @@ Artifact SHA-256 values:
 - KAL-353 forward: `999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277`
 - KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
 - KAL-362 Auth-cascade forward: `784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97`
-- KAL-362 orchestration forward: `7d9bc0e7860ab6c9b22ceda3bea1c0614dfe792684b3cad33b2645b306a40e65`
-- rollback: `edc4a3a6efbed7b4a1e6a659aa7bba48b8bb53973bfbfbfa9ff96ff2455028bb`
+- KAL-362 orchestration forward: `1105f5e4b0e2932591c0a39fdf4fe78f2c8114b7a4f87f948239b4a1a83261e6`
+- rollback: `f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-362 re-forward: `00bb2e0695258ff065919e8e2288bdce808bf9b80ecccb0e52349f6a05bae8b4`
+- KAL-362 re-forward: `a882e82e6df475537e345d16080dbc7238903cd9419de8b41ef96e7bf678e3dc`
 - KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
@@ -132,12 +132,11 @@ The KAL-362 re-forward companion restores the exact narrow exception after
 KAL-321 is reapplied.
 
 The freeze uses restrictive Storage INSERT/UPDATE policies, so it composes with
-KAL-187/KAL-360 permissive policies instead of replacing them. A reservation
-trigger also blocks new signed-audio staging authorization and updates once
-preparation starts. A signed URL issued before preparation can still race; the
-final Storage-owner check makes Auth deletion fail safely if that upload lands
-before deletion, and the retained reservation/tombstone gives later staging
-uploads the 28-hour purge path.
+KAL-187/KAL-360 permissive policies instead of replacing them. A Storage trigger
+also rejects privileged INSERT/UPDATE metadata that retains the deleting owner,
+including writes from signed-upload tokens that bypass RLS. The retained request
+keeps that fence active after completion. A reservation trigger blocks new
+signed-audio staging authorization and updates once preparation starts.
 
 ## Pre-cutover recovery snapshot without Docker or paid PITR
 

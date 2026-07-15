@@ -347,6 +347,30 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
       { role_name: "supabase_auth_admin", executable: false },
     ]);
 
+    const storageBoundaryPrivileges = await database.query<{
+      role_name: string;
+      executable: boolean;
+    }>(`
+      select role_name, has_function_privilege(
+        role_name,
+        'private.prevent_deleting_account_storage_owner_write()'::regprocedure,
+        'execute'
+      ) executable
+      from (values
+        ('anon'),
+        ('authenticated'),
+        ('service_role'),
+        ('supabase_auth_admin')
+      ) roles(role_name)
+      order by role_name;
+    `);
+    expect(storageBoundaryPrivileges.rows).toEqual([
+      { role_name: "anon", executable: false },
+      { role_name: "authenticated", executable: false },
+      { role_name: "service_role", executable: false },
+      { role_name: "supabase_auth_admin", executable: false },
+    ]);
+
     const preparationPrivileges = await database.query<{
       role_name: string;
       executable: boolean;
@@ -906,6 +930,46 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
     expect(restoreAccountDeletionSql).not.toMatch(
       /drop policy if exists walkthrough_assets_(?:owner_insert|collaborator_update)/i,
     );
+  });
+
+  it("blocks privileged Storage writes owned by the deleting user after preparation", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        insert into storage.objects(bucket_id, name, owner_id)
+        values (
+          'walkthrough-assets',
+          '${DELETING_USER}/signed-after-prepare.pdf',
+          '${DELETING_USER}'
+        );
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec(`
+      rollback;
+      set session authorization service_role;
+      delete from storage.objects where owner_id = '${DELETING_USER}';
+    `);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+    await database.exec(`
+      set session authorization service_role;
+      select public.complete_account_deletion('${DELETING_USER}');
+    `);
+    await expect(
+      database.exec(`
+        insert into storage.objects(bucket_id, name, owner_id)
+        values (
+          'walkthrough-assets',
+          '${DELETING_USER}/signed-after-delete.pdf',
+          '${DELETING_USER}'
+        );
+      `),
+    ).rejects.toThrow("account deletion is in progress");
   });
 
   it("freezes signed-audio reservation writes while account deletion is pending", async () => {

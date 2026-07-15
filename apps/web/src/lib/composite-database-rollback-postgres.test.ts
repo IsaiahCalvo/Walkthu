@@ -909,6 +909,19 @@ async function installAccountDeletionBoundaryFixture(database: PGlite) {
       for each row
       execute function private.prevent_deleting_account_reservation_write();
 
+    create or replace function private.prevent_deleting_account_storage_owner_write()
+    returns trigger language plpgsql security definer
+    set search_path = pg_catalog, pg_temp
+    as $$
+    begin
+      return new;
+    end;
+    $$;
+    create trigger prevent_deleting_account_storage_owner_write
+      before insert or update on storage.objects
+      for each row
+      execute function private.prevent_deleting_account_storage_owner_write();
+
     create or replace function private.prepare_supabase_auth_user_delete_cascade()
     returns trigger language plpgsql security definer
     set search_path = pg_catalog, private, pg_temp

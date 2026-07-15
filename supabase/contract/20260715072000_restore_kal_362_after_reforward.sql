@@ -39,6 +39,9 @@ begin
      ) is null
      or to_regprocedure(
        'private.prevent_deleting_account_reservation_write()'
+     ) is null
+     or to_regprocedure(
+       'private.prevent_deleting_account_storage_owner_write()'
      ) is null then
     raise exception 'KAL-355 KAL-362 re-forward requires retained account deletion state';
   end if;
@@ -76,6 +79,15 @@ begin
       and trigger.tgname = 'prevent_deleting_account_reservation_write'
       and trigger.tgfoid =
         'private.prevent_deleting_account_reservation_write()'::regprocedure
+      and trigger.tgenabled = 'O'
+      and trigger.tgtype::integer = 23
+      and not trigger.tgisinternal
+  ) or not exists (
+    select 1 from pg_catalog.pg_trigger trigger
+    where trigger.tgrelid = 'storage.objects'::regclass
+      and trigger.tgname = 'prevent_deleting_account_storage_owner_write'
+      and trigger.tgfoid =
+        'private.prevent_deleting_account_storage_owner_write()'::regprocedure
       and trigger.tgenabled = 'O'
       and trigger.tgtype::integer = 23
       and not trigger.tgisinternal
@@ -284,6 +296,15 @@ begin
       and trigger.tgname = 'prevent_deleting_account_reservation_write'
       and trigger.tgfoid =
         'private.prevent_deleting_account_reservation_write()'::regprocedure
+      and trigger.tgenabled = 'O'
+      and trigger.tgtype::integer = 23
+      and not trigger.tgisinternal
+  ) or not exists (
+    select 1 from pg_catalog.pg_trigger trigger
+    where trigger.tgrelid = 'storage.objects'::regclass
+      and trigger.tgname = 'prevent_deleting_account_storage_owner_write'
+      and trigger.tgfoid =
+        'private.prevent_deleting_account_storage_owner_write()'::regprocedure
       and trigger.tgenabled = 'O'
       and trigger.tgtype::integer = 23
       and not trigger.tgisinternal
