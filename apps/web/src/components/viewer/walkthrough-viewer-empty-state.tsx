@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { addFloorPlanAction } from "@/app/actions/walkthrough-upload-actions";
+import { useRef, useState } from "react";
+import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 
 type WalkthroughViewerEmptyStateProps = {
   walkthroughId: string;
@@ -10,8 +10,28 @@ type WalkthroughViewerEmptyStateProps = {
 export function WalkthroughViewerEmptyState({
   walkthroughId,
 }: WalkthroughViewerEmptyStateProps) {
-  const formRef = useRef<HTMLFormElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function uploadSelectedFile(file: File) {
+    setUploading(true);
+    setError(null);
+    const result = await uploadFloorPlanToWalkthrough({
+      walkthroughId,
+      floorName: "Floor 1",
+      levelIndex: 0,
+      file,
+      onProgress: () => {},
+    });
+    if (!result.ok) {
+      setError(result.reason);
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    window.location.assign(`/walkthroughs/${result.walkthroughId}`);
+  }
 
   return (
     <div
@@ -26,28 +46,33 @@ export function WalkthroughViewerEmptyState({
         <p className="mt-2 text-[13px] text-[var(--text-muted)]">
           Add a floor plan to get started, or delete this walkthrough from Home.
         </p>
-        <form ref={formRef} action={addFloorPlanAction} className="mt-6">
-          <input type="hidden" name="walkthroughId" value={walkthroughId} />
-          <input type="hidden" name="floorName" value="Floor 1" />
-          <input type="hidden" name="levelIndex" value="0" />
+        <div className="mt-6">
           <input
             ref={fileRef}
             type="file"
-            name="floorPlan"
+            aria-label="Choose a floor plan"
             className="sr-only"
             accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic"
-            onChange={() => {
-              formRef.current?.requestSubmit();
+            disabled={uploading}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              if (file) void uploadSelectedFile(file);
             }}
           />
           <button
             type="button"
+            disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90"
+            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
-            Add floor
+            {uploading ? "Preparing floor…" : "Add floor"}
           </button>
-        </form>
+          {error ? (
+            <p role="alert" className="mt-3 text-[12px] text-red-400">
+              {error}
+            </p>
+          ) : null}
+        </div>
       </div>
     </div>
   );

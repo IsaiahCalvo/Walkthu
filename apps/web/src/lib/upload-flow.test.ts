@@ -1,17 +1,31 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/app/actions/walkthrough-upload-actions", () => ({
+  cancelExistingFloorAssetUploadAction: vi.fn(),
   cancelFloorAssetUploadAction: vi.fn(),
+  createExistingFloorUploadUrlAction: vi.fn(),
   createSignedUploadUrlAction: vi.fn(),
+  registerExistingFloorAssetAction: vi.fn(),
   registerFloorAssetAction: vi.fn(),
 }));
 
-import { uploadAndCreateWalkthrough } from "./upload-flow";
+vi.mock("./pdf-first-page-preview", () => ({
+  createPdfFirstPagePreview: vi.fn(),
+}));
+
 import {
+  uploadAndCreateWalkthrough,
+  uploadFloorPlanToWalkthrough,
+} from "./upload-flow";
+import {
+  cancelExistingFloorAssetUploadAction,
   cancelFloorAssetUploadAction,
+  createExistingFloorUploadUrlAction,
   createSignedUploadUrlAction,
+  registerExistingFloorAssetAction,
   registerFloorAssetAction,
 } from "@/app/actions/walkthrough-upload-actions";
+import { createPdfFirstPagePreview } from "./pdf-first-page-preview";
 
 function makeFile(
   bytes: Uint8Array | string,
@@ -35,19 +49,25 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
     // called once — the action returns ok:false so we short-circuit before
     // touching XHR.
     (
-      createSignedUploadUrlAction as unknown as { mockResolvedValue: (v: unknown) => void }
+      createSignedUploadUrlAction as unknown as {
+        mockResolvedValue: (v: unknown) => void;
+      }
     ).mockResolvedValue({ ok: false, reason: "should-not-be-called" });
     (
-      registerFloorAssetAction as unknown as { mockResolvedValue: (v: unknown) => void }
+      registerFloorAssetAction as unknown as {
+        mockResolvedValue: (v: unknown) => void;
+      }
     ).mockResolvedValue({ ok: true });
     (
-      cancelFloorAssetUploadAction as unknown as { mockResolvedValue: (v: unknown) => void }
+      cancelFloorAssetUploadAction as unknown as {
+        mockResolvedValue: (v: unknown) => void;
+      }
     ).mockResolvedValue({ ok: true });
   });
 
   it("rejects .svg by extension (existing path)", async () => {
     const file = makeFile(
-      "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>",
+      '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
       "floor.svg",
       "image/svg+xml",
     );
@@ -62,7 +82,7 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
 
   it("rejects plain <svg ...> renamed as .png", async () => {
     const file = makeFile(
-      "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>",
+      '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
       "evil.png",
       "image/png",
     );
@@ -77,7 +97,7 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
 
   it("rejects <?xml ...?><svg> renamed as .png", async () => {
     const file = makeFile(
-      "<?xml version=\"1.0\"?><svg></svg>",
+      '<?xml version="1.0"?><svg></svg>',
       "evil.png",
       "image/png",
     );
@@ -91,7 +111,7 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
 
   it("rejects <!DOCTYPE svg><svg> renamed as .png", async () => {
     const file = makeFile(
-      "<!DOCTYPE svg PUBLIC \"\"><svg></svg>",
+      '<!DOCTYPE svg PUBLIC ""><svg></svg>',
       "evil.png",
       "image/png",
     );
@@ -134,5 +154,172 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
     const file = makeFile(heic, "legit.heic", "image/heic");
     await uploadAndCreateWalkthrough({ file, onProgress: () => {} });
     expect(createSignedUploadUrlAction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
+  it("generates and uploads the bounded first-page JPEG before finalizing the PDF", async () => {
+    const events: string[] = [];
+    const previewBlob = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], {
+      type: "image/jpeg",
+    });
+    vi.mocked(createPdfFirstPagePreview).mockResolvedValue({
+      blob: previewBlob,
+      width: 1224,
+      height: 1584,
+    });
+    vi.mocked(createSignedUploadUrlAction).mockResolvedValue({
+      ok: true,
+      walkthroughId: "walk-1",
+      floorId: "floor-1",
+      assetId: "pdf-1",
+      uploadUrl: "https://storage.test/source",
+      storagePath: "walk-1/source/plan.pdf",
+      previewUpload: {
+        assetId: "preview-1",
+        uploadUrl: "https://storage.test/preview",
+        storagePath: "walk-1/raster/first-page.jpg",
+      },
+    } as never);
+    vi.mocked(registerFloorAssetAction).mockImplementation(async () => {
+      events.push("finalize");
+      return { ok: true };
+    });
+
+    class SuccessfulXhr {
+      upload: { onprogress?: (event: ProgressEvent) => void } = {};
+      status = 200;
+      statusText = "OK";
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      ontimeout: (() => void) | null = null;
+      private url = "";
+      open(_method: string, url: string) {
+        this.url = url;
+      }
+      setRequestHeader() {}
+      send() {
+        events.push(`upload:${this.url}`);
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    vi.stubGlobal("XMLHttpRequest", SuccessfulXhr);
+
+    const file = makeFile("%PDF-1.7\nfixture", "plan.pdf", "application/pdf");
+    const result = await uploadAndCreateWalkthrough({
+      file,
+      onProgress: () => {},
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      walkthroughId: "walk-1",
+      floorId: "floor-1",
+    });
+    expect(createPdfFirstPagePreview).toHaveBeenCalledWith(file);
+    expect(createSignedUploadUrlAction).toHaveBeenCalledWith({
+      fileName: "plan.pdf",
+      fileSize: file.size,
+      fileType: "application/pdf",
+      preview: {
+        fileSize: 4,
+        fileType: "image/jpeg",
+        width: 1224,
+        height: 1584,
+      },
+    });
+    expect(events).toEqual([
+      "upload:https://storage.test/source",
+      "upload:https://storage.test/preview",
+      "finalize",
+    ]);
+  });
+});
+
+describe("uploadFloorPlanToWalkthrough", () => {
+  it("persists a preview before activating a PDF floor in an existing walkthrough", async () => {
+    const events: string[] = [];
+    const previewBlob = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], {
+      type: "image/jpeg",
+    });
+    vi.mocked(createPdfFirstPagePreview).mockResolvedValue({
+      blob: previewBlob,
+      width: 990,
+      height: 1280,
+    });
+    vi.mocked(createExistingFloorUploadUrlAction).mockResolvedValue({
+      ok: true,
+      walkthroughId: "walk-existing",
+      floorId: "floor-new",
+      assetId: "pdf-new",
+      uploadUrl: "https://storage.test/source-existing",
+      storagePath: "walk-existing/source/plan.pdf",
+      previewUpload: {
+        assetId: "preview-new",
+        uploadUrl: "https://storage.test/preview-existing",
+        storagePath: "walk-existing/raster/first-page.jpg",
+      },
+    } as never);
+    vi.mocked(registerExistingFloorAssetAction).mockImplementation(async () => {
+      events.push("finalize-existing");
+      return { ok: true };
+    });
+    vi.mocked(cancelExistingFloorAssetUploadAction).mockResolvedValue({
+      ok: true,
+    });
+
+    class SuccessfulXhr {
+      upload: { onprogress?: (event: ProgressEvent) => void } = {};
+      status = 200;
+      statusText = "OK";
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      ontimeout: (() => void) | null = null;
+      private url = "";
+      open(_method: string, url: string) {
+        this.url = url;
+      }
+      setRequestHeader() {}
+      send() {
+        events.push(`upload:${this.url}`);
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    vi.stubGlobal("XMLHttpRequest", SuccessfulXhr);
+
+    const file = makeFile("%PDF-1.7\nfixture", "plan.pdf", "application/pdf");
+    const result = await uploadFloorPlanToWalkthrough({
+      walkthroughId: "walk-existing",
+      floorName: "Floor 1",
+      levelIndex: 0,
+      file,
+      onProgress: () => {},
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      walkthroughId: "walk-existing",
+      floorId: "floor-new",
+    });
+    expect(createExistingFloorUploadUrlAction).toHaveBeenCalledWith({
+      walkthroughId: "walk-existing",
+      floorName: "Floor 1",
+      levelIndex: 0,
+      fileName: "plan.pdf",
+      fileSize: file.size,
+      fileType: "application/pdf",
+      preview: {
+        fileSize: 4,
+        fileType: "image/jpeg",
+        width: 990,
+        height: 1280,
+      },
+    });
+    expect(events).toEqual([
+      "upload:https://storage.test/source-existing",
+      "upload:https://storage.test/preview-existing",
+      "finalize-existing",
+    ]);
+    expect(cancelExistingFloorAssetUploadAction).not.toHaveBeenCalled();
   });
 });

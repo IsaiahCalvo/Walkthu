@@ -205,15 +205,55 @@ async function signPublicShareFloors(
   signer: Pick<StorageUrlSigner, "signedMediaUrl">,
 ): Promise<FloorRecord[]> {
   return Promise.all(
-    (floors ?? []).map(async (floor) => ({
-      ...floor,
-      floor_assets: await Promise.all(
-        (floor.floor_assets ?? []).map(async (asset) => ({
-          ...asset,
-          signedUrl: await signer.signedMediaUrl(asset.storage_path),
-        })),
-      ),
-    })),
+    (floors ?? []).map(async (floor) => {
+      const rasterPreviews = (floor.floor_assets ?? []).filter(
+        (asset) =>
+          asset.kind === "raster" &&
+          asset.format === "jpeg" &&
+          asset.original_filename === "first-page.jpg" &&
+          asset.source_asset_id &&
+          asset.width &&
+          asset.height,
+      );
+      const previewUrls = new Map(
+        await Promise.all(
+          rasterPreviews.map(
+            async (asset) =>
+              [
+                asset.source_asset_id!,
+                {
+                  assetId: asset.id,
+                  url: await signer.signedMediaUrl(asset.storage_path),
+                  width: asset.width!,
+                  height: asset.height!,
+                },
+              ] as const,
+          ),
+        ),
+      );
+      return {
+        ...floor,
+        floor_assets: await Promise.all(
+          (floor.floor_assets ?? [])
+            .filter(
+              (asset) =>
+                !(
+                  asset.kind === "raster" &&
+                  asset.format === "jpeg" &&
+                  asset.original_filename === "first-page.jpg"
+                ),
+            )
+            .map(async (asset) => {
+              const preview = previewUrls.get(asset.id);
+              return {
+                ...asset,
+                signedUrl: await signer.signedMediaUrl(asset.storage_path),
+                preview: preview?.url ? { ...preview, url: preview.url } : null,
+              };
+            }),
+        ),
+      };
+    }),
   );
 }
 

@@ -26,9 +26,7 @@ import {
   type RawNode,
   type RawNote,
 } from "./details-mappers";
-import {
-  createStorageUrlSigner,
-} from "./storage-urls";
+import { createStorageUrlSigner } from "./storage-urls";
 import type {
   WalkthroughDetails,
   FloorRecord,
@@ -36,6 +34,10 @@ import type {
   AudioRecordingRecord,
   NodeContentAudit,
 } from "./types";
+import {
+  floorAssetPreviewProxyUrl,
+  walkthroughFirstPagePreviewProxyUrl,
+} from "./floor-asset-proxy-url";
 
 type ContentMediaRow = {
   kind: "photo" | "video" | "audio";
@@ -88,13 +90,18 @@ export async function getWalkthroughDetails(
   // cannot silently become an empty viewer payload. Every read is protected by
   // RLS, so starting them alongside the summary avoids a serialized network
   // round trip without widening access for missing or unauthorized ids.
-  const scopedNodeTypesPromise = loadScopedNodeTypes({ supabase, walkthroughId });
+  const scopedNodeTypesPromise = loadScopedNodeTypes({
+    supabase,
+    walkthroughId,
+  });
   const importedPdfAnnotationEditsPromise =
     loadImportedPdfAnnotationEditsByAssetPage({ supabase, walkthroughId });
   const mediaDetailsPromise = includeSecondary
     ? supabase
         .from("media_assets")
-        .select("id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id")
+        .select(
+          "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id",
+        )
         .eq("walkthrough_id", walkthroughId)
         .is("deleted_at", null)
         .order("captured_at_ms", { ascending: true })
@@ -108,7 +115,9 @@ export async function getWalkthroughDetails(
   const noteDetailsPromise = includeSecondary
     ? supabase
         .from("notes")
-        .select("id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id")
+        .select(
+          "id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id",
+        )
         .eq("walkthrough_id", walkthroughId)
         .is("deleted_at", null)
         .order("updated_at", { ascending: false })
@@ -127,17 +136,16 @@ export async function getWalkthroughDetails(
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
     { data: transcripts, error: transcriptsErr },
-    {
-      nodeTypes: nodeTypeRows,
-      errors: nodeTypeErrors,
-    },
+    { nodeTypes: nodeTypeRows, errors: nodeTypeErrors },
     importedPdfAnnotationEditsByAssetPage,
   ] = await Promise.all([
     walkthroughPromise,
     supabase
       .from("floors")
       // The explicit FK avoids PostgREST ambiguity when embedding floor assets.
-      .select("id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height)")
+      .select(
+        "id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id)",
+      )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("level_index"),
@@ -150,7 +158,9 @@ export async function getWalkthroughDetails(
       : Promise.resolve({ data: [], error: null }),
     supabase
       .from("nodes")
-      .select("id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id")
+      .select(
+        "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
+      )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false }),
@@ -159,7 +169,9 @@ export async function getWalkthroughDetails(
     noteDetailsPromise,
     supabase
       .from("audio_recordings")
-      .select("id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms")
+      .select(
+        "id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms",
+      )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("started_at", { ascending: false }),
@@ -181,21 +193,68 @@ export async function getWalkthroughDetails(
   }
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  const floorsWithUrlsPromise = Promise.all(
-    ((floors as FloorRecord[] | null) ?? []).map(async (floor) => ({
-      ...floor,
-      floor_assets: await Promise.all(
-        (floor.floor_assets ?? []).map(async (asset) => {
-          const signed =
-            await storageUrlSigner.signedAssetUrlWithExpiry(asset);
-          return {
-            ...asset,
-            signedUrl: signed.signedUrl,
-            signedUrlExpiresAt: signed.signedUrlExpiresAt,
-          };
-        }),
+  const floorRows = (floors as FloorRecord[] | null) ?? [];
+  const firstActivePreviewSourceId = floorRows.find(
+    (floor) =>
+      floor.active_asset_id &&
+      floor.floor_assets.some(
+        (asset) =>
+          asset.kind === "raster" &&
+          asset.format === "jpeg" &&
+          asset.original_filename === "first-page.jpg" &&
+          asset.source_asset_id === floor.active_asset_id,
       ),
-    })),
+  )?.active_asset_id;
+  const floorsWithUrlsPromise = Promise.all(
+    floorRows.map(async (floor) => {
+      const previewBySourceId = new Map(
+        (floor.floor_assets ?? [])
+          .filter(
+            (asset) =>
+              asset.kind === "raster" &&
+              asset.format === "jpeg" &&
+              asset.original_filename === "first-page.jpg" &&
+              asset.source_asset_id &&
+              asset.width &&
+              asset.height,
+          )
+          .map((asset) => [asset.source_asset_id!, asset]),
+      );
+      const sourceAssets = (floor.floor_assets ?? []).filter(
+        (asset) =>
+          !(
+            asset.kind === "raster" &&
+            asset.format === "jpeg" &&
+            asset.original_filename === "first-page.jpg"
+          ),
+      );
+      return {
+        ...floor,
+        floor_assets: await Promise.all(
+          sourceAssets.map(async (asset) => {
+            const signed =
+              await storageUrlSigner.signedAssetUrlWithExpiry(asset);
+            const persistedPreview = previewBySourceId.get(asset.id);
+            return {
+              ...asset,
+              signedUrl: signed.signedUrl,
+              signedUrlExpiresAt: signed.signedUrlExpiresAt,
+              preview: persistedPreview
+                ? {
+                    assetId: persistedPreview.id,
+                    url:
+                      asset.id === firstActivePreviewSourceId
+                        ? walkthroughFirstPagePreviewProxyUrl(walkthroughId)
+                        : floorAssetPreviewProxyUrl(asset.id),
+                    width: persistedPreview.width!,
+                    height: persistedPreview.height!,
+                  }
+                : null,
+            };
+          }),
+        ),
+      };
+    }),
   );
   const nodeTypeIconUrlsPromise =
     storageUrlSigner.attachNodeTypeIconUrls(nodeTypeRows);
@@ -227,7 +286,10 @@ export async function getWalkthroughDetails(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
   );
 
-  const mappedNodes = mapNodes(nodes as RawNode[] | null, recordingStartedAtById);
+  const mappedNodes = mapNodes(
+    nodes as RawNode[] | null,
+    recordingStartedAtById,
+  );
 
   const allMedia = includeSecondary
     ? await mapMedia(
@@ -258,8 +320,14 @@ export async function getWalkthroughDetails(
         0,
       ),
       nodesCount: mappedNodes.length,
-      nodeMediaCount: Object.values(nodeMedia).reduce((n, arr) => n + arr.length, 0),
-      nodeAudioCount: Object.values(nodeAudio).reduce((n, arr) => n + arr.length, 0),
+      nodeMediaCount: Object.values(nodeMedia).reduce(
+        (n, arr) => n + arr.length,
+        0,
+      ),
+      nodeAudioCount: Object.values(nodeAudio).reduce(
+        (n, arr) => n + arr.length,
+        0,
+      ),
       nodeNotesCount: Object.keys(nodeNotes).length,
       hasWalkthroughNotes: walkthroughNotes !== null,
       errors: {

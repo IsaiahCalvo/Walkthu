@@ -18,3 +18,11 @@ export function floorAssetFileProxyUrl(
     asset.storage_path,
   )}`;
 }
+
+export function floorAssetPreviewProxyUrl(sourceAssetId: string) {
+  return `/api/floor-assets/${encodeURIComponent(sourceAssetId)}/preview`;
+}
+
+export function walkthroughFirstPagePreviewProxyUrl(walkthroughId: string) {
+  return `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/first-page-preview`;
+}

@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WalkthroughMount } from "./walkthrough-mount";
 
@@ -25,6 +31,9 @@ describe("WalkthroughMount", () => {
     render(<WalkthroughMount walkthroughId="walk-1" />);
 
     expect(screen.getByLabelText("Loading walkthrough")).toBeTruthy();
+    expect(
+      screen.getByTestId("pdf-first-page-preview").getAttribute("src"),
+    ).toBe("/api/walkthroughs/walk-1/first-page-preview");
     expect(fetch).toHaveBeenCalledWith(
       "/api/walkthroughs/walk-1/details?level=initial",
       { signal: expect.any(AbortSignal) },

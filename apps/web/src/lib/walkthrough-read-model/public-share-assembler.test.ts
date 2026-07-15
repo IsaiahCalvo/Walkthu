@@ -93,7 +93,9 @@ describe("public share read-model assembler", () => {
   });
 
   it("assembles the readonly public payload and keeps unsupported fields empty", async () => {
-    const signedMediaUrl = vi.fn(async (path: string) => `https://signed.test/${path}`);
+    const signedMediaUrl = vi.fn(
+      async (path: string) => `https://signed.test/${path}`,
+    );
     const details = await assemblePublicShareDetails({
       rows: {
         walkthrough: {
@@ -197,11 +199,16 @@ describe("public share read-model assembler", () => {
           },
         ],
       },
-      signer: { signedMediaUrl } satisfies Pick<StorageUrlSigner, "signedMediaUrl">,
+      signer: { signedMediaUrl } satisfies Pick<
+        StorageUrlSigner,
+        "signedMediaUrl"
+      >,
     });
 
     expect(details.id).toBe(PUBLIC_WALKTHROUGH);
-    expect(details.floors[0]?.floor_assets.map((asset) => asset.signedUrl)).toEqual([
+    expect(
+      details.floors[0]?.floor_assets.map((asset) => asset.signedUrl),
+    ).toEqual([
       "https://signed.test/floors/plan.pdf",
       "https://signed.test/floors/plan.png",
     ]);
@@ -268,9 +275,14 @@ describe("public share read-model assembler", () => {
             floor_assets: [makeFloorAsset("asset-1", "floors/plan.png", "png")],
           },
         ],
-        mediaAssets: [makeMedia("media-1", "photo", "node-1", "media/photo.jpg")],
+        mediaAssets: [
+          makeMedia("media-1", "photo", "node-1", "media/photo.jpg"),
+        ],
       }),
-      signer: { signedMediaUrl } satisfies Pick<StorageUrlSigner, "signedMediaUrl">,
+      signer: { signedMediaUrl } satisfies Pick<
+        StorageUrlSigner,
+        "signedMediaUrl"
+      >,
     });
 
     await Promise.resolve();
@@ -291,6 +303,73 @@ describe("public share read-model assembler", () => {
     expect(details.mediaAssets[0]?.signedUrl).toBe(
       "https://signed.test/media/photo.jpg",
     );
+  });
+
+  it("maps a token-scoped raster child onto the source PDF and hides the child", async () => {
+    const signedMediaUrl = vi.fn(
+      async (path: string) => `/api/shared/token-1/asset?path=${path}`,
+    );
+    const details = await assemblePublicShareDetails({
+      rows: makeRows({
+        floors: [
+          {
+            id: "floor-1",
+            name: "Floor 1",
+            level_index: 0,
+            active_asset_id: "pdf-1",
+            floor_assets: [
+              makeFloorAsset("pdf-1", "floors/plan.pdf", "pdf"),
+              {
+                id: "preview-1",
+                kind: "raster",
+                format: "jpeg",
+                storage_path: "floors/first-page.jpg",
+                original_filename: "first-page.jpg",
+                width: 1224,
+                height: 1584,
+                source_asset_id: "pdf-1",
+              },
+              {
+                id: "pdf-raster-1",
+                kind: "raster",
+                format: "pdf",
+                storage_path: "floors/imported-edit.pdf",
+                original_filename: "imported-edit.pdf",
+                width: null,
+                height: null,
+                source_asset_id: "pdf-1",
+              },
+              {
+                id: "jpeg-raster-1",
+                kind: "raster",
+                format: "jpeg",
+                storage_path: "floors/rendered-page-2.jpg",
+                original_filename: "rendered-page-2.jpg",
+                width: 800,
+                height: 600,
+                source_asset_id: "pdf-1",
+              },
+            ],
+          },
+        ],
+      }),
+      signer: { signedMediaUrl } satisfies Pick<
+        StorageUrlSigner,
+        "signedMediaUrl"
+      >,
+    });
+
+    expect(details.floors[0]?.floor_assets.map((asset) => asset.id)).toEqual([
+      "pdf-1",
+      "pdf-raster-1",
+      "jpeg-raster-1",
+    ]);
+    expect(details.floors[0]?.floor_assets[0]?.preview).toEqual({
+      assetId: "preview-1",
+      url: "/api/shared/token-1/asset?path=floors/first-page.jpg",
+      width: 1224,
+      height: 1584,
+    });
   });
 });
 

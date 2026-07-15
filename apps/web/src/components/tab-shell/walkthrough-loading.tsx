@@ -1,6 +1,14 @@
 const SHIMMER = "animate-pulse rounded bg-[var(--bg-elev-1)]";
 
-export function WalkthroughLoading({ name = "Walkthrough" }: { name?: string }) {
+export function WalkthroughLoading({
+  name = "Walkthrough",
+  previewUrl,
+  onPreviewError,
+}: {
+  name?: string;
+  previewUrl?: string;
+  onPreviewError?: () => void;
+}) {
   return (
     <div
       data-testid="walkthrough-viewer"
@@ -38,8 +46,26 @@ export function WalkthroughLoading({ name = "Walkthrough" }: { name?: string }) 
           </div>
         </aside>
 
-        <div className="flex-1 min-w-0 p-6">
+        <div className="relative flex-1 min-w-0 p-6">
           <div className={`${SHIMMER} h-[60vh] w-full`} />
+          {previewUrl ? (
+            // A direct same-origin image preserves the already-fetched private
+            // response across the bootstrap-to-PDF.js handoff.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={previewUrl}
+              alt=""
+              data-testid="pdf-first-page-preview"
+              data-pdf-first-page-preview="true"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-6 h-[60vh] w-[calc(100%-3rem)] bg-[var(--bg-canvas)] object-contain"
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+                onPreviewError?.();
+              }}
+            />
+          ) : null}
         </div>
       </div>
     </div>

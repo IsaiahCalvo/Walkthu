@@ -30,7 +30,10 @@ describe("walkthrough detail query shape", () => {
     await getWalkthroughDetails("walkthrough-1");
 
     const notesQuery = queries.find((query) => query.table === "notes");
-    expect(notesQuery?.eq).toHaveBeenCalledWith("walkthrough_id", "walkthrough-1");
+    expect(notesQuery?.eq).toHaveBeenCalledWith(
+      "walkthrough_id",
+      "walkthrough-1",
+    );
     const notesEqCalls =
       (notesQuery?.eq.mock.calls as unknown as Array<[string, unknown]>) ?? [];
     expect(notesEqCalls.some(([column]) => column === "owner_id")).toBe(false);
@@ -54,7 +57,9 @@ describe("walkthrough detail query shape", () => {
 
     await getWalkthroughDetails("walkthrough-1");
 
-    expect(queries.find((query) => query.table === "nodes")?.select).toHaveBeenCalledWith(
+    expect(
+      queries.find((query) => query.table === "nodes")?.select,
+    ).toHaveBeenCalledWith(
       "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
     );
   });
@@ -86,7 +91,9 @@ describe("walkthrough detail query shape", () => {
     });
 
     expect(details?.detailLevel).toBe("initial");
-    expect(queries.some((query) => query.table === "walkthrough_shares")).toBe(false);
+    expect(queries.some((query) => query.table === "walkthrough_shares")).toBe(
+      false,
+    );
     expect(queries.some((query) => query.table === "transcripts")).toBe(false);
     expect(
       queries.find((query) => query.table === "media_assets")?.select,
@@ -208,9 +215,13 @@ describe("walkthrough detail query shape", () => {
       const queries: QueryForTest[] = [];
       const supabase = {
         from: vi.fn((table: string) => {
-          const query = makeQuery(table, {}, {
-            [failingTable]: { message: "query failed", code: "TEST" },
-          });
+          const query = makeQuery(
+            table,
+            {},
+            {
+              [failingTable]: { message: "query failed", code: "TEST" },
+            },
+          );
           queries.push(query);
           return query;
         }),
@@ -326,6 +337,100 @@ describe("walkthrough detail query shape", () => {
       "https://storage.test/icons/type-1.svg",
     );
     expect(details?.templates).toHaveLength(1);
+  });
+
+  it("attaches a scoped persisted raster preview to its source PDF", async () => {
+    const createSignedUrls = vi.fn(async (paths: string[]) => ({
+      data: paths.map((path) => ({
+        path,
+        signedUrl: `https://storage.test/${path}`,
+      })),
+      error: null,
+    }));
+    const rowsByTable: RowsByTable = {
+      floors: [
+        {
+          id: "floor-1",
+          name: "First floor",
+          level_index: 0,
+          active_asset_id: "pdf-1",
+          floor_assets: [
+            {
+              id: "pdf-1",
+              kind: "source",
+              format: "pdf",
+              storage_path: "floors/plan.pdf",
+              original_filename: "plan.pdf",
+              width: null,
+              height: null,
+              source_asset_id: null,
+            },
+            {
+              id: "preview-1",
+              kind: "raster",
+              format: "jpeg",
+              storage_path: "floors/first-page.jpg",
+              original_filename: "first-page.jpg",
+              width: 1224,
+              height: 1584,
+              source_asset_id: "pdf-1",
+            },
+            {
+              id: "pdf-raster-1",
+              kind: "raster",
+              format: "pdf",
+              storage_path: "floors/imported-edit.pdf",
+              original_filename: "imported-edit.pdf",
+              width: null,
+              height: null,
+              source_asset_id: "pdf-1",
+            },
+            {
+              id: "jpeg-raster-1",
+              kind: "raster",
+              format: "jpeg",
+              storage_path: "floors/rendered-page-2.jpg",
+              original_filename: "rendered-page-2.jpg",
+              width: 800,
+              height: 600,
+              source_asset_id: "pdf-1",
+            },
+          ],
+        },
+      ],
+    };
+    const supabase = {
+      from: vi.fn((table: string) => makeQuery(table, rowsByTable)),
+      storage: { from: vi.fn(() => ({ createSignedUrls })) },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    const details = await getWalkthroughDetails("walkthrough-1", {
+      detailLevel: "initial",
+    });
+
+    const source = details?.floors[0]?.floor_assets.find(
+      (asset) => asset.id === "pdf-1",
+    );
+    expect(source?.preview).toEqual({
+      assetId: "preview-1",
+      url: "/api/walkthroughs/walkthrough-1/first-page-preview",
+      width: 1224,
+      height: 1584,
+    });
+    expect(details?.floors[0]?.floor_assets.map((asset) => asset.id)).toEqual([
+      "pdf-1",
+      "pdf-raster-1",
+      "jpeg-raster-1",
+    ]);
+    expect(
+      createSignedUrls.mock.calls.flatMap(([paths]) => paths),
+    ).not.toContain("floors/first-page.jpg");
+    expect(
+      supabase.from.mock.results
+        .map((result) => result.value)
+        .find((query) => query.table === "floors")?.select,
+    ).toHaveBeenCalledWith(expect.stringContaining("source_asset_id"));
   });
 });
 

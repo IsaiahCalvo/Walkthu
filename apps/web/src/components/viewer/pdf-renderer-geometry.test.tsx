@@ -141,39 +141,40 @@ vi.mock("react-pdf", async () => {
     }) => {
       const file = React.useContext(MockPdfFileContext);
       return (
-      <div
-        data-testid={`pdf-raster-${pageNumber}`}
-        data-file={file}
-        data-render-mode={renderMode}
-        data-render-annotation-layer={String(renderAnnotationLayer)}
-      >
-        <button
-          type="button"
-          data-testid={`load-pdf-page-${pageNumber}`}
-          onClick={() => {
-            const size =
-              pdfMocks.pageOriginalSizesByFile[file]?.[pageNumber] ??
-              pdfMocks.pageOriginalSizes[pageNumber] ?? {
-              width: 1224,
-              height: 792,
-            };
-            onLoadSuccess({
-              originalWidth: size.width,
-              originalHeight: size.height,
-              getAnnotations: async () => [],
-            });
-          }}
+        <div
+          data-testid={`pdf-raster-${pageNumber}`}
+          data-file={file}
+          data-render-mode={renderMode}
+          data-render-annotation-layer={String(renderAnnotationLayer)}
         >
-          Load page {pageNumber}
-        </button>
-        <button
-          type="button"
-          data-testid={`render-pdf-page-${pageNumber}`}
-          onClick={onRenderSuccess}
-        >
-          Render page {pageNumber}
-        </button>
-      </div>
+          <button
+            type="button"
+            data-testid={`load-pdf-page-${pageNumber}`}
+            onClick={() => {
+              const size = pdfMocks.pageOriginalSizesByFile[file]?.[
+                pageNumber
+              ] ??
+                pdfMocks.pageOriginalSizes[pageNumber] ?? {
+                  width: 1224,
+                  height: 792,
+                };
+              onLoadSuccess({
+                originalWidth: size.width,
+                originalHeight: size.height,
+                getAnnotations: async () => [],
+              });
+            }}
+          >
+            Load page {pageNumber}
+          </button>
+          <button
+            type="button"
+            data-testid={`render-pdf-page-${pageNumber}`}
+            onClick={onRenderSuccess}
+          >
+            Render page {pageNumber}
+          </button>
+        </div>
       );
     },
   };
@@ -348,7 +349,11 @@ function GeometryNavigationHarness({
     return () => {
       if (apiRef.current === api) apiRef.current = null;
     };
-  }, [apiRef, navigation.handlePageNumberChange, navigation.sheetEntries.length]);
+  }, [
+    apiRef,
+    navigation.handlePageNumberChange,
+    navigation.sheetEntries.length,
+  ]);
 
   return (
     <div ref={viewportRef} data-testid="integrated-viewport">
@@ -491,6 +496,35 @@ afterEach(() => {
 });
 
 describe("PdfRenderer page geometry", () => {
+  it("paints a persisted first-page preview before PDF.js and removes it only after native page one renders", async () => {
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/cold-preview.pdf"
+        preview={{
+          url: "/api/floor-assets/pdf-1/preview",
+          width: 1224,
+          height: 1584,
+        }}
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+      />,
+    );
+
+    expect(
+      screen.getByTestId("pdf-first-page-preview").getAttribute("src"),
+    ).toBe("/api/floor-assets/pdf-1/preview");
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    expect(screen.getByTestId("pdf-first-page-preview")).not.toBeNull();
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    expect(screen.getByTestId("pdf-first-page-preview")).not.toBeNull();
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
+    );
+  });
+
   it("streams the initial response while retaining PDF range support", () => {
     render(
       <PdfRenderer
@@ -625,7 +659,10 @@ describe("PdfRenderer page geometry", () => {
   });
 
   it("hydrates full-document geometry without rasterizing offscreen pages", async () => {
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     pdfMocks.document.numPages = 6;
     const rendererHandles: PdfRendererHandle[] = [];
@@ -712,7 +749,10 @@ describe("PdfRenderer page geometry", () => {
   });
 
   it("evicts visited raster windows after rapid superseding page jumps", async () => {
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     let releaseDelayedGeometry!: () => void;
     let delayedPageTwo = true;
@@ -796,9 +836,15 @@ describe("PdfRenderer page geometry", () => {
 
   it("bounds rasters across direct 1 to 20 to 36 to 1 jumps", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
 
     const viewportRef = {
@@ -828,9 +874,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
 
     const viewportRect = {
@@ -897,9 +943,15 @@ describe("PdfRenderer page geometry", () => {
 
   it("keeps the true viewport raster when a prepared target only enters the preload margin", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
 
     const viewportRef = {
@@ -929,9 +981,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
 
     const viewportRect = {
@@ -995,9 +1047,7 @@ describe("PdfRenderer page geometry", () => {
       ).resolves.toMatchObject({ exact: true });
     });
     const preparedTargetRaster = screen.getByTestId("pdf-raster-20");
-    expect(mountedRasterPageNumbers()).toEqual([
-      1, 2, 3, 18, 19, 20, 21, 22,
-    ]);
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 18, 19, 20, 21, 22]);
 
     act(() => {
       pageWindowObserver.callback(
@@ -1027,7 +1077,10 @@ describe("PdfRenderer page geometry", () => {
 
   it("keeps the current raster visible while a slow destination preflights", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     let releaseDelayedGeometry: (() => void) | null = null;
     pdfMocks.document.getPage.mockImplementation(
@@ -1064,9 +1117,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
     const pageWindowObserver = rendererPageWindowObserver(observers);
 
@@ -1086,18 +1139,14 @@ describe("PdfRenderer page geometry", () => {
     });
     await waitFor(() => {
       expect(releaseDelayedGeometry).not.toBeNull();
-      expect(mountedRasterPageNumbers()).toEqual([
-        1, 2, 3, 18, 19, 20, 21, 22,
-      ]);
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 18, 19, 20, 21, 22]);
     });
 
     act(() => releaseDelayedGeometry!());
     await act(async () => {
       await expect(preparation).resolves.toMatchObject({ exact: true });
     });
-    expect(mountedRasterPageNumbers()).toEqual([
-      1, 2, 3, 18, 19, 20, 21, 22,
-    ]);
+    expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 18, 19, 20, 21, 22]);
 
     pageShell(0).getBoundingClientRect = () =>
       ({
@@ -1133,9 +1182,15 @@ describe("PdfRenderer page geometry", () => {
 
   it("keeps a committed target visible during a superseding slow preflight", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
 
     const file = "https://example.test/committed-target-race.pdf";
@@ -1189,9 +1244,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => expect(apiRef.current?.getSheetCount()).toBe(36));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
 
     const viewport = screen.getByTestId("integrated-viewport");
@@ -1224,9 +1279,7 @@ describe("PdfRenderer page geometry", () => {
     expect(screen.getByTestId("pdf-raster-20")).toBeTruthy();
 
     delayLateGeometry = true;
-    let supersedingJump:
-      | Promise<boolean | undefined>
-      | undefined;
+    let supersedingJump: Promise<boolean | undefined> | undefined;
     act(() => {
       supersedingJump = apiRef.current?.jumpToSheet(36);
     });
@@ -1250,7 +1303,10 @@ describe("PdfRenderer page geometry", () => {
     "restores the low-zoom radius-two window after settling down from %sx",
     async (highScale) => {
       const observers = installControlledIntersectionObservers();
-      vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+      vi.stubGlobal(
+        "requestIdleCallback",
+        vi.fn(() => 1),
+      );
       vi.stubGlobal("cancelIdleCallback", vi.fn());
       const rendererHandles: PdfRendererHandle[] = [];
       render(
@@ -1269,9 +1325,9 @@ describe("PdfRenderer page geometry", () => {
       fireEvent.click(screen.getByTestId("load-pdf-page-1"));
       fireEvent.click(screen.getByTestId("render-pdf-page-1"));
       await waitFor(() => {
-        expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-          true,
-        );
+        expect(
+          observers.some((observer) => observer.observed.length === 36),
+        ).toBe(true);
       });
       const pageWindowObserver = rendererPageWindowObserver(observers);
       const pageTwentyEntry = intersectionEntry(pageShell(19), true);
@@ -1307,7 +1363,10 @@ describe("PdfRenderer page geometry", () => {
 
   it("keeps the raster window stable across the 150ms refresh and 180ms same-scale settle", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     const rendererHandles: PdfRendererHandle[] = [];
     render(
@@ -1326,9 +1385,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
     const pageWindowObserver = rendererPageWindowObserver(observers);
     const pageTwentyEntry = intersectionEntry(pageShell(19), true);
@@ -1365,7 +1424,10 @@ describe("PdfRenderer page geometry", () => {
 
   it("releases exact destinations without letting an old request clear its replacement", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     const rendererHandles: PdfRendererHandle[] = [];
     render(
@@ -1384,9 +1446,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
     const pageWindowObserver = rendererPageWindowObserver(observers);
     act(() => {
@@ -1419,20 +1481,10 @@ describe("PdfRenderer page geometry", () => {
           rendererHandles.at(-1)!.preparePage(35, 2),
         ).resolves.toMatchObject({ exact: true });
       });
-      expect(mountedRasterPageNumbers()).toEqual([
-        ...activeWindow,
-        34,
-        35,
-        36,
-      ]);
+      expect(mountedRasterPageNumbers()).toEqual([...activeWindow, 34, 35, 36]);
 
       act(() => vi.advanceTimersByTime(500));
-      expect(mountedRasterPageNumbers()).toEqual([
-        ...activeWindow,
-        34,
-        35,
-        36,
-      ]);
+      expect(mountedRasterPageNumbers()).toEqual([...activeWindow, 34, 35, 36]);
 
       act(() => vi.advanceTimersByTime(1_000));
       expect(mountedRasterPageNumbers()).toEqual(activeWindow);
@@ -1443,7 +1495,10 @@ describe("PdfRenderer page geometry", () => {
 
   it("does not let a superseded preparation clear the latest target", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     let releasePageTwo: (() => void) | null = null;
     let releasePageThirtySix: (() => void) | null = null;
@@ -1485,9 +1540,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
     const pageWindowObserver = rendererPageWindowObserver(observers);
     act(() => {
@@ -1525,7 +1580,10 @@ describe("PdfRenderer page geometry", () => {
 
   it("restores the current window when destination geometry fails", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     pdfMocks.document.getPage.mockRejectedValue(new Error("geometry rejected"));
     const rendererHandles: PdfRendererHandle[] = [];
@@ -1545,9 +1603,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
     const pageWindowObserver = rendererPageWindowObserver(observers);
     act(() => {
@@ -1557,7 +1615,8 @@ describe("PdfRenderer page geometry", () => {
       );
     });
 
-    let result: Awaited<ReturnType<PdfRendererHandle["preparePage"]>> | undefined;
+    let result:
+      Awaited<ReturnType<PdfRendererHandle["preparePage"]>> | undefined;
     await act(async () => {
       result = await rendererHandles.at(-1)!.preparePage(19, 2);
     });
@@ -1567,7 +1626,10 @@ describe("PdfRenderer page geometry", () => {
 
   it("ignores stale observer callbacks and clears pending pages when inactive", async () => {
     const observers = installControlledIntersectionObservers();
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     let releaseDelayedGeometry: (() => void) | null = null;
     pdfMocks.document.getPage.mockImplementation(
@@ -1606,9 +1668,9 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     await waitFor(() => {
-      expect(observers.some((observer) => observer.observed.length === 36)).toBe(
-        true,
-      );
+      expect(
+        observers.some((observer) => observer.observed.length === 36),
+      ).toBe(true);
     });
     const staleObserver = rendererPageWindowObserver(observers);
     act(() => {
@@ -1623,9 +1685,7 @@ describe("PdfRenderer page geometry", () => {
     });
     await waitFor(() => {
       expect(releaseDelayedGeometry).not.toBeNull();
-      expect(mountedRasterPageNumbers()).toEqual([
-        1, 2, 3, 18, 19, 20, 21, 22,
-      ]);
+      expect(mountedRasterPageNumbers()).toEqual([1, 2, 3, 18, 19, 20, 21, 22]);
     });
 
     rerender(renderer(false));
@@ -1663,12 +1723,14 @@ describe("PdfRenderer page geometry", () => {
 
   it("hydrates mixed page sizes after first canvas without rasterizing them", async () => {
     pdfMocks.document.numPages = 3;
-    pdfMocks.document.getPage.mockImplementation(async (pageNumber: number) => ({
-      getViewport: ({ scale }: { scale: number }) =>
-        pageNumber === 3
-          ? { width: 600 * scale, height: 900 * scale }
-          : { width: 1224 * scale, height: 792 * scale },
-    }));
+    pdfMocks.document.getPage.mockImplementation(
+      async (pageNumber: number) => ({
+        getViewport: ({ scale }: { scale: number }) =>
+          pageNumber === 3
+            ? { width: 600 * scale, height: 900 * scale }
+            : { width: 1224 * scale, height: 792 * scale },
+      }),
+    );
 
     render(
       <PdfRenderer
@@ -1700,7 +1762,10 @@ describe("PdfRenderer page geometry", () => {
   });
 
   it("preflights mixed geometry through page 20 before its raster can shift the jump", async () => {
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     for (let pageNumber = 2; pageNumber <= 36; pageNumber += 2) {
       pdfMocks.pageOriginalSizes[pageNumber] = { width: 600, height: 900 };
@@ -1962,7 +2027,9 @@ describe("PdfRenderer page geometry", () => {
         callback({ didTimeout: false, timeRemaining: () => 50 });
       }
     });
-    await waitFor(() => expect(targetDocument.getPage).toHaveBeenCalledTimes(5));
+    await waitFor(() =>
+      expect(targetDocument.getPage).toHaveBeenCalledTimes(5),
+    );
     await waitFor(() => {
       const widestSuffix = layer.querySelector<HTMLElement>(
         '[data-page-key="target-floor:5"]',
@@ -2076,7 +2143,10 @@ describe("PdfRenderer page geometry", () => {
   });
 
   it("resets the rendered window and raster targets when the PDF URL changes", async () => {
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     const rendererHandles: PdfRendererHandle[] = [];
     const handleReady = (
@@ -2128,7 +2198,10 @@ describe("PdfRenderer page geometry", () => {
   });
 
   it("reports incomplete geometry after a transient proxy failure and recovers on retry", async () => {
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     pdfMocks.document.numPages = 2;
     pdfMocks.document.getPage
@@ -2156,13 +2229,17 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
 
     await act(async () => {
-      await expect(rendererHandles.at(-1)?.preparePage(1, 2)).resolves.toMatchObject({
+      await expect(
+        rendererHandles.at(-1)?.preparePage(1, 2),
+      ).resolves.toMatchObject({
         current: true,
         complete: true,
         exact: false,
         missingPageIndices: [1],
       });
-      await expect(rendererHandles.at(-1)?.preparePage(1, 2)).resolves.toMatchObject({
+      await expect(
+        rendererHandles.at(-1)?.preparePage(1, 2),
+      ).resolves.toMatchObject({
         current: true,
         complete: true,
         exact: true,
@@ -2173,7 +2250,10 @@ describe("PdfRenderer page geometry", () => {
   });
 
   it("settles a pending preparation when the PDF file switches without waiting for getPage", async () => {
-    vi.stubGlobal("requestIdleCallback", vi.fn(() => 1));
+    vi.stubGlobal(
+      "requestIdleCallback",
+      vi.fn(() => 1),
+    );
     vi.stubGlobal("cancelIdleCallback", vi.fn());
     pdfMocks.document.numPages = 1;
     let releaseOldProxy!: () => void;
@@ -2248,7 +2328,9 @@ describe("PdfRenderer page geometry", () => {
     });
 
     fireEvent.click(screen.getByTestId("load-pdf-document"));
-    await expect(rendererHandles.at(-1)?.preparePage(0, 2)).resolves.toMatchObject({
+    await expect(
+      rendererHandles.at(-1)?.preparePage(0, 2),
+    ).resolves.toMatchObject({
       current: true,
       complete: true,
       exact: true,

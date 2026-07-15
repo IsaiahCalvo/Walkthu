@@ -80,7 +80,7 @@ describe("getWalkthroughs", () => {
       p_before_updated_at: null,
       p_before_id: null,
     });
-    expect(client.from).not.toHaveBeenCalled();
+    expect(client.from).toHaveBeenCalledWith("floor_assets");
     expect(createStorageUrlSigner).toHaveBeenCalledWith(client);
     expect(signedAssetUrl).toHaveBeenCalledWith({
       id: "00000000-0000-4000-8000-000000000201",
@@ -136,6 +136,83 @@ describe("getWalkthroughs", () => {
     ]);
   });
 
+  it("uses a PDF's live raster child as its thumbnail without changing the file format", async () => {
+    const sourceAssetId = "00000000-0000-4000-8000-000000000221";
+    const rasterAssetId = "00000000-0000-4000-8000-000000000222";
+    const rasterRows = [
+      {
+        id: rasterAssetId,
+        source_asset_id: sourceAssetId,
+        kind: "raster",
+        format: "jpeg",
+        storage_path: "owner-1/walk-21/raster/preview.jpg",
+        original_filename: "first-page.jpg",
+        width: 988,
+        height: 1280,
+      },
+    ];
+    const query = {
+      select: vi.fn(),
+      in: vi.fn(),
+      eq: vi.fn(),
+      is: vi.fn(),
+    };
+    query.select.mockReturnValue(query);
+    query.in.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    query.is.mockResolvedValue({ data: rasterRows, error: null });
+    const client = mockSupabaseClient([
+      {
+        id: "00000000-0000-4000-8000-000000000021",
+        name: "PDF walkthrough",
+        address: null,
+        status: "synced",
+        updated_at: "2026-07-15T12:00:00Z",
+        owner_id: "00000000-0000-4000-8000-000000000101",
+        floors_count: 1,
+        nodes_count: 0,
+        notes_count: 0,
+        photos_count: 0,
+        audio_ms: 0,
+        file_format: "pdf",
+        thumbnail_asset_id: sourceAssetId,
+        thumbnail_asset_kind: "source",
+        thumbnail_asset_format: "pdf",
+        thumbnail_asset_storage_path: "owner-1/walk-21/floor.pdf",
+        thumbnail_asset_original_filename: "floor.pdf",
+        thumbnail_asset_width: null,
+        thumbnail_asset_height: null,
+      },
+    ]);
+    client.from.mockReturnValue(query);
+    const signedAssetUrl = mockStorageSigner(async () => {
+      throw new Error("The raster preview must not use a storage signed URL");
+    });
+
+    const summaries = await getWalkthroughs();
+
+    expect(client.from).toHaveBeenCalledWith("floor_assets");
+    expect(query.in).toHaveBeenCalledWith("source_asset_id", [sourceAssetId]);
+    expect(query.eq).toHaveBeenCalledWith("kind", "raster");
+    expect(query.eq).toHaveBeenCalledWith("format", "jpeg");
+    expect(query.eq).toHaveBeenCalledWith(
+      "original_filename",
+      "first-page.jpg",
+    );
+    expect(query.is).toHaveBeenCalledWith("deleted_at", null);
+    expect(signedAssetUrl).not.toHaveBeenCalled();
+    expect(summaries[0]).toMatchObject({
+      thumbnail: {
+        format: "jpeg",
+        signedUrl: `/api/floor-assets/${sourceAssetId}/preview`,
+        originalFilename: "first-page.jpg",
+        width: 988,
+        height: 1280,
+      },
+      stats: { fileFormat: "pdf" },
+    });
+  });
+
   it("returns cursor page info and signs only the visible page rows", async () => {
     const client = mockSupabaseClient([
       {
@@ -181,8 +258,8 @@ describe("getWalkthroughs", () => {
         thumbnail_asset_height: null,
       },
     ]);
-    const signedAssetUrl = mockStorageSigner(async (asset) =>
-      `/api/floor-assets/${asset.id}/file`,
+    const signedAssetUrl = mockStorageSigner(
+      async (asset) => `/api/floor-assets/${asset.id}/file`,
     );
 
     const page = await getWalkthroughsPage({ limit: 1 });
@@ -237,7 +314,9 @@ describe("getWalkthroughs", () => {
       details: null,
       hint: null,
     });
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     await expect(getWalkthroughs()).resolves.toEqual([]);
 
@@ -295,8 +374,18 @@ describe("getWalkthroughs", () => {
 });
 
 function mockSupabaseClient(data: unknown, error: unknown = null) {
+  const floorAssetQuery = {
+    select: vi.fn(),
+    in: vi.fn(),
+    eq: vi.fn(),
+    is: vi.fn(),
+  };
+  floorAssetQuery.select.mockReturnValue(floorAssetQuery);
+  floorAssetQuery.in.mockReturnValue(floorAssetQuery);
+  floorAssetQuery.eq.mockReturnValue(floorAssetQuery);
+  floorAssetQuery.is.mockResolvedValue({ data: [], error: null });
   const client = {
-    from: vi.fn(),
+    from: vi.fn(() => floorAssetQuery),
     rpc: vi.fn(async () => ({ data, error })),
     storage: {
       from: vi.fn(),

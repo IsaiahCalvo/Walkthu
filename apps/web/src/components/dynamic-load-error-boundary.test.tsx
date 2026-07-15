@@ -17,7 +17,10 @@ function FailedChunk(): ReactNode {
 describe("DynamicLoadErrorBoundary", () => {
   it("shows a safe failure and invokes its recovery action", () => {
     const retry = vi.fn();
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onError = vi.fn();
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     render(
       <DynamicLoadErrorBoundary
@@ -25,6 +28,7 @@ describe("DynamicLoadErrorBoundary", () => {
         message="The app failed to load. Try it again."
         logTag="[shell:load-failed]"
         onRetry={retry}
+        onError={onError}
       >
         <FailedChunk />
       </DynamicLoadErrorBoundary>,
@@ -34,6 +38,7 @@ describe("DynamicLoadErrorBoundary", () => {
       "Couldn’t load workspace",
     );
     expect(consoleError).toHaveBeenCalledWith("[shell:load-failed]");
+    expect(onError).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(retry).toHaveBeenCalledOnce();
   });

@@ -18,11 +18,8 @@ type LoadState =
   | { status: "not-found"; walkthroughId: string }
   | { status: "error"; walkthroughId: string };
 
-export function WalkthroughMount({
-  walkthroughId,
-}: {
-  walkthroughId: string;
-}) {
+export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
+  const previewUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/first-page-preview`;
   const [attempt, setAttempt] = useState(0);
   const [loadState, setLoadState] = useState<LoadState>({
     status: "loading",
@@ -111,5 +108,10 @@ export function WalkthroughMount({
       />
     );
   }
-  return <WalkthroughLoading />;
+  return (
+    <>
+      <link rel="preload" as="image" href={previewUrl} />
+      <WalkthroughLoading previewUrl={previewUrl} />
+    </>
+  );
 }

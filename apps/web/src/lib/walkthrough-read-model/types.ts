@@ -1,4 +1,7 @@
-import type { MeetingDocumentJson, MeetingNoteSection } from "@walkthrough/shared";
+import type {
+  MeetingDocumentJson,
+  MeetingNoteSection,
+} from "@walkthrough/shared";
 import type { AiOutputFreshness } from "../ai-job-lifecycle";
 
 export type WalkthroughSummary = {
@@ -47,11 +50,11 @@ export type WalkthroughDetails = WalkthroughSummary & {
   transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
   // Phase 3 additions — per-node and per-walkthrough derived views.
-  nodeMedia: Record<string, MediaRecord[]>;      // nodeId → photo+video assets (oldest first)
-  nodeAudio: Record<string, MediaRecord[]>;      // nodeId → audio assets (oldest first)
+  nodeMedia: Record<string, MediaRecord[]>; // nodeId → photo+video assets (oldest first)
+  nodeAudio: Record<string, MediaRecord[]>; // nodeId → audio assets (oldest first)
   globalMedia: MediaRecord[];
-  nodeNotes: Record<string, NoteRecord>;         // nodeId → single TipTap-JSON notes row per pin
-  walkthroughNotes: NoteRecord | null;           // walkthrough-wide notes (nodeId=null, floorId=null)
+  nodeNotes: Record<string, NoteRecord>; // nodeId → single TipTap-JSON notes row per pin
+  walkthroughNotes: NoteRecord | null; // walkthrough-wide notes (nodeId=null, floorId=null)
   // Phase 5 Plan 01 (AUD-01/02) — server-rendered initial state for the
   // Start/Stop Walkthrough toggle. `null` means no active recording; the
   // top bar renders "Start Walkthrough". Otherwise it renders "Stop
@@ -144,8 +147,15 @@ export type FloorAssetRecord = {
   original_filename: string;
   width: number | null;
   height: number | null;
+  source_asset_id?: string | null;
   signedUrl?: string | null;
   signedUrlExpiresAt?: string | null;
+  preview?: {
+    assetId: string;
+    url: string;
+    width: number;
+    height: number;
+  } | null;
 };
 
 export type ShareRecord = {
@@ -196,7 +206,7 @@ export type TemplateRecord = {
 
 export type MediaRecord = {
   id: string;
-  kind: "photo" | "video" | "audio";  // Plan 01 extended MediaKind
+  kind: "photo" | "video" | "audio"; // Plan 01 extended MediaKind
   node_id: string | null;
   captured_at_ms: number;
   storage_path: string;
