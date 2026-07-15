@@ -1,11 +1,56 @@
 import { describe, expect, it } from "vitest";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import { MAX_ERASER_SAMPLES } from "./geometry-eraser";
 import {
+  advancePartialEraserDrag,
+  appendPartialEraserSample,
+  beginPartialEraserDrag,
   strokeIntersectsEraserBounds,
   strokePointBounds,
 } from "./use-eraser-drag";
 
 describe("partial erase broad phase", () => {
+  it("rejects the whole drag instead of truncating excess samples", () => {
+    const samples = Array.from({ length: MAX_ERASER_SAMPLES }, (_, index) => ({
+      xPct: index / MAX_ERASER_SAMPLES,
+      yPct: 0.5,
+    }));
+
+    expect(
+      appendPartialEraserSample(samples, { xPct: 1, yPct: 0.5 }),
+    ).toEqual({ kind: "rejected", reason: "budget-exceeded" });
+  });
+
+  it("preserves rapid samples without waiting for a render", () => {
+    let drag = beginPartialEraserDrag({ xPct: 0.1, yPct: 0.1 });
+    drag = advancePartialEraserDrag(drag, { xPct: 0.2, yPct: 0.2 });
+    drag = advancePartialEraserDrag(drag, { xPct: 0.3, yPct: 0.3 });
+
+    expect(drag).toEqual({
+      points: [
+        { xPct: 0.1, yPct: 0.1 },
+        { xPct: 0.2, yPct: 0.2 },
+        { xPct: 0.3, yPct: 0.3 },
+      ],
+      rejected: false,
+    });
+  });
+
+  it("keeps a budget rejection sticky for later rapid samples", () => {
+    let drag = {
+      points: Array.from({ length: MAX_ERASER_SAMPLES }, (_, index) => ({
+        xPct: index / MAX_ERASER_SAMPLES,
+        yPct: 0.5,
+      })),
+      rejected: false,
+    };
+    drag = advancePartialEraserDrag(drag, { xPct: 1, yPct: 0.5 });
+    drag = advancePartialEraserDrag(drag, { xPct: 0.5, yPct: 1 });
+
+    expect(drag.rejected).toBe(true);
+    expect(drag.points).toHaveLength(MAX_ERASER_SAMPLES);
+  });
+
   it("includes thick visible ink when centerlines do not overlap", () => {
     const thickStroke: AnnotationStroke = {
       points: [

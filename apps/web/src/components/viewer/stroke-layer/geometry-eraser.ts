@@ -1,5 +1,6 @@
 import {
   diff,
+  intersection,
   union,
   type Geometry as MartinezGeometry,
   type MultiPolygon,
@@ -157,6 +158,18 @@ export function eraseStrokeGeometry({
   }
   if ("kind" in source) return source;
 
+  let visibleSource: MultiPolygon;
+  try {
+    visibleSource = normalizeMultiPolygon(
+      intersection(source.polygons, pageBoundsPolygon(pageWidth, pageHeight)),
+    );
+  } catch {
+    return { kind: "rejected", reason: "clipping-failed" };
+  }
+  if (visibleSource.length === 0) {
+    return { kind: "rejected", reason: "invalid-stroke" };
+  }
+
   let eraser: MultiPolygon;
   try {
     eraser = unionCircles(centers, radius);
@@ -166,13 +179,13 @@ export function eraseStrokeGeometry({
 
   let output: MultiPolygon;
   try {
-    output = normalizeMultiPolygon(diff(source.polygons, eraser));
+    output = normalizeMultiPolygon(diff(visibleSource, eraser));
   } catch {
     return { kind: "rejected", reason: "clipping-failed" };
   }
   if (output.length === 0) return { kind: "deleted" };
 
-  const sourceArea = multiPolygonArea(source.polygons);
+  const sourceArea = multiPolygonArea(visibleSource);
   const outputArea = multiPolygonArea(output);
   if (sourceArea - outputArea <= MIN_AREA_PX2) return { kind: "unchanged" };
 
@@ -190,6 +203,18 @@ export function eraseStrokeGeometry({
       widthPx: stroke.widthPx,
     },
   };
+}
+
+function pageBoundsPolygon(pageWidth: number, pageHeight: number): Polygon {
+  return [
+    [
+      [0, 0],
+      [pageWidth, 0],
+      [pageWidth, pageHeight],
+      [0, pageHeight],
+      [0, 0],
+    ],
+  ];
 }
 
 function estimateSourceWork(geometry: CanonicalStrokeGeometry): {
