@@ -55,6 +55,48 @@ afterEach(async () => {
 });
 
 describe("KAL-362 Supabase Auth account deletion cascade", () => {
+  it("serializes prepare against the Auth cascade and rechecks user existence", () => {
+    const manifestStart = orchestrationMigrationSql.indexOf(
+      "create or replace function private.account_deletion_storage_manifest_internal(",
+    );
+    const manifestEnd = orchestrationMigrationSql.indexOf(
+      "create or replace function public.prepare_account_deletion(",
+      manifestStart,
+    );
+    const manifest = orchestrationMigrationSql.slice(manifestStart, manifestEnd);
+    const manifestLock = manifest.indexOf(
+      "hashtextextended('account-deletion:' || p_user_id::text, 0)",
+    );
+    const authUserRecheck = manifest.indexOf(
+      "from auth.users auth_user where auth_user.id = p_user_id",
+      manifestLock,
+    );
+    const requestUpsert = manifest.indexOf(
+      "insert into private.account_deletion_requests(",
+    );
+
+    const cascadeStart = orchestrationMigrationSql.indexOf(
+      "create or replace function private.prepare_supabase_auth_user_delete_cascade()",
+    );
+    const cascadeEnd = orchestrationMigrationSql.indexOf(
+      "create or replace function private.is_supabase_auth_user_delete_cascade(",
+      cascadeStart,
+    );
+    const cascade = orchestrationMigrationSql.slice(cascadeStart, cascadeEnd);
+    const cascadeLock = cascade.indexOf(
+      "hashtextextended('account-deletion:' || old.id::text, 0)",
+    );
+    const cascadeUpdate = cascade.indexOf(
+      "update private.account_deletion_requests request",
+    );
+
+    expect(manifestLock).toBeGreaterThan(-1);
+    expect(authUserRecheck).toBeGreaterThan(manifestLock);
+    expect(requestUpsert).toBeGreaterThan(authUserRecheck);
+    expect(cascadeLock).toBeGreaterThan(-1);
+    expect(cascadeUpdate).toBeGreaterThan(cascadeLock);
+  });
+
   it("keeps the Auth exception local to prepared nested deletion triggers", () => {
     expect(migrationSql.trimStart()).toMatch(/^-- KAL-362:/);
     expect(migrationSql).toContain("begin;");

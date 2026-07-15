@@ -16,6 +16,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
   const initialPrefs = user.preferences;
   const [displayName, setDisplayName] = useState(initialName);
   const email = user.email ?? "";
+  const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
 
   const [studio, setStudio] = useState(initialPrefs.studio);
   const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
@@ -113,8 +114,9 @@ export function AccountSection({ user }: { user: SettingsUser }) {
   }
 
   const deletionConfirmed =
-    Boolean(email) &&
-    deleteConfirmation.trim().toLowerCase() === email.trim().toLowerCase();
+    Boolean(verifiedDeletionEmail) &&
+    deleteConfirmation.trim().toLowerCase() ===
+      verifiedDeletionEmail.trim().toLowerCase();
 
   return (
     <>
@@ -231,7 +233,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                 className="mb-2 block text-[13px] font-medium"
                 style={{ color: "var(--ink)" }}
               >
-                Type {email || "your full email address"} to confirm
+                Type {verifiedDeletionEmail || "your full email address"} to confirm
               </label>
               <input
                 id="delete-account-confirmation"
@@ -300,21 +302,34 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           ) : (
             <button
               type="button"
-              disabled={!email}
-              title={email ? undefined : "A verified email address is required"}
+              disabled={!verifiedDeletionEmail}
+              aria-describedby={
+                verifiedDeletionEmail
+                  ? undefined
+                  : "delete-account-verification-unavailable"
+              }
               onClick={() => setDeleteOpen(true)}
               className="px-4 py-2 text-[13px]"
               style={{
                 border: "1px solid var(--accent)",
                 color: "var(--accent)",
                 background: "transparent",
-                opacity: email ? 1 : 0.6,
-                cursor: email ? "pointer" : "not-allowed",
+                opacity: verifiedDeletionEmail ? 1 : 0.6,
+                cursor: verifiedDeletionEmail ? "pointer" : "not-allowed",
               }}
             >
               Delete this account
             </button>
           )}
+          {!verifiedDeletionEmail ? (
+            <p
+              id="delete-account-verification-unavailable"
+              className="mt-3 text-[13px]"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              Verified email is temporarily unavailable. Refresh to retry.
+            </p>
+          ) : null}
         </div>
       </SettingsBlock>
 

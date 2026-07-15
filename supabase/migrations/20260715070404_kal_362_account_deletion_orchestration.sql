@@ -234,6 +234,11 @@ begin
     raise exception 'account deletion preparation requires service role'
       using errcode = '42501';
   end if;
+  if p_prepare then
+    perform pg_advisory_xact_lock(
+      hashtextextended('account-deletion:' || p_user_id::text, 0)
+    );
+  end if;
   if not exists (
     select 1 from auth.users auth_user where auth_user.id = p_user_id
   ) then
@@ -241,10 +246,6 @@ begin
   end if;
 
   if p_prepare then
-    perform pg_advisory_xact_lock(
-      hashtextextended('account-deletion:' || p_user_id::text, 0)
-    );
-
     insert into private.account_deletion_requests(
       user_id, requested_at, cascade_transaction_id,
       cascade_started_at, completed_at
@@ -849,6 +850,10 @@ begin
   if session_user <> 'supabase_auth_admin' then
     return old;
   end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('account-deletion:' || old.id::text, 0)
+  );
 
   update private.account_deletion_requests request
   set cascade_transaction_id = txid_current(),
