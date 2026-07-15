@@ -146,6 +146,48 @@ describe("dashboard refresh", () => {
     ]);
   });
 
+  it("reports a successful replay when the following remote refresh fails", async () => {
+    const deps = dependencies({
+      syncOutbox: vi.fn(async () => ({
+        synced: 1,
+        failed: 0,
+        delayed: 0,
+        deadLettered: 0,
+        outcome: "completed" as const,
+        reason: null,
+      })),
+      cacheRemoteWalkthroughs: vi.fn(async () => {
+        throw new Error("remote unavailable");
+      }),
+    });
+
+    await expect(runDashboardRefresh("owner-1", deps)).resolves.toEqual({
+      message:
+        "Synced 1 queued change(s). Couldn't refresh. Showing saved walkthroughs.",
+    });
+  });
+
+  it("keeps the displayed fallback after a post-cache read failure and recovers from that cache on retry", async () => {
+    const saved = [{ id: "walkthrough-1", name: "Saved walkthrough" }];
+    const fresh = [{ id: "walkthrough-1", name: "Fresh walkthrough" }];
+    const deps = dependencies({
+      listCachedWalkthroughs: vi
+        .fn<() => Promise<Walkthrough[]>>()
+        .mockResolvedValueOnce(saved)
+        .mockRejectedValueOnce(new Error("transient SQLite read failure"))
+        .mockResolvedValue(fresh),
+    });
+
+    await expect(runDashboardRefresh("owner-1", deps)).resolves.toEqual({
+      message: DASHBOARD_REFRESH_FAILED_MESSAGE,
+    });
+    expect(deps.publishWalkthroughs).toHaveBeenCalledTimes(1);
+    expect(deps.publishWalkthroughs).toHaveBeenLastCalledWith(saved);
+
+    await runDashboardRefresh("owner-1", deps);
+    expect(deps.publishWalkthroughs).toHaveBeenCalledWith(fresh);
+  });
+
   it("does not claim saved walkthroughs exist when the local cache cannot load", async () => {
     const deps = dependencies({
       listCachedWalkthroughs: vi.fn(async () => {

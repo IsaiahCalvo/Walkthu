@@ -89,9 +89,12 @@ function syncResultMessage(result: SyncOutboxResult, remoteRefreshed: boolean) {
       ? DASHBOARD_DELAYED_MESSAGE
       : "Some queued changes are waiting to retry. Showing saved walkthroughs.";
   }
-  if (!remoteRefreshed) return DASHBOARD_REFRESH_FAILED_MESSAGE;
   if (result.synced > 0) {
-    return `Synced ${result.synced} queued change(s).`;
+    const syncedMessage = `Synced ${result.synced} queued change(s).`;
+    return remoteRefreshed
+      ? syncedMessage
+      : `${syncedMessage} ${DASHBOARD_REFRESH_FAILED_MESSAGE}`;
   }
+  if (!remoteRefreshed) return DASHBOARD_REFRESH_FAILED_MESSAGE;
   return "Up to date.";
 }
