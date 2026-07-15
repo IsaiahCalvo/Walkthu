@@ -490,7 +490,7 @@ describe("mobile sync outbox replay", () => {
   });
 
   it("does not touch queued work when connected without internet reachability", async () => {
-    const queued = queuedOperation();
+    const queued = audioUploadOperation();
     const exactQueuedState = structuredClone(queued);
     mocks.netInfoFetch.mockResolvedValue({
       isConnected: true,
@@ -512,6 +512,43 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+  });
+
+  it("preserves durable audio offline then replays it exactly once after reconnect", async () => {
+    const queuedAudio = audioUploadOperation();
+    const exactQueuedState = structuredClone(queuedAudio);
+    mocks.netInfoFetch
+      .mockResolvedValueOnce({
+        isConnected: true,
+        isInternetReachable: false,
+      })
+      .mockResolvedValueOnce({
+        isConnected: true,
+        isInternetReachable: true,
+      });
+    mocks.listOutboxOperations.mockResolvedValue([queuedAudio]);
+
+    await expect(syncOutbox("owner-1")).resolves.toMatchObject({
+      outcome: "offline",
+      reason: "no_internet",
+    });
+    expect(queuedAudio).toEqual(exactQueuedState);
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+    expect(mocks.authorizeAudioUpload).not.toHaveBeenCalled();
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.finalizeAudioUpload).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+
+    await expect(syncOutbox("owner-1")).resolves.toMatchObject({
+      synced: 1,
+      failed: 0,
+      outcome: "completed",
+    });
+    expect(mocks.listOutboxOperations).toHaveBeenCalledTimes(1);
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxSynced).toHaveBeenCalledTimes(1);
   });
 
   it("allows an explicitly connected device while reachability is still unknown", async () => {
