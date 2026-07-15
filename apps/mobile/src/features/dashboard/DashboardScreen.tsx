@@ -17,6 +17,8 @@ import {
 } from "@/storage/localDatabase";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
+import { DashboardSyncStatus } from "./DashboardSyncStatus";
+import { runDashboardRefresh } from "./dashboardRefresh";
 
 // Screen foreground ink (light theme). RN has no currentColor, so the mark
 // takes its color explicitly; the accent node defaults to brand terracotta.
@@ -35,16 +37,19 @@ export function DashboardScreen({
 
   async function refresh() {
     setLoading(true);
-    await initializeLocalDatabase();
     try {
-      await cacheRemoteWalkthroughs({ userId: session.user.id });
-      const result = await syncOutbox(session.user.id);
-      setSyncMessage(result.skipped ? "Offline. Local capture remains queued." : `Synced ${result.synced} queued change(s).`);
-    } catch (error) {
-      setSyncMessage(error instanceof Error ? error.message : "Sync failed");
+      const result = await runDashboardRefresh(session.user.id, {
+        initialize: initializeLocalDatabase,
+        listCachedWalkthroughs,
+        cacheRemoteWalkthroughs: (userId) =>
+          cacheRemoteWalkthroughs({ userId }),
+        syncOutbox,
+        publishWalkthroughs: setWalkthroughs,
+      });
+      setSyncMessage(result.message);
+    } finally {
+      setLoading(false);
     }
-    setWalkthroughs(await listCachedWalkthroughs(session.user.id));
-    setLoading(false);
   }
 
   useEffect(() => {
@@ -66,7 +71,7 @@ export function DashboardScreen({
         </Pressable>
       </View>
 
-      {syncMessage ? <Text style={styles.syncMessage}>{syncMessage}</Text> : null}
+      <DashboardSyncStatus message={syncMessage} style={styles.syncMessage} />
 
       <ScrollView
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}

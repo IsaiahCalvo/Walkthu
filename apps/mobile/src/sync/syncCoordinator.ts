@@ -4,14 +4,17 @@ import {
   getNextOutboxReplay,
   initializeLocalDatabase,
 } from "@/storage/localDatabase";
-import { syncOutbox } from "@/sync/syncQueue";
+import { syncOutbox, type SyncOutboxResult } from "@/sync/syncQueue";
 
-type NetworkState = { isConnected: boolean | null };
+type NetworkState = {
+  isConnected: boolean | null;
+  isInternetReachable: boolean | null;
+};
 
 type SyncCoordinatorDependencies = {
   initialize: () => Promise<void>;
   recoverCaptures: (ownerId: string) => Promise<unknown>;
-  sync: (ownerId: string) => Promise<unknown>;
+  sync: (ownerId: string) => Promise<SyncOutboxResult>;
   getNextReplay: (
     ownerId: string,
   ) => Promise<{ nextAttemptAt: string | null } | null>;
@@ -64,7 +67,11 @@ export function createSyncCoordinator(
     const work = (async () => {
       await ready;
       if (stopped || !connected) return;
-      await deps.sync(ownerId);
+      const result = await deps.sync(ownerId);
+      if (result.outcome !== "completed") {
+        connected = false;
+        return;
+      }
       await scheduleNextReplay();
     })();
     activeRun = work.then(
@@ -85,7 +92,8 @@ export function createSyncCoordinator(
       ready = deps.initialize().then(() => deps.recoverCaptures(ownerId));
       unsubscribe = deps.subscribeNetwork((state) => {
         const wasConnected = connected;
-        connected = state.isConnected === true;
+        connected =
+          state.isConnected === true && state.isInternetReachable !== false;
         const reconnect = connected && (!receivedNetworkState || !wasConnected);
         receivedNetworkState = true;
         if (!connected) {

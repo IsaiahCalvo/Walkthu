@@ -481,9 +481,99 @@ describe("mobile sync outbox replay", () => {
     expect(result).toEqual({
       synced: 0,
       failed: 0,
-      skipped: true,
+      outcome: "offline",
+      reason: "no_connection",
       delayed: 0,
       deadLettered: 0,
+    });
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+  });
+
+  it("does not touch queued work when connected without internet reachability", async () => {
+    const queued = audioUploadOperation();
+    const exactQueuedState = structuredClone(queued);
+    mocks.netInfoFetch.mockResolvedValue({
+      isConnected: true,
+      isInternetReachable: false,
+    });
+    mocks.listOutboxOperations.mockResolvedValue([queued]);
+
+    const result = await syncOutbox("owner-1");
+
+    expect(result).toEqual({
+      synced: 0,
+      failed: 0,
+      outcome: "offline",
+      reason: "no_internet",
+      delayed: 0,
+      deadLettered: 0,
+    });
+    expect(queued).toEqual(exactQueuedState);
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+  });
+
+  it("preserves durable audio offline then replays it exactly once after reconnect", async () => {
+    const queuedAudio = audioUploadOperation();
+    const exactQueuedState = structuredClone(queuedAudio);
+    mocks.netInfoFetch
+      .mockResolvedValueOnce({
+        isConnected: true,
+        isInternetReachable: false,
+      })
+      .mockResolvedValueOnce({
+        isConnected: true,
+        isInternetReachable: true,
+      });
+    mocks.listOutboxOperations.mockResolvedValue([queuedAudio]);
+
+    await expect(syncOutbox("owner-1")).resolves.toMatchObject({
+      outcome: "offline",
+      reason: "no_internet",
+    });
+    expect(queuedAudio).toEqual(exactQueuedState);
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+    expect(mocks.authorizeAudioUpload).not.toHaveBeenCalled();
+    expect(mocks.resumableUpload).not.toHaveBeenCalled();
+    expect(mocks.finalizeAudioUpload).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+
+    await expect(syncOutbox("owner-1")).resolves.toMatchObject({
+      synced: 1,
+      failed: 0,
+      outcome: "completed",
+    });
+    expect(mocks.listOutboxOperations).toHaveBeenCalledTimes(1);
+    expect(mocks.authorizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.finalizeAudioUpload).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxSynced).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows an explicitly connected device while reachability is still unknown", async () => {
+    mocks.netInfoFetch.mockResolvedValue({
+      isConnected: true,
+      isInternetReachable: null,
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(result).toMatchObject({ outcome: "completed", reason: null });
+    expect(mocks.listOutboxOperations).toHaveBeenCalledWith({
+      ownerId: "owner-1",
+    });
+  });
+
+  it("treats unknown link state as offline before reading the queue", async () => {
+    mocks.netInfoFetch.mockResolvedValue({
+      isConnected: null,
+      isInternetReachable: null,
+    });
+
+    await expect(syncOutbox("owner-1")).resolves.toMatchObject({
+      outcome: "offline",
+      reason: "no_connection",
     });
     expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
   });
@@ -502,7 +592,10 @@ describe("mobile sync outbox replay", () => {
     expect(second).toBe(first);
     expect(mocks.netInfoFetch).toHaveBeenCalledTimes(1);
     resolveNetwork({ isConnected: false });
-    await expect(first).resolves.toMatchObject({ skipped: true });
+    await expect(first).resolves.toMatchObject({
+      outcome: "offline",
+      reason: "no_connection",
+    });
   });
 
   it("does not replay one account's queue under another active session", async () => {
@@ -516,7 +609,12 @@ describe("mobile sync outbox replay", () => {
 
     const result = await syncOutbox("owner-1");
 
-    expect(result).toMatchObject({ skipped: true, synced: 0, failed: 0 });
+    expect(result).toMatchObject({
+      outcome: "aborted",
+      reason: "session_changed",
+      synced: 0,
+      failed: 0,
+    });
     expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
     expect(mocks.from).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
@@ -541,7 +639,12 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.tableApi.upsert).toHaveBeenCalledTimes(1);
     expect(mocks.markOutboxSynced).toHaveBeenCalledTimes(1);
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ synced: 1, failed: 0, skipped: true });
+    expect(result).toMatchObject({
+      synced: 1,
+      failed: 0,
+      outcome: "aborted",
+      reason: "session_changed",
+    });
   });
 
   it("does not mark an operation after the principal changes during replay", async () => {
@@ -556,7 +659,12 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.tableApi.upsert).toHaveBeenCalledTimes(1);
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
+    expect(result).toMatchObject({
+      synced: 0,
+      failed: 0,
+      outcome: "aborted",
+      reason: "session_changed",
+    });
   });
 
   it("replays a valid insert plan and deletes the synced row", async () => {
@@ -574,7 +682,12 @@ describe("mobile sync outbox replay", () => {
     );
     expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ synced: 1, failed: 0, skipped: false });
+    expect(result).toMatchObject({
+      synced: 1,
+      failed: 0,
+      outcome: "completed",
+      reason: null,
+    });
   });
 
   it.each([
@@ -1451,7 +1564,12 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.resumableUpload).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
+    expect(result).toMatchObject({
+      synced: 0,
+      failed: 0,
+      outcome: "aborted",
+      reason: "session_changed",
+    });
   });
 
   it("keeps refresh provider details out of persisted retry state", async () => {
@@ -1505,7 +1623,12 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.finalizeAudioUpload).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
+    expect(result).toMatchObject({
+      synced: 0,
+      failed: 0,
+      outcome: "aborted",
+      reason: "session_changed",
+    });
   });
 
   it("leaves audio replay idempotent when the principal changes during TUS upload", async () => {
@@ -1523,7 +1646,12 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.finalizeAudioUpload).not.toHaveBeenCalled();
     expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
     expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ synced: 0, failed: 0, skipped: true });
+    expect(result).toMatchObject({
+      synced: 0,
+      failed: 0,
+      outcome: "aborted",
+      reason: "session_changed",
+    });
   });
 
   it("retries server finalization after restart without uploading completed audio again", async () => {

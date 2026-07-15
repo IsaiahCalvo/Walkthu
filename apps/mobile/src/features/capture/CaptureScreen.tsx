@@ -396,11 +396,19 @@ export function CaptureScreen({
       );
       return;
     }
-    setSyncMessage(
-      result.skipped
-        ? "Offline. Changes remain queued."
-        : `Synced ${result.synced} change(s).`,
-    );
+    if (result.outcome === "offline") {
+      setSyncMessage("Offline. Changes remain queued.");
+    } else if (result.outcome === "aborted") {
+      setSyncMessage("Sync paused because the signed-in account changed.");
+    } else if (result.deadLettered > 0) {
+      setSyncMessage("Some queued changes need attention.");
+    } else if (result.failed > 0) {
+      setSyncMessage("Some changes couldn't sync and remain queued to retry.");
+    } else if (result.delayed > 0) {
+      setSyncMessage("Some changes are waiting to retry.");
+    } else {
+      setSyncMessage(`Synced ${result.synced} change(s).`);
+    }
   }
 
   return (
