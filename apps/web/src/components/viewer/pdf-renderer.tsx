@@ -40,6 +40,10 @@ import {
 } from "./pdf-renderer-model";
 import { PdfRendererPages } from "./pdf-renderer-pages";
 import {
+  readPdfFirstPagePreview,
+  type PdfFirstPagePreview,
+} from "./pdf-first-page-preview-cache";
+import {
   usePdfPageGeometry,
   type PdfPageGeometryPreparationResult,
 } from "./use-pdf-page-geometry";
@@ -129,12 +133,32 @@ function PdfRendererSession({
 }: PdfRendererSessionProps) {
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const [firstPagePreview, setFirstPagePreview] =
+    useState<PdfFirstPagePreview | null>(null);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(null);
   const firstPageReadyForRef = useRef<string | null>(null);
   const onPagesLoadedRef = useRef(onPagesLoaded);
   useEffect(() => {
     onPagesLoadedRef.current = onPagesLoaded;
   }, [onPagesLoaded]);
+
+  useEffect(() => {
+    let disposed = false;
+    let loadedPreview: PdfFirstPagePreview | null = null;
+    void readPdfFirstPagePreview(assetId).then((preview) => {
+      if (!preview) return;
+      loadedPreview = preview;
+      if (disposed) {
+        URL.revokeObjectURL(preview.src);
+        return;
+      }
+      setFirstPagePreview(preview);
+    });
+    return () => {
+      disposed = true;
+      if (loadedPreview) URL.revokeObjectURL(loadedPreview.src);
+    };
+  }, [assetId]);
 
   // Fidelity is page-scoped so zoom settling never re-renders the whole PDF.
   const [pageBaseScales, setPageBaseScales] = useState<Record<number, number>>({});
@@ -568,8 +592,31 @@ function PdfRendererSession({
       data-state={isActive ? "active" : "inactive"}
       data-floor-id={floorId}
       data-pdf-asset-id={assetId}
-      style={{ width: documentColumnWidth }}
+      style={{ position: "relative", width: documentColumnWidth }}
     >
+      {firstPagePreview && !firstPageReady ? (
+        // Browser-cached bytes come from this exact asset's rendered canvas.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          data-testid="pdf-first-page-preview"
+          data-pdf-first-page-preview
+          src={firstPagePreview.src}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 1,
+            width: documentColumnWidth,
+            height:
+              documentColumnWidth *
+              (firstPagePreview.height / firstPagePreview.width),
+            objectFit: "fill",
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
       <Document
         file={file}
         options={PDF_DOCUMENT_RANGE_OPTIONS}

@@ -40,6 +40,6 @@ describe("PdfAnnotationSuppressedCanvas", () => {
     expect(renderPage).toHaveBeenCalledWith(
       expect.objectContaining({ annotationMode: 0 }),
     );
-    expect(onRenderSuccess).toHaveBeenCalledTimes(1);
+    expect(onRenderSuccess).toHaveBeenCalledWith(expect.any(HTMLCanvasElement));
   });
 });

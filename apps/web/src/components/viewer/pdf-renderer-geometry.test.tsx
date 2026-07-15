@@ -491,6 +491,52 @@ afterEach(() => {
 });
 
 describe("PdfRenderer page geometry", () => {
+  it("paints a cached real first-page preview before the PDF document resolves", async () => {
+    const match = vi.fn(async () =>
+      new Response(new Blob(["cached-page"], { type: "image/jpeg" }), {
+        headers: {
+          "x-walkthrough-pdf-preview-created-at": String(Date.now()),
+          "x-walkthrough-pdf-preview-width": "816",
+          "x-walkthrough-pdf-preview-height": "1056",
+        },
+      }),
+    );
+    vi.stubGlobal("caches", {
+      open: vi.fn(async () => ({ match })),
+    });
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = vi.fn(() => "blob:cached-first-page");
+        static revokeObjectURL = vi.fn();
+      },
+    );
+
+    render(
+      <PdfRenderer
+        signedUrl="https://example.test/slow.pdf"
+        activeTool="select"
+        scale={1}
+        onPagesLoaded={vi.fn()}
+        floorId="floor-1"
+        assetId="asset-cached-preview"
+      />,
+    );
+
+    const preview = await screen.findByTestId("pdf-first-page-preview");
+    expect(preview.getAttribute("src")).toBe("blob:cached-first-page");
+    expect(preview.style.width).toBe("612px");
+    expect(preview.style.height).toBe("792px");
+    expect(screen.queryByTestId("pdf-raster-1")).toBeNull();
+    expect(match).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+    expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull();
+    expect(screen.getByTestId("pdf-raster-1")).toBeTruthy();
+  });
+
   it("streams the initial response while retaining PDF range support", () => {
     render(
       <PdfRenderer

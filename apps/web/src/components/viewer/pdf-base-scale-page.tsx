@@ -33,6 +33,7 @@ import {
   isControlledImportedPdfAnnotation,
   type PdfAnnotationAppearancePage,
 } from "./pdf-imported-annotation-rendering";
+import { writePdfFirstPagePreview } from "./pdf-first-page-preview-cache";
 
 export {
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
@@ -127,6 +128,7 @@ function BaseScalePage({
   const pageShellRef = useRef<HTMLDivElement | null>(null);
   const [isPageNearViewport, setIsPageNearViewport] = useState(false);
   const [hasBaseCanvasRendered, setHasBaseCanvasRendered] = useState(false);
+  const previewCachedForAssetRef = useRef<string | null>(null);
 
   const lastLoggedRasterScaleRef = useRef<number | null>(null);
 
@@ -335,9 +337,18 @@ function BaseScalePage({
     ],
   );
 
-  const handlePageRenderSuccess = useCallback(() => {
+  const handlePageRenderSuccess = useCallback((canvas?: HTMLCanvasElement) => {
     setHasBaseCanvasRendered(true);
     onPageRenderSuccess?.(pageIndex);
+    if (
+      pageIndex === 0 &&
+      canvas &&
+      naturalSize &&
+      previewCachedForAssetRef.current !== assetId
+    ) {
+      previewCachedForAssetRef.current = assetId;
+      void writePdfFirstPagePreview(assetId, canvas, naturalSize);
+    }
     const startedAt = renderStartedAtRef.current;
     if (ENABLE_PDF_DEBUG_LOGS) {
       console.log("[pdf:page-render-success]", {
@@ -360,6 +371,8 @@ function BaseScalePage({
     cheapPageRasterScale,
     dpr,
     floorId,
+    assetId,
+    naturalSize,
     onPageRenderSuccess,
     pageIndex,
     pageKey,
@@ -424,7 +437,7 @@ function BaseScalePage({
                 />
               )
             }
-            onRenderSuccess={handlePageRenderSuccess}
+            onRenderSuccess={() => handlePageRenderSuccess()}
             onLoadSuccess={(p) => {
               const pageProxy = p as unknown as PdfPageWithAnnotations;
               const nextNaturalSize = getPdfCssSizeFromOriginalSize({

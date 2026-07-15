@@ -31,7 +31,7 @@ export function PdfAnnotationSuppressedCanvas({
   page: PdfAnnotationSuppressedCanvasPage;
   scale: number;
   devicePixelRatio: number;
-  onRenderSuccess: () => void;
+  onRenderSuccess: (canvas: HTMLCanvasElement) => void;
   onRenderError: (error: unknown) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -64,7 +64,7 @@ export function PdfAnnotationSuppressedCanvas({
       () => {
         if (disposed) return;
         canvas.style.visibility = "";
-        onRenderSuccess();
+        onRenderSuccess(canvas);
       },
       (error) => {
         if (!disposed) onRenderError(error);
