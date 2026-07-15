@@ -60,6 +60,21 @@ describe("public shared asset proxy", () => {
     );
   });
 
+  it("streams an authorized PDF whose storage path contains spaces", async () => {
+    const storagePath =
+      "owner-1/walkthroughs/walk-1/floors/Package 2 - Rev 4 -- IC.pdf";
+    mockStorageSigning(storagePath, "Package 2 - Rev 4 -- IC.pdf");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("pdf-bytes")));
+
+    const response = await GET(
+      assetRequest(undefined, storagePath),
+      shareContext(),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe("pdf-bytes");
+  });
+
   it("provides an ASCII fallback and RFC 5987 filename for Unicode floor names", async () => {
     const storagePath = "owner-1/walkthroughs/walk-1/floors/plan.pdf";
     mockStorageSigning(storagePath, "設計図📐.pdf");
