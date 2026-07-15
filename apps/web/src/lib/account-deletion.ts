@@ -1,3 +1,5 @@
+import "server-only";
+
 export type AccountDeletionResult =
   | { ok: true }
   | { ok: false; reason: string };

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -47,6 +47,8 @@ const COLLABORATOR_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTH
 const SURVIVOR_OWNED_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/survivor-owned.pdf`;
 
 const databases: PGlite[] = [];
+
+vi.setConfig({ testTimeout: 15_000 });
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map((database) => database.close()));
@@ -315,6 +317,30 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
       order by role_name;
     `);
     expect(privileges.rows).toEqual([
+      { role_name: "anon", executable: false },
+      { role_name: "authenticated", executable: false },
+      { role_name: "service_role", executable: false },
+      { role_name: "supabase_auth_admin", executable: false },
+    ]);
+
+    const finalBoundaryPrivileges = await database.query<{
+      role_name: string;
+      executable: boolean;
+    }>(`
+      select role_name, has_function_privilege(
+        role_name,
+        'private.account_deletion_has_untransferred_shared_ownership(uuid)'::regprocedure,
+        'execute'
+      ) executable
+      from (values
+        ('anon'),
+        ('authenticated'),
+        ('service_role'),
+        ('supabase_auth_admin')
+      ) roles(role_name)
+      order by role_name;
+    `);
+    expect(finalBoundaryPrivileges.rows).toEqual([
       { role_name: "anon", executable: false },
       { role_name: "authenticated", executable: false },
       { role_name: "service_role", executable: false },
@@ -687,6 +713,111 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
         database,
         "public.audio_recordings",
         `id = '${ORGANIZATION_RECORDING}'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("fails closed when shared organization content appears after preparation", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    const lateWalkthrough = "16161616-1616-4616-8616-161616161616";
+    await database.exec(`
+      insert into public.walkthroughs(id, owner_id, organization_id, client_id)
+      values (
+        '${lateWalkthrough}', '${DELETING_USER}', '${ORGANIZATION}',
+        'late-shared-write'
+      );
+    `);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).rejects.toThrow(
+      /shared organization ownership changed after preparation/i,
+    );
+    expect(await count(database, "auth.users", `id = '${DELETING_USER}'`)).toBe(1);
+    expect(
+      await count(
+        database,
+        "public.walkthroughs",
+        `id = '${lateWalkthrough}' and owner_id = '${DELETING_USER}'`,
+      ),
+    ).toBe(1);
+
+    await prepareAccountDeletion(database, DELETING_USER);
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+    expect(
+      await count(
+        database,
+        "public.walkthroughs",
+        `id = '${lateWalkthrough}' and owner_id = '${SURVIVING_USER}'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("fails closed when a survivor organization appears after preparation", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    const lateOrganization = "17171717-1717-4717-8717-171717171717";
+    await database.exec(`
+      insert into public.organizations(id, created_by)
+      values ('${lateOrganization}', '${DELETING_USER}');
+      insert into public.organization_members(
+        id, organization_id, user_id, role, status
+      ) values
+        ('18181818-1818-4818-8818-181818181818', '${lateOrganization}',
+         '${DELETING_USER}', 'owner', 'active'),
+        ('19191919-1919-4919-8919-191919191919', '${lateOrganization}',
+         '${SURVIVING_USER}', 'admin', 'active');
+    `);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).rejects.toThrow(
+      /shared organization ownership changed after preparation/i,
+    );
+    expect(
+      await count(
+        database,
+        "public.organizations",
+        `id = '${lateOrganization}' and created_by = '${DELETING_USER}'`,
+      ),
+    ).toBe(1);
+
+    await prepareAccountDeletion(database, DELETING_USER);
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+    expect(
+      await count(
+        database,
+        "public.organizations",
+        `id = '${lateOrganization}' and created_by = '${SURVIVING_USER}'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("fails closed when the prepared successor is no longer active", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await database.exec(`
+      update public.organization_members
+      set status = 'removed'
+      where organization_id = '${ORGANIZATION}'
+        and user_id = '${SURVIVING_USER}';
+    `);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).rejects.toThrow(
+      /shared organization ownership changed after preparation/i,
+    );
+    expect(await count(database, "auth.users", `id = '${DELETING_USER}'`)).toBe(1);
+    expect(
+      await count(
+        database,
+        "public.organizations",
+        `id = '${ORGANIZATION}' and created_by = '${SURVIVING_USER}'`,
       ),
     ).toBe(1);
   });

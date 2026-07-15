@@ -890,6 +890,12 @@ async function installAccountDeletionBoundaryFixture(database: PGlite) {
     set search_path = pg_catalog, pg_temp
     as $$ select false $$;
 
+    create or replace function private.account_deletion_has_untransferred_shared_ownership(
+      p_user_id uuid
+    ) returns boolean language sql volatile security definer
+    set search_path = pg_catalog, pg_temp
+    as $$ select false $$;
+
     create or replace function private.prevent_deleting_account_reservation_write()
     returns trigger language plpgsql security definer
     set search_path = pg_catalog, pg_temp

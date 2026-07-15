@@ -41,10 +41,10 @@ Artifact SHA-256 values:
 - KAL-353 forward: `999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277`
 - KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
 - KAL-362 Auth-cascade forward: `784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97`
-- KAL-362 orchestration forward: `fb2b32f0df5e34e9e8ec5c981344269306a486f955e739ab60c77a3a8f43d6c3`
-- rollback: `d87d55f341114b3e5122e53311ea3f33ad82e4d491bfdd4eb7c2cc6af66c2771`
+- KAL-362 orchestration forward: `7d9bc0e7860ab6c9b22ceda3bea1c0614dfe792684b3cad33b2645b306a40e65`
+- rollback: `edc4a3a6efbed7b4a1e6a659aa7bba48b8bb53973bfbfbfa9ff96ff2455028bb`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-362 re-forward: `aa005fc8d260d828a2b7f3e74a9da6cb9fab636b79580204ed15b7395b46aceb`
+- KAL-362 re-forward: `00bb2e0695258ff065919e8e2288bdce808bf9b80ecccb0e52349f6a05bae8b4`
 - KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
@@ -122,11 +122,14 @@ verifies no owned objects remain, and only then calls Auth Admin deletion.
 
 Preparation freezes new writes by the deleting account. If any surviving
 organization row cannot transfer, the preparation statement rolls back
-atomically and Auth deletion does not run. Do not delete `storage.objects`
-with SQL; use the Storage API for purges. KAL-355 retains the prepared state and
-Auth trigger, while its KAL-321 rollback temporarily removes the protected
-child triggers. The KAL-362 re-forward companion restores the exact narrow
-exception after KAL-321 is reapplied.
+atomically and Auth deletion does not run. The final Auth trigger also rejects
+if shared ownership appeared after preparation or the prepared successor is no
+longer active. Retry preparation to transfer late writes; resolve an invalid
+successor before retrying. Do not delete `storage.objects` with SQL; use the
+Storage API for purges. KAL-355 retains the prepared state and Auth trigger,
+while its KAL-321 rollback temporarily removes the protected child triggers.
+The KAL-362 re-forward companion restores the exact narrow exception after
+KAL-321 is reapplied.
 
 The freeze uses restrictive Storage INSERT/UPDATE policies, so it composes with
 KAL-187/KAL-360 permissive policies instead of replacing them. A reservation

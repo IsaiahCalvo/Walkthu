@@ -633,6 +633,178 @@ grant execute on function private.complete_account_deletion_internal(uuid)
 grant execute on function public.complete_account_deletion(uuid)
   to service_role;
 
+create or replace function private.account_deletion_has_untransferred_shared_ownership(
+  p_user_id uuid
+)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = pg_catalog, auth, public, private, storage, pg_temp
+as $$
+declare
+  v_owner_relation record;
+  v_found boolean;
+begin
+  if exists (
+    select 1
+    from private.account_deletion_organization_transfers transfer
+    join public.organizations organization
+      on organization.id = transfer.organization_id
+    where transfer.user_id = p_user_id
+      and not exists (
+        select 1
+        from public.organization_members member
+        where member.organization_id = transfer.organization_id
+          and member.user_id = transfer.successor_id
+          and member.status = 'active'
+          and exists (
+            select 1 from auth.users auth_user
+            where auth_user.id = transfer.successor_id
+          )
+      )
+  ) then
+    return true;
+  end if;
+
+  if exists (
+    select 1
+    from public.organizations organization
+    where organization.created_by = p_user_id
+      and exists (
+        select 1
+        from public.organization_members member
+        where member.organization_id = organization.id
+          and member.user_id <> p_user_id
+          and member.status = 'active'
+          and exists (
+            select 1 from auth.users auth_user
+            where auth_user.id = member.user_id
+          )
+      )
+  ) then
+    return true;
+  end if;
+
+  for v_owner_relation in
+    select namespace.nspname schema_name,
+      relation.relname table_name,
+      exists (
+        select 1 from pg_catalog.pg_attribute attribute
+        where attribute.attrelid = relation.oid
+          and attribute.attname = 'organization_id'
+          and attribute.attnum > 0
+          and not attribute.attisdropped
+      ) has_organization_id,
+      exists (
+        select 1 from pg_catalog.pg_attribute attribute
+        where attribute.attrelid = relation.oid
+          and attribute.attname = 'walkthrough_id'
+          and attribute.attnum > 0
+          and not attribute.attisdropped
+      ) has_walkthrough_id
+    from pg_catalog.pg_constraint constraint_record
+    join pg_catalog.pg_class relation
+      on relation.oid = constraint_record.conrelid
+    join pg_catalog.pg_namespace namespace
+      on namespace.oid = relation.relnamespace
+    join pg_catalog.pg_attribute owner_attribute
+      on owner_attribute.attrelid = constraint_record.conrelid
+     and owner_attribute.attnum = constraint_record.conkey[1]
+    join pg_catalog.pg_attribute referenced_attribute
+      on referenced_attribute.attrelid = constraint_record.confrelid
+     and referenced_attribute.attnum = constraint_record.confkey[1]
+    where constraint_record.contype = 'f'
+      and constraint_record.confrelid = 'auth.users'::regclass
+      and array_length(constraint_record.conkey, 1) = 1
+      and array_length(constraint_record.confkey, 1) = 1
+      and owner_attribute.attname = 'owner_id'
+      and referenced_attribute.attname = 'id'
+      and namespace.nspname = 'public'
+      and relation.relkind in ('r', 'p')
+    order by relation.oid
+  loop
+    if v_owner_relation.has_organization_id then
+      execute format(
+        'select exists (select 1 from %I.%I owned where owned.owner_id = $1 and owned.organization_id is not null and exists (select 1 from public.organization_members member where member.organization_id = owned.organization_id and member.user_id <> $1 and member.status = ''active'' and exists (select 1 from auth.users auth_user where auth_user.id = member.user_id)))',
+        v_owner_relation.schema_name,
+        v_owner_relation.table_name
+      ) into v_found using p_user_id;
+    elsif v_owner_relation.has_walkthrough_id then
+      execute format(
+        'select exists (select 1 from %I.%I owned join public.walkthroughs walkthrough on walkthrough.id = owned.walkthrough_id where owned.owner_id = $1 and walkthrough.organization_id is not null and exists (select 1 from public.organization_members member where member.organization_id = walkthrough.organization_id and member.user_id <> $1 and member.status = ''active'' and exists (select 1 from auth.users auth_user where auth_user.id = member.user_id)))',
+        v_owner_relation.schema_name,
+        v_owner_relation.table_name
+      ) into v_found using p_user_id;
+    else
+      v_found := false;
+    end if;
+    if v_found then
+      return true;
+    end if;
+  end loop;
+
+  if exists (
+    select 1
+    from public.audio_upload_reservations reservation
+    where reservation.owner_id = p_user_id
+      and reservation.organization_id is not null
+      and exists (
+        select 1 from public.organization_members member
+        where member.organization_id = reservation.organization_id
+          and member.user_id <> p_user_id
+          and member.status = 'active'
+          and exists (
+            select 1 from auth.users auth_user
+            where auth_user.id = member.user_id
+          )
+      )
+  ) or exists (
+    select 1
+    from public.walkthrough_storage_ledger ledger
+    where ledger.owner_id = p_user_id
+      and ledger.organization_id is not null
+      and exists (
+        select 1 from public.organization_members member
+        where member.organization_id = ledger.organization_id
+          and member.user_id <> p_user_id
+          and member.status = 'active'
+          and exists (
+            select 1 from auth.users auth_user
+            where auth_user.id = member.user_id
+          )
+      )
+  ) or exists (
+    select 1
+    from storage.objects object
+    join public.walkthrough_storage_ledger ledger
+      on ledger.bucket_id = object.bucket_id
+     and ledger.object_name = object.name
+     and ledger.present
+    where object.owner_id::text = p_user_id::text
+      and ledger.organization_id is not null
+      and exists (
+        select 1 from public.organization_members member
+        where member.organization_id = ledger.organization_id
+          and member.user_id <> p_user_id
+          and member.status = 'active'
+          and exists (
+            select 1 from auth.users auth_user
+            where auth_user.id = member.user_id
+          )
+      )
+  ) then
+    return true;
+  end if;
+
+  return false;
+end;
+$$;
+
+revoke all on function
+  private.account_deletion_has_untransferred_shared_ownership(uuid)
+  from public, anon, authenticated, service_role, supabase_auth_admin;
+
 create or replace function private.prepare_supabase_auth_user_delete_cascade()
 returns trigger
 language plpgsql
@@ -658,6 +830,12 @@ begin
   if not found then
     raise exception 'account deletion requires prepared server orchestration'
       using errcode = '42501';
+  end if;
+
+  if private.account_deletion_has_untransferred_shared_ownership(old.id) then
+    raise exception
+      'shared organization ownership changed after preparation; retry account deletion'
+      using errcode = '40001';
   end if;
 
   for v_walkthrough_id in
@@ -945,7 +1123,9 @@ begin
       and not policy.polpermissive
       and policy.polcmd = 'w'
       and policy.polroles = array['authenticated'::regrole::oid]
-  ) then
+  ) or to_regprocedure(
+    'private.account_deletion_has_untransferred_shared_ownership(uuid)'
+  ) is null then
     raise exception 'KAL-362 account deletion postcondition failed';
   end if;
 end;

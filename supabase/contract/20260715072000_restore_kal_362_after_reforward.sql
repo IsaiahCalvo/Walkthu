@@ -29,6 +29,9 @@ begin
        'private.is_supabase_auth_user_delete_cascade(uuid,uuid)'
      ) is null
      or to_regprocedure(
+       'private.account_deletion_has_untransferred_shared_ownership(uuid)'
+     ) is null
+     or to_regprocedure(
        'private.current_user_can_write_walkthrough_storage_object(text)'
      ) is null
      or to_regprocedure(
@@ -298,7 +301,9 @@ begin
       and not policy.polpermissive
       and policy.polcmd = 'w'
       and policy.polroles = array['authenticated'::regrole::oid]
-  ) then
+  ) or to_regprocedure(
+    'private.account_deletion_has_untransferred_shared_ownership(uuid)'
+  ) is null then
     raise exception 'KAL-355 KAL-362 re-forward postcondition failed';
   end if;
 end;

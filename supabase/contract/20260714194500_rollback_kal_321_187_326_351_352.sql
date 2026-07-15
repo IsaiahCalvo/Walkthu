@@ -45,6 +45,9 @@ begin
        'private.is_supabase_auth_user_delete_cascade(uuid,uuid)'
      ) is null
      or to_regprocedure(
+       'private.account_deletion_has_untransferred_shared_ownership(uuid)'
+     ) is null
+     or to_regprocedure(
        'public.prepare_account_deletion(uuid)'
      ) is null
      or to_regprocedure(
