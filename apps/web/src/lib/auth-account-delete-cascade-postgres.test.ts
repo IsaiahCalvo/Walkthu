@@ -12,6 +12,20 @@ const migrationSql = readFileSync(
   ),
   "utf8",
 );
+const orchestrationMigrationSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/migrations/20260715070404_kal_362_account_deletion_orchestration.sql",
+  ),
+  "utf8",
+);
+const restoreAccountDeletionSql = readFileSync(
+  join(
+    repoRoot,
+    "supabase/contract/20260715072000_restore_kal_362_after_reforward.sql",
+  ),
+  "utf8",
+);
 
 const DELETING_USER = "11111111-1111-4111-8111-111111111111";
 const SURVIVING_USER = "22222222-2222-4222-8222-222222222222";
@@ -20,8 +34,17 @@ const PERSONAL_RECORDING = "44444444-4444-4444-8444-444444444444";
 const ORGANIZATION = "55555555-5555-4555-8555-555555555555";
 const ORGANIZATION_WALKTHROUGH = "66666666-6666-4666-8666-666666666666";
 const ORGANIZATION_RECORDING = "77777777-7777-4777-8777-777777777777";
+const COLLABORATOR_RECORDING = "88888888-8888-4888-8888-888888888888";
+const DELETING_MEMBER = "99999999-9999-4999-8999-999999999999";
+const SURVIVING_MEMBER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const LONE_ORGANIZATION = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const LONE_MEMBER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const ORGANIZATION_FLOOR = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const ORGANIZATION_ASSET = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const PERSONAL_OBJECT = `${DELETING_USER}/walkthroughs/${PERSONAL_WALKTHROUGH}/recordings/${PERSONAL_RECORDING}.m4a`;
 const ORGANIZATION_OBJECT = `${SURVIVING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/recordings/${ORGANIZATION_RECORDING}.m4a`;
+const COLLABORATOR_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/recordings/${COLLABORATOR_RECORDING}.m4a`;
+const SURVIVOR_OWNED_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/survivor-owned.pdf`;
 
 const databases: PGlite[] = [];
 
@@ -195,7 +218,19 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
   it("rejects direct and merely nested Auth-role hard deletes", async () => {
     const database = await createDatabase();
     await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
 
+    await expect(deleteAuthUser(database, DELETING_USER)).rejects.toThrow(
+      "account deletion requires prepared server orchestration",
+    );
+    await database.exec("rollback");
+
+    await database.exec("set session authorization service_role");
+    await database.query(
+      `select * from public.prepare_account_deletion('${DELETING_USER}')`,
+    );
+
+    await database.exec("set session authorization postgres");
     await database.exec(`
       grant select, delete on public.walkthroughs, public.audio_recordings
         to supabase_auth_admin;
@@ -255,6 +290,7 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
   it("does not broaden existing trusted service cleanup or public function access", async () => {
     const database = await createDatabase();
     await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
 
     await expect(
       database.exec(`
@@ -284,6 +320,639 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
       { role_name: "service_role", executable: false },
       { role_name: "supabase_auth_admin", executable: false },
     ]);
+
+    const preparationPrivileges = await database.query<{
+      role_name: string;
+      executable: boolean;
+    }>(`
+      select role_name, has_function_privilege(
+        role_name,
+        'public.prepare_account_deletion(uuid)'::regprocedure,
+        'execute'
+      ) executable
+      from (values
+        ('anon'),
+        ('authenticated'),
+        ('service_role'),
+        ('supabase_auth_admin')
+      ) roles(role_name)
+      order by role_name;
+    `);
+    expect(preparationPrivileges.rows).toEqual([
+      { role_name: "anon", executable: false },
+      { role_name: "authenticated", executable: false },
+      { role_name: "service_role", executable: true },
+      { role_name: "supabase_auth_admin", executable: false },
+    ]);
+  });
+
+  it("transfers collaborator-owned audio while preserving its survivor-owned organization walkthrough", async () => {
+    const database = await createDatabase();
+    await insertCollaboratorAudio(database);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(`
+      create table public.future_org_owned_rows(
+        id integer primary key,
+        owner_id uuid not null references auth.users(id) on delete cascade,
+        organization_id uuid references public.organizations(id) on delete cascade
+      );
+      insert into public.future_org_owned_rows(id, owner_id, organization_id) values
+        (1, '${DELETING_USER}', '${ORGANIZATION}'),
+        (2, '${DELETING_USER}', null),
+        (3, '${SURVIVING_USER}', '${ORGANIZATION}');
+    `);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    const preparedOwners = await database.query<{
+      table_name: string;
+      owner_id: string;
+    }>(`
+      select 'walkthroughs' table_name, owner_id
+      from public.walkthroughs where id = '${ORGANIZATION_WALKTHROUGH}'
+      union all
+      select 'floors', owner_id
+      from public.floors where id = '${ORGANIZATION_FLOOR}'
+      union all
+      select 'floor_assets', owner_id
+      from public.floor_assets where id = '${ORGANIZATION_ASSET}'
+      union all
+      select 'audio_recordings', owner_id
+      from public.audio_recordings where id = '${ORGANIZATION_RECORDING}'
+      union all
+      select 'collaborator_audio_recording', owner_id
+      from public.audio_recordings where id = '${COLLABORATOR_RECORDING}'
+      union all
+      select 'audio_upload_reservations', owner_id
+      from public.audio_upload_reservations
+      where recording_id = '${ORGANIZATION_RECORDING}'
+      union all
+      select 'walkthrough_storage_ledger', owner_id
+      from public.walkthrough_storage_ledger
+      where object_name = '${ORGANIZATION_OBJECT}'
+      union all
+      select 'storage.objects', owner_id::uuid
+      from storage.objects where name = '${ORGANIZATION_OBJECT}'
+      union all
+      select 'collaborator_storage_object', owner_id::uuid
+      from storage.objects where name = '${COLLABORATOR_OBJECT}'
+      union all
+      select 'future_org_owned_rows', owner_id
+      from public.future_org_owned_rows where id = 1
+      order by table_name;
+    `);
+    expect(preparedOwners.rows.every(({ owner_id }) => owner_id === SURVIVING_USER)).toBe(
+      true,
+    );
+    const untouchedFutureRows = await database.query<{
+      id: number;
+      owner_id: string;
+      organization_id: string | null;
+    }>(`
+      select id, owner_id, organization_id
+      from public.future_org_owned_rows where id in (2, 3) order by id;
+    `);
+    expect(untouchedFutureRows.rows).toEqual([
+      { id: 2, owner_id: DELETING_USER, organization_id: null },
+      { id: 3, owner_id: SURVIVING_USER, organization_id: ORGANIZATION },
+    ]);
+    expect(
+      await count(
+        database,
+        "public.walkthroughs",
+        `id = '${PERSONAL_WALKTHROUGH}' and owner_id = '${DELETING_USER}'`,
+      ),
+    ).toBe(1);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+
+    expect(
+      await count(
+        database,
+        "public.audio_recordings",
+        `id = '${COLLABORATOR_RECORDING}'`,
+      ),
+    ).toBe(1);
+    await database.exec("set session authorization postgres");
+    const recording = await database.query<{ owner_id: string }>(`
+      select owner_id from public.audio_recordings
+      where id = '${COLLABORATOR_RECORDING}';
+    `);
+    expect(recording.rows).toEqual([{ owner_id: SURVIVING_USER }]);
+    const object = await database.query<{ owner_id: string }>(`
+      select owner_id from storage.objects
+      where bucket_id = 'walkthrough-assets'
+        and name = '${COLLABORATOR_OBJECT}';
+    `);
+    expect(object.rows).toEqual([{ owner_id: SURVIVING_USER }]);
+    expect(
+      await count(
+        database,
+        "public.walkthroughs",
+        `id = '${ORGANIZATION_WALKTHROUGH}'`,
+      ),
+    ).toBe(1);
+    expect(
+      await count(
+        database,
+        "public.audio_recordings",
+        `id = '${ORGANIZATION_RECORDING}'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("fails preparation atomically when a survivor-organization owner row cannot transfer", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(`
+      create table public.blocked_org_owned_rows(
+        id integer primary key,
+        owner_id uuid not null references auth.users(id) on delete cascade,
+        organization_id uuid not null references public.organizations(id) on delete cascade
+      );
+      insert into public.blocked_org_owned_rows(id, owner_id, organization_id)
+      values (1, '${DELETING_USER}', '${ORGANIZATION}');
+      create or replace function private.block_owner_transfer()
+      returns trigger language plpgsql as $$
+      begin
+        raise exception 'owner transfer blocked';
+      end;
+      $$;
+      create trigger block_owner_transfer
+        before update of owner_id on public.blocked_org_owned_rows
+        for each row execute function private.block_owner_transfer();
+      set session authorization service_role;
+    `);
+
+    await expect(
+      database.query(
+        `select * from public.prepare_account_deletion('${DELETING_USER}')`,
+      ),
+    ).rejects.toThrow("owner transfer blocked");
+    await database.exec("rollback; set session authorization postgres");
+
+    expect(
+      await count(
+        database,
+        "public.blocked_org_owned_rows",
+        `owner_id = '${DELETING_USER}'`,
+      ),
+    ).toBe(1);
+    expect(
+      await count(
+        database,
+        "private.account_deletion_requests",
+        `user_id = '${DELETING_USER}'`,
+      ),
+    ).toBe(0);
+    const organization = await database.query<{ created_by: string }>(`
+      select created_by from public.organizations where id = '${ORGANIZATION}';
+    `);
+    expect(organization.rows).toEqual([{ created_by: SURVIVING_USER }]);
+  });
+
+  it("transfers a creator-owned organization to a deterministic survivor and preserves its graph", async () => {
+    const database = await createDatabase();
+    await database.exec(`
+      update public.organizations
+      set created_by = '${DELETING_USER}'
+      where id = '${ORGANIZATION}';
+      update public.organization_members
+      set role = case when user_id = '${DELETING_USER}' then 'owner' else 'admin' end;
+      update public.walkthroughs
+      set owner_id = '${DELETING_USER}'
+      where id = '${ORGANIZATION_WALKTHROUGH}';
+      update public.audio_recordings
+      set owner_id = '${DELETING_USER}'
+      where id = '${ORGANIZATION_RECORDING}';
+      update public.walkthrough_storage_ledger
+      set owner_id = '${DELETING_USER}'
+      where object_name = '${ORGANIZATION_OBJECT}';
+      update storage.objects
+      set owner_id = '${DELETING_USER}'
+      where name = '${ORGANIZATION_OBJECT}';
+      insert into public.floors(
+        id, owner_id, organization_id, walkthrough_id
+      ) values (
+        '${ORGANIZATION_FLOOR}', '${DELETING_USER}', '${ORGANIZATION}',
+        '${ORGANIZATION_WALKTHROUGH}'
+      );
+      insert into public.floor_assets(
+        id, owner_id, organization_id, walkthrough_id, floor_id, storage_path
+      ) values (
+        '${ORGANIZATION_ASSET}', '${DELETING_USER}', '${ORGANIZATION}',
+        '${ORGANIZATION_WALKTHROUGH}', '${ORGANIZATION_FLOOR}',
+        '${ORGANIZATION_OBJECT}'
+      );
+      insert into public.audio_upload_reservations(
+        recording_id, owner_id, organization_id, walkthrough_id, storage_path, status,
+        reserved_bytes, expires_at
+      ) values (
+        '${ORGANIZATION_RECORDING}', '${DELETING_USER}', '${ORGANIZATION}',
+        '${ORGANIZATION_WALKTHROUGH}', '${ORGANIZATION_OBJECT}', 'pending',
+        1, now() + interval '1 hour'
+      );
+      insert into public.organizations(id, created_by)
+      values (
+        '14141414-1414-4414-8414-141414141414',
+        '${SURVIVING_USER}'
+      );
+      insert into public.organization_members(
+        id, organization_id, user_id, role, status
+      ) values (
+        '15151515-1515-4515-8515-151515151515',
+        '14141414-1414-4414-8414-141414141414',
+        '${SURVIVING_USER}', 'owner', 'active'
+      );
+    `);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    const remainingOrganizationOwners = await database.query<{ count: number }>(`
+      select sum(remaining)::integer count
+      from (
+        select count(*) remaining from public.walkthroughs
+        where organization_id = '${ORGANIZATION}' and owner_id = '${DELETING_USER}'
+        union all
+        select count(*) from public.audio_recordings
+        where organization_id = '${ORGANIZATION}' and owner_id = '${DELETING_USER}'
+        union all
+        select count(*) from public.floors
+        where organization_id = '${ORGANIZATION}' and owner_id = '${DELETING_USER}'
+        union all
+        select count(*) from public.floor_assets
+        where organization_id = '${ORGANIZATION}' and owner_id = '${DELETING_USER}'
+        union all
+        select count(*) from public.audio_upload_reservations
+        where organization_id = '${ORGANIZATION}' and owner_id = '${DELETING_USER}'
+        union all
+        select count(*) from public.walkthrough_storage_ledger
+        where organization_id = '${ORGANIZATION}' and owner_id = '${DELETING_USER}'
+        union all
+        select count(*) from storage.objects object
+        join public.walkthrough_storage_ledger ledger
+          on ledger.bucket_id = object.bucket_id and ledger.object_name = object.name
+        where ledger.organization_id = '${ORGANIZATION}'
+          and object.owner_id = '${DELETING_USER}'
+      ) owner_counts;
+    `);
+    expect(remainingOrganizationOwners.rows).toEqual([{ count: 0 }]);
+    const preparedOrganizations = await database.query<{
+      organization_id: string;
+    }>(`
+      select organization_id
+      from private.account_deletion_organization_transfers
+      where user_id = '${DELETING_USER}'
+      order by organization_id;
+    `);
+    expect(preparedOrganizations.rows).toEqual([
+      { organization_id: ORGANIZATION },
+    ]);
+    expect(
+      await count(
+        database,
+        "private.account_deletion_organization_candidates",
+        `user_id = '${DELETING_USER}'`,
+      ),
+    ).toBe(0);
+    expect(
+      await count(
+        database,
+        "public.walkthroughs",
+        `id = '${PERSONAL_WALKTHROUGH}' and owner_id = '${DELETING_USER}'`,
+      ),
+    ).toBe(1);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+    await database.exec("set session authorization postgres");
+
+    const organization = await database.query<{ created_by: string }>(`
+      select created_by from public.organizations where id = '${ORGANIZATION}';
+    `);
+    expect(organization.rows).toEqual([{ created_by: SURVIVING_USER }]);
+    const survivor = await database.query<{ role: string; status: string }>(`
+      select role, status from public.organization_members
+      where organization_id = '${ORGANIZATION}' and user_id = '${SURVIVING_USER}';
+    `);
+    expect(survivor.rows).toEqual([{ role: "owner", status: "active" }]);
+    expect(
+      await count(
+        database,
+        "public.walkthroughs",
+        `id = '${ORGANIZATION_WALKTHROUGH}'`,
+      ),
+    ).toBe(1);
+    const transferredRows = await database.query<{
+      table_name: string;
+      owner_id: string;
+    }>(`
+      select 'walkthroughs' table_name, owner_id
+      from public.walkthroughs where id = '${ORGANIZATION_WALKTHROUGH}'
+      union all
+      select 'floors', owner_id
+      from public.floors where id = '${ORGANIZATION_FLOOR}'
+      union all
+      select 'floor_assets', owner_id
+      from public.floor_assets where id = '${ORGANIZATION_ASSET}'
+      union all
+      select 'audio_recordings', owner_id
+      from public.audio_recordings where id = '${ORGANIZATION_RECORDING}'
+      order by table_name;
+    `);
+    expect(transferredRows.rows).toEqual([
+      { table_name: "audio_recordings", owner_id: SURVIVING_USER },
+      { table_name: "floor_assets", owner_id: SURVIVING_USER },
+      { table_name: "floors", owner_id: SURVIVING_USER },
+      { table_name: "walkthroughs", owner_id: SURVIVING_USER },
+    ]);
+    const reservation = await database.query<{ owner_id: string }>(`
+      select owner_id from public.audio_upload_reservations
+      where recording_id = '${ORGANIZATION_RECORDING}';
+    `);
+    expect(reservation.rows).toEqual([{ owner_id: SURVIVING_USER }]);
+    const ledger = await database.query<{ owner_id: string }>(`
+      select owner_id from public.walkthrough_storage_ledger
+      where object_name = '${ORGANIZATION_OBJECT}';
+    `);
+    expect(ledger.rows).toEqual([{ owner_id: SURVIVING_USER }]);
+    const storageObject = await database.query<{ owner_id: string }>(`
+      select owner_id from storage.objects
+      where name = '${ORGANIZATION_OBJECT}';
+    `);
+    expect(storageObject.rows).toEqual([{ owner_id: SURVIVING_USER }]);
+    expect(
+      await count(
+        database,
+        "public.audio_recordings",
+        `id = '${ORGANIZATION_RECORDING}'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("deletes a creator-only organization when no active survivor exists", async () => {
+    const database = await createDatabase();
+    await database.exec(`
+      insert into public.organizations(id, created_by)
+      values ('${LONE_ORGANIZATION}', '${DELETING_USER}');
+      insert into public.organization_members(
+        id, organization_id, user_id, role, status
+      ) values (
+        '${LONE_MEMBER}', '${LONE_ORGANIZATION}', '${DELETING_USER}',
+        'owner', 'active'
+      );
+    `);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+
+    expect(
+      await count(
+        database,
+        "public.organizations",
+        `id = '${LONE_ORGANIZATION}'`,
+      ),
+    ).toBe(0);
+  });
+
+  it("prepares an exact Storage-owner manifest without selecting survivor-owned organization assets", async () => {
+    const database = await createDatabase();
+    await insertCollaboratorAudio(database);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(`
+      set session authorization authenticated;
+      select set_config('request.jwt.claim.sub', '${DELETING_USER}', false);
+    `);
+    const activeBefore = await database.query<{ active: boolean }>(`
+      select private.current_user_account_is_active() active;
+    `);
+    expect(activeBefore.rows).toEqual([{ active: true }]);
+    await database.exec("set session authorization service_role");
+
+    const manifest = await database.query<{
+      bucket_id: string;
+      object_name: string;
+    }>(`
+      select * from public.prepare_account_deletion('${DELETING_USER}');
+    `);
+    expect(manifest.rows).toEqual([
+      { bucket_id: "walkthrough-assets", object_name: PERSONAL_OBJECT },
+    ]);
+    expect(
+      manifest.rows.some((object) => object.object_name === SURVIVOR_OWNED_OBJECT),
+    ).toBe(false);
+
+    await database.exec(`
+      set session authorization authenticated;
+      select set_config('request.jwt.claim.sub', '${DELETING_USER}', false);
+    `);
+    const activeAfter = await database.query<{ active: boolean }>(`
+      select private.current_user_account_is_active() active;
+    `);
+    expect(activeAfter.rows).toEqual([{ active: false }]);
+    await expect(
+      database.query(
+        `select * from public.prepare_account_deletion('${DELETING_USER}')`,
+      ),
+    ).rejects.toThrow(/permission denied/);
+
+    await database.exec("set session authorization postgres");
+    const request = await database.query<{ requested: boolean }>(`
+      select exists(
+        select 1 from private.account_deletion_requests
+        where user_id = '${DELETING_USER}'
+      ) requested;
+    `);
+    expect(request.rows).toEqual([{ requested: true }]);
+    expect(orchestrationMigrationSql).not.toMatch(/delete\s+from\s+storage\.objects/i);
+    expect(orchestrationMigrationSql).not.toMatch(
+      /drop policy if exists walkthrough_assets_(?:owner_insert|collaborator_update)/i,
+    );
+    expect(restoreAccountDeletionSql).not.toMatch(
+      /drop policy if exists walkthrough_assets_(?:owner_insert|collaborator_update)/i,
+    );
+  });
+
+  it("freezes signed-audio reservation writes while account deletion is pending", async () => {
+    const database = await createDatabase();
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        insert into public.audio_upload_reservations(
+          recording_id, owner_id, walkthrough_id, storage_path, status,
+          reserved_bytes, expires_at
+        ) values (
+          '12121212-1212-4212-8212-121212121212', '${DELETING_USER}',
+          '${PERSONAL_WALKTHROUGH}', '${DELETING_USER}/staging/new.m4a',
+          'pending', 1, now() + interval '1 hour'
+        );
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        update public.audio_upload_reservations
+        set status = 'pending'
+        where recording_id = '${PERSONAL_RECORDING}';
+      `),
+    ).rejects.toThrow("account deletion is in progress");
+    await database.exec("rollback");
+
+    await expect(
+      database.exec(`
+        set session authorization service_role;
+        insert into public.audio_upload_reservations(
+          recording_id, owner_id, organization_id, walkthrough_id,
+          storage_path, status, reserved_bytes, expires_at
+        ) values (
+          '13131313-1313-4313-8313-131313131313', '${SURVIVING_USER}',
+          '${ORGANIZATION}', '${ORGANIZATION_WALKTHROUGH}',
+          '${SURVIVING_USER}/staging/new.m4a', 'pending', 1,
+          now() + interval '1 hour'
+        );
+      `),
+    ).resolves.toBeDefined();
+  });
+
+  it("fails closed unless both protected triggers retain their exact functions and event contracts", async () => {
+    const disabled = await createDatabase();
+    await disabled.exec(migrationSql);
+    await disabled.exec(`
+      alter table public.audio_recordings
+      disable trigger protect_audio_recording_deletion_fields;
+    `);
+    await expect(disabled.exec(orchestrationMigrationSql)).rejects.toThrow(
+      "KAL-321 protected deletion trigger contract is required",
+    );
+    await disabled.exec("rollback");
+
+    const wrongFunction = await createDatabase();
+    await wrongFunction.exec(migrationSql);
+    await wrongFunction.exec(`
+      drop trigger protect_walkthrough_deletion_fields on public.walkthroughs;
+      create trigger protect_walkthrough_deletion_fields
+        before update or delete on public.walkthroughs
+        for each row execute function private.capture_delete_trigger_context();
+    `);
+    await expect(wrongFunction.exec(orchestrationMigrationSql)).rejects.toThrow(
+      "KAL-321 protected deletion trigger contract is required",
+    );
+    await wrongFunction.exec("rollback");
+
+    const wrongEvents = await createDatabase();
+    await wrongEvents.exec(migrationSql);
+    await wrongEvents.exec(`
+      drop trigger protect_audio_recording_deletion_fields on public.audio_recordings;
+      create trigger protect_audio_recording_deletion_fields
+        before delete on public.audio_recordings
+        for each row execute function private.protect_audio_recording_deletion_fields();
+    `);
+    await expect(wrongEvents.exec(orchestrationMigrationSql)).rejects.toThrow(
+      "KAL-321 protected deletion trigger contract is required",
+    );
+    await wrongEvents.exec("rollback");
+  });
+
+  it("restores the account-deletion boundary after KAL-355 rollback and re-forward", async () => {
+    const database = await createDatabase();
+    await insertCollaboratorAudio(database);
+    await database.exec(migrationSql);
+    await database.exec(orchestrationMigrationSql);
+    await database.exec(`
+      drop trigger protect_walkthrough_deletion_fields on public.walkthroughs;
+      drop trigger protect_audio_recording_deletion_fields on public.audio_recordings;
+      drop function private.protect_walkthrough_deletion_fields();
+      drop function private.protect_audio_recording_deletion_fields();
+
+      create function private.protect_walkthrough_deletion_fields()
+      returns trigger language plpgsql security definer
+      set search_path = pg_catalog, pg_temp as $$
+      begin
+        if tg_op = 'DELETE' then
+          raise exception 'walkthrough deletion requires trusted server scheduling';
+        end if;
+        return new;
+      end;
+      $$;
+      create trigger protect_walkthrough_deletion_fields
+        before update or delete on public.walkthroughs
+        for each row execute function private.protect_walkthrough_deletion_fields();
+
+      create function private.protect_audio_recording_deletion_fields()
+      returns trigger language plpgsql security definer
+      set search_path = pg_catalog, pg_temp as $$
+      begin
+        if tg_op = 'DELETE' then
+          raise exception 'audio recording deletion requires trusted server scheduling';
+        end if;
+        return new;
+      end;
+      $$;
+      create trigger protect_audio_recording_deletion_fields
+        before insert or update or delete on public.audio_recordings
+        for each row execute function private.protect_audio_recording_deletion_fields();
+
+    `);
+
+    await database.exec(restoreAccountDeletionSql);
+    await prepareAccountDeletion(database, DELETING_USER);
+    await expect(deleteAuthUser(database, DELETING_USER)).resolves.toBeDefined();
+    await database.exec("set session authorization postgres");
+
+    const recording = await database.query<{ owner_id: string }>(`
+      select owner_id from public.audio_recordings
+      where id = '${COLLABORATOR_RECORDING}';
+    `);
+    expect(recording.rows).toEqual([{ owner_id: SURVIVING_USER }]);
+    const storagePolicies = await database.query<{
+      policy_name: string;
+      permissive: boolean;
+      definition: string;
+    }>(`
+      select policy.polname policy_name, policy.polpermissive permissive,
+        pg_get_expr(policy.polwithcheck, policy.polrelid) definition
+      from pg_policy policy
+      where policy.polrelid = 'storage.objects'::regclass
+        and policy.polname in (
+          'walkthrough_assets_owner_insert',
+          'walkthrough_assets_collaborator_update',
+          'account_deletion_active_insert',
+          'account_deletion_active_update'
+        )
+      order by policy.polname;
+    `);
+    expect(storagePolicies.rows).toEqual([
+      {
+        policy_name: "account_deletion_active_insert",
+        permissive: false,
+        definition: expect.stringContaining("current_user_account_is_active"),
+      },
+      {
+        policy_name: "account_deletion_active_update",
+        permissive: false,
+        definition: expect.stringContaining("current_user_account_is_active"),
+      },
+      {
+        policy_name: "walkthrough_assets_collaborator_update",
+        permissive: true,
+        definition: expect.stringContaining("finalized-preview.locked"),
+      },
+      {
+        policy_name: "walkthrough_assets_owner_insert",
+        permissive: true,
+        definition: expect.stringContaining("finalized-preview.locked"),
+      },
+    ]);
   });
 });
 
@@ -310,13 +979,44 @@ async function count(database: PGlite, table: string, predicate: string) {
   return result.rows[0]?.count;
 }
 
+async function prepareAccountDeletion(database: PGlite, userId: string) {
+  await database.exec("set session authorization service_role");
+  await database.query(`select * from public.prepare_account_deletion('${userId}')`);
+  await database.exec("set session authorization postgres");
+}
+
+async function insertCollaboratorAudio(database: PGlite) {
+  await database.exec(`
+    insert into public.audio_recordings(
+      id, owner_id, organization_id, walkthrough_id, client_id
+    ) values (
+      '${COLLABORATOR_RECORDING}', '${DELETING_USER}', '${ORGANIZATION}',
+      '${ORGANIZATION_WALKTHROUGH}', 'collaborator-audio'
+    );
+    insert into public.walkthrough_storage_ledger(
+      bucket_id, object_name, owner_id, organization_id, walkthrough_id,
+      workspace_kind, workspace_id, present
+    ) values (
+      'walkthrough-assets', '${COLLABORATOR_OBJECT}', '${DELETING_USER}',
+      '${ORGANIZATION}', '${ORGANIZATION_WALKTHROUGH}', 'organization',
+      '${ORGANIZATION}', true
+    );
+    insert into storage.objects(bucket_id, name, owner_id) values
+      ('walkthrough-assets', '${COLLABORATOR_OBJECT}', '${DELETING_USER}'),
+      ('walkthrough-assets', '${SURVIVOR_OWNED_OBJECT}', '${SURVIVING_USER}');
+  `);
+}
+
 function seedSql() {
   return `
     insert into auth.users(id) values ('${DELETING_USER}'), ('${SURVIVING_USER}');
     insert into public.organizations(id, created_by)
     values ('${ORGANIZATION}', '${SURVIVING_USER}');
-    insert into public.organization_members(organization_id, user_id)
-    values ('${ORGANIZATION}', '${DELETING_USER}'), ('${ORGANIZATION}', '${SURVIVING_USER}');
+    insert into public.organization_members(
+      id, organization_id, user_id, role, status
+    ) values
+      ('${DELETING_MEMBER}', '${ORGANIZATION}', '${DELETING_USER}', 'member', 'active'),
+      ('${SURVIVING_MEMBER}', '${ORGANIZATION}', '${SURVIVING_USER}', 'owner', 'active');
     insert into public.walkthroughs(id, owner_id, organization_id, client_id)
     values
       ('${PERSONAL_WALKTHROUGH}', '${DELETING_USER}', null, 'personal'),
@@ -334,6 +1034,9 @@ function seedSql() {
        '${PERSONAL_WALKTHROUGH}', 'personal', '${DELETING_USER}', true),
       ('walkthrough-assets', '${ORGANIZATION_OBJECT}', '${SURVIVING_USER}', '${ORGANIZATION}',
        '${ORGANIZATION_WALKTHROUGH}', 'organization', '${ORGANIZATION}', true);
+    insert into storage.objects(bucket_id, name, owner_id) values
+      ('walkthrough-assets', '${PERSONAL_OBJECT}', '${DELETING_USER}'),
+      ('walkthrough-assets', '${ORGANIZATION_OBJECT}', '${SURVIVING_USER}');
     insert into public.audio_upload_reservations(
       recording_id, owner_id, walkthrough_id, storage_path, status,
       reserved_bytes, expires_at
@@ -351,6 +1054,7 @@ const BASELINE_SQL = `
   create role supabase_auth_admin nologin;
   create schema auth;
   create schema private;
+  create schema storage;
 
   create table private.delete_trigger_context(
     table_name text not null,
@@ -370,15 +1074,64 @@ const BASELINE_SQL = `
   stable
   as $$ select jsonb_build_object('role', session_user::text) $$;
 
+  create or replace function auth.uid()
+  returns uuid
+  language sql
+  stable
+  as $$
+    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+  $$;
+
+  create or replace function storage.foldername(path text)
+  returns text[]
+  language sql
+  immutable
+  as $$ select string_to_array(path, '/') $$;
+
   create table public.organizations(
     id uuid primary key,
-    created_by uuid not null references auth.users(id) on delete cascade
+    created_by uuid not null references auth.users(id) on delete cascade,
+    updated_at timestamptz not null default now()
   );
   create table public.organization_members(
+    id uuid primary key,
     organization_id uuid not null references public.organizations(id) on delete cascade,
     user_id uuid not null references auth.users(id) on delete cascade,
-    primary key (organization_id, user_id)
+    role text not null check (role in ('owner', 'admin', 'member')),
+    status text not null check (status in ('active', 'removed')),
+    joined_at timestamptz default now(),
+    updated_at timestamptz not null default now(),
+    unique (organization_id, user_id)
   );
+  create table public.organization_invites(
+    id uuid primary key,
+    organization_id uuid not null references public.organizations(id) on delete cascade,
+    invited_by uuid not null references auth.users(id) on delete cascade
+  );
+  create table storage.objects(
+    id uuid primary key default gen_random_uuid(),
+    bucket_id text not null,
+    name text not null,
+    owner_id text,
+    unique(bucket_id, name)
+  );
+  alter table storage.objects enable row level security;
+  create policy walkthrough_assets_owner_insert on storage.objects
+    for insert to authenticated
+    with check (
+      bucket_id = 'walkthrough-assets'
+      and name <> 'finalized-preview.locked'
+    );
+  create policy walkthrough_assets_collaborator_update on storage.objects
+    for update to authenticated
+    using (
+      bucket_id = 'walkthrough-assets'
+      and name <> 'finalized-preview.locked'
+    )
+    with check (
+      bucket_id = 'walkthrough-assets'
+      and name <> 'finalized-preview.locked'
+    );
   create table public.walkthroughs(
     id uuid primary key,
     owner_id uuid not null references auth.users(id) on delete cascade,
@@ -398,6 +1151,20 @@ const BASELINE_SQL = `
     started_at timestamptz not null default now(),
     ended_at timestamptz,
     deleted_at timestamptz
+  );
+  create table public.floors(
+    id uuid primary key,
+    owner_id uuid not null references auth.users(id) on delete cascade,
+    organization_id uuid references public.organizations(id) on delete set null,
+    walkthrough_id uuid not null references public.walkthroughs(id) on delete cascade
+  );
+  create table public.floor_assets(
+    id uuid primary key,
+    owner_id uuid not null references auth.users(id) on delete cascade,
+    organization_id uuid references public.organizations(id) on delete set null,
+    walkthrough_id uuid not null references public.walkthroughs(id) on delete cascade,
+    floor_id uuid not null references public.floors(id) on delete cascade,
+    storage_path text
   );
   create table public.walkthrough_deletion_tombstones(
     walkthrough_id uuid primary key,
@@ -421,11 +1188,13 @@ const BASELINE_SQL = `
     workspace_kind text not null,
     workspace_id uuid,
     present boolean not null,
+    updated_at timestamptz not null default now(),
     primary key (bucket_id, object_name)
   );
   create table public.audio_upload_reservations(
     recording_id uuid primary key,
     owner_id uuid not null,
+    organization_id uuid references public.organizations(id) on delete cascade,
     walkthrough_id uuid not null,
     storage_path text not null,
     status text not null,
@@ -437,8 +1206,12 @@ const BASELINE_SQL = `
   );
 
   grant usage on schema auth to supabase_auth_admin;
-  grant usage on schema public to authenticated, service_role, supabase_auth_admin;
+  grant usage on schema public, storage, private
+    to authenticated, service_role, supabase_auth_admin;
+  grant select, insert, update, delete on storage.objects to service_role;
   grant select, delete on public.walkthroughs, public.audio_recordings to service_role;
+  grant select, insert, update, delete on public.audio_upload_reservations
+    to service_role;
   grant select, delete on public.walkthroughs, public.audio_recordings to authenticated;
 
   create or replace function private.is_trusted_audio_server_request()
@@ -461,6 +1234,20 @@ const BASELINE_SQL = `
   returns boolean
   language sql
   immutable
+  as $$ select true $$;
+
+  create or replace function private.current_user_can_write_walkthrough_storage_object(
+    p_name text
+  ) returns boolean
+  language sql
+  stable
+  as $$ select true $$;
+
+  create or replace function private.current_user_can_write_unreferenced_storage_object(
+    p_name text
+  ) returns boolean
+  language sql
+  stable
   as $$ select true $$;
 
   create or replace function private.protect_walkthrough_deletion_fields()
