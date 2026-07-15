@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import {
+  cancelExistingFloorAssetUploadAction,
   cancelFloorAssetUploadAction,
   createExistingFloorUploadUrlAction,
   createSignedUploadUrlAction,
@@ -120,6 +121,67 @@ describe("walkthrough upload quota actions", () => {
     });
     expect(mockRpc).toHaveBeenCalledWith("get_walkthrough_storage_usage_bytes");
     expect(mockStorageFrom).not.toHaveBeenCalled();
+  });
+});
+
+describe("cancelExistingFloorAssetUploadAction cleanup outbox", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireUserMock.mockResolvedValue({
+      id: "user-1",
+      email: "member@example.com",
+      accountPlan: "developer",
+      billingPlanId: "developer",
+    } as never);
+    mockAuthorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: "org-1",
+      actorId: "user-1",
+      canRead: true,
+      canWrite: true,
+      canManage: false,
+    });
+    createClientMock.mockResolvedValue({} as never);
+  });
+
+  it("leaves failed object cleanup queued and completes it on an idempotent retry", async () => {
+    const paths = ["source.pdf", "first-page.jpg"];
+    adminMocks.rpc.mockImplementation(async (name: string) => {
+      if (name === "rollback_existing_floor_upload") {
+        return { data: paths, error: null };
+      }
+      if (name === "claim_existing_floor_upload_cleanup_batch") {
+        return {
+          data: [{ cleanup_id: "floor-1", object_names: paths }],
+          error: null,
+        };
+      }
+      return { data: true, error: null };
+    });
+    adminMocks.remove
+      .mockResolvedValueOnce({ data: null, error: { message: "storage down" } })
+      .mockResolvedValue({ data: [], error: null });
+
+    const input = {
+      walkthroughId: "walk-1",
+      floorId: "floor-1",
+      assetId: "asset-1",
+    };
+    await expect(cancelExistingFloorAssetUploadAction(input)).resolves.toEqual({
+      ok: true,
+    });
+    expect(adminMocks.rpc).not.toHaveBeenCalledWith(
+      "complete_existing_floor_upload_cleanup",
+      expect.anything(),
+    );
+
+    await expect(cancelExistingFloorAssetUploadAction(input)).resolves.toEqual({
+      ok: true,
+    });
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "complete_existing_floor_upload_cleanup",
+      { p_cleanup_id: "floor-1" },
+    );
   });
 });
 

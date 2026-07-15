@@ -147,6 +147,7 @@ export type FloorAssetRecord = {
   original_filename: string;
   width: number | null;
   height: number | null;
+  deleted_at?: string | null;
   source_asset_id?: string | null;
   signedUrl?: string | null;
   signedUrlExpiresAt?: string | null;

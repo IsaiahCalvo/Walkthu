@@ -16,9 +16,9 @@ import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { jpegDimensions } from "@/lib/pdf-preview-validation";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
-  removeWalkthroughStorageObject,
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
+import { purgeExistingFloorUploadObjects } from "@/lib/floor-asset-object-cleanup";
 
 // Client-orchestrated upload actions return results instead of redirecting so
 // callers can finish or cancel each upload exactly once.
@@ -833,6 +833,11 @@ async function validatePdfPreviewUpload(input: {
   expectedWidth: number;
   expectedHeight: number;
 }): Promise<{ ok: true } | { ok: false; reason: string }> {
+  // Trust boundary: the Vercel Node runtime does not include a deterministic
+  // PDF rasterizer, so this server can prove JPEG shape/size and actor-scoped
+  // linkage, but not pixel provenance. The normal UI derives these bytes from
+  // page 1 before upload; the residual authenticated-client risk is documented
+  // in docs/pdf-first-page-preview-trust-boundary.md.
   const { data: blob, error } = await input.supabase.storage
     .from("walkthrough-assets")
     .download(input.storagePath);
@@ -924,9 +929,10 @@ async function removeUploadedFloorAssetCandidates(
   const paths = [storagePath];
   const decodedPath = decodedStoragePathCandidate(storagePath);
   if (decodedPath) paths.push(decodedPath);
-  await Promise.all(
-    paths.map((path) => removeWalkthroughStorageObject(supabase, path)),
-  );
+  const { error } = await supabase.storage
+    .from("walkthrough-assets")
+    .remove(paths);
+  if (error) throw new Error(error.message);
 }
 
 async function rollbackUnfinishedWalkthroughUpload(input: {
@@ -997,11 +1003,10 @@ async function rollbackExistingFloorUpload(input: {
   if (error || !Array.isArray(storagePaths)) {
     return { ok: false, reason: "Upload cancellation is not allowed." };
   }
-  await Promise.all(
-    storagePaths
-      .filter((path): path is string => typeof path === "string" && !!path)
-      .map((path) => removeUploadedFloorAssetCandidates(admin, path)),
-  );
+  const cleanup = await purgeExistingFloorUploadObjects(admin);
+  if (cleanup.failed > 0) {
+    console.error("[existingFloorUploadCleanup] retry pending", cleanup);
+  }
   return { ok: true };
 }
 

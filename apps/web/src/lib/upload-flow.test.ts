@@ -234,6 +234,33 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
       "finalize",
     ]);
   });
+
+  it("aborts and settles a slower preview PUT before rolling back a failed source PUT", async () => {
+    const events: string[] = [];
+    preparePdfPreview();
+    vi.mocked(createSignedUploadUrlAction).mockResolvedValue(
+      preparedUpload("https://storage.test/source-fails", "https://storage.test/preview-slow") as never,
+    );
+    vi.mocked(cancelFloorAssetUploadAction).mockImplementation(async () => {
+      events.push("rollback");
+      return { ok: true };
+    });
+    vi.stubGlobal("XMLHttpRequest", mixedOutcomeXhr(events, "source-fails"));
+
+    const result = await uploadAndCreateWalkthrough({
+      file: makeFile("%PDF-1.7\nfixture", "plan.pdf", "application/pdf"),
+      onProgress: () => {},
+    });
+
+    expect(result.ok).toBe(false);
+    expect(events).toEqual([
+      "start:source-fails",
+      "start:preview-slow",
+      "fail:source-fails",
+      "abort:preview-slow",
+      "rollback",
+    ]);
+  });
 });
 
 describe("uploadFloorPlanToWalkthrough", () => {
@@ -322,4 +349,99 @@ describe("uploadFloorPlanToWalkthrough", () => {
     ]);
     expect(cancelExistingFloorAssetUploadAction).not.toHaveBeenCalled();
   });
+
+  it("aborts and settles a slower source PUT before rolling back a failed preview PUT", async () => {
+    const events: string[] = [];
+    preparePdfPreview();
+    vi.mocked(createExistingFloorUploadUrlAction).mockResolvedValue({
+      ...preparedUpload(
+        "https://storage.test/source-slow",
+        "https://storage.test/preview-fails",
+      ),
+      walkthroughId: "walk-existing",
+      floorId: "floor-new",
+      assetId: "pdf-new",
+    } as never);
+    vi.mocked(cancelExistingFloorAssetUploadAction).mockImplementation(
+      async () => {
+        events.push("rollback");
+        return { ok: true };
+      },
+    );
+    vi.stubGlobal("XMLHttpRequest", mixedOutcomeXhr(events, "preview-fails"));
+
+    const result = await uploadFloorPlanToWalkthrough({
+      walkthroughId: "walk-existing",
+      floorName: "Floor 1",
+      levelIndex: 0,
+      file: makeFile("%PDF-1.7\nfixture", "plan.pdf", "application/pdf"),
+      onProgress: () => {},
+    });
+
+    expect(result.ok).toBe(false);
+    expect(events).toEqual([
+      "start:source-slow",
+      "start:preview-fails",
+      "fail:preview-fails",
+      "abort:source-slow",
+      "rollback",
+    ]);
+  });
 });
+
+function preparePdfPreview() {
+  vi.mocked(createPdfFirstPagePreview).mockResolvedValue({
+    blob: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], {
+      type: "image/jpeg",
+    }),
+    width: 990,
+    height: 1280,
+  });
+}
+
+function preparedUpload(sourceUrl: string, previewUrl: string) {
+  return {
+    ok: true,
+    walkthroughId: "walk-1",
+    floorId: "floor-1",
+    assetId: "pdf-1",
+    uploadUrl: sourceUrl,
+    storagePath: "walk-1/source/plan.pdf",
+    previewUpload: {
+      assetId: "preview-1",
+      uploadUrl: previewUrl,
+      storagePath: "walk-1/raster/first-page.jpg",
+    },
+  };
+}
+
+function mixedOutcomeXhr(events: string[], failingSuffix: string) {
+  return class MixedOutcomeXhr {
+    upload: { onprogress?: (event: ProgressEvent) => void } = {};
+    status = 0;
+    statusText = "";
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    ontimeout: (() => void) | null = null;
+    onabort: (() => void) | null = null;
+    private label = "";
+
+    open(_method: string, url: string) {
+      this.label = url.split("/").at(-1) ?? url;
+    }
+    setRequestHeader() {}
+    send() {
+      events.push(`start:${this.label}`);
+      if (this.label === failingSuffix) {
+        queueMicrotask(() => {
+          events.push(`fail:${this.label}`);
+          this.onerror?.();
+        });
+      }
+    }
+    abort() {
+      events.push(`abort:${this.label}`);
+      this.onabort?.();
+    }
+  };
+}

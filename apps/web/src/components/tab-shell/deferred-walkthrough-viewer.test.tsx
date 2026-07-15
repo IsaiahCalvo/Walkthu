@@ -31,6 +31,7 @@ vi.mock("@/components/dynamic-load-error-boundary", () => ({
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  sessionStorage.clear();
 });
 
 describe("DeferredWalkthroughViewer preview handoff", () => {
@@ -68,6 +69,45 @@ describe("DeferredWalkthroughViewer preview handoff", () => {
       view.container.querySelector("[data-unrelated-canvas]"),
     ).toBeTruthy();
   });
+
+  it("does not overlay a later PDF when the first displayed floor is an image", () => {
+    render(
+      <DeferredWalkthroughViewer
+        {...deferredProps(false)}
+        initialData={mixedFloorDetails() as never}
+      />,
+    );
+
+    expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull();
+  });
+
+  it("uses the exact asset preview when restoring a non-first PDF floor", () => {
+    sessionStorage.setItem(
+      "walkthrough.viewerSession.v1:walk-1",
+      JSON.stringify({ activePageKey: "floor-2:0" }),
+    );
+    render(
+      <DeferredWalkthroughViewer
+        {...deferredProps(false)}
+        initialData={mixedFloorDetails() as never}
+      />,
+    );
+
+    expect(screen.getByTestId("pdf-first-page-preview").getAttribute("src")).toBe(
+      "blob:pdf-2-preview",
+    );
+  });
+
+  it("releases the in-memory preview bytes when the mounted viewer closes", () => {
+    const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const view = render(<DeferredWalkthroughViewer {...deferredProps(false)} />);
+
+    view.unmount();
+
+    expect(revoke).toHaveBeenCalledWith(
+      "blob:walk-1-preview",
+    );
+  });
 });
 
 function deferredProps(isActive: boolean) {
@@ -88,7 +128,34 @@ function detailsWithPreview() {
           {
             id: "pdf-1",
             preview: {
-              url: "/api/walkthroughs/walk-1/first-page-preview",
+              url: "blob:walk-1-preview",
+              width: 990,
+              height: 1280,
+            },
+          },
+        ],
+      },
+    ],
+  };
+}
+
+function mixedFloorDetails() {
+  return {
+    id: "walk-1",
+    floors: [
+      {
+        id: "floor-1",
+        active_asset_id: "image-1",
+        floor_assets: [{ id: "image-1", preview: null }],
+      },
+      {
+        id: "floor-2",
+        active_asset_id: "pdf-2",
+        floor_assets: [
+          {
+            id: "pdf-2",
+            preview: {
+              url: "blob:pdf-2-preview",
               width: 990,
               height: 1280,
             },

@@ -38,7 +38,7 @@ test("JPEG dimensions are read from a start-of-frame segment", () => {
   assert.equal(parseJpegDimensions(Uint8Array.from([0, 1, 2, 3])), null);
 });
 
-test("reserves the preview row before upload and ignores other raster derivatives", async () => {
+test("uploads and validates before publishing the preview row while ignoring other raster derivatives", async () => {
   const source = sourceRow();
   const fake = createBackfillFake({
     rows: [
@@ -77,7 +77,12 @@ test("reserves the preview row before upload and ignores other raster derivative
   });
 
   assert.equal(result.status, "created");
-  assert.ok(operationIndex(fake.operations, "insert") < operationIndex(fake.operations, "upload"));
+  assert.ok(operationIndex(fake.operations, "upload") < operationIndex(fake.operations, "insert"));
+  assert.ok(
+    fake.operations.findIndex(
+      (operation) => operation.type === "download" && operation.path.includes("first-page.jpg"),
+    ) < operationIndex(fake.operations, "insert"),
+  );
   assert.deepEqual(
     fake.queryFilters.find((filters) =>
       filters.some(([column]) => column === "source_asset_id"),
@@ -98,7 +103,7 @@ test("reserves the preview row before upload and ignores other raster derivative
   assert.equal(previewRows[0].source_asset_id, source.id);
 });
 
-test("removes the object and reserved row when a new preview upload fails", async () => {
+test("does not create a live preview row when a new preview upload fails", async () => {
   const fake = createBackfillFake({ uploadError: { message: "network failed" } });
 
   await assert.rejects(
@@ -117,7 +122,7 @@ test("removes the object and reserved row when a new preview upload fails", asyn
     fake.operations.filter((operation) =>
       ["insert", "upload", "remove", "delete"].includes(operation.type),
     ).map((operation) => operation.type),
-    ["insert", "upload", "remove", "delete"],
+    ["upload", "remove"],
   );
   assert.equal(fake.rows.some((row) => row.format === "jpeg"), false);
 });
@@ -143,6 +148,7 @@ test("repairs a JPEG reservation whose object is missing", async () => {
       width: 984,
       height: 1280,
     }),
+    randomUUID: sequentialIds("repair-version"),
   });
 
   assert.equal(result.status, "repaired");
@@ -150,11 +156,105 @@ test("repairs a JPEG reservation whose object is missing", async () => {
     fake.operations.filter((operation) =>
       ["update", "remove", "upload"].includes(operation.type),
     ).map((operation) => operation.type),
-    ["update", "remove", "upload"],
+    ["upload", "update", "remove"],
   );
   assert.equal(preview.width, 984);
   assert.equal(preview.height, 1280);
+  assert.notEqual(preview.storage_path, "owner/walk/raster/preview-existing/v1/first-page.jpg");
+  assert.match(preview.storage_path, /repair-version/);
   assert.ok(fake.objects.has(preview.storage_path));
+});
+
+test("keeps the old live repair row and object untouched when the new upload fails", async () => {
+  const source = sourceRow();
+  const oldPath = "owner/walk/raster/preview-existing/v1/first-page.jpg";
+  const preview = existingPreview(source, oldPath);
+  const oldObject = new Blob([Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])], {
+    type: "image/jpeg",
+  });
+  const fake = createBackfillFake({
+    rows: [preview],
+    objects: new Map([[oldPath, oldObject]]),
+    uploadError: { message: "network failed" },
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, source, {
+      renderFirstPageJpeg: () => ({ bytes: jpegBytes(), width: 984, height: 1280 }),
+      randomUUID: sequentialIds("repair-failed"),
+    }),
+    /Preview upload failed: network failed/,
+  );
+
+  assert.equal(preview.storage_path, oldPath);
+  assert.equal(preview.width, 1);
+  assert.equal(fake.objects.get(oldPath), oldObject);
+  assert.equal(fake.operations.some((operation) => operation.type === "update"), false);
+  assert.equal(
+    fake.operations.some(
+      (operation) =>
+        operation.type === "remove" && operation.paths.includes(oldPath),
+    ),
+    false,
+  );
+});
+
+test("switches the repair row atomically before best-effort old-object cleanup", async () => {
+  const source = sourceRow();
+  const oldPath = "owner/walk/raster/preview-existing/v1/first-page.jpg";
+  const preview = existingPreview(source, oldPath);
+  const fake = createBackfillFake({
+    rows: [preview],
+    removeErrors: new Map([[oldPath, { message: "cleanup unavailable" }]]),
+  });
+
+  const result = await backfillSource(fake.client, source, {
+    renderFirstPageJpeg: () => ({ bytes: jpegBytes(), width: 984, height: 1280 }),
+    randomUUID: sequentialIds("repair-live"),
+  });
+
+  assert.equal(result.status, "repaired");
+  assert.match(result.detail, /old object cleanup pending/);
+  assert.match(preview.storage_path, /repair-live/);
+  assert.ok(fake.objects.has(preview.storage_path));
+  assert.ok(operationIndex(fake.operations, "update") < operationIndex(fake.operations, "remove"));
+  assert.deepEqual(
+    fake.operations.find((operation) => operation.type === "rpc"),
+    {
+      type: "rpc",
+      name: "enqueue_pdf_preview_object_cleanup",
+      args: { p_storage_path: oldPath },
+    },
+  );
+});
+
+test("removes only the candidate when the atomic repair switch matches no row", async () => {
+  const source = sourceRow();
+  const oldPath = "owner/walk/raster/preview-existing/v1/first-page.jpg";
+  const preview = existingPreview(source, oldPath);
+  const oldObject = new Blob([jpegBytes()], { type: "image/jpeg" });
+  const fake = createBackfillFake({
+    rows: [preview],
+    objects: new Map([[oldPath, oldObject]]),
+    updateMatches: false,
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, source, {
+      renderFirstPageJpeg: () => ({ bytes: jpegBytes(), width: 984, height: 1280 }),
+      randomUUID: sequentialIds("repair-lost-race"),
+    }),
+    /matched no live preview row/i,
+  );
+
+  assert.equal(preview.storage_path, oldPath);
+  assert.equal(fake.objects.get(oldPath), oldObject);
+  const uploaded = fake.operations.find((operation) => operation.type === "upload");
+  assert.ok(uploaded);
+  assert.deepEqual(
+    fake.operations.filter((operation) => operation.type === "remove"),
+    [{ type: "remove", paths: [uploaded.path] }],
+  );
 });
 
 test("verifies stored bytes and dimensions before skipping a preview", async () => {
@@ -234,6 +334,20 @@ function sourceRow() {
   };
 }
 
+function existingPreview(source, storagePath) {
+  return {
+    id: "preview-existing",
+    source_asset_id: source.id,
+    kind: "raster",
+    format: "jpeg",
+    original_filename: "first-page.jpg",
+    storage_path: storagePath,
+    width: 1,
+    height: 1,
+    deleted_at: null,
+  };
+}
+
 function sequentialIds(...ids) {
   return () => ids.shift();
 }
@@ -246,6 +360,10 @@ function createBackfillFake({
   rows = [],
   objects = new Map(),
   uploadError = null,
+  updateError = null,
+  updateMatches = true,
+  insertError = null,
+  removeErrors = new Map(),
 } = {}) {
   const operations = [];
   const queryFilters = [];
@@ -260,6 +378,28 @@ function createBackfillFake({
 
   function mutationChain(type, payload) {
     const filters = [];
+    let resultPromise;
+    function execute() {
+      if (resultPromise) return resultPromise;
+      operations.push({ type, payload, filters: [...filters] });
+      const matches = type === "update" && !updateMatches
+        ? []
+        : matchingRows(filters);
+      if (type === "update" && !updateError) {
+        for (const row of matches) Object.assign(row, payload);
+      } else if (type === "delete") {
+        for (let index = rows.length - 1; index >= 0; index -= 1) {
+          if (matches.includes(rows[index])) rows.splice(index, 1);
+        }
+      }
+      resultPromise = Promise.resolve({
+        data: type === "update" && matches.length === 1
+          ? { id: matches[0].id }
+          : null,
+        error: type === "update" ? updateError : null,
+      });
+      return resultPromise;
+    }
     const chain = {
       eq(column, value) {
         filters.push([column, value]);
@@ -269,22 +409,24 @@ function createBackfillFake({
         filters.push([column, value]);
         return chain;
       },
+      select() {
+        return chain;
+      },
+      maybeSingle() {
+        return execute();
+      },
       then(resolve, reject) {
-        operations.push({ type, payload, filters: [...filters] });
-        if (type === "update") {
-          for (const row of matchingRows(filters)) Object.assign(row, payload);
-        } else if (type === "delete") {
-          for (let index = rows.length - 1; index >= 0; index -= 1) {
-            if (matchingRows(filters).includes(rows[index])) rows.splice(index, 1);
-          }
-        }
-        return Promise.resolve({ data: null, error: null }).then(resolve, reject);
+        return execute().then(resolve, reject);
       },
     };
     return chain;
   }
 
   const client = {
+    async rpc(name, args) {
+      operations.push({ type: "rpc", name, args });
+      return { data: true, error: null };
+    },
     from(table) {
       assert.equal(table, "floor_assets");
       const filters = [];
@@ -309,8 +451,8 @@ function createBackfillFake({
         },
         async insert(row) {
           operations.push({ type: "insert", row });
-          rows.push(row);
-          return { data: null, error: null };
+          if (!insertError) rows.push(row);
+          return { data: null, error: insertError };
         },
         update(payload) {
           return mutationChain("update", payload);
@@ -348,6 +490,8 @@ function createBackfillFake({
           },
           async remove(paths) {
             operations.push({ type: "remove", paths });
+            const removeError = paths.map((path) => removeErrors.get(path)).find(Boolean);
+            if (removeError) return { data: null, error: removeError };
             for (const path of paths) objects.delete(path);
             return { data: paths, error: null };
           },

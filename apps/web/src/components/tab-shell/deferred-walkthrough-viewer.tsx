@@ -3,7 +3,10 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
+import { readViewerSession } from "@/components/viewer/viewer-session";
+import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { WalkthroughLoading } from "./walkthrough-loading";
+import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
 type WalkthroughViewerComponent =
   (typeof import("@/components/viewer/walkthrough-viewer"))["WalkthroughViewer"];
@@ -59,6 +62,11 @@ export function DeferredWalkthroughViewer(props: Props) {
     };
   }, [handoffReady, previewUrl]);
 
+  useEffect(() => {
+    if (!previewUrl?.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
   return (
     <div ref={rootRef} className="relative h-full min-h-0">
       <div data-viewer-content className="h-full min-h-0">
@@ -100,12 +108,10 @@ function hasVisibleBox(element: HTMLElement) {
 function firstActivePreviewUrl(
   initialData: Props["initialData"],
 ): string | null {
-  for (const floor of initialData.floors) {
-    if (!floor.active_asset_id) continue;
-    const activeAsset = floor.floor_assets.find(
-      (asset) => asset.id === floor.active_asset_id,
-    );
-    if (activeAsset?.preview?.url) return activeAsset.preview.url;
-  }
-  return null;
+  const restoredPageKey = readViewerSession(initialData.id, {
+    min: MIN_SCALE,
+    max: MAX_SCALE,
+  })?.activePageKey;
+  return selectedBootstrapPreview(initialData, restoredPageKey)?.asset.preview
+    ?.url ?? null;
 }

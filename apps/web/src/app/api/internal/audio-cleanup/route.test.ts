@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   createAdmin: vi.fn(),
   purgeRecordings: vi.fn(),
   purgeWalkthroughs: vi.fn(),
+  purgeFloorUploads: vi.fn(),
+  purgePdfPreviews: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase-audio-upload-finalization", () => ({
@@ -22,6 +24,10 @@ vi.mock("@/lib/supabase-admin", () => ({
 vi.mock("@/lib/walkthrough-deletion-cleanup", () => ({
   purgeDeletedAudioRecordings: mocks.purgeRecordings,
   purgeDeletedWalkthroughs: mocks.purgeWalkthroughs,
+}));
+vi.mock("@/lib/floor-asset-object-cleanup", () => ({
+  purgeExistingFloorUploadObjects: mocks.purgeFloorUploads,
+  purgePdfPreviewObjects: mocks.purgePdfPreviews,
 }));
 
 import { GET } from "./route";
@@ -52,6 +58,16 @@ beforeEach(() => {
     failed: 0,
   });
   mocks.purgeWalkthroughs.mockResolvedValue({
+    claimed: 1,
+    purged: 1,
+    failed: 0,
+  });
+  mocks.purgeFloorUploads.mockResolvedValue({
+    claimed: 1,
+    purged: 1,
+    failed: 0,
+  });
+  mocks.purgePdfPreviews.mockResolvedValue({
     claimed: 1,
     purged: 1,
     failed: 0,
@@ -96,11 +112,15 @@ describe("audio cleanup cron", () => {
       reservations: { expired: 2, cleaned: 2 },
       recordings: { claimed: 1, purged: 1 },
       walkthroughs: { claimed: 1, purged: 1 },
+      floorUploads: { claimed: 1, purged: 1 },
+      pdfPreviews: { claimed: 1, purged: 1 },
       backlog: { before: expect.anything(), after: expect.anything() },
     });
     expect(mocks.cleanupReservations).toHaveBeenCalledWith(admin, 100);
     expect(mocks.purgeRecordings).toHaveBeenCalledWith(admin, 25);
     expect(mocks.purgeWalkthroughs).toHaveBeenCalledWith(admin, 10);
+    expect(mocks.purgeFloorUploads).toHaveBeenCalledWith(admin, 25);
+    expect(mocks.purgePdfPreviews).toHaveBeenCalledWith(admin, 25);
     expect(mocks.cleanupReservations.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.purgeRecordings.mock.invocationCallOrder[0]!,
     );
@@ -122,6 +142,16 @@ describe("audio cleanup cron", () => {
       purged: 10,
       failed: 0,
     });
+    mocks.purgeFloorUploads.mockResolvedValue({
+      claimed: 25,
+      purged: 25,
+      failed: 0,
+    });
+    mocks.purgePdfPreviews.mockResolvedValue({
+      claimed: 25,
+      purged: 25,
+      failed: 0,
+    });
 
     const response = await GET(
       new Request("https://walkthru.example/cron", {
@@ -135,6 +165,8 @@ describe("audio cleanup cron", () => {
       reservations: { expired: 500 },
       recordings: { claimed: 125 },
       walkthroughs: { claimed: 50 },
+      floorUploads: { claimed: 125 },
+      pdfPreviews: { claimed: 125 },
     });
     expect(mocks.cleanupReservations).toHaveBeenCalledTimes(5);
   });
@@ -153,5 +185,25 @@ describe("audio cleanup cron", () => {
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({ ok: false });
     expect(mocks.purgeRecordings).not.toHaveBeenCalled();
+  });
+
+  it("returns retryable failure while a floor asset object remains queued", async () => {
+    mocks.purgePdfPreviews.mockResolvedValueOnce({
+      claimed: 1,
+      purged: 0,
+      failed: 1,
+    });
+
+    const response = await GET(
+      new Request("https://walkthru.example/cron", {
+        headers: { authorization: "Bearer cron-secret" },
+      }),
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      pdfPreviews: { claimed: 1, purged: 0, failed: 1 },
+    });
   });
 });

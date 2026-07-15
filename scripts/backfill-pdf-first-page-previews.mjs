@@ -45,13 +45,13 @@ export function parseArgs(argv) {
   return options;
 }
 
-export function buildPreviewStoragePath(source, previewId) {
+export function buildPreviewStoragePath(source, previewId, version = "v1") {
   return [
     source.owner_id,
     source.walkthrough_id,
     "raster",
     previewId,
-    "v1",
+    version,
     "first-page.jpg",
   ]
     .map((part) => encodeURIComponent(part).replaceAll("%2F", "-"))
@@ -229,7 +229,10 @@ export async function backfillSource(
     Buffer.from(await sourceBlob.arrayBuffer()),
   );
   const previewId = existing?.id ?? newId();
-  const storagePath = existing?.storage_path ?? buildPreviewStoragePath(source, previewId);
+  const previousStoragePath = existing?.storage_path ?? null;
+  const storagePath = existing
+    ? buildPreviewStoragePath(source, previewId, `v-${newId()}`)
+    : buildPreviewStoragePath(source, previewId);
   const reservedRow = {
     id: previewId,
     owner_id: source.owner_id,
@@ -247,32 +250,6 @@ export async function backfillSource(
     source_asset_id: source.id,
   };
 
-  if (existing) {
-    const { error: updateError } = await supabase
-      .from("floor_assets")
-      .update({ width: rendered.width, height: rendered.height })
-      .eq("id", previewId)
-      .eq("source_asset_id", source.id)
-      .eq("kind", "raster")
-      .eq("format", "jpeg")
-      .eq("original_filename", "first-page.jpg")
-      .is("deleted_at", null);
-    if (updateError) {
-      throw new Error(`Preview reservation update failed: ${updateError.message}`);
-    }
-    const { error: removeError } = await supabase.storage
-      .from(BUCKET)
-      .remove([storagePath]);
-    if (removeError) throw new Error(`Invalid preview removal failed: ${removeError.message}`);
-  } else {
-    const { error: insertError } = await supabase
-      .from("floor_assets")
-      .insert(reservedRow);
-    if (insertError) {
-      throw new Error(`Preview reservation insert failed: ${insertError.message}`);
-    }
-  }
-
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
     .upload(storagePath, rendered.bytes, {
@@ -281,27 +258,80 @@ export async function backfillSource(
       upsert: false,
     });
   if (uploadError) {
-    if (!existing) await removeFailedReservation(supabase, reservedRow);
+    await removeUploadedCandidate(supabase, storagePath).catch(() => {});
     throw new Error(`Preview upload failed: ${uploadError.message}`);
   }
 
   const uploadedValidation = await validateStoredPreview(supabase, reservedRow);
   if (!uploadedValidation.ok) {
-    const { error: cleanupError } = await supabase.storage
-      .from(BUCKET)
-      .remove([storagePath]);
-    if (cleanupError) {
+    const cleanupError = await removeUploadedCandidate(supabase, storagePath);
+    if (cleanupError) throw new Error(
+      `Uploaded preview validation failed (${uploadedValidation.reason}); cleanup failed: ${cleanupError.message}`,
+    );
+    throw new Error(`Uploaded preview validation failed: ${uploadedValidation.reason}`);
+  }
+
+  let cleanupPending = false;
+  if (existing) {
+    const { data: switched, error: updateError } = await supabase
+      .from("floor_assets")
+      .update({
+        storage_path: storagePath,
+        width: rendered.width,
+        height: rendered.height,
+      })
+      .eq("id", previewId)
+      .eq("source_asset_id", source.id)
+      .eq("kind", "raster")
+      .eq("format", "jpeg")
+      .eq("original_filename", "first-page.jpg")
+      .eq("storage_path", previousStoragePath)
+      .is("deleted_at", null)
+      .select("id")
+      .maybeSingle();
+    if (updateError || switched?.id !== previewId) {
+      const cleanupError = await removeOrQueueCandidate(supabase, storagePath);
       throw new Error(
-        `Uploaded preview validation failed (${uploadedValidation.reason}); cleanup failed: ${cleanupError.message}`,
+        `Preview atomic switch failed: ${
+          updateError?.message ?? "matched no live preview row"
+        }${cleanupError ? `; cleanup failed: ${cleanupError.message}` : ""}`,
       );
     }
-    if (!existing) await deleteReservedPreviewRow(supabase, reservedRow);
-    throw new Error(`Uploaded preview validation failed: ${uploadedValidation.reason}`);
+    const oldCleanupError = await removeUploadedCandidate(
+      supabase,
+      previousStoragePath,
+    );
+    if (oldCleanupError) {
+      const { error: queueError } = await supabase.rpc(
+        "enqueue_pdf_preview_object_cleanup",
+        { p_storage_path: previousStoragePath },
+      );
+      if (queueError) {
+        throw new Error(
+          `Old preview cleanup failed: ${oldCleanupError.message}; durable queue failed: ${queueError.message}`,
+        );
+      }
+      cleanupPending = true;
+    }
+  } else {
+    const { error: insertError } = await supabase
+      .from("floor_assets")
+      .insert(reservedRow);
+    if (insertError) {
+      const cleanupError = await removeUploadedCandidate(supabase, storagePath);
+      throw new Error(
+        `Preview publication failed: ${insertError.message}${
+          cleanupError ? `; cleanup failed: ${cleanupError.message}` : ""
+        }`,
+      );
+    }
   }
 
   return {
     status: existing ? "repaired" : "created",
-    detail: `${rendered.width}x${rendered.height}, ${rendered.bytes.length} bytes`,
+    detail: `${rendered.width}x${rendered.height}, ${rendered.bytes.length} bytes${
+      cleanupPending ? "; old object cleanup pending" : ""
+    }`,
   };
 }
 
@@ -337,30 +367,21 @@ export async function validateStoredPreview(supabase, preview) {
   return { ok: true };
 }
 
-async function removeFailedReservation(supabase, row) {
-  const { error: cleanupError } = await supabase.storage
+async function removeUploadedCandidate(supabase, storagePath) {
+  const { error } = await supabase.storage
     .from(BUCKET)
-    .remove([row.storage_path]);
-  if (cleanupError) {
-    throw new Error(
-      `Preview upload failed and object cleanup failed: ${cleanupError.message}`,
-    );
-  }
-  await deleteReservedPreviewRow(supabase, row);
+    .remove([storagePath]);
+  return error ?? null;
 }
 
-async function deleteReservedPreviewRow(supabase, row) {
-  const { error: deleteError } = await supabase
-    .from("floor_assets")
-    .delete()
-    .eq("id", row.id)
-    .eq("source_asset_id", row.source_asset_id)
-    .eq("kind", "raster")
-    .eq("format", "jpeg")
-    .eq("original_filename", "first-page.jpg");
-  if (deleteError) {
-    throw new Error(`Preview reservation cleanup failed: ${deleteError.message}`);
-  }
+async function removeOrQueueCandidate(supabase, storagePath) {
+  const cleanupError = await removeUploadedCandidate(supabase, storagePath);
+  if (!cleanupError) return null;
+  const { error: queueError } = await supabase.rpc(
+    "enqueue_pdf_preview_object_cleanup",
+    { p_storage_path: storagePath },
+  );
+  return queueError ?? null;
 }
 
 export function renderFirstPageJpeg(pdfBytes) {

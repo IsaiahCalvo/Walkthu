@@ -6,6 +6,10 @@ import {
   purgeDeletedAudioRecordings,
   purgeDeletedWalkthroughs,
 } from "@/lib/walkthrough-deletion-cleanup";
+import {
+  purgeExistingFloorUploadObjects,
+  purgePdfPreviewObjects,
+} from "@/lib/floor-asset-object-cleanup";
 
 export const maxDuration = 60;
 
@@ -13,6 +17,7 @@ const MAX_BATCHES = 5;
 const RESERVATION_BATCH = 100;
 const RECORDING_BATCH = 25;
 const WALKTHROUGH_BATCH = 10;
+const FLOOR_ASSET_BATCH = 25;
 
 type ReservationTotals = { expired: number; cleaned: number; failed: number };
 type PurgeTotals = { claimed: number; purged: number; failed: number };
@@ -32,6 +37,8 @@ export async function GET(request: Request) {
     const reservations: ReservationTotals = { expired: 0, cleaned: 0, failed: 0 };
     const recordings: PurgeTotals = { claimed: 0, purged: 0, failed: 0 };
     const walkthroughs: PurgeTotals = { claimed: 0, purged: 0, failed: 0 };
+    const floorUploads: PurgeTotals = { claimed: 0, purged: 0, failed: 0 };
+    const pdfPreviews: PurgeTotals = { claimed: 0, purged: 0, failed: 0 };
     let batches = 0;
 
     // Drain more than one page per invocation while keeping runtime bounded.
@@ -53,11 +60,23 @@ export async function GET(request: Request) {
         WALKTHROUGH_BATCH,
       );
       addPurgeTotals(walkthroughs, walkthroughBatch);
+      const floorUploadBatch = await purgeExistingFloorUploadObjects(
+        admin,
+        FLOOR_ASSET_BATCH,
+      );
+      addPurgeTotals(floorUploads, floorUploadBatch);
+      const pdfPreviewBatch = await purgePdfPreviewObjects(
+        admin,
+        FLOOR_ASSET_BATCH,
+      );
+      addPurgeTotals(pdfPreviews, pdfPreviewBatch);
 
       if (
         reservationBatch.expired < RESERVATION_BATCH &&
         recordingBatch.claimed < RECORDING_BATCH &&
-        walkthroughBatch.claimed < WALKTHROUGH_BATCH
+        walkthroughBatch.claimed < WALKTHROUGH_BATCH &&
+        floorUploadBatch.claimed < FLOOR_ASSET_BATCH &&
+        pdfPreviewBatch.claimed < FLOOR_ASSET_BATCH
       ) {
         batches += 1;
         break;
@@ -67,7 +86,9 @@ export async function GET(request: Request) {
     const backlogAfter = await readBacklog(admin);
     const ok = reservations.failed === 0 &&
       recordings.failed === 0 &&
-      walkthroughs.failed === 0;
+      walkthroughs.failed === 0 &&
+      floorUploads.failed === 0 &&
+      pdfPreviews.failed === 0;
     return Response.json(
       {
         ok,
@@ -75,6 +96,8 @@ export async function GET(request: Request) {
         reservations,
         recordings,
         walkthroughs,
+        floorUploads,
+        pdfPreviews,
         backlog: { before: backlogBefore, after: backlogAfter },
       },
       { status: ok ? 200 : 503 },

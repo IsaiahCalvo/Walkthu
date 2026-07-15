@@ -432,7 +432,118 @@ describe("walkthrough detail query shape", () => {
         .find((query) => query.table === "floors")?.select,
     ).toHaveBeenCalledWith(expect.stringContaining("source_asset_id"));
   });
+
+  it("uses the walkthrough bootstrap only for the actual first displayed PDF source", async () => {
+    const rowsByTable: RowsByTable = {
+      floors: [
+        floorRow("floor-image", 0, "image-1", [
+          assetRow("image-1", "source", "jpeg", null),
+        ]),
+        floorRow("floor-pdf", 1, "pdf-2", [
+          assetRow("pdf-2", "source", "pdf", null),
+          assetRow("preview-2", "raster", "jpeg", "pdf-2", {
+            original_filename: "first-page.jpg",
+            width: 990,
+            height: 1280,
+          }),
+        ]),
+      ],
+    };
+    createClientMock.mockResolvedValueOnce(supabaseForRows(rowsByTable));
+
+    const details = await getWalkthroughDetails("walkthrough-1", {
+      detailLevel: "initial",
+    });
+
+    expect(details?.floors[1]?.floor_assets[0]?.preview?.url).toBe(
+      "/api/floor-assets/pdf-2/preview",
+    );
+  });
+
+  it("excludes soft-deleted source and preview rows from authenticated details", async () => {
+    const rowsByTable: RowsByTable = {
+      floors: [
+        floorRow("floor-1", 0, "pdf-live", [
+          assetRow("pdf-live", "source", "pdf", null),
+          assetRow("preview-deleted", "raster", "jpeg", "pdf-live", {
+            original_filename: "first-page.jpg",
+            width: 990,
+            height: 1280,
+            deleted_at: "2026-07-15T00:00:00Z",
+          }),
+          assetRow("pdf-deleted", "source", "pdf", null, {
+            deleted_at: "2026-07-15T00:00:00Z",
+          }),
+          assetRow("preview-live-for-deleted", "raster", "jpeg", "pdf-deleted", {
+            original_filename: "first-page.jpg",
+            width: 990,
+            height: 1280,
+          }),
+        ]),
+      ],
+    };
+    createClientMock.mockResolvedValueOnce(supabaseForRows(rowsByTable));
+
+    const details = await getWalkthroughDetails("walkthrough-1", {
+      detailLevel: "initial",
+    });
+
+    expect(details?.floors[0]?.floor_assets.map((asset) => asset.id)).toEqual([
+      "pdf-live",
+    ]);
+    expect(details?.floors[0]?.floor_assets[0]?.preview).toBeNull();
+  });
 });
+
+function floorRow(
+  id: string,
+  levelIndex: number,
+  activeAssetId: string,
+  floorAssets: unknown[],
+) {
+  return {
+    id,
+    name: id,
+    level_index: levelIndex,
+    active_asset_id: activeAssetId,
+    floor_assets: floorAssets,
+  };
+}
+
+function assetRow(
+  id: string,
+  kind: string,
+  format: string,
+  sourceAssetId: string | null,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    id,
+    kind,
+    format,
+    storage_path: `floors/${id}`,
+    original_filename: `${id}.${format}`,
+    width: null,
+    height: null,
+    source_asset_id: sourceAssetId,
+    deleted_at: null,
+    ...overrides,
+  };
+}
+
+function supabaseForRows(rowsByTable: RowsByTable) {
+  return {
+    from: vi.fn((table: string) => makeQuery(table, rowsByTable)),
+    storage: {
+      from: vi.fn(() => ({
+        createSignedUrls: vi.fn(async (paths: string[]) => ({
+          data: paths.map((path) => ({ path, signedUrl: `signed:${path}` })),
+          error: null,
+        })),
+      })),
+    },
+  };
+}
 
 type QueryForTest = ReturnType<typeof makeQuery>;
 type RowsByTable = Record<string, unknown[]>;

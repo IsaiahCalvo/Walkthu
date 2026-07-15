@@ -51,13 +51,23 @@ function putSignedUpload({
   uploadUrl,
   body,
   onProgress,
+  signal,
 }: {
   uploadUrl: string;
   body: Blob;
   onProgress?: (event: ProgressEvent) => void;
+  signal: AbortSignal;
 }) {
   return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+    let settled = false;
+    const settle = (callback: () => void) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener("abort", abort);
+      callback();
+    };
+    const abort = () => xhr.abort();
     xhr.open("PUT", uploadUrl, true);
     xhr.setRequestHeader(
       "Content-Type",
@@ -65,19 +75,50 @@ function putSignedUpload({
     );
     if (onProgress) xhr.upload.onprogress = onProgress;
     xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300
-        ? resolve()
-        : reject(
-            new Error(
-              `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+      settle(() =>
+        xhr.status >= 200 && xhr.status < 300
+          ? resolve()
+          : reject(
+              new Error(
+                `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+              ),
             ),
-          );
+      );
     xhr.onerror = () =>
-      reject(new Error("Upload failed — check your connection."));
+      settle(() => reject(new Error("Upload failed — check your connection.")));
     xhr.ontimeout = () =>
-      reject(new Error("Upload session expired — try again."));
+      settle(() => reject(new Error("Upload session expired — try again.")));
+    xhr.onabort = () =>
+      settle(() => reject(new DOMException("Upload aborted", "AbortError")));
+    signal.addEventListener("abort", abort, { once: true });
+    if (signal.aborted) {
+      abort();
+      return;
+    }
     xhr.send(body);
   });
+}
+
+async function putSignedUploads(
+  uploads: Array<{
+    uploadUrl: string;
+    body: Blob;
+    onProgress?: (event: ProgressEvent) => void;
+  }>,
+) {
+  const controller = new AbortController();
+  let firstFailure: unknown;
+  const pending = uploads.map((upload) =>
+    putSignedUpload({ ...upload, signal: controller.signal }).catch((error) => {
+      if (firstFailure === undefined) {
+        firstFailure = error;
+        controller.abort();
+      }
+      throw error;
+    }),
+  );
+  await Promise.allSettled(pending);
+  if (firstFailure !== undefined) throw firstFailure;
 }
 
 export async function uploadAndCreateWalkthrough({
@@ -167,8 +208,8 @@ export async function uploadAndCreateWalkthrough({
     if (pdfPreview && !prep.previewUpload) {
       throw new Error("PDF preview upload was not prepared.");
     }
-    await Promise.all([
-      putSignedUpload({
+    await putSignedUploads([
+      {
         uploadUrl: prep.uploadUrl,
         body: file,
         onProgress: (e) => {
@@ -180,13 +221,13 @@ export async function uploadAndCreateWalkthrough({
             });
           }
         },
-      }),
+      },
       ...(pdfPreview && prep.previewUpload
         ? [
-            putSignedUpload({
+            {
               uploadUrl: prep.previewUpload.uploadUrl,
               body: pdfPreview.blob,
-            }),
+            },
           ]
         : []),
     ]);
@@ -308,8 +349,8 @@ export async function uploadFloorPlanToWalkthrough({
     if (pdfPreview && !prep.previewUpload) {
       throw new Error("PDF preview upload was not prepared.");
     }
-    await Promise.all([
-      putSignedUpload({
+    await putSignedUploads([
+      {
         uploadUrl: prep.uploadUrl,
         body: file,
         onProgress: (event) => {
@@ -320,13 +361,13 @@ export async function uploadFloorPlanToWalkthrough({
             bytesTotal: event.total,
           });
         },
-      }),
+      },
       ...(pdfPreview && prep.previewUpload
         ? [
-            putSignedUpload({
+            {
               uploadUrl: prep.previewUpload.uploadUrl,
               body: pdfPreview.blob,
-            }),
+            },
           ]
         : []),
     ]);

@@ -59,10 +59,9 @@ export async function GET(
 
   return new Response(bytes, {
     headers: {
-      "Cache-Control": "private, max-age=60",
+      "Cache-Control": "private, no-store",
       "Content-Length": String(bytes.byteLength),
       "Content-Type": "image/jpeg",
-      Vary: "Cookie",
       "X-Content-Type-Options": "nosniff",
     },
   });

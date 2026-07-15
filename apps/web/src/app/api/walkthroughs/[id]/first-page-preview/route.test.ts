@@ -42,8 +42,8 @@ describe("walkthrough first-page preview route", () => {
     );
     expect(download).toHaveBeenCalledWith("floors/first-page.jpg");
     expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toBe("private, max-age=60");
-    expect(response.headers.get("vary")).toBe("Cookie");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("vary")).toBeNull();
   });
 
   it("fails closed when no active RLS-visible floor exists", async () => {

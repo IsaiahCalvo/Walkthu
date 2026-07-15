@@ -144,7 +144,7 @@ export async function getWalkthroughDetails(
       .from("floors")
       // The explicit FK avoids PostgREST ambiguity when embedding floor assets.
       .select(
-        "id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id)",
+        "id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)",
       )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
@@ -194,23 +194,21 @@ export async function getWalkthroughDetails(
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
   const floorRows = (floors as FloorRecord[] | null) ?? [];
-  const firstActivePreviewSourceId = floorRows.find(
+  const firstDisplayedFloor = floorRows.find(
     (floor) =>
       floor.active_asset_id &&
       floor.floor_assets.some(
-        (asset) =>
-          asset.kind === "raster" &&
-          asset.format === "jpeg" &&
-          asset.original_filename === "first-page.jpg" &&
-          asset.source_asset_id === floor.active_asset_id,
+        (asset) => asset.id === floor.active_asset_id && asset.deleted_at == null,
       ),
-  )?.active_asset_id;
+  );
+  const firstDisplayedSourceId = firstDisplayedFloor?.active_asset_id ?? null;
   const floorsWithUrlsPromise = Promise.all(
     floorRows.map(async (floor) => {
       const previewBySourceId = new Map(
         (floor.floor_assets ?? [])
           .filter(
             (asset) =>
+              asset.deleted_at == null &&
               asset.kind === "raster" &&
               asset.format === "jpeg" &&
               asset.original_filename === "first-page.jpg" &&
@@ -222,6 +220,7 @@ export async function getWalkthroughDetails(
       );
       const sourceAssets = (floor.floor_assets ?? []).filter(
         (asset) =>
+          asset.deleted_at == null &&
           !(
             asset.kind === "raster" &&
             asset.format === "jpeg" &&
@@ -243,7 +242,8 @@ export async function getWalkthroughDetails(
                 ? {
                     assetId: persistedPreview.id,
                     url:
-                      asset.id === firstActivePreviewSourceId
+                      floor.id === firstDisplayedFloor?.id &&
+                      asset.id === firstDisplayedSourceId
                         ? walkthroughFirstPagePreviewProxyUrl(walkthroughId)
                         : floorAssetPreviewProxyUrl(asset.id),
                     width: persistedPreview.width!,
