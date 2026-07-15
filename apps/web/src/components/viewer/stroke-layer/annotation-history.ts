@@ -30,7 +30,7 @@ export function pushConfirmedHistory<TPayload>(
 ): AnnotationHistoryState<TPayload> {
   const bytes = jsonBytes(command);
   if (bytes === null || bytes > ANNOTATION_HISTORY_LIMITS.maxCommandBytes) {
-    return state;
+    return state.future.length === 0 ? state : { past: state.past, future: [] };
   }
   let past = [...state.past, { command, bytes }];
   let totalBytes = past.reduce((sum, entry) => sum + entry.bytes, 0);
