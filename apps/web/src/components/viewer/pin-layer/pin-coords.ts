@@ -1,13 +1,18 @@
 // Pure-fn module — no React, no Tailwind. Asserted by pin-layer.test.ts.
-// Imports toCanonical/fromCanonical from the locked Phase 1 coords.ts.
-// NOTE: toCanonical/fromCanonical are imported to signal the dependency contract
-// but the render path uses pure percent-of-page (RESEARCH.md Pattern 1 "cleaner alternative").
-// toCanonical is kept available for callers that need rotation-aware math.
-import { toCanonical, fromCanonical } from "@walkthrough/shared";
+import {
+  toCanonical,
+  fromCanonical,
+  type PageRotation,
+  type PageRect,
+  type PinCoord,
+} from "@walkthrough/shared";
+import { normalizePdfPageRotation } from "../pdf-page-pin-rotation";
 export { toCanonical, fromCanonical };
 
 export type CanonicalCoord = { floorId: string; pageIndex: number; xPct: number; yPct: number };
 export type PageKey = { floorId: string; pageIndex: number };
+
+type DisplayFraction = { xPct: number; yPct: number };
 
 export function parsePageKey(raw: string | null | undefined): PageKey | null {
   if (!raw) return null;
@@ -24,10 +29,9 @@ export function parsePageKey(raw: string | null | undefined): PageKey | null {
  * to canonical { floorId, pageIndex, xPct, yPct }. Returns null if no [data-page-key]
  * is under the cursor (e.g. the gap between pages).
  *
- * RESEARCH.md Pattern 1 — render uses pure percent-of-page; only tap-to-canonical
- * needs DOM math. Even here we sidestep the zoom transform by using
- * getBoundingClientRect() (which already includes the transform) — see RESEARCH.md
- * "the cleaner alternative" (lines 405).
+ * getBoundingClientRect() already includes viewer zoom. The shared coordinate
+ * helper then removes intrinsic PDF page rotation and rounds at the persistence
+ * boundary so web and mobile store the same canonical point.
  */
 export function tapToCanonical(clientX: number, clientY: number): CanonicalCoord | null {
   if (typeof document === "undefined") return null;
@@ -41,22 +45,78 @@ export function tapToCanonical(clientX: number, clientY: number): CanonicalCoord
   const rect = wrapper.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
 
-  const localX = clientX - rect.left;
-  const localY = clientY - rect.top;
-
-  // Render side uses pure percent-of-page; tap side does too — rect.{width,height}
-  // already includes the zoom transform via getBoundingClientRect.
-  const xPct = clamp01(localX / rect.width);
-  const yPct = clamp01(localY / rect.height);
-  return { floorId: key.floorId, pageIndex: key.pageIndex, xPct, yPct };
+  const canonical = toCanonical({
+    pageIndex: key.pageIndex,
+    pxX: clientX - rect.left,
+    pxY: clientY - rect.top,
+    pageRect: { width: rect.width, height: rect.height },
+    rotation: pageRotation(wrapper),
+  });
+  return { floorId: key.floorId, ...canonical };
 }
 
-/** Stylesheet-emit: percent-of-page positioning. RESEARCH.md Pattern 1. */
-export function pinScreenStyle(coord: { xPct: number; yPct: number }): { left: string; top: string } {
-  return { left: `${coord.xPct * 100}%`, top: `${coord.yPct * 100}%` };
+export function pageRotation(wrapper: HTMLElement): PageRotation {
+  return normalizePdfPageRotation(wrapper.dataset.pageRotation);
 }
 
-function clamp01(n: number): number {
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(1, n));
+export function canonicalToDisplayFraction(
+  coord: DisplayFraction,
+  rotation: PageRotation,
+): DisplayFraction {
+  const displayed = fromCanonical({
+    coord: { pageIndex: 0, ...coord },
+    pageRect: { width: 1, height: 1 },
+    rotation,
+  });
+  return { xPct: displayed.pxX, yPct: displayed.pxY };
+}
+
+export function draggedCanonicalCoordinate({
+  coord,
+  dx,
+  dy,
+  pageRect,
+  rotation,
+  halfXFrac,
+  halfYFrac,
+}: {
+  coord: PinCoord;
+  dx: number;
+  dy: number;
+  pageRect: PageRect;
+  rotation: PageRotation;
+  halfXFrac: number;
+  halfYFrac: number;
+}): PinCoord {
+  const displayed = canonicalToDisplayFraction(coord, rotation);
+  const displayedXPct = Math.max(
+    halfXFrac,
+    Math.min(1 - halfXFrac, displayed.xPct + dx / pageRect.width),
+  );
+  const displayedYPct = Math.max(
+    halfYFrac,
+    Math.min(1 - halfYFrac, displayed.yPct + dy / pageRect.height),
+  );
+  return toCanonical({
+    pageIndex: coord.pageIndex,
+    pxX: displayedXPct * pageRect.width,
+    pxY: displayedYPct * pageRect.height,
+    pageRect,
+    rotation,
+  });
+}
+
+export function pinScreenStyle(
+  coord: DisplayFraction,
+  rotation: PageRotation = 0,
+): { left: string; top: string } {
+  const displayed = canonicalToDisplayFraction(coord, rotation);
+  return {
+    left: percent(displayed.xPct),
+    top: percent(displayed.yPct),
+  };
+}
+
+function percent(value: number): string {
+  return `${value * 100}%`;
 }

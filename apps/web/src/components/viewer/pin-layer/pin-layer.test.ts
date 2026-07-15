@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { parsePageKey, tapToCanonical, pinScreenStyle } from "./pin-coords";
+import {
+  canonicalToDisplayFraction,
+  draggedCanonicalCoordinate,
+  parsePageKey,
+  pinScreenStyle,
+  tapToCanonical,
+} from "./pin-coords";
 import { pinReducer, INITIAL_PIN_STATE } from "./pin-state";
 import { advanceDeleteQueue } from "./smart-delete-behavior";
 import { nextDefaultNodeTitle } from "./node-default-title";
@@ -82,14 +88,71 @@ describe("tapToCanonical", () => {
     expect(result!.xPct).toBeCloseTo(0.25);
     expect(result!.yPct).toBeCloseTo(0.5);
   });
+
+  it("normalizes rotated page taps and rounds at the persistence boundary", () => {
+    const el = document.createElement("div");
+    el.dataset.pageKey = "floor-rotated:4";
+    el.dataset.pageRotation = "90";
+    vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+      left: 10,
+      top: 20,
+      width: 300,
+      height: 400,
+      right: 310,
+      bottom: 420,
+      x: 10,
+      y: 20,
+      toJSON: () => ({}),
+    } as DOMRect);
+    stubElementFromPoint(el);
+    vi.spyOn(el, "closest").mockReturnValue(el);
+
+    expect(tapToCanonical(110, 153.333)).toEqual({
+      floorId: "floor-rotated",
+      pageIndex: 4,
+      xPct: 0.3333,
+      yPct: 0.6667,
+    });
+  });
 });
 
 // ----- Test 12: pinScreenStyle -----
 describe("pinScreenStyle", () => {
-  it("returns percent-of-page CSS values", () => {
-    const style = pinScreenStyle({ xPct: 0.25, yPct: 0.5 });
-    expect(style.left).toBe("25%");
-    expect(style.top).toBe("50%");
+  it("renders one canonical point correctly at each intrinsic page rotation", () => {
+    const coord = { xPct: 0.25, yPct: 0.5 };
+    expect(pinScreenStyle(coord, 0)).toEqual({ left: "25%", top: "50%" });
+    expect(pinScreenStyle(coord, 90)).toEqual({ left: "50%", top: "25%" });
+    expect(pinScreenStyle(coord, 180)).toEqual({ left: "75%", top: "50%" });
+    expect(pinScreenStyle(coord, 270)).toEqual({ left: "50%", top: "75%" });
+  });
+
+  it("maps canonical points into each displayed page rotation", () => {
+    const canonical = { xPct: 0.2, yPct: 0.7 };
+
+    expect(canonicalToDisplayFraction(canonical, 0)).toEqual({ xPct: 0.2, yPct: 0.7 });
+    expect(canonicalToDisplayFraction(canonical, 90)).toEqual({
+      xPct: expect.closeTo(0.3),
+      yPct: 0.2,
+    });
+    expect(canonicalToDisplayFraction(canonical, 180)).toEqual({
+      xPct: 0.8,
+      yPct: expect.closeTo(0.3),
+    });
+    expect(canonicalToDisplayFraction(canonical, 270)).toEqual({ xPct: 0.7, yPct: 0.8 });
+  });
+
+  it("converts rotated drag deltas back to rounded canonical persistence", () => {
+    expect(
+      draggedCanonicalCoordinate({
+        coord: { pageIndex: 6, xPct: 0.2, yPct: 0.7 },
+        dx: 13.333,
+        dy: 17.777,
+        pageRect: { width: 300, height: 400 },
+        rotation: 90,
+        halfXFrac: 0,
+        halfYFrac: 0,
+      }),
+    ).toEqual({ pageIndex: 6, xPct: 0.2444, yPct: 0.6556 });
   });
 });
 

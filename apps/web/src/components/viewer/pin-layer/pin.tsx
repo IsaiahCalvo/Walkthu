@@ -14,10 +14,16 @@ import {
 // either too big (full proportional) or too small (constant 22px). Sqrt is
 // the middle ground and also halves the bilinear upscale factor at zoom-in
 // for visibly less blur.
-import { pinScreenStyle } from "./pin-coords";
+import {
+  canonicalToDisplayFraction,
+  draggedCanonicalCoordinate,
+  pageRotation,
+  pinScreenStyle,
+} from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { updateNodeAction } from "@/app/actions/node-actions";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
+import type { PageRotation } from "@walkthrough/shared";
 
 // YIQ luminance → black or white. Mirrors the helper in templates-panel
 // so a transparent-fill node renders a glyph that contrasts against the
@@ -103,6 +109,8 @@ export function Pin({
   // utilities can't combine with the inline counter-scale (same property,
   // last write wins).
   const [isHovered, setIsHovered] = useState(false);
+  const [intrinsicPageRotation, setIntrinsicPageRotation] =
+    useState<PageRotation>(0);
 
   // RESEARCH.md Pitfall 4: browser fires onClick after onDoubleClick in sequence.
   // Without this flag, the onClick handler would immediately close the popup that
@@ -128,6 +136,20 @@ export function Pin({
     };
   }, [pinId, onPinMount]);
 
+  useEffect(() => {
+    const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
+    if (!wrapper) return;
+    const syncRotation = () => setIntrinsicPageRotation(pageRotation(wrapper));
+    syncRotation();
+    if (typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(syncRotation);
+    observer.observe(wrapper, {
+      attributes: true,
+      attributeFilter: ["data-page-rotation"],
+    });
+    return () => observer.disconnect();
+  }, [floorId, pageIndex]);
+
   usePinDrag(elRef, pinId, dragEnabled, {
     onDragStart: () => {
       dispatch({ type: "DRAG_STARTED", pinId });
@@ -147,8 +169,13 @@ export function Pin({
       const safeZoom = Math.max(zoom, 0.01);
       const target = elRef.current;
       if (target) {
-        target.style.left = `calc(${xPct * 100}% + ${dx / safeZoom}px)`;
-        target.style.top = `calc(${yPct * 100}% + ${dy / safeZoom}px)`;
+        const wrapper = target.closest<HTMLElement>("[data-page-key]");
+        const displayed = canonicalToDisplayFraction(
+          { xPct, yPct },
+          wrapper ? pageRotation(wrapper) : 0,
+        );
+        target.style.left = `calc(${displayed.xPct * 100}% + ${dx / safeZoom}px)`;
+        target.style.top = `calc(${displayed.yPct * 100}% + ${dy / safeZoom}px)`;
       }
     },
     onDragEnd: async (_id, dx, dy) => {
@@ -164,10 +191,18 @@ export function Pin({
       // 11/wrapper.offsetWidth in xPct units regardless of zoom.
       const halfXFrac = wrapper.offsetWidth > 0 ? 11 / wrapper.offsetWidth : 0;
       const halfYFrac = wrapper.offsetHeight > 0 ? 11 / wrapper.offsetHeight : 0;
-      const rawXPct = clamp01(xPct + dx / rect.width);
-      const rawYPct = clamp01(yPct + dy / rect.height);
-      const newXPct = Math.max(halfXFrac, Math.min(1 - halfXFrac, rawXPct));
-      const newYPct = Math.max(halfYFrac, Math.min(1 - halfYFrac, rawYPct));
+      const rotation = pageRotation(wrapper);
+      const canonical = draggedCanonicalCoordinate({
+        coord: { pageIndex, xPct, yPct },
+        dx,
+        dy,
+        pageRect: { width: rect.width, height: rect.height },
+        rotation,
+        halfXFrac,
+        halfYFrac,
+      });
+      const newXPct = canonical.xPct;
+      const newYPct = canonical.yPct;
 
       // Plan 03-09: dispatch optimistic position BEFORE the await so the next
       // render of <PinOverlay> passes the new xPct/yPct as props. Without this,
@@ -195,12 +230,15 @@ export function Pin({
     // next React commit (avoids a one-frame snap-back to the stale prop %).
     const effectiveX = overrideXPct ?? xPct;
     const effectiveY = overrideYPct ?? yPct;
-    const pctLeft = `${effectiveX * 100}%`;
-    const pctTop = `${effectiveY * 100}%`;
     const target = elRef.current;
     if (target) {
-      target.style.left = pctLeft;
-      target.style.top = pctTop;
+      const wrapper = target.closest<HTMLElement>("[data-page-key]");
+      const style = pinScreenStyle(
+        { xPct: effectiveX, yPct: effectiveY },
+        wrapper ? pageRotation(wrapper) : intrinsicPageRotation,
+      );
+      target.style.left = style.left;
+      target.style.top = style.top;
     }
   }
 
@@ -286,7 +324,7 @@ export function Pin({
   });
   const showSelectedOrbit = isSelected || isPopupOpen;
   const circleStyle = {
-    ...pinScreenStyle({ xPct, yPct }),
+    ...pinScreenStyle({ xPct, yPct }, intrinsicPageRotation),
     borderColor: isFullbleed
       ? "transparent"
       : ringTransparent
@@ -409,8 +447,4 @@ function firstLetter(name: string | null | undefined): string {
   if (!name) return "";
   // Case-preserving — "alarms" stays "a", "Door" stays "D".
   return name.trim().charAt(0);
-}
-
-function clamp01(n: number): number {
-  return Math.max(0, Math.min(1, n));
 }

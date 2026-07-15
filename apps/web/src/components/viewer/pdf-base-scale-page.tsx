@@ -33,6 +33,8 @@ import {
   isControlledImportedPdfAnnotation,
   type PdfAnnotationAppearancePage,
 } from "./pdf-imported-annotation-rendering";
+import { normalizePdfPageRotation } from "./pdf-page-pin-rotation";
+import type { PageRotation } from "@walkthrough/shared";
 
 export {
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
@@ -127,6 +129,7 @@ function BaseScalePage({
   const pageShellRef = useRef<HTMLDivElement | null>(null);
   const [isPageNearViewport, setIsPageNearViewport] = useState(false);
   const [hasBaseCanvasRendered, setHasBaseCanvasRendered] = useState(false);
+  const [pageRotation, setPageRotation] = useState<PageRotation>(0);
 
   const lastLoggedRasterScaleRef = useRef<number | null>(null);
 
@@ -375,6 +378,7 @@ function BaseScalePage({
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}
       data-page-key={pageKey}
+      data-page-rotation={pageRotation}
       data-pdf-asset-id={assetId}
       data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}
       className="relative bg-white shadow-lg"
@@ -432,6 +436,7 @@ function BaseScalePage({
                 originalHeight: p.originalHeight,
               });
               pdfPageRef.current = pageProxy;
+              setPageRotation(normalizePdfPageRotation(p.rotate));
               if (ENABLE_PDF_DEBUG_LOGS && naturalSize === null) {
                 console.log("[zoom:dpi]", { PDF_DPI_FACTOR });
               }
