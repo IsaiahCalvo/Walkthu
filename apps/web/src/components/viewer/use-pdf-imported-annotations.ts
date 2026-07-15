@@ -18,6 +18,8 @@ import {
   type PdfAnnotationAppearancePage,
   type PdfImportedAnnotationAppearance,
 } from "./pdf-imported-annotation-rendering";
+import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
+import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
 
 export type PdfAnnotationPage = PdfAnnotationViewportSource &
   PdfAnnotationAppearancePage & {
@@ -39,6 +41,7 @@ export function usePdfImportedAnnotations({
   retainAnnotationAppearances?: boolean;
   debugLogs?: boolean;
 }) {
+  const editScope = useImportedPdfAnnotationEditPageScope(pageKey);
   const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
   const [annotationAppearances, setAnnotationAppearances] = useState<
     ReadonlyMap<string, PdfImportedAnnotationAppearance>
@@ -52,6 +55,7 @@ export function usePdfImportedAnnotations({
     new Set(),
   );
   const annotationLoadRef = useRef<Promise<PdfImportedAnnotation[]> | null>(null);
+  const pageSizeRef = useRef<{ width: number; height: number } | null>(null);
   const appearanceLoadRef = useRef<Promise<void> | null>(null);
   const appearanceAbortRef = useRef<AbortController | null>(null);
   const appearanceRetentionRef = useRef({
@@ -142,7 +146,26 @@ export function usePdfImportedAnnotations({
             .filter((annotation): annotation is PdfImportedAnnotation =>
               Boolean(annotation),
             );
-          setAnnotations(mapped);
+          const viewport = page.getViewport({ scale: viewportScale });
+          const pageWidth = viewport.width ?? Number.NaN;
+          const pageHeight = viewport.height ?? Number.NaN;
+          pageSizeRef.current =
+            Number.isFinite(pageWidth) &&
+            pageWidth > 0 &&
+            Number.isFinite(pageHeight) &&
+            pageHeight > 0
+              ? { width: pageWidth, height: pageHeight }
+              : null;
+          setAnnotations(
+            editScope && pageSizeRef.current
+              ? applyImportedPdfAnnotationEdits(
+                  mapped,
+                  editScope.initialEdits,
+                  pageSizeRef.current.width,
+                  pageSizeRef.current.height,
+                )
+              : mapped,
+          );
           if (debugLogs) {
             console.log("[pdf:annotations:loaded]", {
               floorId,
@@ -172,7 +195,7 @@ export function usePdfImportedAnnotations({
       annotationLoadRef.current = promise;
       return promise;
     },
-    [debugLogs, floorId, pageIndex, pageKey, viewportScale],
+    [debugLogs, editScope, floorId, pageIndex, pageKey, viewportScale],
   );
 
   const loadAnnotationAppearances = useCallback(

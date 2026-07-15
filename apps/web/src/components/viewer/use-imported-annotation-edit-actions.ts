@@ -1,0 +1,202 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
+import {
+  parsePersistedImportedPdfAnnotationEdit,
+  validateImportedPdfAnnotationEditProposal,
+  type ImportedPdfAnnotationEditProposal,
+  type PersistedImportedPdfAnnotationEdit,
+} from "@/lib/imported-pdf-annotation-edit-contract";
+import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import {
+  importedPdfAnnotationProposal,
+  restoreImportedPdfAnnotationSource,
+} from "./pdf-imported-annotation-edits";
+import type { ImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
+import { useViewerActiveState } from "./viewer-active-state";
+import { useIsReadonly } from "./viewer-mode";
+
+export type ImportedAnnotationEditSaveStatus =
+  | "idle"
+  | "saving"
+  | "saved"
+  | "error";
+
+type PendingEdit = {
+  mutationId: string;
+  proposal: ImportedPdfAnnotationEditProposal;
+  before: PdfImportedAnnotation;
+};
+
+export function useImportedAnnotationEditActions({
+  scope,
+  pageWidth,
+  pageHeight,
+  rollbackAnnotation,
+  applyPersistedEdits,
+}: {
+  scope: ImportedPdfAnnotationEditPageScope | null;
+  pageWidth: number;
+  pageHeight: number;
+  rollbackAnnotation: (annotation: PdfImportedAnnotation) => void;
+  applyPersistedEdits: (
+    edits: readonly PersistedImportedPdfAnnotationEdit[],
+  ) => void;
+}) {
+  const activeViewer = useViewerActiveState();
+  const isReadonly = useIsReadonly();
+  const [status, setStatus] = useState<ImportedAnnotationEditSaveStatus>("idle");
+  const [message, setMessage] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
+  const pendingRef = useRef<PendingEdit | null>(null);
+  const inFlightRef = useRef(false);
+
+  const perform = useCallback(
+    async (pending: PendingEdit) => {
+      if (!scope || inFlightRef.current) return false;
+      inFlightRef.current = true;
+      setStatus("saving");
+      setMessage(null);
+      setCanRetry(false);
+      try {
+        const result = await commitImportedPdfAnnotationEditsAction({
+          walkthroughId: scope.walkthroughId,
+          floorId: scope.floorId,
+          assetId: scope.assetId,
+          sourceAssetId: scope.sourceAssetId,
+          pageIndex: scope.pageIndex,
+          mutationId: pending.mutationId,
+          edits: [pending.proposal],
+        });
+        if (!result.ok) {
+          if ("conflict" in result && result.conflict) {
+            const current = result.currentEdits.find(
+              (candidate) => candidate.sourceId === pending.proposal.sourceId,
+            );
+            pendingRef.current = null;
+            setCanRetry(false);
+            if (current?.present) {
+              const authoritative = parsePersistedImportedPdfAnnotationEdit(
+                current.edit,
+              );
+              if (authoritative && authoritative.revision === current.revision) {
+                applyPersistedEdits([authoritative]);
+              } else {
+                rollbackAnnotation(pending.before);
+              }
+            } else if (current?.present === false && current.revision === 0) {
+              rollbackAnnotation(
+                restoreImportedPdfAnnotationSource(pending.before),
+              );
+            } else {
+              rollbackAnnotation(pending.before);
+            }
+            setStatus("error");
+            setMessage(result.reason);
+            return false;
+          }
+          rollbackAnnotation(pending.before);
+          setStatus("error");
+          setMessage(result.reason);
+          setCanRetry(true);
+          return false;
+        }
+        const authoritative = result.edits.map(
+          parsePersistedImportedPdfAnnotationEdit,
+        );
+        if (
+          authoritative.length !== 1 ||
+          !authoritative[0] ||
+          authoritative[0].sourceId !== pending.proposal.sourceId
+        ) {
+          rollbackAnnotation(pending.before);
+          setStatus("error");
+          setMessage("Could not confirm imported PDF edits. Try again.");
+          setCanRetry(true);
+          return false;
+        }
+        applyPersistedEdits([authoritative[0]]);
+        pendingRef.current = null;
+        setCanRetry(false);
+        setStatus("saved");
+        return true;
+      } catch {
+        rollbackAnnotation(pending.before);
+        setStatus("error");
+        setMessage("Could not save imported PDF edits. Try again.");
+        setCanRetry(true);
+        return false;
+      } finally {
+        inFlightRef.current = false;
+      }
+    },
+    [applyPersistedEdits, rollbackAnnotation, scope],
+  );
+
+  const commitEdit = useCallback(
+    async ({
+      before,
+      after,
+    }: {
+      before: PdfImportedAnnotation;
+      after: PdfImportedAnnotation;
+    }) => {
+      if (inFlightRef.current) {
+        rollbackAnnotation(before);
+        return false;
+      }
+      if (
+        !scope ||
+        isReadonly ||
+        !activeViewer.isActive ||
+        activeViewer.walkthroughId !== scope.walkthroughId
+      ) {
+        rollbackAnnotation(before);
+        setStatus("error");
+        setMessage("Imported PDF edits are unavailable in this viewer.");
+        setCanRetry(false);
+        return false;
+      }
+      const proposal = importedPdfAnnotationProposal(after, pageWidth, pageHeight);
+      const validationError = validateImportedPdfAnnotationEditProposal(proposal);
+      if (validationError) {
+        rollbackAnnotation(before);
+        setStatus("error");
+        setMessage(validationError);
+        setCanRetry(false);
+        return false;
+      }
+      const pending = {
+        mutationId: globalThis.crypto.randomUUID(),
+        proposal,
+        before,
+      };
+      pendingRef.current = pending;
+      return perform(pending);
+    },
+    [
+      activeViewer.isActive,
+      activeViewer.walkthroughId,
+      isReadonly,
+      pageHeight,
+      pageWidth,
+      perform,
+      rollbackAnnotation,
+      scope,
+    ],
+  );
+
+  const retry = useCallback(() => {
+    const pending = pendingRef.current;
+    return pending ? perform(pending) : Promise.resolve(false);
+  }, [perform]);
+
+  return {
+    status,
+    message,
+    commitEdit,
+    retry,
+    canRetry,
+  };
+}

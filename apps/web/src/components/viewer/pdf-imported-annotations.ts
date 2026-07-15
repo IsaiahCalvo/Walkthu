@@ -15,6 +15,8 @@ export type RawPdfAnnotation = {
 };
 
 export type PdfViewportWithRect = {
+  width?: number;
+  height?: number;
   convertToViewportRectangle: (rect: number[]) => number[];
   convertToViewportPoint?: (x: number, y: number) => number[];
 };
@@ -34,6 +36,8 @@ export type PdfImportedAnnotation = {
   height: number;
   rotation: number;
   hidden?: boolean;
+  sourceBox?: { left: number; top: number; width: number; height: number };
+  editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
   geometryPaths?: Array<Array<{ x: number; y: number }>>;
   originalRect: number[];
@@ -188,9 +192,16 @@ export function mapPdfAnnotation(
   pageKey: string,
   viewportScale: number,
 ): PdfImportedAnnotation | null {
-  if (!annotation.rect || annotation.rect.length !== 4) return null;
+  if (
+    !annotation.rect ||
+    annotation.rect.length !== 4 ||
+    annotation.rect.some((value) => !Number.isFinite(value))
+  ) {
+    return null;
+  }
   const viewport = source.getViewport({ scale: viewportScale });
   const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(annotation.rect);
+  if (![x1, y1, x2, y2].every((value) => Number.isFinite(value))) return null;
   const left = Math.min(x1, x2);
   const top = Math.min(y1, y2);
   const width = Math.abs(x2 - x1);
@@ -210,6 +221,8 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
+    sourceBox: { left, top, width, height },
+    editRevision: 0,
     inkPaths,
     geometryPaths: inkPaths ?? vertexPaths,
     originalRect: [...annotation.rect],

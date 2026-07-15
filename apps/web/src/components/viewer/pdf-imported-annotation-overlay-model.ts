@@ -22,6 +22,103 @@ export type ImportedAnnotationBox = {
   height: number;
 };
 
+const GEOMETRY_EPSILON = 0.000001;
+
+function finiteOr(value: number, fallback: number): number {
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(Math.max(value, minimum), maximum);
+}
+
+function normalizedRotation(value: number): number {
+  const finite = finiteOr(value, 0);
+  return ((finite % 360) + 360) % 360;
+}
+
+export function rotatedImportedAnnotationCorners(
+  annotation: Pick<
+    PdfImportedAnnotation,
+    "left" | "top" | "width" | "height" | "rotation"
+  >,
+) {
+  const centerX = annotation.left + annotation.width / 2;
+  const centerY = annotation.top + annotation.height / 2;
+  const radians = (normalizedRotation(annotation.rotation) * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  return [
+    [-annotation.width / 2, -annotation.height / 2],
+    [annotation.width / 2, -annotation.height / 2],
+    [annotation.width / 2, annotation.height / 2],
+    [-annotation.width / 2, annotation.height / 2],
+  ].map(([x, y]) => ({
+    x: centerX + x! * cos - y! * sin,
+    y: centerY + x! * sin + y! * cos,
+  }));
+}
+
+export function clampImportedAnnotationToPage(
+  annotation: PdfImportedAnnotation,
+  pageWidth: number,
+  pageHeight: number,
+): PdfImportedAnnotation {
+  if (
+    !Number.isFinite(pageWidth) ||
+    pageWidth <= 0 ||
+    !Number.isFinite(pageHeight) ||
+    pageHeight <= 0
+  ) {
+    return annotation;
+  }
+  const rotation = normalizedRotation(annotation.rotation);
+  const radians = (rotation * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(radians));
+  const sin = Math.abs(Math.sin(radians));
+  let width = clamp(
+    finiteOr(annotation.width, MIN_IMPORTED_ANNOTATION_SIZE),
+    GEOMETRY_EPSILON,
+    pageWidth,
+  );
+  let height = clamp(
+    finiteOr(annotation.height, MIN_IMPORTED_ANNOTATION_SIZE),
+    GEOMETRY_EPSILON,
+    pageHeight,
+  );
+  const extentX = () => (cos * width + sin * height) / 2;
+  const extentY = () => (sin * width + cos * height) / 2;
+  const fitScale = Math.min(
+    1,
+    extentX() > pageWidth / 2 ? pageWidth / 2 / extentX() : 1,
+    extentY() > pageHeight / 2 ? pageHeight / 2 / extentY() : 1,
+  );
+  width = Math.max(width * fitScale, GEOMETRY_EPSILON);
+  height = Math.max(height * fitScale, GEOMETRY_EPSILON);
+  const halfExtentX = Math.max(extentX(), width / 2);
+  const halfExtentY = Math.max(extentY(), height / 2);
+  const requestedCenterX = finiteOr(annotation.left, 0) + width / 2;
+  const requestedCenterY = finiteOr(annotation.top, 0) + height / 2;
+  const centerX = clamp(
+    requestedCenterX,
+    halfExtentX,
+    pageWidth - halfExtentX,
+  );
+  const centerY = clamp(
+    requestedCenterY,
+    halfExtentY,
+    pageHeight - halfExtentY,
+  );
+  return {
+    ...annotation,
+    left: centerX - width / 2,
+    top: centerY - height / 2,
+    width,
+    height,
+    rotation,
+  };
+}
+
 export function importedAnnotationEditSupport(subtype: string) {
   const normalized = subtype.toLowerCase();
   return {
@@ -59,15 +156,20 @@ export function rotatedImportedAnnotation(
   startAnnotation: PdfImportedAnnotation,
   startAngle: number,
   point: { x: number; y: number },
+  pageWidth?: number,
+  pageHeight?: number,
 ): PdfImportedAnnotation {
   const nextAngle =
     startAnnotation.rotation +
     importedAnnotationAngleForPoint(point, startAnnotation) -
     startAngle;
-  return {
+  const rotated = {
     ...startAnnotation,
-    rotation: Math.round(nextAngle * 10) / 10,
+    rotation: normalizedRotation(Math.round(nextAngle * 10) / 10),
   };
+  return pageWidth === undefined || pageHeight === undefined
+    ? rotated
+    : clampImportedAnnotationToPage(rotated, pageWidth, pageHeight);
 }
 
 export function movedImportedAnnotation(
@@ -77,17 +179,11 @@ export function movedImportedAnnotation(
   pageWidth: number,
   pageHeight: number,
 ): PdfImportedAnnotation {
-  return {
+  return clampImportedAnnotationToPage({
     ...startAnnotation,
-    left: Math.max(
-      0,
-      Math.min(pageWidth - startAnnotation.width, startAnnotation.left + dx),
-    ),
-    top: Math.max(
-      0,
-      Math.min(pageHeight - startAnnotation.height, startAnnotation.top + dy),
-    ),
-  };
+    left: startAnnotation.left + finiteOr(dx, 0),
+    top: startAnnotation.top + finiteOr(dy, 0),
+  }, pageWidth, pageHeight);
 }
 
 export function resizedImportedAnnotation(
@@ -98,6 +194,14 @@ export function resizedImportedAnnotation(
   pageWidth: number,
   pageHeight: number,
 ): PdfImportedAnnotation {
+  const safeDx = finiteOr(dx, 0);
+  const safeDy = finiteOr(dy, 0);
+  const rotation = normalizedRotation(startAnnotation.rotation);
+  const radians = (rotation * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const localDx = safeDx * cos + safeDy * sin;
+  const localDy = -safeDx * sin + safeDy * cos;
   const startsWest =
     mode === "resize-w" || mode === "resize-nw" || mode === "resize-sw";
   const startsNorth =
@@ -106,39 +210,87 @@ export function resizedImportedAnnotation(
     mode === "resize-e" || mode === "resize-ne" || mode === "resize-se";
   const changesSouth =
     mode === "resize-s" || mode === "resize-se" || mode === "resize-sw";
-  const nextLeft = startsWest
-    ? Math.max(
-        0,
-        Math.min(
-          startAnnotation.left +
-            startAnnotation.width -
-            MIN_IMPORTED_ANNOTATION_SIZE,
-          startAnnotation.left + dx,
-        ),
-      )
-    : startAnnotation.left;
-  const nextTop = startsNorth
-    ? Math.max(
-        0,
-        Math.min(
-          startAnnotation.top +
-            startAnnotation.height -
-            MIN_IMPORTED_ANNOTATION_SIZE,
-          startAnnotation.top + dy,
-        ),
-      )
-    : startAnnotation.top;
-  const east = changesEast
-    ? Math.min(pageWidth, startAnnotation.left + startAnnotation.width + dx)
-    : startAnnotation.left + startAnnotation.width;
-  const south = changesSouth
-    ? Math.min(pageHeight, startAnnotation.top + startAnnotation.height + dy)
-    : startAnnotation.top + startAnnotation.height;
-  return {
-    ...startAnnotation,
-    left: nextLeft,
-    top: nextTop,
-    width: Math.max(MIN_IMPORTED_ANNOTATION_SIZE, east - nextLeft),
-    height: Math.max(MIN_IMPORTED_ANNOTATION_SIZE, south - nextTop),
-  };
+  const startCenterX = startAnnotation.left + startAnnotation.width / 2;
+  const startCenterY = startAnnotation.top + startAnnotation.height / 2;
+
+  function candidate(progress: number): PdfImportedAnnotation {
+    let west = -startAnnotation.width / 2;
+    let east = startAnnotation.width / 2;
+    let north = -startAnnotation.height / 2;
+    let south = startAnnotation.height / 2;
+    if (startsWest) {
+      west = Math.min(east - MIN_IMPORTED_ANNOTATION_SIZE, west + localDx * progress);
+    }
+    if (changesEast) {
+      east = Math.max(west + MIN_IMPORTED_ANNOTATION_SIZE, east + localDx * progress);
+    }
+    if (startsNorth) {
+      north = Math.min(
+        south - MIN_IMPORTED_ANNOTATION_SIZE,
+        north + localDy * progress,
+      );
+    }
+    if (changesSouth) {
+      south = Math.max(
+        north + MIN_IMPORTED_ANNOTATION_SIZE,
+        south + localDy * progress,
+      );
+    }
+    const width = east - west;
+    const height = south - north;
+    const localCenterX = (west + east) / 2;
+    const localCenterY = (north + south) / 2;
+    const centerX =
+      startCenterX + localCenterX * cos - localCenterY * sin;
+    const centerY =
+      startCenterY + localCenterX * sin + localCenterY * cos;
+    return {
+      ...startAnnotation,
+      left: centerX - width / 2,
+      top: centerY - height / 2,
+      width,
+      height,
+      rotation,
+    };
+  }
+
+  function fitsPage(annotation: PdfImportedAnnotation): boolean {
+    return rotatedImportedAnnotationCorners(annotation).every(
+      ({ x, y }) =>
+        x >= 0 && x <= pageWidth && y >= 0 && y <= pageHeight,
+    );
+  }
+
+  function cleanGeometry(annotation: PdfImportedAnnotation) {
+    const clean = (value: number) => {
+      const nearestInteger = Math.round(value);
+      return rotation === 0 &&
+        Math.abs(value - nearestInteger) <= GEOMETRY_EPSILON * 2
+        ? nearestInteger
+        : Math.round(value * 1_000_000_000) / 1_000_000_000;
+    };
+    return {
+      ...annotation,
+      left: clean(annotation.left),
+      top: clean(annotation.top),
+      width: clean(annotation.width),
+      height: clean(annotation.height),
+    };
+  }
+
+  const requested = candidate(1);
+  if (fitsPage(requested)) return cleanGeometry(requested);
+  if (!fitsPage(candidate(0))) {
+    return cleanGeometry(
+      clampImportedAnnotationToPage(requested, pageWidth, pageHeight),
+    );
+  }
+  let low = 0;
+  let high = 1;
+  for (let iteration = 0; iteration < 40; iteration += 1) {
+    const midpoint = (low + high) / 2;
+    if (fitsPage(candidate(midpoint))) low = midpoint;
+    else high = midpoint;
+  }
+  return cleanGeometry(candidate(low));
 }

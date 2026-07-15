@@ -5,6 +5,7 @@ import {
   importedAnnotationEditSupport,
   movedImportedAnnotation,
   resizedImportedAnnotation,
+  rotatedImportedAnnotationCorners,
   rotatedImportedAnnotation,
   scaledImportedAnnotationBox,
 } from "./pdf-imported-annotation-overlay-model";
@@ -84,6 +85,59 @@ describe("PDF imported annotation overlay model", () => {
     });
   });
 
+  it("inverse-rotates page deltas before resizing a 90-degree handle", () => {
+    expect(
+      resizedImportedAnnotation(
+        "resize-e",
+        annotation({
+          left: 20,
+          top: 20,
+          width: 20,
+          height: 10,
+          rotation: 90,
+        }),
+        0,
+        10,
+        100,
+        100,
+      ),
+    ).toMatchObject({
+      left: 15,
+      top: 25,
+      width: 30,
+      height: 10,
+      rotation: 90,
+    });
+  });
+
+  it("resizes an arbitrarily rotated handle in annotation-local axes", () => {
+    const rotation = 37;
+    const radians = (rotation * Math.PI) / 180;
+    const resized = resizedImportedAnnotation(
+      "resize-se",
+      annotation({
+        left: 60,
+        top: 60,
+        width: 20,
+        height: 20,
+        rotation,
+      }),
+      10 * Math.cos(radians) - 5 * Math.sin(radians),
+      10 * Math.sin(radians) + 5 * Math.cos(radians),
+      120,
+      120,
+    );
+
+    expect(resized.width).toBeCloseTo(30, 6);
+    expect(resized.height).toBeCloseTo(25, 6);
+    for (const point of rotatedImportedAnnotationCorners(resized)) {
+      expect(point.x).toBeGreaterThanOrEqual(-0.000001);
+      expect(point.x).toBeLessThanOrEqual(120.000001);
+      expect(point.y).toBeGreaterThanOrEqual(-0.000001);
+      expect(point.y).toBeLessThanOrEqual(120.000001);
+    }
+  });
+
   it("computes rotation from the annotation center and rounds to tenths", () => {
     const start = annotation({
       left: 0,
@@ -99,5 +153,64 @@ describe("PDF imported annotation overlay model", () => {
     ).toMatchObject({
       rotation: 105,
     });
+  });
+
+  it("keeps every rotated corner finite and inside the page", () => {
+    const start = annotation({
+      left: 70,
+      top: 70,
+      width: 30,
+      height: 30,
+      rotation: 0,
+    });
+    const startAngle = importedAnnotationAngleForPoint({ x: 100, y: 85 }, start);
+    const rotated = rotatedImportedAnnotation(
+      start,
+      startAngle,
+      { x: 85, y: 100 },
+      100,
+      100,
+    );
+
+    for (const point of rotatedImportedAnnotationCorners(rotated)) {
+      expect(Number.isFinite(point.x)).toBe(true);
+      expect(Number.isFinite(point.y)).toBe(true);
+      expect(point.x).toBeGreaterThanOrEqual(-0.000001);
+      expect(point.x).toBeLessThanOrEqual(100.000001);
+      expect(point.y).toBeGreaterThanOrEqual(-0.000001);
+      expect(point.y).toBeLessThanOrEqual(100.000001);
+    }
+  });
+
+  it("keeps moved and resized rotated geometry finite and inside the page", () => {
+    const start = annotation({
+      left: 60,
+      top: 60,
+      width: 30,
+      height: 20,
+      rotation: 45,
+    });
+    const changed = [
+      movedImportedAnnotation(start, Number.POSITIVE_INFINITY, -90, 100, 100),
+      resizedImportedAnnotation(
+        "resize-se",
+        start,
+        Number.NaN,
+        80,
+        100,
+        100,
+      ),
+    ];
+
+    for (const annotation of changed) {
+      for (const point of rotatedImportedAnnotationCorners(annotation)) {
+        expect(Number.isFinite(point.x)).toBe(true);
+        expect(Number.isFinite(point.y)).toBe(true);
+        expect(point.x).toBeGreaterThanOrEqual(-0.000001);
+        expect(point.x).toBeLessThanOrEqual(100.000001);
+        expect(point.y).toBeGreaterThanOrEqual(-0.000001);
+        expect(point.y).toBeLessThanOrEqual(100.000001);
+      }
+    }
   });
 });

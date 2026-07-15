@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RawPdfAnnotation } from "./pdf-imported-annotations";
+import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import {
   usePdfImportedAnnotations,
   type PdfAnnotationPage,
@@ -32,11 +33,17 @@ function page(
 
 function HookHarness({
   pdfPage,
+  floorId = "floor-1",
+  pageIndex = 0,
+  pageKey = "floor-1:0",
   retainAnnotationAppearances = true,
   appearanceCanvasRef,
   appearanceLoadPromiseRef,
 }: {
   pdfPage: PdfAnnotationPage;
+  floorId?: string;
+  pageIndex?: number;
+  pageKey?: string;
   retainAnnotationAppearances?: boolean;
   appearanceCanvasRef?: { current: HTMLCanvasElement | null };
   appearanceLoadPromiseRef?: { current: Promise<void> | null };
@@ -51,9 +58,9 @@ function HookHarness({
     loadAnnotationAppearances,
     annotationAppearances,
   } = usePdfImportedAnnotations({
-    floorId: "floor-1",
-    pageIndex: 0,
-    pageKey: "floor-1:0",
+    floorId,
+    pageIndex,
+    pageKey,
     viewportScale: 2,
     retainAnnotationAppearances,
   });
@@ -68,6 +75,15 @@ function HookHarness({
     <div>
       <span data-testid="count">{annotations.length}</span>
       <span data-testid="first-left">{annotations[0]?.left ?? "none"}</span>
+      <span data-testid="first-rotation">
+        {annotations[0]?.rotation ?? "none"}
+      </span>
+      <span data-testid="first-hidden">
+        {String(annotations[0]?.hidden ?? false)}
+      </span>
+      <span data-testid="first-revision">
+        {annotations[0]?.editRevision ?? "none"}
+      </span>
       <span data-testid="selected">{selectedAnnotationId ?? "none"}</span>
       <span data-testid="appearance-count">{annotationAppearances.size}</span>
       <span data-testid="appearance-width">
@@ -148,6 +164,71 @@ describe("usePdfImportedAnnotations", () => {
     expect(getAnnotations).toHaveBeenCalledTimes(1);
     expect(getAnnotations).toHaveBeenCalledWith({ intent: "display" });
     expect(screen.getByTestId("first-left").textContent).toBe("20");
+  });
+
+  it("hydrates preloaded exact-scope edits without refetching annotation metadata", async () => {
+    const walkthroughId = "11111111-1111-4111-8111-111111111111";
+    const floorId = "22222222-2222-4222-8222-222222222222";
+    const assetId = "33333333-3333-4333-8333-333333333333";
+    const sourceAssetId = "44444444-4444-4444-8444-444444444444";
+    const getAnnotations = vi.fn(async () => [
+      {
+        id: "ink-source-1",
+        rect: [10, 20, 30, 40],
+        subtype: "Ink",
+        inkLists: [[10, 20, 30, 40]],
+      },
+    ]);
+    render(
+      <ImportedPdfAnnotationEditProvider
+        walkthroughId={walkthroughId}
+        floors={[
+          {
+            id: floorId,
+            active_asset_id: assetId,
+            floor_assets: [{ id: assetId, source_asset_id: sourceAssetId }],
+          },
+        ]}
+        editsByAssetPage={{
+          [`${assetId}:0`]: [
+            {
+              walkthroughId,
+              floorId,
+              assetId,
+              sourceAssetId,
+              pageIndex: 0,
+              sourceId: "ink-source-1",
+              box: {
+                leftPct: 0.5,
+                topPct: 0.25,
+                widthPct: 0.2,
+                heightPct: 0.25,
+              },
+              rotationDeg: 90,
+              hidden: true,
+              revision: 5,
+              updatedAt: "2026-07-15T12:00:00.000Z",
+            },
+          ],
+        }}
+      >
+        <HookHarness
+          pdfPage={page(getAnnotations)}
+          floorId={floorId}
+          pageKey={`${floorId}:0`}
+        />
+      </ImportedPdfAnnotationEditProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("first-left").textContent).toBe("100");
+    });
+    expect(screen.getByTestId("first-rotation").textContent).toBe("90");
+    expect(screen.getByTestId("first-hidden").textContent).toBe("true");
+    expect(screen.getByTestId("first-revision").textContent).toBe("5");
+    expect(getAnnotations).toHaveBeenCalledTimes(1);
   });
 
   it("allows retry after a failed load", async () => {
