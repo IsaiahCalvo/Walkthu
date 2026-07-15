@@ -22,12 +22,14 @@ export function usePdfImportedAnnotations({
   pageIndex,
   pageKey,
   viewportScale,
+  retainAnnotationAppearances = true,
   debugLogs = false,
 }: {
   floorId: string;
   pageIndex: number;
   pageKey: string;
   viewportScale: number;
+  retainAnnotationAppearances?: boolean;
   debugLogs?: boolean;
 }) {
   const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
@@ -75,6 +77,28 @@ export function usePdfImportedAnnotations({
     },
     [],
   );
+
+  useEffect(() => {
+    if (retainAnnotationAppearances) return;
+    appearanceAbortRef.current?.abort();
+    appearanceAbortRef.current = null;
+    appearanceLoadRef.current = null;
+    if (appearancesRef.current.size === 0) return;
+    for (const appearance of appearancesRef.current.values()) {
+      appearance.canvas.width = 0;
+      appearance.canvas.height = 0;
+    }
+    const emptyAppearances = new Map<string, PdfImportedAnnotationAppearance>();
+    appearancesRef.current = emptyAppearances;
+    setAnnotationAppearances(emptyAppearances);
+    setUnsupportedAppearanceIds(
+      new Set(
+        annotations
+          .filter((annotation) => !annotation.geometryPaths?.length)
+          .map((annotation) => annotation.id),
+      ),
+    );
+  }, [annotations, retainAnnotationAppearances]);
 
   const loadAnnotations = useCallback(
     (page: PdfAnnotationPage): Promise<PdfImportedAnnotation[]> => {

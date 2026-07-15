@@ -255,6 +255,8 @@ function BaseScalePage({
     pageIndex,
     pageKey,
     viewportScale: PDF_DPI_FACTOR,
+    retainAnnotationAppearances:
+      shouldRender && hasBaseCanvasRendered && isPageNearViewport,
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
   });
 

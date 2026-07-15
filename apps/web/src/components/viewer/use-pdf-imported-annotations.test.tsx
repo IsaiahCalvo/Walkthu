@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RawPdfAnnotation } from "./pdf-imported-annotations";
 import {
@@ -29,7 +30,15 @@ function page(
   };
 }
 
-function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
+function HookHarness({
+  pdfPage,
+  retainAnnotationAppearances = true,
+  appearanceCanvasRef,
+}: {
+  pdfPage: PdfAnnotationPage;
+  retainAnnotationAppearances?: boolean;
+  appearanceCanvasRef?: { current: HTMLCanvasElement | null };
+}) {
   const {
     annotations,
     selectedAnnotationId,
@@ -43,7 +52,14 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
     pageIndex: 0,
     pageKey: "floor-1:0",
     viewportScale: 2,
+    retainAnnotationAppearances,
   });
+  const firstAppearance = annotationAppearances.values().next().value;
+  useEffect(() => {
+    if (firstAppearance && appearanceCanvasRef) {
+      appearanceCanvasRef.current = firstAppearance.canvas;
+    }
+  }, [appearanceCanvasRef, firstAppearance]);
 
   return (
     <div>
@@ -51,6 +67,9 @@ function HookHarness({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
       <span data-testid="first-left">{annotations[0]?.left ?? "none"}</span>
       <span data-testid="selected">{selectedAnnotationId ?? "none"}</span>
       <span data-testid="appearance-count">{annotationAppearances.size}</span>
+      <span data-testid="appearance-width">
+        {annotationAppearances.values().next().value?.canvas.width ?? "none"}
+      </span>
       <button type="button" onClick={() => void loadAnnotations(pdfPage)}>
         Load
       </button>
@@ -254,6 +273,72 @@ describe("usePdfImportedAnnotations", () => {
     await waitFor(() =>
       expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
     );
+    expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(2);
+  });
+
+  it("releases offscreen appearance canvases and reloads them without refetching metadata", async () => {
+    const getAnnotations = vi.fn(async () => [
+      {
+        id: "ink-source-1",
+        rect: [0, 0, 10, 10],
+        subtype: "Ink",
+        inkLists: [[0, 0, 10, 10]],
+      },
+    ]);
+    const pdfPage = page(getAnnotations);
+    pdfPage.getOperatorList = vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["ink-source-1"], null],
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const appearanceCanvasRef: { current: HTMLCanvasElement | null } = {
+      current: null,
+    };
+
+    const { rerender } = render(
+      <HookHarness
+        pdfPage={pdfPage}
+        retainAnnotationAppearances
+        appearanceCanvasRef={appearanceCanvasRef}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
+    );
+    const retainedWidth = Number(
+      screen.getByTestId("appearance-width").textContent,
+    );
+    expect(retainedWidth).toBeGreaterThan(0);
+    expect(appearanceCanvasRef.current?.width).toBe(retainedWidth);
+
+    rerender(
+      <HookHarness
+        pdfPage={pdfPage}
+        retainAnnotationAppearances={false}
+        appearanceCanvasRef={appearanceCanvasRef}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("0"),
+    );
+    expect(appearanceCanvasRef.current?.width).toBe(0);
+    expect(appearanceCanvasRef.current?.height).toBe(0);
+
+    rerender(
+      <HookHarness
+        pdfPage={pdfPage}
+        retainAnnotationAppearances
+        appearanceCanvasRef={appearanceCanvasRef}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1"),
+    );
+    expect(getAnnotations).toHaveBeenCalledTimes(1);
     expect(pdfPage.getOperatorList).toHaveBeenCalledTimes(2);
   });
 });
