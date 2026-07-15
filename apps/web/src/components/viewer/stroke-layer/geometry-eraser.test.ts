@@ -74,6 +74,34 @@ describe("eraseStrokeGeometry", () => {
     expect(result).toEqual({ kind: "deleted" });
   });
 
+  it("partially erases edge-touching ink without rejecting off-page caps", () => {
+    const result = erase(
+      {
+        ...base,
+        points: [
+          { xPct: 0, yPct: 0.1 },
+          { xPct: 0, yPct: 0.9 },
+        ],
+      },
+      [{ xPct: 0, yPct: 0.5 }],
+    );
+
+    expect(result.kind).toBe("updated");
+    if (result.kind !== "updated") return;
+    expect(
+      result.geometry.geometry.type === "outline" &&
+        result.geometry.geometry.polygons
+          .flat(2)
+          .every(
+            (point) =>
+              point.xPct >= 0 &&
+              point.xPct <= 1 &&
+              point.yPct >= 0 &&
+              point.yPct <= 1,
+          ),
+    ).toBe(true);
+  });
+
   it("sweeps continuously between sparse pointer samples", () => {
     const result = erase(base, [
       { xPct: 0.45, yPct: 0.2 },

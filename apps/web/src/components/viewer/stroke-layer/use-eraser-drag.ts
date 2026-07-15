@@ -2,6 +2,7 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 import type { StrokePoint } from "./stroke-path";
 import {
   canonicalGeometry,
+  MAX_ERASER_SAMPLES,
   strokeGeometryPoints,
   type CanonicalAnnotationStroke,
 } from "./geometry-eraser";
@@ -12,6 +13,40 @@ export type StrokePointBounds = {
   top: number;
   bottom: number;
 };
+
+export type AppendPartialEraserSampleResult =
+  | { kind: "accepted"; points: StrokePoint[] }
+  | { kind: "rejected"; reason: "budget-exceeded" };
+
+export type PartialEraserDrag = {
+  points: StrokePoint[];
+  rejected: boolean;
+};
+
+export function beginPartialEraserDrag(point: StrokePoint): PartialEraserDrag {
+  return { points: [point], rejected: false };
+}
+
+export function advancePartialEraserDrag(
+  drag: PartialEraserDrag,
+  point: StrokePoint,
+): PartialEraserDrag {
+  if (drag.rejected) return drag;
+  const appended = appendPartialEraserSample(drag.points, point);
+  return appended.kind === "accepted"
+    ? { points: appended.points, rejected: false }
+    : { points: drag.points, rejected: true };
+}
+
+export function appendPartialEraserSample(
+  samples: ReadonlyArray<StrokePoint>,
+  point: StrokePoint,
+): AppendPartialEraserSampleResult {
+  if (samples.length >= MAX_ERASER_SAMPLES) {
+    return { kind: "rejected", reason: "budget-exceeded" };
+  }
+  return { kind: "accepted", points: [...samples, point] };
+}
 
 export function strokePointBounds(
   points: ReadonlyArray<StrokePoint>,

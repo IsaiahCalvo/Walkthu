@@ -42,6 +42,7 @@ import {
   selectionBBox,
   transformStroke,
 } from "../selection/stroke-selection-model";
+import { visibleResizeCorners } from "../selection/selection-handle-visibility";
 import {
   clientPointInSvg,
   resizeCornerPoints,
@@ -97,10 +98,13 @@ import {
   shapeDragDistancePx,
 } from "./shape-geometry";
 import {
+  advancePartialEraserDrag,
+  beginPartialEraserDrag,
   isPartialErasePageWithinBudget,
   strokeInkPaddingPx,
   strokeIntersectsEraserBounds,
   strokePointBounds,
+  type PartialEraserDrag,
 } from "./use-eraser-drag";
 
 // Re-export the server-side row shape so consumers don't have to know two types.
@@ -544,7 +548,6 @@ function PageStrokeOverlay({
   });
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [visualScreenToLocalScale, setVisualScreenToLocalScale] = useState(1);
-  const [erasePoints, setErasePoints] = useState<StrokePoint[] | null>(null);
   const [erasePreview, setErasePreview] = useState<
     ReadonlyMap<string, StrokeGeometry | "deleted">
   >(new Map());
@@ -552,6 +555,7 @@ function PageStrokeOverlay({
     ReadonlyMap<string, StrokeGeometry | "deleted">
   >(new Map());
   const eraseBudgetRejectedRef = useRef(false);
+  const eraseDragRef = useRef<PartialEraserDrag | null>(null);
   const [transformSession, setTransformSession] =
     useState<TransformSession | null>(null);
   const [transformPreview, setTransformPreview] = useState<{
@@ -780,9 +784,10 @@ function PageStrokeOverlay({
         } catch {
           // Capture can fail in synthetic environments.
         }
-        setErasePoints([point]);
+        const drag = beginPartialEraserDrag(point);
+        eraseDragRef.current = drag;
         eraseBudgetRejectedRef.current = false;
-        previewPartialErase([point]);
+        previewPartialErase(drag.points);
         return;
       }
       if (!isDrawingToolActive && !isShapeToolActive) return;
@@ -850,15 +855,19 @@ function PageStrokeOverlay({
 
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
-      if (erasePoints) {
+      const eraseDrag = eraseDragRef.current;
+      if (eraseDrag) {
         const point = eventToPercent(e);
         if (!point) return;
-        setErasePoints((previous) => {
-          if (!previous || previous.length >= 512) return previous;
-          const next = [...previous, point];
-          previewPartialErase(next);
-          return next;
-        });
+        const nextDrag = advancePartialEraserDrag(eraseDrag, point);
+        eraseDragRef.current = nextDrag;
+        if (nextDrag.rejected) {
+          eraseBudgetRejectedRef.current = true;
+          erasePreviewRef.current = new Map();
+          setErasePreview(new Map());
+          return;
+        }
+        previewPartialErase(nextDrag.points);
         return;
       }
       if (transformSession && e.pointerId === transformSession.pointerId) {
@@ -910,7 +919,6 @@ function PageStrokeOverlay({
       onStrokePoint(point, e.pointerId);
     },
     [
-      erasePoints,
       eventToPercent,
       liveStroke,
       onStrokePoint,
@@ -924,10 +932,12 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
-      if (erasePoints) {
+      const eraseDrag = eraseDragRef.current;
+      if (eraseDrag) {
         const preview = erasePreviewRef.current;
-        const wasRejected = eraseBudgetRejectedRef.current;
-        setErasePoints(null);
+        const wasRejected =
+          eraseDrag.rejected || eraseBudgetRejectedRef.current;
+        eraseDragRef.current = null;
         erasePreviewRef.current = new Map();
         eraseBudgetRejectedRef.current = false;
         setErasePreview(new Map());
@@ -1001,7 +1011,6 @@ function PageStrokeOverlay({
       onStrokeEnd(e.pointerId);
     },
     [
-      erasePoints,
       liveStroke,
       annotations,
       onPartialErase,
@@ -1020,7 +1029,7 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
-      setErasePoints(null);
+      eraseDragRef.current = null;
       erasePreviewRef.current = new Map();
       eraseBudgetRejectedRef.current = false;
       setErasePreview(new Map());
@@ -1067,6 +1076,12 @@ function PageStrokeOverlay({
         visualScreenToLocalScale,
       )
     : null;
+  const selectedResizeCorners = selectedBBox
+    ? visibleResizeCorners({
+        bbox: selectedBBox,
+        screenToLocalScale: visualScreenToLocalScale,
+      })
+    : [];
 
   return (
     <>
@@ -1286,43 +1301,45 @@ function PageStrokeOverlay({
             Object.entries(resizeCornerPoints(selectedBBox)) as Array<
               [ResizeCorner, { x: number; y: number }]
             >
-          ).map(([corner, point]) => (
-            <button
-              key={corner}
-              type="button"
-              aria-label={`Resize stroke ${corner}`}
-              data-selection-handle={corner}
-              style={{
-                position: "absolute",
-                left: point.x - 5 * visualScreenToLocalScale,
-                top: point.y - 5 * visualScreenToLocalScale,
-                width: 10 * visualScreenToLocalScale,
-                height: 10 * visualScreenToLocalScale,
-                border: "1px solid var(--accent)",
-                borderRadius: "999px",
-                background: "var(--bg-chrome)",
-                zIndex: 57,
-              }}
-              onPointerDown={(event) =>
-                beginTransform(event, selectedAnnotation, "resize", corner)
-              }
-              onPointerMove={(event) =>
-                handlePointerMove(
-                  event as unknown as ReactPointerEvent<SVGSVGElement>,
-                )
-              }
-              onPointerUp={(event) =>
-                handlePointerUp(
-                  event as unknown as ReactPointerEvent<SVGSVGElement>,
-                )
-              }
-              onPointerCancel={(event) =>
-                handlePointerCancel(
-                  event as unknown as ReactPointerEvent<SVGSVGElement>,
-                )
-              }
-            />
-          ))}
+          )
+            .filter(([corner]) => selectedResizeCorners.includes(corner))
+            .map(([corner, point]) => (
+              <button
+                key={corner}
+                type="button"
+                aria-label={`Resize stroke ${corner}`}
+                data-selection-handle={corner}
+                style={{
+                  position: "absolute",
+                  left: point.x - 5 * visualScreenToLocalScale,
+                  top: point.y - 5 * visualScreenToLocalScale,
+                  width: 10 * visualScreenToLocalScale,
+                  height: 10 * visualScreenToLocalScale,
+                  border: "1px solid var(--accent)",
+                  borderRadius: "999px",
+                  background: "var(--bg-chrome)",
+                  zIndex: 57,
+                }}
+                onPointerDown={(event) =>
+                  beginTransform(event, selectedAnnotation, "resize", corner)
+                }
+                onPointerMove={(event) =>
+                  handlePointerMove(
+                    event as unknown as ReactPointerEvent<SVGSVGElement>,
+                  )
+                }
+                onPointerUp={(event) =>
+                  handlePointerUp(
+                    event as unknown as ReactPointerEvent<SVGSVGElement>,
+                  )
+                }
+                onPointerCancel={(event) =>
+                  handlePointerCancel(
+                    event as unknown as ReactPointerEvent<SVGSVGElement>,
+                  )
+                }
+              />
+            ))}
           <button
             type="button"
             aria-label="Rotate stroke"
