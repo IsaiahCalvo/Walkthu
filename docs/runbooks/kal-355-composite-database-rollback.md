@@ -45,11 +45,13 @@ Artifact SHA-256 values:
 - KAL-362 orchestration forward: `a1061b2f7bccdb279d5cd88792c6af990217c1ce248dc471a0906f905d50cbfe`
 - KAL-362 Storage reconcile no-op forward: `61f54c40ca57c9f2ec1ac99e0dd863f4bc8c840a134ec8e93e3d18c4b654c6a2`
 - KAL-362 Storage reconcile no-op rollback: `0ea09a8e217064ca01c77962a65dd79fbf62aae8bf9ca2a76864941b82a5ce25`
+- KAL-362 generated-column Storage no-op forward: `05f7d06beb9be67d19a646762cf644a2aa5e7b13d4bf0d9b87dd02d32a061f15`
+- KAL-362 generated-column Storage no-op rollback: `991cd86e9d746b6acf61dadabc4fd0d2aacfa3fb7f828d57a8227b74d31ae8b0`
 - KAL-362 pending-scaffold Auth-cascade forward: `64356343fc84a3b3bac0b3999f4a3aa87504097d04346b10eaa63eb8bfb5b3d7`
 - KAL-362 pending-scaffold Auth-cascade rollback: `f0169957e27528b341f7cf4752629e9e4e2fda0fd2fa7ec07d9fc139b4cad933`
 - rollback: `f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
-- KAL-362 re-forward: `52bd8365e685933fcc806a8cabb2fbeaa5d279562ef8cdce7fbe445831b36043`
+- KAL-362 re-forward: `5fceb468e902c42e0375cdd7d1cd7cad30fcc3befddea090eaa0e0af75bf7adc`
 - KAL-351/KAL-352/KAL-358/KAL-353/KAL-359 re-forward: `0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05`
 
 The emergency KAL-357 payload removed the two policies in production before the
@@ -145,7 +147,9 @@ including writes from signed-upload tokens that bypass RLS. The retained request
 keeps that fence active after completion. A reservation trigger blocks new
 signed-audio staging authorization and updates once preparation starts.
 KAL-321's reference reconciliation performs an exact row-no-op Storage UPDATE;
-that unchanged row alone is allowed through the trigger so organization owner
+`storage.objects.path_tokens` is generated after BEFORE triggers, so the fence
+compares every writable column while excluding only that non-writable generated
+value. That unchanged writable row alone is allowed so organization owner
 transfer can refresh deferred ledger validation. Inserts and semantic updates
 owned by the deleting account remain blocked.
 
@@ -257,8 +261,18 @@ the web deploy; older web builds are compatible with the narrower database
 exception. Run its standalone capability rollback only if the no-op exception
 itself is suspected or the selected database rollback target explicitly
 requires the pre-fix strict fence. When combining it with the composite
-rollback, run it first while the KAL-362 request table and exact Storage trigger
-are present, then run the composite rollback:
+rollback, use the generated-column rollback when version `20260715201000` is
+installed. Run it after the pending-scaffold rollback and before the composite
+rollback, while the KAL-362 request table and exact Storage trigger are present:
+
+```sh
+npx supabase db query --linked \
+  --file supabase/contract/20260715201000_rollback_kal_362_storage_generated_column_noop.sql
+```
+
+Use the older rollback below only when `20260715182639` is installed and
+`20260715201000` is not. Do not run both; the newer rollback already restores
+the strict Storage fence.
 
 ```sh
 npx supabase db query --linked \
@@ -279,7 +293,9 @@ npx supabase db query --linked \
 After re-forwarding KAL-321/KAL-187, run the updated
 `20260715072000_restore_kal_362_after_reforward.sql` after those restores. It
 restores the prepared Auth cascade across the protected child and pending
-scaffold guards, plus the exact Storage no-op exception.
+scaffold guards, plus the generated-column-safe exact Storage no-op exception.
+It aborts before replacement unless `path_tokens` remains the expected stored
+generated column.
 
 Postcheck:
 

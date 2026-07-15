@@ -366,6 +366,9 @@ describe("KAL-355 composite database rollback", () => {
     expect(restoreAccountDeletionSql).toContain(
       "private.is_supabase_auth_user_delete_cascade(uuid, uuid)",
     );
+    expect(restoreAccountDeletionSql).toContain(
+      "(to_jsonb(new) - 'path_tokens') is not distinct from",
+    );
     expect(restoreSql).toMatch(
       /grant execute on function public\.mutate_saved_annotations/i,
     );
@@ -596,6 +599,31 @@ describe("KAL-355 composite database rollback", () => {
     });
   });
 
+  it("fails the KAL-362 re-forward closed when path_tokens becomes writable", async () => {
+    const database = await deployedDatabase();
+    await database.exec(rollbackSql);
+    await database.exec(contractSql);
+    await database.exec(restoreAuthorizationSql);
+    await database.exec(`
+      alter table storage.objects drop column path_tokens;
+      alter table storage.objects add column path_tokens text[];
+    `);
+
+    await expect(database.exec(restoreAccountDeletionSql)).rejects.toThrow(
+      "KAL-355 KAL-362 re-forward requires generated Storage path_tokens",
+    );
+    await database.exec("rollback");
+
+    const definition = await database.query<{ definition: string }>(`
+      select lower(pg_get_functiondef(
+        'private.prevent_deleting_account_storage_owner_write()'::regprocedure
+      )) definition;
+    `);
+    expect(definition.rows[0]?.definition).not.toContain(
+      "to_jsonb(new) - 'path_tokens'",
+    );
+  });
+
   it("fails rollback and re-forward closed when RPC execute ACLs drift", async () => {
     const rollbackDatabase = await deployedDatabase();
     await rollbackDatabase.exec(`
@@ -791,6 +819,9 @@ async function deployedDatabase({
   await database.exec(baselineSql);
   await database.exec(authorizationBaselineSql);
   await database.exec(`
+    alter table storage.objects add column path_tokens text[] generated always
+      as (string_to_array(name, '/')) stored;
+
     alter table public.notes
       add column floor_id uuid,
       add column node_id uuid,
