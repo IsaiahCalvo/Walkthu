@@ -124,6 +124,6 @@ function previewRequest(assetId: string) {
     new URL(
       `/.walkthrough/pdf-first-page-preview/${encodeURIComponent(assetId)}`,
       window.location.origin,
-    ),
+    ).href,
   );
 }
