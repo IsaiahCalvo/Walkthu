@@ -21,6 +21,7 @@ vi.mock("@/app/actions/account-actions", () => ({
 const user = {
   id: "user-1",
   email: "owner@example.com",
+  verifiedDeletionEmail: "owner@example.com",
   displayName: "Owner",
   preferences: DEFAULT_USER_PREFERENCES,
   accountPlan: "free" as const,
@@ -51,6 +52,21 @@ describe("AccountSection account deletion", () => {
     expect((submit as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(confirmation, { target: { value: " OWNER@EXAMPLE.COM " } });
     expect((submit as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("disables deletion when the remote Auth email is unavailable", () => {
+    render(
+      <AccountSection user={{ ...user, verifiedDeletionEmail: null }} />,
+    );
+
+    const button = screen.getByRole("button", { name: "Delete this account" });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect(button.getAttribute("aria-describedby")).toBe(
+      "delete-account-verification-unavailable",
+    );
+    expect(
+      screen.getByText(/verified email.*unavailable.*refresh.*retry/i),
+    ).toBeTruthy();
   });
 
   it("shows a safe failure and keeps the user on the confirmation flow", async () => {

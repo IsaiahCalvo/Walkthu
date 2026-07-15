@@ -41,7 +41,7 @@ Artifact SHA-256 values:
 - KAL-353 forward: `999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277`
 - KAL-359 forward: `5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192`
 - KAL-362 Auth-cascade forward: `784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97`
-- KAL-362 orchestration forward: `1105f5e4b0e2932591c0a39fdf4fe78f2c8114b7a4f87f948239b4a1a83261e6`
+- KAL-362 orchestration forward: `a1061b2f7bccdb279d5cd88792c6af990217c1ce248dc471a0906f905d50cbfe`
 - rollback: `f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781`
 - KAL-187 re-forward: `3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b`
 - KAL-362 re-forward: `a882e82e6df475537e345d16080dbc7238903cd9419de8b41ef96e7bf678e3dc`

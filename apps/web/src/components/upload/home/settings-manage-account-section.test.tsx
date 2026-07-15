@@ -43,6 +43,7 @@ describe("ManageAccountSection", () => {
           user={{
             id: "user-1",
             email: "owner@example.com",
+            verifiedDeletionEmail: "owner@example.com",
             displayName: "Owner",
             preferences: DEFAULT_USER_PREFERENCES,
             accountPlan,

@@ -50,6 +50,7 @@ describe("HomeTabContent settings layout", () => {
         user={{
           id: "user-1",
           email: "owner@example.com",
+          verifiedDeletionEmail: "owner@example.com",
           displayName: "Owner",
           preferences: DEFAULT_USER_PREFERENCES,
           accountPlan: "free",
@@ -94,6 +95,7 @@ describe("HomeTabContent settings layout", () => {
         user={{
           id: "user-1",
           email: "owner@example.com",
+          verifiedDeletionEmail: "owner@example.com",
           displayName: "Owner",
           preferences: DEFAULT_USER_PREFERENCES,
           accountPlan: "free",

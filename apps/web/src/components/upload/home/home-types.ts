@@ -21,6 +21,7 @@ export type Walkthrough = {
 export type SettingsUser = {
   id: string;
   email: string | null;
+  verifiedDeletionEmail: string | null;
   displayName: string | null;
   preferences: UserPreferences;
   accountPlan: AccountPlan;

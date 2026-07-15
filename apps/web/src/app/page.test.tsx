@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { connection } from "next/server";
+import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
 import Home from "./page";
 
 vi.mock("next/server", () => ({
@@ -8,6 +9,14 @@ vi.mock("next/server", () => ({
 }));
 vi.mock("@/lib/auth", () => ({
   getCurrentUser: vi.fn(async () => ({
+    id: "user-1",
+    email: "stale@example.com",
+    displayName: "Stale owner",
+    preferences: {},
+    accountPlan: "free",
+    billingPlanId: "free",
+  })),
+  getCurrentUserProfile: vi.fn(async () => ({
     id: "user-1",
     email: "owner@example.com",
     displayName: "Owner",
@@ -43,5 +52,36 @@ describe("Home page", () => {
 
     expect(connection).toHaveBeenCalledTimes(1);
     expect(element.props.initialUpdatedAtReferenceTimeMs).toBe(referenceTimeMs);
+  });
+
+  it("passes the remotely verified Auth profile to account settings", async () => {
+    const element = (await Home()) as ReactElement<{
+      user: {
+        email: string | null;
+        displayName: string | null;
+        verifiedDeletionEmail: string | null;
+      };
+    }>;
+
+    expect(getCurrentUser).toHaveBeenCalledTimes(1);
+    expect(getCurrentUserProfile).toHaveBeenCalledTimes(1);
+    expect(element.props.user).toMatchObject({
+      email: "owner@example.com",
+      displayName: "Owner",
+      verifiedDeletionEmail: "owner@example.com",
+    });
+  });
+
+  it("keeps the home usable but disables deletion when remote Auth verification fails", async () => {
+    vi.mocked(getCurrentUserProfile).mockResolvedValueOnce(null);
+
+    const element = (await Home()) as ReactElement<{
+      user: { email: string | null; verifiedDeletionEmail: string | null };
+    }>;
+
+    expect(element.props.user).toMatchObject({
+      email: "stale@example.com",
+      verifiedDeletionEmail: null,
+    });
   });
 });
