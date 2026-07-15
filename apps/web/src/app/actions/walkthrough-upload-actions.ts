@@ -1,6 +1,6 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
@@ -742,19 +742,52 @@ async function registerUploadedFloorAsset(
     return { ok: false, reason: actualUpload.reason };
   }
 
-  const previewRow =
+  const previewLookup =
     assetRow.format === "pdf"
       ? await findPdfPreviewAsset({
           supabase,
           sourceAssetId: input.assetId,
         })
-      : null;
+      : { ok: true as const, row: null };
+  if (!previewLookup.ok) {
+    console.error("[registerFloorAssetAction] preview lookup failed", {
+      assetId: input.assetId,
+      walkthroughId: input.walkthroughId,
+      reason: previewLookup.reason,
+    });
+    return { ok: false, reason: "Could not verify the PDF preview." };
+  }
+  const previewRow = previewLookup.row;
+  const admin = createSupabaseAdminClient();
   if (assetRow.format === "pdf" && previewRow) {
+    const { data: previewVersions, error: previewVersionError } = await admin.rpc(
+      "get_pdf_first_page_preview_storage_version",
+      {
+        p_storage_path: previewRow.storage_path,
+      },
+    );
+    const previewVersion = previewVersions?.[0];
+    if (
+      previewVersionError ||
+      !previewVersion?.storage_object_id ||
+      !previewVersion.storage_updated_at
+    ) {
+      await (mode === "existing-walkthrough"
+        ? rollbackExistingFloorUpload
+        : rollbackUnfinishedWalkthroughUpload)({
+        userId: user.id,
+        walkthroughId: access.walkthroughId,
+        floorId: input.floorId,
+        assetId: input.assetId,
+      });
+      return { ok: false, reason: "Could not verify the PDF preview." };
+    }
     const previewValidation = await validatePdfPreviewUpload({
       supabase,
       storagePath: previewRow.storage_path,
       expectedWidth: previewRow.width,
       expectedHeight: previewRow.height,
+      cacheNonce: `${previewVersion.storage_object_id}:${previewVersion.storage_updated_at}`,
     });
     if (!previewValidation.ok) {
       await (mode === "existing-walkthrough"
@@ -767,9 +800,31 @@ async function registerUploadedFloorAsset(
       });
       return { ok: false, reason: previewValidation.reason };
     }
+    const { data: attested, error: attestationError } = await admin.rpc(
+      "attest_pdf_first_page_preview",
+      {
+        p_preview_asset_id: previewRow.id,
+        p_source_asset_id: input.assetId,
+        p_storage_path: previewRow.storage_path,
+        p_width: previewRow.width,
+        p_height: previewRow.height,
+        p_byte_size: previewValidation.byteSize,
+        p_sha256: previewValidation.sha256,
+        p_storage_object_id: previewVersion.storage_object_id,
+        p_storage_updated_at: previewVersion.storage_updated_at,
+        p_storage_metadata: previewVersion.storage_metadata,
+      },
+    );
+    if (attestationError || attested !== true) {
+      console.error("[registerFloorAssetAction] preview attestation failed", {
+        assetId: input.assetId,
+        previewAssetId: previewRow.id,
+        reason: attestationError?.message ?? "preview was not attested",
+      });
+      return { ok: false, reason: "Could not verify the PDF preview." };
+    }
   }
 
-  const admin = createSupabaseAdminClient();
   if (storagePath !== assetRow.storage_path) {
     const { data: rebound, error: pathErr } = await admin.rpc(
       mode === "existing-walkthrough"
@@ -805,15 +860,15 @@ async function registerUploadedFloorAsset(
     p_actor_id: user.id,
     p_storage_path: storagePath,
   };
-  let { data: finalized, error: updateErr } = previewRow
+  let { data: finalized, error: updateErr } = assetRow.format === "pdf"
     ? await admin.rpc(
         mode === "existing-walkthrough"
           ? "finalize_existing_floor_pdf_upload_scaffold"
           : "finalize_walkthrough_pdf_upload_scaffold",
         {
           ...finalizeInput,
-          p_preview_asset_id: previewRow.id,
-          p_preview_storage_path: previewRow.storage_path,
+          p_preview_asset_id: previewRow?.id ?? null,
+          p_preview_storage_path: previewRow?.storage_path ?? null,
         },
       )
     : await admin.rpc(
@@ -822,7 +877,7 @@ async function registerUploadedFloorAsset(
           : "finalize_walkthrough_upload_scaffold",
         finalizeInput,
       );
-  if (previewRow && isMissingCombinedPdfRpc(updateErr)) {
+  if (assetRow.format === "pdf" && isMissingCombinedPdfRpc(updateErr)) {
     ({ data: finalized, error: updateErr } = await admin.rpc(
       mode === "existing-walkthrough"
         ? "finalize_existing_floor_upload_scaffold"
@@ -850,11 +905,17 @@ async function findPdfPreviewAsset(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   sourceAssetId: string;
 }): Promise<{
-  id: string;
-  storage_path: string;
-  width: number;
-  height: number;
-} | null> {
+  ok: true;
+  row: {
+    id: string;
+    storage_path: string;
+    width: number;
+    height: number;
+  } | null;
+} | {
+  ok: false;
+  reason: string;
+}> {
   const { data, error } = await input.supabase
     .from("floor_assets")
     .select("id,storage_path,width,height")
@@ -864,8 +925,8 @@ async function findPdfPreviewAsset(input: {
     .eq("original_filename", "first-page.jpg")
     .is("deleted_at", null)
     .maybeSingle();
-  if (error || !data) return null;
-  return data;
+  if (error) return { ok: false, reason: error.message };
+  return { ok: true, row: data };
 }
 
 async function validatePdfPreviewUpload(input: {
@@ -873,7 +934,11 @@ async function validatePdfPreviewUpload(input: {
   storagePath: string;
   expectedWidth: number;
   expectedHeight: number;
-}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  cacheNonce: string;
+}): Promise<
+  | { ok: true; byteSize: number; sha256: string }
+  | { ok: false; reason: string }
+> {
   // Trust boundary: the Vercel Node runtime does not include a deterministic
   // PDF rasterizer, so this server can prove JPEG shape/size and actor-scoped
   // linkage, but not pixel provenance. The normal UI derives these bytes from
@@ -881,7 +946,11 @@ async function validatePdfPreviewUpload(input: {
   // in docs/pdf-first-page-preview-trust-boundary.md.
   const { data: blob, error } = await input.supabase.storage
     .from("walkthrough-assets")
-    .download(input.storagePath);
+    .download(
+      input.storagePath,
+      { cacheNonce: input.cacheNonce },
+      { cache: "no-store" },
+    );
   if (error || !blob) {
     return { ok: false, reason: "PDF preview was not found." };
   }
@@ -912,7 +981,11 @@ async function validatePdfPreviewUpload(input: {
   ) {
     return { ok: false, reason: "PDF preview dimensions do not match." };
   }
-  return { ok: true };
+  return {
+    ok: true,
+    byteSize: bytes.byteLength,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  };
 }
 
 async function validateFloorAssetUploadWithFallback(input: {

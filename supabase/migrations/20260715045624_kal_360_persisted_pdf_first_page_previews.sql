@@ -83,6 +83,14 @@ revoke all on private.pdf_first_page_preview_rollout
   from public, anon, authenticated, service_role;
 insert into private.pdf_first_page_preview_rollout(singleton) values (true);
 
+alter table private.walkthrough_upload_scaffolds
+  add column preview_asset_id uuid,
+  add column preview_storage_path text,
+  add constraint walkthrough_upload_scaffolds_preview_pair_check
+    check ((preview_asset_id is null) = (preview_storage_path is null)),
+  add constraint walkthrough_upload_scaffolds_preview_distinct_check
+    check (preview_asset_id is null or preview_asset_id <> asset_id);
+
 create or replace function private.pdf_first_page_preview_enforced()
 returns boolean
 language sql
@@ -210,6 +218,217 @@ create unique index floor_assets_one_live_raster_per_source_idx
     and format = 'jpeg'
     and original_filename = 'first-page.jpg'
     and deleted_at is null;
+
+create table private.pdf_first_page_preview_attestations (
+  preview_asset_id uuid primary key
+    references public.floor_assets(id) on delete cascade,
+  source_asset_id uuid not null,
+  storage_path text not null,
+  storage_object_id uuid not null,
+  storage_updated_at timestamptz not null,
+  storage_metadata jsonb,
+  width integer not null check (width > 0 and width <= 1280),
+  height integer not null check (height > 0 and height <= 1280),
+  byte_size bigint not null check (byte_size between 4 and 307200),
+  sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'),
+  validated_at timestamptz not null default now()
+);
+alter table private.pdf_first_page_preview_attestations enable row level security;
+revoke all on private.pdf_first_page_preview_attestations
+  from public, anon, authenticated, service_role;
+
+create or replace function private.pdf_first_page_preview_is_attested(
+  p_preview_asset_id uuid,
+  p_storage_path text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, storage
+as $$
+begin
+  perform 1
+  from private.pdf_first_page_preview_attestations attestation
+  join public.floor_assets preview
+    on preview.id = attestation.preview_asset_id
+  join storage.objects object
+    on object.bucket_id = 'walkthrough-assets'
+   and object.name = attestation.storage_path
+   and object.id = attestation.storage_object_id
+   and object.updated_at = attestation.storage_updated_at
+   and object.metadata is not distinct from attestation.storage_metadata
+  where attestation.preview_asset_id = p_preview_asset_id
+    and attestation.storage_path = p_storage_path
+    and attestation.source_asset_id = preview.source_asset_id
+    and attestation.width = preview.width
+    and attestation.height = preview.height
+    and preview.kind = 'raster'
+    and preview.format = 'jpeg'
+    and preview.original_filename = 'first-page.jpg'
+    and preview.storage_path = p_storage_path
+    and preview.deleted_at is null
+  for share of object;
+  return found;
+end;
+$$;
+revoke all on function private.pdf_first_page_preview_is_attested(uuid, text)
+  from public, anon, authenticated, service_role;
+
+create or replace function public.pdf_first_page_preview_attestation_current(
+  p_preview_asset_id uuid,
+  p_storage_path text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  return private.pdf_first_page_preview_is_attested(
+    p_preview_asset_id,
+    p_storage_path
+  );
+end;
+$$;
+revoke all on function public.pdf_first_page_preview_attestation_current(uuid, text)
+  from public, anon, authenticated, service_role;
+grant execute on function public.pdf_first_page_preview_attestation_current(uuid, text)
+  to service_role;
+
+create or replace function public.get_pdf_first_page_preview_storage_version(
+  p_storage_path text
+)
+returns table(
+  storage_object_id uuid,
+  storage_updated_at timestamptz,
+  storage_metadata jsonb
+)
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, storage, private, pg_temp
+as $$
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  return query
+  select object.id, object.updated_at, object.metadata
+  from storage.objects object
+  where object.bucket_id = 'walkthrough-assets'
+    and object.name = p_storage_path;
+end;
+$$;
+revoke all on function public.get_pdf_first_page_preview_storage_version(text)
+  from public, anon, authenticated, service_role;
+grant execute on function public.get_pdf_first_page_preview_storage_version(text)
+  to service_role;
+
+create or replace function public.attest_pdf_first_page_preview(
+  p_preview_asset_id uuid,
+  p_source_asset_id uuid,
+  p_storage_path text,
+  p_width integer,
+  p_height integer,
+  p_byte_size bigint,
+  p_sha256 text,
+  p_storage_object_id uuid,
+  p_storage_updated_at timestamptz,
+  p_storage_metadata jsonb
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, storage, pg_temp
+as $$
+declare
+  v_storage_object_id uuid;
+  v_storage_updated_at timestamptz;
+  v_storage_metadata jsonb;
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  if p_preview_asset_id is null
+     or p_source_asset_id is null
+     or nullif(trim(coalesce(p_storage_path, '')), '') is null
+     or p_width is null or p_width <= 0 or p_width > 1280
+     or p_height is null or p_height <= 0 or p_height > 1280
+     or p_byte_size is null or p_byte_size < 4 or p_byte_size > 307200
+     or p_sha256 !~ '^[0-9a-f]{64}$'
+     or p_storage_object_id is null
+     or p_storage_updated_at is null then
+    raise exception 'PDF preview attestation input is invalid'
+      using errcode = '22023';
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('walkthru:kal-360:preview-enforcement', 0)
+  );
+  perform 1
+  from public.floor_assets preview
+  where preview.id = p_preview_asset_id
+    and preview.source_asset_id = p_source_asset_id
+    and preview.kind = 'raster'
+    and preview.format = 'jpeg'
+    and preview.original_filename = 'first-page.jpg'
+    and preview.storage_path = p_storage_path
+    and preview.width = p_width
+    and preview.height = p_height
+    and preview.deleted_at is null
+  for share;
+  if not found then
+    raise exception 'PDF preview metadata changed' using errcode = '55000';
+  end if;
+
+  select object.id, object.updated_at, object.metadata
+    into v_storage_object_id, v_storage_updated_at, v_storage_metadata
+  from storage.objects object
+  where object.bucket_id = 'walkthrough-assets'
+    and object.name = p_storage_path
+    and object.id = p_storage_object_id
+    and object.updated_at = p_storage_updated_at
+    and object.metadata is not distinct from p_storage_metadata
+  for share;
+  if not found
+     or v_storage_object_id is null
+     or v_storage_updated_at is null then
+    raise exception 'PDF preview storage object is missing'
+      using errcode = '55000';
+  end if;
+
+  insert into private.pdf_first_page_preview_attestations(
+    preview_asset_id, source_asset_id, storage_path, storage_object_id,
+    storage_updated_at, storage_metadata, width, height, byte_size, sha256,
+    validated_at
+  ) values (
+    p_preview_asset_id, p_source_asset_id, p_storage_path, v_storage_object_id,
+    v_storage_updated_at, v_storage_metadata, p_width, p_height, p_byte_size,
+    p_sha256, now()
+  )
+  on conflict (preview_asset_id) do update
+  set source_asset_id = excluded.source_asset_id,
+      storage_path = excluded.storage_path,
+      storage_object_id = excluded.storage_object_id,
+      storage_updated_at = excluded.storage_updated_at,
+      storage_metadata = excluded.storage_metadata,
+      width = excluded.width,
+      height = excluded.height,
+      byte_size = excluded.byte_size,
+      sha256 = excluded.sha256,
+      validated_at = excluded.validated_at;
+  return true;
+end;
+$$;
+revoke all on function public.attest_pdf_first_page_preview(
+  uuid, uuid, text, integer, integer, bigint, text, uuid, timestamptz, jsonb
+) from public, anon, authenticated, service_role;
+grant execute on function public.attest_pdf_first_page_preview(
+  uuid, uuid, text, integer, integer, bigint, text, uuid, timestamptz, jsonb
+) to service_role;
 
 create or replace function private.enforce_pdf_first_page_preview_integrity()
 returns trigger
@@ -560,6 +779,19 @@ begin
     p_asset_id
   );
 
+  update private.walkthrough_upload_scaffolds scaffold
+  set preview_asset_id = p_preview_asset_id,
+      preview_storage_path = p_preview_storage_path,
+      updated_at = now()
+  where scaffold.walkthrough_id = p_walkthrough_id
+    and scaffold.floor_id = p_floor_id
+    and scaffold.asset_id = p_asset_id
+    and scaffold.actor_id = p_actor_id
+    and scaffold.status = 'pending';
+  if not found then
+    raise exception 'PDF preview scaffold changed' using errcode = '55000';
+  end if;
+
   return true;
 end;
 $$;
@@ -628,6 +860,18 @@ begin
     raise exception 'PDF preview scaffold changed' using errcode = '55000';
   end if;
 
+  update private.walkthrough_upload_scaffolds scaffold
+  set preview_storage_path = p_storage_path, updated_at = now()
+  where scaffold.walkthrough_id = p_walkthrough_id
+    and scaffold.floor_id = p_floor_id
+    and scaffold.asset_id = p_asset_id
+    and scaffold.preview_asset_id = p_preview_asset_id
+    and scaffold.actor_id = p_actor_id
+    and scaffold.status = 'pending';
+  if not found then
+    raise exception 'PDF preview scaffold changed' using errcode = '55000';
+  end if;
+
   return true;
 end;
 $$;
@@ -662,6 +906,35 @@ begin
     hashtextextended('walkthrough-upload:' || p_walkthrough_id::text, 0)
   );
   perform 1
+  from private.walkthrough_upload_scaffolds scaffold
+  where scaffold.walkthrough_id = p_walkthrough_id
+    and scaffold.floor_id = p_floor_id
+    and scaffold.asset_id = p_asset_id
+    and scaffold.actor_id = p_actor_id
+    and scaffold.storage_path = p_storage_path
+    and scaffold.preview_asset_id is not distinct from p_preview_asset_id
+    and scaffold.preview_storage_path is not distinct from p_preview_storage_path
+    and scaffold.status = 'pending'
+  for update;
+  if not found then
+    raise exception 'PDF preview scaffold changed' using errcode = '55000';
+  end if;
+
+  if p_preview_asset_id is null then
+    if private.pdf_first_page_preview_enforced() then
+      raise exception 'PDF uploads require a first-page preview'
+        using errcode = '22023';
+    end if;
+    return private.finalize_walkthrough_upload_scaffold_kal360_core(
+      p_walkthrough_id,
+      p_floor_id,
+      p_asset_id,
+      p_actor_id,
+      p_storage_path
+    );
+  end if;
+
+  perform 1
   from public.floor_assets preview
   join public.floor_assets source on source.id = preview.source_asset_id
   where preview.id = p_preview_asset_id
@@ -694,6 +967,14 @@ begin
          and object.name = p_preview_storage_path
      ) then
     raise exception 'PDF upload objects are missing' using errcode = '55000';
+  end if;
+
+  if not private.pdf_first_page_preview_is_attested(
+    p_preview_asset_id,
+    p_preview_storage_path
+  ) then
+    raise exception 'PDF preview requires a validated byte attestation'
+      using errcode = '55000';
   end if;
 
   return private.finalize_walkthrough_upload_scaffold_kal360_core(
@@ -1845,6 +2126,15 @@ begin
       using errcode = '55000';
   end if;
 
+  if p_preview_asset_id is not null
+     and not private.pdf_first_page_preview_is_attested(
+       p_preview_asset_id,
+       p_preview_storage_path
+     ) then
+    raise exception 'PDF preview requires a validated byte attestation'
+      using errcode = '55000';
+  end if;
+
   if v_scaffold.status = 'finalized' then
     perform 1
     from public.floors floor
@@ -2082,7 +2372,7 @@ begin
     and (
       (
         v_scaffold.preview_asset_id is null
-        and source.format in ('png', 'jpeg', 'webp')
+        and source.format in ('png', 'jpeg', 'webp', 'pdf')
       )
       or (
         v_scaffold.preview_asset_id is not null
@@ -2205,6 +2495,23 @@ revoke all on function private.is_finalized_pdf_preview_storage_object(text)
 grant execute on function private.is_finalized_pdf_preview_storage_object(text)
   to authenticated;
 
+create policy floor_assets_finalized_preview_update_guard
+  on public.floor_assets as restrictive
+  for update to authenticated
+  using (
+    not private.is_finalized_pdf_preview_storage_object(storage_path)
+  )
+  with check (
+    not private.is_finalized_pdf_preview_storage_object(storage_path)
+  );
+
+create policy floor_assets_finalized_preview_delete_guard
+  on public.floor_assets as restrictive
+  for delete to authenticated
+  using (
+    not private.is_finalized_pdf_preview_storage_object(storage_path)
+  );
+
 drop policy if exists walkthrough_assets_owner_delete on storage.objects;
 create policy walkthrough_assets_owner_delete on storage.objects
   for delete to authenticated
@@ -2321,6 +2628,29 @@ begin
       )
   ) then
     raise exception 'active PDF preview storage object is missing'
+      using errcode = '23514';
+  end if;
+
+  if exists (
+    select 1
+    from public.floors floor
+    join public.floor_assets source on source.id = floor.active_asset_id
+    join public.floor_assets preview
+      on preview.source_asset_id = source.id
+     and preview.kind = 'raster'
+     and preview.format = 'jpeg'
+     and preview.original_filename = 'first-page.jpg'
+     and preview.deleted_at is null
+    where floor.deleted_at is null
+      and source.deleted_at is null
+      and source.kind = 'source'
+      and source.format = 'pdf'
+      and not private.pdf_first_page_preview_is_attested(
+        preview.id,
+        preview.storage_path
+      )
+  ) then
+    raise exception 'active PDF preview requires a validated byte attestation'
       using errcode = '23514';
   end if;
 

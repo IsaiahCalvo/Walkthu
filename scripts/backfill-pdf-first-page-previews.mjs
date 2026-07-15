@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 export const MAX_PREVIEW_BYTES = 300 * 1024;
@@ -181,6 +181,24 @@ export async function findPdfPreviewWork(supabase) {
     const validation = await validateStoredPreview(supabase, preview);
     if (!validation.ok) {
       work.push({ ...source, preview, repairReason: validation.reason });
+      continue;
+    }
+    const { data: attestationCurrent, error: attestationError } = await supabase.rpc(
+      "pdf_first_page_preview_attestation_current",
+      {
+        p_preview_asset_id: preview.id,
+        p_storage_path: preview.storage_path,
+      },
+    );
+    if (attestationError) {
+      throw new Error(`Could not inspect preview attestation: ${attestationError.message}`);
+    }
+    if (attestationCurrent !== true) {
+      work.push({
+        ...source,
+        preview,
+        repairReason: "validated byte attestation is missing",
+      });
     }
   }
   return work;
@@ -215,12 +233,15 @@ export async function backfillSource(
   if (existingError) throw new Error(`Preview recheck failed: ${existingError.message}`);
   if (existing) {
     const validation = await validateStoredPreview(supabase, existing);
-    if (validation.ok) return { status: "skipped", detail: "preview is valid" };
+    if (validation.ok) {
+      await attestStoredPreview(supabase, source, existing, validation);
+      return { status: "skipped", detail: "preview is valid" };
+    }
   }
 
   const { data: sourceBlob, error: downloadError } = await supabase.storage
     .from(BUCKET)
-    .download(source.storage_path);
+    .download(source.storage_path, {}, { cache: "no-store" });
   if (downloadError || !sourceBlob) {
     throw new Error(`PDF download failed: ${downloadError?.message ?? "missing object"}`);
   }
@@ -258,8 +279,12 @@ export async function backfillSource(
       upsert: false,
     });
   if (uploadError) {
-    await removeUploadedCandidate(supabase, storagePath).catch(() => {});
-    throw new Error(`Preview upload failed: ${uploadError.message}`);
+    const cleanupError = await removeOrQueueCandidate(supabase, storagePath);
+    throw new Error(
+      `Preview upload failed: ${uploadError.message}${
+        cleanupError ? `; cleanup failed: ${cleanupError.message}` : ""
+      }`,
+    );
   }
 
   const uploadedValidation = await validateStoredPreview(supabase, reservedRow);
@@ -327,6 +352,8 @@ export async function backfillSource(
     }
   }
 
+  await attestStoredPreview(supabase, source, reservedRow, uploadedValidation);
+
   return {
     status: existing ? "repaired" : "created",
     detail: `${rendered.width}x${rendered.height}, ${rendered.bytes.length} bytes${
@@ -336,9 +363,32 @@ export async function backfillSource(
 }
 
 export async function validateStoredPreview(supabase, preview) {
+  const { data: versions, error: versionError } = await supabase.rpc(
+    "get_pdf_first_page_preview_storage_version",
+    {
+      p_storage_path: preview.storage_path,
+    },
+  );
+  const version = versions?.[0];
+  if (
+    versionError ||
+    !version?.storage_object_id ||
+    !version.storage_updated_at
+  ) {
+    return {
+      ok: false,
+      reason: versionError?.message ?? "storage object version is missing",
+    };
+  }
   const { data: blob, error } = await supabase.storage
     .from(BUCKET)
-    .download(preview.storage_path);
+    .download(
+      preview.storage_path,
+      {
+        cacheNonce: `${version.storage_object_id}:${version.storage_updated_at}`,
+      },
+      { cache: "no-store" },
+    );
   if (error || !blob) {
     return { ok: false, reason: error?.message ?? "object is missing" };
   }
@@ -364,7 +414,34 @@ export async function validateStoredPreview(supabase, preview) {
   ) {
     return { ok: false, reason: "object dimensions do not match its row" };
   }
-  return { ok: true };
+  return {
+    ok: true,
+    byteSize: bytes.byteLength,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    storageObjectId: version.storage_object_id,
+    storageUpdatedAt: version.storage_updated_at,
+    storageMetadata: version.storage_metadata ?? null,
+  };
+}
+
+async function attestStoredPreview(supabase, source, preview, validation) {
+  const { data, error } = await supabase.rpc("attest_pdf_first_page_preview", {
+    p_preview_asset_id: preview.id,
+    p_source_asset_id: source.id,
+    p_storage_path: preview.storage_path,
+    p_width: preview.width,
+    p_height: preview.height,
+    p_byte_size: validation.byteSize,
+    p_sha256: validation.sha256,
+    p_storage_object_id: validation.storageObjectId,
+    p_storage_updated_at: validation.storageUpdatedAt,
+    p_storage_metadata: validation.storageMetadata,
+  });
+  if (error || data !== true) {
+    throw new Error(
+      `Preview attestation failed: ${error?.message ?? "attestation was not recorded"}`,
+    );
+  }
 }
 
 async function removeUploadedCandidate(supabase, storagePath) {

@@ -136,6 +136,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
       insert into storage.objects(bucket_id, name)
       values ('walkthrough-assets', '${PREVIEW_PATH}')
     `);
+    await attestPreview(database, PREVIEW_PATH);
     await expect(activatePreviewEnforcement(database)).resolves.toBe(true);
 
     await expect(
@@ -151,6 +152,45 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
     ).rejects.toThrow(/require a first-page preview/i);
   });
 
+  it("refuses activation when an active preview object has no byte attestation", async () => {
+    const database = await deployedDatabase();
+    await database.exec(`
+      insert into public.walkthroughs(id, owner_id, client_id, name, status)
+      values ('${WALKTHROUGH}', '${OWNER}', 'legacy-walk', 'Legacy', 'field-ready');
+      insert into public.floors(
+        id, owner_id, walkthrough_id, client_id, name, level_index,
+        active_asset_id
+      ) values (
+        '${FLOOR}', '${OWNER}', '${WALKTHROUGH}', 'legacy-floor', 'Legacy', 0,
+        null
+      );
+      insert into public.floor_assets(
+        id, owner_id, walkthrough_id, floor_id, client_id, kind, format,
+        storage_path, original_filename
+      ) values (
+        '${SOURCE}', '${OWNER}', '${WALKTHROUGH}', '${FLOOR}', 'legacy-pdf',
+        'source', 'pdf', '${SOURCE_PATH}', 'legacy.pdf'
+      );
+      insert into public.floor_assets(
+        id, owner_id, walkthrough_id, floor_id, client_id, kind, format,
+        storage_path, original_filename, width, height, source_asset_id
+      ) values (
+        '${PREVIEW}', '${OWNER}', '${WALKTHROUGH}', '${FLOOR}', 'preview',
+        'raster', 'jpeg', '${PREVIEW_PATH}', 'first-page.jpg', 800, 1000,
+        '${SOURCE}'
+      );
+      insert into storage.objects(bucket_id, name)
+      values ('walkthrough-assets', '${PREVIEW_PATH}');
+      update public.floors set active_asset_id = '${SOURCE}' where id = '${FLOOR}';
+    `);
+
+    await expect(activatePreviewEnforcement(database)).rejects.toThrow(
+      /validated byte attestation/i,
+    );
+    await expect(attestPreview(database, PREVIEW_PATH)).resolves.toBe(true);
+    await expect(activatePreviewEnforcement(database)).resolves.toBe(true);
+  });
+
   it("creates the PDF and bounded JPEG preview atomically and enforces their relationship", async () => {
     const database = await deployedDatabase();
 
@@ -161,6 +201,8 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
       serviceFinalize: boolean;
       authenticatedFinalize: boolean;
       anonFinalize: boolean;
+      serviceAttestationStatus: boolean;
+      authenticatedAttestationStatus: boolean;
     }>(`
       select
         has_function_privilege(
@@ -192,7 +234,17 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
           'anon',
           'public.finalize_walkthrough_pdf_upload_scaffold(uuid,uuid,uuid,uuid,uuid,text,text)',
           'execute'
-        ) "anonFinalize"
+        ) "anonFinalize",
+        has_function_privilege(
+          'service_role',
+          'public.pdf_first_page_preview_attestation_current(uuid,text)',
+          'execute'
+        ) "serviceAttestationStatus",
+        has_function_privilege(
+          'authenticated',
+          'public.pdf_first_page_preview_attestation_current(uuid,text)',
+          'execute'
+        ) "authenticatedAttestationStatus"
     `);
     expect(privileges.rows).toEqual([
       {
@@ -202,6 +254,8 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         serviceFinalize: true,
         authenticatedFinalize: false,
         anonFinalize: false,
+        serviceAttestationStatus: true,
+        authenticatedAttestationStatus: false,
       },
     ]);
 
@@ -288,6 +342,58 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
     ]);
   });
 
+  it("invalidates an attestation when the stored preview object version changes", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name) values
+        ('walkthrough-assets', '${SOURCE_PATH}'),
+        ('walkthrough-assets', '${PREVIEW_PATH}');
+    `);
+    await expect(attestPreview(database, PREVIEW_PATH)).resolves.toBe(true);
+    await database.exec(`
+      update storage.objects
+      set metadata = '{"eTag":"replaced"}'
+      where bucket_id = 'walkthrough-assets' and name = '${PREVIEW_PATH}'
+    `);
+
+    await expect(finalizePdfScaffold(database, PREVIEW_PATH)).rejects.toThrow(
+      /validated byte attestation/i,
+    );
+  });
+
+  it("refuses to attest bytes when the storage version changed during validation", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name) values
+        ('walkthrough-assets', '${PREVIEW_PATH}');
+    `);
+    const before = await database.query<{
+      id: string;
+      updatedAt: string;
+    }>(`
+      select id, updated_at "updatedAt" from storage.objects
+      where bucket_id = 'walkthrough-assets' and name = '${PREVIEW_PATH}'
+    `);
+    await database.exec(`
+      update storage.objects
+      set updated_at = updated_at + interval '1 second'
+      where bucket_id = 'walkthrough-assets' and name = '${PREVIEW_PATH}'
+    `);
+    const validatedAt = new Date(before.rows[0]!.updatedAt).toISOString();
+
+    await expect(
+      database.query(`
+        select public.attest_pdf_first_page_preview(
+          '${PREVIEW}', '${SOURCE}', '${PREVIEW_PATH}', 800, 1000, 50,
+          '${"a".repeat(64)}', '${before.rows[0]?.id}',
+          '${validatedAt}', null
+        )
+      `),
+    ).rejects.toThrow(/storage object is missing/i);
+  });
+
   it("rebinds and finalizes only when both exact storage objects exist", async () => {
     const database = await deployedDatabase();
     await createPdfScaffold(database);
@@ -318,6 +424,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
       insert into storage.objects(bucket_id, name)
       values ('walkthrough-assets', '${REBOUND_PREVIEW_PATH}')
     `);
+    await attestPreview(database, REBOUND_PREVIEW_PATH);
     await expect(
       finalizePdfScaffold(database, REBOUND_PREVIEW_PATH),
     ).resolves.toBe(true);
@@ -570,6 +677,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         ('walkthrough-assets', '${SOURCE_PATH}'),
         ('walkthrough-assets', '${PREVIEW_PATH}');
     `);
+    await attestPreview(database, PREVIEW_PATH);
     await finalizePdfScaffold(database, PREVIEW_PATH);
     await database.exec(`
       insert into public.share_links(
@@ -605,12 +713,20 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         ('walkthrough-assets', '${PREVIEW_PATH}', '{"size": 50}'),
         ('walkthrough-assets', '${OWNER}/${WALKTHROUGH}/raster/${GENERAL_JPEG}/v1/page-2.jpg', '{"size": 25}')
     `);
+    await attestPreview(database, PREVIEW_PATH);
     await finalizePdfScaffold(database, PREVIEW_PATH);
 
     await database.exec(`
       set role authenticated;
       set request.jwt.claim.sub = '${OWNER}';
     `);
+    for (const mutation of [
+      `update public.floor_assets set width = 801 where id = '${PREVIEW}'`,
+      `delete from public.floor_assets where id = '${PREVIEW}'`,
+    ]) {
+      const result = await database.exec(mutation);
+      expect(result.at(-1)?.affectedRows).toBe(0);
+    }
     for (const mutation of [
       `update storage.objects set metadata = '{"size": 51}' where name = '${PREVIEW_PATH}'`,
       `delete from storage.objects where name = '${PREVIEW_PATH}'`,
@@ -635,6 +751,26 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
       where name = '${PREVIEW_PATH}'
     `);
     expect(retained.rows[0]?.count).toBe(1);
+  });
+
+  it("lets a rollout-era previewless PDF upload be canceled", async () => {
+    const database = await deployedDatabase();
+    await seedExistingWalkthrough(database);
+    await database.query(`
+      select public.create_existing_floor_upload_scaffold(
+        '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${OWNER}',
+        'legacy-floor', 'legacy-source', 'Legacy PDF', 7, 'pdf',
+        '${SOURCE_PATH}', 'legacy.pdf'
+      )
+    `);
+
+    const rollback = await database.query<{ paths: string[] | null }>(`
+      select public.rollback_existing_floor_upload(
+        '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${OWNER}'
+      ) paths
+    `);
+
+    expect(rollback.rows[0]?.paths).toEqual([SOURCE_PATH]);
   });
 
   it("supports multiple atomic existing-floor uploads and exact object finalization", async () => {
@@ -756,6 +892,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         ('walkthrough-assets', '${REBOUND_PREVIEW_PATH}'),
         ('walkthrough-assets', '${IMAGE_PATH}')
     `);
+    await attestPreview(database, REBOUND_PREVIEW_PATH);
     await expect(
       finalizeExistingPdfScaffold(
         database,
@@ -955,6 +1092,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         ('walkthrough-assets', '${SOURCE_PATH}'),
         ('walkthrough-assets', '${PREVIEW_PATH}')
     `);
+    await attestPreview(database, PREVIEW_PATH);
     await finalizeExistingPdfScaffold(database, SOURCE_PATH, PREVIEW_PATH);
     await expect(
       database.query(`
@@ -1083,6 +1221,28 @@ async function finalizePdfScaffold(database: PGlite, previewPath: string) {
     select public.finalize_walkthrough_pdf_upload_scaffold(
       '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${PREVIEW}', '${OWNER}',
       '${SOURCE_PATH}', '${previewPath}'
+    ) result
+  `);
+  return result.rows[0]?.result ?? false;
+}
+
+async function attestPreview(database: PGlite, previewPath: string) {
+  const result = await database.query<{ result: boolean }>(`
+    select public.attest_pdf_first_page_preview(
+      '${PREVIEW}', '${SOURCE}', '${previewPath}', 800, 1000, 50,
+      '${"a".repeat(64)}',
+      (
+        select id from storage.objects
+        where bucket_id = 'walkthrough-assets' and name = '${previewPath}'
+      ),
+      (
+        select updated_at from storage.objects
+        where bucket_id = 'walkthrough-assets' and name = '${previewPath}'
+      ),
+      (
+        select metadata from storage.objects
+        where bucket_id = 'walkthrough-assets' and name = '${previewPath}'
+      )
     ) result
   `);
   return result.rows[0]?.result ?? false;

@@ -23,6 +23,13 @@ alter table public.floor_assets
   foreign key (source_asset_id) references public.floor_assets(id)
   on delete set null;
 
+alter table public.floor_assets enable row level security;
+grant insert, update, delete on public.floor_assets to authenticated;
+create policy floor_assets_owner_or_org_all on public.floor_assets
+  for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+
 alter table private.walkthrough_upload_scaffolds
   add column floor_id uuid,
   add column asset_id uuid,
@@ -34,9 +41,11 @@ alter table private.walkthrough_upload_scaffolds
 
 create schema storage;
 create table storage.objects(
+  id uuid not null default gen_random_uuid(),
   bucket_id text not null,
   name text not null,
   metadata jsonb,
+  updated_at timestamptz not null default now(),
   primary key (bucket_id, name)
 );
 

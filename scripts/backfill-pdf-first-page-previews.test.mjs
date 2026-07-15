@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   backfillSource,
   buildPreviewStoragePath,
+  findPdfPreviewWork,
   parseArgs,
   parseJpegDimensions,
 } from "./backfill-pdf-first-page-previews.mjs";
@@ -127,6 +128,42 @@ test("does not create a live preview row when a new preview upload fails", async
   assert.equal(fake.rows.some((row) => row.format === "jpeg"), false);
 });
 
+test("queues an ambiguous upload when both upload and immediate removal report failure", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-ambiguous/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    uploadError: { message: "connection reset after write" },
+    uploadWritesBeforeError: true,
+    removeErrors: new Map([
+      [candidatePath, { message: "cleanup connection reset" }],
+    ]),
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: jpegBytes(),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds("preview-ambiguous", "client-ambiguous"),
+    }),
+    /Preview upload failed: connection reset after write/,
+  );
+
+  assert.ok(fake.objects.has(candidatePath));
+  assert.deepEqual(
+    fake.operations.find(
+      (operation) => operation.name === "enqueue_pdf_preview_object_cleanup",
+    ),
+    {
+      type: "rpc",
+      name: "enqueue_pdf_preview_object_cleanup",
+      args: { p_storage_path: candidatePath },
+    },
+  );
+});
+
 test("durably queues a validated candidate when publishing a new preview row fails", async () => {
   const fake = createBackfillFake({
     insertError: { message: "row insert failed" },
@@ -151,7 +188,9 @@ test("durably queues a validated candidate when publishing a new preview row fai
   );
 
   assert.deepEqual(
-    fake.operations.find((operation) => operation.type === "rpc"),
+    fake.operations.find(
+      (operation) => operation.name === "enqueue_pdf_preview_object_cleanup",
+    ),
     {
       type: "rpc",
       name: "enqueue_pdf_preview_object_cleanup",
@@ -185,7 +224,9 @@ test("durably queues an uploaded candidate whose byte validation fails", async (
   );
 
   assert.deepEqual(
-    fake.operations.find((operation) => operation.type === "rpc"),
+    fake.operations.find(
+      (operation) => operation.name === "enqueue_pdf_preview_object_cleanup",
+    ),
     {
       type: "rpc",
       name: "enqueue_pdf_preview_object_cleanup",
@@ -286,7 +327,9 @@ test("switches the repair row atomically before best-effort old-object cleanup",
   assert.ok(fake.objects.has(preview.storage_path));
   assert.ok(operationIndex(fake.operations, "update") < operationIndex(fake.operations, "remove"));
   assert.deepEqual(
-    fake.operations.find((operation) => operation.type === "rpc"),
+    fake.operations.find(
+      (operation) => operation.name === "enqueue_pdf_preview_object_cleanup",
+    ),
     {
       type: "rpc",
       name: "enqueue_pdf_preview_object_cleanup",
@@ -359,6 +402,47 @@ test("verifies stored bytes and dimensions before skipping a preview", async () 
     fake.operations.filter((operation) => operation.type === "download").length,
     1,
   );
+  assert.deepEqual(
+    fake.operations.find((operation) => operation.type === "download"),
+    {
+      type: "download",
+      path: preview.storage_path,
+      options: {
+        cacheNonce:
+          "00000000-0000-4000-8000-000000000001:2026-07-15T00:00:00.000Z",
+      },
+      parameters: { cache: "no-store" },
+    },
+  );
+});
+
+test("selects a valid preview when its byte attestation is missing", async () => {
+  const source = sourceRow();
+  const preview = {
+    id: "preview-valid-unattested",
+    source_asset_id: source.id,
+    kind: "raster",
+    format: "jpeg",
+    original_filename: "first-page.jpg",
+    storage_path: "owner/walk/raster/preview-valid-unattested/v1/first-page.jpg",
+    width: 984,
+    height: 1280,
+    deleted_at: null,
+  };
+  const fake = createBackfillFake({
+    rows: [{ ...source, kind: "source", format: "pdf", deleted_at: null }, preview],
+    objects: new Map([
+      [preview.storage_path, new Blob([jpegBytes()], { type: "image/jpeg" })],
+    ]),
+    attestationCurrent: false,
+  });
+
+  const work = await findPdfPreviewWork(fake.client);
+
+  assert.equal(work.length, 1);
+  assert.equal(work[0].id, source.id);
+  assert.equal(work[0].preview.id, preview.id);
+  assert.match(work[0].repairReason, /attestation is missing/);
 });
 
 function jpegBytes() {
@@ -427,10 +511,12 @@ function createBackfillFake({
   rows = [],
   objects = new Map(),
   uploadError = null,
+  uploadWritesBeforeError = false,
   updateError = null,
   updateMatches = true,
   insertError = null,
   removeErrors = new Map(),
+  attestationCurrent = true,
 } = {}) {
   const operations = [];
   const queryFilters = [];
@@ -438,7 +524,9 @@ function createBackfillFake({
   function matchingRows(filters) {
     return rows.filter((row) =>
       filters.every(([column, value]) =>
-        value === null ? row[column] == null : row[column] === value,
+        value instanceof Set
+          ? value.has(row[column])
+          : value === null ? row[column] == null : row[column] === value,
       ),
     );
   }
@@ -492,6 +580,19 @@ function createBackfillFake({
   const client = {
     async rpc(name, args) {
       operations.push({ type: "rpc", name, args });
+      if (name === "get_pdf_first_page_preview_storage_version") {
+        return {
+          data: [{
+            storage_object_id: "00000000-0000-4000-8000-000000000001",
+            storage_updated_at: "2026-07-15T00:00:00.000Z",
+            storage_metadata: { eTag: "validated-bytes" },
+          }],
+          error: null,
+        };
+      }
+      if (name === "pdf_first_page_preview_attestation_current") {
+        return { data: attestationCurrent, error: null };
+      }
       return { data: true, error: null };
     },
     from(table) {
@@ -505,9 +606,27 @@ function createBackfillFake({
           filters.push([column, value]);
           return query;
         },
+        in(column, values) {
+          filters.push([column, new Set(values)]);
+          return query;
+        },
         is(column, value) {
           filters.push([column, value]);
           return query;
+        },
+        order() {
+          return query;
+        },
+        async range(from, to) {
+          queryFilters.push([...filters]);
+          return { data: matchingRows(filters).slice(from, to + 1), error: null };
+        },
+        then(resolve, reject) {
+          queryFilters.push([...filters]);
+          return Promise.resolve({ data: matchingRows(filters), error: null }).then(
+            resolve,
+            reject,
+          );
         },
         async maybeSingle() {
           queryFilters.push([...filters]);
@@ -534,8 +653,8 @@ function createBackfillFake({
       from(bucket) {
         assert.equal(bucket, "walkthrough-assets");
         return {
-          async download(path) {
-            operations.push({ type: "download", path });
+          async download(path, options, parameters) {
+            operations.push({ type: "download", path, options, parameters });
             if (path === sourceRow().storage_path) {
               return {
                 data: new Blob([Uint8Array.from([1, 2, 3])], {
@@ -551,6 +670,9 @@ function createBackfillFake({
           },
           async upload(path, bytes) {
             operations.push({ type: "upload", path });
+            if (uploadWritesBeforeError) {
+              objects.set(path, new Blob([bytes], { type: "image/jpeg" }));
+            }
             if (uploadError) return { data: null, error: uploadError };
             objects.set(path, new Blob([bytes], { type: "image/jpeg" }));
             return { data: { path }, error: null };

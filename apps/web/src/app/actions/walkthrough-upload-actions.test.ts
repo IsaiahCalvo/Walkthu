@@ -54,6 +54,21 @@ const requireUserMock = vi.mocked(requireUser);
 const createClientMock = vi.mocked(createClient);
 const mockRpc = vi.fn();
 const mockStorageFrom = vi.fn();
+const previewStorageVersion = {
+  storage_object_id: "00000000-0000-4000-8000-000000000001",
+  storage_updated_at: "2026-07-15T00:00:00.000Z",
+  storage_metadata: { eTag: "validated-bytes" },
+};
+
+function successfulAdminRpc(name: string) {
+  return Promise.resolve({
+    data:
+      name === "get_pdf_first_page_preview_storage_version"
+        ? [previewStorageVersion]
+        : true,
+    error: null,
+  });
+}
 const mockWalkthroughCountResult = vi.fn();
 const mockWalkthroughIs = vi.fn(() => mockWalkthroughCountResult());
 const mockWalkthroughEq = vi.fn(() => ({ is: mockWalkthroughIs }));
@@ -826,7 +841,7 @@ describe("registerFloorAssetAction storage path fallback", () => {
       from: vi.fn(() => ({ select })),
       storage: { from: vi.fn(() => ({ download })) },
     } as never);
-    adminMocks.rpc.mockResolvedValue({ data: true, error: null });
+    adminMocks.rpc.mockImplementation(successfulAdminRpc);
 
     const result = await registerFloorAssetAction({
       walkthroughId: "walk-1",
@@ -835,7 +850,21 @@ describe("registerFloorAssetAction storage path fallback", () => {
     });
 
     expect(result).toEqual({ ok: true });
-    expect(download).toHaveBeenCalledWith(previewPath);
+    expect(download).toHaveBeenCalledWith(
+      previewPath,
+      {
+        cacheNonce: `${previewStorageVersion.storage_object_id}:${previewStorageVersion.storage_updated_at}`,
+      },
+      { cache: "no-store" },
+    );
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "attest_pdf_first_page_preview",
+      expect.objectContaining({
+        p_storage_object_id: previewStorageVersion.storage_object_id,
+        p_storage_updated_at: previewStorageVersion.storage_updated_at,
+        p_storage_metadata: previewStorageVersion.storage_metadata,
+      }),
+    );
     expect(adminMocks.rpc).toHaveBeenCalledWith(
       "finalize_walkthrough_pdf_upload_scaffold",
       expect.objectContaining({
@@ -909,7 +938,9 @@ describe("registerFloorAssetAction storage path fallback", () => {
       },
     } as never);
     adminMocks.rpc.mockImplementation(async (name: string) =>
-      name === combined
+      name === "get_pdf_first_page_preview_storage_version"
+        ? { data: [previewStorageVersion], error: null }
+        : name === combined
         ? {
             data: null,
             error: { code: "PGRST202", message: "function not in schema cache" },
@@ -978,10 +1009,16 @@ describe("registerFloorAssetAction storage path fallback", () => {
         })),
       },
     } as never);
-    adminMocks.rpc.mockResolvedValue({
-      data: null,
-      error: { code: "42501", message: "service role required" },
-    });
+    adminMocks.rpc.mockImplementation(async (name: string) =>
+      name === "get_pdf_first_page_preview_storage_version"
+        ? { data: [previewStorageVersion], error: null }
+        : name === "attest_pdf_first_page_preview"
+        ? { data: true, error: null }
+        : {
+            data: null,
+            error: { code: "42501", message: "service role required" },
+          },
+    );
 
     await expect(
       registerFloorAssetAction({
@@ -990,6 +1027,76 @@ describe("registerFloorAssetAction storage path fallback", () => {
         assetId: "asset-1",
       }),
     ).resolves.toEqual({ ok: false, reason: "Could not finalize this upload." });
+    expect(adminMocks.rpc).not.toHaveBeenCalledWith(
+      "finalize_walkthrough_upload_scaffold",
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    { data: null, error: { code: "XX000", message: "preview lookup failed" } },
+    { data: null, error: null },
+  ])("never downgrades a persisted PDF when its preview lookup returns $error", async (previewResult) => {
+    const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
+    const select = vi.fn((columns: string) => {
+      const result = columns.includes("owner_id")
+        ? {
+            data: {
+              storage_path: sourcePath,
+              walkthrough_id: "walk-1",
+              floor_id: "floor-1",
+              owner_id: "user-1",
+              format: "pdf",
+            },
+            error: null,
+          }
+        : previewResult;
+      const chain: Record<string, unknown> = {};
+      chain.eq = vi.fn(() => chain);
+      chain.is = vi.fn(() => chain);
+      chain.maybeSingle = vi.fn(async () => result);
+      return chain;
+    });
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn(() => ({ select })),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn(async () => ({
+            data: new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46])], {
+              type: "application/pdf",
+            }),
+            error: null,
+          })),
+        })),
+      },
+    } as never);
+    adminMocks.rpc.mockResolvedValue({ data: true, error: null });
+
+    const result = await registerFloorAssetAction({
+      walkthroughId: "walk-1",
+      floorId: "floor-1",
+      assetId: "asset-1",
+    });
+
+    if (previewResult.error) {
+      expect(result).toEqual({
+        ok: false,
+        reason: "Could not verify the PDF preview.",
+      });
+      expect(adminMocks.rpc).not.toHaveBeenCalledWith(
+        "finalize_walkthrough_pdf_upload_scaffold",
+        expect.anything(),
+      );
+    } else {
+      expect(adminMocks.rpc).toHaveBeenCalledWith(
+        "finalize_walkthrough_pdf_upload_scaffold",
+        expect.objectContaining({
+          p_preview_asset_id: null,
+          p_preview_storage_path: null,
+        }),
+      );
+    }
     expect(adminMocks.rpc).not.toHaveBeenCalledWith(
       "finalize_walkthrough_upload_scaffold",
       expect.anything(),
@@ -1046,7 +1153,11 @@ describe("registerFloorAssetAction storage path fallback", () => {
     } as never);
     adminMocks.rpc.mockImplementation(async (name: string) => ({
       data:
-        name === "rollback_unfinished_walkthrough_upload" ? sourcePath : true,
+        name === "get_pdf_first_page_preview_storage_version"
+          ? [previewStorageVersion]
+          : name === "rollback_unfinished_walkthrough_upload"
+            ? sourcePath
+            : true,
       error: null,
     }));
 
