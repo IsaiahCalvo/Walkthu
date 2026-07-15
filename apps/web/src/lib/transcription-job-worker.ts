@@ -212,7 +212,7 @@ export async function executeTranscriptionJob(
   }
 
   const comparison = transcription.comparison ?? null;
-  const comparisonOutput = comparison
+  let comparisonOutput = comparison
     ? buildTranscriptionComparisonOutput({
         output,
         comparison,
@@ -232,13 +232,12 @@ export async function executeTranscriptionJob(
         },
       );
     if (comparisonUpload.error) {
-      await input.supabase.storage
-        .from("walkthrough-assets")
-        .remove([output.rawPath, output.cleanedPath]);
-      return failJob(input, {
+      console.warn("[transcription-comparison] evidence upload failed", {
+        jobId: input.job.id,
+        providerName: comparison.providerName,
         reason: comparisonUpload.error.message,
-        errorCode: "storage_write_failed",
       });
+      comparisonOutput = null;
     }
   }
 

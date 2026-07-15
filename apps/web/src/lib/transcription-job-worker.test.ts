@@ -355,6 +355,90 @@ describe("executeTranscriptionJob", () => {
     );
   });
 
+  it("keeps the canonical transcript when comparison evidence cannot be stored", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      comparisonUploadError: "Comparison storage unavailable",
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttempt({ status: "succeeded" }),
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const result = await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({
+          provider: {
+            name: "deepgram",
+            model: "nova-3",
+            profile: "cloud",
+            requestId: null,
+          },
+        }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: {
+          id: "recording-1",
+          storage_path: "audio/source.webm",
+          duration_ms: 30_000,
+        },
+        effectiveMode: "cloud",
+        estimatedSeconds: 30,
+      },
+      {
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "Deepgram canonical transcript.",
+          provider: "cloud" as const,
+          providerName: "deepgram",
+          model: "nova-3",
+          comparison: {
+            providerName: "assemblyai",
+            model: "universal-2",
+            requestId: "assembly-compare-1",
+            text: "AssemblyAI comparison transcript.",
+          },
+        })),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "cloud" as const,
+          model: "gemini",
+          rawOutput: null,
+          insight: {
+            summary: "Deepgram canonical transcript.",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+
+    expect(result).toMatchObject({
+      ok: true,
+      rawText: "Deepgram canonical transcript.",
+      transcriptionProviderName: "deepgram",
+      transcriptionComparison: null,
+    });
+    expect(supabase.storageRemovals).toEqual([]);
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "publish_transcription_job_outputs_with_cleanup",
+      expect.objectContaining({
+        p_provider: "deepgram",
+        p_model: "nova-3",
+      }),
+    );
+    expect(warn).toHaveBeenCalledWith(
+      "[transcription-comparison] evidence upload failed",
+      expect.objectContaining({
+        jobId: "job-1",
+        providerName: "assemblyai",
+      }),
+    );
+    warn.mockRestore();
+  });
+
   it("applies effective rules before polish and publishes the trace atomically", async () => {
     const supabase = createTranscriptionSupabaseMock({
       cleanupRules: [
@@ -527,6 +611,7 @@ describe("executeTranscriptionJob", () => {
 function createTranscriptionSupabaseMock(input: {
   cleanupRules?: Array<Record<string, unknown>>;
   cleanupRuleError?: string;
+  comparisonUploadError?: string;
   existingTranscripts?: Array<{ id: string }>;
   publicationError?: string;
   jobResult: AiJobRow;
@@ -631,7 +716,12 @@ function createTranscriptionSupabaseMock(input: {
         })),
         upload: vi.fn(async (path: string, body: Blob) => {
           storageUploads.push({ path, body });
-          return { error: null };
+          return {
+            error:
+              input.comparisonUploadError && path.includes("/provider-comparisons/")
+                ? { message: input.comparisonUploadError }
+                : null,
+          };
         }),
         remove: vi.fn(async (paths: string[]) => {
           storageRemovals.push(paths);
