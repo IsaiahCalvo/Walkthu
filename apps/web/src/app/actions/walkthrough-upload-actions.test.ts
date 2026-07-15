@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
+import { emitObservabilityEvent } from "@/lib/observability";
 import {
   cancelExistingFloorAssetUploadAction,
   cancelFloorAssetUploadAction,
@@ -30,6 +31,13 @@ vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(),
 }));
 
+vi.mock("@/lib/observability", () => ({
+  OBSERVABILITY_EVENTS: {
+    storageCleanupFailed: "storage.cleanup.failed",
+  },
+  emitObservabilityEvent: vi.fn(),
+}));
+
 const adminMocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   remove: vi.fn(),
@@ -52,6 +60,7 @@ vi.mock("@/lib/walkthrough-action-access", () => ({
 
 const requireUserMock = vi.mocked(requireUser);
 const createClientMock = vi.mocked(createClient);
+const emitObservabilityEventMock = vi.mocked(emitObservabilityEvent);
 const mockRpc = vi.fn();
 const mockStorageFrom = vi.fn();
 const previewStorageVersion = {
@@ -625,6 +634,7 @@ describe("createExistingFloorUploadUrlAction", () => {
 describe("registerFloorAssetAction storage path fallback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    adminMocks.remove.mockResolvedValue({ data: [], error: null });
     adminMocks.from.mockReturnValue({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
@@ -875,6 +885,98 @@ describe("registerFloorAssetAction storage path fallback", () => {
     );
   });
 
+  it("surfaces cleanup failure when preview attestation rollback cannot remove storage", async () => {
+    const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
+    const previewPath = "user-1/walk-1/raster/preview-1/v1/first-page.jpg";
+    const jpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03,
+      0x01, 0x11, 0x00, 0xff, 0xd9,
+    ]);
+    const select = vi.fn((columns: string) => {
+      const data = columns.includes("owner_id")
+        ? {
+            storage_path: sourcePath,
+            walkthrough_id: "walk-1",
+            floor_id: "floor-1",
+            owner_id: "user-1",
+            format: "pdf",
+          }
+        : {
+            id: "preview-1",
+            storage_path: previewPath,
+            width: 1,
+            height: 1,
+          };
+      const chain: Record<string, unknown> = {};
+      chain.eq = vi.fn(() => chain);
+      chain.is = vi.fn(() => chain);
+      chain.maybeSingle = vi.fn(async () => ({ data, error: null }));
+      return chain;
+    });
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn(() => ({ select })),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn(async (path: string) => ({
+            data:
+              path === sourcePath
+                ? new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46])], {
+                    type: "application/pdf",
+                  })
+                : new Blob([jpeg], { type: "image/jpeg" }),
+            error: null,
+          })),
+        })),
+      },
+    } as never);
+    adminMocks.rpc.mockImplementation(async (name: string) => {
+      if (name === "get_pdf_first_page_preview_storage_version") {
+        return { data: [previewStorageVersion], error: null };
+      }
+      if (name === "attest_pdf_first_page_preview") {
+        return {
+          data: null,
+          error: { code: "XX000", message: "attestation unavailable" },
+        };
+      }
+      if (name === "rollback_unfinished_walkthrough_upload") {
+        return { data: sourcePath, error: null };
+      }
+      return { data: true, error: null };
+    });
+    adminMocks.remove.mockResolvedValue({
+      data: null,
+      error: { message: "storage unavailable" },
+    });
+
+    await expect(
+      registerFloorAssetAction({
+        walkthroughId: "walk-1",
+        floorId: "floor-1",
+        assetId: "asset-1",
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Upload canceled, but storage cleanup failed.",
+    });
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rollback_unfinished_walkthrough_upload",
+      expect.objectContaining({ p_asset_id: "asset-1" }),
+    );
+    expect(adminMocks.remove).toHaveBeenCalledWith([sourcePath]);
+    expect(emitObservabilityEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "storage.cleanup.failed",
+        workflowId: "asset-1",
+      }),
+    );
+    expect(adminMocks.rpc).not.toHaveBeenCalledWith(
+      "finalize_walkthrough_pdf_upload_scaffold",
+      expect.anything(),
+    );
+  });
+
   it.each([
     {
       label: "new walkthrough",
@@ -1071,7 +1173,11 @@ describe("registerFloorAssetAction storage path fallback", () => {
         })),
       },
     } as never);
-    adminMocks.rpc.mockResolvedValue({ data: true, error: null });
+    adminMocks.rpc.mockImplementation(async (name: string) => ({
+      data:
+        name === "rollback_unfinished_walkthrough_upload" ? sourcePath : true,
+      error: null,
+    }));
 
     const result = await registerFloorAssetAction({
       walkthroughId: "walk-1",
@@ -1084,6 +1190,10 @@ describe("registerFloorAssetAction storage path fallback", () => {
         ok: false,
         reason: "Could not verify the PDF preview.",
       });
+      expect(adminMocks.rpc).toHaveBeenCalledWith(
+        "rollback_unfinished_walkthrough_upload",
+        expect.objectContaining({ p_asset_id: "asset-1" }),
+      );
       expect(adminMocks.rpc).not.toHaveBeenCalledWith(
         "finalize_walkthrough_pdf_upload_scaffold",
         expect.anything(),
@@ -1274,6 +1384,37 @@ describe("cancelFloorAssetUploadAction", () => {
 
     expect(adminMocks.remove).toHaveBeenCalledWith([sourcePath]);
     expect(adminMocks.remove).toHaveBeenCalledWith([previewPath]);
+  });
+
+  it("returns a typed failure when storage cleanup fails after metadata rollback", async () => {
+    const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
+    adminMocks.rpc.mockResolvedValue({ data: sourcePath, error: null });
+    adminMocks.remove.mockResolvedValue({
+      data: null,
+      error: { message: "storage unavailable" },
+    });
+
+    await expect(
+      cancelFloorAssetUploadAction({
+        walkthroughId: "walk-1",
+        floorId: "floor-1",
+        assetId: "asset-1",
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Upload canceled, but storage cleanup failed.",
+    });
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rollback_unfinished_walkthrough_upload",
+      expect.objectContaining({ p_asset_id: "asset-1" }),
+    );
+    expect(emitObservabilityEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "storage.cleanup.failed",
+        severity: "warn",
+        workflowId: "asset-1",
+      }),
+    );
   });
 
   it("repeats an actor-bound cancellation after the soft-deleted parent leaves the read model", async () => {

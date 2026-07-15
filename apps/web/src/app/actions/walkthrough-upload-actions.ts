@@ -14,6 +14,10 @@ import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { jpegDimensions } from "@/lib/pdf-preview-validation";
+import {
+  emitObservabilityEvent,
+  OBSERVABILITY_EVENTS,
+} from "@/lib/observability";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   validateUploadedWalkthroughObject,
@@ -715,6 +719,22 @@ async function registerUploadedFloorAsset(
     permission: "write",
   });
   if (!access) return { ok: false, reason: "Asset not found." };
+  const rollbackUpload =
+    mode === "existing-walkthrough"
+      ? rollbackExistingFloorUpload
+      : rollbackUnfinishedWalkthroughUpload;
+  const rollbackInput = {
+    userId: user.id,
+    walkthroughId: access.walkthroughId,
+    floorId: input.floorId,
+    assetId: input.assetId,
+  };
+  const rollbackAfterFailure = async (
+    reason: string,
+  ): Promise<RegisterFloorAssetResult> => {
+    const rollbackResult = await rollbackUpload(rollbackInput);
+    return rollbackResult.ok ? { ok: false, reason } : rollbackResult;
+  };
 
   const uploadValidation = await validateFloorAssetUploadWithFallback({
     supabase,
@@ -731,15 +751,7 @@ async function registerUploadedFloorAsset(
         reason: actualUpload.reason,
       },
     );
-    await (mode === "existing-walkthrough"
-      ? rollbackExistingFloorUpload
-      : rollbackUnfinishedWalkthroughUpload)({
-      userId: user.id,
-      walkthroughId: access.walkthroughId,
-      floorId: input.floorId,
-      assetId: input.assetId,
-    });
-    return { ok: false, reason: actualUpload.reason };
+    return rollbackAfterFailure(actualUpload.reason);
   }
 
   const previewLookup =
@@ -755,7 +767,7 @@ async function registerUploadedFloorAsset(
       walkthroughId: input.walkthroughId,
       reason: previewLookup.reason,
     });
-    return { ok: false, reason: "Could not verify the PDF preview." };
+    return rollbackAfterFailure("Could not verify the PDF preview.");
   }
   const previewRow = previewLookup.row;
   const admin = createSupabaseAdminClient();
@@ -772,15 +784,7 @@ async function registerUploadedFloorAsset(
       !previewVersion?.storage_object_id ||
       !previewVersion.storage_updated_at
     ) {
-      await (mode === "existing-walkthrough"
-        ? rollbackExistingFloorUpload
-        : rollbackUnfinishedWalkthroughUpload)({
-        userId: user.id,
-        walkthroughId: access.walkthroughId,
-        floorId: input.floorId,
-        assetId: input.assetId,
-      });
-      return { ok: false, reason: "Could not verify the PDF preview." };
+      return rollbackAfterFailure("Could not verify the PDF preview.");
     }
     const previewValidation = await validatePdfPreviewUpload({
       supabase,
@@ -790,15 +794,7 @@ async function registerUploadedFloorAsset(
       cacheNonce: `${previewVersion.storage_object_id}:${previewVersion.storage_updated_at}`,
     });
     if (!previewValidation.ok) {
-      await (mode === "existing-walkthrough"
-        ? rollbackExistingFloorUpload
-        : rollbackUnfinishedWalkthroughUpload)({
-        userId: user.id,
-        walkthroughId: access.walkthroughId,
-        floorId: input.floorId,
-        assetId: input.assetId,
-      });
-      return { ok: false, reason: previewValidation.reason };
+      return rollbackAfterFailure(previewValidation.reason);
     }
     const { data: attested, error: attestationError } = await admin.rpc(
       "attest_pdf_first_page_preview",
@@ -821,7 +817,7 @@ async function registerUploadedFloorAsset(
         previewAssetId: previewRow.id,
         reason: attestationError?.message ?? "preview was not attested",
       });
-      return { ok: false, reason: "Could not verify the PDF preview." };
+      return rollbackAfterFailure("Could not verify the PDF preview.");
     }
   }
 
@@ -1090,11 +1086,31 @@ async function rollbackUnfinishedWalkthroughUpload(input: {
       ),
   );
   storagePaths.add(storagePath);
-  await Promise.all(
-    [...storagePaths].map((path) =>
-      removeUploadedFloorAssetCandidates(admin, path),
-    ),
-  );
+  try {
+    await Promise.all(
+      [...storagePaths].map((path) =>
+        removeUploadedFloorAssetCandidates(admin, path),
+      ),
+    );
+  } catch (cleanupError) {
+    emitObservabilityEvent({
+      name: OBSERVABILITY_EVENTS.storageCleanupFailed,
+      severity: "warn",
+      message:
+        "Unfinished floor upload metadata rolled back, but storage cleanup failed.",
+      workflowId: input.assetId,
+      context: {
+        userId: input.userId,
+        walkthroughId: input.walkthroughId,
+      },
+      metadata: {
+        floorId: input.floorId,
+        cleanupPathCount: storagePaths.size,
+      },
+      error: cleanupError,
+    });
+    return { ok: false, reason: "Upload canceled, but storage cleanup failed." };
+  }
   return { ok: true };
 }
 
