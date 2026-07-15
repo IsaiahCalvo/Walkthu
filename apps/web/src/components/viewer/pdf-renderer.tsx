@@ -91,15 +91,13 @@ type Props = {
 
 const ENABLE_PDF_DEBUG_LOGS = false;
 const PREPARED_PAGE_WINDOW_RELEASE_MS = 1_500;
-// PDF.js otherwise keeps its initial 200 response streaming while also issuing
-// range requests. With our same-origin signed-URL rewrite exposing range headers,
-// this stops the full-file download and fetches only the pages the viewer needs.
-// disableAutoFetch is effective only when streaming is disabled. A 512 KiB
-// chunk avoids the 14-request first-page waterfall measured with PDF.js's 64 KiB
-// default while still leaving most of the 6.3 MB test document unfetched.
+// Keep the initial response streaming while PDF.js retains same-origin range
+// support. Range-only loading serializes several prerequisite chunks for common
+// non-linearized floor plans, making every network round trip block first paint.
+// A 512 KiB chunk still bounds any supplemental range requests.
 const PDF_DOCUMENT_RANGE_OPTIONS = {
-  disableStream: true,
-  disableAutoFetch: true,
+  disableStream: false,
+  disableAutoFetch: false,
   rangeChunkSize: 512 * 1024,
 } as const;
 

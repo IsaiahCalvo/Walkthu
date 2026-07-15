@@ -491,7 +491,7 @@ afterEach(() => {
 });
 
 describe("PdfRenderer page geometry", () => {
-  it("requests only needed PDF ranges instead of streaming the whole file", () => {
+  it("streams the initial response while retaining PDF range support", () => {
     render(
       <PdfRenderer
         signedUrl="/storage/v1/object/sign/walkthrough-assets/floor.pdf?token=test"
@@ -504,8 +504,8 @@ describe("PdfRenderer page geometry", () => {
 
     expect(screen.getByTestId("mock-pdf-document")).toMatchObject({
       dataset: expect.objectContaining({
-        disableStream: "true",
-        disableAutoFetch: "true",
+        disableStream: "false",
+        disableAutoFetch: "false",
         rangeChunkSize: "524288",
       }),
     });
