@@ -78,11 +78,25 @@ test("uploads and validates before publishing the preview row while ignoring oth
   });
 
   assert.equal(result.status, "created");
-  assert.ok(operationIndex(fake.operations, "upload") < operationIndex(fake.operations, "insert"));
+  const publication = fake.operations.find(
+    (operation) =>
+      operation.name === "publish_pdf_first_page_preview_attestation",
+  );
+  assert.ok(publication);
+  assert.ok(
+    operationIndex(fake.operations, "upload") <
+      fake.operations.indexOf(publication),
+  );
+  assert.equal(
+    fake.operations.some((operation) =>
+      ["insert", "update", "delete"].includes(operation.type),
+    ),
+    false,
+  );
   assert.ok(
     fake.operations.findIndex(
       (operation) => operation.type === "download" && operation.path.includes("first-page.jpg"),
-    ) < operationIndex(fake.operations, "insert"),
+    ) < fake.operations.indexOf(publication),
   );
   assert.deepEqual(
     fake.queryFilters.find((filters) =>
@@ -102,6 +116,30 @@ test("uploads and validates before publishing the preview row while ignoring oth
   );
   assert.equal(previewRows.length, 1);
   assert.equal(previewRows[0].source_asset_id, source.id);
+  assert.deepEqual(
+    fake.operations.find(
+      (operation) =>
+        operation.name ===
+        "get_pdf_first_page_preview_storage_version_token",
+    ),
+    {
+      type: "rpc",
+      name: "get_pdf_first_page_preview_storage_version_token",
+      args: { p_storage_path: previewRows[0].storage_path },
+    },
+  );
+  assert.equal(
+    publication.args.p_storage_version_token,
+    "b".repeat(64),
+  );
+  assert.equal("p_storage_updated_at" in publication.args, false);
+  assert.equal("p_storage_metadata" in publication.args, false);
+  assert.equal(
+    fake.operations.some(
+      (operation) => operation.name === "attest_pdf_first_page_preview_version",
+    ),
+    false,
+  );
 });
 
 test("does not create a live preview row when a new preview upload fails", async () => {
@@ -166,7 +204,7 @@ test("queues an ambiguous upload when both upload and immediate removal report f
 
 test("durably queues a validated candidate when publishing a new preview row fails", async () => {
   const fake = createBackfillFake({
-    insertError: { message: "row insert failed" },
+    insertError: { code: "23505", message: "row insert failed" },
     removeErrors: new Map([
       [
         "owner/walk/raster/preview-insert-failed/v1/first-page.jpg",
@@ -235,6 +273,171 @@ test("durably queues an uploaded candidate whose byte validation fails", async (
   );
 });
 
+test("removes the published preview row and object when attestation fails", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-attestation-failed/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    attestationError: { code: "55000", message: "storage version changed" },
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: jpegBytes(),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds(
+        "preview-attestation-failed",
+        "client-attestation-failed",
+      ),
+    }),
+    /Preview publication failed: storage version changed/,
+  );
+
+  assert.equal(
+    fake.rows.some((row) => row.storage_path === candidatePath),
+    false,
+  );
+  assert.equal(fake.objects.has(candidatePath), false);
+  assert.deepEqual(
+    fake.operations.filter((operation) =>
+      ["insert", "delete", "remove"].includes(operation.type),
+    ).map((operation) => operation.type),
+    ["remove"],
+  );
+});
+
+test("preserves an atomically published preview when the RPC response is lost", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-response-lost/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    publicationResponseError: { message: "connection reset after commit" },
+    publicationCommitsBeforeError: true,
+  });
+
+  const result = await backfillSource(fake.client, sourceRow(), {
+    renderFirstPageJpeg: () => ({
+      bytes: jpegBytes(),
+      width: 984,
+      height: 1280,
+    }),
+    randomUUID: sequentialIds(
+      "preview-response-lost",
+      "client-response-lost",
+    ),
+  });
+
+  assert.equal(result.status, "created");
+  assert.ok(fake.rows.some((row) => row.storage_path === candidatePath));
+  assert.ok(fake.objects.has(candidatePath));
+  assert.equal(
+    fake.operations.some(
+      (operation) =>
+        operation.type === "remove" && operation.paths.includes(candidatePath),
+    ),
+    false,
+  );
+});
+
+test("preserves the candidate when a transport error is not yet confirmed", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-transport-ambiguous/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    publicationResponseError: { message: "connection reset before response" },
+    publicationCommitsBeforeError: false,
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: jpegBytes(),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds(
+        "preview-transport-ambiguous",
+        "client-transport-ambiguous",
+      ),
+    }),
+    /outcome is ambiguous; candidate preserved/i,
+  );
+
+  assert.equal(
+    fake.rows.some((row) => row.storage_path === candidatePath),
+    false,
+  );
+  assert.ok(fake.objects.has(candidatePath));
+  assert.equal(
+    fake.operations.some((operation) => operation.type === "remove"),
+    false,
+  );
+});
+
+test("preserves the candidate when a PGRST error is not confirmed", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-pgrst-ambiguous/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    publicationResponseError: {
+      code: "PGRST202",
+      message: "schema cache could not confirm the RPC",
+    },
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: jpegBytes(),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds(
+        "preview-pgrst-ambiguous",
+        "client-pgrst-ambiguous",
+      ),
+    }),
+    /outcome is ambiguous; candidate preserved/i,
+  );
+
+  assert.ok(fake.objects.has(candidatePath));
+  assert.equal(
+    fake.operations.some((operation) => operation.type === "remove"),
+    false,
+  );
+});
+
+test("does not mistake EPIPE for a PostgreSQL rollback code", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-epipe-ambiguous/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    publicationResponseError: {
+      code: "EPIPE",
+      message: "broken pipe after request write",
+    },
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: jpegBytes(),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds(
+        "preview-epipe-ambiguous",
+        "client-epipe-ambiguous",
+      ),
+    }),
+    /outcome is ambiguous; candidate preserved/i,
+  );
+
+  assert.ok(fake.objects.has(candidatePath));
+  assert.equal(
+    fake.operations.some((operation) => operation.type === "remove"),
+    false,
+  );
+});
+
 test("repairs a JPEG reservation whose object is missing", async () => {
   const source = sourceRow();
   const preview = {
@@ -264,7 +467,7 @@ test("repairs a JPEG reservation whose object is missing", async () => {
     fake.operations.filter((operation) =>
       ["update", "remove", "upload"].includes(operation.type),
     ).map((operation) => operation.type),
-    ["upload", "update", "remove"],
+    ["upload", "remove"],
   );
   assert.equal(preview.width, 984);
   assert.equal(preview.height, 1280);
@@ -307,6 +510,40 @@ test("keeps the old live repair row and object untouched when the new upload fai
   );
 });
 
+test("restores the old repair row and object when candidate attestation fails", async () => {
+  const source = sourceRow();
+  const oldPath = "owner/walk/raster/preview-existing/v1/first-page.jpg";
+  const preview = existingPreview(source, oldPath);
+  const oldObject = new Blob([jpegBytes()], { type: "image/jpeg" });
+  const fake = createBackfillFake({
+    rows: [preview],
+    objects: new Map([[oldPath, oldObject]]),
+    attestationError: { code: "55000", message: "storage version changed" },
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, source, {
+      renderFirstPageJpeg: () => ({ bytes: jpegBytes(), width: 984, height: 1280 }),
+      randomUUID: sequentialIds("repair-attestation-failed"),
+    }),
+    /Preview publication failed: storage version changed/,
+  );
+
+  assert.equal(preview.storage_path, oldPath);
+  assert.equal(preview.width, 1);
+  assert.equal(preview.height, 1);
+  assert.equal(fake.objects.get(oldPath), oldObject);
+  assert.deepEqual(
+    fake.operations.filter((operation) => operation.type === "remove"),
+    [{
+      type: "remove",
+      paths: [
+        "owner/walk/raster/preview-existing/v-repair-attestation-failed/first-page.jpg",
+      ],
+    }],
+  );
+});
+
 test("switches the repair row atomically before best-effort old-object cleanup", async () => {
   const source = sourceRow();
   const oldPath = "owner/walk/raster/preview-existing/v1/first-page.jpg";
@@ -325,16 +562,13 @@ test("switches the repair row atomically before best-effort old-object cleanup",
   assert.match(result.detail, /old object cleanup pending/);
   assert.match(preview.storage_path, /repair-live/);
   assert.ok(fake.objects.has(preview.storage_path));
-  assert.ok(operationIndex(fake.operations, "update") < operationIndex(fake.operations, "remove"));
-  assert.deepEqual(
-    fake.operations.find(
-      (operation) => operation.name === "enqueue_pdf_preview_object_cleanup",
-    ),
-    {
-      type: "rpc",
-      name: "enqueue_pdf_preview_object_cleanup",
-      args: { p_storage_path: oldPath },
-    },
+  const publication = fake.operations.find(
+    (operation) =>
+      operation.name === "publish_pdf_first_page_preview_attestation",
+  );
+  assert.equal(publication.args.p_expected_previous_storage_path, oldPath);
+  assert.ok(
+    fake.operations.indexOf(publication) < operationIndex(fake.operations, "remove"),
   );
 });
 
@@ -408,8 +642,7 @@ test("verifies stored bytes and dimensions before skipping a preview", async () 
       type: "download",
       path: preview.storage_path,
       options: {
-        cacheNonce:
-          "00000000-0000-4000-8000-000000000001:2026-07-15T00:00:00.000Z",
+        cacheNonce: "b".repeat(64),
       },
       parameters: { cache: "no-store" },
     },
@@ -517,6 +750,9 @@ function createBackfillFake({
   insertError = null,
   removeErrors = new Map(),
   attestationCurrent = true,
+  attestationError = null,
+  publicationResponseError = null,
+  publicationCommitsBeforeError = false,
 } = {}) {
   const operations = [];
   const queryFilters = [];
@@ -548,7 +784,7 @@ function createBackfillFake({
         }
       }
       resultPromise = Promise.resolve({
-        data: type === "update" && matches.length === 1
+        data: (type === "update" || type === "delete") && matches.length === 1
           ? { id: matches[0].id }
           : null,
         error: type === "update" ? updateError : null,
@@ -580,6 +816,68 @@ function createBackfillFake({
   const client = {
     async rpc(name, args) {
       operations.push({ type: "rpc", name, args });
+      if (name === "publish_pdf_first_page_preview_attestation") {
+        if (attestationError) return { data: null, error: attestationError };
+        if (insertError) return { data: null, error: insertError };
+        if (updateError) return { data: null, error: updateError };
+        if (publicationResponseError && !publicationCommitsBeforeError) {
+          return { data: null, error: publicationResponseError };
+        }
+        const preview = rows.find((row) => row.id === args.p_preview_asset_id);
+        if (preview) {
+          if (
+            !updateMatches ||
+            preview.storage_path !== args.p_expected_previous_storage_path
+          ) {
+            return {
+              data: null,
+              error: { code: "55000", message: "matched no live preview row" },
+            };
+          }
+          const previousPath = preview.storage_path;
+          Object.assign(preview, {
+            storage_path: args.p_storage_path,
+            width: args.p_width,
+            height: args.p_height,
+          });
+          return publicationResponseError
+            ? { data: null, error: publicationResponseError }
+            : { data: previousPath, error: null };
+        }
+        rows.push({
+          id: args.p_preview_asset_id,
+          source_asset_id: args.p_source_asset_id,
+          kind: "raster",
+          format: "jpeg",
+          original_filename: "first-page.jpg",
+          storage_path: args.p_storage_path,
+          width: args.p_width,
+          height: args.p_height,
+          deleted_at: null,
+        });
+        return publicationResponseError
+          ? { data: null, error: publicationResponseError }
+          : { data: null, error: null };
+      }
+      if (name === "acknowledge_pdf_preview_object_cleanup") {
+        return { data: true, error: null };
+      }
+      if (name === "pdf_first_page_preview_publication_current") {
+        const preview = rows.find(
+          (row) =>
+            row.id === args.p_preview_asset_id &&
+            row.source_asset_id === args.p_source_asset_id &&
+            row.storage_path === args.p_storage_path,
+        );
+        return {
+          data: Boolean(
+            preview &&
+            objects.has(args.p_storage_path) &&
+            attestationCurrent,
+          ),
+          error: null,
+        };
+      }
       if (name === "get_pdf_first_page_preview_storage_version") {
         return {
           data: [{
@@ -590,8 +888,22 @@ function createBackfillFake({
           error: null,
         };
       }
+      if (name === "get_pdf_first_page_preview_storage_version_token") {
+        return {
+          data: [{ storage_version_token: "b".repeat(64) }],
+          error: null,
+        };
+      }
       if (name === "pdf_first_page_preview_attestation_current") {
         return { data: attestationCurrent, error: null };
+      }
+      if (
+        [
+          "attest_pdf_first_page_preview",
+          "attest_pdf_first_page_preview_version",
+        ].includes(name) && attestationError
+      ) {
+        return { data: null, error: attestationError };
       }
       return { data: true, error: null };
     },

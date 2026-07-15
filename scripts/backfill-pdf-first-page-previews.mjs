@@ -21,6 +21,16 @@ const BUCKET = "walkthrough-assets";
 const PAGE_SIZE = 500;
 const QUALITY_STEPS = [82, 72, 62, 52, 42];
 const EDGE_STEPS = [1280, 1152, 1024, 896];
+const DEFINITIVE_PUBLICATION_ROLLBACK_CODES = new Set([
+  "22023",
+  "22P02",
+  "23502",
+  "23503",
+  "23505",
+  "23514",
+  "42501",
+  "55000",
+]);
 
 export function parseArgs(argv) {
   const options = { apply: false, limit: Number.POSITIVE_INFINITY };
@@ -296,63 +306,67 @@ export async function backfillSource(
     throw new Error(`Uploaded preview validation failed: ${uploadedValidation.reason}`);
   }
 
-  let cleanupPending = false;
-  if (existing) {
-    const { data: switched, error: updateError } = await supabase
-      .from("floor_assets")
-      .update({
-        storage_path: storagePath,
-        width: rendered.width,
-        height: rendered.height,
-      })
-      .eq("id", previewId)
-      .eq("source_asset_id", source.id)
-      .eq("kind", "raster")
-      .eq("format", "jpeg")
-      .eq("original_filename", "first-page.jpg")
-      .eq("storage_path", previousStoragePath)
-      .is("deleted_at", null)
-      .select("id")
-      .maybeSingle();
-    if (updateError || switched?.id !== previewId) {
-      const cleanupError = await removeOrQueueCandidate(supabase, storagePath);
-      throw new Error(
-        `Preview atomic switch failed: ${
-          updateError?.message ?? "matched no live preview row"
-        }${cleanupError ? `; cleanup failed: ${cleanupError.message}` : ""}`,
-      );
-    }
-    const oldCleanupError = await removeUploadedCandidate(
-      supabase,
-      previousStoragePath,
-    );
-    if (oldCleanupError) {
-      const { error: queueError } = await supabase.rpc(
-        "enqueue_pdf_preview_object_cleanup",
-        { p_storage_path: previousStoragePath },
-      );
-      if (queueError) {
+  const { data: rpcPreviousPath, error: publicationError } =
+    await supabase.rpc("publish_pdf_first_page_preview_attestation", {
+      p_preview_asset_id: previewId,
+      p_source_asset_id: source.id,
+      p_client_id: reservedRow.client_id,
+      p_storage_path: storagePath,
+      p_width: rendered.width,
+      p_height: rendered.height,
+      p_byte_size: uploadedValidation.byteSize,
+      p_sha256: uploadedValidation.sha256,
+      p_storage_version_token: uploadedValidation.storageVersionToken,
+      p_expected_previous_storage_path: previousStoragePath,
+    });
+  let publishedPreviousPath = rpcPreviousPath;
+  if (publicationError) {
+    if (!DEFINITIVE_PUBLICATION_ROLLBACK_CODES.has(publicationError.code ?? "")) {
+      const { data: publicationCurrent, error: confirmationError } =
+        await supabase.rpc("pdf_first_page_preview_publication_current", {
+          p_preview_asset_id: previewId,
+          p_source_asset_id: source.id,
+          p_storage_path: storagePath,
+          p_storage_version_token: uploadedValidation.storageVersionToken,
+          p_expected_previous_storage_path: previousStoragePath,
+        });
+      if (confirmationError || publicationCurrent !== true) {
         throw new Error(
-          `Old preview cleanup failed: ${oldCleanupError.message}; durable queue failed: ${queueError.message}`,
+          `Preview publication outcome is ambiguous; candidate preserved: ${
+            confirmationError?.message ?? publicationError.message
+          }`,
         );
       }
-      cleanupPending = true;
-    }
-  } else {
-    const { error: insertError } = await supabase
-      .from("floor_assets")
-      .insert(reservedRow);
-    if (insertError) {
+      publishedPreviousPath = previousStoragePath;
+    } else {
       const cleanupError = await removeOrQueueCandidate(supabase, storagePath);
       throw new Error(
-        `Preview publication failed: ${insertError.message}${
+        `Preview publication failed: ${publicationError.message}${
           cleanupError ? `; cleanup failed: ${cleanupError.message}` : ""
         }`,
       );
     }
   }
 
-  await attestStoredPreview(supabase, source, reservedRow, uploadedValidation);
+  let cleanupPending = false;
+  if (existing) {
+    if (publishedPreviousPath !== previousStoragePath) {
+      throw new Error("Preview publication returned an unexpected previous path.");
+    }
+    const oldCleanupError = await removeUploadedCandidate(
+      supabase,
+      previousStoragePath,
+    );
+    if (oldCleanupError) {
+      cleanupPending = true;
+    } else {
+      const { data: acknowledged, error: acknowledgeError } = await supabase.rpc(
+        "acknowledge_pdf_preview_object_cleanup",
+        { p_storage_path: previousStoragePath },
+      );
+      cleanupPending = Boolean(acknowledgeError || acknowledged !== true);
+    }
+  }
 
   return {
     status: existing ? "repaired" : "created",
@@ -364,7 +378,7 @@ export async function backfillSource(
 
 export async function validateStoredPreview(supabase, preview) {
   const { data: versions, error: versionError } = await supabase.rpc(
-    "get_pdf_first_page_preview_storage_version",
+    "get_pdf_first_page_preview_storage_version_token",
     {
       p_storage_path: preview.storage_path,
     },
@@ -372,8 +386,7 @@ export async function validateStoredPreview(supabase, preview) {
   const version = versions?.[0];
   if (
     versionError ||
-    !version?.storage_object_id ||
-    !version.storage_updated_at
+    !/^[0-9a-f]{64}$/.test(version?.storage_version_token ?? "")
   ) {
     return {
       ok: false,
@@ -385,7 +398,7 @@ export async function validateStoredPreview(supabase, preview) {
     .download(
       preview.storage_path,
       {
-        cacheNonce: `${version.storage_object_id}:${version.storage_updated_at}`,
+        cacheNonce: version.storage_version_token,
       },
       { cache: "no-store" },
     );
@@ -418,14 +431,12 @@ export async function validateStoredPreview(supabase, preview) {
     ok: true,
     byteSize: bytes.byteLength,
     sha256: createHash("sha256").update(bytes).digest("hex"),
-    storageObjectId: version.storage_object_id,
-    storageUpdatedAt: version.storage_updated_at,
-    storageMetadata: version.storage_metadata ?? null,
+    storageVersionToken: version.storage_version_token,
   };
 }
 
 async function attestStoredPreview(supabase, source, preview, validation) {
-  const { data, error } = await supabase.rpc("attest_pdf_first_page_preview", {
+  const { data, error } = await supabase.rpc("attest_pdf_first_page_preview_version", {
     p_preview_asset_id: preview.id,
     p_source_asset_id: source.id,
     p_storage_path: preview.storage_path,
@@ -433,9 +444,7 @@ async function attestStoredPreview(supabase, source, preview, validation) {
     p_height: preview.height,
     p_byte_size: validation.byteSize,
     p_sha256: validation.sha256,
-    p_storage_object_id: validation.storageObjectId,
-    p_storage_updated_at: validation.storageUpdatedAt,
-    p_storage_metadata: validation.storageMetadata,
+    p_storage_version_token: validation.storageVersionToken,
   });
   if (error || data !== true) {
     throw new Error(
