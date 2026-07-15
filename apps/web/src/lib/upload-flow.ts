@@ -205,7 +205,11 @@ export async function uploadAndCreateWalkthrough({
 
   // Step 2: Browser → Storage direct PUT via XHR (gives us upload progress).
   try {
-    if (pdfPreview && !prep.previewUpload) {
+    if (
+      pdfPreview &&
+      prep.previewPersistence === "persisted" &&
+      !prep.previewUpload
+    ) {
       throw new Error("PDF preview upload was not prepared.");
     }
     await putSignedUploads([
@@ -346,7 +350,11 @@ export async function uploadFloorPlanToWalkthrough({
   }
 
   try {
-    if (pdfPreview && !prep.previewUpload) {
+    if (
+      pdfPreview &&
+      prep.previewPersistence === "persisted" &&
+      !prep.previewUpload
+    ) {
       throw new Error("PDF preview upload was not prepared.");
     }
     await putSignedUploads([

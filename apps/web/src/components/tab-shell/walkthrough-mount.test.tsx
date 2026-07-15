@@ -26,8 +26,9 @@ describe("WalkthroughMount", () => {
       async (input) => {
         const url = String(input);
         if (url.endsWith("/first-page-preview")) {
-          return new Response(new Blob(["jpeg"], { type: "image/jpeg" }), {
+          return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), {
             status: 200,
+            headers: { "Content-Type": "image/jpeg" },
           });
         }
         return new Response(JSON.stringify({ details: walkthroughDetails() }), {

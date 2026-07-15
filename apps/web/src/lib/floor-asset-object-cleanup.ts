@@ -12,6 +12,7 @@ export function purgeExistingFloorUploadObjects(
   return purgeQueuedObjects(admin, {
     claimRpc: "claim_existing_floor_upload_cleanup_batch",
     completeRpc: "complete_existing_floor_upload_cleanup",
+    failRpc: "fail_existing_floor_upload_cleanup",
     limit,
   });
 }
@@ -23,13 +24,19 @@ export function purgePdfPreviewObjects(
   return purgeQueuedObjects(admin, {
     claimRpc: "claim_pdf_preview_object_cleanup_batch",
     completeRpc: "complete_pdf_preview_object_cleanup",
+    failRpc: "fail_pdf_preview_object_cleanup",
     limit,
   });
 }
 
 async function purgeQueuedObjects(
   admin: AdminClient,
-  options: { claimRpc: string; completeRpc: string; limit: number },
+  options: {
+    claimRpc: string;
+    completeRpc: string;
+    failRpc: string;
+    limit: number;
+  },
 ): Promise<PurgeResult> {
   const rpc = admin.rpc as unknown as (
     name: string,
@@ -54,13 +61,17 @@ async function purgeQueuedObjects(
       if (removeError) throw removeError;
       const { data: completed, error: completeError } = await rpc(
         options.completeRpc,
-        { p_cleanup_id: job.cleanupId },
+        { p_cleanup_id: job.cleanupId, p_claim_id: job.claimId },
       );
       if (completeError || completed !== true) {
         throw completeError ?? new Error("cleanup_completion_failed");
       }
       purged += 1;
     } catch {
+      await rpc(options.failRpc, {
+        p_cleanup_id: job.cleanupId,
+        p_claim_id: job.claimId,
+      }).catch(() => {});
       failed += 1;
     }
   }
@@ -68,13 +79,18 @@ async function purgeQueuedObjects(
   return { claimed: jobs.length, purged, failed };
 }
 
-type CleanupJob = { cleanupId: string; objectNames: string[] };
+type CleanupJob = {
+  cleanupId: string;
+  claimId: string;
+  objectNames: string[];
+};
 
 function parseCleanupJob(value: unknown): CleanupJob | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   if (
     typeof row.cleanup_id !== "string" ||
+    typeof row.claim_id !== "string" ||
     !Array.isArray(row.object_names) ||
     !row.object_names.every(
       (path) => typeof path === "string" && path.length > 0,
@@ -84,6 +100,7 @@ function parseCleanupJob(value: unknown): CleanupJob | null {
   }
   return {
     cleanupId: row.cleanup_id,
+    claimId: row.claim_id,
     objectNames: [...new Set(row.object_names)],
   };
 }

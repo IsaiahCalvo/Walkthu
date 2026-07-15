@@ -95,23 +95,57 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
     await expect(database.exec(migrationSql)).resolves.toBeDefined();
   });
 
-  it("rejects PDF use of both legacy generic scaffold contracts", async () => {
+  it("keeps legacy PDF scaffolds compatible until explicit enforcement activation", async () => {
     const database = await deployedDatabase();
-    await expect(
-      database.query(`
-        select public.create_walkthrough_upload_scaffold(
-          '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${OWNER}', null,
-          'generic-walk', 'generic-floor', 'generic-source', 'Generic PDF',
-          'pdf', '${SOURCE_PATH}', 'generic.pdf'
-        )
-      `),
-    ).rejects.toThrow(/require a first-page preview/i);
-
-    await createPdfScaffold(database);
+    await database.query(`
+      select public.create_walkthrough_upload_scaffold(
+        '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${OWNER}', null,
+        'generic-walk', 'generic-floor', 'generic-source', 'Generic PDF',
+        'pdf', '${SOURCE_PATH}', 'generic.pdf'
+      )
+    `);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name)
+      values ('walkthrough-assets', '${SOURCE_PATH}')
+    `);
     await expect(
       database.query(`
         select public.finalize_walkthrough_upload_scaffold(
           '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${OWNER}', '${SOURCE_PATH}'
+        )
+      `),
+    ).resolves.toBeDefined();
+
+    await expect(activatePreviewEnforcement(database)).rejects.toThrow(
+      /active PDF requires exactly one live first-page preview/i,
+    );
+    await database.exec(`
+      insert into public.floor_assets(
+        id, owner_id, walkthrough_id, floor_id, client_id, kind, format,
+        storage_path, original_filename, width, height, source_asset_id
+      ) values (
+        '${PREVIEW}', '${OWNER}', '${WALKTHROUGH}', '${FLOOR}', 'backfill-preview',
+        'raster', 'jpeg', '${PREVIEW_PATH}', 'first-page.jpg', 800, 1000,
+        '${SOURCE}'
+      )
+    `);
+    await expect(activatePreviewEnforcement(database)).rejects.toThrow(
+      /preview storage object is missing/i,
+    );
+    await database.exec(`
+      insert into storage.objects(bucket_id, name)
+      values ('walkthrough-assets', '${PREVIEW_PATH}')
+    `);
+    await expect(activatePreviewEnforcement(database)).resolves.toBe(true);
+
+    await expect(
+      database.query(`
+        select public.create_walkthrough_upload_scaffold(
+          'aaaaaaaa-1111-4111-8111-111111111111',
+          'bbbbbbbb-1111-4111-8111-111111111111',
+          'cccccccc-1111-4111-8111-111111111111', '${OWNER}', null,
+          'blocked-walk', 'blocked-floor', 'blocked-source', 'Blocked PDF',
+          'pdf', '${OWNER}/blocked/source.pdf', 'blocked.pdf'
         )
       `),
     ).rejects.toThrow(/require a first-page preview/i);
@@ -306,6 +340,7 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
   it("enforces exactly one live marker preview for every newly activated PDF across direct writes", async () => {
     const database = await deployedDatabase();
     await seedExistingWalkthrough(database);
+    await activatePreviewEnforcement(database);
 
     await expect(
       database.exec(`
@@ -560,6 +595,48 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
     );
   });
 
+  it("makes a finalized preview object immutable without changing source or other raster workflows", async () => {
+    const database = await deployedDatabase();
+    await createPdfScaffold(database);
+    await insertGeneralJpegRasterDerivative(database);
+    await database.exec(`
+      insert into storage.objects(bucket_id, name, metadata) values
+        ('walkthrough-assets', '${SOURCE_PATH}', '{"size": 100}'),
+        ('walkthrough-assets', '${PREVIEW_PATH}', '{"size": 50}'),
+        ('walkthrough-assets', '${OWNER}/${WALKTHROUGH}/raster/${GENERAL_JPEG}/v1/page-2.jpg', '{"size": 25}')
+    `);
+    await finalizePdfScaffold(database, PREVIEW_PATH);
+
+    await database.exec(`
+      set role authenticated;
+      set request.jwt.claim.sub = '${OWNER}';
+    `);
+    for (const mutation of [
+      `update storage.objects set metadata = '{"size": 51}' where name = '${PREVIEW_PATH}'`,
+      `delete from storage.objects where name = '${PREVIEW_PATH}'`,
+    ]) {
+      const result = await database.exec(mutation);
+      expect(result.at(-1)?.affectedRows).toBe(0);
+    }
+    const sourceUpdate = await database.exec(`
+      update storage.objects set metadata = '{"size": 101}'
+      where name = '${SOURCE_PATH}'
+    `);
+    expect(sourceUpdate.at(-1)?.affectedRows).toBe(1);
+    const otherRasterDelete = await database.exec(`
+      delete from storage.objects
+      where name = '${OWNER}/${WALKTHROUGH}/raster/${GENERAL_JPEG}/v1/page-2.jpg'
+    `);
+    expect(otherRasterDelete.at(-1)?.affectedRows).toBe(1);
+    await database.exec("reset role; reset request.jwt.claim.sub;");
+
+    const retained = await database.query<{ count: number }>(`
+      select count(*)::integer count from storage.objects
+      where name = '${PREVIEW_PATH}'
+    `);
+    expect(retained.rows[0]?.count).toBe(1);
+  });
+
   it("supports multiple atomic existing-floor uploads and exact object finalization", async () => {
     const database = await deployedDatabase();
     await seedExistingWalkthrough(database);
@@ -627,16 +704,6 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
       where id = '${FLOOR}'
     `);
     expect(afterRejected.rows[0]?.count).toBe(0);
-
-    await expect(
-      database.query(`
-        select public.create_existing_floor_upload_scaffold(
-          '${WALKTHROUGH}', '${IMAGE_FLOOR}', '${IMAGE_SOURCE}', '${OWNER}',
-          'bad-pdf-floor', 'bad-pdf-source', 'Bad PDF', 8, 'pdf',
-          '${IMAGE_PATH}', 'floor.pdf'
-        )
-      `),
-    ).rejects.toThrow(/require a first-page preview/i);
 
     await expect(createExistingPdfScaffold(database)).resolves.toBe(true);
     await expect(createExistingImageScaffold(database)).resolves.toBe(true);
@@ -764,21 +831,26 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         status: "pending",
       })),
     );
-    const firstClaim = await database.query<{ cleanupId: string }>(`
-      select cleanup_id "cleanupId"
+    const firstClaim = await database.query<{
+      cleanupId: string;
+      claimId: string;
+    }>(`
+      select cleanup_id "cleanupId", claim_id "claimId"
       from public.claim_existing_floor_upload_cleanup_batch(10)
     `);
     const retryClaim = await database.query<{ cleanupId: string }>(`
       select cleanup_id "cleanupId"
       from public.claim_existing_floor_upload_cleanup_batch(10)
     `);
-    expect(firstClaim.rows).toEqual(
+    expect(firstClaim.rows.map((row) => ({ cleanupId: row.cleanupId }))).toEqual(
       queued.rows.map((row) => ({ cleanupId: row.cleanupId })),
     );
-    expect(retryClaim.rows).toEqual(firstClaim.rows);
+    expect(retryClaim.rows).toEqual([]);
     for (const row of firstClaim.rows) {
       await database.query(`
-        select public.complete_existing_floor_upload_cleanup('${row.cleanupId}')
+        select public.complete_existing_floor_upload_cleanup(
+          '${row.cleanupId}', '${row.claimId}'
+        )
       `);
     }
     const afterComplete = await database.query<{ cleanupId: string }>(`
@@ -857,16 +929,19 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
     ).resolves.toBeDefined();
     const firstClaim = await database.query<{
       cleanupId: string;
+      claimId: string;
       objectNames: string[];
     }>(`
-      select cleanup_id "cleanupId", object_names "objectNames"
+      select cleanup_id "cleanupId", claim_id "claimId", object_names "objectNames"
       from public.claim_pdf_preview_object_cleanup_batch(10)
     `);
-    expect(firstClaim.rows).toEqual([
+    expect(firstClaim.rows.map(({ cleanupId, objectNames }) => ({ cleanupId, objectNames }))).toEqual([
       { cleanupId: PREVIEW_PATH, objectNames: [PREVIEW_PATH] },
     ]);
     await database.query(`
-      select public.complete_pdf_preview_object_cleanup('${PREVIEW_PATH}')
+      select public.complete_pdf_preview_object_cleanup(
+        '${PREVIEW_PATH}', '${firstClaim.rows[0]?.claimId}'
+      )
     `);
     const afterComplete = await database.query(`
       select * from public.claim_pdf_preview_object_cleanup_batch(10)
@@ -886,6 +961,74 @@ describe("KAL-360 persisted PDF first-page preview database boundary", () => {
         select public.enqueue_pdf_preview_object_cleanup('${PREVIEW_PATH}')
       `),
     ).rejects.toThrow(/still referenced/i);
+  });
+
+  it.each([
+    {
+      table: "existing_floor_upload_cleanup_outbox",
+      idColumn: "cleanup_id",
+      claim: "claim_existing_floor_upload_cleanup_batch",
+      complete: "complete_existing_floor_upload_cleanup",
+      firstId: "aaaaaaaa-2222-4222-8222-222222222222",
+      secondId: "bbbbbbbb-2222-4222-8222-222222222222",
+    },
+    {
+      table: "pdf_preview_object_cleanup_outbox",
+      idColumn: "storage_path",
+      claim: "claim_pdf_preview_object_cleanup_batch",
+      complete: "complete_pdf_preview_object_cleanup",
+      firstId: "oldest-preview.jpg",
+      secondId: "later-preview.jpg",
+    },
+  ])("leases, backs off, and fairly claims $table jobs", async ({
+    table,
+    idColumn,
+    claim,
+    complete,
+    firstId,
+    secondId,
+  }) => {
+    const database = await deployedDatabase();
+    if (table === "existing_floor_upload_cleanup_outbox") {
+      await database.exec(`
+        insert into private.${table}(
+          cleanup_id, floor_id, walkthrough_id, owner_id, object_names, created_at
+        ) values
+          ('${firstId}', '${FLOOR}', '${WALKTHROUGH}', '${OWNER}', array['oldest.pdf'], now() - interval '2 minutes'),
+          ('${secondId}', '${EXISTING_FLOOR}', '${WALKTHROUGH}', '${OWNER}', array['later.pdf'], now() - interval '1 minute')
+      `);
+    } else {
+      await database.exec(`
+        insert into private.${table}(storage_path, created_at) values
+          ('${firstId}', now() - interval '2 minutes'),
+          ('${secondId}', now() - interval '1 minute')
+      `);
+    }
+
+    const first = await database.query<{ cleanupId: string; claimId: string }>(`
+      select cleanup_id "cleanupId", claim_id "claimId" from public.${claim}(1)
+    `);
+    expect(first.rows[0]?.cleanupId).toBe(firstId);
+    expect(first.rows[0]?.claimId).toMatch(/^[0-9a-f-]{36}$/i);
+    const concurrent = await database.query(`select * from public.${claim}(1)`);
+    expect(concurrent.rows).toHaveLength(1);
+    expect((concurrent.rows[0] as { cleanup_id: string }).cleanup_id).toBe(secondId);
+
+    await database.exec(`
+      update private.${table}
+      set claim_id = null, lease_expires_at = null,
+          next_attempt_at = now() - interval '1 second'
+      where ${idColumn} = '${firstId}'
+    `);
+    const retry = await database.query<{ cleanupId: string; claimId: string }>(`
+      select cleanup_id "cleanupId", claim_id "claimId" from public.${claim}(1)
+    `);
+    expect(retry.rows[0]?.cleanupId).toBe(firstId);
+    expect(retry.rows[0]?.claimId).not.toBe(first.rows[0]?.claimId);
+    const staleComplete = await database.query<{ completed: boolean }>(`
+      select public.${complete}('${firstId}', '${first.rows[0]?.claimId}') completed
+    `);
+    expect(staleComplete.rows[0]?.completed).toBe(false);
   });
 });
 
@@ -941,6 +1084,13 @@ async function finalizePdfScaffold(database: PGlite, previewPath: string) {
       '${WALKTHROUGH}', '${FLOOR}', '${SOURCE}', '${PREVIEW}', '${OWNER}',
       '${SOURCE_PATH}', '${previewPath}'
     ) result
+  `);
+  return result.rows[0]?.result ?? false;
+}
+
+async function activatePreviewEnforcement(database: PGlite) {
+  const result = await database.query<{ result: boolean }>(`
+    select public.activate_pdf_first_page_preview_enforcement() result
   `);
   return result.rows[0]?.result ?? false;
 }

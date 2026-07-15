@@ -264,7 +264,7 @@ export async function backfillSource(
 
   const uploadedValidation = await validateStoredPreview(supabase, reservedRow);
   if (!uploadedValidation.ok) {
-    const cleanupError = await removeUploadedCandidate(supabase, storagePath);
+    const cleanupError = await removeOrQueueCandidate(supabase, storagePath);
     if (cleanupError) throw new Error(
       `Uploaded preview validation failed (${uploadedValidation.reason}); cleanup failed: ${cleanupError.message}`,
     );
@@ -318,7 +318,7 @@ export async function backfillSource(
       .from("floor_assets")
       .insert(reservedRow);
     if (insertError) {
-      const cleanupError = await removeUploadedCandidate(supabase, storagePath);
+      const cleanupError = await removeOrQueueCandidate(supabase, storagePath);
       throw new Error(
         `Preview publication failed: ${insertError.message}${
           cleanupError ? `; cleanup failed: ${cleanupError.message}` : ""

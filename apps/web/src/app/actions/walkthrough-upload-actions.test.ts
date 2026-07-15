@@ -6,6 +6,7 @@ import {
   cancelFloorAssetUploadAction,
   createExistingFloorUploadUrlAction,
   createSignedUploadUrlAction,
+  registerExistingFloorAssetAction,
   registerFloorAssetAction,
 } from "./walkthrough-upload-actions";
 
@@ -152,7 +153,11 @@ describe("cancelExistingFloorAssetUploadAction cleanup outbox", () => {
       }
       if (name === "claim_existing_floor_upload_cleanup_batch") {
         return {
-          data: [{ cleanup_id: "floor-1", object_names: paths }],
+          data: [{
+            cleanup_id: "floor-1",
+            claim_id: "claim-floor-1",
+            object_names: paths,
+          }],
           error: null,
         };
       }
@@ -180,7 +185,7 @@ describe("cancelExistingFloorAssetUploadAction cleanup outbox", () => {
     });
     expect(adminMocks.rpc).toHaveBeenCalledWith(
       "complete_existing_floor_upload_cleanup",
-      { p_cleanup_id: "floor-1" },
+      { p_cleanup_id: "floor-1", p_claim_id: "claim-floor-1" },
     );
   });
 });
@@ -372,6 +377,128 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
     );
     expect(createSignedUploadUrl).toHaveBeenCalledTimes(2);
   });
+
+  it("falls back on exact PGRST202 and tells the client not to require a preview", async () => {
+    adminMocks.rpc.mockImplementation(async (name: string) =>
+      name === "create_walkthrough_pdf_upload_scaffold"
+        ? {
+            data: null,
+            error: { code: "PGRST202", message: "function not in schema cache" },
+          }
+        : { data: true, error: null },
+    );
+    const createSignedUploadUrl = vi.fn(async (path: string) => ({
+      data: { signedUrl: `https://storage.example/${path}`, path },
+      error: null,
+    }));
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn((table: string) => {
+        if (table === "walkthroughs") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                is: vi.fn(async () => ({ count: 0, error: null })),
+              })),
+            })),
+          };
+        }
+        if (table === "organization_members") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => ({
+                  limit: vi.fn(() => ({
+                    maybeSingle: vi.fn(async () => ({ data: null, error: null })),
+                  })),
+                })),
+              })),
+            })),
+          };
+        }
+        return {};
+      }),
+      storage: { from: vi.fn(() => ({ createSignedUploadUrl })) },
+    } as never);
+
+    const result = await createSignedUploadUrlAction({
+      fileName: "plan.pdf",
+      fileSize: 8_731_806,
+      fileType: "application/pdf",
+      preview: {
+        fileSize: 217_992,
+        fileType: "image/jpeg",
+        width: 990,
+        height: 1280,
+      },
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.previewPersistence).toBe("legacy");
+    expect(result.previewUpload).toBeUndefined();
+    expect(createSignedUploadUrl).toHaveBeenCalledTimes(1);
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "create_walkthrough_upload_scaffold",
+      expect.objectContaining({ p_format: "pdf" }),
+    );
+  });
+
+  it("does not downgrade a combined PDF scaffold authorization failure", async () => {
+    adminMocks.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "service role required" },
+    });
+    const createSignedUploadUrl = vi.fn();
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn((table: string) => {
+        if (table === "walkthroughs") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                is: vi.fn(async () => ({ count: 0, error: null })),
+              })),
+            })),
+          };
+        }
+        if (table === "organization_members") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                eq: vi.fn(() => ({
+                  limit: vi.fn(() => ({
+                    maybeSingle: vi.fn(async () => ({ data: null, error: null })),
+                  })),
+                })),
+              })),
+            })),
+          };
+        }
+        return {};
+      }),
+      storage: { from: vi.fn(() => ({ createSignedUploadUrl })) },
+    } as never);
+
+    const result = await createSignedUploadUrlAction({
+      fileName: "plan.pdf",
+      fileSize: 8_731_806,
+      fileType: "application/pdf",
+      preview: {
+        fileSize: 217_992,
+        fileType: "image/jpeg",
+        width: 990,
+        height: 1280,
+      },
+    });
+
+    expect(result).toEqual({ ok: false, reason: "Could not prepare this upload." });
+    expect(adminMocks.rpc).not.toHaveBeenCalledWith(
+      "create_walkthrough_upload_scaffold",
+      expect.anything(),
+    );
+    expect(createSignedUploadUrl).not.toHaveBeenCalled();
+  });
 });
 
 describe("createExistingFloorUploadUrlAction", () => {
@@ -433,6 +560,50 @@ describe("createExistingFloorUploadUrlAction", () => {
     );
     expect(createSignedUploadUrl).toHaveBeenCalledTimes(2);
     expect(result.previewUpload?.storagePath).toContain("first-page.jpg");
+  });
+
+  it("uses the legacy existing-floor scaffold only for exact PGRST202", async () => {
+    adminMocks.rpc.mockImplementation(async (name: string) =>
+      name === "create_existing_floor_pdf_upload_scaffold"
+        ? {
+            data: null,
+            error: { code: "PGRST202", message: "function not in schema cache" },
+          }
+        : { data: true, error: null },
+    );
+    const createSignedUploadUrl = vi.fn(async (path: string) => ({
+      data: { signedUrl: `https://storage.example/${path}`, path },
+      error: null,
+    }));
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      storage: { from: vi.fn(() => ({ createSignedUploadUrl })) },
+    } as never);
+
+    const result = await createExistingFloorUploadUrlAction({
+      walkthroughId: "walk-existing",
+      floorName: "Level 2",
+      levelIndex: 2,
+      fileName: "plan.pdf",
+      fileSize: 8_731_806,
+      fileType: "application/pdf",
+      preview: {
+        fileSize: 217_992,
+        fileType: "image/jpeg",
+        width: 990,
+        height: 1280,
+      },
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.previewPersistence).toBe("legacy");
+    expect(result.previewUpload).toBeUndefined();
+    expect(createSignedUploadUrl).toHaveBeenCalledTimes(1);
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "create_existing_floor_upload_scaffold",
+      expect.objectContaining({ p_format: "pdf" }),
+    );
   });
 });
 
@@ -675,6 +846,156 @@ describe("registerFloorAssetAction storage path fallback", () => {
     );
   });
 
+  it.each([
+    {
+      label: "new walkthrough",
+      register: registerFloorAssetAction,
+      combined: "finalize_walkthrough_pdf_upload_scaffold",
+      legacy: "finalize_walkthrough_upload_scaffold",
+    },
+    {
+      label: "existing walkthrough",
+      register: registerExistingFloorAssetAction,
+      combined: "finalize_existing_floor_pdf_upload_scaffold",
+      legacy: "finalize_existing_floor_upload_scaffold",
+    },
+  ])("falls back from the $label combined finalizer only on PGRST202", async ({
+    register,
+    combined,
+    legacy,
+  }) => {
+    const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
+    const previewPath = "user-1/walk-1/raster/preview-1/v1/first-page.jpg";
+    const jpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x05, 0x00, 0x04, 0x00, 0x03,
+      0x01, 0x11, 0x00, 0xff, 0xd9,
+    ]);
+    const select = vi.fn((columns: string) => {
+      const result = columns.includes("owner_id")
+        ? {
+            storage_path: sourcePath,
+            walkthrough_id: "walk-1",
+            floor_id: "floor-1",
+            owner_id: "user-1",
+            format: "pdf",
+          }
+        : {
+            id: "preview-1",
+            storage_path: previewPath,
+            width: 1024,
+            height: 1280,
+          };
+      const chain: Record<string, unknown> = {};
+      chain.eq = vi.fn(() => chain);
+      chain.is = vi.fn(() => chain);
+      chain.maybeSingle = vi.fn(async () => ({ data: result, error: null }));
+      return chain;
+    });
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn(() => ({ select })),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn(async (path: string) => ({
+            data:
+              path === sourcePath
+                ? new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46])], {
+                    type: "application/pdf",
+                  })
+                : new Blob([jpeg], { type: "image/jpeg" }),
+            error: null,
+          })),
+        })),
+      },
+    } as never);
+    adminMocks.rpc.mockImplementation(async (name: string) =>
+      name === combined
+        ? {
+            data: null,
+            error: { code: "PGRST202", message: "function not in schema cache" },
+          }
+        : { data: true, error: null },
+    );
+
+    await expect(
+      register({
+        walkthroughId: "walk-1",
+        floorId: "floor-1",
+        assetId: "asset-1",
+      }),
+    ).resolves.toEqual({ ok: true });
+    expect(adminMocks.rpc).toHaveBeenCalledWith(legacy, {
+      p_walkthrough_id: "walk-1",
+      p_floor_id: "floor-1",
+      p_asset_id: "asset-1",
+      p_actor_id: "user-1",
+      p_storage_path: sourcePath,
+    });
+  });
+
+  it("does not downgrade a combined finalizer authorization failure", async () => {
+    const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
+    const previewPath = "user-1/walk-1/raster/preview-1/v1/first-page.jpg";
+    const jpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x05, 0x00, 0x04, 0x00, 0x03,
+      0x01, 0x11, 0x00, 0xff, 0xd9,
+    ]);
+    const select = vi.fn((columns: string) => {
+      const data = columns.includes("owner_id")
+        ? {
+            storage_path: sourcePath,
+            walkthrough_id: "walk-1",
+            floor_id: "floor-1",
+            owner_id: "user-1",
+            format: "pdf",
+          }
+        : {
+            id: "preview-1",
+            storage_path: previewPath,
+            width: 1024,
+            height: 1280,
+          };
+      const chain: Record<string, unknown> = {};
+      chain.eq = vi.fn(() => chain);
+      chain.is = vi.fn(() => chain);
+      chain.maybeSingle = vi.fn(async () => ({ data, error: null }));
+      return chain;
+    });
+    createClientMock.mockResolvedValue({
+      rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+      from: vi.fn(() => ({ select })),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn(async (path: string) => ({
+            data:
+              path === sourcePath
+                ? new Blob([new Uint8Array([0x25, 0x50, 0x44, 0x46])], {
+                    type: "application/pdf",
+                  })
+                : new Blob([jpeg], { type: "image/jpeg" }),
+            error: null,
+          })),
+        })),
+      },
+    } as never);
+    adminMocks.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "service role required" },
+    });
+
+    await expect(
+      registerFloorAssetAction({
+        walkthroughId: "walk-1",
+        floorId: "floor-1",
+        assetId: "asset-1",
+      }),
+    ).resolves.toEqual({ ok: false, reason: "Could not finalize this upload." });
+    expect(adminMocks.rpc).not.toHaveBeenCalledWith(
+      "finalize_walkthrough_upload_scaffold",
+      expect.anything(),
+    );
+  });
+
   it("rolls back a PDF when the uploaded preview dimensions are tampered", async () => {
     const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
     const previewPath = "user-1/walk-1/raster/preview-1/v1/first-page.jpg";
@@ -842,5 +1163,24 @@ describe("cancelFloorAssetUploadAction", () => {
 
     expect(adminMocks.remove).toHaveBeenCalledWith([sourcePath]);
     expect(adminMocks.remove).toHaveBeenCalledWith([previewPath]);
+  });
+
+  it("repeats an actor-bound cancellation after the soft-deleted parent leaves the read model", async () => {
+    mockAuthorizeWalkthroughAction.mockResolvedValue(null);
+    const sourcePath = "user-1/walk-1/source/asset-1/v1/plan.pdf";
+    adminMocks.rpc.mockResolvedValue({ data: sourcePath, error: null });
+
+    await expect(
+      cancelFloorAssetUploadAction({
+        walkthroughId: "walk-1",
+        floorId: "floor-1",
+        assetId: "asset-1",
+      }),
+    ).resolves.toEqual({ ok: true });
+
+    expect(adminMocks.rpc).toHaveBeenCalledWith(
+      "rollback_unfinished_walkthrough_upload",
+      expect.objectContaining({ p_actor_id: "user-1" }),
+    );
   });
 });

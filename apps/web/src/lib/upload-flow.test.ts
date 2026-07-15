@@ -165,8 +165,8 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
     });
     vi.mocked(createPdfFirstPagePreview).mockResolvedValue({
       blob: previewBlob,
-      width: 1224,
-      height: 1584,
+      width: 990,
+      height: 1280,
     });
     vi.mocked(createSignedUploadUrlAction).mockResolvedValue({
       ok: true,
@@ -175,6 +175,7 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
       assetId: "pdf-1",
       uploadUrl: "https://storage.test/source",
       storagePath: "walk-1/source/plan.pdf",
+      previewPersistence: "persisted",
       previewUpload: {
         assetId: "preview-1",
         uploadUrl: "https://storage.test/preview",
@@ -224,8 +225,8 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
       preview: {
         fileSize: 4,
         fileType: "image/jpeg",
-        width: 1224,
-        height: 1584,
+        width: 990,
+        height: 1280,
       },
     });
     expect(events).toEqual([
@@ -261,6 +262,37 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
       "rollback",
     ]);
   });
+
+  it("keeps Home PDF uploads working during legacy schema compatibility", async () => {
+    const events: string[] = [];
+    preparePdfPreview();
+    vi.mocked(createSignedUploadUrlAction).mockResolvedValue({
+      ok: true,
+      walkthroughId: "walk-legacy",
+      floorId: "floor-legacy",
+      assetId: "pdf-legacy",
+      uploadUrl: "https://storage.test/source-legacy",
+      storagePath: "walk-legacy/source/plan.pdf",
+      previewPersistence: "legacy",
+    });
+    vi.mocked(registerFloorAssetAction).mockImplementation(async () => {
+      events.push("finalize");
+      return { ok: true };
+    });
+    vi.stubGlobal("XMLHttpRequest", successfulXhr(events));
+
+    await expect(
+      uploadAndCreateWalkthrough({
+        file: makeFile("%PDF-1.7\nfixture", "plan.pdf", "application/pdf"),
+        onProgress: () => {},
+      }),
+    ).resolves.toEqual({
+      ok: true,
+      walkthroughId: "walk-legacy",
+      floorId: "floor-legacy",
+    });
+    expect(events).toEqual(["upload:source-legacy", "finalize"]);
+  });
 });
 
 describe("uploadFloorPlanToWalkthrough", () => {
@@ -281,6 +313,7 @@ describe("uploadFloorPlanToWalkthrough", () => {
       assetId: "pdf-new",
       uploadUrl: "https://storage.test/source-existing",
       storagePath: "walk-existing/source/plan.pdf",
+      previewPersistence: "persisted",
       previewUpload: {
         assetId: "preview-new",
         uploadUrl: "https://storage.test/preview-existing",
@@ -387,6 +420,43 @@ describe("uploadFloorPlanToWalkthrough", () => {
       "rollback",
     ]);
   });
+
+  it("keeps Add-floor PDF uploads working during legacy schema compatibility", async () => {
+    const events: string[] = [];
+    preparePdfPreview();
+    vi.mocked(createExistingFloorUploadUrlAction).mockResolvedValue({
+      ok: true,
+      walkthroughId: "walk-existing",
+      floorId: "floor-legacy",
+      assetId: "pdf-legacy",
+      uploadUrl: "https://storage.test/source-existing-legacy",
+      storagePath: "walk-existing/source/plan.pdf",
+      previewPersistence: "legacy",
+    });
+    vi.mocked(registerExistingFloorAssetAction).mockImplementation(async () => {
+      events.push("finalize-existing");
+      return { ok: true };
+    });
+    vi.stubGlobal("XMLHttpRequest", successfulXhr(events));
+
+    await expect(
+      uploadFloorPlanToWalkthrough({
+        walkthroughId: "walk-existing",
+        floorName: "Floor 2",
+        levelIndex: 2,
+        file: makeFile("%PDF-1.7\nfixture", "plan.pdf", "application/pdf"),
+        onProgress: () => {},
+      }),
+    ).resolves.toEqual({
+      ok: true,
+      walkthroughId: "walk-existing",
+      floorId: "floor-legacy",
+    });
+    expect(events).toEqual([
+      "upload:source-existing-legacy",
+      "finalize-existing",
+    ]);
+  });
 });
 
 function preparePdfPreview() {
@@ -407,11 +477,37 @@ function preparedUpload(sourceUrl: string, previewUrl: string) {
     assetId: "pdf-1",
     uploadUrl: sourceUrl,
     storagePath: "walk-1/source/plan.pdf",
+    previewPersistence: "persisted",
     previewUpload: {
       assetId: "preview-1",
       uploadUrl: previewUrl,
       storagePath: "walk-1/raster/first-page.jpg",
     },
+  };
+}
+
+function successfulXhr(events: string[]) {
+  return class SuccessfulXhr {
+    upload: { onprogress?: (event: ProgressEvent) => void } = {};
+    status = 200;
+    statusText = "OK";
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    ontimeout: (() => void) | null = null;
+    onabort: (() => void) | null = null;
+    private label = "";
+
+    open(_method: string, url: string) {
+      this.label = url.split("/").at(-1) ?? url;
+    }
+    setRequestHeader() {}
+    send() {
+      events.push(`upload:${this.label}`);
+      queueMicrotask(() => this.onload?.());
+    }
+    abort() {
+      this.onabort?.();
+    }
   };
 }
 

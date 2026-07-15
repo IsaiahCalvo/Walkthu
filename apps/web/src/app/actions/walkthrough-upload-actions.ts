@@ -43,6 +43,7 @@ export type CreateSignedUploadUrlResult =
       assetId: string;
       uploadUrl: string;
       storagePath: string;
+      previewPersistence?: "persisted" | "legacy";
       previewUpload?: {
         assetId: string;
         uploadUrl: string;
@@ -74,6 +75,10 @@ const ALLOWED_FLOOR_ASSET_MIME = new Set([
   "image/png",
   "image/webp",
 ]);
+
+function isMissingCombinedPdfRpc(error: { code?: string } | null) {
+  return error?.code === "PGRST202";
+}
 async function assertCanCreateWalkthrough(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   userId: string;
@@ -264,7 +269,7 @@ export async function createSignedUploadUrlAction(
     p_storage_path: storagePath,
     p_original_filename: input.fileName,
   };
-  const { data: scaffoldCreated, error: scaffoldErr } =
+  let { data: scaffoldCreated, error: scaffoldErr } =
     preview && previewAssetId && previewStoragePath
       ? await admin.rpc("create_walkthrough_pdf_upload_scaffold", {
           ...scaffoldInput,
@@ -275,6 +280,18 @@ export async function createSignedUploadUrlAction(
           p_preview_height: preview.height,
         })
       : await admin.rpc("create_walkthrough_upload_scaffold", scaffoldInput);
+  let persistedPreviewStoragePath = previewStoragePath;
+  let previewPersistence: "persisted" | "legacy" | undefined = preview
+    ? "persisted"
+    : undefined;
+  if (preview && isMissingCombinedPdfRpc(scaffoldErr)) {
+    ({ data: scaffoldCreated, error: scaffoldErr } = await admin.rpc(
+      "create_walkthrough_upload_scaffold",
+      scaffoldInput,
+    ));
+    persistedPreviewStoragePath = null;
+    previewPersistence = "legacy";
+  }
   if (scaffoldErr || scaffoldCreated !== true) {
     console.error("[createSignedUploadUrlAction] scaffold creation failed", {
       reason: scaffoldErr?.message ?? "scaffold was not created",
@@ -287,16 +304,17 @@ export async function createSignedUploadUrlAction(
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
-  const { data: signedPreview, error: previewSignErr } = previewStoragePath
-    ? await supabase.storage
-        .from("walkthrough-assets")
-        .createSignedUploadUrl(previewStoragePath)
-    : { data: null, error: null };
+  const { data: signedPreview, error: previewSignErr } =
+    persistedPreviewStoragePath
+      ? await supabase.storage
+          .from("walkthrough-assets")
+          .createSignedUploadUrl(persistedPreviewStoragePath)
+      : { data: null, error: null };
 
   if (
     signErr ||
     !signed ||
-    (previewStoragePath && (previewSignErr || !signedPreview))
+    (persistedPreviewStoragePath && (previewSignErr || !signedPreview))
   ) {
     console.error(
       "[createSignedUploadUrlAction] createSignedUploadUrl failed — rolling back all three rows",
@@ -362,11 +380,12 @@ export async function createSignedUploadUrlAction(
     }
   }
 
-  const signedPreviewStoragePath = signedPreview?.path || previewStoragePath;
+  const signedPreviewStoragePath =
+    signedPreview?.path || persistedPreviewStoragePath;
   if (
     previewAssetId &&
-    previewStoragePath &&
-    signedPreviewStoragePath !== previewStoragePath
+    persistedPreviewStoragePath &&
+    signedPreviewStoragePath !== persistedPreviewStoragePath
   ) {
     const { data: rebound, error: pathErr } = await admin.rpc(
       "rebind_walkthrough_pdf_preview_path",
@@ -399,6 +418,7 @@ export async function createSignedUploadUrlAction(
     assetId,
     uploadUrl: signed.signedUrl,
     storagePath: signedStoragePath,
+    previewPersistence,
     previewUpload:
       previewAssetId && signedPreview && signedPreviewStoragePath
         ? {
@@ -513,7 +533,7 @@ export async function createExistingFloorUploadUrlAction(
     p_storage_path: storagePath,
     p_original_filename: input.fileName,
   };
-  const { data: scaffoldCreated, error: scaffoldErr } =
+  let { data: scaffoldCreated, error: scaffoldErr } =
     preview && previewAssetId && previewStoragePath
       ? await admin.rpc("create_existing_floor_pdf_upload_scaffold", {
           ...scaffoldInput,
@@ -527,6 +547,18 @@ export async function createExistingFloorUploadUrlAction(
           ...scaffoldInput,
           p_format: format,
         });
+  let persistedPreviewStoragePath = previewStoragePath;
+  let previewPersistence: "persisted" | "legacy" | undefined = preview
+    ? "persisted"
+    : undefined;
+  if (preview && isMissingCombinedPdfRpc(scaffoldErr)) {
+    ({ data: scaffoldCreated, error: scaffoldErr } = await admin.rpc(
+      "create_existing_floor_upload_scaffold",
+      { ...scaffoldInput, p_format: format },
+    ));
+    persistedPreviewStoragePath = null;
+    previewPersistence = "legacy";
+  }
   if (scaffoldErr || scaffoldCreated !== true) {
     return { ok: false, reason: "Could not prepare this upload." };
   }
@@ -534,15 +566,16 @@ export async function createExistingFloorUploadUrlAction(
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
     .createSignedUploadUrl(storagePath);
-  const { data: signedPreview, error: previewSignErr } = previewStoragePath
-    ? await supabase.storage
-        .from("walkthrough-assets")
-        .createSignedUploadUrl(previewStoragePath)
-    : { data: null, error: null };
+  const { data: signedPreview, error: previewSignErr } =
+    persistedPreviewStoragePath
+      ? await supabase.storage
+          .from("walkthrough-assets")
+          .createSignedUploadUrl(persistedPreviewStoragePath)
+      : { data: null, error: null };
   if (
     signErr ||
     !signed ||
-    (previewStoragePath && (previewSignErr || !signedPreview))
+    (persistedPreviewStoragePath && (previewSignErr || !signedPreview))
   ) {
     await rollbackExistingFloorUpload({
       userId: user.id,
@@ -582,11 +615,12 @@ export async function createExistingFloorUploadUrlAction(
     }
   }
 
-  const signedPreviewStoragePath = signedPreview?.path || previewStoragePath;
+  const signedPreviewStoragePath =
+    signedPreview?.path || persistedPreviewStoragePath;
   if (
     previewAssetId &&
-    previewStoragePath &&
-    signedPreviewStoragePath !== previewStoragePath
+    persistedPreviewStoragePath &&
+    signedPreviewStoragePath !== persistedPreviewStoragePath
   ) {
     const { data: rebound, error: pathErr } = await admin.rpc(
       "rebind_existing_floor_pdf_preview_path",
@@ -617,6 +651,7 @@ export async function createExistingFloorUploadUrlAction(
     assetId,
     uploadUrl: signed.signedUrl,
     storagePath: signedStoragePath,
+    previewPersistence,
     previewUpload:
       previewAssetId && signedPreview && signedPreviewStoragePath
         ? {
@@ -714,15 +749,13 @@ async function registerUploadedFloorAsset(
           sourceAssetId: input.assetId,
         })
       : null;
-  if (assetRow.format === "pdf") {
-    const previewValidation = previewRow
-      ? await validatePdfPreviewUpload({
-          supabase,
-          storagePath: previewRow.storage_path,
-          expectedWidth: previewRow.width,
-          expectedHeight: previewRow.height,
-        })
-      : { ok: false as const, reason: "PDF preview was not found." };
+  if (assetRow.format === "pdf" && previewRow) {
+    const previewValidation = await validatePdfPreviewUpload({
+      supabase,
+      storagePath: previewRow.storage_path,
+      expectedWidth: previewRow.width,
+      expectedHeight: previewRow.height,
+    });
     if (!previewValidation.ok) {
       await (mode === "existing-walkthrough"
         ? rollbackExistingFloorUpload
@@ -772,7 +805,7 @@ async function registerUploadedFloorAsset(
     p_actor_id: user.id,
     p_storage_path: storagePath,
   };
-  const { data: finalized, error: updateErr } = previewRow
+  let { data: finalized, error: updateErr } = previewRow
     ? await admin.rpc(
         mode === "existing-walkthrough"
           ? "finalize_existing_floor_pdf_upload_scaffold"
@@ -789,6 +822,14 @@ async function registerUploadedFloorAsset(
           : "finalize_walkthrough_upload_scaffold",
         finalizeInput,
       );
+  if (previewRow && isMissingCombinedPdfRpc(updateErr)) {
+    ({ data: finalized, error: updateErr } = await admin.rpc(
+      mode === "existing-walkthrough"
+        ? "finalize_existing_floor_upload_scaffold"
+        : "finalize_walkthrough_upload_scaffold",
+      finalizeInput,
+    ));
+  }
   if (updateErr || finalized !== true) {
     console.error("[registerFloorAssetAction] scaffold finalization failed", {
       reason: updateErr?.message ?? "scaffold was not finalized",
@@ -1024,12 +1065,9 @@ export async function cancelFloorAssetUploadAction(input: {
     walkthroughId: input.walkthroughId,
     permission: "write",
   });
-  if (!access)
-    return { ok: false, reason: "Upload cancellation is not allowed." };
-
   return rollbackUnfinishedWalkthroughUpload({
     userId: user.id,
-    walkthroughId: access.walkthroughId,
+    walkthroughId: access?.walkthroughId ?? input.walkthroughId,
     floorId: input.floorId,
     assetId: input.assetId,
   });

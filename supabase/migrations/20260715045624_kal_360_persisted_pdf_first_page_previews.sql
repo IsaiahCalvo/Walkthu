@@ -68,6 +68,37 @@ begin
 end;
 $$;
 
+create table private.pdf_first_page_preview_rollout (
+  singleton boolean primary key default true check (singleton),
+  enforce_previews boolean not null default false,
+  enforced_at timestamptz,
+  updated_at timestamptz not null default now(),
+  check (
+    (not enforce_previews and enforced_at is null)
+    or (enforce_previews and enforced_at is not null)
+  )
+);
+alter table private.pdf_first_page_preview_rollout enable row level security;
+revoke all on private.pdf_first_page_preview_rollout
+  from public, anon, authenticated, service_role;
+insert into private.pdf_first_page_preview_rollout(singleton) values (true);
+
+create or replace function private.pdf_first_page_preview_enforced()
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, private
+as $$
+  select coalesce((
+    select rollout.enforce_previews
+    from private.pdf_first_page_preview_rollout rollout
+    where rollout.singleton
+  ), false);
+$$;
+revoke all on function private.pdf_first_page_preview_enforced()
+  from public, anon, authenticated, service_role;
+
 alter function public.create_walkthrough_upload_scaffold(
   uuid, uuid, uuid, uuid, uuid, text, text, text, text, text, text, text
 ) set schema private;
@@ -101,7 +132,10 @@ begin
   if not private.is_trusted_audio_server_request() then
     raise exception 'service role required' using errcode = '42501';
   end if;
-  if p_format = 'pdf' then
+  perform pg_advisory_xact_lock(
+    hashtextextended('walkthru:kal-360:preview-enforcement', 0)
+  );
+  if p_format = 'pdf' and private.pdf_first_page_preview_enforced() then
     raise exception 'PDF uploads require a first-page preview'
       using errcode = '22023';
   end if;
@@ -145,7 +179,7 @@ begin
   if not private.is_trusted_audio_server_request() then
     raise exception 'service role required' using errcode = '42501';
   end if;
-  if exists (
+  if private.pdf_first_page_preview_enforced() and exists (
     select 1 from public.floor_assets source
     where source.id = p_asset_id
       and source.walkthrough_id = p_walkthrough_id
@@ -312,6 +346,9 @@ as $$
 declare
   v_preview_count integer;
 begin
+  if not private.pdf_first_page_preview_enforced() then
+    return;
+  end if;
   if p_source_asset_id is null or not exists (
     select 1
     from public.floor_assets source
@@ -706,6 +743,24 @@ begin
   perform pg_advisory_xact_lock(
     hashtextextended('walkthrough-upload:' || p_walkthrough_id::text, 0)
   );
+
+  select scaffold.* into v_scaffold
+  from private.walkthrough_upload_scaffolds scaffold
+  where scaffold.walkthrough_id = p_walkthrough_id
+    and scaffold.floor_id = p_floor_id
+    and scaffold.asset_id = p_asset_id
+    and scaffold.actor_id = p_actor_id
+  for update;
+  if not found then
+    return null;
+  end if;
+  if v_scaffold.status = 'canceled' then
+    return v_scaffold.storage_path;
+  end if;
+  if v_scaffold.status <> 'pending' then
+    return null;
+  end if;
+
   begin
     v_organization_id := private.lock_actor_walkthrough_write_access(
       p_actor_id, p_walkthrough_id
@@ -714,18 +769,6 @@ begin
     raise exception 'unfinished upload rollback authorization failed'
       using errcode = '42501';
   end;
-
-  select scaffold.* into v_scaffold
-  from private.walkthrough_upload_scaffolds scaffold
-  where scaffold.walkthrough_id = p_walkthrough_id
-    and scaffold.floor_id = p_floor_id
-    and scaffold.asset_id = p_asset_id
-    and scaffold.actor_id = p_actor_id
-    and scaffold.status = 'pending'
-  for update;
-  if not found then
-    return null;
-  end if;
 
   select source.storage_path
     into v_storage_path
@@ -929,24 +972,46 @@ create table private.existing_floor_upload_cleanup_outbox (
   object_names text[] not null check (cardinality(object_names) between 1 and 2),
   status text not null default 'pending' check (status in ('pending', 'completed')),
   attempts integer not null default 0 check (attempts >= 0),
+  next_attempt_at timestamptz not null default now(),
+  claim_id uuid,
+  lease_expires_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   completed_at timestamptz,
   check (
     (status = 'pending' and completed_at is null)
     or (status = 'completed' and completed_at is not null)
-  )
+  ),
+  check ((claim_id is null) = (lease_expires_at is null)),
+  check (status = 'pending' or claim_id is null)
 );
 alter table private.existing_floor_upload_cleanup_outbox enable row level security;
 revoke all on private.existing_floor_upload_cleanup_outbox
   from public, anon, authenticated, service_role;
 create index existing_floor_upload_cleanup_outbox_pending_idx
-  on private.existing_floor_upload_cleanup_outbox(status, created_at, cleanup_id);
+  on private.existing_floor_upload_cleanup_outbox(
+    next_attempt_at, created_at, cleanup_id
+  ) where status = 'pending';
+
+create or replace function private.floor_asset_cleanup_retry_delay(
+  p_attempts integer
+)
+returns interval
+language sql
+immutable
+set search_path = pg_catalog
+as $$
+  select interval '30 seconds' * power(
+    2, least(greatest(coalesce(p_attempts, 1) - 1, 0), 10)
+  );
+$$;
+revoke all on function private.floor_asset_cleanup_retry_delay(integer)
+  from public, anon, authenticated, service_role;
 
 create or replace function public.claim_existing_floor_upload_cleanup_batch(
   p_limit integer default 25
 )
-returns table(cleanup_id uuid, object_names text[])
+returns table(cleanup_id uuid, claim_id uuid, object_names text[])
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private, pg_temp
@@ -960,15 +1025,26 @@ begin
     select cleanup.cleanup_id
     from private.existing_floor_upload_cleanup_outbox cleanup
     where cleanup.status = 'pending'
-    order by cleanup.created_at, cleanup.cleanup_id
+      and cleanup.next_attempt_at <= now()
+      and (
+        cleanup.claim_id is null
+        or cleanup.lease_expires_at <= now()
+      )
+    order by cleanup.next_attempt_at, cleanup.created_at, cleanup.cleanup_id
     for update skip locked
     limit greatest(1, least(coalesce(p_limit, 25), 100))
   )
   update private.existing_floor_upload_cleanup_outbox cleanup
-  set attempts = cleanup.attempts + 1, updated_at = now()
+  set attempts = cleanup.attempts + 1,
+      claim_id = gen_random_uuid(),
+      lease_expires_at = now() + interval '2 minutes',
+      next_attempt_at = now() + private.floor_asset_cleanup_retry_delay(
+        cleanup.attempts + 1
+      ),
+      updated_at = now()
   from claimable
   where cleanup.cleanup_id = claimable.cleanup_id
-  returning cleanup.cleanup_id, cleanup.object_names;
+  returning cleanup.cleanup_id, cleanup.claim_id, cleanup.object_names;
 end;
 $$;
 revoke all on function public.claim_existing_floor_upload_cleanup_batch(integer)
@@ -977,7 +1053,8 @@ grant execute on function public.claim_existing_floor_upload_cleanup_batch(integ
   to service_role;
 
 create or replace function public.complete_existing_floor_upload_cleanup(
-  p_cleanup_id uuid
+  p_cleanup_id uuid,
+  p_claim_id uuid
 )
 returns boolean
 language plpgsql
@@ -990,28 +1067,60 @@ begin
   end if;
   update private.existing_floor_upload_cleanup_outbox cleanup
   set status = 'completed', completed_at = coalesce(completed_at, now()),
-      updated_at = now()
+      claim_id = null, lease_expires_at = null, updated_at = now()
   where cleanup.cleanup_id = p_cleanup_id
-    and cleanup.status in ('pending', 'completed');
+    and cleanup.status = 'pending'
+    and cleanup.claim_id = p_claim_id;
   return found;
 end;
 $$;
-revoke all on function public.complete_existing_floor_upload_cleanup(uuid)
+revoke all on function public.complete_existing_floor_upload_cleanup(uuid, uuid)
   from public, anon, authenticated, service_role;
-grant execute on function public.complete_existing_floor_upload_cleanup(uuid)
+grant execute on function public.complete_existing_floor_upload_cleanup(uuid, uuid)
+  to service_role;
+
+create or replace function public.fail_existing_floor_upload_cleanup(
+  p_cleanup_id uuid,
+  p_claim_id uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  update private.existing_floor_upload_cleanup_outbox cleanup
+  set claim_id = null, lease_expires_at = null, updated_at = now()
+  where cleanup.cleanup_id = p_cleanup_id
+    and cleanup.status = 'pending'
+    and cleanup.claim_id = p_claim_id;
+  return found;
+end;
+$$;
+revoke all on function public.fail_existing_floor_upload_cleanup(uuid, uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fail_existing_floor_upload_cleanup(uuid, uuid)
   to service_role;
 
 create table private.pdf_preview_object_cleanup_outbox (
   storage_path text primary key check (length(storage_path) > 0),
   status text not null default 'pending' check (status in ('pending', 'completed')),
   attempts integer not null default 0 check (attempts >= 0),
+  next_attempt_at timestamptz not null default now(),
+  claim_id uuid,
+  lease_expires_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   completed_at timestamptz,
   check (
     (status = 'pending' and completed_at is null)
     or (status = 'completed' and completed_at is not null)
-  )
+  ),
+  check ((claim_id is null) = (lease_expires_at is null)),
+  check (status = 'pending' or claim_id is null)
 );
 alter table private.pdf_preview_object_cleanup_outbox enable row level security;
 revoke all on private.pdf_preview_object_cleanup_outbox
@@ -1041,7 +1150,9 @@ begin
   insert into private.pdf_preview_object_cleanup_outbox(storage_path)
   values (p_storage_path)
   on conflict (storage_path) do update
-  set status = 'pending', completed_at = null, updated_at = now();
+  set status = 'pending', completed_at = null,
+      claim_id = null, lease_expires_at = null,
+      next_attempt_at = now(), updated_at = now();
   return true;
 end;
 $$;
@@ -1053,7 +1164,7 @@ grant execute on function public.enqueue_pdf_preview_object_cleanup(text)
 create or replace function public.claim_pdf_preview_object_cleanup_batch(
   p_limit integer default 25
 )
-returns table(cleanup_id text, object_names text[])
+returns table(cleanup_id text, claim_id uuid, object_names text[])
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private, pg_temp
@@ -1067,15 +1178,26 @@ begin
     select cleanup.storage_path
     from private.pdf_preview_object_cleanup_outbox cleanup
     where cleanup.status = 'pending'
-    order by cleanup.created_at, cleanup.storage_path
+      and cleanup.next_attempt_at <= now()
+      and (
+        cleanup.claim_id is null
+        or cleanup.lease_expires_at <= now()
+      )
+    order by cleanup.next_attempt_at, cleanup.created_at, cleanup.storage_path
     for update skip locked
     limit greatest(1, least(coalesce(p_limit, 25), 100))
   )
   update private.pdf_preview_object_cleanup_outbox cleanup
-  set attempts = cleanup.attempts + 1, updated_at = now()
+  set attempts = cleanup.attempts + 1,
+      claim_id = gen_random_uuid(),
+      lease_expires_at = now() + interval '2 minutes',
+      next_attempt_at = now() + private.floor_asset_cleanup_retry_delay(
+        cleanup.attempts + 1
+      ),
+      updated_at = now()
   from claimable
   where cleanup.storage_path = claimable.storage_path
-  returning cleanup.storage_path, array[cleanup.storage_path];
+  returning cleanup.storage_path, cleanup.claim_id, array[cleanup.storage_path];
 end;
 $$;
 revoke all on function public.claim_pdf_preview_object_cleanup_batch(integer)
@@ -1084,7 +1206,8 @@ grant execute on function public.claim_pdf_preview_object_cleanup_batch(integer)
   to service_role;
 
 create or replace function public.complete_pdf_preview_object_cleanup(
-  p_cleanup_id text
+  p_cleanup_id text,
+  p_claim_id uuid
 )
 returns boolean
 language plpgsql
@@ -1097,15 +1220,42 @@ begin
   end if;
   update private.pdf_preview_object_cleanup_outbox cleanup
   set status = 'completed', completed_at = coalesce(completed_at, now()),
-      updated_at = now()
+      claim_id = null, lease_expires_at = null, updated_at = now()
   where cleanup.storage_path = p_cleanup_id
-    and cleanup.status in ('pending', 'completed');
+    and cleanup.status = 'pending'
+    and cleanup.claim_id = p_claim_id;
   return found;
 end;
 $$;
-revoke all on function public.complete_pdf_preview_object_cleanup(text)
+revoke all on function public.complete_pdf_preview_object_cleanup(text, uuid)
   from public, anon, authenticated, service_role;
-grant execute on function public.complete_pdf_preview_object_cleanup(text)
+grant execute on function public.complete_pdf_preview_object_cleanup(text, uuid)
+  to service_role;
+
+create or replace function public.fail_pdf_preview_object_cleanup(
+  p_cleanup_id text,
+  p_claim_id uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  update private.pdf_preview_object_cleanup_outbox cleanup
+  set claim_id = null, lease_expires_at = null, updated_at = now()
+  where cleanup.storage_path = p_cleanup_id
+    and cleanup.status = 'pending'
+    and cleanup.claim_id = p_claim_id;
+  return found;
+end;
+$$;
+revoke all on function public.fail_pdf_preview_object_cleanup(text, uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fail_pdf_preview_object_cleanup(text, uuid)
   to service_role;
 
 create or replace function private.create_existing_floor_upload_scaffold(
@@ -1159,8 +1309,12 @@ begin
   end if;
 
   if p_format = 'pdf' then
-    if p_preview_asset_id is null
-       or nullif(trim(coalesce(p_preview_asset_client_id, '')), '') is null
+    if p_preview_asset_id is null then
+      if private.pdf_first_page_preview_enforced() then
+        raise exception 'PDF uploads require a first-page preview'
+          using errcode = '22023';
+      end if;
+    elsif nullif(trim(coalesce(p_preview_asset_client_id, '')), '') is null
        or nullif(trim(coalesce(p_preview_storage_path, '')), '') is null
        or p_preview_storage_path = p_storage_path
        or position(
@@ -1330,7 +1484,10 @@ begin
   if not private.is_trusted_audio_server_request() then
     raise exception 'service role required' using errcode = '42501';
   end if;
-  if p_format = 'pdf' then
+  perform pg_advisory_xact_lock(
+    hashtextextended('walkthru:kal-360:preview-enforcement', 0)
+  );
+  if p_format = 'pdf' and private.pdf_first_page_preview_enforced() then
     raise exception 'PDF uploads require a first-page preview'
       using errcode = '22023';
   end if;
@@ -1617,7 +1774,16 @@ begin
     and source.storage_path = p_storage_path
     and source.deleted_at is null
     and (
-      (p_preview_asset_id is null and source.format in ('png', 'jpeg', 'webp'))
+      (
+        p_preview_asset_id is null
+        and (
+          source.format in ('png', 'jpeg', 'webp')
+          or (
+            source.format = 'pdf'
+            and not private.pdf_first_page_preview_enforced()
+          )
+        )
+      )
       or (
         p_preview_asset_id is not null
         and source.format = 'pdf'
@@ -1999,6 +2165,205 @@ revoke all on function public.rollback_existing_floor_upload(
 grant execute on function public.rollback_existing_floor_upload(
   uuid, uuid, uuid, uuid
 ) to service_role;
+
+-- A marker preview is mutable while its upload scaffold is pending, so the
+-- signed upload can finish or retry. Once finalized (or backfilled without a
+-- pending scaffold), only the service cleanup path may mutate the object.
+create or replace function private.is_finalized_pdf_preview_storage_object(
+  p_storage_path text
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, private
+as $$
+  select exists (
+    select 1
+    from public.floor_assets preview
+    where preview.storage_path = p_storage_path
+      and preview.kind = 'raster'
+      and preview.format = 'jpeg'
+      and preview.original_filename = 'first-page.jpg'
+      and preview.deleted_at is null
+      and not exists (
+        select 1
+        from private.walkthrough_upload_scaffolds scaffold
+        where scaffold.asset_id = preview.source_asset_id
+          and scaffold.status = 'pending'
+      )
+      and not exists (
+        select 1
+        from private.existing_floor_upload_scaffolds scaffold
+        where scaffold.preview_asset_id = preview.id
+          and scaffold.status = 'pending'
+      )
+  );
+$$;
+revoke all on function private.is_finalized_pdf_preview_storage_object(text)
+  from public, anon, authenticated, service_role;
+grant execute on function private.is_finalized_pdf_preview_storage_object(text)
+  to authenticated;
+
+drop policy if exists walkthrough_assets_owner_delete on storage.objects;
+create policy walkthrough_assets_owner_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'walkthrough-assets'
+    and not private.is_finalized_pdf_preview_storage_object(name)
+    and not (
+      'recording-uploads' = any(storage.foldername(name))
+      or 'recordings' = any(storage.foldername(name))
+    )
+    and (
+      private.current_user_can_write_walkthrough_storage_object(name)
+      or (
+        (storage.foldername(name))[1] = (select auth.uid())::text
+        and private.current_user_can_write_unreferenced_storage_object(name)
+      )
+    )
+  );
+
+drop policy if exists walkthrough_assets_collaborator_update on storage.objects;
+create policy walkthrough_assets_collaborator_update on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'walkthrough-assets'
+    and not private.is_finalized_pdf_preview_storage_object(name)
+    and not (
+      'recording-uploads' = any(storage.foldername(name))
+      or 'recordings' = any(storage.foldername(name))
+    )
+    and (
+      private.current_user_can_write_walkthrough_storage_object(name)
+      or (
+        (storage.foldername(name))[1] = (select auth.uid())::text
+        and private.current_user_can_write_unreferenced_storage_object(name)
+      )
+    )
+  )
+  with check (
+    bucket_id = 'walkthrough-assets'
+    and not private.is_finalized_pdf_preview_storage_object(name)
+    and not (
+      'recording-uploads' = any(storage.foldername(name))
+      or 'recordings' = any(storage.foldername(name))
+    )
+    and (
+      private.current_user_can_write_walkthrough_storage_object(name)
+      or (
+        (storage.foldername(name))[1] = (select auth.uid())::text
+        and private.current_user_can_write_unreferenced_storage_object(name)
+      )
+    )
+  );
+
+-- Defined after both scaffold tables exist so PostgreSQL validates every
+-- referenced relation when check_function_bodies is enabled.
+create or replace function public.activate_pdf_first_page_preview_enforcement()
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, storage, pg_temp
+as $$
+begin
+  if not private.is_trusted_audio_server_request() then
+    raise exception 'service role required' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(
+    hashtextextended('walkthru:kal-360:preview-enforcement', 0)
+  );
+  if private.pdf_first_page_preview_enforced() then
+    return true;
+  end if;
+
+  if exists (
+    select 1
+    from public.floors floor
+    join public.floor_assets source on source.id = floor.active_asset_id
+    where floor.deleted_at is null
+      and source.deleted_at is null
+      and source.kind = 'source'
+      and source.format = 'pdf'
+      and (
+        select count(*)
+        from public.floor_assets preview
+        where preview.source_asset_id = source.id
+          and preview.kind = 'raster'
+          and preview.format = 'jpeg'
+          and preview.original_filename = 'first-page.jpg'
+          and preview.deleted_at is null
+      ) <> 1
+  ) then
+    raise exception 'active PDF requires exactly one live first-page preview'
+      using errcode = '23514';
+  end if;
+
+  if exists (
+    select 1
+    from public.floors floor
+    join public.floor_assets source on source.id = floor.active_asset_id
+    join public.floor_assets preview
+      on preview.source_asset_id = source.id
+     and preview.kind = 'raster'
+     and preview.format = 'jpeg'
+     and preview.original_filename = 'first-page.jpg'
+     and preview.deleted_at is null
+    where floor.deleted_at is null
+      and source.deleted_at is null
+      and source.kind = 'source'
+      and source.format = 'pdf'
+      and not exists (
+        select 1
+        from storage.objects object
+        where object.bucket_id = 'walkthrough-assets'
+          and object.name = preview.storage_path
+      )
+  ) then
+    raise exception 'active PDF preview storage object is missing'
+      using errcode = '23514';
+  end if;
+
+  if exists (
+    select 1
+    from private.walkthrough_upload_scaffolds scaffold
+    join public.floor_assets source on source.id = scaffold.asset_id
+    where scaffold.status = 'pending'
+      and source.kind = 'source'
+      and source.format = 'pdf'
+      and source.deleted_at is null
+      and not exists (
+        select 1 from public.floor_assets preview
+        where preview.source_asset_id = source.id
+          and preview.kind = 'raster'
+          and preview.format = 'jpeg'
+          and preview.original_filename = 'first-page.jpg'
+          and preview.deleted_at is null
+      )
+  ) or exists (
+    select 1
+    from private.existing_floor_upload_scaffolds scaffold
+    join public.floor_assets source on source.id = scaffold.asset_id
+    where scaffold.status = 'pending'
+      and source.kind = 'source'
+      and source.format = 'pdf'
+      and source.deleted_at is null
+      and scaffold.preview_asset_id is null
+  ) then
+    raise exception 'pending legacy PDF uploads must finish before enforcement'
+      using errcode = '55000';
+  end if;
+
+  update private.pdf_first_page_preview_rollout
+  set enforce_previews = true, enforced_at = now(), updated_at = now()
+  where singleton;
+  return true;
+end;
+$$;
+revoke all on function public.activate_pdf_first_page_preview_enforcement()
+  from public, anon, authenticated, service_role;
+grant execute on function public.activate_pdf_first_page_preview_enforcement()
+  to service_role;
 
 create or replace function public.get_public_share_walkthrough(p_token text)
 returns table (

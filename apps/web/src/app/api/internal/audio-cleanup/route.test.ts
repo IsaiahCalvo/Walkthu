@@ -206,4 +206,23 @@ describe("audio cleanup cron", () => {
       pdfPreviews: { claimed: 1, purged: 0, failed: 1 },
     });
   });
+
+  it("continues past a backed-off full batch so later cleanup jobs are not starved", async () => {
+    mocks.purgePdfPreviews
+      .mockResolvedValueOnce({ claimed: 25, purged: 24, failed: 1 })
+      .mockResolvedValueOnce({ claimed: 1, purged: 1, failed: 0 });
+
+    const response = await GET(
+      new Request("https://walkthru.example/cron", {
+        headers: { authorization: "Bearer cron-secret" },
+      }),
+    );
+
+    expect(response.status).toBe(503);
+    expect(mocks.purgePdfPreviews).toHaveBeenCalledTimes(2);
+    await expect(response.json()).resolves.toMatchObject({
+      batches: 2,
+      pdfPreviews: { claimed: 26, purged: 25, failed: 1 },
+    });
+  });
 });

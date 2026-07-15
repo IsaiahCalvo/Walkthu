@@ -36,8 +36,77 @@ create schema storage;
 create table storage.objects(
   bucket_id text not null,
   name text not null,
+  metadata jsonb,
   primary key (bucket_id, name)
 );
+
+alter table storage.objects enable row level security;
+
+create or replace function storage.foldername(p_name text)
+returns text[]
+language sql
+immutable
+set search_path = pg_catalog
+as $$
+  select regexp_split_to_array(p_name, '/');
+$$;
+
+create or replace function private.current_user_can_write_walkthrough_storage_object(
+  p_storage_path text
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, public, private
+stable
+as $$
+  select exists (
+    select 1
+    from public.floor_assets asset
+    where asset.storage_path = p_storage_path
+      and private.user_can_write_walkthrough((select auth.uid()), asset.walkthrough_id)
+  );
+$$;
+
+create or replace function private.current_user_can_write_unreferenced_storage_object(
+  p_storage_path text
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, public
+stable
+as $$
+  select not exists (
+    select 1 from public.floor_assets asset
+    where asset.storage_path = p_storage_path
+  );
+$$;
+
+grant usage on schema storage to authenticated;
+grant select, insert, update, delete on storage.objects to authenticated;
+grant execute on function private.current_user_can_write_walkthrough_storage_object(text)
+  to authenticated;
+grant execute on function private.current_user_can_write_unreferenced_storage_object(text)
+  to authenticated;
+
+create policy walkthrough_assets_owner_select on storage.objects
+  for select to authenticated using (bucket_id = 'walkthrough-assets');
+create policy walkthrough_assets_owner_insert on storage.objects
+  for insert to authenticated with check (bucket_id = 'walkthrough-assets');
+create policy walkthrough_assets_owner_delete on storage.objects
+  for delete to authenticated using (
+    bucket_id = 'walkthrough-assets'
+    and private.current_user_can_write_walkthrough_storage_object(name)
+  );
+create policy walkthrough_assets_collaborator_update on storage.objects
+  for update to authenticated using (
+    bucket_id = 'walkthrough-assets'
+    and private.current_user_can_write_walkthrough_storage_object(name)
+  ) with check (
+    bucket_id = 'walkthrough-assets'
+    and private.current_user_can_write_walkthrough_storage_object(name)
+  );
 
 create table public.walkthrough_storage_ledger(
   walkthrough_id uuid not null,

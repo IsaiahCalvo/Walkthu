@@ -127,6 +127,73 @@ test("does not create a live preview row when a new preview upload fails", async
   assert.equal(fake.rows.some((row) => row.format === "jpeg"), false);
 });
 
+test("durably queues a validated candidate when publishing a new preview row fails", async () => {
+  const fake = createBackfillFake({
+    insertError: { message: "row insert failed" },
+    removeErrors: new Map([
+      [
+        "owner/walk/raster/preview-insert-failed/v1/first-page.jpg",
+        { message: "storage unavailable" },
+      ],
+    ]),
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: jpegBytes(),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds("preview-insert-failed", "client-insert-failed"),
+    }),
+    /Preview publication failed: row insert failed/,
+  );
+
+  assert.deepEqual(
+    fake.operations.find((operation) => operation.type === "rpc"),
+    {
+      type: "rpc",
+      name: "enqueue_pdf_preview_object_cleanup",
+      args: {
+        p_storage_path:
+          "owner/walk/raster/preview-insert-failed/v1/first-page.jpg",
+      },
+    },
+  );
+});
+
+test("durably queues an uploaded candidate whose byte validation fails", async () => {
+  const candidatePath =
+    "owner/walk/raster/preview-invalid/v1/first-page.jpg";
+  const fake = createBackfillFake({
+    removeErrors: new Map([
+      [candidatePath, { message: "storage unavailable" }],
+    ]),
+  });
+
+  await assert.rejects(
+    backfillSource(fake.client, sourceRow(), {
+      renderFirstPageJpeg: () => ({
+        bytes: Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]),
+        width: 984,
+        height: 1280,
+      }),
+      randomUUID: sequentialIds("preview-invalid", "client-invalid"),
+    }),
+    /Uploaded preview validation failed/,
+  );
+
+  assert.deepEqual(
+    fake.operations.find((operation) => operation.type === "rpc"),
+    {
+      type: "rpc",
+      name: "enqueue_pdf_preview_object_cleanup",
+      args: { p_storage_path: candidatePath },
+    },
+  );
+});
+
 test("repairs a JPEG reservation whose object is missing", async () => {
   const source = sourceRow();
   const preview = {

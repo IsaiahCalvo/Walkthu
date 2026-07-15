@@ -17,3 +17,27 @@ Trusted backfill runs outside Vercel with `pdftoppm` and derives the preview
 from the stored source. Closing the residual client-integrity gap would require
 a trusted asynchronous raster job or a supported server-side PDF renderer; a
 second client-supplied claim would not provide meaningful proof.
+
+## Zero-downtime rollout
+
+1. Apply `20260715045624_kal_360_persisted_pdf_first_page_previews.sql`. It is
+   additive and leaves preview enforcement off.
+2. Deploy the web app. Before PostgREST sees the new combined RPCs, only an
+   exact `PGRST202` falls back to the legacy source-only PDF flow. Other errors
+   remain failures.
+3. Wait for legacy pending PDF scaffolds to finish or cancel.
+4. Run `node scripts/backfill-pdf-first-page-previews.mjs` to inspect the dry
+   run, then rerun with `--apply`. Failed candidate objects enter the durable
+   cleanup outbox.
+5. Call `public.activate_pdf_first_page_preview_enforcement()` as the service
+   role. Activation atomically refuses missing/duplicate metadata, missing
+   preview objects, or pending legacy scaffolds.
+
+Activation is the cutover. After it succeeds, generic PDF scaffold RPCs reject
+new work and every active PDF must retain exactly one persisted preview. Tabs
+opened before cutover can fail safely and should retry from a fresh upload.
+
+For an emergency application rollback after activation, first disable the
+singleton rollout row in a database-owner transaction, setting
+`enforce_previews = false` and `enforced_at = null`; then roll back the app.
+Do not leave enforcement disabled after the compatible app is restored.

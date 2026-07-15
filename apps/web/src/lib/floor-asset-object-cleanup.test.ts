@@ -23,13 +23,21 @@ beforeEach(() => {
   mocks.rpc.mockImplementation(async (name: string) => {
     if (name === "claim_existing_floor_upload_cleanup_batch") {
       return {
-        data: [{ cleanup_id: "floor-1", object_names: ["source.pdf", "preview.jpg"] }],
+        data: [{
+          cleanup_id: "floor-1",
+          claim_id: "claim-floor-1",
+          object_names: ["source.pdf", "preview.jpg"],
+        }],
         error: null,
       };
     }
     if (name === "claim_pdf_preview_object_cleanup_batch") {
       return {
-        data: [{ cleanup_id: "old-preview.jpg", object_names: ["old-preview.jpg"] }],
+        data: [{
+          cleanup_id: "old-preview.jpg",
+          claim_id: "claim-preview-1",
+          object_names: ["old-preview.jpg"],
+        }],
         error: null,
       };
     }
@@ -47,7 +55,7 @@ describe("durable floor asset object cleanup", () => {
     expect(mocks.remove).toHaveBeenCalledWith(["source.pdf", "preview.jpg"]);
     expect(mocks.rpc).toHaveBeenCalledWith(
       "complete_existing_floor_upload_cleanup",
-      { p_cleanup_id: "floor-1" },
+      { p_cleanup_id: "floor-1", p_claim_id: "claim-floor-1" },
     );
   });
 
@@ -60,7 +68,7 @@ describe("durable floor asset object cleanup", () => {
     expect(mocks.remove).toHaveBeenCalledWith(["old-preview.jpg"]);
     expect(mocks.rpc).toHaveBeenCalledWith(
       "complete_pdf_preview_object_cleanup",
-      { p_cleanup_id: "old-preview.jpg" },
+      { p_cleanup_id: "old-preview.jpg", p_claim_id: "claim-preview-1" },
     );
   });
 
@@ -78,6 +86,13 @@ describe("durable floor asset object cleanup", () => {
     expect(mocks.rpc).not.toHaveBeenCalledWith(
       "complete_pdf_preview_object_cleanup",
       expect.anything(),
+    );
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "fail_pdf_preview_object_cleanup",
+      {
+        p_cleanup_id: "old-preview.jpg",
+        p_claim_id: "claim-preview-1",
+      },
     );
   });
 });
