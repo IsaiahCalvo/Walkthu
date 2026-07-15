@@ -47,7 +47,8 @@ beforeEach(() => {
   deps.sync.mockReset().mockResolvedValue({
     synced: 1,
     failed: 0,
-    skipped: false,
+    outcome: "completed",
+    reason: null,
     delayed: 0,
     deadLettered: 0,
   });

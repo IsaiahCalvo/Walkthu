@@ -155,8 +155,16 @@ export function syncOutbox(ownerId: string) {
 
 async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
   const state = await NetInfo.fetch();
-  if (!state.isConnected) {
-    return { synced: 0, failed: 0, skipped: true, delayed: 0, deadLettered: 0 };
+  const offlineReason = classifyOfflineReason(state);
+  if (offlineReason) {
+    return {
+      synced: 0,
+      failed: 0,
+      outcome: "offline",
+      reason: offlineReason,
+      delayed: 0,
+      deadLettered: 0,
+    };
   }
 
   const ownerGuard = createSyncOwnerGuard(ownerId);
@@ -168,7 +176,8 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
       return {
         synced: 0,
         failed: 0,
-        skipped: true,
+        outcome: "aborted",
+        reason: "session_changed",
         delayed: 0,
         deadLettered: 0,
       };
@@ -284,7 +293,33 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
     }
   }
 
-  return { synced, failed, skipped: aborted, delayed, deadLettered };
+  if (aborted) {
+    return {
+      synced,
+      failed,
+      outcome: "aborted",
+      reason: "session_changed",
+      delayed,
+      deadLettered,
+    };
+  }
+  return {
+    synced,
+    failed,
+    outcome: "completed",
+    reason: null,
+    delayed,
+    deadLettered,
+  };
+}
+
+function classifyOfflineReason(state: {
+  isConnected: boolean | null;
+  isInternetReachable: boolean | null;
+}): SyncOutboxOfflineReason | null {
+  if (state.isConnected !== true) return "no_connection";
+  if (state.isInternetReachable === false) return "no_internet";
+  return null;
 }
 
 function createSyncOwnerGuard(ownerId: string): SyncOwnerGuard {
@@ -1311,10 +1346,18 @@ type AudioRecordingUploadPayload = {
   uploadSession: DurableTusUploadSession | null;
 };
 
-type SyncOutboxResult = {
+type SyncOutboxOfflineReason = "no_connection" | "no_internet";
+
+type SyncOutboxCounts = {
   synced: number;
   failed: number;
-  skipped: boolean;
   delayed: number;
   deadLettered: number;
 };
+
+export type SyncOutboxResult = SyncOutboxCounts &
+  (
+    | { outcome: "completed"; reason: null }
+    | { outcome: "offline"; reason: SyncOutboxOfflineReason }
+    | { outcome: "aborted"; reason: "session_changed" }
+  );

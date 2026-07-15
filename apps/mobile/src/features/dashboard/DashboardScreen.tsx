@@ -17,6 +17,7 @@ import {
 } from "@/storage/localDatabase";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
+import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 
 // Screen foreground ink (light theme). RN has no currentColor, so the mark
@@ -70,7 +71,7 @@ export function DashboardScreen({
         </Pressable>
       </View>
 
-      {syncMessage ? <Text style={styles.syncMessage}>{syncMessage}</Text> : null}
+      <DashboardSyncStatus message={syncMessage} style={styles.syncMessage} />
 
       <ScrollView
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}
