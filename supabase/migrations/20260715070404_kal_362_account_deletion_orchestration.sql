@@ -245,6 +245,15 @@ begin
       hashtextextended('account-deletion:' || p_user_id::text, 0)
     );
 
+    if exists (
+      select 1 from private.account_deletion_requests request
+      where request.user_id = p_user_id
+        and request.cascade_started_at is not null
+        and request.completed_at is null
+    ) then
+      raise exception 'account deletion is already in progress' using errcode = '40001';
+    end if;
+
     insert into private.account_deletion_requests(
       user_id, requested_at, cascade_transaction_id,
       cascade_started_at, completed_at

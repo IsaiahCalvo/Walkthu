@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
 
 async function getRequestReferenceTimeMs() {
@@ -11,9 +11,9 @@ async function getRequestReferenceTimeMs() {
 }
 
 export default async function Home() {
-  const user = await getCurrentUser();
+  const quickUser = await getCurrentUser();
 
-  if (!user) {
+  if (!quickUser) {
     return (
       <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 md:grid-cols-[1.1fr_0.9fr]">
@@ -56,12 +56,23 @@ export default async function Home() {
     );
   }
 
-  const [walkthroughPage, templates, initialUpdatedAtReferenceTimeMs] =
+  const [user, walkthroughPage, templates, initialUpdatedAtReferenceTimeMs] =
     await Promise.all([
+      getCurrentUserProfile(),
       getWalkthroughsPage(),
       getTemplates(),
       getRequestReferenceTimeMs(),
     ]);
+
+  if (!user) {
+    return (
+      <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <div className="flex h-full items-center justify-center p-5">
+          <p className="text-[var(--text-muted)]">Unable to load user profile.</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <HomeTabContent
