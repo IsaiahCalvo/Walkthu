@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import {
+  resolveWalkthroughAccess,
+  type WalkthroughAccess,
+} from "@/lib/walkthrough-access";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
@@ -11,6 +15,8 @@ export type RenameWalkthroughResult =
 export type DeleteWalkthroughsResult =
   | { ok: true; deleted: number }
   | { ok: false; reason: string };
+
+const DELETE_ACCESS_CONCURRENCY = 8;
 
 export async function renameWalkthroughAction(input: {
   walkthroughId: string;
@@ -56,146 +62,56 @@ export async function renameWalkthroughAction(input: {
   return { ok: true, updatedAt: data.updated_at };
 }
 
-// ---------------------------------------------------------------------------
-// Plan 02-06 FIX 2: bulk delete from Home tab.
-// Schema (20260425153252_phase1_capture_schema.sql) declares ON DELETE CASCADE
-// from walkthroughs to: floors, walkthrough_shares, floor_assets, nodes, notes,
-// node_links, node_types, media_assets, audio_recordings, audio_ranges,
-// transcripts, action_items, movement_paths. So a single
-// `delete from walkthroughs where id = any(ids) and owner_id = auth.uid()`
-// cleans up every DB row. Storage objects live OUTSIDE the SQL FK graph and
-// must be deleted explicitly via the Storage API.
-// ---------------------------------------------------------------------------
-
 export async function deleteWalkthroughsAction(
   ids: string[],
 ): Promise<DeleteWalkthroughsResult> {
-  const user = await requireUser();
+  await requireUser();
   const supabase = await createClient();
 
   if (!Array.isArray(ids) || ids.length === 0) {
     return { ok: true, deleted: 0 };
   }
 
-  // (a) Ownership filter: pull only the ids the caller actually owns.
-  const { data: owned, error: ownErr } = await supabase
-    .from("walkthroughs")
-    .select("id")
-    .in("id", ids)
-    .eq("owner_id", user.id);
-
-  if (ownErr) {
-    return { ok: false, reason: ownErr.message };
+  const accessResults: Array<WalkthroughAccess | null> = [];
+  try {
+    const uniqueIds = [...new Set(ids)];
+    for (
+      let offset = 0;
+      offset < uniqueIds.length;
+      offset += DELETE_ACCESS_CONCURRENCY
+    ) {
+      accessResults.push(
+        ...(await Promise.all(
+          uniqueIds
+            .slice(offset, offset + DELETE_ACCESS_CONCURRENCY)
+            .map((walkthroughId) =>
+              resolveWalkthroughAccess({ supabase, walkthroughId }),
+            ),
+        )),
+      );
+    }
+  } catch {
+    return { ok: false, reason: "Could not verify walkthrough access." };
   }
 
-  const ownedIds = (owned ?? []).map((row) => row.id);
-  if (ownedIds.length === 0) {
-    // None matched — caller doesn't own any of these (or they don't exist).
+  const manageableIds = accessResults.flatMap((access) =>
+    access?.canManage ? [access.walkthroughId] : [],
+  );
+  if (manageableIds.length === 0) {
     return { ok: true, deleted: 0 };
   }
 
-  // (b) Collect storage paths for all owned storage-backed walkthrough rows.
-  const storagePathsResult = await storagePathsForWalkthroughDeletion({
-    supabase,
-    ownerId: user.id,
-    walkthroughIds: ownedIds,
-  });
-  if (!storagePathsResult.ok) return storagePathsResult;
-  const storagePaths = storagePathsResult.storagePaths;
-
-  // (c) Delete storage objects FIRST. Per the spec: if Storage cleanup fails
-  // for one object, log and continue — don't block DB rows. The Storage
-  // delete API is best-effort and may leave orphans on partial failure;
-  // those are recoverable later via a janitor sweep, but losing the DB row
-  // would be much harder to recover from.
-  if (storagePaths.length > 0) {
-    const { error: storageErr } = await supabase.storage
-      .from("walkthrough-assets")
-      .remove(storagePaths);
-    if (storageErr) {
-      // Best-effort log — Storage cleanup is non-blocking by design
-      // (orphans are recoverable; lost DB rows are not).
-      console.warn(
-        `[deleteWalkthroughsAction] Storage cleanup partial failure: ${storageErr.message}`,
-      );
-    }
-  }
-
-  // (d) Cascade-delete the parent rows. The DB does the rest.
-  const { error: delErr } = await supabase
-    .from("walkthroughs")
-    .delete()
-    .in("id", ownedIds)
-    .eq("owner_id", user.id);
+  // The database boundary snapshots every exact Storage path into the durable
+  // cleanup queue before any parent FK cascade can erase source metadata.
+  const { data: deleted, error: delErr } = await supabase.rpc(
+    "delete_walkthroughs_with_cleanup",
+    { p_walkthrough_ids: manageableIds },
+  );
 
   if (delErr) {
     return { ok: false, reason: delErr.message };
   }
 
   revalidatePath("/");
-  return { ok: true, deleted: ownedIds.length };
-}
-
-async function storagePathsForWalkthroughDeletion(input: {
-  supabase: Awaited<ReturnType<typeof createClient>>;
-  ownerId: string;
-  walkthroughIds: string[];
-}): Promise<
-  | { ok: true; storagePaths: string[] }
-  | { ok: false; reason: string }
-> {
-  const [floorAssets, mediaAssets, audioRecordings, transcripts, ttsAssets] =
-    await Promise.all([
-      selectStoragePaths(input, "floor_assets"),
-      selectStoragePaths(input, "media_assets"),
-      selectStoragePaths(input, "audio_recordings"),
-      selectStoragePaths(input, "transcripts"),
-      selectStoragePaths(input, "tts_assets"),
-    ]);
-
-  const failed = [
-    floorAssets,
-    mediaAssets,
-    audioRecordings,
-    transcripts,
-    ttsAssets,
-  ].find((result): result is { ok: false; reason: string } => !result.ok);
-  if (failed) return failed;
-
-  return {
-    ok: true,
-    storagePaths: [
-      ...new Set(
-        [floorAssets, mediaAssets, audioRecordings, transcripts, ttsAssets]
-          .flatMap((result) => (result.ok ? result.storagePaths : []))
-          .filter((path) => path.startsWith(`${input.ownerId}/`)),
-      ),
-    ],
-  };
-}
-
-async function selectStoragePaths(
-  input: {
-    supabase: Awaited<ReturnType<typeof createClient>>;
-    ownerId: string;
-    walkthroughIds: string[];
-  },
-  table: string,
-): Promise<
-  | { ok: true; storagePaths: string[] }
-  | { ok: false; reason: string }
-> {
-  const { data, error } = await input.supabase
-    .from(table)
-    .select("storage_path")
-    .in("walkthrough_id", input.walkthroughIds)
-    .eq("owner_id", input.ownerId);
-
-  if (error) return { ok: false, reason: error.message };
-  return {
-    ok: true,
-    storagePaths: (data ?? [])
-      .map((row) => row.storage_path)
-      .filter((path): path is string => typeof path === "string" && path.length > 0),
-  };
+  return { ok: true, deleted: deleted?.length ?? 0 };
 }

@@ -16,6 +16,23 @@ create table private.node_deletion_context (
 revoke all on table private.node_deletion_context
   from public, anon, authenticated, service_role;
 
+create table private.parent_deletion_context (
+  transaction_id bigint not null,
+  parent_kind text not null check (parent_kind in ('walkthrough', 'floor')),
+  parent_id uuid not null,
+  walkthrough_id uuid not null,
+  floor_id uuid,
+  actor_id uuid not null,
+  primary key (transaction_id, parent_kind, parent_id, actor_id),
+  check (
+    (parent_kind = 'walkthrough' and floor_id is null)
+    or (parent_kind = 'floor' and floor_id = parent_id)
+  )
+);
+
+revoke all on table private.parent_deletion_context
+  from public, anon, authenticated, service_role;
+
 create or replace function private.user_can_write_walkthrough(
   p_user_id uuid,
   p_walkthrough_id uuid
@@ -55,6 +72,66 @@ $$;
 revoke all on function private.user_can_write_walkthrough(uuid, uuid)
   from public, anon, authenticated;
 
+create or replace function private.user_can_manage_walkthrough(
+  p_user_id uuid,
+  p_walkthrough_id uuid
+)
+returns boolean
+language sql
+security definer
+set search_path = ''
+stable
+as $$
+  select p_user_id is not null
+    and p_walkthrough_id is not null
+    and exists (
+      select 1
+      from public.walkthroughs w
+      where w.id = p_walkthrough_id
+        and w.deleted_at is null
+        and (
+          (
+            w.organization_id is null
+            and w.owner_id = p_user_id
+          )
+          or (
+            w.organization_id is not null
+            and exists (
+              select 1
+              from public.organization_members m
+              where m.organization_id = w.organization_id
+                and m.user_id = p_user_id
+                and m.status = 'active'
+                and m.role in ('owner', 'admin')
+            )
+          )
+        )
+    );
+$$;
+
+revoke all on function private.user_can_manage_walkthrough(uuid, uuid)
+  from public, anon, authenticated;
+
+-- Authenticated callers are represented by their verified subject. Trusted
+-- database roles have no auth.uid(), so use an internal sentinel that cannot
+-- collide with a real Supabase user id. Hard-delete guards still require that
+-- sentinel to be present in an explicit parent context.
+create or replace function private.current_deletion_actor_id()
+returns uuid
+language sql
+security definer
+set search_path = ''
+stable
+as $$
+  select coalesce(
+    (select auth.uid()),
+    '00000000-0000-0000-0000-000000000000'::uuid
+  );
+$$;
+
+revoke all on function private.current_deletion_actor_id()
+  from public, anon, authenticated, service_role;
+
 -- Public path columns are application read models, not cleanup authority. The
 -- private registry captures a path only after exact source/tenant validation,
 -- makes it globally unique within the bucket, and never retargets it.
@@ -85,8 +162,13 @@ revoke all on table private.node_storage_objects
 
 create table private.node_storage_cleanup_jobs (
   id uuid primary key default gen_random_uuid(),
-  storage_object_id uuid not null
+  storage_object_id uuid
     references private.node_storage_objects(id) on delete restrict,
+  manifest_source_table text,
+  manifest_source_id uuid,
+  manifest_owner_id uuid,
+  bucket_id text,
+  storage_path text,
   node_id uuid,
   walkthrough_id uuid not null,
   requested_by uuid not null,
@@ -100,8 +182,38 @@ create table private.node_storage_cleanup_jobs (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   completed_at timestamptz,
-  constraint node_storage_cleanup_jobs_object_key unique (storage_object_id)
+  constraint node_storage_cleanup_jobs_object_key unique (storage_object_id),
+  constraint node_storage_cleanup_jobs_source_check check (
+    (
+      storage_object_id is not null
+      and manifest_source_table is null
+      and manifest_source_id is null
+      and manifest_owner_id is null
+      and bucket_id is null
+      and storage_path is null
+    )
+    or (
+      storage_object_id is null
+      and manifest_source_table in (
+        'audio_recordings',
+        'floor_assets',
+        'movement_paths',
+        'node_types',
+        'transcripts',
+        'tts_assets'
+      )
+      and manifest_source_id is not null
+      and manifest_owner_id is not null
+      and bucket_id = 'walkthrough-assets'
+      and length(trim(storage_path)) > 0
+      and node_id is null
+    )
+  )
 );
+
+create unique index node_storage_cleanup_jobs_manifest_path_key
+  on private.node_storage_cleanup_jobs (bucket_id, storage_path)
+  where storage_object_id is null;
 
 create index node_storage_cleanup_jobs_runnable_idx
   on private.node_storage_cleanup_jobs (available_at, created_at)
@@ -184,6 +296,26 @@ revoke all on function private.is_canonical_node_storage_path(
   text, uuid, uuid, uuid, uuid, text
 ) from public, anon, authenticated;
 
+-- Every table that can claim a walkthrough object name uses the same
+-- transaction-scoped advisory lock. This closes cross-table check/insert and
+-- tombstone/reclaim races without retaining session-level lock state.
+create or replace function private.lock_walkthrough_storage_path(
+  p_storage_path text
+)
+returns void
+language sql
+security definer
+set search_path = ''
+volatile
+as $$
+  select pg_advisory_xact_lock(
+    hashtextextended('walkthrough-assets/' || p_storage_path, 0)
+  );
+$$;
+
+revoke all on function private.lock_walkthrough_storage_path(text)
+  from public, anon, authenticated, service_role;
+
 create or replace function private.storage_path_has_active_reference(
   p_bucket_id text,
   p_storage_path text,
@@ -194,7 +326,10 @@ returns boolean
 language sql
 security definer
 set search_path = ''
-stable
+-- A fresh snapshot after an advisory-lock wait must see the transaction that
+-- just released that path. STABLE would reuse the outer INSERT/UPDATE snapshot
+-- and reopen the cross-table race this helper is meant to close.
+volatile
 as $$
   select p_bucket_id = 'walkthrough-assets' and (
     exists (
@@ -313,6 +448,130 @@ $$;
 revoke all on function private.enqueue_node_storage_cleanup(text, uuid, uuid)
   from public, anon, authenticated, service_role;
 
+-- Parent cascades delete several Storage-backed rows that predate the
+-- note/media registry. Snapshot their exact object names before the FK cascade
+-- and feed them through the same leased worker API. The first source claiming
+-- a bucket/name owns its immutable audit identity; later references from any
+-- parent deduplicate to that job without retargeting it.
+create or replace function private.enqueue_parent_storage_cleanup(
+  p_source_table text,
+  p_source_id uuid,
+  p_owner_id uuid,
+  p_walkthrough_id uuid,
+  p_storage_path text,
+  p_requested_by uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_existing private.node_storage_cleanup_jobs%rowtype;
+  v_job_id uuid;
+begin
+  if p_source_table not in (
+    'audio_recordings',
+    'floor_assets',
+    'movement_paths',
+    'node_types',
+    'transcripts',
+    'tts_assets'
+  )
+    or p_source_id is null
+    or p_owner_id is null
+    or p_walkthrough_id is null
+    or p_requested_by is null
+    or nullif(trim(coalesce(p_storage_path, '')), '') is null
+    or p_storage_path like '/%'
+    or p_storage_path like '%..%'
+    or p_storage_path like '%//%'
+    or position(E'\\' in p_storage_path) > 0
+  then
+    raise exception 'Parent Storage manifest is invalid' using errcode = '22023';
+  end if;
+
+  perform private.lock_walkthrough_storage_path(p_storage_path);
+
+  select q.*
+    into v_existing
+  from private.node_storage_cleanup_jobs q
+  where q.storage_object_id is null
+    and q.bucket_id = 'walkthrough-assets'
+    and q.storage_path = p_storage_path
+  for update;
+
+  if found then
+    update private.node_storage_cleanup_jobs q
+    set
+      status = 'pending',
+      available_at = least(q.available_at, now()),
+      lease_expires_at = null,
+      worker_id = null,
+      last_error_code = null,
+      updated_at = now(),
+      completed_at = null
+    where q.id = v_existing.id;
+
+    return v_existing.id;
+  end if;
+
+  insert into private.node_storage_cleanup_jobs (
+    manifest_source_table,
+    manifest_source_id,
+    manifest_owner_id,
+    bucket_id,
+    storage_path,
+    walkthrough_id,
+    requested_by
+  ) values (
+    p_source_table,
+    p_source_id,
+    p_owner_id,
+    'walkthrough-assets',
+    p_storage_path,
+    p_walkthrough_id,
+    p_requested_by
+  )
+  returning id into v_job_id;
+
+  return v_job_id;
+end;
+$$;
+
+revoke all on function private.enqueue_parent_storage_cleanup(
+  text, uuid, uuid, uuid, text, uuid
+) from public, anon, authenticated, service_role;
+
+-- Supabase applies each migration file as one implicit transaction. Acquire
+-- every source/parent lock in a fixed order before the registry backfill. The
+-- locks therefore remain held until the registry guards, parent boundaries,
+-- and partial unique indexes are installed, leaving no concurrent-write gap.
+lock table public.audio_ranges,
+  public.audio_recordings,
+  public.annotations,
+  public.floor_assets,
+  public.floors,
+  public.media_assets,
+  public.movement_paths,
+  public.node_types,
+  public.nodes,
+  public.note_links,
+  public.notes,
+  public.transcripts,
+  public.tts_assets,
+  public.walkthroughs,
+  storage.objects
+in share row exclusive mode;
+
+-- Web editors maintain one mutable document, while mobile/offline clients
+-- append independently identified note blocks. Existing and legacy rows stay
+-- NULL and are never collapsed or constrained by the web-document indexes.
+alter table public.notes
+  add column document_kind text
+  constraint notes_document_kind_check
+  check (document_kind = 'web_editor');
+
 -- Snapshot every existing source only when its path can be independently
 -- reconstructed from immutable row identity. The migration aborts rather than
 -- blessing an arbitrary legacy path with service-role deletion authority.
@@ -373,8 +632,9 @@ declare
   v_old_path text;
   v_new_path text;
   v_source_table text := tg_table_name;
-  v_actor_id uuid := (select auth.uid());
+  v_actor_id uuid := private.current_deletion_actor_id();
   v_registered private.node_storage_objects%rowtype;
+  v_parent_context boolean := false;
 begin
   if v_source_table = 'notes' then
     if tg_op <> 'INSERT' then v_old_path := old.drawing_path; end if;
@@ -384,11 +644,20 @@ begin
     if tg_op <> 'DELETE' then v_new_path := new.storage_path; end if;
   end if;
 
+  if tg_op <> 'INSERT' then
+    v_parent_context := private.in_parent_deletion_context(
+      old.walkthrough_id,
+      old.floor_id,
+      old.node_id,
+      v_actor_id
+    ) or private.in_node_deletion_context(old.node_id, v_actor_id);
+  end if;
+
   if tg_op = 'DELETE' then
     if v_actor_id is not null and (
       old.owner_id is distinct from v_actor_id
       or not private.user_can_write_walkthrough(v_actor_id, old.walkthrough_id)
-    ) then
+    ) and not v_parent_context then
       raise exception 'Storage source deletion unavailable' using errcode = '42501';
     end if;
 
@@ -414,7 +683,10 @@ begin
     end if;
     if new.owner_id is distinct from old.owner_id
       or new.walkthrough_id is distinct from old.walkthrough_id
-      or new.node_id is distinct from old.node_id then
+      or (
+        new.node_id is distinct from old.node_id
+        and not v_parent_context
+      ) then
       raise exception 'Storage source identity is immutable' using errcode = '42501';
     end if;
   end if;
@@ -425,6 +697,18 @@ begin
     and nullif(trim(coalesce(v_new_path, '')), '') is not null
   then
     raise exception 'Cannot attach Storage to a deleted source' using errcode = '42501';
+  end if;
+
+  if coalesce(
+    nullif(trim(coalesce(v_old_path, '')), ''),
+    nullif(trim(coalesce(v_new_path, '')), '')
+  ) is not null then
+    perform private.lock_walkthrough_storage_path(
+      coalesce(
+        nullif(trim(coalesce(v_old_path, '')), ''),
+        nullif(trim(coalesce(v_new_path, '')), '')
+      )
+    );
   end if;
 
   if tg_op <> 'DELETE'
@@ -443,6 +727,26 @@ begin
       v_new_path
     ) then
       raise exception 'Storage path is not canonical' using errcode = '22023';
+    end if;
+
+    if private.storage_path_has_active_reference(
+      'walkthrough-assets',
+      v_new_path,
+      v_source_table,
+      new.id
+    ) then
+      raise exception 'Storage path is already active' using errcode = '55000';
+    end if;
+
+    if exists (
+      select 1
+      from private.node_storage_cleanup_jobs q
+      where q.storage_object_id is null
+        and q.bucket_id = 'walkthrough-assets'
+        and q.storage_path = v_new_path
+    ) then
+      raise exception 'Storage path is reserved for cleanup'
+        using errcode = '55000';
     end if;
 
     insert into private.node_storage_objects (
@@ -472,14 +776,30 @@ begin
       and o.source_id = old.id
     for update;
 
+    if found then
+      v_parent_context := private.in_parent_deletion_context(
+        old.walkthrough_id,
+        old.floor_id,
+        coalesce(old.node_id, v_registered.node_id),
+        v_actor_id
+      ) or private.in_node_deletion_context(
+        coalesce(old.node_id, v_registered.node_id),
+        v_actor_id
+      );
+    end if;
+
     if not found
       or v_registered.owner_id is distinct from old.owner_id
       or v_registered.walkthrough_id is distinct from old.walkthrough_id
-      or v_registered.node_id is distinct from old.node_id
+      or (
+        v_registered.node_id is distinct from old.node_id
+        and not v_parent_context
+      )
       or v_registered.storage_path is distinct from v_old_path
     then
       raise exception 'Storage source registry mismatch' using errcode = '55000';
     end if;
+
   end if;
 
   if tg_op = 'DELETE'
@@ -559,21 +879,36 @@ create or replace function private.current_user_can_insert_walkthrough_object(
   p_storage_path text
 )
 returns boolean
-language sql
+language plpgsql
 security definer
 set search_path = ''
-stable
+volatile
 as $$
-  select not exists (
-    select 1
-    from private.node_storage_objects o
-    where o.bucket_id = 'walkthrough-assets'
-      and o.storage_path = p_storage_path
-      and (
-        o.state <> 'active'
-        or o.owner_id is distinct from (select auth.uid())
-      )
-  );
+begin
+  if nullif(trim(coalesce(p_storage_path, '')), '') is null then
+    return false;
+  end if;
+
+  perform private.lock_walkthrough_storage_path(p_storage_path);
+
+  return not exists (
+      select 1
+      from private.node_storage_objects o
+      where o.bucket_id = 'walkthrough-assets'
+        and o.storage_path = p_storage_path
+        and (
+          o.state <> 'active'
+          or o.owner_id is distinct from (select auth.uid())
+        )
+    )
+    and not exists (
+      select 1
+      from private.node_storage_cleanup_jobs q
+      where q.storage_object_id is null
+        and q.bucket_id = 'walkthrough-assets'
+        and q.storage_path = p_storage_path
+    );
+end;
 $$;
 
 revoke all on function private.current_user_can_insert_walkthrough_object(text)
@@ -604,15 +939,24 @@ declare
 begin
   if (to_jsonb(new) ->> 'deleted_at') is null
     and nullif(trim(coalesce(v_storage_path, '')), '') is not null
-    and exists (
+  then
+    perform private.lock_walkthrough_storage_path(v_storage_path);
+
+    if exists (
       select 1
       from private.node_storage_objects o
       where o.bucket_id = 'walkthrough-assets'
         and o.storage_path = v_storage_path
-    )
-  then
-    raise exception 'Storage path is reserved for a note or media source'
-      using errcode = '55000';
+    ) or exists (
+      select 1
+      from private.node_storage_cleanup_jobs q
+      where q.storage_object_id is null
+        and q.bucket_id = 'walkthrough-assets'
+        and q.storage_path = v_storage_path
+    ) then
+      raise exception 'Storage path is reserved for a note or media source'
+        using errcode = '55000';
+    end if;
   end if;
   return new;
 end;
@@ -673,6 +1017,47 @@ $$;
 revoke all on function private.in_node_deletion_context(uuid, uuid)
   from public, anon, authenticated, service_role;
 
+create or replace function private.in_parent_deletion_context(
+  p_walkthrough_id uuid,
+  p_floor_id uuid,
+  p_node_id uuid,
+  p_actor_id uuid
+)
+returns boolean
+language sql
+security definer
+set search_path = ''
+stable
+as $$
+  select p_actor_id is not null and exists (
+    select 1
+    from private.parent_deletion_context c
+    where c.transaction_id = txid_current()
+      and c.actor_id = p_actor_id
+      and c.walkthrough_id = p_walkthrough_id
+      and (
+        c.parent_kind = 'walkthrough'
+        or (
+          c.parent_kind = 'floor'
+          and (
+            c.floor_id = p_floor_id
+            or exists (
+              select 1
+              from public.nodes n
+              where n.id = p_node_id
+                and n.walkthrough_id = c.walkthrough_id
+                and n.floor_id = c.floor_id
+            )
+          )
+        )
+      )
+  );
+$$;
+
+revoke all on function private.in_parent_deletion_context(
+  uuid, uuid, uuid, uuid
+) from public, anon, authenticated, service_role;
+
 create or replace function private.enforce_node_tenant_integrity()
 returns trigger
 language plpgsql
@@ -709,7 +1094,14 @@ begin
       raise exception 'node tombstones are immutable' using errcode = '42501';
     end if;
     if old.deleted_at is null and new.deleted_at is not null
-      and v_actor_id is not null and old.owner_id is distinct from v_actor_id then
+      and v_actor_id is not null
+      and old.owner_id is distinct from v_actor_id
+      and not private.in_parent_deletion_context(
+        old.walkthrough_id,
+        old.floor_id,
+        old.id,
+        v_actor_id
+      ) then
       raise exception 'node deletion unavailable' using errcode = '42501';
     end if;
   end if;
@@ -781,7 +1173,8 @@ begin
   if tg_op = 'UPDATE' then
     if new.owner_id is distinct from old.owner_id
       or new.walkthrough_id is distinct from old.walkthrough_id
-      or new.organization_id is distinct from old.organization_id then
+      or new.organization_id is distinct from old.organization_id
+      or new.document_kind is distinct from old.document_kind then
       raise exception 'note identity is immutable' using errcode = '42501';
     end if;
     if old.deleted_at is not null
@@ -791,7 +1184,13 @@ begin
     if old.deleted_at is null and new.deleted_at is not null
       and v_actor_id is not null
       and old.owner_id is distinct from v_actor_id
-      and not private.in_node_deletion_context(old.node_id, v_actor_id) then
+      and not private.in_node_deletion_context(old.node_id, v_actor_id)
+      and not private.in_parent_deletion_context(
+        old.walkthrough_id,
+        old.floor_id,
+        old.node_id,
+        v_actor_id
+      ) then
       raise exception 'note deletion unavailable' using errcode = '42501';
     end if;
   end if;
@@ -860,7 +1259,13 @@ begin
     if old.deleted_at is null and new.deleted_at is not null
       and v_actor_id is not null
       and old.owner_id is distinct from v_actor_id
-      and not private.in_node_deletion_context(old.node_id, v_actor_id) then
+      and not private.in_node_deletion_context(old.node_id, v_actor_id)
+      and not private.in_parent_deletion_context(
+        old.walkthrough_id,
+        old.floor_id,
+        old.node_id,
+        v_actor_id
+      ) then
       raise exception 'media deletion unavailable' using errcode = '42501';
     end if;
   end if;
@@ -937,6 +1342,12 @@ begin
       where n.id = old.note_id;
       if not private.in_node_deletion_context(old.node_id, v_actor_id)
         and not private.in_node_deletion_context(v_note_node_id, v_actor_id)
+        and not private.in_parent_deletion_context(
+          old.walkthrough_id,
+          null,
+          coalesce(old.node_id, v_note_node_id),
+          v_actor_id
+        )
       then
         raise exception 'note link deletion unavailable' using errcode = '42501';
       end if;
@@ -1008,6 +1419,12 @@ begin
       and old.owner_id is distinct from v_actor_id
       and not private.in_node_deletion_context(old.node_id, v_actor_id)
       and not private.in_node_deletion_context(v_media_node_id, v_actor_id)
+      and not private.in_parent_deletion_context(
+        old.walkthrough_id,
+        null,
+        coalesce(old.node_id, v_media_node_id),
+        v_actor_id
+      )
     then
       raise exception 'audio range deletion unavailable' using errcode = '42501';
     end if;
@@ -1580,49 +1997,485 @@ revoke all on function public.delete_node_with_cleanup(uuid)
   from public, anon;
 grant execute on function public.delete_node_with_cleanup(uuid) to authenticated;
 
--- Deterministically collapse pre-existing races before installing the partial
--- uniqueness constraints used by the atomic note RPCs.
-with ranked as (
-  select
-    n.id,
-    row_number() over (
-      partition by n.walkthrough_id, n.node_id, n.owner_id
-      order by n.updated_at desc, n.id desc
-    ) as rank
-  from public.notes n
-  where n.deleted_at is null
-    and n.node_id is not null
-    and n.floor_id is null
+create or replace function private.prepare_parent_content_deletion(
+  p_walkthrough_id uuid,
+  p_floor_id uuid,
+  p_actor_id uuid
 )
-update public.notes n
-set deleted_at = now()
-from ranked r
-where n.id = r.id and r.rank > 1;
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_parent_kind text := case
+    when p_floor_id is null then 'walkthrough'
+    else 'floor'
+  end;
+  v_parent_id uuid := coalesce(p_floor_id, p_walkthrough_id);
+  v_deleted_at timestamptz := now();
+  v_storage_source record;
+begin
+  if p_actor_id is distinct from private.current_deletion_actor_id()
+    or (
+      (select auth.uid()) is not null
+      and not private.user_can_manage_walkthrough(p_actor_id, p_walkthrough_id)
+    )
+  then
+    raise exception 'parent deletion unavailable' using errcode = '42501';
+  end if;
 
-with ranked as (
-  select
-    n.id,
-    row_number() over (
-      partition by n.walkthrough_id, n.owner_id
-      order by n.updated_at desc, n.id desc
-    ) as rank
+  if p_floor_id is not null and not exists (
+    select 1
+    from public.floors f
+    where f.id = p_floor_id
+      and f.walkthrough_id = p_walkthrough_id
+      and f.deleted_at is null
+  ) then
+    raise exception 'parent deletion unavailable' using errcode = '42501';
+  end if;
+
+  insert into private.parent_deletion_context (
+    transaction_id,
+    parent_kind,
+    parent_id,
+    walkthrough_id,
+    floor_id,
+    actor_id
+  ) values (
+    txid_current(),
+    v_parent_kind,
+    v_parent_id,
+    p_walkthrough_id,
+    p_floor_id,
+    p_actor_id
+  ) on conflict do nothing;
+
+  -- Lock every legacy Storage source in a deterministic table/id order, then
+  -- snapshot the paths before the parent FK cascade removes their rows.
+  perform 1
+  from public.audio_recordings r
+  where p_floor_id is null
+    and r.walkthrough_id = p_walkthrough_id
+    and nullif(trim(r.storage_path), '') is not null
+  order by r.id
+  for update;
+
+  perform 1
+  from public.floor_assets f
+  where f.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or f.floor_id = p_floor_id)
+    and nullif(trim(f.storage_path), '') is not null
+  order by f.id
+  for update;
+
+  perform 1
+  from public.movement_paths m
+  where m.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or m.floor_id = p_floor_id)
+    and nullif(trim(m.path_storage_path), '') is not null
+  order by m.id
+  for update;
+
+  perform 1
+  from public.node_types nt
+  where p_floor_id is null
+    and nt.walkthrough_id = p_walkthrough_id
+    and nullif(trim(nt.icon_storage_path), '') is not null
+  order by nt.id
+  for update;
+
+  perform 1
+  from public.transcripts t
+  where p_floor_id is null
+    and t.walkthrough_id = p_walkthrough_id
+    and nullif(trim(t.storage_path), '') is not null
+  order by t.id
+  for update;
+
+  perform 1
+  from public.tts_assets t
+  where p_floor_id is null
+    and t.walkthrough_id = p_walkthrough_id
+    and nullif(trim(t.storage_path), '') is not null
+  order by t.id
+  for update;
+
+  for v_storage_source in
+    select
+      'audio_recordings'::text as source_table,
+      r.id as source_id,
+      r.owner_id,
+      r.storage_path
+    from public.audio_recordings r
+    where p_floor_id is null
+      and r.walkthrough_id = p_walkthrough_id
+      and nullif(trim(r.storage_path), '') is not null
+    union all
+    select 'floor_assets', f.id, f.owner_id, f.storage_path
+    from public.floor_assets f
+    where f.walkthrough_id = p_walkthrough_id
+      and (p_floor_id is null or f.floor_id = p_floor_id)
+      and nullif(trim(f.storage_path), '') is not null
+    union all
+    select 'movement_paths', m.id, m.owner_id, m.path_storage_path
+    from public.movement_paths m
+    where m.walkthrough_id = p_walkthrough_id
+      and (p_floor_id is null or m.floor_id = p_floor_id)
+      and nullif(trim(m.path_storage_path), '') is not null
+    union all
+    select 'node_types', nt.id, nt.owner_id, nt.icon_storage_path
+    from public.node_types nt
+    where p_floor_id is null
+      and nt.walkthrough_id = p_walkthrough_id
+      and nullif(trim(nt.icon_storage_path), '') is not null
+    union all
+    select 'transcripts', t.id, t.owner_id, t.storage_path
+    from public.transcripts t
+    where p_floor_id is null
+      and t.walkthrough_id = p_walkthrough_id
+      and nullif(trim(t.storage_path), '') is not null
+    union all
+    select 'tts_assets', t.id, t.owner_id, t.storage_path
+    from public.tts_assets t
+    where p_floor_id is null
+      and t.walkthrough_id = p_walkthrough_id
+      and nullif(trim(t.storage_path), '') is not null
+    order by storage_path, source_table, source_id
+  loop
+    perform private.enqueue_parent_storage_cleanup(
+      v_storage_source.source_table,
+      v_storage_source.source_id,
+      v_storage_source.owner_id,
+      p_walkthrough_id,
+      v_storage_source.storage_path,
+      p_actor_id
+    );
+  end loop;
+
+  perform 1
+  from public.nodes n
+  where n.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or n.floor_id = p_floor_id)
+  order by n.id
+  for update;
+
+  insert into private.node_deletion_context (
+    transaction_id,
+    node_id,
+    actor_id
+  )
+  select txid_current(), n.id, p_actor_id
+  from public.nodes n
+  where n.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or n.floor_id = p_floor_id)
+  on conflict do nothing;
+
+  update public.nodes n
+  set deleted_at = v_deleted_at
+  where n.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or n.floor_id = p_floor_id)
+    and n.deleted_at is null;
+
+  perform 1
   from public.notes n
-  where n.deleted_at is null
-    and n.node_id is null
-    and n.floor_id is null
-)
-update public.notes n
-set deleted_at = now()
-from ranked r
-where n.id = r.id and r.rank > 1;
+  where n.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or n.floor_id = p_floor_id)
+    and n.deleted_at is null
+  order by n.id
+  for update;
 
-create unique index notes_one_active_node_note_per_author_idx
+  perform 1
+  from public.media_assets m
+  where m.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or m.floor_id = p_floor_id)
+    and m.deleted_at is null
+  order by m.id
+  for update;
+
+  update public.notes n
+  set deleted_at = v_deleted_at
+  where n.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or n.floor_id = p_floor_id)
+    and n.deleted_at is null;
+
+  update public.media_assets m
+  set deleted_at = v_deleted_at
+  where m.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or m.floor_id = p_floor_id)
+    and m.deleted_at is null;
+
+  update public.annotations a
+  set deleted_at = v_deleted_at
+  where a.walkthrough_id = p_walkthrough_id
+    and (p_floor_id is null or a.floor_id = p_floor_id)
+    and a.deleted_at is null;
+end;
+$$;
+
+revoke all on function private.prepare_parent_content_deletion(
+  uuid, uuid, uuid
+) from public, anon, authenticated, service_role;
+
+create or replace function private.prepare_parent_hard_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_authenticated_actor_id uuid := (select auth.uid());
+  v_actor_id uuid := private.current_deletion_actor_id();
+  v_walkthrough_id uuid := case
+    when tg_table_name = 'walkthroughs' then old.id
+    else (to_jsonb(old) ->> 'walkthrough_id')::uuid
+  end;
+  v_floor_id uuid := case
+    when tg_table_name = 'floors' then old.id
+    else null
+  end;
+begin
+  if private.in_parent_deletion_context(
+    v_walkthrough_id,
+    v_floor_id,
+    null,
+    v_actor_id
+  ) then
+    return old;
+  end if;
+
+  if v_authenticated_actor_id is not null
+    and not private.user_can_manage_walkthrough(
+      v_authenticated_actor_id,
+      v_walkthrough_id
+    )
+  then
+    raise exception 'parent deletion unavailable' using errcode = '42501';
+  end if;
+
+  perform private.prepare_parent_content_deletion(
+    v_walkthrough_id,
+    v_floor_id,
+    v_actor_id
+  );
+  return old;
+end;
+$$;
+
+create or replace function private.clear_parent_deletion_context()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor_id uuid := private.current_deletion_actor_id();
+  v_parent_kind text := case
+    when tg_table_name = 'walkthroughs' then 'walkthrough'
+    else 'floor'
+  end;
+begin
+  delete from private.node_deletion_context c
+  where c.transaction_id = txid_current()
+    and c.actor_id = v_actor_id;
+  delete from private.parent_deletion_context c
+  where c.transaction_id = txid_current()
+    and c.parent_kind = v_parent_kind
+    and c.parent_id = old.id
+    and c.actor_id = v_actor_id;
+  return old;
+end;
+$$;
+
+create or replace function private.guard_node_hard_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor_id uuid := private.current_deletion_actor_id();
+begin
+  if not private.in_parent_deletion_context(
+    old.walkthrough_id,
+    old.floor_id,
+    old.id,
+    v_actor_id
+  ) then
+    raise exception 'node hard delete must use a parent boundary'
+      using errcode = '42501';
+  end if;
+
+  if old.deleted_at is null or exists (
+    select 1
+    from public.notes n
+    where n.node_id = old.id and n.deleted_at is null
+  ) or exists (
+    select 1
+    from public.media_assets m
+    where m.node_id = old.id and m.deleted_at is null
+  ) or exists (
+    select 1
+    from public.note_links l
+    where l.node_id = old.id and l.deleted_at is null
+  ) or exists (
+    select 1
+    from public.audio_ranges r
+    where r.node_id = old.id and r.deleted_at is null
+  ) then
+    raise exception 'parent deletion did not preserve node tombstones'
+      using errcode = '55000';
+  end if;
+
+  if exists (
+    select 1
+    from private.node_storage_objects o
+    where o.node_id = old.id
+      and not exists (
+        select 1
+        from private.node_storage_cleanup_jobs q
+        where q.storage_object_id = o.id
+      )
+  ) then
+    raise exception 'parent deletion did not queue node Storage cleanup'
+      using errcode = '55000';
+  end if;
+
+  return old;
+end;
+$$;
+
+revoke all on function private.prepare_parent_hard_delete()
+  from public, anon, authenticated, service_role;
+revoke all on function private.clear_parent_deletion_context()
+  from public, anon, authenticated, service_role;
+revoke all on function private.guard_node_hard_delete()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists prepare_walkthrough_hard_delete on public.walkthroughs;
+create trigger prepare_walkthrough_hard_delete
+  before delete on public.walkthroughs
+  for each row execute function private.prepare_parent_hard_delete();
+drop trigger if exists clear_walkthrough_deletion_context on public.walkthroughs;
+create constraint trigger clear_walkthrough_deletion_context
+  after delete on public.walkthroughs
+  deferrable initially deferred
+  for each row execute function private.clear_parent_deletion_context();
+
+drop trigger if exists prepare_floor_hard_delete on public.floors;
+create trigger prepare_floor_hard_delete
+  before delete on public.floors
+  for each row execute function private.prepare_parent_hard_delete();
+drop trigger if exists clear_floor_deletion_context on public.floors;
+create constraint trigger clear_floor_deletion_context
+  after delete on public.floors
+  deferrable initially deferred
+  for each row execute function private.clear_parent_deletion_context();
+
+drop trigger if exists guard_node_hard_delete on public.nodes;
+create trigger guard_node_hard_delete
+  before delete on public.nodes
+  for each row execute function private.guard_node_hard_delete();
+
+create or replace function public.delete_floor_with_cleanup(p_floor_id uuid)
+returns table (floor_id uuid)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor_id uuid := (select auth.uid());
+  v_floor public.floors%rowtype;
+begin
+  if v_actor_id is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+
+  select f.* into v_floor
+  from public.floors f
+  where f.id = p_floor_id and f.deleted_at is null
+  for update;
+
+  if not found
+    or not private.user_can_manage_walkthrough(
+      v_actor_id,
+      v_floor.walkthrough_id
+    )
+  then
+    raise exception 'parent deletion unavailable' using errcode = '42501';
+  end if;
+
+  return query
+  delete from public.floors f
+  where f.id = v_floor.id
+  returning f.id;
+end;
+$$;
+
+create or replace function public.delete_walkthroughs_with_cleanup(
+  p_walkthrough_ids uuid[]
+)
+returns table (walkthrough_id uuid)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor_id uuid := (select auth.uid());
+  v_walkthrough public.walkthroughs%rowtype;
+begin
+  if v_actor_id is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+
+  for v_walkthrough in
+    select w.*
+    from public.walkthroughs w
+    where w.id = any(coalesce(p_walkthrough_ids, '{}'::uuid[]))
+      and w.deleted_at is null
+    order by w.id
+    for update
+  loop
+    if not private.user_can_manage_walkthrough(
+      v_actor_id,
+      v_walkthrough.id
+    ) then
+      raise exception 'parent deletion unavailable' using errcode = '42501';
+    end if;
+
+    return query
+    delete from public.walkthroughs w
+    where w.id = v_walkthrough.id
+    returning w.id;
+  end loop;
+end;
+$$;
+
+revoke all on function public.delete_floor_with_cleanup(uuid)
+  from public, anon;
+grant execute on function public.delete_floor_with_cleanup(uuid)
+  to authenticated;
+revoke all on function public.delete_walkthroughs_with_cleanup(uuid[])
+  from public, anon;
+grant execute on function public.delete_walkthroughs_with_cleanup(uuid[])
+  to authenticated;
+
+-- Only rows created by the web editor participate in single-document
+-- uniqueness. Legacy mobile note blocks keep document_kind NULL and remain
+-- append-only across the expand/code compatibility window.
+create unique index notes_one_active_web_node_document_per_author_idx
   on public.notes (walkthrough_id, node_id, owner_id)
-  where deleted_at is null and node_id is not null and floor_id is null;
+  where deleted_at is null
+    and node_id is not null
+    and floor_id is null
+    and document_kind = 'web_editor';
 
-create unique index notes_one_active_walkthrough_note_per_author_idx
+create unique index notes_one_active_web_walkthrough_document_per_author_idx
   on public.notes (walkthrough_id, owner_id)
-  where deleted_at is null and node_id is null and floor_id is null;
+  where deleted_at is null
+    and node_id is null
+    and floor_id is null
+    and document_kind = 'web_editor';
 
 create or replace function public.upsert_node_note(
   p_node_id uuid,
@@ -1675,16 +2528,20 @@ begin
   return query
   insert into public.notes as n (
     owner_id, organization_id, walkthrough_id, floor_id, node_id,
-    client_id, input_kind, text, created_during_recording_id
+    client_id, input_kind, text, created_during_recording_id, document_kind
   ) values (
     v_actor_id, v_organization_id, v_node.walkthrough_id, null, v_node.id,
     p_client_id,
     case when p_input_kind = 'stylus' then 'freehand' else p_input_kind end,
     p_text,
-    v_recording_id
+    v_recording_id,
+    'web_editor'
   )
   on conflict (walkthrough_id, node_id, owner_id)
-    where deleted_at is null and node_id is not null and floor_id is null
+    where deleted_at is null
+      and node_id is not null
+      and floor_id is null
+      and document_kind = 'web_editor'
   do update set
     text = excluded.text,
     input_kind = excluded.input_kind,
@@ -1736,13 +2593,16 @@ begin
   return query
   insert into public.notes as n (
     owner_id, organization_id, walkthrough_id, floor_id, node_id,
-    client_id, input_kind, text, created_during_recording_id
+    client_id, input_kind, text, created_during_recording_id, document_kind
   ) values (
     v_actor_id, v_organization_id, p_walkthrough_id, null, null,
-    p_client_id, 'typed', p_text, v_recording_id
+    p_client_id, 'typed', p_text, v_recording_id, 'web_editor'
   )
   on conflict (walkthrough_id, owner_id)
-    where deleted_at is null and node_id is null and floor_id is null
+    where deleted_at is null
+      and node_id is null
+      and floor_id is null
+      and document_kind = 'web_editor'
   do update set
     text = excluded.text,
     input_kind = excluded.input_kind,
@@ -1783,15 +2643,15 @@ begin
   with candidates as (
     select q.id
     from private.node_storage_cleanup_jobs q
-    join private.node_storage_objects o on o.id = q.storage_object_id
+    left join private.node_storage_objects o on o.id = q.storage_object_id
     where (p_job_ids is null or q.id = any(p_job_ids))
       and q.available_at <= now()
-      and o.state = 'queued'
+      and (q.storage_object_id is null or o.state = 'queued')
       and not private.storage_path_has_active_reference(
-        o.bucket_id,
-        o.storage_path,
-        o.source_table,
-        o.source_id
+        coalesce(o.bucket_id, q.bucket_id),
+        coalesce(o.storage_path, q.storage_path),
+        coalesce(o.source_table, q.manifest_source_table),
+        coalesce(o.source_id, q.manifest_source_id)
       )
       and (
         q.status = 'pending'
@@ -1814,11 +2674,14 @@ begin
       updated_at = now()
     from candidates c
     where q.id = c.id
-    returning q.id, q.storage_object_id
+    returning q.id, q.storage_object_id, q.bucket_id, q.storage_path
   )
-  select c.id, o.bucket_id, o.storage_path
+  select
+    c.id,
+    coalesce(o.bucket_id, c.bucket_id),
+    coalesce(o.storage_path, c.storage_path)
   from claimed c
-  join private.node_storage_objects o on o.id = c.storage_object_id;
+  left join private.node_storage_objects o on o.id = c.storage_object_id;
 end;
 $$;
 

@@ -64,7 +64,7 @@ export type CreateSignedUploadUrlForWalkthroughMediaResult =
     }
   | { ok: false; reason: string };
 
-const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;   // 100 MB cap, matches Phase 2.
+const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
 const ALLOWED_AUDIO_MIME = new Set(["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/x-m4a", "audio/aac"]);
 const ALLOWED_PHOTO_MIME = new Set([
@@ -91,7 +91,7 @@ export async function createSignedUploadUrlForPinMediaAction(
   const user = await requireUser();
   const supabase = await createClient();
 
-  // 1. Validate file type / kind alignment.
+  // Validate file type / kind alignment before reserving a path.
   if (!input.fileName || input.fileSize <= 0) return { ok: false, reason: "Empty or unnamed file." };
   if (input.fileSize > MAX_PIN_UPLOAD_BYTES) return { ok: false, reason: "File too large (max 100 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
@@ -115,7 +115,7 @@ export async function createSignedUploadUrlForPinMediaAction(
     return { ok: false, reason: "Unsupported media kind." };
   }
 
-  // 2. Look up node + ownership (also resolves walkthrough_id and floor_id for the pre-insert row).
+  // Resolve the canonical node, walkthrough, and floor for the metadata row.
   const { data: node, error: nodeErr } = await supabase
     .from("nodes")
     .select("id, walkthrough_id, floor_id")
@@ -125,7 +125,7 @@ export async function createSignedUploadUrlForPinMediaAction(
     .single();
   if (nodeErr || !node) return { ok: false, reason: nodeErr?.message ?? "Node not found." };
 
-  // 3. Compute storage path (D-49). Extension derived from fileName, falling back to MIME.
+  // Derive the extension from the filename, falling back to MIME.
   const ext = (input.fileName.split(".").pop() ?? "").toLowerCase() || mimeToExt(input.fileType);
   if (!ext) return { ok: false, reason: "Could not determine file extension." };
   const mediaAssetId = randomUUID();
@@ -133,13 +133,24 @@ export async function createSignedUploadUrlForPinMediaAction(
   // Path MUST start with `${user.id}/` so the bucket's INSERT RLS policy
   // (`walkthrough_assets_owner_insert`) accepts the signed-URL creation —
   // it requires `(storage.foldername(name))[1] = auth.uid()::text` exactly,
-  // mirroring the Phase 2 floor_assets convention in
-  // packages/shared/src/storage.ts/walkthroughStoragePath.
+  // mirroring packages/shared/src/storage.ts/walkthroughStoragePath.
   const storagePath = `${user.id}/walkthroughs/${node.walkthrough_id}/nodes/${node.id}/${folder}/${mediaAssetId}.${ext}`;
 
-  // 4. Pre-insert the media_assets row (captured_at_ms = Date.now() per planner-locked
-  //    decision; deleteMediaAction is the rollback path for a failed upload).
-  const activeRecording = await findActiveRecordingId(supabase, user.id, node.walkthrough_id);
+  // Sign before creating active metadata. A failed signing request therefore
+  // cannot strand a visible row that needs an unreliable compensating write.
+  const { data: signed, error: signErr } = await supabase
+    .storage
+    .from("walkthrough-assets")
+    .createSignedUploadUrl(storagePath);
+  if (signErr || !signed) {
+    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+  }
+
+  const activeRecording = await findActiveRecordingId(
+    supabase,
+    user.id,
+    node.walkthrough_id,
+  );
   const { error: insertErr } = await supabase
     .from("media_assets")
     .insert({
@@ -156,22 +167,6 @@ export async function createSignedUploadUrlForPinMediaAction(
     });
   if (insertErr) {
     return { ok: false, reason: insertErr.message };
-  }
-
-  // 5. Generate the signed upload URL.
-  const { data: signed, error: signErr } = await supabase
-    .storage
-    .from("walkthrough-assets")
-    .createSignedUploadUrl(storagePath);
-  if (signErr || !signed) {
-    // Keep the tombstone and let the cleanup queue reclaim any partial object.
-    // A hard delete would bypass offline sync and is denied after KAL-187 enforce.
-    await supabase
-      .from("media_assets")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("id", mediaAssetId)
-      .eq("owner_id", user.id);
-    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
   }
 
   return {
@@ -222,7 +217,21 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
   if (!ext) return { ok: false, reason: "Could not determine file extension." };
   const mediaAssetId = randomUUID();
   const storagePath = `${user.id}/walkthroughs/${walkthrough.id}/global-media/${mediaAssetId}.${ext}`;
-  const activeRecording = await findActiveRecordingId(supabase, user.id, walkthrough.id);
+
+  // Do not create active metadata until Storage has accepted the exact path.
+  const { data: signed, error: signErr } = await supabase
+    .storage
+    .from("walkthrough-assets")
+    .createSignedUploadUrl(storagePath);
+  if (signErr || !signed) {
+    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
+  }
+
+  const activeRecording = await findActiveRecordingId(
+    supabase,
+    user.id,
+    walkthrough.id,
+  );
 
   const { error: insertErr } = await supabase
     .from("media_assets")
@@ -239,19 +248,6 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
       created_during_recording_id: activeRecording?.id ?? null,
     });
   if (insertErr) return { ok: false, reason: insertErr.message };
-
-  const { data: signed, error: signErr } = await supabase
-    .storage
-    .from("walkthrough-assets")
-    .createSignedUploadUrl(storagePath);
-  if (signErr || !signed) {
-    await supabase
-      .from("media_assets")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("id", mediaAssetId)
-      .eq("owner_id", user.id);
-    return { ok: false, reason: signErr?.message ?? "Could not create upload URL." };
-  }
 
   return {
     ok: true,

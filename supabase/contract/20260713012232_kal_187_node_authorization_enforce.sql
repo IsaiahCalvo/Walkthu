@@ -8,6 +8,8 @@ do $$
 begin
   if to_regprocedure('public.delete_node_with_cleanup(uuid)') is null
     or to_regprocedure('public.upsert_node_note(uuid,text,text,text)') is null
+    or to_regprocedure('public.delete_floor_with_cleanup(uuid)') is null
+    or to_regprocedure('public.delete_walkthroughs_with_cleanup(uuid[])') is null
   then
     raise exception 'KAL-187 expand phase is missing' using errcode = '55000';
   end if;
@@ -52,3 +54,5 @@ revoke delete on public.media_assets from public, anon, authenticated;
 revoke delete on public.note_links from public, anon, authenticated;
 revoke delete on public.audio_ranges from public, anon, authenticated;
 revoke delete on public.annotations from public, anon, authenticated;
+revoke delete on public.floors from public, anon, authenticated;
+revoke delete on public.walkthroughs from public, anon, authenticated;

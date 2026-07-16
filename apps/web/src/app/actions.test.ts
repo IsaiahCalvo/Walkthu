@@ -57,15 +57,9 @@ vi.mock("@/lib/walkthrough-access", () => ({
 // 1. renameWalkthroughAction — chains:
 //      .from("walkthroughs").update(...).eq(...).eq(...).select(...).single()
 //
-// 2. deleteWalkthroughsAction — chains:
-//      .from("walkthroughs").select("id").in(...).eq(...)
-//      .from("floor_assets").select("storage_path").in(...).eq(...)
-//      .from("media_assets").select("storage_path").in(...).eq(...)
-//      .from("audio_recordings").select("storage_path").in(...).eq(...)
-//      .from("transcripts").select("storage_path").in(...).eq(...)
-//      .from("tts_assets").select("storage_path").in(...).eq(...)
-//      .storage.from("walkthrough-assets").remove([...])
-//      .from("walkthroughs").delete().in(...).eq(...)
+// 2. deleteWalkthroughsAction — resolves canManage and calls the durable
+//    parent cleanup RPC. The scheduled service-role worker removes Storage.
+//      .rpc("delete_walkthroughs_with_cleanup", ...)
 //
 // We dispatch on the .from() argument and the next method called so each test
 // can drive its own happy/sad path without one mock contaminating the other.
@@ -117,7 +111,11 @@ const mockAssetsSelectEq = vi.fn(() => ({
   then: (resolve: (v: unknown) => unknown) =>
     resolve(mockAssetsSelectEqResult()),
 }));
-const mockAssetsSelectIn = vi.fn(() => ({ eq: mockAssetsSelectEq }));
+const mockAssetsSelectIn = vi.fn(() => ({
+  eq: mockAssetsSelectEq,
+  then: (resolve: (v: unknown) => unknown) =>
+    resolve(mockAssetsSelectEqResult()),
+}));
 const mockAssetsSelect = vi.fn(() => ({ in: mockAssetsSelectIn }));
 
 const mockMaybeSingleResult = vi.fn(async () => ({
@@ -192,7 +190,7 @@ const mockStorageRemove = vi.fn(
   async (): Promise<SbResult<unknown[]>> => ({ data: [], error: null }),
 );
 const mockStorageFrom = vi.fn(() => ({ remove: mockStorageRemove }));
-const mockRpc = vi.fn(async () => ({
+const mockRpc = vi.fn(async (): Promise<SbResult<Record<string, unknown>[]>> => ({
   data: [{
     id: "node-1",
     title: "Node 1",
@@ -262,6 +260,9 @@ import {
   updateTemplateNodeTypeAction,
 } from "./actions";
 import { storagePathForFloorUpload } from "@/lib/floor-assets";
+import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
+
+const mockResolveWalkthroughAccess = vi.mocked(resolveWalkthroughAccess);
 
 describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)", () => {
   beforeEach(() => {
@@ -327,10 +328,10 @@ describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)"
   });
 });
 
-describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
+describe("deleteWalkthroughsAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Default: caller owns wt-1 with one storage-backed asset; delete succeeds.
+    // Default: caller can manage wt-1 and the cleanup RPC succeeds.
     mockOwnedSelectEqResult.mockResolvedValue({
       data: [{ id: "wt-1" }],
       error: null,
@@ -341,6 +342,22 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     });
     mockDeleteEqResult.mockResolvedValue({ error: null });
     mockStorageRemove.mockResolvedValue({ data: [], error: null });
+    mockResolveWalkthroughAccess.mockImplementation(
+      async ({ walkthroughId }) => ({
+        walkthroughId,
+        ownerId: "user-1",
+        organizationId: null,
+        actorId: "user-1",
+        actorRole: "owner",
+        canRead: true,
+        canWrite: true,
+        canManage: true,
+      }),
+    );
+    mockRpc.mockResolvedValue({
+      data: [{ walkthrough_id: "wt-1" }],
+      error: null,
+    });
   });
 
   it("returns { ok: true, deleted: 0 } for an empty array WITHOUT touching the DB", async () => {
@@ -350,66 +367,120 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     expect(mockStorageRemove).not.toHaveBeenCalled();
   });
 
-  it("rejects ids the caller does not own (returns deleted: 0, never deletes)", async () => {
-    // Ownership query returns no rows — caller doesn't own any of these ids.
-    mockOwnedSelectEqResult.mockResolvedValueOnce({ data: [], error: null });
+  it("rejects ids the caller cannot manage (returns deleted: 0, never deletes)", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce({
+      walkthroughId: "someone-elses-wt",
+      ownerId: "another-user",
+      organizationId: "org-1",
+      actorId: "user-1",
+      actorRole: "member",
+      canRead: true,
+      canWrite: true,
+      canManage: false,
+    });
 
     const out = await deleteWalkthroughsAction(["someone-elses-wt"]);
     expect(out).toEqual({ ok: true, deleted: 0 });
-    // We DID hit the ownership check…
-    expect(mockOwnedSelect).toHaveBeenCalledWith("id");
-    // …but we did NOT proceed to storage deletion or row deletion.
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledWith({
+      supabase: expect.anything(),
+      walkthroughId: "someone-elses-wt",
+    });
+    expect(mockStorageRemove).not.toHaveBeenCalled();
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("allows an active organization admin to reach the cleanup RPC", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce({
+      walkthroughId: "wt-1",
+      ownerId: "another-user",
+      organizationId: "org-1",
+      actorId: "user-1",
+      actorRole: "admin",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+
+    const out = await deleteWalkthroughsAction(["wt-1"]);
+
+    expect(out).toEqual({ ok: true, deleted: 1 });
+    expect(mockRpc).toHaveBeenCalledWith(
+      "delete_walkthroughs_with_cleanup",
+      { p_walkthrough_ids: ["wt-1"] },
+    );
+  });
+
+  it("deletes through the durable parent cleanup boundary without direct Storage mutation", async () => {
+    const out = await deleteWalkthroughsAction(["wt-1"]);
+    expect(out).toEqual({ ok: true, deleted: 1 });
+
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledWith({
+      supabase: expect.anything(),
+      walkthroughId: "wt-1",
+    });
+
+    expect(mockRpc).toHaveBeenCalledWith(
+      "delete_walkthroughs_with_cleanup",
+      { p_walkthrough_ids: ["wt-1"] },
+    );
+    expect(mockStorageFrom).not.toHaveBeenCalled();
     expect(mockStorageRemove).not.toHaveBeenCalled();
     expect(mockDelete).not.toHaveBeenCalled();
   });
 
-  it("deletes a real walkthrough end-to-end: storage cleanup then DB cascade", async () => {
-    const out = await deleteWalkthroughsAction(["wt-1"]);
-    expect(out).toEqual({ ok: true, deleted: 1 });
-
-    // Ownership filter: select id from walkthroughs where id in (wt-1) and owner_id = user-1
-    expect(mockOwnedSelectIn).toHaveBeenCalledWith("id", ["wt-1"]);
-    expect(mockOwnedSelectEq).toHaveBeenCalledWith("owner_id", "user-1");
-
-    // Asset paths gathered for those owned ids across all storage-backed rows.
-    expect(mockAssetsSelectIn).toHaveBeenCalledWith("walkthrough_id", ["wt-1"]);
-    expect(mockFrom).toHaveBeenCalledWith("floor_assets");
-    expect(mockFrom).toHaveBeenCalledWith("media_assets");
-    expect(mockFrom).toHaveBeenCalledWith("audio_recordings");
-    expect(mockFrom).toHaveBeenCalledWith("transcripts");
-    expect(mockFrom).toHaveBeenCalledWith("tts_assets");
-
-    // Storage objects removed BEFORE the DB delete
-    expect(mockStorageFrom).toHaveBeenCalledWith("walkthrough-assets");
-    expect(mockStorageRemove).toHaveBeenCalledWith([
-      "user-1/wt-1/asset-1/source.pdf",
-    ]);
-
-    // DB cascade delete
-    expect(mockDeleteIn).toHaveBeenCalledWith("id", ["wt-1"]);
-    expect(mockDeleteEq).toHaveBeenCalledWith("owner_id", "user-1");
-  });
-
-  it("continues with DB delete even if Storage cleanup partially fails", async () => {
-    mockStorageRemove.mockResolvedValueOnce({
-      data: [],
-      error: { message: "object not found" },
+  it("bounds access resolution for large bulk deletes", async () => {
+    const ids = Array.from({ length: 17 }, (_, index) => `wt-${index + 1}`);
+    let activeResolvers = 0;
+    let maxConcurrentResolvers = 0;
+    mockResolveWalkthroughAccess.mockImplementation(
+      async ({ walkthroughId }) => {
+        activeResolvers += 1;
+        maxConcurrentResolvers = Math.max(
+          maxConcurrentResolvers,
+          activeResolvers,
+        );
+        await Promise.resolve();
+        activeResolvers -= 1;
+        return {
+          walkthroughId,
+          ownerId: "user-1",
+          organizationId: null,
+          actorId: "user-1",
+          actorRole: "owner",
+          canRead: true,
+          canWrite: true,
+          canManage: true,
+        };
+      },
+    );
+    mockRpc.mockResolvedValueOnce({
+      data: ids.map((walkthroughId) => ({ walkthrough_id: walkthroughId })),
+      error: null,
     });
 
-    const out = await deleteWalkthroughsAction(["wt-1"]);
-    // Storage failure must NOT block DB rows.
-    expect(out).toEqual({ ok: true, deleted: 1 });
-    expect(mockDelete).toHaveBeenCalled();
+    await expect(deleteWalkthroughsAction(ids)).resolves.toEqual({
+      ok: true,
+      deleted: ids.length,
+    });
+
+    expect(mockResolveWalkthroughAccess).toHaveBeenCalledTimes(ids.length);
+    expect(maxConcurrentResolvers).toBe(8);
+    expect(mockRpc).toHaveBeenCalledWith(
+      "delete_walkthroughs_with_cleanup",
+      { p_walkthrough_ids: ids },
+    );
   });
 
   it("returns { ok: false } if the DB cascade delete itself fails", async () => {
-    mockDeleteEqResult.mockResolvedValueOnce({
+    mockRpc.mockResolvedValueOnce({
+      data: null,
       error: { message: "FK constraint violated" },
     });
 
     const out = await deleteWalkthroughsAction(["wt-1"]);
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("FK constraint violated");
+    expect(mockStorageRemove).not.toHaveBeenCalled();
   });
 });
 

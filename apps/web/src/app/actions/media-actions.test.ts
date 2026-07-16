@@ -22,12 +22,16 @@ const mockRpc = vi.fn();
 const mockFrom = vi.fn();
 const mockStorageFrom = vi.fn();
 
-function createSigningFailureClient() {
+function createUploadPreparationClient(input?: {
+  signingError?: { message: string } | null;
+  mediaInsertError?: { message: string } | null;
+}) {
+  const mediaInserts: unknown[] = [];
   const mediaUpdates: unknown[] = [];
   const mediaDelete = vi.fn();
   const createSignedUploadUrl = vi.fn().mockResolvedValue({
-    data: null,
-    error: { message: "signing unavailable" },
+    data: input?.signingError ? null : { signedUrl: "https://upload.test" },
+    error: input?.signingError ?? null,
   });
 
   const from = vi.fn((table: string) => {
@@ -49,13 +53,19 @@ function createSigningFailureClient() {
       if (table === "audio_recordings") {
         return { data: null, error: null };
       }
+      if (table === "media_assets" && input?.mediaInsertError) {
+        return { data: null, error: input.mediaInsertError };
+      }
       return { data: null, error: null };
     };
 
     for (const method of ["select", "eq", "is", "order", "limit"] as const) {
       builder[method] = vi.fn(() => builder);
     }
-    builder.insert = vi.fn(() => builder);
+    builder.insert = vi.fn((payload: unknown) => {
+      if (table === "media_assets") mediaInserts.push(payload);
+      return builder;
+    });
     builder.update = vi.fn((payload: unknown) => {
       if (table === "media_assets") mediaUpdates.push(payload);
       return builder;
@@ -64,7 +74,7 @@ function createSigningFailureClient() {
     builder.single = vi.fn(async () => result());
     builder.maybeSingle = vi.fn(async () => result());
     builder.then = (
-      resolve: (value: { data: unknown; error: null }) => unknown,
+      resolve: (value: unknown) => unknown,
       reject: (reason: unknown) => unknown,
     ) => Promise.resolve(result()).then(resolve, reject);
     return builder;
@@ -78,6 +88,7 @@ function createSigningFailureClient() {
     },
     createSignedUploadUrl,
     mediaDelete,
+    mediaInserts,
     mediaUpdates,
   };
 }
@@ -163,8 +174,10 @@ describe("media upload quota actions", () => {
           fileType: "image/jpeg",
         }),
     ],
-  ])("soft-tombstones %s metadata when signing fails", async (_name, action) => {
-    const fake = createSigningFailureClient();
+  ])("does not create %s metadata when signing fails", async (_name, action) => {
+    const fake = createUploadPreparationClient({
+      signingError: { message: "signing unavailable" },
+    });
     createClientMock.mockResolvedValue(fake.client as never);
 
     await expect(action()).resolves.toEqual({
@@ -174,9 +187,47 @@ describe("media upload quota actions", () => {
 
     expect(fake.createSignedUploadUrl).toHaveBeenCalledOnce();
     expect(fake.mediaDelete).not.toHaveBeenCalled();
-    expect(fake.mediaUpdates).toHaveLength(1);
-    expect(fake.mediaUpdates[0]).toEqual({
-      deleted_at: expect.any(String),
+    expect(fake.mediaInserts).toHaveLength(0);
+    expect(fake.mediaUpdates).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      "pin",
+      () =>
+        createSignedUploadUrlForPinMediaAction({
+          nodeId: "node-1",
+          kind: "photo",
+          fileName: "photo.jpg",
+          fileSize: 1024,
+          fileType: "image/jpeg",
+        }),
+    ],
+    [
+      "walkthrough",
+      () =>
+        createSignedUploadUrlForWalkthroughMediaAction({
+          walkthroughId: "walkthrough-1",
+          kind: "photo",
+          fileName: "photo.jpg",
+          fileSize: 1024,
+          fileType: "image/jpeg",
+        }),
+    ],
+  ])("does not expose a signed %s URL when metadata creation fails", async (_name, action) => {
+    const fake = createUploadPreparationClient({
+      mediaInsertError: { message: "metadata unavailable" },
     });
+    createClientMock.mockResolvedValue(fake.client as never);
+
+    await expect(action()).resolves.toEqual({
+      ok: false,
+      reason: "metadata unavailable",
+    });
+
+    expect(fake.createSignedUploadUrl).toHaveBeenCalledOnce();
+    expect(fake.mediaInserts).toHaveLength(1);
+    expect(fake.mediaUpdates).toHaveLength(0);
+    expect(fake.mediaDelete).not.toHaveBeenCalled();
   });
 });

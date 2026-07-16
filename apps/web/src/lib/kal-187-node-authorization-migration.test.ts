@@ -103,6 +103,10 @@ describe("KAL-187 node authorization rollout", () => {
       "private.is_canonical_node_storage_path",
     );
     const trigger = functionSql(sql, "private.guard_node_storage_source");
+    const reverseGuard = functionSql(
+      sql,
+      "private.guard_reserved_node_storage_path",
+    );
 
     expect(sql).toContain("private.node_storage_objects");
     expect(sql).toContain("unique (bucket_id, storage_path)");
@@ -113,8 +117,44 @@ describe("KAL-187 node authorization rollout", () => {
     expect(trigger).toContain("Storage source identity is immutable");
     expect(trigger).toContain("for update");
     expect(trigger).toContain("private.enqueue_node_storage_cleanup");
+    expect(trigger).toContain("private.lock_walkthrough_storage_path");
+    expect(trigger).toContain("private.storage_path_has_active_reference");
+    expect(reverseGuard).toContain("private.lock_walkthrough_storage_path");
     expect(sql).toContain("guard_note_storage_source");
     expect(sql).toContain("guard_media_storage_source");
+  });
+
+  it("holds source and document-index tables locked through guard installation", () => {
+    const sql = expandSql();
+    const lock = sql.indexOf("lock table public.audio_ranges");
+    const registryBackfill = sql.indexOf(
+      "insert into private.node_storage_objects",
+    );
+    const storageGuard = sql.indexOf("create trigger guard_note_storage_source");
+    const uniqueness = sql.indexOf(
+      "create unique index notes_one_active_web_node_document_per_author_idx",
+    );
+
+    expect(lock).toBeGreaterThanOrEqual(0);
+    expect(lock).toBeLessThan(registryBackfill);
+    expect(registryBackfill).toBeLessThan(storageGuard);
+    expect(storageGuard).toBeLessThan(uniqueness);
+    expect(sql.slice(lock, registryBackfill)).toContain(
+      "in share row exclusive mode",
+    );
+    for (const table of [
+      "public.audio_recordings",
+      "public.floor_assets",
+      "public.media_assets",
+      "public.movement_paths",
+      "public.node_types",
+      "public.notes",
+      "public.transcripts",
+      "public.tts_assets",
+      "storage.objects",
+    ]) {
+      expect(sql.slice(lock, registryBackfill)).toContain(table);
+    }
   });
 
   it("refuses shared active paths before the service role can claim them", () => {
@@ -127,14 +167,27 @@ describe("KAL-187 node authorization rollout", () => {
       sql,
       "public.claim_node_storage_cleanup_jobs",
     );
+    const uploadGuard = functionSql(
+      sql,
+      "private.current_user_can_insert_walkthrough_object",
+    );
 
     expect(sql).toContain("private.storage_path_has_active_reference");
+    expect(
+      functionSql(sql, "private.storage_path_has_active_reference"),
+    ).toContain("volatile");
     expect(enqueue).toContain("Storage path is still active");
     expect(enqueue).toContain("for update");
     expect(claim).toContain("not private.storage_path_has_active_reference");
     expect(claim).toContain("for update of q skip locked");
+    expect(claim).toContain("coalesce(o.bucket_id, q.bucket_id)");
+    expect(sql).toContain("private.enqueue_parent_storage_cleanup");
+    expect(sql).toContain("manifest_source_table");
+    expect(sql).toContain("manifest_owner_id");
     expect(sql).toContain("walkthrough_assets_owner_insert");
     expect(sql).toContain("private.current_user_can_insert_walkthrough_object");
+    expect(uploadGuard).toContain("private.lock_walkthrough_storage_path");
+    expect(uploadGuard).toContain("private.node_storage_cleanup_jobs");
     expect(sql).toContain("private.guard_reserved_node_storage_path");
     expect(sql).toContain(
       "Storage path is reserved for a note or media source",
@@ -169,6 +222,40 @@ describe("KAL-187 node authorization rollout", () => {
     expect(rpc).toContain("order by");
   });
 
+  it("routes direct and cascading parent deletes through a trusted cleanup context", () => {
+    const sql = expandSql();
+    const parentGuard = functionSql(
+      sql,
+      "private.prepare_parent_hard_delete",
+    );
+    const nodeGuard = functionSql(sql, "private.guard_node_hard_delete");
+
+    expect(sql).toContain("private.parent_deletion_context");
+    expect(sql).toContain("private.user_can_manage_walkthrough");
+    expect(parentGuard).toContain("private.prepare_parent_content_deletion");
+    expect(parentGuard).toContain("parent deletion unavailable");
+    expect(parentGuard).toContain("private.current_deletion_actor_id");
+    expect(parentGuard).not.toContain("if v_actor_id is null then");
+    expect(nodeGuard).toContain("private.in_parent_deletion_context");
+    expect(nodeGuard).toContain("node hard delete must use a parent boundary");
+    expect(nodeGuard).toContain("private.current_deletion_actor_id");
+    expect(nodeGuard).not.toContain("if v_actor_id is null then");
+    expect(sql).toContain(
+      "create trigger prepare_walkthrough_hard_delete",
+    );
+    expect(sql).toContain("create trigger prepare_floor_hard_delete");
+    expect(sql).toContain("create trigger guard_node_hard_delete");
+    expect(sql).toContain("public.delete_walkthroughs_with_cleanup");
+    expect(sql).toContain("public.delete_floor_with_cleanup");
+
+    const enforce = enforceSql();
+    const rollback = rollbackSql();
+    expect(enforce).toContain("revoke delete on public.walkthroughs");
+    expect(enforce).toContain("revoke delete on public.floors");
+    expect(rollback).toContain("grant delete on public.walkthroughs");
+    expect(rollback).toContain("grant delete on public.floors");
+  });
+
   it("enforces tenant and parent identity for all node-dependent tables", () => {
     const sql = expandSql();
 
@@ -195,7 +282,7 @@ describe("KAL-187 node authorization rollout", () => {
     );
   });
 
-  it("backfills duplicates deterministically and exposes atomic auth-derived note upserts", () => {
+  it("keeps legacy note blocks while scoping atomic web-document upserts", () => {
     const sql = expandSql();
     const nodeUpsert = functionSql(sql, "public.upsert_node_note");
     const walkthroughUpsert = functionSql(
@@ -203,13 +290,20 @@ describe("KAL-187 node authorization rollout", () => {
       "public.upsert_walkthrough_note",
     );
 
-    expect(sql).toContain("row_number() over");
-    expect(sql).toContain("order by n.updated_at desc, n.id desc");
-    expect(sql).toContain("notes_one_active_node_note_per_author_idx");
-    expect(sql).toContain("notes_one_active_walkthrough_note_per_author_idx");
+    expect(sql).toContain("add column document_kind text");
+    expect(sql).not.toContain("row_number() over");
+    expect(sql).toContain(
+      "notes_one_active_web_node_document_per_author_idx",
+    );
+    expect(sql).toContain(
+      "notes_one_active_web_walkthrough_document_per_author_idx",
+    );
+    expect(sql).toContain("document_kind = 'web_editor'");
     for (const rpc of [nodeUpsert, walkthroughUpsert]) {
       expect(rpc).toContain("v_actor_id := (select auth.uid())");
       expect(rpc).toContain("on conflict");
+      expect(rpc).toContain("document_kind");
+      expect(rpc).toContain("'web_editor'");
       expect(rpc).toContain("do update set");
       expect(rpc).toContain("returning n.updated_at");
     }
@@ -233,5 +327,6 @@ describe("KAL-187 node authorization rollout", () => {
       "revoke all on function public.claim_node_storage_cleanup_jobs",
     );
     expect(sql).toContain("from public, anon, authenticated");
+    expect(sql).toContain("node_storage_cleanup_jobs_manifest_path_key");
   });
 });

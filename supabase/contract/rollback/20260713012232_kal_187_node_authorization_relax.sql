@@ -11,3 +11,5 @@ grant delete on public.media_assets to authenticated;
 grant delete on public.note_links to authenticated;
 grant delete on public.audio_ranges to authenticated;
 grant delete on public.annotations to authenticated;
+grant delete on public.floors to authenticated;
+grant delete on public.walkthroughs to authenticated;

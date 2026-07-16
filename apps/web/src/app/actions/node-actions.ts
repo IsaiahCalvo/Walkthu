@@ -325,8 +325,8 @@ export async function upsertNodeNotesAction(input: UpsertNodeNotesInput): Promis
     return { ok: false, reason: "Note unavailable." };
   }
 
-  // The RPC uses a partial unique index plus ON CONFLICT, so concurrent
-  // debounced saves cannot create two active notes for the same actor/pin.
+  // The RPC's web-document-only index keeps debounced saves atomic without
+  // constraining append-only note blocks from mobile/offline clients.
   return { ok: true, updatedAt };
 }
 
