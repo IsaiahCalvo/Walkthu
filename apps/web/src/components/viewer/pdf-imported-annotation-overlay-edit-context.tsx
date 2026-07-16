@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  useCallback,
   createContext,
   useContext,
   useMemo,
+  useState,
   type ReactNode,
 } from "react";
 import {
@@ -21,28 +23,48 @@ type FloorIdentity = {
   }>;
 };
 
-type ScopedEditRecord = PersistedImportedPdfAnnotationEdit & {
+type ImportedPdfAnnotationEditScopeIdentity = {
   walkthroughId: string;
   floorId: string;
   assetId: string;
   sourceAssetId: string;
   pageIndex: number;
 };
+
+type ScopedEditRecord =
+  PersistedImportedPdfAnnotationEdit & ImportedPdfAnnotationEditScopeIdentity;
+
+type AuthoritativeEditBySource = ReadonlyMap<
+  string,
+  PersistedImportedPdfAnnotationEdit | null
+>;
 
 type ImportedPdfAnnotationEditContextValue = {
   walkthroughId: string;
   floors: readonly FloorIdentity[];
   editsByAssetPage: Readonly<Record<string, readonly ScopedEditRecord[]>>;
+  authoritativeEditsByScope: ReadonlyMap<
+    string,
+    AuthoritativeEditBySource
+  >;
+  recordAuthoritativeEdits: (
+    scope: ImportedPdfAnnotationEditScopeIdentity,
+    edits: readonly PersistedImportedPdfAnnotationEdit[],
+  ) => void;
+  recordAuthoritativeEditAbsence: (
+    scope: ImportedPdfAnnotationEditScopeIdentity,
+    sourceId: string,
+  ) => void;
 };
 
-export type ImportedPdfAnnotationEditPageScope = {
-  walkthroughId: string;
-  floorId: string;
-  assetId: string;
-  sourceAssetId: string;
-  pageIndex: number;
+export type ImportedPdfAnnotationEditPageScope =
+  ImportedPdfAnnotationEditScopeIdentity & {
   initialEdits: readonly PersistedImportedPdfAnnotationEdit[];
-};
+  recordAuthoritativeEdits?: (
+    edits: readonly PersistedImportedPdfAnnotationEdit[],
+  ) => void;
+  recordAuthoritativeEditAbsence?: (sourceId: string) => void;
+  };
 
 const ImportedPdfAnnotationEditContext =
   createContext<ImportedPdfAnnotationEditContextValue | null>(null);
@@ -58,15 +80,110 @@ export function ImportedPdfAnnotationEditProvider({
   editsByAssetPage?: Readonly<Record<string, readonly ScopedEditRecord[]>>;
   children: ReactNode;
 }) {
+  const [authoritativeEditsByScope, setAuthoritativeEditsByScope] = useState<
+    ReadonlyMap<string, AuthoritativeEditBySource>
+  >(new Map());
+  const updateAuthoritativeEdits = useCallback(
+    (
+      scope: ImportedPdfAnnotationEditScopeIdentity,
+      incoming: Iterable<
+        readonly [string, PersistedImportedPdfAnnotationEdit | null]
+      >,
+    ) => {
+      if (scope.walkthroughId !== walkthroughId) return;
+      const key = importedPdfAnnotationEditScopeKey(scope);
+      setAuthoritativeEditsByScope((current) => {
+        const next = new Map(current);
+        next.set(
+          key,
+          mergeImportedPdfAnnotationEditsBySource(
+            current.get(key) ?? new Map(),
+            incoming,
+          ),
+        );
+        return next;
+      });
+    },
+    [walkthroughId],
+  );
+  const recordAuthoritativeEdits = useCallback(
+    (
+      scope: ImportedPdfAnnotationEditScopeIdentity,
+      edits: readonly PersistedImportedPdfAnnotationEdit[],
+    ) => {
+      if (scope.walkthroughId !== walkthroughId || edits.length === 0) return;
+      const parsed = edits.map(parsePersistedImportedPdfAnnotationEdit);
+      if (parsed.some((edit) => !edit)) return;
+      updateAuthoritativeEdits(
+        scope,
+        parsed.flatMap((edit) => (edit ? [[edit.sourceId, edit] as const] : [])),
+      );
+    },
+    [updateAuthoritativeEdits, walkthroughId],
+  );
+  const recordAuthoritativeEditAbsence = useCallback(
+    (scope: ImportedPdfAnnotationEditScopeIdentity, sourceId: string) => {
+      if (!sourceId) return;
+      updateAuthoritativeEdits(scope, [[sourceId, null]]);
+    },
+    [updateAuthoritativeEdits],
+  );
   const value = useMemo(
-    () => ({ walkthroughId, floors, editsByAssetPage }),
-    [editsByAssetPage, floors, walkthroughId],
+    () => ({
+      walkthroughId,
+      floors,
+      editsByAssetPage,
+      authoritativeEditsByScope,
+      recordAuthoritativeEdits,
+      recordAuthoritativeEditAbsence,
+    }),
+    [
+      authoritativeEditsByScope,
+      editsByAssetPage,
+      floors,
+      recordAuthoritativeEditAbsence,
+      recordAuthoritativeEdits,
+      walkthroughId,
+    ],
   );
   return (
     <ImportedPdfAnnotationEditContext.Provider value={value}>
       {children}
     </ImportedPdfAnnotationEditContext.Provider>
   );
+}
+
+function importedPdfAnnotationEditScopeKey(
+  scope: ImportedPdfAnnotationEditScopeIdentity,
+) {
+  return [
+    scope.walkthroughId,
+    scope.floorId,
+    scope.assetId,
+    scope.sourceAssetId,
+    scope.pageIndex,
+  ].join("\u0000");
+}
+
+function mergeImportedPdfAnnotationEditsBySource(
+  current: AuthoritativeEditBySource,
+  incoming: Iterable<
+    readonly [string, PersistedImportedPdfAnnotationEdit | null]
+  >,
+) {
+  const merged = new Map(current);
+  for (const [sourceId, edit] of incoming) {
+    const previous = merged.get(sourceId);
+    if (
+      edit === null ||
+      previous === undefined ||
+      previous === null ||
+      edit.revision >= previous.revision
+    ) {
+      merged.set(sourceId, edit);
+    }
+  }
+  return merged;
 }
 
 function parsePageKey(pageKey: string) {
@@ -119,13 +236,30 @@ export function useImportedPdfAnnotationEditPageScope(
       sourceIds.add(parsed.sourceId);
       initialEdits.push(parsed);
     }
-    return {
+    const scopeIdentity = {
       walkthroughId: context.walkthroughId,
       floorId: page.floorId,
       assetId: asset.id,
       sourceAssetId,
       pageIndex: page.pageIndex,
-      initialEdits,
+    };
+    const editsBySource = mergeImportedPdfAnnotationEditsBySource(
+      new Map(
+      initialEdits.map((edit) => [edit.sourceId, edit]),
+      ),
+      context.authoritativeEditsByScope.get(
+        importedPdfAnnotationEditScopeKey(scopeIdentity),
+      ) ?? [],
+    );
+    return {
+      ...scopeIdentity,
+      initialEdits: Array.from(editsBySource.values()).filter(
+        (edit): edit is PersistedImportedPdfAnnotationEdit => edit !== null,
+      ),
+      recordAuthoritativeEdits: (edits) =>
+        context.recordAuthoritativeEdits(scopeIdentity, edits),
+      recordAuthoritativeEditAbsence: (sourceId) =>
+        context.recordAuthoritativeEditAbsence(scopeIdentity, sourceId),
     };
   }, [context, pageKey]);
 }

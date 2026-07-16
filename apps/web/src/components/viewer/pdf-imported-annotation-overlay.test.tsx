@@ -7,13 +7,22 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { useState, type ReactElement } from "react";
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactElement,
+} from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import {
+  usePdfImportedAnnotations,
+  type PdfAnnotationPage,
+} from "./use-pdf-imported-annotations";
 
 const mocks = vi.hoisted(() => ({ commit: vi.fn() }));
 vi.mock("@/app/actions/imported-pdf-annotation-actions", () => ({
@@ -49,7 +58,14 @@ function renderEditable(
   {
     isActive = true,
     mode = "edit",
-  }: { isActive?: boolean; mode?: ViewerMode } = {},
+    editsByAssetPage,
+  }: {
+    isActive?: boolean;
+    mode?: ViewerMode;
+    editsByAssetPage?: ComponentProps<
+      typeof ImportedPdfAnnotationEditProvider
+    >["editsByAssetPage"];
+  } = {},
 ) {
   const wrap = (nextUi: ReactElement, nextIsActive = isActive) => (
     <ViewerModeProvider value={{ mode }}>
@@ -58,6 +74,7 @@ function renderEditable(
       >
         <ImportedPdfAnnotationEditProvider
           walkthroughId={WALKTHROUGH_ID}
+          editsByAssetPage={editsByAssetPage}
           floors={[
             {
               id: FLOOR_ID,
@@ -122,6 +139,102 @@ function StatefulEditableOverlay({
       onAnnotationsChange={setAnnotations}
     />
   );
+}
+
+function LoadedEditableOverlay({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
+  const {
+    annotations,
+    annotationAppearances,
+    loadAnnotationAppearances,
+    loadAnnotations,
+    setAnnotations,
+  } = usePdfImportedAnnotations({
+    floorId: FLOOR_ID,
+    pageIndex: 0,
+    pageKey: `${FLOOR_ID}:0`,
+    viewportScale: 1,
+  });
+  useEffect(() => {
+    void loadAnnotations(pdfPage);
+  }, [loadAnnotations, pdfPage]);
+  return (
+    <>
+      <output data-testid="loaded-left">{annotations[0]?.left ?? "none"}</output>
+      <output data-testid="loaded-revision">
+        {annotations[0]?.editRevision ?? "none"}
+      </output>
+      <output data-testid="appearance-width">
+        {annotationAppearances.values().next().value?.canvas.width ?? "none"}
+      </output>
+      <button
+        type="button"
+        onClick={() => void loadAnnotationAppearances(pdfPage)}
+      >
+        Load appearances
+      </button>
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={160}
+        userScale={1}
+        pageKey={`${FLOOR_ID}:0`}
+        activeTool="select"
+        annotations={annotations}
+        selectedAnnotationId="note-1"
+        onAnnotationsChange={setAnnotations}
+      />
+    </>
+  );
+}
+
+function RemountableLoadedEditableOverlay({
+  pdfPage,
+}: {
+  pdfPage: PdfAnnotationPage;
+}) {
+  const [generation, setGeneration] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setGeneration((value) => value + 1)}>
+        Remount page
+      </button>
+      <LoadedEditableOverlay key={generation} pdfPage={pdfPage} />
+    </>
+  );
+}
+
+function editablePdfPageFixture() {
+  const drawImage = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    drawImage,
+  } as unknown as CanvasRenderingContext2D);
+  const getAnnotations = vi.fn(async () => [
+    {
+      id: "note-1",
+      rect: [10, 20, 40, 40] as [number, number, number, number],
+      subtype: "FreeText",
+      contentsObj: { str: "Panel note" },
+    },
+  ]);
+  const pdfPage: PdfAnnotationPage = {
+    getAnnotations,
+    getViewport: ({ scale }) => ({
+      width: 200 * scale,
+      height: 160 * scale,
+      convertToViewportRectangle: ([x1, y1, x2, y2]) => [
+        x1 * scale,
+        y1 * scale,
+        x2 * scale,
+        y2 * scale,
+      ],
+      convertToViewportPoint: (x, y) => [x * scale, y * scale],
+    }),
+    getOperatorList: vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["note-1"], null],
+    })),
+    render: vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() })),
+  };
+  return { drawImage, pdfPage };
 }
 
 describe("PdfImportedAnnotationOverlay", () => {
@@ -266,6 +379,152 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
     expect(dragTarget.parentElement?.style.left).toBe("20px");
     expect(dragTarget.parentElement?.style.top).toBe("22px");
+  });
+
+  it("keeps confirmed revisions authoritative across consecutive saves, remount, and appearance reload", async () => {
+    const { drawImage, pdfPage } = editablePdfPageFixture();
+    mocks.commit
+      .mockResolvedValueOnce({
+        ok: true,
+        idempotent: false,
+        edits: [
+          {
+            sourceId: "note-1",
+            box: {
+              leftPct: 0.055,
+              topPct: 0.125,
+              widthPct: 0.15,
+              heightPct: 0.125,
+            },
+            rotationDeg: 0,
+            hidden: false,
+            revision: 1,
+            updatedAt: "2026-07-15T19:00:00.000Z",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        idempotent: false,
+        edits: [
+          {
+            sourceId: "note-1",
+            box: {
+              leftPct: 0.06,
+              topPct: 0.125,
+              widthPct: 0.15,
+              heightPct: 0.125,
+            },
+            rotationDeg: 0,
+            hidden: false,
+            revision: 2,
+            updatedAt: "2026-07-15T19:01:00.000Z",
+          },
+        ],
+      });
+    renderEditable(<RemountableLoadedEditableOverlay pdfPage={pdfPage} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loaded-left").textContent).toBe("10");
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("0");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("appearance-width").textContent).toBe("60");
+    });
+    expect(drawImage.mock.calls.at(-1)?.[1]).toBe(20);
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(mocks.commit).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("1");
+      expect(
+        document.querySelector(
+          "[data-pdf-imported-annotation-save-status='saved']",
+        ),
+      ).not.toBeNull();
+    });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(mocks.commit).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("2");
+      expect(
+        document.querySelector(
+          "[data-pdf-imported-annotation-save-status='saved']",
+        ),
+      ).not.toBeNull();
+    });
+    expect(mocks.commit.mock.calls[0]?.[0].edits[0].expectedRevision).toBe(0);
+    expect(mocks.commit.mock.calls[1]?.[0].edits[0].expectedRevision).toBe(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remount page" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("loaded-left").textContent).toBe("12");
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("2");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("appearance-width").textContent).toBe("60");
+      expect(drawImage).toHaveBeenCalledTimes(2);
+    });
+    expect(drawImage.mock.calls.at(-1)?.[1]).toBe(24);
+  });
+
+  it("keeps an authoritative absent conflict across remount and appearance reload", async () => {
+    const { drawImage, pdfPage } = editablePdfPageFixture();
+    mocks.commit.mockResolvedValueOnce({
+      ok: false,
+      conflict: true,
+      reason: "Imported PDF annotation was removed.",
+      currentEdits: [
+        { sourceId: "note-1", present: false, revision: 0 },
+      ],
+    });
+    renderEditable(<RemountableLoadedEditableOverlay pdfPage={pdfPage} />, {
+      editsByAssetPage: {
+        [`${ASSET_ID}:0`]: [
+          {
+            walkthroughId: WALKTHROUGH_ID,
+            floorId: FLOOR_ID,
+            assetId: ASSET_ID,
+            sourceAssetId: SOURCE_ASSET_ID,
+            pageIndex: 0,
+            sourceId: "note-1",
+            box: {
+              leftPct: 0.5,
+              topPct: 0.125,
+              widthPct: 0.15,
+              heightPct: 0.125,
+            },
+            rotationDeg: 0,
+            hidden: false,
+            revision: 3,
+            updatedAt: "2026-07-15T19:02:00.000Z",
+          },
+        ],
+      },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loaded-left").textContent).toBe("100");
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("3");
+    });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(mocks.commit).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("loaded-left").textContent).toBe("10");
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("0");
+    });
+    expect(mocks.commit.mock.calls[0]?.[0].edits[0].expectedRevision).toBe(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remount page" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("loaded-left").textContent).toBe("10");
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("0");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() => expect(drawImage).toHaveBeenCalledTimes(1));
+    expect(drawImage.mock.calls[0]?.[1]).toBe(20);
   });
 
   it("hides a selected imported annotation on Delete and persists it", async () => {

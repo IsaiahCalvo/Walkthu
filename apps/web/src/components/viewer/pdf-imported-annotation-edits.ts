@@ -23,7 +23,8 @@ function rounded(value: number): number {
 
 export function normalizeImportedPdfAnnotationRotation(value: number): number {
   const normalized = ((finiteOr(value, 0) % 360) + 360) % 360;
-  return Math.round(normalized * 10_000) / 10_000;
+  const rounded = Math.round(normalized * 10_000) / 10_000;
+  return rounded % 360;
 }
 
 export function clampImportedPdfAnnotationGeometry(

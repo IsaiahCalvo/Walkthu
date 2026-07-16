@@ -51,6 +51,13 @@ export function useImportedAnnotationEditActions({
   const [canRetry, setCanRetry] = useState(false);
   const pendingRef = useRef<PendingEdit | null>(null);
   const inFlightRef = useRef(false);
+  const applyAuthoritativeEdits = useCallback(
+    (edits: readonly PersistedImportedPdfAnnotationEdit[]) => {
+      applyPersistedEdits(edits);
+      scope?.recordAuthoritativeEdits?.(edits);
+    },
+    [applyPersistedEdits, scope],
+  );
 
   const perform = useCallback(
     async (pending: PendingEdit) => {
@@ -81,13 +88,16 @@ export function useImportedAnnotationEditActions({
                 current.edit,
               );
               if (authoritative && authoritative.revision === current.revision) {
-                applyPersistedEdits([authoritative]);
+                applyAuthoritativeEdits([authoritative]);
               } else {
                 rollbackAnnotation(pending.before);
               }
             } else if (current?.present === false && current.revision === 0) {
               rollbackAnnotation(
                 restoreImportedPdfAnnotationSource(pending.before),
+              );
+              scope.recordAuthoritativeEditAbsence?.(
+                pending.proposal.sourceId,
               );
             } else {
               rollbackAnnotation(pending.before);
@@ -116,7 +126,7 @@ export function useImportedAnnotationEditActions({
           setCanRetry(true);
           return false;
         }
-        applyPersistedEdits([authoritative[0]]);
+        applyAuthoritativeEdits([authoritative[0]]);
         pendingRef.current = null;
         setCanRetry(false);
         setStatus("saved");
@@ -131,7 +141,7 @@ export function useImportedAnnotationEditActions({
         inFlightRef.current = false;
       }
     },
-    [applyPersistedEdits, rollbackAnnotation, scope],
+    [applyAuthoritativeEdits, rollbackAnnotation, scope],
   );
 
   const commitEdit = useCallback(

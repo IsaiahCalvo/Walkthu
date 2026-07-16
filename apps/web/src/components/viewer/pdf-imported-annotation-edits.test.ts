@@ -3,6 +3,7 @@ import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
   applyImportedPdfAnnotationEdit,
   importedPdfAnnotationProposal,
+  normalizeImportedPdfAnnotationRotation,
 } from "./pdf-imported-annotation-edits";
 import { validateImportedPdfAnnotationEditProposal } from "@/lib/imported-pdf-annotation-edit-contract";
 
@@ -41,6 +42,17 @@ describe("persisted imported PDF annotation edits", () => {
       hidden: false,
       expectedRevision: 4,
     });
+  });
+
+  it("renormalizes a rounded rotation boundary below 360 degrees", () => {
+    expect(normalizeImportedPdfAnnotationRotation(359.99999)).toBe(0);
+    const proposal = importedPdfAnnotationProposal(
+      annotation({ rotation: 359.99999 }),
+      200,
+      100,
+    );
+    expect(proposal.rotationDeg).toBe(0);
+    expect(validateImportedPdfAnnotationEditProposal(proposal)).toBeNull();
   });
 
   it("hydrates only a matching authoritative source and carries its revision", () => {
