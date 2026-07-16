@@ -142,6 +142,37 @@ function StatefulEditableOverlay({
   );
 }
 
+function MultiAnnotationEditableOverlay() {
+  const [annotations, setAnnotations] = useState([
+    annotation({
+      id: "dragged-1",
+      label: "Dragged annotation",
+      sourceBox: { left: 10, top: 12, width: 30, height: 20 },
+      editRevision: 0,
+    }),
+    annotation({
+      id: "keyboard-primary",
+      label: "Keyboard primary",
+      left: 60,
+      sourceBox: { left: 60, top: 12, width: 30, height: 20 },
+      editRevision: 0,
+    }),
+  ]);
+  return (
+    <PdfImportedAnnotationOverlay
+      width={200}
+      height={200}
+      userScale={1}
+      pageKey={`${FLOOR_ID}:0`}
+      activeTool="select"
+      annotations={annotations}
+      selectedAnnotationId="keyboard-primary"
+      selectedAnnotationIds={new Set(["dragged-1", "keyboard-primary"])}
+      onAnnotationsChange={setAnnotations}
+    />
+  );
+}
+
 function LoadedEditableOverlay({ pdfPage }: { pdfPage: PdfAnnotationPage }) {
   const {
     annotations,
@@ -717,6 +748,86 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
 
     expect(mocks.commit).not.toHaveBeenCalled();
+  });
+
+  it("keeps an unrelated pointer drag active when a keyboard shortcut fires", async () => {
+    mocks.commit.mockResolvedValueOnce({
+      ok: true,
+      idempotent: false,
+      edits: [
+        {
+          sourceId: "dragged-1",
+          box: {
+            leftPct: 0.1,
+            topPct: 0.11,
+            widthPct: 0.15,
+            heightPct: 0.1,
+          },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-15T20:05:00.000Z",
+        },
+      ],
+    });
+    renderEditable(<MultiAnnotationEditableOverlay />);
+    const dragTarget = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Dragged annotation",
+    });
+    Object.defineProperty(dragTarget, "setPointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    Object.defineProperty(dragTarget, "releasePointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const layer = document.querySelector(
+      "[data-pdf-imported-annotation-layer]",
+    ) as HTMLElement;
+    vi.spyOn(layer, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 200,
+      width: 200,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(dragTarget, {
+      pointerId: 10,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(dragTarget, {
+      pointerId: 10,
+      clientX: 25,
+      clientY: 25,
+    });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+
+    expect(mocks.commit).not.toHaveBeenCalled();
+
+    fireEvent.pointerMove(dragTarget, {
+      pointerId: 10,
+      clientX: 30,
+      clientY: 30,
+    });
+    fireEvent.pointerUp(dragTarget, {
+      pointerId: 10,
+      clientX: 30,
+      clientY: 30,
+    });
+
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+    expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
+      sourceId: "dragged-1",
+      expectedRevision: 0,
+      box: { leftPct: 0.1, topPct: 0.11 },
+    });
   });
 
   it("keeps an authoritative absent conflict across remount and appearance reload", async () => {

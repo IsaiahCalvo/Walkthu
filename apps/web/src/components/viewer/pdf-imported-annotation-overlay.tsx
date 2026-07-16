@@ -54,6 +54,19 @@ function mergeImportedAnnotationSelection(
   return incoming;
 }
 
+function isImportedAnnotationEditKey(key: string) {
+  return (
+    key === "Delete" ||
+    key === "Backspace" ||
+    key === "ArrowLeft" ||
+    key === "ArrowRight" ||
+    key === "ArrowUp" ||
+    key === "ArrowDown" ||
+    key === "[" ||
+    key === "]"
+  );
+}
+
 export function PdfImportedAnnotationOverlay({
   width,
   height,
@@ -285,6 +298,11 @@ export function PdfImportedAnnotationOverlay({
             target.tagName === "TEXTAREA" ||
             target.tagName === "SELECT"))
       ) {
+        return;
+      }
+      // A pointer drag owns its frozen starting revision until pointer-up.
+      if (dragRef.current && isImportedAnnotationEditKey(e.key)) {
+        e.preventDefault();
         return;
       }
       const selected = annotationsRef.current.find(
