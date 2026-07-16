@@ -55,6 +55,7 @@ function HookHarness({
     selectedAnnotationId,
     setAnnotations,
     setSelectedAnnotationId,
+    setSelectedAnnotationIds,
     loadAnnotations,
     loadAnnotationAppearances,
     annotationAppearances,
@@ -88,6 +89,9 @@ function HookHarness({
       <span data-testid="loaded-left">{loadedLeft ?? "none"}</span>
       <span data-testid="selected">{selectedAnnotationId ?? "none"}</span>
       <span data-testid="appearance-count">{annotationAppearances.size}</span>
+      <span data-testid="appearance-id">
+        {annotationAppearances.keys().next().value ?? "none"}
+      </span>
       <span data-testid="appearance-width">
         {annotationAppearances.values().next().value?.canvas.width ?? "none"}
       </span>
@@ -126,6 +130,38 @@ function HookHarness({
       </button>
       <button type="button" onClick={() => setSelectedAnnotationId("manual")}>
         Select
+      </button>
+      <button
+        type="button"
+        onClick={() => setSelectedAnnotationIds(["existing", "new-primary"])}
+      >
+        Select multiple
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setAppearanceLoadStatus("loading");
+          const promise = loadAnnotationAppearances(pdfPage);
+          setAnnotations([
+            {
+              id: "ink-source-1",
+              subtype: "Ink",
+              label: "Newer local edit",
+              contents: "Newer local edit",
+              left: 7,
+              top: 8,
+              width: 9,
+              height: 10,
+              rotation: 0,
+              sourceBox: { left: 20, top: 40, width: 40, height: 40 },
+              originalRect: [7, 8, 16, 18],
+              metadata: {},
+            },
+          ]);
+          void promise.then(() => setAppearanceLoadStatus("settled"));
+        }}
+      >
+        Reload appearance then edit
       </button>
       <button
         type="button"
@@ -347,6 +383,100 @@ describe("usePdfImportedAnnotations", () => {
 
     expect(screen.getByTestId("count").textContent).toBe("1");
     expect(screen.getByTestId("selected").textContent).toBe("manual");
+  });
+
+  it("makes the latest added annotation the primary keyboard target", () => {
+    render(<HookHarness pdfPage={page(vi.fn(async () => []))} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Select multiple" }));
+
+    expect(screen.getByTestId("selected").textContent).toBe("new-primary");
+  });
+
+  it("does not let async exact-scope hydration replace a newer local edit", async () => {
+    const walkthroughId = "11111111-1111-4111-8111-111111111111";
+    const floorId = "22222222-2222-4222-8222-222222222222";
+    const assetId = "33333333-3333-4333-8333-333333333333";
+    const sourceAssetId = "44444444-4444-4444-8444-444444444444";
+    const pdfPage = page(
+      vi.fn(async () => [
+        {
+          id: "ink-source-1",
+          rect: [10, 20, 30, 40],
+          subtype: "Ink",
+          inkLists: [[10, 20, 30, 40]],
+        },
+      ]),
+    );
+    pdfPage.getOperatorList = vi.fn(async () => ({
+      fnArray: [80, 81],
+      argsArray: [["ink-source-1"], null],
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const renderHarness = (leftPct: number, revision: number) => (
+      <ImportedPdfAnnotationEditProvider
+        walkthroughId={walkthroughId}
+        floors={[
+          {
+            id: floorId,
+            active_asset_id: assetId,
+            floor_assets: [{ id: assetId, source_asset_id: sourceAssetId }],
+          },
+        ]}
+        editsByAssetPage={{
+          [`${assetId}:0`]: [
+            {
+              walkthroughId,
+              floorId,
+              assetId,
+              sourceAssetId,
+              pageIndex: 0,
+              sourceId: "ink-source-1",
+              box: {
+                leftPct,
+                topPct: 0.25,
+                widthPct: 0.2,
+                heightPct: 0.25,
+              },
+              rotationDeg: 0,
+              hidden: false,
+              revision,
+              updatedAt: `2026-07-15T20:0${revision}:00.000Z`,
+            },
+          ],
+        }}
+      >
+        <HookHarness
+          pdfPage={pdfPage}
+          floorId={floorId}
+          pageKey={`${floorId}:0`}
+        />
+      </ImportedPdfAnnotationEditProvider>
+    );
+    const { rerender } = render(renderHarness(0.5, 1));
+
+    fireEvent.click(screen.getByRole("button", { name: "Load" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("first-left").textContent).toBe("100");
+    });
+
+    rerender(renderHarness(0.6, 2));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reload appearance then edit" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("appearance-load-status").textContent).toBe(
+        "settled",
+      );
+      expect(screen.getByTestId("appearance-count").textContent).toBe("1");
+    });
+    expect(screen.getByTestId("first-left").textContent).toBe("7");
+    expect(screen.getByTestId("appearance-id").textContent).toBe(
+      "ink-source-1",
+    );
   });
 
   it("does not start the bounded appearance pass until explicitly requested", async () => {
