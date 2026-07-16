@@ -12,6 +12,7 @@ import {
 import { PinLayer } from "./pin-layer";
 import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
+import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import type { ToolId } from "./viewer-toolbar";
 import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
@@ -73,6 +74,11 @@ export function WalkthroughViewerCanvasLayer({
   onDeleteRecording,
 }: WalkthroughViewerCanvasLayerProps) {
   return (
+    <ImportedPdfAnnotationEditProvider
+      walkthroughId={initialData.id}
+      floors={initialData.floors}
+      editsByAssetPage={initialData.importedPdfAnnotationEditsByAssetPage}
+    >
       <div
         ref={zoomLayerRef}
         style={{
@@ -152,5 +158,6 @@ export function WalkthroughViewerCanvasLayer({
           annotationsByPage={initialData.annotationsByPage}
         />
       </div>
+    </ImportedPdfAnnotationEditProvider>
   );
 }

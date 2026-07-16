@@ -88,18 +88,20 @@ function normalizedCoordinate(value: number, size: number): string {
 
 function importedAnnotationPointsDataAttribute(
   annotation: PdfImportedAnnotation,
+  coordinateWidth: number,
+  coordinateHeight: number,
 ): string | undefined {
   const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
   if (!geometryPaths || geometryPaths.length === 0) return undefined;
-  if (annotation.width <= 0 || annotation.height <= 0) return undefined;
+  if (coordinateWidth <= 0 || coordinateHeight <= 0) return undefined;
   return geometryPaths
     .map((path) =>
       path
         .map(
           (point) =>
-            `${normalizedCoordinate(point.x, annotation.width)},${normalizedCoordinate(
+            `${normalizedCoordinate(point.x, coordinateWidth)},${normalizedCoordinate(
               point.y,
-              annotation.height,
+              coordinateHeight,
             )}`,
         )
         .join(" "),
@@ -124,6 +126,7 @@ export function PdfImportedAnnotationItem({
   appearance,
   selected,
   interactive,
+  canTransform = interactive,
   userScale,
   pageKey,
   onSelect,
@@ -135,6 +138,7 @@ export function PdfImportedAnnotationItem({
   appearance?: PdfImportedAnnotationAppearance;
   selected: boolean;
   interactive: boolean;
+  canTransform?: boolean;
   userScale: number;
   pageKey: string;
   onSelect: (
@@ -148,10 +152,22 @@ export function PdfImportedAnnotationItem({
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
   const inkStrokeWidth = Math.max(annotation.metadata.borderWidth ?? 2, 1);
-  const inkPoints = importedAnnotationPointsDataAttribute(annotation);
+  const coordinateWidth =
+    annotation.sourceBox && annotation.sourceBox.width > 0
+      ? annotation.sourceBox.width
+      : annotation.width;
+  const coordinateHeight =
+    annotation.sourceBox && annotation.sourceBox.height > 0
+      ? annotation.sourceBox.height
+      : annotation.height;
+  const inkPoints = importedAnnotationPointsDataAttribute(
+    annotation,
+    coordinateWidth,
+    coordinateHeight,
+  );
   const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
   const hasGeometryHitTarget =
-    !!geometryPaths?.length && annotation.width > 0 && annotation.height > 0;
+    !!geometryPaths?.length && coordinateWidth > 0 && coordinateHeight > 0;
   const hitStrokeWidth = Math.max(inkStrokeWidth, 8);
 
   function selectFromInteraction(
@@ -179,6 +195,7 @@ export function PdfImportedAnnotationItem({
       onSelect(annotation.id, selectionMode);
       return;
     }
+    if (!canTransform) return;
     startDrag(e, annotation, "move");
   }
 
@@ -225,7 +242,7 @@ export function PdfImportedAnnotationItem({
             inkPoints ? inkStrokeWidth : undefined
           }
           aria-label={`Select imported PDF annotation: ${annotation.label}`}
-          viewBox={`0 0 ${annotation.width} ${annotation.height}`}
+          viewBox={`0 0 ${coordinateWidth} ${coordinateHeight}`}
           preserveAspectRatio="none"
           style={{
             position: "absolute",
@@ -234,7 +251,7 @@ export function PdfImportedAnnotationItem({
             height: "100%",
             overflow: "visible",
             pointerEvents: "none",
-            cursor: interactive ? "move" : "default",
+            cursor: canTransform ? "move" : interactive ? "pointer" : "default",
             touchAction: "none",
           }}
           onPointerDown={onMovePointerDown}
@@ -305,7 +322,7 @@ export function PdfImportedAnnotationItem({
             border: "0",
             background: "transparent",
             boxSizing: "border-box",
-            cursor: interactive ? "move" : "default",
+            cursor: canTransform ? "move" : interactive ? "pointer" : "default",
             opacity: 1,
             pointerEvents: interactive ? "auto" : "none",
             touchAction: "none",

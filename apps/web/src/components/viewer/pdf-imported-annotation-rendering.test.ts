@@ -93,6 +93,47 @@ describe("imported PDF annotation appearance planning", () => {
     expect(result.unsupportedIds).toEqual([]);
   });
 
+  it("crops a persisted moved and rotated annotation from its immutable source box", async () => {
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage,
+    } as unknown as CanvasRenderingContext2D);
+    const result = await renderImportedPdfAnnotationAppearances({
+      page: {
+        getOperatorList: async () => ({
+          fnArray: [80, 81],
+          argsArray: [["stamp-source-1"], null],
+        }),
+        getViewport: ({ scale }) => ({ width: 100 * scale, height: 80 * scale }),
+        render: vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() })),
+      },
+      annotations: [
+        {
+          id: "stamp-source-1",
+          left: 45,
+          top: 30,
+          width: 40,
+          height: 30,
+          sourceBox: { left: 10, top: 12, width: 30, height: 20 },
+        },
+      ],
+    });
+
+    expect(result.appearances.get("stamp-source-1")?.canvas.width).toBe(60);
+    expect(result.appearances.get("stamp-source-1")?.canvas.height).toBe(40);
+    expect(drawImage).toHaveBeenCalledWith(
+      expect.any(HTMLCanvasElement),
+      20,
+      24,
+      60,
+      40,
+      0,
+      0,
+      60,
+      40,
+    );
+  });
+
   it("bounds fully overlapping appearances by pass count", async () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       drawImage: vi.fn(),

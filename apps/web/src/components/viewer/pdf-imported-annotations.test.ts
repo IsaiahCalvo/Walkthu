@@ -51,6 +51,24 @@ describe("PDF imported annotation mapping", () => {
     ).toBeNull();
   });
 
+  it("rejects non-finite mapped rectangles", () => {
+    const malformedSource: PdfAnnotationViewportSource = {
+      getViewport: () => ({
+        convertToViewportRectangle: () => [Number.NaN, 0, 10, 10],
+      }),
+    };
+
+    expect(
+      mapPdfAnnotation(
+        { id: "bad", rect: [0, 0, 10, 10], subtype: "Ink" },
+        0,
+        malformedSource,
+        "page-1",
+        2,
+      ),
+    ).toBeNull();
+  });
+
   it("maps viewport rectangles and metadata", () => {
     const annotation: RawPdfAnnotation = {
       rect: [30, 10, 10, 40],
@@ -74,6 +92,8 @@ describe("PDF imported annotation mapping", () => {
       width: 40,
       height: 60,
       rotation: 0,
+      sourceBox: { left: 20, top: 20, width: 40, height: 60 },
+      editRevision: 0,
       inkPaths: undefined,
       geometryPaths: undefined,
       originalRect: [30, 10, 10, 40],

@@ -5,6 +5,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
 import {
   mapPdfAnnotation,
@@ -18,10 +20,18 @@ import {
   type PdfAnnotationAppearancePage,
   type PdfImportedAnnotationAppearance,
 } from "./pdf-imported-annotation-rendering";
+import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
+import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
 
 export type PdfAnnotationPage = PdfAnnotationViewportSource &
   PdfAnnotationAppearancePage & {
   getAnnotations: (params?: { intent?: string }) => Promise<RawPdfAnnotation[]>;
+};
+
+type PdfAnnotationMetadataLoad = {
+  mapped: PdfImportedAnnotation[];
+  pageSize: { width: number; height: number } | null;
+  total: number;
 };
 
 export function usePdfImportedAnnotations({
@@ -39,7 +49,15 @@ export function usePdfImportedAnnotations({
   retainAnnotationAppearances?: boolean;
   debugLogs?: boolean;
 }) {
-  const [annotations, setAnnotations] = useState<PdfImportedAnnotation[]>([]);
+  const editScope = useImportedPdfAnnotationEditPageScope(pageKey);
+  const [annotations, setAnnotationState] = useState<PdfImportedAnnotation[]>([]);
+  const annotationMutationVersionRef = useRef(0);
+  const setAnnotations = useCallback<
+    Dispatch<SetStateAction<PdfImportedAnnotation[]>>
+  >((update) => {
+    annotationMutationVersionRef.current += 1;
+    setAnnotationState(update);
+  }, []);
   const [annotationAppearances, setAnnotationAppearances] = useState<
     ReadonlyMap<string, PdfImportedAnnotationAppearance>
   >(new Map());
@@ -51,8 +69,26 @@ export function usePdfImportedAnnotations({
   >(
     new Set(),
   );
-  const annotationLoadRef = useRef<Promise<PdfImportedAnnotation[]> | null>(null);
-  const appearanceLoadRef = useRef<Promise<void> | null>(null);
+  const [selectedAnnotationId, setSelectedAnnotationPrimaryId] = useState<
+    string | null
+  >(null);
+  const annotationMetadataLoadRef = useRef<{
+    page: PdfAnnotationPage;
+    pageKey: string;
+    viewportScale: number;
+    promise: Promise<PdfAnnotationMetadataLoad>;
+  } | null>(null);
+  const annotationLoadRef = useRef<{
+    page: PdfAnnotationPage;
+    key: string;
+    id: symbol;
+    promise: Promise<PdfImportedAnnotation[]>;
+  } | null>(null);
+  const appearanceLoadRef = useRef<{
+    page: PdfAnnotationPage;
+    key: string;
+    promise: Promise<void>;
+  } | null>(null);
   const appearanceAbortRef = useRef<AbortController | null>(null);
   const appearanceRetentionRef = useRef({
     retain: retainAnnotationAppearances,
@@ -71,16 +107,19 @@ export function usePdfImportedAnnotations({
   const appearancesRef = useRef<
     ReadonlyMap<string, PdfImportedAnnotationAppearance>
   >(new Map());
-  const selectedAnnotationId = useMemo(
-    () => Array.from(selectedAnnotationIds)[0] ?? null,
-    [selectedAnnotationIds],
+  const annotationEditScopeKey = useMemo(
+    () => (editScope ? JSON.stringify(editScope) : "unscoped"),
+    [editScope],
   );
+  const annotationCacheKey = `${pageKey}\u0000${viewportScale}\u0000${annotationEditScopeKey}`;
 
   const setSelectedAnnotationId = useCallback((id: string | null) => {
+    setSelectedAnnotationPrimaryId(id);
     setSelectedAnnotationIdSet(id ? new Set([id]) : new Set());
   }, []);
 
   const setSelectedAnnotationIds = useCallback((ids: string[]) => {
+    setSelectedAnnotationPrimaryId(ids.at(-1) ?? null);
     setSelectedAnnotationIdSet(new Set(ids));
   }, []);
 
@@ -127,10 +166,22 @@ export function usePdfImportedAnnotations({
 
   const loadAnnotations = useCallback(
     (page: PdfAnnotationPage): Promise<PdfImportedAnnotation[]> => {
-      if (annotationLoadRef.current) return annotationLoadRef.current;
+      if (
+        annotationLoadRef.current?.page === page &&
+        annotationLoadRef.current.key === annotationCacheKey
+      ) {
+        return annotationLoadRef.current.promise;
+      }
       const startedAt = performance.now();
-      const promise = (async () => {
-        try {
+      let metadataPromise: Promise<PdfAnnotationMetadataLoad>;
+      if (
+        annotationMetadataLoadRef.current?.page === page &&
+        annotationMetadataLoadRef.current.pageKey === pageKey &&
+        annotationMetadataLoadRef.current.viewportScale === viewportScale
+      ) {
+        metadataPromise = annotationMetadataLoadRef.current.promise;
+      } else {
+        metadataPromise = (async () => {
           const rawAnnotations = await page.getAnnotations({ intent: "display" });
           const mapped = rawAnnotations
             .filter((annotation) =>
@@ -142,13 +193,54 @@ export function usePdfImportedAnnotations({
             .filter((annotation): annotation is PdfImportedAnnotation =>
               Boolean(annotation),
             );
-          setAnnotations(mapped);
+          const viewport = page.getViewport({ scale: viewportScale });
+          const pageWidth = viewport.width ?? Number.NaN;
+          const pageHeight = viewport.height ?? Number.NaN;
+          return {
+            mapped,
+            pageSize:
+              Number.isFinite(pageWidth) &&
+              pageWidth > 0 &&
+              Number.isFinite(pageHeight) &&
+              pageHeight > 0
+                ? { width: pageWidth, height: pageHeight }
+                : null,
+            total: rawAnnotations.length,
+          };
+        })();
+        annotationMetadataLoadRef.current = {
+          page,
+          pageKey,
+          viewportScale,
+          promise: metadataPromise,
+        };
+      }
+      const loadId = Symbol("pdf-annotation-load");
+      const annotationMutationVersion = annotationMutationVersionRef.current;
+      const promise = (async () => {
+        try {
+          const { mapped, pageSize, total } = await metadataPromise;
+          const hydrated =
+            editScope && pageSize
+              ? applyImportedPdfAnnotationEdits(
+                  mapped,
+                  editScope.initialEdits,
+                  pageSize.width,
+                  pageSize.height,
+                )
+              : mapped;
+          if (
+            annotationLoadRef.current?.id === loadId &&
+            annotationMutationVersionRef.current === annotationMutationVersion
+          ) {
+            setAnnotationState(hydrated);
+          }
           if (debugLogs) {
             console.log("[pdf:annotations:loaded]", {
               floorId,
               pageIndex,
               pageKey,
-              total: rawAnnotations.length,
+              total,
               selectable: mapped.length,
               ms: Math.round((performance.now() - startedAt) * 10) / 10,
               subtypes: Array.from(new Set(mapped.map((a) => a.subtype))).slice(
@@ -157,9 +249,14 @@ export function usePdfImportedAnnotations({
               ),
             });
           }
-          return mapped;
+          return hydrated;
         } catch (err) {
-          annotationLoadRef.current = null;
+          if (annotationLoadRef.current?.id === loadId) {
+            annotationLoadRef.current = null;
+          }
+          if (annotationMetadataLoadRef.current?.promise === metadataPromise) {
+            annotationMetadataLoadRef.current = null;
+          }
           console.warn("[pdf:annotations:load-failed]", {
             floorId,
             pageIndex,
@@ -169,15 +266,33 @@ export function usePdfImportedAnnotations({
           return [];
         }
       })();
-      annotationLoadRef.current = promise;
+      annotationLoadRef.current = {
+        page,
+        key: annotationCacheKey,
+        id: loadId,
+        promise,
+      };
       return promise;
     },
-    [debugLogs, floorId, pageIndex, pageKey, viewportScale],
+    [
+      annotationCacheKey,
+      debugLogs,
+      editScope,
+      floorId,
+      pageIndex,
+      pageKey,
+      viewportScale,
+    ],
   );
 
   const loadAnnotationAppearances = useCallback(
     (page: PdfAnnotationPage) => {
-      if (appearanceLoadRef.current) return appearanceLoadRef.current;
+      if (
+        appearanceLoadRef.current?.page === page &&
+        appearanceLoadRef.current.key === annotationCacheKey
+      ) {
+        return appearanceLoadRef.current.promise;
+      }
       const retentionGeneration = appearanceRetentionRef.current.generation;
       const shouldRetainThisLoad = () =>
         appearanceRetentionRef.current.retain &&
@@ -264,9 +379,16 @@ export function usePdfImportedAnnotations({
           });
         }
       })();
-      appearanceLoadRef.current = promise;
+      appearanceLoadRef.current = { page, key: annotationCacheKey, promise };
       return promise;
-    }, [debugLogs, floorId, loadAnnotations, pageIndex, pageKey],
+    }, [
+      annotationCacheKey,
+      debugLogs,
+      floorId,
+      loadAnnotations,
+      pageIndex,
+      pageKey,
+    ],
   );
 
   return {

@@ -43,6 +43,7 @@ type AnnotationBox = {
   top: number;
   width: number;
   height: number;
+  sourceBox?: { left: number; top: number; width: number; height: number };
 };
 
 type PdfAnnotationOperatorList = {
@@ -123,7 +124,13 @@ export function annotationOperationRanges(
   return ranges;
 }
 
-function boxesOverlap(left: AnnotationBox, right: AnnotationBox) {
+function sourceAppearanceBox(annotation: AnnotationBox) {
+  return annotation.sourceBox ?? annotation;
+}
+
+function boxesOverlap(leftAnnotation: AnnotationBox, rightAnnotation: AnnotationBox) {
+  const left = sourceAppearanceBox(leftAnnotation);
+  const right = sourceAppearanceBox(rightAnnotation);
   return (
     left.left < right.left + right.width &&
     left.left + left.width > right.left &&
@@ -386,15 +393,16 @@ export async function renderImportedPdfAnnotationAppearances({
           break appearancePasses;
         }
         const annotation = pass[annotationIndex]!;
-        const sourceX = Math.max(0, Math.floor(annotation.left * rasterScale));
-        const sourceY = Math.max(0, Math.floor(annotation.top * rasterScale));
+        const sourceBox = sourceAppearanceBox(annotation);
+        const sourceX = Math.max(0, Math.floor(sourceBox.left * rasterScale));
+        const sourceY = Math.max(0, Math.floor(sourceBox.top * rasterScale));
         const sourceWidth = Math.min(
           atlasWidth - sourceX,
-          Math.max(1, Math.ceil(annotation.width * rasterScale)),
+          Math.max(1, Math.ceil(sourceBox.width * rasterScale)),
         );
         const sourceHeight = Math.min(
           atlasHeight - sourceY,
-          Math.max(1, Math.ceil(annotation.height * rasterScale)),
+          Math.max(1, Math.ceil(sourceBox.height * rasterScale)),
         );
         if (sourceWidth <= 0 || sourceHeight <= 0) {
           unsupportedIds.push(annotation.id);
