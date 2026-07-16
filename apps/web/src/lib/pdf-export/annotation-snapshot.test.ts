@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchConfirmedFloorAnnotationSnapshot } from "./annotation-snapshot";
 import { PDF_EXPORT_LIMITS } from "./limits";
+import { createPdfExportSnapshotByteBudget } from "./snapshot-budget";
 
 const walkthroughId = "00000000-0000-4000-8000-000000000010";
 const floorId = "00000000-0000-4000-8000-000000000020";
@@ -21,33 +22,61 @@ function row(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function clientWith(data: unknown[], error: unknown = null) {
-  const calls: Array<[string, unknown]> = [];
-  const query = {
-    eq(column: string, value: string) { calls.push([`eq:${column}`, value]); return this; },
-    is(column: string, value: null) { calls.push([`is:${column}`, value]); return this; },
-    order(column: string) { calls.push([`order:${column}`, true]); return this; },
-    limit(count: number) { calls.push(["limit", count]); return this; },
-    abortSignal(signal: AbortSignal) { calls.push(["signal", signal]); return this; },
-    then(resolve: (value: { data: unknown[]; error: unknown }) => unknown) { return Promise.resolve({ data, error }).then(resolve); },
-  };
+function transportWith(data: unknown[], status = 200) {
   return {
-    calls,
-    client: { from: vi.fn(() => ({ select: vi.fn(() => query) })) },
+    supabaseUrl: "https://example.supabase.co",
+    publishableKey: "publishable-key",
+    accessToken: "access-token",
+    fetchImpl: vi.fn(async () =>
+      new Response(JSON.stringify(data), {
+        status,
+        headers: { "content-type": "application/json" },
+      }),
+    ),
   };
 }
 
 describe("fetchConfirmedFloorAnnotationSnapshot", () => {
+  it("streams the exact RLS REST query through the shared byte budget", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify([row()]), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const result = await fetchConfirmedFloorAnnotationSnapshot({
+      transport: {
+        supabaseUrl: "https://example.supabase.co",
+        publishableKey: "publishable-key",
+        accessToken: "access-token",
+        fetchImpl,
+      },
+      walkthroughId,
+      floorId,
+      signal: new AbortController().signal,
+      byteBudget: createPdfExportSnapshotByteBudget(),
+    });
+
+    expect(result).toHaveLength(1);
+    const requestedUrl = (
+      fetchImpl.mock.calls as unknown as Array<[URL]>
+    )[0]![0];
+    expect(requestedUrl.pathname).toBe("/rest/v1/annotations");
+    expect(requestedUrl.searchParams.get("walkthrough_id")).toBe(
+      `eq.${walkthroughId}`,
+    );
+    expect(requestedUrl.searchParams.get("floor_id")).toBe(`eq.${floorId}`);
+    expect(requestedUrl.searchParams.get("deleted_at")).toBe("is.null");
+    expect(requestedUrl.searchParams.get("limit")).toBe(
+      String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
+    );
+  });
+
   it("queries one exact live walkthrough/floor snapshot and canonicalizes it", async () => {
-    const { client, calls } = clientWith([row()]);
     const controller = new AbortController();
-    const result = await fetchConfirmedFloorAnnotationSnapshot({ client, walkthroughId, floorId, signal: controller.signal });
+    const result = await fetchConfirmedFloorAnnotationSnapshot({ transport: transportWith([row()]), walkthroughId, floorId, signal: controller.signal });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ id: annotationId, walkthroughId, floorId, revision: 1 });
-    expect(calls).toContainEqual(["eq:walkthrough_id", walkthroughId]);
-    expect(calls).toContainEqual(["eq:floor_id", floorId]);
-    expect(calls).toContainEqual(["is:deleted_at", null]);
-    expect(calls).toContainEqual(["limit", PDF_EXPORT_LIMITS.maxAnnotations + 1]);
   });
 
   it("fails closed on mixed identity, malformed geometry, or too many rows", async () => {
@@ -56,31 +85,13 @@ describe("fetchConfirmedFloorAnnotationSnapshot", () => {
       [row({ stroke: { nope: true } })],
       Array.from({ length: PDF_EXPORT_LIMITS.maxAnnotations + 1 }, () => row()),
     ]) {
-      await expect(fetchConfirmedFloorAnnotationSnapshot({ client: clientWith(data).client, walkthroughId, floorId, signal: new AbortController().signal })).rejects.toThrow();
+      await expect(fetchConfirmedFloorAnnotationSnapshot({ transport: transportWith(data), walkthroughId, floorId, signal: new AbortController().signal })).rejects.toThrow();
     }
   });
 
   it("honors cancellation before and after the query", async () => {
     const before = new AbortController();
     before.abort();
-    await expect(fetchConfirmedFloorAnnotationSnapshot({ client: clientWith([row()]).client, walkthroughId, floorId, signal: before.signal })).rejects.toMatchObject({ name: "AbortError" });
-  });
-
-  it("charges the full returned payload to a provided shared byte budget", async () => {
-    const data = [row()];
-    const consumeJson = vi.fn(() => {
-      throw new Error("combined snapshot budget exceeded");
-    });
-
-    await expect(
-      fetchConfirmedFloorAnnotationSnapshot({
-        client: clientWith(data).client,
-        walkthroughId,
-        floorId,
-        signal: new AbortController().signal,
-        byteBudget: { consumeJson },
-      }),
-    ).rejects.toThrow(/combined snapshot budget exceeded/i);
-    expect(consumeJson).toHaveBeenCalledWith(data);
+    await expect(fetchConfirmedFloorAnnotationSnapshot({ transport: transportWith([row()]), walkthroughId, floorId, signal: before.signal })).rejects.toMatchObject({ name: "AbortError" });
   });
 });

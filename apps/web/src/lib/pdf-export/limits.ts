@@ -14,3 +14,5 @@ export const PDF_EXPORT_LIMITS = {
   maxBakeMs: 15_000,
   maxTotalMs: 30_000,
 } as const;
+
+export const PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION = 2;

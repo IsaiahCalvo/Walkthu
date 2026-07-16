@@ -11,6 +11,7 @@ import {
   assertCombinedPdfExportSnapshotBounds,
   createPdfExportSnapshotByteBudget,
 } from "@/lib/pdf-export/snapshot-budget";
+import { createPdfExportSnapshotTransport } from "@/lib/pdf-export/snapshot-stream";
 import {
   PdfExportError,
   PdfExportTimeoutError,
@@ -110,9 +111,13 @@ export function usePdfExport({
     try {
       await withPdfExportDeadline(controller, async (signal) => {
         const client = createClient();
+        const transport = await createPdfExportSnapshotTransport({
+          client,
+          signal,
+        });
         const byteBudget = createPdfExportSnapshotByteBudget();
         const snapshot = await fetchConfirmedFloorAnnotationSnapshot({
-          client,
+          transport,
           walkthroughId,
           floorId: target.floorId,
           signal,
@@ -120,7 +125,7 @@ export function usePdfExport({
         });
         const importedEdits =
           await fetchConfirmedImportedPdfAnnotationEditSnapshot({
-            client,
+            transport,
             walkthroughId,
             floorId: target.floorId,
             assetId: target.assetId,

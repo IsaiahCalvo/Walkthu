@@ -6,20 +6,10 @@ import {
   createPdfExportSnapshotByteBudget,
   type PdfExportSnapshotByteBudget,
 } from "./snapshot-budget";
-
-type QueryResult = { data: unknown[] | null; error: unknown };
-type AnnotationQuery = PromiseLike<QueryResult> & {
-  eq(column: string, value: string): AnnotationQuery;
-  is(column: string, value: null): AnnotationQuery;
-  order(column: string, options: { ascending: boolean }): AnnotationQuery;
-  limit(count: number): AnnotationQuery;
-  abortSignal(signal: AbortSignal): AnnotationQuery;
-};
-type AnnotationClient = {
-  from(table: "annotations"): {
-    select(columns: string): AnnotationQuery;
-  };
-};
+import {
+  fetchBoundedPdfSnapshotRows,
+  type PdfExportSnapshotTransport,
+} from "./snapshot-stream";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -33,13 +23,13 @@ function isUuid(value: unknown): value is string {
 }
 
 export async function fetchConfirmedFloorAnnotationSnapshot({
-  client,
+  transport,
   walkthroughId,
   floorId,
   signal,
   byteBudget,
 }: {
-  client: unknown;
+  transport: PdfExportSnapshotTransport;
   walkthroughId: string;
   floorId: string;
   signal: AbortSignal;
@@ -50,21 +40,30 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
   }
   throwIfPdfExportAborted(signal);
 
-  const query = (client as AnnotationClient)
-    .from("annotations")
-    .select("id,walkthrough_id,floor_id,page_index,kind,stroke,version,updated_at")
-    .eq("walkthrough_id", walkthroughId)
-    .eq("floor_id", floorId)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true })
-    .limit(PDF_EXPORT_LIMITS.maxAnnotations + 1)
-    .abortSignal(signal);
-  const { data, error } = await query;
+  const activeBudget = byteBudget ?? createPdfExportSnapshotByteBudget();
+  const url = new URL("/rest/v1/annotations", transport.supabaseUrl);
+  url.searchParams.set(
+    "select",
+    "id,walkthrough_id,floor_id,page_index,kind,stroke,version,updated_at",
+  );
+  url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+  url.searchParams.set("floor_id", `eq.${floorId}`);
+  url.searchParams.set("deleted_at", "is.null");
+  url.searchParams.set("order", "created_at.asc");
+  url.searchParams.set(
+    "limit",
+    String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
+  );
+  const data = await fetchBoundedPdfSnapshotRows({
+    url,
+    accessToken: transport.accessToken,
+    publishableKey: transport.publishableKey,
+    signal,
+    byteBudget: activeBudget,
+    fetchImpl: transport.fetchImpl,
+    failureMessage: "Could not load confirmed annotations for this PDF.",
+  });
   throwIfPdfExportAborted(signal);
-  if (error || !Array.isArray(data)) {
-    throw new PdfExportError("Could not load confirmed annotations for this PDF.");
-  }
-  (byteBudget ?? createPdfExportSnapshotByteBudget()).consumeJson(data);
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
     throw new PdfExportError(
       `This floor has more than ${PDF_EXPORT_LIMITS.maxAnnotations} annotations and is too large to export safely.`,

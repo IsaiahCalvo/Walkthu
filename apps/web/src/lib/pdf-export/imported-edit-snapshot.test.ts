@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchConfirmedImportedPdfAnnotationEditSnapshot } from "./imported-edit-snapshot";
 import { PDF_EXPORT_LIMITS } from "./limits";
+import { createPdfExportSnapshotByteBudget } from "./snapshot-budget";
 
 const walkthroughId = "00000000-0000-4000-8000-000000000010";
 const floorId = "00000000-0000-4000-8000-000000000020";
@@ -27,41 +28,62 @@ function row(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function clientWith(data: unknown[], error: unknown = null) {
-  const calls: Array<[string, unknown]> = [];
-  const query = {
-    eq(column: string, value: string) {
-      calls.push([`eq:${column}`, value]);
-      return this;
-    },
-    order(column: string) {
-      calls.push([`order:${column}`, true]);
-      return this;
-    },
-    limit(count: number) {
-      calls.push(["limit", count]);
-      return this;
-    },
-    abortSignal(signal: AbortSignal) {
-      calls.push(["signal", signal]);
-      return this;
-    },
-    then(resolve: (value: { data: unknown[]; error: unknown }) => unknown) {
-      return Promise.resolve({ data, error }).then(resolve);
-    },
-  };
+function transportWith(data: unknown[], status = 200) {
   return {
-    calls,
-    client: { from: vi.fn(() => ({ select: vi.fn(() => query) })) },
+    supabaseUrl: "https://example.supabase.co",
+    publishableKey: "publishable-key",
+    accessToken: "access-token",
+    fetchImpl: vi.fn(async () =>
+      new Response(JSON.stringify(data), {
+        status,
+        headers: { "content-type": "application/json" },
+      }),
+    ),
   };
 }
 
 describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
-  it("returns only the exact active asset/source scope in deterministic order", async () => {
-    const { client, calls } = clientWith([row()]);
-
+  it("streams the exact RLS REST query through the remaining shared bytes", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify([row()]), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
     const result = await fetchConfirmedImportedPdfAnnotationEditSnapshot({
-      client,
+      transport: {
+        supabaseUrl: "https://example.supabase.co",
+        publishableKey: "publishable-key",
+        accessToken: "access-token",
+        fetchImpl,
+      },
+      walkthroughId,
+      floorId,
+      assetId,
+      sourceAssetId,
+      signal: new AbortController().signal,
+      byteBudget: createPdfExportSnapshotByteBudget(),
+    });
+
+    expect(result).toHaveLength(1);
+    const requestedUrl = (
+      fetchImpl.mock.calls as unknown as Array<[URL]>
+    )[0]![0];
+    expect(requestedUrl.pathname).toBe(
+      "/rest/v1/imported_pdf_annotation_edits",
+    );
+    expect(requestedUrl.searchParams.get("asset_id")).toBe(`eq.${assetId}`);
+    expect(requestedUrl.searchParams.get("source_asset_id")).toBe(
+      `eq.${sourceAssetId}`,
+    );
+    expect(requestedUrl.searchParams.get("order")).toBe(
+      "page_index.asc,source_annotation_id.asc",
+    );
+  });
+
+  it("returns only the exact active asset/source scope in deterministic order", async () => {
+    const result = await fetchConfirmedImportedPdfAnnotationEditSnapshot({
+      transport: transportWith([row()]),
       walkthroughId,
       floorId,
       assetId,
@@ -89,16 +111,6 @@ describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
         updatedAt: "2026-07-15T20:00:00.000Z",
       },
     ]);
-    expect(calls).toEqual(
-      expect.arrayContaining([
-        ["eq:walkthrough_id", walkthroughId],
-        ["eq:floor_id", floorId],
-        ["eq:asset_id", assetId],
-        ["eq:source_asset_id", sourceAssetId],
-        ["order:page_index", true],
-        ["order:source_annotation_id", true],
-      ]),
-    );
   });
 
   it("fails closed on oversized, duplicate, mixed-scope, or malformed confirmed rows", async () => {
@@ -114,7 +126,7 @@ describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
     for (const data of invalidSnapshots) {
       await expect(
         fetchConfirmedImportedPdfAnnotationEditSnapshot({
-          client: clientWith(data).client,
+          transport: transportWith(data),
           walkthroughId,
           floorId,
           assetId,
@@ -123,25 +135,5 @@ describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
         }),
       ).rejects.toThrow();
     }
-  });
-
-  it("charges the full returned payload to a provided shared byte budget", async () => {
-    const data = [row()];
-    const consumeJson = vi.fn(() => {
-      throw new Error("combined snapshot budget exceeded");
-    });
-
-    await expect(
-      fetchConfirmedImportedPdfAnnotationEditSnapshot({
-        client: clientWith(data).client,
-        walkthroughId,
-        floorId,
-        assetId,
-        sourceAssetId,
-        signal: new AbortController().signal,
-        byteBudget: { consumeJson },
-      }),
-    ).rejects.toThrow(/combined snapshot budget exceeded/i);
-    expect(consumeJson).toHaveBeenCalledWith(data);
   });
 });

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PdfExportButton } from "./pdf-export-button";
+import { resolveActivePdfFloor } from "./use-pdf-export";
 import { PDF_EXPORT_LIMITS } from "@/lib/pdf-export/limits";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 
@@ -13,6 +14,12 @@ const mocks = vi.hoisted(() => ({
   importedSnapshot: vi.fn(),
   exportPdf: vi.fn(),
   client: {},
+  transport: {
+    supabaseUrl: "https://example.supabase.co",
+    publishableKey: "publishable-key",
+    accessToken: "access-token",
+  },
+  createTransport: vi.fn(),
 }));
 
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => mocks.client }));
@@ -26,19 +33,27 @@ vi.mock("@/lib/pdf-export/imported-edit-snapshot", () => ({
 vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
 }));
+vi.mock("@/lib/pdf-export/snapshot-stream", () => ({
+  createPdfExportSnapshotTransport: (...args: unknown[]) =>
+    mocks.createTransport(...args),
+}));
 
 const walkthroughId = "00000000-0000-4000-8000-000000000010";
 const floorA = "00000000-0000-4000-8000-000000000020";
 const floorB = "00000000-0000-4000-8000-000000000021";
 const points = [{ xPct: 0, yPct: 0 }, { xPct: 1, yPct: 1 }];
 
-function pdfFloor(id: string, assetId: string): FloorRecord {
+function pdfFloor(
+  id: string,
+  assetId: string,
+  sourceAssetId: string | null = `${assetId}-source`,
+): FloorRecord {
   return {
     id,
     name: id === floorA ? "A" : "B",
     level_index: 0,
     active_asset_id: assetId,
-    floor_assets: [{ id: assetId, kind: "floorplan", format: "pdf", storage_path: `${id}.pdf`, original_filename: `${id}.pdf`, width: null, height: null, source_asset_id: `${assetId}-source` }],
+    floor_assets: [{ id: assetId, kind: "floorplan", format: "pdf", storage_path: `${id}.pdf`, original_filename: `${id}.pdf`, width: null, height: null, source_asset_id: sourceAssetId }],
   };
 }
 
@@ -96,13 +111,25 @@ afterEach(() => {
   mocks.snapshot.mockReset();
   mocks.importedSnapshot.mockReset();
   mocks.exportPdf.mockReset();
+  mocks.createTransport.mockReset();
 });
 
 beforeEach(() => {
   mocks.importedSnapshot.mockResolvedValue([]);
+  mocks.createTransport.mockResolvedValue(mocks.transport);
 });
 
 describe("PdfExportButton", () => {
+  it("uses the active asset id as canonical source identity when source_asset_id is null", () => {
+    expect(
+      resolveActivePdfFloor(
+        [pdfFloor(floorA, "asset-a", null)],
+        floorA,
+        "Walk",
+      ),
+    ).toMatchObject({ assetId: "asset-a", sourceAssetId: "asset-a" });
+  });
+
   it("renders only for the exact active viewer and exact PDF floor", () => {
     const { rerender } = render(view(false, floorA));
     expect(screen.queryByTestId("pdf-export-button")).toBeNull();
@@ -138,14 +165,18 @@ describe("PdfExportButton", () => {
     render(view(true, floorB));
     fireEvent.click(screen.getByTestId("pdf-export-button"));
     await waitFor(() => expect(mocks.exportPdf).toHaveBeenCalledTimes(1));
-    expect(mocks.snapshot).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId, floorId: floorB, client: mocks.client }));
+    expect(mocks.createTransport).toHaveBeenCalledWith({
+      client: mocks.client,
+      signal: expect.any(AbortSignal),
+    });
+    expect(mocks.snapshot).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId, floorId: floorB, transport: mocks.transport }));
     expect(mocks.importedSnapshot).toHaveBeenCalledWith(
       expect.objectContaining({
         walkthroughId,
         floorId: floorB,
         assetId: "asset-b",
         sourceAssetId: "asset-b-source",
-        client: mocks.client,
+        transport: mocks.transport,
       }),
     );
     expect(mocks.exportPdf).toHaveBeenCalledWith(expect.objectContaining({

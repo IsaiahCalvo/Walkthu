@@ -75,6 +75,63 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     ).toContain(pdfjsId(target));
   });
 
+  it("treats an already-absent hidden annotation as an idempotent no-op", async () => {
+    const document = await PDFDocument.create();
+    const page = document.addPage([200, 400]);
+    const unrelated = document.context.register(
+      document.context.obj({
+        Type: "Annot",
+        Subtype: "Square",
+        Rect: [40, 40, 60, 60],
+      }),
+    );
+    page.node.set(PDFName.of("Annots"), document.context.obj([unrelated]));
+    const source = await document.save({ useObjectStreams: false });
+
+    const result = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      importedEdits: [edit("999R")],
+    })) as BakeResult;
+
+    expect(result.audit).toMatchObject({ removed: 0, updated: 0 });
+    const output = await PDFDocument.load(result.bytes);
+    const annots = output.getPage(0).node.lookup(PDFName.of("Annots"));
+    expect((annots as PDFArray).size()).toBe(1);
+  });
+
+  it("treats a hidden edit on a page with no Annots array as already removed", async () => {
+    const document = await PDFDocument.create();
+    document.addPage([200, 400]);
+    const source = await document.save({ useObjectStreams: false });
+
+    const result = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      importedEdits: [edit("999R")],
+    })) as BakeResult;
+
+    expect(result.audit).toMatchObject({ removed: 0, updated: 0 });
+  });
+
+  it("fails closed when a hidden source ref appears more than once", async () => {
+    const document = await PDFDocument.create();
+    const page = document.addPage([200, 400]);
+    const target = document.context.register(
+      document.context.obj({
+        Type: "Annot",
+        Subtype: "Square",
+        Rect: [10, 10, 30, 30],
+      }),
+    );
+    page.node.set(PDFName.of("Annots"), document.context.obj([target, target]));
+    const source = await document.save({ useObjectStreams: false });
+
+    await expect(
+      bakeAnnotationsIntoPdf(source, {}, {
+        importedEdits: [edit(pdfjsId(target))],
+      }),
+    ).rejects.toThrow(/no longer matches the source PDF/i);
+  });
+
   it("updates a visible native Square in place without duplicating it", async () => {
     const document = await PDFDocument.create();
     const page = document.addPage([200, 400]);
@@ -93,6 +150,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
         Type: "Annot",
         Subtype: "Square",
         Rect: [10, 10, 30, 30],
+        RD: [1, 2, 3, 4],
         F: 0,
         AP: { N: appearance },
       }),
@@ -133,6 +191,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     expect(
       (updated.lookup(PDFName.of("F")) as PDFNumber).asNumber(),
     ).toBe(4);
+    expect(updated.has(PDFName.of("RD"))).toBe(false);
 
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const loadingTask = pdfjs.getDocument({ data: result.bytes.slice() });
@@ -196,6 +255,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
         Type: "Annot",
         Subtype: "Circle",
         Rect: [10, 10, 30, 30],
+        RD: [1, 2, 3, 4],
         AP: { N: appearance },
       }),
     );
@@ -235,6 +295,12 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
       expect.closeTo(120, 6),
       expect.closeTo(300, 6),
     ]);
+    const output = await PDFDocument.load(result.bytes);
+    const outputAnnots = output
+      .getPage(0)
+      .node.lookup(PDFName.of("Annots")) as PDFArray;
+    const updated = output.context.lookup(outputAnnots.get(0)) as PDFDict;
+    expect(updated.has(PDFName.of("RD"))).toBe(false);
     const operatorList = await pdfjsPage.getOperatorList({
       intent: "display",
       annotationMode: pdfjs.AnnotationMode.ENABLE,

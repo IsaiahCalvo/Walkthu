@@ -1,7 +1,10 @@
 import type { BakeAudit, BakeResult } from "./bake-annotations";
 import { abortedPdfExportError, PdfExportError } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
-import { PDF_EXPORT_LIMITS } from "./limits";
+import {
+  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
+  PDF_EXPORT_LIMITS,
+} from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 type WorkerResult =
@@ -51,7 +54,9 @@ function parseWorkerResult(value: unknown): WorkerResult | null {
     !isRecord(audit) ||
     !Number.isSafeInteger(audit.totalConsidered) ||
     Number(audit.totalConsidered) < 0 ||
-    Number(audit.totalConsidered) * 2 > PDF_EXPORT_LIMITS.maxGeneratedObjects ||
+    Number(audit.totalConsidered) *
+      PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
+      PDF_EXPORT_LIMITS.maxGeneratedObjects ||
     !Number.isSafeInteger(audit.written) ||
     Number(audit.written) < 0 ||
     audit.written !== audit.totalConsidered ||

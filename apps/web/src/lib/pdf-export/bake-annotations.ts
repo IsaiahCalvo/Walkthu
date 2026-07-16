@@ -20,7 +20,10 @@ import type {
 } from "./export-annotation";
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
-import { PDF_EXPORT_LIMITS } from "./limits";
+import {
+  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
+  PDF_EXPORT_LIMITS,
+} from "./limits";
 import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
@@ -43,7 +46,6 @@ export type BakeOptions = {
 export type BakeResult = { bytes: Uint8Array; audit: BakeAudit };
 
 const PDF_WRITER_OBJECTS_PER_TICK = 50;
-const GENERATED_OBJECTS_PER_ANNOTATION = 2;
 const PDF_SAVE_OPTIONS = {
   useObjectStreams: false,
   addDefaultPage: false,
@@ -193,7 +195,7 @@ export async function bakeAnnotationsIntoPdf(
   }
   const totalPoints = allAnnotations.reduce((sum, annotation) => sum + pointCount(annotation), 0);
   if (
-    allAnnotations.length * GENERATED_OBJECTS_PER_ANNOTATION >
+    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
     PDF_EXPORT_LIMITS.maxGeneratedObjects
   ) {
     throw new PdfExportError("The export would create too many PDF objects.");

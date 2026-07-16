@@ -65,6 +65,7 @@ export function applyImportedPdfAnnotationEdits(
   edits: readonly ConfirmedImportedPdfAnnotationEdit[],
 ): { removed: number; updated: number } {
   let removed = 0;
+  let updated = 0;
   for (const edit of edits) {
     if (
       !Number.isInteger(edit.pageIndex) ||
@@ -77,6 +78,7 @@ export function applyImportedPdfAnnotationEdits(
     const page = pdfDoc.getPage(edit.pageIndex);
     const annots = page.node.lookup(PDFName.of("Annots"));
     if (!(annots instanceof PDFArray)) {
+      if (edit.hidden) continue;
       throw new PdfExportError(
         "An imported PDF edit no longer matches the source PDF.",
       );
@@ -85,6 +87,7 @@ export function applyImportedPdfAnnotationEdits(
       .asArray()
       .map((value, index) => ({ value, index }))
       .filter(({ value }) => matchesPdfJsRef(value, edit.sourceId));
+    if (matches.length === 0 && edit.hidden) continue;
     if (matches.length !== 1) {
       throw new PdfExportError(
         "An imported PDF edit no longer matches the source PDF.",
@@ -128,9 +131,11 @@ export function applyImportedPdfAnnotationEdits(
       PDFName.of("Rect"),
       pdfDoc.context.obj([rect.x1, rect.y1, rect.x2, rect.y2]),
     );
+    annotation.delete(PDFName.of("RD"));
     const sourceFlags = annotation.lookup(PDFName.of("F"));
     const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
     annotation.set(PDFName.of("F"), PDFNumber.of((flags | 4) >>> 0));
+    updated += 1;
   }
-  return { removed, updated: edits.length - removed };
+  return { removed, updated };
 }

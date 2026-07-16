@@ -10,21 +10,12 @@ import {
   createPdfExportSnapshotByteBudget,
   type PdfExportSnapshotByteBudget,
 } from "./snapshot-budget";
+import {
+  fetchBoundedPdfSnapshotRows,
+  type PdfExportSnapshotTransport,
+} from "./snapshot-stream";
 
 const PDFJS_INDIRECT_ANNOTATION_ID = /^[1-9]\d*R\d*$/;
-
-type QueryResult = { data: unknown[] | null; error: unknown };
-type ImportedEditQuery = PromiseLike<QueryResult> & {
-  eq(column: string, value: string): ImportedEditQuery;
-  order(column: string, options: { ascending: boolean }): ImportedEditQuery;
-  limit(count: number): ImportedEditQuery;
-  abortSignal(signal: AbortSignal): ImportedEditQuery;
-};
-type ImportedEditClient = {
-  from(table: "imported_pdf_annotation_edits"): {
-    select(columns: string): ImportedEditQuery;
-  };
-};
 
 export type ConfirmedImportedPdfAnnotationEdit =
   PersistedImportedPdfAnnotationEdit & {
@@ -40,7 +31,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
-  client,
+  transport,
   walkthroughId,
   floorId,
   assetId,
@@ -48,7 +39,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   signal,
   byteBudget,
 }: {
-  client: unknown;
+  transport: PdfExportSnapshotTransport;
   walkthroughId: string;
   floorId: string;
   assetId: string;
@@ -66,27 +57,34 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   }
   throwIfPdfExportAborted(signal);
 
-  const query = (client as ImportedEditClient)
-    .from("imported_pdf_annotation_edits")
-    .select(
-      "walkthrough_id,floor_id,asset_id,source_asset_id,page_index,source_annotation_id,left_pct,top_pct,width_pct,height_pct,rotation_deg,hidden,revision,updated_at",
-    )
-    .eq("walkthrough_id", walkthroughId)
-    .eq("floor_id", floorId)
-    .eq("asset_id", assetId)
-    .eq("source_asset_id", sourceAssetId)
-    .order("page_index", { ascending: true })
-    .order("source_annotation_id", { ascending: true })
-    .limit(PDF_EXPORT_LIMITS.maxAnnotations + 1)
-    .abortSignal(signal);
-  const { data, error } = await query;
+  const activeBudget = byteBudget ?? createPdfExportSnapshotByteBudget();
+  const url = new URL(
+    "/rest/v1/imported_pdf_annotation_edits",
+    transport.supabaseUrl,
+  );
+  url.searchParams.set(
+    "select",
+    "walkthrough_id,floor_id,asset_id,source_asset_id,page_index,source_annotation_id,left_pct,top_pct,width_pct,height_pct,rotation_deg,hidden,revision,updated_at",
+  );
+  url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+  url.searchParams.set("floor_id", `eq.${floorId}`);
+  url.searchParams.set("asset_id", `eq.${assetId}`);
+  url.searchParams.set("source_asset_id", `eq.${sourceAssetId}`);
+  url.searchParams.set("order", "page_index.asc,source_annotation_id.asc");
+  url.searchParams.set(
+    "limit",
+    String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
+  );
+  const data = await fetchBoundedPdfSnapshotRows({
+    url,
+    accessToken: transport.accessToken,
+    publishableKey: transport.publishableKey,
+    signal,
+    byteBudget: activeBudget,
+    fetchImpl: transport.fetchImpl,
+    failureMessage: "Could not load confirmed imported PDF edits for this PDF.",
+  });
   throwIfPdfExportAborted(signal);
-  if (error || !Array.isArray(data)) {
-    throw new PdfExportError(
-      "Could not load confirmed imported PDF edits for this PDF.",
-    );
-  }
-  (byteBudget ?? createPdfExportSnapshotByteBudget()).consumeJson(data);
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
     throw new PdfExportError(
       `This PDF has more than ${PDF_EXPORT_LIMITS.maxAnnotations} imported annotation edits and is too large to export safely.`,
