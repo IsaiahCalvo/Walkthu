@@ -1,6 +1,6 @@
 // Test-only native annotation reader for round-trip geometry and style checks.
 
-import { PDFArray, PDFDict, PDFName, PDFNumber } from "pdf-lib";
+import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
 
 export type ReadAnnotation = {
@@ -16,6 +16,9 @@ export type ReadAnnotation = {
   lineEndings: string[] | null;
   ca: number | null;
   border: number[] | null;
+  rectDifferences: number[] | null;
+  flags: number | null;
+  hasNormalAppearance: boolean;
 };
 
 function numberArray(value: unknown): number[] | null {
@@ -71,6 +74,12 @@ export async function readAnnotationsFromBytes(
         .filter((entry): entry is string => entry !== null);
     }
     const caRaw = dict.lookup(PDFName.of("CA"));
+    const flagsRaw = dict.lookup(PDFName.of("F"));
+    const appearance = dict.lookup(PDFName.of("AP"));
+    const normalAppearance =
+      appearance instanceof PDFDict
+        ? appearance.lookup(PDFName.of("N"))
+        : null;
 
     out.push({
       subtype,
@@ -85,6 +94,9 @@ export async function readAnnotationsFromBytes(
       lineEndings,
       ca: caRaw instanceof PDFNumber ? caRaw.asNumber() : null,
       border: numberArray(dict.lookup(PDFName.of("Border"))),
+      rectDifferences: numberArray(dict.lookup(PDFName.of("RD"))),
+      flags: flagsRaw instanceof PDFNumber ? flagsRaw.asNumber() : null,
+      hasNormalAppearance: normalAppearance instanceof PDFRawStream,
     });
   }
   return out;

@@ -2,20 +2,14 @@ import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import type { FloorExportAnnotationRecord } from "./assemble-floor-export";
 import { PdfExportError, throwIfPdfExportAborted } from "./errors";
 import { PDF_EXPORT_LIMITS } from "./limits";
-
-type QueryResult = { data: unknown[] | null; error: unknown };
-type AnnotationQuery = PromiseLike<QueryResult> & {
-  eq(column: string, value: string): AnnotationQuery;
-  is(column: string, value: null): AnnotationQuery;
-  order(column: string, options: { ascending: boolean }): AnnotationQuery;
-  limit(count: number): AnnotationQuery;
-  abortSignal(signal: AbortSignal): AnnotationQuery;
-};
-type AnnotationClient = {
-  from(table: "annotations"): {
-    select(columns: string): AnnotationQuery;
-  };
-};
+import {
+  createPdfExportSnapshotByteBudget,
+  type PdfExportSnapshotByteBudget,
+} from "./snapshot-budget";
+import {
+  fetchBoundedPdfSnapshotRows,
+  type PdfExportSnapshotTransport,
+} from "./snapshot-stream";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -28,40 +22,48 @@ function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID_PATTERN.test(value);
 }
 
-function utf8Bytes(value: unknown): number {
-  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
-}
-
 export async function fetchConfirmedFloorAnnotationSnapshot({
-  client,
+  transport,
   walkthroughId,
   floorId,
   signal,
+  byteBudget,
 }: {
-  client: unknown;
+  transport: PdfExportSnapshotTransport;
   walkthroughId: string;
   floorId: string;
   signal: AbortSignal;
+  byteBudget?: PdfExportSnapshotByteBudget;
 }): Promise<FloorExportAnnotationRecord[]> {
   if (!isUuid(walkthroughId) || !isUuid(floorId)) {
     throw new PdfExportError("The active PDF identity is invalid.");
   }
   throwIfPdfExportAborted(signal);
 
-  const query = (client as AnnotationClient)
-    .from("annotations")
-    .select("id,walkthrough_id,floor_id,page_index,kind,stroke,version,updated_at")
-    .eq("walkthrough_id", walkthroughId)
-    .eq("floor_id", floorId)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true })
-    .limit(PDF_EXPORT_LIMITS.maxAnnotations + 1)
-    .abortSignal(signal);
-  const { data, error } = await query;
+  const activeBudget = byteBudget ?? createPdfExportSnapshotByteBudget();
+  const url = new URL("/rest/v1/annotations", transport.supabaseUrl);
+  url.searchParams.set(
+    "select",
+    "id,walkthrough_id,floor_id,page_index,kind,stroke,version,updated_at",
+  );
+  url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+  url.searchParams.set("floor_id", `eq.${floorId}`);
+  url.searchParams.set("deleted_at", "is.null");
+  url.searchParams.set("order", "created_at.asc");
+  url.searchParams.set(
+    "limit",
+    String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
+  );
+  const data = await fetchBoundedPdfSnapshotRows({
+    url,
+    accessToken: transport.accessToken,
+    publishableKey: transport.publishableKey,
+    signal,
+    byteBudget: activeBudget,
+    fetchImpl: transport.fetchImpl,
+    failureMessage: "Could not load confirmed annotations for this PDF.",
+  });
   throwIfPdfExportAborted(signal);
-  if (error || !Array.isArray(data)) {
-    throw new PdfExportError("Could not load confirmed annotations for this PDF.");
-  }
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
     throw new PdfExportError(
       `This floor has more than ${PDF_EXPORT_LIMITS.maxAnnotations} annotations and is too large to export safely.`,
@@ -69,7 +71,6 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
   }
 
   let totalPoints = 0;
-  let totalJsonBytes = 0;
   const snapshot: FloorExportAnnotationRecord[] = [];
   for (const row of data) {
     if (
@@ -90,14 +91,10 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
       throw new PdfExportError("Confirmed annotations contain unsupported geometry.");
     }
     totalPoints += normalized.points;
-    totalJsonBytes += utf8Bytes(row.stroke);
     if (totalPoints > PDF_EXPORT_LIMITS.maxPoints) {
       throw new PdfExportError(
         `This floor has more than ${PDF_EXPORT_LIMITS.maxPoints.toLocaleString()} annotation points and is too large to export safely.`,
       );
-    }
-    if (totalJsonBytes > PDF_EXPORT_LIMITS.maxSnapshotJsonBytes) {
-      throw new PdfExportError("The annotation data is too large to export safely.");
     }
     snapshot.push({
       id: row.id.toLowerCase(),

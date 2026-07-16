@@ -5,7 +5,13 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
 import { assembleFloorExportAnnotations } from "@/lib/pdf-export/assemble-floor-export";
 import { fetchConfirmedFloorAnnotationSnapshot } from "@/lib/pdf-export/annotation-snapshot";
+import { fetchConfirmedImportedPdfAnnotationEditSnapshot } from "@/lib/pdf-export/imported-edit-snapshot";
 import { withPdfExportDeadline } from "@/lib/pdf-export/deadline";
+import {
+  assertCombinedPdfExportSnapshotBounds,
+  createPdfExportSnapshotByteBudget,
+} from "@/lib/pdf-export/snapshot-budget";
+import { createPdfExportSnapshotTransport } from "@/lib/pdf-export/snapshot-stream";
 import {
   PdfExportError,
   PdfExportTimeoutError,
@@ -18,6 +24,7 @@ export type PdfExportStatus = "idle" | "working" | "success" | "error";
 type ActivePdfFloor = {
   floorId: string;
   assetId: string;
+  sourceAssetId: string;
   storagePath: string;
   fileName: string;
 };
@@ -44,6 +51,7 @@ export function resolveActivePdfFloor(
   return {
     floorId: floor.id,
     assetId: asset.id,
+    sourceAssetId: asset.source_asset_id ?? asset.id,
     storagePath: asset.storage_path,
     fileName: `${baseName} (annotated)`,
   };
@@ -75,7 +83,7 @@ export function usePdfExport({
   const ownsTarget =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const scopeKey = ownsTarget && target
-    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.storagePath}`
+    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}`
     : null;
   const visibleState =
     state.scopeKey === scopeKey
@@ -102,17 +110,35 @@ export function usePdfExport({
     setState({ scopeKey, status: "working", error: null });
     try {
       await withPdfExportDeadline(controller, async (signal) => {
+        const client = createClient();
+        const transport = await createPdfExportSnapshotTransport({
+          client,
+          signal,
+        });
+        const byteBudget = createPdfExportSnapshotByteBudget();
         const snapshot = await fetchConfirmedFloorAnnotationSnapshot({
-          client: createClient(),
+          transport,
           walkthroughId,
           floorId: target.floorId,
           signal,
+          byteBudget,
         });
+        const importedEdits =
+          await fetchConfirmedImportedPdfAnnotationEditSnapshot({
+            transport,
+            walkthroughId,
+            floorId: target.floorId,
+            assetId: target.assetId,
+            sourceAssetId: target.sourceAssetId,
+            signal,
+            byteBudget,
+          });
         if (runRef.current !== run || signal.aborted) return;
         const annotationsByPage = assembleFloorExportAnnotations(
           snapshot,
           target.floorId,
         );
+        assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
         const { exportAndDownloadPdf } = await import(
           "@/lib/pdf-export/download-export"
         );
@@ -123,6 +149,7 @@ export function usePdfExport({
             storage_path: target.storagePath,
           }),
           annotationsByPage,
+          importedEdits,
           fileName: target.fileName,
           signal,
         });

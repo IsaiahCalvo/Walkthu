@@ -1,7 +1,11 @@
 import type { BakeAudit, BakeResult } from "./bake-annotations";
 import { abortedPdfExportError, PdfExportError } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
-import { PDF_EXPORT_LIMITS } from "./limits";
+import {
+  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
+  PDF_EXPORT_LIMITS,
+} from "./limits";
+import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 type WorkerResult =
   | { ok: true; bytes: Uint8Array; audit: BakeAudit }
@@ -50,13 +54,18 @@ function parseWorkerResult(value: unknown): WorkerResult | null {
     !isRecord(audit) ||
     !Number.isSafeInteger(audit.totalConsidered) ||
     Number(audit.totalConsidered) < 0 ||
-    Number(audit.totalConsidered) > PDF_EXPORT_LIMITS.maxGeneratedObjects ||
+    Number(audit.totalConsidered) *
+      PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
+      PDF_EXPORT_LIMITS.maxGeneratedObjects ||
     !Number.isSafeInteger(audit.written) ||
     Number(audit.written) < 0 ||
     audit.written !== audit.totalConsidered ||
     !Number.isSafeInteger(audit.removed) ||
     Number(audit.removed) < 0 ||
     Number(audit.removed) > PDF_EXPORT_LIMITS.maxSourceNativeAnnotations ||
+    !Number.isSafeInteger(audit.updated) ||
+    Number(audit.updated) < 0 ||
+    Number(audit.updated) > PDF_EXPORT_LIMITS.maxAnnotations ||
     !isRecord(audit.bySubtype)
   ) {
     return null;
@@ -82,6 +91,7 @@ export function bakePdfInWorker(
   annotationsByPage: ExportAnnotationsByPage,
   signal?: AbortSignal,
   createWorker: PdfBakeWorkerFactory = createPdfBakeWorker,
+  importedEdits: readonly ConfirmedImportedPdfAnnotationEdit[] = [],
 ): Promise<BakeResult> {
   if (signal?.aborted) return Promise.reject(abortedPdfExportError());
 
@@ -139,7 +149,7 @@ export function bakePdfInWorker(
         : sourceBytes.slice();
     try {
       worker.postMessage(
-        { sourceBytes: transferable.buffer, annotationsByPage },
+        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits },
         [transferable.buffer],
       );
     } catch {

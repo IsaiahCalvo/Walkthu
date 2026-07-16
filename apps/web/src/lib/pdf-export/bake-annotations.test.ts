@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PDFDocument, PDFWriter, degrees } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNumber, PDFWriter, degrees } from "pdf-lib";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { ExportAnnotation } from "./export-annotation";
 import {
@@ -36,6 +36,164 @@ async function bake(
 }
 
 describe("bakeAnnotationsIntoPdf — coordinate correctness (rotation 0)", () => {
+  it("writes printable Ink with a normal appearance and stroke-padded Rect", async () => {
+    const bytes = await makePdf(0);
+    const { bytes: out } = await bake(bytes, [
+      {
+        type: "ink",
+        id: "ink-appearance",
+        paths: [
+          [
+            { xPct: 0.1, yPct: 0.1 },
+            { xPct: 0.9, yPct: 0.9 },
+          ],
+        ],
+        color: "#123456",
+        strokeWidthPx: 8,
+        opacity: 0.5,
+      },
+    ]);
+
+    const [read] = await readAnnotationsFromBytes(out);
+    expect(read.flags).toBe(4);
+    expect(read.hasNormalAppearance).toBe(true);
+    expect(read.rect).toEqual([
+      expect.closeTo(17, 6),
+      expect.closeTo(37, 6),
+      expect.closeTo(183, 6),
+      expect.closeTo(363, 6),
+    ]);
+  });
+
+  it("writes printable normal appearances for every supported subtype", async () => {
+    const bytes = await makePdf(0);
+    const annotations: ExportAnnotation[] = [
+      {
+        type: "polygon",
+        id: "ap-polygon",
+        rings: [[
+          { xPct: 0.1, yPct: 0.1 },
+          { xPct: 0.3, yPct: 0.1 },
+          { xPct: 0.2, yPct: 0.3 },
+        ]],
+        color: "#111111",
+        fill: "#eeeeee",
+        strokeWidthPx: 4,
+        opacity: 0.8,
+      },
+      {
+        type: "square",
+        id: "ap-square",
+        leftPct: 0.4,
+        topPct: 0.1,
+        widthPct: 0.2,
+        heightPct: 0.2,
+        color: "#ff0000",
+        fill: null,
+        strokeWidthPx: 4,
+        opacity: 1,
+      },
+      {
+        type: "circle",
+        id: "ap-circle",
+        leftPct: 0.65,
+        topPct: 0.1,
+        widthPct: 0.2,
+        heightPct: 0.2,
+        color: "#00ff00",
+        fill: "#003300",
+        strokeWidthPx: 4,
+        opacity: 0.7,
+      },
+      {
+        type: "line",
+        id: "ap-line",
+        start: { xPct: 0.1, yPct: 0.5 },
+        end: { xPct: 0.4, yPct: 0.6 },
+        color: "#0000ff",
+        strokeWidthPx: 4,
+        opacity: 1,
+        arrow: false,
+      },
+      {
+        type: "line",
+        id: "ap-arrow",
+        start: { xPct: 0.5, yPct: 0.5 },
+        end: { xPct: 0.8, yPct: 0.5 },
+        color: "#0000ff",
+        strokeWidthPx: 4,
+        opacity: 1,
+        arrow: true,
+      },
+      {
+        type: "highlight",
+        id: "ap-highlight",
+        leftPct: 0.1,
+        topPct: 0.75,
+        widthPct: 0.3,
+        heightPct: 0.1,
+        color: "#ffff00",
+        opacity: 0.4,
+      },
+    ];
+
+    const { bytes: out } = await bake(bytes, annotations);
+    const reads = await readAnnotationsFromBytes(out);
+    expect(reads).toHaveLength(annotations.length);
+    expect(reads.every((read) => read.flags === 4)).toBe(true);
+    expect(reads.every((read) => read.hasNormalAppearance)).toBe(true);
+
+    const line = reads.find((read) => read.nm === "ap-line")!;
+    expect(line.rect).toEqual([
+      expect.closeTo(18.5, 6),
+      expect.closeTo(158.5, 6),
+      expect.closeTo(81.5, 6),
+      expect.closeTo(201.5, 6),
+    ]);
+    const arrow = reads.find((read) => read.nm === "ap-arrow")!;
+    expect(arrow.rect![3]).toBeGreaterThan(201.5);
+  });
+
+  it("writes actual per-side RD when Square and Circle padding is page-clamped", async () => {
+    const bytes = await makePdf(0);
+    const { bytes: out } = await bake(bytes, [
+      {
+        type: "square",
+        id: "edge-square",
+        leftPct: 0,
+        topPct: 0,
+        widthPct: 0.2,
+        heightPct: 0.2,
+        color: "#000000",
+        fill: null,
+        strokeWidthPx: 4,
+        opacity: 1,
+      },
+      {
+        type: "circle",
+        id: "edge-circle",
+        leftPct: 0.8,
+        topPct: 0.8,
+        widthPct: 0.2,
+        heightPct: 0.2,
+        color: "#000000",
+        fill: null,
+        strokeWidthPx: 4,
+        opacity: 1,
+      },
+    ]);
+
+    const reads = await readAnnotationsFromBytes(out);
+    expect(
+      reads.find((annotation) => annotation.nm === "edge-square")
+        ?.rectDifferences,
+    ).toEqual([0, 0, 1.5, 1.5]);
+    expect(
+      reads.find((annotation) => annotation.nm === "edge-circle")
+        ?.rectDifferences,
+    ).toEqual([1.5, 1.5, 0, 0]);
+  });
+
   it("writes a Square with a Y-flipped PDF rect and preserves color + NM", async () => {
     const bytes = await makePdf(0);
     const annotation: ExportAnnotation = {
@@ -58,10 +216,10 @@ describe("bakeAnnotationsIntoPdf — coordinate correctness (rotation 0)", () =>
     expect(read.nm).toBe("sq-1");
     // leftPct 0.25 → x1 50; topPct 0.25 → top 100pt from top → y2 = 400-100 = 300
     // heightPct 0.25 → 100pt tall → y1 = 300-100 = 200.
-    expect(read.rect![0]).toBeCloseTo(50, 3); // x1
-    expect(read.rect![1]).toBeCloseTo(200, 3); // y1
-    expect(read.rect![2]).toBeCloseTo(150, 3); // x2
-    expect(read.rect![3]).toBeCloseTo(300, 3); // y2
+    expect(read.rect![0]).toBeCloseTo(48.875, 3); // centerline x1 - half stroke
+    expect(read.rect![1]).toBeCloseTo(198.875, 3);
+    expect(read.rect![2]).toBeCloseTo(151.125, 3);
+    expect(read.rect![3]).toBeCloseTo(301.125, 3);
     expect(read.color).toEqual([1, 0, 0]);
     expect(read.interiorColor).toEqual([0, 1, 0]);
     expect(read.border).toEqual([0, 0, 2.25]);
@@ -85,8 +243,8 @@ describe("bakeAnnotationsIntoPdf — coordinate correctness (rotation 0)", () =>
     ]);
     const [read] = await readAnnotationsFromBytes(out);
     expect(read.subtype).toBe("Circle");
-    expect(read.rect![0]).toBeCloseTo(20, 3);
-    expect(read.rect![2]).toBeCloseTo(60, 3);
+    expect(read.rect![0]).toBeCloseTo(19.25, 3);
+    expect(read.rect![2]).toBeCloseTo(60.75, 3);
     expect(read.interiorColor).toBeNull();
   });
 
@@ -230,8 +388,8 @@ describe("bakeAnnotationsIntoPdf — /Rotate compensation", () => {
     // after 90° rotation becomes 20pt (media-x) × 40pt (media-y).
     const width = read.rect![2] - read.rect![0];
     const height = read.rect![3] - read.rect![1];
-    expect(width).toBeCloseTo(20, 3);
-    expect(height).toBeCloseTo(40, 3);
+    expect(width).toBeCloseTo(20.375, 3);
+    expect(height).toBeCloseTo(40.375, 3);
     // Corner sanity: expected mapped point lies on the rect boundary.
     expect(
       Math.abs(read.rect![0] - expected.x) < COORD_EPS ||
@@ -327,10 +485,10 @@ describe("bakeAnnotationsIntoPdf — CropBox / box-origin compensation", () => {
     expect(read.subtype).toBe("Square");
     // Without the CropBox origin this would be [50,200,150,300] (the MediaBox
     // math). With it, everything shifts by (+50, +30).
-    expect(read.rect![0]).toBeCloseTo(100, 3); // 50 + 50
-    expect(read.rect![1]).toBeCloseTo(230, 3); // 200 + 30
-    expect(read.rect![2]).toBeCloseTo(200, 3); // 150 + 50
-    expect(read.rect![3]).toBeCloseTo(330, 3); // 300 + 30
+    expect(read.rect![0]).toBeCloseTo(99.625, 3);
+    expect(read.rect![1]).toBeCloseTo(229.625, 3);
+    expect(read.rect![2]).toBeCloseTo(200.375, 3);
+    expect(read.rect![3]).toBeCloseTo(330.375, 3);
   });
 
   it("offsets baked annotations by a non-zero MediaBox origin", async () => {
@@ -361,6 +519,76 @@ describe("bakeAnnotationsIntoPdf — CropBox / box-origin compensation", () => {
     // (0,0) → box-relative (0,400) → +origin (10, 420);
     // (0.5,0.5) → box-relative (100,200) → +origin (110, 220).
     expect(read.inkList).toEqual([[10, 420, 110, 220]]);
+  });
+});
+
+describe("bakeAnnotationsIntoPdf — /UserUnit", () => {
+  it("preserves displayed geometry and CSS stroke size when UserUnit is 2", async () => {
+    const document = await PDFDocument.create();
+    const page = document.addPage([PAGE_W, PAGE_H]);
+    page.node.set(PDFName.of("UserUnit"), PDFNumber.of(2));
+    const source = await document.save({ useObjectStreams: false });
+
+    const { bytes } = await bake(source, [
+      {
+        type: "ink",
+        id: "user-unit-ink",
+        paths: [[
+          { xPct: 0.25, yPct: 0.25 },
+          { xPct: 0.75, yPct: 0.75 },
+        ]],
+        color: "#000000",
+        strokeWidthPx: 4,
+        opacity: 1,
+      },
+    ]);
+
+    const [read] = await readAnnotationsFromBytes(bytes);
+    expect(read.border).toEqual([0, 0, 1.5]);
+
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
+    const pdfjsDocument = await loadingTask.promise;
+    const pdfjsPage = await pdfjsDocument.getPage(1);
+    const viewport = pdfjsPage.getViewport({ scale: 1 });
+    expect(pdfjsPage.userUnit).toBe(2);
+    expect([viewport.width, viewport.height]).toEqual([400, 800]);
+    const [annotation] = await pdfjsPage.getAnnotations({ intent: "display" });
+    const firstPath = annotation.inkLists?.[0];
+    expect(Array.from(firstPath?.slice(0, 2) ?? [])).toEqual([50, 300]);
+    expect(viewport.convertToViewportPoint(firstPath[0], firstPath[1])).toEqual([
+      100,
+      200,
+    ]);
+    await pdfjsDocument.destroy();
+  });
+
+  it("keeps the minimum arrowhead size physical when UserUnit is 2", async () => {
+    const document = await PDFDocument.create();
+    const page = document.addPage([PAGE_W, PAGE_H]);
+    page.node.set(PDFName.of("UserUnit"), PDFNumber.of(2));
+    const source = await document.save({ useObjectStreams: false });
+
+    const { bytes } = await bake(source, [
+      {
+        type: "line",
+        id: "user-unit-arrow",
+        start: { xPct: 0.2, yPct: 0.5 },
+        end: { xPct: 0.8, yPct: 0.5 },
+        color: "#000000",
+        strokeWidthPx: 1,
+        opacity: 1,
+        arrow: true,
+      },
+    ]);
+
+    const [read] = await readAnnotationsFromBytes(bytes);
+    expect(read.rect).toEqual([
+      expect.closeTo(39.8125, 6),
+      expect.closeTo(197.8125, 6),
+      expect.closeTo(160.1875, 6),
+      expect.closeTo(202.1875, 6),
+    ]);
   });
 });
 
@@ -412,12 +640,34 @@ describe("bakeAnnotationsIntoPdf — deterministic saved-annotation dedupe", () 
     const squares = reads.filter((r) => r.nm === "obj-42");
     expect(squares).toHaveLength(1);
     // The surviving one is the rewrite (rect moved to the 0.5/0.5 origin).
-    expect(squares[0].rect![0]).toBeCloseTo(100, 3);
+    expect(squares[0].rect![0]).toBeCloseTo(99.625, 3);
   });
 
 });
 
 describe("bakeAnnotationsIntoPdf — robustness", () => {
+  it("counts annotation and appearance objects against the generated-object cap", async () => {
+    const bytes = await makePdf(0);
+    const count = Math.floor(PDF_EXPORT_LIMITS.maxGeneratedObjects / 2) + 1;
+    const annotations: ExportAnnotation[] = Array.from(
+      { length: count },
+      (_, index) => ({
+        type: "highlight" as const,
+        id: `bounded-appearance-${index}`,
+        leftPct: 0.1,
+        topPct: 0.1,
+        widthPct: 0.1,
+        heightPct: 0.1,
+        color: "#ffff00",
+        opacity: 0.4,
+      }),
+    );
+
+    await expect(
+      bakeAnnotationsIntoPdf(bytes, { 1: annotations }),
+    ).rejects.toThrow(/too many PDF objects/i);
+  });
+
   it("rejects a zero-page source before save can add a default page", async () => {
     const doc = await PDFDocument.create();
     const bytes = await doc.save({ addDefaultPage: false });
@@ -469,7 +719,7 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
     }
   });
 
-  it("counts native Annots on every page even with no saved annotations", async () => {
+  it("enforces the raw native Annots cap before hidden imported tombstones", async () => {
     const doc = await PDFDocument.create();
     const page = doc.addPage([PAGE_W, PAGE_H]);
     const { PDFName, PDFString } = await import("pdf-lib");
@@ -488,9 +738,30 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
     page.node.set(PDFName.of("Annots"), annots);
     const bytes = await doc.save({ useObjectStreams: false });
 
-    await expect(bakeAnnotationsIntoPdf(bytes, {})).rejects.toThrow(
-      /too many native annotations/i,
-    );
+    await expect(
+      bakeAnnotationsIntoPdf(bytes, {}, {
+        importedEdits: [
+          {
+            walkthroughId: "00000000-0000-4000-8000-000000000010",
+            floorId: "00000000-0000-4000-8000-000000000020",
+            assetId: "00000000-0000-4000-8000-000000000030",
+            sourceAssetId: "00000000-0000-4000-8000-000000000040",
+            pageIndex: 0,
+            sourceId: `${annotation.objectNumber}R${annotation.generationNumber || ""}`,
+            box: {
+              leftPct: 0.1,
+              topPct: 0.1,
+              widthPct: 0.2,
+              heightPct: 0.2,
+            },
+            rotationDeg: 0,
+            hidden: true,
+            revision: 1,
+            updatedAt: "2026-07-15T20:00:00.000Z",
+          },
+        ],
+      }),
+    ).rejects.toThrow(/too many native annotations/i);
   });
 
   it("rejects adversarial ObjStm declared expansion before parsing", async () => {

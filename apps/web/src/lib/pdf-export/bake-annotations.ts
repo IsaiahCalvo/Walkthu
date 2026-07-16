@@ -5,7 +5,7 @@
 // Server- or browser-runnable: pdf-lib is isomorphic and this module imports
 // nothing Node-specific.
 
-import { PDFArray, PDFName, PDFWriter } from "pdf-lib";
+import { PDFArray, PDFName, PDFNumber, PDFWriter } from "pdf-lib";
 import type { PDFDocument, PDFPage } from "pdf-lib";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import {
@@ -20,17 +20,24 @@ import type {
 } from "./export-annotation";
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
-import { PDF_EXPORT_LIMITS } from "./limits";
+import {
+  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
+  PDF_EXPORT_LIMITS,
+} from "./limits";
 import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
+import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
+import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 export type BakeAudit = {
   totalConsidered: number;
   written: number;
   removed: number;
+  updated: number;
   bySubtype: Record<string, number>;
 };
 
 export type BakeOptions = {
+  importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   /** Return { bytes, audit } instead of just bytes. */
   returnAudit?: boolean;
   signal?: AbortSignal;
@@ -87,6 +94,15 @@ function pageRotation(page: PDFPage): PageRotation {
   // pdf-lib's getRotation() returns a { angle } degrees object.
   const angle = page.getRotation()?.angle ?? 0;
   return normalizePageRotation(angle);
+}
+
+function pageUserUnit(page: PDFPage): number {
+  const value = page.node.context.lookupMaybe(
+    page.node.getInheritableAttribute(PDFName.of("UserUnit")),
+    PDFNumber,
+  );
+  const userUnit = value?.asNumber() ?? 1;
+  return Number.isFinite(userUnit) && userUnit > 0 ? userUnit : 1;
 }
 
 function ensureAnnotsArray(pdfDoc: PDFDocument, page: PDFPage): PDFArray {
@@ -165,8 +181,23 @@ export async function bakeAnnotationsIntoPdf(
     throw new PdfExportError("The source PDF is too large to export safely.");
   }
   const allAnnotations = Object.values(annotationsByPage).flat();
+  const importedEdits = options.importedEdits ?? [];
+  if (!Array.isArray(importedEdits)) {
+    throw new PdfExportError("The imported PDF edit snapshot is invalid.");
+  }
+  if (
+    allAnnotations.length + importedEdits.length >
+    PDF_EXPORT_LIMITS.maxAnnotations
+  ) {
+    throw new PdfExportError(
+      `This PDF has more than ${PDF_EXPORT_LIMITS.maxAnnotations} annotation records and is too large to export safely.`,
+    );
+  }
   const totalPoints = allAnnotations.reduce((sum, annotation) => sum + pointCount(annotation), 0);
-  if (allAnnotations.length > PDF_EXPORT_LIMITS.maxGeneratedObjects) {
+  if (
+    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
+    PDF_EXPORT_LIMITS.maxGeneratedObjects
+  ) {
     throw new PdfExportError("The export would create too many PDF objects.");
   }
   if (totalPoints > PDF_EXPORT_LIMITS.maxPoints) {
@@ -196,8 +227,15 @@ export async function bakeAnnotationsIntoPdf(
     totalConsidered: 0,
     written: 0,
     removed: 0,
+    updated: 0,
     bySubtype: {},
   };
+  const importedAudit = applyImportedPdfAnnotationEdits(
+    pdfDoc,
+    importedEdits,
+  );
+  audit.removed += importedAudit.removed;
+  audit.updated += importedAudit.updated;
   // Preserve ordinary source-native annotations. Only a saved annotation's
   // exact deterministic /NM is replaced immediately before its rewrite.
   for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
@@ -214,7 +252,13 @@ export async function bakeAnnotationsIntoPdf(
       annots,
       new Set(annotations.map((annotation) => annotation.id)),
     );
-    const context: AdapterContext = { pdfDoc, page, media, rotation };
+    const context: AdapterContext = {
+      pdfDoc,
+      page,
+      media,
+      rotation,
+      userUnit: pageUserUnit(page),
+    };
 
     for (const annotation of annotations) {
       throwIfPdfExportAborted(options.signal);

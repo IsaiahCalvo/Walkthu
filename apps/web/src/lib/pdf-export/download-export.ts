@@ -7,10 +7,12 @@ import {
 } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import { PDF_EXPORT_LIMITS } from "./limits";
+import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 export type ExportPdfRequest = {
   sourceUrl: string;
   annotationsByPage: ExportAnnotationsByPage;
+  importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   fileName: string;
   signal?: AbortSignal;
 };
@@ -20,6 +22,7 @@ export type ExportPdfResult = {
   fileName: string;
   written: number;
   removed: number;
+  updated: number;
 };
 
 export type FetchLike = (
@@ -36,7 +39,22 @@ export type BakePdfLike = (
   sourceBytes: Uint8Array,
   annotationsByPage: ExportAnnotationsByPage,
   signal?: AbortSignal,
+  importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
 ) => Promise<BakeResult>;
+
+const bakePdfInDefaultWorker: BakePdfLike = (
+  sourceBytes,
+  annotationsByPage,
+  signal,
+  importedEdits,
+) =>
+  bakePdfInWorker(
+    sourceBytes,
+    annotationsByPage,
+    signal,
+    undefined,
+    importedEdits,
+  );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
 
@@ -104,7 +122,7 @@ async function readSourceBytes(
 export async function buildAnnotatedPdfBlob(
   request: ExportPdfRequest,
   fetchImpl: FetchLike,
-  bakePdf: BakePdfLike = bakePdfInWorker,
+  bakePdf: BakePdfLike = bakePdfInDefaultWorker,
 ): Promise<ExportPdfResult> {
   throwIfPdfExportAborted(request.signal);
   const response = await fetchImpl(request.sourceUrl, { signal: request.signal });
@@ -130,6 +148,7 @@ export async function buildAnnotatedPdfBlob(
     sourceBytes,
     request.annotationsByPage,
     request.signal,
+    request.importedEdits,
   );
   throwIfPdfExportAborted(request.signal);
   const blobBytes =
@@ -144,6 +163,7 @@ export async function buildAnnotatedPdfBlob(
     fileName: exportFileName(request.fileName),
     written: baked.audit.written,
     removed: baked.audit.removed,
+    updated: baked.audit.updated,
   };
 }
 
