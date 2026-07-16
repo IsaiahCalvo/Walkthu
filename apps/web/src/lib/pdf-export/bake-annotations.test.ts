@@ -719,7 +719,7 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
     }
   });
 
-  it("counts native Annots on every page even with no saved annotations", async () => {
+  it("enforces the raw native Annots cap before hidden imported tombstones", async () => {
     const doc = await PDFDocument.create();
     const page = doc.addPage([PAGE_W, PAGE_H]);
     const { PDFName, PDFString } = await import("pdf-lib");
@@ -738,9 +738,30 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
     page.node.set(PDFName.of("Annots"), annots);
     const bytes = await doc.save({ useObjectStreams: false });
 
-    await expect(bakeAnnotationsIntoPdf(bytes, {})).rejects.toThrow(
-      /too many native annotations/i,
-    );
+    await expect(
+      bakeAnnotationsIntoPdf(bytes, {}, {
+        importedEdits: [
+          {
+            walkthroughId: "00000000-0000-4000-8000-000000000010",
+            floorId: "00000000-0000-4000-8000-000000000020",
+            assetId: "00000000-0000-4000-8000-000000000030",
+            sourceAssetId: "00000000-0000-4000-8000-000000000040",
+            pageIndex: 0,
+            sourceId: `${annotation.objectNumber}R${annotation.generationNumber || ""}`,
+            box: {
+              leftPct: 0.1,
+              topPct: 0.1,
+              widthPct: 0.2,
+              heightPct: 0.2,
+            },
+            rotationDeg: 0,
+            hidden: true,
+            revision: 1,
+            updatedAt: "2026-07-15T20:00:00.000Z",
+          },
+        ],
+      }),
+    ).rejects.toThrow(/too many native annotations/i);
   });
 
   it("rejects adversarial ObjStm declared expansion before parsing", async () => {

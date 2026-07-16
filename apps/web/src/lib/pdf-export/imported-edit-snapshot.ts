@@ -1,5 +1,4 @@
 import {
-  encodedImportedPdfAnnotationEditBytes,
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX,
   isImportedPdfAnnotationEditUuid,
   parsePersistedImportedPdfAnnotationEdit,
@@ -7,6 +6,10 @@ import {
 } from "@/lib/imported-pdf-annotation-edit-contract";
 import { PdfExportError, throwIfPdfExportAborted } from "./errors";
 import { PDF_EXPORT_LIMITS } from "./limits";
+import {
+  createPdfExportSnapshotByteBudget,
+  type PdfExportSnapshotByteBudget,
+} from "./snapshot-budget";
 
 const PDFJS_INDIRECT_ANNOTATION_ID = /^[1-9]\d*R\d*$/;
 
@@ -43,6 +46,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   assetId,
   sourceAssetId,
   signal,
+  byteBudget,
 }: {
   client: unknown;
   walkthroughId: string;
@@ -50,6 +54,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   assetId: string;
   sourceAssetId: string;
   signal: AbortSignal;
+  byteBudget?: PdfExportSnapshotByteBudget;
 }): Promise<ConfirmedImportedPdfAnnotationEdit[]> {
   if (
     !isImportedPdfAnnotationEditUuid(walkthroughId) ||
@@ -81,6 +86,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
       "Could not load confirmed imported PDF edits for this PDF.",
     );
   }
+  (byteBudget ?? createPdfExportSnapshotByteBudget()).consumeJson(data);
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
     throw new PdfExportError(
       `This PDF has more than ${PDF_EXPORT_LIMITS.maxAnnotations} imported annotation edits and is too large to export safely.`,
@@ -88,7 +94,6 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   }
 
   const identities = new Set<string>();
-  let totalJsonBytes = 0;
   return data.map((row) => {
     if (
       !isRecord(row) ||
@@ -128,12 +133,6 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
       throw new PdfExportError("Confirmed imported PDF edits contain duplicates.");
     }
     identities.add(identity);
-    totalJsonBytes += encodedImportedPdfAnnotationEditBytes(row);
-    if (totalJsonBytes > PDF_EXPORT_LIMITS.maxSnapshotJsonBytes) {
-      throw new PdfExportError(
-        "The imported PDF edit data is too large to export safely.",
-      );
-    }
     return {
       walkthroughId,
       floorId,

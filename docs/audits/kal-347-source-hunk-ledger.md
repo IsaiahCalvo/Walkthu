@@ -41,7 +41,7 @@ Source reviewed: `62684cdb60b540627bd08d244b0b327094803e38`. It was not cherry-p
 - Total direct objects plus declared ObjStm members: 50,000.
 - Xref entries: 50,000, checked through direct `/Size` and `/Index` metadata.
 - Decoded structural ObjStm/XRef bytes: 16 MiB cumulatively. Structural streams support no filter or one FlateDecode filter; unsupported or indirect structural metadata is rejected.
-- Native source annotations: 10,000 across the entire document, checked before mutation even for an empty saved snapshot.
+- Raw native source `/Annots` entries: 10,000 across the entire document, checked before every mutation, dedupe, or hidden imported tombstone. Tombstones cannot reduce this hostile-source parsing/matching bound.
 
 JavaScript in a browser cannot enforce a hard heap ceiling around pdf-lib. This
 implementation does not claim one. It bounds source bytes, pages, lexical

@@ -7,7 +7,10 @@ import { assembleFloorExportAnnotations } from "@/lib/pdf-export/assemble-floor-
 import { fetchConfirmedFloorAnnotationSnapshot } from "@/lib/pdf-export/annotation-snapshot";
 import { fetchConfirmedImportedPdfAnnotationEditSnapshot } from "@/lib/pdf-export/imported-edit-snapshot";
 import { withPdfExportDeadline } from "@/lib/pdf-export/deadline";
-import { assertCombinedPdfExportSnapshotBounds } from "@/lib/pdf-export/snapshot-budget";
+import {
+  assertCombinedPdfExportSnapshotBounds,
+  createPdfExportSnapshotByteBudget,
+} from "@/lib/pdf-export/snapshot-budget";
 import {
   PdfExportError,
   PdfExportTimeoutError,
@@ -107,38 +110,24 @@ export function usePdfExport({
     try {
       await withPdfExportDeadline(controller, async (signal) => {
         const client = createClient();
-        const snapshotController = new AbortController();
-        const abortSnapshots = () =>
-          snapshotController.abort(signal.reason);
-        signal.addEventListener("abort", abortSnapshots, { once: true });
-        const [snapshot, importedEdits] = await (async () => {
-          const snapshotTasks = [
-            fetchConfirmedFloorAnnotationSnapshot({
-              client,
-              walkthroughId,
-              floorId: target.floorId,
-              signal: snapshotController.signal,
-            }),
-            fetchConfirmedImportedPdfAnnotationEditSnapshot({
-              client,
-              walkthroughId,
-              floorId: target.floorId,
-              assetId: target.assetId,
-              sourceAssetId: target.sourceAssetId,
-              signal: snapshotController.signal,
-            }),
-          ] as const;
-          try {
-            return await Promise.all(snapshotTasks);
-          } catch (error) {
-            snapshotController.abort(error);
-            await Promise.allSettled(snapshotTasks);
-            throw error;
-          } finally {
-            signal.removeEventListener("abort", abortSnapshots);
-            snapshotController.abort();
-          }
-        })();
+        const byteBudget = createPdfExportSnapshotByteBudget();
+        const snapshot = await fetchConfirmedFloorAnnotationSnapshot({
+          client,
+          walkthroughId,
+          floorId: target.floorId,
+          signal,
+          byteBudget,
+        });
+        const importedEdits =
+          await fetchConfirmedImportedPdfAnnotationEditSnapshot({
+            client,
+            walkthroughId,
+            floorId: target.floorId,
+            assetId: target.assetId,
+            sourceAssetId: target.sourceAssetId,
+            signal,
+            byteBudget,
+          });
         if (runRef.current !== run || signal.aborted) return;
         const annotationsByPage = assembleFloorExportAnnotations(
           snapshot,

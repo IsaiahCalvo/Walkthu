@@ -3,6 +3,34 @@ import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapsho
 import { PdfExportError } from "./errors";
 import { PDF_EXPORT_LIMITS } from "./limits";
 
+export type PdfExportSnapshotByteBudget = {
+  consumeJson(value: unknown): void;
+};
+
+export function createPdfExportSnapshotByteBudget(): PdfExportSnapshotByteBudget {
+  let consumedBytes = 0;
+  return {
+    consumeJson(value) {
+      let bytes: number;
+      try {
+        bytes = new TextEncoder().encode(JSON.stringify(value)).byteLength;
+      } catch {
+        throw new PdfExportError("The confirmed PDF snapshot data is invalid.");
+      }
+      if (
+        !Number.isSafeInteger(bytes) ||
+        bytes < 0 ||
+        consumedBytes + bytes > PDF_EXPORT_LIMITS.maxSnapshotJsonBytes
+      ) {
+        throw new PdfExportError(
+          "The confirmed PDF snapshot data is too large to export safely.",
+        );
+      }
+      consumedBytes += bytes;
+    },
+  };
+}
+
 export function assertCombinedPdfExportSnapshotBounds(
   annotationsByPage: ExportAnnotationsByPage,
   importedEdits: readonly ConfirmedImportedPdfAnnotationEdit[],

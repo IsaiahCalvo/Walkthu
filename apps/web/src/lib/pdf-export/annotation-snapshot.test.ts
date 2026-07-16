@@ -65,4 +65,22 @@ describe("fetchConfirmedFloorAnnotationSnapshot", () => {
     before.abort();
     await expect(fetchConfirmedFloorAnnotationSnapshot({ client: clientWith([row()]).client, walkthroughId, floorId, signal: before.signal })).rejects.toMatchObject({ name: "AbortError" });
   });
+
+  it("charges the full returned payload to a provided shared byte budget", async () => {
+    const data = [row()];
+    const consumeJson = vi.fn(() => {
+      throw new Error("combined snapshot budget exceeded");
+    });
+
+    await expect(
+      fetchConfirmedFloorAnnotationSnapshot({
+        client: clientWith(data).client,
+        walkthroughId,
+        floorId,
+        signal: new AbortController().signal,
+        byteBudget: { consumeJson },
+      }),
+    ).rejects.toThrow(/combined snapshot budget exceeded/i);
+    expect(consumeJson).toHaveBeenCalledWith(data);
+  });
 });

@@ -155,6 +155,51 @@ describe("PdfExportButton", () => {
     }));
   });
 
+  it("sequentially enforces one combined byte budget across both loaders", async () => {
+    let resolveSaved: (() => void) | null = null;
+    let savedBudget: { consumeJson(value: unknown): void } | undefined;
+    let importedBudget: { consumeJson(value: unknown): void } | undefined;
+    const first = "a".repeat(
+      PDF_EXPORT_LIMITS.maxSnapshotJsonBytes / 2 - 16,
+    );
+    const second = "b".repeat(
+      PDF_EXPORT_LIMITS.maxSnapshotJsonBytes / 2 + 16,
+    );
+    mocks.snapshot.mockImplementation(
+      ({ byteBudget }: { byteBudget: typeof savedBudget }) => {
+        savedBudget = byteBudget;
+        byteBudget?.consumeJson(first);
+        return new Promise((resolve) => {
+          resolveSaved = () => resolve([confirmedRecord(floorA)]);
+        });
+      },
+    );
+    mocks.importedSnapshot.mockImplementation(
+      ({ byteBudget }: { byteBudget: typeof importedBudget }) => {
+        importedBudget = byteBudget;
+        byteBudget?.consumeJson(second);
+        return Promise.resolve([]);
+      },
+    );
+    render(view(true, floorA));
+
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+    await waitFor(() => expect(mocks.snapshot).toHaveBeenCalledTimes(1));
+    expect(mocks.importedSnapshot).not.toHaveBeenCalled();
+    await act(async () => {
+      (resolveSaved as (() => void) | null)?.();
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId("pdf-export-error").textContent).toContain(
+        "snapshot data is too large",
+      ),
+    );
+    expect(mocks.importedSnapshot).toHaveBeenCalledTimes(1);
+    expect(importedBudget).toBe(savedBudget);
+    expect(mocks.exportPdf).not.toHaveBeenCalled();
+  });
+
   it("aborts without downloading when the cached viewer becomes inactive", async () => {
     let signal: AbortSignal | null = null;
     mocks.snapshot.mockImplementation(({ signal: nextSignal }: { signal: AbortSignal }) => {
@@ -219,35 +264,18 @@ describe("PdfExportButton", () => {
     expect(screen.getByTestId("pdf-export-error").textContent).not.toContain("Supabase");
   });
 
-  it("aborts and awaits a pending imported-edit snapshot when the saved snapshot fails", async () => {
-    let importedSignal: AbortSignal | null = null;
-    let settleImported: (() => void) | null = null;
+  it("does not start the imported-edit query when the saved snapshot fails", async () => {
     mocks.snapshot.mockRejectedValue(new Error("saved snapshot failed"));
-    mocks.importedSnapshot.mockImplementation(
-      ({ signal }: { signal: AbortSignal }) => {
-        importedSignal = signal;
-        return new Promise((_resolve, reject) => {
-          settleImported = () =>
-            reject(new DOMException("snapshot aborted", "AbortError"));
-        });
-      },
-    );
     render(view(true, floorA));
 
     fireEvent.click(screen.getByTestId("pdf-export-button"));
 
     await waitFor(() =>
-      expect((importedSignal as AbortSignal | null)?.aborted).toBe(true),
-    );
-    expect(screen.queryByTestId("pdf-export-error")).toBeNull();
-    await act(async () => {
-      (settleImported as (() => void) | null)?.();
-    });
-    await waitFor(() =>
       expect(screen.getByTestId("pdf-export-error").textContent).toContain(
         "Could not export",
       ),
     );
+    expect(mocks.importedSnapshot).not.toHaveBeenCalled();
     expect(mocks.exportPdf).not.toHaveBeenCalled();
   });
 

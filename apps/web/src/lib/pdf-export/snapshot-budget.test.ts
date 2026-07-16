@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { assertCombinedPdfExportSnapshotBounds } from "./snapshot-budget";
+import {
+  assertCombinedPdfExportSnapshotBounds,
+  createPdfExportSnapshotByteBudget,
+} from "./snapshot-budget";
 import { PDF_EXPORT_LIMITS } from "./limits";
 
 describe("assertCombinedPdfExportSnapshotBounds", () => {
+  it("rejects two individually valid near-cap loader payloads on one shared budget", () => {
+    const budget = createPdfExportSnapshotByteBudget();
+    const first = "a".repeat(
+      PDF_EXPORT_LIMITS.maxSnapshotJsonBytes / 2 - 16,
+    );
+    const second = "b".repeat(
+      PDF_EXPORT_LIMITS.maxSnapshotJsonBytes / 2 + 16,
+    );
+
+    expect(() => budget.consumeJson(first)).not.toThrow();
+    expect(() => budget.consumeJson(second)).toThrow(
+      /snapshot data is too large/i,
+    );
+  });
+
   it("accepts a small combined payload and rejects one beyond the shared byte cap", () => {
     expect(() =>
       assertCombinedPdfExportSnapshotBounds(
