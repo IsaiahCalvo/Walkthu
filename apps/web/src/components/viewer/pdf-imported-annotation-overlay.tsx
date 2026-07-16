@@ -24,6 +24,7 @@ import {
 } from "./pdf-imported-annotation-overlay-components";
 import {
   clampImportedAnnotationToPage,
+  importedAnnotationGeometryChanged,
   importedAnnotationAngleForPoint,
   movedImportedAnnotation,
   resizedImportedAnnotation,
@@ -142,11 +143,72 @@ export function PdfImportedAnnotationOverlay({
     rollbackAnnotation: replaceAnnotation,
     applyPersistedEdits,
   });
+  const editActionsRef = useRef(editActions);
+  useEffect(() => {
+    editActionsRef.current = editActions;
+  }, [editActions]);
+  const keyboardEditQueueRef = useRef<
+    Array<{
+      annotationId: string;
+      apply: (annotation: PdfImportedAnnotation) => PdfImportedAnnotation;
+    }>
+  >([]);
+  const keyboardEditGenerationRef = useRef(0);
+  const drainingKeyboardEditsRef = useRef(false);
+  const drainKeyboardEdits = useCallback(async () => {
+    if (drainingKeyboardEditsRef.current) return;
+    const generation = keyboardEditGenerationRef.current;
+    drainingKeyboardEditsRef.current = true;
+    try {
+      while (keyboardEditQueueRef.current.length > 0) {
+        if (keyboardEditGenerationRef.current !== generation) break;
+        const queued = keyboardEditQueueRef.current.shift()!;
+        const before = annotationsRef.current.find(
+          (annotation) => annotation.id === queued.annotationId,
+        );
+        if (!before || before.hidden || unsupportedAppearanceIds.has(before.id)) {
+          continue;
+        }
+        const after = queued.apply(before);
+        if (!importedAnnotationGeometryChanged(before, after)) {
+          continue;
+        }
+        replaceAnnotation(after);
+        const saved = await editActionsRef.current.commitEdit({ before, after });
+        if (
+          !saved ||
+          keyboardEditGenerationRef.current !== generation
+        ) {
+          keyboardEditQueueRef.current = [];
+          break;
+        }
+      }
+    } finally {
+      drainingKeyboardEditsRef.current = false;
+    }
+  }, [replaceAnnotation, unsupportedAppearanceIds]);
   const canEdit =
     interactive &&
     !isReadonly &&
     editScope !== null &&
     editActions.status !== "saving";
+  const keyboardEditOwnershipKey =
+    ownsActiveViewer && editScope
+      ? [
+          editScope.walkthroughId,
+          editScope.floorId,
+          editScope.assetId,
+          editScope.sourceAssetId,
+          editScope.pageIndex,
+        ].join("\u0000")
+      : null;
+  useEffect(
+    () => () => {
+      keyboardEditGenerationRef.current += 1;
+      keyboardEditQueueRef.current = [];
+    },
+    [keyboardEditOwnershipKey],
+  );
 
   useEffect(() => {
     if (canEdit) return;
@@ -172,6 +234,10 @@ export function PdfImportedAnnotationOverlay({
   const selectedAnnotations = visibleAnnotations.filter((annotation) =>
     effectiveSelectedAnnotationIds.has(annotation.id),
   );
+  const primarySelectedAnnotationId =
+    selectedAnnotationId ??
+    effectiveSelectedAnnotationIds.values().next().value ??
+    null;
 
   const setSelectionFromExternal = useCallback((ids: string[]) => {
     if (onSelectionChange) {
@@ -221,48 +287,61 @@ export function PdfImportedAnnotationOverlay({
       ) {
         return;
       }
-      const before = selectedAnnotations.find(
-        (annotation) => !unsupportedAppearanceIds.has(annotation.id),
+      const selected = annotationsRef.current.find(
+        (annotation) => annotation.id === primarySelectedAnnotationId,
       );
-      if (!before) return;
-      const step = e.shiftKey ? 10 : 1;
-      let after: PdfImportedAnnotation | null = null;
-      if (e.key === "Delete" || e.key === "Backspace") {
-        after = { ...before, hidden: true };
-      } else if (e.key === "ArrowLeft") {
-        after = movedImportedAnnotation(before, -step, 0, pageWidth, pageHeight);
-      } else if (e.key === "ArrowRight") {
-        after = movedImportedAnnotation(before, step, 0, pageWidth, pageHeight);
-      } else if (e.key === "ArrowUp") {
-        after = movedImportedAnnotation(before, 0, -step, pageWidth, pageHeight);
-      } else if (e.key === "ArrowDown") {
-        after = movedImportedAnnotation(before, 0, step, pageWidth, pageHeight);
-      } else if (e.key === "[" || e.key === "]") {
-        after = clampImportedAnnotationToPage(
-          {
-            ...before,
-            rotation: before.rotation + (e.key === "[" ? -step : step),
-          },
-          pageWidth,
-          pageHeight,
-        );
+      if (
+        !selected ||
+        selected.hidden ||
+        unsupportedAppearanceIds.has(selected.id)
+      ) {
+        return;
       }
-      if (!after) return;
+      const step = e.shiftKey ? 10 : 1;
+      let apply:
+        | ((annotation: PdfImportedAnnotation) => PdfImportedAnnotation)
+        | null = null;
+      if (e.key === "Delete" || e.key === "Backspace") {
+        apply = (annotation) => ({ ...annotation, hidden: true });
+      } else if (e.key === "ArrowLeft") {
+        apply = (annotation) =>
+          movedImportedAnnotation(annotation, -step, 0, pageWidth, pageHeight);
+      } else if (e.key === "ArrowRight") {
+        apply = (annotation) =>
+          movedImportedAnnotation(annotation, step, 0, pageWidth, pageHeight);
+      } else if (e.key === "ArrowUp") {
+        apply = (annotation) =>
+          movedImportedAnnotation(annotation, 0, -step, pageWidth, pageHeight);
+      } else if (e.key === "ArrowDown") {
+        apply = (annotation) =>
+          movedImportedAnnotation(annotation, 0, step, pageWidth, pageHeight);
+      } else if (e.key === "[" || e.key === "]") {
+        const direction = e.key === "[" ? -step : step;
+        apply = (annotation) =>
+          clampImportedAnnotationToPage(
+            { ...annotation, rotation: annotation.rotation + direction },
+            pageWidth,
+            pageHeight,
+          );
+      }
+      if (!apply) return;
       e.preventDefault();
-      replaceAnnotation(after);
-      void editActions.commitEdit({ before, after });
+      keyboardEditQueueRef.current.push({
+        annotationId: selected.id,
+        apply,
+      });
+      void drainKeyboardEdits();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     canEdit,
-    editActions,
+    drainKeyboardEdits,
     interactive,
     pageHeight,
     pageWidth,
-    replaceAnnotation,
+    primarySelectedAnnotationId,
     selectImportedAnnotations,
-    selectedAnnotations,
     unsupportedAppearanceIds,
   ]);
 
@@ -408,11 +487,19 @@ export function PdfImportedAnnotationOverlay({
     dragRef.current = null;
     if (e.type === "pointercancel") {
       replaceAnnotation(drag.startAnnotation);
-    } else if (drag.previewAnnotation !== drag.startAnnotation) {
+    } else if (
+      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= 0.5 &&
+      importedAnnotationGeometryChanged(
+        drag.startAnnotation,
+        drag.previewAnnotation,
+      )
+    ) {
       void editActions.commitEdit({
         before: drag.startAnnotation,
         after: drag.previewAnnotation,
       });
+    } else if (drag.previewAnnotation !== drag.startAnnotation) {
+      replaceAnnotation(drag.startAnnotation);
     }
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);

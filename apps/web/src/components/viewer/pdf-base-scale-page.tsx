@@ -248,6 +248,7 @@ function BaseScalePage({
     annotations: pdfAnnotations,
     annotationAppearances,
     unsupportedAppearanceIds,
+    selectedAnnotationId: selectedPdfAnnotationId,
     selectedAnnotationIds: selectedPdfAnnotationIds,
     setAnnotations: setPdfAnnotations,
     setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
@@ -484,6 +485,7 @@ function BaseScalePage({
         pdfAnnotations={pdfAnnotations}
         annotationAppearances={annotationAppearances}
         unsupportedAppearanceIds={unsupportedAppearanceIds}
+        selectedPdfAnnotationId={selectedPdfAnnotationId}
         selectedPdfAnnotationIds={selectedPdfAnnotationIds}
         setSelectedPdfAnnotationIds={setSelectedPdfAnnotationIds}
         setPdfAnnotations={setPdfAnnotations}

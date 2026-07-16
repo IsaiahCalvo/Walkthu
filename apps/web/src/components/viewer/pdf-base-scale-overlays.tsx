@@ -23,6 +23,7 @@ export function PdfBaseScaleOverlays({
   pdfAnnotations,
   annotationAppearances,
   unsupportedAppearanceIds,
+  selectedPdfAnnotationId,
   selectedPdfAnnotationIds,
   setSelectedPdfAnnotationIds,
   setPdfAnnotations,
@@ -45,6 +46,7 @@ export function PdfBaseScaleOverlays({
     PdfImportedAnnotationAppearance
   >;
   unsupportedAppearanceIds: ReadonlySet<string>;
+  selectedPdfAnnotationId: string | null;
   selectedPdfAnnotationIds: ReadonlySet<string>;
   setSelectedPdfAnnotationIds: (annotationIds: string[]) => void;
   setPdfAnnotations: (
@@ -111,6 +113,7 @@ export function PdfBaseScaleOverlays({
               annotations={pdfAnnotations}
               annotationAppearances={annotationAppearances}
               unsupportedAppearanceIds={unsupportedAppearanceIds}
+              selectedAnnotationId={selectedPdfAnnotationId}
               selectedAnnotationIds={selectedPdfAnnotationIds}
               onSelectionChange={setSelectedPdfAnnotationIds}
               onAnnotationsChange={setPdfAnnotations}

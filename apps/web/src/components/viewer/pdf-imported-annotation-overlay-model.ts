@@ -143,6 +143,30 @@ export function scaledImportedAnnotationBox(
   };
 }
 
+export function importedAnnotationGeometryChanged(
+  before: Pick<
+    PdfImportedAnnotation,
+    "left" | "top" | "width" | "height" | "rotation" | "hidden"
+  >,
+  after: Pick<
+    PdfImportedAnnotation,
+    "left" | "top" | "width" | "height" | "rotation" | "hidden"
+  >,
+): boolean {
+  if (before.hidden !== after.hidden) return true;
+  const geometryChanged = [
+    after.left - before.left,
+    after.top - before.top,
+    after.width - before.width,
+    after.height - before.height,
+  ].some((delta) => Math.abs(delta) > GEOMETRY_EPSILON);
+  if (geometryChanged) return true;
+  const rotationDelta = Math.abs(
+    ((((after.rotation - before.rotation) % 360) + 540) % 360) - 180,
+  );
+  return rotationDelta > GEOMETRY_EPSILON;
+}
+
 export function importedAnnotationAngleForPoint(
   point: { x: number; y: number },
   annotation: Pick<PdfImportedAnnotation, "left" | "top" | "width" | "height">,

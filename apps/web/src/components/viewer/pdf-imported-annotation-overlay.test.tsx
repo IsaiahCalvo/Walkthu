@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import {
+  act,
   cleanup,
   fireEvent,
   render as rtlRender,
@@ -467,7 +468,255 @@ describe("PdfImportedAnnotationOverlay", () => {
       expect(screen.getByTestId("appearance-width").textContent).toBe("60");
       expect(drawImage).toHaveBeenCalledTimes(2);
     });
-    expect(drawImage.mock.calls.at(-1)?.[1]).toBe(24);
+    expect(drawImage.mock.calls.at(-1)?.[1]).toBe(20);
+  });
+
+  it("reloads a rotated appearance from the source crop before applying its edit transform", async () => {
+    const { drawImage, pdfPage } = editablePdfPageFixture();
+    renderEditable(<LoadedEditableOverlay pdfPage={pdfPage} />, {
+      editsByAssetPage: {
+        [`${ASSET_ID}:0`]: [
+          {
+            walkthroughId: WALKTHROUGH_ID,
+            floorId: FLOOR_ID,
+            assetId: ASSET_ID,
+            sourceAssetId: SOURCE_ASSET_ID,
+            pageIndex: 0,
+            sourceId: "note-1",
+            box: {
+              leftPct: 0.25,
+              topPct: 0.25,
+              widthPct: 0.2,
+              heightPct: 0.1875,
+            },
+            rotationDeg: 90,
+            hidden: false,
+            revision: 3,
+            updatedAt: "2026-07-15T20:03:00.000Z",
+          },
+        ],
+      },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loaded-left").textContent).toBe("50");
+      expect(screen.getByTestId("loaded-revision").textContent).toBe("3");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Load appearances" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("appearance-width").textContent).toBe("60");
+      expect(drawImage).toHaveBeenCalledTimes(1);
+    });
+
+    expect(drawImage.mock.calls[0]?.slice(1, 5)).toEqual([20, 40, 60, 40]);
+    const annotationButton = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    expect(annotationButton.parentElement?.style.left).toBe("50px");
+    expect(annotationButton.parentElement?.style.top).toBe("40px");
+    expect(annotationButton.parentElement?.style.width).toBe("40px");
+    expect(annotationButton.parentElement?.style.height).toBe("30px");
+    expect(annotationButton.parentElement?.style.transform).toBe("rotate(90deg)");
+  });
+
+  it("uses selectedAnnotationId as the keyboard primary in a multi-selection", async () => {
+    mocks.commit.mockResolvedValueOnce({
+      ok: true,
+      idempotent: false,
+      edits: [
+        {
+          sourceId: "primary-2",
+          box: {
+            leftPct: 0.105,
+            topPct: 0.06,
+            widthPct: 0.15,
+            heightPct: 0.1,
+          },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-15T20:00:00.000Z",
+        },
+      ],
+    });
+    renderEditable(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey={`${FLOOR_ID}:0`}
+        activeTool="select"
+        annotations={[
+          annotation({ id: "array-first", editRevision: 0 }),
+          annotation({ id: "primary-2", left: 20, editRevision: 0 }),
+        ]}
+        selectedAnnotationId="primary-2"
+        selectedAnnotationIds={new Set(["array-first", "primary-2"])}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+    expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
+      sourceId: "primary-2",
+      expectedRevision: 0,
+      box: { leftPct: 0.105 },
+    });
+  });
+
+  it("sequences immediate keyboard edits from the live authoritative revision", async () => {
+    let resolveFirst!: (value: unknown) => void;
+    const firstSave = new Promise((resolve) => {
+      resolveFirst = resolve;
+    });
+    mocks.commit
+      .mockReturnValueOnce(firstSave)
+      .mockResolvedValueOnce({
+        ok: true,
+        idempotent: false,
+        edits: [
+          {
+            sourceId: "note-1",
+            box: {
+              leftPct: 0.06,
+              topPct: 0.06,
+              widthPct: 0.15,
+              heightPct: 0.1,
+            },
+            rotationDeg: 0,
+            hidden: false,
+            revision: 2,
+            updatedAt: "2026-07-15T20:02:00.000Z",
+          },
+        ],
+      });
+    renderEditable(<StatefulEditableOverlay />);
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    });
+
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
+      expectedRevision: 0,
+      box: { leftPct: 0.055 },
+    });
+    resolveFirst({
+      ok: true,
+      idempotent: false,
+      edits: [
+        {
+          sourceId: "note-1",
+          box: {
+            leftPct: 0.055,
+            topPct: 0.06,
+            widthPct: 0.15,
+            heightPct: 0.1,
+          },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-15T20:01:00.000Z",
+        },
+      ],
+    });
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(2));
+    expect(mocks.commit.mock.calls[1]?.[0].edits[0]).toMatchObject({
+      expectedRevision: 1,
+      box: { leftPct: 0.06 },
+    });
+  });
+
+  it("drops queued keyboard edits when the page unmounts during a save", async () => {
+    let resolveFirst!: (value: unknown) => void;
+    const firstSave = new Promise((resolve) => {
+      resolveFirst = resolve;
+    });
+    mocks.commit.mockReturnValueOnce(firstSave);
+    const { unmount } = renderEditable(<StatefulEditableOverlay />);
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    });
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+
+    unmount();
+    resolveFirst({
+      ok: true,
+      idempotent: false,
+      edits: [
+        {
+          sourceId: "note-1",
+          box: {
+            leftPct: 0.055,
+            topPct: 0.06,
+            widthPct: 0.15,
+            heightPct: 0.1,
+          },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-15T20:04:00.000Z",
+        },
+      ],
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not commit a click or sub-pixel drag", () => {
+    renderEditable(<StatefulEditableOverlay />);
+    const dragTarget = screen.getByRole("button", {
+      name: "Select imported PDF annotation: Panel note",
+    });
+    Object.defineProperty(dragTarget, "setPointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    Object.defineProperty(dragTarget, "releasePointerCapture", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const layer = document.querySelector(
+      "[data-pdf-imported-annotation-layer]",
+    ) as HTMLElement;
+    vi.spyOn(layer, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 200,
+      width: 200,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.pointerDown(dragTarget, {
+      pointerId: 9,
+      clientX: 20,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(dragTarget, {
+      pointerId: 9,
+      clientX: 20.25,
+      clientY: 20.25,
+    });
+    fireEvent.pointerUp(dragTarget, {
+      pointerId: 9,
+      clientX: 20.25,
+      clientY: 20.25,
+    });
+
+    expect(mocks.commit).not.toHaveBeenCalled();
   });
 
   it("keeps an authoritative absent conflict across remount and appearance reload", async () => {
