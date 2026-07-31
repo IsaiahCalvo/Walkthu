@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  GestureResponderEvent,
+  LayoutChangeEvent,
   Modal,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,6 +24,7 @@ import {
   createNote,
   listNodes,
   listNotes,
+  updateNodePosition,
 } from "@/storage/localDatabase";
 import {
   copyIntoWalkthroughMedia,
@@ -51,6 +55,8 @@ export function CaptureScreen({
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [activeTool, setActiveTool] = useState<"select" | "node">("select");
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
 
   const recording = startedAt !== null;
 
@@ -109,18 +115,58 @@ export function CaptureScreen({
     }
   }
 
-  async function addNode() {
+  async function addNode(input?: { x: number; y: number }) {
     const index = nodes.length + 1;
+    const x = input?.x ?? 50;
+    const y = input?.y ?? 50;
     const id = await createNode({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       title: `Node ${index}`,
-      x: 50,
-      y: 50,
+      x,
+      y,
       recordingMs: elapsedMs,
     });
     setSelectedNodeId(id);
     await reloadLocalContent();
+  }
+
+  async function placeNodeFromCanvas(event: GestureResponderEvent) {
+    if (activeTool !== "node" || !canvasSize.width || !canvasSize.height) return;
+
+    const x = clampPercent((event.nativeEvent.locationX / canvasSize.width) * 100);
+    const y = clampPercent((event.nativeEvent.locationY / canvasSize.height) * 100);
+    await addNode({ x, y });
+    setActiveTool("select");
+  }
+
+  function updateNodePreview(id: string, x: number, y: number) {
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === id ? { ...node, x: clampPercent(x), y: clampPercent(y) } : node,
+      ),
+    );
+  }
+
+  async function moveNode(node: LocalNode, x: number, y: number) {
+    const nextX = clampPercent(x);
+    const nextY = clampPercent(y);
+    updateNodePreview(node.id, nextX, nextY);
+    await updateNodePosition({
+      id: node.id,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      floorId: node.floor_id,
+      title: node.title,
+      x: nextX,
+      y: nextY,
+    });
+    await reloadLocalContent();
+  }
+
+  function handleCanvasLayout(event: LayoutChangeEvent) {
+    const { width, height } = event.nativeEvent.layout;
+    setCanvasSize({ width, height });
   }
 
   async function saveNote() {
@@ -193,7 +239,7 @@ export function CaptureScreen({
         <View>
           <Text style={styles.title}>{walkthrough.name}</Text>
           <Text style={styles.caption}>
-            {formatElapsed(elapsedMs)} · {recording ? "recording" : "not recording"}
+            {formatElapsed(elapsedMs)} - {recording ? "recording" : "not recording"}
           </Text>
         </View>
         <Pressable onPress={onClose} style={styles.secondaryButton}>
@@ -201,23 +247,29 @@ export function CaptureScreen({
         </Pressable>
       </View>
 
-      <View style={styles.canvas}>
-        <Text style={styles.canvasLabel}>Floor canvas</Text>
+      <Pressable
+        onPress={placeNodeFromCanvas}
+        onLayout={handleCanvasLayout}
+        style={[
+          styles.canvas,
+          activeTool === "node" ? styles.canvasPlacementMode : null,
+        ]}
+      >
+        <Text style={styles.canvasLabel}>
+          {activeTool === "node" ? "Tap the floor plan to place a node" : "Floor canvas"}
+        </Text>
         {nodes.map((node) => (
-          <Pressable
+          <DraggableNode
             key={node.id}
-            onPress={() => setSelectedNodeId(node.id)}
-            style={[
-              styles.node,
-              {
-                left: `${node.x}%`,
-                top: `${node.y}%`,
-                borderColor: selectedNodeId === node.id ? "#b42318" : "#2563eb",
-              },
-            ]}
+            node={node}
+            canvasSize={canvasSize}
+            selected={selectedNodeId === node.id}
+            onSelect={() => setSelectedNodeId(node.id)}
+            onPreview={updateNodePreview}
+            onMove={moveNode}
           />
         ))}
-      </View>
+      </Pressable>
 
       <ScrollView contentContainerStyle={styles.controls}>
         <View style={styles.buttonRow}>
@@ -237,8 +289,21 @@ export function CaptureScreen({
         {syncMessage ? <Text style={styles.syncMessage}>{syncMessage}</Text> : null}
 
         <View style={styles.buttonRow}>
-          <Pressable onPress={addNode} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Place node</Text>
+          <Pressable
+            onPress={() => setActiveTool(activeTool === "node" ? "select" : "node")}
+            style={[
+              styles.secondaryButton,
+              activeTool === "node" ? styles.activeToolButton : null,
+            ]}
+          >
+            <Text
+              style={[
+                styles.secondaryButtonText,
+                activeTool === "node" ? styles.activeToolButtonText : null,
+              ]}
+            >
+              Place node
+            </Text>
           </Pressable>
           <Pressable onPress={() => setCameraOpen(true)} style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Photo/video</Text>
@@ -273,7 +338,7 @@ export function CaptureScreen({
           <Text style={styles.panelTitle}>Recent notes</Text>
           {notes.map((note) => (
             <Text key={note.id} style={styles.noteRow}>
-              {note.node_id ? "Linked" : "Global"} · {note.text}
+              {note.node_id ? "Linked" : "Global"} - {note.text}
             </Text>
           ))}
         </View>
@@ -296,6 +361,87 @@ function formatElapsed(ms: number) {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
+function clampPercent(value: number) {
+  return Math.max(0, Math.min(100, Number(value.toFixed(2))));
+}
+
+function DraggableNode({
+  node,
+  canvasSize,
+  selected,
+  onSelect,
+  onPreview,
+  onMove,
+}: {
+  node: LocalNode;
+  canvasSize: { width: number; height: number };
+  selected: boolean;
+  onSelect: () => void;
+  onPreview: (id: string, x: number, y: number) => void;
+  onMove: (node: LocalNode, x: number, y: number) => Promise<void>;
+}) {
+  const startRef = useRef({ x: node.x, y: node.y });
+  const movedRef = useRef(false);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: (_event, gesture) =>
+          Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2,
+        onPanResponderGrant: () => {
+          movedRef.current = false;
+          startRef.current = { x: node.x, y: node.y };
+          onSelect();
+        },
+        onPanResponderMove: (_event, gesture) => {
+          if (!canvasSize.width || !canvasSize.height) return;
+          movedRef.current = true;
+          const x = startRef.current.x + (gesture.dx / canvasSize.width) * 100;
+          const y = startRef.current.y + (gesture.dy / canvasSize.height) * 100;
+          onPreview(node.id, x, y);
+        },
+        onPanResponderRelease: (_event, gesture) => {
+          if (!movedRef.current || !canvasSize.width || !canvasSize.height) {
+            onSelect();
+            return;
+          }
+
+          const x = startRef.current.x + (gesture.dx / canvasSize.width) * 100;
+          const y = startRef.current.y + (gesture.dy / canvasSize.height) * 100;
+          void onMove(node, x, y);
+        },
+      }),
+    [canvasSize.height, canvasSize.width, node, onMove, onPreview, onSelect],
+  );
+
+  return (
+    <View
+      {...panResponder.panHandlers}
+      style={[
+        styles.nodeHitArea,
+        {
+          left: `${node.x}%`,
+          top: `${node.y}%`,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.node,
+          {
+            borderColor: selected ? "#b42318" : "#2563eb",
+            backgroundColor: selected ? "#2563eb" : "#fff",
+          },
+        ]}
+      />
+      <Text style={styles.nodeLabel} numberOfLines={1}>
+        {node.title}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#f7f8fa", paddingTop: 52 },
   header: {
@@ -316,16 +462,36 @@ const styles = StyleSheet.create({
     backgroundColor: "#eef2f7",
     overflow: "hidden",
   },
+  canvasPlacementMode: {
+    borderColor: "#2563eb",
+    backgroundColor: "#eaf1ff",
+  },
   canvasLabel: { position: "absolute", top: 12, left: 12, color: "#667085" },
-  node: {
+  nodeHitArea: {
     position: "absolute",
+    width: 72,
+    minHeight: 44,
+    marginLeft: -36,
+    marginTop: -15,
+    alignItems: "center",
+  },
+  node: {
     width: 18,
     height: 18,
-    marginLeft: -9,
-    marginTop: -9,
     borderRadius: 9,
     borderWidth: 2,
     backgroundColor: "#fff",
+  },
+  nodeLabel: {
+    marginTop: 3,
+    maxWidth: 68,
+    borderRadius: 4,
+    backgroundColor: "rgba(255, 255, 255, 0.86)",
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    color: "#14171f",
+    fontSize: 11,
+    fontWeight: "700",
   },
   controls: { padding: 16, gap: 12 },
   buttonRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -346,6 +512,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   secondaryButtonText: { color: "#344054", fontWeight: "700" },
+  activeToolButton: { backgroundColor: "#2563eb", borderColor: "#2563eb" },
+  activeToolButtonText: { color: "#fff" },
   syncMessage: {
     borderRadius: 6,
     backgroundColor: "#eff6ff",

@@ -189,6 +189,34 @@ export async function createNode(input: {
   return id;
 }
 
+export async function updateNodePosition(input: {
+  id: string;
+  ownerId: string;
+  walkthroughId: string;
+  floorId?: string | null;
+  title: string;
+  x: number;
+  y: number;
+}) {
+  const db = await database();
+  const payload = {
+    id: input.id,
+    owner_id: input.ownerId,
+    walkthrough_id: input.walkthroughId,
+    floor_id: input.floorId ?? null,
+    client_id: input.id,
+    title: input.title,
+    x: input.x,
+    y: input.y,
+  };
+
+  await db.runAsync(
+    "update nodes set x = ?, y = ?, synced = 0 where id = ?",
+    [input.x, input.y, input.id],
+  );
+  await enqueueOperation("nodes", input.id, "update", payload);
+}
+
 export async function createNote(input: {
   walkthroughId: string;
   ownerId: string;
