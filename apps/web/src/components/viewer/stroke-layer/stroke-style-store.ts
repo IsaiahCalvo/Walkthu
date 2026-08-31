@@ -2,7 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 
-export type StrokeToolStyle = { color: string; widthPx: number };
+export type StrokeToolStyle = {
+  color: string;
+  widthPx: number;
+  opacity: number;
+};
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
 export type StrokeStyleState = {
@@ -19,8 +23,8 @@ export const ERASER_MIN_RADIUS_PX = 4;
 export const ERASER_MAX_RADIUS_PX = 64;
 
 export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
-  pen: { color: "#000000", widthPx: 2 },
-  highlighter: { color: "#fde047", widthPx: 12 },
+  pen: { color: "#000000", widthPx: 2, opacity: 1 },
+  highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4 },
   eraser: { radiusPx: 12, mode: "partial" },
 };
 
@@ -86,6 +90,10 @@ function sanitizeToolStyle(
       Number.isFinite(raw?.widthPx) && Number(raw?.widthPx) > 0 && Number(raw?.widthPx) <= 200
         ? Number(raw?.widthPx)
         : fallback.widthPx,
+    opacity:
+      Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= 0.1 && Number(raw?.opacity) <= 1
+        ? Number(raw?.opacity)
+        : fallback.opacity,
   };
 }
 

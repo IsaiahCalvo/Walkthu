@@ -178,7 +178,7 @@ export function annotationHydrationSummary(
 
 export function strokePayloadForLiveStroke(
   stroke: LiveStroke,
-  styleOverride?: { color: string; widthPx: number },
+  styleOverride?: { color: string; widthPx: number; opacity?: number },
 ): AnnotationStroke {
   if (stroke.shapeStroke) return stroke.shapeStroke;
   const style = stroke.kind === "pen" ? PEN_DEFAULT : HIGHLIGHTER_DEFAULT;
@@ -190,7 +190,7 @@ export function strokePayloadForLiveStroke(
     points,
     geometry: { type: "centerline", segments: [points] },
     color: styleOverride?.color ?? style.color,
-    opacity: style.opacity,
+    opacity: styleOverride?.opacity ?? style.opacity,
     widthPx: styleOverride?.widthPx ?? style.widthPx,
   };
 }

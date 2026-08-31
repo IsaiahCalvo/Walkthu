@@ -99,16 +99,11 @@ describe("viewer saved-stroke style controls", () => {
     ).toBe("true");
   });
 
-  it("shows partial/whole eraser controls and hides mutation styles in readonly", () => {
+  it("moves eraser controls out of the side toolbar and hides mutation styles in readonly", () => {
     const { rerender } = render(
       <ViewerToolbar activeTool="eraser" onToolChange={() => {}} />,
     );
-    expect(
-      screen.getByRole("button", { name: "Partial erase mode" }),
-    ).not.toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Whole erase mode" }),
-    ).not.toBeNull();
+    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
 
     rerender(
       <ViewerModeProvider value={{ mode: "readonly" }}>
@@ -118,13 +113,9 @@ describe("viewer saved-stroke style controls", () => {
     expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
   });
 
-  it("uses pen style controls for shape tools", () => {
+  it("moves shape controls out of the side toolbar", () => {
     render(<ViewerToolbar activeTool="shape-arrow" onToolChange={() => {}} />);
-    expect(screen.getByTestId("stroke-style-panel").dataset.panelTool).toBe(
-      "shape-arrow",
-    );
-    expect(screen.getByText("Pen")).not.toBeNull();
-    expect(screen.queryByText("Highlighter")).toBeNull();
+    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
   });
 
   it("never exposes shape mutation styles in readonly mode", () => {

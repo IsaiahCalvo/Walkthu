@@ -17,6 +17,7 @@ import {
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
+import { AnnotationToolDock } from "./annotation-tool-dock";
 import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
@@ -39,6 +40,7 @@ import {
   useViewerTransformSession,
 } from "./use-viewer-transform-session";
 import { deriveFormatLabel } from "./viewer-sheet-navigation";
+import { isShapeTool } from "./stroke-layer/shape-geometry";
 
 type Props = {
   initialData: WalkthroughDetails;
@@ -386,6 +388,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onNodeTypeChange={setSelectedNodeTypeId}
               visibleTileLimit={nodeToolbarVisibleCount}
             />
+          ) : null}
+          {activeTool === "pen" ||
+          activeTool === "highlighter" ||
+          activeTool === "eraser" ||
+          isShapeTool(activeTool) ? (
+            <AnnotationToolDock activeTool={activeTool} />
           ) : null}
           <div
             id={notesRailRootId}

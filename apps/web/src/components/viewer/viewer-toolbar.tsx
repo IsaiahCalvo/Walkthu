@@ -19,7 +19,7 @@ import {
   type EraserMode,
 } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
-import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
+import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
   onAnnotationHistoryState,
   requestAnnotationHistory,
@@ -287,11 +287,7 @@ export function ViewerToolbar({ activeTool, onToolChange }: Props) {
           ownsActiveViewer={activeViewer.isActive}
         />
       ) : null}
-      {!isReadonly &&
-      ((["select", "pen", "highlighter", "eraser"] as ToolId[]).includes(
-        activeTool,
-      ) ||
-        isShapeTool(activeTool)) ? (
+      {!isReadonly && activeTool === "select" ? (
         <StrokeStyleFlyout
           activeTool={activeTool}
           activeWalkthroughId={activeViewer.walkthroughId}
