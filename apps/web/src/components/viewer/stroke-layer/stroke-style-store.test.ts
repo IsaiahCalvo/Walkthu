@@ -9,12 +9,12 @@ describe("stroke style store", () => {
   it("updates valid pen/highlighter/eraser settings and persists", () => {
     const persist = vi.fn();
     const store = createStrokeStyleStore(DEFAULT_STROKE_STYLE_STATE, persist);
-    store.setPenStyle({ color: "#ef4444", widthPx: 8 });
-    store.setHighlighterStyle({ color: "#93c5fd", widthPx: 20 });
+    store.setPenStyle({ color: "#ef4444", widthPx: 8, opacity: 0.75 });
+    store.setHighlighterStyle({ color: "#93c5fd", widthPx: 20, opacity: 0.6 });
     store.setEraserSettings({ radiusPx: 32, mode: "entire" });
     expect(store.getState()).toEqual({
-      pen: { color: "#ef4444", widthPx: 8 },
-      highlighter: { color: "#93c5fd", widthPx: 20 },
+      pen: { color: "#ef4444", widthPx: 8, opacity: 0.75 },
+      highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6 },
       eraser: { radiusPx: 32, mode: "entire" },
     });
     expect(persist).toHaveBeenCalledTimes(3);
@@ -29,7 +29,7 @@ describe("stroke style store", () => {
       }),
     ).toEqual({
       pen: DEFAULT_STROKE_STYLE_STATE.pen,
-      highlighter: { color: "#abc", widthPx: 12 },
+      highlighter: { color: "#abc", widthPx: 12, opacity: 0.4 },
       eraser: { radiusPx: 64, mode: "partial" },
     });
   });
