@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  useCallback,
   memo,
   useRef,
-  useState,
   type Dispatch,
   type CSSProperties,
 } from "react";
@@ -17,7 +15,6 @@ import {
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
-import { AnnotationToolDock } from "./annotation-tool-dock";
 import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
@@ -39,8 +36,6 @@ import {
   usePersistViewerSession,
   useViewerTransformSession,
 } from "./use-viewer-transform-session";
-import { deriveFormatLabel } from "./viewer-sheet-navigation";
-import { isShapeTool } from "./stroke-layer/shape-geometry";
 
 type Props = {
   initialData: WalkthroughDetails;
@@ -85,9 +80,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   shareExpiresAt = null,
 }: Props) {
   const initialViewerSession = useInitialViewerSession(initialData.id);
-  const [name, setName] = useState(initialData.name);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-  const [titleError, setTitleError] = useState<string | null>(null);
+  const name = initialData.name;
   const { activeTool, setActiveTool } = useViewerToolState({
     initialTool: initialViewerSession?.activeTool ?? "select",
     readonly: mode === "readonly",
@@ -149,20 +142,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
   const floorCount = initialData.floors.length;
-  const nodeCount = initialData.nodes.length;
   const isEmpty = floorCount === 0;
-  const formatLabel = deriveFormatLabel(initialData);
-
-  const handleTitleSaved = useCallback((newName: string, ts: number) => {
-    setName(newName);
-    setSavedAt(ts);
-    setTitleError(null);
-  }, []);
-
-  const handleTitleError = useCallback((reason: string) => {
-    setTitleError(reason);
-  }, []);
-
   const {
     activePageKey,
     activeSheetEntry,
@@ -272,32 +252,35 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
       className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
       style={viewerEditorialStyle}
     >
-      <ViewerTopBar
-        walkthroughId={initialData.id}
-        title={name}
-        formatLabel={formatLabel}
-        floorCount={floorCount}
-        nodeCount={nodeCount}
-        savedAt={savedAt}
-        activeRecordingId={activeRecordingId}
-        activeRecordingPausedAt={activeRecordingPausedAt}
-        onActiveRecordingChange={setActiveRecordingId}
-        onActiveRecordingPausedChange={handleActiveRecordingPausedChange}
-        onRecordingCompleted={handleRecordingCompleted}
-        onTitleSaved={handleTitleSaved}
-        onTitleError={handleTitleError}
-        floors={initialData.floors}
-        activeFloorId={activeSheetEntry?.floorId ?? null}
+      <ViewerToolbar
+        activeTool={activeTool}
+        onToolChange={setActiveTool}
+        actions={
+          <ViewerTopBar
+            walkthroughId={initialData.id}
+            title={name}
+            activeRecordingId={activeRecordingId}
+            activeRecordingPausedAt={activeRecordingPausedAt}
+            onActiveRecordingChange={setActiveRecordingId}
+            onActiveRecordingPausedChange={handleActiveRecordingPausedChange}
+            onRecordingCompleted={handleRecordingCompleted}
+            floors={initialData.floors}
+            activeFloorId={activeSheetEntry?.floorId ?? null}
+          />
+        }
+        nodeDock={
+          <NodeDock
+            templates={initialData.templates}
+            fallbackNodeTypes={initialData.nodeTypes}
+            selectedTemplateId={selectedTemplateId}
+            selectedNodeTypeId={selectedNodeTypeId}
+            onTemplateChange={setSelectedTemplateId}
+            onNodeTypeChange={setSelectedNodeTypeId}
+            visibleTileLimit={nodeToolbarVisibleCount}
+            placement="command-bar"
+          />
+        }
       />
-      {titleError ? (
-        <div
-          className="border-b border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-2 text-[12px] text-[var(--text-primary)]"
-          role="alert"
-        >
-          couldn&rsquo;t save{" · "}
-          {titleError}
-        </div>
-      ) : null}
 
       <div data-popup-portal className="relative flex flex-1 min-h-0 overflow-hidden">
         <FloorRail
@@ -371,30 +354,6 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             )}
           </div>
 
-          {/* Chrome overlays — siblings of the inner viewport, NOT
-              children of it. They pin to the outer wrapper's corners
-              and stay put while the canvas pans/zooms underneath. */}
-          <ViewerToolbar
-            activeTool={activeTool}
-            onToolChange={setActiveTool}
-          />
-          {activeTool === "place-node" ? (
-            <NodeDock
-              templates={initialData.templates}
-              fallbackNodeTypes={initialData.nodeTypes}
-              selectedTemplateId={selectedTemplateId}
-              selectedNodeTypeId={selectedNodeTypeId}
-              onTemplateChange={setSelectedTemplateId}
-              onNodeTypeChange={setSelectedNodeTypeId}
-              visibleTileLimit={nodeToolbarVisibleCount}
-            />
-          ) : null}
-          {activeTool === "pen" ||
-          activeTool === "highlighter" ||
-          activeTool === "eraser" ||
-          isShapeTool(activeTool) ? (
-            <AnnotationToolDock activeTool={activeTool} />
-          ) : null}
           <div
             id={notesRailRootId}
             className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"

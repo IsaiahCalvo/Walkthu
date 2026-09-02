@@ -5,12 +5,14 @@ type TemplateDropupProps = {
   templates: TemplateRecord[];
   activeTemplateId: string | null;
   onChange: (id: string | null) => void;
+  placement?: "floating" | "command-bar";
 };
 
 export function TemplateDropup({
   templates,
   activeTemplateId,
   onChange,
+  placement = "floating",
 }: TemplateDropupProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -84,7 +86,7 @@ export function TemplateDropup({
       {open && templates.length > 0 ? (
         <div
           role="menu"
-          className="absolute bottom-full left-1/2 z-40 mb-1 w-[160px] max-w-[calc(100vw-40px)] -translate-x-1/2 overflow-hidden rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.55)] backdrop-blur"
+          className={`absolute left-1/2 z-40 w-[160px] max-w-[calc(100vw-40px)] -translate-x-1/2 overflow-hidden rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.55)] backdrop-blur ${placement === "command-bar" ? "top-full mt-1" : "bottom-full mb-1"}`}
         >
           {templates.map((t) => {
             const isActive = t.id === activeTemplateId;

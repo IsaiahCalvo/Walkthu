@@ -14,6 +14,7 @@ import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
   activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser"> | ShapeToolId;
+  placement?: "floating" | "command-bar";
 };
 
 const COLOR_PRESETS = [
@@ -87,10 +88,12 @@ function ColorControl({
   color,
   opacity,
   onChange,
+  placement,
 }: {
   color: string;
   opacity: number;
   onChange: (color: string) => void;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(color);
@@ -142,7 +145,7 @@ function ColorControl({
         </span>
       </button>
       {open ? (
-        <div className="absolute bottom-full left-1/2 z-50 mb-2 w-[214px] -translate-x-1/2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3 shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
+        <div className={`absolute left-1/2 z-50 w-[214px] -translate-x-1/2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3 shadow-[0_12px_30px_rgba(0,0,0,0.55)] ${placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"}`}>
           <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Stroke color
           </div>
@@ -210,10 +213,12 @@ function WidthControl({
   tool,
   value,
   onChange,
+  placement,
 }: {
   tool: StrokeKind;
   value: number;
   onChange: (widthPx: number) => void;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -251,7 +256,7 @@ function WidthControl({
         </span>
       </button>
       {open ? (
-        <div className="absolute bottom-full left-1/2 z-50 mb-2 w-[150px] -translate-x-1/2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-2 shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
+        <div className={`absolute left-1/2 z-50 w-[150px] -translate-x-1/2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-2 shadow-[0_12px_30px_rgba(0,0,0,0.55)] ${placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"}`}>
           <div className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Width
           </div>
@@ -286,6 +291,7 @@ function WidthControl({
 
 export function AnnotationToolDock({
   activeTool,
+  placement = "floating",
 }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
@@ -295,14 +301,20 @@ export function AnnotationToolDock({
     return (
       <div
         data-testid="annotation-tool-dock"
-        className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+        className={placement === "command-bar"
+          ? "flex min-w-max items-center"
+          : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
         style={{ maxWidth: "calc(100% - 28px)" }}
       >
-        <div className="flex h-9 items-center gap-2 px-2 text-[11px] font-semibold text-[var(--text-primary)]">
-          <ToolMark tool="eraser" />
-          Eraser
-        </div>
-        <span className="h-5 w-px bg-[var(--border-1)]" />
+        {placement === "floating" ? (
+          <>
+            <div className="flex h-9 items-center gap-2 px-2 text-[11px] font-semibold text-[var(--text-primary)]">
+              <ToolMark tool="eraser" />
+              Eraser
+            </div>
+            <span className="h-5 w-px bg-[var(--border-1)]" />
+          </>
+        ) : null}
         <div className="flex items-center gap-1 px-1">
           {(["partial", "entire"] as const).map((mode) => (
             <button
@@ -368,24 +380,32 @@ export function AnnotationToolDock({
   return (
     <div
       data-testid="annotation-tool-dock"
-      className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+      className={placement === "command-bar"
+        ? "flex min-w-max items-center"
+        : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
       style={{ maxWidth: "calc(100% - 28px)" }}
     >
-      <div className="flex h-9 items-center gap-2 px-2 text-[11px] font-semibold text-[var(--text-primary)]">
-        <ToolMark tool={strokeTool} color={style.color} />
-        {label}
-      </div>
-      <span className="h-5 w-px bg-[var(--border-1)]" />
+      {placement === "floating" ? (
+        <>
+          <div className="flex h-9 items-center gap-2 px-2 text-[11px] font-semibold text-[var(--text-primary)]">
+            <ToolMark tool={strokeTool} color={style.color} />
+            {label}
+          </div>
+          <span className="h-5 w-px bg-[var(--border-1)]" />
+        </>
+      ) : null}
       <ColorControl
         color={style.color}
         opacity={style.opacity}
         onChange={(color) => changeStyle({ color })}
+        placement={placement}
       />
       <span className="h-5 w-px bg-[var(--border-1)]" />
       <WidthControl
         tool={strokeTool}
         value={style.widthPx}
         onChange={(widthPx) => changeStyle({ widthPx })}
+        placement={placement}
       />
       <span className="h-5 w-px bg-[var(--border-1)]" />
       <div className="flex h-9 items-center gap-2 px-2 text-[11px] text-[var(--text-secondary)]">

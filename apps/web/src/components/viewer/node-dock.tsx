@@ -56,6 +56,7 @@ type Props = {
   onTemplateChange: (templateId: string | null) => void;
   onNodeTypeChange: (nodeTypeId: string | null) => void;
   visibleTileLimit?: number;
+  placement?: "floating" | "command-bar";
 };
 
 export function NodeDock({
@@ -66,6 +67,7 @@ export function NodeDock({
   onTemplateChange,
   onNodeTypeChange,
   visibleTileLimit = DEFAULT_VISIBLE_TILE_LIMIT,
+  placement = "floating",
 }: Props) {
   const activeTemplate =
     templates.find((t) => t.id === selectedTemplateId) ?? templates[0] ?? null;
@@ -227,7 +229,9 @@ export function NodeDock({
     <div
       ref={dockRef}
       data-testid="node-dock"
-      className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-0.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+      className={placement === "command-bar"
+        ? "flex max-w-full items-stretch gap-0.5 overflow-x-auto px-0.5 py-0.5"
+        : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-0.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-0.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
       style={{ maxWidth: "calc(100% - 28px)" }}
     >
       <DockTile
@@ -244,6 +248,7 @@ export function NodeDock({
         templates={templates}
         activeTemplateId={activeTemplate?.id ?? null}
         onChange={handleTemplateChange}
+        placement={placement}
       />
 
       {visibleCategories.map((nodeType) => (
@@ -263,7 +268,7 @@ export function NodeDock({
         {overflowOpen && overflowCategories.length > 0 ? (
           <div
             role="menu"
-            className="absolute bottom-full right-0 z-40 mb-1 grid max-h-[240px] w-[236px] grid-cols-3 gap-0.5 overflow-y-auto rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+            className={`absolute right-0 z-40 grid max-h-[240px] w-[236px] grid-cols-3 gap-0.5 overflow-y-auto rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.55)] ${placement === "command-bar" ? "top-full mt-1" : "bottom-full mb-1"}`}
             style={{
               width: `${overflowWidth}px`,
               gridTemplateColumns: `repeat(${overflowColumns}, minmax(0, 1fr))`,

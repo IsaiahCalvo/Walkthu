@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { useState } from "react";
+import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
+
+function ToolbarHarness() {
+  const [activeTool, setActiveTool] = useState<ToolId>("pan");
+  return (
+    <ViewerToolbar
+      activeTool={activeTool}
+      onToolChange={setActiveTool}
+      actions={<button type="button">Start</button>}
+      nodeDock={<div data-testid="node-tool-row">Node types</div>}
+    />
+  );
+}
+
+afterEach(cleanup);
+
+describe("ViewerToolbar Survey layout", () => {
+  it("uses Survey's live tool icons and fixed group icons", () => {
+    render(<ToolbarHarness />);
+    const selectIcon = screen
+      .getByRole("button", { name: "Select tool" })
+      .querySelector<HTMLElement>("span[aria-hidden='true']");
+    const panIcon = screen
+      .getByRole("button", { name: "Pan tool" })
+      .querySelector<HTMLElement>("span[aria-hidden='true']");
+    expect(selectIcon?.style.mask).toContain(
+      "/survey-icons/selection-cursor-rounded.svg",
+    );
+    expect(panIcon?.style.mask).toContain(
+      "/survey-icons/pan-hand-closed.svg",
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "Draw tools" })
+        .querySelector("path")
+        ?.getAttribute("d"),
+    ).toContain("M.75,17.5");
+    expect(
+      screen
+        .getByRole("button", { name: "Shape tools" })
+        .querySelector("rect")
+        ?.getAttribute("width"),
+    ).toBe("18");
+    expect(
+      screen
+        .getByRole("button", { name: "Text tools coming soon" })
+        .querySelector("polyline")
+        ?.getAttribute("points"),
+    ).toBe("4 7 4 4 20 4 20 7");
+  });
+
+  it("keeps the requested tool order and opens each group in the second row", () => {
+    render(<ToolbarHarness />);
+    const toolbar = screen.getByTestId("viewer-toolbar");
+    const orderedLabels = [
+      "Pan tool",
+      "Select tool",
+      "Node tool",
+      "Draw tools",
+      "Shape tools",
+      "Text tools coming soon",
+    ];
+    const buttons = orderedLabels.map((label) =>
+      within(toolbar).getByRole("button", { name: label }),
+    );
+    for (let index = 0; index < buttons.length - 1; index += 1) {
+      expect(
+        buttons[index].compareDocumentPosition(buttons[index + 1]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
+    const drawRow = screen.getByTestId("viewer-tool-subrow");
+    expect(within(drawRow).getByRole("button", { name: "Pen tool" })).toBeTruthy();
+    expect(
+      within(drawRow).getByRole("button", { name: "Highlighter tool" }),
+    ).toBeTruthy();
+    expect(within(drawRow).getByRole("button", { name: "Eraser tool" })).toBeTruthy();
+    expect(screen.getByTestId("annotation-tool-dock")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
+    const shapeRow = screen.getByTestId("viewer-tool-subrow");
+    expect(within(shapeRow).getByRole("button", { name: "Line tool" })).toBeTruthy();
+    expect(within(shapeRow).getByRole("button", { name: "Arrow tool" })).toBeTruthy();
+    expect(
+      within(shapeRow).getByRole("button", { name: "Rectangle tool" }),
+    ).toBeTruthy();
+    expect(
+      within(shapeRow).getByRole("button", { name: "Ellipse tool" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Node tool" }));
+    expect(screen.getByTestId("node-tool-row")).toBeTruthy();
+  });
+});
