@@ -9,6 +9,63 @@ import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 afterEach(cleanup);
 
 describe("FavoriteToolsDock", () => {
+  it("follows the pointer until it enters an edge snap zone", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "right",
+      favorites: [],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="select"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 10,
+      clientX: 900,
+      clientY: 500,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 10,
+      clientX: 500,
+      clientY: 350,
+    });
+
+    const preview = screen.getByTestId("favorite-tools-drag-preview");
+    expect(preview.dataset.placement).toBe("free");
+    expect(preview.style.left).toBe("480px");
+    expect(preview.style.top).toBe("78px");
+    expect(dock.dataset.dragging).toBe("true");
+    expect(dock.className).toContain("opacity-0");
+    expect(
+      screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
+    ).toBe("false");
+    expect(
+      screen.getByTestId("favorite-tools-drop-zone-right").dataset.active,
+    ).toBe("false");
+    expect(
+      screen.getByTestId("favorite-tools-drop-zone-bottom").dataset.active,
+    ).toBe("false");
+
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 10,
+      clientX: 500,
+      clientY: 350,
+    });
+    expect(dock.dataset.placement).toBe("right");
+    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
+  });
+
   it("uses a saved tool and moves between all dock targets", () => {
     const store = createFavoriteToolsStore({
       visible: true,

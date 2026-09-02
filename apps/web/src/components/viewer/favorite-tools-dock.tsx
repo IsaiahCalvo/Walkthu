@@ -29,7 +29,11 @@ type DragState = {
   startY: number;
   x: number;
   y: number;
-  target: FavoriteDockPlacement;
+  target: FavoriteDockPlacement | null;
+  rootLeft: number;
+  rootTop: number;
+  rootWidth: number;
+  rootHeight: number;
 };
 
 export function FavoriteToolsDock({
@@ -63,10 +67,6 @@ export function FavoriteToolsDock({
     const localX = Math.min(root.width, Math.max(0, x - root.left));
     const localY = Math.min(root.height, Math.max(0, y - root.top));
     return chooseFavoriteDockPlacement(localX, localY, root.width, root.height);
-  };
-
-  const dockAtPointer = (x: number, y: number) => {
-    store.setPlacement(placementAtPointer(x, y));
   };
 
   useEffect(() => {
@@ -106,16 +106,20 @@ export function FavoriteToolsDock({
         event.clientX - drag.startX,
         event.clientY - drag.startY,
       );
-      if (moved >= 8) dockAtPointer(event.clientX, event.clientY);
+      const target = placementAtPointer(event.clientX, event.clientY);
+      if (moved >= 8 && target) store.setPlacement(target);
       setDrag(null);
+    };
+    const cancel = (event: globalThis.PointerEvent) => {
+      if (event.pointerId === drag.pointerId) setDrag(null);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
+    window.addEventListener("pointercancel", cancel);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("pointercancel", cancel);
     };
   });
 
@@ -154,6 +158,16 @@ export function FavoriteToolsDock({
     } catch {
       // Synthetic test events cannot claim pointer capture.
     }
+    const measured = shellRef.current?.parentElement?.getBoundingClientRect();
+    const root =
+      measured && measured.width > 0 && measured.height > 0
+        ? measured
+        : {
+            left: 0,
+            top: 0,
+            width: window.innerWidth,
+            height: window.innerHeight,
+          };
     setMenuOpen(false);
     setDrag({
       pointerId: event.pointerId,
@@ -161,7 +175,11 @@ export function FavoriteToolsDock({
       startY: event.clientY,
       x: event.clientX,
       y: event.clientY,
-      target: state.placement,
+      target: null,
+      rootLeft: root.left,
+      rootTop: root.top,
+      rootWidth: root.width,
+      rootHeight: root.height,
     });
   };
 
@@ -171,7 +189,7 @@ export function FavoriteToolsDock({
         <>
           <FavoriteDockDropZones active={drag.target} />
           <FavoriteDockDragPreview
-            placement={drag.target}
+            drag={drag}
             favorites={state.favorites}
           />
         </>
@@ -189,7 +207,8 @@ export function FavoriteToolsDock({
             vertical
               ? "h-72 max-h-full w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
               : "h-full w-full flex-row justify-center bg-transparent px-2"
-          } ${drag ? "opacity-35" : "opacity-100"} transition-opacity`}
+          } ${drag ? "pointer-events-none opacity-0" : "opacity-100"} transition-opacity`}
+          data-dragging={drag ? "true" : "false"}
         >
           <button
             type="button"
@@ -198,7 +217,7 @@ export function FavoriteToolsDock({
             onPointerDown={handlePointerDown}
             onPointerCancel={() => setDrag(null)}
             className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
-              vertical ? "order-5 h-8 w-8" : "h-9 w-7"
+              vertical ? "order-5 h-8 w-8" : "order-1 h-9 w-7"
             }`}
           >
             <GripIcon vertical={vertical} />
@@ -208,15 +227,15 @@ export function FavoriteToolsDock({
             className={
               vertical
                 ? "order-4 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
-                : "mx-1 h-8 w-px bg-[var(--border-1)]"
+                : "order-2 mx-1 h-8 w-px bg-[var(--border-1)]"
             }
           />
 
           <div
-            className={`order-1 flex items-center gap-0.5 ${
+            className={`flex items-center gap-0.5 ${
               vertical
-                ? "min-h-0 flex-1 flex-col overflow-y-auto"
-                : "max-w-[min(60vw,560px)] flex-row overflow-x-auto"
+                ? "order-1 min-h-0 flex-1 flex-col overflow-y-auto"
+                : "order-3 max-w-[min(60vw,560px)] flex-row overflow-x-auto"
             } [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
           >
             {state.favorites.length === 0 ? (
@@ -283,7 +302,7 @@ export function FavoriteToolsDock({
             className={
               vertical
                 ? "order-2 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
-                : "mx-1 h-8 w-px bg-[var(--border-1)]"
+                : "order-4 mx-1 h-8 w-px bg-[var(--border-1)]"
             }
           />
 
@@ -294,7 +313,7 @@ export function FavoriteToolsDock({
             title="Add or manage pinned tools"
             onClick={() => setMenuOpen((open) => !open)}
             className={`order-3 flex items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
-              vertical ? "h-8 w-8" : "h-9 w-8"
+              vertical ? "h-8 w-8" : "order-5 h-9 w-8"
             }`}
           >
             <PlusIcon />
@@ -352,11 +371,15 @@ export function FavoriteToolsDock({
   );
 }
 
-function FavoriteDockDropZones({ active }: { active: FavoriteDockPlacement }) {
+function FavoriteDockDropZones({
+  active,
+}: {
+  active: FavoriteDockPlacement | null;
+}) {
   return (
     <div
       data-testid="favorite-tools-drop-zones"
-      className="pointer-events-none absolute inset-0 z-[74]"
+      className="pointer-events-none absolute inset-0 z-[74] bg-black/55"
       aria-hidden="true"
     >
       <DropZone
@@ -394,39 +417,58 @@ function DropZone({
       className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-150 ${className} ${
         active
           ? placement === "bottom"
-            ? "bg-[color-mix(in_srgb,var(--bg-chrome)_92%,transparent)] shadow-[inset_0_2px_0_var(--accent),0_-8px_24px_rgba(0,0,0,0.18)] opacity-100"
-            : "rounded-md bg-[color-mix(in_srgb,var(--bg-elev-2)_96%,transparent)] shadow-[inset_0_0_0_1px_var(--accent),0_12px_30px_rgba(0,0,0,0.32)] opacity-100"
-          : "opacity-15"
+            ? "border-t-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg-chrome)_88%,transparent)] opacity-100"
+            : "rounded-md border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] opacity-100"
+          : placement === "bottom"
+            ? "border-t border-dashed border-[color-mix(in_srgb,var(--accent)_60%,transparent)] bg-[color-mix(in_srgb,var(--bg-chrome)_50%,transparent)] opacity-70"
+            : "rounded-md border-2 border-dashed border-[color-mix(in_srgb,var(--accent)_60%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] opacity-70"
       }`}
-    >
-      <DockTargetIcon placement={placement} active={active} />
-    </div>
+    />
   );
 }
 
 function FavoriteDockDragPreview({
-  placement,
+  drag,
   favorites,
 }: {
-  placement: FavoriteDockPlacement;
+  drag: DragState;
   favorites: FavoriteToolPreset[];
 }) {
+  const placement = drag.target;
   const vertical = placement !== "bottom";
   const positionClass =
     placement === "left"
       ? "left-2 top-1/2 -translate-y-1/2"
       : placement === "right"
         ? "right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 -translate-y-1/2"
-        : "bottom-1 left-1/2 -translate-x-1/2";
+        : placement === "bottom"
+          ? "bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))]"
+          : "";
+  const freeLeft = Math.min(
+    Math.max(8, drag.x - drag.rootLeft - 20),
+    Math.max(8, drag.rootWidth - 48),
+  );
+  const freeTop = Math.min(
+    Math.max(8, drag.y - drag.rootTop - 272),
+    Math.max(8, drag.rootHeight - 296),
+  );
   return (
     <div
       data-testid="favorite-tools-drag-preview"
-      data-placement={placement}
+      data-placement={placement ?? "free"}
       aria-hidden="true"
-      className={`pointer-events-none absolute z-[90] flex items-center overflow-hidden rounded-md border border-[color-mix(in_srgb,var(--accent)_55%,var(--border-1))] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] p-0.5 text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-[width,height] duration-150 ${positionClass} ${
+      style={
+        placement
+          ? undefined
+          : {
+              left: freeLeft,
+              top: freeTop,
+            }
+      }
+      className={`pointer-events-none absolute z-[90] flex items-center overflow-hidden bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] ${positionClass} ${
         vertical
-          ? "h-72 w-10 flex-col"
-          : "h-10 max-w-[min(70vw,420px)] flex-row"
+          ? "h-72 w-10 flex-col rounded-md border border-[var(--border-1)] p-0.5"
+          : "h-13 flex-row justify-center border-t border-[var(--border-1)] px-2"
       }`}
     >
       {favorites.slice(0, 7).map((favorite) => {
@@ -435,7 +477,9 @@ function FavoriteDockDragPreview({
         return (
           <span
             key={favorite.id}
-            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-sm"
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${
+              vertical ? "order-1" : "order-3"
+            }`}
           >
             <ViewerToolIcon icon={tool.icon} />
             {favorite.strokeStyle ? (
@@ -448,46 +492,36 @@ function FavoriteDockDragPreview({
         );
       })}
       <span
-        className={`flex h-8 w-8 shrink-0 items-center justify-center text-[var(--accent)] ${
+        className={`shrink-0 bg-[var(--border-1)] ${
           vertical
-            ? "mt-auto border-t border-[var(--border-1)]"
-            : "border-l border-[var(--border-1)]"
+            ? "order-2 mx-1 mt-auto h-px w-7"
+            : "order-2 mx-1 h-8 w-px"
+        }`}
+      />
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center text-[var(--text-muted)] ${
+          vertical
+            ? "order-3"
+            : "order-5"
         }`}
       >
-        <DockTargetIcon placement={placement} active />
+        <PlusIcon />
+      </span>
+      <span
+        className={`shrink-0 bg-[var(--border-1)] ${
+          vertical
+            ? "order-4 mx-1 h-px w-7"
+            : "order-4 mx-1 h-8 w-px"
+        }`}
+      />
+      <span
+        className={`flex shrink-0 items-center justify-center border-[var(--border-1)] text-[var(--text-muted)] ${
+          vertical ? "order-5 h-8 w-8" : "order-1 h-9 w-7"
+        }`}
+      >
+        <GripIcon vertical={vertical} />
       </span>
     </div>
-  );
-}
-
-function DockTargetIcon({
-  placement,
-  active,
-}: {
-  placement: FavoriteDockPlacement;
-  active: boolean;
-}) {
-  const side = placement === "left" ? "M3 3h2v10H3z" : "M11 3h2v10h-2z";
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className={`h-4 w-4 ${active ? "text-[var(--accent)]" : "text-white"}`}
-    >
-      <rect
-        x="2.5"
-        y="2.5"
-        width="11"
-        height="11"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        opacity="0.62"
-      />
-      <path
-        d={placement === "bottom" ? "M3 11h10v2H3z" : side}
-        fill="currentColor"
-      />
-    </svg>
   );
 }
 
