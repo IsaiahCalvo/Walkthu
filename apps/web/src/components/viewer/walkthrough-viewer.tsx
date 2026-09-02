@@ -3,6 +3,7 @@
 import {
   memo,
   useRef,
+  useState,
   type Dispatch,
   type CSSProperties,
 } from "react";
@@ -114,6 +115,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
   const notesRailRootId = `viewer-notes-rail-root-${initialData.id}`;
   const pinSidebarRootId = `viewer-pin-sidebar-root-${initialData.id}`;
+  const [subRowPortalTarget, setSubRowPortalTarget] =
+    useState<HTMLDivElement | null>(null);
 
   // PinLayer owns its reducer; the shell keeps only the dispatch bridge used by toolbar chrome.
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
@@ -245,128 +248,146 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
-    <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
-    <div
-      data-testid="walkthrough-viewer"
-      data-mode={mode}
-      className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
-      style={viewerEditorialStyle}
-    >
-      <ViewerToolbar
-        activeTool={activeTool}
-        onToolChange={setActiveTool}
-        actions={
-          <ViewerTopBar
-            walkthroughId={initialData.id}
-            title={name}
-            activeRecordingId={activeRecordingId}
-            activeRecordingPausedAt={activeRecordingPausedAt}
-            onActiveRecordingChange={setActiveRecordingId}
-            onActiveRecordingPausedChange={handleActiveRecordingPausedChange}
-            onRecordingCompleted={handleRecordingCompleted}
-            floors={initialData.floors}
-            activeFloorId={activeSheetEntry?.floorId ?? null}
-          />
-        }
-        nodeDock={
-          <NodeDock
-            templates={initialData.templates}
-            fallbackNodeTypes={initialData.nodeTypes}
-            selectedTemplateId={selectedTemplateId}
-            selectedNodeTypeId={selectedNodeTypeId}
-            onTemplateChange={setSelectedTemplateId}
-            onNodeTypeChange={setSelectedNodeTypeId}
-            visibleTileLimit={nodeToolbarVisibleCount}
-            placement="command-bar"
-          />
-        }
-      />
-
-      <div data-popup-portal className="relative flex flex-1 min-h-0 overflow-hidden">
-        <FloorRail
-          walkthroughId={initialData.id}
-          floors={initialData.floors}
-          nodes={initialData.nodes}
-          pdfPageCounts={pdfPageCounts}
-          activePageKey={activePageKey}
-          searchResults={searchResults}
-          activeSearchResultId={activeSearchResultId}
-          onSearchResultsChange={setSearchResults}
-          onActiveSearchResultChange={setActiveSearchResultId}
-          onJump={handleJump}
-          onJumpToSearchResult={handleJumpToSearchResult}
-        />
-
-        {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-        <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
-          <div
-            ref={viewportRef}
-            data-testid="viewer-viewport"
-            className={`absolute inset-y-0 left-0 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
-              activeTool === "pan" ? "cursor-grab active:cursor-grabbing" : "cursor-default"
-            }`}
-          >
-            {isEmpty ? (
-              <WalkthroughViewerEmptyState walkthroughId={initialData.id} />
-            ) : (
-              <WalkthroughViewerCanvasLayer
-                initialData={initialData}
-                isActive={isActive}
-                activeTool={activeTool}
-                transform={transform}
-                zoomLayerRef={zoomLayerRef}
-                viewportRef={viewportRef}
-                pdfPageCounts={pdfPageCounts}
-                selectedNodeTypeId={selectedNodeTypeId}
-                accountPlan={accountPlan}
-                transcriptionMode={transcriptionMode}
-                pinLayerDispatchRef={pinLayerDispatchRef}
-                playbackSeekRef={playbackSeekRef}
-                activeRecordingForUi={activeRecordingForUi}
-                hasActiveRecording={hasActiveRecording}
-                mergedAudioRecordings={mergedAudioRecordings}
-                latestCompletedRecording={latestCompletedRecording}
-                notesRailRootId={notesRailRootId}
-                pinSidebarRootId={pinSidebarRootId}
-                railControls={
-                  <ZoomControls
-                    scale={transform.scale}
-                    zoomMode={zoomMode}
-                    activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
-                    pageCount={sheetEntries.length}
-                    onZoomIn={onZoomIn}
-                    onZoomOut={onZoomOut}
-                    onZoomPercentChange={onZoomPercentChange}
-                    onPageNumberChange={handlePageNumberChange}
-                    onFitPage={onFitPage}
-                    onFitWidth={onFitWidth}
-                    onFitHeight={onFitHeight}
-                    placement="rail"
-                    railOpen={false}
-                  />
+      <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
+        <div
+          data-testid="walkthrough-viewer"
+          data-mode={mode}
+          className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
+          style={viewerEditorialStyle}
+        >
+          <ViewerToolbar
+            activeTool={activeTool}
+            onToolChange={setActiveTool}
+            actions={
+              <ViewerTopBar
+                walkthroughId={initialData.id}
+                title={name}
+                activeRecordingId={activeRecordingId}
+                activeRecordingPausedAt={activeRecordingPausedAt}
+                onActiveRecordingChange={setActiveRecordingId}
+                onActiveRecordingPausedChange={
+                  handleActiveRecordingPausedChange
                 }
-                searchResultsByPage={searchResultsByPage}
-                activeSearchResultId={activeSearchResultId}
-                onPagesLoaded={handlePagesLoaded}
-                onRendererReady={handleRendererReady}
-                onDeleteRecording={handleDeleteRecording}
+                onRecordingCompleted={handleRecordingCompleted}
+                floors={initialData.floors}
+                activeFloorId={activeSheetEntry?.floorId ?? null}
               />
-            )}
-          </div>
+            }
+            nodeDock={
+              <NodeDock
+                templates={initialData.templates}
+                fallbackNodeTypes={initialData.nodeTypes}
+                selectedTemplateId={selectedTemplateId}
+                selectedNodeTypeId={selectedNodeTypeId}
+                onTemplateChange={setSelectedTemplateId}
+                onNodeTypeChange={setSelectedNodeTypeId}
+                visibleTileLimit={nodeToolbarVisibleCount}
+                placement="command-bar"
+              />
+            }
+            subRowPortalTarget={subRowPortalTarget}
+          />
 
           <div
-            id={notesRailRootId}
-            className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
-          />
-          {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
-          <div
-            id={pinSidebarRootId}
-            className="pointer-events-none absolute inset-y-0 right-0 z-40"
-          />
+            data-popup-portal
+            className="relative flex flex-1 min-h-0 overflow-hidden"
+          >
+            <FloorRail
+              walkthroughId={initialData.id}
+              floors={initialData.floors}
+              nodes={initialData.nodes}
+              pdfPageCounts={pdfPageCounts}
+              activePageKey={activePageKey}
+              searchResults={searchResults}
+              activeSearchResultId={activeSearchResultId}
+              onSearchResultsChange={setSearchResults}
+              onActiveSearchResultChange={setActiveSearchResultId}
+              onJump={handleJump}
+              onJumpToSearchResult={handleJumpToSearchResult}
+            />
+
+            {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
+            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+              <div
+                ref={setSubRowPortalTarget}
+                data-testid="viewer-tool-subrow-slot"
+                className="relative z-[70] mr-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] shrink-0 empty:hidden transition-[margin-right] duration-200 ease-out"
+              />
+
+              <div className="relative min-h-0 flex-1">
+                <div
+                  ref={viewportRef}
+                  data-testid="viewer-viewport"
+                  className={`absolute inset-y-0 left-0 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
+                    activeTool === "pan"
+                      ? "cursor-grab active:cursor-grabbing"
+                      : "cursor-default"
+                  }`}
+                >
+                  {isEmpty ? (
+                    <WalkthroughViewerEmptyState
+                      walkthroughId={initialData.id}
+                    />
+                  ) : (
+                    <WalkthroughViewerCanvasLayer
+                      initialData={initialData}
+                      isActive={isActive}
+                      activeTool={activeTool}
+                      transform={transform}
+                      zoomLayerRef={zoomLayerRef}
+                      viewportRef={viewportRef}
+                      pdfPageCounts={pdfPageCounts}
+                      selectedNodeTypeId={selectedNodeTypeId}
+                      accountPlan={accountPlan}
+                      transcriptionMode={transcriptionMode}
+                      pinLayerDispatchRef={pinLayerDispatchRef}
+                      playbackSeekRef={playbackSeekRef}
+                      activeRecordingForUi={activeRecordingForUi}
+                      hasActiveRecording={hasActiveRecording}
+                      mergedAudioRecordings={mergedAudioRecordings}
+                      latestCompletedRecording={latestCompletedRecording}
+                      notesRailRootId={notesRailRootId}
+                      pinSidebarRootId={pinSidebarRootId}
+                      railControls={
+                        <ZoomControls
+                          scale={transform.scale}
+                          zoomMode={zoomMode}
+                          activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+                          pageCount={sheetEntries.length}
+                          onZoomIn={onZoomIn}
+                          onZoomOut={onZoomOut}
+                          onZoomPercentChange={onZoomPercentChange}
+                          onPageNumberChange={handlePageNumberChange}
+                          onFitPage={onFitPage}
+                          onFitWidth={onFitWidth}
+                          onFitHeight={onFitHeight}
+                          placement="rail"
+                          railOpen={false}
+                        />
+                      }
+                      searchResultsByPage={searchResultsByPage}
+                      activeSearchResultId={activeSearchResultId}
+                      onPagesLoaded={handlePagesLoaded}
+                      onRendererReady={handleRendererReady}
+                      onDeleteRecording={handleDeleteRecording}
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div
+                id={notesRailRootId}
+                className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
+              />
+              {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
+              <div
+                id={pinSidebarRootId}
+                className="pointer-events-none absolute inset-y-0 right-0 z-40"
+              />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-    </ViewerModeProvider>
+      </ViewerModeProvider>
     </ViewerActiveStateProvider>
   );
 });

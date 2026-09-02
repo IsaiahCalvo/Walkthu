@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { useState } from "react";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
@@ -17,9 +23,38 @@ function ToolbarHarness() {
   );
 }
 
+function PortaledToolbarHarness() {
+  const [portalTarget, setPortalTarget] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <ViewerToolbar
+        activeTool="pen"
+        onToolChange={() => undefined}
+        subRowPortalTarget={portalTarget}
+      />
+      <div ref={setPortalTarget} data-testid="subrow-slot" />
+    </>
+  );
+}
+
 afterEach(cleanup);
 
 describe("ViewerToolbar Survey layout", () => {
+  it("ports the sub tool row into the rail-bounded viewer slot", () => {
+    render(<PortaledToolbarHarness />);
+    const slot = screen.getByTestId("subrow-slot");
+    const subRow = screen.getByTestId("viewer-tool-subrow");
+
+    expect(subRow.parentElement).toBe(slot);
+    expect(subRow.className).toContain("h-11");
+    expect(subRow.className).toContain("border-b");
+    expect(
+      within(screen.getByTestId("viewer-toolbar")).queryByTestId(
+        "viewer-tool-subrow",
+      ),
+    ).toBeNull();
+  });
+
   it("keeps tool names in Survey-style tooltips instead of the buttons", () => {
     render(<ToolbarHarness />);
     const shapeButton = screen.getByRole("button", { name: "Shape tools" });
@@ -48,9 +83,7 @@ describe("ViewerToolbar Survey layout", () => {
     expect(selectIcon?.style.mask).toContain(
       "/survey-icons/selection-cursor-rounded.svg",
     );
-    expect(panIcon?.style.mask).toContain(
-      "/survey-icons/pan-hand-closed.svg",
-    );
+    expect(panIcon?.style.mask).toContain("/survey-icons/pan-hand-closed.svg");
 
     expect(
       screen
@@ -95,17 +128,25 @@ describe("ViewerToolbar Survey layout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
     const drawRow = screen.getByTestId("viewer-tool-subrow");
-    expect(within(drawRow).getByRole("button", { name: "Pen tool" })).toBeTruthy();
+    expect(
+      within(drawRow).getByRole("button", { name: "Pen tool" }),
+    ).toBeTruthy();
     expect(
       within(drawRow).getByRole("button", { name: "Highlighter tool" }),
     ).toBeTruthy();
-    expect(within(drawRow).getByRole("button", { name: "Eraser tool" })).toBeTruthy();
+    expect(
+      within(drawRow).getByRole("button", { name: "Eraser tool" }),
+    ).toBeTruthy();
     expect(screen.getByTestId("annotation-tool-dock")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
     const shapeRow = screen.getByTestId("viewer-tool-subrow");
-    expect(within(shapeRow).getByRole("button", { name: "Line tool" })).toBeTruthy();
-    expect(within(shapeRow).getByRole("button", { name: "Arrow tool" })).toBeTruthy();
+    expect(
+      within(shapeRow).getByRole("button", { name: "Line tool" }),
+    ).toBeTruthy();
+    expect(
+      within(shapeRow).getByRole("button", { name: "Arrow tool" }),
+    ).toBeTruthy();
     expect(
       within(shapeRow).getByRole("button", { name: "Rectangle tool" }),
     ).toBeTruthy();

@@ -108,6 +108,7 @@ type Props = {
   onToolChange: (tool: ToolId) => void;
   actions?: ReactNode;
   nodeDock?: ReactNode;
+  subRowPortalTarget?: HTMLElement | null;
 };
 
 type IconName = (typeof VIEWER_TOOLS)[number]["icon"] | "survey-text";
@@ -323,6 +324,7 @@ export function ViewerToolbar({
   onToolChange,
   actions,
   nodeDock,
+  subRowPortalTarget,
 }: Props) {
   const isReadonly = useIsReadonly();
   const activeViewer = useViewerActiveState();
@@ -355,9 +357,44 @@ export function ViewerToolbar({
   const panTool = VIEWER_TOOLS.find((tool) => tool.id === "pan")!;
   const selectTool = VIEWER_TOOLS.find((tool) => tool.id === "select")!;
   const nodeTool = VIEWER_TOOLS.find((tool) => tool.id === "place-node")!;
-  const drawTool = VIEWER_TOOLS.find((tool) => tool.id === lastDrawTool) ?? DRAW_TOOLS[0];
-  const shapeTool = VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
+  const drawTool =
+    VIEWER_TOOLS.find((tool) => tool.id === lastDrawTool) ?? DRAW_TOOLS[0];
+  const shapeTool =
+    VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const hasSubRow = !isReadonly && activeGroup !== null;
+
+  const subRow = hasSubRow ? (
+    <div
+      data-testid="viewer-tool-subrow"
+      className="flex h-11 items-center justify-center border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3"
+    >
+      {activeGroup === "draw" ? (
+        <div className="flex items-center gap-1">
+          {DRAW_TOOLS.map((tool) => (
+            <ToolbarToolButton
+              key={tool.id}
+              tool={tool}
+              activeTool={activeTool}
+              onClick={handleClick}
+            />
+          ))}
+        </div>
+      ) : null}
+      {activeGroup === "shapes" ? (
+        <div className="flex items-center gap-1">
+          {SHAPE_TOOLS.map((tool) => (
+            <ToolbarToolButton
+              key={tool.id}
+              tool={tool}
+              activeTool={activeTool}
+              onClick={handleClick}
+            />
+          ))}
+        </div>
+      ) : null}
+      {activeGroup === "node" ? nodeDock : null}
+    </div>
+  ) : null;
 
   return (
     <div
@@ -377,11 +414,23 @@ export function ViewerToolbar({
 
         <div className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="mx-auto flex min-w-max items-center gap-0.5">
-            <ToolbarToolButton tool={panTool} activeTool={activeTool} onClick={handleClick} />
-            <ToolbarToolButton tool={selectTool} activeTool={activeTool} onClick={handleClick} />
+            <ToolbarToolButton
+              tool={panTool}
+              activeTool={activeTool}
+              onClick={handleClick}
+            />
+            <ToolbarToolButton
+              tool={selectTool}
+              activeTool={activeTool}
+              onClick={handleClick}
+            />
             {!isReadonly ? (
               <>
-                <ToolbarToolButton tool={nodeTool} activeTool={activeTool} onClick={handleClick} />
+                <ToolbarToolButton
+                  tool={nodeTool}
+                  activeTool={activeTool}
+                  onClick={handleClick}
+                />
                 <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
                 <ToolButtonTooltip label="Draw">
                   <button
@@ -415,10 +464,16 @@ export function ViewerToolbar({
                     <ViewerToolIcon icon="survey-text" />
                   </button>
                 </ToolButtonTooltip>
-                {(activeTool === "pen" || activeTool === "highlighter" || activeTool === "eraser" || isShapeTool(activeTool)) ? (
+                {activeTool === "pen" ||
+                activeTool === "highlighter" ||
+                activeTool === "eraser" ||
+                isShapeTool(activeTool) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
-                    <AnnotationToolDock activeTool={activeTool} placement="command-bar" />
+                    <AnnotationToolDock
+                      activeTool={activeTool}
+                      placement="command-bar"
+                    />
                   </>
                 ) : null}
                 {activeTool === "select" && selectedStrokeStyle ? (
@@ -440,28 +495,11 @@ export function ViewerToolbar({
         <div className="flex items-center justify-end">{actions}</div>
       </div>
 
-      {hasSubRow ? (
-        <div
-          data-testid="viewer-tool-subrow"
-          className="flex min-h-11 items-center justify-center border-t border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3"
-        >
-          {activeGroup === "draw" ? (
-            <div className="flex items-center gap-1">
-              {DRAW_TOOLS.map((tool) => (
-                <ToolbarToolButton key={tool.id} tool={tool} activeTool={activeTool} onClick={handleClick} />
-              ))}
-            </div>
-          ) : null}
-          {activeGroup === "shapes" ? (
-            <div className="flex items-center gap-1">
-              {SHAPE_TOOLS.map((tool) => (
-                <ToolbarToolButton key={tool.id} tool={tool} activeTool={activeTool} onClick={handleClick} />
-              ))}
-            </div>
-          ) : null}
-          {activeGroup === "node" ? nodeDock : null}
-        </div>
-      ) : null}
+      {subRowPortalTarget === undefined
+        ? subRow
+        : subRowPortalTarget && subRow
+          ? createPortal(subRow, subRowPortalTarget)
+          : null}
     </div>
   );
 }
@@ -513,7 +551,11 @@ function UndoRedoControls({
               }}
               className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+              >
                 <path
                   d={
                     direction === "undo"
