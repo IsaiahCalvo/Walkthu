@@ -366,10 +366,10 @@ export function ViewerToolbar({
   const subRow = hasSubRow ? (
     <div
       data-testid="viewer-tool-subrow"
-      className="flex h-11 items-center justify-center border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3"
+      className="flex h-11 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {activeGroup === "draw" ? (
-        <div className="flex items-center gap-1">
+        <div className="mx-auto flex shrink-0 items-center gap-1">
           {DRAW_TOOLS.map((tool) => (
             <ToolbarToolButton
               key={tool.id}
@@ -381,7 +381,7 @@ export function ViewerToolbar({
         </div>
       ) : null}
       {activeGroup === "shapes" ? (
-        <div className="flex items-center gap-1">
+        <div className="mx-auto flex shrink-0 items-center gap-1">
           {SHAPE_TOOLS.map((tool) => (
             <ToolbarToolButton
               key={tool.id}
@@ -392,7 +392,9 @@ export function ViewerToolbar({
           ))}
         </div>
       ) : null}
-      {activeGroup === "node" ? nodeDock : null}
+      {activeGroup === "node" ? (
+        <div className="mx-auto shrink-0">{nodeDock}</div>
+      ) : null}
     </div>
   ) : null;
 
