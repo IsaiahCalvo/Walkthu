@@ -105,6 +105,14 @@ describe("ViewerToolbar Survey layout", () => {
         .querySelector("polyline")
         ?.getAttribute("points"),
     ).toBe("4 7 4 4 20 4 20 7");
+    expect(
+      screen.getByRole("button", {
+        name: /current tool is pinned|pin current tool/i,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /^(hide|show) pinned tools$/i }),
+    ).toBeTruthy();
   });
 
   it("keeps the requested tool order and opens each group in the second row", () => {

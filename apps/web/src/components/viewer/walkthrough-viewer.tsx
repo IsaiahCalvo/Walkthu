@@ -19,6 +19,7 @@ import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
+import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
 import { WalkthroughViewerEmptyState } from "./walkthrough-viewer-empty-state";
@@ -285,6 +286,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 placement="command-bar"
               />
             }
+            selectedNodeTypeId={selectedNodeTypeId}
             subRowPortalTarget={subRowPortalTarget}
           />
 
@@ -373,6 +375,15 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                     />
                   )}
                 </div>
+
+                {mode === "edit" && isActive ? (
+                  <FavoriteToolsDock
+                    activeTool={activeTool}
+                    onToolChange={setActiveTool}
+                    selectedNodeTypeId={selectedNodeTypeId}
+                    onNodeTypeChange={setSelectedNodeTypeId}
+                  />
+                ) : null}
               </div>
 
               <div
