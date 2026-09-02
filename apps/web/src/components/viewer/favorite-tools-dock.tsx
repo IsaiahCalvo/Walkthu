@@ -128,9 +128,6 @@ export function FavoriteToolsDock({
       : state.placement === "right"
         ? "pointer-events-none absolute bottom-3 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
         : "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-13 items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] px-2 shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
-  const dragTransform = drag
-    ? `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)`
-    : undefined;
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -170,7 +167,15 @@ export function FavoriteToolsDock({
 
   return (
     <>
-      {drag ? <FavoriteDockDropZones active={drag.target} /> : null}
+      {drag ? (
+        <>
+          <FavoriteDockDropZones active={drag.target} />
+          <FavoriteDockDragPreview
+            placement={drag.target}
+            favorites={state.favorites}
+          />
+        </>
+      ) : null}
       <div
         ref={shellRef}
         className={shellClass}
@@ -182,10 +187,9 @@ export function FavoriteToolsDock({
           data-placement={state.placement}
           className={`pointer-events-auto relative flex items-center ${
             vertical
-              ? "h-56 max-h-full w-11 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+              ? "h-72 max-h-full w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
               : "h-full w-full flex-row justify-center bg-transparent px-2"
-          }`}
-          style={{ transform: dragTransform }}
+          } ${drag ? "opacity-35" : "opacity-100"} transition-opacity`}
         >
           <button
             type="button"
@@ -194,7 +198,7 @@ export function FavoriteToolsDock({
             onPointerDown={handlePointerDown}
             onPointerCancel={() => setDrag(null)}
             className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
-              vertical ? "h-8 w-9" : "h-9 w-7"
+              vertical ? "order-5 h-8 w-8" : "h-9 w-7"
             }`}
           >
             <GripIcon vertical={vertical} />
@@ -203,13 +207,13 @@ export function FavoriteToolsDock({
           <span
             className={
               vertical
-                ? "mx-1 mb-1 h-px w-8 bg-[var(--border-1)]"
+                ? "order-4 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
                 : "mx-1 h-8 w-px bg-[var(--border-1)]"
             }
           />
 
           <div
-            className={`flex items-center gap-1 ${
+            className={`order-1 flex items-center gap-0.5 ${
               vertical
                 ? "min-h-0 flex-1 flex-col overflow-y-auto"
                 : "max-w-[min(60vw,560px)] flex-row overflow-x-auto"
@@ -243,7 +247,7 @@ export function FavoriteToolsDock({
                     aria-pressed={active}
                     title={favorite.label}
                     onClick={() => applyFavorite(favorite)}
-                    className="relative flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
                     <ViewerToolIcon icon={tool.icon} />
                     {favorite.strokeStyle ? (
@@ -278,22 +282,22 @@ export function FavoriteToolsDock({
           <span
             className={
               vertical
-                ? "mx-1 mt-1 h-px w-8 bg-[var(--border-1)]"
+                ? "order-2 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
                 : "mx-1 h-8 w-px bg-[var(--border-1)]"
             }
           />
 
           <button
             type="button"
-            aria-label="Pinned tools options"
+            aria-label="Add or manage pinned tools"
             aria-expanded={menuOpen}
-            title="Pinned tools options"
+            title="Add or manage pinned tools"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`flex items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
-              vertical ? "h-9 w-9" : "h-9 w-8"
+            className={`order-3 flex items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
+              vertical ? "h-8 w-8" : "h-9 w-8"
             }`}
           >
-            <MoreIcon />
+            <PlusIcon />
           </button>
 
           {menuOpen ? (
@@ -356,17 +360,17 @@ function FavoriteDockDropZones({ active }: { active: FavoriteDockPlacement }) {
       aria-hidden="true"
     >
       <DropZone
-        label="Pin left"
-        className="left-2 top-1/2 h-56 w-11 -translate-y-1/2"
+        placement="left"
+        className="left-2 top-1/2 h-72 w-10 -translate-y-1/2"
         active={active === "left"}
       />
       <DropZone
-        label="Pin right"
-        className="right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 h-56 w-11 -translate-y-1/2"
+        placement="right"
+        className="right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 h-72 w-10 -translate-y-1/2"
         active={active === "right"}
       />
       <DropZone
-        label="Pin to bottom bar"
+        placement="bottom"
         className="bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] h-13"
         active={active === "bottom"}
       />
@@ -375,24 +379,115 @@ function FavoriteDockDropZones({ active }: { active: FavoriteDockPlacement }) {
 }
 
 function DropZone({
-  label,
+  placement,
   className,
   active,
 }: {
-  label: string;
+  placement: FavoriteDockPlacement;
   className: string;
   active: boolean;
 }) {
   return (
     <div
-      className={`absolute flex items-center justify-center overflow-hidden rounded-md border-2 border-dashed px-1 text-center text-[10px] font-semibold leading-tight transition-colors ${className} ${
+      data-testid={`favorite-tools-drop-zone-${placement}`}
+      data-active={active ? "true" : "false"}
+      className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-150 ${className} ${
         active
-          ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_24%,transparent)] text-white"
-          : "border-white/25 bg-black/35 text-white/65"
+          ? placement === "bottom"
+            ? "bg-[color-mix(in_srgb,var(--bg-chrome)_92%,transparent)] shadow-[inset_0_2px_0_var(--accent),0_-8px_24px_rgba(0,0,0,0.18)] opacity-100"
+            : "rounded-md bg-[color-mix(in_srgb,var(--bg-elev-2)_96%,transparent)] shadow-[inset_0_0_0_1px_var(--accent),0_12px_30px_rgba(0,0,0,0.32)] opacity-100"
+          : "opacity-15"
       }`}
     >
-      {label}
+      <DockTargetIcon placement={placement} active={active} />
     </div>
+  );
+}
+
+function FavoriteDockDragPreview({
+  placement,
+  favorites,
+}: {
+  placement: FavoriteDockPlacement;
+  favorites: FavoriteToolPreset[];
+}) {
+  const vertical = placement !== "bottom";
+  const positionClass =
+    placement === "left"
+      ? "left-2 top-1/2 -translate-y-1/2"
+      : placement === "right"
+        ? "right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 -translate-y-1/2"
+        : "bottom-1 left-1/2 -translate-x-1/2";
+  return (
+    <div
+      data-testid="favorite-tools-drag-preview"
+      data-placement={placement}
+      aria-hidden="true"
+      className={`pointer-events-none absolute z-[90] flex items-center overflow-hidden rounded-md border border-[color-mix(in_srgb,var(--accent)_55%,var(--border-1))] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] p-0.5 text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-[width,height] duration-150 ${positionClass} ${
+        vertical
+          ? "h-72 w-10 flex-col"
+          : "h-10 max-w-[min(70vw,420px)] flex-row"
+      }`}
+    >
+      {favorites.slice(0, 7).map((favorite) => {
+        const tool = VIEWER_TOOLS.find((item) => item.id === favorite.tool);
+        if (!tool) return null;
+        return (
+          <span
+            key={favorite.id}
+            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-sm"
+          >
+            <ViewerToolIcon icon={tool.icon} />
+            {favorite.strokeStyle ? (
+              <span
+                className="absolute bottom-0.5 left-0.5 h-2 w-2 rounded-full border border-white/70"
+                style={{ backgroundColor: favorite.strokeStyle.color }}
+              />
+            ) : null}
+          </span>
+        );
+      })}
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center text-[var(--accent)] ${
+          vertical
+            ? "mt-auto border-t border-[var(--border-1)]"
+            : "border-l border-[var(--border-1)]"
+        }`}
+      >
+        <DockTargetIcon placement={placement} active />
+      </span>
+    </div>
+  );
+}
+
+function DockTargetIcon({
+  placement,
+  active,
+}: {
+  placement: FavoriteDockPlacement;
+  active: boolean;
+}) {
+  const side = placement === "left" ? "M3 3h2v10H3z" : "M11 3h2v10h-2z";
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={`h-4 w-4 ${active ? "text-[var(--accent)]" : "text-white"}`}
+    >
+      <rect
+        x="2.5"
+        y="2.5"
+        width="11"
+        height="11"
+        rx="1.5"
+        fill="none"
+        stroke="currentColor"
+        opacity="0.62"
+      />
+      <path
+        d={placement === "bottom" ? "M3 11h10v2H3z" : side}
+        fill="currentColor"
+      />
+    </svg>
   );
 }
 
@@ -466,12 +561,16 @@ function GripIcon({ vertical }: { vertical: boolean }) {
   );
 }
 
-function MoreIcon() {
+function PlusIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4">
-      <circle cx="3" cy="8" r="1.1" fill="currentColor" />
-      <circle cx="8" cy="8" r="1.1" fill="currentColor" />
-      <circle cx="13" cy="8" r="1.1" fill="currentColor" />
+      <path
+        d="M8 3v10M3 8h10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

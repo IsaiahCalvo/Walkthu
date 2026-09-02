@@ -41,13 +41,13 @@ describe("FavoriteToolsDock", () => {
     expect(onToolChange).toHaveBeenCalledWith("pen");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Pinned tools options" }),
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
     );
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock bottom" }));
     expect(dock.dataset.placement).toBe("bottom");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Pinned tools options" }),
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
     );
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock right" }));
     expect(dock.dataset.placement).toBe("right");
@@ -68,9 +68,16 @@ describe("FavoriteToolsDock", () => {
       clientX: 350,
       clientY: 700,
     });
-    expect(screen.getByText("Pin left")).toBeTruthy();
-    expect(screen.getByText("Pin right")).toBeTruthy();
-    expect(screen.getByText("Pin to bottom bar")).toBeTruthy();
+    expect(screen.queryByText("Pin left")).toBeNull();
+    expect(screen.queryByText("Pin right")).toBeNull();
+    expect(screen.queryByText("Pin to bottom bar")).toBeNull();
+    expect(
+      screen.getByTestId("favorite-tools-drop-zone-bottom").dataset.active,
+    ).toBe("true");
+    expect(
+      screen.getByTestId("favorite-tools-drag-preview").dataset.placement,
+    ).toBe("bottom");
+    expect(dock.style.transform).toBe("");
     expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
       pointerId: 1,
@@ -78,6 +85,46 @@ describe("FavoriteToolsDock", () => {
       clientY: 700,
     });
     expect(dock.dataset.placement).toBe("bottom");
+
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 2,
+      clientX: 500,
+      clientY: 740,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 2,
+      clientX: 100,
+      clientY: 200,
+    });
+    expect(
+      screen.getByTestId("favorite-tools-drag-preview").dataset.placement,
+    ).toBe("left");
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 2,
+      clientX: 100,
+      clientY: 200,
+    });
+    expect(dock.dataset.placement).toBe("left");
+
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 3,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 3,
+      clientX: 900,
+      clientY: 200,
+    });
+    expect(
+      screen.getByTestId("favorite-tools-drag-preview").dataset.placement,
+    ).toBe("right");
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 3,
+      clientX: 900,
+      clientY: 200,
+    });
+    expect(dock.dataset.placement).toBe("right");
   });
 
   it("shows only the three fixed dock targets", () => {
@@ -97,7 +144,7 @@ describe("FavoriteToolsDock", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Pinned tools options" }),
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
     );
     expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
     expect(screen.queryByText("Dock floating")).toBeNull();
@@ -127,7 +174,7 @@ describe("FavoriteToolsDock", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Pinned tools options" }),
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
     );
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Edit pinned tools" }),
@@ -136,7 +183,7 @@ describe("FavoriteToolsDock", () => {
     expect(screen.getByText("Pin a tool")).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Pinned tools options" }),
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
     );
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Hide pinned tools" }),
