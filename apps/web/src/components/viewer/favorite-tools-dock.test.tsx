@@ -52,11 +52,7 @@ describe("FavoriteToolsDock", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock right" }));
     expect(dock.dataset.placement).toBe("right");
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Pinned tools options" }),
-    );
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock floating" }));
-    expect(dock.dataset.placement).toBe("floating");
+    expect(screen.queryByText("Dock floating")).toBeNull();
 
     const moveButton = screen.getByRole("button", {
       name: "Move pinned tools",
@@ -72,12 +68,39 @@ describe("FavoriteToolsDock", () => {
       clientX: 350,
       clientY: 700,
     });
+    expect(screen.getByText("Pin left")).toBeTruthy();
+    expect(screen.getByText("Pin right")).toBeTruthy();
+    expect(screen.getByText("Pin to bottom bar")).toBeTruthy();
+    expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
       pointerId: 1,
       clientX: 350,
       clientY: 700,
     });
     expect(dock.dataset.placement).toBe("bottom");
+  });
+
+  it("shows only the three fixed dock targets", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "right",
+      favorites: [],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="select"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pinned tools options" }),
+    );
+    expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
+    expect(screen.queryByText("Dock floating")).toBeNull();
   });
 
   it("edits, removes, hides, and restores an empty dock", () => {

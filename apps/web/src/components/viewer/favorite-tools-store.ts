@@ -10,12 +10,7 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 
-export type FavoriteDockPlacement = "left" | "right" | "bottom" | "floating";
-
-export type FavoriteDockPoint = {
-  xPct: number;
-  yPct: number;
-};
+export type FavoriteDockPlacement = "left" | "right" | "bottom";
 
 export type FavoriteToolPreset = {
   id: string;
@@ -29,7 +24,6 @@ export type FavoriteToolPreset = {
 export type FavoriteToolsState = {
   visible: boolean;
   placement: FavoriteDockPlacement;
-  floatingPosition?: FavoriteDockPoint;
   favorites: FavoriteToolPreset[];
 };
 
@@ -38,10 +32,7 @@ export type FavoriteToolsStore = {
   subscribe: (listener: () => void) => () => void;
   addFavorite: (preset: FavoriteToolPreset) => void;
   removeFavorite: (id: string) => void;
-  setPlacement: (
-    placement: FavoriteDockPlacement,
-    floatingPosition?: FavoriteDockPoint,
-  ) => void;
+  setPlacement: (placement: FavoriteDockPlacement) => void;
   setVisible: (visible: boolean) => void;
   toggleVisible: () => void;
 };
@@ -81,7 +72,6 @@ const TOOL_LABELS: Record<ToolId, string> = {
 export const DEFAULT_FAVORITE_TOOLS_STATE: FavoriteToolsState = {
   visible: true,
   placement: "right",
-  floatingPosition: { xPct: 0.82, yPct: 0.58 },
   favorites: [
     {
       id: "default-pen",
@@ -132,24 +122,28 @@ export function chooseFavoriteDockPlacement(
   width: number,
   height: number,
 ): FavoriteDockPlacement {
-  const edge = Math.min(132, width * 0.16);
+  if (width <= 0 || height <= 0) return "right";
   if (y >= height * 0.72) return "bottom";
-  if (x <= edge) return "left";
-  if (x >= width - edge) return "right";
-  return "floating";
+  return x < width / 2 ? "left" : "right";
 }
 
 export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
   if (!raw || typeof raw !== "object") return DEFAULT_FAVORITE_TOOLS_STATE;
   const candidate = raw as Partial<FavoriteToolsState>;
-  const placement =
+  const savedPlacement = candidate.placement as string | undefined;
+  const legacyPoint = candidate as Partial<{
+    floatingPosition: { xPct?: unknown };
+  }>;
+  const placement: FavoriteDockPlacement =
     candidate.placement === "left" ||
     candidate.placement === "right" ||
-    candidate.placement === "bottom" ||
-    candidate.placement === "floating"
+    candidate.placement === "bottom"
       ? candidate.placement
-      : DEFAULT_FAVORITE_TOOLS_STATE.placement;
-  const floatingPosition = sanitizeDockPoint(candidate.floatingPosition);
+      : savedPlacement === "floating"
+        ? Number(legacyPoint.floatingPosition?.xPct) < 0.5
+          ? "left"
+          : "right"
+        : DEFAULT_FAVORITE_TOOLS_STATE.placement;
   const favorites = Array.isArray(candidate.favorites)
     ? candidate.favorites
         .map(sanitizeFavorite)
@@ -163,7 +157,6 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
         ? candidate.visible
         : DEFAULT_FAVORITE_TOOLS_STATE.visible,
     placement,
-    floatingPosition,
     favorites,
   };
 }
@@ -209,13 +202,10 @@ export function createFavoriteToolsStore(
         favorites: state.favorites.filter((favorite) => favorite.id !== id),
       });
     },
-    setPlacement(placement, floatingPosition) {
+    setPlacement(placement) {
       update({
         ...state,
         placement,
-        floatingPosition: floatingPosition
-          ? sanitizeDockPoint(floatingPosition)
-          : state.floatingPosition,
       });
     },
     setVisible(visible) {
@@ -224,22 +214,6 @@ export function createFavoriteToolsStore(
     toggleVisible() {
       update({ ...state, visible: !state.visible });
     },
-  };
-}
-
-function sanitizeDockPoint(raw: unknown): FavoriteDockPoint {
-  const point = raw as Partial<FavoriteDockPoint> | undefined;
-  const fallback = DEFAULT_FAVORITE_TOOLS_STATE.floatingPosition ?? {
-    xPct: 0.82,
-    yPct: 0.58,
-  };
-  const clamp = (value: unknown, fallback: number) =>
-    Number.isFinite(value)
-      ? Math.min(0.95, Math.max(0.05, Number(value)))
-      : fallback;
-  return {
-    xPct: clamp(point?.xPct, fallback.xPct),
-    yPct: clamp(point?.yPct, fallback.yPct),
   };
 }
 
