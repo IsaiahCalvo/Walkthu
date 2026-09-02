@@ -18,21 +18,21 @@ describe("AnnotationToolDock", () => {
     const store = getStrokeStyleStore();
     render(<AnnotationToolDock activeTool="pen" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Stroke color" }));
-    fireEvent.click(screen.getByRole("option", { name: "#ef4444" }));
-    expect(store.getState().pen.color).toBe("#ef4444");
+    fireEvent.click(screen.getByRole("button", { name: "Color" }));
+    fireEvent.click(screen.getByRole("option", { name: "#FF3737" }));
+    expect(store.getState().pen.color).toBe("#ff3737");
 
-    fireEvent.click(screen.getByRole("button", { name: "Stroke width" }));
+    fireEvent.click(screen.getByRole("button", { name: "Width presets" }));
     fireEvent.click(screen.getByRole("option", { name: "6" }));
     expect(store.getState().pen.widthPx).toBe(6);
 
-    fireEvent.input(screen.getByRole("slider", { name: "Stroke opacity" }), {
+    fireEvent.input(screen.getByRole("slider", { name: "Opacity" }), {
       target: { value: "55" },
     });
     expect(store.getState().pen.opacity).toBe(0.55);
 
     fireEvent.change(
-      screen.getByRole("spinbutton", { name: "Stroke opacity value" }),
+      screen.getByRole("spinbutton", { name: "Opacity percentage" }),
       { target: { value: "65" } },
     );
     expect(store.getState().pen.opacity).toBe(0.65);
@@ -42,7 +42,7 @@ describe("AnnotationToolDock", () => {
     const store = getStrokeStyleStore();
     render(<AnnotationToolDock activeTool="eraser" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Whole erase mode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Whole erase" }));
     expect(store.getState().eraser.mode).toBe("entire");
     fireEvent.input(screen.getByRole("slider", { name: "Eraser size" }), {
       target: { value: "28" },
@@ -52,7 +52,7 @@ describe("AnnotationToolDock", () => {
 
   it("uses pen settings for shapes", () => {
     render(<AnnotationToolDock activeTool="shape-arrow" />);
-    expect(screen.getByText("Arrow")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Stroke color" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Color" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
   });
 });

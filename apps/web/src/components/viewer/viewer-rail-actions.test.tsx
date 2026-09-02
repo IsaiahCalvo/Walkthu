@@ -1,0 +1,35 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ViewerRailActions } from "./viewer-rail-actions";
+
+vi.mock("./pdf-export-button", () => ({
+  PdfExportButton: () => <button type="button">Download PDF</button>,
+}));
+
+vi.mock("./share-modal", () => ({
+  ShareModal: ({ open }: { open: boolean }) =>
+    open ? <div role="dialog">Share dialog</div> : null,
+}));
+
+afterEach(cleanup);
+
+describe("ViewerRailActions", () => {
+  it("opens one menu for download and share", () => {
+    render(
+      <ViewerRailActions
+        walkthroughId="777cbb40-4cf8-464e-8c50-34b9e9799ad4"
+        title="Plan"
+        floors={[]}
+        activeFloorId={null}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Download and share" }));
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Share" }));
+    expect(screen.getByRole("dialog").textContent).toBe("Share dialog");
+  });
+});

@@ -34,6 +34,7 @@ export function shapeDraftStroke({
   pageHeight,
   color,
   widthPx,
+  lineStyle = "solid",
 }: {
   tool: ShapeToolId;
   start: StrokePoint;
@@ -43,6 +44,7 @@ export function shapeDraftStroke({
   pageHeight: number;
   color: string;
   widthPx: number;
+  lineStyle?: "solid" | "dashed" | "dotted";
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
     return null;
@@ -88,6 +90,7 @@ export function shapeDraftStroke({
     color,
     opacity: 1,
     widthPx,
+    lineStyle,
     shape: { kind },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);

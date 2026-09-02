@@ -10,6 +10,7 @@ export const VIEWER_TOOL_HOTKEYS = {
   o: "shape-ellipse",
   l: "shape-line",
   a: "shape-arrow",
+  t: "text",
 } as const satisfies Record<string, ToolId>;
 
 export function getViewerToolHotkey(key: string): ToolId | null {

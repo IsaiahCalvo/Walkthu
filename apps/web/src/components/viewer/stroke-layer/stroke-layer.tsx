@@ -452,6 +452,7 @@ export function StrokeLayer({
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={strokeStyles.pen}
             highlighterStyle={strokeStyles.highlighter}
+            textStyle={strokeStyles.text}
             annotations={effectiveByPage[pageKey] ?? []}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
@@ -461,6 +462,7 @@ export function StrokeLayer({
             onStrokePoint={handleStrokePoint}
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
+            onTextCreate={(stroke) => void handleStrokeFinalized(stroke)}
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
             onPartialErase={handlePartialErase}
@@ -483,8 +485,13 @@ type PageStrokeOverlayProps = {
   canMutate: boolean;
   eraserMode: "partial" | "entire";
   eraserRadiusPx: number;
-  penStyle: { color: string; widthPx: number };
+  penStyle: {
+    color: string;
+    widthPx: number;
+    lineStyle?: "solid" | "dashed" | "dotted";
+  };
   highlighterStyle: { color: string; widthPx: number };
+  textStyle: { color: string; widthPx: number; opacity: number };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
   liveStroke: LiveStroke | null;
@@ -495,6 +502,7 @@ type PageStrokeOverlayProps = {
     finalize?: (stroke: LiveStroke) => LiveStroke | null,
   ) => void;
   onStrokeCancel: (pointerId: number) => void;
+  onTextCreate: (stroke: LiveStroke) => void;
   onEraseAnnotation: (annotation: ServerAnnotationRecord) => void;
   onUpdateAnnotation: (
     annotation: ServerAnnotationRecord,
@@ -521,6 +529,7 @@ function PageStrokeOverlay({
   eraserRadiusPx,
   penStyle,
   highlighterStyle,
+  textStyle,
   annotations,
   selectedAnnotationIds,
   liveStroke,
@@ -528,6 +537,7 @@ function PageStrokeOverlay({
   onStrokePoint,
   onStrokeEnd,
   onStrokeCancel,
+  onTextCreate,
   onEraseAnnotation,
   onUpdateAnnotation,
   onPartialErase,
@@ -563,15 +573,22 @@ function PageStrokeOverlay({
     stroke: AnnotationStroke;
   } | null>(null);
   const [shapeConstrain, setShapeConstrain] = useState(false);
+  const [textDraft, setTextDraft] = useState<{
+    kind: "text" | "callout";
+    xPct: number;
+    yPct: number;
+    value: string;
+  } | null>(null);
 
   const isDrawingToolActive = isDrawingTool(activeTool);
   const isShapeToolActive = isShapeTool(activeTool);
+  const isTextToolActive = activeTool === "text" || activeTool === "callout";
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
   const partialEraserActive = isEraserTool && eraserMode === "partial";
   const interactive =
     canMutate &&
-    (isDrawingToolActive || isShapeToolActive || partialEraserActive);
+    (isDrawingToolActive || isShapeToolActive || isTextToolActive || partialEraserActive);
   const rootPointerEvents =
     canMutate && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
@@ -681,6 +698,7 @@ function PageStrokeOverlay({
         return;
       }
       const candidates = annotations.filter((annotation) => {
+        if (annotation.stroke.text) return false;
         const inkRadius =
           strokeInkPaddingPx(annotation.stroke) * screenToPageScale;
         return strokeIntersectsEraserBounds(
@@ -790,6 +808,18 @@ function PageStrokeOverlay({
         previewPartialErase(drag.points);
         return;
       }
+      if (isTextToolActive) {
+        const point = eventToPercent(e);
+        if (!point) return;
+        e.preventDefault();
+        setTextDraft({
+          kind: activeTool === "callout" ? "callout" : "text",
+          xPct: point.xPct,
+          yPct: point.yPct,
+          value: "",
+        });
+        return;
+      }
       if (!isDrawingToolActive && !isShapeToolActive) return;
       // Drawing tools always start fresh ink; saved-stroke hit targets only
       // mount for select and whole-erase modes.
@@ -845,6 +875,7 @@ function PageStrokeOverlay({
       floorId,
       isDrawingToolActive,
       isShapeToolActive,
+      isTextToolActive,
       onStrokeStart,
       partialEraserActive,
       pageIndex,
@@ -1001,6 +1032,7 @@ function PageStrokeOverlay({
             pageHeight: pageRect.h,
             color: penStyle.color,
             widthPx: penStyle.widthPx,
+            lineStyle: penStyle.lineStyle ?? "solid",
           });
           return shapeStroke
             ? { ...stroke, points: shapeStroke.points, shapeStroke }
@@ -1024,6 +1056,7 @@ function PageStrokeOverlay({
       pageRect.w,
       penStyle.color,
       penStyle.widthPx,
+      penStyle.lineStyle,
     ],
   );
 
@@ -1058,6 +1091,7 @@ function PageStrokeOverlay({
           pageHeight: pageRect.h,
           color: penStyle.color,
           widthPx: penStyle.widthPx,
+          lineStyle: penStyle.lineStyle ?? "solid",
         })
       : null;
   const selectedAnnotation = annotations.find((annotation) =>
@@ -1075,7 +1109,52 @@ function PageStrokeOverlay({
         pageRect.h,
         visualScreenToLocalScale,
       )
-    : null;
+      : null;
+
+  const commitTextDraft = useCallback(() => {
+    if (!textDraft) return;
+    const value = textDraft.value.trim();
+    if (!value || pageRect.w <= 0 || pageRect.h <= 0) {
+      setTextDraft(null);
+      return;
+    }
+    const widthPct = Math.min(0.42, Math.max(120 / pageRect.w, 0.22));
+    const lines = Math.max(1, value.split("\n").length);
+    const heightPct = Math.min(
+      0.28,
+      Math.max((textStyle.widthPx * 1.5 * lines + 18) / pageRect.h, 0.07),
+    );
+    const left = Math.min(textDraft.xPct, 1 - widthPct);
+    const top = Math.min(textDraft.yPct, 1 - heightPct);
+    const points = [
+      { xPct: left, yPct: top },
+      { xPct: left + widthPct, yPct: top },
+      { xPct: left + widthPct, yPct: top + heightPct },
+      { xPct: left, yPct: top + heightPct },
+      { xPct: left, yPct: top },
+    ];
+    onTextCreate({
+      pageKey,
+      floorId,
+      pageIndex,
+      kind: "pen",
+      points,
+      pointerId: -1,
+      shapeStroke: {
+        points,
+        geometry: { type: "centerline", segments: [points] },
+        color: textStyle.color,
+        opacity: textStyle.opacity,
+        widthPx: 1,
+        text: {
+          kind: textDraft.kind,
+          value,
+          fontSizePx: textStyle.widthPx,
+        },
+      },
+    });
+    setTextDraft(null);
+  }, [floorId, onTextCreate, pageIndex, pageKey, pageRect.h, pageRect.w, textDraft, textStyle]);
   const selectedResizeCorners = selectedBBox
     ? visibleResizeCorners({
         bbox: selectedBBox,
@@ -1099,7 +1178,7 @@ function PageStrokeOverlay({
           pointerEvents: rootPointerEvents,
           // Pen/highlighter: crosshair cursor matches place-node UX.
           cursor:
-            isDrawingToolActive || isShapeToolActive || partialEraserActive
+            isDrawingToolActive || isShapeToolActive || isTextToolActive || partialEraserActive
               ? "crosshair"
               : isEraserTool
                 ? "pointer"
@@ -1110,6 +1189,7 @@ function PageStrokeOverlay({
             canMutate &&
             (isDrawingToolActive ||
               isShapeToolActive ||
+              isTextToolActive ||
               isEraserTool ||
               isSelectTool)
               ? 55
@@ -1141,6 +1221,58 @@ function PageStrokeOverlay({
                   ? transformPreview.stroke
                   : a.stroke;
               const geometry = erased?.geometry ?? canonicalGeometry(stroke);
+              if (stroke.text && geometry?.type === "centerline") {
+                const boxPoints = geometry.segments[0] ?? [];
+                const xs = boxPoints.map((point) => point.xPct * pageRect.w);
+                const ys = boxPoints.map((point) => point.yPct * pageRect.h);
+                if (xs.length === 0 || ys.length === 0) return null;
+                const left = Math.min(...xs);
+                const top = Math.min(...ys);
+                const width = Math.max(1, Math.max(...xs) - left);
+                const height = Math.max(1, Math.max(...ys) - top);
+                return (
+                  <g
+                    key={a.id}
+                    data-annotation-id={a.id}
+                    data-annotation-points={strokePointsDataAttribute(stroke.points)}
+                    data-annotation-stroke-width={stroke.widthPx}
+                    pointerEvents="none"
+                  >
+                    {stroke.text.kind === "callout" ? (
+                      <rect
+                        x={left}
+                        y={top}
+                        width={width}
+                        height={height}
+                        rx={3}
+                        fill="rgba(255,255,255,0.92)"
+                        stroke={stroke.color}
+                        strokeWidth={1}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    ) : null}
+                    <foreignObject x={left} y={top} width={width} height={height}>
+                      <div
+                        style={{
+                          boxSizing: "border-box",
+                          width: "100%",
+                          height: "100%",
+                          padding: stroke.text.kind === "callout" ? 6 : 2,
+                          color: stroke.color,
+                          opacity: stroke.opacity,
+                          fontFamily: "Helvetica, Arial, sans-serif",
+                          fontSize: `${stroke.text.fontSizePx}px`,
+                          lineHeight: 1.25,
+                          whiteSpace: "pre-wrap",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {stroke.text.value}
+                      </div>
+                    </foreignObject>
+                  </g>
+                );
+              }
               const outline =
                 geometry?.type === "outline" ? geometry.polygons : null;
               const path = outline
@@ -1160,6 +1292,15 @@ function PageStrokeOverlay({
                   stroke={outline ? "none" : stroke.color}
                   strokeOpacity={stroke.opacity}
                   strokeWidth={stroke.widthPx}
+                  strokeDasharray={
+                    stroke.shape
+                      ? stroke.lineStyle === "dashed"
+                        ? `${stroke.widthPx * 4} ${stroke.widthPx * 2.5}`
+                        : stroke.lineStyle === "dotted"
+                          ? `0 ${stroke.widthPx * 2.2}`
+                          : undefined
+                      : undefined
+                  }
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   fill={outline ? stroke.color : "none"}
@@ -1218,12 +1359,67 @@ function PageStrokeOverlay({
             stroke={liveStyle.color}
             strokeOpacity={liveStyle.opacity}
             strokeWidth={liveStyle.widthPx}
+            strokeDasharray={
+              liveShapeStroke?.lineStyle === "dashed"
+                ? `${liveStyle.widthPx * 4} ${liveStyle.widthPx * 2.5}`
+                : liveShapeStroke?.lineStyle === "dotted"
+                  ? `0 ${liveStyle.widthPx * 2.2}`
+                  : undefined
+            }
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />
+        ) : null}
+
+        {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (
+          <foreignObject
+            x={Math.min(textDraft.xPct, 0.72) * pageRect.w}
+            y={Math.min(textDraft.yPct, 0.84) * pageRect.h}
+            width={Math.min(260, pageRect.w * 0.28)}
+            height={Math.min(130, pageRect.h * 0.16)}
+            pointerEvents="auto"
+          >
+            <textarea
+              autoFocus
+              aria-label={textDraft.kind === "callout" ? "Callout text" : "Text annotation"}
+              value={textDraft.value}
+              placeholder="Type text…"
+              onPointerDown={(event) => event.stopPropagation()}
+              onChange={(event) =>
+                setTextDraft((current) =>
+                  current ? { ...current, value: event.target.value } : current,
+                )
+              }
+              onBlur={commitTextDraft}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setTextDraft(null);
+                }
+                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                  event.currentTarget.blur();
+                }
+              }}
+              style={{
+                boxSizing: "border-box",
+                width: "100%",
+                height: "100%",
+                resize: "none",
+                border: `1px solid ${textStyle.color}`,
+                borderRadius: 3,
+                outline: "2px solid var(--accent)",
+                background: textDraft.kind === "callout" ? "rgba(255,255,255,.96)" : "rgba(255,255,255,.82)",
+                color: textStyle.color,
+                padding: 6,
+                fontFamily: "Helvetica, Arial, sans-serif",
+                fontSize: `${textStyle.widthPx}px`,
+                lineHeight: 1.25,
+              }}
+            />
+          </foreignObject>
         ) : null}
       </svg>
 

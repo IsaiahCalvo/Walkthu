@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { StrokeKind } from "./stroke-layer/stroke-layer-model";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
   ERASER_MAX_RADIUS_PX,
   ERASER_MIN_RADIUS_PX,
@@ -13,277 +12,295 @@ import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
 import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
-  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser"> | ShapeToolId;
+  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId;
   placement?: "floating" | "command-bar";
 };
 
-const COLOR_PRESETS = [
-  "#000000",
-  "#ffffff",
-  "#ef4444",
-  "#f97316",
-  "#fde047",
-  "#22c55e",
-  "#06b6d4",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#64748b",
-  "#a16207",
-];
+const COLORS = [
+  "transparent", "#ff3737", "#ec3f83", "#e13cff", "#7d35ee", "#1515d9",
+  "#2e7de9", "#55dce9", "#74ee95", "#69ef4b", "#a9f444", "#fff340",
+  "#f68a32", "#ffffff", "#858585", "#000000",
+] as const;
+const WIDTHS = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 32, 50] as const;
 
-const WIDTH_PRESETS: Record<StrokeKind, number[]> = {
-  pen: [1, 2, 3, 4, 6, 8],
-  highlighter: [6, 8, 12, 16, 20, 24],
-};
-
-function isHexColor(value: string): boolean {
-  return /^#[0-9a-f]{6}$/i.test(value);
+function useDismiss(
+  open: boolean,
+  ref: RefObject<HTMLDivElement | null>,
+  close: () => void,
+) {
+  useEffect(() => {
+    if (!open) return;
+    const pointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) close();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", pointer);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", pointer);
+      document.removeEventListener("keydown", key);
+    };
+  }, [close, open, ref]);
 }
 
-function ToolMark({
-  tool,
-  color,
+function Popover({
+  children,
+  placement,
+  className = "",
 }: {
-  tool: AnnotationToolDockProps["activeTool"];
-  color?: string;
+  children: ReactNode;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  className?: string;
 }) {
-  if (tool === "eraser") {
-    return (
-      <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4">
-        <path
-          d="m5 13 6.8-8a2 2 0 0 1 2.8-.2l1 .9a2 2 0 0 1 .2 2.8L9 16.5H5.7L4 15a1.5 1.5 0 0 1-.1-2.1Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path
-          d="m8.2 9.2 4.6 4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-      </svg>
-    );
-  }
   return (
-    <span
-      className="flex h-4 w-5 items-center justify-center"
-      aria-hidden="true"
+    <div
+      className={`absolute left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#303744] bg-[#10131a] shadow-[0_14px_34px_rgba(0,0,0,0.65)] ${
+        placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"
+      } ${className}`}
     >
-      <span
-        className="block w-5 rounded-full"
-        style={{
-          height: tool === "pen" ? 2 : 6,
-          background: color,
-          opacity: tool === "highlighter" ? 0.65 : 1,
-        }}
-      />
-    </span>
+      {children}
+    </div>
   );
 }
 
 function ColorControl({
-  color,
-  opacity,
+  style,
   onChange,
   placement,
 }: {
-  color: string;
-  opacity: number;
-  onChange: (color: string) => void;
+  style: StrokeToolStyle;
+  onChange: (patch: Partial<StrokeToolStyle>) => void;
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
 }) {
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(color);
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [hex, setHex] = useState(style.color.replace("#", ""));
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
-
-  function commitDraft() {
-    if (isHexColor(draft)) onChange(draft.toLowerCase());
-    else setDraft(color);
-  }
+  const applyHex = () => {
+    if (/^[0-9a-f]{6}$/i.test(hex)) {
+      onChange({ color: `#${hex.toLowerCase()}` });
+    } else {
+      setHex(style.color.replace("#", ""));
+    }
+  };
 
   return (
-    <div ref={rootRef} className="relative flex">
+    <div ref={ref} className="relative flex">
       <button
         type="button"
-        aria-label="Stroke color"
+        aria-label="Color"
         aria-expanded={open}
         onClick={() => {
-          if (!open) setDraft(color);
+          if (!open) setHex(style.color.replace("#", ""));
           setOpen((value) => !value);
         }}
-        className="flex h-9 items-center gap-2 rounded-sm px-2 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"
+        className="flex h-9 w-9 items-center justify-center rounded-sm hover:bg-[var(--bg-elev-2)]"
       >
         <span
-          className="h-5 w-5 rounded-full border border-[var(--border-2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-          style={{ background: color, opacity }}
+          className="h-6 w-6 rounded-full border border-white/35 shadow-[inset_0_0_0_2px_rgba(0,0,0,0.2)]"
+          style={{ background: style.color, opacity: style.opacity }}
         />
-        <span>Color</span>
-        <span
-          aria-hidden="true"
-          className="text-[9px] text-[var(--text-muted)]"
-        >
-          ⌄
-        </span>
       </button>
       {open ? (
-        <div className={`absolute left-1/2 z-50 w-[214px] -translate-x-1/2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3 shadow-[0_12px_30px_rgba(0,0,0,0.55)] ${placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"}`}>
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Stroke color
-          </div>
-          <div
-            className="grid grid-cols-6 gap-1.5"
-            role="listbox"
-            aria-label="Stroke color presets"
-          >
-            {COLOR_PRESETS.map((preset) => (
+        <Popover placement={placement} className="w-[258px] p-3">
+          <div className="mb-2 text-[12px] font-semibold text-white">Color</div>
+          <div role="listbox" aria-label="Preset colors" className="grid grid-cols-8 gap-1.5">
+            {COLORS.map((color) => (
               <button
-                key={preset}
+                key={color}
                 type="button"
                 role="option"
-                aria-selected={color.toLowerCase() === preset}
-                aria-label={preset}
-                onClick={() => {
-                  setDraft(preset);
-                  onChange(preset);
+                aria-label={color === "transparent" ? "Transparent" : color.toUpperCase()}
+                aria-selected={style.color.toLowerCase() === color}
+                onClick={() =>
+                  color === "transparent"
+                    ? onChange({ opacity: 0.1 })
+                    : onChange({ color, opacity: Math.max(style.opacity, 0.1) })
+                }
+                className="h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2"
+                style={{
+                  background:
+                    color === "transparent"
+                      ? "repeating-conic-gradient(#777 0 25%,#eee 0 50%) 50%/8px 8px"
+                      : color,
                 }}
-                className="h-6 w-6 rounded-full border border-black/30 outline-none ring-[var(--accent)] focus-visible:ring-2 aria-selected:ring-2"
-                style={{ background: preset }}
               />
             ))}
           </div>
-          <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-1)] pt-3">
-            <label
-              className="relative h-7 w-7 shrink-0 overflow-hidden rounded-sm border border-[var(--border-2)]"
-              title="Pick any color"
-            >
-              <span
-                className="absolute inset-0"
-                style={{ background: color }}
-              />
+          <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-[#aeb6c3]">
+            <span>OPACITY</span>
+            <input
+              type="range"
+              min={10}
+              max={100}
+              value={Math.round(style.opacity * 100)}
+              aria-label="Opacity"
+              onInput={(event) =>
+                onChange({ opacity: Number(event.currentTarget.value) / 100 })
+              }
+              className="h-1 flex-1 cursor-pointer accent-[#d3a83f]"
+            />
+            <span className="w-8 text-right tabular-nums text-white">
+              {Math.round(style.opacity * 100)}%
+            </span>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <label className="flex h-8 flex-1 items-center rounded border border-[#303744] bg-[#181c24] px-2 text-xs text-[#8d96a6]">
+              #
               <input
-                type="color"
-                value={color}
-                aria-label="Pick any stroke color"
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  onChange(event.target.value);
-                }}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                value={hex}
+                aria-label="Color hex value"
+                maxLength={6}
+                onChange={(event) => setHex(event.target.value)}
+                onBlur={applyHex}
+                onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+                className="min-w-0 flex-1 bg-transparent pl-1 font-mono text-white outline-none"
               />
             </label>
-            <input
-              type="text"
-              value={draft}
-              aria-label="Stroke color hex value"
-              maxLength={7}
-              onChange={(event) => setDraft(event.target.value)}
-              onBlur={commitDraft}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.currentTarget.blur();
-              }}
-              className="h-7 min-w-0 flex-1 rounded-sm border border-[var(--border-1)] bg-[var(--bg-chrome)] px-2 font-mono text-[11px] uppercase text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-            />
+            <label className="flex h-8 w-[74px] items-center rounded border border-[#303744] bg-[#181c24] px-2 text-xs text-white">
+              <input
+                type="number"
+                min={10}
+                max={100}
+                value={Math.round(style.opacity * 100)}
+                aria-label="Opacity percentage"
+                onChange={(event) =>
+                  onChange({
+                    opacity:
+                      Math.min(100, Math.max(10, Number(event.target.value))) / 100,
+                  })
+                }
+                className="w-10 bg-transparent text-right outline-none"
+              />
+              <span className="ml-1 text-[#8d96a6]">%</span>
+            </label>
           </div>
-        </div>
+        </Popover>
       ) : null}
     </div>
   );
 }
 
 function WidthControl({
-  tool,
   value,
   onChange,
   placement,
+  label = "Width",
 }: {
-  tool: StrokeKind;
   value: number;
-  onChange: (widthPx: number) => void;
+  onChange: (value: number) => void;
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [open]);
-
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  const commit = (raw: string) => {
+    const next = Number(raw);
+    if (Number.isFinite(next)) onChange(Math.min(200, Math.max(1, next)));
+  };
   return (
-    <div ref={rootRef} className="relative flex">
+    <div ref={ref} className="relative flex h-8 items-center rounded-sm bg-[#2a3140]">
+      <input
+        type="number"
+        min={1}
+        max={200}
+        value={value}
+        aria-label={label}
+        onChange={(event) => commit(event.target.value)}
+        className="h-8 w-12 appearance-none bg-transparent pl-2 text-center text-xs font-semibold tabular-nums text-white outline-none [&::-webkit-inner-spin-button]:appearance-none"
+      />
       <button
         type="button"
-        aria-label="Stroke width"
+        aria-label={`${label} presets`}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 items-center gap-2 rounded-sm px-2 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"
+        className="flex h-8 w-8 items-center justify-center border-l border-[#3a4252] text-[#aeb6c3] hover:bg-[#343c4c]"
       >
-        <span className="flex h-5 w-6 items-center justify-center">
-          <span
-            className="block w-5 rounded-full bg-current"
-            style={{ height: Math.min(6, Math.max(1, value / 2)) }}
-          />
-        </span>
-        <span className="tabular-nums">{value}px</span>
-        <span
-          aria-hidden="true"
-          className="text-[9px] text-[var(--text-muted)]"
-        >
-          ⌄
-        </span>
+        ⌄
       </button>
       {open ? (
-        <div className={`absolute left-1/2 z-50 w-[150px] -translate-x-1/2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-2 shadow-[0_12px_30px_rgba(0,0,0,0.55)] ${placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"}`}>
-          <div className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Width
-          </div>
-          <div role="listbox" aria-label="Stroke width presets">
-            {WIDTH_PRESETS[tool].map((preset) => (
+        <Popover placement={placement} className="w-[126px] p-1.5">
+          <div className="border-b border-[#303744] px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[.08em] text-[#aeb6c3]">{label}</div>
+          <div role="listbox" aria-label={`${label} presets`} className="max-h-[410px] overflow-y-auto py-1">
+            {WIDTHS.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 role="option"
+                aria-label={String(preset)}
                 aria-selected={value === preset}
                 onClick={() => {
                   onChange(preset);
                   setOpen(false);
                 }}
-                className="flex h-7 w-full items-center gap-3 rounded-sm px-2 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] aria-selected:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] aria-selected:text-[var(--text-primary)]"
+                className="grid min-h-[34px] w-full grid-cols-[68px_1fr] items-center gap-2 rounded px-2 text-xs font-semibold text-[#d6dbe3] hover:bg-[#252b35] aria-selected:bg-[#2b313a] aria-selected:text-white"
               >
-                <span className="flex h-4 flex-1 items-center">
+                <span className="flex h-5 items-center">
                   <span
-                    className="block w-full rounded-full bg-current"
-                    style={{ height: Math.min(6, Math.max(1, preset / 3)) }}
+                    className="block w-16 rounded-full bg-current"
+                    style={{ height: Math.min(20, Math.max(1, preset / 2)) }}
                   />
                 </span>
-                <span className="w-6 text-right tabular-nums">{preset}</span>
+                <span className="text-right tabular-nums">{preset}</span>
               </button>
             ))}
           </div>
-        </div>
+        </Popover>
+      ) : null}
+    </div>
+  );
+}
+
+function StyleControl({
+  value,
+  onChange,
+  placement,
+}: {
+  value: "solid" | "dashed" | "dotted";
+  onChange: (value: "solid" | "dashed" | "dotted") => void;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  const label = value[0]!.toUpperCase() + value.slice(1);
+  return (
+    <div ref={ref} className="relative flex">
+      <button
+        type="button"
+        aria-label="Style"
+        aria-expanded={open}
+        onClick={() => setOpen((next) => !next)}
+        className="flex h-8 min-w-[76px] items-center justify-between gap-2 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
+      >
+        <span>{label}</span><span className="text-[#8d96a6]">⌄</span>
+      </button>
+      {open ? (
+        <Popover placement={placement} className="w-32 p-1">
+          {(["solid", "dashed", "dotted"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="menuitemradio"
+              aria-checked={value === option}
+              onClick={() => {
+                onChange(option);
+                setOpen(false);
+              }}
+              className="flex h-8 w-full items-center justify-between rounded px-2 text-xs capitalize text-[#d6dbe3] hover:bg-[#252b35]"
+            >
+              {option}
+              <span
+                className="w-8 border-t-2 border-current"
+                style={{ borderTopStyle: option }}
+              />
+            </button>
+          ))}
+        </Popover>
       ) : null}
     </div>
   );
@@ -295,147 +312,45 @@ export function AnnotationToolDock({
 }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
+  const rootClass =
+    placement === "command-bar"
+      ? "flex min-w-max items-center gap-2"
+      : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]";
 
   if (activeTool === "eraser") {
     const radius = Math.round(styles.eraser.radiusPx);
     return (
-      <div
-        data-testid="annotation-tool-dock"
-        className={placement === "command-bar"
-          ? "flex min-w-max items-center"
-          : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
-        style={{ maxWidth: "calc(100% - 28px)" }}
-      >
-        {placement === "floating" ? (
-          <>
-            <div className="flex h-9 items-center gap-2 px-2 text-[11px] font-semibold text-[var(--text-primary)]">
-              <ToolMark tool="eraser" />
-              Eraser
-            </div>
-            <span className="h-5 w-px bg-[var(--border-1)]" />
-          </>
-        ) : null}
-        <div className="flex items-center gap-1 px-1">
-          {(["partial", "entire"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              aria-label={`${mode === "partial" ? "Partial" : "Whole"} erase mode`}
-              aria-pressed={styles.eraser.mode === mode}
-              onClick={() => store.setEraserSettings({ mode })}
-              className="h-7 rounded-sm px-2 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] aria-pressed:bg-[var(--bg-elev-1)] aria-pressed:text-[var(--accent)]"
-            >
-              {mode === "partial" ? "Partial" : "Whole"}
-            </button>
-          ))}
-        </div>
+      <div data-testid="annotation-tool-dock" className={rootClass}>
+        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[#2a3140] aria-pressed:text-white">Partial</button>
+        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[#2a3140] aria-pressed:text-white">Whole</button>
         <span className="h-5 w-px bg-[var(--border-1)]" />
-        <label className="flex h-9 items-center gap-2 px-2 text-[11px] text-[var(--text-secondary)]">
-          <span className="hidden sm:inline">Size</span>
-          <input
-            type="range"
-            min={ERASER_MIN_RADIUS_PX}
-            max={ERASER_MAX_RADIUS_PX}
-            value={radius}
-            aria-label="Eraser size"
-            onInput={(event) =>
-              store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })
-            }
-            className="h-1 w-20 cursor-pointer accent-[var(--accent)]"
-          />
-          <span className="w-9 text-right tabular-nums">{radius}px</span>
-        </label>
+        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="h-1 w-20 cursor-pointer accent-[#d3a83f]" />
+        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="h-8 w-12 rounded-sm bg-[#2a3140] text-center text-xs text-white outline-none" />
       </div>
     );
   }
 
-  const strokeTool: StrokeKind = activeTool === "highlighter" ? "highlighter" : "pen";
-  const style = styles[strokeTool];
-  const label = isShapeTool(activeTool)
-    ? ({
-        "shape-line": "Line",
-        "shape-arrow": "Arrow",
-        "shape-rect": "Rectangle",
-        "shape-ellipse": "Ellipse",
-      } satisfies Record<ShapeToolId, string>)[activeTool]
-    : activeTool === "pen"
-      ? "Pen"
-      : "Highlighter";
-  const opacityPercent = Math.round(style.opacity * 100);
-
-  function changeStyle(patch: Partial<StrokeToolStyle>) {
-    if (strokeTool === "pen") store.setPenStyle(patch);
-    else store.setHighlighterStyle(patch);
-  }
-
-  function updateOpacity(value: string) {
-    if (value.trim() === "") return;
-    const next = Number(value);
-    if (!Number.isFinite(next)) return;
-    changeStyle({
-      opacity: Math.min(100, Math.max(10, next)) / 100,
-    });
-  }
+  const kind =
+    activeTool === "highlighter"
+      ? "highlighter"
+      : activeTool === "text" || activeTool === "callout"
+        ? "text"
+        : "pen";
+  const style = styles[kind];
+  const change = (patch: Partial<StrokeToolStyle>) =>
+    kind === "pen"
+      ? store.setPenStyle(patch)
+      : kind === "highlighter"
+        ? store.setHighlighterStyle(patch)
+        : store.setTextStyle(patch);
 
   return (
-    <div
-      data-testid="annotation-tool-dock"
-      className={placement === "command-bar"
-        ? "flex min-w-max items-center"
-        : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
-      style={{ maxWidth: "calc(100% - 28px)" }}
-    >
-      {placement === "floating" ? (
-        <>
-          <div className="flex h-9 items-center gap-2 px-2 text-[11px] font-semibold text-[var(--text-primary)]">
-            <ToolMark tool={strokeTool} color={style.color} />
-            {label}
-          </div>
-          <span className="h-5 w-px bg-[var(--border-1)]" />
-        </>
+    <div data-testid="annotation-tool-dock" className={rootClass}>
+      <ColorControl style={style} onChange={change} placement={placement} />
+      <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
+      {isShapeTool(activeTool) ? (
+        <StyleControl value={style.lineStyle ?? "solid"} onChange={(lineStyle) => change({ lineStyle })} placement={placement} />
       ) : null}
-      <ColorControl
-        color={style.color}
-        opacity={style.opacity}
-        onChange={(color) => changeStyle({ color })}
-        placement={placement}
-      />
-      <span className="h-5 w-px bg-[var(--border-1)]" />
-      <WidthControl
-        tool={strokeTool}
-        value={style.widthPx}
-        onChange={(widthPx) => changeStyle({ widthPx })}
-        placement={placement}
-      />
-      <span className="h-5 w-px bg-[var(--border-1)]" />
-      <div className="flex h-9 items-center gap-2 px-2 text-[11px] text-[var(--text-secondary)]">
-        <span className="hidden sm:inline">Opacity</span>
-        <input
-          type="range"
-          min={10}
-          max={100}
-          step={5}
-          value={opacityPercent}
-          aria-label="Stroke opacity"
-          onInput={(event) => updateOpacity(event.currentTarget.value)}
-          className="h-1 w-16 cursor-pointer accent-[var(--accent)] sm:w-20"
-        />
-        <span className="relative">
-          <input
-            type="number"
-            min={10}
-            max={100}
-            step={5}
-            value={opacityPercent}
-            aria-label="Stroke opacity value"
-            onChange={(event) => updateOpacity(event.currentTarget.value)}
-            className="h-7 w-12 appearance-none rounded-sm border border-[var(--border-1)] bg-[var(--bg-chrome)] pl-1.5 pr-4 text-right text-[11px] tabular-nums text-[var(--text-primary)] outline-none focus:border-[var(--accent)] sm:w-14 sm:pl-2 sm:pr-5 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[10px] text-[var(--text-muted)]">
-            %
-          </span>
-        </span>
-      </div>
     </div>
   );
 }

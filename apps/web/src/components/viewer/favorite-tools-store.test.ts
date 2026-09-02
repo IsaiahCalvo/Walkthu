@@ -25,7 +25,7 @@ describe("favorite tools store", () => {
       "pen",
       {
         ...DEFAULT_STROKE_STYLE_STATE,
-        pen: { color: "#ef4444", widthPx: 8, opacity: 0.7 },
+        pen: { color: "#ef4444", widthPx: 8, opacity: 0.7, lineStyle: "solid" },
       },
       null,
       "red-pen",
@@ -57,6 +57,7 @@ describe("favorite tools store", () => {
     ).toEqual({
       visible: false,
       placement: "bottom",
+      floatingPosition: { xPct: 0.82, yPct: 0.58 },
       favorites: [
         {
           id: "wide-pen",
@@ -72,5 +73,6 @@ describe("favorite tools store", () => {
     expect(chooseFavoriteDockPlacement(50, 750, 1000, 1000)).toBe("bottom");
     expect(chooseFavoriteDockPlacement(100, 200, 1000, 1000)).toBe("left");
     expect(chooseFavoriteDockPlacement(900, 200, 1000, 1000)).toBe("right");
+    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBe("floating");
   });
 });

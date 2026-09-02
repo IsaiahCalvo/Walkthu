@@ -20,6 +20,7 @@ import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
+import { ViewerRailActions } from "./viewer-rail-actions";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
 import { WalkthroughViewerEmptyState } from "./walkthrough-viewer-empty-state";
@@ -76,7 +77,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   isActive = true,
   accountPlan = "free",
   transcriptionMode = "auto",
-  nodeToolbarVisibleCount = 6,
+  nodeToolbarVisibleCount = 8,
   mode = "edit",
   shareCreatedAt = null,
   shareExpiresAt = null,
@@ -270,8 +271,6 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   handleActiveRecordingPausedChange
                 }
                 onRecordingCompleted={handleRecordingCompleted}
-                floors={initialData.floors}
-                activeFloorId={activeSheetEntry?.floorId ?? null}
               />
             }
             nodeDock={
@@ -306,6 +305,16 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onActiveSearchResultChange={setActiveSearchResultId}
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
+              footerAction={
+                mode === "edit" ? (
+                  <ViewerRailActions
+                    walkthroughId={initialData.id}
+                    title={name}
+                    floors={initialData.floors}
+                    activeFloorId={activeSheetEntry?.floorId ?? null}
+                  />
+                ) : null
+              }
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}

@@ -7,7 +7,7 @@ import type { NodeTypeRecord } from "@/lib/walkthroughs";
 
 export const DEFAULT_RING = "var(--accent)";
 export const DEFAULT_FILL = "#ffffff";
-export const DEFAULT_VISIBLE_TILE_LIMIT = 6;
+export const DEFAULT_VISIBLE_TILE_LIMIT = 8;
 export const LONG_PRESS_MS = 550;
 export const EMPTY_ORDER_SNAPSHOT = "[]";
 

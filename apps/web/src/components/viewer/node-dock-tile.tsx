@@ -142,7 +142,7 @@ export function DockTile({
       title={title}
       data-active={active}
       data-node-dock-node-id={nodeId}
-      className={`relative flex min-w-[36px] max-w-[56px] flex-col items-center justify-center gap-0.5 rounded-sm border border-transparent px-1 py-0.5 transition-colors ${
+      className={`relative flex min-w-[44px] max-w-[68px] flex-col items-center justify-center gap-1 rounded-sm border border-transparent px-1.5 py-0.5 transition-colors ${
         dragging
           ? "scale-[1.03] cursor-grabbing border-[var(--accent)] bg-[var(--bg-elev-1)] shadow-[0_8px_18px_rgba(0,0,0,0.35)]"
           : active

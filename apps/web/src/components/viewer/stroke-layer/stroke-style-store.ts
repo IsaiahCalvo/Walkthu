@@ -6,12 +6,14 @@ export type StrokeToolStyle = {
   color: string;
   widthPx: number;
   opacity: number;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
 export type StrokeStyleState = {
   pen: StrokeToolStyle;
   highlighter: StrokeToolStyle;
+  text: StrokeToolStyle;
   eraser: EraserSettings;
 };
 
@@ -23,8 +25,9 @@ export const ERASER_MIN_RADIUS_PX = 4;
 export const ERASER_MAX_RADIUS_PX = 64;
 
 export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
-  pen: { color: "#000000", widthPx: 2, opacity: 1 },
-  highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4 },
+  pen: { color: "#000000", widthPx: 2, opacity: 1, lineStyle: "solid" },
+  highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
+  text: { color: "#000000", widthPx: 16, opacity: 1, lineStyle: "solid" },
   eraser: { radiusPx: 12, mode: "partial" },
 };
 
@@ -35,6 +38,7 @@ export type StrokeStyleStore = {
   subscribe: (listener: () => void) => () => void;
   setPenStyle: (patch: Partial<StrokeToolStyle>) => void;
   setHighlighterStyle: (patch: Partial<StrokeToolStyle>) => void;
+  setTextStyle: (patch: Partial<StrokeToolStyle>) => void;
   setEraserSettings: (patch: Partial<EraserSettings>) => void;
 };
 
@@ -61,6 +65,9 @@ export function createStrokeStyleStore(
     setHighlighterStyle(patch) {
       update({ ...state, highlighter: sanitizeToolStyle({ ...state.highlighter, ...patch }, DEFAULT_STROKE_STYLE_STATE.highlighter) });
     },
+    setTextStyle(patch) {
+      update({ ...state, text: sanitizeToolStyle({ ...state.text, ...patch }, DEFAULT_STROKE_STYLE_STATE.text) });
+    },
     setEraserSettings(patch) {
       update({ ...state, eraser: sanitizeEraserSettings({ ...state.eraser, ...patch }) });
     },
@@ -73,6 +80,7 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
   return {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
+    text: sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text),
     eraser: sanitizeEraserSettings(state.eraser),
   };
 }
@@ -94,6 +102,10 @@ function sanitizeToolStyle(
       Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= 0.1 && Number(raw?.opacity) <= 1
         ? Number(raw?.opacity)
         : fallback.opacity,
+    lineStyle:
+      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted"
+        ? raw.lineStyle
+        : "solid",
   };
 }
 

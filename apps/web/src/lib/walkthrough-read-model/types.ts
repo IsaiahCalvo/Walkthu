@@ -99,6 +99,8 @@ export type AnnotationStrokeShape = {
   color: string;
   opacity: number;
   widthPx: number;
+  lineStyle?: "solid" | "dashed" | "dotted";
+  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
   shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 export type AnnotationRecord = {

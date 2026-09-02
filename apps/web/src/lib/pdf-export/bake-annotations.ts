@@ -140,6 +140,8 @@ function subtypeOf(annotation: ExportAnnotation): string {
       return "Circle";
     case "line":
       return "Line";
+    case "text":
+      return "FreeText";
     case "highlight":
       return "Highlight";
   }

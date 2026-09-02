@@ -63,6 +63,28 @@ describe("mapSourceAnnotation", () => {
     expect(mapped.map((item) => item.id)).toEqual(["123", "123:outline:1"]);
   });
 
+  it("maps stored text and callout boxes to native free text", () => {
+    const box = [p(0.1, 0.2), p(0.5, 0.2), p(0.5, 0.3), p(0.1, 0.3), p(0.1, 0.2)];
+    const [mapped] = mapSourceAnnotation(source(centerline([box], {
+      text: { kind: "callout", value: "Check this wall", fontSizePx: 18 },
+      color: "#ef4444",
+      opacity: 0.8,
+    })));
+    expect(mapped).toEqual({
+      type: "text",
+      id: "a",
+      leftPct: 0.1,
+      topPct: 0.2,
+      widthPct: 0.4,
+      heightPct: 0.09999999999999998,
+      value: "Check this wall",
+      fontSizePx: 18,
+      color: "#ef4444",
+      opacity: 0.8,
+      callout: true,
+    });
+  });
+
   it("rejects outline holes instead of silently filling them", () => {
     const outer = [p(0, 0), p(1, 0), p(1, 1), p(0, 0)];
     const hole = [p(0.2, 0.2), p(0.4, 0.2), p(0.4, 0.4), p(0.2, 0.2)];
