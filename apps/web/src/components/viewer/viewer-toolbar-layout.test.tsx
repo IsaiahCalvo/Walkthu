@@ -20,6 +20,23 @@ function ToolbarHarness() {
 afterEach(cleanup);
 
 describe("ViewerToolbar Survey layout", () => {
+  it("keeps tool names in Survey-style tooltips instead of the buttons", () => {
+    render(<ToolbarHarness />);
+    const shapeButton = screen.getByRole("button", { name: "Shape tools" });
+    expect(shapeButton.textContent).toBe("");
+
+    fireEvent.mouseEnter(shapeButton.parentElement!);
+    expect(screen.getByRole("tooltip").textContent).toBe("Shapes");
+    fireEvent.mouseLeave(shapeButton.parentElement!);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
+    const penButton = screen.getByRole("button", { name: "Pen tool" });
+    expect(penButton.textContent).toBe("");
+    fireEvent.focus(penButton);
+    expect(screen.getByRole("tooltip").textContent).toBe("Pen");
+  });
+
   it("uses Survey's live tool icons and fixed group icons", () => {
     render(<ToolbarHarness />);
     const selectIcon = screen
