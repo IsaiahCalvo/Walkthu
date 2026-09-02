@@ -28,6 +28,12 @@ import {
 } from "./stroke-layer/undo-command-bus";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
+import {
+  captureFavoriteToolPreset,
+  favoriteToolPresetMatches,
+  getFavoriteToolsStore,
+  useFavoriteTools,
+} from "./favorite-tools-store";
 
 export type ToolId =
   | "select"
@@ -108,6 +114,7 @@ type Props = {
   onToolChange: (tool: ToolId) => void;
   actions?: ReactNode;
   nodeDock?: ReactNode;
+  selectedNodeTypeId?: string | null;
   subRowPortalTarget?: HTMLElement | null;
 };
 
@@ -143,7 +150,7 @@ function MaskedToolIcon({
   );
 }
 
-function ViewerToolIcon({ icon }: { icon: IconName }) {
+export function ViewerToolIcon({ icon }: { icon: IconName }) {
   const stroke = lineAttrs();
 
   switch (icon) {
@@ -324,10 +331,14 @@ export function ViewerToolbar({
   onToolChange,
   actions,
   nodeDock,
+  selectedNodeTypeId = null,
   subRowPortalTarget,
 }: Props) {
   const isReadonly = useIsReadonly();
   const activeViewer = useViewerActiveState();
+  const strokeStyles = useStrokeStyles();
+  const favoriteTools = useFavoriteTools();
+  const favoriteStore = getFavoriteToolsStore();
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const selectedStrokeStyle = useSelectedStrokeStyle(
@@ -362,6 +373,15 @@ export function ViewerToolbar({
   const shapeTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const hasSubRow = !isReadonly && activeGroup !== null;
+  const activeFavorite = captureFavoriteToolPreset(
+    activeTool,
+    strokeStyles,
+    selectedNodeTypeId,
+    "active-tool-preview",
+  );
+  const activeToolIsPinned = favoriteTools.favorites.some((favorite) =>
+    favoriteToolPresetMatches(favorite, activeFavorite),
+  );
 
   const subRow = hasSubRow ? (
     <div
@@ -489,6 +509,57 @@ export function ViewerToolbar({
                     />
                   </>
                 ) : null}
+                <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
+                <ToolButtonTooltip
+                  label={
+                    activeToolIsPinned
+                      ? "Current tool is pinned"
+                      : "Pin current tool"
+                  }
+                >
+                  <button
+                    type="button"
+                    aria-label={
+                      activeToolIsPinned
+                        ? "Current tool is pinned"
+                        : "Pin current tool"
+                    }
+                    aria-pressed={activeToolIsPinned}
+                    onClick={() =>
+                      favoriteStore.addFavorite(
+                        captureFavoriteToolPreset(
+                          activeTool,
+                          strokeStyles,
+                          selectedNodeTypeId,
+                        ),
+                      )
+                    }
+                    className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
+                  >
+                    <PinFavoriteIcon />
+                  </button>
+                </ToolButtonTooltip>
+                <ToolButtonTooltip
+                  label={
+                    favoriteTools.visible
+                      ? "Hide pinned tools"
+                      : "Show pinned tools"
+                  }
+                >
+                  <button
+                    type="button"
+                    aria-label={
+                      favoriteTools.visible
+                        ? "Hide pinned tools"
+                        : "Show pinned tools"
+                    }
+                    aria-pressed={favoriteTools.visible}
+                    onClick={() => favoriteStore.toggleVisible()}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                  >
+                    <FavoriteDockIcon />
+                  </button>
+                </ToolButtonTooltip>
               </>
             ) : null}
           </div>
@@ -503,6 +574,28 @@ export function ViewerToolbar({
           ? createPortal(subRow, subRowPortalTarget)
           : null}
     </div>
+  );
+}
+
+function PinFavoriteIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+      <path d="m8 4 8 0-1.4 5.1 2.9 2.9H6.5l2.9-2.9L8 4Z" {...lineAttrs()} />
+      <line x1="12" y1="12" x2="12" y2="20" {...lineAttrs()} />
+      <line x1="18" y1="17" x2="22" y2="17" {...lineAttrs()} />
+      <line x1="20" y1="15" x2="20" y2="19" {...lineAttrs()} />
+    </svg>
+  );
+}
+
+function FavoriteDockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+      <rect x="3" y="5" width="18" height="14" rx="3" {...lineAttrs()} />
+      <circle cx="8" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="16" cy="12" r="1.4" fill="currentColor" />
+    </svg>
   );
 }
 
