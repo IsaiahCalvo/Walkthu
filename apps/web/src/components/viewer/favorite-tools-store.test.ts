@@ -68,12 +68,12 @@ describe("favorite tools store", () => {
     });
   });
 
-  it("snaps every drag to the bottom bar or an exact side", () => {
+  it("only snaps within the three edge zones", () => {
     expect(chooseFavoriteDockPlacement(50, 750, 1000, 1000)).toBe("bottom");
     expect(chooseFavoriteDockPlacement(100, 200, 1000, 1000)).toBe("left");
     expect(chooseFavoriteDockPlacement(900, 200, 1000, 1000)).toBe("right");
-    expect(chooseFavoriteDockPlacement(499, 200, 1000, 1000)).toBe("left");
-    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBe("right");
+    expect(chooseFavoriteDockPlacement(499, 200, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBeNull();
   });
 
   it("moves old floating state to the nearest fixed side", () => {

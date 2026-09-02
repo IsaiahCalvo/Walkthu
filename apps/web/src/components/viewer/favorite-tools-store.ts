@@ -121,10 +121,12 @@ export function chooseFavoriteDockPlacement(
   y: number,
   width: number,
   height: number,
-): FavoriteDockPlacement {
-  if (width <= 0 || height <= 0) return "right";
+): FavoriteDockPlacement | null {
+  if (width <= 0 || height <= 0) return null;
   if (y >= height * 0.72) return "bottom";
-  return x < width / 2 ? "left" : "right";
+  if (x <= width * 0.2) return "left";
+  if (x >= width * 0.8) return "right";
+  return null;
 }
 
 export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
