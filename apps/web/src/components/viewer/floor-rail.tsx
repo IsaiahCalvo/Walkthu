@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -24,6 +24,7 @@ type Props = {
   onActiveSearchResultChange: (id: string | null) => void;
   onJump: (floorId: string, pageIndex: number) => void;
   onJumpToSearchResult: (result: RailSearchResult) => void;
+  footerAction?: ReactNode;
 };
 
 type RailTabId = "sheets" | "search" | "bookmarks";
@@ -53,6 +54,7 @@ export function FloorRail({
   onActiveSearchResultChange,
   onJump,
   onJumpToSearchResult,
+  footerAction,
 }: Props) {
   const entries = useMemo(
     () => deriveSheetEntries(floors, nodes, pdfPageCounts),
@@ -198,6 +200,11 @@ export function FloorRail({
           })}
         </div>
       )}
+      {footerAction ? (
+        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
+          {footerAction}
+        </div>
+      ) : null}
     </aside>
   );
 }

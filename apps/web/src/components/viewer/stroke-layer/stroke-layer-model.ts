@@ -63,7 +63,13 @@ export function isDrawingTool(tool: ToolId): tool is StrokeKind {
 }
 
 export function isStrokeLayerTool(tool: ToolId): boolean {
-  return isDrawingTool(tool) || tool === "eraser" || isShapeTool(tool);
+  return (
+    isDrawingTool(tool) ||
+    tool === "eraser" ||
+    tool === "text" ||
+    tool === "callout" ||
+    isShapeTool(tool)
+  );
 }
 
 export function annotationPageKey(annotation: AnnotationRecord): string {
@@ -192,6 +198,7 @@ export function strokePayloadForLiveStroke(
     color: styleOverride?.color ?? style.color,
     opacity: styleOverride?.opacity ?? style.opacity,
     widthPx: styleOverride?.widthPx ?? style.widthPx,
+    lineStyle: "solid",
   };
 }
 

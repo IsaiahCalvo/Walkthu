@@ -45,6 +45,7 @@ function mapShape(
   const color = source.stroke.color;
   const strokeWidthPx = source.stroke.widthPx;
   const opacity = source.stroke.opacity;
+  const lineStyle = source.stroke.lineStyle;
 
   if (shapeKind === "line") {
     const shaft = source.stroke.geometry.segments[0];
@@ -59,6 +60,7 @@ function mapShape(
       strokeWidthPx,
       opacity,
       arrow: false,
+      ...(lineStyle ? { lineStyle } : {}),
     }];
   }
 
@@ -69,7 +71,15 @@ function mapShape(
     .map((segment) => toPctPoints(segment))
     .filter((segment) => segment.length >= 2);
   if (paths.length === 0) return [];
-  return [{ type: "ink", id: source.id, paths, color, strokeWidthPx, opacity }];
+  return [{
+    type: "ink",
+    id: source.id,
+    paths,
+    color,
+    strokeWidthPx,
+    opacity,
+    ...(lineStyle ? { lineStyle } : {}),
+  }];
 }
 
 /**
@@ -81,6 +91,30 @@ export function mapSourceAnnotation(
   const stroke = source.stroke;
   if (!stroke || typeof stroke !== "object") {
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+  }
+
+  if (stroke.text && stroke.geometry.type === "centerline") {
+    const points = stroke.geometry.segments[0] ?? [];
+    const xs = points.map((point) => point.xPct);
+    const ys = points.map((point) => point.yPct);
+    if (xs.length === 0 || ys.length === 0) {
+      throw new UnsupportedPdfExportError("A text annotation has unsupported geometry.");
+    }
+    const leftPct = Math.min(...xs);
+    const topPct = Math.min(...ys);
+    return [{
+      type: "text",
+      id: source.id,
+      leftPct,
+      topPct,
+      widthPct: Math.max(...xs) - leftPct,
+      heightPct: Math.max(...ys) - topPct,
+      value: stroke.text.value,
+      fontSizePx: stroke.text.fontSizePx,
+      color: stroke.color,
+      opacity: stroke.opacity,
+      callout: stroke.text.kind === "callout",
+    }];
   }
 
   // 1) Shape marker wins.

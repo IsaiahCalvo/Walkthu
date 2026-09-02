@@ -4,7 +4,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type DragEvent,
   type PointerEvent,
 } from "react";
 import {
@@ -52,6 +51,27 @@ export function FavoriteToolsDock({
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState<DragState | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+
+  const dockAtPointer = (x: number, y: number) => {
+    const measured = shellRef.current?.parentElement?.getBoundingClientRect();
+    const root =
+      measured && measured.width > 0 && measured.height > 0
+        ? measured
+        : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const localX = Math.min(root.width, Math.max(0, x - root.left));
+    const localY = Math.min(root.height, Math.max(0, y - root.top));
+    const placement = chooseFavoriteDockPlacement(
+      localX,
+      localY,
+      root.width,
+      root.height,
+    );
+    store.setPlacement(placement, {
+      xPct: localX / root.width,
+      yPct: localY / root.height,
+    });
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -69,15 +89,52 @@ export function FavoriteToolsDock({
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!drag) return;
+    const move = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== drag.pointerId) return;
+      setDrag((current) =>
+        current ? { ...current, x: event.clientX, y: event.clientY } : current,
+      );
+    };
+    const finish = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== drag.pointerId) return;
+      const moved = Math.hypot(
+        event.clientX - drag.startX,
+        event.clientY - drag.startY,
+      );
+      if (moved >= 8) dockAtPointer(event.clientX, event.clientY);
+      setDrag(null);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+    };
+  });
+
   if (!state.visible) return null;
 
   const vertical = state.placement !== "bottom";
+  const floatingPosition = state.floatingPosition ?? { xPct: 0.82, yPct: 0.58 };
   const shellClass =
     state.placement === "left"
-      ? "absolute inset-y-14 left-3 z-[75] flex items-center"
+      ? "pointer-events-none absolute inset-y-14 left-3 z-[75] flex items-center"
       : state.placement === "right"
-        ? "absolute inset-y-14 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.75rem)] z-[75] flex items-center transition-[right] duration-200 ease-out"
-        : "absolute bottom-3 left-3 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.75rem)] z-[75] flex justify-center transition-[right] duration-200 ease-out";
+        ? "pointer-events-none absolute inset-y-14 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.75rem)] z-[75] flex items-center transition-[right] duration-200 ease-out"
+        : state.placement === "bottom"
+          ? "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-14 items-center justify-center border-t border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-chrome)_96%,transparent)] px-3 backdrop-blur-md transition-[right] duration-200 ease-out"
+          : "pointer-events-none absolute z-[75] flex -translate-x-1/2 -translate-y-1/2 items-center";
+  const shellStyle =
+    state.placement === "floating"
+      ? {
+          left: `${floatingPosition.xPct * 100}%`,
+          top: `${floatingPosition.yPct * 100}%`,
+        }
+      : undefined;
   const dragTransform = drag
     ? `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)`
     : undefined;
@@ -86,6 +143,8 @@ export function FavoriteToolsDock({
     if (favorite.strokeStyle) {
       if (favorite.tool === "highlighter") {
         strokeStore.setHighlighterStyle(favorite.strokeStyle);
+      } else if (favorite.tool === "text" || favorite.tool === "callout") {
+        strokeStore.setTextStyle(favorite.strokeStyle);
       } else {
         strokeStore.setPenStyle(favorite.strokeStyle);
       }
@@ -115,54 +174,15 @@ export function FavoriteToolsDock({
     });
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    setDrag((current) =>
-      current?.pointerId === event.pointerId
-        ? { ...current, x: event.clientX, y: event.clientY }
-        : current,
-    );
-  };
-
-  const finishDrag = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const moved = Math.hypot(
-      event.clientX - drag.startX,
-      event.clientY - drag.startY,
-    );
-    if (moved >= 8) {
-      store.setPlacement(
-        chooseFavoriteDockPlacement(
-          event.clientX,
-          event.clientY,
-          window.innerWidth,
-          window.innerHeight,
-        ),
-      );
-    }
-    setDrag(null);
-  };
-
-  const dockAtPointer = (x: number, y: number) => {
-    store.setPlacement(
-      chooseFavoriteDockPlacement(x, y, window.innerWidth, window.innerHeight),
-    );
-  };
-
-  const handleNativeDragStart = (event: DragEvent<HTMLButtonElement>) => {
-    setMenuOpen(false);
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", "pinned-tools");
-  };
-
-  const handleNativeDragEnd = (event: DragEvent<HTMLButtonElement>) => {
-    if (event.clientX > 0 || event.clientY > 0) {
-      dockAtPointer(event.clientX, event.clientY);
-    }
-    setDrag(null);
-  };
-
   return (
-    <div className={shellClass} data-favorite-dock-shell={state.placement}>
+    <>
+      {drag ? <FavoriteDockDropZones x={drag.x} y={drag.y} /> : null}
+      <div
+        ref={shellRef}
+        className={shellClass}
+        style={shellStyle}
+        data-favorite-dock-shell={state.placement}
+      >
       <div
         ref={dockRef}
         data-testid="favorite-tools-dock"
@@ -174,15 +194,10 @@ export function FavoriteToolsDock({
       >
         <button
           type="button"
-          draggable
           aria-label="Move pinned tools"
           title="Drag pinned tools"
           onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={finishDrag}
           onPointerCancel={() => setDrag(null)}
-          onDragStart={handleNativeDragStart}
-          onDragEnd={handleNativeDragEnd}
           className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
             vertical ? "h-7 w-10" : "h-10 w-7"
           }`}
@@ -292,7 +307,7 @@ export function FavoriteToolsDock({
               state.placement,
             )}`}
           >
-            {(["left", "bottom", "right"] as const).map((placement) => (
+            {(["left", "right", "bottom", "floating"] as const).map((placement) => (
               <button
                 key={placement}
                 type="button"
@@ -331,6 +346,44 @@ export function FavoriteToolsDock({
           </div>
         ) : null}
       </div>
+      </div>
+    </>
+  );
+}
+
+function FavoriteDockDropZones({ x, y }: { x: number; y: number }) {
+  return (
+    <div
+      data-testid="favorite-tools-drop-zones"
+      className="pointer-events-none absolute inset-0 z-[74]"
+      aria-hidden="true"
+    >
+      <DropZone label="Left" className="left-3 top-1/2 h-44 w-20 -translate-y-1/2" active={x < 150} />
+      <DropZone label="Right" className="right-16 top-1/2 h-44 w-20 -translate-y-1/2" active={x > window.innerWidth - 190} />
+      <DropZone label="Float" className="left-1/2 top-1/2 h-32 w-44 -translate-x-1/2 -translate-y-1/2" active={x >= 150 && x <= window.innerWidth - 190 && y < window.innerHeight * 0.72} />
+      <DropZone label="Bottom bar" className="bottom-2 left-1/2 h-16 w-[min(520px,65%)] -translate-x-1/2" active={y >= window.innerHeight * 0.72} />
+    </div>
+  );
+}
+
+function DropZone({
+  label,
+  className,
+  active,
+}: {
+  label: string;
+  className: string;
+  active: boolean;
+}) {
+  return (
+    <div
+      className={`absolute flex items-center justify-center rounded-xl border-2 border-dashed text-xs font-semibold transition-colors ${className} ${
+        active
+          ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_24%,transparent)] text-white"
+          : "border-white/25 bg-black/35 text-white/65"
+      }`}
+    >
+      {label}
     </div>
   );
 }
@@ -345,6 +398,9 @@ function favoriteMatchesCurrent(
   }
   if (favorite.tool === "highlighter") {
     return styleMatches(favorite.strokeStyle, strokeStyles.highlighter);
+  }
+  if (favorite.tool === "text" || favorite.tool === "callout") {
+    return styleMatches(favorite.strokeStyle, strokeStyles.text);
   }
   if (favorite.tool === "eraser") {
     return (
@@ -372,6 +428,7 @@ function styleMatches(
 function menuPositionClass(placement: FavoriteDockPlacement) {
   if (placement === "left") return "left-full top-0 ml-2";
   if (placement === "right") return "right-full top-0 mr-2";
+  if (placement === "floating") return "left-full top-0 ml-2";
   return "bottom-full left-1/2 mb-2 -translate-x-1/2";
 }
 

@@ -203,6 +203,7 @@ describe("stroke layer model", () => {
       color: HIGHLIGHTER_DEFAULT.color,
       opacity: HIGHLIGHTER_DEFAULT.opacity,
       widthPx: HIGHLIGHTER_DEFAULT.widthPx,
+      lineStyle: "solid",
     });
   });
 

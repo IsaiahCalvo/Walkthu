@@ -10,7 +10,12 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 
-export type FavoriteDockPlacement = "left" | "right" | "bottom";
+export type FavoriteDockPlacement = "left" | "right" | "bottom" | "floating";
+
+export type FavoriteDockPoint = {
+  xPct: number;
+  yPct: number;
+};
 
 export type FavoriteToolPreset = {
   id: string;
@@ -24,6 +29,7 @@ export type FavoriteToolPreset = {
 export type FavoriteToolsState = {
   visible: boolean;
   placement: FavoriteDockPlacement;
+  floatingPosition?: FavoriteDockPoint;
   favorites: FavoriteToolPreset[];
 };
 
@@ -32,7 +38,10 @@ export type FavoriteToolsStore = {
   subscribe: (listener: () => void) => () => void;
   addFavorite: (preset: FavoriteToolPreset) => void;
   removeFavorite: (id: string) => void;
-  setPlacement: (placement: FavoriteDockPlacement) => void;
+  setPlacement: (
+    placement: FavoriteDockPlacement,
+    floatingPosition?: FavoriteDockPoint,
+  ) => void;
   setVisible: (visible: boolean) => void;
   toggleVisible: () => void;
 };
@@ -46,6 +55,8 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "pen",
   "highlighter",
   "eraser",
+  "text",
+  "callout",
   "shape-line",
   "shape-arrow",
   "shape-rect",
@@ -59,6 +70,8 @@ const TOOL_LABELS: Record<ToolId, string> = {
   pen: "Pen",
   highlighter: "Highlighter",
   eraser: "Eraser",
+  text: "Text",
+  callout: "Callout",
   "shape-line": "Line",
   "shape-arrow": "Arrow",
   "shape-rect": "Rectangle",
@@ -68,6 +81,7 @@ const TOOL_LABELS: Record<ToolId, string> = {
 export const DEFAULT_FAVORITE_TOOLS_STATE: FavoriteToolsState = {
   visible: true,
   placement: "right",
+  floatingPosition: { xPct: 0.82, yPct: 0.58 },
   favorites: [
     {
       id: "default-pen",
@@ -96,6 +110,8 @@ export function captureFavoriteToolPreset(
     preset.strokeStyle = { ...strokeStyles.highlighter };
   } else if (tool === "eraser") {
     preset.eraserSettings = { ...strokeStyles.eraser };
+  } else if (tool === "text" || tool === "callout") {
+    preset.strokeStyle = { ...strokeStyles.text };
   } else if (tool === "place-node") {
     preset.nodeTypeId = selectedNodeTypeId;
   }
@@ -116,8 +132,11 @@ export function chooseFavoriteDockPlacement(
   width: number,
   height: number,
 ): FavoriteDockPlacement {
-  if (y >= height * 0.7) return "bottom";
-  return x < width / 2 ? "left" : "right";
+  const edge = Math.min(132, width * 0.16);
+  if (y >= height * 0.72) return "bottom";
+  if (x <= edge) return "left";
+  if (x >= width - edge) return "right";
+  return "floating";
 }
 
 export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
@@ -126,9 +145,11 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
   const placement =
     candidate.placement === "left" ||
     candidate.placement === "right" ||
-    candidate.placement === "bottom"
+    candidate.placement === "bottom" ||
+    candidate.placement === "floating"
       ? candidate.placement
       : DEFAULT_FAVORITE_TOOLS_STATE.placement;
+  const floatingPosition = sanitizeDockPoint(candidate.floatingPosition);
   const favorites = Array.isArray(candidate.favorites)
     ? candidate.favorites
         .map(sanitizeFavorite)
@@ -142,6 +163,7 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
         ? candidate.visible
         : DEFAULT_FAVORITE_TOOLS_STATE.visible,
     placement,
+    floatingPosition,
     favorites,
   };
 }
@@ -187,8 +209,14 @@ export function createFavoriteToolsStore(
         favorites: state.favorites.filter((favorite) => favorite.id !== id),
       });
     },
-    setPlacement(placement) {
-      update({ ...state, placement });
+    setPlacement(placement, floatingPosition) {
+      update({
+        ...state,
+        placement,
+        floatingPosition: floatingPosition
+          ? sanitizeDockPoint(floatingPosition)
+          : state.floatingPosition,
+      });
     },
     setVisible(visible) {
       update({ ...state, visible });
@@ -196,6 +224,22 @@ export function createFavoriteToolsStore(
     toggleVisible() {
       update({ ...state, visible: !state.visible });
     },
+  };
+}
+
+function sanitizeDockPoint(raw: unknown): FavoriteDockPoint {
+  const point = raw as Partial<FavoriteDockPoint> | undefined;
+  const fallback = DEFAULT_FAVORITE_TOOLS_STATE.floatingPosition ?? {
+    xPct: 0.82,
+    yPct: 0.58,
+  };
+  const clamp = (value: unknown, fallback: number) =>
+    Number.isFinite(value)
+      ? Math.min(0.95, Math.max(0.05, Number(value)))
+      : fallback;
+  return {
+    xPct: clamp(point?.xPct, fallback.xPct),
+    yPct: clamp(point?.yPct, fallback.yPct),
   };
 }
 
@@ -214,6 +258,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
   const sanitizedStyles = sanitizeStrokeStyleState({
     pen: candidate.strokeStyle,
     highlighter: candidate.strokeStyle,
+    text: candidate.strokeStyle,
     eraser: candidate.eraserSettings,
   });
 
@@ -223,6 +268,8 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
     favorite.strokeStyle = sanitizedStyles.highlighter;
   } else if (candidate.tool === "eraser") {
     favorite.eraserSettings = sanitizedStyles.eraser;
+  } else if (candidate.tool === "text" || candidate.tool === "callout") {
+    favorite.strokeStyle = sanitizedStyles.text;
   } else if (candidate.tool === "place-node") {
     favorite.nodeTypeId =
       typeof candidate.nodeTypeId === "string" ? candidate.nodeTypeId : null;

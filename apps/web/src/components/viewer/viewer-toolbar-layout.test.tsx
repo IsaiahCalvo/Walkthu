@@ -46,7 +46,7 @@ describe("ViewerToolbar Survey layout", () => {
     const subRow = screen.getByTestId("viewer-tool-subrow");
 
     expect(subRow.parentElement).toBe(slot);
-    expect(subRow.className).toContain("h-11");
+    expect(subRow.className).toContain("h-[34px]");
     expect(subRow.className).toContain("border-b");
     expect(subRow.className).toContain("overflow-x-auto");
     expect(subRow.className).toContain("overflow-y-hidden");
@@ -101,7 +101,7 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBe("18");
     expect(
       screen
-        .getByRole("button", { name: "Text tools coming soon" })
+        .getByRole("button", { name: "Text tools" })
         .querySelector("polyline")
         ?.getAttribute("points"),
     ).toBe("4 7 4 4 20 4 20 7");
@@ -124,7 +124,7 @@ describe("ViewerToolbar Survey layout", () => {
       "Node tool",
       "Draw tools",
       "Shape tools",
-      "Text tools coming soon",
+      "Text tools",
     ];
     const buttons = orderedLabels.map((label) =>
       within(toolbar).getByRole("button", { name: label }),
@@ -162,6 +162,15 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeTruthy();
     expect(
       within(shapeRow).getByRole("button", { name: "Ellipse tool" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Text tools" }));
+    const textRow = screen.getByTestId("viewer-tool-subrow");
+    expect(
+      within(textRow).getByRole("button", { name: "Text tool" }),
+    ).toBeTruthy();
+    expect(
+      within(textRow).getByRole("button", { name: "Callout tool" }),
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Node tool" }));

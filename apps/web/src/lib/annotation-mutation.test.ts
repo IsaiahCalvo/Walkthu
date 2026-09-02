@@ -22,6 +22,43 @@ const stroke = {
 };
 
 describe("annotation mutation contract", () => {
+  it("accepts bounded text annotations and rejects blank text", () => {
+    const box = [
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.2 },
+    ];
+    const input = {
+      walkthroughId: WALKTHROUGH_ID,
+      mutationId: MUTATION_ID,
+      operations: [{
+        type: "create",
+        annotationId: ANNOTATION_ID,
+        floorId: FLOOR_ID,
+        pageIndex: 0,
+        kind: "pen",
+        stroke: {
+          points: box,
+          geometry: { type: "centerline", segments: [box] },
+          color: "#111111",
+          opacity: 1,
+          widthPx: 1,
+          text: { kind: "text", value: "Room 201", fontSizePx: 16 },
+        },
+      }],
+    };
+    expect(normalizeAnnotationMutation(input)).toMatchObject({ ok: true });
+    expect(normalizeAnnotationMutation({
+      ...input,
+      operations: [{
+        ...input.operations[0],
+        stroke: { ...input.operations[0]!.stroke, text: { kind: "text", value: " ", fontSizePx: 16 } },
+      }],
+    })).toEqual({ ok: false, reason: "Invalid annotation stroke." });
+  });
+
   it("normalizes deterministic create and restore operations", () => {
     const shapeStroke = {
       ...stroke,

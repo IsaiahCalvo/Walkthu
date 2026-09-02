@@ -24,6 +24,8 @@ export type CanonicalAnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
+  lineStyle?: "solid" | "dashed" | "dotted";
+  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
   shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 
@@ -210,6 +212,8 @@ export function normalizeAnnotationStroke(
       "color",
       "opacity",
       "widthPx",
+      "lineStyle",
+      "text",
       "shape",
     ]) ||
     !Array.isArray(value.points)
@@ -225,7 +229,6 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
-
   let pointCount = 0;
   let geometry: CanonicalAnnotationStroke["geometry"];
   if (value.geometry === undefined) {
@@ -319,6 +322,33 @@ export function normalizeAnnotationStroke(
   if (value.shape !== undefined && !validShape(value.shape, geometry)) {
     return { ok: false };
   }
+  if (
+    value.lineStyle !== undefined &&
+    value.lineStyle !== "solid" &&
+    value.lineStyle !== "dashed" &&
+    value.lineStyle !== "dotted"
+  ) {
+    return { ok: false };
+  }
+  if (value.text !== undefined) {
+    if (
+      !isRecord(value.text) ||
+      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx"]) ||
+      (value.text.kind !== "text" && value.text.kind !== "callout") ||
+      typeof value.text.value !== "string" ||
+      value.text.value.trim().length === 0 ||
+      value.text.value.length > 4_000 ||
+      !Number.isFinite(value.text.fontSizePx) ||
+      Number(value.text.fontSizePx) < 6 ||
+      Number(value.text.fontSizePx) > 200 ||
+      geometry.type !== "centerline" ||
+      geometry.segments.length !== 1 ||
+      geometry.segments[0]?.length !== 5 ||
+      !samePoint(geometry.segments[0][0], geometry.segments[0][4])
+    ) {
+      return { ok: false };
+    }
+  }
 
   return {
     ok: true,
@@ -328,6 +358,18 @@ export function normalizeAnnotationStroke(
       color: value.color,
       opacity: Number(value.opacity),
       widthPx: Number(value.widthPx),
+      ...(value.lineStyle && value.lineStyle !== "solid"
+        ? { lineStyle: value.lineStyle }
+        : {}),
+      ...(value.text
+        ? {
+            text: {
+              kind: value.text.kind as "text" | "callout",
+              value: String(value.text.value),
+              fontSizePx: Number(value.text.fontSizePx),
+            },
+          }
+        : {}),
       ...(value.shape === undefined
         ? {}
         : {

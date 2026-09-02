@@ -52,6 +52,12 @@ describe("FavoriteToolsDock", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock right" }));
     expect(dock.dataset.placement).toBe("right");
 
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pinned tools options" }),
+    );
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock floating" }));
+    expect(dock.dataset.placement).toBe("floating");
+
     const moveButton = screen.getByRole("button", {
       name: "Move pinned tools",
     });

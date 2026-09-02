@@ -19,6 +19,7 @@ export type ExportInk = {
   color: string;
   strokeWidthPx: number;
   opacity: number;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 
 /** Post-erase outline with one ring. Hole-bearing outlines are rejected. */
@@ -71,6 +72,7 @@ export type ExportLine = {
   strokeWidthPx: number;
   opacity: number;
   arrow: boolean;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 
 /** Highlight → PDF /Highlight with QuadPoints. Percent box. */
@@ -85,12 +87,27 @@ export type ExportHighlight = {
   opacity: number;
 };
 
+export type ExportText = {
+  type: "text";
+  id: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  value: string;
+  fontSizePx: number;
+  color: string;
+  opacity: number;
+  callout: boolean;
+};
+
 export type ExportAnnotation =
   | ExportInk
   | ExportPolygon
   | ExportSquare
   | ExportCircle
   | ExportLine
+  | ExportText
   | ExportHighlight;
 
 /** 1-indexed page → its annotations, matching the importer/exporter contract. */

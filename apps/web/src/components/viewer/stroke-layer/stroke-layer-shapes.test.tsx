@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
@@ -154,6 +154,35 @@ describe("StrokeLayer shapes", () => {
     fireEvent.pointerDown(svg!, { pointerId: 1, clientX: 10, clientY: 10 });
     fireEvent.pointerUp(svg!, { pointerId: 1, clientX: 300, clientY: 200 });
     expect(createAnnotationAction).not.toHaveBeenCalled();
+  });
+
+  it("creates typed text from the page and sends its box to storage", async () => {
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="text"
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const svg = await waitFor(() =>
+      document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+    );
+    fireEvent.pointerDown(svg!, { pointerId: 9, clientX: 180, clientY: 120 });
+    const input = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(input, { target: { value: "Room 201" } });
+    fireEvent.blur(input);
+
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const payload = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 16 });
+    expect(payload.geometry.segments[0]).toHaveLength(5);
   });
 
   it("does not persist a degenerate shape drag", async () => {

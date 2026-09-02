@@ -42,6 +42,8 @@ export type ToolId =
   | "pen"
   | "highlighter"
   | "eraser"
+  | "text"
+  | "callout"
   | ShapeToolId;
 
 export const VIEWER_TOOLS: Array<{
@@ -53,6 +55,8 @@ export const VIEWER_TOOLS: Array<{
     | "survey-pen"
     | "survey-highlighter"
     | "survey-eraser-ccw"
+    | "survey-text"
+    | "survey-callout"
     | ShapeToolId;
   label: string;
   ariaLabel: string;
@@ -107,6 +111,13 @@ export const VIEWER_TOOLS: Array<{
     label: "Ellipse",
     ariaLabel: "Ellipse tool",
   },
+  { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
+  {
+    id: "callout",
+    icon: "survey-callout",
+    label: "Callout",
+    ariaLabel: "Callout tool",
+  },
 ];
 
 type Props = {
@@ -118,7 +129,7 @@ type Props = {
   subRowPortalTarget?: HTMLElement | null;
 };
 
-type IconName = (typeof VIEWER_TOOLS)[number]["icon"] | "survey-text";
+type IconName = (typeof VIEWER_TOOLS)[number]["icon"];
 
 function lineAttrs() {
   return {
@@ -246,6 +257,15 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <line x1="12" y1="4" x2="12" y2="20" {...stroke} />
         </svg>
       );
+    case "survey-callout":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="4" y="5" width="14" height="11" rx="1.5" {...stroke} />
+          <path d="m18 13 3 3-3.2.2" {...stroke} />
+          <line x1="7" y1="9" x2="15" y2="9" {...stroke} />
+          <line x1="7" y1="12" x2="13" y2="12" {...stroke} />
+        </svg>
+      );
   }
 }
 
@@ -259,6 +279,9 @@ const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
 );
 const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeTool(tool.id));
+const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
+  (["text", "callout"] as ToolId[]).includes(tool.id),
+);
 
 function ToolButtonTooltip({
   label,
@@ -341,6 +364,7 @@ export function ViewerToolbar({
   const favoriteStore = getFavoriteToolsStore();
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
+  const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const selectedStrokeStyle = useSelectedStrokeStyle(
     activeViewer.walkthroughId,
     activeViewer.isActive,
@@ -349,6 +373,8 @@ export function ViewerToolbar({
     ? "shapes"
     : DRAW_TOOLS.some((tool) => tool.id === activeTool)
       ? "draw"
+      : TEXT_TOOLS.some((tool) => tool.id === activeTool)
+        ? "text"
       : activeTool === "place-node"
         ? "node"
         : null;
@@ -362,6 +388,7 @@ export function ViewerToolbar({
     }
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
     if (isShapeTool(toolId)) setLastShapeTool(toolId);
+    if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     onToolChange(toolId);
   }
 
@@ -372,6 +399,8 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastDrawTool) ?? DRAW_TOOLS[0];
   const shapeTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
+  const textTool =
+    VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
   const hasSubRow = !isReadonly && activeGroup !== null;
   const activeFavorite = captureFavoriteToolPreset(
     activeTool,
@@ -386,7 +415,7 @@ export function ViewerToolbar({
   const subRow = hasSubRow ? (
     <div
       data-testid="viewer-tool-subrow"
-      className="flex h-11 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex h-[34px] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {activeGroup === "draw" ? (
         <div className="mx-auto flex shrink-0 items-center gap-1">
@@ -414,6 +443,18 @@ export function ViewerToolbar({
       ) : null}
       {activeGroup === "node" ? (
         <div className="mx-auto shrink-0">{nodeDock}</div>
+      ) : null}
+      {activeGroup === "text" ? (
+        <div className="mx-auto flex shrink-0 items-center gap-2">
+          {TEXT_TOOLS.map((tool) => (
+            <ToolbarToolButton
+              key={tool.id}
+              tool={tool}
+              activeTool={activeTool}
+              onClick={handleClick}
+            />
+          ))}
+        </div>
       ) : null}
     </div>
   ) : null;
@@ -479,9 +520,10 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Text">
                   <button
                     type="button"
-                    aria-label="Text tools coming soon"
-                    disabled
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] opacity-45"
+                    aria-label="Text tools"
+                    aria-pressed={activeGroup === "text"}
+                    onClick={() => handleClick(textTool.id)}
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
                     <ViewerToolIcon icon="survey-text" />
                   </button>
@@ -489,6 +531,8 @@ export function ViewerToolbar({
                 {activeTool === "pen" ||
                 activeTool === "highlighter" ||
                 activeTool === "eraser" ||
+                activeTool === "text" ||
+                activeTool === "callout" ||
                 isShapeTool(activeTool) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
@@ -654,18 +698,20 @@ function UndoRedoControls({
                 <path
                   d={
                     direction === "undo"
-                      ? "M9 14H14C17.3137 14 20 11.3137 20 8C20 4.68629 17.3137 2 14 2H9"
-                      : "M15 14H10C6.68629 14 4 11.3137 4 8C4 4.68629 6.68629 2 10 2H15"
+                      ? "M9 14L5 10L9 6"
+                      : "M15 14L19 10L15 6"
                   }
                   {...lineAttrs()}
+                  strokeWidth={2}
                 />
                 <path
                   d={
                     direction === "undo"
-                      ? "M9 14V19L3 14L9 9V14Z"
-                      : "M15 14V19L21 14L15 9V14Z"
+                      ? "M5 10H16C18.2091 10 20 11.7909 20 14C20 16.2091 18.2091 18 16 18H15"
+                      : "M19 10H8C5.79086 10 4 11.7909 4 14C4 16.2091 5.79086 18 8 18H9"
                   }
-                  fill="currentColor"
+                  {...lineAttrs()}
+                  strokeWidth={2}
                 />
               </svg>
             </button>

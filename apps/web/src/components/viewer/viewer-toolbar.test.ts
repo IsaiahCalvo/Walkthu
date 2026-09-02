@@ -23,6 +23,8 @@ describe("viewer toolbar icon contract", () => {
       ["shape-arrow", "Arrow", "shape-arrow"],
       ["shape-rect", "Rectangle", "shape-rect"],
       ["shape-ellipse", "Ellipse", "shape-ellipse"],
+      ["text", "Text", "survey-text"],
+      ["callout", "Callout", "survey-callout"],
     ]);
   });
 
@@ -52,6 +54,7 @@ describe("viewer toolbar icon contract", () => {
       o: "shape-ellipse",
       l: "shape-line",
       a: "shape-arrow",
+      t: "text",
     });
     expect(getViewerToolHotkey("V")).toBe("select");
     expect(getViewerToolHotkey("n")).toBe("place-node");

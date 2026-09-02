@@ -17,6 +17,7 @@ import type {
   ExportLine,
   ExportPolygon,
   ExportSquare,
+  ExportText,
 } from "./export-annotation";
 import {
   annotationName,
@@ -109,6 +110,19 @@ function strokeAndFillCommands({
     .join("\n");
 }
 
+function lineDashCommand(
+  lineStyle: "solid" | "dashed" | "dotted" | undefined,
+  strokeWidth: number,
+): string {
+  if (lineStyle === "dashed") {
+    return `[${pdfNumberToken(strokeWidth * 4)} ${pdfNumberToken(strokeWidth * 2.5)}] 0 d`;
+  }
+  if (lineStyle === "dotted") {
+    return `[${pdfNumberToken(strokeWidth)} ${pdfNumberToken(strokeWidth * 2.5)}] 0 d`;
+  }
+  return "[] 0 d";
+}
+
 // --- Ink ---------------------------------------------------------------------
 // Freehand ink → /Ink with an InkList (array of [x,y,x,y,...] sub-paths).
 export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
@@ -159,6 +173,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",
       "1 j",
+      lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
       pathCommands,
     ].join("\n"),
@@ -385,6 +400,7 @@ export const adaptLine: Adapter<ExportLine> = (annotation, ctx) => {
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",
       "1 j",
+      lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
       `${appearancePoint(a, rect)} m`,
       `${appearancePoint(b, rect)} l`,
@@ -486,6 +502,29 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   return registerAnnotationDict(pdfDoc, dict);
 };
 
+export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
+  if (!annotation.value.trim() || annotation.widthPct <= 0 || annotation.heightPct <= 0) {
+    return null;
+  }
+  const rect = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
+  const color = cssColorToRgbTriplet(annotation.color);
+  const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
+  return registerAnnotationDict(ctx.pdfDoc, {
+    Type: "Annot",
+    Subtype: "FreeText",
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    Contents: pdfString(annotation.value),
+    DA: pdfString(`/Helv ${pdfNumberToken(fontSize)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
+    C: color,
+    Border: borderArray(annotation.callout ? 1 : 0),
+    CA: clampOpacity(annotation.opacity),
+    Q: 0,
+    NM: pdfString(annotationName(annotation.id)),
+    P: ctx.page.ref,
+    F: 4,
+  });
+};
+
 function clampOpacity(opacity: number): number {
   if (!Number.isFinite(opacity)) return 1;
   return Math.max(0, Math.min(1, opacity));
@@ -507,6 +546,8 @@ export function writeAnnotation(
       return adaptCircle(annotation, context);
     case "line":
       return adaptLine(annotation, context);
+    case "text":
+      return adaptText(annotation, context);
     case "highlight":
       return adaptHighlight(annotation, context);
     default: {

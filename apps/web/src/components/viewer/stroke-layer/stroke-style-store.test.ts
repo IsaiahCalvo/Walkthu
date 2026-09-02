@@ -13,8 +13,9 @@ describe("stroke style store", () => {
     store.setHighlighterStyle({ color: "#93c5fd", widthPx: 20, opacity: 0.6 });
     store.setEraserSettings({ radiusPx: 32, mode: "entire" });
     expect(store.getState()).toEqual({
-      pen: { color: "#ef4444", widthPx: 8, opacity: 0.75 },
-      highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6 },
+      pen: { color: "#ef4444", widthPx: 8, opacity: 0.75, lineStyle: "solid" },
+      highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6, lineStyle: "solid" },
+      text: DEFAULT_STROKE_STYLE_STATE.text,
       eraser: { radiusPx: 32, mode: "entire" },
     });
     expect(persist).toHaveBeenCalledTimes(3);
@@ -29,7 +30,8 @@ describe("stroke style store", () => {
       }),
     ).toEqual({
       pen: DEFAULT_STROKE_STYLE_STATE.pen,
-      highlighter: { color: "#abc", widthPx: 12, opacity: 0.4 },
+      highlighter: { color: "#abc", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
+      text: DEFAULT_STROKE_STYLE_STATE.text,
       eraser: { radiusPx: 64, mode: "partial" },
     });
   });
