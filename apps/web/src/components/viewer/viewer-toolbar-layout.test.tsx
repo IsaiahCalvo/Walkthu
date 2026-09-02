@@ -48,6 +48,8 @@ describe("ViewerToolbar Survey layout", () => {
     expect(subRow.parentElement).toBe(slot);
     expect(subRow.className).toContain("h-11");
     expect(subRow.className).toContain("border-b");
+    expect(subRow.className).toContain("overflow-x-auto");
+    expect(subRow.className).toContain("overflow-y-hidden");
     expect(
       within(screen.getByTestId("viewer-toolbar")).queryByTestId(
         "viewer-tool-subrow",
