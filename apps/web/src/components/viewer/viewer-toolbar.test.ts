@@ -13,8 +13,8 @@ import {
 describe("viewer toolbar icon contract", () => {
   it("uses the approved tool order and icons", () => {
     expect(VIEWER_TOOLS.map((tool) => [tool.id, tool.label, tool.icon])).toEqual([
-      ["select", "Select", "select-option-1"],
-      ["pan", "Pan", "pan-option-2"],
+      ["select", "Select", "survey-select"],
+      ["pan", "Pan", "survey-pan"],
       ["place-node", "Node", "record-node"],
       ["pen", "Pen", "survey-pen"],
       ["highlighter", "Highlighter", "survey-highlighter"],

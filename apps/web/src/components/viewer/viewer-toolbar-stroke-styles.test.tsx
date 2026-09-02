@@ -54,7 +54,8 @@ describe("viewer saved-stroke style controls", () => {
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
       </ViewerActiveStateProvider>,
     );
-    expect(screen.getByText("Select a stroke")).not.toBeNull();
+    expect(screen.queryByText("Select a stroke")).toBeNull();
+    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Ink color #ef4444" }),
     ).toBeNull();
