@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-} from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   chooseFavoriteDockPlacement,
   getFavoriteToolsStore,
@@ -34,6 +29,7 @@ type DragState = {
   startY: number;
   x: number;
   y: number;
+  target: FavoriteDockPlacement;
 };
 
 export function FavoriteToolsDock({
@@ -53,24 +49,24 @@ export function FavoriteToolsDock({
   const dockRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
 
-  const dockAtPointer = (x: number, y: number) => {
+  const placementAtPointer = (x: number, y: number) => {
     const measured = shellRef.current?.parentElement?.getBoundingClientRect();
     const root =
       measured && measured.width > 0 && measured.height > 0
         ? measured
-        : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+        : {
+            left: 0,
+            top: 0,
+            width: window.innerWidth,
+            height: window.innerHeight,
+          };
     const localX = Math.min(root.width, Math.max(0, x - root.left));
     const localY = Math.min(root.height, Math.max(0, y - root.top));
-    const placement = chooseFavoriteDockPlacement(
-      localX,
-      localY,
-      root.width,
-      root.height,
-    );
-    store.setPlacement(placement, {
-      xPct: localX / root.width,
-      yPct: localY / root.height,
-    });
+    return chooseFavoriteDockPlacement(localX, localY, root.width, root.height);
+  };
+
+  const dockAtPointer = (x: number, y: number) => {
+    store.setPlacement(placementAtPointer(x, y));
   };
 
   useEffect(() => {
@@ -94,7 +90,14 @@ export function FavoriteToolsDock({
     const move = (event: globalThis.PointerEvent) => {
       if (event.pointerId !== drag.pointerId) return;
       setDrag((current) =>
-        current ? { ...current, x: event.clientX, y: event.clientY } : current,
+        current
+          ? {
+              ...current,
+              x: event.clientX,
+              y: event.clientY,
+              target: placementAtPointer(event.clientX, event.clientY),
+            }
+          : current,
       );
     };
     const finish = (event: globalThis.PointerEvent) => {
@@ -119,22 +122,12 @@ export function FavoriteToolsDock({
   if (!state.visible) return null;
 
   const vertical = state.placement !== "bottom";
-  const floatingPosition = state.floatingPosition ?? { xPct: 0.82, yPct: 0.58 };
   const shellClass =
     state.placement === "left"
-      ? "pointer-events-none absolute inset-y-14 left-3 z-[75] flex items-center"
+      ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
       : state.placement === "right"
-        ? "pointer-events-none absolute inset-y-14 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.75rem)] z-[75] flex items-center transition-[right] duration-200 ease-out"
-        : state.placement === "bottom"
-          ? "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-14 items-center justify-center border-t border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-chrome)_96%,transparent)] px-3 backdrop-blur-md transition-[right] duration-200 ease-out"
-          : "pointer-events-none absolute z-[75] flex -translate-x-1/2 -translate-y-1/2 items-center";
-  const shellStyle =
-    state.placement === "floating"
-      ? {
-          left: `${floatingPosition.xPct * 100}%`,
-          top: `${floatingPosition.yPct * 100}%`,
-        }
-      : undefined;
+        ? "pointer-events-none absolute bottom-3 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
+        : "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-13 items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] px-2 shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
   const dragTransform = drag
     ? `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)`
     : undefined;
@@ -171,197 +164,212 @@ export function FavoriteToolsDock({
       startY: event.clientY,
       x: event.clientX,
       y: event.clientY,
+      target: state.placement,
     });
   };
 
   return (
     <>
-      {drag ? <FavoriteDockDropZones x={drag.x} y={drag.y} /> : null}
+      {drag ? <FavoriteDockDropZones active={drag.target} /> : null}
       <div
         ref={shellRef}
         className={shellClass}
-        style={shellStyle}
         data-favorite-dock-shell={state.placement}
       >
-      <div
-        ref={dockRef}
-        data-testid="favorite-tools-dock"
-        data-placement={state.placement}
-        className={`pointer-events-auto relative flex items-center rounded-lg border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_94%,transparent)] p-1 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${
-          vertical ? "w-13 flex-col" : "h-13 flex-row"
-        }`}
-        style={{ transform: dragTransform }}
-      >
-        <button
-          type="button"
-          aria-label="Move pinned tools"
-          title="Drag pinned tools"
-          onPointerDown={handlePointerDown}
-          onPointerCancel={() => setDrag(null)}
-          className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
-            vertical ? "h-7 w-10" : "h-10 w-7"
-          }`}
-        >
-          <GripIcon vertical={vertical} />
-        </button>
-
-        <span
-          className={
-            vertical
-              ? "mx-1 mb-1 h-px w-8 bg-[var(--border-1)]"
-              : "mx-1 h-8 w-px bg-[var(--border-1)]"
-          }
-        />
-
         <div
-          className={`flex items-center gap-1 ${
+          ref={dockRef}
+          data-testid="favorite-tools-dock"
+          data-placement={state.placement}
+          className={`pointer-events-auto relative flex items-center ${
             vertical
-              ? "max-h-[min(60vh,440px)] flex-col overflow-y-auto"
-              : "max-w-[min(60vw,560px)] flex-row overflow-x-auto"
-          } [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+              ? "h-56 max-h-full w-11 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+              : "h-full w-full flex-row justify-center bg-transparent px-2"
+          }`}
+          style={{ transform: dragTransform }}
         >
-          {state.favorites.length === 0 ? (
-            <span className="px-2 py-1 text-center text-[10px] leading-tight text-[var(--text-muted)]">
-              Pin a tool
-            </span>
-          ) : null}
-          {state.favorites.map((favorite) => {
-            const tool = VIEWER_TOOLS.find((item) => item.id === favorite.tool);
-            if (!tool) return null;
-            const active =
-              activeTool === favorite.tool &&
-              favoriteMatchesCurrent(
-                favorite,
-                strokeStyles,
-                selectedNodeTypeId,
+          <button
+            type="button"
+            aria-label="Move pinned tools"
+            title="Drag pinned tools"
+            onPointerDown={handlePointerDown}
+            onPointerCancel={() => setDrag(null)}
+            className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
+              vertical ? "h-8 w-9" : "h-9 w-7"
+            }`}
+          >
+            <GripIcon vertical={vertical} />
+          </button>
+
+          <span
+            className={
+              vertical
+                ? "mx-1 mb-1 h-px w-8 bg-[var(--border-1)]"
+                : "mx-1 h-8 w-px bg-[var(--border-1)]"
+            }
+          />
+
+          <div
+            className={`flex items-center gap-1 ${
+              vertical
+                ? "min-h-0 flex-1 flex-col overflow-y-auto"
+                : "max-w-[min(60vw,560px)] flex-row overflow-x-auto"
+            } [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+          >
+            {state.favorites.length === 0 ? (
+              <span className="px-2 py-1 text-center text-[10px] leading-tight text-[var(--text-muted)]">
+                Pin a tool
+              </span>
+            ) : null}
+            {state.favorites.map((favorite) => {
+              const tool = VIEWER_TOOLS.find(
+                (item) => item.id === favorite.tool,
               );
-            const badge =
-              favorite.strokeStyle?.widthPx ??
-              favorite.eraserSettings?.radiusPx;
-            return (
-              <div key={favorite.id} className="relative shrink-0">
-                <button
-                  type="button"
-                  aria-label={`Use pinned ${favorite.label}`}
-                  aria-pressed={active}
-                  title={favorite.label}
-                  onClick={() => applyFavorite(favorite)}
-                  className="relative flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
-                >
-                  <ViewerToolIcon icon={tool.icon} />
-                  {favorite.strokeStyle ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-white/70"
-                      style={{ backgroundColor: favorite.strokeStyle.color }}
-                    />
-                  ) : null}
-                  {badge ? (
-                    <span className="absolute right-0.5 top-0.5 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
-                      {badge}
-                    </span>
-                  ) : null}
-                </button>
-                {editing ? (
+              if (!tool) return null;
+              const active =
+                activeTool === favorite.tool &&
+                favoriteMatchesCurrent(
+                  favorite,
+                  strokeStyles,
+                  selectedNodeTypeId,
+                );
+              const badge =
+                favorite.strokeStyle?.widthPx ??
+                favorite.eraserSettings?.radiusPx;
+              return (
+                <div key={favorite.id} className="relative shrink-0">
                   <button
                     type="button"
-                    aria-label={`Remove pinned ${favorite.label}`}
-                    title={`Remove ${favorite.label}`}
-                    onClick={() => store.removeFavorite(favorite.id)}
-                    className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
+                    aria-label={`Use pinned ${favorite.label}`}
+                    aria-pressed={active}
+                    title={favorite.label}
+                    onClick={() => applyFavorite(favorite)}
+                    className="relative flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    ×
+                    <ViewerToolIcon icon={tool.icon} />
+                    {favorite.strokeStyle ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-white/70"
+                        style={{ backgroundColor: favorite.strokeStyle.color }}
+                      />
+                    ) : null}
+                    {badge ? (
+                      <span className="absolute right-0.5 top-0.5 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
+                        {badge}
+                      </span>
+                    ) : null}
                   </button>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+                  {editing ? (
+                    <button
+                      type="button"
+                      aria-label={`Remove pinned ${favorite.label}`}
+                      title={`Remove ${favorite.label}`}
+                      onClick={() => store.removeFavorite(favorite.id)}
+                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
+                    >
+                      ×
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
 
-        <span
-          className={
-            vertical
-              ? "mx-1 mt-1 h-px w-8 bg-[var(--border-1)]"
-              : "mx-1 h-8 w-px bg-[var(--border-1)]"
-          }
-        />
+          <span
+            className={
+              vertical
+                ? "mx-1 mt-1 h-px w-8 bg-[var(--border-1)]"
+                : "mx-1 h-8 w-px bg-[var(--border-1)]"
+            }
+          />
 
-        <button
-          type="button"
-          aria-label="Pinned tools options"
-          aria-expanded={menuOpen}
-          title="Pinned tools options"
-          onClick={() => setMenuOpen((open) => !open)}
-          className={`flex items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
-            vertical ? "h-8 w-10" : "h-10 w-8"
-          }`}
-        >
-          <MoreIcon />
-        </button>
-
-        {menuOpen ? (
-          <div
-            role="menu"
+          <button
+            type="button"
             aria-label="Pinned tools options"
-            className={`absolute z-10 w-44 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1 shadow-xl ${menuPositionClass(
-              state.placement,
-            )}`}
+            aria-expanded={menuOpen}
+            title="Pinned tools options"
+            onClick={() => setMenuOpen((open) => !open)}
+            className={`flex items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
+              vertical ? "h-9 w-9" : "h-9 w-8"
+            }`}
           >
-            {(["left", "right", "bottom", "floating"] as const).map((placement) => (
+            <MoreIcon />
+          </button>
+
+          {menuOpen ? (
+            <div
+              role="menu"
+              aria-label="Pinned tools options"
+              className={`absolute z-10 w-44 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1 shadow-xl ${menuPositionClass(
+                state.placement,
+              )}`}
+            >
+              {(["left", "right", "bottom"] as const).map((placement) => (
+                <button
+                  key={placement}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={state.placement === placement}
+                  onClick={() => {
+                    store.setPlacement(placement);
+                    setMenuOpen(false);
+                  }}
+                  className="flex h-8 w-full items-center justify-between rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                >
+                  Dock {placement}
+                  {state.placement === placement ? "✓" : ""}
+                </button>
+              ))}
+              <span className="my-1 block h-px bg-[var(--border-1)]" />
               <button
-                key={placement}
                 type="button"
-                role="menuitemradio"
-                aria-checked={state.placement === placement}
+                role="menuitem"
                 onClick={() => {
-                  store.setPlacement(placement);
+                  setEditing((value) => !value);
                   setMenuOpen(false);
                 }}
-                className="flex h-8 w-full items-center justify-between rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                className="flex h-8 w-full items-center rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
               >
-                Dock {placement}
-                {state.placement === placement ? "✓" : ""}
+                {editing ? "Done editing" : "Edit pinned tools"}
               </button>
-            ))}
-            <span className="my-1 block h-px bg-[var(--border-1)]" />
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setEditing((value) => !value);
-                setMenuOpen(false);
-              }}
-              className="flex h-8 w-full items-center rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
-            >
-              {editing ? "Done editing" : "Edit pinned tools"}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => store.setVisible(false)}
-              className="flex h-8 w-full items-center rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
-            >
-              Hide pinned tools
-            </button>
-          </div>
-        ) : null}
-      </div>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => store.setVisible(false)}
+                className="flex h-8 w-full items-center rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+              >
+                Hide pinned tools
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
     </>
   );
 }
 
-function FavoriteDockDropZones({ x, y }: { x: number; y: number }) {
+function FavoriteDockDropZones({ active }: { active: FavoriteDockPlacement }) {
   return (
     <div
       data-testid="favorite-tools-drop-zones"
       className="pointer-events-none absolute inset-0 z-[74]"
       aria-hidden="true"
     >
-      <DropZone label="Left" className="left-3 top-1/2 h-44 w-20 -translate-y-1/2" active={x < 150} />
-      <DropZone label="Right" className="right-16 top-1/2 h-44 w-20 -translate-y-1/2" active={x > window.innerWidth - 190} />
-      <DropZone label="Float" className="left-1/2 top-1/2 h-32 w-44 -translate-x-1/2 -translate-y-1/2" active={x >= 150 && x <= window.innerWidth - 190 && y < window.innerHeight * 0.72} />
-      <DropZone label="Bottom bar" className="bottom-2 left-1/2 h-16 w-[min(520px,65%)] -translate-x-1/2" active={y >= window.innerHeight * 0.72} />
+      <DropZone
+        label="Pin left"
+        className="left-2 top-1/2 h-56 w-11 -translate-y-1/2"
+        active={active === "left"}
+      />
+      <DropZone
+        label="Pin right"
+        className="right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 h-56 w-11 -translate-y-1/2"
+        active={active === "right"}
+      />
+      <DropZone
+        label="Pin to bottom bar"
+        className="bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] h-13"
+        active={active === "bottom"}
+      />
     </div>
   );
 }
@@ -377,7 +385,7 @@ function DropZone({
 }) {
   return (
     <div
-      className={`absolute flex items-center justify-center rounded-xl border-2 border-dashed text-xs font-semibold transition-colors ${className} ${
+      className={`absolute flex items-center justify-center overflow-hidden rounded-md border-2 border-dashed px-1 text-center text-[10px] font-semibold leading-tight transition-colors ${className} ${
         active
           ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_24%,transparent)] text-white"
           : "border-white/25 bg-black/35 text-white/65"
@@ -428,7 +436,6 @@ function styleMatches(
 function menuPositionClass(placement: FavoriteDockPlacement) {
   if (placement === "left") return "left-full top-0 ml-2";
   if (placement === "right") return "right-full top-0 mr-2";
-  if (placement === "floating") return "left-full top-0 ml-2";
   return "bottom-full left-1/2 mb-2 -translate-x-1/2";
 }
 

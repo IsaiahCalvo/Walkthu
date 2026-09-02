@@ -57,7 +57,6 @@ describe("favorite tools store", () => {
     ).toEqual({
       visible: false,
       placement: "bottom",
-      floatingPosition: { xPct: 0.82, yPct: 0.58 },
       favorites: [
         {
           id: "wide-pen",
@@ -69,10 +68,30 @@ describe("favorite tools store", () => {
     });
   });
 
-  it("snaps a drag to the bottom first, then the nearest side", () => {
+  it("snaps every drag to the bottom bar or an exact side", () => {
     expect(chooseFavoriteDockPlacement(50, 750, 1000, 1000)).toBe("bottom");
     expect(chooseFavoriteDockPlacement(100, 200, 1000, 1000)).toBe("left");
     expect(chooseFavoriteDockPlacement(900, 200, 1000, 1000)).toBe("right");
-    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBe("floating");
+    expect(chooseFavoriteDockPlacement(499, 200, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBe("right");
+  });
+
+  it("moves old floating state to the nearest fixed side", () => {
+    expect(
+      sanitizeFavoriteToolsState({
+        visible: true,
+        placement: "floating",
+        floatingPosition: { xPct: 0.2, yPct: 0.4 },
+        favorites: [],
+      }).placement,
+    ).toBe("left");
+    expect(
+      sanitizeFavoriteToolsState({
+        visible: true,
+        placement: "floating",
+        floatingPosition: { xPct: 0.8, yPct: 0.4 },
+        favorites: [],
+      }).placement,
+    ).toBe("right");
   });
 });
