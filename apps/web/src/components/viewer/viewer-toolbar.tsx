@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
@@ -251,6 +252,46 @@ const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
 );
 const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeTool(tool.id));
 
+function ToolButtonTooltip({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(
+    null,
+  );
+  const show = (element: HTMLElement) => {
+    const rect = element.getBoundingClientRect();
+    setAnchor({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
+  };
+
+  return (
+    <span
+      className="inline-flex shrink-0"
+      onMouseEnter={(event) => show(event.currentTarget)}
+      onMouseLeave={() => setAnchor(null)}
+      onFocusCapture={(event) => show(event.currentTarget)}
+      onBlurCapture={() => setAnchor(null)}
+    >
+      {children}
+      {anchor && typeof document !== "undefined"
+        ? createPortal(
+            <span
+              role="tooltip"
+              className="pointer-events-none fixed z-[999999] -translate-x-1/2 whitespace-nowrap rounded border border-[#2a3140] bg-[#1e1e1e] px-2 py-1 text-[11px] font-medium text-[#e8e2d4] shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
+              style={anchor}
+            >
+              {label}
+            </span>,
+            document.body,
+          )
+        : null}
+    </span>
+  );
+}
+
 function ToolbarToolButton({
   tool,
   activeTool,
@@ -262,18 +303,18 @@ function ToolbarToolButton({
 }) {
   const isActive = tool.id === activeTool;
   return (
-    <button
-      type="button"
-      onClick={() => onClick(tool.id)}
-      data-tool={tool.id}
-      data-active={isActive}
-      aria-label={tool.ariaLabel}
-      title={tool.label}
-      className="flex h-9 shrink-0 items-center gap-1.5 rounded-sm px-2 text-[12px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
-    >
-      <ViewerToolIcon icon={tool.icon} />
-      <span>{tool.label}</span>
-    </button>
+    <ToolButtonTooltip label={tool.label}>
+      <button
+        type="button"
+        onClick={() => onClick(tool.id)}
+        data-tool={tool.id}
+        data-active={isActive}
+        aria-label={tool.ariaLabel}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
+      >
+        <ViewerToolIcon icon={tool.icon} />
+      </button>
+    </ToolButtonTooltip>
   );
 }
 
@@ -342,36 +383,38 @@ export function ViewerToolbar({
               <>
                 <ToolbarToolButton tool={nodeTool} activeTool={activeTool} onClick={handleClick} />
                 <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
-                <button
-                  type="button"
-                  aria-label="Draw tools"
-                  aria-pressed={activeGroup === "draw"}
-                  onClick={() => handleClick(drawTool.id)}
-                  className="flex h-9 items-center gap-1.5 rounded-sm px-2 text-[12px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
-                >
-                  <ViewerToolIcon icon="survey-pen" />
-                  <span>Draw</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Shape tools"
-                  aria-pressed={activeGroup === "shapes"}
-                  onClick={() => handleClick(shapeTool.id)}
-                  className="flex h-9 items-center gap-1.5 rounded-sm px-2 text-[12px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
-                >
-                  <ViewerToolIcon icon="shape-rect" />
-                  <span>Shapes</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Text tools coming soon"
-                  disabled
-                  title="Text tools coming soon"
-                  className="flex h-9 items-center gap-1.5 rounded-sm px-2 text-[12px] text-[var(--text-muted)] opacity-45"
-                >
-                  <ViewerToolIcon icon="survey-text" />
-                  <span>Text</span>
-                </button>
+                <ToolButtonTooltip label="Draw">
+                  <button
+                    type="button"
+                    aria-label="Draw tools"
+                    aria-pressed={activeGroup === "draw"}
+                    onClick={() => handleClick(drawTool.id)}
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                  >
+                    <ViewerToolIcon icon="survey-pen" />
+                  </button>
+                </ToolButtonTooltip>
+                <ToolButtonTooltip label="Shapes">
+                  <button
+                    type="button"
+                    aria-label="Shape tools"
+                    aria-pressed={activeGroup === "shapes"}
+                    onClick={() => handleClick(shapeTool.id)}
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                  >
+                    <ViewerToolIcon icon="shape-rect" />
+                  </button>
+                </ToolButtonTooltip>
+                <ToolButtonTooltip label="Text">
+                  <button
+                    type="button"
+                    aria-label="Text tools coming soon"
+                    disabled
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] opacity-45"
+                  >
+                    <ViewerToolIcon icon="survey-text" />
+                  </button>
+                </ToolButtonTooltip>
                 {(activeTool === "pen" || activeTool === "highlighter" || activeTool === "eraser" || isShapeTool(activeTool)) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
@@ -457,39 +500,39 @@ function UndoRedoControls({
           !available;
         const label = direction === "undo" ? "Undo" : "Redo";
         return (
-          <button
-            key={direction}
-            type="button"
-            aria-label={label}
-            title={label}
-            data-action={direction}
-            disabled={disabled}
-            onClick={() => {
-              if (!disabled && walkthroughId) {
-                requestAnnotationHistory(walkthroughId, direction);
-              }
-            }}
-            className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-              <path
-                d={
-                  direction === "undo"
-                    ? "M9 14H14C17.3137 14 20 11.3137 20 8C20 4.68629 17.3137 2 14 2H9"
-                    : "M15 14H10C6.68629 14 4 11.3137 4 8C4 4.68629 6.68629 2 10 2H15"
+          <ToolButtonTooltip key={direction} label={label}>
+            <button
+              type="button"
+              aria-label={label}
+              data-action={direction}
+              disabled={disabled}
+              onClick={() => {
+                if (!disabled && walkthroughId) {
+                  requestAnnotationHistory(walkthroughId, direction);
                 }
-                {...lineAttrs()}
-              />
-              <path
-                d={
-                  direction === "undo"
-                    ? "M9 14V19L3 14L9 9V14Z"
-                    : "M15 14V19L21 14L15 9V14Z"
-                }
-                fill="currentColor"
-              />
-            </svg>
-          </button>
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
+                <path
+                  d={
+                    direction === "undo"
+                      ? "M9 14H14C17.3137 14 20 11.3137 20 8C20 4.68629 17.3137 2 14 2H9"
+                      : "M15 14H10C6.68629 14 4 11.3137 4 8C4 4.68629 6.68629 2 10 2H15"
+                  }
+                  {...lineAttrs()}
+                />
+                <path
+                  d={
+                    direction === "undo"
+                      ? "M9 14V19L3 14L9 9V14Z"
+                      : "M15 14V19L21 14L15 9V14Z"
+                  }
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </ToolButtonTooltip>
         );
       })}
     </div>
