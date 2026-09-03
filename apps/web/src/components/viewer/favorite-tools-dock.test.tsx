@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { createFavoriteToolsStore } from "./favorite-tools-store";
 import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const penFavorite = {
   id: "default-pen",
@@ -50,8 +53,9 @@ describe("FavoriteToolsDock", () => {
 
     const preview = screen.getByTestId("favorite-tools-drag-preview");
     expect(preview.dataset.placement).toBe("free");
-    expect(preview.style.left).toBe("480px");
-    expect(preview.style.top).toBe("78px");
+    expect(preview.style.left).toBe("0px");
+    expect(preview.style.top).toBe("0px");
+    expect(preview.style.transform).toBe("translate3d(480px, 78px, 0)");
     expect(dock.dataset.dragging).toBe("true");
     expect(dock.className).toContain("opacity-0");
     expect(
@@ -74,6 +78,7 @@ describe("FavoriteToolsDock", () => {
   });
 
   it("uses a saved tool and moves between all dock targets", () => {
+    vi.useFakeTimers();
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "left",
@@ -149,6 +154,14 @@ describe("FavoriteToolsDock", () => {
       clientY: 700,
     });
     expect(dock.dataset.placement).toBe("bottom");
+    expect(dock.dataset.settling).toBe("true");
+    expect(dock.className).toContain("opacity-100");
+    expect(screen.getByTestId("favorite-tools-drag-preview").dataset.settling).toBe(
+      "true",
+    );
+    expect(screen.queryByTestId("favorite-tools-drop-zones")).toBeNull();
+    act(() => vi.advanceTimersByTime(150));
+    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
 
     fireEvent.pointerDown(moveButton, {
       pointerId: 2,
@@ -169,6 +182,7 @@ describe("FavoriteToolsDock", () => {
       clientY: 200,
     });
     expect(dock.dataset.placement).toBe("left");
+    act(() => vi.advanceTimersByTime(150));
 
     fireEvent.pointerDown(moveButton, {
       pointerId: 3,
@@ -189,6 +203,7 @@ describe("FavoriteToolsDock", () => {
       clientY: 200,
     });
     expect(dock.dataset.placement).toBe("right");
+    act(() => vi.advanceTimersByTime(150));
   });
 
   it("shows only the three fixed dock targets", () => {
