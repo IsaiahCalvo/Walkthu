@@ -123,9 +123,18 @@ export function chooseFavoriteDockPlacement(
   height: number,
 ): FavoriteDockPlacement | null {
   if (width <= 0 || height <= 0) return null;
-  if (y >= height * 0.9) return "bottom";
-  if (x <= width * 0.12) return "left";
-  if (x >= width * 0.88) return "right";
+  const sideSnapDistance = Math.min(
+    width * 0.18,
+    Math.max(112, width * 0.12),
+  );
+  const bottomSnapDistance = Math.min(
+    height * 0.14,
+    Math.max(64, height * 0.1),
+  );
+
+  if (y >= height - bottomSnapDistance) return "bottom";
+  if (x <= sideSnapDistance) return "left";
+  if (x >= width - sideSnapDistance) return "right";
   return null;
 }
 

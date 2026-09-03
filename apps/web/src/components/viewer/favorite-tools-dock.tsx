@@ -155,7 +155,7 @@ export function FavoriteToolsDock({
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
       : state.placement === "right"
         ? "pointer-events-none absolute bottom-3 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
-        : "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-13 items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] px-2 shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
+        : "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] px-2 shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -467,7 +467,7 @@ function FavoriteDockDropZones({
       />
       <DropZone
         placement="bottom"
-        className="bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] h-13"
+        className="bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] h-[49px]"
         active={active === "bottom"}
       />
     </div>
@@ -541,7 +541,7 @@ function FavoriteDockDragPreview({
       className={`pointer-events-none absolute z-[90] flex items-center overflow-hidden bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] ${positionClass} ${
         vertical
           ? "h-72 w-10 flex-col rounded-md border border-[var(--border-1)] p-0.5"
-          : "h-13 flex-row justify-center border-t border-[var(--border-1)] px-2"
+          : "h-[49px] flex-row justify-center border-t border-[var(--border-1)] px-2"
       }`}
     >
       {favorites.slice(0, 7).map((favorite) => {

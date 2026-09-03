@@ -16,7 +16,7 @@ vi.mock("./share-modal", () => ({
 afterEach(cleanup);
 
 describe("ViewerRailActions", () => {
-  it("opens one menu for download and share", () => {
+  it("opens one share menu with share and download choices", () => {
     render(
       <ViewerRailActions
         walkthroughId="777cbb40-4cf8-464e-8c50-34b9e9799ad4"
@@ -26,10 +26,12 @@ describe("ViewerRailActions", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Download and share" }));
+    fireEvent.click(screen.getByRole("button", { name: "Share or download" }));
     expect(screen.getByRole("button", { name: "Download PDF" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Share" }));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Share walkthrough" }),
+    );
     expect(screen.getByRole("dialog").textContent).toBe("Share dialog");
   });
 });

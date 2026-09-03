@@ -71,7 +71,10 @@ export function ZoomFitMenu({
   }, [fitOpen, placement, updateRailMenuStyle]);
 
   return (
-    <div ref={menuRef} className={`relative ${railOpen ? "h-8 min-w-[104px]" : ""}`}>
+    <div
+      ref={menuRef}
+      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
+    >
       {fitOpen ? (
         <div
           data-testid="fit-menu"
