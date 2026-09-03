@@ -81,6 +81,75 @@ describe("FavoriteToolsDock", () => {
     expect(dock.style.transform).toBe("");
   });
 
+  it("pulls toward a snap slot without replacing or hiding the dock", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    const shell = document.querySelector<HTMLElement>(
+      '[data-favorite-dock-shell="bottom"]',
+    );
+    const rect = (left: number, top: number, width: number, height: number) => ({
+      x: left,
+      y: top,
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      toJSON: () => ({}),
+    });
+    dock.getBoundingClientRect = vi.fn(() => rect(400, 752, 126, 48));
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        rect(0, 0, 1000, 800),
+      );
+    }
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 11,
+      clientX: 420,
+      clientY: 770,
+    });
+    expect(dock.className).toContain(
+      "bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)]",
+    );
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 11,
+      clientX: 100,
+      clientY: 300,
+    });
+
+    const transform = dock.style.transform.match(
+      /translate3d\(([-\d.]+)px, ([-\d.]+)px/,
+    );
+    expect(transform).not.toBeNull();
+    expect(Number(transform?.[1])).toBeLessThan(-320);
+    expect(Number(transform?.[2])).toBeGreaterThan(-470);
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(dock.className).not.toContain("opacity-0");
+    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
+    expect(
+      screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
+    ).toBe("true");
+  });
+
   it("uses a saved tool and moves between all dock targets", () => {
     const store = createFavoriteToolsStore({
       visible: true,
