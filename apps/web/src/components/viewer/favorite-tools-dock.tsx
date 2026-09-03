@@ -38,6 +38,8 @@ type DragState = {
   rootHeight: number;
 };
 
+const DROP_SETTLE_MS = 150;
+
 export function FavoriteToolsDock({
   activeTool,
   onToolChange,
@@ -52,8 +54,10 @@ export function FavoriteToolsDock({
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [settling, setSettling] = useState(false);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
   const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
   const controlOpen = menuOpen || editing;
 
@@ -110,7 +114,7 @@ export function FavoriteToolsDock({
   }, [state.favorites.length, state.visible]);
 
   useEffect(() => {
-    if (!drag) return;
+    if (!drag || settling) return;
     const move = (event: globalThis.PointerEvent) => {
       if (event.pointerId !== drag.pointerId) return;
       setDrag((current) =>
@@ -131,7 +135,18 @@ export function FavoriteToolsDock({
         event.clientY - drag.startY,
       );
       const target = placementAtPointer(event.clientX, event.clientY);
-      if (moved >= 8 && target) store.setPlacement(target);
+      if (moved >= 8 && target) {
+        store.setPlacement(target);
+        if (!prefersReducedMotion()) {
+          setSettling(true);
+          settleTimerRef.current = window.setTimeout(() => {
+            setDrag(null);
+            setSettling(false);
+            settleTimerRef.current = null;
+          }, DROP_SETTLE_MS);
+          return;
+        }
+      }
       setDrag(null);
     };
     const cancel = (event: globalThis.PointerEvent) => {
@@ -145,7 +160,16 @@ export function FavoriteToolsDock({
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
     };
-  });
+  }, [drag, settling, store]);
+
+  useEffect(
+    () => () => {
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+      }
+    },
+    [],
+  );
 
   if (!state.visible || state.favorites.length === 0) return null;
 
@@ -177,6 +201,11 @@ export function FavoriteToolsDock({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+    setSettling(false);
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -242,10 +271,11 @@ export function FavoriteToolsDock({
     <>
       {drag ? (
         <>
-          <FavoriteDockDropZones active={drag.target} />
+          {!settling ? <FavoriteDockDropZones active={drag.target} /> : null}
           <FavoriteDockDragPreview
             drag={drag}
             favorites={state.favorites}
+            settling={settling}
           />
         </>
       ) : null}
@@ -262,8 +292,15 @@ export function FavoriteToolsDock({
             vertical
               ? "h-72 max-h-full w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
               : "h-full w-full flex-row justify-center bg-transparent px-2"
-          } ${drag ? "pointer-events-none opacity-0" : "opacity-100"} transition-opacity`}
+          } ${
+            drag
+              ? settling
+                ? "pointer-events-none opacity-100"
+                : "pointer-events-none opacity-0"
+              : "opacity-100"
+          } transition-opacity duration-150 ease-out`}
           data-dragging={drag ? "true" : "false"}
+          data-settling={settling ? "true" : "false"}
         >
           <button
             type="button"
@@ -503,9 +540,11 @@ function DropZone({
 function FavoriteDockDragPreview({
   drag,
   favorites,
+  settling,
 }: {
   drag: DragState;
   favorites: FavoriteToolPreset[];
+  settling: boolean;
 }) {
   const placement = drag.target;
   const vertical = placement !== "bottom";
@@ -534,15 +573,17 @@ function FavoriteDockDragPreview({
         placement
           ? undefined
           : {
-              left: freeLeft,
-              top: freeTop,
+              left: 0,
+              top: 0,
+              transform: `translate3d(${freeLeft}px, ${freeTop}px, 0)`,
             }
       }
-      className={`pointer-events-none absolute z-[90] flex items-center overflow-hidden bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] ${positionClass} ${
+      className={`pointer-events-none absolute z-[90] flex will-change-transform items-center overflow-hidden bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-opacity duration-150 ease-out ${settling ? "opacity-0" : "opacity-100"} ${positionClass} ${
         vertical
           ? "h-72 w-10 flex-col rounded-md border border-[var(--border-1)] p-0.5"
           : "h-[49px] flex-row justify-center border-t border-[var(--border-1)] px-2"
       }`}
+      data-settling={settling ? "true" : "false"}
     >
       {favorites.slice(0, 7).map((favorite) => {
         const tool = VIEWER_TOOLS.find((item) => item.id === favorite.tool);
