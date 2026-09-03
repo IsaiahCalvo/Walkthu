@@ -123,9 +123,9 @@ export function chooseFavoriteDockPlacement(
   height: number,
 ): FavoriteDockPlacement | null {
   if (width <= 0 || height <= 0) return null;
-  if (y >= height * 0.72) return "bottom";
-  if (x <= width * 0.2) return "left";
-  if (x >= width * 0.8) return "right";
+  if (y >= height * 0.9) return "bottom";
+  if (x <= width * 0.12) return "left";
+  if (x >= width * 0.88) return "right";
   return null;
 }
 
@@ -153,11 +153,13 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
         .slice(0, MAX_FAVORITES)
     : DEFAULT_FAVORITE_TOOLS_STATE.favorites;
 
+  const visible =
+    typeof candidate.visible === "boolean"
+      ? candidate.visible
+      : DEFAULT_FAVORITE_TOOLS_STATE.visible;
+
   return {
-    visible:
-      typeof candidate.visible === "boolean"
-        ? candidate.visible
-        : DEFAULT_FAVORITE_TOOLS_STATE.visible,
+    visible: visible && favorites.length > 0,
     placement,
     favorites,
   };
@@ -199,9 +201,13 @@ export function createFavoriteToolsStore(
       });
     },
     removeFavorite(id) {
+      const favorites = state.favorites.filter(
+        (favorite) => favorite.id !== id,
+      );
       update({
         ...state,
-        favorites: state.favorites.filter((favorite) => favorite.id !== id),
+        visible: favorites.length > 0,
+        favorites,
       });
     },
     setPlacement(placement) {

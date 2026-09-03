@@ -69,11 +69,49 @@ describe("favorite tools store", () => {
   });
 
   it("only snaps within the three edge zones", () => {
-    expect(chooseFavoriteDockPlacement(50, 750, 1000, 1000)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(100, 200, 1000, 1000)).toBe("left");
-    expect(chooseFavoriteDockPlacement(900, 200, 1000, 1000)).toBe("right");
-    expect(chooseFavoriteDockPlacement(499, 200, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(50, 900, 1000, 1000)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(50, 899, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(120, 200, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(121, 200, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(880, 200, 1000, 1000)).toBe("right");
+    expect(chooseFavoriteDockPlacement(879, 200, 1000, 1000)).toBeNull();
     expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBeNull();
+  });
+
+  it("hides an empty dock and restores its last placement when a tool is pinned", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [
+        captureFavoriteToolPreset(
+          "pen",
+          DEFAULT_STROKE_STYLE_STATE,
+          null,
+          "pen",
+        ),
+      ],
+    });
+
+    store.removeFavorite("pen");
+    expect(store.getState()).toMatchObject({
+      visible: false,
+      placement: "bottom",
+      favorites: [],
+    });
+
+    store.addFavorite(
+      captureFavoriteToolPreset(
+        "shape-arrow",
+        DEFAULT_STROKE_STYLE_STATE,
+        null,
+        "arrow",
+      ),
+    );
+    expect(store.getState()).toMatchObject({
+      visible: true,
+      placement: "bottom",
+    });
+    expect(store.getState().favorites).toHaveLength(1);
   });
 
   it("moves old floating state to the nearest fixed side", () => {

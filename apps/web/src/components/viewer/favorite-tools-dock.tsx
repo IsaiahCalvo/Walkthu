@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Plus, X } from "lucide";
+import { MorphIcon } from "morphicons/react";
 import {
   chooseFavoriteDockPlacement,
   getFavoriteToolsStore,
@@ -52,6 +54,8 @@ export function FavoriteToolsDock({
   const [drag, setDrag] = useState<DragState | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
+  const controlOpen = menuOpen || editing;
 
   const placementAtPointer = (x: number, y: number) => {
     const measured = shellRef.current?.parentElement?.getBoundingClientRect();
@@ -70,12 +74,15 @@ export function FavoriteToolsDock({
   };
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !editing) return;
     const close = (event: MouseEvent) => {
       if (!dockRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setEditing(false);
+      }
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", closeOnEscape);
@@ -83,7 +90,24 @@ export function FavoriteToolsDock({
       document.removeEventListener("mousedown", close);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [menuOpen]);
+  }, [editing, menuOpen]);
+
+  useEffect(() => {
+    const visible = state.visible && state.favorites.length > 0;
+    if (visible && !wasVisibleRef.current) {
+      dockRef.current?.animate(
+        [
+          { opacity: 0, transform: "scale(0.82)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        {
+          duration: prefersReducedMotion() ? 0 : 190,
+          easing: "cubic-bezier(0.2, 0.9, 0.25, 1.15)",
+        },
+      );
+    }
+    wasVisibleRef.current = visible;
+  }, [state.favorites.length, state.visible]);
 
   useEffect(() => {
     if (!drag) return;
@@ -123,7 +147,7 @@ export function FavoriteToolsDock({
     };
   });
 
-  if (!state.visible) return null;
+  if (!state.visible || state.favorites.length === 0) return null;
 
   const vertical = state.placement !== "bottom";
   const shellClass =
@@ -181,6 +205,37 @@ export function FavoriteToolsDock({
       rootWidth: root.width,
       rootHeight: root.height,
     });
+  };
+
+  const closeControl = () => {
+    setMenuOpen(false);
+    setEditing(false);
+  };
+
+  const removeFavorite = (favorite: FavoriteToolPreset) => {
+    if (state.favorites.length > 1) {
+      store.removeFavorite(favorite.id);
+      return;
+    }
+    closeControl();
+    const animation = dockRef.current?.animate(
+      [
+        { opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
+        { opacity: 0, transform: "scale(0.72)", filter: "blur(3px)" },
+      ],
+      {
+        duration: prefersReducedMotion() ? 0 : 180,
+        easing: "cubic-bezier(0.4, 0, 1, 1)",
+        fill: "forwards",
+      },
+    );
+    if (!animation) {
+      store.removeFavorite(favorite.id);
+      return;
+    }
+    void animation.finished
+      .catch(() => undefined)
+      .then(() => store.removeFavorite(favorite.id));
   };
 
   return (
@@ -287,7 +342,7 @@ export function FavoriteToolsDock({
                       type="button"
                       aria-label={`Remove pinned ${favorite.label}`}
                       title={`Remove ${favorite.label}`}
-                      onClick={() => store.removeFavorite(favorite.id)}
+                      onClick={() => removeFavorite(favorite)}
                       className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
                     >
                       ×
@@ -308,15 +363,33 @@ export function FavoriteToolsDock({
 
           <button
             type="button"
-            aria-label="Add or manage pinned tools"
+            aria-label={
+              controlOpen
+                ? "Close pinned tools options"
+                : "Add or manage pinned tools"
+            }
             aria-expanded={menuOpen}
-            title="Add or manage pinned tools"
-            onClick={() => setMenuOpen((open) => !open)}
-            className={`order-3 flex items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
+            title={
+              controlOpen
+                ? "Close pinned tools options"
+                : "Add or manage pinned tools"
+            }
+            data-control-state={controlOpen ? "close" : "add"}
+            onClick={() => {
+              if (controlOpen) closeControl();
+              else setMenuOpen(true);
+            }}
+            className={`order-3 flex items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
               vertical ? "h-8 w-8" : "order-5 h-9 w-8"
             }`}
           >
-            <PlusIcon />
+            <MorphIcon
+              icon={controlOpen ? X : Plus}
+              size={16}
+              strokeWidth={1.5}
+              spring="snappy"
+              reducedMotion="user"
+            />
           </button>
 
           {menuOpen ? (
@@ -606,5 +679,12 @@ function PlusIcon() {
         strokeLinecap="round"
       />
     </svg>
+  );
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
   );
 }

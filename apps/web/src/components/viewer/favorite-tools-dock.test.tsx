@@ -8,12 +8,19 @@ import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 
 afterEach(cleanup);
 
+const penFavorite = {
+  id: "default-pen",
+  tool: "pen" as const,
+  label: "Pen",
+  strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
+};
+
 describe("FavoriteToolsDock", () => {
   it("follows the pointer until it enters an edge snap zone", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "right",
-      favorites: [],
+      favorites: [penFavorite],
     });
     render(
       <FavoriteToolsDock
@@ -170,7 +177,7 @@ describe("FavoriteToolsDock", () => {
     });
     fireEvent.pointerMove(moveButton, {
       pointerId: 3,
-      clientX: 900,
+      clientX: 930,
       clientY: 200,
     });
     expect(
@@ -178,7 +185,7 @@ describe("FavoriteToolsDock", () => {
     ).toBe("right");
     fireEvent.pointerUp(moveButton, {
       pointerId: 3,
-      clientX: 900,
+      clientX: 930,
       clientY: 200,
     });
     expect(dock.dataset.placement).toBe("right");
@@ -188,7 +195,7 @@ describe("FavoriteToolsDock", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "right",
-      favorites: [],
+      favorites: [penFavorite],
     });
     render(
       <FavoriteToolsDock
@@ -207,20 +214,61 @@ describe("FavoriteToolsDock", () => {
     expect(screen.queryByText("Dock floating")).toBeNull();
   });
 
-  it("edits, removes, hides, and restores an empty dock", () => {
+  it("morphs the add control into a close control for its menu and edit mode", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "bottom",
-      favorites: [
-        {
-          id: "default-pen",
-          tool: "pen",
-          label: "Pen",
-          strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
-        },
-      ],
+      favorites: [penFavorite],
     });
-    const view = render(
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Close pinned tools options" }),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close pinned tools options" }),
+    );
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+    );
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Edit pinned tools" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Remove pinned Pen" }),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close pinned tools options" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Remove pinned Pen" }),
+    ).toBeNull();
+  });
+
+  it("poofs away after the last pinned tool is removed", async () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    const finished = Promise.resolve();
+    const animate = vi.fn(() => ({ finished }));
+    Element.prototype.animate =
+      animate as unknown as typeof Element.prototype.animate;
+    render(
       <FavoriteToolsDock
         activeTool="pen"
         onToolChange={() => undefined}
@@ -237,26 +285,33 @@ describe("FavoriteToolsDock", () => {
       screen.getByRole("menuitem", { name: "Edit pinned tools" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Remove pinned Pen" }));
-    expect(screen.getByText("Pin a tool")).toBeTruthy();
+    expect(animate).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ opacity: 0, transform: "scale(0.72)" }),
+      ]),
+      expect.objectContaining({ duration: 180, fill: "forwards" }),
+    );
+    await finished;
+    await vi.waitFor(() => {
+      expect(screen.queryByTestId("favorite-tools-dock")).toBeNull();
+    });
+    expect(store.getState()).toMatchObject({
+      visible: false,
+      placement: "bottom",
+      favorites: [],
+    });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+    store.addFavorite(penFavorite);
+    await vi.waitFor(() => {
+      expect(screen.getByTestId("favorite-tools-dock").dataset.placement).toBe(
+        "bottom",
+      );
+    });
+    expect(animate).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ opacity: 0, transform: "scale(0.82)" }),
+      ]),
+      expect.objectContaining({ duration: 190 }),
     );
-    fireEvent.click(
-      screen.getByRole("menuitem", { name: "Hide pinned tools" }),
-    );
-    expect(screen.queryByTestId("favorite-tools-dock")).toBeNull();
-
-    store.setVisible(true);
-    view.rerender(
-      <FavoriteToolsDock
-        activeTool="pen"
-        onToolChange={() => undefined}
-        selectedNodeTypeId={null}
-        onNodeTypeChange={() => undefined}
-        store={store}
-      />,
-    );
-    expect(screen.getByTestId("favorite-tools-dock")).toBeTruthy();
   });
 });
