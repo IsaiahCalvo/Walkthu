@@ -54,17 +54,13 @@ describe("FavoriteToolsDock", () => {
       clientY: 350,
     });
 
-    const preview = screen.getByTestId("favorite-tools-drag-preview");
-    expect(preview.dataset.placement).toBe("free");
-    expect(preview.style.left).toBe("0px");
-    expect(preview.style.top).toBe("0px");
-    expect(preview.style.transform).toBe(
-      "translate3d(480px, 78px, 0) scale(1.05)",
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
+    expect(dock.style.transform).toBe(
+      "translate3d(-400px, -150px, 0) scale(1.1)",
     );
-    expect(preview.dataset.sourcePlacement).toBe("right");
-    expect(preview.dataset.pickupScale).toBe("1.05");
     expect(dock.dataset.dragging).toBe("true");
-    expect(dock.className).toContain("opacity-0");
+    expect(dock.className).not.toContain("opacity-0");
     expect(
       screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
     ).toBe("false");
@@ -81,11 +77,11 @@ describe("FavoriteToolsDock", () => {
       clientY: 350,
     });
     expect(dock.dataset.placement).toBe("right");
-    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(dock.style.transform).toBe("");
   });
 
   it("uses a saved tool and moves between all dock targets", () => {
-    vi.useFakeTimers();
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "left",
@@ -154,10 +150,9 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.getByTestId("favorite-tools-drop-zone-bottom").dataset.active,
     ).toBe("true");
-    expect(
-      screen.getByTestId("favorite-tools-drag-preview").dataset.placement,
-    ).toBe("bottom");
-    expect(dock.style.transform).toBe("");
+    expect(dock.style.transform).toBe(
+      "translate3d(-350px, 500px, 0) scale(1.1)",
+    );
     expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
       pointerId: 1,
@@ -165,40 +160,33 @@ describe("FavoriteToolsDock", () => {
       clientY: 700,
     });
     expect(dock.dataset.placement).toBe("bottom");
-    expect(dock.dataset.settling).toBe("true");
-    expect(dock.className).toContain("opacity-100");
-    expect(screen.getByTestId("favorite-tools-drag-preview").dataset.settling).toBe(
-      "true",
-    );
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(dock.dataset.settling).toBe("false");
     expect(screen.queryByTestId("favorite-tools-drop-zones")).toBeNull();
-    act(() => vi.advanceTimersByTime(150));
-    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
 
     fireEvent.pointerDown(moveButton, {
       pointerId: 2,
       clientX: 500,
       clientY: 740,
     });
-    const bottomPickup = screen.getByTestId("favorite-tools-drag-preview");
-    expect(bottomPickup.dataset.placement).toBe("free");
-    expect(bottomPickup.dataset.sourcePlacement).toBe("bottom");
-    expect(bottomPickup.dataset.pickupScale).toBe("0.95");
-    expect(bottomPickup.className).toContain("h-[45px]");
+    expect(dock.style.transform).toBe(
+      "translate3d(0px, 0px, 0) scale(0.95)",
+    );
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     fireEvent.pointerMove(moveButton, {
       pointerId: 2,
       clientX: 100,
       clientY: 200,
     });
     expect(
-      screen.getByTestId("favorite-tools-drag-preview").dataset.placement,
-    ).toBe("left");
+      screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
+    ).toBe("true");
     fireEvent.pointerUp(moveButton, {
       pointerId: 2,
       clientX: 100,
       clientY: 200,
     });
     expect(dock.dataset.placement).toBe("left");
-    act(() => vi.advanceTimersByTime(150));
 
     fireEvent.pointerDown(moveButton, {
       pointerId: 3,
@@ -211,18 +199,17 @@ describe("FavoriteToolsDock", () => {
       clientY: 200,
     });
     expect(
-      screen.getByTestId("favorite-tools-drag-preview").dataset.placement,
-    ).toBe("right");
+      screen.getByTestId("favorite-tools-drop-zone-right").dataset.active,
+    ).toBe("true");
     fireEvent.pointerUp(moveButton, {
       pointerId: 3,
       clientX: 930,
       clientY: 200,
     });
     expect(dock.dataset.placement).toBe("right");
-    act(() => vi.advanceTimersByTime(150));
   });
 
-  it("keeps the active color and size badge in the drag preview", () => {
+  it("keeps the same active tool node, color, and size while dragging", () => {
     act(() => {
       getStrokeStyleStore().setPenStyle(DEFAULT_STROKE_STYLE_STATE.pen);
     });
@@ -251,26 +238,99 @@ describe("FavoriteToolsDock", () => {
       clientY: 200,
     });
 
-    const preview = screen.getByTestId("favorite-tools-drag-preview");
-    const previewTool = preview.querySelector(
-      '[data-preview-favorite="default-pen"]',
-    );
-    expect(previewTool?.getAttribute("data-active")).toBe("true");
-    expect(previewTool?.getAttribute("aria-pressed")).toBe("true");
-    expect(previewTool?.className).toContain(
-      "aria-pressed:text-[var(--accent)]",
-    );
-    expect(preview.textContent).toContain(
+    const dock = screen.getByTestId("favorite-tools-dock");
+    const tool = screen.getByRole("button", { name: "Use pinned Pen" });
+    expect(tool.getAttribute("aria-pressed")).toBe("true");
+    expect(tool.className).toContain("aria-pressed:text-[var(--accent)]");
+    expect(dock.textContent).toContain(
       String(DEFAULT_STROKE_STYLE_STATE.pen.widthPx),
     );
-    const dockColor = screen
-      .getByRole("button", { name: "Use pinned Pen" })
+    const colorBefore = tool
       .querySelector<HTMLElement>('span[aria-hidden="true"]')?.style
       .backgroundColor;
-    const previewColor = preview.querySelector<HTMLElement>(
-      'span[aria-hidden="true"]',
-    )?.style.backgroundColor;
-    expect(previewColor).toBe(dockColor);
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(screen.getByRole("button", { name: "Use pinned Pen" })).toBe(tool);
+    expect(
+      tool.querySelector<HTMLElement>('span[aria-hidden="true"]')?.style
+        .backgroundColor,
+    ).toBe(colorBefore);
+    expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
+  });
+
+  it("settles the same DOM node into a new layout with a transform", () => {
+    vi.useFakeTimers();
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    dock.getBoundingClientRect = vi.fn(() => {
+      const bottom = dock.dataset.placement === "bottom";
+      const transformed = dock.style.transform !== "none";
+      const left = transformed ? 300 : bottom ? 280 : 8;
+      const top = transformed ? 390 : bottom ? 700 : 200;
+      const width = transformed ? 44 : bottom ? 126 : 40;
+      const height = transformed ? 316 : bottom ? 48 : 288;
+      return {
+        x: left,
+        y: top,
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        toJSON: () => ({}),
+      };
+    });
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 8,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 8,
+      clientX: 400,
+      clientY: 740,
+    });
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 8,
+      clientX: 400,
+      clientY: 740,
+    });
+
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(dock.dataset.placement).toBe("bottom");
+    expect(dock.dataset.settling).toBe("true");
+    expect(dock.style.transition).toBe("none");
+    expect(dock.style.transform).not.toBe("");
+
+    act(() => vi.advanceTimersByTime(20));
+    expect(dock.style.transition).toContain("transform 260ms");
+    expect(dock.style.transform).toBe(
+      "translate3d(0, 0, 0) scale(1, 1)",
+    );
+
+    act(() => vi.advanceTimersByTime(340));
+    expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
+    expect(dock.dataset.dragging).toBe("false");
+    expect(dock.dataset.settling).toBe("false");
+    expect(dock.style.transform).toBe("");
   });
 
   it("shows only the three fixed dock targets", () => {
