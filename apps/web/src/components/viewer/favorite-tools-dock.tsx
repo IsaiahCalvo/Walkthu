@@ -34,7 +34,21 @@ type DragState = {
   sourcePlacement: FavoriteDockPlacement;
 };
 
+type DockRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+type DragGeometry = {
+  root: DockRect;
+  origin: DockRect;
+  rightInset: number;
+};
+
 const DROP_ANIMATION_MS = 260;
+const MAX_MAGNET_STRENGTH = 0.86;
 
 export function FavoriteToolsDock({
   activeTool,
@@ -55,11 +69,14 @@ export function FavoriteToolsDock({
   const shellRef = useRef<HTMLDivElement | null>(null);
   const dropCleanupRef = useRef<(() => void) | null>(null);
   const pointerPositionRef = useRef({ x: 0, y: 0 });
+  const dragGeometryRef = useRef<DragGeometry | null>(null);
   const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
   const controlOpen = menuOpen || editing;
 
   const placementAtPointer = (x: number, y: number) => {
-    const measured = shellRef.current?.parentElement?.getBoundingClientRect();
+    const measured =
+      dragGeometryRef.current?.root ??
+      shellRef.current?.parentElement?.getBoundingClientRect();
     const root =
       measured && measured.width > 0 && measured.height > 0
         ? measured
@@ -112,17 +129,39 @@ export function FavoriteToolsDock({
 
   useEffect(() => {
     if (!drag || settling) return;
-    const moveDock = (x: number, y: number) => {
+    const moveDock = (
+      x: number,
+      y: number,
+      target: FavoriteDockPlacement | null,
+    ) => {
       pointerPositionRef.current = { x, y };
       const scale = drag.sourcePlacement === "bottom" ? 0.95 : 1.1;
+      const directX = x - drag.startX;
+      const directY = y - drag.startY;
+      const geometry = dragGeometryRef.current;
+      const magnetic =
+        target &&
+        geometry &&
+        geometry.origin.width > 0 &&
+        geometry.origin.height > 0
+          ? getMagnetizedTranslation(
+              directX,
+              directY,
+              x,
+              y,
+              target,
+              geometry,
+              scale,
+            )
+          : { x: directX, y: directY };
       if (dockRef.current) {
-        dockRef.current.style.transform = `translate3d(${x - drag.startX}px, ${y - drag.startY}px, 0) scale(${scale})`;
+        dockRef.current.style.transform = `translate3d(${magnetic.x}px, ${magnetic.y}px, 0) scale(${scale})`;
       }
     };
     const move = (event: globalThis.PointerEvent) => {
       if (event.pointerId !== drag.pointerId) return;
-      moveDock(event.clientX, event.clientY);
       const target = placementAtPointer(event.clientX, event.clientY);
+      moveDock(event.clientX, event.clientY, target);
       setDrag((current) =>
         current && current.target !== target ? { ...current, target } : current,
       );
@@ -137,11 +176,12 @@ export function FavoriteToolsDock({
         allowDrop && moved >= 8 ? placementAtPointer(x, y) : null;
       if (!dock) {
         if (target) store.setPlacement(target);
+        dragGeometryRef.current = null;
         setDrag(null);
         return;
       }
 
-      moveDock(x, y);
+      moveDock(x, y, target);
       const from = dock.getBoundingClientRect();
       dock.style.transform = "none";
 
@@ -161,6 +201,7 @@ export function FavoriteToolsDock({
       if (!canAnimate) {
         dock.style.removeProperty("transform");
         dock.style.removeProperty("transform-origin");
+        dragGeometryRef.current = null;
         setDrag(null);
         setSettling(false);
         return;
@@ -184,6 +225,7 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("transform");
         dock.style.removeProperty("transform-origin");
         dropCleanupRef.current = null;
+        dragGeometryRef.current = null;
         setDrag(null);
         setSettling(false);
       };
@@ -262,6 +304,21 @@ export function FavoriteToolsDock({
     setMenuOpen(false);
     pointerPositionRef.current = { x: event.clientX, y: event.clientY };
     if (dockRef.current) {
+      const root = shellRef.current?.parentElement?.getBoundingClientRect();
+      const origin = dockRef.current.getBoundingClientRect();
+      dragGeometryRef.current = {
+        root:
+          root && root.width > 0 && root.height > 0
+            ? root
+            : {
+                left: 0,
+                top: 0,
+                width: window.innerWidth,
+                height: window.innerHeight,
+              },
+        origin,
+        rightInset: getRightRailInset(shellRef.current?.parentElement),
+      };
       const scale = state.placement === "bottom" ? 0.95 : 1.1;
       dockRef.current.style.transformOrigin = "center";
       dockRef.current.style.transform = `translate3d(0px, 0px, 0) scale(${scale})`;
@@ -321,7 +378,9 @@ export function FavoriteToolsDock({
           className={`pointer-events-auto relative flex items-center ${
             vertical
               ? "h-72 max-h-full w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
-              : "h-full w-max flex-row justify-center bg-transparent px-2"
+              : drag
+                ? "h-full w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+                : "h-full w-max flex-row justify-center bg-transparent px-2"
           } ${drag ? "pointer-events-none" : ""} will-change-transform`}
           data-dragging={drag ? "true" : "false"}
           data-settling={settling ? "true" : "false"}
@@ -486,6 +545,72 @@ export function FavoriteToolsDock({
         </div>
       </div>
     </>
+  );
+}
+
+function getMagnetizedTranslation(
+  directX: number,
+  directY: number,
+  pointerX: number,
+  pointerY: number,
+  target: FavoriteDockPlacement,
+  geometry: DragGeometry,
+  scale: number,
+) {
+  const { root, origin, rightInset } = geometry;
+  const localX = Math.min(root.width, Math.max(0, pointerX - root.left));
+  const localY = Math.min(root.height, Math.max(0, pointerY - root.top));
+  const sideDistance = Math.min(
+    root.width * 0.18,
+    Math.max(112, root.width * 0.12),
+  );
+  const bottomDistance = Math.min(
+    root.height * 0.14,
+    Math.max(64, root.height * 0.1),
+  );
+  const rightEntry = root.width - sideDistance;
+  const rightDockEdge = root.width - rightInset;
+  const rawProgress =
+    target === "left"
+      ? 1 - localX / sideDistance
+      : target === "right"
+        ? (localX - rightEntry) /
+          Math.max(1, rightDockEdge - rightEntry)
+        : 1 - (root.height - localY) / bottomDistance;
+  const progress = Math.min(1, Math.max(0, rawProgress));
+  const smoothProgress = progress * progress * (3 - 2 * progress);
+  const strength = smoothProgress * MAX_MAGNET_STRENGTH;
+  const currentCenterX = origin.left + origin.width / 2 + directX;
+  const currentCenterY = origin.top + origin.height / 2 + directY;
+  const targetCenterX =
+    target === "left"
+      ? root.left + 28
+      : target === "right"
+        ? root.left + root.width - rightInset - 28
+        : root.left + (root.width - rightInset) / 2;
+  const targetCenterY =
+    target === "bottom"
+      ? root.top + root.height - (origin.height * scale) / 2
+      : root.top + root.height / 2;
+
+  return {
+    x: directX + (targetCenterX - currentCenterX) * strength,
+    y: directY + (targetCenterY - currentCenterY) * strength,
+  };
+}
+
+function getRightRailInset(root: Element | null | undefined) {
+  if (!root) return 48;
+  const styles = window.getComputedStyle(root);
+  const notesWidth = Number.parseFloat(
+    styles.getPropertyValue("--notes-rail-width"),
+  );
+  const sidebarWidth = Number.parseFloat(
+    styles.getPropertyValue("--pin-sidebar-width"),
+  );
+  return Math.max(
+    Number.isFinite(notesWidth) ? notesWidth : 48,
+    Number.isFinite(sidebarWidth) ? sidebarWidth : 0,
   );
 }
 
