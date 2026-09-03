@@ -4,7 +4,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { createFavoriteToolsStore } from "./favorite-tools-store";
-import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
+import {
+  DEFAULT_STROKE_STYLE_STATE,
+  getStrokeStyleStore,
+} from "./stroke-layer/stroke-style-store";
 
 afterEach(() => {
   cleanup();
@@ -55,7 +58,11 @@ describe("FavoriteToolsDock", () => {
     expect(preview.dataset.placement).toBe("free");
     expect(preview.style.left).toBe("0px");
     expect(preview.style.top).toBe("0px");
-    expect(preview.style.transform).toBe("translate3d(480px, 78px, 0)");
+    expect(preview.style.transform).toBe(
+      "translate3d(480px, 78px, 0) scale(1.05)",
+    );
+    expect(preview.dataset.sourcePlacement).toBe("right");
+    expect(preview.dataset.pickupScale).toBe("1.05");
     expect(dock.dataset.dragging).toBe("true");
     expect(dock.className).toContain("opacity-0");
     expect(
@@ -172,6 +179,11 @@ describe("FavoriteToolsDock", () => {
       clientX: 500,
       clientY: 740,
     });
+    const bottomPickup = screen.getByTestId("favorite-tools-drag-preview");
+    expect(bottomPickup.dataset.placement).toBe("free");
+    expect(bottomPickup.dataset.sourcePlacement).toBe("bottom");
+    expect(bottomPickup.dataset.pickupScale).toBe("0.95");
+    expect(bottomPickup.className).toContain("h-[45px]");
     fireEvent.pointerMove(moveButton, {
       pointerId: 2,
       clientX: 100,
@@ -208,6 +220,57 @@ describe("FavoriteToolsDock", () => {
     });
     expect(dock.dataset.placement).toBe("right");
     act(() => vi.advanceTimersByTime(150));
+  });
+
+  it("keeps the active color and size badge in the drag preview", () => {
+    act(() => {
+      getStrokeStyleStore().setPenStyle(DEFAULT_STROKE_STYLE_STATE.pen);
+    });
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 4,
+      clientX: 20,
+      clientY: 200,
+    });
+
+    const preview = screen.getByTestId("favorite-tools-drag-preview");
+    const previewTool = preview.querySelector(
+      '[data-preview-favorite="default-pen"]',
+    );
+    expect(previewTool?.getAttribute("data-active")).toBe("true");
+    expect(previewTool?.getAttribute("aria-pressed")).toBe("true");
+    expect(previewTool?.className).toContain(
+      "aria-pressed:text-[var(--accent)]",
+    );
+    expect(preview.textContent).toContain(
+      String(DEFAULT_STROKE_STYLE_STATE.pen.widthPx),
+    );
+    const dockColor = screen
+      .getByRole("button", { name: "Use pinned Pen" })
+      .querySelector<HTMLElement>('span[aria-hidden="true"]')?.style
+      .backgroundColor;
+    const previewColor = preview.querySelector<HTMLElement>(
+      'span[aria-hidden="true"]',
+    )?.style.backgroundColor;
+    expect(previewColor).toBe(dockColor);
   });
 
   it("shows only the three fixed dock targets", () => {

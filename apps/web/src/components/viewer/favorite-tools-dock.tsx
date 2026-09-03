@@ -36,6 +36,7 @@ type DragState = {
   rootTop: number;
   rootWidth: number;
   rootHeight: number;
+  sourcePlacement: FavoriteDockPlacement;
 };
 
 const DROP_SETTLE_MS = 150;
@@ -233,6 +234,7 @@ export function FavoriteToolsDock({
       rootTop: root.top,
       rootWidth: root.width,
       rootHeight: root.height,
+      sourcePlacement: state.placement,
     });
   };
 
@@ -275,6 +277,9 @@ export function FavoriteToolsDock({
           <FavoriteDockDragPreview
             drag={drag}
             favorites={state.favorites}
+            activeTool={activeTool}
+            strokeStyles={strokeStyles}
+            selectedNodeTypeId={selectedNodeTypeId}
             settling={settling}
           />
         </>
@@ -347,9 +352,6 @@ export function FavoriteToolsDock({
                   strokeStyles,
                   selectedNodeTypeId,
                 );
-              const badge =
-                favorite.strokeStyle?.widthPx ??
-                favorite.eraserSettings?.radiusPx;
               return (
                 <div key={favorite.id} className="relative shrink-0">
                   <button
@@ -360,19 +362,7 @@ export function FavoriteToolsDock({
                     onClick={() => applyFavorite(favorite)}
                     className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <ViewerToolIcon icon={tool.icon} />
-                    {favorite.strokeStyle ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-white/70"
-                        style={{ backgroundColor: favorite.strokeStyle.color }}
-                      />
-                    ) : null}
-                    {badge ? (
-                      <span className="absolute right-0.5 top-0.5 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
-                        {badge}
-                      </span>
-                    ) : null}
+                    <FavoriteToolFace favorite={favorite} tool={tool} />
                   </button>
                   {editing ? (
                     <button
@@ -540,14 +530,22 @@ function DropZone({
 function FavoriteDockDragPreview({
   drag,
   favorites,
+  activeTool,
+  strokeStyles,
+  selectedNodeTypeId,
   settling,
 }: {
   drag: DragState;
   favorites: FavoriteToolPreset[];
+  activeTool: ToolId;
+  strokeStyles: ReturnType<typeof useStrokeStyles>;
+  selectedNodeTypeId: string | null;
   settling: boolean;
 }) {
   const placement = drag.target;
-  const vertical = placement !== "bottom";
+  const previewPlacement = placement ?? drag.sourcePlacement;
+  const vertical = previewPlacement !== "bottom";
+  const pickupScale = drag.sourcePlacement === "bottom" ? 0.95 : 1.05;
   const positionClass =
     placement === "left"
       ? "left-2 top-1/2 -translate-y-1/2"
@@ -561,13 +559,15 @@ function FavoriteDockDragPreview({
     Math.max(8, drag.rootWidth - 48),
   );
   const freeTop = Math.min(
-    Math.max(8, drag.y - drag.rootTop - 272),
-    Math.max(8, drag.rootHeight - 296),
+    Math.max(8, drag.y - drag.rootTop - (vertical ? 272 : 24)),
+    Math.max(8, drag.rootHeight - (vertical ? 296 : 57)),
   );
   return (
     <div
       data-testid="favorite-tools-drag-preview"
       data-placement={placement ?? "free"}
+      data-source-placement={drag.sourcePlacement}
+      data-pickup-scale={pickupScale}
       aria-hidden="true"
       style={
         placement
@@ -575,33 +575,35 @@ function FavoriteDockDragPreview({
           : {
               left: 0,
               top: 0,
-              transform: `translate3d(${freeLeft}px, ${freeTop}px, 0)`,
+              transform: `translate3d(${freeLeft}px, ${freeTop}px, 0) scale(${pickupScale})`,
             }
       }
-      className={`pointer-events-none absolute z-[90] flex will-change-transform items-center overflow-hidden bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-opacity duration-150 ease-out ${settling ? "opacity-0" : "opacity-100"} ${positionClass} ${
+      className={`pointer-events-none absolute z-[90] flex origin-center will-change-transform items-center overflow-hidden bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] text-[var(--text-secondary)] shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-[opacity,transform] duration-150 ease-out ${settling ? "opacity-0" : "opacity-100"} ${positionClass} ${
         vertical
           ? "h-72 w-10 flex-col rounded-md border border-[var(--border-1)] p-0.5"
-          : "h-[49px] flex-row justify-center border-t border-[var(--border-1)] px-2"
+          : placement === "bottom"
+            ? "h-[49px] flex-row justify-center border-t border-[var(--border-1)] px-2"
+            : "h-[45px] w-max flex-row justify-center rounded-md border border-[var(--border-1)] px-1"
       }`}
       data-settling={settling ? "true" : "false"}
     >
       {favorites.slice(0, 7).map((favorite) => {
         const tool = VIEWER_TOOLS.find((item) => item.id === favorite.tool);
         if (!tool) return null;
+        const active =
+          activeTool === favorite.tool &&
+          favoriteMatchesCurrent(favorite, strokeStyles, selectedNodeTypeId);
         return (
           <span
             key={favorite.id}
-            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${
+            data-preview-favorite={favorite.id}
+            data-active={active ? "true" : "false"}
+            aria-pressed={active}
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)] ${
               vertical ? "order-1" : "order-3"
             }`}
           >
-            <ViewerToolIcon icon={tool.icon} />
-            {favorite.strokeStyle ? (
-              <span
-                className="absolute bottom-0.5 left-0.5 h-2 w-2 rounded-full border border-white/70"
-                style={{ backgroundColor: favorite.strokeStyle.color }}
-              />
-            ) : null}
+            <FavoriteToolFace favorite={favorite} tool={tool} />
           </span>
         );
       })}
@@ -636,6 +638,34 @@ function FavoriteDockDragPreview({
         <GripIcon vertical={vertical} />
       </span>
     </div>
+  );
+}
+
+function FavoriteToolFace({
+  favorite,
+  tool,
+}: {
+  favorite: FavoriteToolPreset;
+  tool: (typeof VIEWER_TOOLS)[number];
+}) {
+  const badge =
+    favorite.strokeStyle?.widthPx ?? favorite.eraserSettings?.radiusPx;
+  return (
+    <>
+      <ViewerToolIcon icon={tool.icon} />
+      {favorite.strokeStyle ? (
+        <span
+          aria-hidden="true"
+          className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-white/70"
+          style={{ backgroundColor: favorite.strokeStyle.color }}
+        />
+      ) : null}
+      {badge ? (
+        <span className="absolute right-0.5 top-0.5 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
+          {badge}
+        </span>
+      ) : null}
+    </>
   );
 }
 
