@@ -24,8 +24,7 @@ const config: NextConfig = {
     root: workspaceRoot,
   },
   transpilePackages: ["@walkthrough/shared"],
-  devIndicators:
-    process.env.NODE_ENV === "development" ? { position: "bottom-left" } : false,
+  devIndicators: false,
   experimental: {
     serverActions: {
       // Defensive headroom for metadata Server Actions. File bytes go via signed
