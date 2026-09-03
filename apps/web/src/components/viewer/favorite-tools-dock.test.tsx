@@ -114,6 +114,10 @@ describe("FavoriteToolsDock", () => {
     );
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock bottom" }));
     expect(dock.dataset.placement).toBe("bottom");
+    expect(
+      document.querySelector('[data-favorite-dock-shell="bottom"]')?.className,
+    ).not.toContain("px-2");
+    expect(dock.className).toContain("px-2");
 
     fireEvent.click(
       screen.getByRole("button", { name: "Add or manage pinned tools" }),
