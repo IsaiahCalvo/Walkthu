@@ -397,7 +397,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
               />
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div

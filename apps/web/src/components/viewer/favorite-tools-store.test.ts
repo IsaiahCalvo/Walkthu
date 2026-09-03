@@ -78,6 +78,15 @@ describe("favorite tools store", () => {
     expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBeNull();
   });
 
+  it("keeps compact side targets large enough to reach", () => {
+    expect(chooseFavoriteDockPlacement(112, 200, 716, 654)).toBe("left");
+    expect(chooseFavoriteDockPlacement(113, 200, 716, 654)).toBeNull();
+    expect(chooseFavoriteDockPlacement(604, 200, 716, 654)).toBe("right");
+    expect(chooseFavoriteDockPlacement(603, 200, 716, 654)).toBeNull();
+    expect(chooseFavoriteDockPlacement(358, 589, 716, 654)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(358, 588, 716, 654)).toBeNull();
+  });
+
   it("hides an empty dock and restores its last placement when a tool is pinned", () => {
     const store = createFavoriteToolsStore({
       visible: true,
