@@ -293,7 +293,7 @@ describe("FavoriteToolsDock", () => {
       /translate3d\(([-\d.]+)px, ([-\d.]+)px/,
     );
     expect(bottomTransform).not.toBeNull();
-    expect(Number(bottomTransform?.[1])).toBeLessThan(-350);
+    expect(Number(bottomTransform?.[1])).toBe(-350);
     const boundedY = Number(bottomTransform?.[2]);
     expect(boundedY).toBe(305);
     expect(494 + boundedY).toBeLessThanOrEqual(800);

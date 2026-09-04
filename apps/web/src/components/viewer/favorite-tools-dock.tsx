@@ -223,7 +223,7 @@ export function FavoriteToolsDock({
         if (!drag.activated) {
           dock.style.transition = prefersReducedMotion()
             ? "none"
-            : "width 200ms ease-out, height 200ms ease-out, border-radius 200ms ease-out, padding 200ms ease-out, translate 200ms ease-out, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+            : "width 240ms ease-out, height 240ms ease-out, border-radius 240ms ease-out, padding 240ms ease-out, translate 240ms ease-out, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)";
           dock.style.scale = String(scale);
         }
         const bottomMorphOffset =
@@ -863,7 +863,12 @@ function getMagnetizedTranslation(
       : null;
 
   return {
-    x: directX + morphOffsetX + (targetCenterX - morphedCenterX) * strength,
+    x:
+      target === "bottom"
+        ? directX
+        : directX +
+          morphOffsetX +
+          (targetCenterX - morphedCenterX) * strength,
     y:
       directY +
       (targetCenterY - currentCenterY) * verticalStrength,
