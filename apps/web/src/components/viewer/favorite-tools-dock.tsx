@@ -223,9 +223,19 @@ export function FavoriteToolsDock({
         if (!drag.activated) {
           dock.style.transition = prefersReducedMotion()
             ? "none"
-            : "width 200ms ease-out, height 200ms ease-out, border-radius 200ms ease-out, padding 200ms ease-out, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+            : "width 200ms ease-out, height 200ms ease-out, border-radius 200ms ease-out, padding 200ms ease-out, translate 200ms ease-out, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)";
           dock.style.scale = String(scale);
         }
+        const bottomMorphOffset =
+          target === "bottom" &&
+          drag.sourcePlacement !== "bottom" &&
+          geometry
+            ? Math.max(
+                0,
+                ((geometry.origin.height - BOTTOM_DOCK_HEIGHT) * scale) / 2,
+              )
+            : 0;
+        dock.style.translate = `0 ${bottomMorphOffset}px`;
         let boundedY = magnetic.y;
         if (geometry) {
           const currentBounds = dock.getBoundingClientRect();
@@ -272,6 +282,7 @@ export function FavoriteToolsDock({
         dock?.style.removeProperty("transition");
         dock?.style.removeProperty("transform");
         dock?.style.removeProperty("transform-origin");
+        dock?.style.removeProperty("translate");
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
         dockBottomAnchorRef.current = null;
@@ -294,6 +305,7 @@ export function FavoriteToolsDock({
       const from = dock.getBoundingClientRect();
       dock.style.transition = "none";
       dock.style.transform = "none";
+      dock.style.translate = "none";
       dock.style.scale = "1";
 
       flushSync(() => {
@@ -313,6 +325,7 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("transition");
         dock.style.removeProperty("transform");
         dock.style.removeProperty("transform-origin");
+        dock.style.removeProperty("translate");
         dock.style.removeProperty("scale");
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
@@ -366,6 +379,7 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("transition");
         dock.style.removeProperty("transform");
         dock.style.removeProperty("transform-origin");
+        dock.style.removeProperty("translate");
         dock.style.removeProperty("scale");
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
@@ -472,6 +486,7 @@ export function FavoriteToolsDock({
     dockTranslationRef.current.x = 0;
     dockTranslationRef.current.y = 0;
     dockBottomAnchorRef.current = null;
+    dockRef.current?.style.removeProperty("translate");
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -830,12 +845,7 @@ function getMagnetizedTranslation(
       : target === "right"
         ? (((origin.width - SIDE_DOCK_WIDTH) * scale) / 2) * smoothProgress
         : 0;
-  const morphOffsetY =
-    target === "bottom"
-      ? (((origin.height - BOTTOM_DOCK_HEIGHT) * scale) / 2) * smoothProgress
-      : 0;
   const morphedCenterX = currentCenterX + morphOffsetX;
-  const morphedCenterY = currentCenterY + morphOffsetY;
   const targetCenterX =
     target === "left"
       ? root.left + 28
@@ -856,8 +866,7 @@ function getMagnetizedTranslation(
     x: directX + morphOffsetX + (targetCenterX - morphedCenterX) * strength,
     y:
       directY +
-      morphOffsetY +
-      (targetCenterY - morphedCenterY) * verticalStrength,
+      (targetCenterY - currentCenterY) * verticalStrength,
     bottomAnchor,
   };
 }
