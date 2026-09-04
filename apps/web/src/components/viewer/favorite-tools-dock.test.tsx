@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { createFavoriteToolsStore } from "./favorite-tools-store";
@@ -12,6 +18,7 @@ import {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 const penFavorite = {
@@ -21,7 +28,12 @@ const penFavorite = {
   strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
 };
 
-const testRect = (left: number, top: number, width: number, height: number) => ({
+const testRect = (
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+) => ({
   x: left,
   y: top,
   left,
@@ -80,9 +92,8 @@ describe("FavoriteToolsDock", () => {
 
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
-    expect(dock.style.transform).toBe(
-      "translate3d(-400px, -150px, 0) scale(1.1)",
-    );
+    expect(dock.style.transform).toBe("translate3d(-400px, -150px, 0)");
+    expect(dock.style.scale).toBe("1.1");
     expect(dock.dataset.dragging).toBe("true");
     expect(dropZones.dataset.visible).toBe("true");
     expect(dropZones.className).toContain("opacity-100");
@@ -105,7 +116,7 @@ describe("FavoriteToolsDock", () => {
     expect(dock.dataset.placement).toBe("right");
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     expect(dock.dataset.settling).toBe("true");
-    expect(dock.style.transform).toContain("scale(1, 1)");
+    expect(dock.style.transform).toBe("translate3d(0px, 0px, 0)");
   });
 
   it("pulls toward a snap slot without replacing or hiding the dock", () => {
@@ -128,7 +139,12 @@ describe("FavoriteToolsDock", () => {
     const shell = document.querySelector<HTMLElement>(
       '[data-favorite-dock-shell="bottom"]',
     );
-    const rect = (left: number, top: number, width: number, height: number) => ({
+    const rect = (
+      left: number,
+      top: number,
+      width: number,
+      height: number,
+    ) => ({
       x: left,
       y: top,
       left,
@@ -154,9 +170,7 @@ describe("FavoriteToolsDock", () => {
       clientX: 420,
       clientY: 770,
     });
-    expect(dock.className).toContain(
-      "bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)]",
-    );
+    expect(dock.className).toContain("bg-transparent");
     fireEvent.pointerMove(moveButton, {
       pointerId: 11,
       clientX: 100,
@@ -223,7 +237,7 @@ describe("FavoriteToolsDock", () => {
     expect(dock.dataset.placement).toBe("left");
     expect(screen.getByText("8")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Use pinned Pen" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Use pinned Pen,/ }));
     expect(onToolChange).toHaveBeenCalledWith("pen");
 
     fireEvent.click(
@@ -286,18 +300,17 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.getByTestId("favorite-tools-drop-zones").dataset.visible,
     ).toBe("false");
-    expect(
-      screen.getByTestId("favorite-tools-drop-zones").className,
-    ).toContain("opacity-0");
+    expect(screen.getByTestId("favorite-tools-drop-zones").className).toContain(
+      "opacity-0",
+    );
 
     fireEvent.pointerDown(moveButton, {
       pointerId: 2,
       clientX: 500,
       clientY: 740,
     });
-    expect(dock.style.transform).toBe(
-      "translate3d(0px, 0px, 0) scale(0.95)",
-    );
+    expect(dock.style.transform).toBe("");
+    expect(dock.style.scale).toBe("");
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     fireEvent.pointerMove(moveButton, {
       pointerId: 2,
@@ -365,17 +378,17 @@ describe("FavoriteToolsDock", () => {
     });
 
     const dock = screen.getByTestId("favorite-tools-dock");
-    const tool = screen.getByRole("button", { name: "Use pinned Pen" });
+    const tool = screen.getByRole("button", { name: /^Use pinned Pen,/ });
     expect(tool.getAttribute("aria-pressed")).toBe("true");
     expect(tool.className).toContain("aria-pressed:text-[var(--accent)]");
     expect(dock.textContent).toContain(
       String(DEFAULT_STROKE_STYLE_STATE.pen.widthPx),
     );
-    const colorBefore = tool
-      .querySelector<HTMLElement>('span[aria-hidden="true"]')?.style
-      .backgroundColor;
+    const colorBefore = tool.querySelector<HTMLElement>(
+      'span[aria-hidden="true"]',
+    )?.style.backgroundColor;
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
-    expect(screen.getByRole("button", { name: "Use pinned Pen" })).toBe(tool);
+    expect(screen.getByRole("button", { name: /^Use pinned Pen,/ })).toBe(tool);
     expect(
       tool.querySelector<HTMLElement>('span[aria-hidden="true"]')?.style
         .backgroundColor,
@@ -445,18 +458,307 @@ describe("FavoriteToolsDock", () => {
     expect(dock.dataset.settling).toBe("true");
     expect(dock.style.transition).toBe("none");
     expect(dock.style.transform).not.toBe("");
+    expect(dock.style.transform).not.toContain("scale(");
 
     act(() => vi.advanceTimersByTime(20));
-    expect(dock.style.transition).toContain("transform 260ms");
-    expect(dock.style.transform).toBe(
-      "translate3d(0, 0, 0) scale(1, 1)",
+    const duration = Number(
+      dock.style.transition.match(/transform (\d+)ms/)?.[1],
     );
+    expect(duration).toBeGreaterThanOrEqual(240);
+    expect(duration).toBeLessThanOrEqual(320);
+    expect(dock.style.transition).toContain("cubic-bezier(0.25, 0.55, 0.35, 1)");
+    expect(dock.style.transform).toBe("translate3d(0, 0, 0)");
 
     act(() => vi.advanceTimersByTime(340));
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     expect(dock.dataset.dragging).toBe("false");
     expect(dock.dataset.settling).toBe("false");
     expect(dock.style.transform).toBe("");
+  });
+
+  it("does not pulse or show drop zones for a click on the drag handle", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 20,
+      clientX: 400,
+      clientY: 760,
+    });
+    expect(dock.dataset.dragging).toBe("false");
+    expect(dock.style.scale).toBe("");
+    expect(
+      screen.getByTestId("favorite-tools-drop-zones").dataset.visible,
+    ).toBe("false");
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 20,
+      clientX: 400,
+      clientY: 760,
+    });
+    expect(dock.dataset.settling).toBe("false");
+    expect(dock.style.transform).toBe("");
+  });
+
+  it("keeps the dock edge continuous when the bottom zone activates", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    dock.getBoundingClientRect = vi.fn(() => testRect(8, 206, 40, 288));
+    const shell = document.querySelector<HTMLElement>(
+      '[data-favorite-dock-shell="left"]',
+    );
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(0, 0, 1000, 800),
+      );
+    }
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 21,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 21,
+      clientX: 400,
+      clientY: 435,
+    });
+    const outsideY = Number(
+      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
+    );
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 21,
+      clientX: 400,
+      clientY: 436,
+    });
+    const insideY = Number(
+      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
+    );
+    expect(Math.abs(insideY - outsideY)).toBeLessThan(5);
+  });
+
+  it("can start a new drag while the prior drop is settling", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const dock = screen.getByTestId("favorite-tools-dock");
+    dock.getBoundingClientRect = vi.fn(() =>
+      dock.dataset.placement === "bottom"
+        ? testRect(400, 752, 126, 48)
+        : testRect(8, 206, 40, 288),
+    );
+    const shell = document.querySelector<HTMLElement>(
+      "[data-favorite-dock-shell]",
+    );
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(0, 0, 1000, 800),
+      );
+    }
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 22,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 22,
+      clientX: 400,
+      clientY: 740,
+    });
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 22,
+      clientX: 400,
+      clientY: 740,
+    });
+    expect(dock.dataset.settling).toBe("true");
+    expect(dock.className).not.toContain("pointer-events-none");
+
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 23,
+      clientX: 450,
+      clientY: 760,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 23,
+      clientX: 100,
+      clientY: 300,
+    });
+    expect(dock.dataset.dragging).toBe("true");
+    expect(dock.dataset.previewPlacement).toBe("left");
+  });
+
+  it("moves the dock with arrow keys and exposes preset details", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    fireEvent.keyDown(moveButton, { key: "ArrowLeft" });
+    expect(store.getState().placement).toBe("left");
+    fireEvent.keyDown(moveButton, { key: "ArrowRight" });
+    expect(store.getState().placement).toBe("right");
+    fireEvent.keyDown(moveButton, { key: "ArrowDown" });
+    expect(store.getState().placement).toBe("bottom");
+    expect(
+      screen.getByRole("button", {
+        name: "Use pinned Pen, 2 pixels, 100% opacity, color #000000",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("removes pickup and morph motion when reduced motion is requested", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    );
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const dock = screen.getByTestId("favorite-tools-dock");
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 24,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 24,
+      clientX: 200,
+      clientY: 300,
+    });
+    expect(dock.style.scale).toBe("1");
+    expect(dock.style.transition).toBe("none");
+  });
+
+  it("moves focus through the options menu with arrow keys", async () => {
+    vi.useFakeTimers();
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const trigger = screen.getByRole("button", {
+      name: "Add or manage pinned tools",
+    });
+    fireEvent.click(trigger);
+    act(() => vi.advanceTimersByTime(1));
+    const bottomItem = screen.getByRole("menuitemradio", {
+      name: /Dock bottom/,
+    });
+    expect(document.activeElement).toBe(bottomItem);
+    fireEvent.keyDown(bottomItem, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(
+      screen.getByRole("menuitem", { name: "Edit pinned tools" }),
+    );
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" });
+    await act(async () => Promise.resolve());
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("shows a real tooltip for a pinned preset", () => {
+    vi.useFakeTimers();
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const tool = screen.getByRole("button", { name: /^Use pinned Pen,/ });
+    fireEvent.mouseEnter(tool.parentElement as HTMLElement);
+    act(() => vi.advanceTimersByTime(350));
+    expect(screen.getByRole("tooltip").textContent).toBe("Pen · 2px");
   });
 
   it("shows only the three fixed dock targets", () => {
