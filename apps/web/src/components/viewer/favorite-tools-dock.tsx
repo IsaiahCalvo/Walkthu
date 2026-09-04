@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -42,6 +43,7 @@ type DragState = {
   target: FavoriteDockPlacement | null;
   sourcePlacement: FavoriteDockPlacement;
   activated: boolean;
+  grabOffsetX: number;
 };
 
 type DockRect = {
@@ -84,6 +86,7 @@ export function FavoriteToolsDock({
   const [drag, setDrag] = useState<DragState | null>(null);
   const [settling, setSettling] = useState(false);
   const dockRef = useRef<HTMLDivElement | null>(null);
+  const handleRef = useRef<HTMLButtonElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const controlRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -199,6 +202,46 @@ export function FavoriteToolsDock({
     wasVisibleRef.current = visible;
   }, [state.favorites.length, state.visible]);
 
+  const keepGrabPointWithPointer = useCallback(() => {
+    if (
+      !drag?.activated ||
+      drag.target !== "bottom" ||
+      drag.sourcePlacement === "bottom"
+    ) {
+      return;
+    }
+    const dock = dockRef.current;
+    const handle = handleRef.current;
+    const geometry = dragGeometryRef.current;
+    if (!dock || !handle || !geometry) return;
+
+    const handleBounds = handle.getBoundingClientRect();
+    if (handleBounds.width <= 0 || handleBounds.height <= 0) return;
+    const desiredHandleCenterX = pointerPositionRef.current.x - drag.grabOffsetX;
+    const currentHandleCenterX = handleBounds.left + handleBounds.width / 2;
+    const dockBounds = dock.getBoundingClientRect();
+    const rightEdge =
+      geometry.root.left + geometry.root.width - geometry.rightInset;
+    const correction = clamp(
+      desiredHandleCenterX - currentHandleCenterX,
+      geometry.root.left - dockBounds.left,
+      rightEdge - dockBounds.right,
+    );
+    if (Math.abs(correction) <= 0.01) return;
+
+    dockTranslationRef.current.x += correction;
+    setVisualDockTranslation(
+      dock,
+      dockTranslationRef.current.x,
+      dockTranslationRef.current.y,
+      getPickupScale(drag.sourcePlacement),
+    );
+  }, [drag]);
+
+  useLayoutEffect(() => {
+    keepGrabPointWithPointer();
+  }, [keepGrabPointWithPointer]);
+
   useEffect(() => {
     if (!drag || settling) return;
     const moveDock = (
@@ -253,7 +296,7 @@ export function FavoriteToolsDock({
               ? Math.min(boundedY, rootBottom - baseBottom)
               : bottomAnchor - baseBottom;
         }
-        dock.style.transform = `translate3d(${magnetic.x}px, ${boundedY}px, 0)`;
+        setVisualDockTranslation(dock, magnetic.x, boundedY, scale);
         dockTranslationRef.current.x = magnetic.x;
         dockTranslationRef.current.y = boundedY;
       }
@@ -416,6 +459,7 @@ export function FavoriteToolsDock({
       const dock = dockRef.current;
       const geometry = dragGeometryRef.current;
       if (dock && geometry && drag.activated) {
+        keepGrabPointWithPointer();
         const rootBottom =
           geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
         const currentBottom = dock.getBoundingClientRect().bottom;
@@ -426,7 +470,12 @@ export function FavoriteToolsDock({
         const correction = desiredBottom - currentBottom;
         if (Math.abs(correction) > 0.01) {
           dockTranslationRef.current.y += correction;
-          dock.style.transform = `translate3d(${dockTranslationRef.current.x}px, ${dockTranslationRef.current.y}px, 0)`;
+          setVisualDockTranslation(
+            dock,
+            dockTranslationRef.current.x,
+            dockTranslationRef.current.y,
+            getPickupScale(drag.sourcePlacement),
+          );
         }
       }
       bottomGuardFrame = window.requestAnimationFrame(guardBottomEdge);
@@ -441,7 +490,7 @@ export function FavoriteToolsDock({
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
     };
-  }, [drag, placementAtPointer, settling, store]);
+  }, [drag, keepGrabPointWithPointer, placementAtPointer, settling, store]);
 
   useEffect(() => {
     return () => dropCleanupRef.current?.();
@@ -454,6 +503,10 @@ export function FavoriteToolsDock({
     ? (drag.target ?? state.placement)
     : state.placement;
   const vertical = previewPlacement !== "bottom";
+  const collapseTowardBottom =
+    dragActive &&
+    previewPlacement === "bottom" &&
+    drag?.sourcePlacement !== "bottom";
   const shellClass =
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
@@ -494,6 +547,7 @@ export function FavoriteToolsDock({
     }
     setMenuOpen(false);
     pointerPositionRef.current = { x: event.clientX, y: event.clientY };
+    const handleBounds = event.currentTarget.getBoundingClientRect();
     if (dockRef.current) {
       const root = shellRef.current?.parentElement?.getBoundingClientRect();
       const origin = dockRef.current.getBoundingClientRect();
@@ -519,6 +573,8 @@ export function FavoriteToolsDock({
       target: null,
       sourcePlacement: state.placement,
       activated: false,
+      grabOffsetX:
+        event.clientX - (handleBounds.left + handleBounds.width / 2),
     });
   };
 
@@ -615,7 +671,7 @@ export function FavoriteToolsDock({
           data-testid="favorite-tools-dock"
           data-placement={state.placement}
           data-preview-placement={previewPlacement}
-          className={`pointer-events-auto relative flex items-center ${
+          className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
               ? `h-72 w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
@@ -626,6 +682,7 @@ export function FavoriteToolsDock({
           data-settling={settling ? "true" : "false"}
         >
           <button
+            ref={handleRef}
             type="button"
             aria-label="Move pinned tools"
             aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
@@ -837,8 +894,9 @@ function getMagnetizedTranslation(
   );
   const smoothBottomApproach =
     bottomApproach * bottomApproach * (3 - 2 * bottomApproach);
+  const approachStrength = strength * (1 - smoothBottomApproach);
   const verticalStrength =
-    target === "bottom" ? strength : strength * (1 - smoothBottomApproach);
+    target === "bottom" ? strength : approachStrength;
   const morphOffsetX =
     target === "left"
       ? (-((origin.width - SIDE_DOCK_WIDTH) * scale) / 2) * smoothProgress
@@ -868,7 +926,7 @@ function getMagnetizedTranslation(
         ? directX
         : directX +
           morphOffsetX +
-          (targetCenterX - morphedCenterX) * strength,
+          (targetCenterX - morphedCenterX) * approachStrength,
     y:
       directY +
       (targetCenterY - currentCenterY) * verticalStrength,
@@ -878,6 +936,15 @@ function getMagnetizedTranslation(
 
 function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
+}
+
+function setVisualDockTranslation(
+  dock: HTMLElement,
+  x: number,
+  y: number,
+  scale: number,
+) {
+  dock.style.transform = `translate3d(${x / scale}px, ${y / scale}px, 0)`;
 }
 
 function getPickupScale(sourcePlacement: FavoriteDockPlacement) {
