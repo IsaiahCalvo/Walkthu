@@ -67,6 +67,7 @@ const DROP_DISTANCE_FACTOR = 0.18;
 const SIDE_MAGNET_STRENGTH = 0.86;
 const BOTTOM_MAGNET_STRENGTH = 0.56;
 const BOTTOM_DOCK_HEIGHT = 48;
+const DRAG_TOP_INSET_PX = 1;
 const DRAG_BOTTOM_INSET_PX = 1;
 const SIDE_DOCK_WIDTH = 40;
 
@@ -282,8 +283,10 @@ export function FavoriteToolsDock({
         let boundedY = magnetic.y;
         if (geometry) {
           const currentBounds = dock.getBoundingClientRect();
+          const baseTop = currentBounds.top - dockTranslationRef.current.y;
           const baseBottom =
             currentBounds.bottom - dockTranslationRef.current.y;
+          const rootTop = geometry.root.top + DRAG_TOP_INSET_PX;
           const rootBottom =
             geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
           const bottomAnchor =
@@ -291,10 +294,11 @@ export function FavoriteToolsDock({
               ? null
               : Math.min(magnetic.bottomAnchor, rootBottom);
           dockBottomAnchorRef.current = bottomAnchor;
-          boundedY =
+          const bottomBoundedY =
             bottomAnchor === null
               ? Math.min(boundedY, rootBottom - baseBottom)
               : bottomAnchor - baseBottom;
+          boundedY = Math.max(bottomBoundedY, rootTop - baseTop);
         }
         setVisualDockTranslation(dock, magnetic.x, boundedY, scale);
         dockTranslationRef.current.x = magnetic.x;
@@ -454,20 +458,25 @@ export function FavoriteToolsDock({
       if (event.pointerId !== drag.pointerId) return;
       settle(pointerPositionRef.current.x, pointerPositionRef.current.y, false);
     };
-    let bottomGuardFrame = 0;
-    const guardBottomEdge = () => {
+    let boundsGuardFrame = 0;
+    const guardDockBounds = () => {
       const dock = dockRef.current;
       const geometry = dragGeometryRef.current;
       if (dock && geometry && drag.activated) {
         keepGrabPointWithPointer();
+        const rootTop = geometry.root.top + DRAG_TOP_INSET_PX;
         const rootBottom =
           geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
-        const currentBottom = dock.getBoundingClientRect().bottom;
+        const currentBounds = dock.getBoundingClientRect();
+        const currentBottom = currentBounds.bottom;
         const desiredBottom = Math.min(
           dockBottomAnchorRef.current ?? currentBottom,
           rootBottom,
         );
-        const correction = desiredBottom - currentBottom;
+        const correction =
+          currentBounds.top < rootTop
+            ? rootTop - currentBounds.top
+            : desiredBottom - currentBottom;
         if (Math.abs(correction) > 0.01) {
           dockTranslationRef.current.y += correction;
           setVisualDockTranslation(
@@ -478,14 +487,14 @@ export function FavoriteToolsDock({
           );
         }
       }
-      bottomGuardFrame = window.requestAnimationFrame(guardBottomEdge);
+      boundsGuardFrame = window.requestAnimationFrame(guardDockBounds);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", cancel);
-    bottomGuardFrame = window.requestAnimationFrame(guardBottomEdge);
+    boundsGuardFrame = window.requestAnimationFrame(guardDockBounds);
     return () => {
-      window.cancelAnimationFrame(bottomGuardFrame);
+      window.cancelAnimationFrame(boundsGuardFrame);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
@@ -681,6 +690,14 @@ export function FavoriteToolsDock({
           data-dragging={dragActive ? "true" : "false"}
           data-settling={settling ? "true" : "false"}
         >
+          <div
+            data-testid="favorite-tools-dock-content"
+            className={`flex items-center ${
+              vertical
+                ? "h-full w-full flex-col"
+                : "h-[46px] w-max max-w-full flex-row justify-center"
+            }`}
+          >
           <button
             ref={handleRef}
             type="button"
@@ -853,6 +870,7 @@ export function FavoriteToolsDock({
               </button>
             </div>
           ) : null}
+          </div>
         </div>
       </div>
     </>
