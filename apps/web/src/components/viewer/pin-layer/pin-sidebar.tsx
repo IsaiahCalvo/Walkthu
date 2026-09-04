@@ -284,8 +284,8 @@ export function PinSidebar({
   }, [portalRootId]);
 
   // 03.5-09 polish: drive --pin-sidebar-width on document.documentElement so
-  // the canvas viewport (right-[calc(max(--notes-rail-width,--pin-sidebar-width)
-  // + 1rem)]) and zoom-controls reflow when the sidebar opens, mirroring how
+  // the canvas viewport (right-[max(--notes-rail-width,--pin-sidebar-width)])
+  // and zoom-controls reflow when the sidebar opens, mirroring how
   // notes-drawer pushes the canvas via --notes-rail-width.
   useEffect(() => {
     if (open) {

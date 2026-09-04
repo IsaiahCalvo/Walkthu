@@ -329,7 +329,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
-                  className={`absolute inset-y-0 left-0 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+1rem)] overflow-hidden transition-[right] duration-200 ease-out ${
+                  className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
@@ -397,7 +397,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[calc(var(--notes-rail-width,0px)+1rem)] overflow-hidden bg-[var(--bg-canvas)]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)]"
               />
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div

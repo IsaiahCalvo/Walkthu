@@ -381,7 +381,14 @@ describe("Walkthrough viewer smoke", () => {
     expect(screen.getByTestId("viewer-top-bar")).toHaveTextContent(
       "Smoke Test Walkthrough",
     );
-    expect(screen.getByTestId("viewer-viewport")).toBeInTheDocument();
+    expect(screen.getByTestId("viewer-viewport")).toHaveClass(
+      "right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]",
+    );
+    expect(
+      document.getElementById("viewer-notes-rail-root-walkthrough-smoke"),
+    ).toHaveClass(
+      "w-[var(--notes-rail-width,0px)]",
+    );
     expect(screen.getByTestId("asset-canvas")).toHaveAttribute("data-format", "png");
     expect(screen.getByTestId("image-renderer")).toHaveAttribute(
       "alt",
