@@ -620,12 +620,15 @@ describe("FavoriteToolsDock", () => {
       const translationY = Number(
         dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1] ?? 0,
       );
+      const morphTranslationY = Number(
+        dock.style.translate.match(/ ([-\d.]+)px$/)?.[1] ?? 0,
+      );
       const collapsed = dock.dataset.previewPlacement === "bottom";
       const width = (collapsed ? 126 : 40) * scale;
       const height = (collapsed ? 48 : 288) * scale;
       return testRect(
         28 - width / 2 + translationX,
-        350 - height / 2 + translationY,
+        350 - height / 2 + translationY + morphTranslationY,
         width,
         height,
       );
@@ -659,6 +662,7 @@ describe("FavoriteToolsDock", () => {
     const afterGuardBottom = dock.getBoundingClientRect().bottom;
     expect(afterGuardBottom - beforeGuardBottom).toBeGreaterThan(120);
     expect(afterGuardBottom).toBeCloseTo(744.4, 1);
+    expect(dock.style.translate).toBe("0 132px");
   });
 
   it("can start a new drag while the prior drop is settling", () => {
