@@ -90,6 +90,7 @@ export function FavoriteToolsDock({
   const dropCleanupRef = useRef<(() => void) | null>(null);
   const pointerPositionRef = useRef({ x: 0, y: 0 });
   const dockTranslationRef = useRef({ x: 0, y: 0 });
+  const dockBottomAnchorRef = useRef<number | null>(null);
   const dragGeometryRef = useRef<DragGeometry | null>(null);
   const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
   const controlOpen = menuOpen || editing;
@@ -216,7 +217,7 @@ export function FavoriteToolsDock({
         geometry.origin.width > 0 &&
         geometry.origin.height > 0
           ? getMagnetizedTranslation(directX, directY, target, geometry, scale)
-          : { x: directX, y: directY };
+          : { x: directX, y: directY, bottomAnchor: null };
       const dock = dockRef.current;
       if (dock) {
         if (!drag.activated) {
@@ -232,7 +233,15 @@ export function FavoriteToolsDock({
             currentBounds.bottom - dockTranslationRef.current.y;
           const rootBottom =
             geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
-          boundedY = Math.min(boundedY, rootBottom - baseBottom);
+          const bottomAnchor =
+            magnetic.bottomAnchor === null
+              ? null
+              : Math.min(magnetic.bottomAnchor, rootBottom);
+          dockBottomAnchorRef.current = bottomAnchor;
+          boundedY =
+            bottomAnchor === null
+              ? Math.min(boundedY, rootBottom - baseBottom)
+              : bottomAnchor - baseBottom;
         }
         dock.style.transform = `translate3d(${magnetic.x}px, ${boundedY}px, 0)`;
         dockTranslationRef.current.x = magnetic.x;
@@ -265,6 +274,7 @@ export function FavoriteToolsDock({
         dock?.style.removeProperty("transform-origin");
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
+        dockBottomAnchorRef.current = null;
         dragGeometryRef.current = null;
         setDrag(null);
         return;
@@ -306,6 +316,7 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("scale");
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
+        dockBottomAnchorRef.current = null;
         dragGeometryRef.current = null;
         setDrag(null);
         setSettling(false);
@@ -358,6 +369,7 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("scale");
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
+        dockBottomAnchorRef.current = null;
         dropCleanupRef.current = null;
         dragGeometryRef.current = null;
         setDrag(null);
@@ -392,9 +404,14 @@ export function FavoriteToolsDock({
       if (dock && geometry && drag.activated) {
         const rootBottom =
           geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
-        const overflow = dock.getBoundingClientRect().bottom - rootBottom;
-        if (overflow > 0) {
-          dockTranslationRef.current.y -= overflow;
+        const currentBottom = dock.getBoundingClientRect().bottom;
+        const desiredBottom = Math.min(
+          dockBottomAnchorRef.current ?? currentBottom,
+          rootBottom,
+        );
+        const correction = desiredBottom - currentBottom;
+        if (Math.abs(correction) > 0.01) {
+          dockTranslationRef.current.y += correction;
           dock.style.transform = `translate3d(${dockTranslationRef.current.x}px, ${dockTranslationRef.current.y}px, 0)`;
         }
       }
@@ -454,6 +471,7 @@ export function FavoriteToolsDock({
     setSettling(false);
     dockTranslationRef.current.x = 0;
     dockTranslationRef.current.y = 0;
+    dockBottomAnchorRef.current = null;
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -828,6 +846,11 @@ function getMagnetizedTranslation(
     target === "bottom"
       ? root.top + root.height - (BOTTOM_DOCK_HEIGHT * scale) / 2
       : root.top + root.height / 2;
+  const directBottom = currentCenterY + (origin.height * scale) / 2;
+  const bottomAnchor =
+    target === "bottom"
+      ? directBottom + (root.top + root.height - directBottom) * strength
+      : null;
 
   return {
     x: directX + morphOffsetX + (targetCenterX - morphedCenterX) * strength,
@@ -835,6 +858,7 @@ function getMagnetizedTranslation(
       directY +
       morphOffsetY +
       (targetCenterY - morphedCenterY) * verticalStrength,
+    bottomAnchor,
   };
 }
 
