@@ -138,33 +138,19 @@ export function chooseFavoriteDockPlacementForBounds(
   exitBuffer = 0,
 ): FavoriteDockPlacement | null {
   if (width <= 0 || height <= 0) return null;
-  const rightEdge = Math.max(0, width - rightInset);
   const { side: sideSnapDistance, bottom: bottomSnapDistance } =
     getFavoriteDockSnapDistances(width, height, rightInset);
 
   if (bounds.bottom >= height - bottomSnapDistance) return "bottom";
-  if (bounds.left <= sideSnapDistance) return "left";
-  if (bounds.right >= rightEdge - sideSnapDistance) return "right";
-
   if (
     currentTarget === "bottom" &&
     bounds.bottom >= height - bottomSnapDistance - exitBuffer
   ) {
     return "bottom";
   }
-  if (
-    currentTarget === "left" &&
-    bounds.left <= sideSnapDistance + exitBuffer
-  ) {
-    return "left";
-  }
-  if (
-    currentTarget === "right" &&
-    bounds.right >= rightEdge - sideSnapDistance - exitBuffer
-  ) {
-    return "right";
-  }
-  return null;
+
+  const center = (bounds.left + bounds.right) / 2;
+  return center <= sideSnapDistance ? "left" : "right";
 }
 
 export function getFavoriteDockSnapDistances(
@@ -173,7 +159,7 @@ export function getFavoriteDockSnapDistances(
   rightInset = 0,
 ) {
   return {
-    side: Math.max(0, width - rightInset) * 0.25,
+    side: Math.max(0, width - rightInset) * 0.5,
     bottom: Math.min(56, Math.max(40, height * 0.07)),
   };
 }
