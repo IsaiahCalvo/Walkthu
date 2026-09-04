@@ -77,7 +77,7 @@ describe("favorite tools store", () => {
     expect(chooseFavoriteDockPlacement(750, 200, 1000, 1000)).toBe("right");
     expect(chooseFavoriteDockPlacement(749, 200, 1000, 1000)).toBeNull();
     expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBeNull();
-    expect(chooseFavoriteDockPlacement(500, 840, 1000, 1000)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(500, 899, 1000, 1000)).toBeNull();
   });
 
   it("uses quarter-width side targets and a smaller bottom target", () => {
@@ -85,8 +85,8 @@ describe("favorite tools store", () => {
     expect(chooseFavoriteDockPlacement(180, 200, 716, 654)).toBeNull();
     expect(chooseFavoriteDockPlacement(537, 200, 716, 654)).toBe("right");
     expect(chooseFavoriteDockPlacement(536, 200, 716, 654)).toBeNull();
-    expect(chooseFavoriteDockPlacement(358, 550, 716, 654)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(358, 549, 716, 654)).toBeNull();
+    expect(chooseFavoriteDockPlacement(358, 589, 716, 654)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(358, 588, 716, 654)).toBeNull();
   });
 
   it("snaps from the dock edge nearest each rail", () => {
