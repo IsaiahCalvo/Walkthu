@@ -63,6 +63,9 @@ describe("FavoriteToolsDock", () => {
     const moveButton = screen.getByRole("button", {
       name: "Move pinned tools",
     });
+    const dropZones = screen.getByTestId("favorite-tools-drop-zones");
+    expect(dropZones.dataset.visible).toBe("false");
+    expect(dropZones.className).toContain("opacity-0");
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
       pointerId: 10,
@@ -81,6 +84,8 @@ describe("FavoriteToolsDock", () => {
       "translate3d(-400px, -150px, 0) scale(1.1)",
     );
     expect(dock.dataset.dragging).toBe("true");
+    expect(dropZones.dataset.visible).toBe("true");
+    expect(dropZones.className).toContain("opacity-100");
     expect(dock.className).not.toContain("opacity-0");
     expect(
       screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
@@ -267,7 +272,8 @@ describe("FavoriteToolsDock", () => {
     );
     expect(bottomTransform).not.toBeNull();
     expect(Number(bottomTransform?.[1])).toBeLessThan(-350);
-    expect(Number(bottomTransform?.[2])).toBeLessThan(500);
+    expect(Number(bottomTransform?.[2])).toBeGreaterThan(500);
+    expect(Number(bottomTransform?.[2])).toBeLessThan(540);
     expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
       pointerId: 1,
@@ -277,7 +283,12 @@ describe("FavoriteToolsDock", () => {
     expect(dock.dataset.placement).toBe("bottom");
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     expect(dock.dataset.settling).toBe("true");
-    expect(screen.queryByTestId("favorite-tools-drop-zones")).toBeNull();
+    expect(
+      screen.getByTestId("favorite-tools-drop-zones").dataset.visible,
+    ).toBe("false");
+    expect(
+      screen.getByTestId("favorite-tools-drop-zones").className,
+    ).toContain("opacity-0");
 
     fireEvent.pointerDown(moveButton, {
       pointerId: 2,
