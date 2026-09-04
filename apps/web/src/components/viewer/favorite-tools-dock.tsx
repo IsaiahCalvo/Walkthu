@@ -65,6 +65,7 @@ const DROP_DISTANCE_FACTOR = 0.18;
 const SIDE_MAGNET_STRENGTH = 0.86;
 const BOTTOM_MAGNET_STRENGTH = 0.56;
 const BOTTOM_DOCK_HEIGHT = 48;
+const DRAG_BOTTOM_INSET_PX = 1;
 const SIDE_DOCK_WIDTH = 40;
 
 export function FavoriteToolsDock({
@@ -88,6 +89,7 @@ export function FavoriteToolsDock({
   const menuRef = useRef<HTMLDivElement | null>(null);
   const dropCleanupRef = useRef<(() => void) | null>(null);
   const pointerPositionRef = useRef({ x: 0, y: 0 });
+  const dockTranslationRef = useRef({ x: 0, y: 0 });
   const dragGeometryRef = useRef<DragGeometry | null>(null);
   const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
   const controlOpen = menuOpen || editing;
@@ -215,14 +217,26 @@ export function FavoriteToolsDock({
         geometry.origin.height > 0
           ? getMagnetizedTranslation(directX, directY, target, geometry, scale)
           : { x: directX, y: directY };
-      if (dockRef.current) {
+      const dock = dockRef.current;
+      if (dock) {
         if (!drag.activated) {
-          dockRef.current.style.transition = prefersReducedMotion()
+          dock.style.transition = prefersReducedMotion()
             ? "none"
             : "width 200ms ease-out, height 200ms ease-out, border-radius 200ms ease-out, padding 200ms ease-out, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)";
-          dockRef.current.style.scale = String(scale);
+          dock.style.scale = String(scale);
         }
-        dockRef.current.style.transform = `translate3d(${magnetic.x}px, ${magnetic.y}px, 0)`;
+        let boundedY = magnetic.y;
+        if (geometry) {
+          const currentBounds = dock.getBoundingClientRect();
+          const baseBottom =
+            currentBounds.bottom - dockTranslationRef.current.y;
+          const rootBottom =
+            geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
+          boundedY = Math.min(boundedY, rootBottom - baseBottom);
+        }
+        dock.style.transform = `translate3d(${magnetic.x}px, ${boundedY}px, 0)`;
+        dockTranslationRef.current.x = magnetic.x;
+        dockTranslationRef.current.y = boundedY;
       }
     };
     const move = (event: globalThis.PointerEvent) => {
@@ -249,6 +263,8 @@ export function FavoriteToolsDock({
         dock?.style.removeProperty("transition");
         dock?.style.removeProperty("transform");
         dock?.style.removeProperty("transform-origin");
+        dockTranslationRef.current.x = 0;
+        dockTranslationRef.current.y = 0;
         dragGeometryRef.current = null;
         setDrag(null);
         return;
@@ -288,6 +304,8 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("transform");
         dock.style.removeProperty("transform-origin");
         dock.style.removeProperty("scale");
+        dockTranslationRef.current.x = 0;
+        dockTranslationRef.current.y = 0;
         dragGeometryRef.current = null;
         setDrag(null);
         setSettling(false);
@@ -313,8 +331,16 @@ export function FavoriteToolsDock({
         : rawFromCenterY;
       const toCenterX = to.left + to.width / 2;
       const toCenterY = to.top + to.height / 2;
+      const settleY =
+        target === "bottom" && rootBounds
+          ? clamp(
+              from.bottom,
+              rootBounds.top + to.height,
+              rootBounds.top + rootBounds.height,
+            ) - to.bottom
+          : fromCenterY - toCenterY;
       dock.style.transformOrigin = "center";
-      dock.style.transform = `translate3d(${fromCenterX - toCenterX}px, ${fromCenterY - toCenterY}px, 0)`;
+      dock.style.transform = `translate3d(${fromCenterX - toCenterX}px, ${settleY}px, 0)`;
       void dock.getBoundingClientRect();
 
       let finished = false;
@@ -330,6 +356,8 @@ export function FavoriteToolsDock({
         dock.style.removeProperty("transform");
         dock.style.removeProperty("transform-origin");
         dock.style.removeProperty("scale");
+        dockTranslationRef.current.x = 0;
+        dockTranslationRef.current.y = 0;
         dropCleanupRef.current = null;
         dragGeometryRef.current = null;
         setDrag(null);
@@ -357,10 +385,27 @@ export function FavoriteToolsDock({
       if (event.pointerId !== drag.pointerId) return;
       settle(pointerPositionRef.current.x, pointerPositionRef.current.y, false);
     };
+    let bottomGuardFrame = 0;
+    const guardBottomEdge = () => {
+      const dock = dockRef.current;
+      const geometry = dragGeometryRef.current;
+      if (dock && geometry && drag.activated) {
+        const rootBottom =
+          geometry.root.top + geometry.root.height - DRAG_BOTTOM_INSET_PX;
+        const overflow = dock.getBoundingClientRect().bottom - rootBottom;
+        if (overflow > 0) {
+          dockTranslationRef.current.y -= overflow;
+          dock.style.transform = `translate3d(${dockTranslationRef.current.x}px, ${dockTranslationRef.current.y}px, 0)`;
+        }
+      }
+      bottomGuardFrame = window.requestAnimationFrame(guardBottomEdge);
+    };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", cancel);
+    bottomGuardFrame = window.requestAnimationFrame(guardBottomEdge);
     return () => {
+      window.cancelAnimationFrame(bottomGuardFrame);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
@@ -407,6 +452,8 @@ export function FavoriteToolsDock({
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     dropCleanupRef.current?.();
     setSettling(false);
+    dockTranslationRef.current.x = 0;
+    dockTranslationRef.current.y = 0;
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -750,6 +797,15 @@ function getMagnetizedTranslation(
   const strength =
     smoothProgress *
     (target === "bottom" ? BOTTOM_MAGNET_STRENGTH : SIDE_MAGNET_STRENGTH);
+  const bottomApproach = clamp(
+    (localBottom - (root.height - bottomDistance * 2)) / bottomDistance,
+    0,
+    1,
+  );
+  const smoothBottomApproach =
+    bottomApproach * bottomApproach * (3 - 2 * bottomApproach);
+  const verticalStrength =
+    target === "bottom" ? strength : strength * (1 - smoothBottomApproach);
   const morphOffsetX =
     target === "left"
       ? (-((origin.width - SIDE_DOCK_WIDTH) * scale) / 2) * smoothProgress
@@ -775,7 +831,10 @@ function getMagnetizedTranslation(
 
   return {
     x: directX + morphOffsetX + (targetCenterX - morphedCenterX) * strength,
-    y: directY + morphOffsetY + (targetCenterY - morphedCenterY) * strength,
+    y:
+      directY +
+      morphOffsetY +
+      (targetCenterY - morphedCenterY) * verticalStrength,
   };
 }
 

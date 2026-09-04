@@ -46,7 +46,7 @@ const testRect = (
 });
 
 describe("FavoriteToolsDock", () => {
-  it("follows the pointer until it enters an edge snap zone", () => {
+  it("switches side targets as soon as the dock center crosses halfway", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "right",
@@ -86,34 +86,42 @@ describe("FavoriteToolsDock", () => {
     });
     fireEvent.pointerMove(moveButton, {
       pointerId: 10,
-      clientX: 500,
+      clientX: 457,
       clientY: 350,
     });
 
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     expect(screen.queryByTestId("favorite-tools-drag-preview")).toBeNull();
-    expect(dock.style.transform).toBe("translate3d(-400px, -150px, 0)");
     expect(dock.style.scale).toBe("1.1");
     expect(dock.dataset.dragging).toBe("true");
+    expect(dock.dataset.previewPlacement).toBe("right");
+    expect(
+      screen.getByTestId("favorite-tools-drop-zone-right").dataset.active,
+    ).toBe("true");
+
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 10,
+      clientX: 455,
+      clientY: 350,
+    });
+
+    expect(dock.dataset.previewPlacement).toBe("left");
     expect(dropZones.dataset.visible).toBe("true");
     expect(dropZones.className).toContain("opacity-100");
     expect(dock.className).not.toContain("opacity-0");
     expect(
       screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
-    ).toBe("false");
-    expect(
-      screen.getByTestId("favorite-tools-drop-zone-right").dataset.active,
-    ).toBe("false");
+    ).toBe("true");
     expect(
       screen.getByTestId("favorite-tools-drop-zone-bottom").dataset.active,
     ).toBe("false");
 
     fireEvent.pointerUp(moveButton, {
       pointerId: 10,
-      clientX: 500,
+      clientX: 455,
       clientY: 350,
     });
-    expect(dock.dataset.placement).toBe("right");
+    expect(dock.dataset.placement).toBe("left");
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
     expect(dock.dataset.settling).toBe("true");
     expect(dock.style.transform).toBe("translate3d(0px, 0px, 0)");
@@ -286,8 +294,9 @@ describe("FavoriteToolsDock", () => {
     );
     expect(bottomTransform).not.toBeNull();
     expect(Number(bottomTransform?.[1])).toBeLessThan(-350);
-    expect(Number(bottomTransform?.[2])).toBeGreaterThan(500);
-    expect(Number(bottomTransform?.[2])).toBeLessThan(540);
+    const boundedY = Number(bottomTransform?.[2]);
+    expect(boundedY).toBe(305);
+    expect(494 + boundedY).toBeLessThanOrEqual(800);
     expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
       pointerId: 1,
@@ -466,7 +475,9 @@ describe("FavoriteToolsDock", () => {
     );
     expect(duration).toBeGreaterThanOrEqual(240);
     expect(duration).toBeLessThanOrEqual(320);
-    expect(dock.style.transition).toContain("cubic-bezier(0.25, 0.55, 0.35, 1)");
+    expect(dock.style.transition).toContain(
+      "cubic-bezier(0.25, 0.55, 0.35, 1)",
+    );
     expect(dock.style.transform).toBe("translate3d(0, 0, 0)");
 
     act(() => vi.advanceTimersByTime(340));
@@ -568,6 +579,63 @@ describe("FavoriteToolsDock", () => {
       dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
     );
     expect(Math.abs(insideY - outsideY)).toBeLessThan(5);
+  });
+
+  it("keeps the dock above the bottom rail while its drag shape grows", () => {
+    vi.useFakeTimers();
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    let shapeHasGrown = false;
+    dock.getBoundingClientRect = vi.fn(() =>
+      shapeHasGrown ? testRect(300, 489, 126, 316) : testRect(8, 206, 40, 288),
+    );
+    const shell = document.querySelector<HTMLElement>(
+      '[data-favorite-dock-shell="left"]',
+    );
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(0, 0, 1000, 800),
+      );
+    }
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 25,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 25,
+      clientX: 400,
+      clientY: 700,
+    });
+    const beforeGuard = Number(
+      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
+    );
+
+    shapeHasGrown = true;
+    act(() => vi.advanceTimersByTime(20));
+
+    const afterGuard = Number(
+      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
+    );
+    expect(afterGuard).toBe(beforeGuard - 6);
   });
 
   it("can start a new drag while the prior drop is settling", () => {

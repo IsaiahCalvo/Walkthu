@@ -69,24 +69,20 @@ describe("favorite tools store", () => {
     });
   });
 
-  it("only snaps within the three edge zones", () => {
+  it("uses the midpoint for side snaps and keeps bottom priority", () => {
     expect(chooseFavoriteDockPlacement(50, 950, 1000, 1000)).toBe("bottom");
     expect(chooseFavoriteDockPlacement(50, 839, 1000, 1000)).toBe("left");
-    expect(chooseFavoriteDockPlacement(250, 200, 1000, 1000)).toBe("left");
-    expect(chooseFavoriteDockPlacement(251, 200, 1000, 1000)).toBeNull();
-    expect(chooseFavoriteDockPlacement(750, 200, 1000, 1000)).toBe("right");
-    expect(chooseFavoriteDockPlacement(749, 200, 1000, 1000)).toBeNull();
-    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBeNull();
-    expect(chooseFavoriteDockPlacement(500, 929, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(499, 200, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(501, 200, 1000, 1000)).toBe("right");
+    expect(chooseFavoriteDockPlacement(500, 929, 1000, 1000)).toBe("left");
   });
 
-  it("uses quarter-width side targets and a smaller bottom target", () => {
-    expect(chooseFavoriteDockPlacement(179, 200, 716, 654)).toBe("left");
-    expect(chooseFavoriteDockPlacement(180, 200, 716, 654)).toBeNull();
-    expect(chooseFavoriteDockPlacement(537, 200, 716, 654)).toBe("right");
-    expect(chooseFavoriteDockPlacement(536, 200, 716, 654)).toBeNull();
+  it("uses half-width side targets and a smaller bottom target", () => {
+    expect(chooseFavoriteDockPlacement(358, 200, 716, 654)).toBe("left");
+    expect(chooseFavoriteDockPlacement(359, 200, 716, 654)).toBe("right");
     expect(chooseFavoriteDockPlacement(358, 609, 716, 654)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(358, 608, 716, 654)).toBeNull();
+    expect(chooseFavoriteDockPlacement(358, 608, 716, 654)).toBe("left");
   });
 
   it("keeps the bottom target through a small exit buffer", () => {
@@ -109,30 +105,22 @@ describe("favorite tools store", () => {
         "bottom",
         10,
       ),
-    ).toBeNull();
+    ).toBe("left");
   });
 
   it("caps bottom snap reach across short and tall viewports", () => {
-    expect(chooseFavoriteDockPlacement(500, 459, 1000, 500)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 459, 1000, 500)).toBe("left");
     expect(chooseFavoriteDockPlacement(500, 460, 1000, 500)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(500, 943, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 943, 1000, 1000)).toBe("left");
     expect(chooseFavoriteDockPlacement(500, 944, 1000, 1000)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(500, 1143, 1000, 1200)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 1143, 1000, 1200)).toBe("left");
     expect(chooseFavoriteDockPlacement(500, 1144, 1000, 1200)).toBe("bottom");
   });
 
-  it("snaps from the dock edge nearest each rail", () => {
+  it("splits side snaps at the usable width midpoint", () => {
     expect(
       chooseFavoriteDockPlacementForBounds(
-        { left: 226, right: 326, bottom: 400 },
-        1000,
-        800,
-        100,
-      ),
-    ).toBeNull();
-    expect(
-      chooseFavoriteDockPlacementForBounds(
-        { left: 225, right: 325, bottom: 400 },
+        { left: 399, right: 499, bottom: 400 },
         1000,
         800,
         100,
@@ -140,15 +128,7 @@ describe("favorite tools store", () => {
     ).toBe("left");
     expect(
       chooseFavoriteDockPlacementForBounds(
-        { left: 574, right: 674, bottom: 400 },
-        1000,
-        800,
-        100,
-      ),
-    ).toBeNull();
-    expect(
-      chooseFavoriteDockPlacementForBounds(
-        { left: 575, right: 675, bottom: 400 },
+        { left: 401, right: 501, bottom: 400 },
         1000,
         800,
         100,
