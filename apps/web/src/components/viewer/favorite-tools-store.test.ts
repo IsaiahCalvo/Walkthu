@@ -70,21 +70,22 @@ describe("favorite tools store", () => {
 
   it("only snaps within the three edge zones", () => {
     expect(chooseFavoriteDockPlacement(50, 900, 1000, 1000)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(50, 899, 1000, 1000)).toBe("left");
-    expect(chooseFavoriteDockPlacement(120, 200, 1000, 1000)).toBe("left");
-    expect(chooseFavoriteDockPlacement(121, 200, 1000, 1000)).toBeNull();
-    expect(chooseFavoriteDockPlacement(880, 200, 1000, 1000)).toBe("right");
-    expect(chooseFavoriteDockPlacement(879, 200, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(50, 839, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(250, 200, 1000, 1000)).toBe("left");
+    expect(chooseFavoriteDockPlacement(251, 200, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(750, 200, 1000, 1000)).toBe("right");
+    expect(chooseFavoriteDockPlacement(749, 200, 1000, 1000)).toBeNull();
     expect(chooseFavoriteDockPlacement(500, 200, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 840, 1000, 1000)).toBe("bottom");
   });
 
-  it("keeps compact side targets large enough to reach", () => {
-    expect(chooseFavoriteDockPlacement(112, 200, 716, 654)).toBe("left");
-    expect(chooseFavoriteDockPlacement(113, 200, 716, 654)).toBeNull();
-    expect(chooseFavoriteDockPlacement(604, 200, 716, 654)).toBe("right");
-    expect(chooseFavoriteDockPlacement(603, 200, 716, 654)).toBeNull();
-    expect(chooseFavoriteDockPlacement(358, 589, 716, 654)).toBe("bottom");
-    expect(chooseFavoriteDockPlacement(358, 588, 716, 654)).toBeNull();
+  it("uses quarter-width side targets and a smaller bottom target", () => {
+    expect(chooseFavoriteDockPlacement(179, 200, 716, 654)).toBe("left");
+    expect(chooseFavoriteDockPlacement(180, 200, 716, 654)).toBeNull();
+    expect(chooseFavoriteDockPlacement(537, 200, 716, 654)).toBe("right");
+    expect(chooseFavoriteDockPlacement(536, 200, 716, 654)).toBeNull();
+    expect(chooseFavoriteDockPlacement(358, 550, 716, 654)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(358, 549, 716, 654)).toBeNull();
   });
 
   it("hides an empty dock and restores its last placement when a tool is pinned", () => {
