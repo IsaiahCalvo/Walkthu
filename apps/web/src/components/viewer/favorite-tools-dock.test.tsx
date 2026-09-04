@@ -544,7 +544,20 @@ describe("FavoriteToolsDock", () => {
     );
 
     const dock = screen.getByTestId("favorite-tools-dock");
-    dock.getBoundingClientRect = vi.fn(() => testRect(8, 206, 40, 288));
+    dock.getBoundingClientRect = vi.fn(() => {
+      const scale = Number(dock.style.scale || 1);
+      const translationY = Number(
+        dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1] ?? 0,
+      );
+      const width = 40 * scale;
+      const height = 288 * scale;
+      return testRect(
+        28 - width / 2,
+        350 - height / 2 + translationY,
+        width,
+        height,
+      );
+    });
     const shell = document.querySelector<HTMLElement>(
       '[data-favorite-dock-shell="left"]',
     );
@@ -581,7 +594,7 @@ describe("FavoriteToolsDock", () => {
     expect(Math.abs(insideY - outsideY)).toBeLessThan(5);
   });
 
-  it("keeps the dock above the bottom rail while its drag shape grows", () => {
+  it("anchors the bottom edge while a side dock collapses", () => {
     vi.useFakeTimers();
     const store = createFavoriteToolsStore({
       visible: true,
@@ -599,10 +612,24 @@ describe("FavoriteToolsDock", () => {
     );
 
     const dock = screen.getByTestId("favorite-tools-dock");
-    let shapeHasGrown = false;
-    dock.getBoundingClientRect = vi.fn(() =>
-      shapeHasGrown ? testRect(300, 489, 126, 316) : testRect(8, 206, 40, 288),
-    );
+    dock.getBoundingClientRect = vi.fn(() => {
+      const scale = Number(dock.style.scale || 1);
+      const translationX = Number(
+        dock.style.transform.match(/translate3d\(([-\d.]+)px/)?.[1] ?? 0,
+      );
+      const translationY = Number(
+        dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1] ?? 0,
+      );
+      const collapsed = dock.dataset.previewPlacement === "bottom";
+      const width = (collapsed ? 126 : 40) * scale;
+      const height = (collapsed ? 48 : 288) * scale;
+      return testRect(
+        28 - width / 2 + translationX,
+        350 - height / 2 + translationY,
+        width,
+        height,
+      );
+    });
     const shell = document.querySelector<HTMLElement>(
       '[data-favorite-dock-shell="left"]',
     );
@@ -623,19 +650,15 @@ describe("FavoriteToolsDock", () => {
     fireEvent.pointerMove(moveButton, {
       pointerId: 25,
       clientX: 400,
-      clientY: 700,
+      clientY: 436,
     });
-    const beforeGuard = Number(
-      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
-    );
+    const beforeGuardBottom = dock.getBoundingClientRect().bottom;
 
-    shapeHasGrown = true;
     act(() => vi.advanceTimersByTime(20));
 
-    const afterGuard = Number(
-      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
-    );
-    expect(afterGuard).toBe(beforeGuard - 6);
+    const afterGuardBottom = dock.getBoundingClientRect().bottom;
+    expect(afterGuardBottom - beforeGuardBottom).toBeGreaterThan(120);
+    expect(afterGuardBottom).toBeCloseTo(744.4, 1);
   });
 
   it("can start a new drag while the prior drop is settling", () => {
