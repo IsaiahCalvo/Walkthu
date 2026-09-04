@@ -122,19 +122,37 @@ export function chooseFavoriteDockPlacement(
   width: number,
   height: number,
 ): FavoriteDockPlacement | null {
-  if (width <= 0 || height <= 0) return null;
-  const { side: sideSnapDistance, bottom: bottomSnapDistance } =
-    getFavoriteDockSnapDistances(width, height);
+  return chooseFavoriteDockPlacementForBounds(
+    { left: x, right: x, bottom: y },
+    width,
+    height,
+  );
+}
 
-  if (y >= height - bottomSnapDistance) return "bottom";
-  if (x <= sideSnapDistance) return "left";
-  if (x >= width - sideSnapDistance) return "right";
+export function chooseFavoriteDockPlacementForBounds(
+  bounds: { left: number; right: number; bottom: number },
+  width: number,
+  height: number,
+  rightInset = 0,
+): FavoriteDockPlacement | null {
+  if (width <= 0 || height <= 0) return null;
+  const rightEdge = Math.max(0, width - rightInset);
+  const { side: sideSnapDistance, bottom: bottomSnapDistance } =
+    getFavoriteDockSnapDistances(width, height, rightInset);
+
+  if (bounds.bottom >= height - bottomSnapDistance) return "bottom";
+  if (bounds.left <= sideSnapDistance) return "left";
+  if (bounds.right >= rightEdge - sideSnapDistance) return "right";
   return null;
 }
 
-export function getFavoriteDockSnapDistances(width: number, height: number) {
+export function getFavoriteDockSnapDistances(
+  width: number,
+  height: number,
+  rightInset = 0,
+) {
   return {
-    side: width * 0.25,
+    side: Math.max(0, width - rightInset) * 0.25,
     bottom: height * 0.16,
   };
 }

@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
 import { flushSync } from "react-dom";
 import { Plus, X } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import {
-  chooseFavoriteDockPlacement,
+  chooseFavoriteDockPlacementForBounds,
   getFavoriteDockSnapDistances,
   getFavoriteToolsStore,
   useFavoriteTools,
@@ -50,6 +56,8 @@ type DragGeometry = {
 
 const DROP_ANIMATION_MS = 260;
 const MAX_MAGNET_STRENGTH = 0.86;
+const BOTTOM_DOCK_HEIGHT = 48;
+const SIDE_DOCK_WIDTH = 40;
 
 export function FavoriteToolsDock({
   activeTool,
@@ -74,10 +82,10 @@ export function FavoriteToolsDock({
   const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
   const controlOpen = menuOpen || editing;
 
-  const placementAtPointer = (x: number, y: number) => {
+  const placementAtPointer = useCallback((x: number, y: number) => {
+    const geometry = dragGeometryRef.current;
     const measured =
-      dragGeometryRef.current?.root ??
-      shellRef.current?.parentElement?.getBoundingClientRect();
+      geometry?.root ?? shellRef.current?.parentElement?.getBoundingClientRect();
     const root =
       measured && measured.width > 0 && measured.height > 0
         ? measured
@@ -87,10 +95,38 @@ export function FavoriteToolsDock({
             width: window.innerWidth,
             height: window.innerHeight,
           };
-    const localX = Math.min(root.width, Math.max(0, x - root.left));
-    const localY = Math.min(root.height, Math.max(0, y - root.top));
-    return chooseFavoriteDockPlacement(localX, localY, root.width, root.height);
-  };
+    if (!drag || !geometry) {
+      const localX = Math.min(root.width, Math.max(0, x - root.left));
+      const localY = Math.min(root.height, Math.max(0, y - root.top));
+      return chooseFavoriteDockPlacementForBounds(
+        { left: localX, right: localX, bottom: localY },
+        root.width,
+        root.height,
+      );
+    }
+
+    const scale = drag.sourcePlacement === "bottom" ? 0.95 : 1.1;
+    const centerX =
+      geometry.origin.left - root.left +
+      geometry.origin.width / 2 +
+      x -
+      drag.startX;
+    const centerY =
+      geometry.origin.top - root.top +
+      geometry.origin.height / 2 +
+      y -
+      drag.startY;
+    return chooseFavoriteDockPlacementForBounds(
+      {
+        left: centerX - (geometry.origin.width * scale) / 2,
+        right: centerX + (geometry.origin.width * scale) / 2,
+        bottom: centerY + (geometry.origin.height * scale) / 2,
+      },
+      root.width,
+      root.height,
+      geometry.rightInset,
+    );
+  }, [drag]);
 
   useEffect(() => {
     if (!menuOpen && !editing) return;
@@ -148,8 +184,6 @@ export function FavoriteToolsDock({
           ? getMagnetizedTranslation(
               directX,
               directY,
-              x,
-              y,
               target,
               geometry,
               scale,
@@ -259,7 +293,7 @@ export function FavoriteToolsDock({
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
     };
-  }, [drag, settling, store]);
+  }, [drag, placementAtPointer, settling, store]);
 
   useEffect(() => {
     return () => dropCleanupRef.current?.();
@@ -267,7 +301,8 @@ export function FavoriteToolsDock({
 
   if (!state.visible || state.favorites.length === 0) return null;
 
-  const vertical = state.placement !== "bottom";
+  const previewPlacement = drag?.target ?? state.placement;
+  const vertical = previewPlacement !== "bottom";
   const shellClass =
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
@@ -376,13 +411,14 @@ export function FavoriteToolsDock({
           ref={dockRef}
           data-testid="favorite-tools-dock"
           data-placement={state.placement}
+          data-preview-placement={previewPlacement}
           className={`pointer-events-auto relative flex items-center ${
             vertical
-              ? "h-72 max-h-full w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+              ? `h-72 w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${drag && state.placement === "bottom" ? "" : "max-h-full"}`
               : drag
-                ? "h-full w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+                ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
-          } ${drag ? "pointer-events-none" : ""} will-change-transform`}
+          } ${drag ? "pointer-events-none transition-[width,height,border-radius,padding] duration-150 ease-out" : ""} will-change-transform`}
           data-dragging={drag ? "true" : "false"}
           data-settling={settling ? "true" : "false"}
         >
@@ -552,31 +588,45 @@ export function FavoriteToolsDock({
 function getMagnetizedTranslation(
   directX: number,
   directY: number,
-  pointerX: number,
-  pointerY: number,
   target: FavoriteDockPlacement,
   geometry: DragGeometry,
   scale: number,
 ) {
   const { root, origin, rightInset } = geometry;
-  const localX = Math.min(root.width, Math.max(0, pointerX - root.left));
-  const localY = Math.min(root.height, Math.max(0, pointerY - root.top));
   const { side: sideDistance, bottom: bottomDistance } =
-    getFavoriteDockSnapDistances(root.width, root.height);
-  const rightEntry = root.width - sideDistance;
+    getFavoriteDockSnapDistances(root.width, root.height, rightInset);
   const rightDockEdge = root.width - rightInset;
+  const rightEntry = rightDockEdge - sideDistance;
+  const currentCenterX = origin.left + origin.width / 2 + directX;
+  const currentCenterY = origin.top + origin.height / 2 + directY;
+  const localLeft =
+    currentCenterX - root.left - (origin.width * scale) / 2;
+  const localRight =
+    currentCenterX - root.left + (origin.width * scale) / 2;
+  const localBottom =
+    currentCenterY - root.top + (origin.height * scale) / 2;
   const rawProgress =
     target === "left"
-      ? 1 - localX / sideDistance
+      ? 1 - localLeft / sideDistance
       : target === "right"
-        ? (localX - rightEntry) /
+        ? (localRight - rightEntry) /
           Math.max(1, rightDockEdge - rightEntry)
-        : 1 - (root.height - localY) / bottomDistance;
+        : 1 - (root.height - localBottom) / bottomDistance;
   const progress = Math.min(1, Math.max(0, rawProgress));
   const smoothProgress = progress * progress * (3 - 2 * progress);
   const strength = smoothProgress * MAX_MAGNET_STRENGTH;
-  const currentCenterX = origin.left + origin.width / 2 + directX;
-  const currentCenterY = origin.top + origin.height / 2 + directY;
+  const morphOffsetX =
+    target === "left"
+      ? -((origin.width - SIDE_DOCK_WIDTH) * scale) / 2
+      : target === "right"
+        ? ((origin.width - SIDE_DOCK_WIDTH) * scale) / 2
+        : 0;
+  const morphOffsetY =
+    target === "bottom"
+      ? ((origin.height - BOTTOM_DOCK_HEIGHT) * scale) / 2
+      : 0;
+  const morphedCenterX = currentCenterX + morphOffsetX;
+  const morphedCenterY = currentCenterY + morphOffsetY;
   const targetCenterX =
     target === "left"
       ? root.left + 28
@@ -585,12 +635,12 @@ function getMagnetizedTranslation(
         : root.left + (root.width - rightInset) / 2;
   const targetCenterY =
     target === "bottom"
-      ? root.top + root.height - (origin.height * scale) / 2
+      ? root.top + root.height - (BOTTOM_DOCK_HEIGHT * scale) / 2
       : root.top + root.height / 2;
 
   return {
-    x: directX + (targetCenterX - currentCenterX) * strength,
-    y: directY + (targetCenterY - currentCenterY) * strength,
+    x: directX + morphOffsetX + (targetCenterX - morphedCenterX) * strength,
+    y: directY + morphOffsetY + (targetCenterY - morphedCenterY) * strength,
   };
 }
 

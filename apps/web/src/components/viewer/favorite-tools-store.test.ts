@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   captureFavoriteToolPreset,
   chooseFavoriteDockPlacement,
+  chooseFavoriteDockPlacementForBounds,
   createFavoriteToolsStore,
   favoriteToolPresetMatches,
   sanitizeFavoriteToolsState,
@@ -86,6 +87,41 @@ describe("favorite tools store", () => {
     expect(chooseFavoriteDockPlacement(536, 200, 716, 654)).toBeNull();
     expect(chooseFavoriteDockPlacement(358, 550, 716, 654)).toBe("bottom");
     expect(chooseFavoriteDockPlacement(358, 549, 716, 654)).toBeNull();
+  });
+
+  it("snaps from the dock edge nearest each rail", () => {
+    expect(
+      chooseFavoriteDockPlacementForBounds(
+        { left: 226, right: 326, bottom: 400 },
+        1000,
+        800,
+        100,
+      ),
+    ).toBeNull();
+    expect(
+      chooseFavoriteDockPlacementForBounds(
+        { left: 225, right: 325, bottom: 400 },
+        1000,
+        800,
+        100,
+      ),
+    ).toBe("left");
+    expect(
+      chooseFavoriteDockPlacementForBounds(
+        { left: 574, right: 674, bottom: 400 },
+        1000,
+        800,
+        100,
+      ),
+    ).toBeNull();
+    expect(
+      chooseFavoriteDockPlacementForBounds(
+        { left: 575, right: 675, bottom: 400 },
+        1000,
+        800,
+        100,
+      ),
+    ).toBe("right");
   });
 
   it("hides an empty dock and restores its last placement when a tool is pinned", () => {
