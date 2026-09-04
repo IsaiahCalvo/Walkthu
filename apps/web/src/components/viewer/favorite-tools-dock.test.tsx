@@ -799,6 +799,11 @@ describe("FavoriteToolsDock", () => {
 
       expect(dock.dataset.previewPlacement).toBe("bottom");
       expect(dock.className).toContain("items-end");
+      expect(dock.style.width).toBe("126px");
+      expect(dock.style.transition).toContain(
+        "width 320ms cubic-bezier(0.4, 0, 0.2, 1)",
+      );
+      expect(dock.className).toContain("overflow-hidden");
       expect(
         screen.getByTestId("favorite-tools-dock-content").className,
       ).toContain("h-[46px]");
@@ -809,6 +814,80 @@ describe("FavoriteToolsDock", () => {
       );
     },
   );
+
+  it("finishes an active side-to-bottom morph before starting the drop", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    dock.getBoundingClientRect = vi.fn(() => {
+      if (dock.dataset.placement === "bottom") {
+        return testRect(437, 752, 126, 48);
+      }
+      if (dock.dataset.previewPlacement === "bottom") {
+        return testRect(360, 600, 80, 160);
+      }
+      return testRect(8, 206, 40, 288);
+    });
+    Object.defineProperty(dock, "getAnimations", {
+      configurable: true,
+      value: vi.fn(() => [
+        {
+          transitionProperty: "height",
+          playState: "running",
+        } as unknown as Animation,
+      ]),
+    });
+    const shell = document.querySelector<HTMLElement>(
+      '[data-favorite-dock-shell="left"]',
+    );
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(0, 0, 1000, 800),
+      );
+    }
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 41,
+      clientX: 20,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 41,
+      clientX: 400,
+      clientY: 740,
+    });
+    fireEvent.pointerUp(moveButton, {
+      pointerId: 41,
+      clientX: 400,
+      clientY: 740,
+    });
+
+    expect(dock.dataset.previewPlacement).toBe("bottom");
+    expect(dock.dataset.placement).toBe("left");
+    expect(dock.dataset.settling).toBe("false");
+
+    fireEvent.transitionEnd(dock, { propertyName: "height" });
+
+    expect(dock.dataset.placement).toBe("bottom");
+    expect(dock.dataset.settling).toBe("true");
+  });
 
   it("can start a new drag while the prior drop is settling", () => {
     const store = createFavoriteToolsStore({

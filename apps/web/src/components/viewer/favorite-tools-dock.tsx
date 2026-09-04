@@ -44,6 +44,7 @@ type DragState = {
   sourcePlacement: FavoriteDockPlacement;
   activated: boolean;
   grabOffsetX: number;
+  horizontalWidth: number;
 };
 
 type DockRect = {
@@ -67,6 +68,8 @@ const DROP_DISTANCE_FACTOR = 0.18;
 const SIDE_MAGNET_STRENGTH = 0.86;
 const BOTTOM_MAGNET_STRENGTH = 0.56;
 const BOTTOM_DOCK_HEIGHT = 48;
+const DOCK_MORPH_MS = 320;
+const DOCK_MORPH_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
 const DRAG_TOP_INSET_PX = 1;
 const DRAG_BOTTOM_INSET_PX = 1;
 const SIDE_DOCK_WIDTH = 40;
@@ -88,6 +91,7 @@ export function FavoriteToolsDock({
   const [settling, setSettling] = useState(false);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const handleRef = useRef<HTMLButtonElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const controlRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -96,6 +100,8 @@ export function FavoriteToolsDock({
   const dockTranslationRef = useRef({ x: 0, y: 0 });
   const dockBottomAnchorRef = useRef<number | null>(null);
   const dragGeometryRef = useRef<DragGeometry | null>(null);
+  const pendingMorphAnchorRef = useRef<{ centerY: number } | null>(null);
+  const morphContentAnimationRef = useRef<Animation | null>(null);
   const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
   const controlOpen = menuOpen || editing;
 
@@ -241,7 +247,37 @@ export function FavoriteToolsDock({
 
   useLayoutEffect(() => {
     keepGrabPointWithPointer();
-  }, [keepGrabPointWithPointer]);
+    const pendingAnchor = pendingMorphAnchorRef.current;
+    const content = contentRef.current;
+    const handle = handleRef.current;
+    if (
+      !pendingAnchor ||
+      drag?.target !== "bottom" ||
+      !content ||
+      !handle
+    ) {
+      return;
+    }
+
+    pendingMorphAnchorRef.current = null;
+    morphContentAnimationRef.current?.cancel();
+    if (prefersReducedMotion() || typeof content.animate !== "function") return;
+    const handleBounds = handle.getBoundingClientRect();
+    const offsetY =
+      pendingAnchor.centerY -
+      (handleBounds.top + handleBounds.height / 2);
+    if (Math.abs(offsetY) <= 0.5) return;
+    morphContentAnimationRef.current = content.animate(
+      [
+        { transform: `translateY(${offsetY}px)` },
+        { transform: "translateY(0)" },
+      ],
+      {
+        duration: DOCK_MORPH_MS,
+        easing: DOCK_MORPH_EASING,
+      },
+    );
+  }, [drag?.target, keepGrabPointWithPointer]);
 
   useEffect(() => {
     if (!drag || settling) return;
@@ -267,7 +303,7 @@ export function FavoriteToolsDock({
         if (!drag.activated) {
           dock.style.transition = prefersReducedMotion()
             ? "none"
-            : "width 240ms ease-out, height 240ms ease-out, border-radius 240ms ease-out, padding 240ms ease-out, translate 240ms ease-out, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+            : `width ${DOCK_MORPH_MS}ms ${DOCK_MORPH_EASING}, height ${DOCK_MORPH_MS}ms ${DOCK_MORPH_EASING}, border-radius ${DOCK_MORPH_MS}ms ${DOCK_MORPH_EASING}, padding ${DOCK_MORPH_MS}ms ${DOCK_MORPH_EASING}, translate ${DOCK_MORPH_MS}ms ${DOCK_MORPH_EASING}, scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
           dock.style.scale = String(scale);
         }
         const bottomMorphOffset =
@@ -314,6 +350,24 @@ export function FavoriteToolsDock({
       const activated = drag.activated || moved >= DRAG_ACTIVATION_PX;
       if (!activated) return;
       const target = placementAtPointer(event.clientX, event.clientY);
+      if (target !== drag.target) {
+        if (target === "bottom" && drag.sourcePlacement !== "bottom") {
+          const handleBounds = handleRef.current?.getBoundingClientRect();
+          if (handleBounds) {
+            pendingMorphAnchorRef.current = {
+              centerY:
+                handleBounds.top +
+                handleBounds.height / 2 +
+                event.clientY -
+                pointerPositionRef.current.y,
+            };
+          }
+        } else {
+          pendingMorphAnchorRef.current = null;
+          morphContentAnimationRef.current?.cancel();
+          morphContentAnimationRef.current = null;
+        }
+      }
       moveDock(event.clientX, event.clientY, target);
       setDrag((current) =>
         current && (!current.activated || current.target !== target)
@@ -349,7 +403,9 @@ export function FavoriteToolsDock({
       }
 
       moveDock(x, y, target);
+      keepGrabPointWithPointer();
       const from = dock.getBoundingClientRect();
+      const fromHandle = handleRef.current?.getBoundingClientRect();
       dock.style.transition = "none";
       dock.style.transform = "none";
       dock.style.translate = "none";
@@ -402,6 +458,12 @@ export function FavoriteToolsDock({
         : rawFromCenterY;
       const toCenterX = to.left + to.width / 2;
       const toCenterY = to.top + to.height / 2;
+      const widthScale = from.width / to.width;
+      const heightScale = from.height / to.height;
+      const settleScale =
+        Math.abs(widthScale - heightScale) <= 0.03
+          ? (widthScale + heightScale) / 2
+          : 1;
       const settleY =
         target === "bottom" && rootBounds
           ? clamp(
@@ -411,7 +473,8 @@ export function FavoriteToolsDock({
             ) - to.bottom
           : fromCenterY - toCenterY;
       dock.style.transformOrigin = "center";
-      dock.style.transform = `translate3d(${fromCenterX - toCenterX}px, ${settleY}px, 0)`;
+      dock.style.scale = String(settleScale);
+      dock.style.transform = `translate3d(${(fromCenterX - toCenterX) / settleScale}px, ${settleY / settleScale}px, 0)`;
       void dock.getBoundingClientRect();
 
       let finished = false;
@@ -431,6 +494,8 @@ export function FavoriteToolsDock({
         dockTranslationRef.current.x = 0;
         dockTranslationRef.current.y = 0;
         dockBottomAnchorRef.current = null;
+        morphContentAnimationRef.current?.cancel();
+        morphContentAnimationRef.current = null;
         dropCleanupRef.current = null;
         dragGeometryRef.current = null;
         setDrag(null);
@@ -443,15 +508,101 @@ export function FavoriteToolsDock({
       };
       dock.addEventListener("transitionend", onTransitionEnd);
       const dropDuration = getDropAnimationDuration(from, to);
+      const content = contentRef.current;
+      morphContentAnimationRef.current?.cancel();
+      morphContentAnimationRef.current = null;
+      const settledHandle = handleRef.current?.getBoundingClientRect();
+      if (
+        content &&
+        fromHandle &&
+        settledHandle &&
+        typeof content.animate === "function"
+      ) {
+        const offsetX =
+          (fromHandle.left +
+            fromHandle.width / 2 -
+            (settledHandle.left + settledHandle.width / 2)) /
+          settleScale;
+        const offsetY =
+          (fromHandle.top +
+            fromHandle.height / 2 -
+            (settledHandle.top + settledHandle.height / 2)) /
+          settleScale;
+        if (Math.hypot(offsetX, offsetY) > 0.5) {
+          morphContentAnimationRef.current = content.animate(
+            [
+              { transform: `translate(${offsetX}px, ${offsetY}px)` },
+              { transform: "translate(0, 0)" },
+            ],
+            {
+              duration: dropDuration,
+              easing: "cubic-bezier(0.25, 0.55, 0.35, 1)",
+            },
+          );
+        }
+      }
       frame = window.requestAnimationFrame(() => {
-        dock.style.transition = `transform ${dropDuration}ms cubic-bezier(0.25, 0.55, 0.35, 1)`;
+        dock.style.transition = `transform ${dropDuration}ms cubic-bezier(0.25, 0.55, 0.35, 1), scale ${dropDuration}ms cubic-bezier(0.25, 0.55, 0.35, 1)`;
         dock.style.transform = "translate3d(0, 0, 0)";
+        dock.style.scale = "1";
       });
       timer = window.setTimeout(complete, dropDuration + 80);
       dropCleanupRef.current = complete;
     };
     const finish = (event: globalThis.PointerEvent) => {
       if (event.pointerId !== drag.pointerId) return;
+      const target = placementAtPointer(event.clientX, event.clientY);
+      const dock = dockRef.current;
+      if (
+        target === "bottom" &&
+        drag.sourcePlacement !== "bottom" &&
+        dock &&
+        typeof dock.getAnimations === "function" &&
+        dock.getAnimations().some((animation) => {
+          const transition = animation as CSSTransition;
+          return (
+            transition.transitionProperty === "height" &&
+            transition.playState === "running"
+          );
+        })
+      ) {
+        const scale = getPickupScale(drag.sourcePlacement);
+        const bounds = dock.getBoundingClientRect();
+        const expectedWidth = drag.horizontalWidth * scale;
+        const expectedHeight = BOTTOM_DOCK_HEIGHT * scale;
+        if (
+          Math.abs(bounds.width - expectedWidth) > 1 ||
+          Math.abs(bounds.height - expectedHeight) > 1
+        ) {
+          let completed = false;
+          let timer = 0;
+          const cleanup = () => {
+            dock.removeEventListener("transitionend", onMorphEnd);
+            window.clearTimeout(timer);
+            if (dropCleanupRef.current === cleanup) {
+              dropCleanupRef.current = null;
+            }
+          };
+          const complete = () => {
+            if (completed) return;
+            completed = true;
+            cleanup();
+            settle(event.clientX, event.clientY, true);
+          };
+          const onMorphEnd = (transitionEvent: TransitionEvent) => {
+            if (
+              transitionEvent.target === dock &&
+              transitionEvent.propertyName === "height"
+            ) {
+              complete();
+            }
+          };
+          dock.addEventListener("transitionend", onMorphEnd);
+          timer = window.setTimeout(complete, DOCK_MORPH_MS + 50);
+          dropCleanupRef.current = cleanup;
+          return;
+        }
+      }
       settle(event.clientX, event.clientY, true);
     };
     const cancel = (event: globalThis.PointerEvent) => {
@@ -502,7 +653,10 @@ export function FavoriteToolsDock({
   }, [drag, keepGrabPointWithPointer, placementAtPointer, settling, store]);
 
   useEffect(() => {
-    return () => dropCleanupRef.current?.();
+    return () => {
+      dropCleanupRef.current?.();
+      morphContentAnimationRef.current?.cancel();
+    };
   }, []);
 
   if (!state.visible || state.favorites.length === 0) return null;
@@ -557,19 +711,27 @@ export function FavoriteToolsDock({
     setMenuOpen(false);
     pointerPositionRef.current = { x: event.clientX, y: event.clientY };
     const handleBounds = event.currentTarget.getBoundingClientRect();
+    let horizontalWidth = 92 + state.favorites.length * 34;
     if (dockRef.current) {
       const root = shellRef.current?.parentElement?.getBoundingClientRect();
       const origin = dockRef.current.getBoundingClientRect();
+      const rootBounds =
+        root && root.width > 0 && root.height > 0
+          ? root
+          : {
+              left: 0,
+              top: 0,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+      horizontalWidth = Math.min(
+        horizontalWidth,
+        rootBounds.width * 0.6 + 92,
+        652,
+        rootBounds.width,
+      );
       dragGeometryRef.current = {
-        root:
-          root && root.width > 0 && root.height > 0
-            ? root
-            : {
-                left: 0,
-                top: 0,
-                width: window.innerWidth,
-                height: window.innerHeight,
-              },
+        root: rootBounds,
         origin,
         rightInset: getRightRailInset(shellRef.current?.parentElement),
       };
@@ -584,6 +746,7 @@ export function FavoriteToolsDock({
       activated: false,
       grabOffsetX:
         event.clientX - (handleBounds.left + handleBounds.width / 2),
+      horizontalWidth,
     });
   };
 
@@ -680,17 +843,23 @@ export function FavoriteToolsDock({
           data-testid="favorite-tools-dock"
           data-placement={state.placement}
           data-preview-placement={previewPlacement}
+          style={
+            dragActive && !vertical
+              ? { width: drag?.horizontalWidth }
+              : undefined
+          }
           className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
               ? `h-72 w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
                 ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
-          } ${dragActive ? "pointer-events-none" : ""} max-w-full min-w-0 will-change-transform`}
+          } ${dragActive ? "pointer-events-none overflow-hidden" : ""} max-w-full min-w-0 will-change-transform`}
           data-dragging={dragActive ? "true" : "false"}
           data-settling={settling ? "true" : "false"}
         >
           <div
+            ref={contentRef}
             data-testid="favorite-tools-dock-content"
             className={`flex items-center ${
               vertical
