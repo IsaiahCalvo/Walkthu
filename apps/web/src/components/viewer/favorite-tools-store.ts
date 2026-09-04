@@ -153,7 +153,7 @@ export function getFavoriteDockSnapDistances(
 ) {
   return {
     side: Math.max(0, width - rightInset) * 0.25,
-    bottom: height * 0.1,
+    bottom: height * 0.07,
   };
 }
 

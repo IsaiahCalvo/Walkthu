@@ -55,7 +55,8 @@ type DragGeometry = {
 };
 
 const DROP_ANIMATION_MS = 260;
-const MAX_MAGNET_STRENGTH = 0.86;
+const SIDE_MAGNET_STRENGTH = 0.86;
+const BOTTOM_MAGNET_STRENGTH = 0.56;
 const BOTTOM_DOCK_HEIGHT = 48;
 const SIDE_DOCK_WIDTH = 40;
 
@@ -401,7 +402,10 @@ export function FavoriteToolsDock({
 
   return (
     <>
-      {drag && !settling ? <FavoriteDockDropZones active={drag.target} /> : null}
+      <FavoriteDockDropZones
+        active={drag?.target ?? null}
+        visible={Boolean(drag && !settling)}
+      />
       <div
         ref={shellRef}
         className={`${shellClass} ${state.placement === "bottom" ? "justify-center" : ""}`}
@@ -418,7 +422,7 @@ export function FavoriteToolsDock({
               : drag
                 ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
-          } ${drag ? "pointer-events-none transition-[width,height,border-radius,padding] duration-150 ease-out" : ""} will-change-transform`}
+          } ${drag ? "pointer-events-none transition-[width,height,border-radius,padding] duration-200 ease-out" : ""} will-change-transform`}
           data-dragging={drag ? "true" : "false"}
           data-settling={settling ? "true" : "false"}
         >
@@ -614,7 +618,9 @@ function getMagnetizedTranslation(
         : 1 - (root.height - localBottom) / bottomDistance;
   const progress = Math.min(1, Math.max(0, rawProgress));
   const smoothProgress = progress * progress * (3 - 2 * progress);
-  const strength = smoothProgress * MAX_MAGNET_STRENGTH;
+  const strength =
+    smoothProgress *
+    (target === "bottom" ? BOTTOM_MAGNET_STRENGTH : SIDE_MAGNET_STRENGTH);
   const morphOffsetX =
     target === "left"
       ? -((origin.width - SIDE_DOCK_WIDTH) * scale) / 2
@@ -661,13 +667,18 @@ function getRightRailInset(root: Element | null | undefined) {
 
 function FavoriteDockDropZones({
   active,
+  visible,
 }: {
   active: FavoriteDockPlacement | null;
+  visible: boolean;
 }) {
   return (
     <div
       data-testid="favorite-tools-drop-zones"
-      className="pointer-events-none absolute inset-0 z-[74] bg-black/55"
+      data-visible={visible ? "true" : "false"}
+      className={`pointer-events-none absolute inset-0 z-[74] bg-black/55 transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+        visible ? "opacity-100" : "opacity-0"
+      }`}
       aria-hidden="true"
     >
       <DropZone
@@ -702,7 +713,7 @@ function DropZone({
     <div
       data-testid={`favorite-tools-drop-zone-${placement}`}
       data-active={active ? "true" : "false"}
-      className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-150 ${className} ${
+      className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-200 ease-out motion-reduce:transition-none ${className} ${
         active
           ? placement === "bottom"
             ? "border-t-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg-chrome)_88%,transparent)] opacity-100"
