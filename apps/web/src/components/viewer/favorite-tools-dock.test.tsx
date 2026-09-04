@@ -21,6 +21,18 @@ const penFavorite = {
   strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
 };
 
+const testRect = (left: number, top: number, width: number, height: number) => ({
+  x: left,
+  y: top,
+  left,
+  top,
+  width,
+  height,
+  right: left + width,
+  bottom: top + height,
+  toJSON: () => ({}),
+});
+
 describe("FavoriteToolsDock", () => {
   it("follows the pointer until it enters an edge snap zone", () => {
     const store = createFavoriteToolsStore({
@@ -39,6 +51,15 @@ describe("FavoriteToolsDock", () => {
     );
 
     const dock = screen.getByTestId("favorite-tools-dock");
+    const shell = document.querySelector<HTMLElement>(
+      '[data-favorite-dock-shell="right"]',
+    );
+    dock.getBoundingClientRect = vi.fn(() => testRect(900, 206, 40, 288));
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(0, 0, 1000, 800),
+      );
+    }
     const moveButton = screen.getByRole("button", {
       name: "Move pinned tools",
     });
@@ -78,7 +99,8 @@ describe("FavoriteToolsDock", () => {
     });
     expect(dock.dataset.placement).toBe("right");
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
-    expect(dock.style.transform).toBe("");
+    expect(dock.dataset.settling).toBe("true");
+    expect(dock.style.transform).toContain("scale(1, 1)");
   });
 
   it("pulls toward a snap slot without replacing or hiding the dock", () => {
@@ -148,6 +170,9 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.getByTestId("favorite-tools-drop-zone-left").dataset.active,
     ).toBe("true");
+    expect(dock.dataset.previewPlacement).toBe("left");
+    expect(dock.className).toContain("h-72");
+    expect(moveButton.className).toContain("order-5");
   });
 
   it("uses a saved tool and moves between all dock targets", () => {
@@ -175,6 +200,21 @@ describe("FavoriteToolsDock", () => {
     );
 
     const dock = screen.getByTestId("favorite-tools-dock");
+    dock.getBoundingClientRect = vi.fn(() =>
+      dock.dataset.placement === "bottom"
+        ? testRect(400, 752, 126, 48)
+        : dock.dataset.placement === "left"
+          ? testRect(8, 206, 40, 288)
+          : testRect(900, 206, 40, 288),
+    );
+    const shell = document.querySelector<HTMLElement>(
+      "[data-favorite-dock-shell]",
+    );
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(0, 0, 1000, 800),
+      );
+    }
     expect(dock.dataset.placement).toBe("left");
     expect(screen.getByText("8")).toBeTruthy();
 
@@ -219,9 +259,15 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.getByTestId("favorite-tools-drop-zone-bottom").dataset.active,
     ).toBe("true");
-    expect(dock.style.transform).toBe(
-      "translate3d(-350px, 500px, 0) scale(1.1)",
+    expect(dock.dataset.previewPlacement).toBe("bottom");
+    expect(dock.className).toContain("h-12");
+    expect(moveButton.className).toContain("order-1");
+    const bottomTransform = dock.style.transform.match(
+      /translate3d\(([-\d.]+)px, ([-\d.]+)px/,
     );
+    expect(bottomTransform).not.toBeNull();
+    expect(Number(bottomTransform?.[1])).toBeLessThan(-350);
+    expect(Number(bottomTransform?.[2])).toBeLessThan(500);
     expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
       pointerId: 1,
@@ -230,7 +276,7 @@ describe("FavoriteToolsDock", () => {
     });
     expect(dock.dataset.placement).toBe("bottom");
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
-    expect(dock.dataset.settling).toBe("false");
+    expect(dock.dataset.settling).toBe("true");
     expect(screen.queryByTestId("favorite-tools-drop-zones")).toBeNull();
 
     fireEvent.pointerDown(moveButton, {
