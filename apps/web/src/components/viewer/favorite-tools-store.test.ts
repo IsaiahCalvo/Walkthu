@@ -89,6 +89,38 @@ describe("favorite tools store", () => {
     expect(chooseFavoriteDockPlacement(358, 608, 716, 654)).toBeNull();
   });
 
+  it("keeps the bottom target through a small exit buffer", () => {
+    expect(
+      chooseFavoriteDockPlacementForBounds(
+        { left: 400, right: 440, bottom: 741 },
+        1000,
+        800,
+        0,
+        "bottom",
+        10,
+      ),
+    ).toBe("bottom");
+    expect(
+      chooseFavoriteDockPlacementForBounds(
+        { left: 400, right: 440, bottom: 733 },
+        1000,
+        800,
+        0,
+        "bottom",
+        10,
+      ),
+    ).toBeNull();
+  });
+
+  it("caps bottom snap reach across short and tall viewports", () => {
+    expect(chooseFavoriteDockPlacement(500, 459, 1000, 500)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 460, 1000, 500)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(500, 943, 1000, 1000)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 944, 1000, 1000)).toBe("bottom");
+    expect(chooseFavoriteDockPlacement(500, 1143, 1000, 1200)).toBeNull();
+    expect(chooseFavoriteDockPlacement(500, 1144, 1000, 1200)).toBe("bottom");
+  });
+
   it("snaps from the dock edge nearest each rail", () => {
     expect(
       chooseFavoriteDockPlacementForBounds(
