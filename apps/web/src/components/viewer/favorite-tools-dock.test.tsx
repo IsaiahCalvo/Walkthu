@@ -293,9 +293,9 @@ describe("FavoriteToolsDock", () => {
       /translate3d\(([-\d.]+)px, ([-\d.]+)px/,
     );
     expect(bottomTransform).not.toBeNull();
-    expect(Number(bottomTransform?.[1])).toBe(-350);
-    const boundedY = Number(bottomTransform?.[2]);
-    expect(boundedY).toBe(305);
+    expect(Number(bottomTransform?.[1]) * 1.1).toBeCloseTo(-350, 5);
+    const boundedY = Number(bottomTransform?.[2]) * 1.1;
+    expect(boundedY).toBeCloseTo(305, 5);
     expect(494 + boundedY).toBeLessThanOrEqual(800);
     expect(screen.queryByText("Float")).toBeNull();
     fireEvent.pointerUp(moveButton, {
@@ -553,7 +553,7 @@ describe("FavoriteToolsDock", () => {
       const height = 288 * scale;
       return testRect(
         28 - width / 2,
-        350 - height / 2 + translationY,
+        350 - height / 2 + translationY * scale,
         width,
         height,
       );
@@ -627,8 +627,8 @@ describe("FavoriteToolsDock", () => {
       const width = (collapsed ? 126 : 40) * scale;
       const height = (collapsed ? 48 : 288) * scale;
       return testRect(
-        28 - width / 2 + translationX,
-        350 - height / 2 + translationY + morphTranslationY,
+        28 - width / 2 + translationX * scale,
+        350 - height / 2 + translationY * scale + morphTranslationY,
         width,
         height,
       );
@@ -664,6 +664,101 @@ describe("FavoriteToolsDock", () => {
     expect(afterGuardBottom).toBeCloseTo(744.4, 1);
     expect(dock.style.translate).toBe("0 132px");
   });
+
+  it.each(["left", "right"] as const)(
+    "keeps the horizontal grab point fixed during a %s-to-bottom morph",
+    (placement) => {
+      const store = createFavoriteToolsStore({
+        visible: true,
+        placement,
+        favorites: [penFavorite],
+      });
+      render(
+        <FavoriteToolsDock
+          activeTool="pen"
+          onToolChange={() => undefined}
+          selectedNodeTypeId={null}
+          onNodeTypeChange={() => undefined}
+          store={store}
+        />,
+      );
+
+      const dock = screen.getByTestId("favorite-tools-dock");
+      const moveButton = screen.getByRole("button", {
+        name: "Move pinned tools",
+      });
+      const readTranslation = () => {
+        const match = dock.style.transform.match(
+          /translate3d\(([-\d.]+)px, ([-\d.]+)px/,
+        );
+        return {
+          x: Number(match?.[1] ?? 0),
+          y: Number(match?.[2] ?? 0),
+        };
+      };
+      dock.getBoundingClientRect = vi.fn(() => {
+        const scale = Number(dock.style.scale || 1);
+        const translation = readTranslation();
+        const horizontal = dock.dataset.previewPlacement === "bottom";
+        const width = (horizontal ? 126 : 40) * scale;
+        const height = (horizontal ? 48 : 288) * scale;
+        const baseLeft =
+          placement === "left" ? 56 : 944 - (horizontal ? 126 : 40);
+        return testRect(
+          baseLeft + translation.x * scale,
+          350 - height / 2 + translation.y * scale,
+          width,
+          height,
+        );
+      });
+      moveButton.getBoundingClientRect = vi.fn(() => {
+        const dockBounds = dock.getBoundingClientRect();
+        const horizontal = dock.dataset.previewPlacement === "bottom";
+        const width = horizontal ? 28 : 32;
+        const height = horizontal ? 36 : 32;
+        const centerX = horizontal
+          ? dockBounds.left + 22
+          : dockBounds.left + dockBounds.width / 2;
+        return testRect(
+          centerX - width / 2,
+          dockBounds.bottom - height - 4,
+          width,
+          height,
+        );
+      });
+      const shell = document.querySelector<HTMLElement>(
+        `[data-favorite-dock-shell="${placement}"]`,
+      );
+      if (shell?.parentElement) {
+        shell.parentElement.getBoundingClientRect = vi.fn(() =>
+          testRect(0, 0, 1000, 800),
+        );
+      }
+      moveButton.setPointerCapture = vi.fn();
+      const initialHandle = moveButton.getBoundingClientRect();
+      const startX = initialHandle.left + initialHandle.width / 2 + 5;
+      const startY = initialHandle.top + initialHandle.height / 2;
+
+      fireEvent.pointerDown(moveButton, {
+        pointerId: placement === "left" ? 31 : 32,
+        clientX: startX,
+        clientY: startY,
+      });
+      fireEvent.pointerMove(moveButton, {
+        pointerId: placement === "left" ? 31 : 32,
+        clientX: 500,
+        clientY: 740,
+      });
+
+      expect(dock.dataset.previewPlacement).toBe("bottom");
+      expect(dock.className).toContain("items-end");
+      const morphedHandle = moveButton.getBoundingClientRect();
+      expect(morphedHandle.left + morphedHandle.width / 2).toBeCloseTo(
+        495,
+        5,
+      );
+    },
+  );
 
   it("can start a new drag while the prior drop is settling", () => {
     const store = createFavoriteToolsStore({
