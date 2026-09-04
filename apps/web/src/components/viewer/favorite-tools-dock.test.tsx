@@ -127,6 +127,53 @@ describe("FavoriteToolsDock", () => {
     expect(dock.style.transform).toBe("translate3d(0px, 0px, 0)");
   });
 
+  it("keeps a side dock inside the top of the viewer near the midpoint", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "left",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const dock = screen.getByTestId("favorite-tools-dock");
+    const shell = document.querySelector<HTMLElement>(
+      '[data-favorite-dock-shell="left"]',
+    );
+    dock.getBoundingClientRect = vi.fn(() => testRect(56, 260.5, 40, 288));
+    if (shell?.parentElement) {
+      shell.parentElement.getBoundingClientRect = vi.fn(() =>
+        testRect(48, 89, 1232, 631),
+      );
+    }
+    const moveButton = screen.getByRole("button", {
+      name: "Move pinned tools",
+    });
+    moveButton.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(moveButton, {
+      pointerId: 31,
+      clientX: 76,
+      clientY: 529.5,
+    });
+    fireEvent.pointerMove(moveButton, {
+      pointerId: 31,
+      clientX: 640,
+      clientY: 100,
+    });
+
+    const translationY = Number(
+      dock.style.transform.match(/, ([-\d.]+)px, 0\)/)?.[1],
+    );
+    expect(260.5 + translationY * 1.1).toBeGreaterThanOrEqual(90);
+  });
+
   it("pulls toward a snap slot without replacing or hiding the dock", () => {
     const store = createFavoriteToolsStore({
       visible: true,
@@ -752,6 +799,9 @@ describe("FavoriteToolsDock", () => {
 
       expect(dock.dataset.previewPlacement).toBe("bottom");
       expect(dock.className).toContain("items-end");
+      expect(
+        screen.getByTestId("favorite-tools-dock-content").className,
+      ).toContain("h-[46px]");
       const morphedHandle = moveButton.getBoundingClientRect();
       expect(morphedHandle.left + morphedHandle.width / 2).toBeCloseTo(
         495,
