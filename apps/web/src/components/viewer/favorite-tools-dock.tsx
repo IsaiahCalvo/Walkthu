@@ -6,6 +6,7 @@ import { Plus, X } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import {
   chooseFavoriteDockPlacement,
+  getFavoriteDockSnapDistances,
   getFavoriteToolsStore,
   useFavoriteTools,
   type FavoriteDockPlacement,
@@ -560,14 +561,8 @@ function getMagnetizedTranslation(
   const { root, origin, rightInset } = geometry;
   const localX = Math.min(root.width, Math.max(0, pointerX - root.left));
   const localY = Math.min(root.height, Math.max(0, pointerY - root.top));
-  const sideDistance = Math.min(
-    root.width * 0.18,
-    Math.max(112, root.width * 0.12),
-  );
-  const bottomDistance = Math.min(
-    root.height * 0.14,
-    Math.max(64, root.height * 0.1),
-  );
+  const { side: sideDistance, bottom: bottomDistance } =
+    getFavoriteDockSnapDistances(root.width, root.height);
   const rightEntry = root.width - sideDistance;
   const rightDockEdge = root.width - rightInset;
   const rawProgress =
