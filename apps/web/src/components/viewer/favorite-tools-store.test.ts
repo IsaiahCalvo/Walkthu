@@ -66,7 +66,60 @@ describe("favorite tools store", () => {
           strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
         },
       ],
+      activeToolSetId: "default",
+      toolSets: [
+        {
+          id: "default",
+          name: "Favorites",
+          favorites: [
+            {
+              id: "wide-pen",
+              tool: "pen",
+              label: "Pen",
+              strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
+            },
+          ],
+        },
+      ],
     });
+  });
+
+  it("creates, renames, and switches tool sets without mixing their tools", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [
+        captureFavoriteToolPreset(
+          "pen",
+          DEFAULT_STROKE_STYLE_STATE,
+          null,
+          "pen",
+        ),
+      ],
+    });
+
+    store.createToolSet("Engineering");
+    const engineering = store.getState().toolSets.at(-1);
+    expect(engineering?.name).toBe("Engineering");
+    expect(store.getState().activeToolSetId).toBe(engineering?.id);
+
+    store.addFavorite(
+      captureFavoriteToolPreset(
+        "shape-arrow",
+        DEFAULT_STROKE_STYLE_STATE,
+        null,
+        "arrow",
+      ),
+    );
+    expect(store.getState().favorites).toHaveLength(2);
+
+    store.setActiveToolSet("default");
+    expect(store.getState().favorites.map((favorite) => favorite.id)).toEqual([
+      "pen",
+    ]);
+
+    store.renameToolSet("default", "Site review");
+    expect(store.getState().toolSets[0]?.name).toBe("Site review");
   });
 
   it("uses the midpoint for side snaps and keeps bottom priority", () => {

@@ -21,11 +21,25 @@ export type FavoriteToolPreset = {
   nodeTypeId?: string | null;
 };
 
+export type FavoriteToolSet = {
+  id: string;
+  name: string;
+  favorites: FavoriteToolPreset[];
+};
+
 export type FavoriteToolsState = {
   visible: boolean;
   placement: FavoriteDockPlacement;
   favorites: FavoriteToolPreset[];
+  toolSets: FavoriteToolSet[];
+  activeToolSetId: string;
 };
+
+type FavoriteToolsStateInput = Pick<
+  FavoriteToolsState,
+  "visible" | "placement" | "favorites"
+> &
+  Partial<Pick<FavoriteToolsState, "toolSets" | "activeToolSetId">>;
 
 export type FavoriteToolsStore = {
   getState: () => FavoriteToolsState;
@@ -35,10 +49,15 @@ export type FavoriteToolsStore = {
   setPlacement: (placement: FavoriteDockPlacement) => void;
   setVisible: (visible: boolean) => void;
   toggleVisible: () => void;
+  createToolSet: (name?: string) => void;
+  renameToolSet: (id: string, name: string) => void;
+  setActiveToolSet: (id: string) => void;
 };
 
 const STORAGE_KEY = "walkthrough.viewer.favoriteTools.v1";
 const MAX_FAVORITES = 10;
+const MAX_TOOL_SETS = 8;
+const DEFAULT_TOOL_SET_ID = "default";
 const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "select",
   "pan",
@@ -69,15 +88,25 @@ const TOOL_LABELS: Record<ToolId, string> = {
   "shape-ellipse": "Ellipse",
 };
 
+const DEFAULT_FAVORITES: FavoriteToolPreset[] = [
+  {
+    id: "default-pen",
+    tool: "pen",
+    label: "Pen",
+    strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
+  },
+];
+
 export const DEFAULT_FAVORITE_TOOLS_STATE: FavoriteToolsState = {
   visible: true,
   placement: "right",
-  favorites: [
+  favorites: DEFAULT_FAVORITES,
+  activeToolSetId: DEFAULT_TOOL_SET_ID,
+  toolSets: [
     {
-      id: "default-pen",
-      tool: "pen",
-      label: "Pen",
-      strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen,
+      id: DEFAULT_TOOL_SET_ID,
+      name: "Favorites",
+      favorites: DEFAULT_FAVORITES,
     },
   ],
 };
@@ -181,12 +210,35 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
           ? "left"
           : "right"
         : DEFAULT_FAVORITE_TOOLS_STATE.placement;
-  const favorites = Array.isArray(candidate.favorites)
+  const legacyFavorites = Array.isArray(candidate.favorites)
     ? candidate.favorites
         .map(sanitizeFavorite)
         .filter((favorite): favorite is FavoriteToolPreset => favorite !== null)
         .slice(0, MAX_FAVORITES)
     : DEFAULT_FAVORITE_TOOLS_STATE.favorites;
+  const storedToolSets = Array.isArray(candidate.toolSets)
+    ? candidate.toolSets
+        .map(sanitizeToolSet)
+        .filter((toolSet): toolSet is FavoriteToolSet => toolSet !== null)
+        .slice(0, MAX_TOOL_SETS)
+    : [];
+  const toolSets =
+    storedToolSets.length > 0
+      ? storedToolSets
+      : [
+          {
+            id: DEFAULT_TOOL_SET_ID,
+            name: "Favorites",
+            favorites: legacyFavorites,
+          },
+        ];
+  const requestedActiveId =
+    typeof candidate.activeToolSetId === "string"
+      ? candidate.activeToolSetId
+      : DEFAULT_TOOL_SET_ID;
+  const activeToolSet =
+    toolSets.find((toolSet) => toolSet.id === requestedActiveId) ?? toolSets[0];
+  const favorites = activeToolSet?.favorites ?? legacyFavorites;
 
   const visible =
     typeof candidate.visible === "boolean"
@@ -197,11 +249,13 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
     visible: visible && favorites.length > 0,
     placement,
     favorites,
+    toolSets,
+    activeToolSetId: activeToolSet?.id ?? DEFAULT_TOOL_SET_ID,
   };
 }
 
 export function createFavoriteToolsStore(
-  initial: FavoriteToolsState = DEFAULT_FAVORITE_TOOLS_STATE,
+  initial: FavoriteToolsStateInput = DEFAULT_FAVORITE_TOOLS_STATE,
   persist?: (state: FavoriteToolsState) => void,
 ): FavoriteToolsStore {
   let state = sanitizeFavoriteToolsState(initial);
@@ -229,21 +283,19 @@ export function createFavoriteToolsStore(
         update({ ...state, visible: true });
         return;
       }
-      update({
-        ...state,
-        visible: true,
-        favorites: [...state.favorites, favorite].slice(-MAX_FAVORITES),
-      });
+      update(
+        withActiveFavorites(
+          state,
+          [...state.favorites, favorite].slice(-MAX_FAVORITES),
+          true,
+        ),
+      );
     },
     removeFavorite(id) {
       const favorites = state.favorites.filter(
         (favorite) => favorite.id !== id,
       );
-      update({
-        ...state,
-        visible: favorites.length > 0,
-        favorites,
-      });
+      update(withActiveFavorites(state, favorites, favorites.length > 0));
     },
     setPlacement(placement) {
       update({
@@ -257,7 +309,81 @@ export function createFavoriteToolsStore(
     toggleVisible() {
       update({ ...state, visible: !state.visible });
     },
+    createToolSet(name) {
+      if (state.toolSets.length >= MAX_TOOL_SETS) return;
+      const id = createToolSetId();
+      const toolSet: FavoriteToolSet = {
+        id,
+        name: sanitizeToolSetName(name, `Tool set ${state.toolSets.length + 1}`),
+        favorites: state.favorites.map((favorite) => ({ ...favorite })),
+      };
+      update({
+        ...state,
+        activeToolSetId: id,
+        favorites: toolSet.favorites,
+        toolSets: [...state.toolSets, toolSet],
+      });
+    },
+    renameToolSet(id, name) {
+      const nextName = sanitizeToolSetName(name, "Tool set");
+      update({
+        ...state,
+        toolSets: state.toolSets.map((toolSet) =>
+          toolSet.id === id ? { ...toolSet, name: nextName } : toolSet,
+        ),
+      });
+    },
+    setActiveToolSet(id) {
+      const toolSet = state.toolSets.find((candidate) => candidate.id === id);
+      if (!toolSet || toolSet.id === state.activeToolSetId) return;
+      update({
+        ...state,
+        activeToolSetId: toolSet.id,
+        favorites: toolSet.favorites,
+        visible: toolSet.favorites.length > 0,
+      });
+    },
   };
+}
+
+function withActiveFavorites(
+  state: FavoriteToolsState,
+  favorites: FavoriteToolPreset[],
+  visible: boolean,
+): FavoriteToolsState {
+  return {
+    ...state,
+    visible,
+    favorites,
+    toolSets: state.toolSets.map((toolSet) =>
+      toolSet.id === state.activeToolSetId
+        ? { ...toolSet, favorites }
+        : toolSet,
+    ),
+  };
+}
+
+function sanitizeToolSet(raw: unknown): FavoriteToolSet | null {
+  if (!raw || typeof raw !== "object") return null;
+  const candidate = raw as Partial<FavoriteToolSet>;
+  if (typeof candidate.id !== "string" || candidate.id.length === 0) return null;
+  const favorites = Array.isArray(candidate.favorites)
+    ? candidate.favorites
+        .map(sanitizeFavorite)
+        .filter((favorite): favorite is FavoriteToolPreset => favorite !== null)
+        .slice(0, MAX_FAVORITES)
+    : [];
+  return {
+    id: candidate.id,
+    name: sanitizeToolSetName(candidate.name, "Tool set"),
+    favorites,
+  };
+}
+
+function sanitizeToolSetName(raw: unknown, fallback: string) {
+  if (typeof raw !== "string") return fallback;
+  const name = raw.trim().slice(0, 32);
+  return name || fallback;
 }
 
 function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
@@ -308,6 +434,13 @@ function createFavoriteId(): string {
     return crypto.randomUUID();
   }
   return `favorite-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function createToolSetId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return `tool-set-${crypto.randomUUID()}`;
+  }
+  return `tool-set-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function loadState(): FavoriteToolsState {
