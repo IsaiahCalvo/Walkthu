@@ -808,10 +808,7 @@ describe("FavoriteToolsDock", () => {
         screen.getByTestId("favorite-tools-dock-content").className,
       ).toContain("h-[46px]");
       const morphedHandle = moveButton.getBoundingClientRect();
-      expect(morphedHandle.left + morphedHandle.width / 2).toBeCloseTo(
-        495,
-        5,
-      );
+      expect(morphedHandle.left + morphedHandle.width / 2).toBeCloseTo(495, 5);
     },
   );
 
@@ -1140,20 +1137,52 @@ describe("FavoriteToolsDock", () => {
 
     fireEvent.click(
       screen.getByRole("menuitem", {
-        name: "Create tool set from current tools",
+        name: "Create blank tool set",
       }),
     );
-    expect(screen.getByRole("menuitemradio", { name: "Tool set 2" })).toBeTruthy();
+    expect(store.getState().favorites).toEqual([]);
+    expect(screen.getByTestId("favorite-tools-dock")).toBeTruthy();
+    expect(screen.getByText("Pin a tool")).toBeTruthy();
+    expect(
+      screen.getByRole("menuitemradio", { name: "Tool set 2" }),
+    ).toBeTruthy();
 
-    fireEvent.click(
-      screen.getByRole("menuitem", { name: "Rename Tool set 2" }),
-    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit tool sets" }));
+    const duplicate = screen.getByRole("menuitem", {
+      name: "Duplicate Tool set 2",
+    });
+    const rename = screen.getByRole("menuitem", { name: "Rename Tool set 2" });
+    const remove = screen.getByRole("menuitem", { name: "Delete Tool set 2" });
+    expect(duplicate.parentElement?.children[0]).toBe(duplicate);
+    expect(remove.parentElement?.lastElementChild).toBe(remove);
+
+    fireEvent.click(rename);
     const nameInput = screen.getByRole("textbox", { name: "Tool set name" });
     fireEvent.change(nameInput, { target: { value: "Engineering" } });
     fireEvent.keyDown(nameInput, { key: "Enter" });
     expect(
-      screen.getByRole("menuitemradio", { name: "Engineering" }),
+      screen.getByRole("menuitem", { name: "Rename Engineering" }),
     ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Duplicate Engineering" }),
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "Delete Engineering copy" }),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Delete Engineering copy" }),
+    );
+    expect(
+      screen.getByRole("group", { name: "Confirm delete Engineering copy" }),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Confirm delete Engineering copy" }),
+    );
+    expect(
+      screen.queryByRole("menuitem", { name: "Delete Engineering copy" }),
+    ).toBeNull();
   });
 
   it("keeps a settings control while opening its compact menu and edit mode", () => {

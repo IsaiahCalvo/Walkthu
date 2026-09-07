@@ -84,7 +84,7 @@ describe("favorite tools store", () => {
     });
   });
 
-  it("creates, renames, and switches tool sets without mixing their tools", () => {
+  it("creates blank sets, renames them, and keeps their tools separate", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "bottom",
@@ -102,6 +102,8 @@ describe("favorite tools store", () => {
     const engineering = store.getState().toolSets.at(-1);
     expect(engineering?.name).toBe("Engineering");
     expect(store.getState().activeToolSetId).toBe(engineering?.id);
+    expect(store.getState().favorites).toEqual([]);
+    expect(store.getState().visible).toBe(true);
 
     store.addFavorite(
       captureFavoriteToolPreset(
@@ -111,7 +113,7 @@ describe("favorite tools store", () => {
         "arrow",
       ),
     );
-    expect(store.getState().favorites).toHaveLength(2);
+    expect(store.getState().favorites).toHaveLength(1);
 
     store.setActiveToolSet("default");
     expect(store.getState().favorites.map((favorite) => favorite.id)).toEqual([
@@ -120,6 +122,39 @@ describe("favorite tools store", () => {
 
     store.renameToolSet("default", "Site review");
     expect(store.getState().toolSets[0]?.name).toBe("Site review");
+  });
+
+  it("duplicates and deletes tool sets while keeping one set available", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [
+        captureFavoriteToolPreset(
+          "pen",
+          DEFAULT_STROKE_STYLE_STATE,
+          null,
+          "pen",
+        ),
+      ],
+    });
+
+    store.duplicateToolSet("default");
+    const duplicate = store.getState().toolSets.at(-1);
+    expect(duplicate).toMatchObject({ name: "Favorites copy" });
+    expect(duplicate?.favorites.map((favorite) => favorite.id)).toEqual([
+      "pen",
+    ]);
+    expect(store.getState().activeToolSetId).toBe(duplicate?.id);
+
+    store.deleteToolSet(duplicate?.id ?? "");
+    expect(store.getState().toolSets).toHaveLength(1);
+    expect(store.getState().activeToolSetId).toBe("default");
+    expect(store.getState().favorites.map((favorite) => favorite.id)).toEqual([
+      "pen",
+    ]);
+
+    store.deleteToolSet("default");
+    expect(store.getState().toolSets).toHaveLength(1);
   });
 
   it("uses the midpoint for side snaps and keeps bottom priority", () => {
