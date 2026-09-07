@@ -296,7 +296,7 @@ describe("FavoriteToolsDock", () => {
     expect(onToolChange).toHaveBeenCalledWith("pen");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock bottom" }));
     expect(dock.dataset.placement).toBe("bottom");
@@ -306,7 +306,7 @@ describe("FavoriteToolsDock", () => {
     expect(dock.className).toContain("px-2");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Dock right" }));
     expect(dock.dataset.placement).toBe("right");
@@ -335,7 +335,7 @@ describe("FavoriteToolsDock", () => {
     ).toBe("true");
     expect(dock.dataset.previewPlacement).toBe("bottom");
     expect(dock.className).toContain("h-12");
-    expect(moveButton.className).toContain("order-1");
+    expect(moveButton.className).toContain("order-5");
     const bottomTransform = dock.style.transform.match(
       /translate3d\(([-\d.]+)px, ([-\d.]+)px/,
     );
@@ -1040,17 +1040,17 @@ describe("FavoriteToolsDock", () => {
       />,
     );
     const trigger = screen.getByRole("button", {
-      name: "Add or manage pinned tools",
+      name: "Open tool set settings",
     });
     fireEvent.click(trigger);
     act(() => vi.advanceTimersByTime(1));
-    const bottomItem = screen.getByRole("menuitemradio", {
-      name: /Dock bottom/,
+    const activeToolSet = screen.getByRole("menuitemradio", {
+      name: "Favorites",
     });
-    expect(document.activeElement).toBe(bottomItem);
-    fireEvent.keyDown(bottomItem, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(activeToolSet);
+    fireEvent.keyDown(activeToolSet, { key: "ArrowDown" });
     expect(document.activeElement).toBe(
-      screen.getByRole("menuitem", { name: "Edit pinned tools" }),
+      screen.getByRole("menuitemradio", { name: "Dock left" }),
     );
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" });
     await act(async () => Promise.resolve());
@@ -1097,13 +1097,66 @@ describe("FavoriteToolsDock", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
     );
-    expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
+    expect(
+      screen.getAllByRole("menuitemradio", { name: /^Dock / }),
+    ).toHaveLength(3);
     expect(screen.queryByText("Dock floating")).toBeNull();
   });
 
-  it("morphs the add control into a close control for its menu and edit mode", () => {
+  it("puts compact tool set settings first and manages named sets", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+
+    const settings = screen.getByRole("button", {
+      name: "Open tool set settings",
+    });
+    expect(settings.className).toContain("order-1");
+    expect(
+      screen.getByRole("button", { name: "Move pinned tools" }).className,
+    ).toContain("order-5");
+
+    fireEvent.click(settings);
+    expect(screen.getByText("Tool sets")).toBeTruthy();
+    expect(screen.queryByText("Add or manage pinned tools")).toBeNull();
+
+    const edit = screen.getByRole("menuitem", { name: "Edit pinned tools" });
+    const hide = screen.getByRole("menuitem", { name: "Hide pinned tools" });
+    expect(edit.textContent).toBe("");
+    expect(hide.textContent).toBe("");
+
+    fireEvent.click(
+      screen.getByRole("menuitem", {
+        name: "Create tool set from current tools",
+      }),
+    );
+    expect(screen.getByRole("menuitemradio", { name: "Tool set 2" })).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Rename Tool set 2" }),
+    );
+    const nameInput = screen.getByRole("textbox", { name: "Tool set name" });
+    fireEvent.change(nameInput, { target: { value: "Engineering" } });
+    fireEvent.keyDown(nameInput, { key: "Enter" });
+    expect(
+      screen.getByRole("menuitemradio", { name: "Engineering" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps a settings control while opening its compact menu and edit mode", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "bottom",
@@ -1120,18 +1173,18 @@ describe("FavoriteToolsDock", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
     );
     expect(
-      screen.getByRole("button", { name: "Close pinned tools options" }),
+      screen.getByRole("button", { name: "Close tool set settings" }),
     ).toBeTruthy();
     fireEvent.click(
-      screen.getByRole("button", { name: "Close pinned tools options" }),
+      screen.getByRole("button", { name: "Close tool set settings" }),
     );
     expect(screen.queryByRole("menu")).toBeNull();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Edit pinned tools" }),
@@ -1140,7 +1193,10 @@ describe("FavoriteToolsDock", () => {
       screen.getByRole("button", { name: "Remove pinned Pen" }),
     ).toBeTruthy();
     fireEvent.click(
-      screen.getByRole("button", { name: "Close pinned tools options" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
+    );
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Done editing pinned tools" }),
     );
     expect(
       screen.queryByRole("button", { name: "Remove pinned Pen" }),
@@ -1168,7 +1224,7 @@ describe("FavoriteToolsDock", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Add or manage pinned tools" }),
+      screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Edit pinned tools" }),
