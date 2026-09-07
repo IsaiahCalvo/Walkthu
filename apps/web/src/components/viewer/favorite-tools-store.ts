@@ -50,6 +50,8 @@ export type FavoriteToolsStore = {
   setVisible: (visible: boolean) => void;
   toggleVisible: () => void;
   createToolSet: (name?: string) => void;
+  duplicateToolSet: (id: string) => void;
+  deleteToolSet: (id: string) => void;
   renameToolSet: (id: string, name: string) => void;
   setActiveToolSet: (id: string) => void;
 };
@@ -246,7 +248,7 @@ export function sanitizeFavoriteToolsState(raw: unknown): FavoriteToolsState {
       : DEFAULT_FAVORITE_TOOLS_STATE.visible;
 
   return {
-    visible: visible && favorites.length > 0,
+    visible,
     placement,
     favorites,
     toolSets,
@@ -314,14 +316,56 @@ export function createFavoriteToolsStore(
       const id = createToolSetId();
       const toolSet: FavoriteToolSet = {
         id,
-        name: sanitizeToolSetName(name, `Tool set ${state.toolSets.length + 1}`),
-        favorites: state.favorites.map((favorite) => ({ ...favorite })),
+        name: sanitizeToolSetName(
+          name,
+          `Tool set ${state.toolSets.length + 1}`,
+        ),
+        favorites: [],
       };
       update({
         ...state,
+        visible: true,
         activeToolSetId: id,
         favorites: toolSet.favorites,
         toolSets: [...state.toolSets, toolSet],
+      });
+    },
+    duplicateToolSet(id) {
+      if (state.toolSets.length >= MAX_TOOL_SETS) return;
+      const source = state.toolSets.find((toolSet) => toolSet.id === id);
+      if (!source) return;
+      const duplicate: FavoriteToolSet = {
+        id: createToolSetId(),
+        name: sanitizeToolSetName(`${source.name} copy`, "Tool set copy"),
+        favorites: source.favorites.map((favorite) => ({ ...favorite })),
+      };
+      update({
+        ...state,
+        visible: true,
+        activeToolSetId: duplicate.id,
+        favorites: duplicate.favorites,
+        toolSets: [...state.toolSets, duplicate],
+      });
+    },
+    deleteToolSet(id) {
+      if (state.toolSets.length <= 1) return;
+      const deletedIndex = state.toolSets.findIndex(
+        (toolSet) => toolSet.id === id,
+      );
+      if (deletedIndex < 0) return;
+      const toolSets = state.toolSets.filter((toolSet) => toolSet.id !== id);
+      const activeToolSet =
+        id === state.activeToolSetId
+          ? (toolSets[Math.min(deletedIndex, toolSets.length - 1)] ??
+            toolSets[0])
+          : toolSets.find((toolSet) => toolSet.id === state.activeToolSetId);
+      if (!activeToolSet) return;
+      update({
+        ...state,
+        visible: true,
+        activeToolSetId: activeToolSet.id,
+        favorites: activeToolSet.favorites,
+        toolSets,
       });
     },
     renameToolSet(id, name) {
@@ -340,7 +384,7 @@ export function createFavoriteToolsStore(
         ...state,
         activeToolSetId: toolSet.id,
         favorites: toolSet.favorites,
-        visible: toolSet.favorites.length > 0,
+        visible: true,
       });
     },
   };
@@ -366,7 +410,8 @@ function withActiveFavorites(
 function sanitizeToolSet(raw: unknown): FavoriteToolSet | null {
   if (!raw || typeof raw !== "object") return null;
   const candidate = raw as Partial<FavoriteToolSet>;
-  if (typeof candidate.id !== "string" || candidate.id.length === 0) return null;
+  if (typeof candidate.id !== "string" || candidate.id.length === 0)
+    return null;
   const favorites = Array.isArray(candidate.favorites)
     ? candidate.favorites
         .map(sanitizeFavorite)

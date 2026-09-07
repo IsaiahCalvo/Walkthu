@@ -20,6 +20,7 @@ import {
   Pencil,
   Plus,
   Settings,
+  X,
 } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import {
@@ -96,6 +97,10 @@ export function FavoriteToolsDock({
   const strokeStore = getStrokeStyleStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [toolSetEditing, setToolSetEditing] = useState(false);
+  const [pendingDeleteToolSetId, setPendingDeleteToolSetId] = useState<
+    string | null
+  >(null);
   const [renamingToolSetId, setRenamingToolSetId] = useState<string | null>(
     null,
   );
@@ -115,11 +120,7 @@ export function FavoriteToolsDock({
   const dragGeometryRef = useRef<DragGeometry | null>(null);
   const pendingMorphAnchorRef = useRef<{ centerY: number } | null>(null);
   const morphContentAnimationRef = useRef<Animation | null>(null);
-  const wasVisibleRef = useRef(state.visible && state.favorites.length > 0);
-  const activeToolSet =
-    state.toolSets.find((toolSet) => toolSet.id === state.activeToolSetId) ??
-    state.toolSets[0];
-
+  const wasVisibleRef = useRef(state.visible);
   const placementAtPointer = useCallback(
     (x: number, y: number) => {
       const geometry = dragGeometryRef.current;
@@ -177,12 +178,19 @@ export function FavoriteToolsDock({
   useEffect(() => {
     if (!menuOpen && !editing) return;
     const close = (event: MouseEvent) => {
-      if (!dockRef.current?.contains(event.target as Node)) setMenuOpen(false);
+      if (!dockRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+        setToolSetEditing(false);
+        setPendingDeleteToolSetId(null);
+        setRenamingToolSetId(null);
+      }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setEditing(false);
+        setToolSetEditing(false);
+        setPendingDeleteToolSetId(null);
         setRenamingToolSetId(null);
         queueMicrotask(() => controlRef.current?.focus());
       }
@@ -209,7 +217,7 @@ export function FavoriteToolsDock({
   }, [menuOpen]);
 
   useEffect(() => {
-    const visible = state.visible && state.favorites.length > 0;
+    const visible = state.visible;
     if (visible && !wasVisibleRef.current) {
       dockRef.current?.animate(
         [
@@ -223,7 +231,7 @@ export function FavoriteToolsDock({
       );
     }
     wasVisibleRef.current = visible;
-  }, [state.favorites.length, state.visible]);
+  }, [state.visible]);
 
   const keepGrabPointWithPointer = useCallback(() => {
     if (
@@ -240,7 +248,8 @@ export function FavoriteToolsDock({
 
     const handleBounds = handle.getBoundingClientRect();
     if (handleBounds.width <= 0 || handleBounds.height <= 0) return;
-    const desiredHandleCenterX = pointerPositionRef.current.x - drag.grabOffsetX;
+    const desiredHandleCenterX =
+      pointerPositionRef.current.x - drag.grabOffsetX;
     const currentHandleCenterX = handleBounds.left + handleBounds.width / 2;
     const dockBounds = dock.getBoundingClientRect();
     const rightEdge =
@@ -266,12 +275,7 @@ export function FavoriteToolsDock({
     const pendingAnchor = pendingMorphAnchorRef.current;
     const content = contentRef.current;
     const handle = handleRef.current;
-    if (
-      !pendingAnchor ||
-      drag?.target !== "bottom" ||
-      !content ||
-      !handle
-    ) {
+    if (!pendingAnchor || drag?.target !== "bottom" || !content || !handle) {
       return;
     }
 
@@ -280,8 +284,7 @@ export function FavoriteToolsDock({
     if (prefersReducedMotion() || typeof content.animate !== "function") return;
     const handleBounds = handle.getBoundingClientRect();
     const offsetY =
-      pendingAnchor.centerY -
-      (handleBounds.top + handleBounds.height / 2);
+      pendingAnchor.centerY - (handleBounds.top + handleBounds.height / 2);
     if (Math.abs(offsetY) <= 0.5) return;
     morphContentAnimationRef.current = content.animate(
       [
@@ -323,9 +326,7 @@ export function FavoriteToolsDock({
           dock.style.scale = String(scale);
         }
         const bottomMorphOffset =
-          target === "bottom" &&
-          drag.sourcePlacement !== "bottom" &&
-          geometry
+          target === "bottom" && drag.sourcePlacement !== "bottom" && geometry
             ? Math.max(
                 0,
                 ((geometry.origin.height - BOTTOM_DOCK_HEIGHT) * scale) / 2,
@@ -675,7 +676,7 @@ export function FavoriteToolsDock({
     };
   }, []);
 
-  if (!state.visible || state.favorites.length === 0) return null;
+  if (!state.visible) return null;
 
   const dragActive = Boolean(drag?.activated && !settling);
   const previewPlacement = drag?.activated
@@ -760,8 +761,7 @@ export function FavoriteToolsDock({
       target: null,
       sourcePlacement: state.placement,
       activated: false,
-      grabOffsetX:
-        event.clientX - (handleBounds.left + handleBounds.width / 2),
+      grabOffsetX: event.clientX - (handleBounds.left + handleBounds.width / 2),
       horizontalWidth,
     });
   };
@@ -784,19 +784,17 @@ export function FavoriteToolsDock({
   const closeControl = () => {
     setMenuOpen(false);
     setEditing(false);
+    setToolSetEditing(false);
+    setPendingDeleteToolSetId(null);
     setRenamingToolSetId(null);
   };
 
   const closeMenuAndFocusTrigger = () => {
     setMenuOpen(false);
+    setToolSetEditing(false);
+    setPendingDeleteToolSetId(null);
     setRenamingToolSetId(null);
     queueMicrotask(() => controlRef.current?.focus());
-  };
-
-  const startRenamingToolSet = () => {
-    if (!activeToolSet) return;
-    setRenameDraft(activeToolSet.name);
-    setRenamingToolSetId(activeToolSet.id);
   };
 
   const finishRenamingToolSet = () => {
@@ -995,15 +993,14 @@ export function FavoriteToolsDock({
             title="Tool set settings"
             data-control-state={menuOpen ? "open" : "closed"}
             onClick={() => {
-              setMenuOpen((open) => !open);
+              if (menuOpen) closeControl();
+              else setMenuOpen(true);
             }}
             className={`order-1 flex items-center justify-center rounded transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
               menuOpen || editing
                 ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
                 : "text-[var(--text-muted)]"
-            } ${
-              vertical ? "h-8 w-8" : "h-9 w-8"
-            }`}
+            } ${vertical ? "h-8 w-8" : "h-9 w-8"}`}
           >
             <MorphIcon
               icon={Settings}
@@ -1028,12 +1025,21 @@ export function FavoriteToolsDock({
                   Tool sets
                 </span>
                 <IconMenuButton
-                  label={`Rename ${activeToolSet?.name ?? "tool set"}`}
+                  label={
+                    toolSetEditing
+                      ? "Done editing tool sets"
+                      : "Edit tool sets"
+                  }
                   icon={Pencil}
-                  onClick={startRenamingToolSet}
+                  checked={toolSetEditing}
+                  onClick={() => {
+                    setToolSetEditing((value) => !value);
+                    setPendingDeleteToolSetId(null);
+                    setRenamingToolSetId(null);
+                  }}
                 />
                 <IconMenuButton
-                  label="Create tool set from current tools"
+                  label="Create blank tool set"
                   icon={Plus}
                   onClick={() => store.createToolSet()}
                   disabled={state.toolSets.length >= 8}
@@ -1042,7 +1048,39 @@ export function FavoriteToolsDock({
 
               <div className="mb-1 rounded bg-[var(--bg-elev-1)] p-0.5">
                 {state.toolSets.map((toolSet) =>
-                  renamingToolSetId === toolSet.id ? (
+                  pendingDeleteToolSetId === toolSet.id ? (
+                    <div
+                      key={toolSet.id}
+                      role="group"
+                      aria-label={`Confirm delete ${toolSet.name}`}
+                      className="flex h-8 items-center gap-1 rounded bg-[var(--destructive-bg)] px-1.5"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--text-primary)]">
+                        Delete {toolSet.name}?
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Cancel deleting ${toolSet.name}`}
+                        title="Cancel"
+                        onClick={() => setPendingDeleteToolSetId(null)}
+                        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                      >
+                        <MorphIcon icon={X} size={13} strokeWidth={1.7} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Confirm delete ${toolSet.name}`}
+                        title="Delete"
+                        onClick={() => {
+                          store.deleteToolSet(toolSet.id);
+                          setPendingDeleteToolSetId(null);
+                        }}
+                        className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-white hover:opacity-85"
+                      >
+                        <MorphIcon icon={Check} size={13} strokeWidth={1.8} />
+                      </button>
+                    </div>
+                  ) : renamingToolSetId === toolSet.id ? (
                     <input
                       key={toolSet.id}
                       autoFocus
@@ -1060,6 +1098,40 @@ export function FavoriteToolsDock({
                       }}
                       className="h-7 w-full rounded border border-[var(--accent)] bg-[var(--bg-chrome)] px-2 text-xs text-[var(--text-primary)] outline-none"
                     />
+                  ) : toolSetEditing ? (
+                    <div
+                      key={toolSet.id}
+                      className={`flex h-8 items-center gap-1 rounded px-1 ${
+                        state.activeToolSetId === toolSet.id
+                          ? "bg-[var(--bg-elev-3)]"
+                          : ""
+                      }`}
+                    >
+                      <IconMenuButton
+                        label={`Duplicate ${toolSet.name}`}
+                        onClick={() => store.duplicateToolSet(toolSet.id)}
+                      >
+                        <DuplicateToolSetIcon />
+                      </IconMenuButton>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        aria-label={`Rename ${toolSet.name}`}
+                        onClick={() => {
+                          setRenameDraft(toolSet.name);
+                          setRenamingToolSetId(toolSet.id);
+                        }}
+                        className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      >
+                        {toolSet.name}
+                      </button>
+                      <IconMenuButton
+                        label={`Delete ${toolSet.name}`}
+                        icon={X}
+                        disabled={state.toolSets.length <= 1}
+                        onClick={() => setPendingDeleteToolSetId(toolSet.id)}
+                      />
+                    </div>
                   ) : (
                     <button
                       key={toolSet.id}
@@ -1069,7 +1141,9 @@ export function FavoriteToolsDock({
                       onClick={() => store.setActiveToolSet(toolSet.id)}
                       className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
                     >
-                      <span className="min-w-0 flex-1 truncate">{toolSet.name}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {toolSet.name}
+                      </span>
                       {state.activeToolSetId === toolSet.id ? (
                         <MorphIcon
                           icon={Check}
@@ -1105,7 +1179,11 @@ export function FavoriteToolsDock({
                 ))}
                 <span className="mx-0.5 h-5 w-px bg-[var(--border-1)]" />
                 <IconMenuButton
-                  label={editing ? "Done editing pinned tools" : "Edit pinned tools"}
+                    label={
+                      editing
+                        ? "Done editing pinned tools"
+                        : "Edit pinned tools"
+                    }
                   icon={Pencil}
                   checked={editing}
                   onClick={() => {
@@ -1167,8 +1245,7 @@ function getMagnetizedTranslation(
   const smoothBottomApproach =
     bottomApproach * bottomApproach * (3 - 2 * bottomApproach);
   const approachStrength = strength * (1 - smoothBottomApproach);
-  const verticalStrength =
-    target === "bottom" ? strength : approachStrength;
+  const verticalStrength = target === "bottom" ? strength : approachStrength;
   const morphOffsetX =
     target === "left"
       ? (-((origin.width - SIDE_DOCK_WIDTH) * scale) / 2) * smoothProgress
@@ -1199,9 +1276,7 @@ function getMagnetizedTranslation(
         : directX +
           morphOffsetX +
           (targetCenterX - morphedCenterX) * approachStrength,
-    y:
-      directY +
-      (targetCenterY - currentCenterY) * verticalStrength,
+    y: directY + (targetCenterY - currentCenterY) * verticalStrength,
     bottomAnchor,
   };
 }
@@ -1474,13 +1549,15 @@ function styleMatches(
 function IconMenuButton({
   label,
   icon,
+  children,
   onClick,
   checked = false,
   disabled = false,
   role = "menuitem",
 }: {
   label: string;
-  icon: typeof Settings;
+  icon?: typeof Settings;
+  children?: ReactNode;
   onClick: () => void;
   checked?: boolean;
   disabled?: boolean;
@@ -1502,13 +1579,35 @@ function IconMenuButton({
           : "text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
       }`}
     >
-      <MorphIcon
-        icon={icon}
-        size={14}
-        strokeWidth={1.6}
-        reducedMotion="user"
-      />
+      {children ??
+        (icon ? (
+          <MorphIcon
+            icon={icon}
+            size={14}
+            strokeWidth={1.6}
+            reducedMotion="user"
+          />
+        ) : null)}
     </button>
+  );
+}
+
+function DuplicateToolSetIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-3.5 w-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="7" y="5" width="14" height="18" rx="2" />
+      <path d="M11 18H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h12" />
+      <path d="m11 13 4 3-4 3" />
+    </svg>
   );
 }
 
