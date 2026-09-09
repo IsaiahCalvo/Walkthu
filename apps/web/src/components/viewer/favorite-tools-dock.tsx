@@ -1753,13 +1753,12 @@ function DuplicateToolSetIcon() {
       className="h-3.5 w-3.5"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.25"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <rect x="7" y="5" width="14" height="18" rx="2" />
-      <path d="M11 18H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h12" />
-      <path d="m11 13 4 3-4 3" />
+      <path d="M8 16H6.5A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5V8" />
+      <rect x="8" y="8" width="12" height="12" rx="2.5" />
     </svg>
   );
 }
