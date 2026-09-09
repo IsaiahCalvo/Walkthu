@@ -20,6 +20,7 @@ import {
   Pencil,
   Plus,
   Settings,
+  Trash2,
   X,
 } from "lucide";
 import { MorphIcon } from "morphicons/react";
@@ -37,6 +38,10 @@ import {
   getStrokeStyleStore,
   useStrokeStyles,
 } from "./stroke-layer/stroke-style-store";
+import {
+  ToolSetSortableList,
+  ToolSetSortableRow,
+} from "./tool-set-sortable-list";
 
 type Props = {
   activeTool: ToolId;
@@ -101,6 +106,7 @@ export function FavoriteToolsDock({
   const [pendingDeleteToolSetId, setPendingDeleteToolSetId] = useState<
     string | null
   >(null);
+  const [toolSetActionsId, setToolSetActionsId] = useState<string | null>(null);
   const [renamingToolSetId, setRenamingToolSetId] = useState<string | null>(
     null,
   );
@@ -182,6 +188,7 @@ export function FavoriteToolsDock({
         setMenuOpen(false);
         setToolSetEditing(false);
         setPendingDeleteToolSetId(null);
+        setToolSetActionsId(null);
         setRenamingToolSetId(null);
       }
     };
@@ -191,6 +198,7 @@ export function FavoriteToolsDock({
         setEditing(false);
         setToolSetEditing(false);
         setPendingDeleteToolSetId(null);
+        setToolSetActionsId(null);
         setRenamingToolSetId(null);
         queueMicrotask(() => controlRef.current?.focus());
       }
@@ -202,6 +210,38 @@ export function FavoriteToolsDock({
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [editing, menuOpen]);
+
+  useEffect(() => {
+    if (!toolSetActionsId) return;
+    const closeActions = (event: MouseEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target
+          .closest("[data-tool-set-actions]")
+          ?.getAttribute("data-tool-set-actions") === toolSetActionsId
+      ) {
+        return;
+      }
+      setToolSetActionsId(null);
+    };
+    document.addEventListener("mousedown", closeActions);
+    return () => document.removeEventListener("mousedown", closeActions);
+  }, [toolSetActionsId]);
+
+  useEffect(() => {
+    if (!toolSetActionsId) return;
+    const timer = window.setTimeout(() => {
+      const root = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-tool-set-actions]"),
+      ).find(
+        (element) =>
+          element.getAttribute("data-tool-set-actions") === toolSetActionsId,
+      );
+      root?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [toolSetActionsId]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -786,6 +826,7 @@ export function FavoriteToolsDock({
     setEditing(false);
     setToolSetEditing(false);
     setPendingDeleteToolSetId(null);
+    setToolSetActionsId(null);
     setRenamingToolSetId(null);
   };
 
@@ -793,6 +834,7 @@ export function FavoriteToolsDock({
     setMenuOpen(false);
     setToolSetEditing(false);
     setPendingDeleteToolSetId(null);
+    setToolSetActionsId(null);
     setRenamingToolSetId(null);
     queueMicrotask(() => controlRef.current?.focus());
   };
@@ -896,312 +938,423 @@ export function FavoriteToolsDock({
                 : "h-[46px] w-max max-w-full flex-row justify-center"
             }`}
           >
-          <button
-            ref={handleRef}
-            type="button"
-            aria-label="Move pinned tools"
-            aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
-            title="Drag pinned tools, or use arrow keys"
-            onPointerDown={handlePointerDown}
-            onKeyDown={handleDockKeyDown}
-            className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
-              vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
-            }`}
-          >
-            <GripIcon vertical={vertical} />
-          </button>
-
-          <span
-            className={
-              vertical
-                ? "order-4 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
-                : "order-4 mx-1 h-8 w-px bg-[var(--border-1)]"
-            }
-          />
-
-          <div
-            className={`flex items-center gap-0.5 ${
-              vertical
-                ? "order-3 min-h-0 flex-1 flex-col overflow-y-auto"
-                : "order-3 max-w-[min(60vw,560px)] flex-row overflow-x-auto"
-            } [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
-          >
-            {state.favorites.length === 0 ? (
-              <span className="px-2 py-1 text-center text-[10px] leading-tight text-[var(--text-muted)]">
-                Pin a tool
-              </span>
-            ) : null}
-            {state.favorites.map((favorite) => {
-              const tool = VIEWER_TOOLS.find(
-                (item) => item.id === favorite.tool,
-              );
-              if (!tool) return null;
-              const active =
-                activeTool === favorite.tool &&
-                favoriteMatchesCurrent(
-                  favorite,
-                  strokeStyles,
-                  selectedNodeTypeId,
-                );
-              return (
-                <div key={favorite.id} className="relative shrink-0">
-                  <FavoriteDockTooltip
-                    label={favoriteTooltipLabel(favorite)}
-                    disabled={dragActive}
-                  >
-                    <button
-                      type="button"
-                      aria-label={favoriteAccessibleLabel(favorite)}
-                      aria-pressed={active}
-                      onClick={() => applyFavorite(favorite)}
-                      className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
-                    >
-                      <FavoriteToolFace favorite={favorite} tool={tool} />
-                    </button>
-                  </FavoriteDockTooltip>
-                  {editing ? (
-                    <button
-                      type="button"
-                      aria-label={`Remove pinned ${favorite.label}`}
-                      title={`Remove ${favorite.label}`}
-                      onClick={() => removeFavorite(favorite)}
-                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
-                    >
-                      ×
-                    </button>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-
-          <span
-            className={
-              vertical
-                ? "order-2 mx-1 mb-1 h-px w-7 bg-[var(--border-1)]"
-                : "order-2 mx-1 h-8 w-px bg-[var(--border-1)]"
-            }
-          />
-
-          <button
-            ref={controlRef}
-            type="button"
-            aria-label={
-              menuOpen ? "Close tool set settings" : "Open tool set settings"
-            }
-            aria-expanded={menuOpen}
-            title="Tool set settings"
-            data-control-state={menuOpen ? "open" : "closed"}
-            onClick={() => {
-              if (menuOpen) closeControl();
-              else setMenuOpen(true);
-            }}
-            className={`order-1 flex items-center justify-center rounded transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
-              menuOpen || editing
-                ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
-                : "text-[var(--text-muted)]"
-            } ${vertical ? "h-8 w-8" : "h-9 w-8"}`}
-          >
-            <MorphIcon
-              icon={Settings}
-              size={16}
-              strokeWidth={1.5}
-              reducedMotion="user"
-            />
-          </button>
-
-          {menuOpen ? (
-            <div
-              ref={menuRef}
-              role="menu"
-              aria-label="Tool set settings"
-              onKeyDown={handleMenuKeyDown}
-              className={`absolute z-10 w-56 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1.5 shadow-xl ${menuPositionClass(
-                state.placement,
-              )}`}
+            <button
+              ref={handleRef}
+              type="button"
+              aria-label="Move pinned tools"
+              aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
+              title="Drag pinned tools, or use arrow keys"
+              onPointerDown={handlePointerDown}
+              onKeyDown={handleDockKeyDown}
+              className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
+                vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
+              }`}
             >
-              <div className="flex h-8 items-center gap-1 px-1">
-                <span className="mr-auto text-[11px] font-semibold text-[var(--text-primary)]">
-                  Tool sets
+              <GripIcon vertical={vertical} />
+            </button>
+
+            <span
+              className={
+                vertical
+                  ? "order-4 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
+                  : "order-4 mx-1 h-8 w-px bg-[var(--border-1)]"
+              }
+            />
+
+            <div
+              className={`flex items-center gap-0.5 ${
+                vertical
+                  ? "order-3 min-h-0 flex-1 flex-col overflow-y-auto"
+                  : "order-3 max-w-[min(60vw,560px)] flex-row overflow-x-auto"
+              } [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+            >
+              {state.favorites.length === 0 ? (
+                <span className="px-2 py-1 text-center text-[10px] leading-tight text-[var(--text-muted)]">
+                  Pin a tool
                 </span>
-                <IconMenuButton
-                  label={
-                    toolSetEditing
-                      ? "Done editing tool sets"
-                      : "Edit tool sets"
-                  }
-                  icon={Pencil}
-                  checked={toolSetEditing}
-                  onClick={() => {
-                    setToolSetEditing((value) => !value);
-                    setPendingDeleteToolSetId(null);
-                    setRenamingToolSetId(null);
-                  }}
-                />
-                <IconMenuButton
-                  label="Create blank tool set"
-                  icon={Plus}
-                  onClick={() => store.createToolSet()}
-                  disabled={state.toolSets.length >= 8}
-                />
-              </div>
+              ) : null}
+              {state.favorites.map((favorite) => {
+                const tool = VIEWER_TOOLS.find(
+                  (item) => item.id === favorite.tool,
+                );
+                if (!tool) return null;
+                const active =
+                  activeTool === favorite.tool &&
+                  favoriteMatchesCurrent(
+                    favorite,
+                    strokeStyles,
+                    selectedNodeTypeId,
+                  );
+                return (
+                  <div key={favorite.id} className="relative shrink-0">
+                    <FavoriteDockTooltip
+                      label={favoriteTooltipLabel(favorite)}
+                      disabled={dragActive}
+                    >
+                      <button
+                        type="button"
+                        aria-label={favoriteAccessibleLabel(favorite)}
+                        aria-pressed={active}
+                        onClick={() => applyFavorite(favorite)}
+                        className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                      >
+                        <FavoriteToolFace favorite={favorite} tool={tool} />
+                      </button>
+                    </FavoriteDockTooltip>
+                    {editing ? (
+                      <button
+                        type="button"
+                        aria-label={`Remove pinned ${favorite.label}`}
+                        title={`Remove ${favorite.label}`}
+                        onClick={() => removeFavorite(favorite)}
+                        className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
 
-              <div className="mb-1 rounded bg-[var(--bg-elev-1)] p-0.5">
-                {state.toolSets.map((toolSet) =>
-                  pendingDeleteToolSetId === toolSet.id ? (
-                    <div
-                      key={toolSet.id}
-                      role="group"
-                      aria-label={`Confirm delete ${toolSet.name}`}
-                      className="flex h-8 items-center gap-1 rounded bg-[var(--destructive-bg)] px-1.5"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--text-primary)]">
-                        Delete {toolSet.name}?
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Cancel deleting ${toolSet.name}`}
-                        title="Cancel"
-                        onClick={() => setPendingDeleteToolSetId(null)}
-                        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
-                      >
-                        <MorphIcon icon={X} size={13} strokeWidth={1.7} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Confirm delete ${toolSet.name}`}
-                        title="Delete"
-                        onClick={() => {
-                          store.deleteToolSet(toolSet.id);
-                          setPendingDeleteToolSetId(null);
-                        }}
-                        className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-white hover:opacity-85"
-                      >
-                        <MorphIcon icon={Check} size={13} strokeWidth={1.8} />
-                      </button>
-                    </div>
-                  ) : renamingToolSetId === toolSet.id ? (
-                    <input
-                      key={toolSet.id}
-                      autoFocus
-                      aria-label="Tool set name"
-                      value={renameDraft}
-                      maxLength={32}
-                      onChange={(event) => setRenameDraft(event.target.value)}
-                      onBlur={finishRenamingToolSet}
-                      onKeyDown={(event) => {
-                        event.stopPropagation();
-                        if (event.key === "Enter") finishRenamingToolSet();
-                        if (event.key === "Escape") {
-                          setRenamingToolSetId(null);
-                        }
-                      }}
-                      className="h-7 w-full rounded border border-[var(--accent)] bg-[var(--bg-chrome)] px-2 text-xs text-[var(--text-primary)] outline-none"
-                    />
-                  ) : toolSetEditing ? (
-                    <div
-                      key={toolSet.id}
-                      className={`flex h-8 items-center gap-1 rounded px-1 ${
-                        state.activeToolSetId === toolSet.id
-                          ? "bg-[var(--bg-elev-3)]"
-                          : ""
-                      }`}
-                    >
-                      <IconMenuButton
-                        label={`Duplicate ${toolSet.name}`}
-                        onClick={() => store.duplicateToolSet(toolSet.id)}
-                      >
-                        <DuplicateToolSetIcon />
-                      </IconMenuButton>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        aria-label={`Rename ${toolSet.name}`}
-                        onClick={() => {
-                          setRenameDraft(toolSet.name);
-                          setRenamingToolSetId(toolSet.id);
-                        }}
-                        className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      >
-                        {toolSet.name}
-                      </button>
-                      <IconMenuButton
-                        label={`Delete ${toolSet.name}`}
-                        icon={X}
-                        disabled={state.toolSets.length <= 1}
-                        onClick={() => setPendingDeleteToolSetId(toolSet.id)}
-                      />
-                    </div>
-                  ) : (
-                    <button
-                      key={toolSet.id}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={state.activeToolSetId === toolSet.id}
-                      onClick={() => store.setActiveToolSet(toolSet.id)}
-                      className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {toolSet.name}
-                      </span>
-                      {state.activeToolSetId === toolSet.id ? (
-                        <MorphIcon
-                          icon={Check}
-                          size={13}
-                          strokeWidth={1.75}
-                          reducedMotion="user"
-                        />
-                      ) : null}
-                    </button>
-                  ),
-                )}
-              </div>
+            <span
+              className={
+                vertical
+                  ? "order-2 mx-1 mb-1 h-px w-7 bg-[var(--border-1)]"
+                  : "order-2 mx-1 h-8 w-px bg-[var(--border-1)]"
+              }
+            />
 
-              <div className="flex items-center gap-0.5 border-t border-[var(--border-1)] pt-1.5">
-                {(
-                  [
-                    ["left", PanelLeft],
-                    ["bottom", PanelBottom],
-                    ["right", PanelRight],
-                  ] as const
-                ).map(([placement, icon]) => (
+            <button
+              ref={controlRef}
+              type="button"
+              aria-label={
+                menuOpen ? "Close tool set settings" : "Open tool set settings"
+              }
+              aria-expanded={menuOpen}
+              title="Tool set settings"
+              data-control-state={menuOpen ? "open" : "closed"}
+              onClick={() => {
+                if (menuOpen) closeControl();
+                else setMenuOpen(true);
+              }}
+              className={`order-1 flex items-center justify-center rounded transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
+                menuOpen || editing
+                  ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
+                  : "text-[var(--text-muted)]"
+              } ${vertical ? "h-8 w-8" : "h-9 w-8"}`}
+            >
+              <MorphIcon
+                icon={Settings}
+                size={16}
+                strokeWidth={1.5}
+                reducedMotion="user"
+              />
+            </button>
+
+            {menuOpen ? (
+              <div
+                ref={menuRef}
+                role="menu"
+                aria-label="Tool set settings"
+                onKeyDown={handleMenuKeyDown}
+                className={`absolute z-10 w-56 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1.5 shadow-xl ${menuPositionClass(
+                  state.placement,
+                )}`}
+              >
+                <div className="flex h-8 items-center gap-1 px-1">
+                  <span className="mr-auto text-[11px] font-semibold text-[var(--text-primary)]">
+                    Tool sets
+                  </span>
                   <IconMenuButton
-                    key={placement}
-                    label={`Dock ${placement}`}
-                    icon={icon}
-                    checked={state.placement === placement}
-                    role="menuitemradio"
+                    label={
+                      toolSetEditing
+                        ? "Done editing tool sets"
+                        : "Edit tool sets"
+                    }
+                    icon={Pencil}
+                    checked={toolSetEditing}
                     onClick={() => {
-                      store.setPlacement(placement);
-                      closeMenuAndFocusTrigger();
+                      setToolSetEditing((value) => !value);
+                      setPendingDeleteToolSetId(null);
+                      setToolSetActionsId(null);
+                      setRenamingToolSetId(null);
                     }}
                   />
-                ))}
-                <span className="mx-0.5 h-5 w-px bg-[var(--border-1)]" />
-                <IconMenuButton
+                  <IconMenuButton
+                    label="Create blank tool set"
+                    icon={Plus}
+                    onClick={() => store.createToolSet()}
+                    disabled={state.toolSets.length >= 8}
+                  />
+                </div>
+
+                <p id="tool-set-reorder-instructions" className="sr-only">
+                  Press Space to pick up a tool set, use Up or Down to move it,
+                  then press Space again to drop it.
+                </p>
+
+                <div className="mb-1 rounded bg-[var(--bg-elev-1)] p-0.5">
+                  {toolSetEditing ? (
+                    <ToolSetSortableList
+                      ids={state.toolSets.map((toolSet) => toolSet.id)}
+                      onReorder={store.reorderToolSet}
+                    >
+                      {state.toolSets.map((toolSet) => (
+                        <ToolSetSortableRow key={toolSet.id} id={toolSet.id}>
+                          {({ dragHandleProps, isDragging }) =>
+                            pendingDeleteToolSetId === toolSet.id ? (
+                              <div
+                                role="group"
+                                aria-label={`Confirm delete ${toolSet.name}`}
+                                className="my-px flex h-8 items-center gap-1 rounded-[5px] border border-[color-mix(in_srgb,var(--destructive)_48%,transparent)] bg-[var(--destructive-bg)] px-1.5"
+                              >
+                                <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--text-primary)]">
+                                  Delete {toolSet.name}?
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`Cancel deleting ${toolSet.name}`}
+                                  title="Cancel"
+                                  onClick={() =>
+                                    setPendingDeleteToolSetId(null)
+                                  }
+                                  className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                                >
+                                  <MorphIcon
+                                    icon={X}
+                                    size={13}
+                                    strokeWidth={1.7}
+                                  />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={`Confirm delete ${toolSet.name}`}
+                                  title="Delete"
+                                  onClick={() => {
+                                    store.deleteToolSet(toolSet.id);
+                                    setPendingDeleteToolSetId(null);
+                                    setToolSetActionsId(null);
+                                  }}
+                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-white hover:opacity-85"
+                                >
+                                  <MorphIcon
+                                    icon={Check}
+                                    size={13}
+                                    strokeWidth={1.8}
+                                  />
+                                </button>
+                              </div>
+                            ) : renamingToolSetId === toolSet.id ? (
+                              <input
+                                autoFocus
+                                aria-label="Tool set name"
+                                value={renameDraft}
+                                maxLength={32}
+                                onChange={(event) =>
+                                  setRenameDraft(event.target.value)
+                                }
+                                onBlur={finishRenamingToolSet}
+                                onKeyDown={(event) => {
+                                  event.stopPropagation();
+                                  if (event.key === "Enter")
+                                    finishRenamingToolSet();
+                                  if (event.key === "Escape") {
+                                    setRenamingToolSetId(null);
+                                  }
+                                }}
+                                className="my-px h-8 w-full rounded-[5px] border border-[var(--accent)] bg-[var(--bg-chrome)] px-2 text-xs text-[var(--text-primary)] outline-none"
+                              />
+                            ) : (
+                              <div
+                                className={`my-px flex h-8 items-center gap-1 rounded-[5px] border px-1 transition-[background-color,border-color,box-shadow] duration-150 ${
+                                  state.activeToolSetId === toolSet.id
+                                    ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--border-1))] bg-[var(--bg-elev-3)]"
+                                    : "border-[var(--border-1)] bg-[var(--bg-chrome)]"
+                                } ${isDragging ? "shadow-[0_8px_18px_rgba(0,0,0,0.34)]" : ""}`}
+                              >
+                                <button
+                                  type="button"
+                                  {...dragHandleProps}
+                                  aria-label={`Reorder ${toolSet.name}`}
+                                  aria-describedby="tool-set-reorder-instructions"
+                                  title="Drag to reorder"
+                                  className="flex h-7 w-5 shrink-0 touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:cursor-grabbing"
+                                >
+                                  <ToolSetGripIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  aria-label={`Rename ${toolSet.name}`}
+                                  onClick={() => {
+                                    setRenameDraft(toolSet.name);
+                                    setRenamingToolSetId(toolSet.id);
+                                  }}
+                                  className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                >
+                                  {toolSet.name}
+                                </button>
+                                <div
+                                  className="relative shrink-0"
+                                  data-tool-set-actions={toolSet.id}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-label={`More actions for ${toolSet.name}`}
+                                    aria-haspopup="menu"
+                                    aria-expanded={
+                                      toolSetActionsId === toolSet.id
+                                    }
+                                    title="Tool set actions"
+                                    onClick={() =>
+                                      setToolSetActionsId((current) =>
+                                        current === toolSet.id
+                                          ? null
+                                          : toolSet.id,
+                                      )
+                                    }
+                                    className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
+                                      toolSetActionsId === toolSet.id
+                                        ? "bg-[var(--bg-elev-3)] text-[var(--accent)]"
+                                        : "text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+                                    }`}
+                                  >
+                                    <EllipsisIcon />
+                                  </button>
+                                  {toolSetActionsId === toolSet.id ? (
+                                    <div
+                                      role="menu"
+                                      aria-label={`Actions for ${toolSet.name}`}
+                                      onKeyDown={(event) => {
+                                        if (event.key !== "Escape") return;
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        const trigger =
+                                          event.currentTarget
+                                            .previousElementSibling;
+                                        setToolSetActionsId(null);
+                                        queueMicrotask(() => {
+                                          if (trigger instanceof HTMLElement)
+                                            trigger.focus();
+                                        });
+                                      }}
+                                      className={`absolute top-0 z-30 w-28 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1 shadow-xl ${
+                                        state.placement === "right"
+                                          ? "right-full mr-1"
+                                          : "left-full ml-1"
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={state.toolSets.length >= 8}
+                                        onClick={() => {
+                                          store.duplicateToolSet(toolSet.id);
+                                          setToolSetActionsId(null);
+                                        }}
+                                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                                      >
+                                        <DuplicateToolSetIcon />
+                                        Duplicate
+                                      </button>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={state.toolSets.length <= 1}
+                                        onClick={() => {
+                                          setPendingDeleteToolSetId(toolSet.id);
+                                          setToolSetActionsId(null);
+                                        }}
+                                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--destructive)] hover:bg-[var(--destructive-bg)] disabled:cursor-not-allowed disabled:opacity-35"
+                                      >
+                                        <MorphIcon
+                                          icon={Trash2}
+                                          size={13}
+                                          strokeWidth={1.6}
+                                        />
+                                        Delete
+                                      </button>
+                                    </div>
+                                  ) : null}
+                                </div>
+                              </div>
+                            )
+                          }
+                        </ToolSetSortableRow>
+                      ))}
+                    </ToolSetSortableList>
+                  ) : (
+                    state.toolSets.map((toolSet) => (
+                      <button
+                        key={toolSet.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={state.activeToolSetId === toolSet.id}
+                        onClick={() => store.setActiveToolSet(toolSet.id)}
+                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                      >
+                        <span className="min-w-0 flex-1 truncate">
+                          {toolSet.name}
+                        </span>
+                        {state.activeToolSetId === toolSet.id ? (
+                          <MorphIcon
+                            icon={Check}
+                            size={13}
+                            strokeWidth={1.75}
+                            reducedMotion="user"
+                          />
+                        ) : null}
+                      </button>
+                    ))
+                  )}
+                </div>
+
+                <div className="flex items-center gap-0.5 border-t border-[var(--border-1)] pt-1.5">
+                  {(
+                    [
+                      ["left", PanelLeft],
+                      ["bottom", PanelBottom],
+                      ["right", PanelRight],
+                    ] as const
+                  ).map(([placement, icon]) => (
+                    <IconMenuButton
+                      key={placement}
+                      label={`Dock ${placement}`}
+                      icon={icon}
+                      checked={state.placement === placement}
+                      role="menuitemradio"
+                      onClick={() => {
+                        store.setPlacement(placement);
+                        closeMenuAndFocusTrigger();
+                      }}
+                    />
+                  ))}
+                  <span className="mx-0.5 h-5 w-px bg-[var(--border-1)]" />
+                  <IconMenuButton
                     label={
                       editing
                         ? "Done editing pinned tools"
                         : "Edit pinned tools"
                     }
-                  icon={Pencil}
-                  checked={editing}
-                  onClick={() => {
-                    setEditing((value) => !value);
-                    closeMenuAndFocusTrigger();
-                  }}
-                />
-                <IconMenuButton
-                  label="Hide pinned tools"
-                  icon={EyeOff}
-                  onClick={() => {
-                    store.setVisible(false);
-                    closeMenuAndFocusTrigger();
-                  }}
-                />
+                    icon={Pencil}
+                    checked={editing}
+                    onClick={() => {
+                      setEditing((value) => !value);
+                      closeMenuAndFocusTrigger();
+                    }}
+                  />
+                  <IconMenuButton
+                    label="Hide pinned tools"
+                    icon={EyeOff}
+                    onClick={() => {
+                      store.setVisible(false);
+                      closeMenuAndFocusTrigger();
+                    }}
+                  />
+                </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
           </div>
         </div>
       </div>
@@ -1607,6 +1760,34 @@ function DuplicateToolSetIcon() {
       <rect x="7" y="5" width="14" height="18" rx="2" />
       <path d="M11 18H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h12" />
       <path d="m11 13 4 3-4 3" />
+    </svg>
+  );
+}
+
+function ToolSetGripIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
+      <path d="M4.5 5h7" />
+      <path d="M4.5 8h7" />
+      <path d="M4.5 11h7" />
+    </svg>
+  );
+}
+
+function EllipsisIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4">
+      <circle cx="4" cy="8" r="1" fill="currentColor" />
+      <circle cx="8" cy="8" r="1" fill="currentColor" />
+      <circle cx="12" cy="8" r="1" fill="currentColor" />
     </svg>
   );
 }

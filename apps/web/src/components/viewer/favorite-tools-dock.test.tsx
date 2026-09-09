@@ -1148,13 +1148,20 @@ describe("FavoriteToolsDock", () => {
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Edit tool sets" }));
-    const duplicate = screen.getByRole("menuitem", {
-      name: "Duplicate Tool set 2",
-    });
+    expect(
+      screen.getByRole("button", { name: "Reorder Tool set 2" }),
+    ).toBeTruthy();
     const rename = screen.getByRole("menuitem", { name: "Rename Tool set 2" });
-    const remove = screen.getByRole("menuitem", { name: "Delete Tool set 2" });
-    expect(duplicate.parentElement?.children[0]).toBe(duplicate);
-    expect(remove.parentElement?.lastElementChild).toBe(remove);
+    const actions = screen.getByRole("button", {
+      name: "More actions for Tool set 2",
+    });
+    expect(actions).toBeTruthy();
+    expect(rename.previousElementSibling).toBe(
+      screen.getByRole("button", { name: "Reorder Tool set 2" }),
+    );
+    expect(
+      screen.queryByRole("menuitem", { name: "Delete Tool set 2" }),
+    ).toBeNull();
 
     fireEvent.click(rename);
     const nameInput = screen.getByRole("textbox", { name: "Tool set name" });
@@ -1165,15 +1172,33 @@ describe("FavoriteToolsDock", () => {
     ).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Duplicate Engineering" }),
+      screen.getByRole("button", { name: "More actions for Engineering" }),
     );
     expect(
-      screen.getByRole("menuitem", { name: "Delete Engineering copy" }),
+      screen.getByRole("menu", { name: "Actions for Engineering" }),
+    ).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Duplicate" }), {
+      key: "Escape",
+    });
+    expect(
+      screen.queryByRole("menu", { name: "Actions for Engineering" }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Engineering" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    expect(
+      screen.getByRole("button", {
+        name: "More actions for Engineering copy",
+      }),
     ).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Delete Engineering copy" }),
+      screen.getByRole("button", {
+        name: "More actions for Engineering copy",
+      }),
     );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
     expect(
       screen.getByRole("group", { name: "Confirm delete Engineering copy" }),
     ).toBeTruthy();
@@ -1181,7 +1206,9 @@ describe("FavoriteToolsDock", () => {
       screen.getByRole("button", { name: "Confirm delete Engineering copy" }),
     );
     expect(
-      screen.queryByRole("menuitem", { name: "Delete Engineering copy" }),
+      screen.queryByRole("button", {
+        name: "More actions for Engineering copy",
+      }),
     ).toBeNull();
   });
 
