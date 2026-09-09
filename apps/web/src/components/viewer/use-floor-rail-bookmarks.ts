@@ -4,15 +4,17 @@ import {
   useMemo,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
+import type {
+  DragEndEvent,
+  DragMoveEvent,
+  DragOverEvent,
+  DragStartEvent,
+} from "@dnd-kit/core";
 import {
-  getBookmarkDropPositionFromRect,
   normalizeBookmarkSheetInput,
   safeReadBookmarks,
   storageKeyForWalkthrough,
-  type BookmarkDropPosition,
-  type BookmarkDropTarget,
   type RailBookmark,
   type SheetEntry,
 } from "./floor-rail-model";
@@ -27,10 +29,14 @@ import {
   type GroupBookmarkDraft,
 } from "./floor-rail-bookmarks-model";
 import {
+  applyBookmarkTreeProjection,
+  buildBookmarkTreeItems,
   buildSafeBookmarkTree,
+  flattenBookmarkTreeForSort,
+  getBookmarkProjection,
   moveBookmarkByKeyboard,
-  moveBookmarkRecord,
   normalizeBookmarkRecords,
+  removeChildrenOf,
   type BookmarkKeyboardMove,
 } from "./floor-rail-bookmark-reorder";
 
@@ -75,12 +81,14 @@ export function useFloorRailBookmarks({
   const [groupDrafts, setGroupDrafts] = useState<GroupBookmarkDraft[]>([]);
   const [addToGroupTargetId, setAddToGroupTargetId] = useState<string | null>(null);
   const [addToGroupDrafts, setAddToGroupDrafts] = useState<GroupBookmarkDraft[]>([]);
-  const [draggedBookmarkId, setDraggedBookmarkId] = useState<string | null>(null);
-  const [dropTarget, setDropTarget] = useState<BookmarkDropTarget | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const [offsetLeft, setOffsetLeft] = useState(0);
   const [reorderAnnouncement, setReorderAnnouncement] = useState("");
   const menuRef = useRef<HTMLDivElement | null>(null);
   const createMenuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const pointerDragCleanupRef = useRef<(() => void) | null>(null);
+  const autoExpandTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const collapsedDragFolderIdRef = useRef<string | null>(null);
   const activeEntry =
     entries.find((entry) => entry.key === activePageKey) ?? entries[0] ?? null;
   const childrenByParent = useMemo(
@@ -88,6 +96,27 @@ export function useFloorRailBookmarks({
     [bookmarks],
   );
   const rootBookmarks = childrenByParent.get(null) ?? [];
+  const bookmarkTree = useMemo(
+    () => buildBookmarkTreeItems(bookmarks, expandedFolders),
+    [bookmarks, expandedFolders],
+  );
+  const flattenedItems = useMemo(() => {
+    const flat = flattenBookmarkTreeForSort(bookmarkTree);
+    const collapsedFolderIds = flat
+      .filter((item) => item.collapsed && item.children.length > 0)
+      .map((item) => item.id);
+    return removeChildrenOf(
+      flat,
+      activeId ? [activeId, ...collapsedFolderIds] : collapsedFolderIds,
+    );
+  }, [activeId, bookmarkTree]);
+  const projected = useMemo(
+    () =>
+      activeId && overId
+        ? getBookmarkProjection(flattenedItems, activeId, overId, offsetLeft)
+        : null,
+    [activeId, flattenedItems, offsetLeft, overId],
+  );
 
   useEffect(() => {
     try {
@@ -111,12 +140,31 @@ export function useFloorRailBookmarks({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [showCreateMenu]);
 
-  useEffect(
-    () => () => {
-      pointerDragCleanupRef.current?.();
-    },
-    [],
-  );
+  useEffect(() => {
+    if (!activeId || offsetLeft < 18) {
+      if (autoExpandTimerRef.current) clearTimeout(autoExpandTimerRef.current);
+      autoExpandTimerRef.current = null;
+      return;
+    }
+    const candidate = flattenedItems.find(
+      (item) =>
+        item.id === overId &&
+        item.id !== activeId &&
+        item.type === "folder" &&
+        item.collapsed &&
+        item.children.length > 0,
+    );
+    if (!candidate || expandedFolders.has(candidate.id)) return;
+    if (autoExpandTimerRef.current) clearTimeout(autoExpandTimerRef.current);
+    autoExpandTimerRef.current = setTimeout(() => {
+      setExpandedFolders((current) => new Set(current).add(candidate.id));
+      autoExpandTimerRef.current = null;
+    }, 420);
+    return () => {
+      if (autoExpandTimerRef.current) clearTimeout(autoExpandTimerRef.current);
+      autoExpandTimerRef.current = null;
+    };
+  }, [activeId, expandedFolders, flattenedItems, offsetLeft, overId]);
 
   const toggleFolder = useCallback((id: string) => {
     setExpandedFolders((current) => {
@@ -236,30 +284,6 @@ export function useFloorRailBookmarks({
     return true;
   }, [addToGroupDrafts, addToGroupTargetId, closeAddToGroupModal, entries]);
 
-  const moveBookmark = useCallback(
-    (draggedId: string, targetId: string, position: BookmarkDropPosition) => {
-      const dragged = bookmarks.find((bookmark) => bookmark.id === draggedId);
-      const target = bookmarks.find((bookmark) => bookmark.id === targetId);
-      const next = moveBookmarkRecord(bookmarks, draggedId, targetId, position);
-      setDraggedBookmarkId(null);
-      setDropTarget(null);
-      if (!bookmarkStructureChanged(bookmarks, next)) {
-        setReorderAnnouncement("");
-        return;
-      }
-      setBookmarks(next);
-      if (position === "inside") {
-        setExpandedFolders((current) => new Set(current).add(targetId));
-      }
-      if (dragged && target) {
-        setReorderAnnouncement(
-          `${dragged.name} moved ${position} ${target.name}`,
-        );
-      }
-    },
-    [bookmarks],
-  );
-
   const moveBookmarkWithKeyboard = useCallback(
     (bookmarkId: string, direction: BookmarkKeyboardMove) => {
       const current = bookmarks.find((bookmark) => bookmark.id === bookmarkId);
@@ -285,73 +309,110 @@ export function useFloorRailBookmarks({
     [bookmarks],
   );
 
-  const startBookmarkDrag = useCallback(
-    (draggedId: string, event: ReactPointerEvent<HTMLElement>) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      pointerDragCleanupRef.current?.();
-      setDraggedBookmarkId(draggedId);
-      setDropTarget(null);
-      const pointerId = event.pointerId;
+  const resetDragState = useCallback(() => {
+    if (autoExpandTimerRef.current) clearTimeout(autoExpandTimerRef.current);
+    autoExpandTimerRef.current = null;
+    setActiveId(null);
+    setOverId(null);
+    setOffsetLeft(0);
+    document.body.style.removeProperty("cursor");
+  }, []);
 
-      const updateDropTarget = (
-        clientX: number,
-        clientY: number,
-      ): BookmarkDropTarget | null => {
-        if (typeof document.elementFromPoint !== "function") return null;
-        const element = document.elementFromPoint(clientX, clientY);
-        const row = element?.closest<HTMLElement>("[data-bookmark-row-id]");
-        const id = row?.dataset.bookmarkRowId;
-        if (!row || !id || id === draggedId) {
-          setDropTarget(null);
-          return null;
-        }
-        const position = getBookmarkDropPositionFromRect(
-          row.getBoundingClientRect(),
-          clientY,
-          row.dataset.bookmarkType === "folder",
-        );
-        const nextTarget = { id, position };
-        setDropTarget(nextTarget);
-        return nextTarget;
-      };
-
-      const cleanup = () => {
-        window.removeEventListener("pointermove", handlePointerMove);
-        window.removeEventListener("pointerup", handlePointerUp);
-        window.removeEventListener("pointercancel", handlePointerCancel);
-        pointerDragCleanupRef.current = null;
-      };
-      const hasDifferentPointer = (pointerEvent: PointerEvent) =>
-        pointerId > 0 && pointerEvent.pointerId !== pointerId;
-      const handlePointerMove = (pointerEvent: PointerEvent) => {
-        if (hasDifferentPointer(pointerEvent)) return;
-        pointerEvent.preventDefault();
-        updateDropTarget(pointerEvent.clientX, pointerEvent.clientY);
-      };
-      const handlePointerUp = (pointerEvent: PointerEvent) => {
-        if (hasDifferentPointer(pointerEvent)) return;
-        const target = updateDropTarget(pointerEvent.clientX, pointerEvent.clientY);
-        cleanup();
-        if (target) moveBookmark(draggedId, target.id, target.position);
-        else {
-          setDraggedBookmarkId(null);
-          setDropTarget(null);
-        }
-      };
-      const handlePointerCancel = (pointerEvent: PointerEvent) => {
-        if (hasDifferentPointer(pointerEvent)) return;
-        cleanup();
-        setDraggedBookmarkId(null);
-        setDropTarget(null);
-      };
-
-      pointerDragCleanupRef.current = cleanup;
-      window.addEventListener("pointermove", handlePointerMove, { passive: false });
-      window.addEventListener("pointerup", handlePointerUp);
-      window.addEventListener("pointercancel", handlePointerCancel);
+  const handleDragStart = useCallback(
+    ({ active }: DragStartEvent) => {
+      const id = String(active.id);
+      const item = flattenedItems.find((bookmark) => bookmark.id === id);
+      if (item?.type === "folder" && expandedFolders.has(id)) {
+        collapsedDragFolderIdRef.current = id;
+        setExpandedFolders((current) => {
+          const next = new Set(current);
+          next.delete(id);
+          return next;
+        });
+      }
+      setActiveId(id);
+      setOverId(id);
+      setOffsetLeft(0);
+      setReorderAnnouncement("");
+      document.body.style.setProperty("cursor", "grabbing");
     },
-    [moveBookmark],
+    [expandedFolders, flattenedItems],
+  );
+
+  const handleDragMove = useCallback(({ delta }: DragMoveEvent) => {
+    setOffsetLeft(delta.x);
+  }, []);
+
+  const handleDragOver = useCallback(({ over }: DragOverEvent) => {
+    setOverId(over ? String(over.id) : null);
+  }, []);
+
+  const handleDragEnd = useCallback(
+    ({ active, over }: DragEndEvent) => {
+      const activeBookmark = bookmarks.find(
+        (bookmark) => bookmark.id === String(active.id),
+      );
+      const targetBookmark = over
+        ? bookmarks.find((bookmark) => bookmark.id === String(over.id))
+        : null;
+      if (projected && over) {
+        const next = applyBookmarkTreeProjection(
+          bookmarks,
+          String(active.id),
+          String(over.id),
+          projected,
+        );
+        if (bookmarkStructureChanged(bookmarks, next)) {
+          setBookmarks(next);
+          if (projected.parentId) {
+            setExpandedFolders((current) =>
+              new Set(current).add(projected.parentId!),
+            );
+          }
+          const moved = next.find((bookmark) => bookmark.id === String(active.id));
+          const movedName = activeBookmark?.name ?? "Bookmark";
+          if (moved?.parentId !== activeBookmark?.parentId) {
+            const parent = moved?.parentId
+              ? next.find((bookmark) => bookmark.id === moved.parentId)
+              : null;
+            setReorderAnnouncement(
+              parent
+                ? `${movedName} moved into ${parent.name}`
+                : `${movedName} moved to the top level`,
+            );
+          } else if (targetBookmark && moved) {
+            setReorderAnnouncement(
+              `${movedName} moved ${moved.order < targetBookmark.order ? "before" : "after"} ${targetBookmark.name}`,
+            );
+          }
+        }
+      }
+      const restoreFolderId = collapsedDragFolderIdRef.current;
+      collapsedDragFolderIdRef.current = null;
+      resetDragState();
+      if (restoreFolderId) {
+        window.setTimeout(
+          () =>
+            setExpandedFolders((current) =>
+              new Set(current).add(restoreFolderId),
+            ),
+          70,
+        );
+      }
+    },
+    [bookmarks, projected, resetDragState],
+  );
+
+  const handleDragCancel = useCallback(
+    () => {
+      const restoreFolderId = collapsedDragFolderIdRef.current;
+      collapsedDragFolderIdRef.current = null;
+      resetDragState();
+      if (restoreFolderId) {
+        setExpandedFolders((current) => new Set(current).add(restoreFolderId));
+      }
+    },
+    [resetDragState],
   );
 
   const navigateBookmark = useCallback(
@@ -382,15 +443,19 @@ export function useFloorRailBookmarks({
     createMenuButtonRef,
     createBookmark,
     deleteBookmark,
-    draggedBookmarkId,
-    dropTarget,
+    activeId,
     entries,
     expandedFolders,
     groupDrafts,
     groupName,
     isEditMode,
     menuRef,
-    moveBookmark,
+    flattenedItems,
+    handleDragCancel,
+    handleDragEnd,
+    handleDragMove,
+    handleDragOver,
+    handleDragStart,
     moveBookmarkWithKeyboard,
     navigateBookmark,
     newBookmarkName,
@@ -403,7 +468,6 @@ export function useFloorRailBookmarks({
     saveGroup,
     selectedBookmarkId,
     setAddToGroupDrafts,
-    setDropTarget,
     setGroupDrafts,
     setGroupName,
     setIsEditMode,
@@ -412,7 +476,7 @@ export function useFloorRailBookmarks({
     setSelectedBookmarkId,
     showCreateMenu,
     showGroupModal,
-    startBookmarkDrag,
+    projected,
     toggleCreateMenu,
     toggleFolder,
     updateBookmark,

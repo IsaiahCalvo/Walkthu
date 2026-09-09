@@ -5,6 +5,171 @@ import type {
 
 export type BookmarkKeyboardMove = "up" | "down" | "in" | "out";
 
+export const BOOKMARK_INDENTATION_WIDTH = 24;
+
+export type BookmarkTreeItem = RailBookmark & {
+  children: BookmarkTreeItem[];
+  collapsed?: boolean;
+};
+
+export type FlattenedBookmark = BookmarkTreeItem & {
+  depth: number;
+  index: number;
+};
+
+export type BookmarkProjection = {
+  depth: number;
+  maxDepth: number;
+  minDepth: number;
+  parentId: string | null;
+};
+
+export function arrayMoveBookmarkItems<T>(
+  items: T[],
+  fromIndex: number,
+  toIndex: number,
+) {
+  const next = items.slice();
+  if (fromIndex < 0 || fromIndex >= next.length) return next;
+  const [item] = next.splice(fromIndex, 1);
+  const safeIndex = Math.max(0, Math.min(toIndex, next.length));
+  next.splice(safeIndex, 0, item);
+  return next;
+}
+
+export function buildBookmarkTreeItems(
+  bookmarks: RailBookmark[],
+  expandedFolders: Set<string>,
+): BookmarkTreeItem[] {
+  const normalized = normalizeBookmarkRecords(bookmarks);
+  const nodes = new Map<string, BookmarkTreeItem>();
+  const roots: BookmarkTreeItem[] = [];
+
+  for (const bookmark of normalized) {
+    nodes.set(bookmark.id, { ...bookmark, children: [] });
+  }
+  for (const bookmark of normalized) {
+    const node = nodes.get(bookmark.id)!;
+    const parent = bookmark.parentId ? nodes.get(bookmark.parentId) : null;
+    if (parent) parent.children.push(node);
+    else roots.push(node);
+  }
+
+  const sortAndMark = (items: BookmarkTreeItem[]) => {
+    items.sort((a, b) => a.order - b.order);
+    for (const item of items) {
+      sortAndMark(item.children);
+      item.collapsed =
+        item.type === "folder" && item.children.length > 0
+          ? !expandedFolders.has(item.id)
+          : undefined;
+    }
+  };
+  sortAndMark(roots);
+  return roots;
+}
+
+export function flattenBookmarkTreeForSort(
+  items: BookmarkTreeItem[],
+  parentId: string | null = null,
+  depth = 0,
+): FlattenedBookmark[] {
+  return items.flatMap((item, index) => [
+    { ...item, parentId, depth, index },
+    ...flattenBookmarkTreeForSort(item.children, item.id, depth + 1),
+  ]);
+}
+
+export function removeChildrenOf(
+  items: FlattenedBookmark[],
+  ids: string[],
+) {
+  const excludedParents = [...ids];
+  return items.filter((item) => {
+    if (item.parentId && excludedParents.includes(item.parentId)) {
+      if (item.children.length) excludedParents.push(item.id);
+      return false;
+    }
+    return true;
+  });
+}
+
+export function getBookmarkProjection(
+  items: FlattenedBookmark[],
+  activeId: string,
+  overId: string,
+  dragOffset: number,
+  indentationWidth = BOOKMARK_INDENTATION_WIDTH,
+): BookmarkProjection | null {
+  const overIndex = items.findIndex((item) => item.id === overId);
+  const activeIndex = items.findIndex((item) => item.id === activeId);
+  if (overIndex < 0 || activeIndex < 0) return null;
+
+  const active = items[activeIndex];
+  const moved = arrayMoveBookmarkItems(items, activeIndex, overIndex);
+  const previous = moved[overIndex - 1];
+  const next = moved[overIndex + 1];
+  const maxDepth = previous
+    ? previous.depth + (previous.type === "folder" ? 1 : 0)
+    : 0;
+  const minDepth = next?.depth ?? 0;
+  const requestedDepth =
+    active.depth + Math.round(dragOffset / indentationWidth);
+  const depth = Math.max(minDepth, Math.min(requestedDepth, maxDepth));
+
+  let parentId: string | null = null;
+  if (depth > 0 && previous) {
+    if (depth === previous.depth) parentId = previous.parentId;
+    else if (depth > previous.depth) parentId = previous.id;
+    else {
+      parentId =
+        moved
+          .slice(0, overIndex)
+          .reverse()
+          .find((item) => item.depth === depth)?.parentId ?? null;
+    }
+  }
+  return { depth, maxDepth, minDepth, parentId };
+}
+
+export function applyBookmarkTreeProjection(
+  bookmarks: RailBookmark[],
+  activeId: string,
+  overId: string,
+  projection: BookmarkProjection,
+) {
+  const tree = buildBookmarkTreeItems(bookmarks, new Set<string>());
+  const flat = flattenBookmarkTreeForSort(tree).map((item) => ({ ...item }));
+  const activeIndex = flat.findIndex((item) => item.id === activeId);
+  const overIndex = flat.findIndex((item) => item.id === overId);
+  if (activeIndex < 0 || overIndex < 0) return normalizeBookmarkRecords(bookmarks);
+
+  flat[activeIndex] = {
+    ...flat[activeIndex],
+    depth: projection.depth,
+    parentId: projection.parentId,
+  };
+  const moved = arrayMoveBookmarkItems(flat, activeIndex, overIndex);
+  const orderByParent = new Map<string | null, number>();
+  return normalizeBookmarkRecords(
+    moved.map((item) => {
+      const order = orderByParent.get(item.parentId) ?? 0;
+      orderByParent.set(item.parentId, order + 1);
+      return {
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        sheetNumber: item.sheetNumber,
+        sheetKey: item.sheetKey,
+        floorId: item.floorId,
+        pageIndex: item.pageIndex,
+        parentId: item.parentId,
+        order,
+      };
+    }),
+  );
+}
+
 function orderedSiblings(bookmarks: RailBookmark[], parentId: string | null) {
   return bookmarks
     .filter((bookmark) => bookmark.parentId === parentId)
