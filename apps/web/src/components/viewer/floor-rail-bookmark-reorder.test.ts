@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { RailBookmark } from "./floor-rail-model";
 import {
+  applyBookmarkTreeProjection,
+  buildBookmarkTreeItems,
   buildSafeBookmarkTree,
+  flattenBookmarkTreeForSort,
+  getBookmarkProjection,
   moveBookmarkByKeyboard,
   moveBookmarkRecord,
   normalizeBookmarkRecords,
+  removeChildrenOf,
 } from "./floor-rail-bookmark-reorder";
 
 function bookmark(
@@ -162,5 +167,69 @@ describe("moveBookmarkByKeyboard", () => {
         .sort((a, b) => a.order - b.order)
         .map((item) => item.id),
     ).toEqual(["first", "folder", "last"]);
+  });
+});
+
+describe("Survey-style bookmark tree projection", () => {
+  it("projects horizontal motion into a folder and persists nested order", () => {
+    const records = [
+      bookmark({ id: "folder", type: "folder", order: 0 }),
+      bookmark({ id: "loose", order: 1 }),
+      bookmark({ id: "tail", order: 2 }),
+    ];
+    const flat = flattenBookmarkTreeForSort(
+      buildBookmarkTreeItems(records, new Set()),
+    );
+    const projected = getBookmarkProjection(flat, "loose", "loose", 24);
+
+    expect(projected).toMatchObject({ depth: 1, parentId: "folder" });
+    const next = applyBookmarkTreeProjection(
+      records,
+      "loose",
+      "loose",
+      projected!,
+    );
+    expect(next.find((item) => item.id === "loose")).toMatchObject({
+      parentId: "folder",
+      order: 0,
+    });
+  });
+
+  it("keeps the dragged folder's descendants out of collision targets", () => {
+    const records = [
+      bookmark({ id: "folder", type: "folder", order: 0 }),
+      bookmark({ id: "nested", type: "folder", parentId: "folder", order: 0 }),
+      bookmark({ id: "leaf", parentId: "nested", order: 0 }),
+      bookmark({ id: "tail", order: 1 }),
+    ];
+    const flat = flattenBookmarkTreeForSort(
+      buildBookmarkTreeItems(records, new Set(["folder", "nested"])),
+    );
+
+    expect(removeChildrenOf(flat, ["folder"]).map((item) => item.id)).toEqual([
+      "folder",
+      "tail",
+    ]);
+  });
+
+  it("supports more than one nesting level", () => {
+    const records = [
+      bookmark({ id: "root-folder", type: "folder", order: 0 }),
+      bookmark({
+        id: "nested-folder",
+        type: "folder",
+        parentId: "root-folder",
+        order: 0,
+      }),
+      bookmark({ id: "leaf", parentId: "nested-folder", order: 0 }),
+    ];
+    const flat = flattenBookmarkTreeForSort(
+      buildBookmarkTreeItems(records, new Set(["root-folder", "nested-folder"])),
+    );
+    expect(flat.map((item) => [item.id, item.depth])).toEqual([
+      ["root-folder", 0],
+      ["nested-folder", 1],
+      ["leaf", 2],
+    ]);
   });
 });

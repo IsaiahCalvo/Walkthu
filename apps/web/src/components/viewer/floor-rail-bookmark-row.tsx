@@ -1,66 +1,75 @@
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useState } from "react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  BOOKMARK_INDENTATION_WIDTH,
+  type BookmarkKeyboardMove,
+  type FlattenedBookmark,
+} from "./floor-rail-bookmark-reorder";
 import {
   normalizeBookmarkSheetInput,
-  type BookmarkDropTarget,
   type RailBookmark,
   type SheetEntry,
 } from "./floor-rail-model";
-import type { BookmarkKeyboardMove } from "./floor-rail-bookmark-reorder";
 import { RailIcon } from "./floor-rail-icons";
 import {
-  RAIL_ACCENT,
-  RAIL_ACCENT_BG,
   RAIL_PANEL_BG,
   RAIL_TEXT_MUTED,
 } from "./floor-rail-bookmark-styles";
 
 export function BookmarkRow({
   bookmark,
-  childrenByParent,
   entries,
-  expandedFolders,
+  projectedDepth,
   isEditMode,
-  selectedBookmarkId,
-  draggedBookmarkId,
-  dropTarget,
+  isDraggingAny,
+  isSelected,
   onToggleFolder,
   onSelectBookmark,
   onNavigate,
   onUpdateBookmark,
   onDeleteBookmark,
   onAddToGroup,
-  onDragStart,
   onKeyboardMove,
-  depth = 0,
 }: {
-  bookmark: RailBookmark;
-  childrenByParent: Map<string | null, RailBookmark[]>;
+  bookmark: FlattenedBookmark;
   entries: SheetEntry[];
-  expandedFolders: Set<string>;
+  projectedDepth: number | null;
   isEditMode: boolean;
-  selectedBookmarkId: string | null;
-  draggedBookmarkId: string | null;
-  dropTarget: BookmarkDropTarget | null;
+  isDraggingAny: boolean;
+  isSelected: boolean;
   onToggleFolder: (id: string) => void;
   onSelectBookmark: (id: string) => void;
   onNavigate: (bookmark: RailBookmark) => void;
   onUpdateBookmark: (id: string, updates: Partial<RailBookmark>) => void;
   onDeleteBookmark: (id: string) => void;
   onAddToGroup: (id: string) => void;
-  onDragStart: (id: string, event: ReactPointerEvent<HTMLElement>) => void;
   onKeyboardMove: (id: string, direction: BookmarkKeyboardMove) => void;
-  depth?: number;
 }) {
+  const {
+    attributes,
+    listeners,
+    setDraggableNodeRef,
+    setDroppableNodeRef,
+    transform,
+    transition,
+    isDragging,
+    isSorting,
+  } = useSortable({ id: bookmark.id });
   const [editName, setEditName] = useState(bookmark.name);
   const [editSheet, setEditSheet] = useState(
     bookmark.sheetNumber ? String(bookmark.sheetNumber) : "",
   );
+
   const isFolder = bookmark.type === "folder";
-  const isExpanded = expandedFolders.has(bookmark.id);
-  const isSelected = selectedBookmarkId === bookmark.id;
-  const children = childrenByParent.get(bookmark.id) ?? [];
-  const activeDropPosition =
-    dropTarget?.id === bookmark.id ? dropTarget.position : null;
+  const hasChildren = bookmark.children.length > 0;
+  const isExpanded = isFolder && hasChildren && !bookmark.collapsed;
+  const depth = projectedDepth ?? bookmark.depth;
+  const rowInset = depth * BOOKMARK_INDENTATION_WIDTH;
+  const translateY = transform?.y ?? 0;
+  const sortableTransform = isDragging
+    ? CSS.Translate.toString({ x: 0, y: translateY, scaleX: 1, scaleY: 1 })
+    : CSS.Translate.toString(transform);
 
   const saveName = () => {
     const name = editName.trim();
@@ -99,223 +108,199 @@ export function BookmarkRow({
 
   return (
     <div
+      ref={setDroppableNodeRef}
       role="treeitem"
       aria-level={depth + 1}
       aria-expanded={isFolder ? isExpanded : undefined}
       aria-selected={isSelected}
+      data-bookmark-row-id={bookmark.id}
+      data-bookmark-type={bookmark.type}
+      className="bookmark-tree-item relative py-px"
+      style={{
+        marginLeft: isDragging ? undefined : rowInset,
+        opacity: isDragging ? 0.92 : 1,
+      }}
     >
       <div
-        data-bookmark-row-id={bookmark.id}
-        data-bookmark-type={bookmark.type}
-        className="relative mb-px flex items-center rounded-md border border-transparent text-[13px] text-[var(--text-primary)] transition-colors"
+        ref={setDraggableNodeRef}
+        className="flex h-[31px] items-center gap-[3px] rounded-[5px] border border-[var(--border-1)] px-1 py-[3px] text-[var(--text-primary)]"
         style={{
-          padding: isEditMode ? "3px 6px" : "5px 8px",
-          background:
-            activeDropPosition === "inside" || isSelected
-              ? RAIL_ACCENT_BG
-              : "transparent",
-          borderColor:
-            activeDropPosition === "inside" ? RAIL_ACCENT : "transparent",
-          opacity: draggedBookmarkId === bookmark.id ? 0.4 : 1,
-          marginLeft: depth > 0 ? "16px" : "0",
-          gap: isEditMode ? "6px" : "4px",
+          transform: sortableTransform,
+          transition,
+          marginLeft: isDragging ? rowInset : undefined,
+          width: isDragging ? `calc(100% - ${rowInset}px)` : "100%",
+          background: isSelected ? "var(--bg-elev-3)" : "var(--bg-chrome)",
+          boxShadow: isDragging ? "0 12px 24px rgba(0,0,0,0.32)" : "none",
+          pointerEvents: isSorting ? "none" : undefined,
+          zIndex: isDragging ? 2 : undefined,
+          position: "relative",
         }}
         onMouseEnter={(event) => {
-          if (!isSelected && !isEditMode) {
-            event.currentTarget.style.background = RAIL_PANEL_BG;
-          }
+          if (!isSelected && !isDragging) event.currentTarget.style.background = RAIL_PANEL_BG;
         }}
         onMouseLeave={(event) => {
-          if (!isSelected && !isEditMode) {
-            event.currentTarget.style.background = "transparent";
-          }
+          if (!isSelected && !isDragging) event.currentTarget.style.background = "var(--bg-chrome)";
         }}
       >
-        {activeDropPosition === "before" || activeDropPosition === "after" ? (
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          data-bookmark-reorder-id={bookmark.id}
+          aria-label={`Reorder ${bookmark.name}`}
+          aria-describedby="bookmark-reorder-instructions"
+          className="flex h-[22px] w-[18px] shrink-0 touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:cursor-grabbing"
+          title="Drag to reorder"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            const directionByKey: Partial<Record<string, BookmarkKeyboardMove>> = {
+              ArrowUp: "up",
+              ArrowDown: "down",
+              ArrowRight: "in",
+              ArrowLeft: "out",
+            };
+            const direction = directionByKey[event.key];
+            if (!direction) {
+              listeners?.onKeyDown?.(event);
+              return;
+            }
+            event.preventDefault();
+            moveFromKeyboard(direction);
+          }}
+        >
+          <RailIcon name="grip" size={14} color="currentColor" />
+        </button>
+
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            if (isFolder && hasChildren) onToggleFolder(bookmark.id);
+          }}
+          disabled={!isFolder || !hasChildren}
+          aria-label={
+            isFolder && hasChildren
+              ? `${isExpanded ? "Collapse" : "Expand"} ${bookmark.name}`
+              : undefined
+          }
+          className="flex h-[18px] w-4 shrink-0 items-center justify-center rounded text-[var(--text-muted)] disabled:text-transparent"
+        >
           <span
-            className="pointer-events-none absolute left-1 right-1 h-[2px] rounded-full"
-            style={{
-              background: RAIL_ACCENT,
-              top: activeDropPosition === "before" ? "-2px" : "auto",
-              bottom: activeDropPosition === "after" ? "-2px" : "auto",
-            }}
-          />
-        ) : null}
+            className="flex transition-transform duration-200"
+            style={{ transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)" }}
+          >
+            <RailIcon name="chevronRight" size={11} color="currentColor" />
+          </span>
+        </button>
+
+        <RailIcon
+          name={isFolder ? "folder" : "bookmark"}
+          size={12}
+          color={isFolder ? "#75b8eb" : RAIL_TEXT_MUTED}
+        />
 
         {isEditMode ? (
+          <input
+            type="text"
+            aria-label={`Name for ${bookmark.name}`}
+            value={editName}
+            onChange={(event) => setEditName(event.target.value)}
+            onBlur={saveName}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                saveName();
+                event.currentTarget.blur();
+              } else if (event.key === "Escape") {
+                setEditName(bookmark.name);
+                event.currentTarget.blur();
+              }
+            }}
+            className="h-[22px] min-w-0 flex-1 rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-base)] px-[6px] text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+          />
+        ) : (
           <button
             type="button"
-            onPointerDown={(event) => onDragStart(bookmark.id, event)}
-            onKeyDown={(event) => {
-              const directionByKey: Partial<
-                Record<string, BookmarkKeyboardMove>
-              > = {
-                ArrowUp: "up",
-                ArrowDown: "down",
-                ArrowRight: "in",
-                ArrowLeft: "out",
-              };
-              const direction = directionByKey[event.key];
-              if (!direction) return;
-              event.preventDefault();
-              moveFromKeyboard(direction);
+            aria-label={isFolder ? `Select ${bookmark.name}` : `Open ${bookmark.name}`}
+            className="min-w-0 flex-1 truncate text-left text-[12px] select-none"
+            onClick={(event) => {
+              event.stopPropagation();
+              if (isDraggingAny) return;
+              onSelectBookmark(bookmark.id);
+              if (!isFolder) onNavigate(bookmark);
             }}
-            data-bookmark-reorder-id={bookmark.id}
-            aria-label={`Reorder ${bookmark.name}`}
-            aria-describedby="bookmark-reorder-instructions"
-            className="flex h-7 w-5 shrink-0 touch-none cursor-grab items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:cursor-grabbing"
-            title="Drag, or use arrow keys to reorder"
           >
-            <RailIcon name="grip" size={15} color="currentColor" />
+            {bookmark.name}
           </button>
+        )}
+
+        {!isFolder && isEditMode ? (
+          <input
+            type="text"
+            aria-label={`Sheet for ${bookmark.name}`}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            value={editSheet}
+            onChange={(event) =>
+              setEditSheet(
+                normalizeBookmarkSheetInput(event.target.value, entries.length),
+              )
+            }
+            onBlur={saveSheet}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                saveSheet();
+                event.currentTarget.blur();
+              } else if (event.key === "Escape") {
+                setEditSheet(
+                  bookmark.sheetNumber ? String(bookmark.sheetNumber) : "",
+                );
+                event.currentTarget.blur();
+              }
+            }}
+            className="h-[22px] w-[34px] rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-base)] px-[5px] text-center text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+          />
+        ) : !isFolder && bookmark.sheetNumber ? (
+          <span className="w-9 shrink-0 text-right text-[10px] text-[var(--text-muted)] select-none">
+            P {bookmark.sheetNumber}
+          </span>
         ) : null}
 
         {isFolder ? (
           <button
             type="button"
-            onClick={() => onToggleFolder(bookmark.id)}
-            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${bookmark.name}`}
-            aria-expanded={isExpanded}
-            className="mr-[6px] flex w-4 shrink-0 items-center justify-center rounded p-[2px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
+            onClick={(event) => {
+              event.stopPropagation();
+              onAddToGroup(bookmark.id);
+            }}
+            aria-label={`Add bookmarks to ${bookmark.name}`}
+            className="flex h-[22px] w-6 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-base)] text-[#75b8eb] hover:bg-[var(--bg-elev-2)]"
           >
-            <RailIcon
-              name={isExpanded ? "chevronDown" : "chevronRight"}
-              size={12}
-              color={RAIL_TEXT_MUTED}
-            />
+            <RailIcon name="plus" size={11} color="currentColor" />
           </button>
-        ) : (
-          <span className="w-[27px] shrink-0" />
-        )}
+        ) : null}
 
         {isEditMode ? (
-          <>
-            <input
-              type="text"
-              aria-label={`Name for ${bookmark.name}`}
-              value={editName}
-              onChange={(event) => setEditName(event.target.value)}
-              onBlur={saveName}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  saveName();
-                  event.currentTarget.blur();
-                }
-                if (event.key === "Escape") {
-                  setEditName(bookmark.name);
-                  event.currentTarget.blur();
-                }
-              }}
-              className="min-w-0 flex-1 rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-[3px] py-[3px] text-left text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-            />
-            {!isFolder ? (
-              <input
-                type="text"
-                aria-label={`Sheet for ${bookmark.name}`}
-                inputMode="numeric"
-                pattern="[0-9]*"
-                value={editSheet}
-                onChange={(event) =>
-                  setEditSheet(
-                    normalizeBookmarkSheetInput(event.target.value, entries.length),
-                  )
-                }
-                onBlur={saveSheet}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    saveSheet();
-                    event.currentTarget.blur();
-                  }
-                  if (event.key === "Escape") {
-                    setEditSheet(
-                      bookmark.sheetNumber ? String(bookmark.sheetNumber) : "",
-                    );
-                    event.currentTarget.blur();
-                  }
-                }}
-                className="w-[4.5ch] rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-[3px] py-[3px] text-center text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => onAddToGroup(bookmark.id)}
-                aria-label={`Add bookmarks to ${bookmark.name}`}
-                className="rounded px-1 py-[2px] text-[var(--accent)] hover:bg-[var(--bg-elev-2)]"
-              >
-                <RailIcon name="plus" size={12} color="currentColor" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    `Delete ${isFolder ? "group" : "bookmark"} "${bookmark.name}"?`,
-                  )
-                ) {
-                  onDeleteBookmark(bookmark.id);
-                }
-              }}
-              className="rounded px-1 py-[2px] hover:bg-[var(--destructive-bg)]"
-              aria-label={`Delete ${isFolder ? "group" : "bookmark"} ${bookmark.name}`}
-            >
-              <RailIcon name="trash" size={12} color="#ff6b6b" />
-            </button>
-          </>
-        ) : (
           <button
             type="button"
-            aria-label={isFolder ? `Select ${bookmark.name}` : `Open ${bookmark.name}`}
-            onClick={() => {
-              onSelectBookmark(bookmark.id);
-              if (isFolder) onToggleFolder(bookmark.id);
-              else onNavigate(bookmark);
+            onClick={(event) => {
+              event.stopPropagation();
+              if (
+                window.confirm(
+                  `Delete ${isFolder ? "group" : "bookmark"} "${bookmark.name}"?`,
+                )
+              ) {
+                onDeleteBookmark(bookmark.id);
+              }
             }}
-            className="flex min-w-0 flex-1 items-start text-left"
+            className="flex h-[22px] w-5 shrink-0 items-center justify-center rounded hover:bg-[var(--destructive-bg)]"
+            aria-label={`Delete ${isFolder ? "group" : "bookmark"} ${bookmark.name}`}
           >
-            {isFolder ? (
-              <span className="mr-2 mt-[1px] shrink-0">
-                <RailIcon name="folder" size={14} color={RAIL_TEXT_MUTED} />
-              </span>
-            ) : null}
-            <span className="min-w-0 flex-1 break-words leading-tight text-[var(--text-primary)]">
-              {bookmark.name}
-            </span>
-            {!isFolder && bookmark.sheetNumber ? (
-              <span className="ml-2 shrink-0 rounded bg-[var(--bg-elev-2)] px-[6px] py-[2px] text-[10px] font-semibold text-[var(--text-muted)]">
-                {bookmark.sheetNumber}
-              </span>
-            ) : null}
+            <RailIcon name="trash" size={12} color="#ff6b6b" />
           </button>
-        )}
+        ) : null}
       </div>
-
-      {isFolder && isExpanded ? (
-        <div role="group">
-          {children.map((child) => (
-            <BookmarkRow
-              key={child.id}
-              bookmark={child}
-              childrenByParent={childrenByParent}
-              entries={entries}
-              expandedFolders={expandedFolders}
-              isEditMode={isEditMode}
-              selectedBookmarkId={selectedBookmarkId}
-              draggedBookmarkId={draggedBookmarkId}
-              dropTarget={dropTarget}
-              onToggleFolder={onToggleFolder}
-              onSelectBookmark={onSelectBookmark}
-              onNavigate={onNavigate}
-              onUpdateBookmark={onUpdateBookmark}
-              onDeleteBookmark={onDeleteBookmark}
-              onAddToGroup={onAddToGroup}
-              onDragStart={onDragStart}
-              onKeyboardMove={onKeyboardMove}
-              depth={depth + 1}
-            />
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }

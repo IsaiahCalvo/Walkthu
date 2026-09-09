@@ -353,10 +353,12 @@ describe("BookmarksPanel", () => {
       parentId: null,
       order: 0,
     });
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(
+      document.querySelector("[data-bookmark-reorder-status]")?.textContent,
+    ).toBe("");
   });
 
-  it("supports pointer nesting and announces the result", () => {
+  it("renders the sortable tree state needed for pointer nesting", () => {
     seedBookmarks([
       bookmark({ id: "folder", name: "Group A", type: "folder", order: 0 }),
       bookmark({ id: "loose", name: "Loose", order: 1 }),
@@ -364,41 +366,10 @@ describe("BookmarksPanel", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
-    const folderRow = document.querySelector<HTMLElement>(
-      '[data-bookmark-row-id="folder"]',
-    )!;
-    vi.spyOn(folderRow, "getBoundingClientRect").mockReturnValue({
-      top: 100,
-      bottom: 140,
-      left: 0,
-      right: 200,
-      width: 200,
-      height: 40,
-      x: 0,
-      y: 100,
-      toJSON: () => ({}),
-    });
-    Object.defineProperty(document, "elementFromPoint", {
-      configurable: true,
-      value: vi.fn().mockReturnValue(folderRow),
-    });
-
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Reorder Loose" }), {
-      button: 0,
-      pointerId: 7,
-      clientX: 50,
-      clientY: 120,
-    });
-    fireEvent.pointerMove(window, { pointerId: 7, clientX: 50, clientY: 120 });
-    fireEvent.pointerUp(window, { pointerId: 7, clientX: 50, clientY: 120 });
-
-    expect(storedBookmarks().find((item) => item.id === "loose")?.parentId).toBe(
-      "folder",
-    );
-    expect(screen.getByRole("status").textContent).toContain(
-      "Loose moved inside Group A",
-    );
-    Reflect.deleteProperty(document, "elementFromPoint");
+    const folderRow = document.querySelector('[data-bookmark-row-id="folder"]');
+    const looseHandle = screen.getByRole("button", { name: "Reorder Loose" });
+    expect(folderRow?.getAttribute("data-bookmark-type")).toBe("folder");
+    expect(looseHandle.getAttribute("aria-roledescription")).toBe("sortable");
   });
 
   it("does not announce a pointer drop that would create a cycle", () => {
@@ -415,40 +386,17 @@ describe("BookmarksPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand Parent" }));
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
-    const childRow = document.querySelector<HTMLElement>(
-      '[data-bookmark-row-id="child"]',
-    )!;
-    vi.spyOn(childRow, "getBoundingClientRect").mockReturnValue({
-      top: 100,
-      bottom: 140,
-      left: 0,
-      right: 200,
-      width: 200,
-      height: 40,
-      x: 0,
-      y: 100,
-      toJSON: () => ({}),
+    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Parent" }), {
+      key: "ArrowRight",
     });
-    Object.defineProperty(document, "elementFromPoint", {
-      configurable: true,
-      value: vi.fn().mockReturnValue(childRow),
-    });
-
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Reorder Parent" }), {
-      button: 0,
-      pointerId: 8,
-      clientX: 50,
-      clientY: 120,
-    });
-    fireEvent.pointerMove(window, { pointerId: 8, clientX: 50, clientY: 120 });
-    fireEvent.pointerUp(window, { pointerId: 8, clientX: 50, clientY: 120 });
 
     expect(storedBookmarks().find((item) => item.id === "parent")?.parentId).toBeNull();
     expect(storedBookmarks().find((item) => item.id === "child")?.parentId).toBe(
       "parent",
     );
-    expect(screen.getByRole("status").textContent).toBe("");
-    Reflect.deleteProperty(document, "elementFromPoint");
+    expect(
+      document.querySelector("[data-bookmark-reorder-status]")?.textContent,
+    ).toBe("");
   });
 
   it("keeps per-walkthrough persistence and bookmark navigation", () => {
