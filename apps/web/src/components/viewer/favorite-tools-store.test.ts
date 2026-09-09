@@ -157,6 +157,38 @@ describe("favorite tools store", () => {
     expect(store.getState().toolSets).toHaveLength(1);
   });
 
+  it("reorders tool sets without changing the active set or its tools", () => {
+    const persist = vi.fn();
+    const store = createFavoriteToolsStore(
+      {
+        visible: true,
+        placement: "bottom",
+        favorites: [],
+      },
+      persist,
+    );
+
+    store.createToolSet("Engineering");
+    const engineeringId = store.getState().activeToolSetId;
+    store.createToolSet("Field notes");
+    const fieldNotesId = store.getState().activeToolSetId;
+    persist.mockClear();
+
+    store.reorderToolSet(fieldNotesId, "default");
+
+    expect(store.getState().toolSets.map((toolSet) => toolSet.name)).toEqual([
+      "Field notes",
+      "Favorites",
+      "Engineering",
+    ]);
+    expect(store.getState().activeToolSetId).toBe(fieldNotesId);
+    expect(store.getState().favorites).toEqual([]);
+    expect(persist).toHaveBeenCalledOnce();
+
+    store.reorderToolSet("missing", engineeringId);
+    expect(persist).toHaveBeenCalledOnce();
+  });
+
   it("uses the midpoint for side snaps and keeps bottom priority", () => {
     expect(chooseFavoriteDockPlacement(50, 950, 1000, 1000)).toBe("bottom");
     expect(chooseFavoriteDockPlacement(50, 839, 1000, 1000)).toBe("left");

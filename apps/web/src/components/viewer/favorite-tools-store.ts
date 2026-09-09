@@ -52,6 +52,7 @@ export type FavoriteToolsStore = {
   createToolSet: (name?: string) => void;
   duplicateToolSet: (id: string) => void;
   deleteToolSet: (id: string) => void;
+  reorderToolSet: (activeId: string, overId: string) => void;
   renameToolSet: (id: string, name: string) => void;
   setActiveToolSet: (id: string) => void;
 };
@@ -367,6 +368,21 @@ export function createFavoriteToolsStore(
         favorites: activeToolSet.favorites,
         toolSets,
       });
+    },
+    reorderToolSet(activeId, overId) {
+      if (activeId === overId) return;
+      const activeIndex = state.toolSets.findIndex(
+        (toolSet) => toolSet.id === activeId,
+      );
+      const overIndex = state.toolSets.findIndex(
+        (toolSet) => toolSet.id === overId,
+      );
+      if (activeIndex < 0 || overIndex < 0) return;
+      const toolSets = [...state.toolSets];
+      const [moved] = toolSets.splice(activeIndex, 1);
+      if (!moved) return;
+      toolSets.splice(overIndex, 0, moved);
+      update({ ...state, toolSets });
     },
     renameToolSet(id, name) {
       const nextName = sanitizeToolSetName(name, "Tool set");
