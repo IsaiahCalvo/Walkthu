@@ -1,0 +1,721 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Walkthru · Full Opus canvas audit</title><style>*{box-sizing:border-box}body{margin:0;background:#111315;color:#e9edf3;font:15px/1.6 system-ui}main{max-width:950px;margin:auto;padding:32px 20px}a{color:#f2a083}h1{font-size:32px;line-height:1.2}h2{font-size:22px;margin-top:32px}p{color:#bdc4cd}table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid #3b424c;text-align:left}th{font-size:12px;color:#b7bec7}details{padding:16px;margin:12px 0;border:1px solid #3b424c;border-radius:10px;background:#1b1f24}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace}img{max-width:100%;border-radius:12px}.proof{display:flex;flex-wrap:wrap;gap:18px}.proof figure{margin:0;flex:1;min-width:250px}.proof img{max-height:760px}figcaption{font-size:12px;color:#bdc4cd}.tag{display:inline-block;padding:4px 9px;border:1px solid #3d454e;border-radius:5px;font-size:12px;color:#b9e7cb}li{margin:7px 0}</style></head><body><main><a href="index.html">← Open Notes prototype</a> · <a href="research.html">Design references</a> · <a href="blocksuite/">BlockSuite lab</a><h1>Full canvas audit</h1><h2>Current tool polish — October 2</h2><p><span class="tag">Opus 5.5 · medium · three source adversaries + two live lead reviews</span></p><p>Select and Pan now sit with Text, Table, Shapes and Draw. Select moves a whole object, with no vertical grip. Double click text to edit. Lists lives inside Text and offers Bullet, Number and Checklist. Desktop text selection shows a floating Heading/Bold/Italic/Underline/Strikethrough bar; the phone uses its typing accessory.</p><p>Pen and Highlighter show live ink and a zoom-scaled footprint. Eraser uses Survey’s ring, Partial/Whole modes and size. Shape placement previews use the same geometry as the finished shape. Select also picks, moves and deletes ink. New tables and lists start blank. Returning to Select after table editing brings its resize corners into view. Large trackpad deltas now zoom in smaller steps.</p><p>34 current root checks passed, including real pointer drags, native text selection, erase pixels at 50/100/200%, Undo/Redo, Escape, origin shifts, new table resize and five viewport widths. Opus’s final targeted live check passed the new table flows, all four mobile corner hit targets, Bold/Heading effects, bounded zoom and cursor sizing. This is a scoped prototype check, not a claim of full app or device coverage.</p><p><a href="tool-polish-checks.json">Current checks</a> · <a href="tool-polish-opus-review.txt">Opus source review</a> · <a href="tool-polish-opus-browser-review.txt">Opus live review</a> · <a href="tool-polish-opus-followup.txt">Final Opus follow-up</a> · <a href="tool-polish-review-response.md">Fixes and test corrections</a></p><p>Limits: physical iPhone/Safari, Pencil and native keyboard remain untested. The mock keyboard still serves the phone preview; native accessory positioning has not been verified on a device. The floating text bar can cover nearby text while shown. Initial Shapes can scroll on very narrow frames; the chosen state fits one row. BlockSuite remains a separate lab. App verify stops at missing Vitest.</p><div class="proof"><figure><img src="assets/full-audit-tool-tools-390.png" alt="Six equal mobile tool groups and compact shape controls"><figcaption>Six main groups and compact shape controls</figcaption></figure><figure><img src="assets/full-audit-tool-table-corners.png" alt="New mobile table with visible corner controls after editing"><figcaption>Blank new table; Select reveals all corners</figcaption></figure></div><h2>Earlier full canvas audit</h2><p><span class="tag">Opus 5.5 · medium · four adversaries</span></p><p>The lead used four custom Opus 5.5 agents at medium effort. They covered canvas, tables, lists, text, shapes, Draw, media and access/history. The first review had two passes: the first agent runs reached their turn limit, and fresh runs reproduced findings and returned reports. A third pass checks the changed build. The final small fixes address findings from that pass and the focused lead review; their rendered checks are listed below. The ledger records the reviewed and final source hashes separately.</p><p>Final Opus change confirmation complete. The source stayed fixed during each review. Tests use only fresh bundled headless Chromium sessions; no personal browser or session was used.</p><h2>Earlier toolbar motion change</h2><p>The labels fade away while each icon follows one straight path to its compact position. The formatting controls fade in on the right. All rows stay 47 px tall. The same motion now serves Shapes, Draw, Text and Lists. Eighteen root checks passed at 320, 390, 740 and 1200 px, with reduced motion and quick tool changes. A focused Opus 5.5 medium follow-up measured zero icon jump in all eight interrupted transitions, steady format fades, and no leftover animation nodes.</p><p><a href="toolbar-motion-checks.json">Motion checks</a> · <a href="toolbar-motion-opus-review.txt">Opus review and fix check</a></p><p>The main app verification script could not run because Vitest is not installed in this checkout. Browser checks cover this standalone prototype; real-device and other browser engines remain untested.</p><h2>Earlier eraser change</h2><p>Eraser now offers Survey’s Partial and Whole modes, then a round-dot size control from 1–100 pt. It hides color and quick line-width presets. Both modes work on drawn ink. Ten root checks passed, including intact ink outside the cut, Undo/Redo, Escape to cancel, origin shifts and four viewport widths. A focused Opus 5.5 medium review found a thin-eraser bug; the fix passed its follow-up review. This patch comes after the full audit below.</p><p><a href="eraser-checks.json">Eraser test results</a> · <a href="eraser-opus-review.txt">Focused Opus review and fix check</a></p><img src="assets/full-audit-eraser-toolbar.png" alt="Eraser tools with Partial, Whole and size controls"><h2>Earlier Lists row change</h2><p>The labeled Lists row now shows each icon beside its name. Both labeled and collapsed states measure 47 px at widths 320, 375, 390 and 740; all three list types and reopening passed. This CSS-only patch came after the Opus audit below and was checked in rendered Chromium.</p><h2>What changed</h2><table><thead><tr><th>Area</th><th>Fixes</th></tr></thead><tbody><tr><td>Tool styling</td><td>Selected tools color only their icons. Tool backgrounds, borders and shadows stay clear; labels stay neutral. The five main groups share equal cells, checked at widths 320, 375, 390 and 1200. Snap and Pan use the same rule.</td></tr><tr><td>Canvas</td><td>Snap toggle leaves objects still. New media stays in view or the canvas pans to reveal it. Zoom keeps the pointer anchor down to 1%. Move and resize share time-based edge pan. Wheel scrolling updates the active gesture. Escape first cancels the gesture.</td></tr><tr><td>Tables</td><td>Quick phone cell taps edit text without opening a block menu. The More panel stays above the typing bar and its buttons can be tapped. Row-chip double clicks cannot delete. Phone sheets hide the mock keyboard. Row deletion focuses a remaining cell. The phone typing bar stays on one row with a More menu for text format.</td></tr><tr><td>Lists and text</td><td>Tab stays in the editor even when an item cannot indent. Shift+Tab outdents. Backspace removes an empty paragraph after exiting a list. Collapsed-caret format and Backspace/Delete that change nothing preserve Redo.</td></tr><tr><td>Shapes and Draw</td><td>Line and Arrow keep the exact drag endpoints, including nearly flat lines. Stroke bounds contain 50 pt shapes. Shape points stay fixed when stroke clearance changes. A wider stroke reveals corner controls within the canvas without moving world points. Visible strokes scale with zoom. Armed shapes can start over note text. New-shape selection keeps the view still. Draw presets and width dropdown remain; the format row can scroll on small phones.</td></tr><tr><td>Picker</td><td>The five source files still match Survey byte for byte. Fill and Border remain separate. Grid, spectrum, opacity, transparent paint and gradient/hue spacing passed at four viewport widths.</td></tr><tr><td>Media and access</td><td>Undo/Redo keep unchanged media nodes and playback. Canvas attachments avoid collisions even with Snap off. Vertical seek swipes do not change audio. Invalid audio shows an error. Focus sets the current canvas for keyboard shortcuts. Fit and Pan states close correctly.</td></tr></tbody></table><h2>Proof and limits</h2><p>52 checks cover the bugs from this review; 52 passed. The shape/picker suite covers 12 flows at each of desktop 1200 and phone widths 320, 375 and 390. See the exact result files below; a pass is scoped to its test, not a claim that every device is complete.</p><p>The keyboard is a mock. Physical iPhone/Safari, Apple Pencil and real phone keyboard behavior are unverified. The BlockSuite editor remains a separate lab with experimental storage; this custom study is not a production BlockSuite integration. The native-scroll canvas can grow large at very low zoom, so WebKit memory limits still need device tests. The full app verify command fails because dependencies are absent (vitest is missing); only prototype files changed.</p><p><a href="full-audit-regressions.json">Bug regression results</a> · <a href="vertex-picker-checks.json">Shape/picker checks</a> · <a href="full-audit-picker-source.json">Survey source match</a> · <a href="full-audit-ledger.json">Model and agent ledger</a></p><div class="proof"><figure><img src="assets/full-audit-fixed-table-375.png" alt="fixed-table-375.png"><figcaption>fixed table 375</figcaption></figure><figure><img src="assets/full-audit-fixed-table-390.png" alt="fixed-table-390.png"><figcaption>fixed table 390</figcaption></figure><figure><img src="assets/full-audit-final-draw-390.png" alt="final-draw-390.png"><figcaption>final draw 390</figcaption></figure><figure><img src="assets/full-audit-final-shapes-390.png" alt="final-shapes-390.png"><figcaption>final shapes 390</figcaption></figure><figure><img src="assets/full-audit-final-table-more-375.png" alt="final-table-more-375.png"><figcaption>final table more 375</figcaption></figure><figure><img src="assets/full-audit-final-endpoints-line-100.png" alt="final-endpoints-line-100.png"><figcaption>final endpoints line 100</figcaption></figure><figure><img src="assets/full-audit-final-endpoints-arrow-200.png" alt="final-endpoints-arrow-200.png"><figcaption>final endpoints arrow 200</figcaption></figure><figure><img src="assets/full-audit-final-selection-320.png" alt="final-selection-320.png"><figcaption>final selection 320</figcaption></figure><figure><img src="assets/full-audit-final-selection-390.png" alt="final-selection-390.png"><figcaption>final selection 390</figcaption></figure></div><h2>Adversarial reports</h2><p>These reports describe the build at each review pass. Old findings remain as an audit trail; use the final change confirmation and current checks for the latest status. The focused lead found clipped controls at 50 pt; the last patch reveals them within the canvas, and real corner drags passed after that fix. Evidence filenames in reports refer to local audit artifacts.</p><details><summary>Lead full review</summary><pre># Walkthru Notes prototype: lead review, 2026-10-02
+
+Lead: Claude Code, Opus 5.5 at medium effort. The source was stable for the whole run. The sha256 of index.html, survey-vertex-tools.js and survey-color-picker.js/css matched source-hashes.json before the lead&#x27;s checks. All browser work used bundled headless Chromium against http://localhost:8765. No repo files were edited.
+
+## Team and coverage
+All four custom adversaries ran as foreground Task calls, in parallel, without changing their model or effort. In round 1, each of the four hit its 45-turn limit before writing a report, but left scripts and screenshots behind. This session can&#x27;t message agents, so round 2 started fresh instances of the same four types. Each one read its round-1 artifacts, reproduced the findings fresh on new pages (files named `*-v2-*`), and reported back.
+
+| Agent | Scope | Report |
+|---|---|---|
+| canvas-adversary | Canvas move, resize and navigation | [canvas-report.md](canvas-report.md) |
+| editing-adversary | Tables, lists/checklists, text | [editing-report.md](editing-report.md) (transcribed by the lead; the agent may not write .md files) |
+| annotation-adversary | Shapes, Draw, picker | [annotation-report.md](annotation-report.md) (transcribed by the lead) |
+| media-access-adversary | Media, accessibility, history | [media-report.md](media-report.md) |
+
+All eight aspects were covered: canvas (canvas), tables, lists and text (editing), shapes and Draw/picker (annotation), media and accessibility/history (media). Viewports were 1280 desktop and 375/390 with touch. Zoom covered 50/100/200 and the extremes.
+
+**The lead&#x27;s own checks** (script lead-verify.cjs; canvas-v2-snap.cjs re-run):
+- The Tab on checklist bug reproduced: focus went to INPUT[checkbox] and the space ticked row 2 ([lead-A-tab-checklist.png](lead-A-tab-checklist.png), inspected).
+- Non-scaling strokes reproduced: the computed stroke stays 3 px at 70%, 100% and 130% while the box scales, and vector-effect is non-scaling-stroke (lead-B-stroke-*.png were written but not inspected; annotation-v2-stroke-z50.png was inspected).
+- Undo stopping audio reproduced: playing at 0.99 s, then tick a checkbox and press Cmd+Z, and it ends paused at 0.00 on the same node. The screenshot for this step failed, so the evidence is console output only.
+- Snap moving content reproduced: x went from 124 to -119 with no new undo entry, and undo jumps past the drag ([canvas-v2-snap-2-toggle-on-moved.png](canvas-v2-snap-2-toggle-on-moved.png), inspected).
+- Also inspected: [editing-v2-m375-table-accessory.png](editing-v2-m375-table-accessory.png) shows the bar wrapped to 3 rows. [media-v2-12-bar-375-mobile-draw-chosen.png](media-v2-12-bar-375-mobile-draw-chosen.png) shows the &quot;3 pt&quot; menu cut off.
+
+**Challenges and contradictions resolved:**
+- The annotation agent rated the non-scaling stroke as High. The lead downgraded it to Medium. It is real and differs from Survey, but no data is lost, and at normal 50-200% zoom with a 3 pt stroke it is a fidelity problem. The draft-to-final width jump is the most visible part.
+- The media agent said &quot;Tab indents checklist&quot; did not reproduce, while the editing agent rated a Tab bug High. These don&#x27;t conflict. Tab works on a row that can be indented and breaks on a row that can&#x27;t (the first item).
+- The canvas round-1 claim that small shapes can&#x27;t be resized at 100/200% was withdrawn. It was the 500 px desktop mock clipping the handle.
+- Running scripts in parallel against the local server caused failed loads (canvas agent). Only serial runs are trusted.
+
+## Proved issues (ranked fix list)
+Every item was reproduced fresh by an agent. Items 1-3 and 5 were also reproduced by the lead.
+
+1. **High. Tab on the first list or checklist item ticks the next checkbox and loses the typing.** Users tab to indent all the time, so this silently changes checklist data. Fix: in index.html:1512, always call preventDefault on Tab inside a list editor and say why it can&#x27;t indent. [editing](editing-report.md) #1.
+2. **Medium-High. Any undo or redo stops and rewinds playing audio and video.** Example: playing a voice memo, then undoing a checkbox tick. Cause: restore() at :945-946 strips and re-sets every attribute and re-inserts every child. Fix: set only the attributes that differ, and skip unchanged media nodes. [media](media-report.md) #1.
+3. **Medium. History hygiene, one root cause with several symptoms.** Snap-on moves blocks with no undo step (:1552, :937). Format clicks with nothing selected add empty steps (:1549, :1327). Undo restores a table or row without restoring focus (:1372). Users lose trust in undo when it skips real changes and records fake ones. Fix: take a snapshot before reflowCanvas, call remember() only when the HTML changed, and focus the affected block after delete and undo. [canvas](canvas-report.md) #1, [editing](editing-report.md) #7-9.
+4. **Medium. Shape outlines don&#x27;t scale with zoom, and changing the width moves drawn points.** Fix: remove vector-effect from .shape-art (:128) and keep it on .shape-hit. When the width changes, grow the box instead of moving the points inward (:1277-1281). [annotation](annotation-report.md) #1-2.
+5. **Medium. Mobile table editing breaks the single-row goal.** The accessory bar wraps to 3 rows with 25 px B/I/U/S, and the ⋮ sheet opens over the keyboard showing one action. Fix: put B/I/U/S behind More while a table cell is being edited, keep Done on the + Row row (:629, :792), and hide the keyboard when the sheet opens (:900). [editing](editing-report.md) #3-4.
+6. **Medium. Double-clicking the row chip deletes the row.** The menu is clamped so that &quot;Delete row&quot; lands under the pointer (:1383-1387). Fix: place the menu beside the chip when it doesn&#x27;t fit, and ignore clicks with detail&gt;1 or within 300 ms of opening. [editing](editing-report.md) #2.
+7. **Medium. Escape behaves three different ways.** Keyboard-only Escape and Cmd+Z do nothing until a pointer has pressed in the frame (:1689, :1526). Escape during a drag also deselects and disarms the tool. Escape in a shape draft works correctly (draft first, then tool). Fix: one ordered Escape handler (gesture, then popover, then editing, then selection, then tool) that also arms on focusin. [media](media-report.md) #2, [canvas](canvas-report.md) #3.
+8. **Medium (product). Shape tools can&#x27;t start on note text,** so on a phone only edge strips about 35 px wide accept a shape. Fix: while a shape tool is armed, let presses on text start the shape (survey-vertex-tools.js:194, index.html:1653). [annotation](annotation-report.md) #4.
+9. **Medium. On touch, a vertical swipe that starts on the audio seek bar also seeks** (:1521-1524). Fix: ignore seeking until the gesture is mostly horizontal. [media](media-report.md) #3.
+10. **Medium. Everything inserted &quot;On canvas&quot; lands on one fixed spot,** so items stack and cover text (:1470-1472). Fix: place the item in the visible area and offset it if it would overlap. [media](media-report.md) #4.
+11. **Medium (touch). Small hit targets.** Swatches are 24×22 px and Fill/Border is 28×22 px. The 375 px Draw row cuts off the width menu (:1162-1166). Fix: pad the tap areas without changing the look, and drop the redundant width menu at narrow widths. [media](media-report.md) #5-6.
+12. **Low-Medium. An empty paragraph left after leaving a list can&#x27;t be removed.** Fix: Backspace in an empty body block deletes it. [editing](editing-report.md) #5.
+13. **Low. Other proved issues:**
+    - Polygon finish scrolls the view at high zoom.
+    - The zoom anchor drifts below 9%.
+    - A wheel scroll during a drag leaves the object behind the cursor.
+    - Resize doesn&#x27;t auto-pan at the edge.
+    - B/I/U/S have no pressed state.
+    - The Fit menu keeps aria-expanded after closing.
+    - Pan leaves the Shapes tool marked as pressed.
+    - A bad audio file shows no visible error.
+    - Dragging a video starts playback.
+
+    Details are in the linked reports.
+
+## Source-only risks
+- Edge auto-pan is a flat 12 px per frame plus 12 px per pointer move. It doesn&#x27;t depend on distance or zoom, and doubles at 120 Hz.
+- The canvas only grows, to about 437k px after panning at 1%. That is a memory risk on WebKit.
+- Chromium logged 16 &quot;ignored attempt to cancel&quot; warnings when a pinch followed a one-finger drag (:1503). This needs a check on a real iPhone.
+- Hand during a shape draft discards it (survey-vertex-tools.js:266). There is no redo for a draft point.
+- Flow blocks have no context menu (:1530).
+- The help text advertises &quot;Space + drag to pan&quot;, but while editing text Space types a space. The copy and the behavior disagree.
+
+## Ideas (tied to concrete pain)
+1. **One Escape and back ladder for every tool.** Today Escape cancels the draft in Shapes, does nothing for keyboard users, and clears everything during a drag. A single ordered handler fixes item 7 and makes the toolbar feel coherent. It adds no new controls.
+2. **Place new items where the user is looking.** Stacked photos covering text (item 10) and the zoomed-in polygon jump (item 13) come from code that ignores the visible area. A shared &quot;place in view&quot; helper would cover inserts and settleObject.
+3. **Snap as a guide, not a reflow.** Turning Snap on currently moves content with no undo step. If Snap only guides future drags and resizes, the toggle becomes safe. If a reflow is wanted, offer it as a separate, undoable action.
+
+## Known prototype limits
+- The sample video, audio and image are labeled samples.
+- The desktop rail is a 500 px mock that clips items at its right edge.
+- The mobile keyboard is a mockup.
+- Shape settings are shared across shape kinds.
+- BlockSuite lab storage was not reviewed; it is exploratory and not integrated.
+- Native iOS Safari and Apple Pencil are unverified.
+- Root verify can&#x27;t run until the app&#x27;s missing dependencies are restored.
+- Earlier ten-round audit acceptance text was not relied on.
+
+## Next gates
+1. Fix items 1-3, then re-run lead-verify.cjs, canvas-v2-snap.cjs, editing-v2-a.cjs and media-v2-hist*.cjs, one at a time (not in parallel).
+2. After item 4, compare a shape with Survey at 50/100/200% using the same stroke width.
+3. After items 5 and 11, re-take the media-v2-12-bar-* matrix at 375 and 390 and confirm single rows with tap areas of 44 px or more.
+4. Do a real-device pass on iOS Safari with touch and Apple Pencil: pinch after drag, seek swipes, and the shape-over-text start.
+5. Restore the app dependencies, then run root verify.
+</pre></details><details><summary>Canvas adversary</summary><pre># Canvas move/resize/navigation audit (phase 2, fresh repro)
+Source: scratchpad/notes-canvas-study/index.html (line numbers below). Site http://localhost:8765, Playwright bundled headless Chromium only.
+Scripts: audit-evidence/canvas-v2-*.cjs (plus earlier canvas-t*/m* scripts rerun serially).
+Note: running several scripts in parallel against the local server caused ERR_CONNECTION_RESET and &quot;SurveyVertexTools is not defined&quot;; all results below are from serial runs on fresh pages.
+
+## Proved bugs
+
+1. Turning Snap on silently moves free objects, outside history (Medium, high confidence)
+Steps: desktop frame, zoom 50. Click Snap to turn it off. Select the free text box, drag its notch so it overlaps the table in the flow column. Press Escape. Click Snap to turn it on. Press Cmd+Z, then Cmd+Shift+Z.
+Actual: turning Snap on moves the text box from x=124 to x=-119 (243 px left, now half clipped at the view edge). No history entry is added (undo stays 1). Cmd+Z jumps straight back to the pre-drag spot (108,1134). Redo lands at -119, a position the user never dropped it at.
+Expected: a settings toggle should not move content. If reflow on toggle is wanted, it should be one undo step and visible.
+Source: index.html:1552 (snap toggle calls reflowCanvas), :937 reflowCanvas -&gt; settleObject with no remember().
+Fix: drop reflowCanvas from the toggle (apply snap only on the next move). Or wrap it in a canvasSnapshot + remember(frame, restore) when anything moved.
+Screenshots: canvas-v2-snap-1-overlap-snapoff.png, canvas-v2-snap-2-toggle-on-moved.png. Script: canvas-v2-snap.cjs.
+
+2. Trackpad/ctrl-wheel zoom loses its anchor below about 9% (Low-Medium, high confidence)
+Steps: desktop frame at 100%. Put the pointer on the table&#x27;s top-left corner (243,394). Ctrl+wheel out in steps of deltaY 60.
+Actual: the anchor holds within 3 px down to 9.1%. Then the world grows (3912 -&gt; 22920 px wide) and the table jumps to x=303.8, 310, 328, ending at 300.8 at 1%. Up to 85 px drift.
+Expected: the point under the cursor stays fixed at every zoom.
+Source: setZoom index.html:1418-1429 sets scrollLeft/Top = cx*zoom-ax before the world is grown. The browser clamps the negative or too-large scroll, then syncCanvas/growCanvas (:903) rebases the origin, and the clamped amount is lost.
+Fix: in setZoom, grow the canvas (ensureCanvas) before writing scroll. Or redo the anchor scroll after growth, adding the origin delta.
+Screenshot: canvas-v2-zoom-min-anchor-drift.png. Script: canvas-v2-zoom.cjs.
+
+3. Escape during a drag cancels the drag and also clears selection and the active tool (Low, high confidence)
+Steps: desktop, select the text box, press on its notch, drag 60,40, press Escape, release.
+Actual: the move is cancelled and restored (good), but the box is also deselected. The same handler clears activeTool/activeGroup and closes Draw. So Escape mid-stroke or mid-placement also leaves the tool. Cmd+Z mid-drag cancels the move and keeps the selection, so the two cancel paths disagree.
+Expected: the first Escape cancels only the gesture. A second Escape deselects or leaves the tool.
+Source: index.html:1689 keydown Escape (stopPointer escape, then selectBlock(null), clear tool).
+Fix: if moving/resizing/drawing/erasing/placing/columnSizing is active, call stopPointer({type:&#x27;escape&#x27;}) and return.
+Script: canvas-v2-desk.cjs (Escape vs Meta+z cases).
+
+4. Object detaches from the pointer during wheel scroll while dragging (Low, high confidence)
+Steps: desktop, press the text box notch, drag 40,40 and hold, wheel deltaY 200, then move the mouse 1 px.
+Actual: the view scrolls 200 px but the box stays at its world spot, so on screen it slides 200 px away from the cursor (screen y 351 -&gt; 151). On the next pointer move it snaps back under the cursor (world y 1166 -&gt; 1375). Ctrl-wheel zoom is correctly blocked during a drag.
+Expected: the dragged object follows the cursor while the view scrolls.
+Source: index.html:1499 wheel handler (plain scroll path) does not call updateMove. :1587 the pan loop only calls updateMove near edges.
+Fix: in the plain-wheel branch, if (moving?.started) updateMove(lastMoveEvent), and the same for resizing.
+Screenshot: canvas-v2-wheel-during-drag.png. Script: canvas-v2-desk.cjs.
+
+5. Resize does not auto-pan at the view edge; move does (Low, high confidence)
+Steps: desktop, select the text box, drag the SE handle to 6 px from the right edge of the canvas view and hold 1.5 s.
+Actual: the width stops at what is visible (185 -&gt; 368) and the view does not scroll. Moving the same box to the edge auto-pans thousands of px.
+Expected: consistent edge behaviour, or at least resize should be able to reach past the viewport.
+Source: the auto-pan loop exists only in the move start (index.html:1587) and updateMove (:1609).
+Fix: reuse the same rAF edge-pan loop for resizing.
+Screenshot: canvas-v2-resize-at-edge.png. Script: canvas-v2-resize-edge.cjs.
+
+## Source-only risks / observed but not user-visible in headless
+
+- Edge auto-pan speed is a flat 12 screen px per animation frame, plus 12 more on every pointermove (index.html:1587, :1609). Holding at the left edge for 2 s moved the box -3560 world px (about 1780 px/s). It ignores how close the pointer is to the edge and the zoom level, and doubles on 120 Hz displays. It is easy to overshoot. Fix: scale the speed by how far into the 24 px band the pointer is, and make it time-based, not per-frame.
+- The world only grows, never shrinks. After 30 wheel pans at 1% the world was 436,716 x 449,388 px, and it stayed that size after zooming back to 400% (1.7M CSS px). The draw-layer SVG viewBox is that large too. Chrome copes. WebKit/iOS layer and texture limits and memory are a risk. The 1% minimum zoom (setZoom clamps 1..400) makes this easy to reach. Fix: raise the minimum zoom to about 10%, and trim unused growth in ensureCanvas when idle.
+- Two-finger pinch after a one-finger notch drag: the drag is cancelled and restored (good), and pinch anchoring is exact (midpoint world point held within 0.6 px at 390 and 375). But Chromium logged 16 &quot;Ignored attempt to cancel a touchmove event with cancelable=false&quot; interventions (index.html:1503 touchmove preventDefault). So native scrolling was already in progress. On real iOS, JS scroll writes may fight native pan here. This needs a device check. Fix: give the canvas-view touch-action: none during a selection drag, or set it on the notch/handles.
+- Pinch cancels an in-progress move with no feedback. The object snaps back to where it started. This is acceptable, but silent.
+
+## Verified OK (fresh)
+- Signed free movement: dragging the notch to the left, up, right and down edges auto-pans and grows the world. The box reached x=-3498, y=-3344, x=4765, y=5874. Each is one undo step, and undo/redo are exact.
+- Ctrl-wheel anchor is stable from 400% to about 9%. Plain wheel pans, and Shift+wheel pans horizontally.
+- Touch at 390 and 375: tap selects, the notch drag moves (one undo), a one-finger swipe on empty canvas or on the selected box body pans, and pinch out/in keeps the midpoint fixed.
+- Shape resize from all four corners works at 50/100/200. At 50% a 70 px rect goes compact and shows only the SE handle (24 px) plus the notch (40x22). On mobile it shows the SE handle (44 px) plus the notch (56x36).
+- Panning while editing: wheel and the Hand button keep the editor or pan as expected. A touch swipe on the editing text box pans and keeps focus.
+- Blur mid-drag and Cmd+Z mid-drag cancel cleanly. A drag starting from the notch with the menu open closes the menu and moves.
+
+## Ideas
+- Space+drag pan does nothing while a text editor is focused: Space types a space (saw &quot;Do or closer&quot;). This is standard behaviour, but the help line says &quot;Space + drag to pan&quot;. Add &quot;(when not typing)&quot; or support middle-mouse drag.
+- Show a small &quot;Snap rearranged N items&quot; toast if reflow on toggle is kept.
+
+## Known prototype limits / test artifacts
+- The desktop frame is a 500 px rail inside a 1280 page. Handles near its right edge are clipped by the page&#x27;s MAIN.pair layout. An earlier &quot;small shape SE resize fails at 100/200&quot; was this clipping (elementFromPoint = MAIN.pair / mobile-bottom), not a bug.
+- On the auto-height text box, an NW resize moves the top edge down while the pointer goes up: width grows and the text rewraps, so the height shrinks with the bottom anchored (canvas-bug-nw-before/during.png). This follows from auto height, but the handle ends 80 px from the pointer. Consider anchoring the top when dragging N corners.
+- No rotation on tables/checklists is intended; not tested.
+</pre></details><details><summary>Editing adversary</summary><pre># Editing review: tables, lists and text
+
+The lead transcribed this report from the editing-adversary&#x27;s final message, because the agent&#x27;s own rules stopped it from writing .md files. Its scripts are editing-v2-a.cjs to editing-v2-g.cjs. Source lines refer to scratchpad/notes-canvas-study/index.html. On macOS, Cmd+Left and Cmd+Right were used instead of Home and End.
+
+## Proved bugs
+1. **High. Tab on a list item that can&#x27;t be indented moves focus to the next checkbox, so typing ticks it.** Steps: click the first checklist row, press Cmd+Right, press Tab, type &quot; urgent&quot;. Actual: focus jumps to the row 2 checkbox, the space ticks it, and the text is lost. The same happens on the first bullet. Expected: Tab stays in the text and does nothing, or shows a short hint. Source: :1512, which only calls preventDefault when changeListDepth succeeds. Fix: always call preventDefault for Tab inside a list editor, and announce refusals in .list-status. Screenshots: editing-v2-list-tab-desktop.png, editing-v2-list-tab-m390.png. The lead reproduced this: lead-A-tab-checklist.png.
+2. **Medium. Double-clicking the row chip deletes the row.** Steps: click the &quot;To check&quot; cell, then double-click the ⋮ chip. Actual: the menu is clamped to the top of the view (:1383-1387), so &quot;Delete row&quot; lands under the pointer and the second click hits it. Undo restores the row. Fix: when the menu fits neither above nor below, place it beside the chip or limit its height, and ignore menu clicks with event.detail&gt;1 or within about 300 ms of opening. Screenshot: editing-v2-chip-dblclick.png.
+3. **Medium. The mobile table typing bar wraps to three rows.** Steps: at 375 or 390 px, tap a cell twice. Actual: the bar is 107 px tall, with B/I/U/S, then + Row/Next/Clear, then Done alone on its own row. B/I/U/S are 25×26 px. Source: :629 (flex-wrap and flex-basis:100%) and :792. Fix: move B/I/U/S behind a More button while editing a table, and keep Done on the same row. Screenshots: editing-v2-m375-table-accessory.png, editing-v2-m390-table-accessory.png.
+4. **Medium. The mobile row/column/cell sheet opens over the keyboard and shows only one action.** Steps: at 375 px, tap a cell twice, then tap the ⋮ chip. Actual: a 159 px sheet over the keyboard shows only &quot;Insert row above&quot;. Source: :900. Fix: call setKeyboard(frame,false) when the sheet opens. Screenshot: editing-v2-m375-sheet.png.
+5. **Low-Medium. An empty paragraph left after exiting a list can&#x27;t be removed.** Steps: at the end of checklist row 2, press Enter twice, then Backspace twice. Actual: an empty body block stays. Backspace and Delete do nothing, and flow blocks have no context menu (:1530). Fix: Backspace at the start of an empty .body.flow-block removes it, puts the caret at the end of the previous block, and records one undo step. Screenshot: editing-v2-empty-body-stuck.png.
+6. **Low. B/I/U/S never show whether the text is formatted.** No button gets aria-pressed or .active (:1492, :1549). Fix: sync them on selectionchange with queryCommandState. Screenshot: editing-v2-bold-no-state.png.
+7. **Low. Format clicks with no text selected add empty undo steps.** Four clicks on I add four undo steps that change nothing (:1549, :1327). Fix: call remember() only when the HTML actually changed.
+8. **Low. After &quot;Delete row&quot;, focus is left on a button and typing is lost.** :1372 computes nr but never focuses that cell. Fix: focus the nearest remaining cell.
+9. **Low, medium confidence. Undo after deleting a table leaves focus on the page body.** Fix: select the restored block.
+
+## Source-only risks
+- Inline lists and body blocks have no right-click menu (:1530), so &quot;Move up in note&quot; may only be reachable through the notch.
+- On mobile, a quick second tap to start editing sometimes selects a word instead of placing the caret. This was seen once and not isolated.
+
+## Ideas
+- The mobile Tab button should give feedback or be disabled on the first list item.
+- A new numbered list starts with sample text and the caret in front of it. Select the sample text instead, so typing replaces it.
+
+## Checked and working
+Numbering through indent and outdent (1 / a / 2). Enter after a checked row creates an unchecked row. Backspace on a checked row turns it into plain text, and undo restores it. Typing undo groups by pause, and redo works. Long words wrap in cells. Columns stop at a 100 px minimum. Undo restores a deleted row or table.
+
+## Limits
+The mobile keyboard is a mockup. The 50% and 200% zoom screenshots come from the first-pass agent (editing-t4-zoom*.png).
+</pre></details><details><summary>Annotation adversary</summary><pre># Annotation review: Shapes, Draw and picker
+
+The lead transcribed this report from the annotation-adversary&#x27;s final message, because the agent&#x27;s own rules stopped it from writing .md files. Its scripts are annotation-v2-a.js to annotation-v2-f.js.
+
+## Proved bugs
+1. **Medium (agent rated it High; the lead downgraded it, see lead-review). Shape outlines don&#x27;t scale with zoom, and the draft preview does.** Steps: draw a rectangle at 16 pt, then zoom out and in. Actual: the outline stays 16 px at every zoom, so at 5% the shape is a blob bigger than the note. At 400% the draft line is about 64 px and drops to 16 px on finish. Survey scales outlines and uses a fixed width only for zero-width hairlines (annotationCanvasPainter.js:374, nativeShapeFactory.js:14). Source: index.html:128 sets vector-effect:non-scaling-stroke on .shape-art. Fix: remove it there and keep it only on .shape-hit (:36). Screenshots: annotation-v2-stroke-z50.png (actually 5%), annotation-v2-stroke-z200.png (actually 400%), annotation-v2-stroke-z200-draft.png. The lead confirmed a 3 px computed stroke at 70% and 130% (lead-B-stroke-*.png).
+2. **Medium. Changing the outline width moves a shape&#x27;s drawn points inward.** Steps: draw a Line from (300,380) to (520,500) and set the width to 50 pt. Actual: the box keeps its size, the path changes from M7 7 L213 113 to M24 24 L196 96, and each end moves about 24 px. Polygon corners move 20 to 22 px. Source: index.html:1277 (shapeInset) and :1281. Fix: grow the box by the change in inset and keep the points fixed. Screenshots: annotation-v2-line-width-shift.png, annotation-05-poly-width-shift.png.
+3. **Low-Medium. Finishing a polygon while zoomed in scrolls the view.** Steps: place 2 points, zoom to 400%, add a 3rd point, press Enter. Actual: the view scrolls by about (293,210). Source: :1312-1313 settleObject/selectBlock; the cause is inferred. Fix: skip auto-reveal for shapes that are already visible. Screenshots: annotation-v2-zoom-draft-before-finish.png, annotation-v2-zoom-draft-after-finish.png.
+4. **Medium (product). Shape tools can&#x27;t start on note text.** Steps: at 390 or 375 px with touch, arm Rectangle and drag starting on the paragraph. Actual: nothing happens, apart from the hint &quot;Tap empty canvas to start&quot;. On a phone only about 35 px edge strips are usable. Source: survey-vertex-tools.js:194 and index.html:1653 both exit on .note-block. Fix: while a shape tool is armed, let presses on text start the shape, but still exclude handles and buttons. Screenshots: annotation-v2-poly-tap-text-390.png, annotation-v2-poly-tap-text-375.png, annotation-v2-desk-rect-over-text.png.
+
+## Checked and working
+The six labels appear in order, with Line before Arrow, then collapse to icons with formatting on the right. The real Survey picker is used, Fill and Border are independent, and one picker session is one undo step. Touch polygons close within about 18 px of the first point. Drafts survive pan and zoom. Done, Escape (draft first, then tool) and undo during a draft work. A polygon undoes in one step. Resize scales the points. Edge hit tests work. Pen, Highlighter and Eraser each keep their own preset.
+
+## Source-only risks
+- Hand during a draft discards it (survey-vertex-tools.js:266).
+- No redo for a point during a draft (:253, :261).
+- A one-finger drag during a touch draft gives no feedback.
+
+## Limits
+Shape settings are shared across shape kinds.
+</pre></details><details><summary>Media and access adversary</summary><pre># Media + accessibility/history audit (phase 2, media role)
+Site http://localhost:8765, source scratchpad/notes-canvas-study/index.html. All &quot;proved&quot; items reproduced fresh on 2026-10-02 with bundled headless Chromium. Scripts: media-v2-*.cjs in this folder.
+
+## Proved bugs
+
+1. Undo of any edit stops and rewinds all playing audio and video. Medium-High. Confidence high.
+   Steps: desktop 1280. Attach a video, play it; play the Demo audio; tick a checklist box; press Cmd+Z.
+   Actual: checkbox reverts, but video goes paused at 0.00 (was 2.76s playing) and audio paused at 0:00 (was 0:01 playing). Same for redo.
+   Expected: undo only restores the changed node; media playback untouched.
+   Source: index.html:945-946 (canvasSnapshot restore strips and re-sets every attribute, including src, and replaceChildren detaches every node, which pauses media).
+   Fix: in restore only set attributes whose value differs and skip replaceChildren when the child list is unchanged (or skip audio/video nodes).
+   Screens: media-v2-17a-before-undo.png, media-v2-17b-after-undo.png. Script media-v2-p11.cjs.
+
+2. Global keys ignored for keyboard-only users (Escape, Cmd+Z). Medium. Confidence high.
+   Steps: fresh page, no pointer clicks. Focus Draw, Enter. Press Escape. Separately focus first checkbox, Space, Cmd+Z.
+   Actual: Escape leaves Draw on with subbar open. Cmd+Z leaves the box checked though _undo has 1 entry. In the checklist, Escape keeps the editor focused (editing stays on), contradicting the list help text &quot;Escape leaves editing&quot;. After any pointer click on the canvas all of these work.
+   Expected: same behavior as after a click.
+   Source: index.html:1689 handler starts with `currentEditor!==frame` and currentEditor is only set on pointerdown at index.html:1526.
+   Fix: also set currentEditor=frame on focusin in the frame.
+   Screen: media-v2-22-kbd-escape-ignored.png. Scripts media-v2-probe.cjs, media-v2-p15.cjs.
+
+3. Touch scroll that starts on the audio seek bar also seeks. Medium. Confidence high.
+   Steps: 375x812 touch (also 390). Scroll so Demo audio is centered. Swipe up 160px starting on the left part of the seek bar.
+   Actual: canvas scrolls (scrollTop 2898 to 3116) and audio jumps 0:00 to 0:01 (currentTime 1.30). Not undoable.
+   Expected: a vertical scroll gesture should not change playback position.
+   Source: index.html:1521-1524 (range input with touch-action pan-y; input commits currentTime immediately).
+   Fix: on touch, ignore seek input until horizontal movement exceeds a small threshold, or commit on pointerup only when the gesture was mostly horizontal.
+   Screens: media-v2-24a-seek-swipe-before-375.png, media-v2-24b-seek-swipe-after-375.png. Script media-v2-touch.cjs.
+
+4. On-canvas attachments all land at one fixed spot, stacking on each other and on the sample text box. Medium. Confidence high.
+   Steps: 1280 or 375. Attach &gt; On canvas &gt; Photo &gt; pick file. Repeat.
+   Actual: both photos at identical left/top (2216,3266 desktop; 2169,3309 at 375); the new item also covers the existing &quot;Text box&quot; note. Video does the same.
+   Expected: place in visible free space or offset each new item.
+   Source: index.html:1470-1472 (mediaPosition plus flow left+20, no collision check).
+   Fix: offset by a step while the target rect intersects an existing world child, or center in the current viewport.
+   Screens: media-v2-21-two-canvas-photos-1280.png, media-v2-21-two-canvas-photos-375.png, media-v2-21-two-photos-stacked.png.
+
+5. Draw format row clips the stroke-width menu at 375. Low-Medium. Confidence high.
+   Steps: 375 touch, tap Draw, tap Pen.
+   Actual: &quot;3 pt&quot; stroke-width button is cut off at the right edge; the row does not scroll.
+   Expected: single row fits, or the row scrolls.
+   Source: renderDrawBar index.html:1162-1166 (pen row has three width presets plus a separate width menu).
+   Fix: at narrow widths drop the duplicate width menu (presets already cover it) or let the format row scroll.
+   Screen: media-v2-12-bar-375-mobile-draw-chosen.png. Script media-v2-p7.cjs (log media-v2-p7.log).
+
+6. Small touch targets in format rows. Medium for touch. Confidence high (measured).
+   Actual: Red/Blue/Black/Custom swatches 24x22 (22x22 desktop); Fill and border colors 28x22 in Shapes. Under the 24px WCAG 2.5.8 minimum height and far under 44 on phone.
+   Fix: keep visuals, pad the hit area to at least 32-44px tall on touch (::before inset or padding).
+   Screen: media-v2-12-bar-390-mobile-draw-chosen.png, media-v2-12-bar-390-mobile-shapes-chosen.png.
+
+7. Fit options popover leaves aria-expanded=&quot;true&quot; and stays :popover-open after closing. Low-Medium (AT). Confidence high.
+   Steps: click Fit options chevron; then click empty canvas, or press Escape, or open Attach.
+   Actual: class open removed and visually hidden, but trigger aria-expanded stays &quot;true&quot; and the popover remains in the top layer as :popover-open.
+   Expected: aria-expanded false and hidePopover().
+   Source: index.html:1453 and index.html:1689 remove only the class; correct pattern is at 1439/1442-1444.
+   Fix: one closeFit(frame) helper used everywhere.
+   Script media-v2-p16.cjs.
+
+8. Pan toggle leaves stale pressed/armed state. Low. Confidence high.
+   Steps: Shapes &gt; Rectangle, then click Pan.
+   Actual: Shapes button keeps aria-pressed=&quot;true&quot; while not active; Rectangle keeps the armed class; panelChoice stays shape-rect.
+   Expected: pressed and armed cleared with the active class.
+   Source: index.html:1545 (removes .active only). Escape path at 1689 already does aria-pressed correctly.
+   Fix: mirror the Escape cleanup (aria-pressed false, remove .armed).
+   Screen: media-v2-10-pan-stale-pressed.png.
+
+9. Unplayable audio gives no visible error. Low. Confidence high.
+   Steps: Attach &gt; Inline &gt; Audio &gt; choose a corrupt mp3 (media-bad-audio.mp3). Press play.
+   Actual: shows &quot;0:00 / —&quot;, seek disabled, play button aria-label becomes &quot;Retry audio playback&quot; but nothing visible says it failed.
+   Expected: a short visible &quot;Can&#x27;t play this file&quot; line.
+   Source: index.html:1478 and updateAudio at 1520.
+   Screen: media-v2-04-bad-audio.png.
+
+10. Dragging on a video body plays it instead of moving it. Low. Confidence medium.
+   Steps: 1280. Attach On canvas video. Mouse-drag 130px starting on the video picture.
+   Actual: block does not move; video starts playing (native controls).
+   Expected: either move (with play only on the play control) or no play on a drag.
+   Source: index.html:1477 (video.controls=true inside a draggable block).
+   Fix: treat pointerdown+move beyond threshold on video as a move or cancel the click.
+   Screen: media-v2-23-video-drag.png.
+
+## Source-only risks / unproven
+- One earlier run saw the visible Undo button disabled while _undo had 2 entries after notch-move plus an off-screen resize attempt. Not reproduced in a clean trace (media-v2-hist3.cjs). Treat as unproven.
+- Keyboard Tab order after opening a group goes to the next group button (Draw) before the new choices; choices are reachable but one stop later. Minor.
+- Tab-to-indent concern from media-19 was not reproduced: Tab after Escape moved focus, depths stayed 0.
+
+## Ideas
+- Tooltip repeats a visible label (hover Circle while labels are shown shows &quot;Circle&quot;). Suppress tooltip when the label is visible; keep it after the icons collapse. media-v2-14-tooltip-redundant.png.
+- Attach button has no aria-expanded/aria-haspopup.
+- Undo after a canvas attachment works and removes the item; keep this when fixing #1.
+
+## Known prototype limits (not regressions)
+- Sample &quot;Walkthrough clip&quot; video and &quot;Demo audio · 8 seconds&quot; are labeled samples.
+- Desktop frame is a 500px mock, so items at right edge clip (my failed resize test was an off-screen handle, not a bug).
+- BlockSuite lab storage not audited.
+</pre></details><details><summary>After-fix canvas adversary</summary><pre>
+  I found one low-severity bug and no regressions in the fixes in my scope. Every fix I was asked to reproduce held up under real mouse, wheel, keyboard and CDP touch input. I tested at 1280, 375 and 390 wide, at 50/100/200% zoom and down to 1%, on fresh pages, run one at a time. No repo source was edited.
+
+  ## Proved bug
+
+  **Low. Zooming out to 1% and back in near 100% leaves the content about 21 px left and 29 px up from where it started (36 px total).**
+  - **Repro:** fresh desktop page. Hold the pointer at 30% across and 70% down the canvas. Ctrl+wheel out until the zoom reads 1%, then Ctrl+wheel in back to about 100% without moving the pointer.
+  - **Observed:** while zooming out, the anchor holds (the point under the pointer drifts only 3.6 and 16.7 world px, which is under 0.2 screen px at 1%). Coming back to 99.5%, the point under the pointer is off by -21.2 and -29.1 screen px. This was identical in two runs.
+  - **Expected:** a round trip with the pointer still should return to the same content.
+  - **Cause (`index.html:1458`):** `setZoom` rebuilds the anchor from `view.scrollLeft` and `scrollTop`, which the browser rounds to whole pixels. At 1%, one pixel of rounding is up to 100 world px, so each wheel step adds error that becomes visible once you zoom back in.
+  - **Smallest fix:** keep a decimal anchor (for example `frame._zoomAnchor = {cx, cy, x, y, t}`) and reuse it for later wheel events at the same pointer position within about 250 ms, instead of re-reading `scrollLeft` and `scrollTop`.
+  - **Confidence:** high on the behaviour, medium on the exact cause.
+  - **Screenshot:** `audit-evidence/followup-canvas-adversary-6-zoom-roundtrip-1pct.png`
+
+  ## Fixes that held up
+  - **Snap toggle:** turning it off and on moved nothing and added no undo steps.
+  - **Moves in all directions:** moves left, up, right, down and diagonally each landed within the guide-snap tolerance and added exactly one undo step. Cmd+Z went back one step.
+  - **Edge pan for move:** holding the pointer at each of the four edges for 0.7 s scrolled about 170 px at 50, 100 and 200%. It is time-based, and the object stayed within 0–7 px of the pointer.
+  - **Edge pan for resize:** dragging the bottom-right corner to the right edge scrolled 149–163 px. Escape during the resize restored the width and added no undo step.
+  - **Wheel during a drag:** with Snap off, the object stayed exactly under the pointer after scrolling 250 down, 300 left and 600 up. Ctrl+wheel during a drag is ignored, so zoom stays put.
+  - **Ordered Escape:**
+    - During a drag, Escape puts the object back, keeps it selected and adds no undo step, and the later pointer release does nothing.
+    - The next Escape deselects.
+    - With keyboard focus only (focusing the text box, no pointer press), the order is: leave editing (focus moves to the canvas), then deselect.
+    - After a polygon finishes, the order is: deselect, then close the Shapes bar.
+  - **No scroll on new shapes:** drawing a rectangle and finishing a polygon (3 clicks, then Enter) near the bottom-right corner at 200% scrolled 0 px.
+  - **Pan clears tools:** with Rectangle armed, Pan turns the tool off and closes the bar, and a drag only pans and creates nothing. Reopening Shapes shows nothing pressed.
+  - **Touch at 375 and 390:**
+    - A one-finger drag pans.
+    - A pinch right after it zooms to 250% with 1–2 world px of anchor drift.
+    - A one-finger drag right after the pinch pans normally.
+    - Pinching in reaches 41.7%. Nothing moved and no undo steps were added.
+    - A second finger during a touch move cancels the move, puts the object back (0 undo steps) and starts the pinch.
+
+  ## Risks I could not prove
+  - **Snap also controls where things land on drop.** With Snap on, a move of (0, -140) landed at (-53, -144), and (160, 0) landed at (163, 106). Overlap avoidance relocates the object on drop (`:946`, `:1680`), and resize pushes neighbours live (`:1701`). There is a landing preview and it is one undo step, but &quot;Snap&quot; now covers both guides and overlap avoidance. That is a product question, not a regression.
+  - **Touch warnings.** Chromium still logs &quot;Ignored attempt to cancel a touchstart&quot; when a pinch follows a one-finger drag: 2 per run now, down from 16. The source is the unconditional `preventDefault` at `:1544`. Guarding it with `if(event.cancelable)` would silence it, but this needs a check on a real iPhone.
+  - **Diagonal one-finger pan.** In Chromium, an 80×60 drag scrolled (96, 0): the native scroll locked to horizontal. A 60×60 drag scrolled diagonally. This is the browser&#x27;s own axis locking on native scroll, so it needs a real-device check before calling it a bug.
+  - **Shape button stays highlighted.** After a polygon finishes and Escape deselects it, the Polygon button still shows as pressed while no tool is armed. While the shape is selected this reasonably marks what the formatting applies to. With nothing selected it is ambiguous (screenshot `followup-canvas-adversary-11-poly-finished.png` shows the selected state). Clearing the highlight on deselect when no tool is armed would fix it. Confidence medium.
+
+  ## Prototype limits
+  - Edge pan runs at a fixed 320 px/s on screen, so it moves slowly through the world at high zoom. That is by design.
+  - The world grows to about 103k × 116k px at 1%. I saw no errors, but I did not measure performance.
+  - An unfilled 35 px shape at 50% can&#x27;t be selected or dragged by its middle (only its outline is clickable). The move bars are trimmed to 23 px where they meet the resize corner, but they still work.
+
+  ## Artifacts
+  All in `audit-evidence/`:
+  - Scripts: `followup-canvas-adversary-run.cjs`, `-run2.cjs`, `-run3.cjs`, `-run4.cjs`, `-probe.cjs`
+  - Results: `followup-canvas-adversary-results.json`, `-results3.json`. `-results2.json` was written by the run2 script, which stopped partway; run3 replaced its shape checks.
+  - Screenshots: `followup-canvas-adversary-1-after-wheel-esc.png`, `-3-edgepan-z200.png`, `-5-touch-390.png`, `-6-zoom-roundtrip-1pct.png`, `-9-rect-z200.png`, `-10-small-shape-z50.png`, `-11-poly-finished.png`</pre></details><details><summary>After-fix editing adversary</summary><pre>
+  I found three new bugs and one likely regression in my scope. Most of the fixes hold up with real input. I didn&#x27;t finish the mobile More panel test because the script timed out on the B tap, so some mobile checks are still open.
+
+  ## Proved bugs
+
+  **1. Medium. A Backspace or Delete that changes nothing still adds an undo step and wipes redo.**
+  - Repro (1280 desktop): click the body paragraph, press Cmd+Down, type &quot; abc&quot;, wait 800 ms, type &quot;def&quot;, press Cmd+Z. Redo now has 1 entry. Press Cmd+Up, then Backspace at the very start of the paragraph.
+  - Observed: the text doesn&#x27;t change, undo goes from 1 to 2, redo goes to 0, the redo button turns disabled and Cmd+Shift+Z does nothing. Delete at the end does the same.
+  - Expected: a key that changes nothing adds no undo step and leaves redo alone.
+  - Source: the `beforeinput` handler at index.html:1760 runs `remember(...)` and `frame._redo=[]` before it knows the input will change anything. The same thing happened at the start of a paragraph that had just left a list.
+  - Smallest fix: return early for `deleteContentBackward` with a collapsed caret at offset 0 (`caretAtListStart(content)`), and for `deleteContentForward` at the end, before the `remember()` call.
+  - Confidence: high. Evidence: `followup-editing-adversary-r3-E-redo-wiped.png`, log3.
+
+  **2. Medium. A quick double tap on a mobile table cell opens the block menu instead of starting to type.**
+  - Repro (375 and 390 touch): scroll the first table cell into view, then tap its centre twice with 150 ms or 300 ms between taps.
+  - Observed: there&#x27;s no editing and no keyboard, and focus lands on a block-menu &quot;Duplicate&quot; button. With a 450 ms gap, typing starts correctly (TD focused, keyboard shown).
+  - Expected: the second tap starts typing in the cell, as the on-screen legend says (&quot;tap a box or cell to select, then tap again to type&quot;). 300 ms is a normal pace for a second tap.
+  - Source: probably the double-tap or `firstTap` path in the pointerdown handler at index.html:1575, or a dblclick-to-menu path. I didn&#x27;t confirm the exact line.
+  - Smallest fix: treat a second tap on the selected cell within the double-tap window as &quot;start typing&quot;, and don&#x27;t open the block menu for a double tap on content.
+  - Confidence: high that it happens, medium on the line. Evidence: `followup-editing-adversary-r6-*`, task output for b2y0ep3hq.
+
+  **3. Medium, measured but no screenshot. The mobile table More panel opens below the accessory, off screen.**
+  - Repro (375x812 touch): start typing in a cell, then tap More.
+  - Observed: the accessory row sits at top 737 (52 px tall), but the B/I/U/S buttons appear at top 906, below the 812 px viewport. Playwright couldn&#x27;t tap B. The bar itself is fine: one row, no overflow (Attach 36, More 44, + Row 52, Next 52, Clear 52, Done 44).
+  - Expected: the panel sits just above the accessory.
+  - Source: CSS at index.html:732 uses `position:absolute;bottom:58px`, but `.keyboard-accessory` probably isn&#x27;t the positioning container, so the panel is placed against the phone frame.
+  - Smallest fix: add `position:relative` to `.keyboard-accessory`, or anchor the panel to it some other way.
+  - Confidence: medium. I only checked 375 and have no image of the open panel. Evidence: `followup-editing-adversary-r6-D375g450-accessory.png`.
+
+  **4. Low. Wrong status message.** Pressing Tab on the second checklist row, already at level 2 and unable to go deeper, shows &quot;The first item cannot be indented.&quot; The fallback at index.html:1554 should tell the two cases apart (for example &quot;Can&#x27;t indent further.&quot;). Confidence: high. Evidence: log A4.
+
+  ## What passed (real input)
+
+  - **First-item Tab:** on a checklist, Tab keeps focus in the text, ticks nothing, and the typed &quot; X1&quot; lands in row 1. Shift+Tab at level 1 shows a message. On the checked row 2, Tab indents and keeps the tick, and Shift+Tab outdents it. Space after Tab types a space and doesn&#x27;t toggle the box. The mobile Tab button works on the first item too. The demo has no numbered or bullet list, so numbering wasn&#x27;t tested.
+  - **Empty paragraph Backspace:** it removes the empty paragraph and puts the caret in the block above, and undo brings it back. See risk 1 for the only-paragraph case.
+  - **Formatting:** B with a collapsed caret adds no undo step, shows B pressed, and the next typing comes out bold. Formatting a selection adds one step. Cmd+I on a selection shows I pressed. Undoing restores the right HTML and the pressed states follow the selection. Pressed state when the caret moves into existing bold wasn&#x27;t really tested, because my selection bolding un-bolded the text (Chrome&#x27;s normal behaviour).
+  - **Tables:**
+    - Double-clicking the row chip deletes nothing and shows the menu.
+    - Delete row moves focus to the nearest cell (&quot;Photo needed&quot;), and undo restores the row with focus still in a cell.
+    - On undo, the checklist and cell elements are the same DOM nodes as before, so the partial (diff-only) restore works.
+    - A long unbroken string wraps inside a 163 px cell without overflowing (`followup-editing-adversary-r2-C-long-cell.png`).
+    - Tab in a cell moves to the next cell.
+    - Opening the mobile row sheet from a cell closes the keyboard and shows all 9 actions.
+  - No page errors in any run.
+
+  ## Source-only risks (not proved)
+
+  1. One Backspace in an emptied, only body paragraph deletes the whole paragraph block and moves the caret into the title. Undo works, but the note is left with no paragraph block (index.html:1064-1067). Consider keeping the last body block.
+  2. `removeEmptyParagraph` only keeps the block if it holds img/video/audio/table. Other embeds with no text would be deleted.
+  3. If the block before an empty paragraph has no text field (media), Backspace does nothing, so that paragraph is still stuck.
+  4. Splitting a checked row with Enter makes the new second half unchecked (seen in A7). Worth deciding on purpose.
+
+  ## Not covered (out of turns)
+
+  Collapsed B inside the mobile More panel, whether the panel stays open after Next, multiple tables, the 50/200 zoom passes for tables, and the 390 More panel.
+
+  All artifacts are in /tmp/notes-opus-full-20261002 under `followup-editing-adversary-*`: scripts run, run2, run3, run6 and probe; logs log.txt, log2.txt and log3.txt; and screenshots A-lists, r2-B-format, r2-C-long-cell, r3-E-redo-wiped, r4-tap1/tap2 and r6-D375g450-accessory. The log for the run6 tap-gap test was written outside the folder, to /private/tmp/claude-501/-Users-isaiahcalvo--codex-worktrees-1437-Walkthru/0e92446e-2691-42ee-911d-827eb594bd6d/tasks/b2y0ep3hq.output.</pre></details><details><summary>After-fix annotation adversary</summary><pre>
+  I found one new bug, and it is a real regression risk: Line and Arrow don&#x27;t end where you drag. Every fix in my scope held up under real mouse and touch input. All browser runs used bundled headless Chromium, one at a time, against the local build. No repo files were edited.
+
+  ## Proved bugs
+
+  **1. Medium-High. Line and Arrow endpoints don&#x27;t match the drag, and nearly flat lines come out slanted.**
+  - **Repro:** desktop 1280, frame 0, zoom 100%. Shapes, then Line. Drag from (380,520) to (600,530). Then Arrow, drag from (380,620) to (600,612).
+  - **Observed:** the Line runs from (387,527) to (593,583), and its box is 220×70. The Arrow tail lands at (387,675), 55 px below where the drag started. Both come out as steep diagonals. At 200% zoom and 16 pt, the arrow tail sits about 48 px inside the box on each axis, and the arrowhead lands about 40 px below where the pointer was released.
+  - **Expected:** the line or arrow starts at pointer-down and ends at pointer-up, as in Survey.
+  - **Cause:** index.html:1740 passes the raw drag box to addPlacedBlock. Line 1343 forces the height to at least 70 by growing it downward. Then updateShapeGeometry (:1328) draws the line corner to corner, inset by shapeInset(width).
+  - **Smallest fix:** treat Line and Arrow like the Polygon finish step. Pad the box by the inset around the two endpoints. When applying the 70 px minimum, centre the extra space rather than adding it at the bottom. Store the two endpoints as normalized points and draw from those, not from the box corners.
+  - **Confidence:** high.
+  - **Screenshots:** followup-annotation-adversary-flat-line-arrow.png (green dots are the drag points) and followup-annotation-adversary-arrow-z200-w16.png.
+
+  **2. Low. At 50 pt, the stroke spills past the selection outline.** shapeInset is capped at 24 (:1311), but half of a 50 pt stroke is 25, plus the round joins. Nothing is cut off, because the SVG overflow is visible. The outline and the resize hit area just no longer contain the shape. Fix: use max(7, width/2 + 4) with no 24 cap. Confidence: high. Screenshot: followup-annotation-adversary-width50.png.
+
+  ## What passed
+  - **Stroke scales with zoom:** a 3 pt Polygon measured 1.5, 3 and 6 px on screen at 50, 100 and 200%. The draft and the finished shape matched at each zoom, and vector-effect is now none. The Polygon&#x27;s points landed exactly where I clicked.
+  - **No scroll on finish:** finishing a Polygon at 50, 100 and 200%, and creating a Rectangle at 390 with touch, left the scroll unchanged. The one scroll shift I saw came from opening the Shapes bar, not from creating a shape.
+  - **Width change:** going from 3 to 10 to 50 pt kept every point fixed on screen. The box grew evenly on all sides, each change added one undo step, and two undos restored the exact box. Line width 3 to 16 also kept its endpoints, and Undo/Redo of a whole Polygon removes and restores it in one step.
+  - **Hit tests after resize:** after dragging the handle, the new edges hit .shape-hit, the inside of the shape passes through to the canvas, and clicking a new edge selects the shape.
+  - **Shapes over text:** a Rectangle drag over text and Polygon point taps on text worked with mouse at 1280 and touch at 375 and 390. The Polygon closed on its first point and no keyboard appeared. With no tool armed, the first tap on that text edits it straight away and shows the keyboard.
+  - **Pan:**
+    - Turning Pan on during a Polygon draft clears the tool and the Shapes pressed state, and keeps the 2-point draft. A pan drag scrolls without adding a point.
+    - Turning Pan off brings back the Polygon tool and the Shapes bar, and I could add a point and close the shape.
+    - Pan with only Rectangle armed (no draft) clears the tool and does not bring it back.
+    - Escape while paused cancels the draft first; turning Pan off then re-arms the tool. That matches the usual Escape order (draft first, then tool).
+  - **Touch:** a pinch during a draft zoomed to 184% and kept 2 points. A one-finger drag added nothing.
+  - **Draw row at 375 and 390:** the labels show on first open and the formatting appears after choosing Pen. It stays on one row, and the formatting area scrolls sideways. Swatches are 24 px wide with a 34 px tap height (it was 22), and the width menu opens fully on screen. The three presets, the width menu and the Survey picker are all still there.
+
+  ## Source-only risks and limits
+  - **Low (UX):** at 375, the width menu button is half cut off at the right edge of the scrolling row, with no fade or other sign that it scrolls (followup-annotation-adversary-draw-pen-375.png). It is reachable, but easy to miss.
+  - After clicking Pan with the mouse, focus stays on the Pan button. Pressing Enter to finish the shape then turns Pan off instead. Since that resumes the draft, I count it as acceptable.
+  - Not checked: a real iOS device, Apple Pencil, and a side-by-side comparison with Survey&#x27;s own Line and Arrow code. Bug 1 rests on the expected behaviour that a drag sets the endpoints.
+
+  Everything is in audit-evidence/. The scripts are followup-annotation-adversary-a.js to -d.js. Screenshots I didn&#x27;t cite above are -z200-draft/-final, -resized2, -rect-text-375/390/1280, -tap-text-after-rect-390 and -draw-pen-390.</pre></details><details><summary>After-fix media adversary</summary><pre>
+  I re-ran the fixes in my scope with real mouse, keyboard and CDP touch input, on fresh pages in bundled headless Chromium, one run at a time. Most fixes hold. I found one Medium bug (new attachments are placed partly off-screen) and one Low cosmetic issue (the 375 px width menu is clipped).
+
+  ## Proved bugs
+
+  **1. Medium: &quot;On canvas&quot; attachments with Snap off avoid overlap but can land mostly off-screen.**
+  - **Repro, 100%:** desktop at 1280, Snap off, then Attach → On canvas → Photo, three times.
+    - The visible canvas runs from x 206 to 704. The photos landed at x 521–831, 642–952 (also 19 px above the top) and 193–503.
+    - So two of the three are mostly outside the view, and the view doesn&#x27;t pan to show them.
+  - **Repro, 150%:** zoom in five times (it tops out at 150%), scroll the canvas, then insert two photos. They are only 33% and 42% visible, cut off at the right, and the newest is the selected one.
+  - **Repro, 50%:** both photos are fully visible.
+  - **Expected:** a new item lands fully inside the view when there&#x27;s room. If not, the view pans to reveal it.
+  - **Cause:** `openPosition` (index.html:945-950) picks the nearest free spot without checking that it&#x27;s on screen. `placeMedia` (:1523) then calls `keepEditorVisible` (:978), which doesn&#x27;t pan the view sideways to show the new block.
+  - **Smallest fix:** in `openPosition`, when `force` is set, prefer free spots that fit inside `canvasUsableRect`. If none fit, scroll the view so the chosen box is visible.
+  - **Overlap itself is fixed:** no inserts overlapped each other or the note text.
+  - **Not the known mock limit:** the 500 px desktop rail is a known limit, but here the placement overshoots the real view width, so it&#x27;s a separate bug.
+  - **Confidence:** high. Screenshots: followup-media-access-adversary-1-three-photos.png and followup-media-access-adversary-7-insert-zoomed.png.
+
+  **2. Low: at 375 the &quot;3 pt&quot; width menu is still slightly clipped.**
+  - **Repro:** mobile 375, Draw → Pen.
+  - **Observed:** the button spans x 308–351. The Draw row ends at 342 and the frame at 349, so the chevron is cut off.
+  - **Not broken:** a tap still opens the menu (aria-expanded becomes true). At 390 it fits.
+  - **Fix:** trim the row gap or padding by about 10 px at narrow widths, or shrink the size button&#x27;s chevron. Keep the width menu and the three presets.
+  - **Confidence:** high. Screenshot: followup-media-access-adversary-4-draw-375.png. followup-media-access-adversary-5-size-menu-375.png shows the menu opened by that tap.
+
+  ## What passed (real input)
+  - **Undo of an unrelated edit while audio plays:** I ticked a checkbox, then pressed Cmd+Z and Cmd+Shift+Z. Audio kept playing (0.62 → 1.22 → 1.63 s) on the same element.
+  - **Undo of a video move while it plays:** I moved the playing video by its handle, then pressed Cmd+Z. It kept playing (0.78 → 1.19 s).
+  - **Video click guard on desktop:** dragging the video doesn&#x27;t start it, and a plain click does play it.
+  - **Bad audio file:** a visible error appears (&quot;Can&#x27;t play this file…&quot;, role=status). The play button is relabelled &quot;Retry audio playback&quot; and the seek bar is disabled.
+  - **Touch seeking at 375:** I tested the sample audio and a second, inserted audio player. A vertical swipe doesn&#x27;t seek on either. A horizontal swipe seeks to 6.2 s and 9.2 s.
+  - **Fit menu:**
+    - Escape sets aria-expanded to false and returns focus to &quot;Fit options&quot;.
+    - Clicking outside closes it and resets the state.
+    - Clicking the button twice opens and closes it with the state kept in sync.
+  - **Keyboard-only use:** I tabbed into the title, typed, then pressed Escape and Cmd+Z with no pointer use. Escape left editing and Cmd+Z reverted the typing.
+  - **Pan:** at 375 and 390 it clears the visible Shapes pressed state. Rectangle keeps aria-pressed=true, but only inside the hidden subbar.
+  - **Swatch size:** swatches are now 24×34 px. That&#x27;s better than before but still short of 44 px.
+  - **Console:** no page errors at desktop, 375 or 390.
+
+  ## Source-only risks (not proved)
+  - In the seek pointermove handler (:1564), `return` inside the loop stops at the first seek bar with no active touch. I couldn&#x27;t make this fail: the second player still worked because Chromium fires input on touch. A browser with different input timing could still let a vertical swipe on a later player seek. Use `continue` instead.
+  - After Pan, Rectangle keeps aria-pressed=true even though nothing is armed (:1595 vs :868). It&#x27;s harmless while the subbar is hidden. It could mislead screen readers once the bar is shown again before the Rectangle tool is re-armed.
+  - Undo of a move on the sample audio wasn&#x27;t tested. The audio sits in the text column, and my handle drag didn&#x27;t move it.
+
+  ## Prototype limits and native behavior
+  - **Touch taps on video:** on touch, tapping the video (I tried the centre) shows the native controls rather than playing (followup-media-access-adversary-6-touch-video-375.png). That&#x27;s normal mobile Chromium behavior, not a bug.
+  - **Desktop rail:** it&#x27;s a 500 px mock.
+  - **Samples:** the sample media is labelled as samples.
+  - **Device coverage:** iOS Safari wasn&#x27;t tested.
+
+  ## Files
+  All in /tmp/notes-opus-full-20261002:
+  - Scripts: followup-media-access-adversary-run.cjs, followup-media-access-adversary-run2.cjs
+  - Logs: followup-media-access-adversary-log.txt, followup-media-access-adversary-log2.txt
+  - Screenshots: followup-media-access-adversary-1-three-photos.png, -2-photos-pan-zoom.png, -3-bad-audio.png, -4-draw-375.png, -4-draw-390.png, -5-size-menu-375.png, -6-touch-video-375.png, -7-insert-zoomed.png</pre></details><details><summary>After-fix Opus lead</summary><pre># Walkthru Notes prototype: follow-up lead report (third verification pass), 2026-10-02
+
+**Lead:** Claude Code, Opus 5.5 at medium effort.
+
+**Team:** four custom Task agents, each defined as Opus 5.5 at medium effort with no model overrides. They ran one after another to keep load off the local server: canvas-adversary, then editing-adversary, then annotation-adversary, then media-access-adversary. Each brief carried the focused post-fix follow-up and the source-only read policy. Each agent reported within its 24-turn budget (18 to 22 tool uses).
+
+**Setup:**
+- Browser: bundled Playwright headless Chromium only, against http://localhost:8765. Owner Chrome was never used. No repo edits, commits, installs or settings changes.
+- Source: the sha256 of index.html, survey-vertex-tools.js and survey-color-picker.js/css matched followup-hashes.json before the run.
+- Evidence: the first-run reports were not used as evidence. The root results were cross-checked with fresh real-input runs.
+- Lead scripts: followup-lead-verify.cjs, followup-lead-E2probe.cjs, followup-lead-M1.cjs.
+
+## What passes (fresh real input from agents; the starred item is lead-confirmed)
+- **Canvas**
+  - Toggling Snap moves nothing and adds no undo step.
+  - Signed moves in all four directions plus diagonal each add one undo step.
+  - Edge pan is time-based for both move and resize, at 50, 100 and 200%.
+  - A wheel scroll during a drag keeps the object under the cursor. Ctrl+wheel during a drag is ignored.
+  - Escape is ordered: it first cancels the gesture with no undo step, then deselects. Keyboard-only use leaves editing first, then deselects.
+  - Finishing a new shape or Polygon at 200% doesn&#x27;t scroll.
+  - Pan clears an armed tool.
+  - Touch pinch after a one-finger drag works at 375 and 390. A second finger during a move cancels the move and starts the pinch.
+- **Editing**
+  - First-item Tab keeps the caret and ticks nothing. The checked row indents and outdents correctly. The mobile Tab key works.
+  - Backspace removes an empty paragraph, and undo restores it.
+  - B with a collapsed caret adds no undo step and shows pressed. A range format adds one step.
+  - A double click on the row chip never deletes the row.
+  - Deleting a row moves focus to the nearest cell, and undo keeps focus in a cell.
+  - The diff restore keeps the same DOM nodes.
+  - Long strings wrap inside cells.
+  - The mobile row sheet hides the keyboard and shows all 9 actions.
+  - The mobile table accessory is a single 52 px row.
+- **Annotation**
+  - A 3 pt stroke measures 1.5, 3 and 6 px on screen at 50, 100 and 200%, and the draft matches the final.
+  - Polygon points land exactly where clicked.
+  - Changing the width (3, 10, 50) keeps points fixed and grows the box evenly, one undo step each.
+  - Hit tests are correct after a resize.
+  - Rectangle and Polygon start over note text with mouse and with touch at 375/390. With no tool armed, tapping text still edits it.
+  - Pan pauses and resumes a Polygon draft without losing points.
+  - The Draw row stays one row and scrolls. Swatches are 24×34.
+- **Media/accessibility**
+  - Undo and redo of an unrelated edit, and undo of a playing video&#x27;s own move, keep playback running.
+  - Dragging a video doesn&#x27;t play it, and a plain click does.
+  - A bad audio file shows a visible role=status error with Retry.
+  - On touch, a vertical swipe on the seek bar doesn&#x27;t seek and a horizontal one does, on both players.
+  - The Fit menu&#x27;s aria-expanded stays in sync.
+  - Keyboard-only Escape and Cmd+Z work.
+  - Canvas inserts no longer overlap each other or the note text.
+  - No page errors.
+
+## Remaining bugs (each Medium was reproduced by the lead)
+1. **Medium. Line and Arrow don&#x27;t follow the drag.**
+   - Repro: desktop 1280, Shapes, then Line, drag from (380,520) to (600,530).
+   - Lead observed: the path runs from (387,527) to (593,583) in a 220×70 box. An Arrow dragged from (380,620) to (600,612) has its tail at (387,675). A nearly flat drag comes out as a steep diagonal.
+   - Source: index.html:1345 forces height to at least 70 by growing it downward. updateShapeGeometry (:1328) then draws corner to corner with an inset.
+   - Fix: keep the two endpoints as normalized points, centre any minimum-size padding, and draw from the endpoints.
+   - Evidence: followup-lead-A1-line-arrow.png, followup-annotation-adversary-flat-line-arrow.png.
+2. **Medium. The mobile table More panel is hidden behind the keyboard.**
+   - Repro: 375, focus a table cell, tap More.
+   - Lead observed: the panel sits at y 900-952, inside the mock keyboard (784-994) rather than above the accessory (732-784). In the screenshot it isn&#x27;t visible at all, so B/I/U/S can&#x27;t be reached.
+   - Why root passed: that check used isVisible, which ignores overlap.
+   - Source: index.html:732 sets `position:absolute;bottom:58px`, but `.keyboard-accessory` (CSS on line 9) isn&#x27;t positioned, so the panel anchors to the frame.
+   - Fix: add `position:relative` to the table-editing accessory, or set `bottom:100%`.
+   - Evidence: followup-lead-E3-more-1000.png.
+3. **Medium. &quot;On canvas&quot; photos with Snap off land mostly outside the view.**
+   - Repro: desktop 1280, turn Snap off, then Attach, On canvas, Photo, three times.
+   - Lead observed, with the view at x 206-704: the photos landed at x 591-901 (32% visible), 591-901 (36% visible) and 263-573 (100% visible). No overlap. The agent also saw 33-42% visibility at 150%.
+   - Source: openPosition at index.html:945-950 sorts free spots by distance only. placeMedia (:1513) doesn&#x27;t reveal the block.
+   - Fix: prefer free spots inside canvasUsableRect, and otherwise scroll the chosen box into view.
+4. **Low-Medium. A Backspace or Delete that changes nothing still adds an undo step and clears redo.**
+   - Lead observed: after one undo (undo 1, redo 1), a Backspace at the start of the body paragraph gives undo 2 and redo 0, and the text is unchanged.
+   - Source: the beforeinput handler at index.html:1760 calls remember() and `_redo=[]` before it knows anything changed.
+   - Fix: return early for collapsed deletes at a boundary.
+5. **Low (likely an emulation artifact). A fast double tap on a mobile table cell opens the block menu.**
+   - Lead reproduced it at 150 and 300 ms gaps. At 450 ms, typing starts normally.
+   - The event log shows headless Chromium firing `contextmenu` on the second tap, which the handler at index.html:1579 turns into openBlockMenu. Real iOS Safari doesn&#x27;t fire contextmenu on a double tap. This is not blocking.
+   - Cheap hardening: ignore contextmenu within about 400 ms of a touch pointerup.
+6. **Low.**
+   - Round-trip zoom drift: zooming out to 1% and back to 100% shifts content by about 36 px, because the anchor is rebuilt from integer scrollLeft/scrollTop (:1458).
+   - At 50 pt, the stroke spills past the selection outline, because shapeInset is capped at 24 (:1311).
+   - At 375, the &quot;3 pt&quot; width button is half clipped at the end of the scrolling Draw row. It is still reachable.
+   - Wrong message: &quot;first item cannot be indented&quot; appears on a row that is already at maximum depth (:1554).
+   - After a polygon finishes and the user deselects it, the Polygon button still shows pressed.
+   - After Pan, Rectangle keeps aria-pressed=true inside the hidden subbar (:1595).
+
+## Source-only risks
+- The seek pointermove loop at :1564 uses `return`, which should be `continue`. A later player could seek on a vertical swipe in another engine.
+- Chromium still logs 2 &quot;ignored attempt to cancel&quot; warnings per pinch-after-drag (:1544, no `event.cancelable` guard).
+- Backspace on the only emptied body paragraph removes the block entirely (:1064-1067).
+- removeEmptyParagraph keeps only img/video/audio/table, so other empty embeds would be dropped.
+- An empty paragraph after a media block stays stuck.
+- Splitting a checked row unchecks the new half.
+- Snap now covers both guides and drop-time overlap avoidance (:946, :1680, :1701). That is a product question.
+- The world grows to about 103k px at 1%. Performance wasn&#x27;t measured.
+- Mobile table checks the editing agent didn&#x27;t finish: collapsed B inside the More panel, the panel&#x27;s state after Next, multiple tables, 50/200% zoom for tables, and the More panel at 390.
+
+## Prototype and device limits
+- All checks ran in headless Chromium with CDP touch emulation. No Safari, iPhone or Apple Pencil hardware was checked.
+- The mobile keyboard is a mock.
+- The desktop rail is a 500 px mock.
+- The media is labelled sample media.
+- BlockSuite is a separate lab, not integrated or production, and wasn&#x27;t reviewed.
+- On touch, tapping a video shows the native controls. That is native behaviour.
+
+## Verdict
+None of the earlier fixes regressed. Items 1-3 are new, confirmed Medium bugs, and each has a small, local fix. Once those three land (item 4 is cheap too), this build passes the focused follow-up.
+</pre></details><details><summary>Final focused Opus lead check</summary><pre># Final focused check of the post-review patches (Opus 5.5, medium), 2026-10-02
+
+**Scope:** only the patches applied after the four-agent third pass, not a full sweep.
+- Source: scratchpad/notes-canvas-study, read-only. The sha256 of index.html, survey-vertex-tools.js and survey-color-picker.js/css all match final-hashes.json.
+- Browser: Playwright&#x27;s bundled headless Chromium, chromium.launch() with no channel, against http://localhost:8765. CDP was used only on that browser, for touch.
+- Script: final-opus-edge.cjs, the single focused script I created.
+- Results: final-opus-edge-results.json was overwritten by the last diagnostic run. The full output is quoted below.
+- I did not rerun the root scripts. I read their results (all pass) and their code, and tested the edges they miss.
+
+## Challenges to the root tests
+- **root-endpoint-checks:** only one nearly flat drag (dx 210, dy 8). It never resizes after the 50 pt change, so it doesn&#x27;t test the &quot;thick stroke resize minimum&quot; at all.
+- **root-final-checks, More panel:**
+  - The caret was at the end of the cell, so a caret reset to the end would still pass.
+  - It doesn&#x27;t check overlap with the mock keyboard.
+- **root-final-checks, double tap:** only 150 and 300 ms gaps, with no long-press control.
+- **root-final-checks, no-op delete:** only body paragraph boundaries. It doesn&#x27;t check that a real delete is still recorded.
+- **root-final-checks, media:** only an unscrolled view with three inserts.
+- **root-final-checks, zoom:** the asymmetric wheel deltas (+60 / -57.565) are tuned to come back to 100%, and it never goes near 1%.
+
+## Fixed (my real-input checks pass)
+- **Line/Arrow endpoints:** checked at 100 and 200% with flat (dy 0), vertical (dx 0), reversed diagonal and short (12 px) drags.
+  - Both ends land within 0.03 px at 100% and 1 px at 200%, which is half a world unit.
+  - Minimum-size padding is centred. The old 70 px downward growth is gone.
+- **Phone More panel (375 and 390):**
+  - Bold sits at y 680-720, above the accessory (732) and the mock keyboard (784).
+  - elementFromPoint at its centre hits Bold, and a real touch tap works.
+  - The mid-cell caret (offset 2) survives More. Typing then gives `he&lt;b&gt;Z&lt;/b&gt;llo`.
+- **Fast cell double tap:** a 50 ms gap at 375 focuses the cell and opens no block menu. The root 150/300 ms checks also pass.
+- **No-op deletion:**
+  - Backspace at the start and Delete at the end of a table cell leave undo/redo at [1,1], with the text unchanged.
+  - A real Backspace still records a step ([2,0]).
+- **Visible media placement:** every insert was 100% inside canvasUsableRect with no overlap and no page errors, in three cases:
+  - the view scrolled +1400/+1600 with Snap off, 2 inserts;
+  - the same with Snap on;
+  - 6 inserts in a row with Snap off.
+- **Zoom rounding:** a Ctrl+wheel trip from 100% down to the 1% clamp and back drifts 0.63 screen px at the cursor (it was about 36 px before).
+  - The trip ends at 148%, not 100%, because the clamp at 1% eats part of a step. This is expected clamp behaviour, not a bug.
+
+## Remaining confirmed issue (new, from the patch area)
+1. **Medium. A thick (50 pt) Line or Arrow can&#x27;t be resized from the se or ne corner. The drag pans the canvas instead.**
+   - Repro: desktop 1200, Snap off, Shapes, then Line (or Arrow). Drag (r.x+150, r.y+160) to (+450, +160). Set width to 50 pt. The shape stays selected. Mouse-drag the se handle up and left.
+   - Observed, twice each for line and arrow:
+     - The box stays 460×216 and the undo count doesn&#x27;t change.
+     - The content shifts (-20 px in x, or +538 px in y when the drag ends near the top edge), so the canvas panned.
+     - All four handles show display:block and pointer-events:auto.
+     - elementFromPoint at the centre of each handle returns `.world` for se and ne, the open Shapes subbar for nw, and the handle itself only for sw.
+   - Control: at 3 pt every corner hits itself, and the same se drag resizes 314 to 202 px with one undo step.
+   - So the resize minimum clamp (index.html:1694/1700) couldn&#x27;t be exercised from se. I did not separately verify the minimum through the sw handle.
+   - Likely area (source-only, not proved): the shape box and handle placement after writeShapeStyle shifts left/top by the inset delta (inset 80 at 50 pt). Something in stacking or hit-testing then leaves the outer handles unhittable.
+   - Evidence: final-opus-thick-line.png and final-opus-thick-arrow.png, plus the DIAG output in this session.
+   - Small related asymmetry, source-only: the shape height minimum during a resize is max(60, 2·inset+1), but the width minimum is max(70, ...) (:1700 against :1694). It only matters at insets of 30 or less.
+
+## Not proved / limits (not bugs)
+- **Long press:** headless Chromium fired no contextmenu on a 900 ms CDP long press, so I couldn&#x27;t test whether the contextmenu-after-tap guard affects a real long press. This needs physical Safari or an iPhone.
+- **Centred setZoom:** the 100 to 1 to 100% round trip moved the off-centre probe point about 88 world px. That is expected for a centre-anchored zoom and is not a regression signal.
+- **Known limits, unchanged:** physical Safari, a real phone keyboard (the keyboard here is a mock), Apple Pencil, world growth and performance at 1%, and the separate BlockSuite lab were not covered.
+- **Earlier findings:** the earlier full-audit findings, and the Low items 6 and the source-only risks in followup-lead.md, were not re-verified here. They are not restated as current.
+
+## Verdict
+Five of the six new fixes (endpoints, phone More hit and caret, double tap, no-op delete, media visibility) plus the zoom rounding pass the stricter edge tests. One new Medium remains: at thick stroke widths the se and ne resize handles of Line and Arrow can&#x27;t be hit, and dragging them pans the canvas. Fix that and confirm the minimum clamp through a real corner drag, and this build passes the focused final check.
+</pre></details><details><summary>Final change confirmation</summary><pre># Final read-only confirmation, Opus 5.5 (medium), 2026-10-02
+
+**Scope:** the two new changes only (the thick-stroke control reveal and the icon-only selected toolbar with five equal cells). This was not another full sweep.
+
+- **Source frozen:** index.html, survey-vertex-tools.js and survey-color-picker.js/css match confirmation-hashes.json. I ran shasum on scratchpad/notes-canvas-study.
+- **Browser:** Playwright&#x27;s bundled headless Chromium, chromium.launch() with no channel or executablePath, against localhost:8765. No personal browser, CDP attach, profiles or installs were used, and every browser was closed.
+- **Source and git:** no source edits, no git changes.
+
+## Root tests: challenged, then rerun serially
+- **root-selection-style.cjs:** passes at 320, 375, 390 and 1200.
+  - Weaknesses:
+    - It checks equal spacing between cell centres, not equal cell widths.
+    - It asserts border colour only on shape-rect, not on the five group buttons.
+    - It never checks that unselected icons stay neutral.
+- **root-thick-resize.cjs:** passes for line and arrow at spans 200 and 300.
+  - Weaknesses:
+    - It doesn&#x27;t use the original repro coordinates (+150,+160 to +450,+160).
+    - It never compares world endpoints before and after the width change, so it can&#x27;t tell a viewport reveal from moved geometry.
+    - It never checks whether the canvas scrolled during the resize.
+    - It tests only the se corner.
+
+## Targeted test: final-opus-confirm.cjs, results in final-opus-confirm-results.json
+The script ran the original 50 pt repro (desktop 1200, Snap off, drag from +150,+160 to +450,+160, then 50 pt), followed by a real mouse drag of the se and then the nw corner far past the minimum.
+
+**Arrow, measured:**
+- **Box:** grows from 314×70 at (2302,2273) to 460×216 at (2229,2200). The inset goes from 7 to 80, centred, so -73 on each side.
+- **World endpoints implied by the box:** they stay put. The start is (2309,2308) before and after, and the box-implied end is x 2609 in both cases.
+- **Arrow shaft:** its end moves from 2606 to 2559. That is the arrowhead cutting the shaft back in proportion to the stroke width, not the endpoint moving. I didn&#x27;t measure the head tip separately.
+- **Viewport reveal:** the 50 pt change scrolls the view by (+45,-8) px. Only the view moved, not the world geometry.
+- **Handles:** after the reveal, all four (nw, ne, sw, se) pass elementFromPoint as themselves, inside the view (166..664 × 219..830). The prior Medium (se/ne hit `.world` and the canvas panned) no longer reproduces.
+- **Minimum clamp:** works through a real drag from both se and nw. The box ends at exactly 161×161 (2·80+1), with one undo step each, no page errors, and all handles still hit themselves afterwards. The view moved only (-7,-16) / (+9,+4) px during the resize, versus +538 px before.
+
+**Line:**
+- My endpoint probe found no SVG geometry element in the line art (a script limitation), so I didn&#x27;t measure line world endpoints directly.
+- Line still passes the root thick resize (all handles hit themselves, the corner resize shrinks it with one undo step). It uses the same generic writeShapeStyle inset path (index.html:1199) as the arrow.
+
+**Toolbar (375 and 1200), measured:**
+- **Five equal cells:** 58.6 px at 375 and 96.4 px at 1200.
+- **Every cell:** border 0, background transparent, box-shadow none.
+- **Selected (Draw):** only the SVG turns rgb(240,138,108). The label stays rgb(217,221,227), and unselected icons stay neutral.
+- **Screenshots:** final-opus-confirm-bar-375.png and final-opus-confirm-bar-1200.png.
+
+## Remaining confirmed bugs
+None in the changed areas.
+
+## Limits and watch items (not confirmed bugs)
+- **Focus indicator:**
+  - A programmatically focused group button shows outline none and shadow none.
+  - I didn&#x27;t test real keyboard Tab focus (:focus-visible), so it&#x27;s unproven whether keyboard users get any focus indicator once the button chrome is gone. Worth a manual Tab check.
+- **Selected state relies on icon colour alone:** aria-pressed is set, but there is no non-colour visual cue (a contrast/colour-blindness consideration, a design choice).
+- **Line endpoints:** not measured directly, see above. Arrow head-tip position not measured separately.
+- **Unchanged earlier limits:** physical Safari, a real iPhone keyboard, Apple Pencil, long press and performance at 1% zoom. The historical fixed bugs are not restated.
+
+## Verdict
+**Pass.** The prior Medium (thick 50 pt Line/Arrow se/ne handles unhittable, with the drag panning the canvas) is fixed:
+- The 50 pt change now scrolls the viewport just enough to reveal every handle.
+- The world geometry stays centred on the original endpoints.
+- The 2·inset+1 minimum is reachable and enforced from both se and nw with one undo step each.
+
+The icon-only selected styling and the five equal toolbar cells behave as specified.
+</pre></details></main></body></html>

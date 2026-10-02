@@ -1,0 +1,59 @@
+The handler only covers Enter and Backspace on an empty item, so most of the new behavior is still missing. It also has two bugs worth fixing before you build on it.
+
+**Bugs in the current handler**
+- **Empty middle item + Enter** removes the item and puts the new text block after the *whole* list. It should split the list at that point, leaving the items above, a text block, then the items below in a new list of the same kind.
+- **Selector lists list types by class.** Dash lists, and any later kind, won't match. Put `data-list="bullet|number|check|dash"` on every list block and match on `[data-list] [contenteditable]`.
+- **`event.shiftKey` bails out of the whole handler.** Fine for Shift+Enter, but Shift+Tab needs its own branch above that check.
+
+**Indentation DOM: use a flat list, not nested `ul`**
+Nesting a `ul` inside an `li` that is itself `contenteditable` puts the child list inside the parent's edit host. Caret moves, `textContent`, and Backspace all leak into the children. Keep every list flat:
+- Each item gets `data-depth="0..5"` and `aria-level=depth+1` (allowed on `listitem` in ARIA 1.2). CSS indents it: `padding-inline-start: calc(var(--d) * 1.5em)`.
+- Set markers yourself in a `renumber(list)` pass with `list-style: none` and `::before { content: attr(data-marker) }`. Numbers go 1. / a. / i. by depth and restart when a shallower item intervenes. Bullets go • / ◦ / ▪. Dashes stay "–". Checklist rows indent the whole `.check-row`, checkbox included.
+- **Indent:** allowed only if a previous item exists and `depth ≤ prev.depth`. Move the subtree with it, meaning the following items whose depth is greater than the item's old depth.
+- **Outdent:** decrement the item and its subtree, clamped at 0.
+- Run `renumber` and `reflowCanvas` after every change.
+
+**Backspace at start**
+- Treat the caret as at start when `sel.isCollapsed` and a range from the editor start to the caret has `toString()===''`. Strip `\u200B` before comparing.
+- If depth > 0: `preventDefault` and outdent.
+- If depth is 0: `preventDefault`, then turn the item into a body block. Move its child nodes into the new block (don't copy `textContent`, so formatting survives). Split the list so the items after it form a new list block of the same type, and put the caret at the start of the new block.
+- Otherwise do nothing, so native deletion and selection deletion still work.
+
+**Mobile**
+- Listen for `beforeinput` with `inputType==='deleteContentBackward'`. Skip if `isComposing`, then run the same at-start test. Calling `preventDefault` in `keydown` already stops the matching `beforeinput`, so there's no double handling.
+- Android Gboard often sends no `beforeinput` at all when Backspace is pressed in a fully empty editor. The empty-item path needs a fallback: a `keydown` with `key==='Backspace' || keyCode===229`, checked against an empty editor.
+- The Tab key goes in the accessory bar as `<button type="button" aria-label="Indent list item">Tab</button>`. Show it only while `focusin` lands in a list editor. Use `pointerdown` with `preventDefault` so the keyboard stays open, and place it with `visualViewport`.
+
+**IME**
+Bail early in every branch on `event.isComposing || event.keyCode===229` (except the guarded Android Backspace case above). Don't touch the DOM while `compositionstart` is active.
+
+**Desktop Tab and accessibility**
+Taking over Tab can trap keyboard users, which breaks WCAG 2.1.2 (no keyboard trap). Keep the takeover narrow:
+- Only when focus is in a list editor and no Ctrl, Alt, or Meta key is held.
+- Escape blurs the item to the block, so the next Tab moves focus normally. Say so once in the editor's `aria-describedby`.
+- Consume Tab even when indenting isn't possible, so focus doesn't jump unexpectedly.
+- Announce "Level 2" in a polite `aria-live` region.
+
+**Undo**
+Calling `remember(canvasSnapshot)` before each change is correct, with one snapshot per keypress. Two gaps remain:
+- The browser's own undo stack breaks after custom DOM changes. Intercept ⌘Z / ⇧⌘Z inside editors and route them to your own history.
+- Typing isn't snapshotted, so undoing an indent also rolls back text typed before it. Snapshot on `input`, debounced around 500 ms. Store the caret position (an editor index plus a text offset) and restore it after undo.
+
+**Icon (24×24)**
+```html
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 5.5l1.5 1.5 3-3"/><rect x="3" y="10" width="4.5" height="4.5" rx="1"/><path d="M3 18.5l1.5 1.5 3-3"/>
+<path d="M11 6h10M11 12.25h10M11 18.5h10"/></svg>
+```
+
+**Regression cases**
+1. Tab / Shift+Tab across all four list types. Tab on the first item does nothing, and focus stays.
+2. Indenting carries the subtree, and renumbering restarts correctly (1, a, b, 2).
+3. Backspace at start with depth 2 goes to depth 1, then 0, then plain text. Text and inline formatting survive, and a middle item splits the list.
+4. Backspace mid-text, and Backspace on a selected range, delete natively.
+5. Enter on an empty middle item splits the list.
+6. IME (Japanese/Chinese): Enter commits the composition without splitting, and Backspace edits the composition.
+7. iOS Safari and Android Chrome: Backspace on an empty item and at the start of a non-empty item. The Tab key appears only inside lists and the keyboard stays open.
+8. Escape then Tab leaves the list. Screen reader announces the level.
+9. ⌘Z after indent, after typing then indenting, and after the list-to-text change. The caret is restored each time.
+10. Checklist: the checked state survives indent, outdent, and the change to text (dropping the checkbox is acceptable).

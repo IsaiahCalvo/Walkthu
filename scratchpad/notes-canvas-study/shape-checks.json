@@ -1,0 +1,110 @@
+[
+  {
+    "width": 1200,
+    "kind": "shape-rect",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 1200,
+    "kind": "shape-circle",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 1200,
+    "kind": "shape-line",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 1200,
+    "kind": "shape-arrow",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 375,
+    "kind": "shape-rect",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 375,
+    "kind": "shape-circle",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 375,
+    "kind": "shape-line",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 375,
+    "kind": "shape-arrow",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 390,
+    "kind": "shape-rect",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 390,
+    "kind": "shape-circle",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 390,
+    "kind": "shape-line",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  },
+  {
+    "width": 390,
+    "kind": "shape-arrow",
+    "borderlessDraw": true,
+    "sharedColorWidth": true,
+    "menus": "Survey styles and heads",
+    "resize": "style preserved",
+    "history": "width undo redo"
+  }
+]

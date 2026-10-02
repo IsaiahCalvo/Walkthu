@@ -1,0 +1,74 @@
+[
+  {
+    "width": 1200,
+    "passed": true,
+    "checks": [
+      "six tools and order",
+      "compact row",
+      "polygon vertex placement",
+      "one-step undo/redo",
+      "actual Survey picker",
+      "fill/border independent",
+      "transparent fill",
+      "gradient/hue spacing",
+      "cloud polygon resize",
+      "open polyline",
+      "Enter/Done/Escape",
+      "Draw preset regression"
+    ]
+  },
+  {
+    "width": 390,
+    "passed": true,
+    "checks": [
+      "six tools and order",
+      "compact row",
+      "polygon vertex placement",
+      "one-step undo/redo",
+      "actual Survey picker",
+      "fill/border independent",
+      "transparent fill",
+      "gradient/hue spacing",
+      "cloud polygon resize",
+      "open polyline",
+      "Enter/Done/Escape",
+      "Draw preset regression"
+    ]
+  },
+  {
+    "width": 375,
+    "passed": true,
+    "checks": [
+      "six tools and order",
+      "compact row",
+      "polygon vertex placement",
+      "one-step undo/redo",
+      "actual Survey picker",
+      "fill/border independent",
+      "transparent fill",
+      "gradient/hue spacing",
+      "cloud polygon resize",
+      "open polyline",
+      "Enter/Done/Escape",
+      "Draw preset regression"
+    ]
+  },
+  {
+    "width": 320,
+    "passed": true,
+    "checks": [
+      "six tools and order",
+      "compact row",
+      "polygon vertex placement",
+      "one-step undo/redo",
+      "actual Survey picker",
+      "fill/border independent",
+      "transparent fill",
+      "gradient/hue spacing",
+      "cloud polygon resize",
+      "open polyline",
+      "Enter/Done/Escape",
+      "Draw preset regression"
+    ]
+  }
+]

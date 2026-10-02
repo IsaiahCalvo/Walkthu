@@ -1,0 +1,58 @@
+[
+  {
+    "width": 1200,
+    "passed": true,
+    "flows": [
+      "all shape tools fit one row",
+      "no shape presets",
+      "separate fill/border color and alpha",
+      "tabs keyboard",
+      "grouped undo/redo",
+      "cloud fill/bump/resize",
+      "no-fill preserves border",
+      "draw presets retained"
+    ]
+  },
+  {
+    "width": 390,
+    "passed": true,
+    "flows": [
+      "all shape tools fit one row",
+      "no shape presets",
+      "separate fill/border color and alpha",
+      "tabs keyboard",
+      "grouped undo/redo",
+      "cloud fill/bump/resize",
+      "no-fill preserves border",
+      "draw presets retained"
+    ]
+  },
+  {
+    "width": 375,
+    "passed": true,
+    "flows": [
+      "all shape tools fit one row",
+      "no shape presets",
+      "separate fill/border color and alpha",
+      "tabs keyboard",
+      "grouped undo/redo",
+      "cloud fill/bump/resize",
+      "no-fill preserves border",
+      "draw presets retained"
+    ]
+  },
+  {
+    "width": 320,
+    "passed": true,
+    "flows": [
+      "all shape tools fit one row",
+      "no shape presets",
+      "separate fill/border color and alpha",
+      "tabs keyboard",
+      "grouped undo/redo",
+      "cloud fill/bump/resize",
+      "no-fill preserves border",
+      "draw presets retained"
+    ]
+  }
+]

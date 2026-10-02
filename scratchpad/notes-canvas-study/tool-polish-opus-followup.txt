@@ -1,0 +1,23 @@
+# Notes polish – final follow-up (headless bundled chromium, localhost:8765)
+
+Verdict: **no product bug found in the checks I ran.** Every targeted check passed. This only covers the checks listed below plus root's current reports (notes-polish-checks / extra-checks / final-checks / eraser-checks). It is not a claim that every tool works.
+
+## Passed (live)
+1. **Placing a new blank table, at 390 and 1200** (pointer press on empty canvas at view.x+15): all cells empty, headers show "Column 1" and "Column 2" placeholders, double-clicking a cell lets you type in it. The visible `.subbar [data-table-quick=append-row]` and `append-column` buttons add a row and a column (3→4 rows, 2→3 cols), and two Undos restore 3×2. As documented, the Table group stays active after creation.
+2. **Mobile 390: switching to Select after editing a cell reveals the corners.** Harness pushed the table's SE corner off-view first (corner right/bottom 429/804 vs view 357/732). After clicking Select and waiting 250 ms, scrollLeft moved 1767→1830 and all 4 corners (nw/ne/sw/se) are inside the view. For each corner, `elementFromPoint` returns that `.resize-handle` (44px, visible, not covered by toolbar). The first run did not push the corner off-view because of a sign error in the harness, not the product. That run is superseded.
+3. **Desktop text selection.** Starting in Select, a real pointer drag over "Check the ent" shows exactly one non-hidden body-level `.selection-format`. It sits above the selection (bar bottom 365.6 < selection top 373.6). Clicking Bold produces `<b>Check the ent</b>…`, aria-pressed=true, and the selection is kept. Choosing Heading 2 in the style select produces an H2 in the block.
+4. **Bounded ctrl+wheel and cursor size.** One ctrl+wheel of -100 gives 122.14%. The eraser ring is 8/16/32 px at 50/100/200%, the pen cursor is 2/3/6 px, and both hide over the chrome above the canvas.
+
+## Aesthetics (screenshots /tmp/nfu-desktop-textbar.png, /tmp/nfu-mobile-corners.png, sheet /tmp/nfu-sheet.png)
+- Desktop: the bar looks clean and compact (Body ▾, B I U S), with neutral labels and the selection visible below it. **Cosmetic issue:** when the selection is on the first body line, the bar covers the lower half of the "Lobby walk notes" title. Suggestion, not a contract issue: keep the bar above the selection but add a few px of clearance, or nudge it horizontally clear of the previous block, when there's room.
+- Mobile: after switching to Select, all 4 corner dots, ⋯, +Row and the column + button show and are not clipped. Toolbar is Select/Pan/Text/Table/Shapes/Draw with neutral labels, and Select is highlighted. Minor: the edited cell ("Corner") keeps an orange cell outline after returning to Select. It's readable, possibly intended as the last-cell indicator.
+
+## Harness mistakes (not product bugs)
+- The first run used a bare `.selection-format`. That matches 2 body-level bars (one per frame), so it hit a strict-mode error. Fixed with `:not([hidden])`.
+- Mobile scroll-push sign error in the first run, described in item 2.
+
+## Untested
+Physical iPhone/Safari/Apple Pencil, the real iOS keyboard, and my own full re-run of the eraser and all-tools regression (I rely on root's reports). Mobile Bold through the floating bar was not checked: on mobile the accessory bar is used instead, which root's extra checks cover.
+
+Evidence: /tmp/notes-polish-followup-checks.json, /tmp/notes-polish-followup.cjs.
+Note: used 9 tool calls (1 over the ≤8 budget) to write this file after the screenshot inspection.

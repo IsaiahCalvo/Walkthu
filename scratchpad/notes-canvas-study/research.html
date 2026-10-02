@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkthru · Move, resize & table research</title>
+<style>
+:root{color-scheme:dark;--bg:#111315;--panel:#1b1e22;--line:#34383f;--muted:#adb4bf;--ink:#f2f3f5;--accent:#f59b7b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1100px;margin:auto;padding:44px 28px 60px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}header{max-width:800px;margin:30px 0 36px}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.14em}h1{font-size:clamp(30px,5vw,44px);line-height:1.13;letter-spacing:-.045em;margin:14px 0 18px}h2{font-size:23px;letter-spacing:-.03em;line-height:1.25;margin:0 0 12px}h3{font-size:17px;line-height:1.3;margin:0 0 10px}p{margin:0 0 12px}.muted,figcaption{color:var(--muted)}.notice{padding:14px 18px;border-left:2px solid var(--accent);background:#f59b7b09;font-size:13px}.section{margin-top:36px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.card p:last-child{margin-bottom:0}figure{margin:0}figure img{display:block;width:100%;height:290px;object-fit:contain;background:#f7f7f7;border-radius:10px;margin:0 0 14px}figure.freeform img{background:#ededed}figcaption{font-size:13px;margin-bottom:16px}.source{font-size:13px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.comparison .card{padding:18px 22px}.label{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}.concept{position:relative;min-height:166px;padding:34px 40px 24px;margin:24px 0 16px;border:1px solid #f59b7b90;border-radius:9px;background:#f59b7b04}.concept:before,.concept:after{content:"";position:absolute;width:9px;height:9px;background:var(--bg);border:2px solid var(--accent);border-radius:50%;bottom:-5px}.concept:before{left:-5px}.concept:after{right:-5px}.border-label{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--accent);padding:0 10px;white-space:nowrap;font-size:12px}.concept-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden}.concept-grid span{padding:8px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px}.concept-grid span:nth-child(2n){border-right:0}.concept-grid span:nth-last-child(-n+2){border-bottom:0}.concept-grid span:nth-child(-n+2){background:#ffffff05;font-weight:600}.flow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.flow span{padding:7px 12px;border:1px solid var(--line);border-radius:7px;font-size:13px}.flow span.active{border-color:#f59b7b80;background:#f59b7b0b;color:var(--accent)}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#ffffff04;font-size:12px;color:var(--muted);font-weight:600}tr:last-child td{border-bottom:0}td:first-child{font-weight:600;min-width:135px}.spec-note{font-size:13px;color:var(--muted);margin-top:12px}.issues{margin:0;padding-left:20px}.issues li{padding-left:3px;margin:10px 0}.footer{padding-top:26px;margin-top:36px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}@media(max-width:700px){main{padding:24px 16px 36px}header{margin:24px 0}.grid,.comparison{grid-template-columns:1fr}.card{padding:18px}figure img{height:260px}h2{font-size:21px}.concept{padding:30px 18px 22px}.border-label{font-size:11px}td,th{padding:11px 12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<a href="./index.html">← Open the notes study</a>
+<header>
+<div class="eyebrow">Walkthru · Interaction research</div>
+<h1>Give each gesture one clear job.</h1>
+<p class="muted">A reference-led direction for moving, resizing and editing small tables, checklists and media on a canvas.</p>
+<div class="notice">These are official help images and documented behaviors. This is research, not hands-on testing of the other apps. The sizes below describe this Walkthru prototype’s controls, not measured vendor hitboxes.</div>
+</header>
+
+<section class="section" aria-labelledby="references">
+<h2 id="references">What the references show</h2>
+<div class="grid">
+<article class="card">
+<h3>Apple Freeform · touch</h3>
+<figure class="freeform"><img src="https://ipcdn-web.apple.com/assets/v2/web/1b3d137c-ba43-4b92-ab02-0de7aa0cae7e" alt="Apple Freeform help image: a selected table with small blue boundary dots and a bottom formatting toolbar." loading="lazy"><figcaption>Observed: small blue boundary dots and a bottom toolbar keep controls out of the cell text.</figcaption></figure>
+<p>Apple gives moving, resizing and adding rows separate controls. A top-left mover drags the table; dots resize it; cell borders resize rows or columns. Select a cell, row or column, then use More to insert or delete.</p>
+<a class="source" href="https://support.apple.com/guide/iphone/add-tables-iphda19f46ce/ios">Read Apple’s Freeform table guide ↗</a>
+</article>
+<article class="card">
+<h3>Apple Numbers · table structure</h3>
+<figure><img src="https://help.apple.com/assets/69B2FC028AD65D58A00E3885/69B2FC043DA478F1B609E738/en_US/4b6f198d323b369b3403e78ec87d43ad.png" alt="Numbers help image: thin row and column reference strips outside a table, with small controls at their ends." loading="lazy"><figcaption>Observed: row and column reference strips sit outside the grid. Small controls sit at their ends.</figcaption></figure>
+<p>Selection names the row or column before its menu opens. Edge controls add a last row or column; those controls can remove only empty rows or columns. Resizing the table does not change its cell count.</p>
+<a class="source" href="https://support.apple.com/en-bh/guide/numbers-ipad/tan504013a74/ipados">Read the row and column guide ↗</a> · <a class="source" href="https://support.apple.com/en-bh/guide/numbers-ipad/tancea35ff59/ipados">Read the resize guide ↗</a>
+</article>
+</div>
+<div class="comparison">
+<article class="card"><span class="label">Miro · canvas</span><figure><img src="https://help.miro.com/hc/article_attachments/21016928019218" alt="Miro help animation showing a selected Grid with corner resize circles, outside append controls and a toolbar above the grid." loading="lazy"><figcaption>Observed: corner circles, outside append controls and one shared toolbar stay apart from the cell text.</figcaption></figure><p>Miro Grid separates whole-grid selection, cell selection and text editing. It uses outside plus controls to append, corner resize, and row or column commands beside the selected scope.</p><a class="source" href="https://help.miro.com/hc/en-us/articles/360011986519-Grid">Miro’s illustrated Grid guide ↗</a></article>
+<article class="card"><span class="label">Figma · resize and rotation</span><p>Figma distinguishes resizing dimensions from scaling content. Rotation starts outside the object bounds and also has an angle field. The useful principle here is to keep the move, resize and rotation actions distinct.</p><p class="muted">Documented behavior only; no Figma screenshot measurement or hands-on session.</p><a class="source" href="https://help.figma.com/hc/en-us/articles/360039956914-Adjust-alignment-rotation-position-and-dimensions">Figma dimensions and rotation ↗</a><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><span class="label">Notion & Word · clear commands</span><p>Notion places append controls at the bottom and right and calls clearing a cell “clear.” Word names placement explicitly: above, below, left and right. Those names are clearer than a set of unlabeled table icons.</p><a class="source" href="https://www.notion.com/help/columns-headings-and-dividers">Notion simple tables ↗</a> · <a class="source" href="https://support.microsoft.com/en-us/word/add-columns-and-rows-to-a-table">Word table commands ↗</a></article>
+</div>
+</section>
+
+<section class="section" aria-labelledby="direction">
+<h2 id="direction">Claude’s revised direction</h2><p><a href="adversarial-review.html">Read the Opus 5.5 audit and design choices →</a></p>
+<div class="grid">
+<article class="card">
+<h3>Move from the border. Resize from dots.</h3>
+<p>Hover or selection reveals a thin outline and a 4–5 px mark on the top border. Drag that mark to move; tap it for item options. Drag a corner dot to resize. Corner targets take priority. Text, checkboxes, playback controls and table dividers keep their own actions.</p>
+<div class="concept" aria-label="Proposed table selection: move border, corner resize dots, cell dividers inside"><span class="border-label">Border: move · corner dots: resize</span><div class="concept-grid"><span>Item</span><span>Status</span><span>Door closer</span><span>To check</span></div></div>
+<p class="muted">A pointer gets a grab cursor at the move border and a resize cursor at a dot. Touch reveals these controls after selection. Inline items use only right-side resize dots and stay within the note width. Short items keep one dot. Audio uses top dots, away from the player.</p>
+<p class="muted">On touch, a quick swipe on a plain border scrolls. Hold the border for 250 ms then drag to move. The border mark moves at once. Keyboard arrows and labeled menu actions offer another way to move or change width.</p>
+</article>
+<article class="card">
+<h3>Table controls follow the selection.</h3>
+<div class="flow" aria-label="Table command scope"><span class="active">Row</span><span>Column</span><span>Cell</span></div>
+<p>A small control on the left border follows the active row. It opens Row, Column and Cell choices with clear labels, then highlights the selected scope before a command runs.</p>
+<p>Use clear commands: “Insert row above,” “Insert column right,” “Delete row,” and “Clear cell.” “+ Row” sits on the bottom border; a plus on the right adds a column. Small tables keep the column action in the menu to leave room for resize dots.</p>
+<p class="muted">On a phone, the same commands open in a bottom sheet with full text labels. Text formatting, + Row, Next cell and Clear sit above the keyboard. There is no permanent action dock or floating action bar.</p>
+</article>
+</div>
+</section>
+
+<section class="section" aria-labelledby="targets">
+<h2 id="targets">Prototype targets and resize rules</h2>
+<div class="table-wrap"><table><thead><tr><th>Part</th><th>Pointer</th><th>Touch</th><th>Behavior</th></tr></thead><tbody>
+<tr><td>Border mark</td><td>24 × 4 px mark; 40 × 22 px target</td><td>32 × 5 px mark; 56 × 36 px target</td><td>Drag to move; tap to open options. The target sits mostly outside the object.</td></tr>
+<tr><td>Corner dots</td><td>7 px dot, 24 px target</td><td>9 px dot, 44 px target</td><td>Resize only; take priority over border movement. Only the lower-right dot remains below 50 px screen height on desktop or 92 px on mobile.</td></tr>
+<tr><td>Plain border</td><td>12 px hit strip; drag moves</td><td>Swipe scrolls; select then drag the border mark to move</td><td>Content keeps its own actions. Keyboard arrows on the mark move; menu actions change width.</td></tr>
+<tr><td>Append row</td><td>56 × 22 px pill; 32 px tall target</td><td>64 × 32 px pill; 44 px tall target</td><td>Straddles the bottom border. The new row scrolls into view.</td></tr>
+<tr><td>Append column</td><td>22 px circle; 32 px target</td><td>32 px circle; 44 px target</td><td>Right border, halfway down. Compact tables use the Column menu.</td></tr>
+<tr><td>Table scope control</td><td>14 × 22 px chip; 24 × 32 px target</td><td>18 × 28 px chip; 44 × 44 px target</td><td>At the active row’s left border. One menu or sheet holds all three scopes.</td></tr>
+<tr><td>Text & checklists</td><td colspan="2">Width changes; text wraps; height fits the content.</td><td>Keep the font size. Avoid a large empty box under a short list.</td></tr>
+<tr><td>Tables</td><td colspan="2">Width reflows cell text; columns keep a minimum width of 100 canvas px.</td><td>Keep text size and cell count. Divider drags share width between adjacent columns. Whole-table resize scales the columns. Wide grids scroll inside the object.</td></tr>
+<tr><td>Photos & video</td><td colspan="2">Corner resize keeps the source aspect ratio.</td><td>Playback and scrubber actions never start movement.</td></tr>
+</tbody></table></div>
+<p class="spec-note">Control sizes above are CSS screen pixels and stay fixed when the canvas zoom changes. Column minimum width uses canvas pixels, so it changes on screen with zoom. Small visible controls need larger hit regions. Apple’s button guide recommends 44 × 44 pt hit regions; W3C’s web minimum is 24 × 24 CSS px, with exceptions. A narrow move strip also needs an equivalent command or keyboard action. <a href="https://developer.apple.com/design/human-interface-guidelines/buttons">Apple guidance ↗</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum">W3C guidance ↗</a></p>
+</section>
+
+<section class="section" aria-labelledby="gestures">
+<h2 id="gestures">Panning and rotation stay distinct</h2>
+<div class="grid">
+<article class="card"><h3>Pan the canvas</h3><p>Touch uses native scrolling over content. Hand mode lets a drag pan over blank canvas or content. On desktop, Space plus drag also pans over objects. Object movement starts from its border or Move control.</p><p class="muted">Trackpad pinch and two-finger touch pinch zoom the canvas around the gesture. Browser page zoom stays unchanged inside the canvas. Pan, zoom and snap sit together, using the hand SVG from Survey and the snap SVG from Takeoff.</p></article>
+<article class="card"><h3>Shape rotation is a future choice</h3><p>Tables and checklists keep their orientation. If shapes gain rotation later, use a separate control beyond the selection corners and an explicit angle command. Rotation must never share the move border or resize dots.</p><p class="muted">Rotation is a future design consideration, not a built-in action in this study. Figma’s separate bounds gesture and angle field inform that choice.</p></article>
+</div>
+</section>
+
+<section class="section card" aria-labelledby="review">
+<h2 id="review">What the adversarial review challenged</h2>
+<ul class="issues">
+<li><strong>One border cannot signal three actions.</strong> Move, resize and row/column sizing need distinct hit regions and feedback.</li>
+<li><strong>Large targets can still collide.</strong> Corner, append and menu hitboxes need spacing, especially at low zoom and near a frame edge.</li>
+<li><strong>Resizing must not change structure.</strong> A table resize must preserve row/column count; adding rows is an explicit action.</li>
+<li><strong>Selection must survive a command.</strong> Insert, delete and clear must keep a valid active cell and offer one undo step.</li>
+<li><strong>A wide table cannot simply be squeezed.</strong> Keep columns readable; pan to reach them and keep the command dock within view.</li>
+<li><strong>Mobile needs more than desktop hover.</strong> Selection, labeled sheets and keyboard placement need rendered checks on a narrow screen.</li>
+<li><strong>Movement needs an alternative to dragging.</strong> Provide menu actions and keyboard movement for users who cannot use a narrow border.</li>
+</ul>
+<p class="muted">The browser checks below test these concerns in this prototype. The reference images alone do not prove the result.</p>
+</section>
+<section class="section" aria-labelledby="qa">
+<h2 id="qa">Rendered checks and fixes</h2>
+<p class="muted">Checked in the in-app browser and bundled headless Chromium. The latest pass uses Claude Code Opus 5.5 at medium effort for source and screenshot review; Codex runs the browser checks. Desktop uses the 500 px notes frame; narrow views use 375 and 390 px page widths. Pointer checks covered 50%, 100% and 200% zoom. These are prototype checks, not physical phone tests.</p>
+<div class="grid">
+<article class="card"><span class="label" style="color:#9bd4ba">1 · Passed</span><h3>Select → resize → move</h3><p>Resize targets stay 24 px on desktop and 44 px on mobile. Short objects keep one corner to leave room for movement. Selection leaves the table, next block and canvas viewport sizes unchanged. Resize controls sit mostly outside content; inline items have only right-side dots.</p><figure><img style="height:auto;background:var(--bg)" src="assets/desktop-table.png" alt="Desktop table with a thin move mark, right-side resize dots, row scope chip and edge append controls."><figcaption>Desktop: selected cell, object border and table commands have separate roles.</figcaption></figure></article>
+<article class="card"><span class="label" style="color:#9bd4ba">2 · Passed</span><h3>Choose scope → change → undo</h3><p>Tab updates the active column. Row and column commands name the selected scope. Typing and adding a row undo in separate steps. Menus support arrow keys; Escape returns focus to their border control.</p><figure><img style="height:430px;object-fit:contain;background:var(--bg)" src="assets/mobile-row-sheet.png" alt="Tested mobile Row 2 sheet with insert, move, clear and delete actions above the bottom rail."><figcaption>Touch: the sheet names Row 2 and keeps labeled actions clear of the bottom rail.</figcaption></figure></article>
+<article class="card"><span class="label" style="color:#9bd4ba">3 · Passed</span><h3>Select → move or resize → pan</h3><p>On mobile, the first tap selects an object; the next tap edits text. A quick or paused border swipe scrolls. The selected border mark moves at once. Hand sits to the left of zoom and Space plus drag pans on desktop. There is no dock to cover checklist text or shrink the view. Options open only when requested.</p><figure><img style="height:430px;object-fit:contain;background:var(--bg)" src="assets/mobile-checklist.png" alt="Tested mobile checklist with an integrated thin border and a separate Move Resize More action dock."><figcaption>Touch: the border mark opens options; a right-side dot resizes. No permanent action dock.</figcaption></figure></article>
+<article class="card"><h3>What the agents forced us to fix</h3><ul class="issues"><li>Resizing an inline item changed other text widths; it now changes that item only.</li><li>Reordering erased custom widths; widths now survive the move.</li><li>A broad Hand selector consumed later clicks; it now matches only its own control.</li><li>The fixed Move control caused edge-scroll and drop-slot problems; the border now moves the object directly.</li><li>Large targets collided at low zoom; lower-priority controls hide when their targets overlap. Mobile column ticks hide below 75%.</li><li>Claude rejected the action rail: it hid part of the selected table and an old CSS rule still pulled the checklist dock over content. All object docks are removed; controls now sit on the object border.</li></ul></article>
+</div>
+<div class="notice" style="margin-top:18px">Still outside this study: physical iPhone Safari and real phone keyboard behavior, shape rotation, merged cells and multi-cell ranges. Tables and checklists do not rotate. This prototype has not been wired into Walkthru’s production editor, and these checks are not an accessibility certification.</div>
+</section>
+<section class="section card"><h2>Latest checks</h2><p>The current checks cover two- and three-column tables, lists, real audio playback, and resize/control spacing at 50%, 100% and 200% zoom. Separate tests cover leftward movement and pan across the old origin, trackpad and touch canvas zoom, border scrolling, interrupted gestures, list typing and history, shape hit regions, and color/width changes.</p><p class="muted">Passing Chromium touch input does not prove Safari behavior on a physical phone. Detailed evidence and remaining issues are in the <a href="adversarial-review.html">Claude audit</a>.</p></section><footer class="footer">Research companion · October 2, 2026 · <a href="./index.html">Try the notes study ↗</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# Notes canvas polish audit: needs work (2 P1s, several P2s)
+
+The core works in source: drag, hit-testing, undo and the eraser match what you asked for. The gaps are in the text formatting UI and in how the Select and Pan modes interact. Everything here comes from reading the source only. I did not run a browser.
+
+Three critics reviewed the code, plus I made 12 checks of my own. Where a critic's claim conflicted with the code, I checked it and say so below.
+
+## P1
+
+**1. The B/I/U/S buttons still appear in the main toolbar.**
+- Cause: in `index.html:961`, `formatting=group==='text'?'':panelTextFormat()`. Only the Text tool gets an empty string. Select (when `textLists` is off), Table and the other tools still get the four buttons. Line 958 only greys them out.
+- Repro: pick Select, then click a text block. Greyed-out B/I/U/S show in the subbar.
+- Fix: return `''` for every tool and leave formatting to the floating bar and the keyboard accessory.
+
+**2. The mobile keyboard accessory doesn't track the keyboard.**
+- Cause: nothing in `index.html` uses `visualViewport`. Line 1141 only toggles `.keyboard-accessory.show`, and the bar is laid out normally.
+- Repro: on iOS Safari, edit a text box. The bar stays at the bottom of the page, behind the keyboard.
+- Fix: on `visualViewport` resize/scroll, offset the bar by `innerHeight - vv.height - vv.offsetTop`.
+
+## P2
+
+**3. Pan mode doesn't stop Select gestures.**
+- Cause: `selecting()` at `canvas-polish.js:11` only excludes Space-pan. Turning on the Pan control (line 1372) doesn't change `activeGroup`. The polish `pointerdown` runs in the capture phase, before the pan check at line 1683.
+- Repro: in Select, turn on the Pan control, then drag over a stroke or a block. The object moves instead of the canvas panning.
+- Fix: add `&&frame.dataset.pan!=='on'` to `selecting()`.
+
+**4. Delete and Undo break for selected ink when focus is outside the canvas.**
+- Cause: hitting a stroke stops the event (`canvas-polish.js:48`) before `onCanvasPress` can focus the view. The view has `tabindex=-1` (`index.html:1634`). The polish key handler is attached to `frame`, so it never sees the key.
+- Repro (Delete): click the page outside the frame, choose Select, click a stroke, press Delete. Nothing happens.
+- Repro (Undo): press Cmd+Z while dragging that stroke. The page-level handler undoes mid-drag, and releasing then adds a stale undo entry.
+- Fix: call `view.focus({preventScroll:true})` when a stroke is hit.
+
+**5. Converting text to a checklist makes a bullet list.**
+- Cause: `index.html:1226` builds a `bullets` block with `data-list="check"`. The checklist code at lines 1201 and 1219 expects checklist containers and `div` rows.
+- Line 1224 also returns early once a block is a list, so I found no way back to body text.
+
+**6. Numbering restarts after a list is split.**
+- Cause: pressing Enter on an empty item moves the rest into a new block (line 1201), and `syncList` restarts its count for each block.
+- Repro: in a 1–4 numbered list, press Enter on an empty item 2. The old item 3 now shows "1.".
+
+**7. The floating bar's Header dropdown and Select All are wrong.**
+- The Header dropdown reflects the whole box (`a.querySelector('h1,h2')`, `canvas-polish.js:81`). Select body text in a box that has a heading anywhere and it shows "Heading 1".
+- The bar never appears after Cmd+A, because the selection's anchor is the editor itself and `parentElement.closest` misses it (line 79).
+
+**8. The eraser ring can stay on screen.**
+- `document.addEventListener('mouseleave')` (`canvas-polish.js:93`) rarely fires. Move the mouse fast off the window edge and the ring stays where it was. Use `pointerleave` on `view` or `documentElement`.
+- The default sizes also disagree: the ring falls back to `inkWidth||3` but the cut uses `||16` (`index.html:1727`). This only matters if `inkWidth` is ever unset.
+
+**9. Smaller issues.**
+- After a partial erase, the ink selection outline still frames the full original stroke (`canvas-polish.js:24`).
+- A single-point dot (`d="M x y"`) can't be erased, because `samples()` starts at `i=2`.
+- The eraser assumes paths contain only straight segments, which is true of the pen paths I checked.
+
+## Checked and correct in source
+- **Eraser ring matches Survey and the cut:** ring diameter `inkWidth*z` with `box-sizing:border-box` (`index.html:769`), border `max(1,2z)`, and the cut stroke is `radius*2 = inkWidth` in world units. This matches Survey's `eraserDiameterToScreenRadius(d,scale)*2`. The brush critic's "ring bigger than cut" concern is therefore not real.
+- **Pen and highlighter are drawn live:** the stroke is added to the SVG on `pointerdown` with its colour, width and opacity (`index.html:1826`). Highlighter defaults are 16 pt at 45% opacity.
+- **Shape preview uses the committed geometry:** it builds a real draft block and runs `writeShapeStyle` and `updateShapeGeometry`, then clones its art (`index.html:1850`).
+- **Ink hit-testing:** it checks the real stroke, skips erased gaps, and works in the path's own coordinates after a move.
+- **Undo and cancel:** releasing a drag records one undo step. Pointer cancel, lost capture, a second finger, window blur and Escape all restore the stroke.
+- **No top-left notch:** `.move-notch{display:none!important}` at `index.html:760`.
+- **Select defaults:** single click selects and drag moves; double click or double tap (350 ms, 10 px, same pointer type) edits.
+- **Floating bar keeps the selection:** `pointerdown` `preventDefault` plus `restoreRange`.
+- **Rejected finding:** one critic said a tap with no movement creates an empty undo step. It doesn't: `canvas-polish.js:63` ignores moves under 3/zoom px until the drag has started.
+
+## Not verified
+- Clicking a checklist checkbox versus editing its text.
+- Whether the highlighter needs a blend mode beyond its opacity.
+- Whether pen strokes ever contain curve commands.
+
+## Suggested order
+Fix 1 and 2 first, since they are the visible gaps against what you asked for. Then 3 and 4, which are small one-line changes in `canvas-polish.js`. Then the list fixes (5 and 6) and the floating bar fixes (7). In the serial browser pass, check the Pan and Select interaction, Delete on ink after clicking outside the frame, and the iOS accessory, because those are the items most likely to show up as real bugs.

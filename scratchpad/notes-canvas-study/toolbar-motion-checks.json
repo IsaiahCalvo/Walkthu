@@ -1,0 +1,142 @@
+{
+  "scope": "Toolbar icon path measured once per rendered frame; coordinates relative to toolbar",
+  "checks": [
+    {
+      "width": 320,
+      "group": "shapes",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 320,
+      "group": "draw",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 320,
+      "group": "text",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 320,
+      "group": "list",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 390,
+      "group": "shapes",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 390,
+      "group": "draw",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 390,
+      "group": "text",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 390,
+      "group": "list",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 740,
+      "group": "shapes",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 740,
+      "group": "draw",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 740,
+      "group": "text",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 740,
+      "group": "list",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 1200,
+      "group": "shapes",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 1200,
+      "group": "draw",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 1200,
+      "group": "text",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "width": 1200,
+      "group": "list",
+      "passed": true,
+      "maxArcPx": 0,
+      "maxBacktrack": 0,
+      "rowHeight": 47
+    },
+    {
+      "name": "Reduced motion has no toolbar movement",
+      "passed": true
+    },
+    {
+      "name": "Rapid tool changes leave no ghost or running animation",
+      "passed": true
+    }
+  ],
+  "app_verify": "npm run verify could not start tests: Vitest is not installed in this checkout"
+}

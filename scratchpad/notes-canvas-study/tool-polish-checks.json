@@ -1,0 +1,208 @@
+{
+  "date": "2026-10-02",
+  "browser": "Bundled headless Chromium",
+  "passed": 34,
+  "checks": [
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 320,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 375,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 740,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Click selects, whole object drag both ways, cancel and Undo, More menu",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Click selects, whole object drag both ways, cancel and Undo, More menu",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Text Lists conversion preserves depth, rich text, checked state and Undo",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Desktop double click edits, selected text floating Bold and Heading, no row formatting",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Pen/Highlighter live stroke and dot, eraser ring, ink select/drag/delete/Undo",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Pen/Highlighter live stroke and dot, eraser ring, ink select/drag/delete/Undo",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Live shape-rect preview matches committed geometry",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Live shape-circle preview matches committed geometry",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Live shape-line preview matches committed geometry",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Live shape-arrow preview matches committed geometry",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Pan over objects, Space-pan Select and middle-pan Draw, trackpad canvas zoom",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-checks"
+    },
+    {
+      "name": "Table selection, double click cell edit, add row/column and Undo",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-polish-extra-checks"
+    },
+    {
+      "name": "Table selection, double click cell edit, add row/column and Undo",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-extra-checks"
+    },
+    {
+      "name": "Mobile Lists keyboard Tab, Backspace outdent, accessory Bold and Done",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-polish-extra-checks"
+    },
+    {
+      "name": "Body converts to checklist with actual checkboxes, back to Text chooser",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-extra-checks"
+    },
+    {
+      "name": "Desktop Meta+A formatting and Header each use one Undo step",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-extra-checks"
+    },
+    {
+      "name": "Blank new table accepts text, resize corner and Undo",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-polish-final-checks"
+    },
+    {
+      "name": "Blank new table accepts text, resize corner and Undo",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-polish-final-checks"
+    },
+    {
+      "name": "Large wheel delta bounded, canvas zoom only, ring scales at 50/100/200 and hides on chrome",
+      "passed": true,
+      "suite": "notes-polish-final-checks"
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 320,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 375,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 390,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 1200,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 50,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 100,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 200,
+      "passed": true,
+      "suite": "notes-eraser-checks"
+    },
+    {
+      "name": "Escape cancels a partial erase and keeps history",
+      "passed": true,
+      "suite": "notes-eraser-extra-checks"
+    },
+    {
+      "name": "Origin shift during erase keeps masks local, pixels fixed and Undo/Redo intact",
+      "passed": true,
+      "suite": "notes-eraser-extra-checks"
+    },
+    {
+      "name": "Long stroke scans only the local erase area",
+      "passed": true,
+      "milliseconds": 0.30000001192092896,
+      "suite": "notes-eraser-extra-checks"
+    }
+  ]
+}

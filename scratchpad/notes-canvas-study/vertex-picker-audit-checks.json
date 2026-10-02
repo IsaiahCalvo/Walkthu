@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "draft header Undo",
+    "draft Redo shortcuts blocked",
+    "preview retained after draft Undo",
+    "popover dismiss press adds no vertex",
+    "draft blocks underlying checkbox edits",
+    "Cancel Enter does not finish",
+    "thick-stroke vertices match clicks",
+    "Polyline Cloud bump options",
+    "Escape returns picker focus"
+  ]
+}

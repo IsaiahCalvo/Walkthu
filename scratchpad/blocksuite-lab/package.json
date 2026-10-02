@@ -1,0 +1,27 @@
+{
+  "name": "walkthru-blocksuite-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "cd ../.. && node scratchpad/blocksuite-lab/qa.cjs && node scratchpad/blocksuite-lab/table-draw-qa.cjs && node scratchpad/blocksuite-lab/touch-qa.cjs"
+  },
+  "dependencies": {
+    "@blocksuite/affine": "0.22.4",
+    "@blocksuite/std": "0.22.4",
+    "@blocksuite/store": "0.22.4",
+    "yjs": "13.6.27"
+  },
+  "devDependencies": {
+    "@vanilla-extract/vite-plugin": "^5.2.1",
+    "playwright": "^1.62.1",
+    "typescript": "5.9.3",
+    "vite": "^6.4.3"
+  },
+  "overrides": {
+    "vitest": "4.1.11",
+    "@vitest/mocker": "4.1.11"
+  }
+}

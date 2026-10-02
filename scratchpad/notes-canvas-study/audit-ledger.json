@@ -1,0 +1,1519 @@
+{
+  "requested_model": "claude-opus-5-5",
+  "requested_effort": "medium",
+  "actual_completed_rounds": 10,
+  "requested_rounds_per_aspect": 10,
+  "aspects": [
+    {
+      "name": "Canvas navigation, movement and resizing",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Tables: rows, columns and cells",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Lists and checklists",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Inline text and text boxes",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Shapes",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Draw: tools, color and stroke",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Media: photos, video and audio",
+      "actual_rounds": 10,
+      "remaining": 0
+    },
+    {
+      "name": "Mobile/desktop accessibility and history",
+      "actual_rounds": 10,
+      "remaining": 0
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "angle": "First principles discovery: identify gesture conflicts, unreachable actions and poor hierarchy; insist on a coherent desktop and touch interaction model",
+      "source_sha256": "a328fdd892b1e4f2c8f696e5f74273ce69b03803f0a8ec375d027f3ed3e1f29c",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:38:38.429217+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: Critical (pinch) / Medium (layout of the controls)",
+          "severity": "Critical (pinch) / Medium (layout of the controls)",
+          "evidence": [
+            "- No pinch zoom, as described in Top 3 #1. Trackpad pinch (ctrl+wheel) on desktop also zooms the page **[src]**.",
+            "- Panning in all directions without limit works: `ensureCanvas` grows the canvas by 2112px near any edge (lines 754\u2013758), and dragging auto-scrolls (line 1248) **[src]**.",
+            "- The movement cue is a thin bar on the border plus invisible edge strips (lines 547\u2013548, 445\u2013452) **[shot]** \u2014 the selected table shows a short orange bar on its top border.",
+            "- Inline items show only the right-hand corner dots (line 554) **[shot]** \u2014 the ne/se dots are visible on the selected table.",
+            "- Title and body text have no move or resize controls (lines 821\u2013822) **[src]**, which meets \"inline text cannot drag\".",
+            "- Desktop: the Hand button sits with undo/redo on the left (line 1167), while zoom and snap are in the middle **[shot]**.",
+            "- Mobile: zoom and snap are at the top of the screen, while Hand is at the bottom next to the paperclip **[shot]**."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- The table offers \"+ Row\" (bottom), \"+\" (right edge) and \"\u22ee\" (the active row) **[shot]**.",
+            "- The \"\u22ee\" menu covers Row, Column and Cell, with insert, move, clear and delete for each (lines 738\u2013740) **[src]**. Insertion at a chosen row or column works.",
+            "- The Column menu lists both \"Add column at right\" and \"Insert column right\". When the last column is active they do the same thing (line 738) **[src]**.",
+            "- On mobile the \"\u22ee\" button's 44px tap area overlaps the start of the active cell **[shot]** \u2014 it touches the \"Door closer\" text.",
+            "- Every table edit ends with `blur()` and `setKeyboard(false)` (line 1058). The mobile \"+ Row\" and \"Clear\" buttons then refocus a cell (lines 1184, 1191), so the keyboard closes and reopens each time **[src, likely]**.",
+            "- Text formatting: on mobile, the keyboard bar shows B/I/U/S while editing a cell (line 81). On desktop, those buttons only exist inside the Text menu, so you can't see them while a table is selected **[src]**."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- There's no Backspace-on-empty handler, so you can't remove one checklist item without leaving the list **[src]**.",
+            "- The two list types are created differently (lines 1008\u20131010):",
+            "- The Checklist tool only places a checklist on the canvas. Making it inline takes a second step: \"Keep inline\".",
+            "- Checklists can't rotate, as required: no rotate control exists **[src]**.",
+            "- Enter on an empty last item leaves the list. The new body text goes into the inline note if the list is inline; otherwise it becomes a text box placed just below the list.",
+            "- All three list tools should insert inline by default. Shift-drag (or a canvas placement toggle) places them on the canvas."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Pass with fixes \u00b7 Severity: Low\u2013Medium",
+          "severity": "Low\u2013Medium",
+          "evidence": [
+            "- Inline title and body text have no drag controls **[src, shot]**.",
+            "- On mobile, the first tap selects a text box and the second tap edits it (line 1175) **[src]**.",
+            "- The Text menu mixes adding new blocks (\"+ Inline note\", \"Body\", \"Title\") with formatting (B/I/U/S) in one row (line 687). \"Title\" adds a new block; it doesn't restyle the current line **[src]**.",
+            "- On every keystroke, the `input` handler calls `reflowCanvas`. With snap on, that can push nearby canvas items around while you type (line 1342) **[src]**.",
+            "- Put the cursor in the body text and tap Title. That line should become a title, and no new block should appear."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- Snap also stops objects from overlapping. `openPosition` and `settleObject` apply to every note block, shapes included (lines 766\u2013772, 991). An arrow drawn over a photo gets pushed off it, so you can't annotate photos while snap is on **[src]**.",
+            "- Lines and arrows are fixed SVGs drawn bottom-left to top-right (line 817). If you drag top-left to bottom-right, the line points the wrong way, and there are no handles for the end points **[src]**.",
+            "- Shape color is fixed to the accent color (line 77) and doesn't use the shared color picker **[src]**.",
+            "- Store the drag's start and end points for lines and arrows, and add a handle at each end."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- What works **[src]**:",
+            "- The tools show labels at first and shrink to icons once you pick one (lines 356\u2013364, 903).",
+            "- After the divider come 3 color swatches, the custom picker, 3 stroke presets and a width dropdown (lines 911\u2013914).",
+            "- The color grid fits in 240px with 20px cells, and the spectrum and hue slider are spaced apart (line 425).",
+            "- Moving the hue slider changes the spectrum's look but not the actual stroke color (line 947).",
+            "- The spectrum only reacts to pointerdown, so you can't drag across it (line 948).",
+            "- Only one `drawing` stroke is tracked (line 1288). A second finger starts a new stroke, and the first finger's movement then gets added to that new stroke **[src]**.",
+            "- On mobile, the stroke presets are 23px and the color swatches 18\u201320px wide (lines 388, 397, 400). That is below 44pt **[src]**."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Not verified (visual) / Pass in source \u00b7 Severity: Low\u2013Medium",
+          "severity": "Low\u2013Medium",
+          "evidence": [
+            "- What works **[src]**:",
+            "- Photos and videos keep their aspect ratio when resized (line 1306).",
+            "- Audio uses the native `<audio controls>` player with a scrubber (line 813), with resize dots at the top so they don't sit on the scrubber (line 560).",
+            "- Media can be placed inline or on the canvas (line 1129).",
+            "- The screenshots stop at the photo, and the caption is cut off **[shot]**. Video and audio are never shown.",
+            "- Captions can't be edited. The sample video is a \"\u25b6\" placeholder that can't play **[src]**."
+          ],
+          "full_report": "round-01.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- What works **[src]**:",
+            "- Undo/redo saves a snapshot when typing pauses for over 700ms, and you can undo moves, resizes, column widths, strokes and table edits (lines 1340, 1266, 1319).",
+            "- Cmd/Ctrl+Z and Shift-Z / Y work (line 1325).",
+            "- Escape closes the tool menu but doesn't reset `activeGroup` (line 1325). The group button stays highlighted, and the next click on it only closes the already-hidden menu, so it takes two clicks **[src]**.",
+            "- Ticking a checkbox doesn't go into undo history **[src]**.",
+            "- Resize handles have `tabindex=-1`, so keyboard users can only resize through \"Narrower\" and \"Wider\" in the menu **[src]**.",
+            "- The tool group buttons don't announce their state: there's no `aria-pressed` **[src]**.",
+            "- On a narrow desktop panel, the toolbar is clipped on both sides (\"\u2026Text\", \"Drav\u2026\") and can't be scrolled **[shot: mobile-baseline, lower frame]**."
+          ],
+          "full_report": "round-01.md"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "angle": "Scenario and counterargument pass: user scrolls then grabs, pins then pans, edits a checklist or table, changes tools and undoes; reject advice that introduces more gesture ambiguity",
+      "source_sha256": "ec0ce23aef9fdc0351c23ffcc46bba687ce5f9fcee8c22ede129b35c1184ee05",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:41:12.958450+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- The move handle on the top border is `touch-action:none` and starts a drag after 5px (lines 547, 1255). A scroll that starts on it drags the item instead. I accept this because the handle only appears on the selected item.",
+            "- The hidden border strips are different. They are `pan-x pan-y` and start a move after a 250ms hold (lines 553, 1297). On iOS, people often touch and pause to stop a fling, so a pause on the border of a selected item becomes a move.",
+            "- `gesturechange` zooms around the current finger midpoint each frame (lines 1109\u20131116, 1183). If the two fingers slide together, the content under the starting midpoint doesn't follow them, so a pinch-pan won't track your fingers **[src]**.",
+            "- World pointerdown pans and calls `preventDefault` (line 1293), so the text never gets focus.",
+            "- The click handler then still reaches the editable branch (line 1225) and calls `setKeyboard(frame,true)`. On mobile, the keyboard bar and the fake keyboard appear with no cursor, so typing does nothing **[src]**.",
+            "- **Wheel while dragging.** Wheel scrolls and calls `syncCanvas`, but not `updateMove` (line 1182). The dragged item stays behind and jumps on the next mouse move. Low severity.",
+            "- **Zoom steps.** The zoom level is no longer rounded (line 1111), so after a pinch the \u00b1 buttons step 112.3 \u2192 122.3. Low severity."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- `editTable` sets `_activeCell` to the new row, then blurs (line 1068).",
+            "- On mobile, `firstTap` compares against `_selectedContent`, which is still the old cell (line 1189). So you need two taps to type in the row you just made **[src]**. That gives an insert command no follow-through.",
+            "- The Column menu still shows both \"Add column at right\" and \"Insert column right\" (line 748).",
+            "- Keyboard-bar \"+ Row\" still closes the keyboard and refocuses (lines 1068, 1205)."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- **Edit a checklist, then undo:** a checkbox toggle is a `change` event, not `beforeinput`, so undo skips it. Undo after \"check, then type\" therefore restores old text but keeps the box checked **[src, line 1340]**.",
+            "- **Correction to round 1:** I withdraw \"Shift-drag to place on canvas\". It adds a modifier that doesn't exist on touch. Use the Inline / On canvas toggle that already exists (line 1129) for all three list types instead."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Pass with one fix \u00b7 Severity: Low\u2013Medium",
+          "severity": "Low\u2013Medium",
+          "evidence": [
+            "- Inline title and body text still have no move or resize controls **[src]**.",
+            "- Select-then-edit works for text boxes (line 1189).",
+            "- The Text menu still mixes adding blocks with formatting **[src]**.",
+            "- On every `input` event, `reflowCanvas` runs (line 1342 equivalent). It can push nearby text boxes around while you type.",
+            "- With snap on, type 5 lines into a text box that sits 20px above another box. The lower box should move once, after typing stops."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- `openPosition` still applies to shapes (lines 776\u2013782). The new per-block obstacles now include the inline photo (line 774), so an arrow placed over the sample photo is still pushed away.",
+            "- Lines and arrows are still drawn bottom-left to top-right, and their color is still fixed **[src]**.",
+            "- Store the start and end points for lines and arrows."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- Moving the hue slider still changes only how the spectrum looks, not the actual stroke color (line 957).",
+            "- The spectrum still only reacts to pointerdown, so dragging across it does nothing (line 958).",
+            "- Labels shrink to icons after you pick a tool, and the order is divider, colors, three presets, dropdown. This is unchanged and still meets the contract **[src]**."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Not verified (visual) / Pass in source \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- Media is unchanged since round 1. Aspect-locked resize (line 1320), the native audio scrubber and the top-corner audio handles are all intact **[src]**.",
+            "- **New scenario:** Snap now treats the inline photo as an obstacle. A text box dropped as a caption next to the photo gets pushed out by the 18px gap. That is acceptable for blocks."
+          ],
+          "full_report": "round-02.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Critical (undo)",
+          "severity": "Critical (undo)",
+          "evidence": [
+            "- Escape still doesn't reset `activeGroup` (line 1339). After Esc, it takes two clicks on Draw to open it again.",
+            "- Keyboard shortcuts still work (line 1339).",
+            "- `revealMoveControl` (line 1025) already scrolls the handle into view when you select an item. Extend it so that, when you zoom in, the handle snaps to the visible part of the top edge."
+          ],
+          "full_report": "round-02.md"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Visual hierarchy and dense layout pass: inspect all new draw-initial/color-picker/media screenshots, compare controls at 390px; choose smaller coherent cues, confirm fixes and expose hidden geometry assumptions",
+      "source_sha256": "2f4a0ba717fd6ff5a31557c64f3a2ee0ba19c7d176062e1ae5d94809f3180881",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:45:05.856884+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- Pan | zoom | snap order, both layouts [shot]: hand, `\u2212 100% +`, chevron, snap icon in `desktop-draw-initial.png` and `mobile-draw-initial.png`. On mobile, the back chevron is on the left and undo/redo on the right, and all of it fits at 390px. **Pass.**",
+            "- [src] Hidden size assumption: the bar offsets (95 and 114) are fixed numbers, not measured from the toolbar's actual height. Any change to the toolbar height (wrapping, Dynamic Type, a second row) moves the overlay onto the content or opens a gap.",
+            "- Still open from round 2, unchanged [src]:",
+            "- A two-finger pinch while drawing or placing still zooms in the middle of the action (`gesturechange` only skips moving and resizing, line 1189).",
+            "- Border-hold movement on touch still starts after 250ms (line 1311)."
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Needs fix \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "**Evidence** [src]",
+            "- Typing flows now keep focus (line 1072).",
+            "- Inserting from the \u22ee menu still goes down the `else` branch. It blurs and never sets `_selectedContent`, because `keepEditing` is false whenever the menu is open (lines 1056, 1072). The mobile user still needs two taps to type in the new row.",
+            "- The Column menu still lists \"Add column at right\" beside \"Insert column right\" (line 752)."
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Pass with one fix \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- Enter now splits items and moves the text after the cursor into the new item (line 1194).",
+            "- Leaving an empty item on a canvas list puts the text below the list (line 1193).",
+            "- There's still no Backspace handler (grep finds none) [src]. An empty item in the middle of a list can only be removed with Enter, which also leaves the list.",
+            "- [shot] The checklists look the same as in round 1: flat checkboxes and good contrast."
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- The new desktop B/I/U/S strip (line 1181) sits on top of the subbar (Top 3 #3).",
+            "- [shot] The text box on the canvas has a quiet \"TEXT BOX\" label and enough padding (`desktop-video.png`).",
+            "- Its left edge (x\u224862) doesn't line up with the inline column (x\u224838). That's a small inconsistency in the default placement.",
+            "- Inline text has no move or resize controls **[src]**. **Pass.**"
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "**Evidence** [src]",
+            "- Shapes now skip collision (line 781), which is good."
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- **Contract layout (Pass)** [shot]:",
+            "- After you pick a tool, the strip collapses to icons \u2192 divider \u2192 red \u2713, blue, black, rainbow custom \u2192 three line presets \u2192 \"3 pt \u25be\" (`desktop-media.png`).",
+            "- **The picker fits (Pass)** [shot]:",
+            "- **The selected tool is the weakest visual state** [shot]:",
+            "- **The \u2264390px rules drop the stroke-size label** [shot]: in the `mobile-*` captures, the dropdown shows only \"\u2014\u02c5\", which looks like a fourth preset. The cause is `font-size:0` at line 408.",
+            "- The rainbow custom button touches the first stroke preset with about 2px between them [shot].",
+            "- **That media query depends on the browser viewport, not the frame** [src]: `@media(max-width:390px)` (line 405). The same phone frame inside the 1200px study page gets a different toolbar from the 390px capture.",
+            "- **A selected block sits above the ink layer** [src]: `.selected{z-index:6}` against `.draw-layer{z-index:4}` (lines 9, 177), and `toggleDraw(on)` doesn't clear the selection (lines 889\u2013897). In every media screenshot the photo, video or audio is still selected while Draw is on [shot]. Strokes can't start on top of it."
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Needs fix \u00b7 Severity: High (audio) / Low (others)",
+          "severity": "High (audio) / Low (others)",
+          "evidence": [
+            "- **Photo** [shot]: a selected photo shows an orange outline and a bottom-right dot. That fits the rule that inline items only get right-hand corners. **Pass** apart from the top being hidden (Top 3 #3).",
+            "- **Video** [shot]: a white \u25b6 on a grey placeholder with the caption \"Walkthrough clip \u00b7 Video\". It's not playable, but it's acceptable as sample content.",
+            "- **Audio** [shot]:",
+            "- About 30px of empty space sits above \"Demo audio \u00b7 8 seconds\" (`padding:32px 8px 8px`, line 190) to leave room for the move handle.",
+            "- **Audio selection** [shot]: the move handle at top-left and a single top-right dot. That's coherent."
+          ],
+          "full_report": "round-03.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Critical (undo)",
+          "severity": "Critical (undo)",
+          "evidence": [
+            "- In Hand mode, tapping text still shows the fake keyboard with no cursor, because the editable branch runs without a pan check (line 1236).",
+            "- Done since round 2: Escape resets, groups have `aria-pressed`, and formatting changes are recorded for undo (line 1219).",
+            "- [shot] Mobile undo and redo are both dimmed at startup, which is correct."
+          ],
+          "full_report": "round-03.md"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Regression gate after rounds1/2 fixes: read parent-update.md, only fresh round-04-* images; verify claimed fixes in source, probe cancellation, keyboard focus, history and overlapping annotation behavior across all eight aspects",
+      "source_sha256": "b52bdba9a944f87b5a610574474bf3ef3c0055bbd8a543f1fef79b79bfb171c8",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:48:27.270629+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- [shot] The pan | zoom | snap group is intact in `round-04-desktop-baseline.png` and `round-04-mobile-baseline.png`.",
+            "- [shot] The overlay bar still cuts off the title in `round-04-desktop-draw-initial.png` (\"Lobby walk notes\" is half hidden).",
+            "- [shot] At 362px in `round-04-mobile-baseline.png`, the desktop toolbar shows \"\u2026Text\" and \"Drav\", and the snap icon touches the paperclip.",
+            "- [src] Pinch is now cancelled and recalculated correctly when the canvas re-centers its origin (lines 1201\u20131202). **Pass.**"
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [shot] `round-04-desktop-table.png` and `round-04-mobile-table.png` show the \u22ee row button, the \"+\" column button, \"+ Row\", the column handle and the active-cell outline, and nothing overlaps.",
+            "- [src] Typing and menu inserts both keep focus (line 1082)."
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Pass with one fix \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] Enter splits items correctly (lines 1207+).",
+            "- [shot] The checklists look the same as before."
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [shot] The B I U S strip is a plain, neutral row (`round-04-desktop-table.png`) and doesn't cover the title there.",
+            "- [src] Formatting changes are recorded for undo.",
+            "- Inline title and body text still have no move controls.",
+            "- [src] Focus check: undo returns focus to the editor (line 810). Escape blurs. **Pass.**"
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "**Evidence** [src]",
+            "- The arrowhead is computed inside a fixed 100\u00d7100 box, and the SVG uses `preserveAspectRatio=\"none\"` (line 1014).",
+            "- In a wide, short arrow (for example 300\u00d765), the head gets stretched and flattened. The line keeps its thickness only because of `non-scaling-stroke`.",
+            "- Draw lines and arrows in pixel coordinates, with `viewBox` set to the box's real width and height and no stretching. Cap the arrowhead at 12\u201316px."
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- [shot] `round-04-desktop-draw-initial.png` and `round-04-mobile-draw-initial.png` show the labeled tools before a tool is picked. **Pass.**",
+            "- [shot] The collapsed strip order is right: divider, colors, three presets, dropdown. **Pass.**",
+            "- [shot] The hover box on the eraser or highlighter is still stronger than the active pen's orange icon (`round-04-*-color-picker.png`).",
+            "- [shot] On mobile the dropdown still shows only \"\u2014\u02c5\".",
+            "- [shot] The picker still fits. **Pass.**",
+            "- [src] A second finger cancels the stroke in progress (line 1322). **Pass.**"
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Needs fix \u00b7 Severity: High (audio)",
+          "severity": "High (audio)",
+          "evidence": [
+            "- [shot] Selected photos and videos show an outline and a bottom-right dot. The top edge sits under the overlay bar (`round-04-desktop-video.png`).",
+            "- [shot] The audio block still has about 30px of empty space above its label.",
+            "- [src] Aspect-locked resize is unchanged. **Pass.**"
+          ],
+          "full_report": "round-04.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "**Evidence** [src]",
+            "- Escape and pointercancel restore moves, resizes, erases and column widths, and they discard placements (lines around 1360).",
+            "- **History:** undo now keeps the draw layer in sync (line 806). **Pass.**",
+            "**Resolution:** Don't keep the selection. While Draw is on, put a non-interactive outline on the photo by lowering the selected block's `z-index` below the ink layer (`.frame[data-draw=on] .note-block.selected{z-index:3}`). The cue stays, and the ink layer still receives every stroke.",
+            "**Decisive test:** Select a photo, open Draw and stroke across it. The stroke should appear, and the photo's outline should stay visible under the ink."
+          ],
+          "full_report": "round-04.md"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Content growth and resizing lens: long captions/cells, wide tables, multiline checklists, 50/200 percent scale, dense objects and narrow panels. Audit ALL eight aspects, only new actionable findings after current fixes; dismiss merely stale snapshot concerns.",
+      "source_sha256": "807403f5d8acf9cbb523020d1937742171e08a84d9dbc6796e9c0197ee2fa2c0",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:50:41.317151+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- The inline column's width is calculated once, at load (line 869). Nothing watches for size changes (grep finds no `ResizeObserver` or resize listener). Collapsing or widening the desktop panel, or rotating a phone, leaves the column at its old width.",
+            "- With snap on, place box B 20px below text box A, then type 6 lines into A. B should only move down, by A's growth, and its left edge should stay put."
+          ],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- The \"\u22ee\" row button's position is only updated on selection or edit (`updateTableAxes`). The `input` handler (line 1398) doesn't call it. Long text that wraps grows the active row, and the button stays at the row's old middle.",
+            "- Mobile: `.table-viewport` uses `overscroll-behavior:contain` (line 498). A sideways swipe over a wide inline table stops at the table's edge and never pans the canvas.",
+            "- Add 3 columns to the inline table on mobile. Each new header cell should be visible as it gets focus.",
+            "- Type 4 wrapped lines into a cell. The \"\u22ee\" button should stay centered on that row."
+          ],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- Multiline items align to the top line (`align-items:flex-start`, checkbox `margin-top:3px`), so the checkbox sits next to the first line.",
+            "- Text wraps anywhere (line 183).",
+            "- A 3-line checklist item should keep its checkbox level with line 1, and the next item should start below line 3."
+          ],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- A text box can be placed at 165px wide, but resizing forces at least 185px (lines ~1019 and 1357), so the first resize drag jumps by 20px. It's the same mismatch as shapes."
+          ],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- The only narrow-width rule targets `.mobile` at viewport \u2264390px (line ~412). The desktop panel at narrow widths, already seen clipping its toolbar at 362px in round 4, will center-clip the draw strip with `overflow:visible` (line 368). The dropdown becomes unreachable."
+          ],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- A media caption is set to the file name (line ~1185). `.media-label` has no wrap rule (line 194), and `.note-block{overflow:visible!important}` (line 457) cancels the card's clipping.",
+            "- Inline resize only works in one direction: Top 3 #3.",
+            "- Let inline media grow up to the canvas width by moving it out of the column (or showing a hint) once it passes the column width."
+          ],
+          "full_report": "round-05.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- Every typing pause saves a copy of the **whole** canvas, every ink path included (lines 801\u2013806), up to 30 copies. A canvas with heavy ink and many tables multiplies memory and the cost of each pause."
+          ],
+          "full_report": "round-05.md"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Cross-tool keyboard/focus and engine comparison: fresh round-06-* images, core-regression-results.json, and foundation/main.ts/style.css/qa-results.json/three images. Audit all8 prototype aspects; compare actual BlockSuite foundation limits without calling it production integration. Find NEW actionable issues only, favor coherent gestures and edit flow.",
+      "source_sha256": "13b6054cd245c509117ece0a69c0f9f9613996fdbeeb07f8c03a63b405fa6d70",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:53:47.322302+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- [shot] `foundation/desktop.png`: zoom sits alone at the bottom left, with no snap control. The contract's pan | zoom | snap group doesn't exist.",
+            "- [shot] Notes overlap: the \"Space in every direction\" note covers \"\u2026bby walk notes\", so there's no collision handling.",
+            "- [shot] `foundation/mobile-canvas.png`: the starting scale of 0.72 (`main.ts:63`) renders note text at about 8px, too small to read."
+          ],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- [shot] The table controls haven't changed and still look coherent (`round-06-desktop-table.png`, `round-06-mobile-table.png`).",
+            "- **BlockSuite comparison:** [shot] `mobile-document.png` cuts the table off at \"Photo neede\", because of the forced `min-width:460px` (`style.css:3`) with no fade. It has the same sideways-overflow problem I raised for the prototype in round 5."
+          ],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- [src] Opening Text or Lists while editing hides the B/I/U strip (`!frame.querySelector('.subbar.open')`, line 898). That's fine for Text, which repeats B/I/U, but with Lists open a focused checklist item has no formatting controls.",
+            "- [shot] `foundation/desktop.png` shows \"before the next site **QA saved**\". The QA run's edit was saved to `localStorage` and now appears in the sample.",
+            "- [src] `qa-results.json` reports \"survives reload\" but never resets the sample afterwards. Later screenshots aren't a clean baseline."
+          ],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Not verified \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] The parent reports a pixel `viewBox` and a 14px arrowhead. No round-06 image shows a shape.",
+            "- [shot] A filled rect with a text label renders well.",
+            "- [shot] The toolbar uses AFFiNE's illustrated shape, pen and eraser artwork, which breaks the \"reuse Survey/Takeoff icons\" contract."
+          ],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- [shot] `round-06-mobile-color-picker.png`: the stroke dropdown is cut off at the right edge, showing only \"3 p\". Showing the number, a round-3 request, widened the control past the strip, so it's a regression.",
+            "- [shot] The picker still fits and the labels still shrink to icons correctly.",
+            "- [shot] Desktop shows only the AFFiNE pen and eraser.",
+            "- [shot] On mobile, `foundation/mobile-canvas.png` hides them behind a carousel (\"\u2039 \u2026 \u203a\"), so there's no labeled first draw state and no divider/color/preset strip.",
+            "- At \u2264390px, show the number in an 18px-wide label (\"3\") inside the dropdown and drop the line preview. That fits the strip measured in round 3."
+          ],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Needs fix \u00b7 Severity: Low\u2013Medium",
+          "severity": "Low\u2013Medium",
+          "evidence": [
+            "- [shot] The new player reads well.",
+            "- [shot] About 30px of empty space is still left above \"Demo audio \u00b7 8 seconds\".",
+            "- [shot] The mobile scrubber thumb is about 14px, too small for touch.",
+            "- [src] Scrubbing fires the frame-wide `input` handler as well, which runs `reflowCanvas` and `historyButtons` on every scrub step."
+          ],
+          "full_report": "round-06.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- [src] `mount()` creates a new `BlockStdScope` on every mode switch and never disposes the old one (`main.ts:53\u201358`). Focus and selection are lost, and the old listeners may leak.",
+            "- [src] Every update writes the full Yjs state to `localStorage` as base64 (`main.ts:47`), which will run out of space as soon as images arrive."
+          ],
+          "full_report": "round-06.md"
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Pointer arbitration and state-machine adversarial pass: touch starts over text/cell/audio range, secondpointer interrupts move/resize/ink/eraser/placement, Escape and undo transitions, pan tool vs inner table scroll; audit all8. Only new actionable findings, most prior cosmetic issues need no repetition.",
+      "source_sha256": "af87df9b7929ddcc3df0de2f5731a6ebf41a19def997dc80a886867dd01c7ca0",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:56:14.682930+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- Hand mode pans before any other check and captures the pointer (line 1348). That gives one consistent rule for \"Hand wins\". **Pass.**",
+            "- Escape during a move or resize restores the original state, and the click that follows is skipped (lines 1386\u20131391). **Pass.**"
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- In Hand mode, a drag over a wide table pans the canvas, because note blocks get `touch-action:none` (line 553) and capture happens first (line 1348). That's consistent.",
+            "- Dragging a column handle cancels and restores correctly on Escape, a second pointer or a window blur (line 1388). **Pass.**"
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- The same select-on-touch problem applies to checklist text (line 1239).",
+            "- Enter while composing text (IME) is skipped (`isComposing`, line 1227). **Pass.**"
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- Undo while typing works: `beforeinput historyUndo` goes through `undoGesture` (line 1409). **Pass.**",
+            "- Inline title and body text have no move controls and are excluded from `firstTap`, so they edit with one tap. **Pass.**"
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: Low\u2013Medium",
+          "severity": "Low\u2013Medium",
+          "evidence": [
+            "- With a shape tool armed, the world has `touch-action:none`, and any touch on empty canvas starts placing (line 1359). A flick meant to scroll places a minimum-size shape.",
+            "- A second finger cancels placing (line 1347). **Pass.**"
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- **Escape isn't layered:** with the color picker open, the global Escape handler (line 1394) calls `toggleDraw(false)`. One Escape closes the picker *and* leaves Draw, which throws away the selected tool. This is the layering I recommended in round 6, not implemented yet.",
+            "- A second finger cancels the eraser and restores everything it erased (line 1391). **Pass.**"
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Needs fix \u00b7 Severity: Low\u2013Medium",
+          "severity": "Low\u2013Medium",
+          "evidence": [
+            "- The scrubber is `touch-action:pan-y` (line 23), so a horizontal drag scrubs and a vertical drag scrolls the canvas. **Pass.**",
+            "- `timeupdate` writes `seek.value = currentTime` on every tick (line 1235), including while the user is dragging. During playback on iOS, where seeking is asynchronous, the thumb snaps back under the finger.",
+            "- In Hand mode, a drag on the scrubber pans the canvas instead (line 1348). That's acceptable and consistent."
+          ],
+          "full_report": "round-07.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- A window blur cancels every gesture (line 1396). **Pass.**",
+            "- Escape inside the block menu stops at the menu (line 1397). **Pass.**",
+            "**Best argument against these recommendations:** Selecting on tap rather than on touch makes mobile feel slower. The selection outline appears about 100ms later, and existing tests assume selection happens on pointerdown. Ignoring touch during a pen stroke also blocks a legitimate two-finger pinch while drawing with a Pencil."
+          ],
+          "full_report": "round-07.md"
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Rendered geometry, accessibility and responsive consistency: fresh round-08-* images including widearrow/smallshape; notes-audio-results.json/touch-navigation/navigation results; check 375/390/desktop framing, target bounds, safe overlays, all8 aspects, new findings only. Challenge earlier recommendations that overcomplicate or damage editing.",
+      "source_sha256": "f9094fc1bca21c7ca8de31e682c62e05624003f0483f09a674e4e553364180bd",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T05:59:55.729608+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [results] Pan | zoom | snap order, Survey hand icon, pinch anchored within 2px, page scale 1 and left-unbounded pan all pass at 1200, 375 and 390 (Chromium only).",
+            "- [shot] Desktop and mobile frames show the same nav cluster.",
+            "- [shot] With Draw open, the title sits fully below the bar (`round-08-desktop-draw-initial.png`)."
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [shot] Desktop and mobile table controls look the same as in earlier rounds and don't overlap.",
+            "- [shot] The B/I/U strip sits above the canvas without moving it."
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- Shapes covering checkboxes: Top 3 #1 [shot].",
+            "- At 390px the mobile checkboxes are 19px and their rows about 38px tall [shot]. That's acceptable under WCAG 2.5.8, since the whole label row toggles them."
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- [shot] The arrow's box over the paragraph blocks clicks into the text, and its dashed hover outline sits on the title."
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- [shot] A selected arrow shows two frames: a solid orange rectangle (selection border and outline) plus the dashed 5px outline from line 100. Around a thin diagonal line, the boxy double frame looks like the target is the box, not the arrow.",
+            "- [src] Shapes take their color from the pen, or the accent color if Draw has never been opened (line 1039). [shot] The rectangle is orange because Draw was never opened. After someone draws in red, every new shape is red. That link isn't obvious.",
+            "- Use only the dashed outline for a selected shape and drop the solid border.",
+            "**Correcting my round-1 advice:** I withdrew endpoint handles for arrows and lines once arrows started following the drag direction. Corner dots on the box are enough and keep one resize model everywhere."
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "**Evidence** [shot]"
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [results] Real play/pause and a 75% seek work at all three widths, and clicks on the scrubber don't move the block.",
+            "- [shot] Selected photo, video and audio show the handle and corner dots fully below the bars."
+          ],
+          "full_report": "round-08.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- Mismatch between the armed look and the actual tool state: Top 3 #2. The look doesn't match `aria`, and the shape buttons don't set `aria-pressed` at all (line 1015 toggles only the class).",
+            "- Round-7 pointer-ownership and undo-during-gesture fixes are not in the source yet: only the picker tracks `pointerId` (line 995). Not repeated here.",
+            "**Best argument against these recommendations:** Making shapes click-through except on their strokes makes thin lines hard to select on touch. A 1px arrow with a 12px hit area is hard to grab at 50% zoom, and users may expect tapping inside a rectangle to select it."
+          ],
+          "full_report": "round-08.md"
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Design dissent and simplification pass: across all8 aspects, challenge your own recommendations against user intent and existing Survey conventions; favor smallest coherent fixes, test whether freeform vs inline vs annotation states remain clear; inspect actual latest source and BlockSuite foundation evidence, no invented perfect-parity claim.",
+      "source_sha256": "8df47a32a1e3bb0001a7b35938adbe1f9bcd9c5097b999aabee276e279d84c8e",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T06:03:08.126407+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] Pointer ownership, cancelling a gesture on undo, and tap detection are all done.",
+            "- [results r08] Pinch, pan and pan | zoom | snap order pass at 1200, 375 and 390 (Chromium only).",
+            "**Withdrawn:** my round-5 `ResizeObserver` for the inline column. The rail width only changes when the panel collapses, which can re-run `seed`-style sizing. It isn't worth extra machinery now."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] The focused cell scrolls into view sideways (line 837)."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Needs fix \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] Backspace on an empty item still isn't handled (no matches)."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] Escape blurs, and the desktop B/I/U strip no longer shifts the canvas.",
+            "- Inline title and body text have no move controls, as the contract requires."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: High",
+          "severity": "High",
+          "evidence": [
+            "- [src] Rectangles and circles always get a 12% tint (line 19). So my round-8 dissent rule, \"filled shapes stay clickable inside\", would make **every** rectangle block the content under it."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [shot r08] Labeled tools appear first. After picking a tool: icons, divider, colors, three presets, then \"3 pt \u25be\", fitting at 390px.",
+            "- [src] Escape closes the picker without leaving Draw (line 1406)."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Pass \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] Captions wrap (line 29).",
+            "- [results r08] The scrubber is 148\u2013158px on mobile, and seeking works.",
+            "**Withdrawn:** my round-5 \"let inline media grow past the column\". Limiting inline media to the column width is a clear rule: inline means *in the note*. To make it bigger, move it to the canvas."
+          ],
+          "full_report": "round-09.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- [src] Undo can't run during a gesture, and checkbox undo works with the checkbox focused.",
+            "2. Add a faint \"On canvas\" tag next to the move handle on canvas items, or give canvas cards a 1px border while inline items stay borderless. One visual difference, used everywhere.",
+            "**Best argument against these recommendations:** Making shapes click-through except on their strokes makes thin lines hard to select on touch. Survey's tolerance of `strokeWidth/2` was designed for a mouse on PDF sheets, not a finger on a phone."
+          ],
+          "full_report": "round-09.md"
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "covered_aspect_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "angle": "Final skeptical review gate: audit ALL EIGHT aspects explicitly using current round-10 source and round-10-* images, refreshed foundation evidence and test JSON; confirm whether prior high flaws fixed and identify only remaining blockers, future ideas separately. Need honest verdict per aspect and concise final priorities. Do not claim physical iPhone or production integration. This is actual tenth pass of each aspect.",
+      "source_sha256": "90215e712eed059cc694c24af8ee9f0a958d64cedfe278ab4e641b985c7d76b0",
+      "exit_code": 0,
+      "result_subtype": "success",
+      "model_usage": [
+        "claude-opus-5-5"
+      ],
+      "timestamp": "2026-10-02T06:09:37.474820+00:00",
+      "completed": true,
+      "aspects": [
+        "Canvas navigation, movement and resizing",
+        "Tables: rows, columns and cells",
+        "Lists and checklists",
+        "Inline text and text boxes",
+        "Shapes",
+        "Draw: tools, color and stroke",
+        "Media: photos, video and audio",
+        "Mobile/desktop accessibility and history"
+      ],
+      "aspect_reviews": [
+        {
+          "number": 1,
+          "aspect": "Canvas navigation, movement and resizing",
+          "verdict": "Pass, physical iPhone not verified \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [shot] The pan | zoom | snap group shows in the same order on both layouts in every round-10 image.",
+            "- [json] Pinch and ctrl-wheel stay anchored within 2px, page scale stays at 1, pan has no left bound, holding still on a border doesn't move the item, and the move handle works (Chromium only).",
+            "- [src] Gestures track the pointer that started them, and undo cancels a gesture in progress (summarized in the round-10 parent note)."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 2,
+          "aspect": "Tables: rows, columns and cells",
+          "verdict": "Pass \u00b7 Severity: None blocking",
+          "severity": "None blocking",
+          "evidence": [
+            "- [shot] Desktop and mobile show the \u22ee row button, \"+\" column, \"+ Row\", column handle and active-cell outline with no overlap.",
+            "- [shot] The B/I/U strip sits above the canvas without moving the table.",
+            "- [src] The focused cell scrolls into view sideways. Scoped insert, move, clear and delete are present."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 3,
+          "aspect": "Lists and checklists",
+          "verdict": "Pass with a low fix \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [json] At 1200 and 390px, checkbox undo/redo works, Enter splits at the cursor, and leaving an empty canvas checklist puts the text below it."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 4,
+          "aspect": "Inline text and text boxes",
+          "verdict": "Pass \u00b7 Severity: None blocking",
+          "severity": "None blocking",
+          "evidence": [
+            "- [src] Escape now works in layers and blurs the text on desktop.",
+            "- [src] The relabel is in: \"Move into note\" / \"Move to canvas\" (line 1126).",
+            "- [shot] Inline title and body text show no move controls.",
+            "- [src] Shape click-through means text under an arrow can be clicked again."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 5,
+          "aspect": "Shapes",
+          "verdict": "Needs fix \u00b7 Severity: Medium",
+          "severity": "Medium",
+          "evidence": [
+            "- [src] Click-through works, and the shape buttons now set `aria-pressed` and clear it when the shape is placed (line 1051).",
+            "- [shot] Shapes share the color and \"3 pt\" controls with Draw, and all four shape buttons fit at 390px.",
+            "- [shot] The arrowhead is symmetric.",
+            "- [shot] A selected arrow still shows a solid box frame as well as the dashed outline (cosmetic).",
+            "- Remove the leftover solid outline on selected shapes."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 6,
+          "aspect": "Draw: tools, color and stroke",
+          "verdict": "Pass \u00b7 Severity: None blocking",
+          "severity": "None blocking",
+          "evidence": [
+            "- [shot] Pen, Highlighter and Eraser show labels before a tool is picked, on both layouts.",
+            "- [shot] After picking a tool: icons, divider, red/blue/black plus custom, three presets, then \"3 pt \u25be\", all inside 390px.",
+            "- [shot] The picker is 8 columns wide with a separate opacity slider and footer, and nothing overlaps.",
+            "- [json] Eraser hits, spectrum and hue changes, and opacity 0 all pass.",
+            "- [src] Escape closes the picker first and keeps the tool."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 7,
+          "aspect": "Media: photos, video and audio",
+          "verdict": "Pass \u00b7 Severity: None blocking",
+          "severity": "None blocking",
+          "evidence": [
+            "- [shot] A selected photo shows its handle and corner dots fully below the bars.",
+            "- [shot] The audio player is a 44px play button with a full scrubber and the time underneath.",
+            "- [json] Real play/pause works, a 75% seek works, and the scrubber is 148, 158 and 238px wide at 375, 390 and 1200.",
+            "- [src] Captions wrap."
+          ],
+          "full_report": "round-10.md"
+        },
+        {
+          "number": 8,
+          "aspect": "Mobile/desktop accessibility and history",
+          "verdict": "Pass; pointer-cancel QA not verified \u00b7 Severity: Low",
+          "severity": "Low",
+          "evidence": [
+            "- [src] \u2318Z works with a checkbox or slider focused. Undo and redo cancel a live gesture. The shape buttons set `aria-pressed`.",
+            "- [json] Undo leaves a closed draw layer inactive.",
+            "- [shot] `foundation/desktop.png` now starts from a clean sample: no leftover QA text and no overlapping notes.",
+            "- [json] Ten mode switches each leave exactly one active host.",
+            "- [shot] The toolbar still uses AFFiNE's illustrated pen, eraser and shape icons, and there's no snap control. Adopting it would mean replacing those with Survey icons and adding snap.",
+            "- A faint \"on canvas\" cue that tells canvas items apart from inline ones.",
+            "**Best argument against these priorities:** A 16px invisible hit stroke brings back part of the problem click-through fixed. Inline text sitting within 8px of an arrow would become hard to click again, and Survey's own tolerance is just `strokeWidth/2`."
+          ],
+          "full_report": "round-10.md"
+        }
+      ]
+    }
+  ],
+  "verification_boundary": "Claude read-only source/screenshot audit; browser tests performed separately by parent; no physical iPhone test.",
+  "latest_review_remaining": [],
+  "latest_review_remaining_boundary": "The targeted Claude review found first-item Backspace direction. Parent then fixed and browser-tested it; Claude did not review that later source.",
+  "targeted_followup": {
+    "kind": "targeted_followup_after_ten_rounds",
+    "requested_effort": "medium",
+    "source_sha256": "d6012ca99305b69e61479e690a5f3ae6da9a3b0aad85344303a75808cd58af91",
+    "model_usage": [
+      "claude-opus-5-5"
+    ],
+    "completed": true,
+    "timestamp": "2026-10-02T06:15:38.794724+00:00",
+    "report": "final-followup.md"
+  },
+  "parent_post_audit_tests": [
+    {
+      "width": 1200,
+      "shapeHit": "6px mouse/24px touch screen size at50/100/200%;30px away clicks through",
+      "shapeBar": "only covered title revealed",
+      "listBackspace": "empty middle removed, caret previous end, one undo, all3 list types"
+    },
+    {
+      "width": 375,
+      "shapeHit": "6px mouse/24px touch screen size at50/100/200%;30px away clicks through",
+      "shapeBar": "only covered title revealed",
+      "listBackspace": "empty middle removed, caret previous end, one undo, all3 list types"
+    },
+    {
+      "width": 390,
+      "shapeHit": "6px mouse/24px touch screen size at50/100/200%;30px away clicks through",
+      "shapeBar": "only covered title revealed",
+      "listBackspace": "empty middle removed, caret previous end, one undo, all3 list types"
+    }
+  ],
+  "last_claude_review_remaining": [
+    "Backspace on empty first list item exits below the list instead of above"
+  ],
+  "post_followup_fixes": [
+    {
+      "change": "First empty Backspace inserts body above remaining list, undo restores",
+      "tests": [
+        {
+          "width": 1200,
+          "kind": "checks",
+          "inline": true,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 1200,
+          "kind": "checks",
+          "inline": false,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 1200,
+          "kind": "bullets",
+          "inline": true,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 1200,
+          "kind": "bullets",
+          "inline": false,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 1200,
+          "kind": "numbers",
+          "inline": true,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 1200,
+          "kind": "numbers",
+          "inline": false,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 390,
+          "kind": "checks",
+          "inline": true,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 390,
+          "kind": "checks",
+          "inline": false,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 390,
+          "kind": "bullets",
+          "inline": true,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 390,
+          "kind": "bullets",
+          "inline": false,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 390,
+          "kind": "numbers",
+          "inline": true,
+          "firstBackspace": "body above remaining list; undo restores"
+        },
+        {
+          "width": 390,
+          "kind": "numbers",
+          "inline": false,
+          "firstBackspace": "body above remaining list; undo restores"
+        }
+      ]
+    },
+    {
+      "change": "Default rectangle/circle fill is transparent; overlay reveals the minimum top of covered blocks",
+      "verification": "Parent implemented after follow-up; no later Claude review claimed"
+    }
+  ],
+  "remaining_verification_limits": [
+    "Physical iPhone/Safari has not been tested",
+    "Standalone prototype and separate BlockSuite foundation; production integration not claimed"
+  ],
+  "parent_core_regression_after_final_fix": [
+    {
+      "w": 1200,
+      "checkbox": "toggle undo redo",
+      "list": "Enter splits at caret, one undo",
+      "freeChecklist": "emptyitemexitvisible",
+      "eraser": "hits oldstroke rather than last, undo restores",
+      "drawHistory": "closed drawing layer stays inactive after undo",
+      "color": "spectrum drag and hue stored, opacity0",
+      "pan": "no keyboardoncanvastexttap"
+    },
+    {
+      "w": 390,
+      "checkbox": "toggle undo redo",
+      "list": "Enter splits at caret, one undo",
+      "freeChecklist": "emptyitemexitvisible",
+      "eraser": "hits oldstroke rather than last, undo restores",
+      "drawHistory": "closed drawing layer stays inactive after undo",
+      "color": "spectrum drag and hue stored, opacity0",
+      "pan": "no keyboardoncanvastexttap"
+    }
+  ]
+}

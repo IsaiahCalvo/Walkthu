@@ -1,0 +1,31 @@
+# Notes polish browser QA (headless chromium, localhost:8765)
+
+Verdict: core ink/eraser/select/pan/lists behave; 4 issues; several items untested.
+
+## Passed
+- **1_pen_highlighter**: Live path tracks pointer during drag (bbox reaches pointer); highlighter 16pt live; committed == live geometry; tap creates tiny M/L segment visible as red dot.
+- **2_eraser**: Partial erase cuts 16px gap == 16pt eraser at 100% (mask paths), ring drawn on stroke (c2-ring-mid); other stroke untouched; Undo restores (102 red px), Redo re-cuts (86); entire mode removes whole path; undo restores.
+- **3_select_ink**: After ink click focus leaves text (activeElement BODY); Cmd+Z mid-drag snaps stroke to origin; Delete removes ink without touching body text; Backspace works after focus on page header; undo restores.
+- **5_pan**: Space+drag in Select pans (-40,-80) and Select stays active; Pan tool drag pans; small ctrl+wheel deltas zoom ~4%/event.
+- **6_lists**: Lists subbar = Bullet/Number/Checklist only; selected body -> Bullet becomes ul>li; Text button returns to Text subgroup; checked state preserved checklist->bullet->checklist [true,false]; Tab indents depth 0->1, Shift+Tab back to 0.
+- **7_textbar_partial**: Mouse drag selects text; floating bar (Body dropdown, B I U S) shown above selection (c7-textbar); Meta+A selects only block text (75/75); bar hidden when canvas scrolled off (c7-offcanvas).
+- **8_polygon_draft**: Polygon vertex clicks show closed draft preview with vertex handles (c8-polygon-draft).
+- **block_more**: Selected block shows plain floating ellipsis, no notch (c4-selected, m390touch-selected).
+- **mobile**: 375/390: 6 shapes fit one row (292/292); pen presets visible; coarse-pointer editing shows accessory B/I/U/S/Done (mock keyboard shown because headless has no visualViewport shrink).
+
+## Broken / suspect
+- **ctrl_wheel_large_delta**: One ctrl+wheel deltaY -100 jumps 122% -> 332% (mouse-wheel notch / fast pinch overshoots). Fix: clamp/scale delta in wheel handler scratchpad/notes-canvas-study/index.html:~1647 (ctrlKey branch), e.g. factor=Math.exp(-clamp(deltaY,-50,50)*0.01).
+- **pen_presets_breakpoint**: Claim "hidden only <285px container" is wrong relative to frame: presets hidden at 340px viewport (frame 288px) because the rule at scratchpad/notes-canvas-study/index.html:761 (max-width:285px, .mobile .draw-widths{display:none}) measures a narrower container. Still reachable in size dropdown.
+- **table_after_create**: Claim "after create, Select is default" not observed: Table group stays pressed after placing; new table is prefilled with the sample rows (Item/Status/Door closer...) instead of empty; append row/col quick buttons only on hover (not visible to keyboard/touch without hover). See addPlacedBlock path scratchpad/notes-canvas-study/index.html:1738.
+- **list_backspace_caret**: After dblclick+Home+Tab+Shift+Tab on 2nd checklist row, Backspace deleted a letter mid-word ("floor"->"flor") instead of acting at line start: caret not restored to start after depth change (changeListDepth). Needs manual repro.
+- **aesthetics**: At 340px viewport Shapes strip clips Arrow label at edge with no scroll affordance (m340-shapes); floating text bar overlaps the title line above body (c7-textbar).
+
+## Untested
+- block drag down/up, Escape cancel, resize handle, More->narrower (selector failure in script; only selection+ellipsis verified)
+- Bold/Heading click effect from floating bar (bar visible, locator did not match), collapsed-selection hide, scroll repositioning
+- polyline draft, rectangle live-vs-commit geometry
+- annotation cursor size at 50/100/200% (cursor visible in screenshots but not measured; max zoom via buttons was 150-170%)
+- typed checklist shortcut mapping (no evidence it exists; not tested)
+- real iOS keyboard / native accessory
+
+Evidence: /tmp/npb/*.png, /tmp/npb/sheet.png, /tmp/npb/partA.json partB1.json partC.json. Not real-device verified.

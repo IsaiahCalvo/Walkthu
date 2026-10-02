@@ -1,0 +1,136 @@
+[
+  {
+    "name": "Blank table placement, cell edit, visible subbar append-row/column + Undo",
+    "width": 390,
+    "status": "passed",
+    "info": {
+      "cellText": "",
+      "placeholders": [
+        "Column 1",
+        "Column 2"
+      ],
+      "groupAfterCreate": "table",
+      "rows": 3,
+      "cols": 2
+    }
+  },
+  {
+    "name": "Blank table placement, cell edit, visible subbar append-row/column + Undo",
+    "width": 1200,
+    "status": "passed",
+    "info": {
+      "cellText": "",
+      "placeholders": [
+        "Column 1",
+        "Column 2"
+      ],
+      "groupAfterCreate": "table",
+      "rows": 3,
+      "cols": 2
+    }
+  },
+  {
+    "name": "Bounded ctrl-wheel -100 + eraser and pen cursor 50/100/200 + hide on chrome",
+    "width": 1200,
+    "status": "passed",
+    "info": {
+      "zoom": 122.14027581601698,
+      "sizes": {
+        "eraser50": 8,
+        "eraser100": 16,
+        "eraser200": 32,
+        "pen50": 2,
+        "pen100": 3,
+        "pen200": 6
+      }
+    }
+  },
+  {
+    "name": "Mobile: Select after cell edit reveals scrolled-off table corners",
+    "width": 390,
+    "status": "passed",
+    "info": {
+      "scrollBefore": {
+        "l": 1767,
+        "t": 2119
+      },
+      "offBefore": {
+        "r": [
+          385,
+          759.6875,
+          429,
+          803.6875
+        ],
+        "v": [
+          33,
+          389.6875,
+          357,
+          731.6875
+        ]
+      },
+      "groupNow": "select",
+      "after": {
+        "selected": true,
+        "scroll": [
+          1830,
+          2119
+        ],
+        "out": {
+          "nw": {
+            "inView": true,
+            "hitIsCorner": true,
+            "hit": "resize-handle",
+            "w": 44,
+            "vis": "visible/1"
+          },
+          "ne": {
+            "inView": true,
+            "hitIsCorner": true,
+            "hit": "resize-handle",
+            "w": 44,
+            "vis": "visible/1"
+          },
+          "sw": {
+            "inView": true,
+            "hitIsCorner": true,
+            "hit": "resize-handle",
+            "w": 44,
+            "vis": "visible/1"
+          },
+          "se": {
+            "inView": true,
+            "hitIsCorner": true,
+            "hit": "resize-handle",
+            "w": 44,
+            "vis": "visible/1"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "Desktop: real pointer text selection -> floating bar above -> Bold + Heading effect",
+    "width": 1200,
+    "status": "passed",
+    "info": {
+      "sel": "Check the ent",
+      "barCount": 1,
+      "titleOverlap": [
+        324,
+        366,
+        170,
+        398
+      ],
+      "barBottom": 365.5625,
+      "selTop": 373.5625,
+      "html": "<b>Check the ent</b>ry door and record what needs work before the next site visit.",
+      "boldPressed": "true",
+      "selAfterBold": "Check the ent",
+      "tagAfterHeading": "H2|DIV|h2-in-block|note-block body flow-block selected"
+    }
+  },
+  {
+    "name": "Physical iPhone/Safari/Apple Pencil",
+    "status": "untested"
+  }
+]

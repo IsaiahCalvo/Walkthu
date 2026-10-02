@@ -1,0 +1,7 @@
+{
+  "components/CompactColorPicker.jsx": "e267df220e9fa98bd4a5f6b6eeba00b3efa8bab5ae7c558b4d1b411fe0d246c5",
+  "components/DismissBarrier.jsx": "ff10af38f5a500aadfe4a7b6b95f44513562b8389e7ffe21a960affea120d0ea",
+  "components/dismissRules.js": "d82b14fad96eab876048395394a4213924ae239ceba7be649f092c0e1cf5f71f",
+  "utils/quickStylePresets.js": "bca7860171d7ee6e911c1851ce0d85dd826095ca91d447df64bba70081873cae",
+  "utils/formWidgetPointerTargets.js": "dbf93cd106df6f99f0e78e2cff2cb296693e97df9faff28c2a5a4008c69d6390"
+}

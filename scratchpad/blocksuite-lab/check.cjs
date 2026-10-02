@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});p.on('pageerror',e=>console.log('ERROR',e.stack));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});await p.goto('http://127.0.0.1:8771');await p.waitForTimeout(3500);console.log((await p.locator('body').innerText()).slice(0,6000));await p.screenshot({path:'scratchpad/blocksuite-lab/desktop.png'});await b.close()})()

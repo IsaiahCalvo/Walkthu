@@ -1,0 +1,37 @@
+**Must-fix**
+
+1. **Color picker floods the undo history.** `_shapeStyleRestore` is used up on the first change, so every later step of a spectrum drag, hue slide or opacity slide adds its own `canvasSnapshot`. One drag can create dozens of undo steps. Keep the restore snapshot until `closeDrawPopover`, and push a single entry when the popover closes.
+
+2. **The bar can disagree with the selected shape.** `renderShapeBar` and `openShapeMenu` read the shape kind from `frame.dataset.panelChoice`, but `applyShapeStyle` reads it from `.shape.selected`. If you select an existing arrow while the rect tool is armed, Cloud shows up and the arrowhead and ends menus disappear, or the reverse. Take the kind from the selected shape when one exists.
+
+3. **Selecting a shape can rewrite it.** `renderToolBar` always calls `applyShapeStyle`. If selection renders before `hydrateShapeSettings`, the shape gets the old settings and an extra undo entry. Make sure hydration runs first on every selection path, including undo/redo.
+
+4. **The change check sees changes that aren't there.** `Number(style.opacity)` returns 0 when no opacity is set inline, so older or imported shapes always count as changed. That means every render pushes an undo entry and rewrites the shape. Read the opacity as `|| 1`.
+
+5. **Clicks show tooltips.** On a mouse click, `pointerdown` hides the tip, then `focusin` queues it again, so it appears 350ms after the click. The same happens after the code moves focus back to the button when a menu closes, and after taps on Android. Only show tooltips on focus when the target matches `:focus-visible`.
+
+6. **Screen readers hear labels twice.** The tooltip text is the `aria-label`, and `aria-describedby` points at the tooltip, so the label is read once as the name and again as the description. Skip `describedby` when the two texts match.
+
+7. **Shape edits may leak into the pen.** The popover handlers write `frame.dataset.inkColor`, `inkWidth` and `inkOpacity` even in Shapes mode. If drawing code reads those, changing a shape color changes the pen. Gate those writes on `activeGroup !== 'shapes'`.
+
+8. **Fallback defaults don't match.** `shapeSettings` uses `solidTriangle` and `#ff0000`. `hydrateShapeSettings` and `updateShapeGeometry` fall back to `vShape` and `#f08a6c`. A shape with no saved data will hydrate to values the toolbar never shows. Use a single set of defaults.
+
+9. **Most bump values look the same.** `min(80, 14*bump)` stops growing at bump 6, so 6 through 20 render identically. Either cap the input at 5 or change the scale.
+
+**Optional**
+
+1. A stale `lineStyle:'cloud'` stays in settings after switching to an arrow or line. The menu then has no checked item, so the initial focus has nothing to land on. Treat the effective style as the checked one.
+
+2. Choosing Ends then None turns the arrowhead off. Choosing End again resets it to Solid instead of what the user had before. Check this against Survey's behavior if "exact" matters.
+
+3. `openShapeMenu` never sets `pop.dataset.owner`. Check that outside-click and resize closing still work for these menus.
+
+4. The width popover says `role=menu`, but its items have no menuitem roles and no arrow-key navigation. Tab out of a shape menu leaves it open.
+
+5. Re-rendering the bar on the bump `change` event drops focus from the number input. Also, a tooltip that is already showing stays put after a re-render removes its anchor. Hide it when `!tipAnchor.isConnected`.
+
+6. Tooltips on buttons that already show their text (Pen, the "Solid" pill) just repeat it. Suppress them when the visible text equals the label.
+
+7. Make sure the `.icon-tooltip` CSS doesn't override `[hidden]` with a `display` rule.
+
+8. The `buildArrowheadRenderSpec` attribute values go into markup without escaping. That is fine for numbers, but fragile if Survey ever returns strings.

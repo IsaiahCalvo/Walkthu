@@ -1,0 +1,45 @@
+Claude Opus 5.5, medium effort. Focused toolbar motion review.
+First report checked the initial patch; its interruption finding has since been fixed. The follow-up checks the current build.
+
+I found one real bug, in how the draw toolbar handles interruptions. The arc fix itself held up: icons go straight to their new spots, the faded labels sit in the right place, and nothing gets clipped. I waited until the root's Chromium had exited and `local audit evidence: notes-toolbar-motion-checks.json` existed before testing. That file passes everything (arc 0 and backtrack 0 for every group at 320/390/740/1200, plus reduced motion and rapid changes).
+
+**Bug: touching the draw bar mid-animation makes the icons jump about 31px**
+- **Cause:** every `renderDrawBar` call runs `captureToolbarMotion`, which cancels the running animations. When the bar is already condensed, `wasCondensed` is true, so `animateToolbarChoice` doesn't start a replacement. The icons snap straight to their final spot.
+- **Measured:** about 70ms after picking Pen, clicking a colour moved the icons 30.7px in one frame on desktop and 30.8px on mobile. Clicking the active Pen again did the same (30.7 / 31.6px), and the bar stayed condensed. Afterwards nothing was running and no ghost labels were left.
+- **Why the root missed it:** its rapid-change test only checks the end state. Clean-up afterwards is correct; the jump happens partway through.
+- The same reset is in `renderChoiceBar`, but I didn't confirm it there (see limits).
+
+**What held up (measured):**
+- **Starting position:** at frame 0 the icons are within 0px of where they started (draw, desktop and mobile). With real clicks, text, list and shapes also start where they were and move smoothly (for example, text on desktop: 265→269→272…).
+- **Label placement:** the faded label copies match the original labels exactly on desktop (0px off in x, y and width). On mobile they sit 1px lower. That's minor. None of the original labels were truncated, so the copies don't overflow.
+- **Clipping:** I sampled every frame for 320ms. No icon left the toolbar's edges and no other element covered an icon. The mobile toolbar is `overflow:auto` with scroll position 0, and nothing got cut off.
+- **Layout settles once:** right after the class change there are no CSS transitions or animations on the toolbar. Only the scripted animations run.
+- **Reduced motion:** no label copies, no animations, and no jumps when interrupted. The bar just jumps to its final layout.
+- **Switching tools within the text group** mid-animation: 0px jump. **Switching groups** mid-animation (text→list): a 97–101px jump, which is expected because the toolbar's contents are replaced.
+- **Clean-up:** after every interrupted or completed run there were no leftover label copies, no `toolbar-moving` class, and no running animations.
+
+**Limits:**
+- My first text/list/shapes probe used `element.click()`, which didn't trigger the animation. Its "131px start error" is a flaw in my probe, not a bug; the real-click rerun above covers those groups.
+- I tested Chromium only, at a 1200×900 viewport. I didn't sweep narrow widths myself; the root's checks cover those.
+- I didn't test the formatting controls (bold, italic and so on) being re-rendered mid-animation, because they were disabled with no text selected.
+
+My test scripts and output are in `local audit evidence: tbmotion/`. No source files were changed, and every browser was closed in `finally`.
+
+FINAL FOLLOW-UP
+
+The fix holds up. I tested it in a fresh bundled headless Chromium page at 390 and 1200 px wide, across shapes, draw, text and list. Each run made a real mouse click on choice 1, then a real click on choice 2 after 70 ms. Because of click overhead, the actual gap between clicks was 75–85 ms. The probe is `local audit evidence: tbmotion/t3.cjs` and the results are in `local audit evidence: tbmotion/out3.json`.
+
+**Findings (positions are relative to the toolbar):**
+- **Icon jump on interruption: 0.00 px in all 8 cases.** I compared every icon's position just before and just after the second click, within the same task.
+- **Movement after the interruption stays smooth.** The biggest single-frame icon move was 2.6–5.7 px, with draw being the largest. There were no snaps.
+- **Formatting fade continues from where it was.** Opacity and transform are identical before and after the second click (for example, shapes at 390 px: opacity 0.312 and translateX 5.51 px on both sides). Opacity never went down on any frame. It ended at 1.
+- **Row height is 47 px** at the start, the end, and on every frame in between.
+- **Cleanup works.** 500 ms after the second click there are no ghost labels, the `toolbar-moving` class is gone, no animations are running, and the second choice is the one pressed. There were no page errors.
+- **Reduced motion is clean.** No animations are created before or after the interrupting click, nothing moves between frames, and formatting shows at opacity 1 with no transform.
+- **Root tests:** `local audit evidence: notes-toolbar-motion.cjs` ran with no errors. I only looked at the tail of its output, where every entry showed passed, including both reduced-motion and rapid-change checks. The text and list arc and backtrack were 0. I didn't count the 18 results one by one.
+
+**Remaining limits:**
+- I only tested interrupting at about 75–85 ms, while selecting a second choice. I didn't test interrupting the collapse back (deselecting) or interrupting more than once in a row.
+- I didn't directly measure whether the label ghosts' opacity carries over; I only checked that ghosts are cleaned up at the end. The formatting fade was measured directly.
+- The frame-by-frame smoothness check is a proxy (largest single-frame move), not a full path check.
+- Everything ran in headless Chromium only. I didn't test WebKit, Firefox or real devices.

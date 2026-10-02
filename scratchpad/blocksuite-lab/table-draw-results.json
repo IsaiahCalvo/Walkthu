@@ -1,0 +1,9 @@
+{
+  "nativeAddRow": 4,
+  "nativeAddColumn": 3,
+  "cellTextEdit": true,
+  "nativeDeleteRow": 3,
+  "nativeDeleteColumn": 2,
+  "nativeBrushCount": 1,
+  "errors": []
+}

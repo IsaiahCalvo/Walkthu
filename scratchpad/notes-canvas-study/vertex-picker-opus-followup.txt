@@ -1,0 +1,5 @@
+No remaining blocker: the code supports adding Polygon and Polyline and reusing Survey's compact color picker as scoped.
+
+One small fix is still worth making in the code. After a two-finger pinch, the "pinching" state only clears when the canvas sees the finger lift. If a finger lifts somewhere else, like on the Done/Cancel bar, every later single tap gets ignored. The fix is to also clear that state when the last finger lifts in the same place the code already tracks finger releases.
+
+On the rendered evidence: the screenshots show the six labels fitting at 390 wide and the start hint bar, but none of them shows a shape being drawn, the closing highlight, or the picker opened from a Polygon. The picker screenshot shows a plain red Border with no Match-fill option, so it doesn't prove the Border rule your note describes. The audit file confirms behavior in code checks, not on screen.

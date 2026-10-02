@@ -1,0 +1,198 @@
+{
+  "date": "2026-10-02",
+  "lead_model": "claude-opus-5-5",
+  "effort": "medium",
+  "subagent_model": "claude-opus-5-5",
+  "subagent_effort": "medium",
+  "cli_version": "2.1.287",
+  "roles": {
+    "canvas-adversary": "Canvas, pan, zoom, move and resize",
+    "editing-adversary": "Tables, lists, checklists and text",
+    "annotation-adversary": "Shapes, Draw and Survey picker",
+    "media-access-adversary": "Media, access, keyboard and history"
+  },
+  "runs": [
+    {
+      "pass": "Full review",
+      "complete": true,
+      "observed_models": [
+        "claude-opus-5-5"
+      ],
+      "adversaries_dispatched": [
+        "canvas-adversary",
+        "editing-adversary",
+        "annotation-adversary",
+        "media-access-adversary",
+        "canvas-adversary",
+        "editing-adversary",
+        "annotation-adversary",
+        "media-access-adversary"
+      ]
+    },
+    {
+      "pass": "After-fix review",
+      "complete": true,
+      "observed_models": [
+        "claude-opus-5-5"
+      ],
+      "adversaries_dispatched": [
+        "canvas-adversary",
+        "editing-adversary",
+        "annotation-adversary",
+        "media-access-adversary"
+      ]
+    },
+    {
+      "pass": "Final focused lead check",
+      "complete": true,
+      "observed_models": [
+        "claude-opus-5-5"
+      ],
+      "adversaries_dispatched": []
+    },
+    {
+      "pass": "Final change confirmation",
+      "complete": true,
+      "observed_models": [
+        "claude-opus-5-5"
+      ],
+      "adversaries_dispatched": []
+    }
+  ],
+  "browser": "Playwright bundled headless Chromium only",
+  "production_integration": false,
+  "device_limits": [
+    "Physical iOS/Safari",
+    "Apple Pencil",
+    "Real phone keyboard"
+  ],
+  "reviewed_source_hashes": {
+    "index.html": "b09534c4b8a95c5da5df9d056d55963cfeccec6571fed7febfd64d7a95c49e5d",
+    "survey-vertex-tools.js": "ce0e823471780afd20d43555e7e973392e8addcf13a80dff86543c24d6c02328",
+    "survey-color-picker.js": "442e8e3ae88ac0e99b38f642848a4ac8182a3c7c1372528ffcc7a1fdb1da4809",
+    "survey-color-picker.css": "7908251ec23088e96fbeed063012e11e7022aa0040ab5cc6af50e30fba842e57"
+  },
+  "final_lead_review_hashes": {
+    "index.html": "32a29a9c73e7cbb7589fe8ab18c8b78191608cfc88eaed4d5294d2e2e3870767",
+    "survey-vertex-tools.js": "ce0e823471780afd20d43555e7e973392e8addcf13a80dff86543c24d6c02328",
+    "survey-color-picker.js": "442e8e3ae88ac0e99b38f642848a4ac8182a3c7c1372528ffcc7a1fdb1da4809",
+    "survey-color-picker.css": "7908251ec23088e96fbeed063012e11e7022aa0040ab5cc6af50e30fba842e57"
+  },
+  "confirmation_review_hashes": {
+    "index.html": "3b6df7312b906ccfa313ac64ba22e3ea67ba7441e33b1580759f0a593603d401",
+    "survey-vertex-tools.js": "ce0e823471780afd20d43555e7e973392e8addcf13a80dff86543c24d6c02328",
+    "survey-color-picker.js": "442e8e3ae88ac0e99b38f642848a4ac8182a3c7c1372528ffcc7a1fdb1da4809",
+    "survey-color-picker.css": "7908251ec23088e96fbeed063012e11e7022aa0040ab5cc6af50e30fba842e57"
+  },
+  "source_hashes": {
+    "index.html": "3b6df7312b906ccfa313ac64ba22e3ea67ba7441e33b1580759f0a593603d401",
+    "survey-vertex-tools.js": "ce0e823471780afd20d43555e7e973392e8addcf13a80dff86543c24d6c02328",
+    "survey-color-picker.js": "442e8e3ae88ac0e99b38f642848a4ac8182a3c7c1372528ffcc7a1fdb1da4809",
+    "survey-color-picker.css": "7908251ec23088e96fbeed063012e11e7022aa0040ab5cc6af50e30fba842e57"
+  },
+  "latest_patch": {
+    "change": "Live Draw and erase cursors, Select/Pan groups, Lists inside Text, rich selection bar and full-object dragging",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "adversaries": [
+      "gesturecritic",
+      "editorcritic",
+      "brushcritic"
+    ],
+    "reviews": [
+      "Source lead and three adversaries",
+      "Independent live lead browser audit",
+      "Final live follow-up"
+    ],
+    "source_sha256": {
+      "index.html": "654b7f60d15855d7d03c8b0d031368abf5519014cca7e7ef56df39e9bea63c6e",
+      "canvas-polish.js": "4fe05c2ce59c9fb0e6c0e9c82f789f3b63bebc6fb4883f0b743778e79537a5f1",
+      "ink-eraser.js": "3ee988d13575d3785cc83bd542be12596d65ea3ed42c3c3d1db784bc15119ab2",
+      "survey-vertex-tools.js": "ce0e823471780afd20d43555e7e973392e8addcf13a80dff86543c24d6c02328",
+      "survey-color-picker.js": "442e8e3ae88ac0e99b38f642848a4ac8182a3c7c1372528ffcc7a1fdb1da4809",
+      "survey-color-picker.css": "7908251ec23088e96fbeed063012e11e7022aa0040ab5cc6af50e30fba842e57"
+    },
+    "passed": 34,
+    "checks": "tool-polish-checks.json",
+    "reports": [
+      "tool-polish-opus-review.txt",
+      "tool-polish-opus-browser-review.txt",
+      "tool-polish-opus-followup.txt"
+    ],
+    "limits": [
+      "Bundled headless Chromium",
+      "Physical iPhone, native keyboard, Safari and Pencil untested",
+      "Floating text bar may cover nearby text while open",
+      "Separate BlockSuite lab; no production integration"
+    ],
+    "app_verify": "Blocked: missing Vitest"
+  },
+  "patch_history": [
+    {
+      "change": "Compact labeled Lists row; same 47 px height as collapsed state",
+      "review": "Rendered Chromium at 320, 375, 390, 740; not a new Opus audit",
+      "index_sha256": "f6cbaead15c921e11d523fdbe638f3a0258f3b625a86c48ba75c42621875f5ab",
+      "checks": [
+        {
+          "width": 320,
+          "height": 47,
+          "labelsFit": true,
+          "allThreeCollapsedMatch": true
+        },
+        {
+          "width": 375,
+          "height": 47,
+          "labelsFit": true,
+          "allThreeCollapsedMatch": true
+        },
+        {
+          "width": 390,
+          "height": 47,
+          "labelsFit": true,
+          "allThreeCollapsedMatch": true
+        },
+        {
+          "width": 740,
+          "height": 47,
+          "labelsFit": true,
+          "allThreeCollapsedMatch": true
+        }
+      ]
+    },
+    {
+      "change": "Survey eraser modes and size; functional partial and whole stroke erasing",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "review": "Focused lead review and follow-up; no new full multi-agent audit",
+      "source_sha256": {
+        "index.html": "61753c7321d97d7be21180df00887f84a504459ea706e29abcdcf334cd5c882c",
+        "ink-eraser.js": "3ee988d13575d3785cc83bd542be12596d65ea3ed42c3c3d1db784bc15119ab2"
+      },
+      "checks": "eraser-checks.json",
+      "passed": 10,
+      "opus_report": "eraser-opus-review.txt",
+      "limits": [
+        "Prototype generated M/L freehand ink only",
+        "Physical touch/pen untested",
+        "Mask cuts accumulate; heavy long-session use untested"
+      ]
+    },
+    {
+      "change": "Smooth label-to-icon toolbar motion; straight icon paths and stable 47 px row",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "review": "Focused read-only review and measured follow-up; no new full multi-agent audit",
+      "source_sha256": {
+        "index.html": "bce0507c68bbdae110967f805d3cecd9186dd19d348ab8b443d3921f8c5a69e0"
+      },
+      "passed": 18,
+      "checks": "toolbar-motion-checks.json",
+      "opus_report": "toolbar-motion-opus-review.txt",
+      "app_verify": "Blocked: missing Vitest",
+      "limits": [
+        "Headless Chromium only",
+        "No physical device test"
+      ]
+    }
+  ]
+}

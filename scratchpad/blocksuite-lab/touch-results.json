@@ -1,0 +1,30 @@
+{
+  "errors": [],
+  "twoFingerPinch": true,
+  "twoFingerPan": true,
+  "touchTableCellText": true,
+  "initial": {
+    "zoom": 1,
+    "scale": 1,
+    "center": {
+      "x": -49,
+      "y": 196
+    }
+  },
+  "pinched": {
+    "zoom": 3.3476190476190464,
+    "scale": 1,
+    "center": {
+      "x": -49.44421923353651,
+      "y": 170.75391180654339
+    }
+  },
+  "panned": {
+    "zoom": 3.3476190476190464,
+    "scale": 1,
+    "center": {
+      "x": -62.51320927621071,
+      "y": 170.75391180654339
+    }
+  }
+}

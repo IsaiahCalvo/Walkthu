@@ -1,0 +1,70 @@
+Opus 5.5, medium effort. Focused eraser review and follow-up.
+The first report records a bug that has since been fixed; the follow-up confirms the fix.
+Root checks also measured origin shifts, Escape cancellation, zoom 50/100/200 and viewports 320–1200. Physical touch/pen and heavy long-session use remain untested.
+
+# Notes eraser: focused Opus review (headless Chromium)
+
+Scope: `scratchpad/notes-canvas-study/ink-eraser.js` plus the `eraseAt` wiring in `index.html`. Only freehand ink was checked.
+Harness: `local audit evidence: notes-eraser-opus-edge.cjs` (1 pt eraser) and `local audit evidence: notes-eraser-opus-edge-4pt.cjs` (4 pt eraser). Both use bundled `chromium.launch()`, desktop frame, zoom 100, snap off, real mouse gestures, and close the browser in `finally`. Raw output: `local audit evidence: notes-eraser-opus-edge*.json`. No page errors. I made no source edits.
+
+## Bug (measured): once a stroke has a mask, an eraser smaller than the ink width misses ink between the centerline and the edges
+
+Setup: two horizontal 16 pt pen strokes, A and B. A first gets an 8 pt cut far from the probe area, so it has a mask. Then the eraser is dragged parallel to each stroke, 4 px below the centerline, so it stays inside the visible red ink the whole way.
+
+| case | eraser | undo delta | mask cuts added | probe pixel (X+70, y+4) after |
+|---|---|---|---|---|
+| A (already masked), Partial | 1 pt | 0 | 0 | still red 255,0,0 |
+| A (already masked), Partial | 4 pt | 0 | 0 | still red 255,0,0 |
+| B (unmasked), Partial | 4 pt | +1 | 1 (only the pointerdown dot) | still red 255,0,0 |
+| A (already masked), Whole | 1 pt | 0 | stroke NOT removed | (n/a) |
+
+Cause: in `touches()`, the no-mask path tests `distance(centerline, seg) <= radius + width/2`, which is correct. But once `mask` exists, it only tests 3 cross-section probes at offsets 0 and ±0.99·width/2 against `distance(q, seg) <= radius`. Any eraser with `radius` < width/4 that crosses the ink between those probes is treated as a miss. This causes three problems:
+- Repeated Partial passes over a thick stroke that was already cut do nothing, even though the ink is visible under the cursor.
+- On a fresh stroke, a parallel drag erases only the first dot. That pointerdown creates the mask, and every later swept segment then misses (row B: one cut, ink at X+70 survives).
+- Whole mode cannot delete a stroke that was partially erased when the swipe runs through its interior with a small eraser.
+
+This matches the Survey "stroke size" semantic: a 1–4 pt eraser over highlighter or wide pen ink should erase what it covers.
+
+Fix direction: sample the cross-section densely enough that the probe spacing is ≤ radius (for example `n = ceil(width / max(radius, .25))` offsets). Alternatively, test the uncovered ink by stepping along the eraser segment and checking `path.isPointInStroke(pt) && !cuts.some(c => c.isPointInStroke(pt))`. That checks the eraser footprint directly against the rendered geometry.
+
+## Checked, no bug found
+- Repeated zero-length tap (24 pt, Partial) at the same spot on a masked stroke: tap 1 gives undo +1 and the pixel cleared. Taps 2 and 3 give undo +0 and no extra mask paths, so no-op detection works for dot cuts.
+- The earlier `local audit evidence: notes-eraser-checks.json` run (zoom 50/100/200 sweep, gap no-op in Whole, Undo/Redo, toolbar 320–1200) was already passing. I didn't rerun it.
+
+## Limits
+- I tested only zoom 100 and the desktop frame. I didn't test touch/pen pointer types, pointercancel, origin translation (`data-tx/ty` shift), or highlighter opacity strokes. The bug is in local path coordinates, so I expect it is independent of zoom and origin, but I did not measure that.
+- Pixel probes are single-pixel. The evidence that drags were dropped comes mainly from undo length and mask child count, and the still-red probe pixel confirms it.
+- I used 6 tool calls of the 8 allowed.
+
+
+# Notes eraser: Opus follow-up after the fix (headless Chromium, read-only)
+
+Scope: `scratchpad/notes-canvas-study/ink-eraser.js` (80 lines; the served copy matches the file on disk) and `eraseAt`/`growCanvas` in `index.html`. Only the prototype's generated M/L freehand ink is covered. No source edits, installs, git, or publishing. Every run used bundled `chromium.launch()` with no channel or executablePath, and each browser was closed in `finally`.
+
+## Verdict: the last confirmed bug is fixed
+I reran `local audit evidence: notes-eraser-opus-edge.cjs` (1 pt) and then `local audit evidence: notes-eraser-opus-edge-4pt.cjs` (4 pt), one after the other. Both runs overwrote their `local audit evidence: notes-eraser-opus-edge*.json` outputs. No page errors.
+
+| case | before the fix | 1 pt now | 4 pt now |
+|---|---|---|---|
+| A, already masked, Partial parallel drag 4 px off the centerline | undo +0, 0 cuts, pixel 255,0,0 | undo +1, +16 cuts, pixel 143,17,19 | undo +1, +16 cuts, pixel 32,34,38 (cleared) |
+| B, unmasked, Partial parallel drag | 4 pt: undo +1 but only 1 cut | undo +1, 16 cuts, pixel 236,109,109 | undo +1, 16 cuts, pixel 217,217,218 |
+| repeated 24 pt tap on a masked stroke | +1 / +0 / +0 | +1 / +0 / +0 (no-op detection still works) | same |
+| Whole mode, thin drag through the interior of masked A | stroke not removed | stroke removed (undo +1) | removed |
+
+The 1 pt pixels are only partly cleared. That is expected: a 1 px cut is anti-aliased under a single-pixel probe. The proof of the hit is the undo count and the per-segment cut count.
+
+## Source check
+- `touches()` with a mask first checks the actual brush center (projection onto the sweep) using `path.isPointInStroke(center)` and `!cuts.some(...)`. It then probes the cross-section with `across = ceil(width / max(.25, radius))`, so probe spacing is never more than the radius. That matches the requested fix direction.
+- `samples()` clips each M/L segment to the sweep bounding box grown by `radius + width/2` (Liang–Barsky style), and only samples within that clipped span, with step ≤ 2 px. Points are parsed once per `d` and cached in a WeakMap. The scan therefore grows with the number of segments, but the dense sampling stays inside the sweep. This only holds for M/L numeric paths, as the brief says.
+- Rebase: `eraseAt` stores `{x, y, ox, oy}` and rebuilds `from = last + (origin_now - origin_then)`. `growCanvas` moves content by +dx and adds dx to originX, so the sign is correct. I checked this by reading the code only; I did not trigger a rebase during a drag.
+
+## New edge challenge (`local audit evidence: notes-eraser-opus-followup-edge.cjs` → `.json`): no bug found
+- A diagonal 16 pt stroke, masked far from the probe, with a 1 pt Partial drag parallel to it and offset 5 px perpendicular: undo +1, +16 cuts. The probe pixel stayed 238,3,3 because a single-pixel probe on a 1 px diagonal cut is too coarse to show it. The cut count shows the ink was hit; this is a probe limitation, not a bug.
+- A 1 pt Partial drag entirely inside an existing 24 pt gap: undo +0, cuts unchanged. The new center and cross-section probes do not cause false hits.
+- The same drag in Whole mode, inside the gap: undo +0, stroke kept.
+- No page errors.
+
+## Limits, kept separate from verified bugs
+- Not measured: a rebase during an active erase, touch/pen/pointercancel, zoom other than 100, highlighter opacity, mobile frame, and performance on very long strokes or many cuts. Each `isPointInStroke` call loops over every cut path, so heavily erased strokes cost more per move.
+- Production and device limits are unchanged. Native SVG masks keep the original ink exactly, but cuts accumulate as mask children and are never compacted. The hit test only understands the prototype's generated M/L freehand paths.
+- Used 4 of 5 tool calls; one call was lost to a zsh `====` quirk.

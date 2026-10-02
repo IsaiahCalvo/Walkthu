@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "unique cloud mask after duplicate",
+    "selection closes picker and starts new Undo",
+    "Escape from bump input",
+    "End/Both/None menu functional",
+    "arrow row fits 326/340/350/360/390/414/740",
+    "dropdown icons/chevrons fit inside buttons"
+  ]
+}

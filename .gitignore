@@ -67,3 +67,7 @@ apps/mobile/android/
 /tmp-*.png
 
 .vercel
+
+# Local code index and generated Notes Site assets
+.enola/
+scratchpad/notes-canvas-study/public/

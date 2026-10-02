@@ -1,0 +1,24 @@
+The single row works at 390: it fits, the gaps feel even, and keeping the rainbow plus was the right call. I found one real bug, and the rest is polish.
+
+**The bug: the plus can turn into a checkmark in Shapes.** The Shapes button still uses the old preset logic. When the border color is anything other than red, blue or black, the button gets the `active` class and swaps the plus for a check. With no presets left in Shapes, that check makes no sense. People will read it as "something is selected" or "done." In Shapes, always show the plus and drop `active`. The cleanest fix is to give `annotationControls` a flag that skips the preset check, rather than editing the HTML with a regex afterward.
+
+**Polish, in order of how much it matters:**
+
+1. **The trigger never shows the current colors.** Users can't tell the fill or border color without opening the picker. Keep the rainbow plus, but consider a tiny two-tone dot, or tinting the ring's center with the border color.
+2. **"No fill" sits alone on a full row.** This adds height on small phones. It could share a row with the swatches, or sit to the right of the tabs. On the Border tab, check that it says "No border," not "No fill." I couldn't see that text in the code.
+3. **The first fill pick jumps straight to 100%.** On a solid shape this hides whatever is underneath. A first-time default of around 40% would be gentler. Later picks would still restore the last value the user chose.
+4. **Each color tick rebuilds the whole shape bar.** Picker input calls `renderToolBar`, so dragging the spectrum or sliders swaps out the anchor button every frame. `aria-expanded` gets restored, so this isn't a bug today, but it is wasted work. It could also cause flicker on slower phones.
+
+**Checked and fine:**
+
+- Undo groups correctly for picker, width and Bump changes, including Bump's document-level change listener.
+- Escape works from Bump.
+- Tab arrow keys and Home/End work, and `aria-labelledby` follows the active tab.
+- Clearing paint and restoring the last opacity stay separate for ink, fill and border.
+- Cloud masks and fill hit-testing respect `data-empty`.
+- Legacy shapes hydrate correctly through the old color and `opacity` fallbacks.
+- Choosing ends `none` and arrowhead `none` keep each other in sync.
+
+Fully transparent shapes are still clickable by their invisible edge after you deselect them. That's acceptable since you allowed it, but it's worth a test so it doesn't confuse people.
+
+Post-review fixes: Shapes rainbow trigger always keeps the plus, without active/pressed preset logic. No fill/No border now shares the tab header. These two final edits were browser-tested after the rendered review.

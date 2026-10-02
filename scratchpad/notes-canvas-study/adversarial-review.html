@@ -1,0 +1,1895 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Walkthru · Ten Claude audit rounds</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111315;color:#e9edf3;font:15px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:32px 24px 64px}a{color:#f2a083}h1{font-size:clamp(28px,5vw,44px);line-height:1.15;letter-spacing:-.035em;margin:16px 0}h2{font-size:23px;line-height:1.3;margin:32px 0 16px}h3{font-size:18px;line-height:1.35;margin:24px 0 12px}p{margin:0 0 12px}.muted,.meta{color:#aeb7c5}.meta{font-size:11px;overflow-wrap:anywhere}.tag{font-size:12px;color:#f2a083;text-transform:uppercase;letter-spacing:.08em}details{border:1px solid #363c45;background:#1b1f24;border-radius:12px;padding:18px;margin:12px 0}summary{cursor:pointer;font-size:15px;font-weight:600;line-height:1.4}details article{margin-top:20px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px 14px;border-bottom:1px solid #363c45}th{color:#adb8c8}code{font-size:12px;overflow-wrap:anywhere;color:#ddc3b7}li{margin:7px 0}hr{border:0;border-top:1px solid #363c45;margin:24px 0}.notice{padding:16px 20px;background:#f2a0830b;border-left:2px solid #f2a083;margin:24px 0}a:focus-visible,summary:focus-visible{outline:2px solid #f2a083;outline-offset:4px}@media(max-width:650px){main{padding:24px 16px 44px}details{padding:15px}td,th{padding:9px 10px}}</style></head><body><main><a href="index.html">← Try the notes canvas</a><p class="tag" style="margin-top:26px">Claude Code · Opus 5.5 · medium effort</p><section class="notice"><h2 style="margin-top:0">Latest: one-row Shapes and independent paint</h2><p>This update has two focused Claude Code Opus 5.5 reviews at medium effort, in addition to the earlier ten rounds. The second reads the rendered phone row and picker images. The first flagged menu width, selection/history grouping and duplicate cloud mask ids. Those were fixed and checked in the browser.</p><p>Arrow ends now share the arrowhead menu. Cloud bump size is inside the style dialog. Shapes omit quick presets; Draw retains them. Fill and Border each store color and opacity. Tabs show for rectangles and circles; line and arrow use Border. The user’s Survey rainbow-plus trigger stays as requested. Both paints may be transparent; selection chrome remains visible while selected. Old stored shape defaults are kept.</p><p><a href="shape-fill-opus-review.txt">First review</a> · <a href="shape-fill-opus-followup.txt">Rendered follow-up</a> · <a href="checks.html">New checks and proof</a></p></section><section class="notice"><h2 style="margin-top:0">Previous update: Survey shape controls and tooltips</h2><p>Draw choices have no boxes in the labeled or icon-only state. Shapes now reuse the Draw color picker, three preset colors, three widths and width menu. The added Style, Arrowhead and Ends menus use Survey's exact preview icons, labels and order. Cloud runs and arrowhead geometry come from Survey's source.</p><p>One focused Claude Code review ran with Opus 5.5 at medium effort for this change. It found issues in undo grouping and tooltip behavior. Fixes group picker edits into one undo step, keep shape and pen settings apart, preserve shape settings after history changes, and show tooltips on hover or keyboard focus without repeated screen-reader labels. Menu keys, Escape and outside clicks were checked.</p><p>Survey's Cloud applies to rectangles and circles. Its Bump control and cap remain the same. Older prototype shapes retain their stored color and open-arrow defaults when selected; new arrows use Solid.</p><p><a href="shape-opus-review.txt">Read this review</a> · <a href="checks.html">Rendered checks and proof</a></p></section><h1>Ten rounds, eight parts of the canvas.</h1><p class="muted">Claude led each design review. Codex made the fixes and ran browser checks between passes. Every counted review confirms claude-opus-5-5 in the CLI result and covers all eight parts below.</p><section class=notice><h2 style="margin-top:0">Current status after the last review</h2><p>The first-item Backspace fix now places the body above the remaining list. Twelve browser cases passed across desktop/mobile, all three list types, inline/free placement, and Undo.</p><p>Default rectangle and circle fills are transparent. Overlay reveal uses the highest covered block. The core regression checks passed again.</p><p class=muted>These changes were made and browser-tested after Claude’s targeted review. Claude did not review the later source. Physical iPhone/Safari and production integration are not claimed.</p></section><h2>Latest targeted follow-up</h2><details class=followup><summary>Claude checked the last three fixes</summary><article><h3>Final follow-up: the three fixes and their side effects</h3>
+<p><strong>Basis.</strong> I read <code>final-followup-source.html</code> and the follow-up shape screenshots (<code>followup-desktop-wide-arrow.png</code>, <code>followup-desktop-small-shape.png</code>, <code>followup-mobile-small-shape.png</code>). I did not run a browser and nothing was tested on a physical iPhone or in Safari. As you said, the old test JSON doesn&#x27;t cover these fixes.</p>
+<h3>1. Wider invisible hit stroke on shapes: <strong>Pass</strong></h3>
+<ul>
+<li><strong>What&#x27;s in place:</strong> an invisible copy of each shape&#x27;s stroke catches pointer events. It is 6px wide for mouse and 24px for touch, scaled to stay that size on screen at any zoom (lines 36–37).</li>
+<li><strong>Clicks pass through the inside:</strong> the copies have no fill and only respond on the stroke, so the inside of a rectangle doesn&#x27;t catch clicks. That matches Walkthru&#x27;s existing stroke-geometry convention.</li>
+<li><strong>Copies stay current:</strong> <code>updateShapeHit</code> removes old copies before cloning, so they don&#x27;t pile up (line 1043). It runs after every geometry update (line 1044), and geometry updates run on creation (line 881), drag-resize (line 1403) and keyboard resize (line 1432).</li>
+<li><strong>Undo and duplicate:</strong> the copies are ordinary DOM, so both carry them along.</li>
+<li><strong>Text under shapes:</strong> in the arrow screenshot the title sits under the arrow&#x27;s box and only the 6px band along the stroke blocks clicks. Text elsewhere in the box stays reachable.</li>
+<li><strong>Tools and other modes:</strong> with a tool armed, tapping a stroke doesn&#x27;t place a new shape, because placement skips <code>.note-block</code> targets (line ~1370). In Draw mode, ink still sits above shapes.</li>
+</ul>
+<p><strong>Later idea, not a blocker:</strong></p>
+<ul>
+<li>The <code>(pointer:coarse)</code> media query describes the device, not each touch. On a touchscreen laptop, a finger gets the 6px mouse width.</li>
+<li>If that matters, switch the copy&#x27;s width based on <code>event.pointerType</code> instead.</li>
+</ul>
+<h3>2. Bars no longer cover content: <strong>Pass, one minor gap</strong></h3>
+<ul>
+<li><strong>Screenshots:</strong></li>
+<li>Desktop: with the two-row Shapes bar open, &quot;Lobby walk notes&quot; is fully visible below the bar (title at y≈232, bar ends at y≈177).</li>
+<li>Mobile: same result.</li>
+<li><strong>No repeated jumps:</strong> the canvas only scrolls when the bar gets taller and Draw or Shapes is open (line 844). It doesn&#x27;t scroll back on close, so the next open finds nothing covered.</li>
+<li><strong>Tall blocks don&#x27;t jump:</strong> blocks whose top is already above the view are ignored, so a tall photo doesn&#x27;t cause a jump.</li>
+<li><strong>Gap, low severity:</strong></li>
+<li><code>.find(...)</code> takes the first covered block in page order, not the one nearest the top, and inline blocks come first.</li>
+<li>If a canvas text box sits higher in the covered band than an inline block, it can stay partly hidden.</li>
+<li>Fix: use the smallest <code>top</code> among the covered blocks.</li>
+</ul>
+<h3>3. Backspace on an empty item: <strong>Needs fix (low–medium)</strong></h3>
+<ul>
+<li><strong>Middle items pass:</strong> an empty item with a list item above it is removed, and the cursor lands at the end of the previous item (line 1245). Undo is recorded first, and IME composition and Shift are excluded.</li>
+<li><strong>Problem, first item:</strong> with no previous item, the code falls through to the Enter &quot;leave the list&quot; branch (line 1246).</li>
+<li>It inserts the new body text <strong>after the whole list</strong> (<code>parent.after(next)</code>) and moves focus there.</li>
+<li>Example: Backspace on an empty first item of a 3-item checklist sends the cursor <strong>below</strong> the list, past items 2 and 3.</li>
+<li>Users expect the cursor to go up, never down.</li>
+<li><strong>Fix:</strong></li>
+<li>When Backspace hits an empty first item, insert the body <strong>before</strong> the list.</li>
+<li>If no items remain, remove the list and focus the block above it.</li>
+<li>Keep Enter&#x27;s current exit-below behavior.</li>
+</ul>
+<h3>Remaining issue seen in screenshots, not part of the three fixes</h3>
+<p>The default rectangle fill hides the text underneath:</p>
+<ul>
+<li>In the desktop shot, &quot;Check the&quot; and &quot;work&quot; under the rectangle are hard to read.</li>
+<li>In the mobile shot, &quot;what&quot; and &quot;site v&quot; are hard to read.</li>
+</ul>
+<p>Clicks pass through, but people can&#x27;t read through it. For annotations over notes, I&#x27;d make the fill <code>none</code> by default, or no more than 6%. That&#x27;s a one-line change on line 19.</p>
+<h3>Remaining blocker</h3>
+<p><strong>Only the first-item Backspace direction.</strong> It&#x27;s a small fix, but it sends the cursor to an unexpected place while editing a list.</p>
+<h3>Decisive tests</h3>
+<p>1. <strong>Shape strokes, mouse:</strong> at 100% zoom, click 2px from an arrow stroke and the arrow should be selected. Click 8px away, on the title, and the cursor should go into the title.</p>
+<p>2. <strong>Shape strokes, touch:</strong> repeat in touch emulation at 10px and 15px from the stroke.</p>
+<p>3. <strong>Resize and undo:</strong> resize an arrow, then undo. Exactly one invisible copy should remain per visible path.</p>
+<p>4. <strong>Covered blocks:</strong> put a canvas text box 20px from the top of the view, then open Shapes. Its top should end up below the bar.</p>
+<p>5. <strong>Backspace, middle item:</strong> with checklist A, (empty), C, Backspace on the empty item should leave A, C with the cursor at the end of A.</p>
+<p>6. <strong>Backspace, first item:</strong> with (empty), B, C, Backspace on the empty item should put a new body block <strong>above</strong> B and focus it.</p></article></details><section class="notice"><h2 style="margin-top:0">Toolbar update · October 2</h2><p>Text, Lists, Table and Shapes now show tool labels first. Choosing a tool animates labels away and reveals formatting to the right, after a divider. Reopening a panel restores its labels. Twelve desktop/mobile panel flows passed, plus actual formatting, table row changes with Undo, shape color/width controls, Escape and Pan dismissal. This requested update follows the ten Claude reviews below; Claude did not review this later change.</p><p><a href="checks.html">Current browser checks</a></p></section><p>Latest icon adjustment: thinner number and checklist marks, with a square followed by two checkmarks. Rendered on desktop and mobile; this small icon change follows the Claude reviews below.</p><h2>List keyboard and icon update — October 2</h2><p>Two further code reviews ran through Claude Code, requested model claude-opus-5-5, effort medium. These reviewed the list change only. The earlier ten rounds remain below.</p><p>Implemented: middle-list splits preserve text and formatting; Tab moves an item and its child rows; Backspace at the start outdents, then turns it into plain text; mobile Tab appears only during list editing; no-op hardware Tab can leave the editor; IME edits stay native; the depth limit keeps child rows intact; Undo and Redo restore the caret. Dash shortcuts normalize native nonbreaking spaces.</p><p>The follow-up raised redo clearing and composition-end handling from a partial excerpt. Both already existed and were checked. Key code 229 alone cannot safely identify Backspace, so it is not treated as deletion. Real iOS/Android keyboard behavior needs a device check.</p><p><a href="list-opus-review.txt">First list review</a> · <a href="list-opus-followup.txt">Follow-up code review</a> · <a href="checks.html">Rendered checks</a></p><p>Icon sources: <a href="https://lucide.dev/icons/list-tree">List Tree</a>, <a href="https://lucide.dev/icons/list">List</a>, adapted <a href="https://lucide.dev/icons/list-ordered">List Ordered</a> and <a href="https://lucide.dev/icons/list-checks">List Checks</a>/<a href="https://lucide.dev/icons/list-todo">List Todo</a>. Checklist has a square on the first line and checks on the second and third lines.</p><h2>Actual review count</h2><table><thead><tr><th>Part</th><th>Rounds</th></tr></thead><tbody><tr><td>Canvas navigation, movement and resizing</td><td>10/10</td></tr><tr><td>Tables: rows, columns and cells</td><td>10/10</td></tr><tr><td>Lists and checklists</td><td>10/10</td></tr><tr><td>Inline text and text boxes</td><td>10/10</td></tr><tr><td>Shapes</td><td>10/10</td></tr><tr><td>Draw: tools, color and stroke</td><td>10/10</td></tr><tr><td>Media: photos, video and audio</td><td>10/10</td></tr><tr><td>Mobile/desktop accessibility and history</td><td>10/10</td></tr></tbody></table><div class="notice">This is a standalone prototype plus a separate BlockSuite foundation. The reports preserve earlier findings; a concern in an early round may be fixed in the current source. Claude used read-only source and screenshots, and did not run a browser. Browser tests use bundled headless Chromium. No physical iPhone or Safari test is claimed.</div><h2>Full reviews</h2><details data-review><summary>Round 1 · First principles discovery: identify gesture conflicts, unreachable actions and poor hierarchy; insist on a coherent desktop and touch interaction model</summary><article><h3>Round 1 adversarial audit: Walkthru Notes canvas prototype</h3>
+<p><strong>Basis.</strong> I read all 1,353 lines of <code>/tmp/notes-ten-rounds/round-01-source.html</code> and the four screenshots in <code>/tmp/notes-ten-rounds/</code>. I did not run a browser or test on an iPhone.</p>
+<ul>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+</ul>
+<p>The screenshots only show the starting layout and a selected table. Video, audio, draw, shapes and the color picker don&#x27;t appear in any of them.</p>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>Pinch zoom is missing everywhere.</strong> A pinch zooms the website, not the canvas. Nothing in the code handles <code>wheel</code>, <code>ctrlKey</code>+wheel, <code>gesturestart</code>, or two-finger pointer tracking (grep for any of them finds nothing) <strong>[src]</strong>. The viewport meta at line 5 doesn&#x27;t stop page zoom. Note blocks are <code>touch-action:pan-x pan-y</code> (line 443), so on top of a note pinch does nothing, and on empty canvas the browser zooms the whole page. This breaks the contract directly.</p>
+<p>2. <strong>The eraser deletes the newest stroke, wherever you tap.</strong> It runs <code>svg.querySelector(&#x27;path:last-of-type&#x27;)…remove()</code> on pointerdown (line 1286) <strong>[src]</strong>. It never checks what is under your finger, dragging does nothing, and the eraser width you pick has no effect.</p>
+<p>3. <strong>Lists can&#x27;t grow, and leaving a checklist can lose text.</strong></p>
+<ul>
+<li>Bullet and numbered lists have no Enter handler. Only <code>.check-row</code> gets one (line 1172), so Enter just adds a line inside the same <code>&lt;li&gt;</code>.</li>
+<li>Pressing Enter on an empty item in a checklist placed on the canvas adds a <code>flow-block</code> body after the list in the world. Its saved position is <code>left:0;top:0</code> (line 797), so the text lands at the far top-left of the canvas, off screen, and focus jumps there <strong>[src]</strong>.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: Critical (pinch) / Medium (layout of the controls)</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>No pinch zoom, as described in Top 3 #1. Trackpad pinch (ctrl+wheel) on desktop also zooms the page <strong>[src]</strong>.</li>
+<li>Panning in all directions without limit works: <code>ensureCanvas</code> grows the canvas by 2112px near any edge (lines 754–758), and dragging auto-scrolls (line 1248) <strong>[src]</strong>.</li>
+<li>The movement cue is a thin bar on the border plus invisible edge strips (lines 547–548, 445–452) <strong>[shot]</strong> — the selected table shows a short orange bar on its top border.</li>
+<li>Inline items show only the right-hand corner dots (line 554) <strong>[shot]</strong> — the ne/se dots are visible on the selected table.</li>
+<li>Title and body text have no move or resize controls (lines 821–822) <strong>[src]</strong>, which meets &quot;inline text cannot drag&quot;.</li>
+<li>The pan, zoom and snap controls are split up:</li>
+<li>Desktop: the Hand button sits with undo/redo on the left (line 1167), while zoom and snap are in the middle <strong>[shot]</strong>.</li>
+<li>Mobile: zoom and snap are at the top of the screen, while Hand is at the bottom next to the paperclip <strong>[shot]</strong>.</li>
+<li>So the &quot;pan | zoom | snap&quot; group from the contract doesn&#x27;t exist on either layout.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Handle two-finger pinch and ctrl+wheel on <code>.canvas-view</code>, zooming around the pinch midpoint with <code>setZoom(…, false)</code> plus a scroll correction.</li>
+<li>Set <code>touch-action:pan-x pan-y</code> on the view and track active pointers in a <code>Map</code>. With two pointers down, cancel any move, draw or placement in progress and pinch instead.</li>
+<li>Make one segmented group, <code>[Hand | − 100% + ▾ | Snap]</code>, in the same order on desktop and mobile. Put undo/redo and attach elsewhere.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On iOS Safari, pinch over a table and over empty canvas. The zoom label should change and the website should not.</li>
+<li>On a Mac trackpad, pinch-zoom. <code>visualViewport.scale</code> should stay 1.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The table offers &quot;+ Row&quot; (bottom), &quot;+&quot; (right edge) and &quot;⋮&quot; (the active row) <strong>[shot]</strong>.</li>
+<li>The &quot;⋮&quot; menu covers Row, Column and Cell, with insert, move, clear and delete for each (lines 738–740) <strong>[src]</strong>. Insertion at a chosen row or column works.</li>
+<li>The Column menu lists both &quot;Add column at right&quot; and &quot;Insert column right&quot;. When the last column is active they do the same thing (line 738) <strong>[src]</strong>.</li>
+<li>On mobile the &quot;⋮&quot; button&#x27;s 44px tap area overlaps the start of the active cell <strong>[shot]</strong> — it touches the &quot;Door closer&quot; text.</li>
+<li>Every table edit ends with <code>blur()</code> and <code>setKeyboard(false)</code> (line 1058). The mobile &quot;+ Row&quot; and &quot;Clear&quot; buttons then refocus a cell (lines 1184, 1191), so the keyboard closes and reopens each time <strong>[src, likely]</strong>.</li>
+<li>Text formatting: on mobile, the keyboard bar shows B/I/U/S while editing a cell (line 81). On desktop, those buttons only exist inside the Text menu, so you can&#x27;t see them while a table is selected <strong>[src]</strong>.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Drop &quot;Add column at right&quot; from the Column menu.</li>
+<li>Move &quot;⋮&quot; outside the table&#x27;s left edge, at least 8px clear.</li>
+<li>Let <code>editTable</code> skip <code>blur</code> and <code>setKeyboard(false)</code> when the edit started from the keyboard bar.</li>
+<li>On desktop, show a small B/I/U/S strip while a cell is focused.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On mobile, type in a cell and tap &quot;+ Row&quot; in the keyboard bar. The keyboard should stay open, focus should move to the new row, and there should be no flicker.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>See Top 3 #3.</li>
+<li>There&#x27;s no Backspace-on-empty handler, so you can&#x27;t remove one checklist item without leaving the list <strong>[src]</strong>.</li>
+<li>The two list types are created differently (lines 1008–1010):</li>
+<li>The Checklist tool only places a checklist on the canvas. Making it inline takes a second step: &quot;Keep inline&quot;.</li>
+<li>Bullet and numbered lists only go inline.</li>
+<li>So the model isn&#x27;t consistent.</li>
+<li>Checklists can&#x27;t rotate, as required: no rotate control exists <strong>[src]</strong>.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Use one Enter/Backspace handler for every list type:</li>
+<li>Enter splits the item.</li>
+<li>Enter on an empty last item leaves the list. The new body text goes into the inline note if the list is inline; otherwise it becomes a text box placed just below the list.</li>
+<li>Backspace on an empty item deletes it and focuses the item above.</li>
+<li>All three list tools should insert inline by default. Shift-drag (or a canvas placement toggle) places them on the canvas.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On the canvas, make a checklist with 3 items, then press Enter on an empty middle item. No text should appear off screen, and the item count should be correct.</li>
+<li>In a bullet list, Enter should create a new <code>&lt;li&gt;</code>.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Pass with fixes · Severity: Low–Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Inline title and body text have no drag controls <strong>[src, shot]</strong>.</li>
+<li>On mobile, the first tap selects a text box and the second tap edits it (line 1175) <strong>[src]</strong>.</li>
+<li>The Text menu mixes adding new blocks (&quot;+ Inline note&quot;, &quot;Body&quot;, &quot;Title&quot;) with formatting (B/I/U/S) in one row (line 687). &quot;Title&quot; adds a new block; it doesn&#x27;t restyle the current line <strong>[src]</strong>.</li>
+<li>On every keystroke, the <code>input</code> handler calls <code>reflowCanvas</code>. With snap on, that can push nearby canvas items around while you type (line 1342) <strong>[src]</strong>.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Split the Text menu into <strong>Insert</strong> (Note, Text box) and <strong>Style</strong> (Title / Body / B / I / U / S, applied to the current selection).</li>
+<li>Only reflow after a typing pause or when focus leaves the text.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Put the cursor in the body text and tap Title. That line should become a title, and no new block should appear.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Snap also stops objects from overlapping. <code>openPosition</code> and <code>settleObject</code> apply to every note block, shapes included (lines 766–772, 991). An arrow drawn over a photo gets pushed off it, so you can&#x27;t annotate photos while snap is on <strong>[src]</strong>.</li>
+<li>Lines and arrows are fixed SVGs drawn bottom-left to top-right (line 817). If you drag top-left to bottom-right, the line points the wrong way, and there are no handles for the end points <strong>[src]</strong>.</li>
+<li>Shape color is fixed to the accent color (line 77) and doesn&#x27;t use the shared color picker <strong>[src]</strong>.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Exclude shapes from the no-overlap rule. They should still align to guides.</li>
+<li>Store the drag&#x27;s start and end points for lines and arrows, and add a handle at each end.</li>
+<li>Show the draw bar&#x27;s color and stroke controls when a shape is selected.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With snap on, drag an arrow from the top-left to the bottom-right over the sample photo. It should stay on the photo and point toward the bottom-right.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>What works <strong>[src]</strong>:</li>
+<li>The tools show labels at first and shrink to icons once you pick one (lines 356–364, 903).</li>
+<li>After the divider come 3 color swatches, the custom picker, 3 stroke presets and a width dropdown (lines 911–914).</li>
+<li>The color grid fits in 240px with 20px cells, and the spectrum and hue slider are spaced apart (line 425).</li>
+<li>Eraser bug: see Top 3 #2.</li>
+<li>The color picker:</li>
+<li>Moving the hue slider changes the spectrum&#x27;s look but not the actual stroke color (line 947).</li>
+<li>The spectrum only reacts to pointerdown, so you can&#x27;t drag across it (line 948).</li>
+<li>Only one <code>drawing</code> stroke is tracked (line 1288). A second finger starts a new stroke, and the first finger&#x27;s movement then gets added to that new stroke <strong>[src]</strong>.</li>
+<li>On mobile, the stroke presets are 23px and the color swatches 18–20px wide (lines 388, 397, 400). That is below 44pt <strong>[src]</strong>.</li>
+<li>I can&#x27;t confirm that the icons and picker are reused from Survey/Takeoff. The only matching code in the repo is <code>scratchpad/notes-canvas-study/index.html</code> <strong>[src]</strong>.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Make the eraser remove strokes it touches along the drag path, sized by eraser width (<code>isPointInStroke</code> or a distance check).</li>
+<li>Make the hue slider update <code>settings.color</code>.</li>
+<li>Track pointer moves on the spectrum.</li>
+<li>Key strokes by <code>pointerId</code> and ignore a second touch pointer.</li>
+<li>On mobile, give the swatches and presets 44px tap areas, even if the visible dots stay small.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw strokes A then B, erase over A. Only A should disappear.</li>
+<li>Drag across the spectrum, then draw. The stroke should match the hex value shown.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Not verified (visual) / Pass in source · Severity: Low–Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>What works <strong>[src]</strong>:</li>
+<li>Photos and videos keep their aspect ratio when resized (line 1306).</li>
+<li>Audio uses the native <code>&lt;audio controls&gt;</code> player with a scrubber (line 813), with resize dots at the top so they don&#x27;t sit on the scrubber (line 560).</li>
+<li>Media can be placed inline or on the canvas (line 1129).</li>
+<li>The screenshots stop at the photo, and the caption is cut off <strong>[shot]</strong>. Video and audio are never shown.</li>
+<li>Captions can&#x27;t be edited. The sample video is a &quot;▶&quot; placeholder that can&#x27;t play <strong>[src]</strong>.</li>
+<li>With snap on, nothing can be layered over media; same cause as section 5.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Make captions editable, using the same select-then-edit rule as text boxes.</li>
+<li>Capture screenshots with audio and video selected, at mobile width.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On iOS, drag the audio scrubber while the block is selected. Playback position should change and the block should not move.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>What works <strong>[src]</strong>:</li>
+<li>Undo/redo saves a snapshot when typing pauses for over 700ms, and you can undo moves, resizes, column widths, strokes and table edits (lines 1340, 1266, 1319).</li>
+<li>Cmd/Ctrl+Z and Shift-Z / Y work (line 1325).</li>
+<li>Reduced-motion settings are respected.</li>
+<li>Escape closes the tool menu but doesn&#x27;t reset <code>activeGroup</code> (line 1325). The group button stays highlighted, and the next click on it only closes the already-hidden menu, so it takes two clicks <strong>[src]</strong>.</li>
+<li>Ticking a checkbox doesn&#x27;t go into undo history <strong>[src]</strong>.</li>
+<li>Resize handles have <code>tabindex=-1</code>, so keyboard users can only resize through &quot;Narrower&quot; and &quot;Wider&quot; in the menu <strong>[src]</strong>.</li>
+<li>The tool group buttons don&#x27;t announce their state: there&#x27;s no <code>aria-pressed</code> <strong>[src]</strong>.</li>
+<li>On a narrow desktop panel, the toolbar is clipped on both sides (&quot;…Text&quot;, &quot;Drav…&quot;) and can&#x27;t be scrolled <strong>[shot: mobile-baseline, lower frame]</strong>.</li>
+<li>Holding a block&#x27;s border on mobile to move it starts 250ms after touch on a border set to <code>pan-x pan-y</code> (lines 553, 1283). Whether Safari allows the move or keeps scrolling is unverified.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Escape should go through <code>setGroup(frame, activeGroup)</code> so the state actually resets.</li>
+<li>Record checkbox changes with <code>remember</code>.</li>
+<li>Add <code>aria-pressed</code> to the group buttons.</li>
+<li>Use <code>justify-content:safe center</code> with <code>overflow-x:auto</code> on the desktop toolbar.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Open Draw, press Esc, then click Draw once. The draw bar should open.</li>
+<li>Make the panel 360px wide. All 5 groups should be reachable.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> A notes panel that is 500px wide on desktop and a phone screen may not need canvas pinch zoom. The browser&#x27;s page zoom is an accessibility feature, and taking it over (for example with <code>user-scalable=no</code>) hurts low-vision users. In the same way, snap&#x27;s &quot;no overlap&quot; rule stops a messy pile of items, which matters more in a notes app than in a drawing tool.</p>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li>Only take over pinch inside <code>.canvas-view</code> and leave the page&#x27;s zoom alone everywhere else. Don&#x27;t add <code>user-scalable=no</code>. That way low-vision users can still zoom the page while the canvas zooms itself.</li>
+<li>Keep no-overlap for blocks (text boxes, tables, lists, media). Remove it only for shapes and ink, which are meant to sit on top of other content.</li>
+</ul>
+<p>Both questions can be settled by the decisive tests above in round 2, on a real iPhone.</p><p class="meta">Snapshot SHA-256: a328fdd892b1e4f2c8f696e5f74273ce69b03803f0a8ec375d027f3ed3e1f29c · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:38:38.429217+00:00</p></article></details><details data-review><summary>Round 2 · Scenario and counterargument pass: user scrolls then grabs, pins then pans, edits a checklist or table, changes tools and undoes; reject advice that introduces more gesture ambiguity</summary><article><h3>Round 2 adversarial audit: scenarios and counterarguments</h3>
+<p><strong>Basis.</strong> I read <code>/tmp/notes-ten-rounds/round-02-source.html</code> (1,341 lines), <code>parent-update.md</code> and my round-1 report. I did not run a browser or test on an iPhone.</p>
+<ul>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+</ul>
+<p>The screenshots in <code>/tmp/notes-ten-rounds/</code> still show the round-1 layout: the Hand button sits next to undo on desktop and next to the paperclip on mobile. The pan | zoom | snap move (line 1177) is therefore not visible in any image. I treat the screenshots as old and only use them for layout that hasn&#x27;t changed.</p>
+<p><strong>Fixed since round 1 (not repeated below):</strong></p>
+<ul>
+<li>Pan, zoom and snap now sit together in that order on both layouts. The Hand button is put first in that group (line 1177).</li>
+<li>Ctrl/⌘+wheel zooms the canvas and anchors on the cursor (line 1182).</li>
+<li>Safari <code>gesture*</code> events now zoom the canvas (line 1183).</li>
+<li>The canvas re-centers its origin during drag and pan (<code>syncCanvas</code>, line 1181).</li>
+<li>Snap obstacles now come from each inline block instead of one tall invisible column (line 774).</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>Undo after drawing can lock up the canvas.</strong> Undo works by restoring a saved copy of the canvas, including every attribute (lines 789–793). That copy includes the draw layer&#x27;s <code>class=&quot;draw-layer active&quot;</code>.</p>
+<ul>
+<li>Scenario: draw a stroke → close Draw → undo. The saved copy from before the stroke (taken at line 1301, while Draw was on) puts the <code>active</code> class back while <code>data-draw</code> is now <code>off</code>.</li>
+<li>The draw layer (<code>z-index:4</code>, <code>pointer-events:auto</code>) then sits over every note. Pointerdown on it does nothing because the check at line 1298 needs <code>draw===&#x27;on&#x27;</code>, so you can&#x27;t select, edit or move notes. The only ways out are to reopen Draw or turn on Hand mode.</li>
+<li>The reverse case also breaks: undo while Draw is on can restore the class without <code>active</code>, so you can&#x27;t draw.</li>
+<li><strong>[src, high confidence]</strong></li>
+</ul>
+<p>2. <strong>A second finger during a tool action creates junk, and Android pinch still zooms the website.</strong></p>
+<ul>
+<li><code>gesturechange</code> only skips zoom while moving or resizing (line 1183). Drawing and placing keep going while the zoom changes.</li>
+<li>Each pointerdown overwrites the single <code>drawing</code> or <code>placing</code> slot (lines 1302, 1304). So pinching with a shape or table tool armed places an object when you let go, and pinching in Draw mode leaves stray strokes.</li>
+<li><code>gesture*</code> events only exist in Safari. On Chromium/Android, a touch pinch on empty canvas still zooms the page: the viewport meta (line 5) and <code>touch-action</code> are unchanged. The parent&#x27;s test covered ctrl+wheel only.</li>
+</ul>
+<p>3. <strong>Round-1 list and eraser failures are still there.</strong></p>
+<ul>
+<li>Bullet and numbered lists still have no Enter handler, and checklists still lack Backspace (line 1186).</li>
+<li>Enter on an empty item in a checklist placed on the canvas still puts a body block at the canvas origin, off screen (line 1186 with <code>block(&#x27;body&#x27;,0,0)</code>).</li>
+<li>The eraser still removes <code>path:last-of-type</code> no matter where you tap (line 1300).</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Scenarios</strong></p>
+<ul>
+<li><strong>Scroll, then grab (touch).</strong></li>
+<li>The move handle on the top border is <code>touch-action:none</code> and starts a drag after 5px (lines 547, 1255). A scroll that starts on it drags the item instead. I accept this because the handle only appears on the selected item.</li>
+<li>The hidden border strips are different. They are <code>pan-x pan-y</code> and start a move after a 250ms hold (lines 553, 1297). On iOS, people often touch and pause to stop a fling, so a pause on the border of a selected item becomes a move.</li>
+<li><strong>Counter to my own round-1 advice:</strong> don&#x27;t tune the hold delay; remove border-hold on touch altogether. Touch then has one move gesture (the handle) and one scroll gesture (everything else). Desktop keeps the border strips, since hover makes them clear.</li>
+<li><strong>Pinch, then pan.</strong></li>
+<li><code>gesturechange</code> zooms around the current finger midpoint each frame (lines 1109–1116, 1183). If the two fingers slide together, the content under the starting midpoint doesn&#x27;t follow them, so a pinch-pan won&#x27;t track your fingers <strong>[src]</strong>.</li>
+<li>The fix is to store the starting midpoint at <code>gesturestart</code> and pan by the midpoint&#x27;s change.</li>
+<li><strong>Hand mode, then tap text.</strong></li>
+<li>World pointerdown pans and calls <code>preventDefault</code> (line 1293), so the text never gets focus.</li>
+<li>The click handler then still reaches the editable branch (line 1225) and calls <code>setKeyboard(frame,true)</code>. On mobile, the keyboard bar and the fake keyboard appear with no cursor, so typing does nothing <strong>[src]</strong>.</li>
+<li><strong>Wheel while dragging.</strong> Wheel scrolls and calls <code>syncCanvas</code>, but not <code>updateMove</code> (line 1182). The dragged item stays behind and jumps on the next mouse move. Low severity.</li>
+<li><strong>Zoom steps.</strong> The zoom level is no longer rounded (line 1111), so after a pinch the ± buttons step 112.3 → 122.3. Low severity.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Touch: start moves only from the move handle and drop the 250ms border-hold.</li>
+<li>Pinch: pan by the change in midpoint during a gesture.</li>
+<li>Hand mode: a tap does nothing but pan, and clicks on editable text return early.</li>
+<li>Android: add a <code>touchstart</code>/<code>touchmove</code> two-pointer handler on <code>.canvas-view</code> that calls <code>preventDefault</code>. Keep <code>gesture*</code> for iOS.</li>
+<li>Round the zoom level before the ± steps.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With a text box selected, fling-scroll, then rest a finger on its border for 400ms. The view should stop and the box should not move.</li>
+<li>In Hand mode, tap a checklist. No keyboard should appear.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Scenario: edit a cell → ⋮ → Insert row below → type</strong></p>
+<ul>
+<li><code>editTable</code> sets <code>_activeCell</code> to the new row, then blurs (line 1068).</li>
+<li>On mobile, <code>firstTap</code> compares against <code>_selectedContent</code>, which is still the old cell (line 1189). So you need two taps to type in the row you just made <strong>[src]</strong>. That gives an insert command no follow-through.</li>
+<li>Still open from round 1:</li>
+<li>The Column menu still shows both &quot;Add column at right&quot; and &quot;Insert column right&quot; (line 748).</li>
+<li>Keyboard-bar &quot;+ Row&quot; still closes the keyboard and refocuses (lines 1068, 1205).</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>After an insert from the menu, set <code>_selectedContent = _activeCell</code>, so one tap edits the new cell.</li>
+<li>Remove the duplicate &quot;Add column at right&quot; entry.</li>
+<li>Skip <code>blur</code>/<code>setKeyboard(false)</code> when the edit started from the keyboard bar.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On mobile, insert a row below row 1, then tap its first cell once. The caret should appear.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>See Top 3 #3.</li>
+<li><strong>Edit a checklist, then undo:</strong> a checkbox toggle is a <code>change</code> event, not <code>beforeinput</code>, so undo skips it. Undo after &quot;check, then type&quot; therefore restores old text but keeps the box checked <strong>[src, line 1340]</strong>.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Use one Enter/Backspace handler for every list type. When the list is on the canvas, Enter on an empty item should create a text box below it, not a flow block.</li>
+<li>Record checkbox toggles with <code>remember</code>.</li>
+<li><strong>Correction to round 1:</strong> I withdraw &quot;Shift-drag to place on canvas&quot;. It adds a modifier that doesn&#x27;t exist on touch. Use the Inline / On canvas toggle that already exists (line 1129) for all three list types instead.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On the canvas, create a checklist, add 3 items, then press Enter on the empty middle item. The text box should appear directly below the list, on screen.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Pass with one fix · Severity: Low–Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Inline title and body text still have no move or resize controls <strong>[src]</strong>.</li>
+<li>Select-then-edit works for text boxes (line 1189).</li>
+<li>The Text menu still mixes adding blocks with formatting <strong>[src]</strong>.</li>
+<li>On every <code>input</code> event, <code>reflowCanvas</code> runs (line 1342 equivalent). It can push nearby text boxes around while you type.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Run the reflow after a 400ms typing pause or when focus leaves the text.</li>
+<li>Split the Text menu into Insert and Style.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With snap on, type 5 lines into a text box that sits 20px above another box. The lower box should move once, after typing stops.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><code>openPosition</code> still applies to shapes (lines 776–782). The new per-block obstacles now include the inline photo (line 774), so an arrow placed over the sample photo is still pushed away.</li>
+<li>Lines and arrows are still drawn bottom-left to top-right, and their color is still fixed <strong>[src]</strong>.</li>
+<li><strong>Pinch with a shape tool armed</strong> places a shape (Top 3 #2).</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Exclude shapes from obstacle avoidance and keep alignment guides.</li>
+<li>Store the start and end points for lines and arrows.</li>
+<li>Cancel <code>placing</code> when a second pointer goes down.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With the arrow tool armed, pinch-zoom. No shape should be created.</li>
+<li>Drag an arrow across the photo from the top-left. It should stay there and point toward the bottom-right.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Eraser bug: Top 3 #3.</li>
+<li>Picker:</li>
+<li>Moving the hue slider still changes only how the spectrum looks, not the actual stroke color (line 957).</li>
+<li>The spectrum still only reacts to pointerdown, so dragging across it does nothing (line 958).</li>
+<li>Labels shrink to icons after you pick a tool, and the order is divider, colors, three presets, dropdown. This is unchanged and still meets the contract <strong>[src]</strong>.</li>
+<li><strong>Change tool, then undo:</strong> Top 3 #1.</li>
+<li>Mobile swatches are 18–20px and presets 23px wide. That is still below 44pt.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Make the eraser remove strokes that intersect its drag path.</li>
+<li>Make the hue slider update <code>settings.color</code>, and track pointer moves on the spectrum.</li>
+<li>Track strokes by <code>pointerId</code>, and abort the first-finger stroke when a second pointer arrives.</li>
+<li>Enlarge the swatch and preset tap areas.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw A then B, then erase over A. Only A should disappear.</li>
+<li>In Draw mode, start a stroke, add a second finger and pinch. No stroke should remain, and the zoom should change.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Not verified (visual) / Pass in source · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Media is unchanged since round 1. Aspect-locked resize (line 1320), the native audio scrubber and the top-corner audio handles are all intact <strong>[src]</strong>.</li>
+<li>No screenshot shows video or audio.</li>
+<li><strong>New scenario:</strong> Snap now treats the inline photo as an obstacle. A text box dropped as a caption next to the photo gets pushed out by the 18px gap. That is acceptable for blocks.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Capture screenshots of selected audio and video at mobile width.</li>
+<li>Make captions editable.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On iOS, scrub the audio while it is selected. The block should not move and playback position should change.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Critical (undo)</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Undo can restore the wrong draw layer: Top 3 #1.</li>
+<li>Escape still doesn&#x27;t reset <code>activeGroup</code> (line 1339). After Esc, it takes two clicks on Draw to open it again.</li>
+<li>Hand mode shows a fake keyboard on tap (section 1).</li>
+<li>Keyboard shortcuts still work (line 1339).</li>
+<li><strong>Counter to the parent:</strong> &quot;page scale unchanged&quot; was only tested for ctrl+wheel in Chromium. No test covered a touch pinch.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Exclude interface-only state from the undo snapshot. Skip the <code>class</code> on <code>.draw-layer</code>, <code>.snap-guide</code>, <code>.placement-preview</code> and <code>.landing-preview</code>, plus <code>selected</code> and <code>dragging</code> on blocks. Or simply call <code>toggleDraw(frame, frame.dataset.draw===&#x27;on&#x27;)</code> after every restore.</li>
+<li>Make Escape call <code>setGroup</code> to reset the menu state.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw → close Draw → ⌘Z → click a text box. It should get focus.</li>
+<li>Draw → Esc → click Draw once. The draw bar should open.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Removing border-hold movement on touch goes against the contract&#x27;s &quot;thin border-integrated movement cue&quot;. Users may expect to grab any edge, not just one 32px handle. On a large photo, the handle can be off screen when you zoom in.</p>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li>The contract asks for a visible movement cue built into the border; the top-border handle already is that cue. The hidden border strips are extra hit areas, not a cue, and on touch they are the main source of scroll-versus-move confusion.</li>
+<li><code>revealMoveControl</code> (line 1025) already scrolls the handle into view when you select an item. Extend it so that, when you zoom in, the handle snaps to the visible part of the top edge.</li>
+<li>If a physical iPhone test shows users really do grab edges, put the border-hold back at 450ms with an obvious lift effect, never at 250ms.</li>
+</ul><p class="meta">Snapshot SHA-256: ec0ce23aef9fdc0351c23ffcc46bba687ce5f9fcee8c22ede129b35c1184ee05 · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:41:12.958450+00:00</p></article></details><details data-review><summary>Round 3 · Visual hierarchy and dense layout pass: inspect all new draw-initial/color-picker/media screenshots, compare controls at 390px; choose smaller coherent cues, confirm fixes and expose hidden geometry assumptions</summary><article><h3>Round 3 audit: visual hierarchy and dense layout</h3>
+<p><strong>Basis.</strong> I read <code>/tmp/notes-ten-rounds/round-03-source.html</code> (1,355 lines), my round-1 and round-2 reports, <code>parent-update.md</code> (unchanged since round 2) and the ten new state screenshots. I did not run a browser or test on an iPhone.</p>
+<ul>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+</ul>
+<p><strong>Fixed since round 2 (not repeated below):</strong></p>
+<ul>
+<li>The eraser now removes strokes it touches along the drag (<code>eraseAt</code>, lines 1242–1243, 1314, 1341).</li>
+<li>Bullet, numbered and checklist items now split on Enter. Leaving a canvas list puts a body block just below it (lines 1192–1195).</li>
+<li>Checkbox toggles are recorded for undo (line 1198).</li>
+<li>Escape now resets the tool group (line 1353).</li>
+<li>Typing from the keyboard bar keeps the cell focused (line 1072).</li>
+<li>Shapes are exempt from snap collision (line 781).</li>
+<li>A desktop B/I/U/S strip was added (line 1181), and the group buttons now have <code>aria-pressed</code> (line 1182).</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>Undo can still lock up the canvas (critical, unfixed).</strong> <code>canvasSnapshot</code> still saves and restores every attribute on the draw layer, including <code>class</code> (lines 795–798), and <code>finishHistory</code> never reapplies the current draw state (line 802). Draw → close Draw → ⌘Z puts back <code>draw-layer active</code> (z 4, <code>pointer-events:auto</code>) while <code>data-draw</code> is <code>off</code>. Every note under that layer stops responding to clicks.</p>
+<p>2. <strong>The audio scrubber disappears at phone width.</strong></p>
+<ul>
+<li>[shot] <code>mobile-audio.png</code> / <code>mobile-video.png</code>: the native player&#x27;s progress bar has shrunk to a dash about 12px wide between &quot;0:00 / 0:08&quot; and the volume icon. Desktop gets a track about 95px wide (<code>desktop-audio.png</code>).</li>
+<li>[src] <code>audio{width:100%;height:42px}</code> inside a block with a 240px minimum and 8px padding (lines 150–151, 190). The native volume and ⋮ controls take up the space.</li>
+<li>The contract asks for an audio player with a scrubber, and on a phone it isn&#x27;t usable.</li>
+</ul>
+<p>3. <strong>Fixed-position overlays hide the top of the canvas.</strong></p>
+<ul>
+<li><code>.subbar</code> and <code>.text-context</code> are both <code>position:absolute; top:95px; z-index:12</code>, and on mobile <code>.subbar</code> is at <code>top:114px</code> (lines 17, 21–22, 599). They float over the first 40–45px of the canvas.</li>
+<li>[shot] <code>desktop-draw-initial.png</code>: the bar cuts the top off the &quot;Lobby walk notes&quot; title.</li>
+<li>[shot] <code>desktop-media.png</code> and <code>desktop-video.png</code>: the selected photo or video has lost its top edge, move handle and top corner dot. Only the bottom-right dot is visible.</li>
+<li>[shot] <code>mobile-media.png</code>: the move handle sits right against the bar&#x27;s lower edge.</li>
+<li>[src] <code>revealMoveControl</code> only allows 12px below the top of the view and ignores the bar (line 1039). <code>keepEditorVisible</code> allows for the text strip but no longer for the subbar (line 806).</li>
+<li>[src] The text strip and the subbar use the same position, and the text strip comes later in the page. On desktop, editing text while a Text or Lists menu is open hides that menu completely.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Pan | zoom | snap order, both layouts [shot]: hand, <code>− 100% +</code>, chevron, snap icon in <code>desktop-draw-initial.png</code> and <code>mobile-draw-initial.png</code>. On mobile, the back chevron is on the left and undo/redo on the right, and all of it fits at 390px. <strong>Pass.</strong></li>
+<li>[src] Hidden size assumption: the bar offsets (95 and 114) are fixed numbers, not measured from the toolbar&#x27;s actual height. Any change to the toolbar height (wrapping, Dynamic Type, a second row) moves the overlay onto the content or opens a gap.</li>
+<li>Still open from round 2, unchanged [src]:</li>
+<li>A two-finger pinch while drawing or placing still zooms in the middle of the action (<code>gesturechange</code> only skips moving and resizing, line 1189).</li>
+<li>Border-hold movement on touch still starts after 250ms (line 1311).</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Stop floating the subbar and text strip over the canvas. Put them in the normal page layout between the toolbar and <code>.canvas-view</code>, so the canvas shrinks by their height. This removes both fixed offsets and the scroll fixes that depend on them.</li>
+<li>If they must stay overlays, measure their heights with a <code>ResizeObserver</code>. Expose the result as <code>--overlay-top</code> and use it in <code>revealMoveControl</code> and <code>keepEditorVisible</code>.</li>
+<li>Add <code>drawing || erasing || placing</code> to the <code>gesturechange</code> guard.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Open Draw at 100% zoom with the canvas scrolled to the top. The title&#x27;s full cap height should be visible.</li>
+<li>Select the photo. Its move handle and its top-right dot should be fully below the bar.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Needs fix · Severity: Low</strong></p>
+<p><strong>Evidence</strong> [src]</p>
+<ul>
+<li>Typing flows now keep focus (line 1072).</li>
+<li>Inserting from the ⋮ menu still goes down the <code>else</code> branch. It blurs and never sets <code>_selectedContent</code>, because <code>keepEditing</code> is false whenever the menu is open (lines 1056, 1072). The mobile user still needs two taps to type in the new row.</li>
+<li>The Column menu still lists &quot;Add column at right&quot; beside &quot;Insert column right&quot; (line 752).</li>
+<li>None of the new screenshots show a table, so the round-1 table images are still the only visual evidence. The row, &quot;+ Row&quot; and column controls looked coherent there.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>In the <code>else</code> branch, set <code>frame._selectedContent=frame._activeCell</code> as well.</li>
+<li>Delete the duplicate &quot;Add column at right&quot; entry.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On mobile, use ⋮ → Insert row below, then tap the new cell once. The caret should appear.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Pass with one fix · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Enter now splits items and moves the text after the cursor into the new item (line 1194).</li>
+<li>Leaving an empty item on a canvas list puts the text below the list (line 1193).</li>
+<li>There&#x27;s still no Backspace handler (grep finds none) [src]. An empty item in the middle of a list can only be removed with Enter, which also leaves the list.</li>
+<li>[shot] The checklists look the same as in round 1: flat checkboxes and good contrast.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Backspace in an empty item should remove it and put the cursor at the end of the item above.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>In a 3-item checklist, clear item 2 and press Backspace. You should see 2 items with the cursor at the end of item 1, and focus should stay in the list.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The new desktop B/I/U/S strip (line 1181) sits on top of the subbar (Top 3 #3).</li>
+<li>B/I/U/S also still appear in the Text menu, so two places now show the same formatting controls.</li>
+<li>[shot] The text box on the canvas has a quiet &quot;TEXT BOX&quot; label and enough padding (<code>desktop-video.png</code>).</li>
+<li>Its left edge (x≈62) doesn&#x27;t line up with the inline column (x≈38). That&#x27;s a small inconsistency in the default placement.</li>
+<li>Inline text has no move or resize controls <strong>[src]</strong>. <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Show the B/I/U/S strip only while text is focused, and remove B/I/U/S from the Text menu.</li>
+<li>Put the strip in the normal layout (see section 1) so it never covers a menu.</li>
+<li>Align the seeded text box with <code>flow.offsetLeft</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On desktop, open Lists, then click into a checklist item. The Lists menu and B/I/U should both be visible, with no overlap.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong> [src]</p>
+<ul>
+<li>Shapes now skip collision (line 781), which is good.</li>
+<li>Lines and arrows are still one fixed bottom-left → top-right SVG. Placement doesn&#x27;t record which way you dragged.</li>
+<li>Shape color is still fixed.</li>
+<li>There are no screenshots of shapes.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Store the drag direction when placing and mirror the SVG if needed.</li>
+<li>When a shape is selected, show the existing color strip.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Drag an arrow from the top-left to the bottom-right. The arrowhead should end at the bottom-right.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><strong>Contract layout (Pass)</strong> [shot]:</li>
+<li>At first, Pen / Highlighter / Eraser show icons with labels. On desktop the labels sit inline; on mobile they sit under the icons.</li>
+<li>After you pick a tool, the strip collapses to icons → divider → red ✓, blue, black, rainbow custom → three line presets → &quot;3 pt ▾&quot; (<code>desktop-media.png</code>).</li>
+<li><strong>The picker fits (Pass)</strong> [shot]:</li>
+<li>It is about 240px wide with a preset row, a 6×8 grid and an opacity slider.</li>
+<li>The footer holds the grid/spectrum toggle, eyedropper, hex and %. Nothing overlaps on either layout.</li>
+<li>The spectrum view wasn&#x27;t captured.</li>
+<li><strong>The selected tool is the weakest visual state</strong> [shot]:</li>
+<li>In <code>desktop-color-picker.png</code> the eraser has a boxed background (hover or focus) while the active pen is only an orange icon.</li>
+<li>In <code>mobile-color-picker.png</code> the highlighter is boxed instead.</li>
+<li>Two tools look selected at once.</li>
+<li><strong>The ≤390px rules drop the stroke-size label</strong> [shot]: in the <code>mobile-*</code> captures, the dropdown shows only &quot;—˅&quot;, which looks like a fourth preset. The cause is <code>font-size:0</code> at line 408.</li>
+<li>The rainbow custom button touches the first stroke preset with about 2px between them [shot].</li>
+<li><strong>That media query depends on the browser viewport, not the frame</strong> [src]: <code>@media(max-width:390px)</code> (line 405). The same phone frame inside the 1200px study page gets a different toolbar from the 390px capture.</li>
+<li><strong>A selected block sits above the ink layer</strong> [src]: <code>.selected{z-index:6}</code> against <code>.draw-layer{z-index:4}</code> (lines 9, 177), and <code>toggleDraw(on)</code> doesn&#x27;t clear the selection (lines 889–897). In every media screenshot the photo, video or audio is still selected while Draw is on [shot]. Strokes can&#x27;t start on top of it.</li>
+<li>The hue slider still doesn&#x27;t change the stroke color (line 961) [src].</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Show the active tool with a filled tint (<code>#ed967d22</code>) and an orange icon. Show hover as a lighter fill only.</li>
+<li>At narrow widths, show &quot;3&quot; with no &quot;pt&quot; rather than hiding the number.</li>
+<li>Leave a 6px gap between the color group and the stroke presets.</li>
+<li>Replace the viewport media query with a container query on <code>.frame</code>.</li>
+<li><code>toggleDraw(on)</code> should call <code>selectBlock(frame,null)</code>.</li>
+<li>Update <code>settings.color</code> when the hue slider moves.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Select the photo, open Draw, choose Pen and drag across the photo. A stroke should appear.</li>
+<li>With the mouse over the eraser and the pen active, only the pen should look selected.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Needs fix · Severity: High (audio) / Low (others)</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li><strong>Photo</strong> [shot]: a selected photo shows an orange outline and a bottom-right dot. That fits the rule that inline items only get right-hand corners. <strong>Pass</strong> apart from the top being hidden (Top 3 #3).</li>
+<li><strong>Video</strong> [shot]: a white ▶ on a grey placeholder with the caption &quot;Walkthrough clip · Video&quot;. It&#x27;s not playable, but it&#x27;s acceptable as sample content.</li>
+<li><strong>Audio</strong> [shot]:</li>
+<li>About 30px of empty space sits above &quot;Demo audio · 8 seconds&quot; (<code>padding:32px 8px 8px</code>, line 190) to leave room for the move handle.</li>
+<li>The scrubber disappears on mobile (Top 3 #2).</li>
+<li>The white native player clashes with the dark UI.</li>
+<li><strong>Audio selection</strong> [shot]: the move handle at top-left and a single top-right dot. That&#x27;s coherent.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Build a compact player on one row: a 32px play button, a scrubber that fills the remaining width (at least 120px at 390px), and the time in tabular numbers.</li>
+<li>Keep the label as a 12px caption above the scrubber and cut the top padding to 12px. The move handle sits on the border and doesn&#x27;t need the extra space.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 390px, the audio scrubber should be at least 120px wide and seek correctly when dragged.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Critical (undo)</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Undo restores the draw layer&#x27;s class (Top 3 #1).</li>
+<li>In Hand mode, tapping text still shows the fake keyboard with no cursor, because the editable branch runs without a pan check (line 1236).</li>
+<li>Done since round 2: Escape resets, groups have <code>aria-pressed</code>, and formatting changes are recorded for undo (line 1219).</li>
+<li>[shot] Mobile undo and redo are both dimmed at startup, which is correct.</li>
+<li>At about 40×44, the mobile pan button keeps its tap area at 390px.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>After every restore, call <code>toggleDraw(frame, frame.dataset.draw===&#x27;on&#x27;)</code>. Leave the draw layer&#x27;s <code>class</code> out of the snapshot.</li>
+<li>In the click handler, return early when <code>frame.dataset.pan===&#x27;on&#x27;</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw → close Draw → ⌘Z → tap a text box. It should get focus.</li>
+<li>Hand on → tap a checklist. The keyboard bar should stay hidden.</li>
+</ul>
+<hr>
+<h3>Correcting my own earlier advice</h3>
+<p>In rounds 1 and 2 I asked for 44pt tap areas on the mobile draw swatches and presets. At the measured 390px layout that doesn&#x27;t fit:</p>
+<ul>
+<li>The strip is 3 tools, a divider, 4 colors, 3 presets and a dropdown: 11 controls.</li>
+<li>At 44pt each that needs about 484px, but the strip has about 324px.</li>
+</ul>
+<p>I now recommend:</p>
+<ul>
+<li><strong>Colors:</strong> 32px tap areas with dots no larger than 20px.</li>
+<li><strong>Presets:</strong> 28px tap areas.</li>
+<li><strong>Dropdown:</strong> 36px.</li>
+</ul>
+<p>That is about 330px with 4px gaps. It meets WCAG 2.5.8&#x27;s 24px minimum, and the visible cues stay small.</p>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Floating the subbar over the canvas is deliberate. Putting it in the normal layout makes the canvas jump 45px every time a tool group opens or closes, which is worse in a dense notes panel than hiding a strip of content. A native <code>&lt;audio&gt;</code> player is accessible and familiar for free, and a custom player is a lot more to build and get right.</p>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li><strong>Subbar:</strong> Keep it floating if the jump is unacceptable, but stop relying on the fixed offsets. Measure the overlay height into <code>--overlay-top</code>, add <code>scroll-padding-top</code> on <code>.canvas-view</code>, and use the same value in <code>revealMoveControl</code> and <code>keepEditorVisible</code>.</li>
+<li><strong>Decide with:</strong> select the photo with Draw open. Its move handle and top dot should be visible, with no layout jump when the bar closes.</li>
+<li><strong>Audio:</strong> Hide the native volume and overflow controls first (a narrower controls list) to see whether the native scrubber grows past 120px at 390px. Build a custom player only if it doesn&#x27;t. A custom player then needs <code>role=&quot;slider&quot;</code> with arrow-key seeking.</li>
+</ul><p class="meta">Snapshot SHA-256: 2f4a0ba717fd6ff5a31557c64f3a2ee0ba19c7d176062e1ae5d94809f3180881 · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:45:05.856884+00:00</p></article></details><details data-review><summary>Round 4 · Regression gate after rounds1/2 fixes: read parent-update.md, only fresh round-04-* images; verify claimed fixes in source, probe cancellation, keyboard focus, history and overlapping annotation behavior across all eight aspects</summary><article><h3>Round 4 regression gate</h3>
+<p><strong>Basis.</strong> I read <code>/tmp/notes-ten-rounds/round-04-source.html</code>, the updated <code>parent-update.md</code>, all 14 <code>round-04-*.png</code> images and <code>capture-states.cjs</code> (only to learn the click order behind the media shots). I did not run a browser or test on an iPhone.</p>
+<ul>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+</ul>
+<p><strong>Parent fixes confirmed in source:</strong></p>
+<ul>
+<li>Undo now re-syncs the draw layer with the current draw state (line 806).</li>
+<li>Two-finger pinch zooms around the midpoint and cancels any move, stroke, erase or placement in progress (lines 1199–1203, 1322).</li>
+<li>A second finger cancels the first finger&#x27;s action (<code>!isPrimary</code>, line 1322).</li>
+<li>On touch, only the move handle moves items (line 1327).</li>
+<li>In Hand mode, taps on the canvas are ignored (line 1218).</li>
+<li>The hue slider now changes the actual color (line 969).</li>
+<li>Arrows follow the drag direction and take their color from the pen (line 1014).</li>
+<li>Shapes are excluded from snap obstacles (line 786).</li>
+<li>Inserting from the table menu now sets <code>_selectedContent</code> (line 1082).</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>Regression: the draw bar stays on screen after Escape or Hand.</strong></p>
+<ul>
+<li>[src] <code>.subbar.draw-open{display:flex}</code> (line 365) shows the bar on its own, without <code>.open</code>. Escape (line 1369) and the Hand button (line 1230) only remove <code>.open</code>, and nothing ever removes <code>draw-open</code>.</li>
+<li>[shot] <code>capture-states.cjs</code> presses Escape, then turns Hand on and off. In all six round-04 media, audio and video images, the Pen/colors/&quot;3 pt&quot; strip is still showing, Draw is off, and the Draw tab is not highlighted.</li>
+<li>Tapping Pen in that leftover strip sets <code>inkMode</code>, but the draw layer stays inactive, so nothing draws.</li>
+<li>Closing another group later empties the bar but keeps <code>draw-open</code>, which leaves a blank 45px strip over the canvas.</li>
+</ul>
+<p>2. <strong>The mobile audio scrubber is still a dash.</strong></p>
+<ul>
+<li>[shot] <code>round-04-mobile-audio.png</code> and <code>round-04-mobile-video.png</code>: the track is about 12px wide between &quot;0:00 / 0:08&quot; and the volume icon. Desktop gets about 95px.</li>
+</ul>
+<p>3. <strong>You can&#x27;t draw over a selected block.</strong></p>
+<ul>
+<li>[src] <code>.selected{z-index:6}</code> sits above <code>.draw-layer{z-index:4}</code>, and <code>toggleDraw(on)</code> (lines 897–906) doesn&#x27;t clear the selection.</li>
+<li>Select a photo, open Draw, and a pen stroke started on the photo goes to the block instead of the ink layer. Annotating a photo you just selected, the most likely first draw, does nothing.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] The pan | zoom | snap group is intact in <code>round-04-desktop-baseline.png</code> and <code>round-04-mobile-baseline.png</code>.</li>
+<li>[shot] The overlay bar still cuts off the title in <code>round-04-desktop-draw-initial.png</code> (&quot;Lobby walk notes&quot; is half hidden).</li>
+<li>[shot] At 362px in <code>round-04-mobile-baseline.png</code>, the desktop toolbar shows &quot;…Text&quot; and &quot;Drav&quot;, and the snap icon touches the paperclip.</li>
+<li>[src] Pinch is now cancelled and recalculated correctly when the canvas re-centers its origin (lines 1201–1202). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Use measured heights in <code>revealMoveControl</code> and <code>keepEditorVisible</code> rather than the fixed 95px offset (my round-3 advice).</li>
+<li>Use <code>justify-content:safe center</code> on the toolbar.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Open Draw at the top of the canvas. The title should be fully visible.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] <code>round-04-desktop-table.png</code> and <code>round-04-mobile-table.png</code> show the ⋮ row button, the &quot;+&quot; column button, &quot;+ Row&quot;, the column handle and the active-cell outline, and nothing overlaps.</li>
+<li>The desktop B I U S strip appears while a cell is being edited.</li>
+<li>[src] Typing and menu inserts both keep focus (line 1082).</li>
+<li>The Column menu still has the duplicate &quot;Add column at right&quot; entry (cosmetic).</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On mobile, use ⋮ → Insert row below, then tap the new cell once. The caret should appear.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Pass with one fix · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Enter splits items correctly (lines 1207+).</li>
+<li>There&#x27;s still no Backspace handler (grep finds none).</li>
+<li>[shot] The checklists look the same as before.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Backspace in an empty item should remove it and put the cursor at the end of the previous item.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>In a 3-item checklist, Backspace on an empty item 2 should leave 2 items with the cursor at the end of item 1.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] The B I U S strip is a plain, neutral row (<code>round-04-desktop-table.png</code>) and doesn&#x27;t cover the title there.</li>
+<li>[src] Formatting changes are recorded for undo.</li>
+<li>Inline title and body text still have no move controls.</li>
+<li>[src] Focus check: undo returns focus to the editor (line 810). Escape blurs. <strong>Pass.</strong></li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Type, then ⌘Z. The cursor should stay in the same box.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong> [src]</p>
+<ul>
+<li>The arrowhead is computed inside a fixed 100×100 box, and the SVG uses <code>preserveAspectRatio=&quot;none&quot;</code> (line 1014).</li>
+<li>In a wide, short arrow (for example 300×65), the head gets stretched and flattened. The line keeps its thickness only because of <code>non-scaling-stroke</code>.</li>
+<li>Shapes take the pen&#x27;s color and opacity. If the pen is at opacity 0, which the parent says is now kept, the new shape is invisible.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Draw lines and arrows in pixel coordinates, with <code>viewBox</code> set to the box&#x27;s real width and height and no stretching. Cap the arrowhead at 12–16px.</li>
+<li>Give shapes a minimum opacity of 30%.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>A 300×60 arrow should have an arrowhead the same shape as on a square arrow.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Leftover draw bar: Top 3 #1. Drawing over a selected block: Top 3 #3.</li>
+<li>[shot] <code>round-04-desktop-draw-initial.png</code> and <code>round-04-mobile-draw-initial.png</code> show the labeled tools before a tool is picked. <strong>Pass.</strong></li>
+<li>[shot] The collapsed strip order is right: divider, colors, three presets, dropdown. <strong>Pass.</strong></li>
+<li>[shot] The hover box on the eraser or highlighter is still stronger than the active pen&#x27;s orange icon (<code>round-04-*-color-picker.png</code>).</li>
+<li>[shot] On mobile the dropdown still shows only &quot;—˅&quot;.</li>
+<li>[shot] The picker still fits. <strong>Pass.</strong></li>
+<li>[src] A second finger cancels the stroke in progress (line 1322). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Remove <code>draw-open</code> and <code>draw-condensed</code> wherever <code>.open</code> is removed. Better still, scope the rule to <code>.subbar.open.draw-open</code>.</li>
+<li><code>toggleDraw(on)</code> should call <code>selectBlock(frame,null)</code>.</li>
+<li>Show the active tool with a tinted fill, and keep hover lighter.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw → Escape. The bar should be gone.</li>
+<li>Select a photo → Draw → Pen → drag across the photo. A stroke should appear.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Needs fix · Severity: High (audio)</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] Selected photos and videos show an outline and a bottom-right dot. The top edge sits under the overlay bar (<code>round-04-desktop-video.png</code>).</li>
+<li>[shot] The audio block still has about 30px of empty space above its label.</li>
+<li>[src] Aspect-locked resize is unchanged. <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Use a compact player: a 32px play button, a scrubber at least 120px wide, and the time.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 390px, the scrubber should be at least 120px wide and seek correctly when dragged.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong> [src]</p>
+<ul>
+<li><strong>Cancellation:</strong></li>
+<li>Escape and pointercancel restore moves, resizes, erases and column widths, and they discard placements (lines around 1360).</li>
+<li>A pinch cancels the first finger&#x27;s action.</li>
+<li><strong>History:</strong> undo now keeps the draw layer in sync (line 806). <strong>Pass.</strong></li>
+<li><strong>Gap:</strong> cancelling an erase with a second finger restores the strokes but creates no undo entry. That&#x27;s correct, but the eraser gives no visual sign that it was cancelled. Low severity.</li>
+<li>The leftover draw bar (Top 3 #1) is also an accessibility state problem: it shows tools with <code>aria-pressed</code> that do nothing.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Erase halfway, then add a second finger. The strokes should return and the undo count should not change.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Clearing the selection when Draw opens loses the user&#x27;s context. Someone who selected a photo to annotate expects the photo to stay highlighted as the target.</p>
+<p><strong>Resolution:</strong> Don&#x27;t keep the selection. While Draw is on, put a non-interactive outline on the photo by lowering the selected block&#x27;s <code>z-index</code> below the ink layer (<code>.frame[data-draw=on] .note-block.selected{z-index:3}</code>). The cue stays, and the ink layer still receives every stroke.</p>
+<p><strong>Decisive test:</strong> Select a photo, open Draw and stroke across it. The stroke should appear, and the photo&#x27;s outline should stay visible under the ink.</p><p class="meta">Snapshot SHA-256: b52bdba9a944f87b5a610574474bf3ef3c0055bbd8a543f1fef79b79bfb171c8 · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:48:27.270629+00:00</p></article></details><details data-review><summary>Round 5 · Content growth and resizing lens: long captions/cells, wide tables, multiline checklists, 50/200 percent scale, dense objects and narrow panels. Audit ALL eight aspects, only new actionable findings after current fixes; dismiss merely stale snapshot concerns.</summary><article><h3>Round 5 audit: content growth and resizing</h3>
+<p><strong>Basis.</strong> I read <code>/tmp/notes-ten-rounds/round-05-source.html</code>, my round-4 report and <code>parent-update.md</code>, which has no new entry since round 4. There are no round-05 images, so every finding below is <strong>[src]</strong>, worked out from the code. I did not run a browser or test on an iPhone.</p>
+<p><strong>Still open from round 4 (not fixed, not re-argued here):</strong></p>
+<ul>
+<li>The draw bar stays on screen after Escape or Hand: <code>.subbar.draw-open</code> at line 368 is never removed.</li>
+<li><code>toggleDraw</code> doesn&#x27;t clear the selection, so a selected block blocks ink (lines 904–913).</li>
+<li>The mobile audio scrubber is still the native control.</li>
+<li>Arrowheads still stretch: <code>preserveAspectRatio</code> at line 848.</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>Typing reflows the whole canvas and moves neighbors in unpredictable directions.</strong></p>
+<ul>
+<li>Every <code>input</code> event runs <code>reflowCanvas</code> on all canvas blocks (line 1398).</li>
+<li><code>openPosition</code> moves any overlapping block to the nearest free spot in any direction.</li>
+<li>So when a text box or checklist grows downward, the block below can jump right or up instead of down. Blocks are settled one at a time in page order and never rechecked, so a push can cascade.</li>
+<li>Each settle reads layout straight after writing styles, so a canvas with 30–50 objects will lag while typing.</li>
+</ul>
+<p>2. <strong>In wide tables, new or next cells end up out of sight.</strong></p>
+<ul>
+<li>Four or more columns overflow a 300px inline column (<code>--table-min</code> is 100px per column, line 740), so the table scrolls sideways (<code>.wide-grid</code>, line 588).</li>
+<li>&quot;+&quot; column, &quot;Next ⇥&quot; and menu inserts focus the new cell with <code>preventScroll:true</code> (line 1089). <code>keepEditorVisible</code> only scrolls the canvas vertically (line 821).</li>
+<li>Result: you type into a column you can&#x27;t see.</li>
+<li>iOS hides overflow scrollbars, so nothing hints that more columns exist.</li>
+</ul>
+<p>3. <strong>Resizing small objects jumps, and inline corner dots can&#x27;t grow an item.</strong></p>
+<ul>
+<li>A shape can be placed as narrow as 70px (line ~1019), but resizing forces at least 160px (line 1357). The first 3px drag on a corner snaps the shape out to 160px wide.</li>
+<li>Inline media is clamped to <code>flow.clientWidth</code> (line 1358), and inline photos already fill the column. Dragging the corner dot outward does nothing, so the dot only works in one direction.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Reflow: Top 3 #1.</li>
+<li>The inline column&#x27;s width is calculated once, at load (line 869). Nothing watches for size changes (grep finds no <code>ResizeObserver</code> or resize listener). Collapsing or widening the desktop panel, or rotating a phone, leaves the column at its old width.</li>
+<li>50% and 200% zoom: every control is sized as <code>px × --control-scale</code> with <code>--control-scale = 1/zoom</code>, so handles stay the same size on screen. <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Run growth reflow only for the block being edited, and only push blocks <strong>below</strong> it straight down by the growth amount.</li>
+<li>Keep the nearest-free-spot logic for drops only.</li>
+<li>Debounce the reflow until a 300ms typing pause.</li>
+<li>Recalculate <code>--inline-base-width</code> with a <code>ResizeObserver</code> on <code>.canvas-view</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With snap on, place box B 20px below text box A, then type 6 lines into A. B should only move down, by A&#x27;s growth, and its left edge should stay put.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Wide tables: Top 3 #2.</li>
+<li>The &quot;⋮&quot; row button&#x27;s position is only updated on selection or edit (<code>updateTableAxes</code>). The <code>input</code> handler (line 1398) doesn&#x27;t call it. Long text that wraps grows the active row, and the button stays at the row&#x27;s old middle.</li>
+<li>Mobile: <code>.table-viewport</code> uses <code>overscroll-behavior:contain</code> (line 498). A sideways swipe over a wide inline table stops at the table&#x27;s edge and never pans the canvas.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>After focusing a cell, scroll the table sideways so the cell is in view: <code>cell.scrollIntoView({block:&#x27;nearest&#x27;,inline:&#x27;nearest&#x27;})</code> on <code>.table-viewport</code>.</li>
+<li>Add a right-edge fade on <code>.wide-grid</code> while more columns are hidden.</li>
+<li>Call <code>updateTableAxes</code> from the <code>input</code> handler when the target is in a table.</li>
+<li>Drop <code>contain</code> so that once the table reaches its edge, the swipe continues as a canvas pan.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Add 3 columns to the inline table on mobile. Each new header cell should be visible as it gets focus.</li>
+<li>Type 4 wrapped lines into a cell. The &quot;⋮&quot; button should stay centered on that row.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Multiline items align to the top line (<code>align-items:flex-start</code>, checkbox <code>margin-top:3px</code>), so the checkbox sits next to the first line.</li>
+<li>Text wraps anywhere (line 183).</li>
+<li>Canvas checklists grow downward. The only growth problem is the reflow in Top 3 #1.</li>
+<li>Backspace on an empty item is still missing, as noted in round 4.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>A 3-line checklist item should keep its checkbox level with line 1, and the next item should start below line 3.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>A text box can be placed at 165px wide, but resizing forces at least 185px (lines ~1019 and 1357), so the first resize drag jumps by 20px. It&#x27;s the same mismatch as shapes.</li>
+<li>The input handler sets <code>height:&#x27;auto&#x27;</code> on text boxes. That removes the height set by dragging when the box was placed, so the box shrinks the moment you start typing.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Use one minimum per kind for both placement and resize.</li>
+<li>Keep the placed height as <code>min-height</code> and let the box grow taller beyond it.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Place a 165×120 text box and type one word. It should stay 165×120.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The 160px minimum jump: Top 3 #3.</li>
+<li>Shapes skip obstacle avoidance, so dense annotations can overlap. <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Give shapes a resize minimum of 24px on each side, matching placement.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Place a 70px arrow and drag its corner 5px. The arrow should become about 75px wide, not 160px.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The compact draw strip needs about 410px: three 33px tools, a divider, four 22px colors, three 28px presets, a 58px dropdown and the gaps.</li>
+<li>The only narrow-width rule targets <code>.mobile</code> at viewport ≤390px (line ~412). The desktop panel at narrow widths, already seen clipping its toolbar at 362px in round 4, will center-clip the draw strip with <code>overflow:visible</code> (line 368). The dropdown becomes unreachable.</li>
+<li>Ink stroke width and eraser radius are in canvas units, so both scale with zoom. That&#x27;s consistent.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Switch to a container query on <code>.frame</code>. Below 420px, use the existing compact mobile rules.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At a 360px desktop panel width, every draw control should be fully visible and clickable.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>A media caption is set to the file name (line ~1185). <code>.media-label</code> has no wrap rule (line 194), and <code>.note-block{overflow:visible!important}</code> (line 457) cancels the card&#x27;s clipping.</li>
+<li>A long name with no spaces, such as <code>IMG_20261002_141502_HDR.jpeg</code>, spills past the card&#x27;s right edge onto nearby content.</li>
+<li>Captions still keep 44px of right padding for the ⋯ button, which is now <code>display:none!important</code>.</li>
+<li>Inline resize only works in one direction: Top 3 #3.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Give <code>.media-label</code> <code>overflow-wrap:anywhere</code> and remove the 44px padding.</li>
+<li>Shorten long file names in the middle with an ellipsis.</li>
+<li>Let inline media grow up to the canvas width by moving it out of the column (or showing a hint) once it passes the column width.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Attach a file with a 60-character name. The caption should wrap inside the card.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Every typing pause saves a copy of the <strong>whole</strong> canvas, every ink path included (lines 801–806), up to 30 copies. A canvas with heavy ink and many tables multiplies memory and the cost of each pause.</li>
+<li>A sideways-scrolled table cell gives no feedback to screen readers about which column it&#x27;s in, because the column letter only appears in the ⋮ menu label.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Limit typing history to the edited block plus the blocks the reflow moved.</li>
+<li>Give <code>aria-label</code> &quot;Row r, column C&quot; to cells as they get focus.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With 200 strokes on the canvas, type 10 words with pauses. Each undo should restore one burst of typing without a noticeable hitch.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Pushing only straight down breaks side-by-side layouts. If two boxes sit side by side and the left one grows, the box below the left one moves while the box below the right one doesn&#x27;t, which misaligns rows. The current nearest-free-spot logic at least avoids overlaps everywhere.</p>
+<p><strong>Resolution:</strong> Push the whole band down. Every block whose top edge is below the growing block&#x27;s old bottom edge, and which overlaps it horizontally including the 18px gap, moves down by the same amount. That keeps rows aligned, stays predictable, and leaves nearest-free-spot for drops only.</p>
+<p><strong>Decisive test:</strong> Grow the left box in a 2×2 grid by 100px. The bottom-left box should move down 100px, and the right column should not change.</p><p class="meta">Snapshot SHA-256: 807403f5d8acf9cbb523020d1937742171e08a84d9dbc6796e9c0197ee2fa2c0 · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:50:41.317151+00:00</p></article></details><details data-review><summary>Round 6 · Cross-tool keyboard/focus and engine comparison: fresh round-06-* images, core-regression-results.json, and foundation/main.ts/style.css/qa-results.json/three images. Audit all8 prototype aspects; compare actual BlockSuite foundation limits without calling it production integration. Find NEW actionable issues only, favor coherent gestures and edit flow.</summary><article><h3>Round 6 audit: keyboard/focus across tools, plus the BlockSuite comparison</h3>
+<p><strong>Basis.</strong> I read <code>round-06-source.html</code>, <code>parent-update.md</code> (the pre-round-6 entry), <code>core-regression-results.json</code>, the 14 <code>round-06-*.png</code> images, and from <code>foundation/</code>: <code>main.ts</code>, <code>style.css</code>, <code>qa-results.json</code> and its 3 images. I did not run a browser or test on an iPhone.</p>
+<ul>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+</ul>
+<p><strong>Fixes I could confirm:</strong></p>
+<ul>
+<li>[shot] The leftover draw bar is gone. Media, audio and video shots show the normal toolbar with no stray strip.</li>
+<li>[shot] A selected photo&#x27;s top edge, move handle and top-right dot now show below the bar.</li>
+<li>[shot] Custom audio player: a 44px play button, a full-width scrubber, and the time underneath.</li>
+<li>[shot] The narrow desktop panel&#x27;s toolbar now fits &quot;Text … Draw&quot;.</li>
+<li>[shot] With Draw open, the title is no longer clipped.</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>On desktop, Escape and Draw don&#x27;t end text editing.</strong></p>
+<ul>
+<li>[src] The desktop branch of <code>setKeyboard(false)</code> only hides the B/I/U strip and returns without blurring (line 898). Escape calls <code>selectBlock(null)</code> and <code>setKeyboard(false)</code> (line ~1388), and so does opening Draw.</li>
+<li>So after Escape the cursor stays in a cell that is no longer selected. Typing keeps editing it, but the formatting strip is gone.</li>
+<li>Space then types a space instead of panning, because Space-pan skips editable text.</li>
+</ul>
+<p>2. <strong>Clicking into text shifts the whole canvas down 40px.</strong></p>
+<ul>
+<li>[src] <code>syncCanvasBars</code> scrolls the canvas by the overlay&#x27;s height every time a bar appears or disappears (line 826).</li>
+<li>[shot] The title sits at y=318 in <code>round-06-desktop-baseline.png</code> and y=358 in <code>round-06-desktop-table.png</code>. The table moved from 541 to 581.</li>
+<li>The first click on any text therefore moves the target under the pointer. A double-click or drag-select that starts on that first click lands on the wrong row, and the canvas jumps back on blur.</li>
+</ul>
+<p>3. <strong>⌘Z does nothing while a checkbox or the audio scrubber has focus.</strong></p>
+<ul>
+<li>[src] The undo shortcut is skipped whenever <code>event.target.closest(&#x27;input&#x27;)</code> matches (line 1388).</li>
+<li>In Chromium, clicking a checkbox focuses it, so the checkbox undo fixed in round 4 can&#x27;t be triggered from the keyboard right after the click. <code>core-regression-results.json</code> says &quot;toggle undo redo&quot; but doesn&#x27;t say how undo was triggered.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The 40px shift: Top 3 #2.</li>
+<li><strong>Correcting my round-3 advice:</strong> measuring the overlay and then scrolling to make up for it causes the jump. The overlay should change only the safe area used for visibility checks (<code>scrollPaddingTop</code>, <code>keepEditorVisible</code>), never move content that&#x27;s already visible.</li>
+<li><strong>BlockSuite comparison:</strong></li>
+<li>[shot] <code>foundation/desktop.png</code>: zoom sits alone at the bottom left, with no snap control. The contract&#x27;s pan | zoom | snap group doesn&#x27;t exist.</li>
+<li>[shot] Notes overlap: the &quot;Space in every direction&quot; note covers &quot;…bby walk notes&quot;, so there&#x27;s no collision handling.</li>
+<li>[shot] <code>foundation/mobile-canvas.png</code>: the starting scale of 0.72 (<code>main.ts:63</code>) renders note text at about 8px, too small to read.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Remove <code>view.scrollTop -= inset-old</code> from <code>syncCanvasBars</code>. Keep <code>scrollPaddingTop</code> and let <code>keepEditorVisible</code> scroll only when the focused element would be covered.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Double-click &quot;Door closer&quot; from a resting state. The word should be selected, and the title&#x27;s y position should stay the same.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] The table controls haven&#x27;t changed and still look coherent (<code>round-06-desktop-table.png</code>, <code>round-06-mobile-table.png</code>).</li>
+<li>Escape inside a cell leaves it editable (Top 3 #1). You can then keep typing in a cell the table no longer shows as active, and the ⋮ button is hidden.</li>
+<li><strong>BlockSuite comparison:</strong> [shot] <code>mobile-document.png</code> cuts the table off at &quot;Photo neede&quot;, because of the forced <code>min-width:460px</code> (<code>style.css:3</code>) with no fade. It has the same sideways-overflow problem I raised for the prototype in round 5.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Make Escape blur the cell (see section 8).</li>
+<li>Use a right-edge fade for overflowing tables in both the prototype and any BlockSuite version.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Click a cell, press Escape and type &quot;x&quot;. The cell should not change.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Checkbox undo is unreachable from the keyboard while the checkbox has focus (Top 3 #3).</li>
+<li>The core results confirm Enter splitting and leaving an empty item at both widths.</li>
+<li><strong>BlockSuite comparison:</strong> <code>affine:list type:&#x27;todo&#x27;</code> gives native checklists (<code>main.ts:32</code>). Comparable.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Skip undo only for text-entry inputs: <code>input:not([type=checkbox]):not([type=range])</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>In Chromium, click a checkbox, then press ⌘Z. The box should uncheck.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Opening Text or Lists while editing hides the B/I/U strip (<code>!frame.querySelector(&#x27;.subbar.open&#x27;)</code>, line 898). That&#x27;s fine for Text, which repeats B/I/U, but with Lists open a focused checklist item has no formatting controls.</li>
+<li>The Escape and blur failure: Top 3 #1.</li>
+<li><strong>BlockSuite comparison:</strong></li>
+<li>[shot] <code>foundation/desktop.png</code> shows &quot;before the next site <strong>QA saved</strong>&quot;. The QA run&#x27;s edit was saved to <code>localStorage</code> and now appears in the sample.</li>
+<li>[src] <code>qa-results.json</code> reports &quot;survives reload&quot; but never resets the sample afterwards. Later screenshots aren&#x27;t a clean baseline.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Show the B/I/U strip whenever editable text is focused, unless the open bar already contains B/I/U.</li>
+<li>QA should clear <code>walkthru-blocksuite-lab-v1</code> after the persistence test.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Open Lists, then click into a checklist item. B/I/U should be visible.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Not verified · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] The parent reports a pixel <code>viewBox</code> and a 14px arrowhead. No round-06 image shows a shape.</li>
+<li><strong>BlockSuite comparison:</strong></li>
+<li>[shot] A filled rect with a text label renders well.</li>
+<li>[shot] The toolbar uses AFFiNE&#x27;s illustrated shape, pen and eraser artwork, which breaks the &quot;reuse Survey/Takeoff icons&quot; contract.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Capture a wide arrow and a small rectangle at 100% and 200%.</li>
+<li>In any BlockSuite build, swap the toolbar for the Survey icon set.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>A 300×60 arrow should have a symmetric arrowhead of about 14px.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] <code>round-06-mobile-color-picker.png</code>: the stroke dropdown is cut off at the right edge, showing only &quot;3 p&quot;. Showing the number, a round-3 request, widened the control past the strip, so it&#x27;s a regression.</li>
+<li>[shot] The picker still fits and the labels still shrink to icons correctly.</li>
+<li><strong>BlockSuite comparison:</strong></li>
+<li>[shot] Desktop shows only the AFFiNE pen and eraser.</li>
+<li>[shot] On mobile, <code>foundation/mobile-canvas.png</code> hides them behind a carousel (&quot;‹ … ›&quot;), so there&#x27;s no labeled first draw state and no divider/color/preset strip.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>At ≤390px, show the number in an 18px-wide label (&quot;3&quot;) inside the dropdown and drop the line preview. That fits the strip measured in round 3.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 390px with the pen selected, the dropdown&#x27;s right edge should sit at least 8px inside the frame.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Needs fix · Severity: Low–Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] The new player reads well.</li>
+<li>[shot] About 30px of empty space is still left above &quot;Demo audio · 8 seconds&quot;.</li>
+<li>[shot] The mobile scrubber thumb is about 14px, too small for touch.</li>
+<li>[src] Scrubbing fires the frame-wide <code>input</code> handler as well, which runs <code>reflowCanvas</code> and <code>historyButtons</code> on every scrub step.</li>
+<li><strong>BlockSuite comparison:</strong> the sample has no audio or image block. Not verified.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Add a 28px touch area around the thumb.</li>
+<li>Stop the <code>input</code> event from scrub sliders before it reaches the canvas reflow.</li>
+<li>Cut the audio block&#x27;s top padding to 12px.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 390px, drag the thumb from 0:00 to 0:05. Nearby blocks should stay put, and the thumb should be easy to grab.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Top 3 #1 and #3.</li>
+<li><strong>BlockSuite comparison:</strong></li>
+<li>[src] <code>mount()</code> creates a new <code>BlockStdScope</code> on every mode switch and never disposes the old one (<code>main.ts:53–58</code>). Focus and selection are lost, and the old listeners may leak.</li>
+<li>[src] Every update writes the full Yjs state to <code>localStorage</code> as base64 (<code>main.ts:47</code>), which will run out of space as soon as images arrive.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>On desktop, <code>setKeyboard(false)</code> should blur the focused editor inside the frame, as the mobile branch already does.</li>
+<li>BlockSuite lab: dispose the previous scope before remounting, and move storage to IndexedDB using incremental updates.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Click a cell, open Draw, press Space and drag. The canvas should pan, and no space should appear in the cell.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Blurring on Escape loses the cursor position. A desktop user who presses Escape just to close a popover would have to click back into the text.</p>
+<p><strong>Resolution:</strong> Make Escape layered, as most editors do:</p>
+<p>1. The first Escape closes any open popover or menu and keeps focus.</p>
+<p>2. With nothing open, Escape blurs the text and leaves its block selected.</p>
+<p>3. A third Escape deselects the block.</p>
+<p><strong>Decisive test:</strong> Open the ⋮ menu while editing a cell and press Escape. The cursor should stay in the cell. Pressing Escape again should leave the cell, and typing should no longer change it.</p><p class="meta">Snapshot SHA-256: 13b6054cd245c509117ece0a69c0f9f9613996fdbeeb07f8c03a63b405fa6d70 · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:53:47.322302+00:00</p></article></details><details data-review><summary>Round 7 · Pointer arbitration and state-machine adversarial pass: touch starts over text/cell/audio range, secondpointer interrupts move/resize/ink/eraser/placement, Escape and undo transitions, pan tool vs inner table scroll; audit all8. Only new actionable findings, most prior cosmetic issues need no repetition.</summary><article><h3>Round 7 audit: pointer arbitration and state transitions</h3>
+<p><strong>Basis.</strong> I read <code>/tmp/notes-ten-rounds/round-07-source.html</code>, my round-6 report and <code>parent-update.md</code>, which has no entry after round 6. There are no round-07 images, so every finding is <strong>[src]</strong>, worked out from the code. I did not run a browser or test on an iPhone. I only list new findings.</p>
+<p><strong>Still open from round 6, not repeated below:</strong></p>
+<ul>
+<li>On desktop, Escape doesn&#x27;t blur text (line 904).</li>
+<li>The canvas still shifts 40px when a bar appears (line 831).</li>
+<li>⌘Z is skipped while any <code>input</code> has focus (line 1394).</li>
+</ul>
+<p><strong>Fixed since round 5:</strong></p>
+<ul>
+<li>Shapes resize down to 70px (line 1370).</li>
+<li>Text boxes keep their minimum height while typing (line 1377).</li>
+<li>Growth reflow goes through <code>reflowGrowth</code> (line 1411).</li>
+<li>The scrubber no longer fires the canvas <code>input</code> handler (line 1411 returns early for anything that isn&#x27;t editable text).</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>On mobile, blocks are selected the moment a finger touches them, before the app knows it&#x27;s a tap.</strong></p>
+<ul>
+<li>Pointerdown on a checklist, cell or text box runs <code>selectBlock</code> straight away (<code>firstTap</code>, line 1239). <code>selectBlock</code> then calls <code>revealMoveControl</code>, which can scroll the canvas.</li>
+<li>So a scroll that starts on a checklist selects it, and the canvas may jump while the finger is still moving.</li>
+<li>The browser then cancels the pointer for the scroll, but <code>firstTap</code> stays set. The next real tap on that item finds it already selected, so it opens the keyboard immediately and skips the select-then-edit step.</li>
+</ul>
+<p>2. <strong>Gestures don&#x27;t track which pointer started them.</strong></p>
+<ul>
+<li><code>pointermove</code>, <code>pointerup</code> and <code>pointercancel</code> drive whatever <code>drawing</code>, <code>erasing</code>, <code>moving</code>, <code>resizing</code> or <code>placing</code> is active, without checking <code>pointerId</code> (lines 1363–1393).</li>
+<li><code>isPrimary</code> is tracked separately for each pointer type. On an iPad, a resting palm is the <em>primary touch</em> while the Pencil is the <em>primary pen</em>, so the palm isn&#x27;t cancelled at line 1347.</li>
+<li>The palm lands on the ink layer and starts a new stroke, which overwrites <code>drawing</code> (line 1357). The Pencil&#x27;s stroke stays on the canvas with no undo entry, and the Pencil&#x27;s moves are added to the palm&#x27;s path. Lifting the palm saves the stroke early.</li>
+</ul>
+<p>3. <strong>Undo during a live gesture corrupts history.</strong></p>
+<ul>
+<li>The toolbar Undo button sits outside <code>.world</code>, so a second-finger tap on it doesn&#x27;t cancel the gesture. ⌘Z during a mouse drag doesn&#x27;t either.</li>
+<li><code>undoGesture</code> restores a snapshot while <code>drawing</code> or <code>moving</code> is still active. The stroke keeps drawing into a path that is no longer on the canvas, and on pointerup <code>remember(drawing.restore)</code> (line 1391) records it and clears redo.</li>
+<li>For a move, <code>finishMove</code> saves its own restore point on top of the undone state.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Top 3 #2 and #3 cover move and resize.</li>
+<li>Hand mode pans before any other check and captures the pointer (line 1348). That gives one consistent rule for &quot;Hand wins&quot;. <strong>Pass.</strong></li>
+<li>Escape during a move or resize restores the original state, and the click that follows is skipped (lines 1386–1391). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Store <code>activePointerId</code> when a gesture starts.</li>
+<li>Ignore move, up or cancel events from any other pointer.</li>
+<li>If a <em>pen</em> gesture is active, ignore touch pointers instead of cancelling.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Start a mouse drag on a text box&#x27;s handle, then touch the canvas once (or fire a synthetic second pointer). The drag should continue, and only the mouse release should end it.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>A scroll that starts on a cell selects that table and makes it the active cell (Top 3 #1). The ⋮ button and &quot;+ Row&quot; appear mid-scroll.</li>
+<li>In Hand mode, a drag over a wide table pans the canvas, because note blocks get <code>touch-action:none</code> (line 553) and capture happens first (line 1348). That&#x27;s consistent.</li>
+<li>Without Hand mode, the inner table scroll still traps swipes (round 5, not repeated).</li>
+<li>Dragging a column handle cancels and restores correctly on Escape, a second pointer or a window blur (line 1388). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Select on a tap instead: on <code>pointerup</code> within 8px and 300ms of pointerdown, with no <code>pointercancel</code> in between.</li>
+<li>Reset <code>firstTap</code> on <code>pointercancel</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>On mobile, flick-scroll starting on &quot;Door closer&quot;. No table should end up selected, and the canvas should not jump.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The same select-on-touch problem applies to checklist text (line 1239).</li>
+<li>The checkbox itself isn&#x27;t editable text, so a scroll starting on a checkbox doesn&#x27;t select anything. A tap on it toggles it right away, which is the right fast path.</li>
+<li>Enter while composing text (IME) is skipped (<code>isComposing</code>, line 1227). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Use the same tap-based selection as for tables.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Flick from item 1 to scroll, then tap item 1 once. It should be selected only, with no keyboard.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>⌘Z during an active move of a text box: Top 3 #3.</li>
+<li>Undo while typing works: <code>beforeinput historyUndo</code> goes through <code>undoGesture</code> (line 1409). <strong>Pass.</strong></li>
+<li>Inline title and body text have no move controls and are excluded from <code>firstTap</code>, so they edit with one tap. <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li><code>undoGesture</code> and <code>redoGesture</code> should return early, or call <code>stopPointer({type:&#x27;pointercancel&#x27;})</code> first, while any gesture variable is set.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Drag a text box, press ⌘Z mid-drag, then release. The box should go back to its start, and redo should remain available.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: Low–Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>With a shape tool armed, the world has <code>touch-action:none</code>, and any touch on empty canvas starts placing (line 1359). A flick meant to scroll places a minimum-size shape.</li>
+<li>A second finger cancels placing (line 1347). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>With a shape tool armed on touch, require at least 8px of drag movement before placing. A plain tap places a shape at the default size, centered on the tap.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Arm the rectangle tool, then flick quickly. Exactly one shape should appear, at the default size, centered on where the finger touched down.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Palm rejection: Top 3 #2.</li>
+<li><strong>Escape isn&#x27;t layered:</strong> with the color picker open, the global Escape handler (line 1394) calls <code>toggleDraw(false)</code>. One Escape closes the picker <em>and</em> leaves Draw, which throws away the selected tool. This is the layering I recommended in round 6, not implemented yet.</li>
+<li>A second finger cancels the eraser and restores everything it erased (line 1391). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Track the active stroke by <code>pointerId</code>, and ignore touch while a pen stroke is active.</li>
+<li>Make Escape dismiss the topmost thing first: picker or width popover, then the draw tool, then Draw.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Pen selected → open picker → Escape. The picker should close, and Pen should stay active with Draw still on.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Needs fix · Severity: Low–Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The scrubber is <code>touch-action:pan-y</code> (line 23), so a horizontal drag scrubs and a vertical drag scrolls the canvas. <strong>Pass.</strong></li>
+<li><code>timeupdate</code> writes <code>seek.value = currentTime</code> on every tick (line 1235), including while the user is dragging. During playback on iOS, where seeking is asynchronous, the thumb snaps back under the finger.</li>
+<li>In Hand mode, a drag on the scrubber pans the canvas instead (line 1348). That&#x27;s acceptable and consistent.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Set a <code>seeking</code> flag on the scrubber&#x27;s <code>pointerdown</code>, skip <code>seek.value</code> updates while it&#x27;s set, and clear it on <code>change</code> or <code>pointerup</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>While audio plays, hold the thumb at 0:05 for 2 seconds. It should stay at 0:05 until released.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Undo during a gesture: Top 3 #3.</li>
+<li>A window blur cancels every gesture (line 1396). <strong>Pass.</strong></li>
+<li>Escape inside the block menu stops at the menu (line 1397). <strong>Pass.</strong></li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Disable the toolbar Undo and Redo buttons (<code>aria-disabled</code>) while a gesture is active, and turn ⌘Z into a cancel of the gesture.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw with one finger and tap Undo with another. You should end up with either the full stroke or none of it, and redo should not be cleared by a stroke that no longer exists.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Selecting on tap rather than on touch makes mobile feel slower. The selection outline appears about 100ms later, and existing tests assume selection happens on pointerdown. Ignoring touch during a pen stroke also blocks a legitimate two-finger pinch while drawing with a Pencil.</p>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li>On pointerdown, show only a light press highlight and leave the selection unchanged. Commit the selection on the tap. It feels just as quick and doesn&#x27;t break scrolling.</li>
+<li>During a pen stroke, treat <strong>two</strong> touches as a pinch (cancel the stroke, then zoom) and ignore a <strong>single</strong> touch as a palm.</li>
+</ul>
+<p><strong>Decisive test:</strong> With an Apple Pencil, rest a palm while drawing, then pinch with two fingers. The stroke should continue under the resting palm, and the pinch should cancel it and zoom.</p><p class="meta">Snapshot SHA-256: af87df9b7929ddcc3df0de2f5731a6ebf41a19def997dc80a886867dd01c7ca0 · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:56:14.682930+00:00</p></article></details><details data-review><summary>Round 8 · Rendered geometry, accessibility and responsive consistency: fresh round-08-* images including widearrow/smallshape; notes-audio-results.json/touch-navigation/navigation results; check 375/390/desktop framing, target bounds, safe overlays, all8 aspects, new findings only. Challenge earlier recommendations that overcomplicate or damage editing.</summary><article><h3>Round 8 audit: rendered geometry, accessibility and responsive consistency</h3>
+<p><strong>Basis.</strong> I read <code>round-08-source.html</code>, <code>parent-update.md</code> (the pre-round-8 entry), <code>notes-audio-results.json</code>, <code>notes-touch-navigation-results.json</code>, <code>notes-navigation-results.json</code>, and the round-08 images, including the four new wide-arrow and small-shape shots. I did not run a browser or test on an iPhone.</p>
+<ul>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+</ul>
+<p><strong>Confirmed fixed:</strong></p>
+<ul>
+<li>[shot] Opening the B/I/U strip no longer shifts the canvas. The title stays at y=318 in <code>round-08-desktop-table.png</code>.</li>
+<li>[shot] The mobile stroke dropdown now reads &quot;3 pt ▾&quot; and fits inside the frame.</li>
+<li>[shot] The arrowhead is symmetric on a wide arrow.</li>
+<li>[results] The audio scrubber is 148px wide at 375 and 158px at 390, which beats my 120px bar.</li>
+<li>[results] Simulated touch: holding still on a border no longer moves the item, and the move handle works.</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>A shape&#x27;s whole bounding box blocks the content under it.</strong></p>
+<ul>
+<li>[shot] In <code>round-08-desktop-wide-arrow.png</code>, the arrow&#x27;s box covers both lines of the body paragraph.</li>
+<li>[shot] In <code>round-08-mobile-small-shape.png</code>, a 70px rectangle sits over both checklist checkboxes.</li>
+<li>[src] <code>.note-block.shape</code> (lines 96 and 100) has no <code>pointer-events</code> rule, so the whole box catches clicks and taps. Shapes are also exempt from collision, so overlapping is expected.</li>
+<li>The checkboxes and inline text under any annotation can no longer be tapped or clicked.</li>
+<li>This defeats the point of annotating: the arrow you drew to point at a note blocks that note.</li>
+</ul>
+<p>2. <strong>The shape tool still looks armed after placing.</strong></p>
+<ul>
+<li>[shot] &quot;Arrow&quot; and &quot;Rectangle&quot; keep the armed brown fill after the shape is placed, at both widths.</li>
+<li>[src] <code>addPlacedBlock</code> clears <code>activeTool</code> and <code>.armed</code> (lines 1042–1043), so the next drag pans or selects instead of drawing. The button and the actual state disagree. Either the style comes from somewhere else (focus), or the screenshot caught a different state. Either way users see an armed tool that isn&#x27;t.</li>
+</ul>
+<p>3. <strong>The mobile tool bars clip their last option with no hint to scroll.</strong></p>
+<ul>
+<li>[shot] In <code>round-08-mobile-wide-arrow.png</code>, the &quot;Line&quot; button&#x27;s right edge is cut off by the frame at 390px.</li>
+<li>At 375px, &quot;Line&quot; loses about another 15px.</li>
+<li><code>.mobile-subbar</code> scrolls sideways with scrollbars hidden, so nothing shows there&#x27;s more.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[results] Pan | zoom | snap order, Survey hand icon, pinch anchored within 2px, page scale 1 and left-unbounded pan all pass at 1200, 375 and 390 (Chromium only).</li>
+<li>[shot] Desktop and mobile frames show the same nav cluster.</li>
+<li>[shot] With Draw open, the title sits fully below the bar (<code>round-08-desktop-draw-initial.png</code>).</li>
+</ul>
+<p><strong>Correcting my round-7 advice:</strong> &quot;select on tap with 8px/300ms thresholds&quot; was more than needed. The smallest fix is two lines:</p>
+<ul>
+<li>Clear <code>firstTap</code> on <code>pointercancel</code>.</li>
+<li>Skip <code>revealMoveControl</code> when a touch caused the selection.</li>
+</ul>
+<p>Selecting on pointerdown can stay.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Flick-scroll starting on a checklist. The canvas should not jump, and the next tap on that item should only select it.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] Desktop and mobile table controls look the same as in earlier rounds and don&#x27;t overlap.</li>
+<li>[shot] The B/I/U strip sits above the canvas without moving it.</li>
+</ul>
+<p><strong>Concrete change:</strong> none new.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Click a cell, then press Escape. The table should stay in place.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Shapes covering checkboxes: Top 3 #1 [shot].</li>
+<li>At 390px the mobile checkboxes are 19px and their rows about 38px tall [shot]. That&#x27;s acceptable under WCAG 2.5.8, since the whole label row toggles them.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Make shapes click-through away from their strokes (see section 5).</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw a rectangle over &quot;Check the door closer&quot;, then tap the checkbox inside the rectangle. It should toggle.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] The arrow&#x27;s box over the paragraph blocks clicks into the text, and its dashed hover outline sits on the title.</li>
+<li><strong>Correcting my round-6 advice:</strong> I asked for a three-step Escape (close popover → blur → deselect). Two steps are enough and easier to learn: close the open popover or menu, otherwise blur and deselect.</li>
+</ul>
+<p><strong>Concrete change:</strong> the section 5 hit-area fix.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With an arrow across the paragraph, click a word under the arrow&#x27;s box but away from its stroke. The cursor should land in the paragraph.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Top 3 #1 and #2.</li>
+<li>[shot] A selected arrow shows two frames: a solid orange rectangle (selection border and outline) plus the dashed 5px outline from line 100. Around a thin diagonal line, the boxy double frame looks like the target is the box, not the arrow.</li>
+<li>[src] Shapes take their color from the pen, or the accent color if Draw has never been opened (line 1039). [shot] The rectangle is orange because Draw was never opened. After someone draws in red, every new shape is red. That link isn&#x27;t obvious.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li><code>.note-block.shape{pointer-events:none}</code>, with <code>.shape-art path,.shape-art line{pointer-events:visibleStroke}</code> and a 12px invisible stroke for hit-testing.</li>
+<li>Filled rectangles and circles: <code>visiblePainted</code> only when filled.</li>
+<li>Keep the move handle and corner dots clickable (<code>pointer-events:auto</code>).</li>
+<li>Use only the dashed outline for a selected shape and drop the solid border.</li>
+</ul>
+<p><strong>Correcting my round-1 advice:</strong> I withdrew endpoint handles for arrows and lines once arrows started following the drag direction. Corner dots on the box are enough and keep one resize model everywhere.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Place an arrow over text and click 20px off the stroke. Focus should go to the text, and the arrow should stay unselected.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong> [shot]</p>
+<ul>
+<li>Labeled tools appear first.</li>
+<li>After a tool is picked: icons, divider, colors, three presets, then &quot;3 pt ▾&quot;, all inside the 390px frame.</li>
+<li>The picker grid, opacity slider and footer don&#x27;t overlap.</li>
+<li>The hover box is still stronger than the active pen (cosmetic, already reported).</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 375px, pick the pen. The &quot;3 pt ▾&quot; dropdown should sit at least 8px inside the frame.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[results] Real play/pause and a 75% seek work at all three widths, and clicks on the scrubber don&#x27;t move the block.</li>
+<li>[shot] Selected photo, video and audio show the handle and corner dots fully below the bars.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 375px, drag the scrubber from 0:00 to 0:06. The playback position should change and the block should not move.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>The tool bars clip &quot;Line&quot; without a scroll hint: Top 3 #3.</li>
+<li>Mismatch between the armed look and the actual tool state: Top 3 #2. The look doesn&#x27;t match <code>aria</code>, and the shape buttons don&#x27;t set <code>aria-pressed</code> at all (line 1015 toggles only the class).</li>
+<li>Round-7 pointer-ownership and undo-during-gesture fixes are not in the source yet: only the picker tracks <code>pointerId</code> (line 995). Not repeated here.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Shape buttons: set <code>aria-pressed</code> together with <code>.armed</code>, and clear both on placement.</li>
+<li>Mobile bars: below 390px, drop the labels and show icons only, the same way the draw strip collapses. Or add a fade on the right edge while more content is hidden.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 375px, open Shapes. All four buttons should be fully visible.</li>
+<li>After placing a shape, every shape button should report <code>aria-pressed=false</code> and look unpressed.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Making shapes click-through except on their strokes makes thin lines hard to select on touch. A 1px arrow with a 12px hit area is hard to grab at 50% zoom, and users may expect tapping inside a rectangle to select it.</p>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li>Keep the stroke-only hit area, but scale its width with <code>--control-scale</code> so it&#x27;s always at least 24px on screen.</li>
+<li><strong>Filled</strong> shapes stay clickable inside. <strong>Unfilled</strong> shapes don&#x27;t.</li>
+<li>Add one fallback: a tap on empty canvas, with no hit, selects any shape stroke within 16 screen pixels. That keeps the content underneath reachable without making shapes hard to pick.</li>
+</ul>
+<p><strong>Decisive test:</strong> At 50% zoom, a tap 8px from an arrow should select the arrow. A tap 30px away, on text, should focus the text.</p><p class="meta">Snapshot SHA-256: f9094fc1bca21c7ca8de31e682c62e05624003f0483f09a674e4e553364180bd · Actual model: claude-opus-5-5 · Completed 2026-10-02T05:59:55.729608+00:00</p></article></details><details data-review><summary>Round 9 · Design dissent and simplification pass: across all8 aspects, challenge your own recommendations against user intent and existing Survey conventions; favor smallest coherent fixes, test whether freeform vs inline vs annotation states remain clear; inspect actual latest source and BlockSuite foundation evidence, no invented perfect-parity claim.</summary><article><h3>Round 9 audit: dissent and simplification</h3>
+<p><strong>Basis.</strong> I read <code>round-09-source.html</code>, my round-8 report, and <code>parent-update.md</code>, which has no entry after round 8. There are no round-09 images, so <strong>[shot r08]</strong> points to the latest images, which come from the previous source. I also read the repo&#x27;s own annotation hit-testing code, <code>apps/web/.../marquee-selection.ts</code> and <code>pin-overlay-cursor.test.tsx</code>, as the existing Walkthru convention. I did not run a browser or test on an iPhone, and I&#x27;m not claiming the prototype matches BlockSuite.</p>
+<p><strong>Confirmed fixed in source:</strong></p>
+<ul>
+<li>Gestures now track the pointer that started them: <code>activePointerId</code> (lines 1214, 1357, 1375, 1398).</li>
+<li>Undo and Redo, from the buttons or ⌘Z, cancel a gesture in progress instead of corrupting history (lines 1261–1262, 1406).</li>
+<li>⌘Z now works with a checkbox or slider focused (line 1406).</li>
+<li>Mobile tap detection: <code>pendingTap</code> resets after 8px of movement or a cancel (lines 1247–1248).</li>
+<li>Desktop Escape now blurs the text (line 908).</li>
+<li>Escape works in two steps: it closes the picker first, then everything else (line 1406).</li>
+<li>Wide tables scroll the focused cell into view (line 837).</li>
+<li>Captions wrap (line 29).</li>
+</ul>
+<hr>
+<h3>Top 3 issues</h3>
+<p>1. <strong>Shapes still block clicks across their whole box, which goes against Walkthru&#x27;s own annotation rule.</strong></p>
+<ul>
+<li>[src] There&#x27;s still no <code>pointer-events</code> rule on <code>.note-block.shape</code> (lines 19, 96–100).</li>
+<li>[repo] The repo&#x27;s annotation layer hit-tests strokes by their geometry, with tolerance = <code>strokeWidth/2</code> (<code>marquee-selection.ts:300–318</code>). It has a test named &quot;uses stroke geometry instead of the DOM bounding box&quot; (<code>pin-overlay-cursor.test.tsx:143</code>).</li>
+<li>[shot r08] Arrows and rectangles cover paragraph text and checkboxes.</li>
+</ul>
+<p>2. <strong>The labels for inline versus canvas items are confusing.</strong></p>
+<ul>
+<li>[src] A block on the canvas offers <strong>&quot;Keep inline&quot;</strong> (line 1118). That reads as &quot;leave it as it is&quot;, but it actually moves the block into the note.</li>
+<li>[src] The drop slot is labeled &quot;Drop inline&quot; at line 137 and &quot;Place in note&quot; at line 224. The later rule wins, but the two names show the wording has drifted.</li>
+<li>Inline and canvas photos, tables and checklists look nearly the same. Only the corner count and the card background differ.</li>
+</ul>
+<p>3. <strong>The mobile Shapes bar still clips &quot;Line&quot; and gives no scroll hint.</strong></p>
+<ul>
+<li>[shot r08] The button is cut off at 390px.</li>
+<li>[src] <code>.mobile-subbar</code> scrolls with hidden scrollbars (line 9), and no narrow-width rule shortens these buttons.</li>
+<li>The shape buttons still don&#x27;t set <code>aria-pressed</code> (<code>armTool</code>, line 1015).</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Pointer ownership, cancelling a gesture on undo, and tap detection are all done.</li>
+<li>[results r08] Pinch, pan and pan | zoom | snap order pass at 1200, 375 and 390 (Chromium only).</li>
+</ul>
+<p><strong>Withdrawn:</strong> my round-5 <code>ResizeObserver</code> for the inline column. The rail width only changes when the panel collapses, which can re-run <code>seed</code>-style sizing. It isn&#x27;t worth extra machinery now.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Drag a box while tapping the canvas with a second finger. The drag should continue.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] The focused cell scrolls into view sideways (line 837).</li>
+<li>Scoped row, column and cell menus are unchanged.</li>
+</ul>
+<p><strong>Withdrawn:</strong></p>
+<ul>
+<li>My round-5 &quot;drop <code>overscroll-behavior:contain</code>&quot;. Letting a table swipe carry on into panning the canvas brings back the ambiguity this whole review has been removing. A table scrolls, the canvas pans, and Hand overrides both.</li>
+<li>The duplicate &quot;Add column at right&quot; entry is a nit, not worth another round.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Add a 4th column at 390px. The new header cell should be visible and focused.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Needs fix · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Backspace on an empty item still isn&#x27;t handled (no matches).</li>
+<li>Enter splits and leaving the list work.</li>
+</ul>
+<p><strong>Concrete change:</strong> this is the smallest remaining list fix and the only one I&#x27;d keep. Backspace in an empty item should remove it and put the cursor at the end of the previous item.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With 3 items, Backspace on an empty item 2 should leave 2 items with the cursor at the end of item 1.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Escape blurs, and the desktop B/I/U strip no longer shifts the canvas.</li>
+<li>Inline title and body text have no move controls, as the contract requires.</li>
+</ul>
+<p><strong>Withdrawn:</strong> my round-1 &quot;split the Text menu into Insert/Style&quot;. It&#x27;s a redesign with no observed failure behind it.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Click a cell, press Escape and type. Nothing in the cell should change.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: High</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Top 3 #1.</li>
+<li>[src] Rectangles and circles always get a 12% tint (line 19). So my round-8 dissent rule, &quot;filled shapes stay clickable inside&quot;, would make <strong>every</strong> rectangle block the content under it.</li>
+</ul>
+<p><strong>Withdrawn:</strong> that dissent and the 16px nearest-stroke fallback. Both are more than the existing convention needs.</p>
+<p><strong>Concrete change</strong> (CSS only):</p>
+<ul>
+<li><code>.note-block.shape{pointer-events:none}</code></li>
+<li><code>.shape-art :is(rect,ellipse,line,path){pointer-events:stroke}</code></li>
+<li>Keep the move handle and corner dots on <code>pointer-events:auto</code>.</li>
+<li>Treat the tint as decoration only, matching the repo&#x27;s hollow-stroke model.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw a rectangle over a checkbox and tap the checkbox. It should toggle.</li>
+<li>Tapping the rectangle&#x27;s edge should select it.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot r08] Labeled tools appear first. After picking a tool: icons, divider, colors, three presets, then &quot;3 pt ▾&quot;, fitting at 390px.</li>
+<li>[src] Escape closes the picker without leaving Draw (line 1406).</li>
+</ul>
+<p><strong>Withdrawn:</strong> pen-only palm rejection. Pointer ownership already stops a second pointer from taking over the stroke.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Open the picker, then press Escape. The pen should still be active.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Pass · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Captions wrap (line 29).</li>
+<li>[results r08] The scrubber is 148–158px on mobile, and seeking works.</li>
+</ul>
+<p><strong>Withdrawn:</strong> my round-5 &quot;let inline media grow past the column&quot;. Limiting inline media to the column width is a clear rule: inline means <em>in the note</em>. To make it bigger, move it to the canvas.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>A 60-character file name should wrap inside the card.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>Top 3 #2 and #3.</li>
+<li>[src] Undo can&#x27;t run during a gesture, and checkbox undo works with the checkbox focused.</li>
+</ul>
+<p><strong>Concrete change</strong> (smallest coherent):</p>
+<p>1. Rename the actions to <strong>&quot;Move into note&quot;</strong> and <strong>&quot;Move to canvas&quot;</strong>, and use one slot label, &quot;Place in note&quot;.</p>
+<p>2. Add a faint &quot;On canvas&quot; tag next to the move handle on canvas items, or give canvas cards a 1px border while inline items stay borderless. One visual difference, used everywhere.</p>
+<p>3. Toggle <code>aria-pressed</code> together with <code>.armed</code> in <code>armTool</code> and <code>addPlacedBlock</code>.</p>
+<p>4. On the mobile bar below 390px, hide the shape labels and show icons only, matching how the draw strip collapses.</p>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>A screen reader announces &quot;Arrow, toggle button, pressed&quot; after the tool is armed, and &quot;not pressed&quot; after placing.</li>
+<li>At 375px, all four shape buttons should be fully visible.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these recommendations:</strong> Making shapes click-through except on their strokes makes thin lines hard to select on touch. Survey&#x27;s tolerance of <code>strokeWidth/2</code> was designed for a mouse on PDF sheets, not a finger on a phone.</p>
+<p><strong>Resolution:</strong> Keep the convention but put a floor on the hit area. In the prototype, add a transparent duplicate stroke of <code>max(strokeWidth, 24px × --control-scale)</code> that is used only for hit-testing. That&#x27;s one extra SVG element per shape, it stays within the repo&#x27;s stroke-geometry model, and it doesn&#x27;t add a proximity heuristic.</p>
+<p><strong>Decisive test:</strong> At 50% zoom on 390px, tapping 10 screen pixels from an arrow should select the arrow. Tapping 30px away, on text, should focus the text.</p><p class="meta">Snapshot SHA-256: 8df47a32a1e3bb0001a7b35938adbe1f9bcd9c5097b999aabee276e279d84c8e · Actual model: claude-opus-5-5 · Completed 2026-10-02T06:03:08.126407+00:00</p></article></details><details data-review><summary>Round 10 · Final skeptical review gate: audit ALL EIGHT aspects explicitly using current round-10 source and round-10-* images, refreshed foundation evidence and test JSON; confirm whether prior high flaws fixed and identify only remaining blockers, future ideas separately. Need honest verdict per aspect and concise final priorities. Do not claim physical iPhone or production integration. This is actual tenth pass of each aspect.</summary><article><h3>Round 10: final review gate</h3>
+<p><strong>Basis.</strong> I read <code>round-10-source.html</code>, <code>parent-update.md</code> (the pre-round-10 entry), all 18 <code>round-10-*.png</code> images, the refreshed <code>foundation/</code> source, images and <code>qa-results.json</code>, and the four test JSON files. I did not run a browser or test on an iPhone, and nothing here says the prototype is ready for production.</p>
+<ul>
+<li><strong>[shot]</strong> marks something I saw in a screenshot.</li>
+<li><strong>[src]</strong> marks something I worked out from the code.</li>
+<li><strong>[json]</strong> marks a reported test result.</li>
+</ul>
+<p>The parent says the pointer-cancellation and shape QA runs are <strong>not finished</strong>, so I don&#x27;t count those as passed.</p>
+<hr>
+<h3>Top 3 remaining issues</h3>
+<p>1. <strong>Shapes are now hard to select by touch.</strong></p>
+<ul>
+<li>[src] Shape click-through is in place: <code>.note-block.shape{pointer-events:none}</code> with <code>.shape-art&gt;*{pointer-events:stroke}</code> (line 33). That follows Walkthru&#x27;s own stroke-geometry hit-testing.</li>
+<li>But the hit area is now exactly the visible stroke, about 3px. A grep for a wider transparent hit path finds nothing.</li>
+<li>To move or delete an arrow, a finger has to land on a 3px line.</li>
+<li>This is the risk I raised in round 9&#x27;s dissent, and it&#x27;s the one interaction blocker left for touch.</li>
+</ul>
+<p>2. <strong>The two-row Shapes bar covers the title on desktop.</strong></p>
+<ul>
+<li>[shot] In <code>round-10-desktop-wide-arrow.png</code> and <code>round-10-desktop-small-shape.png</code>, the bar&#x27;s second row (Color, &quot;3 pt&quot;) hides the top half of &quot;Lobby walk notes&quot;.</li>
+<li>The one-row Draw bar clears the title (<code>round-10-desktop-draw-initial.png</code>).</li>
+<li>[src] Likely cause: the bar&#x27;s height is measured in the same animation frame that it opens, before the second row has laid out (<code>syncCanvasBars</code> / <code>canvasUsableRect</code>, lines 841–842).</li>
+</ul>
+<p>3. <strong>Backspace on an empty list item is still missing.</strong></p>
+<ul>
+<li>[src] A grep for <code>Backspace</code> finds nothing.</li>
+<li>It&#x27;s low severity, but it&#x27;s the last gap in editing lists from the keyboard.</li>
+</ul>
+<hr>
+<h3>1. Canvas navigation, movement and resizing</h3>
+<p><strong>Verdict: Pass, physical iPhone not verified · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] The pan | zoom | snap group shows in the same order on both layouts in every round-10 image.</li>
+<li>[json] Pinch and ctrl-wheel stay anchored within 2px, page scale stays at 1, pan has no left bound, holding still on a border doesn&#x27;t move the item, and the move handle works (Chromium only).</li>
+<li>[src] Gestures track the pointer that started them, and undo cancels a gesture in progress (summarized in the round-10 parent note).</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Run <code>syncCanvasBars</code> again after a second frame, or use a <code>ResizeObserver</code> on <code>.subbar</code>.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Open Shapes at the top of the canvas. The title&#x27;s cap height should be fully visible.</li>
+</ul>
+<h3>2. Tables: rows, columns and cells</h3>
+<p><strong>Verdict: Pass · Severity: None blocking</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] Desktop and mobile show the ⋮ row button, &quot;+&quot; column, &quot;+ Row&quot;, column handle and active-cell outline with no overlap.</li>
+<li>[shot] The B/I/U strip sits above the canvas without moving the table.</li>
+<li>[src] The focused cell scrolls into view sideways. Scoped insert, move, clear and delete are present.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 390px, add a 4th column. The new header should be visible and the caret inside it.</li>
+</ul>
+<h3>3. Lists and checklists</h3>
+<p><strong>Verdict: Pass with a low fix · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[json] At 1200 and 390px, checkbox undo/redo works, Enter splits at the cursor, and leaving an empty canvas checklist puts the text below it.</li>
+<li>Backspace: Top 3 #3.</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Backspace in an empty item should remove it and put the cursor at the end of the previous item.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>With 3 items, Backspace on an empty item 2 should leave 2 items with the cursor at the end of item 1.</li>
+</ul>
+<h3>4. Inline text and text boxes</h3>
+<p><strong>Verdict: Pass · Severity: None blocking</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Escape now works in layers and blurs the text on desktop.</li>
+<li>[src] The relabel is in: &quot;Move into note&quot; / &quot;Move to canvas&quot; (line 1126).</li>
+<li>[shot] Inline title and body text show no move controls.</li>
+<li>[src] Shape click-through means text under an arrow can be clicked again.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Click a word under an arrow&#x27;s box, away from the stroke. The caret should land in the paragraph.</li>
+</ul>
+<h3>5. Shapes</h3>
+<p><strong>Verdict: Needs fix · Severity: Medium</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] Click-through works, and the shape buttons now set <code>aria-pressed</code> and clear it when the shape is placed (line 1051).</li>
+<li>[shot] Shapes share the color and &quot;3 pt&quot; controls with Draw, and all four shape buttons fit at 390px.</li>
+<li>[shot] The arrowhead is symmetric.</li>
+<li>The hit area is too thin: Top 3 #1.</li>
+<li>[shot] A selected arrow still shows a solid box frame as well as the dashed outline (cosmetic).</li>
+</ul>
+<p><strong>Concrete change</strong></p>
+<ul>
+<li>Inside each shape, add one transparent copy of the stroke used only for clicks: <code>stroke-width:max(16px, …)</code>, <code>pointer-events:stroke</code>, <code>vector-effect:non-scaling-stroke</code>.</li>
+<li>Remove the leftover solid outline on selected shapes.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 390px and 100% zoom, a tap 6px from an arrow should select it. A tap 25px away, on the checkbox, should toggle the checkbox.</li>
+</ul>
+<h3>6. Draw: tools, color and stroke</h3>
+<p><strong>Verdict: Pass · Severity: None blocking</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] Pen, Highlighter and Eraser show labels before a tool is picked, on both layouts.</li>
+<li>[shot] After picking a tool: icons, divider, red/blue/black plus custom, three presets, then &quot;3 pt ▾&quot;, all inside 390px.</li>
+<li>[shot] The picker is 8 columns wide with a separate opacity slider and footer, and nothing overlaps.</li>
+<li>[json] Eraser hits, spectrum and hue changes, and opacity 0 all pass.</li>
+<li>[src] Escape closes the picker first and keeps the tool.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Pen → picker → Escape. The pen should stay active and drawing should still work.</li>
+</ul>
+<h3>7. Media: photos, video and audio</h3>
+<p><strong>Verdict: Pass · Severity: None blocking</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[shot] A selected photo shows its handle and corner dots fully below the bars.</li>
+<li>[shot] The audio player is a 44px play button with a full scrubber and the time underneath.</li>
+<li>[json] Real play/pause works, a 75% seek works, and the scrubber is 148, 158 and 238px wide at 375, 390 and 1200.</li>
+<li>[src] Captions wrap.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>At 375px, scrub to 0:06 while the audio is selected. The block should stay put.</li>
+</ul>
+<h3>8. Mobile/desktop accessibility and history</h3>
+<p><strong>Verdict: Pass; pointer-cancel QA not verified · Severity: Low</strong></p>
+<p><strong>Evidence</strong></p>
+<ul>
+<li>[src] ⌘Z works with a checkbox or slider focused. Undo and redo cancel a live gesture. The shape buttons set <code>aria-pressed</code>.</li>
+<li>[json] Undo leaves a closed draw layer inactive.</li>
+<li>The parent&#x27;s tests for second-pointer interruption and undo during a gesture haven&#x27;t been reported, so the source looks correct but it hasn&#x27;t been tested.</li>
+</ul>
+<p><strong>Decisive test</strong></p>
+<ul>
+<li>Draw with one finger and tap Undo with another. The stroke should be cancelled cleanly, and redo should stay as it was.</li>
+</ul>
+<hr>
+<h3>BlockSuite foundation (comparison only, not production)</h3>
+<ul>
+<li>[shot] <code>foundation/desktop.png</code> now starts from a clean sample: no leftover QA text and no overlapping notes.</li>
+<li>[json] Ten mode switches each leave exactly one active host.</li>
+<li>Storage is still a base64 Yjs blob in <code>localStorage</code>.</li>
+<li>[shot] The toolbar still uses AFFiNE&#x27;s illustrated pen, eraser and shape icons, and there&#x27;s no snap control. Adopting it would mean replacing those with Survey icons and adding snap.</li>
+</ul>
+<hr>
+<h3>Final priorities</h3>
+<p>1. Add a wider, invisible hit stroke to every shape.</p>
+<p>2. Re-measure the bar height after a two-row bar has laid out.</p>
+<p>3. Backspace on an empty list item.</p>
+<p>4. Finish and publish the pointer-cancel and shape QA, then test on a physical iPhone in Safari: pinch, scrubbing, and tap-to-select then edit.</p>
+<h3>Future ideas (not blockers)</h3>
+<ul>
+<li>A faint &quot;on canvas&quot; cue that tells canvas items apart from inline ones.</li>
+<li>Make the active draw tool look stronger than the hover state.</li>
+<li>Trim the empty space above audio labels.</li>
+<li>Push neighbors as a whole band when a text box grows.</li>
+<li>IndexedDB storage and Survey icons in any BlockSuite version.</li>
+</ul>
+<hr>
+<h3>Dissent</h3>
+<p><strong>Best argument against these priorities:</strong> A 16px invisible hit stroke brings back part of the problem click-through fixed. Inline text sitting within 8px of an arrow would become hard to click again, and Survey&#x27;s own tolerance is just <code>strokeWidth/2</code>.</p>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li>Use the wide hit stroke only for touch: <code>@media (pointer:coarse)</code>, or switch it on from <code>pointerType</code>.</li>
+<li>Keep <code>strokeWidth/2</code> for mouse, which matches the existing Survey/Takeoff convention.</li>
+</ul>
+<p>That way desktop keeps precise click-through and touch gets a grabbable target.</p>
+<p><strong>Decisive test:</strong> On a mouse, clicking text 5px from an arrow should focus the text. On touch, tapping 6px from the arrow should select it.</p><p class="meta">Snapshot SHA-256: 90215e712eed059cc694c24af8ee9f0a958d64cedfe278ab4e641b985c7d76b0 · Actual model: claude-opus-5-5 · Completed 2026-10-02T06:09:37.474820+00:00</p></article></details><h2>Review ledger</h2><p>Each review used a fresh source snapshot, a distinct lens, and all eight aspect headings. The local ledger records snapshot hashes, actual model usage, completion times and counts.</p><p><a href="checks.html">Browser checks →</a> · <a href="research.html">Reference research →</a></p></main></body></html>

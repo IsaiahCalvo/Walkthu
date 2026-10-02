@@ -1,0 +1,264 @@
+[
+  {
+    "name": "keyboard-only Escape and Undo",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Snap toggle leaves objects in place",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Undo preserves media playback",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Fit popup closes its semantic state",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Pan clears tool pressed state",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Polygon points stay fixed when changing stroke width",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Draw controls stay reachable and swatches have touch height",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "Draw controls stay reachable and swatches have touch height",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "First-item Tab retains caret, second-item Tab indents",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "First-item Tab retains caret, second-item Tab indents",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "First-item Tab retains caret, second-item Tab indents",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Empty paragraph from list exits can be removed",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Row chip double click never deletes",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Mobile table accessory stays one row; menu hides keyboard",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "Mobile table accessory stays one row; menu hides keyboard",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Delete table row restores nearest caret and undo retains selection",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Collapsed format adds no empty undo step; range format exposes state",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Shape drag starts over note text",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Trackpad zoom keeps pointer anchor down to 1 percent",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Vertical swipe over audio seeks no audio",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "Canvas attachments avoid overlap with Snap off",
+    "passed": true
+  },
+  {
+    "name": "Bad audio shows a visible error",
+    "passed": true
+  },
+  {
+    "name": "Pan button preserves an unfinished polygon",
+    "passed": true
+  },
+  {
+    "name": "Resize edge pans, and Escape only cancels that gesture",
+    "passed": true
+  },
+  {
+    "name": "No-op Backspace and Delete preserve Redo",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Quick cell taps enter editing",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "Quick cell taps enter editing",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "Quick cell taps enter editing",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Quick cell taps enter editing",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "More panel sits above accessory and format buttons can be tapped",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "More panel sits above accessory and format buttons can be tapped",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Wheel zoom round trip holds a precise point",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Unchanged canvas audio survives shape-placement Undo",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Final toolbars rendered with no page errors",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Final toolbars rendered with no page errors",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "New canvas media stays visible and clear of peers",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "New canvas media stays visible and clear of peers",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "New canvas media stays visible and clear of peers",
+    "width": 1200,
+    "passed": true
+  },
+  {
+    "name": "Line/Arrow exact endpoints and 50 pt bounds",
+    "zoom": 50,
+    "kind": "line",
+    "passed": true
+  },
+  {
+    "name": "Line/Arrow exact endpoints and 50 pt bounds",
+    "zoom": 50,
+    "kind": "arrow",
+    "passed": true
+  },
+  {
+    "name": "Line/Arrow exact endpoints and 50 pt bounds",
+    "zoom": 100,
+    "kind": "line",
+    "passed": true
+  },
+  {
+    "name": "Line/Arrow exact endpoints and 50 pt bounds",
+    "zoom": 100,
+    "kind": "arrow",
+    "passed": true
+  },
+  {
+    "name": "Line/Arrow exact endpoints and 50 pt bounds",
+    "zoom": 200,
+    "kind": "line",
+    "passed": true
+  },
+  {
+    "name": "Line/Arrow exact endpoints and 50 pt bounds",
+    "zoom": 200,
+    "kind": "arrow",
+    "passed": true
+  },
+  {
+    "name": "Thick line real corner resize",
+    "span": 200,
+    "passed": true
+  },
+  {
+    "name": "Thick line real corner resize",
+    "span": 300,
+    "passed": true
+  },
+  {
+    "name": "Thick arrow real corner resize",
+    "span": 200,
+    "passed": true
+  },
+  {
+    "name": "Thick arrow real corner resize",
+    "span": 300,
+    "passed": true
+  },
+  {
+    "name": "Icon-only selected state and equal toolbar spacing",
+    "width": 320,
+    "passed": true
+  },
+  {
+    "name": "Icon-only selected state and equal toolbar spacing",
+    "width": 375,
+    "passed": true
+  },
+  {
+    "name": "Icon-only selected state and equal toolbar spacing",
+    "width": 390,
+    "passed": true
+  },
+  {
+    "name": "Icon-only selected state and equal toolbar spacing",
+    "width": 1200,
+    "passed": true
+  }
+]

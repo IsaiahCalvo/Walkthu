@@ -1,0 +1,175 @@
+{
+  "date": "2026-10-02",
+  "platform": "macOS, bundled headless Chromium",
+  "command": "npm test --prefix scratchpad/notes-canvas-study/qa",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 375,
+      "passed": true
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 740,
+      "passed": true
+    },
+    {
+      "name": "Six groups and compact Text / Lists / Draw / Shapes fit",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Click selects, whole object drag both ways, cancel and Undo, More menu",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Click selects, whole object drag both ways, cancel and Undo, More menu",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Text Lists conversion preserves depth, rich text, checked state and Undo",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Desktop double click edits, selected text floating Bold and Heading, no row formatting",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Pen/Highlighter live stroke and dot, eraser ring, ink select/drag/delete/Undo",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Pen/Highlighter live stroke and dot, eraser ring, ink select/drag/delete/Undo",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Live shape-rect preview matches committed geometry",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Live shape-circle preview matches committed geometry",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Live shape-line preview matches committed geometry",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Live shape-arrow preview matches committed geometry",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Pan over objects, Space-pan Select and middle-pan Draw, trackpad canvas zoom",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Table selection, double click cell edit, add row/column and Undo",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Table selection, double click cell edit, add row/column and Undo",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Mobile Lists keyboard Tab, Backspace outdent, accessory Bold and Done",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Body converts to checklist with actual checkboxes, back to Text chooser",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Desktop Meta+A formatting and Header each use one Undo step",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Blank new table accepts text, resize corner and Undo",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Blank new table accepts text, resize corner and Undo",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Large wheel delta bounded, canvas zoom only, ring scales at 50/100/200 and hides on chrome",
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 375,
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 50,
+      "passed": true
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 100,
+      "passed": true
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 200,
+      "passed": true
+    },
+    {
+      "name": "Escape cancels a partial erase and keeps history",
+      "passed": true
+    },
+    {
+      "name": "Origin shift during erase keeps masks local, pixels fixed and Undo/Redo intact",
+      "passed": true
+    },
+    {
+      "name": "Long stroke scans only the local erase area",
+      "passed": true,
+      "milliseconds": 0.30000001192092896
+    }
+  ]
+}

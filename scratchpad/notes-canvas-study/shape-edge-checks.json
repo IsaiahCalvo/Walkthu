@@ -1,0 +1,6 @@
+{
+  "pickerUndo": "one step per color session, undo and redo restores style",
+  "toolChange": "clears old shape selection",
+  "menus": "outside click, keyboard arrows, Escape and focus return",
+  "tooltips": "hover and keyboard only; no duplicate accessible names"
+}

@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "name": "Actual BlockSuite models mount at signed coordinates",
+      "pass": true,
+      "details": {
+        "notes": [
+          "[-220,-160,560,396]",
+          "[-900,-120,360,184]"
+        ],
+        "tables": 1,
+        "shape": 1
+      }
+    },
+    {
+      "name": "Trackpad ctrl wheel zooms canvas, preserves page scale",
+      "pass": true,
+      "details": {
+        "initial": {
+          "zoom": 0.6219512195121951,
+          "center": {
+            "x": -80.00000000000006,
+            "y": 54.078431372549005
+          },
+          "scale": 1
+        },
+        "pinched": {
+          "zoom": 0.7219512195121951,
+          "center": {
+            "x": -80.00000000000004,
+            "y": 50.51510333863273
+          },
+          "scale": 1
+        }
+      }
+    },
+    {
+      "name": "Native horizontal wheel pans into negative X",
+      "pass": true,
+      "details": {
+        "x": -911.0810810810812,
+        "y": 50.51510333863273
+      }
+    },
+    {
+      "name": "Native horizontal wheel also pans right",
+      "pass": true,
+      "details": {
+        "x": 751.0810810810812,
+        "y": 50.51510333863273
+      }
+    },
+    {
+      "name": "Native note drag moves left",
+      "pass": true,
+      "details": {
+        "beforeMove": "[-220,-160,560,396]",
+        "afterMove": "[-605.882303873698,-160,560,396]"
+      }
+    },
+    {
+      "name": "Document rich text edits through native contenteditable",
+      "pass": true
+    },
+    {
+      "name": "Yjs document survives reload in browser storage",
+      "pass": true
+    },
+    {
+      "name": "Ten mode switches each unmount one old host and keep one active host",
+      "pass": true
+    },
+    {
+      "name": "Desktop runtime has no page errors",
+      "pass": true
+    },
+    {
+      "name": "390px touch Canvas and Document mount without runtime error",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "mobileErrors": []
+}

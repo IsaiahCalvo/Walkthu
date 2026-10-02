@@ -1,0 +1,975 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Walkthru · Verified checks</title><style>*{box-sizing:border-box}body{background:#111315;color:#e9edf3;font:15px/1.6 system-ui;margin:0}main{max-width:940px;margin:auto;padding:32px 20px}a{color:#f2a083}h1{font-size:32px;line-height:1.2}p{color:#b9c1cc}details{padding:16px;margin:12px 0;border:1px solid #3b424c;border-radius:10px;background:#1b1f24}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace}img{width:100%;height:auto;border-radius:10px}section{margin:26px 0}</style></head><body><main><a href="index.html">← Notes study</a> · <a href="adversarial-review.html">Claude audit</a> · <a href="blocksuite/">BlockSuite lab</a><h1>Rendered checks, October 2</h1><p>All listed checks passed in fresh bundled headless Chromium sessions. Desktop and 375/390px mobile layouts were rendered. Touch input was simulated in the test browser; this does not prove physical iOS/Safari, Apple Pencil or real keyboard behavior.</p><p>The custom study remains a prototype. The separate BlockSuite editor uses native document and canvas models, but its TestWorkspace and localStorage adapter are experimental. It has no Walkthru login, cloud sync or durable media layer. Root app dependencies are absent; no production files changed. The BlockSuite lab build and npm test passed.</p><h2>Latest: full canvas review</h2><p><a href="full-audit.html">Open the full Opus 5.5 audit and current fixes</a>. Four Opus adversaries cover canvas, tables, lists, text, Shapes, Draw, media and access/history. The report separates tested fixes from device and prototype limits.</p><h2>Earlier checks: one-row Shapes, separate Fill and Border</h2><p>Shapes have no quick color or width presets. The current row holds six tool icons, the Survey rainbow picker, width, line style and arrowhead menus. Arrow End/Both/None lives in the arrowhead menu; cloud bump size lives in the line-style dialog. Labels still show before a choice and animate away after selecting.</p><p>The compact picker has Fill and Border tabs for rectangles, circles and polygons, separate color and opacity, and No fill/No border. Lines and arrows have border paint only. Cloud fill uses Survey’s contour routine and a stroke knockout mask. Clearing one paint does not alter the other.</p><p>Fresh bundled Chromium checks passed at desktop 1200 and phone widths 320/375/390. Arrow rows also fit at 326/340/350/360/414/740; icons and chevrons stay inside their buttons. Checks cover separate paint state, tabs and Escape, grouped picker Undo/Redo, cloud fill, bump, duplicate masks, selection change, and an actual corner drag on a cloud circle with Undo/Redo. Draw retains all six quick presets. Shared-panel and core list/draw regression checks passed.</p><p>Physical iPhone/Safari and production integration remain unverified. Root app dependencies are absent, so npm run verify could not run; only prototype files changed.</p><section><h3>One row on phone</h3><img src="assets/shape-row-390.png" alt="Shapes: four tool icons, rainbow picker, width, style and arrowhead menus on one row"></section><section><h3>Independent Fill and Border</h3><img style="max-width:440px" src="assets/shape-paint-detail-390.png" alt="Compact Survey picker with Fill and Border tabs; blue fill at 40 percent"></section><details><summary>Paint and layout results</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;passed&quot;: true,
+    &quot;flows&quot;: [
+      &quot;all shape tools fit one row&quot;,
+      &quot;no shape presets&quot;,
+      &quot;separate fill/border color and alpha&quot;,
+      &quot;tabs keyboard&quot;,
+      &quot;grouped undo/redo&quot;,
+      &quot;cloud fill/bump/resize&quot;,
+      &quot;no-fill preserves border&quot;,
+      &quot;draw presets retained&quot;
+    ]
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;passed&quot;: true,
+    &quot;flows&quot;: [
+      &quot;all shape tools fit one row&quot;,
+      &quot;no shape presets&quot;,
+      &quot;separate fill/border color and alpha&quot;,
+      &quot;tabs keyboard&quot;,
+      &quot;grouped undo/redo&quot;,
+      &quot;cloud fill/bump/resize&quot;,
+      &quot;no-fill preserves border&quot;,
+      &quot;draw presets retained&quot;
+    ]
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;passed&quot;: true,
+    &quot;flows&quot;: [
+      &quot;all shape tools fit one row&quot;,
+      &quot;no shape presets&quot;,
+      &quot;separate fill/border color and alpha&quot;,
+      &quot;tabs keyboard&quot;,
+      &quot;grouped undo/redo&quot;,
+      &quot;cloud fill/bump/resize&quot;,
+      &quot;no-fill preserves border&quot;,
+      &quot;draw presets retained&quot;
+    ]
+  },
+  {
+    &quot;width&quot;: 320,
+    &quot;passed&quot;: true,
+    &quot;flows&quot;: [
+      &quot;all shape tools fit one row&quot;,
+      &quot;no shape presets&quot;,
+      &quot;separate fill/border color and alpha&quot;,
+      &quot;tabs keyboard&quot;,
+      &quot;grouped undo/redo&quot;,
+      &quot;cloud fill/bump/resize&quot;,
+      &quot;no-fill preserves border&quot;,
+      &quot;draw presets retained&quot;
+    ]
+  }
+]</pre></details><details><summary>Adversarial edge checks</summary><pre>{
+  &quot;passed&quot;: true,
+  &quot;checks&quot;: [
+    &quot;unique cloud mask after duplicate&quot;,
+    &quot;selection closes picker and starts new Undo&quot;,
+    &quot;Escape from bump input&quot;,
+    &quot;End/Both/None menu functional&quot;,
+    &quot;arrow row fits 326/340/350/360/390/414/740&quot;,
+    &quot;dropdown icons/chevrons fit inside buttons&quot;
+  ]
+}</pre></details><p><a href="shape-fill-opus-review.txt">First Claude review</a> · <a href="shape-fill-opus-followup.txt">Rendered follow-up review</a></p><hr><h2>Previous change: Draw, Shapes and tooltips</h2><p>Draw's labeled choices and selected icons are borderless. Shapes use the same color and width controls, plus Survey's Solid/Dashed/Dotted/Cloud styles; None/Solid/Open/Circle/Square/Bar heads; End/Both/None ends. Cloud is offered for rectangles and circles. All choices render on the object and survive a resize.</p><p>All 12 new shape flows passed in fresh bundled Chromium, with no toolbar overflow or page errors. Extra checks cover grouped color-picker undo/redo, shape-to-tool state changes, menu keys, Escape, outside clicks, focus return, and tooltip hover versus click. The 12 shared-panel flows and desktop/mobile list/draw/color regression also passed.</p><section><h3>Borderless Draw choices</h3><img src="assets/draw-labels-390.png" alt="Mobile Draw choices with icons and labels and no boxes"></section><section><h3>Survey shape controls</h3><img src="assets/shape-format-390.png" alt="Mobile shape toolbar"></section><details><summary>12 shape cases at desktop, 375px and 390px</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;shape-rect&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;shape-circle&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;shape-line&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;shape-arrow&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;shape-rect&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;shape-circle&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;shape-line&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;shape-arrow&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;shape-rect&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;shape-circle&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;shape-line&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;shape-arrow&quot;,
+    &quot;borderlessDraw&quot;: true,
+    &quot;sharedColorWidth&quot;: true,
+    &quot;menus&quot;: &quot;Survey styles and heads&quot;,
+    &quot;resize&quot;: &quot;style preserved&quot;,
+    &quot;history&quot;: &quot;width undo redo&quot;
+  }
+]</pre></details><details><summary>Shape history, menu keys and tooltip edge checks</summary><pre>{
+  &quot;pickerUndo&quot;: &quot;one step per color session, undo and redo restores style&quot;,
+  &quot;toolChange&quot;: &quot;clears old shape selection&quot;,
+  &quot;menus&quot;: &quot;outside click, keyboard arrows, Escape and focus return&quot;,
+  &quot;tooltips&quot;: &quot;hover and keyboard only; no duplicate accessible names&quot;
+}</pre></details><h2>Current list update</h2><p>List Tree and List use Lucide source paths. Ordered and checklist icons adapt the three-line layout so every line has a marker. Indent controls live on the keyboard: desktop Tab / Shift Tab; mobile Tab in the accessory. Backspace at the start outdents before removing the marker. Empty middle items split the list. Mobile beforeinput and IME checks are simulated; no physical phone check was run.</p><section><h3>List choices on desktop</h3><img src="assets/list-tools-desktop.png" alt="List tree group icon and three labeled list choices"></section><section><h3>Mobile Tab above the keyboard</h3><img src="assets/list-keyboard-mobile.png" alt="Selected checklist with Tab in the mobile typing accessory"></section><h2>Earlier proof</h2><section><h3>Desktop table and navigation</h3><img src="assets/desktop-table.png" alt="Desktop table and pan zoom snap controls"></section><section><h3>Mobile row options</h3><img src="assets/mobile-row-sheet.png" alt="Selected row above labeled mobile table sheet"></section><h2>Result details</h2><details><summary>List icons and keyboard: 12 suites across 4 list types</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;bullet&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;number&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;check&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;dash&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;bullet&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;number&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;check&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;kind&quot;: &quot;dash&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;bullet&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;number&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;check&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;dash&quot;,
+    &quot;tab&quot;: &quot;item and subtree; Shift Tab; undo/redo&quot;,
+    &quot;backspace&quot;: &quot;depth first; split keeps text and formatting&quot;,
+    &quot;native&quot;: &quot;middle and selection deletion unchanged&quot;,
+    &quot;mobileInput&quot;: &quot;beforeinput simulated; IME guarded&quot;,
+    &quot;placement&quot;: &quot;inline and free&quot;
+  }
+]</pre></details><details><summary>List limits, focus and caret history</summary><pre>{
+  &quot;depthLimit&quot;: &quot;subtree stays intact; no-op Tab releases focus&quot;,
+  &quot;caret&quot;: &quot;Undo/Redo restore start of list/body&quot;,
+  &quot;history&quot;: &quot;new list edit clears redo&quot;,
+  &quot;errors&quot;: []
+}</pre></details><details><summary>Toolbar labels, icons and formatting: 12 panel flows</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;group&quot;: &quot;text&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;group&quot;: &quot;list&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;group&quot;: &quot;table&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;group&quot;: &quot;shapes&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;group&quot;: &quot;text&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;group&quot;: &quot;list&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;group&quot;: &quot;table&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;group&quot;: &quot;shapes&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;group&quot;: &quot;text&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;group&quot;: &quot;list&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;group&quot;: &quot;table&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;group&quot;: &quot;shapes&quot;,
+    &quot;labels&quot;: &quot;visible before choice; hidden after&quot;,
+    &quot;format&quot;: &quot;right of icons; within frame&quot;,
+    &quot;reopen&quot;: &quot;labels restored&quot;
+  }
+]</pre></details><details><summary>Pan, zoom and negative coordinates</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;frame&quot;: &quot;.desktop&quot;,
+    &quot;navigation&quot;: &quot;pan zoom snap in order; hand from Survey exact path&quot;,
+    &quot;pinch&quot;: &quot;canvas zoom anchored within 2px; page scale unchanged&quot;,
+    &quot;move&quot;: &quot;free textbox moved left of logical origin&quot;,
+    &quot;pan&quot;: &quot;20 swipes cross old origin without left bound&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;frame&quot;: &quot;.mobile&quot;,
+    &quot;navigation&quot;: &quot;pan zoom snap in order; hand from Survey exact path&quot;,
+    &quot;pinch&quot;: &quot;canvas zoom anchored within 2px; page scale unchanged&quot;,
+    &quot;move&quot;: &quot;free textbox moved left of logical origin&quot;,
+    &quot;pan&quot;: &quot;20 swipes cross old origin without left bound&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;frame&quot;: &quot;.mobile&quot;,
+    &quot;navigation&quot;: &quot;pan zoom snap in order; hand from Survey exact path&quot;,
+    &quot;pinch&quot;: &quot;canvas zoom anchored within 2px; page scale unchanged&quot;,
+    &quot;move&quot;: &quot;free textbox moved left of logical origin&quot;,
+    &quot;pan&quot;: &quot;20 swipes cross old origin without left bound&quot;
+  }
+]</pre></details><details><summary>Touch scrolling and pinch</summary><pre>{
+  &quot;borderSwipeScroll&quot;: 187,
+  &quot;notchMove&quot;: 60,
+  &quot;pausedBorder&quot;: &quot;no object move after450ms&quot;,
+  &quot;pinch&quot;: &quot;canvas zooms, page scale1, no accidentalstroke&quot;,
+  &quot;environment&quot;: &quot;bundled headless Chromium touch input; no physical phone&quot;
+}</pre></details><details><summary>List, draw, color and history</summary><pre>[
+  {
+    &quot;w&quot;: 1200,
+    &quot;checkbox&quot;: &quot;toggle undo redo&quot;,
+    &quot;list&quot;: &quot;Enter splits at caret, one undo&quot;,
+    &quot;freeChecklist&quot;: &quot;emptyitemexitvisible&quot;,
+    &quot;eraser&quot;: &quot;hits oldstroke rather than last, undo restores&quot;,
+    &quot;drawHistory&quot;: &quot;closed drawing layer stays inactive after undo&quot;,
+    &quot;color&quot;: &quot;spectrum drag and hue stored, opacity0&quot;,
+    &quot;pan&quot;: &quot;no keyboardoncanvastexttap&quot;
+  },
+  {
+    &quot;w&quot;: 390,
+    &quot;checkbox&quot;: &quot;toggle undo redo&quot;,
+    &quot;list&quot;: &quot;Enter splits at caret, one undo&quot;,
+    &quot;freeChecklist&quot;: &quot;emptyitemexitvisible&quot;,
+    &quot;eraser&quot;: &quot;hits oldstroke rather than last, undo restores&quot;,
+    &quot;drawHistory&quot;: &quot;closed drawing layer stays inactive after undo&quot;,
+    &quot;color&quot;: &quot;spectrum drag and hue stored, opacity0&quot;,
+    &quot;pan&quot;: &quot;no keyboardoncanvastexttap&quot;
+  }
+]</pre></details><details><summary>Real audio playback and seeking</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;rangeWidth&quot;: 238,
+    &quot;play&quot;: &quot;real playback andpause&quot;,
+    &quot;seek&quot;: &quot;click75percentseekspast4seconds&quot;,
+    &quot;selection&quot;: &quot;scrubber hitclear&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;rangeWidth&quot;: 148,
+    &quot;play&quot;: &quot;real playback andpause&quot;,
+    &quot;seek&quot;: &quot;click75percentseekspast4seconds&quot;,
+    &quot;selection&quot;: &quot;scrubber hitclear&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;rangeWidth&quot;: 158,
+    &quot;play&quot;: &quot;real playback andpause&quot;,
+    &quot;seek&quot;: &quot;click75percentseekspast4seconds&quot;,
+    &quot;selection&quot;: &quot;scrubber hitclear&quot;
+  }
+]</pre></details><details><summary>Interrupted gestures and keyboard</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;undoMidStroke&quot;: &quot;cancel only; previous stroke and history intact&quot;,
+    &quot;escape&quot;: &quot;picker first, then draw&quot;,
+    &quot;checkboxCtrlZ&quot;: true,
+    &quot;textEscapeOrFlick&quot;: true
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;undoMidStroke&quot;: &quot;cancel only; previous stroke and history intact&quot;,
+    &quot;escape&quot;: &quot;picker first, then draw&quot;,
+    &quot;checkboxCtrlZ&quot;: true,
+    &quot;textEscapeOrFlick&quot;: true
+  }
+]</pre></details><details><summary>Shape selection and style</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;allShapeToolsFit&quot;: true,
+    &quot;interiorClickThrough&quot;: true,
+    &quot;keyboardSelect&quot;: true,
+    &quot;colorWidthUndo&quot;: true,
+    &quot;pickerEscapeLayer&quot;: true
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;allShapeToolsFit&quot;: true,
+    &quot;interiorClickThrough&quot;: true,
+    &quot;keyboardSelect&quot;: true,
+    &quot;colorWidthUndo&quot;: true,
+    &quot;pickerEscapeLayer&quot;: true
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;allShapeToolsFit&quot;: true,
+    &quot;interiorClickThrough&quot;: true,
+    &quot;keyboardSelect&quot;: true,
+    &quot;colorWidthUndo&quot;: true,
+    &quot;pickerEscapeLayer&quot;: true
+  }
+]</pre></details><details><summary>Last Claude fixes</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;shapeHit&quot;: &quot;6px mouse/24px touch screen size at50/100/200%;30px away clicks through&quot;,
+    &quot;shapeBar&quot;: &quot;only covered title revealed&quot;,
+    &quot;listBackspace&quot;: &quot;empty middle removed, caret previous end, one undo, all3 list types&quot;
+  },
+  {
+    &quot;width&quot;: 375,
+    &quot;shapeHit&quot;: &quot;6px mouse/24px touch screen size at50/100/200%;30px away clicks through&quot;,
+    &quot;shapeBar&quot;: &quot;only covered title revealed&quot;,
+    &quot;listBackspace&quot;: &quot;empty middle removed, caret previous end, one undo, all3 list types&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;shapeHit&quot;: &quot;6px mouse/24px touch screen size at50/100/200%;30px away clicks through&quot;,
+    &quot;shapeBar&quot;: &quot;only covered title revealed&quot;,
+    &quot;listBackspace&quot;: &quot;empty middle removed, caret previous end, one undo, all3 list types&quot;
+  }
+]</pre></details><details><summary>First empty list item: 12 cases</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;checks&quot;,
+    &quot;inline&quot;: true,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;checks&quot;,
+    &quot;inline&quot;: false,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;bullets&quot;,
+    &quot;inline&quot;: true,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;bullets&quot;,
+    &quot;inline&quot;: false,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;numbers&quot;,
+    &quot;inline&quot;: true,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;kind&quot;: &quot;numbers&quot;,
+    &quot;inline&quot;: false,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;checks&quot;,
+    &quot;inline&quot;: true,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;checks&quot;,
+    &quot;inline&quot;: false,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;bullets&quot;,
+    &quot;inline&quot;: true,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;bullets&quot;,
+    &quot;inline&quot;: false,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;numbers&quot;,
+    &quot;inline&quot;: true,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;kind&quot;: &quot;numbers&quot;,
+    &quot;inline&quot;: false,
+    &quot;firstBackspace&quot;: &quot;body above remaining list; undo restores&quot;
+  }
+]</pre></details><details><summary>40 control and resize cases</summary><pre>[
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;table&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;checks&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;audio&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;media&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;textbox&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;shape-rect&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;table&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;checks&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;audio&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;media&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;textbox&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;shape-rect&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;table&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;checks&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;audio&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;media&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;textbox&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 1200,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;shape-rect&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;table&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;checks&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;audio&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;media&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;textbox&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 50,
+    &quot;type&quot;: &quot;shape-rect&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;table&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;checks&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;audio&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;media&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;textbox&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 100,
+    &quot;type&quot;: &quot;shape-rect&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;table&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;checks&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;audio&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;media&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;textbox&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;width&quot;: 390,
+    &quot;zoom&quot;: 200,
+    &quot;type&quot;: &quot;shape-rect&quot;,
+    &quot;notch&quot;: &quot;visible and sized; opens options&quot;,
+    &quot;targets&quot;: &quot;no overlap&quot;
+  },
+  {
+    &quot;zoom&quot;: 50,
+    &quot;sheet&quot;: &quot;scope ends above sheet; sheet &lt;=55% of canvas&quot;
+  },
+  {
+    &quot;zoom&quot;: 100,
+    &quot;sheet&quot;: &quot;scope ends above sheet; sheet &lt;=55% of canvas&quot;
+  },
+  {
+    &quot;zoom&quot;: 200,
+    &quot;sheet&quot;: &quot;scope ends above sheet; sheet &lt;=55% of canvas&quot;
+  },
+  {
+    &quot;desktopBodyDivider&quot;: &quot;hits resize strip; drag preserves total width&quot;
+  }
+]</pre></details><details><summary>BlockSuite core</summary><pre>{
+  &quot;results&quot;: [
+    {
+      &quot;name&quot;: &quot;Actual BlockSuite models mount at signed coordinates&quot;,
+      &quot;pass&quot;: true,
+      &quot;details&quot;: {
+        &quot;notes&quot;: [
+          &quot;[-220,-160,560,396]&quot;,
+          &quot;[-900,-120,360,184]&quot;
+        ],
+        &quot;tables&quot;: 1,
+        &quot;shape&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;Trackpad ctrl wheel zooms canvas, preserves page scale&quot;,
+      &quot;pass&quot;: true,
+      &quot;details&quot;: {
+        &quot;initial&quot;: {
+          &quot;zoom&quot;: 0.6219512195121951,
+          &quot;center&quot;: {
+            &quot;x&quot;: -80.00000000000006,
+            &quot;y&quot;: 54.078431372549005
+          },
+          &quot;scale&quot;: 1
+        },
+        &quot;pinched&quot;: {
+          &quot;zoom&quot;: 0.7219512195121951,
+          &quot;center&quot;: {
+            &quot;x&quot;: -80.00000000000004,
+            &quot;y&quot;: 50.51510333863273
+          },
+          &quot;scale&quot;: 1
+        }
+      }
+    },
+    {
+      &quot;name&quot;: &quot;Native horizontal wheel pans into negative X&quot;,
+      &quot;pass&quot;: true,
+      &quot;details&quot;: {
+        &quot;x&quot;: -911.0810810810812,
+        &quot;y&quot;: 50.51510333863273
+      }
+    },
+    {
+      &quot;name&quot;: &quot;Native horizontal wheel also pans right&quot;,
+      &quot;pass&quot;: true,
+      &quot;details&quot;: {
+        &quot;x&quot;: 751.0810810810812,
+        &quot;y&quot;: 50.51510333863273
+      }
+    },
+    {
+      &quot;name&quot;: &quot;Native note drag moves left&quot;,
+      &quot;pass&quot;: true,
+      &quot;details&quot;: {
+        &quot;beforeMove&quot;: &quot;[-220,-160,560,396]&quot;,
+        &quot;afterMove&quot;: &quot;[-605.882303873698,-160,560,396]&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;Document rich text edits through native contenteditable&quot;,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Yjs document survives reload in browser storage&quot;,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ten mode switches each unmount one old host and keep one active host&quot;,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Desktop runtime has no page errors&quot;,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;390px touch Canvas and Document mount without runtime error&quot;,
+      &quot;pass&quot;: true
+    }
+  ],
+  &quot;errors&quot;: [],
+  &quot;mobileErrors&quot;: []
+}</pre></details><details><summary>BlockSuite native table and brush</summary><pre>{
+  &quot;nativeAddRow&quot;: 4,
+  &quot;nativeAddColumn&quot;: 3,
+  &quot;cellTextEdit&quot;: true,
+  &quot;nativeDeleteRow&quot;: 3,
+  &quot;nativeDeleteColumn&quot;: 2,
+  &quot;nativeBrushCount&quot;: 1,
+  &quot;errors&quot;: []
+}</pre></details><details><summary>BlockSuite native touch</summary><pre>{
+  &quot;errors&quot;: [],
+  &quot;twoFingerPinch&quot;: true,
+  &quot;twoFingerPan&quot;: true,
+  &quot;touchTableCellText&quot;: true,
+  &quot;initial&quot;: {
+    &quot;zoom&quot;: 1,
+    &quot;scale&quot;: 1,
+    &quot;center&quot;: {
+      &quot;x&quot;: -49,
+      &quot;y&quot;: 196
+    }
+  },
+  &quot;pinched&quot;: {
+    &quot;zoom&quot;: 3.3476190476190464,
+    &quot;scale&quot;: 1,
+    &quot;center&quot;: {
+      &quot;x&quot;: -49.44421923353651,
+      &quot;y&quot;: 170.75391180654339
+    }
+  },
+  &quot;panned&quot;: {
+    &quot;zoom&quot;: 3.3476190476190464,
+    &quot;scale&quot;: 1,
+    &quot;center&quot;: {
+      &quot;x&quot;: -62.51320927621071,
+      &quot;y&quot;: 170.75391180654339
+    }
+  }
+}</pre></details></main></body></html>

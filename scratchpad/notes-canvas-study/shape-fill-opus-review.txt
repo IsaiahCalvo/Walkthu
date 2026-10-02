@@ -1,0 +1,40 @@
+**Verdict: needs fixes before shipping.** Must-fix items first, then optional ones.
+
+**Must fix**
+
+1. **The style dropdowns don't fit.** Each style button is 32px wide. Inside it go an 18px icon, a 3px gap, an 8px chevron, 8px of padding and a 2px border, about 39px in total. The chevron gets clipped or overlaps the border on the line, head and ends buttons. Widen them to about 40px, or drop the chevron and rely on `aria-haspopup`.
+
+2. **The narrow breakpoint is too low for arrows.** With the arrow tool, the wide layout needs roughly 355–360px: four tools, divider, color, size, three style buttons, gaps and padding. The narrow layout only applies below 325px. Anything between about 326px and 360px overflows. Re-measure in a browser and raise the breakpoint, or switch it on the arrow case.
+
+3. **Changes to a second shape can't be undone.** Open the picker, change shape A, then click shape B while the picker is still open. `_shapePopChanged` stays true, so B's changes skip `remember()` and no undo entry is created. The snapshot taken when the picker opened also goes stale. Close any open picker or menu when the selection changes, or reset `_shapePopChanged` and `_shapeStyleRestore` in `hydrateShapeSettings`.
+
+4. **Copied clouds share a mask id.** `dataset.paintId` is stored on the element, so a copied shape keeps the same `paintId`. That gives duplicate `<mask id>`s, and both shapes use whichever mask comes first in the page. Make the id fresh on copy, or derive it per render.
+
+5. **Fill tab follows the armed tool, not the selected shape.** `shapeHasFill`, the cloud option and `renderShapeBar` all check `panelChoice`. Select an existing rectangle while the line tool is armed and the Fill tab disappears. Do the reverse and fill writes onto a line. When a shape is selected, use its `shapeKind`.
+
+6. **The shapes color button is wrong at the defaults.** The default border is `#ff0000`, which is still in the draw preset list, so the only color button shows a "+" and isn't marked active. It also never shows the fill. For shapes, always show the current colors (border ring plus fill dot) and drop `aria-pressed`.
+
+7. **Line style tick is missing when cloud is stored.** In the line style menu, `aria-checked` uses the effective style but `menu-tick` uses `settings[key]`. If cloud is stored and a line or arrow is active, nothing shows a tick. Use the same value for both.
+
+**Should fix**
+
+8. **Bump input sits inside the menu.** The input lives inside a `<label>` within `role=menu`, which is invalid ARIA. Escape does nothing while focus is in it because the keydown handler returns early for inputs. Move it into a `role=group` below the menu items and let Escape close from there.
+
+9. **A shape can become invisible.** "No border" plus a 0% fill leaves an invisible but still selectable shape. Either block clearing the last visible paint or show a ghost outline when selected.
+
+10. **Defaults disagree.** New shapes default to red with `solidTriangle` heads, but `hydrateShapeSettings` and `updateShapeGeometry` fall back to `#f08a6c` and `vShape`. Older shapes without the newer data will hydrate into different settings. Use one constant set.
+
+11. **Ink and shape border share remembered opacity.** `_pickerLastAlpha` is keyed `'border'` for pen ink too, because `openDrawPopover` always sets `_shapePaint='border'`, so pen and shape border share it. Key it `'ink'` when not in the shapes group.
+
+12. **Color panel label.** Use `aria-labelledby` pointing at the active tab instead of rewriting `aria-label`.
+
+**Optional**
+
+13. At 46px and 10px type, "20 pt" plus the chevron is tight; check it in a browser.
+14. The color picker never closes on outside clicks; only the width popover and the style menus listen for `focusout`. Adding that would also cover item 3.
+15. Tooltips depend on hover, so touch users lose tool names once the row condenses. `aria-label` still covers screen readers.
+16. `.shape-fill` hit-testing under a mask can differ by browser. That's fine here because the fill path is already the contour, but don't count on the mask to clip clicks.
+
+**Looks correct**
+
+The one-undo-per-session logic for a single shape, alpha restore on swatch pick, the cloud fill built from the crown runs with the knockout mask, keeping dashes off the fill and arrowheads, the coarse-pointer hit width, and arrow-key navigation on the Fill/Border tabs.

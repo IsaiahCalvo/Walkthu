@@ -1,0 +1,29 @@
+Not native-phone QA, just a code read. Several lines in the snippet are grep fragments, so I judged only the complete functions.
+
+**Must-fix**
+
+1. **Redo can wipe new text.** The typing path clears the redo stack after `remember()`. The list paths (`changeListDepth`, `listEnter`, `leaveListItem`) return early and never clear it. Sequence: undo, press Enter to split an item, then redo. Redo restores an old snapshot over the new structure. Clear `_redo` wherever list code calls `remember`, or move that into `remember`.
+
+2. **The dash shortcut likely never fires.** In contenteditable, browsers often store a trailing typed space as `\u00A0`, so `textContent` reads `"-\u00A0"`, not `"- "`. Normalize with `.replace(/\u00A0/g,' ')` before the lookup.
+
+3. **The composition flag may stick.** Only `compositionstart` sets `_listComposing` in what I can see. If nothing resets it on `compositionend` (and on blur, as a fallback), the list keys go dead after the first IME word. Android keyboards compose almost every word, so lists would silently stop working on Android. Please confirm the reset exists.
+
+4. **Tab traps keyboard focus.** `changeListDepth` returns `true` even when it can't indent (first item, already one deeper than the previous item, or at depth 5). If the keydown handler calls `preventDefault` whenever it gets `true`, Tab can never leave a list editor. Return `false` for the no-op case on Tab so focus moves on, and keep the `true` for Backspace.
+
+**Should-fix**
+
+5. **Promotion swaps the element mid-input.** `promoteTypedList` replaces the focused body block during an input event and refocuses with no range. On iOS this can drop autocorrect state or leave the caret before the marker. Pass a range collapsed inside the new `li`, and consider deferring with `requestAnimationFrame`. It also takes no `remember()` of its own, so one undo reverts both the promotion and the typed prefix. That may be fine, but decide on purpose.
+
+6. **Indent clamping flattens subtrees.** Indenting a depth-4 item whose child is at depth 5 clamps the child to 5, so it becomes a sibling. The text survives but the shape is lost. Block the indent when any descendant is already at 5.
+
+7. **Android Backspace on an empty item.** Gboard often fires no `beforeinput` when there is nothing to delete, only keydown with keyCode 229. An empty depth-0 item then can't be exited with Backspace on Android. Enter-on-empty still works, so it isn't a full trap, but add a keydown fallback that checks `caretAtListStart` with the editor empty.
+
+8. **Enter on an empty item at depth 0 is ambiguous.** Plain `.trim()` treats a line holding only an image or a `<br>` as empty, so pressing Enter there exits the list and moves that content into a body block. That's acceptable, but check for elements, not only text.
+
+**Checked and fine**
+
+- **No lost text on split or exit.** `leaveListItem` moves child nodes rather than copying strings. The split's extract/delete order is correct. Checkbox state is dropped on exit, which is reasonable.
+- **Subtree handling is consistent.** Indent and outdent move the contiguous deeper run. The tail list rebases depth to its minimum. Enter in the middle hands existing children to the new item, which matches Docs and Notion.
+- **Backspace with a selection can't cross items.** `caretAtListStart` requires a collapsed caret, and each item is a separate editor.
+- **Mobile Tab button.** `pointerdown` `preventDefault` keeps focus, and the cloned range restores the caret.
+- **Missing outdent button on mobile.** Phones have no outdent button. Backspace at the start and Enter on an empty item cover outdenting, but a visible outdent next to Tab would help discoverability.

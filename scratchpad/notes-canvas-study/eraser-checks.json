@@ -1,0 +1,53 @@
+{
+  "scope": "Prototype freehand ink; rendered bundled Chromium checks",
+  "checks": [
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 375,
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "name": "Survey eraser controls, no colors, size/mode persist",
+      "width": 1200,
+      "passed": true
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 50,
+      "passed": true
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 100,
+      "passed": true
+    },
+    {
+      "name": "Swept partial cut, intact sides, whole stroke erase, gap no-op and Undo/Redo",
+      "zoom": 200,
+      "passed": true
+    },
+    {
+      "name": "Escape cancels a partial erase and keeps history",
+      "passed": true
+    },
+    {
+      "name": "Origin shift during erase keeps masks local, pixels fixed and Undo/Redo intact",
+      "passed": true
+    },
+    {
+      "name": "Long stroke scans only the local erase area",
+      "passed": true,
+      "milliseconds": 0.4000000059604645
+    }
+  ]
+}

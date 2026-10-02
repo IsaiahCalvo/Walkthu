@@ -1,0 +1,66 @@
+Twelve real issues found. The three worst: the toolbar Undo/Redo can break a shape you are still drawing, the picker's settings don't match Survey's, and closing the picker by tapping a block can add a stray point. All findings come from the source unless marked "pixels"; none of the screenshots show a shape mid-draw.
+
+**High**
+
+1. **Undo/Redo during a draft corrupts state.** Your shortcut handler only catches Cmd+Z and Backspace.
+   - The header Undo/Redo buttons, Cmd+Shift+Z and Cmd+Y still reach the page's undo (index.html:1540-1541, 1688).
+   - Snapshot restores rebuild the whole world (`world.replaceChildren`, index.html:946). That removes the preview SVG while the draft and the Done bar stay live: invisible points, still committable.
+   - An Undo during a draft also saves a redo snapshot that includes the preview SVG. A later Redo brings back an orange outline that nothing will ever remove.
+   - On touch there is no way to remove one point, only Cancel. The header Undo is the obvious control, and it does the wrong thing.
+   - Fix: while `frame._vertexDraft` is set, send Undo (button and keys) to "remove last point", disable Redo and swallow its shortcuts, and leave `.survey-vertex-preview` out of `canvasSnapshot`.
+
+2. **The picker is wired differently from Survey, so shapes can become invisible.** The component is copied exactly, but the bridge (bridge.jsx:10-15) passes different props.
+   - It never passes `minOpacity`. The component's own comment says the shapes Border tab uses `minOpacity=1` so a border can't vanish. Here the Border slider and % field go to 0.
+   - For Line, Arrow and Polyline (no tabs), `firstPreset` falls back to `'transparent'`. In grid view the first cell then makes the stroke 0% opacity: an invisible object you can still hit.
+   - Fix: copy Survey's real call-site props for shape border and for no-fill strokes (likely `firstPreset:'none'` plus the same `minOpacity`).
+
+3. **Closing the picker by tapping a block adds a vertex.** Every `.note-block` gets `data-dismiss-press-through` (index.html:1712), so Survey's bare-page rule doesn't apply there.
+   - The press closes the picker in the document capture phase, then reaches the vertex handler at `.world` capture, which adds a point once a draft exists.
+   - At 390 the note column covers most of the visible canvas, so "tap off to close" usually adds a stray point. Empty canvas behaves correctly.
+   - Fix: stash the dismiss event in `onClose(event)`. Give the vertex handler a hook like `wasDismissPress(event)` that ignores that press and swallows its release.
+
+**Medium**
+
+4. **Finished shapes don't sit where you clicked at 5pt and up.** `finish()` normalizes with a fixed 7px inset (survey-vertex-tools.js:115-119). `updateShapeGeometry` draws with `max(7, min(24, width*1.6))` (index.html:1280). At 10pt every vertex moves about 9px inward. Fix: one shared inset function used by both, or pass absolute points and let the host normalize.
+
+5. **Desktop clicks near another block's border move that block.** During a draft, presses on buttons are released to the page (survey-vertex-tools.js:158). Hover-revealed move edges, table drag bars, column handles and checkboxes then win; a vertex placed near a block's border drags the block. Fix: while drafting, keep every world press except the status bar, or switch off block controls while a draft is active.
+
+6. **Enter on a focused Cancel button commits the shape.** The document-capture Enter handler (survey-vertex-tools.js:211) calls `finish()` even when focus is on Cancel or another button, and cancels the button's own click. Fix: ignore Enter when the target is inside a button, link, `[role=button]` or menu.
+
+7. **Closing a polygon on the first point is hard on touch.** The hit radius is 10 CSS px (survey-vertex-tools.js:138), against roughly 44px finger targets. Nothing lights up when you are in range. Fix: about 22px for touch and 10px for mouse, and snap the rubber band to the first point with a larger ring when in range.
+
+8. **The first point can't start on a note block, but later points can.** Most of the mobile canvas is covered by the note column (survey-vertex-tools.js:157). Tapping Polygon and then the page selects or edits text, with no hint. Fix: show the hint bar as soon as the tool is armed ("Tap empty canvas to start"), or allow the first point over non-interactive block areas.
+
+9. **Labeled tool row at 390 (pixels).**
+   - What the screenshot shows: tiles about 67px apart, Line's label cut off at the right edge, Arrow fully off-screen, and no cue that the row scrolls.
+   - What the source says: the later rule sets 46px tiles (index.html:713), and six of those would fit. So the screenshot is either stale or that rule is losing.
+   - At 46px, 9px labels are below readable size.
+   - Fix: re-capture to confirm. Then use ≥10–11px labels and a smaller gap, or add an edge fade so Arrow is discoverable.
+
+10. **Polyline cloud style is half-supported.**
+    - The tool bar treats Polyline as able to take the cloud style (index.html:1171); the line-style menu doesn't (index.html:1198).
+    - After drawing with cloud on Polygon, the Polyline button shows "Cloud", but the menu has no Cloud option and no bump-size field.
+    - The geometry code supports polyline clouds. Fix: use one shared list that includes Polyline.
+
+**Low**
+
+11. **The preview ignores your chosen style.** It always draws orange at 1.5px and solid (survey-vertex-tools.js:79-82), while the result uses your colour, width and dash. Fix: preview with `shapeSettings`.
+
+12. **A stale rubber band stays after the pointer leaves the canvas.** Clear `hover` on `pointerleave` of the canvas.
+
+13. **Escape leaves focus nowhere.** Survey's Escape rule eats the key before the page handler that returns focus to the trigger runs. Fix: when the picker closes from Escape, focus `[data-draw-picker]`.
+
+14. **The colour trigger never shows the current colour.** In shapes mode it is always a rainbow ring with "+" (index.html:1161-1162). This is your own trigger, not Survey's picker, so fixing it doesn't touch the exact match: show the current border colour.
+
+15. **Tab order needs checking.** The bridge passes Fill then Border. The component's own docs say "Border / Fill". Check against Survey's call site.
+
+16. **Switching group or tool throws away a draft silently.** The draft is cancelled by the tool-change observer. Consider a short warning, or keep the draft until Cancel.
+
+**Pixels vs source**
+
+- The picker screenshot is in gradient view, so the grid's first cell (Match fill or transparent) is not shown in any image.
+- None of the images show the picker for a no-fill tool, the hint bar, or a shape mid-draw. Findings 1–8, 10 and 11 come from the source only.
+- The divider before the formatting controls is barely visible in the condensed-row screenshot; confirm its contrast.
+- Line before Arrow, icon-only selected tools, the 210px desktop popover, and no shape quick colours or weights all look correct in the screenshots.
+
+Any follow-up capture should use bundled headless `chromium.launch()` with no channel or executable path.
