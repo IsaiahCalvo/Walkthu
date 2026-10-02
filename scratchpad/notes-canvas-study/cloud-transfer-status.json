@@ -6,10 +6,17 @@
   "site_url": "https://walkthru-notes-canvas.isaiahcalvo123.chatgpt.site",
   "site_audience": "public",
   "site_deployment_status": "succeeded",
-  "cloud_environment": "Setup script included; no managed cloud executor or connector access verified yet.",
+  "cloud_environment": "Portable setup script ready. Managed cloud executor, private GitHub access, Sites access and Claude authentication must be verified by the next cloud task.",
   "root_app_verification": "npm run verify attempted during transfer; stopped at missing vitest because root dependencies are absent.",
-  "site_source_commit": "44e3f2d52c1aca511a114337afbd170c7e448e12",
-  "site_deployment_id": "appgdep_6ac02db6c9a88191bde9db4f7a0986ff",
   "public_handoff_check": "Unauthenticated HTTP 200; expected handoff text verified.",
-  "portable_qa": "34 checks passed locally with the portable QA package; Linux run not yet verified."
+  "portable_qa": "34 checks passed locally with the portable QA package; Linux run not yet verified.",
+  "initial_github_commit": "b934a88b103e3e03b00fa8886f7a20ccf60c88f5",
+  "cloud_task_request": {
+    "kind": "chatgptWorkCloud",
+    "clientThreadId": "local-chatgpt:6b6ca8fa-c6ea-40bd-9e70-a12edee711bf",
+    "status": "accepted; usable task ID and cloud runtime not confirmed",
+    "project": "projectless: no ChatGPT Walkthru project was listed"
+  },
+  "initial_site_source_commit": "44e3f2d52c1aca511a114337afbd170c7e448e12",
+  "initial_site_deployment_id": "appgdep_6ac02db6c9a88191bde9db4f7a0986ff"
 }
