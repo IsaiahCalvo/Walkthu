@@ -572,7 +572,7 @@
     .desktop .pan-control{top:108px}
     .mobile .pan-control{top:136px}
     .desktop .history-controls .pan-control{position:static;flex:none;width:34px;height:36px;border:0;background:transparent;box-shadow:none;border-radius:6px}
-    .mobile-bottom{display:flex;align-items:center;gap:4px;flex:none;height:52px;padding:4px 8px;border-top:1px solid #ffffff15;background:#242529;z-index:12}
+    .mobile-bottom{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none;height:52px;padding:4px 8px;border-top:1px solid #ffffff15;background:#242529;z-index:12}
     .mobile.editing .mobile-bottom{display:none}
     .mobile-bottom .pan-control{position:static;width:44px;height:44px;border:0;background:transparent;box-shadow:none}
     .mobile-bottom .mobile-attach{position:static!important;left:auto!important;bottom:auto!important;width:44px;height:44px;border:0;background:transparent;box-shadow:none;margin:0}
@@ -636,7 +636,10 @@
     @media(pointer:fine){.desktop .table.selected>.col-track:not(.control-hidden):not(.off-grid){display:block!important}}
 
     .bottom-middle .pan-control,.phone-head-center .pan-control{position:static;flex:none;width:34px;height:36px;border:0;background:transparent;box-shadow:none;border-radius:6px}
-    .phone-head-center{position:static;transform:none;gap:2px;margin:auto}
+    .phone-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+    .phone-head-center{position:static;transform:none;gap:2px;margin:0;justify-self:center}
+    .phone-head .back{justify-self:start}.phone-head .history-controls{justify-self:end}
+    .mobile-bottom .snap-icon{flex:none;width:44px;height:44px;display:grid;place-items:center}
     .phone-head{gap:2px}.phone-head .history-controls{margin-left:0}.phone-head .history-button{width:28px}.phone-head-center .pan-control{width:32px;height:44px}.phone-head-center .snap-icon{width:32px}.phone-head .zoom button{min-width:23px}.phone-head .zoom [data-zoom-value]{min-width:37px;font-size:10px}.phone-head .back{width:23px;padding:0}
     .canvas-view{overscroll-behavior:none}
 
@@ -706,9 +709,7 @@
 <link rel="stylesheet" href="survey-color-picker.css">
 <style>
 .subbar[data-panel=shapes]{gap:4px!important;padding:6px!important;overflow:hidden!important}
-.subbar[data-panel=shapes] .panel-tools{min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:2px;padding:0}
-.subbar[data-panel=shapes] .panel-tools::-webkit-scrollbar{display:none}
-.subbar[data-panel=shapes] .panel-choice{flex:none}
+.subbar[data-panel=shapes] .panel-tools{min-width:0;flex:1 1 0;overflow:visible;justify-content:space-evenly;gap:0;padding:0}
 .subbar[data-panel=shapes] .panel-format{flex:none;gap:2px}
 .mobile .subbar[data-panel=shapes]:not(.panel-condensed) .panel-choice{width:47px!important;min-width:47px!important;font-size:10px;padding:0 1px}
 .mobile .subbar[data-panel=shapes].panel-condensed .panel-choice{width:24px!important;min-width:24px!important}
@@ -759,7 +760,7 @@
 .toolbar-label-ghost{position:absolute;pointer-events:none;color:#d9dde3;white-space:nowrap;z-index:1}
 @container(max-width:325px){.mobile .subbar.draw-condensed{padding-left:3px!important;padding-right:3px!important;gap:1px!important}.mobile .draw-format,.mobile .draw-settings,.mobile .draw-widths{gap:1px!important}.mobile .draw-color{width:22px!important;min-width:22px!important}.mobile .draw-width-preset{width:18px!important;min-width:18px!important}.mobile .draw-widths{margin-left:1px!important}.mobile .draw-divider{margin:0 2px!important}.mobile .draw-choice{width:22px!important;min-width:22px!important}}
 @container(max-width:285px){.mobile .draw-widths{display:none}.mobile .draw-size{min-width:44px!important;width:44px!important}.mobile .subbar[data-panel=text]:not(.panel-condensed) .panel-choice{width:43px!important;min-width:43px!important;font-size:9px!important}}
-.panel-tools.can-scroll::after{content:'›';position:sticky;right:0;align-self:stretch;display:grid;place-items:center;min-width:14px;margin-left:-14px;background:linear-gradient(90deg,#282a2e00,#282a2e 40%);pointer-events:none;color:#d9dde3;font-size:17px}.note-block [contenteditable=true][data-placeholder]:empty::before{content:attr(data-placeholder);color:#959ba5;pointer-events:none}
+.note-block [contenteditable=true][data-placeholder]:empty::before{content:attr(data-placeholder);color:#959ba5;pointer-events:none}
 .frame .note-block>.move-notch,.frame .note-block>.grip{display:none!important}
 .frame .groupbar{grid-template-columns:repeat(6,minmax(0,1fr));height:50px;gap:0;padding:3px 6px}
 .frame .groupbar>button{flex:1;min-width:0!important;width:auto!important;height:42px!important;padding:0 3px;display:flex;align-items:center;justify-content:center;gap:5px}
@@ -790,6 +791,16 @@
 .draw-pop.width button.active .draw-size-preview,.shape-style-menu button[aria-checked=true]>.ui-icon{color:#f08a6c}
 @container(max-width:340px){.frame .groupbar button{gap:3px!important}}
 @container(max-width:285px){.groupbar{padding:0 2px!important}.frame .groupbar button{font-size:9.5px!important;gap:2px!important}.groupbar .ui-icon{width:14px!important;height:14px!important}}
+.frame .subbar.open{height:47px;min-height:47px}
+.frame .subbar:not(.panel-condensed):not(.draw-condensed) .panel-tools,.frame .subbar:not(.panel-condensed):not(.draw-condensed) .draw-tools{flex:1 1 0;min-width:0;gap:0;overflow:visible}
+.frame .subbar:not(.panel-condensed):not(.draw-condensed) .panel-choice,.frame .subbar:not(.panel-condensed):not(.draw-condensed) .draw-choice{flex:1 1 0;width:auto!important;min-width:0!important;padding:0 2px!important}
+.frame .subbar[data-panel=shapes]:not(.panel-condensed) .panel-choice{flex-direction:column;gap:2px;font-size:10px}
+.frame .subbar.panel-condensed .panel-tools{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:0;overflow:visible}
+.frame .subbar.panel-condensed .panel-tools .panel-choice{flex:1 1 0;width:auto!important;min-width:20px!important}
+.frame .subbar.draw-condensed .draw-format{flex:1 1 auto;justify-content:space-between;overflow:visible;padding:0}
+@container(max-width:340px){.desktop .groupbar>button{flex-direction:column;gap:2px!important;font-size:10px}}
+@container(max-width:325px){.frame .subbar[data-panel=shapes]:not(.panel-condensed) .panel-choice{font-size:9px!important}}
+@container(max-width:300px){.phone-head .zoom button{width:24px!important;min-width:24px!important}.phone-head .zoom [data-zoom-value]{min-width:34px}}
 </style>
 </head>
 <body>
@@ -961,7 +972,7 @@ function renderChoiceBar(frame,group,format){
   const formatting=sub.querySelector('.panel-format');formatting.innerHTML=chosen&&format?'<span class="draw-divider" aria-hidden="true"></span>'+format:'';formatting.hidden=!chosen||!format;
   if(chosen&&(!wasCondensed||before.inFlight))animateToolbarChoice(sub,before,formatting);
   sub.querySelectorAll('[data-table-quick],[data-action="table-menu"]').forEach(button=>button.disabled=!frame.querySelector('.table.selected'));const hasText=!!frame.querySelector('.note-block.selected [contenteditable=true]');sub.querySelectorAll('[data-format],[data-action="indent"],[data-action="outdent"], [data-list-tab]').forEach(button=>button.disabled=!hasText);
-  requestAnimationFrame(()=>{const tools=sub.querySelector('.panel-tools');if(tools){tools.classList.toggle('can-scroll',tools.scrollWidth>tools.clientWidth+1);tools.title=tools.scrollWidth>tools.clientWidth+1?'Swipe to see more shapes':'';}});syncCanvasBars(frame);
+  syncCanvasBars(frame);
 }
 function renderPanelBar(frame){const group=frame.dataset.activeGroup;if(['text','select'].includes(group)&&frame.dataset.textLists==='on'){renderChoiceBar(frame,'list','');return;}if(group==='shapes'){renderShapeBar(frame);return;}if(!panelChoices[group])return;let formatting='';if(group==='table')formatting+=[['append-row','Add row at bottom'],['append-column','Add column at right']].map(([key,label])=>'<button type="button" data-table-quick="'+key+'" aria-label="'+label+'" title="'+label+'">'+panelIcon(key)+'</button>').join('')+'<button type="button" data-action="table-menu" aria-label="Row, column and cell options" title="Row, column and cell options">⋯</button>';renderChoiceBar(frame,group,formatting);}
 function choosePanelTool(frame,action){const group=frame.dataset.activeGroup;if(['text','select'].includes(group)&&frame.dataset.textLists==='on'&&['bullet','number','check'].includes(action)){frame.dataset.panelChoice=action;renderPanelBar(frame);return;}if(panelChoices[group]?.some(([,key])=>key===action)){if(group==='shapes')selectBlock(frame,null);frame.dataset.panelChoice=action;renderPanelBar(frame);}}
@@ -1642,7 +1653,7 @@ function setup(frame) {
   const paintSurfaceState=()=>{view.dataset.interactionMode=frame.dataset.pan==='on'?'Pan':'Select';view.dataset.spacePan=frame.classList.contains('space-pan')?'on':'off';};new MutationObserver(paintSurfaceState).observe(frame,{attributes:true,attributeFilter:['class','data-pan']});paintSurfaceState();
   if(frame.classList.contains('desktop')){const context=document.createElement('div');context.className='text-context';context.setAttribute('aria-label','Text formatting');context.innerHTML=[['bold','B','Bold'],['italic','I','Italic'],['underline','U','Underline'],['strikeThrough','S','Strikethrough']].map(([key,label,name])=>'<button type="button" data-format="'+key+'" aria-label="'+name+'">'+label+'</button>').join('');view.before(context);}
   frame.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  const panButton=document.createElement('button');panButton.className='pan-control';panButton.dataset.pan='';panButton.setAttribute('aria-label','Pan canvas');panButton.setAttribute('title','Pan canvas · Space + drag');panButton.setAttribute('aria-pressed','false');panButton.innerHTML='<svg class="ui-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">  <path d="M7.84051 13.4813V4.98823C7.84051 4.1585 8.50582 3.48586 9.32652 3.48586C10.1472 3.48586 10.8125 4.15828 10.8125 4.98802M10.8125 9.97422V3.50238C10.8125 2.67264 11.4778 2 12.2986 2C13.1193 2 13.7846 2.67264 13.7846 3.50238V11.0057M13.7846 5.47656C13.7846 4.64306 14.4836 3.9678 15.308 3.9678C16.1324 3.9678 16.8008 4.64348 16.8008 5.47699V11.9989M16.8008 7.51562C16.8008 6.69224 17.461 6.02157 18.2754 6.02157C19.0898 6.02157 19.75 6.68905 19.75 7.51243V16.1246C19.75 17.1574 19.3743 18.3101 18.2322 19.6845C17.9 20.083 17.45 20.5 17 20.8M7.84051 8.85627C7.00785 9.63725 4.99016 11.6991 4.43639 12.8432C3.88262 13.9873 4.7059 15.3388 5.05201 15.8682L7.84008 19.5755C8.25 20.15 8.6 20.55 9 20.8C10.6 21.55 15.25 21.55 17 20.8"/></svg>';panButton.dataset.group='pan';panButton.innerHTML+='<span>Pan</span>';const railBar=frame.querySelector('.groupbar');railBar.querySelector('[data-group=list]')?.remove();railBar.prepend(panButton);const selectButton=document.createElement('button');selectButton.dataset.group='select';selectButton.setAttribute('aria-label','Select objects');selectButton.title='Select objects · drag to move · double click to edit';selectButton.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.80282 4.62973L15.8364 6.99069C19.3164 8.35243 21.0564 9.03329 20.9987 10.1133C20.941 11.1934 19.1251 11.6886 15.4933 12.6791C14.412 12.974 13.8713 13.1215 13.4964 13.4963C13.1215 13.8712 12.9741 14.4119 12.6791 15.4933C11.6887 19.125 11.1934 20.9409 10.1134 20.9986C9.03335 21.0563 8.35249 19.3163 6.99075 15.8363L4.62979 9.80276C3.20411 6.15934 2.49127 4.33764 3.41448 3.41442C4.3377 2.49121 6.15941 3.20405 9.80282 4.62973Z"/></svg><span>Select</span>';railBar.prepend(selectButton);if(frame.classList.contains('mobile')){const rail=document.createElement('div');rail.className='mobile-bottom';rail.append(frame.querySelector('.mobile-attach'));frame.insertBefore(rail,frame.querySelector('.phone-home'));}
+  const panButton=document.createElement('button');panButton.className='pan-control';panButton.dataset.pan='';panButton.setAttribute('aria-label','Pan canvas');panButton.setAttribute('title','Pan canvas · Space + drag');panButton.setAttribute('aria-pressed','false');panButton.innerHTML='<svg class="ui-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">  <path d="M7.84051 13.4813V4.98823C7.84051 4.1585 8.50582 3.48586 9.32652 3.48586C10.1472 3.48586 10.8125 4.15828 10.8125 4.98802M10.8125 9.97422V3.50238C10.8125 2.67264 11.4778 2 12.2986 2C13.1193 2 13.7846 2.67264 13.7846 3.50238V11.0057M13.7846 5.47656C13.7846 4.64306 14.4836 3.9678 15.308 3.9678C16.1324 3.9678 16.8008 4.64348 16.8008 5.47699V11.9989M16.8008 7.51562C16.8008 6.69224 17.461 6.02157 18.2754 6.02157C19.0898 6.02157 19.75 6.68905 19.75 7.51243V16.1246C19.75 17.1574 19.3743 18.3101 18.2322 19.6845C17.9 20.083 17.45 20.5 17 20.8M7.84051 8.85627C7.00785 9.63725 4.99016 11.6991 4.43639 12.8432C3.88262 13.9873 4.7059 15.3388 5.05201 15.8682L7.84008 19.5755C8.25 20.15 8.6 20.55 9 20.8C10.6 21.55 15.25 21.55 17 20.8"/></svg>';panButton.dataset.group='pan';panButton.innerHTML+='<span>Pan</span>';const railBar=frame.querySelector('.groupbar');railBar.querySelector('[data-group=list]')?.remove();railBar.prepend(panButton);const selectButton=document.createElement('button');selectButton.dataset.group='select';selectButton.setAttribute('aria-label','Select objects');selectButton.title='Select objects · drag to move · double click to edit';selectButton.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.80282 4.62973L15.8364 6.99069C19.3164 8.35243 21.0564 9.03329 20.9987 10.1133C20.941 11.1934 19.1251 11.6886 15.4933 12.6791C14.412 12.974 13.8713 13.1215 13.4964 13.4963C13.1215 13.8712 12.9741 14.4119 12.6791 15.4933C11.6887 19.125 11.1934 20.9409 10.1134 20.9986C9.03335 21.0563 8.35249 19.3163 6.99075 15.8363L4.62979 9.80276C3.20411 6.15934 2.49127 4.33764 3.41448 3.41442C4.3377 2.49121 6.15941 3.20405 9.80282 4.62973Z"/></svg><span>Select</span>';railBar.prepend(selectButton);if(frame.classList.contains('mobile')){const rail=document.createElement('div');rail.className='mobile-bottom';rail.append(frame.querySelector('.mobile-attach'),frame.querySelector('.snap-icon'));frame.insertBefore(rail,frame.querySelector('.phone-home'));}
   world.addEventListener('scroll',event=>{if(event.target.matches('.table-viewport'))updateControlDensity(frame,event.target.closest('.table'));},true);
   const landing=document.createElement('div');landing.className='landing-preview';world.append(landing);const readout=document.createElement('div');readout.className='size-readout';frame.append(readout);
   growCanvas(frame,2112,2112);
