@@ -53,7 +53,6 @@ export function useTabShellHydration({
 }: {
   applyHydratedTabs: UseTabStateReturn["applyHydratedTabs"];
 }) {
-  const hydratedTabsRef = useRef<TabId[]>([]);
   const applyHydratedTabsRef = useRef(applyHydratedTabs);
 
   useEffect(() => {
@@ -65,7 +64,6 @@ export function useTabShellHydration({
       loadTabsFromStorage(),
       window.location.pathname,
     );
-    hydratedTabsRef.current = hydration.tabs;
     applyHydratedTabsRef.current(
       hydration.tabs,
       hydration.urlActiveWalkthroughId,
@@ -76,6 +74,4 @@ export function useTabShellHydration({
       window.__walkthroughTabShellMounted = false;
     };
   }, []);
-
-  return { hydratedTabsRef };
 }

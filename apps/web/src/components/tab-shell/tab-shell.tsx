@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
-import { RestorePrompt } from "./restore-prompt";
 import { TabStrip } from "./tab-strip";
 import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
@@ -75,7 +74,7 @@ export function TabShell({ user, children }: Props) {
     }
   }, [children, pathname]);
 
-  const { hydratedTabsRef } = useTabShellHydration({
+  useTabShellHydration({
     applyHydratedTabs: tab.applyHydratedTabs,
   });
   const { activateHome, activateWalkthrough } = useTabActivation({
@@ -103,35 +102,6 @@ export function TabShell({ user, children }: Props) {
       data-testid="tab-shell"
       className="flex h-screen min-h-0 flex-col bg-[var(--bg-canvas)]"
     >
-      {tab.showRestorePrompt ? (
-        <RestorePrompt
-          tabCount={tab.restoreTabCount}
-          onAccept={() => {
-            // After restore, jump to the leftmost walkthrough tab if any.
-            const firstWalkthroughIndex = hydratedTabsRef.current.findIndex(
-              (t) => t.kind === "walkthrough",
-            );
-            const firstWalkthrough =
-              firstWalkthroughIndex >= 0
-                ? hydratedTabsRef.current[firstWalkthroughIndex]
-                : null;
-            tab.acceptRestore();
-            if (
-              firstWalkthrough &&
-              firstWalkthrough.kind === "walkthrough"
-            ) {
-              tab.setActive(firstWalkthroughIndex);
-              router.push(`/walkthroughs/${firstWalkthrough.walkthroughId}`, {
-                scroll: false,
-              });
-            }
-          }}
-          onDecline={() => {
-            tab.declineRestore();
-            router.push("/");
-          }}
-        />
-      ) : null}
       <TabStrip
         state={{ tabs: tab.tabs, activeIndex: tab.activeIndex }}
         actions={{
