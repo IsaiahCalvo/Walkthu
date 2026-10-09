@@ -246,10 +246,6 @@ function renderActivationHook({
     closeTab,
     openWalkthrough,
     setActive: vi.fn(),
-    showRestorePrompt: false,
-    restoreTabCount: 0,
-    acceptRestore: vi.fn(),
-    declineRestore: vi.fn(),
     applyHydratedTabs: vi.fn(),
   } satisfies UseTabStateReturn;
 

@@ -43,19 +43,15 @@ vi.mock("./tab-state", () => ({
   useTabState: () => ({
     tabs,
     activeIndex: 1,
-    showRestorePrompt: false,
-    restoreTabCount: 0,
     openWalkthrough: vi.fn(),
     closeTab: tabStateMocks.closeTab,
     setActive: vi.fn(),
-    acceptRestore: vi.fn(),
-    declineRestore: vi.fn(),
     applyHydratedTabs: vi.fn(),
   }),
 }));
 
 vi.mock("./use-tab-shell-hydration", () => ({
-  useTabShellHydration: () => ({ hydratedTabsRef: { current: tabs } }),
+  useTabShellHydration: () => undefined,
 }));
 
 vi.mock("./use-tab-activation", () => ({
