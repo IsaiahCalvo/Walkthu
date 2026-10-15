@@ -51,6 +51,8 @@ research; another design questionnaire is not the current dependency.
 | Runnable OSS | `experiments/oss-indoor-evaluation` | Pinned MIT Fusion/PDR/EKF/WKNN probes plus existing phone orientation replay |
 | Vendor methods | `docs/research/indoor-vendor-techniques.md` | Primary papers and public implementation constraints, not reproduced vendor performance |
 | Page linking | `/dev/indoor-page-links` in the web app | Synthetic-fixture interaction prototype/model, not production persistence |
+| Online revisit candidates | `experiments/magnetic-revisit` | Past-only magnetic windows, optional radio gate, explicit receipt/native ablations and sparse-label audits; no pose correction |
+| Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
 
 Each directory has commands and limits in its README. An aggregate local gate:
 
@@ -111,21 +113,35 @@ failures under the indoor feature without justification.
 - Online natural-landmark learning exists (UnLoc, CrowdInside, magnetic SLAM).
   First visits, arbitrary carry, radio restrictions and VIO dependencies remain
   real limitations. Papers' headline accuracy is not our app's evidence.
+- The follow-up implemented and ran magnetic/radio candidates on both long
+  public recordings. Native-time features avoid 271 quantized receipt-timestamp
+  resets in trial04; endpoints join receipt context by event identity, not an
+  assumed common numeric clock. All online candidate pairs still lack labels
+  near both endpoints. An exploratory labelled-window audit exposes conflicting
+  matches, missed compatible pairs and radio rejection of a compatible match.
+  Keep candidates provisional; see `docs/research/magnetic-revisit-replay.md`.
+- Carry fixtures and a causal PCA candidate now exist. The latter needs qualified
+  gravity-removed world acceleration and returns two opposite axis hypotheses,
+  never signed walking heading or position. Hand shaking can produce the same
+  axis. Do not promote synthetic perfect-frame behavior into device evidence.
 
 ## Next bounded work, in priority order
 
-1. Plug a real causal candidate into the public replay contract (`accept` /
-   `estimate`) without exposing later references. Evaluate pressure transition
-   detection with floor-height sensitivity and additional independent logs.
-   Both available long scoring recordings (03 and 04) have now been replayed.
-   Preserve failure/unknown counts and first-visit versus revisit distinctions.
-2. Build orientation/carry qualification fixtures and compare pedestrian
-   heading candidates. Do not fill unknown x/y using phone yaw or perfect
-   synthetic headings. Test handling the phone while walking straight.
-3. Implement a small magnetic-sequence revisit candidate detector with past
-   enrollment only, hard negatives and optional radio context. Measure false
-   closures before allowing candidates to correct a live pose. A repeated
-   signature is not automatically a known plan coordinate.
+1. Qualify an actual public-IPIN attitude/gravity/axis/clock adapter, then replay
+   the implemented PCA axis candidate with both signs and unknowns preserved.
+   Do not feed raw device XYZ as world acceleration or resolve direction with
+   reference truth. Keep x/y unobservable until walking direction/registration
+   is independently justified. Pressure floor-height sensitivity remains open.
+2. Predeclare and compare reversal/speed-tolerant magnetic sequence candidates
+   against the current fixed-index failure baseline. Enrollment is past-only;
+   current gates miss compatible endpoints and can match conflicting ones.
+   Radio agreement can also alias or reject useful pairs. No automatic pose
+   correction is justified. Do not tune on the exploratory reference-selected
+   audit and then call it independent validation.
+3. Run an explicit start-at-first-fix ablation excluding the public logs'
+   preparation interval. Seek permitted denser revisit/carry reference evidence
+   without a new owner walk. Current sparse online pairs are unscorable, and
+   both long recordings share one competition environment.
 4. Wire the device boundary behind the recorder while preserving raw events.
    Capture native-build identity, actual cadence and clock provenance; reject
    silent unit/axis assumptions. Native clock pairs may need a native adapter,

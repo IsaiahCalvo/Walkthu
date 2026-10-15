@@ -71,10 +71,19 @@ Physical floor, edited sheet and equipment nodes remain separate.
 
 ## Continue from here
 
+The subsequent bounded run delivered a causal magnetic candidate detector,
+optional Wi-Fi gate, native/receipt clock comparisons, sparse-label feature
+audit and causal PCA axis candidate. Its integrated offline gate passed 165
+checks, including 87 new magnetic/carry checks; all public replay suites passed.
+The original 18 page-link checks/browser QA above were not rerun because no
+application files changed. See [the follow-up results](magnetic-revisit-replay.md)
+for the actual failures and unscorable online pairs. Native-time handling fixes
+receipt quantization; it does not establish improved positioning accuracy.
+
 Use [the durable continuation instructions](../agents/indoor-continuation.md)
 and `python scripts/run-indoor-checks.py --web` after dependency setup. Next
-work is a causal real-estimator adapter, carry/heading qualification and
-conservative learned revisit detection, alongside production page-link
+work is real attitude/heading adapter qualification, speed/reversal revisit
+comparisons and minimal-setup ablations, alongside production page-link
 integration through an owned adapter. Owner phone testing adds evidence later;
 it does not block those tasks. Recurring execution status belongs in the
 actual scheduler/Linear record, not an unsupported promise in this file.

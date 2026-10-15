@@ -1,0 +1,88 @@
+{
+  "tested_source_commit": "c8dc050",
+  "python_version": "3.12.14",
+  "focused_checks": 165,
+  "new_magnetic_and_carry_checks": 87,
+  "synthetic_carry_fixtures": 12,
+  "synthetic_axis_fixtures": 6,
+  "suites": [
+    {
+      "suite": "device-contract",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.37
+    },
+    {
+      "suite": "replay-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.216
+    },
+    {
+      "suite": "fusion-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.215
+    },
+    {
+      "suite": "causal-orientation-join",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.215
+    },
+    {
+      "suite": "magnetic-revisit-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.215
+    },
+    {
+      "suite": "carry-heading-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.216
+    },
+    {
+      "suite": "carry-heading-fixtures",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.115
+    },
+    {
+      "suite": "synthetic-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.216
+    },
+    {
+      "suite": "fusion-ablations",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 2.475
+    },
+    {
+      "suite": "real-public-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 55.375
+    },
+    {
+      "suite": "magnetic-public-revisit",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 26.978
+    },
+    {
+      "suite": "magnetic-native-clock-revisit",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 29.146
+    }
+  ],
+  "application_files_changed": false,
+  "full_application_verify": "Not rerun: isolated checkout has no JS dependencies; only Python experiments, runner and docs changed. Prior app PostgreSQL failures remain unresolved.",
+  "results_sha256": {
+    "results-receipt.json": "a393165f363279baa5a2885a8dbd500dc075408584decfde41bfc7ddb76edbf1",
+    "results-native.json": "b4055280df86aab9d2d30efdb79eec4b0b5ff55a150dc739377fd3ac3f796ce4"
+  }
+}

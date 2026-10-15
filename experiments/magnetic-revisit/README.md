@@ -122,8 +122,9 @@ unknown recalibration and interference can defeat the fixed thresholds.
 These tests establish causal mechanics and known failure handling, not magnetic
 uniqueness, recall, indoor accuracy or calibrated false-positive probability.
 Independent Wi-Fi/BLE/context evidence may help reject candidates later, but
-correlated evidence also aliases; it cannot guarantee uniqueness. No radio
-corroboration, positioning correction or floor gate is implemented here.
+correlated evidence also aliases; it cannot guarantee uniqueness. The detector
+itself does not implement radio corroboration, positioning correction or floor
+gating. The separate replay runner below audits an optional radio gate.
 
 Next, evaluate emitted decisions on checksummed public recordings without
 passing future reference labels into the detector. Keep unscorable candidates
@@ -132,3 +133,53 @@ ambiguous and low-information decisions, first visits, time availability,
 provenance assumptions and false candidates. Do not fabricate dense truth by
 interpolating through unknown movement. A candidate with no labels is unknown,
 not a success or a false positive by default.
+
+## Real public replay and optional radio audit
+
+The runner uses the existing IPIN loader and verifies the organizer archive MD5.
+Python standard library only; no phone, account, model or paid service:
+
+```sh
+python experiments/magnetic-revisit/run_public.py --ipin /absolute/path/to/verified.zip --output /tmp/magnetic-receipt.json
+python experiments/magnetic-revisit/run_public.py --ipin /absolute/path/to/verified.zip --feature-clock native --output /tmp/magnetic-native.json
+python -m unittest discover -s experiments/magnetic-revisit -v
+```
+
+Both trials (03/04) run by default. Acquire the free archive using the existing
+`experiments/indoor-replay` README if not cached. Only already-received calibrated
+magnetic observations enter the detector. Source raw/calibrated streams are
+never mixed. A stable source calibration epoch is an assumption because the
+log does not report recalibration events.
+
+`receipt` is the original predeclared feature-clock experiment. `native` is an
+explicit clock ablation: windows use magnetic acquisition timestamps while
+radio/scoring context joins the very same endpoint observation to its recorded
+receipt time. Processing stays in receipt order. No sorting by future native
+measurements, native-to-JS latency fit or numeric clock equality is assumed.
+
+Wi-Fi context is the strongest 12 observed identifiers at least -85 dBm in the
+trailing five receipt seconds. A Jaccard overlap of at least 0.5 retains a
+candidate. This is optional, heuristic, uncalibrated corroboration without a
+surveyed AP map. Missing observations and evicted context remain distinct.
+The runner scores rejected candidates too; discarding candidates is not itself
+an improvement. No radio identifier or raw feature leaves the local process.
+
+Online candidates are scored only if **both** endpoints are within one second
+of independent sparse references. Same-floor distance <=3 m is compatible;
+different floor or distance >=8 m conflicts; the rest stays unknown or
+indeterminate. There is no interpolation or continuous position/recall score.
+
+The additional `pair_audit.py` is an **exploratory offline feature diagnostic**:
+after online generation, it selects emitted windows nearest reference endpoints
+and compares all eligible past pairs. This lets us inspect known-compatible
+misses and known-conflicting magnetic/radio aliases even when the particular
+online winners lack labels. It uses reference-based selection only in this
+offline audit and never feeds selection or results back to the detector. Its
+correlated pairs do not reproduce the online index/ambiguity decisions and
+must not be reported as the detector's accuracy or recall.
+
+Fixed sample-index comparison is not invariant to walking speed, reversed
+approach or time warping. Nominal 7.5-second windows can span longer under the
+permitted retained-sample gaps. See
+[`magnetic-revisit-replay.md`](../../docs/research/magnetic-revisit-replay.md)
+for executed results and limits. The app tracker is unaffected by this lab.
