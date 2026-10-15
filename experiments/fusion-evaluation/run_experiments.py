@@ -20,7 +20,7 @@ def scenario(seed, mode):
     pressure_rng=random.Random(10000+seed)
     radio_rng=random.Random(20000+seed)
     fix_rng=random.Random(30000+seed)
-    events=[Event(0,'fix',dict(x=0.,y=0.,sigma=.2,floor=0,heading=0.,heading_sigma=.03,id='entry'),'synthetic_user')]
+    events=[Event(0,'pressure',{'hpa':1013.25,'age_s':0},'synthetic_pressure'), Event(0,'fix',dict(x=0.,y=0.,sigma=.2,floor=0,heading=0.,heading_sigma=.03,id='entry'),'synthetic_user')]
     refs={0:(0.,0.)}
     x=y=0.
     for i in range(1,81):
@@ -31,7 +31,7 @@ def scenario(seed, mode):
         turn=math.pi/2 if i in [21,41,61] else 0
         events.append(Event(i,'gyro',dict(yaw_rate=turn+.003+rng.gauss(0,.003),dt=1,sigma_rate=.01),'synthetic_gyro'))
         events.append(Event(i,'step',dict(distance=1+rng.gauss(0,.03),sigma_distance=.03),'synthetic_known_steps'))
-        events.append(Event(i,'pressure',dict(hpa=1013.25+pressure_rng.gauss(0,.005)),'synthetic_pressure'))
+        events.append(Event(i,'pressure',dict(hpa=1013.25+pressure_rng.gauss(0,.005),age_s=0),'synthetic_pressure'))
         # Cross-page content actions must leave the physical trajectory alone.
         if i==25:events.append(Event(i,'page_edit',{'page':'old-basement-note'},'synthetic_editor'))
         if i==30:events.append(Event(i,'node',{'x':400.,'y':500.,'floor':8},'synthetic_asset'))

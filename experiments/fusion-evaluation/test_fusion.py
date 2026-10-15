@@ -12,7 +12,7 @@ def start(**overrides):
 
 
 def pressure(t, height, **extras):
-    return event(t, 'pressure', hpa=1013.25*math.exp(-height/8434.5), **extras)
+    return event(t, 'pressure', hpa=1013.25*math.exp(-height/8434.5), **({'age_s':0}|extras))
 
 
 class FusionRequirements(unittest.TestCase):
@@ -75,13 +75,13 @@ class FusionRequirements(unittest.TestCase):
         self.assertEqual(before, after[:2])
 
     def test_stairs_estimate_relative_floor(self):
-        es=[start(),pressure(0,0)]+[pressure(t,min(t,3)) for t in range(1,7)]
+        es=[pressure(0,0),start()]+[pressure(t,min(t,3)) for t in range(1,7)]
         s=replay(es)[-1]
         self.assertEqual(s.estimated_floor,1)
         self.assertEqual(s.confirmed_floor,0)
 
     def test_elevator_does_not_need_steps(self):
-        es=[start(),pressure(0,0)]+[pressure(t,min(t,3)*3) for t in range(1,7)]
+        es=[pressure(0,0),start()]+[pressure(t,min(t,3)*3) for t in range(1,7)]
         s=replay(es)[-1]
         self.assertEqual(s.estimated_floor,3)
         self.assertEqual(s.confirmed_floor,0)
@@ -92,11 +92,11 @@ class FusionRequirements(unittest.TestCase):
         self.assertAlmostEqual(s.relative_height,3)
 
     def test_short_pressure_spike_does_not_change_floor(self):
-        s=replay([start(),pressure(0,0),pressure(1,3),pressure(2,0),pressure(5,0)])[-1]
+        s=replay([pressure(0,0),start(),pressure(1,3),pressure(2,0),pressure(5,0)])[-1]
         self.assertEqual(s.estimated_floor,0)
 
     def test_stale_pressure_is_not_fused(self):
-        s=replay([start(),pressure(0,0),pressure(1,9,age_s=5),pressure(4,9,age_s=5)])[-1]
+        s=replay([pressure(0,0),start(),pressure(1,9,age_s=5),pressure(4,9,age_s=5)])[-1]
         self.assertEqual(s.estimated_floor,0)
         self.assertIn('stale_pressure',s.diagnostics)
 
@@ -112,7 +112,7 @@ class FusionRequirements(unittest.TestCase):
         self.assertIn('uncorroborated_revisit',s.diagnostics)
 
     def test_wrong_floor_revisit_is_rejected(self):
-        es=[start(),pressure(0,0),pressure(1,3),pressure(4,3),event(5,'revisit',anchor_id='entry',magnetic_score=1,radio_score=1)]
+        es=[pressure(0,0),start(),pressure(1,3),pressure(4,3),event(5,'revisit',anchor_id='entry',magnetic_score=1,radio_score=1)]
         s=replay(es)[-1]
         self.assertIn('revisit_floor_conflict',s.diagnostics)
 
@@ -143,7 +143,7 @@ class FusionRequirements(unittest.TestCase):
     def test_known_limitation_pressure_drift_is_ambiguous(self):
         # Pressure from actual ascent and environmental pressure change can be
         # identical. A pressure-only estimator cannot distinguish these cases.
-        es=[start(),pressure(0,0),pressure(1,3),pressure(4,3)]
+        es=[pressure(0,0),start(),pressure(1,3),pressure(4,3)]
         s=replay(es)[-1]
         self.assertEqual(s.estimated_floor,1)
         self.assertEqual(s.confirmed_floor,0)
@@ -180,6 +180,50 @@ class FusionRequirements(unittest.TestCase):
         kinds={'gyro','step','pressure'}
         self.assertEqual([e for e in baseline if e.kind in kinds],
                          [e for e in combined if e.kind in kinds])
+
+    def test_stale_cached_pressure_cannot_shift_floor_after_late_fix(self):
+        es=[pressure(0,0),start(),event(100,'fix',x=0.,y=0.,sigma=.2,floor=3),
+            pressure(101,9),pressure(104,9)]
+        states=replay(es)
+        self.assertEqual(states[2].confirmed_floor,3)
+        self.assertEqual(states[-1].confirmed_floor,3)
+        self.assertIsNone(states[-1].estimated_floor)
+        self.assertIn('floor_fix_without_fresh_pressure',states[-1].diagnostics)
+
+    def test_absent_pressure_does_not_silently_bind_later_sample(self):
+        states=replay([start(),pressure(100,9),pressure(104,9),pressure(107,12),pressure(110,12)])
+        self.assertIsNone(states[-1].estimated_floor)
+        self.assertEqual(states[-1].confirmed_floor,0)
+
+    def test_new_explicit_fix_with_fresh_pressure_restores_floor_anchor(self):
+        es=[start(),pressure(100,9),event(101,'fix',x=0.,y=0.,sigma=.2,floor=3),
+            pressure(102,12),pressure(105,12)]
+        s=replay(es)[-1]
+        self.assertEqual(s.confirmed_floor,3)
+        self.assertEqual(s.estimated_floor,4)
+
+    def test_recent_receipt_does_not_hide_stale_acquisition_at_fix(self):
+        es=[pressure(0,0),start(),pressure(99,9,age_s=2.9),
+            event(100,'fix',x=0.,y=0.,sigma=.2,floor=3),pressure(101,9),pressure(104,9)]
+        s=replay(es)[-1]
+        self.assertIsNone(s.estimated_floor)
+        self.assertEqual(s.confirmed_floor,3)
+
+    def test_exact_three_second_pressure_age_can_bind_fix(self):
+        es=[pressure(0,0),event(3,'fix',x=0.,y=0.,sigma=.2,floor=3),pressure(4,3),pressure(7,3)]
+        s=replay(es)[-1]
+        self.assertEqual(s.estimated_floor,4)
+
+    def test_invalid_pressure_acquisition_age_rejected(self):
+        for age in [-1,float('nan'),float('inf')]:
+            with self.assertRaises(ValueError):replay([pressure(0,0,age_s=age)])
+
+    def test_unknown_acquisition_age_is_not_assumed_fresh(self):
+        es=[event(0,'pressure',hpa=1013.25),start(),pressure(1,3),pressure(4,3)]
+        s=replay(es)[-1]
+        self.assertIsNone(s.estimated_floor)
+        self.assertEqual(s.confirmed_floor,0)
+        self.assertIn('unknown_pressure_acquisition_age',s.diagnostics)
 
     def test_invalid_pressure_and_fix_are_rejected(self):
         for e in [event(0,'pressure',hpa=0),event(0,'pressure',hpa=float('nan')),

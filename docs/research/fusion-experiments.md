@@ -6,7 +6,7 @@ October 15, 2026. This is **executed synthetic falsification work**, plus aggreg
 
 Python 3.12 standard library. No package install, paid SDK, MATLAB, cloud inference, proprietary dataset or new phone walk. Code lives in `experiments/fusion-evaluation/`.
 
-- **32 automated checks passed** with `python -m unittest discover -s experiments/fusion-evaluation -v`.
+- **39 automated checks passed** with `python -m unittest discover -s experiments/fusion-evaluation -v`.
 - **100 seeded simulations for each of five ablations** ran with `python experiments/fusion-evaluation/run_experiments.py`.
 - The same generator ran with the optional private-phone input and emitted aggregate stream counts/rates/gaps only in `results.json`. No raw trace, private coordinates or attachment paths were committed.
 - All variants reuse identical generated gyro, step and pressure noise per seed. A test verifies this, preventing a different random-number draw sequence from masquerading as an ablation improvement.
@@ -30,6 +30,10 @@ This implements a deliberately small causal estimator to exercise observation se
 | Synthetic elevator ascent with no step events | Estimates three relative floors from pressure, using explicit initial floor and assumed 3m spacing |
 | Pressure changes without a floor anchor | Reports relative height, no ordinal floor number |
 | Short pressure spike/stale pressure | Spike persistence gate holds; stale observation excluded |
+| New floor confirmation after 100s pressure dropout | Old pressure does not bind to the new floor; subsequent readings cannot manufacture a floor-six estimate |
+| Missing pressure/acquisition age | Later reading never inherits an old floor fix; unknown acquisition freshness is not assumed zero |
+| Recent receipt but stale acquisition at a floor fix | No pressure/floor binding; checks both clocks |
+| New explicit fix with fresh pressure / exact 3s bound | Restores a valid pressure/floor reference under the explicit freshness policy |
 | Capture dropout | Uncertainty grows; missing movement is not invented |
 | Lone magnetic match, unknown/future anchor, wrong-floor match or spatially impossible match | Rejected in the respective specified cases |
 | 999m synthetic radio outlier | Rejected by ordinary sensor-observation gate |
@@ -65,6 +69,14 @@ These tests pass because they reproduce an expected limitation, not because trac
 3. **Pressure-only vertical ambiguity remains.** Actual ascent and environmental pressure change can produce identical observations. A persistent pressure shift can therefore produce a wrong relative-floor estimate. The model keeps the separately confirmed floor unchanged; this does not solve weather/HVAC effects or unknown floor heights.
 
 Other explicit limitations: step detection/length estimation is supplied rather than implemented; no magnetometer sequence recognizer or radio fingerprint mapper exists here; no wall extraction or metric page stitching; fixed 3m floor spacing; scalar variance; no repeated-factor provenance graph; no raw-gyro calibration; no mature background capture; no proof of tablet/Surface generalization. The optional radio XY signal assumes spatial registration not available from a bare Wi-Fi scan.
+
+## Pressure anchor correction after review
+
+The initial implementation could bind a new floor confirmation to arbitrarily old cached pressure. Reproduced failure: pressure at floor zero at t=0, no samples for 100s, confirmation on floor three at t=100, then pressure corresponding to 9m elevation at t=101/104. Reusing the old sample incorrectly treated that old elevation difference as three additional floors.
+
+The corrected policy records receipt time and acquisition time `t-age_s`, and binds a floor confirmation only when **both** ages are within three seconds. Here `t` is explicitly the normalized causal receipt clock; adapters must calculate `age_s` from a verified clock relationship. A native timestamp alone is not assumed comparable. Missing/unknown acquisition age is excluded from floor fusion, and negative/nonfinite age is rejected. The fixtures explicitly declare synchronous `age_s=0` rather than relying on an implicit default.
+
+Without a fresh sample at confirmation, pressure-derived ordinal floor remains unknown when new pressure arrives. The separately confirmed floor is preserved. A later first pressure sample may start a relative-height baseline but cannot silently attach itself to the old floor confirmation; another explicit confirmation with fresh pressure is required. New regressions cover stale cached samples, absent pressure, fresh re-confirmation, acquisition-stale/receipt-recent samples, the exact three-second boundary, missing age, and invalid ages. The five 100-seed ablations were rerun and their numerical output is unchanged.
 
 ## Real phone trace: stream quality only
 

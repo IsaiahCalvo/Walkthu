@@ -50,6 +50,8 @@ class Fusion:
         self.pressure0 = None
         self.pressure_floor = None
         self.last_pressure = None
+        self.pressure_acquired_at = None
+        self.pressure_received_at = None
         self.floor_candidate = None
         self.candidate_since = None
         self.anchors = {}
@@ -78,9 +80,16 @@ class Fusion:
                 s.heading_variance = v.get('heading_sigma', 0.1) ** 2
             if 'floor' in v:
                 s.confirmed_floor = s.estimated_floor = v['floor']
-                self.pressure_floor = v['floor']
-                self.pressure0 = self.last_pressure
-                s.relative_height = 0.0 if self.pressure0 else None
+                # Only pressure acquired near this explicit floor fix can
+                # bind height to that floor. Old readings may belong downstairs.
+                fresh = (self.last_pressure is not None
+                         and 0 <= e.t-self.pressure_acquired_at <= 3
+                         and 0 <= e.t-self.pressure_received_at <= 3)
+                self.pressure_floor = v['floor'] if fresh else None
+                self.pressure0 = self.last_pressure if fresh else None
+                s.relative_height = 0.0 if fresh else None
+                if not fresh:
+                    s.diagnostics.append('floor_fix_without_fresh_pressure')
                 self.floor_candidate = self.candidate_since = None
             if 'id' in v:
                 self.anchors[v['id']] = (s.x, s.y, s.position_variance, s.confirmed_floor)
@@ -118,14 +127,26 @@ class Fusion:
             p = v['hpa']
             if not isfinite(p) or p <= 0:
                 raise ValueError('invalid pressure')
-            # A caller must normalize acquisition clocks before providing age.
-            if v.get('age_s', 0) > 3:
+            # t is the normalized causal receipt clock. A caller must normalize
+            # acquisition clocks before providing age_s; native_time stays raw.
+            age = v.get('age_s')
+            if age is None:
+                s.diagnostics.append('unknown_pressure_acquisition_age')
+                return deepcopy(s)
+            if not isfinite(age) or age < 0:
+                raise ValueError('invalid pressure acquisition age')
+            if age > 3:
                 s.diagnostics.append('stale_pressure')
                 return deepcopy(s)
             self.last_pressure = p
+            self.pressure_received_at = e.t
+            self.pressure_acquired_at = e.t-age
             if self.pressure0 is None:
                 self.pressure0 = p
-                self.pressure_floor = s.confirmed_floor
+                # A later first reading does not recover the pressure at an
+                # earlier floor confirmation. Require another explicit fix.
+            if self.pressure_floor is None:
+                s.estimated_floor = None
             s.relative_height = 8434.5 * log(self.pressure0 / p)
             delta = round(s.relative_height / self.floor_height)
             close = abs(s.relative_height - delta * self.floor_height) < 0.6
