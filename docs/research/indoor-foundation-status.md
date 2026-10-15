@@ -80,10 +80,20 @@ application files changed. See [the follow-up results](magnetic-revisit-replay.m
 for the actual failures and unscorable online pairs. Native-time handling fixes
 receipt quantization; it does not establish improved positioning accuracy.
 
+The next run [audited the actual logger and connected real attitude/gravity
+inputs](ipin-axis-replay-results.md) under an explicit conditional source model.
+Strict physical qualification stays unavailable. The unchanged PCA gates return
+axes at only 0.120%/0.203% of observed-sample queries in the two recordings, too
+sparse for a main heading provider; signed walking heading remains unknown.
+An independent [fresh first-fix replay](entrance-start-ablation.md) removes all
+preparation readings/history and radio. Provisional matches still lack enough
+reference evidence to score correctness. The integrated core gate now passes
+**198 checks**. Neither follow-up changes application files or reruns browser QA.
+
 Use [the durable continuation instructions](../agents/indoor-continuation.md)
 and `python scripts/run-indoor-checks.py --web` after dependency setup. Next
-work is real attitude/heading adapter qualification, speed/reversal revisit
-comparisons and minimal-setup ablations, alongside production page-link
-integration through an owned adapter. Owner phone testing adds evidence later;
-it does not block those tasks. Recurring execution status belongs in the
-actual scheduler/Linear record, not an unsupported promise in this file.
+work is a predeclared step-synchronous/frequency-selective axis comparison,
+speed/reversal revisit comparisons in fresh first-fix mode, and production
+page-link integration through an owned adapter. Owner phone testing adds
+evidence later; it does not block those tasks. Recurring execution status
+belongs in the actual scheduler/Linear record, not an unsupported promise here.

@@ -53,6 +53,7 @@ research; another design questionnaire is not the current dependency.
 | Page linking | `/dev/indoor-page-links` in the web app | Synthetic-fixture interaction prototype/model, not production persistence |
 | Online revisit candidates | `experiments/magnetic-revisit` | Past-only magnetic windows, optional radio gate, explicit receipt/native ablations and sparse-label audits; no pose correction |
 | Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
+| Real axis inputs | `experiments/ipin-axis-replay` | Source-audited conditional attitude/gravity adapter and actual public replay; strict physical qualification stays unavailable |
 
 Each directory has commands and limits in its README. An aggregate local gate:
 
@@ -124,11 +125,24 @@ failures under the indoor feature without justification.
   gravity-removed world acceleration and returns two opposite axis hypotheses,
   never signed walking heading or position. Hand shaking can produce the same
   axis. Do not promote synthetic perfect-frame behavior into device evidence.
+- The actual public logger source now has an audited Euler/gravity/native-clock
+  contract. Its explicit conditional adapter feeds real observations to PCA;
+  strict mode remains unavailable without binary/physical qualification. With
+  unchanged gates, only 8/6,692 and 14/6,899 observed-sample queries return axes
+  (0.120%/0.203%). This is inadequate availability, not measured heading accuracy.
+  See `docs/research/ipin-axis-replay-results.md`; 198 focused checks pass.
+- A fresh first-fix magnetic replay now excludes all 61.5 seconds of preparation
+  readings, radio and learned state. It still emits 97/70 provisional candidates,
+  9/2 radio passes, with correctness unscorable under sparse references. Resetting
+  sampling phase also changes windows. This removes software prehistory, not
+  prior hardware/OS calibration; see `docs/research/entrance-start-ablation.md`.
 
 ## Next bounded work, in priority order
 
-1. Qualify an actual public-IPIN attitude/gravity/axis/clock adapter, then replay
-   the implemented PCA axis candidate with both signs and unknowns preserved.
+1. Predeclare a step-synchronous or frequency-selective horizontal-axis candidate
+   behind the new conditional source adapter and compare it against the sparse
+   PCA baseline, hand-motion, gaps and direction-sign counterexamples. Preserve
+   strict unavailable mode and both signs; output availability is not accuracy.
    Do not feed raw device XYZ as world acceleration or resolve direction with
    reference truth. Keep x/y unobservable until walking direction/registration
    is independently justified. Pressure floor-height sensitivity remains open.
@@ -136,12 +150,13 @@ failures under the indoor feature without justification.
    against the current fixed-index failure baseline. Enrollment is past-only;
    current gates miss compatible endpoints and can match conflicting ones.
    Radio agreement can also alias or reject useful pairs. No automatic pose
-   correction is justified. Do not tune on the exploratory reference-selected
+   correction is justified. Compare full-log and fresh first-fix modes using the
+   implemented cutoff runner. Do not tune on the exploratory reference-selected
    audit and then call it independent validation.
-3. Run an explicit start-at-first-fix ablation excluding the public logs'
-   preparation interval. Seek permitted denser revisit/carry reference evidence
-   without a new owner walk. Current sparse online pairs are unscorable, and
-   both long recordings share one competition environment.
+3. Seek permitted denser revisit/carry reference evidence without a new owner
+   walk. Current sparse online pairs are unscorable, both long recordings share
+   one competition environment, and exact logger APK/physical frame identity
+   remains unverified. Public source consistency is a conditional model tier.
 4. Wire the device boundary behind the recorder while preserving raw events.
    Capture native-build identity, actual cadence and clock provenance; reject
    silent unit/axis assumptions. Native clock pairs may need a native adapter,

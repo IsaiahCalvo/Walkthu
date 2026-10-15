@@ -1,0 +1,74 @@
+{
+  "tested_source_commit": "a0d8c9670576bf4b2bcb9431fbe02134d1d391cf",
+  "python_version": "3.12.14",
+  "integrated_core_checks": 198,
+  "new_axis_adapter_checks": 23,
+  "new_entrance_checks": 10,
+  "suites": [
+    {
+      "suite": "device-contract",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.424
+    },
+    {
+      "suite": "replay-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.216
+    },
+    {
+      "suite": "fusion-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.217
+    },
+    {
+      "suite": "causal-orientation-join",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.224
+    },
+    {
+      "suite": "magnetic-revisit-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.22
+    },
+    {
+      "suite": "carry-heading-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.267
+    },
+    {
+      "suite": "ipin-axis-adapter-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.222
+    },
+    {
+      "suite": "carry-heading-fixtures",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.119
+    },
+    {
+      "suite": "synthetic-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.216
+    },
+    {
+      "suite": "fusion-ablations",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 2.737
+    }
+  ],
+  "axis_result_sha256": "0a6116d876bf22d3a2c0cb87d8ea08a1184b67bc30b0ddc72432858edf8c0cbb",
+  "source_profile_sha256": "6bc010b82e9898e759cd1bbac6977f38011f2f75219ccf5a1cbd44cc0675cc53",
+  "full_application_verify": "Not rerun for Python-only experiment; isolated checkout has no JS dependencies. Previously recorded unrelated PostgreSQL failures remain unresolved.",
+  "independently_reproduced_entrance_result_sha256": "a0b35d782933e72af0a52aee38747fa14c4e24e6ec96aaede898341b7a77d745",
+  "entrance_reproduction_exact_match": true
+}

@@ -1,0 +1,186 @@
+{
+  "evidence_class": "real_public_observations_under_explicit_documented_logger_hypothesis",
+  "source_profile_sha256": "6bc010b82e9898e759cd1bbac6977f38011f2f75219ccf5a1cbd44cc0675cc53",
+  "archive_md5": "e2d7c6101e9565d857abf228d52c93f4",
+  "parameters": {
+    "attitude_native_max_age_s": 0.1,
+    "minimum_abs_cos_pitch": 0.001,
+    "axis_window_ms": 2000,
+    "minimum_samples": 20,
+    "minimum_rms_mps2": 0.1,
+    "minimum_anisotropy": 0.8,
+    "query_stride_at_observed_native_samples_s": 0.25
+  },
+  "limits": [
+    "No reference coordinates, labels or future readings enter replay",
+    "Strict mode stays unavailable; binary/physical frame qualification is not claimed",
+    "Explicit conditional mode uses a source-consistent analytic logger profile",
+    "Source native AHRS/ACCE clock sharing is a documented provider hypothesis",
+    "Receipt and native epochs are not equated; no latency fit or correction",
+    "PCA axes remain antipodal; hand motion and walking can alias",
+    "Availability is at observed sample queries, not continuous time or accuracy",
+    "No source calibration, hardware cold-start or new-building qualification"
+  ],
+  "trials": {
+    "03": {
+      "raw_log_sha256": "8dedddc57c07cf8858813cdb77f9407649c60e037a9608c4e05dc19b66a39d4a",
+      "observations": 576036,
+      "diagnostic": {
+        "attitude_statuses": {
+          "buffered": 86988
+        },
+        "conditional_acceleration_statuses": {
+          "no_already_received_past_native_attitude": 1,
+          "analytic transform under an explicit unverified provider hypothesis": 86987
+        },
+        "strict_acceleration_statuses": {
+          "logger_binary_and_physical_frame_not_verified": 86988
+        },
+        "conditional_axis_queries_at_observations": 6692,
+        "conditional_axis_states": {
+          "unavailable_adapter": 1,
+          "insufficient_causal_samples": 1,
+          "no_dominant_horizontal_axis": 6632,
+          "insufficient_dynamic_energy": 50,
+          "axis_only_not_walking_direction": 8
+        },
+        "conditional_queries_with_two_axes": 8,
+        "conditional_two_axis_fraction_of_queries": 0.001195457262402869,
+        "strict_axis_outputs": 0,
+        "signed_walking_heading_outputs": 0,
+        "position_outputs": 0,
+        "native_acceleration_gaps_over_500ms": 0,
+        "total_native_gap_span_s": 0.0,
+        "invalid_native_query_timestamps": 0,
+        "nonincreasing_native_query_observations": 0,
+        "attitude_native_age_s": {
+          "count": 86987,
+          "min": 0.0,
+          "median": 0.020000000000436557,
+          "p95": 0.021000000000640284,
+          "max": 0.040000000000873115,
+          "mean": 0.020095002701553115
+        },
+        "conditional_world_vertical_acceleration_mps2": {
+          "count": 86987,
+          "min": -5.627101475365856,
+          "median": 9.775510161522181,
+          "p95": 12.70552917666399,
+          "max": 25.616721741276212,
+          "mean": 9.808694505305303
+        },
+        "conditional_world_horizontal_magnitude_mps2": {
+          "count": 86987,
+          "min": 0.000875213147010142,
+          "median": 1.3636300337877736,
+          "p95": 3.4788545258785444,
+          "max": 17.49435576551233,
+          "mean": 1.5529279062163441
+        },
+        "unrotated_device_horizontal_magnitude_negative_control_mps2": {
+          "count": 86987,
+          "min": 0.00239,
+          "median": 5.557917880906482,
+          "p95": 8.494499408380186,
+          "max": 22.61623644952891,
+          "mean": 5.683799231291287
+        },
+        "consecutive_available_axis_change_degrees_modulo_180": {
+          "count": 2,
+          "min": 0.5766714899033124,
+          "median": 0.7174351084441071,
+          "p95": 0.8441223651308223,
+          "max": 0.8581987269849017,
+          "mean": 0.7174351084441071
+        },
+        "conditional_anisotropy": {
+          "count": 8,
+          "min": 0.8018822711510268,
+          "median": 0.8533919108311436,
+          "p95": 0.9218399006326415,
+          "max": 0.9505441568081469,
+          "mean": 0.8517276687217626
+        }
+      }
+    },
+    "04": {
+      "raw_log_sha256": "d4fbabefad9e693bffe95b88099554206decf7621d73764bf4772fc3049b3e28",
+      "observations": 546212,
+      "diagnostic": {
+        "attitude_statuses": {
+          "buffered": 82779
+        },
+        "conditional_acceleration_statuses": {
+          "analytic transform under an explicit unverified provider hypothesis": 82778
+        },
+        "strict_acceleration_statuses": {
+          "logger_binary_and_physical_frame_not_verified": 82778
+        },
+        "conditional_axis_queries_at_observations": 6899,
+        "conditional_axis_states": {
+          "insufficient_causal_samples": 2,
+          "no_dominant_horizontal_axis": 6856,
+          "axis_only_not_walking_direction": 14,
+          "insufficient_dynamic_energy": 27
+        },
+        "conditional_queries_with_two_axes": 14,
+        "conditional_two_axis_fraction_of_queries": 0.0020292796057399622,
+        "strict_axis_outputs": 0,
+        "signed_walking_heading_outputs": 0,
+        "position_outputs": 0,
+        "native_acceleration_gaps_over_500ms": 0,
+        "total_native_gap_span_s": 0.0,
+        "invalid_native_query_timestamps": 0,
+        "nonincreasing_native_query_observations": 0,
+        "attitude_native_age_s": {
+          "count": 82778,
+          "min": 0.012999999977182597,
+          "median": 0.013999999995576218,
+          "p95": 0.03500000000349246,
+          "max": 0.0560000000114087,
+          "mean": 0.017556730049038252
+        },
+        "conditional_world_vertical_acceleration_mps2": {
+          "count": 82778,
+          "min": -5.188753721516744,
+          "median": 9.734913306247456,
+          "p95": 12.315294555140643,
+          "max": 23.844142472171352,
+          "mean": 9.761576354860477
+        },
+        "conditional_world_horizontal_magnitude_mps2": {
+          "count": 82778,
+          "min": 0.00039192578846011675,
+          "median": 1.280549405643641,
+          "p95": 3.2335050036715067,
+          "max": 15.711978525944282,
+          "mean": 1.4498449013108488
+        },
+        "unrotated_device_horizontal_magnitude_negative_control_mps2": {
+          "count": 82778,
+          "min": 0.03879362060957961,
+          "median": 5.965502775980554,
+          "p95": 9.263685971535427,
+          "max": 22.421589630184563,
+          "mean": 6.116058817575814
+        },
+        "consecutive_available_axis_change_degrees_modulo_180": {
+          "count": 9,
+          "min": 0.057082500854640006,
+          "median": 0.2619452968291742,
+          "p95": 1.8686971251199154,
+          "max": 2.33948294946788,
+          "mean": 0.6506523948268434
+        },
+        "conditional_anisotropy": {
+          "count": 14,
+          "min": 0.8018488460459274,
+          "median": 0.8694903511978558,
+          "p95": 0.8835969472254758,
+          "max": 0.8856806546757605,
+          "mean": 0.8621014401314264
+        }
+      }
+    }
+  }
+}
