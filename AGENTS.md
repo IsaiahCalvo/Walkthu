@@ -6,7 +6,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Verification
 
-- For the iPhone tracking experiment, read `experiments/iphone-motion-check/CLOUD-AUTH.md` before publishing. The owner requires cloud execution, no paid services, a permanent QR and compatible updates on reopen. Use the configured private publisher credential; never ask for credentials in chat or default to a Mac/manual source installation. Preserve the separate lab project and Survey's production update branch.
+- For the iPhone tracking experiment, read `experiments/iphone-motion-check/STATIC-PHONE.md` before publishing. Prefer the already authenticated Vercel Hobby connection to self-host the exported experiment without Expo login or cloud restart. `CLOUD-AUTH.md` is an optional EAS alternative. The owner requires cloud execution, no paid services, a permanent QR and compatible updates on reopen. Never ask for credentials in chat or default to a Mac/manual source installation. Preserve the separate lab project and Survey's production update branch.
 
 - Run `npm run verify` before handing back code changes when dependencies are installed.
 - `npm run verify` runs shared/web tests, typechecks shared/web/mobile, then builds shared/web.

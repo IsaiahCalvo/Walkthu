@@ -4,11 +4,13 @@ A small, separate Expo Go app for a real walking recording. It answers **whether
 
 ## Phone delivery — permanent QR
 
+**Current preferred route:** [self-host the compiled plain-JavaScript experiment](./STATIC-PHONE.md) on the existing authenticated Vercel Hobby account. This does not require Expo credentials, a live cloud tunnel, TestFlight, an Apple developer membership or a cloud-environment restart. The stable experience URL is `exps://walkthu-phone-lab.vercel.app/manifest.json`; return its QR only after remote hosting checks pass. Physical opening and sensor delivery still require the owner's iPhone.
+
 The owner should scan one QR and receive later compatible updates by reopening the app, matching Survey's published Expo branch workflow. The agent handles compilation and publication; the owner is not expected to unzip code, install Node or run a terminal.
 
 `publish-phone-update.mjs` prepares this workflow on a **separate** `walkthu-motion-check` Expo project and stable `phone-lab` branch. It refuses Survey's project ID. It generates `phone-qr.png` and a permanent branch link only after a successful authenticated publish and branch lookup. It does not generate a placeholder QR or claim a publish happened from a source build.
 
-The current cloud environment has **no authenticated Expo session**; both Expo and EAS report signed out. The chosen route keeps work in the cloud: provision an Expo token once through the environment's encrypted Secrets and private setup credential, as described in [CLOUD-AUTH.md](./CLOUD-AUTH.md). Future publisher runs then authenticate without repeated interactive login. No password/token should be sent in chat, no paid build or SDK should be purchased, and no Survey release branch should be overwritten.
+The current cloud environment has **no authenticated Expo session**; both Expo and EAS report signed out. The EAS publisher is an optional alternative, with credential setup in [CLOUD-AUTH.md](./CLOUD-AUTH.md). It is not a prerequisite for the self-hosted experiment. No password/token should be sent in chat, no paid build or SDK should be purchased, and no Survey release branch should be overwritten.
 
 Updates use Expo Go SDK57's already installed native modules. New JavaScript can arrive through the same branch; adding an absent native capability such as BLE scanning requires a compatible native build and cannot be enabled by merely publishing JavaScript to Expo Go. Published updates are fetched on reopen, not guaranteed to replace a running recording session.
 
@@ -28,7 +30,7 @@ The launcher works on macOS, Windows and Linux. It installs the pinned dependenc
 
 If you already have dependencies and the matching login, `npm start` is enough. For a same-network local connection instead of a tunnel, run `npx expo start --go --lan`.
 
-Current Expo instructions: [start developing](https://docs.expo.dev/get-started/start-developing/), [Expo Go limitations](https://docs.expo.dev/develop/development-builds/introduction/). A QR served by an anonymous remote environment is not a verified substitute for the matching account requirement.
+Current Expo instructions: [start developing](https://docs.expo.dev/get-started/start-developing/), [Expo Go limitations](https://docs.expo.dev/develop/development-builds/introduction/). The tunnel/dev-server account path differs from the exported static production-manifest path documented in STATIC-PHONE.md.
 
 ## One-minute first test
 

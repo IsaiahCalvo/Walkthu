@@ -1,5 +1,7 @@
 # Persistent Expo authorization in Codex Cloud
 
+**Optional EAS route.** For the no-Expo-login experiment, read [STATIC-PHONE.md](./STATIC-PHONE.md) first. The existing Vercel connection can publish an exported app without changing this cloud environment or provisioning an Expo token.
+
 The user wants all builds/publication to stay in the cloud, with one permanent phone QR and later compatible updates fetched on reopen. Do not send the user source-install commands or ask for a password/token in chat. No paid plan, positioning service, build purchase or overage is authorized.
 
 ## One-time account configuration

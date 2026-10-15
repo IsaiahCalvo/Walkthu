@@ -1,0 +1,64 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import QRCode from 'qrcode';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const origin = new URL(process.argv[2] || 'https://walkthu-phone-lab.vercel.app');
+if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash || origin.username || origin.password) {
+  throw new Error('Provide an HTTPS origin without credentials, query, or path.');
+}
+const exported = path.join(root, 'dist-phone');
+const output = path.join(root, 'phone-site');
+const metadata = JSON.parse(await readFile(path.join(exported, 'metadata.json'), 'utf8'));
+const ios = metadata.fileMetadata?.ios;
+if (!ios?.bundle?.endsWith('.js')) {
+  throw new Error('Export iOS with --no-bytecode: Expo Go rejects self-hosted Hermes bytecode.');
+}
+if (ios.assets.length) throw new Error('This small sensor lab expects no bundled assets. Add verified asset hosting before publishing assets.');
+const bundle = await readFile(path.join(exported, ios.bundle));
+const digest = createHash('sha256').update(bundle).digest('hex');
+const bundleName = `${digest}.js`;
+const link = `exps://${origin.host}/manifest.json`;
+const manifest = {
+  id: randomUUID(), createdAt: new Date().toISOString(), runtimeVersion: 'exposdk:57.0.0',
+  launchAsset: { key: digest, hash: createHash('sha256').update(bundle).digest('base64url'), contentType: 'application/javascript', url: `${origin.origin}/bundles/${bundleName}` },
+  assets: [], metadata: {},
+  extra: {
+    scopeKey: '@anonymous/walkthu-motion-check-selfhosted',
+    expoClient: { name: 'Walkthu Motion Check', slug: 'walkthu-motion-check-selfhosted', version: '0.1.0', sdkVersion: '57.0.0', orientation: 'portrait' },
+    expoGo: {},
+  },
+};
+await rm(output, { recursive: true, force: true });
+await mkdir(path.join(output, 'bundles'), { recursive: true });
+await cp(path.join(exported, ios.bundle), path.join(output, 'bundles', bundleName));
+await writeFile(path.join(output, 'manifest.json'), JSON.stringify(manifest));
+await QRCode.toFile(path.join(output, 'phone-qr.png'), link, { width: 480, margin: 3 });
+await writeFile(path.join(root, 'phone-link.json'), JSON.stringify({ url: link, website: origin.origin, updateId: manifest.id, bundleSha256: digest }, null, 2));
+await writeFile(path.join(output, 'vercel.json'), JSON.stringify({
+  version: 2, framework: null,
+  headers: [
+    { source: '/manifest.json', headers: [
+      { key: 'expo-protocol-version', value: '0' },
+      { key: 'expo-sfv-version', value: '0' },
+      { key: 'Content-Type', value: 'application/expo+json' },
+      { key: 'Cache-Control', value: 'no-store, max-age=0' },
+    ] },
+    { source: '/bundles/(.*)', headers: [
+      { key: 'Content-Type', value: 'application/javascript' },
+      { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+    ] },
+  ],
+}, null, 2));
+await writeFile(path.join(output, 'index.html'), `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkthu phone test</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:600px;margin:50px auto;padding:0 22px;color:#173047;background:#f5f8fa}a{display:inline-block;padding:14px 22px;background:#126f70;color:white;border-radius:10px;text-decoration:none}img{display:block;width:260px;max-width:100%;margin:20px 0}small{color:#506477}</style>
+<h1>Walkthu phone test</h1><p>Open this free sensor experiment in Expo Go on your iPhone.</p>
+<a href="${link}">Open in Expo Go</a><img src="/phone-qr.png" alt="Scan to open the Walkthu sensor experiment in Expo Go">
+<p>Tap Start, allow Motion &amp; Fitness, and take a short walk. Tap Stop, then Share recording before closing the experiment. Location is optional.</p>
+<p>This is a three-minute sensor check. It does not yet show your position on a floor plan. Recordings stay on your device unless you choose to share them.</p>
+<small>Requires Expo Go with SDK 57 support. Reopen the same experience for compatible updates. No TestFlight or paid developer membership.</small></html>`);
+console.log(JSON.stringify({ output, link, updateId: manifest.id, bundleBytes: bundle.length, bundleSha256: digest }));

@@ -8,7 +8,8 @@
     "verify": "node --test recording.test.js publisher-auth.test.js && expo export --platform ios --output-dir dist-ios",
     "test": "node --test recording.test.js publisher-auth.test.js",
     "phone:check": "node publish-phone-update.mjs --check",
-    "phone:publish": "node publish-phone-update.mjs"
+    "phone:publish": "node publish-phone-update.mjs",
+    "phone:prepare-static": "expo export --platform ios --no-bytecode --output-dir dist-phone && node prepare-static-phone.mjs"
   },
   "dependencies": {
     "expo": "~57.0.30",
