@@ -1,0 +1,104 @@
+{
+  "evidence_class": "synthetic_algorithm_mechanics_only",
+  "seeds": 100,
+  "scenario": "80m square, known initial map heading and step distances, injected gyro drift/noise",
+  "assumptions": [
+    "Known map heading at start",
+    "Step distances already detected/calibrated",
+    "Synthetic radio positions already registered to metric map",
+    "Revisit candidate scores supplied, not recognized from magnetic/RSSI data",
+    "Fixed three-metre floor spacing for separate vertical tests",
+    "Toy scalar uncertainties are not statistically calibrated"
+  ],
+  "ablations": {
+    "gyro_steps": {
+      "mean_synthetic_route_rmse_m": 1.863646,
+      "mean_synthetic_endpoint_error_m": 3.30992,
+      "radio_observations_rejected": 0,
+      "injected_999m_outliers_rejected": 0,
+      "plausible_radio_observations_rejected": 0,
+      "candidate_revisits_fused": 0
+    },
+    "plus_two_user_fixes": {
+      "mean_synthetic_route_rmse_m": 1.634919,
+      "mean_synthetic_endpoint_error_m": 4.276491,
+      "radio_observations_rejected": 0,
+      "injected_999m_outliers_rejected": 0,
+      "plausible_radio_observations_rejected": 0,
+      "candidate_revisits_fused": 0
+    },
+    "plus_registered_radio": {
+      "mean_synthetic_route_rmse_m": 1.735968,
+      "mean_synthetic_endpoint_error_m": 2.962746,
+      "radio_observations_rejected": 146,
+      "injected_999m_outliers_rejected": 100,
+      "plausible_radio_observations_rejected": 46,
+      "candidate_revisits_fused": 0
+    },
+    "plus_candidate_revisit": {
+      "mean_synthetic_route_rmse_m": 1.855805,
+      "mean_synthetic_endpoint_error_m": 2.93966,
+      "radio_observations_rejected": 0,
+      "injected_999m_outliers_rejected": 0,
+      "plausible_radio_observations_rejected": 0,
+      "candidate_revisits_fused": 100
+    },
+    "all_injected_cues": {
+      "mean_synthetic_route_rmse_m": 1.588152,
+      "mean_synthetic_endpoint_error_m": 3.880669,
+      "radio_observations_rejected": 172,
+      "injected_999m_outliers_rejected": 100,
+      "plausible_radio_observations_rejected": 72,
+      "candidate_revisits_fused": 100
+    }
+  },
+  "phone_capture_quality": {
+    "evidence_class": "real_capture_stream_quality_without_position_ground_truth",
+    "duration_s": 80.310008,
+    "dropped_events_reported": 0,
+    "event_counts": {
+      "app-state": 1,
+      "checkpoint": 10,
+      "acceleration": 1613,
+      "gyroscope": 1613,
+      "magnetometer": 1613,
+      "motion": 1613,
+      "magnetometerUncalibrated": 2,
+      "steps": 27,
+      "barometer": 74,
+      "stop": 1
+    },
+    "streams": {
+      "acceleration": {
+        "count": 1613,
+        "observed_hz": 20.084236,
+        "max_receipt_gap_ms": 58.232083
+      },
+      "gyroscope": {
+        "count": 1613,
+        "observed_hz": 20.084361,
+        "max_receipt_gap_ms": 58.214666
+      },
+      "motion": {
+        "count": 1613,
+        "observed_hz": 20.083496,
+        "max_receipt_gap_ms": 58.566333
+      },
+      "magnetometer": {
+        "count": 1613,
+        "observed_hz": 20.083482,
+        "max_receipt_gap_ms": 58.703
+      },
+      "magnetometerUncalibrated": {
+        "count": 2,
+        "observed_hz": 0.020001,
+        "max_receipt_gap_ms": 49997.077791
+      },
+      "barometer": {
+        "count": 74,
+        "observed_hz": 0.931805,
+        "max_receipt_gap_ms": 1505.123792
+      }
+    }
+  }
+}
