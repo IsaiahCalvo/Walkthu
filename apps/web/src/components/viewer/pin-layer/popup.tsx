@@ -124,6 +124,11 @@ export function Popup({
 
   const {
     content: notesContent,
+    documentId: notesDocumentId,
+    saveState: notesSaveState,
+    saveError: notesSaveError,
+    retrySave: retryNotesSave,
+    flushSave: flushNotesSave,
     focusRequestId: notesFocusRequestId,
     handleNotesChange,
     hasExistingNotes,
@@ -231,6 +236,8 @@ export function Popup({
         ref={setFloatingRef}
         style={{
           ...floatingStyles,
+          maxWidth: "var(--pin-popup-max-width, calc(100vw - 16px))",
+          zIndex: "var(--pin-popup-z-index, 10)",
           transform: `${floatingStyles.transform ?? ""} scale(${popupScale})`.trim(),
           transformOrigin,
         }}
@@ -305,7 +312,13 @@ export function Popup({
                 {/* ── NOTES tab ── */}
                 {effectiveTab === "notes" && (
                   <PopupNotesTabPanel
+                    mediaScope={{walkthroughId,nodeId:node.id}}
                     content={notesContent}
+                    documentId={notesDocumentId}
+                    saveState={notesSaveState}
+                    saveError={notesSaveError}
+                    onRetrySave={retryNotesSave}
+                    onFlushSave={flushNotesSave}
                     onChange={handleNotesChange}
                     focusRequestId={notesFocusRequestId}
                     toolbarLoadout={toolbarLoadout}

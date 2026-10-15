@@ -70,6 +70,8 @@ function MediaLightboxDialog({
     v.currentTime = 0;
     setPlaying(false);
     setProgress(0);
+    // Keep the captured element: React clears the ref before unmount cleanup.
+    return () => v.pause();
   }, [index, open]);
 
   // Apply the playback rate whenever it changes (or the video element re-mounts).

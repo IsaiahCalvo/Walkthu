@@ -1,16 +1,11 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
-import { enqueueNoteSave } from "./note-save-queue";
+import { useIsReadonly } from "../viewer-mode";
+import { draftKey, readDraft } from "./pin-draft-persistence";
+import { useNoteAutosave } from "./use-note-autosave";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
@@ -35,19 +30,34 @@ export function usePopupNotes({
   recentNoteText,
   dispatch,
 }: UsePopupNotesArgs) {
+  const isReadonly = useIsReadonly();
   const notesKey = draftKey.node(walkthroughId, nodeId, "notes");
-  const initialContent = readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
-  const hasExistingNotes = !isNotesEmpty(initialContent);
-  const noteCountedRef = useRef(hasExistingNotes);
-  const [content, setContent] = useState<string | null>(initialContent);
+  const initialContent = isReadonly ? notes?.text ?? null : readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
+  const sourceKey = `${notesKey}:${isReadonly ? "readonly" : "edit"}`;
+  const noteCountedRef = useRef({ key: sourceKey, counted: !isNotesEmpty(initialContent) });
   const [focusRequestId, setFocusRequestId] = useState(0);
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  const save = useCallback((json: string) => upsertNodeNotesAction({ nodeId, text: json }), [nodeId]);
+  const onSaved = useCallback(() => {
+    dispatchWalkthroughEvent("walkthrough.notes.saved", {
+      walkthroughId,
+      scope: "node",
+      id: nodeId,
+    });
+  }, [nodeId, walkthroughId]);
+  const autosave = useNoteAutosave({
+    key: notesKey,
+    save,
+    onSaved,
+    debounceMs: POPUP_NOTES_DEBOUNCE_MS,
+  });
+  const { schedule } = autosave;
+  // Initial walkthrough payloads omit note bodies. Until this document has local
+  // edits, follow the full server payload instead of freezing the initial null.
+  const displayedContent = autosave.content ?? initialContent;
+  const hasExistingNotes = !isNotesEmpty(displayedContent);
   useEffect(() => {
-    return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    };
-  }, []);
+    noteCountedRef.current = { key: sourceKey, counted: !isNotesEmpty(displayedContent) };
+  }, [displayedContent, sourceKey]);
 
   const requestFocus = useCallback(() => {
     setFocusRequestId((value) => value + 1);
@@ -55,9 +65,13 @@ export function usePopupNotes({
 
   const handleNotesChange = useCallback(
     (json: string) => {
+      if (isReadonly) return;
+      if (noteCountedRef.current.key !== sourceKey) {
+        noteCountedRef.current = { key: sourceKey, counted: !isNotesEmpty(initialContent) };
+      }
       const hasNotesNow = !isNotesEmpty(json);
-      if (hasNotesNow !== noteCountedRef.current) {
-        noteCountedRef.current = hasNotesNow;
+      if (hasNotesNow !== noteCountedRef.current.counted) {
+        noteCountedRef.current.counted = hasNotesNow;
         dispatchWalkthroughEvent("walkthrough.notes.changed", {
           walkthroughId,
           scope: "node",
@@ -65,32 +79,22 @@ export function usePopupNotes({
           delta: hasNotesNow ? 1 : -1,
         });
       }
-      setContent(json);
-      writeDraft(notesKey, json);
+      schedule(json);
       dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      debounceTimer.current = setTimeout(() => {
-        void enqueueNoteSave(notesKey, async () => {
-          const result = await upsertNodeNotesAction({ nodeId, text: json });
-          if (result.ok && readDraft(notesKey) === json) {
-            clearDraft(notesKey);
-            dispatchWalkthroughEvent("walkthrough.notes.saved", {
-              walkthroughId,
-              scope: "node",
-              id: nodeId,
-            });
-          }
-        });
-      }, POPUP_NOTES_DEBOUNCE_MS);
     },
-    [dispatch, nodeId, notesKey, walkthroughId],
+    [dispatch, initialContent, isReadonly, nodeId, schedule, sourceKey, walkthroughId],
   );
 
   return {
-    content,
+    content: displayedContent,
     focusRequestId,
     handleNotesChange,
     hasExistingNotes,
     requestFocus,
+    documentId: notesKey,
+    saveState: autosave.status,
+    saveError: autosave.error,
+    retrySave: autosave.retry,
+    flushSave: autosave.flush,
   };
 }

@@ -84,7 +84,10 @@ export function WalkthroughAudioPlayer({
   }, [rate, src]);
 
   useEffect(() => {
+    // Capture the element before React clears the ref on panel removal.
+    const audio = audioRef.current;
     return () => {
+      audio?.pause();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);

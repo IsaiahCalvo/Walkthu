@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { uploadWalkthroughMedia } from "@/lib/pin-media";
 import type { MediaRecord } from "@/lib/walkthroughs";
@@ -14,13 +14,16 @@ const MAX_MEDIA_FILES = 10;
 export type GlobalWorkspaceMediaTabProps = {
   walkthroughId: string;
   globalMedia: MediaRecord[];
+  active?: boolean;
 };
 
-export function GlobalWorkspaceMediaTab({
+export const GlobalWorkspaceMediaTab = memo(function GlobalWorkspaceMediaTab({
   walkthroughId,
   globalMedia,
+  active = true,
 }: GlobalWorkspaceMediaTabProps) {
   const isReadonly = useIsReadonly();
+  const mediaRootRef = useRef<HTMLDivElement>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const [pendingMediaUploads, setPendingMediaUploads] = useState<PendingMediaUpload[]>([]);
   const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>([]);
@@ -34,6 +37,19 @@ export function GlobalWorkspaceMediaTab({
     );
     return [...base, ...additions];
   }, [confirmedMedia, deletedMediaIds, globalMedia]);
+
+  // Reset during the hidden render so a quick reopen cannot restore the dialog.
+  if (!active && mediaLightboxIndex !== null) {
+    setMediaLightboxIndex(null);
+  }
+
+  useEffect(() => {
+    if (active) return;
+    const mediaElements = mediaRootRef.current?.querySelectorAll<HTMLMediaElement>("video, audio");
+    for (const media of mediaElements ?? []) {
+      media.pause();
+    }
+  }, [active]);
 
   function setMediaPending(localId: string, patch: Partial<PendingMediaUpload>) {
     setPendingMediaUploads((prev) =>
@@ -103,7 +119,7 @@ export function GlobalWorkspaceMediaTab({
 
   return (
     <>
-      <div className="flex flex-col gap-3 p-3">
+      <div ref={mediaRootRef} className="flex flex-col gap-3 p-3">
         {isReadonly ? null : (
           <>
             <button
@@ -156,12 +172,14 @@ export function GlobalWorkspaceMediaTab({
           </div>
         )}
       </div>
-      <MediaLightbox
-        open={mediaLightboxIndex !== null}
-        items={visibleGlobalMedia}
-        initialIndex={mediaLightboxIndex ?? 0}
-        onClose={() => setMediaLightboxIndex(null)}
-      />
+      {active && mediaLightboxIndex !== null ? (
+        <MediaLightbox
+          open
+          items={visibleGlobalMedia}
+          initialIndex={mediaLightboxIndex}
+          onClose={() => setMediaLightboxIndex(null)}
+        />
+      ) : null}
     </>
   );
-}
+});

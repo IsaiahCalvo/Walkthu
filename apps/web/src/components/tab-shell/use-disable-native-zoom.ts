@@ -4,8 +4,8 @@ import { useEffect } from "react";
 
 export function useDisableNativeZoom() {
   useEffect(() => {
-    // The viewer owns zoom math; native browser zoom desynchronizes canvas,
-    // popup, and pin coordinates.
+    // PDF and Notes handle their canvas zoom before these bubbling listeners.
+    // Suppress browser zoom without interrupting either surface's handlers.
     function onWheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();

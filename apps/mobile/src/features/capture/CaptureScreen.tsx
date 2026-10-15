@@ -14,7 +14,12 @@ import {
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
 import type { Session } from "@supabase/supabase-js";
-import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
+import {
+  buildAudioRange,
+  captureWindowForTimestamp,
+  notesDocumentPlainText,
+  parseNotesDocument,
+} from "@walkthrough/shared";
 import type { LocalWalkthrough, LocalNode, LocalNote } from "@/storage/localDatabase";
 import {
   createMediaAsset,
@@ -90,6 +95,8 @@ export function CaptureScreen({
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
   const [noteText, setNoteText] = useState("");
+  const [noteReadOnly, setNoteReadOnly] = useState(false);
+  const [noteFormatNotice, setNoteFormatNotice] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
@@ -244,7 +251,7 @@ export function CaptureScreen({
   }
 
   async function saveNote() {
-    if (!noteText.trim()) return;
+    if (noteReadOnly || !noteText.trim()) return;
 
     if (selectedNoteId) {
       await updateNote({
@@ -263,6 +270,8 @@ export function CaptureScreen({
     }
     setSelectedNoteId(null);
     setNoteText("");
+    setNoteReadOnly(false);
+    setNoteFormatNotice(null);
     await reloadLocalContent();
   }
 
@@ -302,18 +311,31 @@ export function CaptureScreen({
     setSelectedNodeId(null);
     setSelectedNoteId(null);
     setNoteText("");
+    setNoteReadOnly(false);
+    setNoteFormatNotice(null);
     await reloadLocalContent();
   }
 
   function selectNoteForEditing(note: LocalNote) {
+    const parsed = parseNotesDocument(note.text);
+    const readOnly = parsed.kind !== "empty" &&
+      !(parsed.kind === "legacy" && parsed.format === "plain-text");
     setSelectedNoteId(note.id);
     setSelectedNodeId(note.node_id);
-    setNoteText(note.text);
+    setNoteReadOnly(readOnly);
+    setNoteFormatNotice(readOnly ? parsed.kind === "canvas"
+      ? "Canvas note. Open the web app to edit it."
+      : parsed.kind === "legacy"
+        ? "Formatted note. Open the web app to edit it."
+        : "This note format is unavailable here. Open the web app to view it." : null);
+    setNoteText(readOnly ? notesDocumentPlainText(note.text) : note.text);
   }
 
   function cancelNoteEditing() {
     setSelectedNoteId(null);
     setNoteText("");
+    setNoteReadOnly(false);
+    setNoteFormatNotice(null);
   }
 
   function confirmDeleteSelectedNote() {
@@ -336,6 +358,8 @@ export function CaptureScreen({
     });
     setSelectedNoteId(null);
     setNoteText("");
+    setNoteReadOnly(false);
+    setNoteFormatNotice(null);
     await reloadLocalContent();
   }
 
@@ -345,11 +369,14 @@ export function CaptureScreen({
       notes.find((note) => note.node_id === selectedNodeId) ??
       notes[0];
     if (selectedNote) {
-      await Clipboard.setStringAsync(selectedNote.text);
+      const parsed = parseNotesDocument(selectedNote.text);
+      await Clipboard.setStringAsync(parsed.kind === "legacy" && parsed.format === "plain-text"
+        ? selectedNote.text : notesDocumentPlainText(selectedNote.text));
     }
   }
 
   async function pasteNoteText() {
+    if (noteReadOnly) return;
     setNoteText(await Clipboard.getStringAsync());
   }
 
@@ -507,7 +534,7 @@ export function CaptureScreen({
         <View style={styles.panel}>
           <Text style={styles.panelTitle}>
             {selectedNoteId
-              ? "Edit note"
+              ? noteReadOnly ? "View note" : "Edit note"
               : selectedNode
                 ? `Notes for ${selectedNode.title}`
                 : "Global notes"}
@@ -516,11 +543,13 @@ export function CaptureScreen({
             multiline
             value={noteText}
             onChangeText={setNoteText}
+            editable={!noteReadOnly}
             placeholder="Type during capture without interrupting the walkthrough."
             style={styles.noteInput}
           />
+          {noteFormatNotice ? <Text style={styles.noteRowText}>{noteFormatNotice}</Text> : null}
           <View style={styles.buttonRow}>
-            <Pressable onPress={saveNote} style={styles.primaryButton}>
+            <Pressable onPress={saveNote} disabled={noteReadOnly} style={styles.primaryButton}>
               <Text style={styles.primaryButtonText}>
                 {selectedNoteId ? "Update note" : "Save note"}
               </Text>
@@ -528,7 +557,7 @@ export function CaptureScreen({
             <Pressable onPress={copySelectedNote} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>Copy</Text>
             </Pressable>
-            <Pressable onPress={pasteNoteText} style={styles.secondaryButton}>
+            <Pressable onPress={pasteNoteText} disabled={noteReadOnly} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>Paste</Text>
             </Pressable>
             {selectedNoteId ? (
@@ -559,7 +588,7 @@ export function CaptureScreen({
               ]}
             >
               <Text style={styles.noteRowText}>
-                {note.node_id ? "Linked" : "Global"} · {note.text}
+                {note.node_id ? "Linked" : "Global"} · {notesDocumentPlainText(note.text) || "Canvas or formatted note"}
               </Text>
             </Pressable>
           ))}

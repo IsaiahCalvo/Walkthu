@@ -52,5 +52,9 @@ describe("zoom controls model", () => {
       top: 96,
       width: 144,
     });
+    expect(getRailFitMenuStyle({ buttonRect: { ...rect, top: 500, bottom: 544 } as DOMRect, railOpen: false, menuHeight: 138 })).toMatchObject({
+      top: 406,
+      width: 144,
+    });
   });
 });

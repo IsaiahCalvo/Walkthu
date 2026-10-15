@@ -112,6 +112,19 @@ describe("eraseStrokeGeometry", () => {
     expect(result.geometry.geometry.type).toBe("outline");
   });
 
+  it("keeps a small eraser continuous across a fast full-sheet sweep", () => {
+    const result = eraseStrokeGeometry({
+      stroke: base,
+      eraserPoints: [{ xPct: .5, yPct: 0 }, { xPct: .5, yPct: 1 }],
+      pageWidth: 4000,
+      pageHeight: 4000,
+      eraserRadiusPx: 4,
+      screenToPageScale: 1,
+    });
+    expect(result.kind).toBe("updated");
+    if (result.kind === "updated" && result.geometry.geometry.type === "outline") expect(result.geometry.geometry.polygons).toHaveLength(2);
+  });
+
   it("preserves existing fragments and is idempotent on safe retry", () => {
     const first = erase();
     expect(first.kind).toBe("updated");

@@ -7,9 +7,36 @@ import {
   beginPartialEraserDrag,
   strokeIntersectsEraserBounds,
   strokePointBounds,
+  strokeTouchesEraser,
 } from "./use-eraser-drag";
 
 describe("partial erase broad phase", () => {
+  const ink: AnnotationStroke = { points: [{ xPct: .1, yPct: .5 }, { xPct: .9, yPct: .5 }], color: "#000000", opacity: 1, widthPx: 2 };
+  const touches = (stroke: AnnotationStroke, from = { xPct: .5, yPct: 0 }, to = { xPct: .5, yPct: 1 }) => strokeTouchesEraser({ stroke, from, to, pageWidth: 100, pageHeight: 100, eraserRadiusPx: 1, screenToPageScale: 1 });
+
+  it("finds whole-mark ink between sparse samples and keeps hollow interiors empty", () => {
+    expect(touches(ink)).toBe(true);
+    const ring = [{ xPct: .1, yPct: .1 }, { xPct: .9, yPct: .1 }, { xPct: .9, yPct: .9 }, { xPct: .1, yPct: .9 }, { xPct: .1, yPct: .1 }];
+    const shape = { ...ink, points: ring, geometry: { type: "centerline" as const, segments: [ring] }, shape: { kind: "rect" as const } };
+    expect(touches(shape, { xPct: .3, yPct: .5 }, { xPct: .7, yPct: .5 })).toBe(false);
+    expect(touches(shape)).toBe(true);
+  });
+
+  it("hits surviving outline islands while preserving erased holes", () => {
+    const ring = [{ xPct: .1, yPct: .1 }, { xPct: .9, yPct: .1 }, { xPct: .9, yPct: .9 }, { xPct: .1, yPct: .9 }];
+    const hole = [{ xPct: .3, yPct: .3 }, { xPct: .7, yPct: .3 }, { xPct: .7, yPct: .7 }, { xPct: .3, yPct: .7 }];
+    const stroke = { ...ink, points: ring, geometry: { type: "outline" as const, polygons: [[ring, hole]] } };
+    expect(touches(stroke, { xPct: .4, yPct: .5 }, { xPct: .6, yPct: .5 })).toBe(false);
+    expect(touches(stroke, { xPct: .2, yPct: .5 }, { xPct: .2, yPct: .5 })).toBe(true);
+  });
+
+  it("plain text uses measured lines while the painted callout box counts as ink", () => {
+    const points = [{ xPct: .1, yPct: .1 }, { xPct: .9, yPct: .1 }, { xPct: .9, yPct: .9 }, { xPct: .1, yPct: .9 }, { xPct: .1, yPct: .1 }];
+    const text = { ...ink, points, text: { kind: "text" as const, value: "Room", fontSizePx: 16 } };
+    expect(touches(text, { xPct: .5, yPct: .5 }, { xPct: .5, yPct: .5 })).toBe(false);
+    expect(strokeTouchesEraser({ stroke: text, from: { xPct: .5, yPct: .5 }, to: { xPct: .5, yPct: .5 }, pageWidth: 100, pageHeight: 100, eraserRadiusPx: 1, screenToPageScale: 1, textBounds: [{ left: .4, right: .6, top: .4, bottom: .6 }] })).toBe(true);
+    expect(touches({ ...text, text: { ...text.text, kind: "callout" } }, { xPct: .5, yPct: .5 }, { xPct: .5, yPct: .5 })).toBe(true);
+  });
   it("rejects the whole drag instead of truncating excess samples", () => {
     const samples = Array.from({ length: MAX_ERASER_SAMPLES }, (_, index) => ({
       xPct: index / MAX_ERASER_SAMPLES,

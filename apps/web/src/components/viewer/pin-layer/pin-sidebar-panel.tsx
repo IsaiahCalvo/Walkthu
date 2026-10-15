@@ -10,6 +10,7 @@ import {
   SIDEBAR_CLOSED_CLASS,
   SIDEBAR_HEAD_BTN_CLASS,
   SIDEBAR_HEAD_CLASS,
+  SIDEBAR_MAX_WIDTH,
   SIDEBAR_OPEN_CLASS,
   SIDEBAR_OUTER_CLASS,
   SIDEBAR_SECTION_CLASS,
@@ -18,7 +19,9 @@ import {
 } from "./pin-sidebar-styles";
 import { POPUP_BTN_GHOST_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
-import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import { DeferredNotesEditor } from "../../notes/deferred-notes-editor";
+import type { NotesSaveState } from "./notes-save-status";
+import { useIsReadonly } from "../viewer-mode";
 import type { ImageUploadHandler } from "./tiptap-image-upload";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
@@ -29,10 +32,16 @@ import type {
 } from "@/lib/walkthroughs";
 
 type PinSidebarPanelProps = {
+  walkthroughId?: string;
   open: boolean;
   node: NodeRecord | null;
   titleVal: string;
   notesContent: string | null;
+  notesDocumentId?: string | null;
+  notesSaveState?: NotesSaveState;
+  notesSaveError?: string | null;
+  onRetryNotesSave?: () => void | Promise<void>;
+  onFlushNotesSave?: () => void | Promise<void>;
   nodeMedia: MediaRecord[];
   pendingMediaUploads: ReadonlyArray<PendingMediaUpload>;
   nodeAudio: MediaRecord[];
@@ -56,11 +65,16 @@ type PinSidebarPanelProps = {
   onNotesChange: (json: string) => void;
 };
 
-export function PinSidebarPanel({
+export function PinSidebarPanel({ walkthroughId,
   open,
   node,
   titleVal,
   notesContent,
+  notesDocumentId,
+  notesSaveState,
+  notesSaveError,
+  onRetryNotesSave,
+  onFlushNotesSave,
   nodeMedia,
   pendingMediaUploads,
   nodeAudio,
@@ -83,6 +97,7 @@ export function PinSidebarPanel({
   onDeleteMedia,
   onNotesChange,
 }: PinSidebarPanelProps) {
+  const isReadonly = useIsReadonly();
   const showInner = open && node !== null;
 
   return (
@@ -90,6 +105,7 @@ export function PinSidebarPanel({
       data-testid="pin-sidebar"
       data-open={open}
       className={`${SIDEBAR_OUTER_CLASS} ${open ? SIDEBAR_OPEN_CLASS : SIDEBAR_CLOSED_CLASS}`}
+      style={{ maxWidth: SIDEBAR_MAX_WIDTH }}
       aria-hidden={!open}
     >
       {showInner && node && (
@@ -98,6 +114,7 @@ export function PinSidebarPanel({
             <input
               data-testid="sidebar-title"
               value={titleVal}
+              readOnly={isReadonly}
               onChange={(event) => onTitleChange(event.target.value)}
               onBlur={onTitleBlur}
               onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
@@ -179,8 +196,15 @@ export function PinSidebarPanel({
             <section className={SIDEBAR_SECTION_CLASS}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
               <div className={TIPTAP_EDITOR_FULL_MIN_H}>
-                <DeferredTipTapEditor
+                <DeferredNotesEditor
+                  mediaScope={walkthroughId ? {walkthroughId,nodeId:node.id} : undefined}
+                  scopeLabel="Pin Notes"
                   content={notesContent}
+                  documentId={notesDocumentId}
+                  saveState={notesSaveState}
+                  saveError={notesSaveError}
+                  onRetrySave={onRetryNotesSave}
+                  onFlushSave={onFlushNotesSave}
                   placeholder="Type notes for this pin…"
                   density="full"
                   onChange={onNotesChange}

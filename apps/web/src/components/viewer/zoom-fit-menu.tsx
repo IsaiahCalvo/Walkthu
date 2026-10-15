@@ -3,10 +3,12 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
 } from "react";
 import { FitIcon } from "./zoom-control-primitives";
 import {
@@ -17,6 +19,7 @@ import {
   type FitMode,
   type ZoomMode,
 } from "./zoom-controls-model";
+import styles from "./zoom-controls.module.css";
 
 export function ZoomFitMenu({
   zoomMode,
@@ -36,6 +39,9 @@ export function ZoomFitMenu({
   const [fitOpen, setFitOpen] = useState(false);
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  const keyboardOpen = useRef(false);
+  const menuId = useId();
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
   const activeMenuStyle = fitOpen && placement === "rail" ? menuStyle : null;
   const selectedFitMode = getSelectedFitMode(zoomMode);
@@ -61,22 +67,64 @@ export function ZoomFitMenu({
   const updateRailMenuStyle = useCallback(() => {
     const buttonRect = fitButtonRef.current?.getBoundingClientRect();
     if (!buttonRect) return;
-    setMenuStyle(getRailFitMenuStyle({ buttonRect, railOpen }));
+    const menuHeight = popupRef.current?.getBoundingClientRect().height || undefined;
+    setMenuStyle(getRailFitMenuStyle({ buttonRect, railOpen, menuHeight }));
   }, [railOpen]);
+
+  function close(restoreFocus: boolean) {
+    setFitOpen(false);
+    if (restoreFocus) fitButtonRef.current?.focus({ preventScroll: true });
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!fitOpen) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const choices = [...(popupRef.current?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]') ?? [])];
+    if (!choices.length) return;
+    const index = choices.indexOf(document.activeElement as HTMLButtonElement);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? choices.length - 1
+      : (index + (event.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length;
+    event.preventDefault();
+    choices[next]?.focus({ preventScroll: true });
+  }
+
+  useLayoutEffect(() => {
+    if (!fitOpen || !keyboardOpen.current) return;
+    const choice = popupRef.current?.querySelector<HTMLButtonElement>('button[data-active="true"]')
+      ?? popupRef.current?.querySelector<HTMLButtonElement>("button");
+    choice?.focus({ preventScroll: true });
+  }, [fitOpen]);
 
   useLayoutEffect(() => {
     if (!fitOpen || placement !== "rail") return;
     const frame = window.requestAnimationFrame(updateRailMenuStyle);
-    return () => window.cancelAnimationFrame(frame);
+    window.addEventListener("resize", updateRailMenuStyle);
+    window.addEventListener("scroll", updateRailMenuStyle, true);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", updateRailMenuStyle);
+      window.removeEventListener("scroll", updateRailMenuStyle, true);
+    };
   }, [fitOpen, placement, updateRailMenuStyle]);
 
   return (
     <div
       ref={menuRef}
-      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
+      className={`${styles.fitControl} relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
+      onKeyDown={onKeyDown}
+      onBlurCapture={(event) => {
+        if (fitOpen && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close(false);
+      }}
     >
       {fitOpen ? (
         <div
+          ref={popupRef} id={menuId} role="menu" aria-label="Floor plan fit"
           data-testid="fit-menu"
           className="absolute z-[200] rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
           style={
@@ -98,11 +146,11 @@ export function ZoomFitMenu({
         >
           {FIT_OPTIONS.map((option) => (
             <button
+              type="button" role="menuitem"
               key={option.id}
-              type="button"
-              onClick={() => {
+              onClick={(event) => {
                 fitHandlers[option.id]();
-                setFitOpen(false);
+                close(event.detail === 0);
               }}
               data-active={zoomMode === option.id}
               className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
@@ -116,13 +164,25 @@ export function ZoomFitMenu({
       <button
         ref={fitButtonRef}
         type="button"
-        onClick={() => {
+        onClick={(event) => {
+          keyboardOpen.current = event.detail === 0;
           if (!fitOpen && placement === "rail") {
             updateRailMenuStyle();
           }
           setFitOpen((open) => !open);
         }}
+        onKeyDown={(event) => {
+          if (!fitOpen && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault();
+            event.stopPropagation();
+            keyboardOpen.current = true;
+            if (placement === "rail") updateRailMenuStyle();
+            setFitOpen(true);
+          }
+        }}
         aria-label="Fit options"
+        aria-haspopup="menu"
+        aria-controls={fitOpen ? menuId : undefined}
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
         className={`h-8 rounded-[2px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}

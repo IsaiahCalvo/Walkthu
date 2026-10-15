@@ -21,8 +21,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
-import { render, cleanup } from "@testing-library/react";
-import { ResizableImage, derivePctFromPx } from "./tiptap-image-node";
+import { render, cleanup, screen } from "@testing-library/react";
+import type { NodeViewProps } from "@tiptap/react";
+import { ViewerModeProvider } from "../viewer-mode";
+import { ResizableImage, derivePctFromPx, ImageWithWidthInputView } from "./tiptap-image-node";
 
 beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
@@ -160,5 +162,35 @@ describe("ResizableImage — render uses widthPct only", () => {
     expect(img.style.width).not.toMatch(/\d+px/);
     // No `width` attribute on the element either (we never set it from attrs.width).
     expect(img.getAttribute("width")).toBeNull();
+  });
+});
+
+describe("ResizableImage — readonly node view", () => {
+  it("preserves saved percent sizing and blocks normalization and width controls", () => {
+    const updateAttributes = vi.fn();
+    const node = { attrs: { src: "/saved-image.png", alt: "Saved image", widthPct: 30, width: 999 } };
+    const { container } = render(<ImageWithWidthInputView {...({
+      node, editor: { isEditable: false }, selected: true, updateAttributes,
+    } as unknown as NodeViewProps)} />);
+    expect(container.querySelector("img")?.style.width).toBe("30%");
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/saved-image.png");
+    expect(screen.queryByRole("button", { name: "Edit image width percent" })).toBeNull();
+    expect(screen.queryByRole("spinbutton", { name: "Image width percent" })).toBeNull();
+    expect(updateAttributes).not.toHaveBeenCalled();
+    expect(node.attrs.width).toBe(999);
+  });
+
+  it("renders legacy pixel sizing in readonly mode without changing the original attributes", () => {
+    const updateAttributes = vi.fn();
+    const node = { attrs: { src: "/legacy.png", widthPct: null, width: 240 } };
+    const { container } = render(<ViewerModeProvider value={{ mode: "readonly" }}>
+      <ImageWithWidthInputView {...({
+        node, editor: { isEditable: true }, selected: true, updateAttributes,
+      } as unknown as NodeViewProps)} />
+    </ViewerModeProvider>);
+    expect(container.querySelector("img")?.style.width).toBe("240px");
+    expect(updateAttributes).not.toHaveBeenCalled();
+    expect(node.attrs).toEqual({ src: "/legacy.png", widthPct: null, width: 240 });
+    expect(screen.queryByRole("button", { name: "Edit image width percent" })).toBeNull();
   });
 });

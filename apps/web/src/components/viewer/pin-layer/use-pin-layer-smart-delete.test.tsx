@@ -174,6 +174,40 @@ describe("usePinLayerSmartDelete", () => {
     expect(deleteAnnotationAction).not.toHaveBeenCalled();
     expect(dispatch).not.toHaveBeenCalled();
   });
+
+  it("keeps Notes Delete and Escape from deleting PDF/pin selections or closing pin popups", () => {
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    render(<>
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>
+        <SmartDeleteHarness
+          walkthroughId="walk-1"
+          annotationId="annotation-1"
+          dispatch={dispatch}
+          selectedPinId="node-1"
+          openPopup
+        />
+      </ViewerActiveStateProvider>
+      <section data-notes-document="walkthrough-notes">
+        <div data-testid="notes-canvas" data-notes-engine-host tabIndex={0} />
+      </section>
+      <dialog data-testid="notes-dialog" data-notes-shortcut-scope />
+      <div data-notes-shortcut-scope><button data-testid="notes-popover">Color</button></div>
+    </>);
+
+    for (const target of ["notes-canvas", "notes-dialog", "notes-popover"]) {
+      for (const key of ["Delete", "Backspace", "Escape"]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+        screen.getByTestId(target).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    }
+    expect(deleteAnnotationAction).not.toHaveBeenCalled();
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+    expect(dispatch).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dispatch).toHaveBeenCalledWith({ type: "POPUPS_ALL_CLOSED" });
+  });
 });
 
 function TwoSmartDeleteViewers({
@@ -220,11 +254,15 @@ function SmartDeleteHarness({
   annotationId,
   dispatch,
   renderEditableTargets = false,
+  selectedPinId,
+  openPopup = false,
 }: {
   walkthroughId: string;
   annotationId: string;
   dispatch: Dispatch<PinLayerAction>;
   renderEditableTargets?: boolean;
+  selectedPinId?: string;
+  openPopup?: boolean;
 }) {
   usePinLayerSmartDelete({
     walkthroughId,
@@ -235,6 +273,8 @@ function SmartDeleteHarness({
     state: {
       ...INITIAL_PIN_STATE,
       selectedAnnotationIds: new Set([annotationId]),
+      selectedPinIds: new Set(selectedPinId ? [selectedPinId] : []),
+      openPopupIds: new Set(openPopup ? ["node-1"] : []),
     },
     dispatch,
   });

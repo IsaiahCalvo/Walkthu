@@ -6,6 +6,7 @@ import {
   MIN_ZOOM_PERCENT,
   normalizeZoomPercentInput,
 } from "./zoom-controls-model";
+import styles from "./zoom-controls.module.css";
 
 export function ZoomPercentControl({
   percentValue,
@@ -23,6 +24,9 @@ export function ZoomPercentControl({
   const [isEditingPercent, setIsEditingPercent] = useState(false);
   const [percentInput, setPercentInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const cancelled = useRef(false);
+  const restoreFocus = useRef(false);
   const percentLabel = `${percentValue}%`;
 
   useEffect(() => {
@@ -32,6 +36,8 @@ export function ZoomPercentControl({
   }, [isEditingPercent]);
 
   function beginPercentEdit() {
+    cancelled.current = false;
+    restoreFocus.current = false;
     setPercentInput(percentLabel);
     setIsEditingPercent(true);
   }
@@ -42,6 +48,7 @@ export function ZoomPercentControl({
     setPercentInput(`${nextPercent}%`);
     setIsEditingPercent(false);
     onZoomPercentChange(nextPercent);
+    if (restoreFocus.current) requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
   }
 
   return (
@@ -57,7 +64,7 @@ export function ZoomPercentControl({
         <span aria-hidden="true">-</span>
       </button>
       {isEditingPercent ? (
-        <span className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
+        <span className={`${styles.percentField} inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]`}>
           <input
             ref={inputRef}
             value={percentInput}
@@ -65,13 +72,19 @@ export function ZoomPercentControl({
               const nextValue = normalizeZoomPercentInput(event.target.value);
               setPercentInput(nextValue ? `${nextValue}%` : "");
             }}
-            onBlur={() => commitPercentEdit(percentInput)}
+            onBlur={() => { if (!cancelled.current) commitPercentEdit(percentInput); }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
+                event.preventDefault();
+                restoreFocus.current = true;
                 event.currentTarget.blur();
               }
               if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                cancelled.current = true;
                 setIsEditingPercent(false);
+                requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
               }
               if (event.key.length === 1 && !/\d/.test(event.key)) {
                 event.preventDefault();
@@ -84,12 +97,12 @@ export function ZoomPercentControl({
           />
         </span>
       ) : (
-        <span
-          onDoubleClick={beginPercentEdit}
-          className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
+        <button ref={buttonRef} type="button" aria-label="Edit zoom percentage"
+          onClick={beginPercentEdit}
+          className={`${styles.percentButton} ${styles.percentField} inline-flex h-4 w-[6ch] items-center justify-center rounded text-[10px] tabular-nums text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]`}
         >
           {percentLabel}
-        </span>
+        </button>
       )}
       <button
         type="button"

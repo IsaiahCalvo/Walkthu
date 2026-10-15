@@ -1357,6 +1357,43 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelect).toHaveBeenCalledWith(null);
   });
 
+  it("keeps Notes canvas and portaled controls from editing or clearing PDF annotations", () => {
+    const onSelect = vi.fn();
+    const onAnnotationsChange = vi.fn();
+    renderEditable(<>
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey={`${FLOOR_ID}:0`}
+        activeTool="select"
+        annotations={[annotation({ id: "note-1", editRevision: 0 })]}
+        selectedAnnotationId="note-1"
+        onSelect={onSelect}
+        onAnnotationsChange={onAnnotationsChange}
+      />
+      <section data-notes-document="walkthrough-notes">
+        <div data-testid="notes-canvas" data-notes-engine-host tabIndex={0} />
+      </section>
+      <dialog data-testid="notes-dialog" data-notes-shortcut-scope />
+      <div data-notes-shortcut-scope><button data-testid="notes-popover">Color</button></div>
+    </>);
+
+    for (const target of ["notes-canvas", "notes-dialog", "notes-popover"]) {
+      for (const key of ["Escape", "Delete", "Backspace", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "[", "]"]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+        screen.getByTestId(target).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    }
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onAnnotationsChange).not.toHaveBeenCalled();
+    expect(mocks.commit).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onSelect).toHaveBeenCalledWith(null);
+  });
+
   it("reflects marquee-driven multi-selection events for imported PDF annotations", () => {
     const onSelectionChange = vi.fn();
     const selectedAnnotationIds = new Set(["ink-1", "polyline-1"]);

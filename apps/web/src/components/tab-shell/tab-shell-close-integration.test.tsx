@@ -90,9 +90,7 @@ describe("TabShell close integration", () => {
       await Promise.resolve();
     });
     expect(screen.getByTestId("viewer")).toBeTruthy();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(4_000);
-    });
+    // Active content starts immediately; close before its first queued retry.
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Some walkthrough content didn’t load")).toBeTruthy();
 
@@ -104,7 +102,7 @@ describe("TabShell close integration", () => {
     expect(screen.queryByText("Some walkthrough content didn’t load")).toBeNull();
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2_000);
+      await vi.advanceTimersByTimeAsync(6_000);
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

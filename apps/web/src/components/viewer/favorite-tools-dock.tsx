@@ -34,6 +34,7 @@ import {
   type FavoriteToolsStore,
 } from "./favorite-tools-store";
 import { VIEWER_TOOLS, ViewerToolIcon, type ToolId } from "./viewer-toolbar";
+import { isNotesInteractionTarget } from "./viewer-hotkeys";
 import {
   getStrokeStyleStore,
   useStrokeStyles,
@@ -193,6 +194,7 @@ export function FavoriteToolsDock({
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
+      if (isNotesInteractionTarget(event.target)) return;
       if (event.key === "Escape") {
         setMenuOpen(false);
         setEditing(false);

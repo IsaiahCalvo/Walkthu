@@ -22,6 +22,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { ViewerModeProvider } from "../viewer-mode";
 import {
   DrawingCanvasView,
   MAX_DATAURL_BYTES,
@@ -105,7 +106,64 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   cleanup();
+});
+
+describe("DrawingCanvasView — readonly raster", () => {
+  it("restores persisted strokes but offers no tools and never paints or bakes pointer edits", () => {
+    let loadedSource = "";
+    vi.stubGlobal("Image", class {
+      onload: (() => void) | null = null;
+      set src(value: string) { loadedSource = value; this.onload?.(); }
+    });
+    const updateAttributes = vi.fn();
+    const node = makeNode({ dataUrl: SMALL_PNG_DATAURL });
+    const { container } = render(<DrawingCanvasView {...({
+      node, editor: { isEditable: false }, updateAttributes,
+    } as unknown as NodeViewProps)} />);
+    const canvas = getCanvas(container);
+    expect(loadedSource).toBe(SMALL_PNG_DATAURL);
+    expect(ctxStub.drawImage).toHaveBeenCalledOnce();
+    expect(container.querySelector("[data-tool]")).toBeNull();
+    expect(container.querySelector("[data-tool-input]")).toBeNull();
+    expect(canvas.style.touchAction).toBe("auto");
+    act(() => {
+      firePointer(canvas, "down", { offsetX: 10, offsetY: 10 });
+      firePointer(canvas, "move", { offsetX: 20, offsetY: 20 });
+      firePointer(canvas, "up", { offsetX: 20, offsetY: 20 });
+      vi.advanceTimersByTime(300);
+    });
+    expect(ctxStub.beginPath).not.toHaveBeenCalled();
+    expect(canvas.toDataURL).not.toHaveBeenCalled();
+    expect(updateAttributes).not.toHaveBeenCalled();
+    expect(node.attrs.dataUrl).toBe(SMALL_PNG_DATAURL);
+  });
+
+  it("cancels a pending bake when the viewer changes to readonly mode", () => {
+    const updateAttributes = vi.fn();
+    const node = makeNode();
+    const props = { node, editor: { isEditable: true }, updateAttributes } as unknown as NodeViewProps;
+    const { container, rerender } = render(<ViewerModeProvider value={{ mode: "edit" }}>
+      <DrawingCanvasView {...props} />
+    </ViewerModeProvider>);
+    const canvas = getCanvas(container);
+    act(() => {
+      firePointer(canvas, "down", { offsetX: 10, offsetY: 10 });
+      firePointer(canvas, "up", { offsetX: 20, offsetY: 20 });
+    });
+    rerender(<ViewerModeProvider value={{ mode: "readonly" }}><DrawingCanvasView {...props} /></ViewerModeProvider>);
+    act(() => {
+      vi.advanceTimersByTime(300);
+      firePointer(canvas, "down", { offsetX: 30, offsetY: 30 });
+      firePointer(canvas, "up", { offsetX: 40, offsetY: 40 });
+      vi.advanceTimersByTime(300);
+    });
+    expect(container.querySelector("[data-tool]")).toBeNull();
+    expect(canvas.toDataURL).not.toHaveBeenCalled();
+    expect(updateAttributes).not.toHaveBeenCalled();
+    expect(ctxStub.clearRect).toHaveBeenCalledTimes(2);
+  });
 });
 
 function getCanvas(container: HTMLElement): HTMLCanvasElement {

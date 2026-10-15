@@ -1,13 +1,11 @@
 "use client";
 
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useId, type ReactElement, type ReactNode } from "react";
 import { MediaIcon } from "./popup-icon-row";
 
-export const RAIL_OPEN_WIDTH = "340px";
+export const RAIL_OPEN_WIDTH = "min(388px, 100%)";
 export const RAIL_CLOSED_WIDTH = "48px";
 
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
-const RAIL_TEXT = "var(--text-primary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 const RAIL_ACCENT = "var(--accent)";
 
@@ -17,9 +15,7 @@ type WorkspaceIconName =
   | "notes"
   | "media"
   | "audio"
-  | "actions"
-  | "chevronLeft"
-  | "chevronRight";
+  | "actions";
 
 const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> = [
   { id: "notes", label: "Notes", icon: "notes" },
@@ -79,18 +75,6 @@ function WorkspaceIcon({
           <path d="m3.5 6 1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
-    case "chevronLeft":
-      return (
-        <svg {...common}>
-          <path d="m15 18-6-6 6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case "chevronRight":
-      return (
-        <svg {...common}>
-          <path d="m9 18 6-6-6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
   }
 }
 
@@ -99,6 +83,7 @@ export function GlobalWorkspaceRail({
   activeTab,
   onOpenChange,
   onSelectTab,
+  onTabIntent,
   railControls,
   children,
 }: {
@@ -106,80 +91,38 @@ export function GlobalWorkspaceRail({
   activeTab: WorkspaceTab;
   onOpenChange: (open: boolean) => void;
   onSelectTab: (tab: WorkspaceTab) => void;
+  onTabIntent?: (tab: WorkspaceTab) => void;
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
   children: ReactNode;
 }) {
+  const panelId = useId();
   return (
     <aside
       data-testid="global-workspace-panel"
       data-open={open}
-      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
-      style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
+      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] min-h-0 overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)]"
+      style={{ width: open ? "388px" : RAIL_CLOSED_WIDTH, maxWidth: "100%" }}
     >
-      <div className="flex justify-start border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
-        <button
-          type="button"
-          aria-label={open ? "Collapse workspace" : "Expand workspace"}
-          title={open ? "Collapse workspace" : "Expand workspace"}
-          onClick={() => onOpenChange(!open)}
-          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
-        >
-          <WorkspaceIcon
-            name={open ? "chevronRight" : "chevronLeft"}
-            size={open ? 16 : 20}
-            color={RAIL_TEXT_MUTED}
-          />
-        </button>
-      </div>
-
-      {open ? (
-        <>
-          <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onSelectTab(tab.id)}
-                  className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
-                  style={{
-                    background: "transparent",
-                    borderBottomColor: "transparent",
-                    color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                  onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-                  }}
-                  onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "transparent";
-                  }}
-                >
-                  <WorkspaceIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-chrome)]">
-            {children}
-          </div>
-        </>
-      ) : (
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
+      <div className="absolute inset-y-0 right-0 flex min-h-0 w-12 flex-col overflow-x-hidden overflow-y-auto border-l border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-testid="global-workspace-tab-strip" role="region" aria-label="Workspace tabs and floor plan controls" tabIndex={0}>
+        <div className="flex shrink-0 flex-col gap-1 px-[1px] pb-[2px] pt-2" aria-label="Workspace panels">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <div key={tab.id} className="group relative">
                 <button
                   type="button"
-                  onClick={() => onSelectTab(tab.id)}
-                  className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
+                  onPointerEnter={() => onTabIntent?.(tab.id)}
+                  onPointerDown={() => onTabIntent?.(tab.id)}
+                  onFocus={() => onTabIntent?.(tab.id)}
+                  onClick={() => open && isActive ? onOpenChange(false) : onSelectTab(tab.id)}
+                  className="flex h-11 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                   aria-label={tab.label}
+                  title={tab.label}
+                  aria-expanded={open && isActive}
+                  aria-controls={open && isActive ? panelId : undefined}
                 >
-                  <WorkspaceIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                  <WorkspaceIcon name={tab.icon} size={18} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
                 </button>
                 <div className="pointer-events-none absolute right-full top-1/2 z-[2000] mr-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-opacity group-hover:opacity-100">
                   {tab.label}
@@ -188,12 +131,22 @@ export function GlobalWorkspaceRail({
             );
           })}
         </div>
-      )}
-      {railControls ? (
-        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
-          {cloneElement(railControls, { railOpen: open })}
-        </div>
-      ) : null}
+        {railControls ? (
+          <div className="mt-auto shrink-0 border-t border-[var(--border-1)] bg-[var(--bg-chrome)] px-[1px] py-2" data-testid="global-workspace-floor-controls">
+            {cloneElement(railControls, { railOpen: false })}
+          </div>
+        ) : null}
+      </div>
+      <div
+        id={panelId}
+        data-testid="global-workspace-body"
+        hidden={!open}
+        className={open
+          ? `absolute inset-y-0 left-0 right-12 flex min-h-0 min-w-0 flex-col overflow-x-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] ${activeTab === "notes" ? "overflow-y-hidden" : "overflow-y-auto"}`
+          : "hidden"}
+      >
+        {children}
+      </div>
     </aside>
   );
 }

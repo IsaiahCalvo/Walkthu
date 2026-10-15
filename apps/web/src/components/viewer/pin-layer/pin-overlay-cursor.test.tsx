@@ -127,6 +127,58 @@ function makeProps(overrides: Partial<PinOverlayProps> = {}): PinOverlayProps {
 }
 
 describe("PinOverlay cursor", () => {
+  it.each([false, true])("lets eraser gestures pass through empty sheet space while retaining pin deletion (pins: %s)", (hasPins) => {
+    const onEraserClick = vi.fn(), dispatch = vi.fn();
+    render(<PinOverlay {...makeProps({
+      nodes: hasPins ? [node()] : [],
+      overlayState: { ...baseOverlayState, activeTool: "eraser" },
+      onEraserClick,
+      dispatch,
+    })} />);
+
+    const overlay = screen.getByTestId("pin-overlay");
+    expect(overlay.style.pointerEvents).toBe("none");
+    expect(overlay.classList.contains("pointer-events-none")).toBe(true);
+    expect(screen.queryByTestId("marquee-selection")).toBeNull();
+    if (hasPins) {
+      const pin = screen.getByRole("button", { name: "Pin Node 1" });
+      expect(pin.classList.contains("pointer-events-auto")).toBe(true);
+      fireEvent.click(pin);
+      expect(onEraserClick).toHaveBeenCalledExactlyOnceWith("node-1");
+    } else {
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(onEraserClick).not.toHaveBeenCalled();
+    }
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it("keeps select marquee input and its visual transparent when switching to eraser", () => {
+    const props = makeProps();
+    const viewer = (activeTool: PinOverlayInteractionState["activeTool"]) => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <PinOverlay {...props} overlayState={{ ...baseOverlayState, activeTool }} />
+      </ViewerActiveStateProvider>
+    );
+    const { rerender } = rtlRender(viewer("select"));
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    expect(overlay.style.pointerEvents).toBe("auto");
+    fireEvent.pointerDown(overlay, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(overlay, { pointerId: 1, clientX: 40, clientY: 30 });
+    const marquee = screen.getByTestId("marquee-selection");
+    expect(marquee.classList.contains("pointer-events-none")).toBe(true);
+    expect(overlay.style.pointerEvents).toBe("auto");
+
+    rerender(viewer("eraser"));
+    expect(overlay.style.pointerEvents).toBe("none");
+    expect(screen.getByRole("button", { name: "Pin Node 1" }).classList.contains("pointer-events-auto")).toBe(true);
+  });
+
+  it.each(["pan", "place-node", "pen", "highlighter"] as const)("preserves the existing %s overlay input", (activeTool) => {
+    render(<PinOverlay {...makeProps({ overlayState: { ...baseOverlayState, activeTool } })} />);
+    expect(screen.getByTestId("pin-overlay").style.pointerEvents).toBe("auto");
+  });
+
   it("persists edge placement with display-space rotation clamping", () => {
     const dispatch = vi.fn();
     const rendered = render(

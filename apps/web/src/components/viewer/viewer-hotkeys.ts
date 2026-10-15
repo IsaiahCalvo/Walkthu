@@ -60,6 +60,7 @@ export function shouldIgnoreViewerHotkeyTarget(
 ): boolean {
   const element = target as HTMLElement | null;
   if (!element) return false;
+  if (isNotesInteractionTarget(target)) return true;
   if (element.isContentEditable) return true;
 
   const tagName = element.tagName?.toLowerCase();
@@ -68,4 +69,12 @@ export function shouldIgnoreViewerHotkeyTarget(
   }
 
   return Boolean(element.closest?.("[contenteditable='true']"));
+}
+
+/** Notes owns keyboard, canvas and toolbar gestures even on noneditable chrome. */
+export function isNotesInteractionTarget(target: EventTarget | null): boolean {
+  const element = target as Element | null;
+  return Boolean(element?.closest?.(
+    "[data-notes-shortcut-scope], [data-notes-document], [data-notes-engine-host]",
+  ));
 }

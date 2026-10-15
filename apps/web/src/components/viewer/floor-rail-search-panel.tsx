@@ -15,6 +15,7 @@ import {
 } from "./floor-rail-pdf";
 import { RailIcon } from "./floor-rail-icons";
 import { useViewerActiveState } from "./viewer-active-state";
+import { isNotesInteractionTarget } from "./viewer-hotkeys";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -300,6 +301,7 @@ export function SearchPanel({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isNotesInteractionTarget(event.target)) return;
       const state = shortcutStateRef.current;
       if (!state?.walkthroughId || !state.isActive) return;
       const isInputFocused = document.activeElement === inputRef.current;

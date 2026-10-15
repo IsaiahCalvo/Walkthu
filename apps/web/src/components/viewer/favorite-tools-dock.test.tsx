@@ -1055,6 +1055,37 @@ describe("FavoriteToolsDock", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("keeps Notes Escape from closing PDF tool settings and moving focus out of Notes", async () => {
+    vi.useFakeTimers();
+    const store = createFavoriteToolsStore({ visible: true, placement: "bottom", favorites: [penFavorite] });
+    render(<>
+      <FavoriteToolsDock activeTool="pen" onToolChange={() => undefined} selectedNodeTypeId={null} onNodeTypeChange={() => undefined} store={store} />
+      <section data-notes-document="walkthrough-notes"><div data-testid="notes-canvas" tabIndex={0} /></section>
+      <dialog open data-testid="notes-dialog" data-notes-shortcut-scope tabIndex={0} />
+      <div data-notes-shortcut-scope><button data-testid="notes-popover">Color</button></div>
+    </>);
+    const trigger = screen.getByRole("button", { name: "Open tool set settings" });
+    fireEvent.click(trigger);
+    act(() => vi.advanceTimersByTime(1));
+    const focusTrigger = vi.spyOn(trigger, "focus");
+
+    for (const targetId of ["notes-canvas", "notes-dialog", "notes-popover"]) {
+      const target = screen.getByTestId(targetId);
+      target.focus();
+      fireEvent.keyDown(target, { key: "Escape" });
+      await act(async () => Promise.resolve());
+      expect(screen.getByRole("menu")).toBeTruthy();
+      expect(focusTrigger).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(target);
+    }
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await act(async () => Promise.resolve());
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(focusTrigger).toHaveBeenCalledOnce();
+  });
+
   it("shows a real tooltip for a pinned preset", () => {
     vi.useFakeTimers();
     const store = createFavoriteToolsStore({

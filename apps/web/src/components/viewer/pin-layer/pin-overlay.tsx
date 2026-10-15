@@ -265,7 +265,7 @@ function PinOverlayComponent({
   const cursorClass = isPlaceMode
     ? PIN_OVERLAY_PLACE_CURSOR_CLASS                   // cursor-crosshair pointer-events-auto
     : isEraserMode
-      ? "cursor-pointer pointer-events-auto"           // D-13: eraser clicks pins
+      ? "cursor-pointer pointer-events-none"           // Pin circles retain their own eraser click targets.
       : overlayState.activeTool === "select"
         ? "cursor-default pointer-events-auto"
       : "pointer-events-none";                         // other tools: pass through
@@ -766,7 +766,9 @@ function PinOverlayComponent({
       data-testid="pin-overlay"
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
-        pointerEvents: ownsActiveViewer ? "auto" : "none",
+        // Empty sheet space belongs to the swept eraser below this layer.
+        // Pin circles explicitly opt back in with pointer-events-auto.
+        pointerEvents: ownsActiveViewer && !isEraserMode ? "auto" : "none",
         cursor: isMarqueeActive
           ? "crosshair"
           : isPlaceMode

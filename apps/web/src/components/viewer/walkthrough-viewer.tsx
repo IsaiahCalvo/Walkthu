@@ -33,7 +33,9 @@ import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import { NotesMediaProvider } from "../notes/notes-media-context";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { NotesSourceReadyProvider } from "../notes/notes-source-state";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -250,7 +252,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
+      <NotesSourceReadyProvider ready={initialData.detailLevel !== "initial"}>
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
+        <NotesMediaProvider walkthroughId={initialData.id} records={initialData.mediaAssets}>
         <div
           data-testid="walkthrough-viewer"
           data-mode={mode}
@@ -397,17 +401,19 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] max-w-full overflow-hidden bg-[var(--bg-canvas)]"
               />
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-40"
+                className="pointer-events-none absolute inset-0 z-40"
               />
             </div>
           </div>
         </div>
+        </NotesMediaProvider>
       </ViewerModeProvider>
+      </NotesSourceReadyProvider>
     </ViewerActiveStateProvider>
   );
 });

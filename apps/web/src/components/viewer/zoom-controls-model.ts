@@ -47,12 +47,13 @@ export function normalizePageNumberInput(value: string, pageCount: number) {
 export function getRailFitMenuStyle({
   buttonRect,
   railOpen,
+  menuHeight = 102,
 }: {
   buttonRect: DOMRect;
   railOpen: boolean;
+  menuHeight?: number;
 }): CSSProperties {
   const menuWidth = railOpen ? buttonRect.width : 144;
-  const menuHeight = 102;
   const left = railOpen ? buttonRect.left : buttonRect.left - menuWidth - 6;
   const top = railOpen
     ? buttonRect.top - menuHeight - 6

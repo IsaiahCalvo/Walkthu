@@ -1,0 +1,108 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+  gap: 10px;
+  background: var(--bg-canvas);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 10px 18px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.description {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.controls button,
+.controls select {
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  background: var(--bg-elev-1);
+  color: var(--text-primary);
+}
+
+.controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.controls button:disabled {
+  opacity: 0.45;
+}
+
+.controls button:focus-visible,
+.controls select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.behavior {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+}
+
+.diagnostics {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.diagnostics summary {
+  cursor: pointer;
+}
+
+.log {
+  display: grid;
+  gap: 3px;
+  max-height: 90px;
+  overflow: auto;
+  margin: 5px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+}

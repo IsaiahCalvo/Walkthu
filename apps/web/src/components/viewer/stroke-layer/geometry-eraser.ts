@@ -20,7 +20,6 @@ export const MAX_STROKE_POLYGONS = 32;
 export const MAX_STROKE_RINGS = 128;
 export const MAX_RINGS_PER_POLYGON = 32;
 export const MAX_RING_VERTICES = 4_096;
-const MAX_ERASER_CIRCLES = 512;
 const MAX_GEOMETRY_WORK = 8_000_000;
 const CIRCLE_VERTICES = 16;
 const EPSILON = 1e-7;
@@ -128,14 +127,12 @@ export function eraseStrokeGeometry({
   }
 
   const radius = eraserRadiusPx * screenToPageScale;
-  const centers = expandSweep(
+  const centers = dedupeConsecutive(
     eraserPoints.map((point) => toPixel(point, pageWidth, pageHeight)),
-    Math.max(radius * 0.5, 0.5),
   );
-  if (!centers) return { kind: "rejected", reason: "budget-exceeded" };
 
   const estimate = estimateSourceWork(sourceGeometry);
-  const clippingVertices = centers.length * (CIRCLE_VERTICES + 1);
+  const clippingVertices = centers.length * (CIRCLE_VERTICES + 6);
   if (
     estimate.vertices * Math.max(1, estimate.booleanOperations) +
       estimate.vertices * clippingVertices +
@@ -172,7 +169,9 @@ export function eraseStrokeGeometry({
 
   let eraser: MultiPolygon;
   try {
-    eraser = unionCircles(centers, radius);
+    // A capsule represents the entire sweep regardless of sample spacing.
+    // Densifying into circles imposed a distance budget on fast pointer moves.
+    eraser = strokeToRoundRibbon(centers, radius * 2);
   } catch {
     return { kind: "rejected", reason: "clipping-failed" };
   }
@@ -376,30 +375,28 @@ function strokeToRoundRibbon(
   const points = dedupeConsecutive(source);
   if (!finitePositive(width) || points.length === 0) return [];
   const radius = width / 2;
+  if (points.length === 1) return [[circleRing(points[0]!, radius)]];
   let combined: MartinezGeometry | null = null;
-  const add = (polygon: Polygon) => {
-    combined = combined ? union(combined, polygon) : polygon;
-    if (!combined) throw new Error("empty ribbon union");
-  };
   for (let index = 0; index < points.length - 1; index += 1) {
     const start = points[index]!;
     const end = points[index + 1]!;
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.hypot(dx, dy);
-    if (length <= EPSILON) continue;
-    const offsetX = (-dy / length) * radius;
-    const offsetY = (dx / length) * radius;
-    add([
-      closeRing([
-        [start.x + offsetX, start.y + offsetY],
-        [end.x + offsetX, end.y + offsetY],
-        [end.x - offsetX, end.y - offsetY],
-        [start.x - offsetX, start.y - offsetY],
-      ]),
-    ]);
+    // The convex hull of equal endpoint disks is their swept capsule.
+    // Unioning a rectangle with coincident disk edges can lose the rectangle
+    // in Martinez, notably on full-page vertical eraser sweeps.
+    const vertices = [...openRing(circleRing(start, radius)), ...openRing(circleRing(end, radius))].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const turn = (a: Position, b: Position, c: Position) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const half = (values: Position[]) => {
+      const result: Position[] = [];
+      for (const point of values) {
+        while (result.length >= 2 && turn(result[result.length - 2]!, result[result.length - 1]!, point) <= 0) result.pop();
+        result.push(point);
+      }
+      return result.slice(0, -1);
+    };
+    const polygon: Polygon = [closeRing([...half(vertices), ...half([...vertices].reverse())])];
+    combined = combined ? union(combined, polygon) : polygon;
+    if (!combined) throw new Error("empty ribbon union");
   }
-  for (const point of points) add([circleRing(point, radius)]);
   return normalizeMultiPolygon(combined);
 }
 
@@ -462,16 +459,6 @@ function miterOffset(
     Math.min(4, Math.abs(cosine) <= EPSILON ? 1 : 1 / cosine),
   );
   return { x: x * half * multiplier, y: y * half * multiplier };
-}
-
-function unionCircles(centers: PixelPoint[], radius: number): MultiPolygon {
-  let combined: MartinezGeometry | null = null;
-  for (const center of centers) {
-    const polygon: Polygon = [circleRing(center, radius)];
-    combined = combined ? union(combined, polygon) : polygon;
-    if (!combined) throw new Error("empty circle union");
-  }
-  return normalizeMultiPolygon(combined);
 }
 
 function normalizeMultiPolygon(
@@ -539,32 +526,6 @@ function normalizeOutput(
     result.push(nextPolygon);
   }
   return { polygons: result };
-}
-
-function expandSweep(
-  points: PixelPoint[],
-  spacing: number,
-): PixelPoint[] | null {
-  const expanded: PixelPoint[] = [];
-  for (let index = 0; index < points.length; index += 1) {
-    const point = points[index]!;
-    const previous = points[index - 1];
-    if (previous) {
-      const steps = Math.ceil(
-        Math.hypot(point.x - previous.x, point.y - previous.y) / spacing,
-      );
-      for (let step = 1; step < steps; step += 1) {
-        expanded.push({
-          x: previous.x + ((point.x - previous.x) * step) / steps,
-          y: previous.y + ((point.y - previous.y) * step) / steps,
-        });
-        if (expanded.length >= MAX_ERASER_CIRCLES) return null;
-      }
-    }
-    expanded.push(point);
-    if (expanded.length > MAX_ERASER_CIRCLES) return null;
-  }
-  return expanded;
 }
 
 function circleRing(center: PixelPoint, radius: number): Ring {

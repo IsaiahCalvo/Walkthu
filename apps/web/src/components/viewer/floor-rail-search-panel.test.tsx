@@ -320,6 +320,34 @@ describe("SearchPanel", () => {
     expect(props.onJumpToSearchResult).not.toHaveBeenCalled();
   });
 
+  it("keeps Notes canvas, expanded dialog and popover search chords from navigating PDF results", () => {
+    const props = renderSearchPanel(
+      {
+        searchResults: [searchResult("first"), searchResult("second")],
+        activeSearchResultId: "first",
+      },
+      { walkthroughId: "walkthrough-1", isActive: true },
+    );
+    render(<>
+      <section data-notes-document="walkthrough-notes"><div data-testid="notes-canvas" tabIndex={0} /></section>
+      <dialog data-testid="notes-dialog" data-notes-shortcut-scope />
+      <div data-notes-shortcut-scope><button data-testid="notes-popover">Color</button></div>
+    </>);
+
+    for (const target of ["notes-canvas", "notes-dialog", "notes-popover"]) {
+      for (const chord of [{ key: "F3" }, { key: "F3", shiftKey: true }, { key: "g", ctrlKey: true }, { key: "g", metaKey: true }]) {
+        const event = new KeyboardEvent("keydown", { ...chord, bubbles: true, cancelable: true });
+        screen.getByTestId(target).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    }
+    expect(props.onJumpToSearchResult).not.toHaveBeenCalled();
+    expect(props.onActiveSearchResultChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(document, { key: "F3" });
+    expect(props.onJumpToSearchResult).toHaveBeenCalledOnce();
+  });
+
   it("handles viewer shortcuts only for the active identified viewer", () => {
     const first = searchResult("first", 1);
     const second = searchResult("second", 2);

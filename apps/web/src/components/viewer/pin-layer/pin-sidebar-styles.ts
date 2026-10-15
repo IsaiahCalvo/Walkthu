@@ -1,14 +1,15 @@
-// PinSidebar slide-in panel styles — light surface, 380px from right edge.
+// PinSidebar slide-in panel styles — light surface, 380px beside the workspace rail.
 
-// 03.5-09 polish: switched from `fixed top-0 right-0 h-full` to
-// `absolute inset-y-0 right-0` so the sidebar inherits the canvas
-// viewport's vertical bounds (it portals into #viewer-pin-sidebar-root,
-// which is `absolute inset-y-0 right-0` inside the canvas container).
+// The portal fills the canvas wrapper, which excludes the floor rail. Keep the
+// panel beside the workspace rail and cap it to the remaining width on mobile.
 // `pointer-events-auto` is required because the portal parent is
 // `pointer-events-none` (so the canvas underneath the strip stays
 // clickable when the sidebar is closed/translated off-screen).
+export const SIDEBAR_MAX_WIDTH = "max(0px, calc(100% - var(--notes-rail-width, 0px)))";
+export const SIDEBAR_RESERVED_WIDTH = `calc(min(380px, ${SIDEBAR_MAX_WIDTH}) + var(--notes-rail-width, 0px))`;
+
 export const SIDEBAR_OUTER_CLASS =
-  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[250ms] ease-out flex flex-col";
+  "pointer-events-auto absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[50] w-[380px] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-[transform,right] duration-[250ms] ease-out flex flex-col";
 
 export const SIDEBAR_OPEN_CLASS = "translate-x-0";
 export const SIDEBAR_CLOSED_CLASS = "translate-x-full";

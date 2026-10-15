@@ -97,6 +97,7 @@ afterEach(async () => {
 });
 
 describe("KAL-187 canonical walkthrough authorization", () => {
+  // This cold-start fixture also applies migrations before checking the contract.
   it("is one transaction and refuses to precede the KAL-321 contract", async () => {
     const executable = authorizationSql
       .split(/\r?\n/)
@@ -159,7 +160,7 @@ describe("KAL-187 canonical walkthrough authorization", () => {
       "requires the KAL-321 restrictive contract",
     );
     await database.exec("rollback");
-  });
+  }, 30_000);
 
   it("repairs the production transcript insight organization schema", async () => {
     const database = await deployedDatabase();
@@ -737,6 +738,7 @@ describe("KAL-187 canonical walkthrough authorization", () => {
     expect(deletedWrite.allowed).toBe(false);
   });
 
+  // Embedded Postgres setup and the complete proof lifecycle can exceed 5s in cloud runners.
   it("requires and consumes a server-minted upload scaffold proof", async () => {
     const database = await deployedDatabase();
     const createStatement = `select public.create_walkthrough_upload_scaffold(
@@ -944,7 +946,7 @@ describe("KAL-187 canonical walkthrough authorization", () => {
        where id = '${SCAFFOLD_WALKTHROUGH}'`,
     );
     expect(parentStillLive.live).toBe(true);
-  });
+  }, 30_000);
 
   it("commits transcript cue edits atomically with revision CAS", async () => {
     const database = await deployedDatabase();

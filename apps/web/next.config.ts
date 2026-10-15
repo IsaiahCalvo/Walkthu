@@ -12,6 +12,14 @@ const workspaceRoot = path.resolve(
 );
 
 const config: NextConfig = {
+  async headers() {
+    return [{
+      // Only content-hashed code is immutable. The fixed editor entry and
+      // stylesheet must revalidate so an existing tab can find a new release.
+      source: "/notes-engine/chunks/:chunk([A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}).js",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }];
+  },
   async rewrites() {
     // Keep PDF HEAD/Range traffic in the routing layer. A route handler would
     // re-run app authorization and Storage signing for every pdf.js chunk.

@@ -31,16 +31,18 @@ export function readDraft(key: string): string | null {
 }
 
 /**
- * Write a draft to localStorage. Silently logs on failure in dev (quota exceeded, etc.).
+ * Write a recovery draft. Reports failure so an editor can warn about unavailable storage.
  */
-export function writeDraft(key: string, value: string): void {
-  if (typeof window === "undefined") return;
+export function writeDraft(key: string, value: string): boolean {
+  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(key, value);
+    return true;
   } catch (e) {
     if (process.env.NODE_ENV !== "production") {
       console.warn("[draft-persistence] localStorage write failed", e);
     }
+    return false;
   }
 }
 

@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
-import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
+import { assertSafeNotesDocumentJsonString } from "@/lib/notes-document-security";
+import { assertNotesMediaAccess } from "@/lib/notes-media-access";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
@@ -319,6 +320,17 @@ export type UpsertNodeNotesInput = {
   text: string;
   inputKind?: "typed" | "stylus";
 };
+
+function savedNoteUpdatedAt(data: unknown): string | null {
+  if (Array.isArray(data) && data.length !== 1) return null;
+  const row: unknown = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row !== "object" || Array.isArray(row)) return null;
+  const { note_id, updated_at } = row as Record<string, unknown>;
+  if (typeof note_id !== "string" || !note_id.trim() ||
+      typeof updated_at !== "string" || !Number.isFinite(Date.parse(updated_at))) return null;
+  return updated_at;
+}
+
 export type UpsertNodeNotesResult =
   { ok: true; updatedAt: string } | { ok: false; reason: string };
 
@@ -335,7 +347,7 @@ export async function upsertNodeNotesAction(
     return { ok: false, reason: "Notes too large (max 1 MB)." };
   if (input.inputKind && !["typed", "stylus"].includes(input.inputKind))
     return { ok: false, reason: "Invalid note input type." };
-  const contentSecurity = assertSafeTipTapContentJsonString(input.text);
+  const contentSecurity = assertSafeNotesDocumentJsonString(input.text);
   if (!contentSecurity.ok) return contentSecurity;
 
   // Resolve the canonical parent before applying collaborator permissions.
@@ -355,6 +367,12 @@ export async function upsertNodeNotesAction(
   });
   if (!access) return { ok: false, reason: "Node not found." };
 
+  if (contentSecurity.mediaReferences?.length) {
+    const mediaAccess = await assertNotesMediaAccess({supabase,userId:user.id,
+      scope:{walkthroughId:access.walkthroughId,nodeId:input.nodeId},references:contentSecurity.mediaReferences});
+    if (!mediaAccess.ok) return mediaAccess;
+  }
+
   const activeRecording = await findActiveWalkthroughRecording(
     supabase,
     access.walkthroughId,
@@ -372,10 +390,10 @@ export async function upsertNodeNotesAction(
       p_client_id: randomUUID(),
     },
   );
-  const row = Array.isArray(data) ? data[0] : data;
-  if (error || !row) return { ok: false, reason: "Could not save notes." };
+  const updatedAt = savedNoteUpdatedAt(data);
+  if (error || !updatedAt) return { ok: false, reason: "Could not save notes." };
   // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
-  return { ok: true, updatedAt: String(row.updated_at) };
+  return { ok: true, updatedAt };
 }
 
 export type UpsertWalkthroughNotesInput = {
@@ -397,7 +415,7 @@ export async function upsertWalkthroughNotesAction(
     return { ok: false, reason: "Notes must be a string." };
   if (input.text.length > 1_000_000)
     return { ok: false, reason: "Notes too large (max 1 MB)." };
-  const contentSecurity = assertSafeTipTapContentJsonString(input.text);
+  const contentSecurity = assertSafeNotesDocumentJsonString(input.text);
   if (!contentSecurity.ok) return contentSecurity;
 
   const access = await authorizeWalkthroughAction({
@@ -407,6 +425,12 @@ export async function upsertWalkthroughNotesAction(
     permission: "write",
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
+
+  if (contentSecurity.mediaReferences?.length) {
+    const mediaAccess = await assertNotesMediaAccess({supabase,userId:user.id,
+      scope:{walkthroughId:access.walkthroughId,nodeId:null},references:contentSecurity.mediaReferences});
+    if (!mediaAccess.ok) return mediaAccess;
+  }
 
   const activeRecording = await findActiveWalkthroughRecording(
     supabase,
@@ -425,8 +449,8 @@ export async function upsertWalkthroughNotesAction(
       p_client_id: randomUUID(),
     },
   );
-  const row = Array.isArray(data) ? data[0] : data;
-  if (error || !row) return { ok: false, reason: "Could not save notes." };
+  const updatedAt = savedNoteUpdatedAt(data);
+  if (error || !updatedAt) return { ok: false, reason: "Could not save notes." };
   // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
-  return { ok: true, updatedAt: String(row.updated_at) };
+  return { ok: true, updatedAt };
 }

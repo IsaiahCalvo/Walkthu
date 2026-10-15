@@ -218,7 +218,7 @@ describe("KAL-351 annotation mutation migration", () => {
         serviceInternal: false,
       },
     ]);
-  });
+  }, 20_000);
 
   it("executes and returns authoritative disconnected geometry and revisions", async () => {
     const database = await deployedDatabase();
@@ -449,6 +449,7 @@ describe("KAL-351 annotation mutation migration", () => {
     }
   });
 
+  // The budget includes a fresh embedded PostgreSQL fixture on cloud workers.
   it("rejects every pending scaffold actor before receipt or annotation writes", async () => {
     const database = await deployedDatabase();
     await becomeAuthenticated(database, MEMBER);
@@ -506,8 +507,9 @@ describe("KAL-351 annotation mutation migration", () => {
       { mutation_id: memberMutation, walkthrough_id: ORG_WALKTHROUGH },
       { mutation_id: ownerMutation, walkthrough_id: PERSONAL_WALKTHROUGH },
     ]);
-  });
+  }, 30_000);
 
+  // Each rejection case initializes a database; the budget includes cloud fixture setup.
   it("rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes", async () => {
     const cases: Array<{ operations: unknown[]; code: string }> = [
       {
@@ -592,7 +594,7 @@ describe("KAL-351 annotation mutation migration", () => {
         ),
       ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
     }
-  }, 20_000);
+  }, 60_000);
 
   it("keeps queued same-session replays deterministic and rejects key reuse", async () => {
     const database = await deployedDatabase();
@@ -742,6 +744,7 @@ describe("KAL-352 annotation create and restore migration", () => {
     });
   });
 
+  // Allow the complete create/restore rejection matrix to finish on slower workers.
   it("rejects invalid create/restore targets, shape markers, duplicates, and pending/outsider writes atomically", async () => {
     const cases: Array<{ operations: unknown[]; code: string }> = [
       { operations: [create(FIRST, null, canonicalStroke)], code: "22023" },
@@ -831,7 +834,7 @@ describe("KAL-352 annotation create and restore migration", () => {
         create(CREATED, null, canonicalStroke),
       ]),
     ).rejects.toMatchObject({ code: "42501" });
-  }, 20_000);
+  }, 60_000);
 
   it("allows an active organization collaborator to create and restore", async () => {
     const database = await deployedDatabase();

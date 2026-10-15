@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { ViewerModeProvider } from "../viewer-mode";
 import { draftKey } from "./pin-draft-persistence";
 import type { PinLayerAction } from "./pin-state";
 import {
@@ -51,7 +52,7 @@ function HookHarness({
   recentText?: string | null;
   dispatch?: Dispatch<PinLayerAction>;
 }) {
-  const { content, handleNotesChange } = useGlobalWorkspaceNotes({
+  const { content, handleNotesChange, saveState, saveError, retrySave } = useGlobalWorkspaceNotes({
     walkthroughId,
     notes,
     recentText,
@@ -61,11 +62,16 @@ function HookHarness({
   return (
     <div>
       <output data-testid="content">{content ?? ""}</output>
+      <output data-testid="save-state">{saveState}</output>
+      <output data-testid="save-error">{saveError}</output>
       <button type="button" onClick={() => handleNotesChange(NON_EMPTY_DOC)}>
         Write
       </button>
       <button type="button" onClick={() => handleNotesChange(EMPTY_DOC)}>
         Clear
+      </button>
+      <button type="button" onClick={() => { void retrySave(); }}>
+        Retry
       </button>
     </div>
   );
@@ -80,8 +86,8 @@ describe("useGlobalWorkspaceNotes", () => {
     });
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await act(async () => { cleanup(); });
     vi.clearAllMocks();
     vi.useRealTimers();
     window.localStorage.clear();
@@ -95,6 +101,57 @@ describe("useGlobalWorkspaceNotes", () => {
     );
 
     expect(screen.getByTestId("content").textContent).toBe("draft text");
+  });
+
+  it("hydrates saved notes when full server details arrive after the initial empty payload", () => {
+    const { rerender } = render(<HookHarness />);
+    expect(screen.getByTestId("content").textContent).toBe("");
+
+    rerender(<HookHarness notes={{ text: NON_EMPTY_DOC }} />);
+
+    expect(screen.getByTestId("content").textContent).toBe(NON_EMPTY_DOC);
+    expect(upsertWalkthroughNotesMock).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBeNull();
+  });
+
+  it("preserves a newer draft when delayed server notes arrive", () => {
+    const { rerender } = render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+
+    rerender(<HookHarness notes={{ text: EMPTY_DOC }} />);
+
+    expect(screen.getByTestId("content").textContent).toBe(NON_EMPTY_DOC);
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBe(NON_EMPTY_DOC);
+  });
+
+  it("keeps acknowledged local notes when an older full payload arrives after the draft was cleared", async () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    await act(async () => { vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS); });
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBeNull();
+
+    rerender(<HookHarness notes={{ text: EMPTY_DOC }} />);
+
+    expect(screen.getByTestId("content").textContent).toBe(NON_EMPTY_DOC);
+    expect(screen.getByTestId("save-state").textContent).toBe("saved");
+    expect(upsertWalkthroughNotesMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("hydrates delayed readonly notes without reading owner recovery content", () => {
+    window.localStorage.setItem(draftKey.drawer("walkthrough-1"), "Private recovery draft");
+    const { rerender } = render(<ViewerModeProvider value={{ mode: "readonly" }}>
+      <HookHarness recentText="Private session text" />
+    </ViewerModeProvider>);
+    expect(screen.getByTestId("content").textContent).toBe("");
+
+    rerender(<ViewerModeProvider value={{ mode: "readonly" }}>
+      <HookHarness notes={{ text: NON_EMPTY_DOC }} recentText="Private session text" />
+    </ViewerModeProvider>);
+
+    expect(screen.getByTestId("content").textContent).toBe(NON_EMPTY_DOC);
+    expect(upsertWalkthroughNotesMock).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBe("Private recovery draft");
   });
 
   it("updates drafts, optimistic state, and note count events as content empties or fills", () => {
@@ -212,17 +269,69 @@ describe("useGlobalWorkspaceNotes", () => {
     expect(window.localStorage.getItem(walkthroughKey)).toBeNull();
   });
 
-  it("cleans up the pending debounced save on unmount", () => {
+  it("flushes the pending debounced save on unmount", async () => {
     vi.useFakeTimers();
 
     const { unmount } = render(<HookHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Write" }));
-    unmount();
-
-    act(() => {
+    await act(async () => { unmount(); });
+    await act(async () => {
       vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS);
     });
 
+    expect(upsertWalkthroughNotesMock).toHaveBeenCalledExactlyOnceWith({ walkthroughId: "walkthrough-1", text: NON_EMPTY_DOC });
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBeNull();
+  });
+
+  it("reports failed saves and retries the retained walkthrough draft", async () => {
+    vi.useFakeTimers();
+    upsertWalkthroughNotesMock.mockRejectedValueOnce(new Error("Network unavailable."));
+    render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    await act(async () => { vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS); });
+    expect(screen.getByTestId("save-state").textContent).toBe("error");
+    expect(screen.getByTestId("save-error").textContent).toBe("Network unavailable.");
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBe(NON_EMPTY_DOC);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry" })); });
+    expect(screen.getByTestId("save-state").textContent).toBe("saved");
+    expect(upsertWalkthroughNotesMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("rehydrates a different walkthrough without carrying over the previous walkthrough's content", async () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    await act(async () => { rerender(<HookHarness walkthroughId="walkthrough-2" notes={{ text: "Second walkthrough" }} />); });
+    expect(screen.getByTestId("content").textContent).toBe("Second walkthrough");
+    expect(upsertWalkthroughNotesMock).toHaveBeenCalledExactlyOnceWith({ walkthroughId: "walkthrough-1", text: NON_EMPTY_DOC });
+  });
+
+  it("ignores private drafts and edits in readonly viewer mode", async () => {
+    vi.useFakeTimers();
+    const key = draftKey.drawer("walkthrough-1");
+    window.localStorage.setItem(key, "Private draft");
+    const dispatch = vi.fn();
+    render(<ViewerModeProvider value={{ mode: "readonly" }}>
+      <HookHarness notes={{ text: "Shared note" }} recentText="Private recent text" dispatch={dispatch} />
+    </ViewerModeProvider>);
+    expect(screen.getByTestId("content").textContent).toBe("Shared note");
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    await act(async () => { vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS); });
+    expect(dispatch).not.toHaveBeenCalled();
     expect(upsertWalkthroughNotesMock).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(key)).toBe("Private draft");
+  });
+
+  it("hides the owner draft if the same mounted walkthrough changes to readonly mode", async () => {
+    vi.useFakeTimers();
+    const key = draftKey.drawer("walkthrough-1");
+    const { rerender } = render(<ViewerModeProvider value={{ mode: "edit" }}><HookHarness notes={{ text: "Shared note" }} /></ViewerModeProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    expect(screen.getByTestId("content").textContent).toBe(NON_EMPTY_DOC);
+    rerender(<ViewerModeProvider value={{ mode: "readonly" }}><HookHarness notes={{ text: "Shared note" }} recentText="Private recent text" /></ViewerModeProvider>);
+    expect(screen.getByTestId("content").textContent).toBe("Shared note");
+    await act(async () => { vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS); });
+    expect(upsertWalkthroughNotesMock).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(key)).toBe(NON_EMPTY_DOC);
   });
 });

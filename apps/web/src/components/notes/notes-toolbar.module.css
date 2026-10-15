@@ -1,0 +1,299 @@
+.toolbar {
+  --accent: #f08a6c;
+  --text: #d9dde3;
+  --muted: #a6adb8;
+  --divider-inset: 8px;
+  --control-track: 36px;
+  color: var(--text);
+  background: #282a2e;
+  container-name: notesToolbar;
+  container-type: inline-size;
+  flex: none;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.toolbar *, .controls *, .popup *, .selectionToolbar * { box-sizing: border-box; }
+
+.primary {
+  --primary-track: 36px;
+  display: grid;
+  grid-template-columns: var(--primary-columns, repeat(5, 36px));
+  justify-content: center;
+  align-items: center;
+  height: 38px;
+  padding: 2px 6px;
+  overflow: clip;
+  border-bottom: 1px solid #3e4046;
+  background: #202124;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 5px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: 500 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 150ms ease, background-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:hover:not(:disabled) { background: #ffffff08; }
+.button:disabled { opacity: .35; cursor: default; }
+.button:focus-visible, .popup button:focus-visible, .popup input:focus-visible {
+  outline: 2px solid #f2ae95;
+  outline-offset: -2px;
+}
+.button[aria-pressed="true"] > .glyph { color: var(--accent, #f08a6c); }
+.glyph { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; }
+.glyph svg { flex: none; }
+.primaryChoice { min-width: 32px; width: 100%; min-height: 32px; gap: 5px; }
+.primaryChoice[aria-pressed="true"] { background: #f08a6c14; }
+
+.secondary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 38px;
+  min-width: 0;
+  padding: 1px 6px;
+  row-gap: 2px;
+  border-bottom: 1px solid #3e4046;
+  overflow: clip;
+}
+.secondary[hidden] { display: none; }
+
+.parents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 var(--parent-basis, calc(var(--tool-count) * var(--control-track)));
+  min-width: 0;
+  max-width: min(100%, var(--parent-max, calc(var(--tool-count) * var(--control-track))));
+  gap: 0;
+  padding: 0;
+}
+
+.parentChoice { flex: 1 1 0; min-width: 32px; height: 34px; }
+.textInsert { flex: 1 1 calc(var(--tool-count) * var(--control-track)); }
+.textInsert .parentChoice, .insertMore { flex: 1 1 0; gap: 5px; }
+.folded .parents {
+  flex-basis: var(--parent-basis, calc(var(--tool-count) * var(--control-track)));
+  min-width: min(100%, calc(var(--tool-count) * 32px));
+  max-width: min(100%, var(--parent-max, calc(var(--tool-count) * var(--control-track))));
+}
+.settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; flex: none; min-width: 0; max-width: 100%; width: var(--settings-width, auto); padding-top: var(--settings-padding, 0px); border-top: var(--settings-divider, 0); gap: 0; animation: reveal 140ms cubic-bezier(.22,1,.36,1) both; }
+.secondary:not(:has(.parents)) .settings { padding-top: 0; border-top: 0; }
+.secondary > .divider { display: var(--group-divider, block); }
+.settingChoice { width: var(--control-track); min-width: 32px; height: 34px; }
+.divider { display: block; flex: 0 0 1px; width: 1px; height: 16px; margin: 0 var(--divider-inset); background: #404754; pointer-events: none; }
+.dropdown { gap: 3px; }
+.dropdown[aria-expanded="true"] { color: var(--accent, #f08a6c); }
+.chevron { width: 9px; height: 9px; flex: none; }
+.widthControl {
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.button.widthControl:hover, .widthControl[aria-expanded="true"] { background: transparent; }
+.columnWidth { width: 104px; min-width: 104px; max-width: 104px; }
+.columnWidth > svg:not(.chevron) { width: 14px; height: 14px; }
+.strokePreview { display: block; flex: none; width: 13px; height: var(--stroke-width, 2px); border-radius: 2px; background: currentColor; }
+.eraserPreview { display: block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.quickColors { display: flex; align-items: center; flex: none; gap: 0; }
+.colorControl { width: var(--control-track); min-width: 32px; height: 34px; }
+.swatch { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px #d9dde380; }
+.swatch svg { color: #fff; width: 12px; height: 12px; filter: drop-shadow(0 1px 1px #0008); }
+.customColor { position: relative; }
+.customColor > .chevron { display: none; }
+.rainbow { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; padding: 2px; border-radius: 50%; background: conic-gradient(#e87474, #efc974, #9dc975, #76cfc1, #738fdc, #c67ed1, #e87474); }
+.rainbow > span { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #282a2e; }
+.combinedSwatch { display: inline-flex; width: 18px; height: 18px; border: 3px solid; border-radius: 50%; background: transparent; }
+.combinedSwatch > span { width: 100%; height: 100%; border-radius: 50%; }
+.eraserModes { display: flex; align-items: center; flex: none; }
+.eraserModes > .button { width: var(--control-track); }
+.eraserModes > .button[aria-pressed="true"] { color: var(--accent); }
+.styleControl { width: 32px; min-width: 32px; height: 34px; padding: 0 1px; gap: 2px; }
+.styleControl > svg:not(.chevron) { width: 16px; height: 16px; }
+.styleControl > .chevron { width: 7px; height: 7px; }
+.lineSample { display: block; flex: none; width: 16px; height: 1px; border-top: 2px solid currentColor; }
+.dash { border-top-style: dashed; }
+.dot { border-top-style: dotted; }
+.solid { border-top-style: solid; }
+
+.controls { --accent: #f08a6c; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 40px; padding: 2px 6px; color: #d9dde3; font: 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.navigation { display: flex; align-items: center; flex: none; min-width: 0; }
+.history, .zoom { display: inline-flex; align-items: center; flex: none; gap: 0; }
+.zoom { margin-left: auto; }
+.history .button, .zoom .button { width: 32px; }
+.zoomValue { min-width: 38px; padding: 0 3px; text-align: center; color: #aeb4bd; font-size: 11px; font-variant-numeric: tabular-nums; }
+.compactZoom { width: 48px; min-width: 48px; padding: 0; font-size: 10px; font-variant-numeric: tabular-nums; }
+.selectionLayer { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; isolation: isolate; }
+.selectionToolbar { --accent: #f08a6c; position: absolute; z-index: 1; pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; box-sizing: border-box; max-width: calc(100vw - 16px); min-height: 40px; padding: 3px 5px; border: 1px solid #404754; border-radius: 7px; background: #282a2e; color: #d9dde3; box-shadow: 0 4px 16px #0004; }
+.selectionCompact { flex-wrap: nowrap; }
+.selectionLayer .popup { z-index: 2; pointer-events: auto; overscroll-behavior: contain; }
+.selectionToolbar .settingChoice { width: 32px; }
+.headingControl { width: 76px; min-width: 76px; gap: 5px; }
+.headingControl > svg:not(.chevron) { width: 16px; height: 16px; }
+.keyboardAccessory { min-height: 46px; }
+
+.popup {
+  --accent: #f08a6c;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 1100;
+  min-width: 126px;
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid #4a4e57;
+  border-radius: 9px;
+  background: #2b2e34;
+  color: #d9dde3;
+  box-shadow: 0 8px 26px #0005;
+  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  animation: reveal 140ms cubic-bezier(.22,1,.36,1) both;
+}
+.options { display: flex; flex-direction: column; }
+.option { display: flex; align-items: center; width: 100%; min-height: 32px; gap: 7px; padding: 4px 7px; border: 0; border-radius: 4px; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.option:hover { background: #ffffff08; }
+.option[aria-selected="true"], .option[aria-checked="true"] { color: var(--accent); background: transparent; }
+.optionPreview { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; }
+.optionPreview .strokePreview { width: 20px; }
+.colorPopup { width: 210px; padding: 0; border: 0; background: transparent; box-shadow: none; container-type: inline-size; container-name: notesColorPopup; }
+.menuLabel { padding: 3px 7px; color: #a6adb8; font-size: 11px; }
+.arrowEnds { display: flex; align-items: center; gap: 2px; padding: 4px 2px 2px; border-top: 1px solid #404754; margin: 4px 0 0; }
+.arrowEnds button { min-height: 32px; flex: 1; padding: 3px 7px; border: 0; border-radius: 4px; background: transparent; color: #d9dde3; font: inherit; cursor: pointer; }
+.arrowEnds button:hover { background: #ffffff08; }
+.arrowEnds button[aria-pressed="true"] { color: var(--accent); }
+
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+
+@container notesToolbar (max-width: 480px) {
+  .parentChoice { gap: 0; }
+  .folded .parentChoice { flex-direction: row; }
+  .toolbar .secondary { --divider-inset: 5px; }
+  .settings .colorControl { width: 32px; }
+  .settingChoice { width: 32px; }
+  .secondary[data-tool="shapes"].folded .parents {
+    flex: 1 1 var(--parent-basis, calc(var(--tool-count) * var(--control-track)));
+    justify-content: flex-start;
+    min-width: min(100%, calc(var(--tool-count) * 32px));
+  }
+  .secondary[data-tool="shapes"].folded .parentChoice { flex: 1 1 0; }
+}
+
+
+
+@container notesToolbar (max-width: 240px) {
+  .textInsert { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .textInsert .parentChoice, .insertMore { min-width: 0; width: 100%; }
+  .textInsert .insertMore { grid-column: 1 / -1; }
+  .textInsert:has([data-motion-key="callout"]) .insertMore { grid-column: auto; }
+}
+
+@container notesToolbar (max-width: 340px) {
+  .secondary { --divider-inset: 4px; }
+  .secondary[data-tool="draw"] .parents { --control-track: 32px; }
+  .secondary[data-tool="draw"] .quickPreset { display: none; }
+  .secondary[data-tool="shapes"] .parents { --control-track: 32px; }
+  .toolbar .secondary { --divider-inset: 4px; }
+  .widthControl { font-size: 10px; }
+}
+
+/* Keep complete tool groups visible when one line cannot fit their controls. */
+@container notesToolbar (max-width: 520px) {
+  .secondary[data-tool="shapes"].folded:has(.parentChoice:nth-child(5)) {
+    --parent-basis: 100%; --parent-max: 100%; --group-divider: none;
+    --settings-width: 100%; --settings-padding: 2px; --settings-divider: 1px solid #404754;
+  }
+}
+
+@container notesToolbar (max-width: 310px) {
+  .secondary[data-tool="shapes"].folded {
+    --parent-basis: 100%; --parent-max: 100%; --group-divider: none;
+    --settings-width: 100%; --settings-padding: 2px; --settings-divider: 1px solid #404754;
+  }
+}
+
+@container notesToolbar (max-width: 440px) {
+  .secondary[data-tool="draw"] .quickPreset { display: none; }
+}
+
+@container notesToolbar (max-width: 300px) {
+  .secondary.folded {
+    --parent-basis: 100%; --parent-max: 100%; --group-divider: none;
+    --settings-width: 100%; --settings-padding: 2px; --settings-divider: 1px solid #404754;
+  }
+}
+
+@media (pointer: coarse) {
+  .toolbar { --control-track: 44px; }
+  .colorPopup { width: 306px; }
+  .button { min-width: 44px; min-height: 44px; }
+  .primary { --primary-track: 44px; height: 48px; padding-block: 1px; }
+  .secondary { min-height: 48px; justify-content: flex-start; }
+  .primaryChoice { min-height: 44px; }
+  .parentChoice, .settingChoice, .widthControl, .colorControl, .styleControl { height: 44px; }
+  .history .button, .zoom .button, .selectionToolbar .settingChoice { width: 44px; }
+  .parents, .folded .parents { flex-shrink: 0; min-width: min(100%, calc(var(--tool-count) * 44px)); }
+  .settings .colorControl, .settingChoice { width: 44px; }
+  .option { min-height: 44px; }
+  .selectionToolbar .styleControl { min-width: 44px; width: 44px; height: 44px; }
+  .popup .arrowEnds button { min-height: 44px; }
+  .parents { padding: 0; }
+
+
+
+  @container notesToolbar (max-width: 240px) {
+    .primary { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 44px; height: auto; }
+    .primaryChoice { grid-column: span 2; }
+    .navigationChoice { grid-column: span 3; }
+  }
+
+  @container notesToolbar (max-width: 420px) {
+    .secondary[data-tool="shapes"].folded {
+      --parent-basis: 100%; --parent-max: 100%; --group-divider: none;
+      --settings-width: 100%; --settings-padding: 2px; --settings-divider: 1px solid #404754;
+    }
+  }
+  @container notesToolbar (max-width: 400px) {
+    .secondary[data-tool="text"].folded {
+      --parent-basis: 100%; --parent-max: 100%; --group-divider: none;
+      --settings-width: 100%; --settings-padding: 2px; --settings-divider: 1px solid #404754;
+    }
+  }
+  @container notesToolbar (max-width: 330px) {
+    .secondary:is([data-tool="draw"], [data-tool="table"]).folded {
+      --parent-basis: 100%; --parent-max: 100%; --group-divider: none;
+      --settings-width: 100%; --settings-padding: 2px; --settings-divider: 1px solid #404754;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+  .settings, .popup { animation: none; }
+}

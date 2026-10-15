@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { useRouter } from "next/navigation";
 import type { MeetingDocumentJson } from "@walkthrough/shared";
 import { updateMeetingNotesDocumentAction } from "@/app/actions/transcript-actions";
@@ -9,6 +9,7 @@ import type {
   TranscriptInsightRecord,
 } from "@/lib/walkthroughs";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import { useIsReadonly } from "../viewer-mode";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
 import {
@@ -55,6 +56,8 @@ export function GlobalWorkspaceMeetingNotesTab({
   onMeetingNotesSaved,
 }: GlobalWorkspaceMeetingNotesTabProps) {
   const router = useRouter();
+  const isReadonly = useIsReadonly();
+  const readonlyRef = useRef(isReadonly);
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const [editingMeetingNotes, setEditingMeetingNotes] = useState(false);
   const [meetingNotesDraft, setMeetingNotesDraft] = useState<string | null>(null);
@@ -62,6 +65,11 @@ export function GlobalWorkspaceMeetingNotesTab({
   const [meetingNotesSaveStatus, setMeetingNotesSaveStatus] = useState<"idle" | "saved">("idle");
   const [savingMeetingNotes, startMeetingNotesSave] = useTransition();
   const copyTimerRef = useRef<number | null>(null);
+  const showingEditor = editingMeetingNotes && !isReadonly;
+
+  useLayoutEffect(() => {
+    readonlyRef.current = isReadonly;
+  }, [isReadonly]);
 
   const fallbackSections = useMemo(
     () =>
@@ -113,6 +121,7 @@ export function GlobalWorkspaceMeetingNotesTab({
   }
 
   function startMeetingNotesEdit() {
+    if (readonlyRef.current) return;
     setMeetingNotesDraft(JSON.stringify(meetingDocumentJson));
     setMeetingNotesError(null);
     setMeetingNotesSaveStatus("idle");
@@ -120,6 +129,7 @@ export function GlobalWorkspaceMeetingNotesTab({
   }
 
   function cancelMeetingNotesEdit() {
+    if (readonlyRef.current) return;
     setMeetingNotesDraft(JSON.stringify(meetingDocumentJson));
     setMeetingNotesError(null);
     setMeetingNotesSaveStatus("idle");
@@ -127,7 +137,7 @@ export function GlobalWorkspaceMeetingNotesTab({
   }
 
   function saveMeetingNotesEdit() {
-    if (!selectedInsight || !meetingNotesDraft) return;
+    if (readonlyRef.current || !selectedInsight || !meetingNotesDraft) return;
     let parsed: MeetingDocumentJson;
     try {
       const raw = JSON.parse(meetingNotesDraft) as unknown;
@@ -142,6 +152,7 @@ export function GlobalWorkspaceMeetingNotesTab({
     }
     setMeetingNotesError(null);
     startMeetingNotesSave(async () => {
+      if (readonlyRef.current) return;
       const result = await updateMeetingNotesDocumentAction({
         walkthroughId,
         insightId: selectedInsight.id,
@@ -184,11 +195,11 @@ export function GlobalWorkspaceMeetingNotesTab({
                 Summary
               </div>
               <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                Scrollable recap, editable after transcription.
+                {isReadonly ? "Scrollable recap." : "Scrollable recap, editable after transcription."}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              {editingMeetingNotes ? (
+              {showingEditor ? (
                 <>
                   <button
                     type="button"
@@ -208,13 +219,15 @@ export function GlobalWorkspaceMeetingNotesTab({
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    onClick={startMeetingNotesEdit}
-                    className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
-                  >
-                    Edit
-                  </button>
+                  {!isReadonly ? (
+                    <button
+                      type="button"
+                      onClick={startMeetingNotesEdit}
+                      className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+                    >
+                      Edit
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={copyMeetingNotes}
@@ -227,23 +240,24 @@ export function GlobalWorkspaceMeetingNotesTab({
               )}
             </div>
           </div>
-          {meetingNotesError ? (
+          {!isReadonly && meetingNotesError ? (
             <p role="alert" className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--destructive,#dc2626)]">
               {meetingNotesError}
             </p>
           ) : null}
-          {meetingNotesSaveStatus === "saved" ? (
+          {!isReadonly && meetingNotesSaveStatus === "saved" ? (
             <p className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--text-muted)]">
               Meeting notes saved.
             </p>
           ) : null}
-          {editingMeetingNotes ? (
+          {showingEditor ? (
             <section className="min-h-[420px] rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
               <DeferredTipTapEditor
                 content={meetingNotesDraft}
                 placeholder="Edit the meeting notes document."
                 density="full"
                 onChange={(json) => {
+                  if (readonlyRef.current) return;
                   setMeetingNotesDraft(json);
                   setMeetingNotesSaveStatus("idle");
                   setMeetingNotesError(null);

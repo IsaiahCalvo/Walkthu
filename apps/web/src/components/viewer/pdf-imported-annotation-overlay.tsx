@@ -33,6 +33,7 @@ import {
   type ImportedAnnotationDragMode,
 } from "./pdf-imported-annotation-overlay-model";
 import { useViewerActiveState } from "./viewer-active-state";
+import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useIsReadonly } from "./viewer-mode";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
 
@@ -285,21 +286,12 @@ export function PdfImportedAnnotationOverlay({
   useEffect(() => {
     if (!interactive) return;
     function onKeyDown(e: KeyboardEvent) {
+      if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       if (e.key === "Escape") {
         selectImportedAnnotations([]);
         return;
       }
-      const target = e.target;
-      if (
-        !canEdit ||
-        (target instanceof HTMLElement &&
-          (target.isContentEditable ||
-            target.tagName === "INPUT" ||
-            target.tagName === "TEXTAREA" ||
-            target.tagName === "SELECT"))
-      ) {
-        return;
-      }
+      if (!canEdit) return;
       // A pointer drag owns its frozen starting revision until pointer-up.
       if (dragRef.current && isImportedAnnotationEditKey(e.key)) {
         e.preventDefault();

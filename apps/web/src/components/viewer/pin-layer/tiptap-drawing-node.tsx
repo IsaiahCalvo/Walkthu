@@ -47,6 +47,7 @@ import {
   type NodeViewProps,
 } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
+import { useIsReadonly } from "../viewer-mode";
 import {
   type DrawTool,
   configureContext,
@@ -82,8 +83,10 @@ export const MAX_STROKE_COUNT = 500;
 // into the editor state.
 export function DrawingCanvasView({
   node,
+  editor,
   updateAttributes,
 }: NodeViewProps) {
+  const isReadonly = useIsReadonly() || editor?.isEditable === false;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Per-NodeView local tool state (RESEARCH A3). Defaults locked from D-17.
   const [tool, setTool] = useState<DrawTool>("pen");
@@ -115,13 +118,14 @@ export function DrawingCanvasView({
       ctx.drawImage(img, 0, 0);
     };
     img.src = persistedDataUrl;
-  }, [persistedDataUrl]);
+  }, [persistedDataUrl, isReadonly]);
 
   // Pointer event wiring. Re-wires whenever tool/color/opacity changes so the
   // closure captures the freshest config. The `bake()` debounce timer is
   // also scoped per effect-run; on tool change the in-flight timer is
   // cleared and a fresh one starts on the next pointerup.
   useEffect(() => {
+    if (isReadonly) return;
     const canvasMaybe = canvasRef.current;
     if (!canvasMaybe) return;
     const ctx2d = canvasMaybe.getContext("2d");
@@ -136,6 +140,7 @@ export function DrawingCanvasView({
     let bakeTimer: ReturnType<typeof setTimeout> | null = null;
 
     function bake() {
+      if (isReadonly || (editor?.isEditable as boolean) === false) return;
       const dataUrl = canvas.toDataURL("image/png");
       if (dataUrl.length > MAX_DATAURL_BYTES) {
         return;
@@ -144,6 +149,7 @@ export function DrawingCanvasView({
     }
 
     function down(e: PointerEvent) {
+      if (isReadonly || (editor?.isEditable as boolean) === false) return;
       if (strokeCountRef.current >= MAX_STROKE_COUNT) {
         return;
       }
@@ -153,11 +159,13 @@ export function DrawingCanvasView({
     }
 
     function move(e: PointerEvent) {
+      if (isReadonly || (editor?.isEditable as boolean) === false) return;
       if (!drawing) return;
       applyStrokeAt(ctx, e.offsetX, e.offsetY);
     }
 
     function up() {
+      if (isReadonly || (editor?.isEditable as boolean) === false) return;
       if (!drawing) return;
       drawing = false;
       strokeCountRef.current += 1;
@@ -182,7 +190,7 @@ export function DrawingCanvasView({
       canvas.removeEventListener("pointerleave", up);
       if (bakeTimer) clearTimeout(bakeTimer);
     };
-  }, [tool, color, opacity, updateAttributes]);
+  }, [tool, color, opacity, updateAttributes, isReadonly, editor]);
 
   function handleToolChange(next: DrawTool) {
     setTool(next);
@@ -193,7 +201,7 @@ export function DrawingCanvasView({
       className={DRAWING_WRAPPER_CLASS}
       data-type="drawing-canvas"
     >
-      <div className={DRAWING_TOOLROW_CLASS}>
+      {!isReadonly && <div className={DRAWING_TOOLROW_CLASS}>
         <button
           type="button"
           data-tool="pen"
@@ -256,12 +264,13 @@ export function DrawingCanvasView({
         <span className="text-[10px] text-[var(--text-on-surface-quiet)]">
           {opacity}%
         </span>
-      </div>
+      </div>}
       <canvas
         ref={canvasRef}
         width={width}
         height={height}
         className={DRAWING_CANVAS_CLASS}
+        style={isReadonly ? { touchAction: "auto", cursor: "default" } : undefined}
         data-testid="drawing-canvas"
       />
     </NodeViewWrapper>

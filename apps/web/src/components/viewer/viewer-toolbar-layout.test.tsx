@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   within,
+  waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 
@@ -37,7 +39,7 @@ function PortaledToolbarHarness() {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("ViewerToolbar Survey layout", () => {
   it("ports the sub tool row into the rail-bounded viewer slot", () => {
@@ -57,20 +59,24 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeNull();
   });
 
-  it("keeps tool names in Survey-style tooltips instead of the buttons", () => {
+  it("keeps tool names in Survey-style tooltips instead of the buttons", async () => {
     render(<ToolbarHarness />);
     const shapeButton = screen.getByRole("button", { name: "Shape tools" });
     expect(shapeButton.textContent).toBe("");
 
-    fireEvent.mouseEnter(shapeButton.parentElement!);
+    fireEvent.pointerOver(shapeButton.parentElement!, { pointerType: "mouse" });
     expect(screen.getByRole("tooltip").textContent).toBe("Shapes");
     fireEvent.mouseLeave(shapeButton.parentElement!);
-    expect(screen.queryByRole("tooltip")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 
     fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
     const penButton = screen.getByRole("button", { name: "Pen tool" });
     expect(penButton.textContent).toBe("");
-    fireEvent.focus(penButton);
+    // Model the browser's keyboard focus-visible state explicitly in jsdom.
+    const matches = penButton.matches.bind(penButton);
+    vi.spyOn(penButton, "matches").mockImplementation(selector => selector === ":focus-visible" || matches(selector));
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    act(() => penButton.focus());
     expect(screen.getByRole("tooltip").textContent).toBe("Pen");
   });
 

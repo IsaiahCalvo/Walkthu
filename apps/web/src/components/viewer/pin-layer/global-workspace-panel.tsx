@@ -15,7 +15,8 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
-import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import { DeferredNotesEditor } from "../../notes/deferred-notes-editor";
+import { preloadNotesEditor } from "../../notes/preload-notes-editor";
 import {
   GlobalWorkspaceRail,
   RAIL_CLOSED_WIDTH,
@@ -77,7 +78,7 @@ export function GlobalWorkspacePanel({
   railControls,
   portalRootId = RAIL_ROOT_ID,
 }: GlobalWorkspacePanelProps) {
-  const { content, handleNotesChange } = useGlobalWorkspaceNotes({
+  const { content, handleNotesChange, documentId, saveState, saveError, retrySave, flushSave } = useGlobalWorkspaceNotes({
     walkthroughId,
     notes,
     recentText,
@@ -85,6 +86,17 @@ export function GlobalWorkspacePanel({
   });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
+  const notesActive = open && activeTab === "notes";
+  const mediaActive = open && activeTab === "media";
+  const [openedMediaWalkthroughId, setOpenedMediaWalkthroughId] = useState<string | null>(mediaActive ? walkthroughId : null);
+  if (mediaActive && openedMediaWalkthroughId !== walkthroughId) setOpenedMediaWalkthroughId(walkthroughId);
+  // A visited Notes session retains its viewport and history while the rail hides it.
+  const [openedNotesDocumentId, setOpenedNotesDocumentId] = useState<string | null>(
+    notesActive ? documentId : null,
+  );
+  if (notesActive && openedNotesDocumentId !== documentId) {
+    setOpenedNotesDocumentId(documentId);
+  }
   const activeAudioWorkspaceTab =
     open && (activeTab === "audio" || activeTab === "actions") ? activeTab : null;
   const audioWorkspace = useGlobalWorkspaceAudio({
@@ -137,6 +149,9 @@ export function GlobalWorkspacePanel({
       open={open}
       activeTab={activeTab}
       railControls={railControls}
+      onTabIntent={(tabId) => {
+        if (tabId === "notes") void preloadNotesEditor().catch(() => {});
+      }}
       onOpenChange={(nextOpen) => {
         dispatch({ type: "DRAWER_TOGGLED", force: nextOpen });
       }}
@@ -148,10 +163,23 @@ export function GlobalWorkspacePanel({
         }
       }}
     >
-      {activeTab === "notes" ? (
-        <div className="h-full p-3">
-          <DeferredTipTapEditor
+      {openedNotesDocumentId === documentId ? (
+        <div
+          data-testid="global-workspace-notes"
+          data-notes-shortcut-scope
+          hidden={!notesActive}
+          className={notesActive ? "flex h-full min-h-0 min-w-0 flex-col overflow-hidden" : "hidden"}
+        >
+          <DeferredNotesEditor
+            mediaScope={{walkthroughId,nodeId:null}}
+            scopeLabel="General Notes"
+            active={notesActive}
             content={content}
+            documentId={documentId}
+            saveState={saveState}
+            saveError={saveError}
+            onRetrySave={retrySave}
+            onFlushSave={flushSave}
             placeholder="Notes for the whole walkthrough - type anything you want to remember."
             density="full"
             onChange={handleNotesChange}
@@ -162,18 +190,22 @@ export function GlobalWorkspacePanel({
         </div>
       ) : null}
 
-      {activeTab === "media" ? (
-        <GlobalWorkspaceMediaTab
-          walkthroughId={walkthroughId}
-          globalMedia={globalMedia}
-        />
+      {openedMediaWalkthroughId === walkthroughId ? (
+        <div hidden={!mediaActive} className={mediaActive ? "min-w-0" : "hidden"}>
+          <GlobalWorkspaceMediaTab
+            key={walkthroughId}
+            active={mediaActive}
+            walkthroughId={walkthroughId}
+            globalMedia={globalMedia}
+          />
+        </div>
       ) : null}
 
-      {activeTab === "audio" ? (
+      {open && activeTab === "audio" ? (
         <GlobalWorkspaceAudioTab {...audioWorkspace.audioTab} />
       ) : null}
 
-      {activeTab === "actions" ? (
+      {open && activeTab === "actions" ? (
         <GlobalWorkspaceMeetingNotesTab
           walkthroughId={walkthroughId}
           completedRecordingCount={audioWorkspace.completedRecordings.length}

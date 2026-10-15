@@ -63,7 +63,8 @@ const PENDING_FLOOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const PENDING_ASSET = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const databases: PGlite[] = [];
 
-vi.setConfig({ testTimeout: 15_000 });
+// Migration fixtures initialize multiple embedded databases, including on slower cloud workers.
+vi.setConfig({ testTimeout: 60_000 });
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map((database) => database.close()));
