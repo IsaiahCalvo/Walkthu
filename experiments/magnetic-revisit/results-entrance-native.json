@@ -1,0 +1,565 @@
+{
+  "evidence_class": "real_public_start_at_first_fix_ablation_with_sparse_held_out_checks",
+  "base_revision": "6e1229a8d1aa5b5a3ef9d6cc1169dbc43e45f921",
+  "archive_md5": "e2d7c6101e9565d857abf228d52c93f4",
+  "feature_clock": "native_in_unchanged_receipt_arrival_order",
+  "detector_config_unchanged": {
+    "cadence_s": 0.5,
+    "window_samples": 16,
+    "stride_samples": 4,
+    "max_gap_s": 1.5,
+    "min_separation_s": 30.0,
+    "max_rmse_ut": 1.5,
+    "min_std_ut": 1.0,
+    "min_span_ut": 3.0,
+    "max_index_windows": 1024
+  },
+  "implementation_sha256": {
+    "start_at_fix.py": "c7ff7848dd28441698098996e9887a3cecb07dcb2338b8ae4052dc722cf75153",
+    "run_public.py": "ecd76f0fc73ec90543d5e8936a15a31407af6740057f7cb7ad31e15dd1fcfc3a",
+    "detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "evaluation.py": "bc48885238ba644f9efc8563f06b3efd575575db268f22deb9e248e08ce1983a",
+    "pair_audit.py": "b6019e5b3e707948b8ac36187353c076c7b6e7c9584fce542451b313cf9d48ba"
+  },
+  "radio_gate": {
+    "window_s": 5,
+    "strongest_limit": 12,
+    "minimum_rssi_dbm": -85,
+    "minimum_jaccard": 0.5
+  },
+  "limits": [
+    "First held-out reference time stands in for user initial I am here; location/floor not passed to detector",
+    "All observations before that time are withheld, not used for state/calibration/radio enrollment",
+    "Recorded sensor may already be internally calibrated by OS/hardware; this cannot recreate cold sensor startup",
+    "The first reference need not be a literal building entrance or beginning of the actual walking route",
+    "Native epochs stay unchanged, receipt endpoints join by observation identity, no native-clock resort or fit",
+    "Sparse endpoint labels leave online candidate pairs unknown; unknown is not correct",
+    "Reference-selected pair audit is exploratory correlated feature evidence, not online recall or positioning accuracy",
+    "No prior threshold retuning, speed/reversal invariance, pose correction or new phone walk",
+    "Two recordings share one competition environment, not independent building/device qualification"
+  ],
+  "trials": {
+    "03": {
+      "raw_log_sha256": "8dedddc57c07cf8858813cdb77f9407649c60e037a9608c4e05dc19b66a39d4a",
+      "reference_member_sha256": "aec42c4c27c2047cad8fa4b486b994212ffd66c08b897bc8e8974ce8ba2a5a8c",
+      "full_log_native_baseline": {
+        "timing_and_discarded_input": {
+          "start_policy": "full_log",
+          "observations_retained": 576036,
+          "observations_discarded_before_fix": 0,
+          "discarded_before_fix_by_kind": {},
+          "removed_preparation_seconds": 0,
+          "first_observation_delay_from_start_s": 0.0,
+          "first_emitted_window_delay_from_start_s": 7.4670000000000005,
+          "initial_window_state": "fresh_detector_and_radio_no_previous_samples"
+        },
+        "diagnostic": {
+          "magnetic_observations": 86988,
+          "ingest_statuses": {
+            "warming_up": 2613,
+            "rate_limited": 83508,
+            "no_match": 491,
+            "low_information": 129,
+            "candidate": 106,
+            "ambiguous": 141
+          },
+          "emitted_window_decisions": {
+            "no_match": 491,
+            "low_information": 129,
+            "candidate": 106,
+            "ambiguous": 141
+          },
+          "radio_gate_counts": {
+            "pass": 14,
+            "reject": 92
+          },
+          "invalid_reasons": {},
+          "magnetic_receipt_ties_with_increasing_native_time": 0,
+          "radio_context_evictions": 0,
+          "candidates_missing_endpoint_metadata": 0,
+          "causal_overlap_violations": 0,
+          "retained_informative_windows": 738
+        },
+        "magnetic_only": {
+          "proposed_pairs": 106,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 106
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "magnetic_with_radio_available_pass": {
+          "proposed_pairs": 14,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 14
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_rejected": {
+          "proposed_pairs": 92,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 92
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_unavailable": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_context_evicted": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "exploratory_sparse_window_pair_audit": {
+          "evidence_class": "offline_reference_selected_pairwise_feature_diagnostic",
+          "emitted_windows": 867,
+          "reference_labels": 51,
+          "labels_with_nearby_emission": 51,
+          "unique_selected_windows": 51,
+          "duplicate_window_label_assignments_removed": 0,
+          "eligible_prior_pairs": 1231,
+          "excluded_pair_counts": {
+            "receipt_endpoint_separation": 32,
+            "feature_window_separation_or_clock_order": 12
+          },
+          "truth_like_label_by_magnetic_threshold": {
+            "conflicting:abstain_low_information": 188,
+            "conflicting:reject": 1028,
+            "compatible:pass": 1,
+            "indeterminate:reject": 4,
+            "compatible:reject": 8,
+            "conflicting:pass": 1,
+            "indeterminate:pass": 1
+          },
+          "magnetic_pass_by_radio_gate": {
+            "compatible:reject": 1,
+            "conflicting:reject": 1,
+            "indeterminate:reject": 1
+          },
+          "compatible_pairs_missed_or_abstained_by_magnetic_threshold": 8,
+          "compatible_magnetic_pass_pairs_rejected_by_radio": 1,
+          "emitted_candidate_endpoint_reference_coverage": {
+            "candidate_windows": 106,
+            "current_endpoint_near_reference": 10,
+            "prior_endpoint_near_reference": 3,
+            "both_endpoints_near_reference": 0,
+            "prior_metadata_missing": 0
+          },
+          "limits": [
+            "Reference-selected offline feature comparison; no feedback to online detector",
+            "All selected prior pairs tested; no index eviction, ambiguity or enrollment reproduction",
+            "Sparse labels within tolerance approximate endpoints, never dense truth",
+            "Pairs share windows and are correlated, not independent trials",
+            "Compatible is spatially compatible, not proof of same route or unique place",
+            "No emitted-candidate recall, positioning accuracy or calibrated probability",
+            "No time warping, reversal or walking-speed invariance"
+          ]
+        }
+      },
+      "first_fix_native_no_prerecorded_preparation": {
+        "timing_and_discarded_input": {
+          "start_policy": "first_disclosed_fix_time_only",
+          "observations_retained": 555893,
+          "observations_discarded_before_fix": 20143,
+          "discarded_before_fix_by_kind": {
+            "magnetic_uncalibrated": 3068,
+            "pressure": 341,
+            "magnetic": 3068,
+            "gyro": 6134,
+            "acceleration": 3068,
+            "orientation": 3068,
+            "light": 341,
+            "ble": 391,
+            "gnss": 129,
+            "sound_level": 123,
+            "wifi": 363,
+            "steps": 49
+          },
+          "removed_preparation_seconds": 61.5,
+          "first_observation_delay_from_start_s": 0.0020000000000024443,
+          "first_emitted_window_delay_from_start_s": 7.532000000000004,
+          "initial_window_state": "fresh_detector_and_radio_no_previous_samples"
+        },
+        "diagnostic": {
+          "magnetic_observations": 83920,
+          "ingest_statuses": {
+            "warming_up": 2521,
+            "rate_limited": 80563,
+            "no_match": 473,
+            "low_information": 119,
+            "candidate": 97,
+            "ambiguous": 147
+          },
+          "emitted_window_decisions": {
+            "no_match": 473,
+            "low_information": 119,
+            "candidate": 97,
+            "ambiguous": 147
+          },
+          "radio_gate_counts": {
+            "reject": 88,
+            "pass": 9
+          },
+          "invalid_reasons": {},
+          "magnetic_receipt_ties_with_increasing_native_time": 0,
+          "radio_context_evictions": 0,
+          "candidates_missing_endpoint_metadata": 0,
+          "causal_overlap_violations": 0,
+          "retained_informative_windows": 717
+        },
+        "magnetic_only": {
+          "proposed_pairs": 97,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 97
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "magnetic_with_radio_available_pass": {
+          "proposed_pairs": 9,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 9
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_rejected": {
+          "proposed_pairs": 88,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 88
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_unavailable": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_context_evicted": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "exploratory_sparse_window_pair_audit": {
+          "evidence_class": "offline_reference_selected_pairwise_feature_diagnostic",
+          "emitted_windows": 836,
+          "reference_labels": 51,
+          "labels_with_nearby_emission": 49,
+          "unique_selected_windows": 49,
+          "duplicate_window_label_assignments_removed": 0,
+          "eligible_prior_pairs": 1134,
+          "excluded_pair_counts": {
+            "receipt_endpoint_separation": 30,
+            "feature_window_separation_or_clock_order": 12
+          },
+          "truth_like_label_by_magnetic_threshold": {
+            "conflicting:abstain_low_information": 222,
+            "conflicting:reject": 899,
+            "conflicting:pass": 1,
+            "compatible:reject": 7,
+            "indeterminate:reject": 4,
+            "indeterminate:pass": 1
+          },
+          "magnetic_pass_by_radio_gate": {
+            "conflicting:reject": 1,
+            "indeterminate:reject": 1
+          },
+          "compatible_pairs_missed_or_abstained_by_magnetic_threshold": 7,
+          "compatible_magnetic_pass_pairs_rejected_by_radio": 0,
+          "emitted_candidate_endpoint_reference_coverage": {
+            "candidate_windows": 97,
+            "current_endpoint_near_reference": 7,
+            "prior_endpoint_near_reference": 6,
+            "both_endpoints_near_reference": 0,
+            "prior_metadata_missing": 0
+          },
+          "limits": [
+            "Reference-selected offline feature comparison; no feedback to online detector",
+            "All selected prior pairs tested; no index eviction, ambiguity or enrollment reproduction",
+            "Sparse labels within tolerance approximate endpoints, never dense truth",
+            "Pairs share windows and are correlated, not independent trials",
+            "Compatible is spatially compatible, not proof of same route or unique place",
+            "No emitted-candidate recall, positioning accuracy or calibrated probability",
+            "No time warping, reversal or walking-speed invariance"
+          ]
+        }
+      }
+    },
+    "04": {
+      "raw_log_sha256": "d4fbabefad9e693bffe95b88099554206decf7621d73764bf4772fc3049b3e28",
+      "reference_member_sha256": "34a36bb0ac6bfbad0c7cf2c08afd66de4f064940553a0269b3606e005b14b0cf",
+      "full_log_native_baseline": {
+        "timing_and_discarded_input": {
+          "start_policy": "full_log",
+          "observations_retained": 546212,
+          "observations_discarded_before_fix": 0,
+          "discarded_before_fix_by_kind": {},
+          "removed_preparation_seconds": 0,
+          "first_observation_delay_from_start_s": 0.0,
+          "first_emitted_window_delay_from_start_s": 7.4959999999999996,
+          "initial_window_state": "fresh_detector_and_radio_no_previous_samples"
+        },
+        "diagnostic": {
+          "magnetic_observations": 87660,
+          "ingest_statuses": {
+            "warming_up": 2634,
+            "rate_limited": 84153,
+            "no_match": 621,
+            "low_information": 72,
+            "candidate": 85,
+            "ambiguous": 95
+          },
+          "emitted_window_decisions": {
+            "no_match": 621,
+            "low_information": 72,
+            "candidate": 85,
+            "ambiguous": 95
+          },
+          "radio_gate_counts": {
+            "reject": 82,
+            "pass": 3
+          },
+          "invalid_reasons": {},
+          "magnetic_receipt_ties_with_increasing_native_time": 271,
+          "radio_context_evictions": 0,
+          "candidates_missing_endpoint_metadata": 0,
+          "causal_overlap_violations": 0,
+          "retained_informative_windows": 801
+        },
+        "magnetic_only": {
+          "proposed_pairs": 85,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 85
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "magnetic_with_radio_available_pass": {
+          "proposed_pairs": 3,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 3
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_rejected": {
+          "proposed_pairs": 82,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 82
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_unavailable": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_context_evicted": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "exploratory_sparse_window_pair_audit": {
+          "evidence_class": "offline_reference_selected_pairwise_feature_diagnostic",
+          "emitted_windows": 873,
+          "reference_labels": 51,
+          "labels_with_nearby_emission": 51,
+          "unique_selected_windows": 51,
+          "duplicate_window_label_assignments_removed": 0,
+          "eligible_prior_pairs": 1231,
+          "excluded_pair_counts": {
+            "receipt_endpoint_separation": 32,
+            "feature_window_separation_or_clock_order": 12
+          },
+          "truth_like_label_by_magnetic_threshold": {
+            "conflicting:abstain_low_information": 142,
+            "conflicting:reject": 1073,
+            "compatible:reject": 9,
+            "indeterminate:reject": 5,
+            "conflicting:pass": 2
+          },
+          "magnetic_pass_by_radio_gate": {
+            "conflicting:reject": 2
+          },
+          "compatible_pairs_missed_or_abstained_by_magnetic_threshold": 9,
+          "compatible_magnetic_pass_pairs_rejected_by_radio": 0,
+          "emitted_candidate_endpoint_reference_coverage": {
+            "candidate_windows": 85,
+            "current_endpoint_near_reference": 7,
+            "prior_endpoint_near_reference": 2,
+            "both_endpoints_near_reference": 0,
+            "prior_metadata_missing": 0
+          },
+          "limits": [
+            "Reference-selected offline feature comparison; no feedback to online detector",
+            "All selected prior pairs tested; no index eviction, ambiguity or enrollment reproduction",
+            "Sparse labels within tolerance approximate endpoints, never dense truth",
+            "Pairs share windows and are correlated, not independent trials",
+            "Compatible is spatially compatible, not proof of same route or unique place",
+            "No emitted-candidate recall, positioning accuracy or calibrated probability",
+            "No time warping, reversal or walking-speed invariance"
+          ]
+        }
+      },
+      "first_fix_native_no_prerecorded_preparation": {
+        "timing_and_discarded_input": {
+          "start_policy": "first_disclosed_fix_time_only",
+          "observations_retained": 524234,
+          "observations_discarded_before_fix": 21978,
+          "discarded_before_fix_by_kind": {
+            "magnetic": 3076,
+            "magnetic_uncalibrated": 3076,
+            "gyro": 2904,
+            "orientation": 2904,
+            "acceleration": 2904,
+            "pressure": 1538,
+            "ble": 1070,
+            "light": 385,
+            "sound_level": 122,
+            "gnsr": 2506,
+            "gnss": 189,
+            "wifi": 1265,
+            "steps": 39
+          },
+          "removed_preparation_seconds": 61.5,
+          "first_observation_delay_from_start_s": 0.0030000000000001137,
+          "first_emitted_window_delay_from_start_s": 7.512999999999998,
+          "initial_window_state": "fresh_detector_and_radio_no_previous_samples"
+        },
+        "diagnostic": {
+          "magnetic_observations": 84584,
+          "ingest_statuses": {
+            "warming_up": 2541,
+            "rate_limited": 81200,
+            "no_match": 635,
+            "low_information": 65,
+            "candidate": 70,
+            "ambiguous": 73
+          },
+          "emitted_window_decisions": {
+            "no_match": 635,
+            "low_information": 65,
+            "candidate": 70,
+            "ambiguous": 73
+          },
+          "radio_gate_counts": {
+            "reject": 68,
+            "pass": 2
+          },
+          "invalid_reasons": {},
+          "magnetic_receipt_ties_with_increasing_native_time": 265,
+          "radio_context_evictions": 0,
+          "candidates_missing_endpoint_metadata": 0,
+          "causal_overlap_violations": 0,
+          "retained_informative_windows": 778
+        },
+        "magnetic_only": {
+          "proposed_pairs": 70,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 70
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "magnetic_with_radio_available_pass": {
+          "proposed_pairs": 2,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 2
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_rejected": {
+          "proposed_pairs": 68,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 68
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_unavailable": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_context_evicted": {
+          "proposed_pairs": 0,
+          "outcomes": {},
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "exploratory_sparse_window_pair_audit": {
+          "evidence_class": "offline_reference_selected_pairwise_feature_diagnostic",
+          "emitted_windows": 843,
+          "reference_labels": 51,
+          "labels_with_nearby_emission": 50,
+          "unique_selected_windows": 50,
+          "duplicate_window_label_assignments_removed": 0,
+          "eligible_prior_pairs": 1181,
+          "excluded_pair_counts": {
+            "receipt_endpoint_separation": 31,
+            "feature_window_separation_or_clock_order": 13
+          },
+          "truth_like_label_by_magnetic_threshold": {
+            "conflicting:reject": 1121,
+            "compatible:reject": 9,
+            "indeterminate:reject": 5,
+            "conflicting:abstain_low_information": 46
+          },
+          "magnetic_pass_by_radio_gate": {},
+          "compatible_pairs_missed_or_abstained_by_magnetic_threshold": 9,
+          "compatible_magnetic_pass_pairs_rejected_by_radio": 0,
+          "emitted_candidate_endpoint_reference_coverage": {
+            "candidate_windows": 70,
+            "current_endpoint_near_reference": 5,
+            "prior_endpoint_near_reference": 1,
+            "both_endpoints_near_reference": 0,
+            "prior_metadata_missing": 0
+          },
+          "limits": [
+            "Reference-selected offline feature comparison; no feedback to online detector",
+            "All selected prior pairs tested; no index eviction, ambiguity or enrollment reproduction",
+            "Sparse labels within tolerance approximate endpoints, never dense truth",
+            "Pairs share windows and are correlated, not independent trials",
+            "Compatible is spatially compatible, not proof of same route or unique place",
+            "No emitted-candidate recall, positioning accuracy or calibrated probability",
+            "No time warping, reversal or walking-speed invariance"
+          ]
+        }
+      }
+    }
+  }
+}
