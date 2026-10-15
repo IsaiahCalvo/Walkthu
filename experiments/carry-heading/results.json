@@ -1,0 +1,1015 @@
+{
+  "schema_version": 1,
+  "evidence": "authored synthetic fixtures only",
+  "assumptions": [
+    "exact externally supplied one-metre step distances",
+    "trusted synthetic timestamps and initial position fix",
+    "explicit initial plan heading except named one-pin fixture",
+    "rigid-carry hypothesis is not detected or qualified by these inputs",
+    "no endpoint truth enters the candidate"
+  ],
+  "field_accuracy_established": false,
+  "fixtures": [
+    {
+      "name": "phone_swivel_person_straight",
+      "input_sha256": "1a1ddd774e0500e2f7b91aec2b0ad51a535537ddf03b6a2d887d68f24811cec7",
+      "disclosure": "Only phone yaw changes; body direction is evaluator-only.",
+      "evaluation_truth_m": [
+        5,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              3.061616997868383e-16,
+              5.0
+            ]
+          },
+          "endpoint_error_m": 7.0710678118654755
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 500,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 510,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": [
+              3.061616997868383e-16,
+              5.0
+            ],
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 500,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 510,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "conditional_rigid_carry",
+            "reason": "conditional_on_rigid_carry",
+            "rejected": []
+          },
+          "endpoint_error_m": 7.0710678118654755
+        }
+      }
+    },
+    {
+      "name": "body_turn_with_rigid_phone",
+      "input_sha256": "1a1ddd774e0500e2f7b91aec2b0ad51a535537ddf03b6a2d887d68f24811cec7",
+      "disclosure": "Same estimator input as phone_swivel_person_straight; body turns instead.",
+      "evaluation_truth_m": [
+        0,
+        5
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              3.061616997868383e-16,
+              5.0
+            ]
+          },
+          "endpoint_error_m": 3.061616997868383e-16
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 500,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 510,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": [
+              3.061616997868383e-16,
+              5.0
+            ],
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 500,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 510,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "conditional_rigid_carry",
+            "reason": "conditional_on_rigid_carry",
+            "rejected": []
+          },
+          "endpoint_error_m": 3.061616997868383e-16
+        }
+      }
+    },
+    {
+      "name": "one_position_pin_no_heading",
+      "input_sha256": "3fb12da21804516027384f5474a17b99e47656af07666a4adce597efe03e0168",
+      "disclosure": "No plan heading or magnetic-to-plan registration supplied.",
+      "evaluation_truth_m": [
+        5,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              3.061616997868383e-16,
+              5.0
+            ]
+          },
+          "endpoint_error_m": 7.0710678118654755
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 500,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 510,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 500,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 510,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "stationary_note_taking",
+      "input_sha256": "3a3ed33c30cce9ef9a758cbcc13bd105bcac503047d45ffd4a415faf65c81d78",
+      "disclosure": "Stationarity explicitly confirmed in input; not inferred from IMU.",
+      "evaluation_truth_m": [
+        0,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              0.0,
+              0.0
+            ]
+          },
+          "endpoint_error_m": 0.0
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": [
+              0.0,
+              0.0
+            ],
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 200,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 210,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 0.0,
+            "heading_state": "unknown",
+            "reason": "carry_changed_during_confirmed_stationary_period",
+            "rejected": []
+          },
+          "endpoint_error_m": 0.0
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": [
+              0.0,
+              0.0
+            ],
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 200,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 210,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 0.0,
+            "heading_state": "unknown",
+            "reason": "carry_changed_during_confirmed_stationary_period",
+            "rejected": []
+          },
+          "endpoint_error_m": 0.0
+        }
+      }
+    },
+    {
+      "name": "resume_after_stationary_phone_handling",
+      "input_sha256": "b012d46ede0235e825aa4f281a7dc86f199e256e67ad3c0bcde3eee693b18d2f",
+      "disclosure": "Stationary confirmation invalidates prior carry hypothesis.",
+      "evaluation_truth_m": [
+        5,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              3.061616997868383e-16,
+              5.0
+            ]
+          },
+          "endpoint_error_m": 7.0710678118654755
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 700,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 710,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 700,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 710,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 5.0,
+            "heading_state": "unknown",
+            "reason": "carry_changed_during_confirmed_stationary_period",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "orientation_missing",
+      "input_sha256": "c19ceb7f2cc252131437844951d7489715bb13713a038d02141d3a6af52f8a22",
+      "disclosure": "No orientation after loss; yaw must not persist.",
+      "evaluation_truth_m": [
+        1,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              1.0,
+              0.0
+            ]
+          },
+          "endpoint_error_m": 0.0
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": null,
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "orientation_missing_stale_or_incomparable_clock",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": null,
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "orientation_missing_stale_or_incomparable_clock",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "magnetic_absent_but_relative_orientation_available",
+      "input_sha256": "e9c073285af5eba42881a2a813ae5b82201164912e58bbcc562a1ff7e5d56390",
+      "disclosure": "All orientation packets explicitly have absent magnetic observations.",
+      "evaluation_truth_m": [
+        1,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              1.0,
+              0.0
+            ]
+          },
+          "endpoint_error_m": 0.0
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 100,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 110,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": [
+              1.0,
+              0.0
+            ],
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 100,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 110,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "conditional_rigid_carry",
+            "reason": "conditional_on_rigid_carry",
+            "rejected": []
+          },
+          "endpoint_error_m": 0.0
+        }
+      }
+    },
+    {
+      "name": "orientation_frame_reset",
+      "input_sha256": "57525d0593caa1626355c6c58ad69a165af9e2f9f88a35e9a4e8e7e886981e35",
+      "disclosure": "Session coordinate reset is not a measured body turn.",
+      "evaluation_truth_m": [
+        1,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              6.123233995736766e-17,
+              1.0
+            ]
+          },
+          "endpoint_error_m": 1.414213562373095
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 100,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 110,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-2"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 100,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 110,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-2"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "orientation_frame_or_clock_changed",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "orientation_clock_changes",
+      "input_sha256": "5df22e26b9912d0c0ce4b63918ce1b6ca21085905562ac6d33640fbe790fa053",
+      "disclosure": "No measured mapping between source clocks.",
+      "evaluation_truth_m": [
+        1,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              6.123233995736766e-17,
+              1.0
+            ]
+          },
+          "endpoint_error_m": 1.414213562373095
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 100,
+              "source_clock": "other-clock",
+              "received_ms": 110,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "orientation_missing_stale_or_incomparable_clock",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 100,
+              "source_clock": "other-clock",
+              "received_ms": 110,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "orientation_missing_stale_or_incomparable_clock",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "orientation_gap",
+      "input_sha256": "f680a16fa6f4f331f1bdd729eedb76e389c1d0ec3781817b2db9d47aeb492a42",
+      "disclosure": "Two-second orientation gap exceeds declared one-second fixture gate.",
+      "evaluation_truth_m": [
+        1,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              6.123233995736766e-17,
+              1.0
+            ]
+          },
+          "endpoint_error_m": 1.414213562373095
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 2000,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 2010,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 2000,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 2010,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": 1.0,
+            "heading_state": "unknown",
+            "reason": "orientation_gap",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "capture_gap_restart",
+      "input_sha256": "4b986475ea02f5828cd86314ce8f2498e90678019b4d64e71fa5b64d7b51936f",
+      "disclosure": "Five metres of unobserved movement; no speed bound provided.",
+      "evaluation_truth_m": [
+        6,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              6.123233995736766e-17,
+              1.0
+            ]
+          },
+          "endpoint_error_m": 6.082762530298219
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 200,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 210,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": null,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 200,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 210,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": null,
+            "heading_state": "unknown",
+            "reason": "unobserved_motion_gap",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    },
+    {
+      "name": "pause_resume_unknown_motion",
+      "input_sha256": "72e84a0a089697a54d163f2cd258860a27e576c572328312155021ddc1b1a245",
+      "disclosure": "Pause control does not prove physical stationarity.",
+      "evaluation_truth_m": [
+        6,
+        0
+      ],
+      "variants": {
+        "naive_device_yaw": {
+          "final": {
+            "position_m": [
+              1.0,
+              0.0
+            ]
+          },
+          "endpoint_error_m": 5.0
+        },
+        "conservative_unqualified": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 300,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 310,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": null,
+            "heading_state": "unknown",
+            "reason": "walking_heading_unobservable",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        },
+        "rigid_carry_hypothesis": {
+          "final": {
+            "position_m": null,
+            "last_explicit_fix_m": [
+              0.0,
+              0.0
+            ],
+            "fix_provenance": {
+              "source_ms": 1,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 11
+            },
+            "orientation_provenance": {
+              "source_ms": 300,
+              "source_clock": "fixture-monotonic-ms",
+              "received_ms": 310,
+              "frame_id": "fixture-device-world",
+              "epoch": "session-1"
+            },
+            "reachability_radius_m": null,
+            "heading_state": "unknown",
+            "reason": "unobserved_motion_gap",
+            "rejected": []
+          },
+          "endpoint_error_m": null
+        }
+      }
+    }
+  ],
+  "axis_fixtures": [
+    {
+      "name": "fixed_phone_forward_axis",
+      "final": {
+        "axis_hypotheses_rad": [
+          0.0,
+          3.141592653589793
+        ],
+        "walking_heading_rad": null,
+        "position_m": null,
+        "sample_count": 100,
+        "rms_mps2": 0.7071067811865476,
+        "anisotropy": 1.0,
+        "source_provenance": {
+          "source_ms": 1980,
+          "source_clock": "fixture-monotonic-ms",
+          "received_ms": 1985,
+          "frame_id": "qualified-fixture-world",
+          "epoch": "fixture-1"
+        },
+        "reason": "axis_only_not_walking_direction",
+        "rejections": 0
+      }
+    },
+    {
+      "name": "phone_swiveled_90_same_world_axis",
+      "final": {
+        "axis_hypotheses_rad": [
+          0.0,
+          3.141592653589793
+        ],
+        "walking_heading_rad": null,
+        "position_m": null,
+        "sample_count": 100,
+        "rms_mps2": 0.7071067811865476,
+        "anisotropy": 1.0,
+        "source_provenance": {
+          "source_ms": 1980,
+          "source_clock": "fixture-monotonic-ms",
+          "received_ms": 1985,
+          "frame_id": "qualified-fixture-world",
+          "epoch": "fixture-1"
+        },
+        "reason": "axis_only_not_walking_direction",
+        "rejections": 0
+      }
+    },
+    {
+      "name": "body_turn_90_world_axis_changes",
+      "final": {
+        "axis_hypotheses_rad": [
+          1.5707963267948966,
+          4.71238898038469
+        ],
+        "walking_heading_rad": null,
+        "position_m": null,
+        "sample_count": 100,
+        "rms_mps2": 0.7071067811865476,
+        "anisotropy": 1.0,
+        "source_provenance": {
+          "source_ms": 1980,
+          "source_clock": "fixture-monotonic-ms",
+          "received_ms": 1985,
+          "frame_id": "qualified-fixture-world",
+          "epoch": "fixture-1"
+        },
+        "reason": "axis_only_not_walking_direction",
+        "rejections": 0
+      }
+    },
+    {
+      "name": "stationary_no_dynamic_energy",
+      "final": {
+        "axis_hypotheses_rad": null,
+        "walking_heading_rad": null,
+        "position_m": null,
+        "sample_count": 100,
+        "rms_mps2": 0.0,
+        "anisotropy": null,
+        "source_provenance": {
+          "source_ms": 1980,
+          "source_clock": "fixture-monotonic-ms",
+          "received_ms": 1985,
+          "frame_id": "qualified-fixture-world",
+          "epoch": "fixture-1"
+        },
+        "reason": "insufficient_dynamic_energy",
+        "rejections": 0
+      }
+    },
+    {
+      "name": "isotropic_horizontal_motion",
+      "final": {
+        "axis_hypotheses_rad": null,
+        "walking_heading_rad": null,
+        "position_m": null,
+        "sample_count": 100,
+        "rms_mps2": 1.0,
+        "anisotropy": 2.0715166855538027e-16,
+        "source_provenance": {
+          "source_ms": 1980,
+          "source_clock": "fixture-monotonic-ms",
+          "received_ms": 1985,
+          "frame_id": "qualified-fixture-world",
+          "epoch": "fixture-1"
+        },
+        "reason": "no_dominant_horizontal_axis",
+        "rejections": 0
+      }
+    },
+    {
+      "name": "hand_shaking_dominant_axis_no_walking",
+      "final": {
+        "axis_hypotheses_rad": [
+          0.0,
+          3.141592653589793
+        ],
+        "walking_heading_rad": null,
+        "position_m": null,
+        "sample_count": 100,
+        "rms_mps2": 0.7071067811865476,
+        "anisotropy": 1.0,
+        "source_provenance": {
+          "source_ms": 1980,
+          "source_clock": "fixture-monotonic-ms",
+          "received_ms": 1985,
+          "frame_id": "qualified-fixture-world",
+          "epoch": "fixture-1"
+        },
+        "reason": "axis_only_not_walking_direction",
+        "rejections": 0
+      }
+    }
+  ]
+}
