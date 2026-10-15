@@ -116,7 +116,8 @@ failures under the indoor feature without justification.
 
 1. Plug a real causal candidate into the public replay contract (`accept` /
    `estimate`) without exposing later references. Evaluate pressure transition
-   detection on the second long scoring route and floor-height sensitivity.
+   detection with floor-height sensitivity and additional independent logs.
+   Both available long scoring recordings (03 and 04) have now been replayed.
    Preserve failure/unknown counts and first-visit versus revisit distinctions.
 2. Build orientation/carry qualification fixtures and compare pedestrian
    heading candidates. Do not fill unknown x/y using phone yaw or perfect

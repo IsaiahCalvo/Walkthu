@@ -47,6 +47,25 @@ The worse dropout/correction result is retained: a confirmation made without a f
 
 **Plan-position x/y is unobservable at all 50 later real reference checks.** The archive's device AHRS orientation is not trusted as the person's walking heading or registration to the customer's plan. Step counts and an assumed 0.7 m step length can supply an approximate travelled-distance diagnostic; they do not resolve direction or produce a justified map trajectory. No x/y accuracy score is fabricated.
 
+## Second long public recording: scoring04
+
+The integrating agent also ran the complete suite against
+`IPIN2025_T3_ScoringTrial04sorted.txt` and its separately held-out
+`GT_IPIN2025_T3_ScoringTrial04.csv`, using the same 3.5 m assumption and no
+parameter changes. Raw-log SHA-256:
+`d4fbabefad9e693bffe95b88099554206decf7621d73764bf4772fc3049b3e28`.
+It contains **546,212 observations over 1,753.183 seconds**. Starting-fix-only
+and two-simulated-correction policies each matched 49/50 later sparse floor
+labels, with one wrong and no unknown floors. All 50 later x/y positions
+remained unknown. Pressure removal produced 50 unknown floors; injected drift
+produced 50 wrong floors for the starting-fix-only policy. The outage policy
+produced 33 correct and 17 unknown floors.
+
+This is a second recording in the same competition environment, not validation
+in a new building, on an iPhone, or against continuous position truth. It tests
+the second parser/reference pairing and preserves the same important failure
+modes. Reproduce with the README's `--scoring-trial 04` command.
+
 ## Short real route and supplied phone trace
 
 The default public route, `IPIN2025_T3_TrainingTrial23_session01_SA52.txt`, spans 140.698 seconds and has seven reference labels alternating between two floors. After the first fix the original-recording pressure baseline matches six later floor labels; x/y remains unknown at all six. Pressure removal makes all six floors unknown, and injected drift makes all six wrong. The short run alone would hide important generalization and robustness questions, hence the longer scoring run above.

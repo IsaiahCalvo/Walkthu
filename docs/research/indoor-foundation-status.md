@@ -1,0 +1,80 @@
+# Indoor tracking foundation: integrated evidence
+
+October 15, 2026. Six delegated lanes delivered reviewable code/research and
+were integrated on `feature/indoor-foundation`. This is an experimental
+foundation; reliable building-wide x/y positioning is still unresolved.
+
+## What can run without another owner walk
+
+- [Device API boundary](device-api-contract.md): capability, permission, clock,
+  unit, frame and correlated-stream contracts across Apple, Android, Windows
+  and browser families. Runtime hardware qualification remains necessary.
+- [Real-data cloud replay](indoor-replay-results.md): both approximately
+  29-minute public Android recordings, plus the existing private iPhone input.
+  Future reference labels stay outside the estimator.
+- [Actual open-source execution](runnable-indoor-engines.md): pinned MIT
+  x-io Fusion and IndoorFusionNav components, not just repository descriptions.
+  Existing iPhone orientation replay uses causal past-only joins.
+- [Fusion failure experiments](fusion-experiments.md): 500 synthetic runs and
+  explicit counterexamples for carry direction, false matches, radio outliers,
+  missing data and pressure recalibration.
+- [Vendor/public methods](indoor-vendor-techniques.md): online natural
+  landmarks, magnetic mapping, floor transitions and opportunistic ranging,
+  with prerequisites separated from marketing claims.
+- [Page-link prototype](page-link-interaction.md): four edge controls, searchable
+  thumbnail picker, reciprocal neighbors, replacement/unlink review, loops,
+  unknown-floor states and revision binding. Synthetic fixtures; no production
+  persistence or schema/viewer changes.
+
+## Integrated validation
+
+The aggregate script's final core/UI run passed **96 checks**: 21 device
+contract, 15 replay, 39 fusion, 3 causal orientation-join and 18 page-link
+model/UI/real-sheet-adapter tests. Synthetic replay and 100-seed/five-variant
+fusion execution also passed. Scoped page-link lint passed in its lane.
+
+Independent integration execution also passed the actual public scoring03
+replay, pinned upstream C/Python probes and private iPhone orientation replay.
+A separate complete scoring04 run passed. These runs execute the mechanisms;
+passing does not mean the estimator achieves the desired product accuracy.
+
+Desktop/mobile Chromium checks exercised loop creation, reciprocal navigation,
+replacement cancellation, known/unknown floors, unlink, Escape and opener
+focus restoration. There were no page/console errors or horizontal overflow.
+No physical phone, native Android/iPad/Surface or background/locked-phone
+qualification was performed in this iteration.
+
+Repository `npm run typecheck` passed for shared, web and mobile after
+integration. Required `npm run verify` was attempted: all 82 shared tests
+passed, then unchanged web PostgreSQL suites failed in
+`walkthrough-authorization-postgres.test.ts` (transaction/cutover tests) and
+`pdf-first-page-preview-postgres.test.ts` (exact storage-object finalization).
+The full run was stopped after those baseline failures. Its later build and
+bundle gates therefore did not run; full verification is not claimed.
+
+## Results that constrain the next implementation
+
+Both real long recordings match 49/50 sparse later floor labels with the same
+assumed 3.5 m storey height. **All later x/y positions remain unknown.** The
+recordings share a competition environment, and pressure drift breaks this
+baseline. No 98% positioning claim follows from that floor-label result.
+
+Actual upstream PDR treats phone yaw as travel direction; actual upstream EKF
+can accept a terrible fix. More synthetic cues improve one metric while
+worsening another. The private iPhone orientation variants disagree without
+an independent reference. Keep these failures visible instead of promoting
+every detected signal into a reliable position measurement.
+
+Independent review found and fixed SI conversion overflow and stale pressure
+being rebound to a newly confirmed floor. Regression checks cover both.
+Physical floor, edited sheet and equipment nodes remain separate.
+
+## Continue from here
+
+Use [the durable continuation instructions](../agents/indoor-continuation.md)
+and `python scripts/run-indoor-checks.py --web` after dependency setup. Next
+work is a causal real-estimator adapter, carry/heading qualification and
+conservative learned revisit detection, alongside production page-link
+integration through an owned adapter. Owner phone testing adds evidence later;
+it does not block those tasks. Recurring execution status belongs in the
+actual scheduler/Linear record, not an unsupported promise in this file.
