@@ -2,7 +2,8 @@
 
 Date: October 15, 2026 (America/New_York).
 
-**We have now run real licensed algorithms in the cloud.** The standalone
+**We have now run real licensed algorithms in the cloud, including orientation
+replay of the owner's existing phone recording.** The standalone
 [runner](../../experiments/oss-indoor-evaluation/README.md) compiles original
 x-io Fusion C and imports unmodified IndoorFusionNav Python for PDR, EKF and
 Wi-Fi fingerprint matching. This advances beyond the earlier source inventory.
@@ -27,8 +28,9 @@ assertions passed, and results were recorded. The original upstream C example
 contains an endless loop; the authored C harness supplies finite controlled
 inputs to the same original estimator instead of running an unbounded demo.
 
-No sensor recordings, published dataset, training data, pretrained model,
-customer drawing, phone, paid API or MATLAB runtime was used. These are
+For the synthetic probes in this section, no sensor recording, published
+dataset, training data, pretrained model, customer drawing, phone, paid API or
+MATLAB runtime was used. These are
 synthetic functional and failure probes. Numerical distances below belong to
 the authored toy inputs, and must not be quoted as field accuracy.
 
@@ -102,10 +104,113 @@ fixes and retain multiple radio/place hypotheses. Compare each candidate on
 the same held-out recordings and preserve its live outputs before any later
 history correction.
 
+## Follow-up: executed causal replay of the owner's existing recording
+
+The second execution uses the already supplied private motion-check JSON,
+read locally through a required path argument to
+`experiments/oss-indoor-evaluation/replay_orientation.py`. It compiles and runs
+the same pinned original **MIT Fusion C** twice: gyro+acceleration and
+gyro+acceleration+calibrated magnetometer. The trace itself, coordinates, native
+absolute timestamps and any sample-level outputs are not committed. The
+checked-in `private-trace-orientation-aggregate.json` contains only derived
+aggregate diagnostics. No new walk, upload or external positioning service was
+needed.
+
+**This is device-orientation replay, not position or heading accuracy.** There
+is no independent orientation, walking-direction or route reference. The two
+estimators agreeing or disagreeing cannot establish which is correct. No
+device-yaw-to-person-heading assumption is introduced.
+
+### Time and frame contract
+
+Process the file in logged receipt order. Preserve native measurement time
+separately from JavaScript `elapsedMs`; do not subtract clocks with unverified
+origins to pretend to measure absolute delivery latency. At each native gyro
+timestamp, use the latest **already received** acceleration and calibrated
+magnetic readings whose measurement timestamps are no later than that gyro.
+Keep an earlier eligible reading even if a newer, future-dated reading has
+arrived. Never borrow a later callback or interpolate from a future sample.
+The code checks both native eligibility and receipt ordering. A receipt-delta
+minus native-delta distribution measures clock/jitter variation, not absolute
+latency.
+
+The trace declares raw acceleration in g, gyro in rad/s and calibrated magnetic
+field in microtesla. The adapter converts gyro to degrees/s and **does not
+multiply g by 9.81**. It uses raw device XYZ and excludes Expo DeviceMotion's
+Euler/rate fields, which have their own mapping conventions. It exclusively
+uses the `magnetometer` stream; the two sparse, approximately 950 microtesla
+uncalibrated readings are never mixed into this stream or used for updates.
+
+The exact Expo SDK57 native source supports that API contract:
+[`AccelerometerModule.swift`](https://github.com/expo/expo/blob/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo-sensors/ios/AccelerometerModule.swift),
+[`GyroscopeModule.swift`](https://github.com/expo/expo/blob/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo-sensors/ios/GyroscopeModule.swift)
+and [`MagnetometerModule.swift`](https://github.com/expo/expo/blob/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo-sensors/ios/MagnetometerModule.swift)
+pass Core Motion timestamps and fields. Apple's
+[`CMLogItem.timestamp`](https://developer.apple.com/documentation/coremotion/cmlogitem/timestamp)
+defines seconds since boot. This audit does not prove the exact native source
+fingerprint of the installed Expo Go binary. The trace's declared units and
+observed native timing are retained; the adapter rejects other OS/format/unit
+contracts rather than silently treating them as equivalent.
+
+**Frame qualification remains open:** Fusion is explicitly set to NWU. The
+adapter negates raw Apple acceleration XYZ to match the estimator's chosen
+gravity/specific-force sign, while leaving gyro and calibrated magnetic XYZ
+unchanged. This is recorded as an **adapter hypothesis**, supported by the
+source contracts and observed near-minus-one-g carry pose, not a physically
+verified device-to-estimator transform. A known-axis tilt/rotation fixture is
+needed to verify the mapping. The observed outputs must not be used to choose
+the sign retrospectively or claim a validated heading. The runner exposes a
+sign option only for explicitly labeled sensitivity work.
+
+Settings are gain 0.5, nominal 20 Hz, acceleration/magnetic rejection each 10
+degrees and rejection timeout five seconds. Each integration step uses the
+actual consecutive native gyro delta via `FusionAhrsSetSamplePeriod`. Startup
+runs normally with unknown initial orientation; no reference heading or
+`SkipStartup` is used. Acceleration/magnetic age beyond 250 ms is ineligible;
+a gyro gap beyond 250 ms skips that interval and restarts instead of fabricating
+motion through it. Those engineering thresholds are explicit, not calibrated
+reliability guarantees.
+
+### Actual aggregate results
+
+| Check | Observed result | Meaning and limit |
+| --- | --- | --- |
+| Eligible replay | **1,612 updates over 80.2165 s**, one segment | First gyro sample supplies the initial timestamp and is not integrated. No new reference data is supplied. |
+| Stream validity/order/gaps | 1,613 received samples each for acceleration, gyro and calibrated magnetic field; **zero invalid, duplicate, out-of-order or native gaps over 250 ms** | Acquisition supports this replay's timing needs. This does not prove background capture or a different session. |
+| Native timing | Median interval approximately **49.793 ms** in all three streams | The source clock is close to 20 Hz; callback timing is not substituted for integration time. |
+| Causal cue age | Acceleration median **0 ms**, p95 **49.792 ms**; magnetic median **44.813 ms** | Streams are not assumed simultaneous. Every used sample was already received and has native time no later than gyro. |
+| Numeric validity | **Zero nonfinite outputs**; maximum quaternion norm error **0.000261** without magnetics and **0.000462** with magnetics | Original fast-normalization output is close to unit length. Angle diagnostics normalize for their calculations. This is numeric stability, not accuracy. |
+| Rotation increments after startup | Maximum **13.0107 degrees** without magnetics and **12.9889 degrees** with magnetics; zero over 30 degrees | No large post-startup jump under this diagnostic threshold. It is not an independently measured physical angular-motion bound. |
+| Startup | 59 startup updates in each variant; one magnetic variant increment of **52.6232 degrees** occurs during startup | Initial heading convergence must be excluded from claims about walking turns or an estimator failure. |
+| Magnetic rejection after startup | **468 / 1,553 eligible updates**, approximately **30.1%**, ignored; median magnetic residual **4.3408 degrees**, p95 **21.8577 degrees** | Real code is gating a meaningful fraction of calibrated measurements. This residual is internal consistency, not magnetic truth or a place-recognition score. |
+| Acceleration gating | 287 updates ignored without magnetics; 288 with magnetics | Gravity-only correction is not always accepted during device motion. Does not establish activity/step detection. |
+| Difference between variants | After using the first jointly post-startup sample as a causal per-variant orientation reference, relative-change difference median **10.8217 degrees**, p95 **20.5107 degrees**, max **21.9444 degrees** | Adding magnetics changes the relative orientation trajectory. No reference says it improved it. |
+
+Absolute world-yaw offsets between variants are deliberately not interpreted:
+one has arbitrary initial yaw, while the other uses the local magnetic field.
+The aggregate retains this unaligned diagnostic but the table reports relative
+rotation changes after a reference selected causally at startup completion.
+That reference contains no future measurements or ground-truth fitting. If a
+later segment restarts, it gets its own causally selected reference.
+
+Three independent unit tests passed for future-dated observations, later
+arrivals, gap restarts, duplicate timestamps and stale acceleration. They use
+tiny authored event sequences, not private trace contents. The actual private
+replay exited 0. The synthetic runner's earlier results remain separately
+identified. No raw recording is included in the commit.
+
+**Next useful step from these results:** qualify the frame/sign adapter using
+known-axis evidence, then feed these original-Fusion device orientations and
+their rejection/uncertainty status into the separate replay comparison. Keep
+the magnetic-free variant, and treat walking direction/body carry as a distinct
+inference problem. This run does not justify drawing a metrically accurate
+route from orientation alone.
+
 The independent replay/fusion experiments own that adapter work. This lane
 changes only `experiments/oss-indoor-evaluation/**` and this report. No app,
 QR deployment, native binary or production update branch was changed.
 
-Verification: the actual pinned-source runner exited 0 and `git diff --check`
-passed. The standalone Python/C experiment does not depend on the monorepo's
+Verification: the synthetic pinned-source runner and private causal replay
+exited 0, three causal-join tests passed, and `git diff --check` passed. The
+standalone Python/C experiment does not depend on the monorepo's
 JavaScript build; no JavaScript dependencies were installed in this worktree.

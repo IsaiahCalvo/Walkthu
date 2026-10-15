@@ -1,0 +1,215 @@
+{
+  "format": "walkthu-private-orientation-aggregate/v1",
+  "actual_phone_trace": true,
+  "position_or_heading_accuracy_measured": false,
+  "configuration": {
+    "convention": "NWU",
+    "gyro_conversion": "rad/s to deg/s",
+    "gain": 0.5,
+    "settings_sample_rate_hz": 20,
+    "per_update_delta_uses_native_gyro_timestamp": true,
+    "acceleration_rejection_degrees": 10,
+    "magnetic_rejection_degrees": 10,
+    "rejection_timeout_s": 5,
+    "acceleration": "input g multiplied by -1; no 9.81 scaling",
+    "acceleration_sign_is_adapter_hypothesis": true,
+    "only_calibrated_magnetic_stream": true,
+    "max_cue_age_s": 0.25,
+    "restart_gap_s": 0.25,
+    "initial_orientation_known": false,
+    "startup_skipped": false
+  },
+  "replay_duration_s": 80.21653662482277,
+  "segments": 1,
+  "acquisition": {
+    "streams": {
+      "acceleration": {
+        "received": 1613,
+        "invalid": 0,
+        "duplicate": 0,
+        "out_of_order": 0,
+        "gaps_over_250ms": 0,
+        "native_interval_s": {
+          "min": 0.04979087505489588,
+          "p50": 0.04979299986734986,
+          "p95": 0.04979500011540949,
+          "max": 0.04979570838622749
+        },
+        "input_vector_magnitude": {
+          "min": 0.2916560542746046,
+          "p50": 1.0002157811564216,
+          "p95": 1.2990031799920252,
+          "max": 1.9092073315377625
+        },
+        "receipt_delta_minus_native_delta_s": {
+          "min": -0.008268915776156405,
+          "p50": -8.334722387814963e-07,
+          "p95": 0.0004963436350220004,
+          "max": 0.008440082751214106
+        }
+      },
+      "gyroscope": {
+        "received": 1613,
+        "invalid": 0,
+        "duplicate": 0,
+        "out_of_order": 0,
+        "gaps_over_250ms": 0,
+        "native_interval_s": {
+          "min": 0.04979087505489588,
+          "p50": 0.04979299986734986,
+          "p95": 0.04979500011540949,
+          "max": 0.04979570838622749
+        },
+        "input_vector_magnitude": {
+          "min": 0.0008851969668132037,
+          "p50": 0.6359726996640594,
+          "p95": 1.9824355740547013,
+          "max": 4.580258853194395
+        },
+        "receipt_delta_minus_native_delta_s": {
+          "min": -0.008235374812045393,
+          "p50": 1.6653165246793833e-07,
+          "p95": 0.0005782688004863688,
+          "max": 0.008422666035592385
+        }
+      },
+      "magnetometer": {
+        "received": 1613,
+        "invalid": 0,
+        "duplicate": 0,
+        "out_of_order": 0,
+        "gaps_over_250ms": 0,
+        "native_interval_s": {
+          "min": 0.04979087505489588,
+          "p50": 0.04979299986734986,
+          "p95": 0.04979499988257885,
+          "max": 0.049795041559264064
+        },
+        "input_vector_magnitude": {
+          "min": 26.46480264310464,
+          "p50": 44.76113042947317,
+          "p95": 49.10383384645736,
+          "max": 52.476370492157066
+        },
+        "receipt_delta_minus_native_delta_s": {
+          "min": -0.00900008308701672,
+          "p50": -2.791885286512752e-06,
+          "p95": 0.0005259586319343856,
+          "max": 0.008908999960869579
+        }
+      }
+    },
+    "cue_ages": {
+      "acceleration_age_s": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.04979200009256601,
+        "max": 0.04979500011540949
+      },
+      "magnetometer_age_s": {
+        "min": 0.044811875093728304,
+        "p50": 0.04481300013139844,
+        "p95": 0.044815000146627426,
+        "max": 0.04481600015424192
+      }
+    },
+    "skipped": {
+      "first_gyro_without_delta": 1
+    },
+    "receipt_order_decreases": 0,
+    "causal_timestamp_violations": 0,
+    "magnetometer_eligible_updates": 1612
+  },
+  "orientation": {
+    "gyro_accel": {
+      "updates": 1612,
+      "nonfinite_values": 0,
+      "quaternion_norm": {
+        "min": 1.000121484055122,
+        "p50": 1.0001247727317173,
+        "p95": 1.0001503992082712,
+        "max": 1.0002608641671034
+      },
+      "increment_degrees": {
+        "min": 0.00081340391323847,
+        "p50": 1.8418752398841172,
+        "p95": 5.648203170349682,
+        "max": 13.010692210192376
+      },
+      "max_quaternion_norm_error": 0.00026086416710335847,
+      "post_startup_increment_degrees": {
+        "min": 0.00081340391323847,
+        "p50": 1.8620907748499742,
+        "p95": 5.677779351203523,
+        "max": 13.010692210192376
+      },
+      "increments_over_30_degrees": 0,
+      "post_startup_increments_over_30_degrees": 0,
+      "acceleration_error_degrees": {
+        "min": 0.00368556008,
+        "p50": 4.83512187,
+        "p95": 14.858445854999998,
+        "max": 84.9389038
+      },
+      "accelerometer_ignored_updates": 287,
+      "startup_updates": 59,
+      "acceleration_recovery_updates": 0,
+      "magnetic_recovery_updates": 0
+    },
+    "gyro_accel_calibrated_mag": {
+      "updates": 1612,
+      "nonfinite_values": 0,
+      "quaternion_norm": {
+        "min": 1.0001060780045612,
+        "p50": 1.0001249054174381,
+        "p95": 1.000151365803616,
+        "max": 1.0004622053782382
+      },
+      "increment_degrees": {
+        "min": 0.002739790360180214,
+        "p50": 1.8788799740553377,
+        "p95": 5.78072698676082,
+        "max": 52.62315934763554
+      },
+      "max_quaternion_norm_error": 0.00046220537823815633,
+      "post_startup_increment_degrees": {
+        "min": 0.002739790360180214,
+        "p50": 1.877862612394267,
+        "p95": 5.709370837087385,
+        "max": 12.988864271709417
+      },
+      "increments_over_30_degrees": 1,
+      "post_startup_increments_over_30_degrees": 0,
+      "acceleration_error_degrees": {
+        "min": 0.0020662623,
+        "p50": 4.84512782,
+        "p95": 14.858621119999995,
+        "max": 84.9443283
+      },
+      "accelerometer_ignored_updates": 288,
+      "startup_updates": 59,
+      "acceleration_recovery_updates": 0,
+      "magnetic_recovery_updates": 0,
+      "eligible_post_startup_magnetic_updates": 1553,
+      "magnetometer_ignored_post_startup_updates": 468,
+      "magnetic_error_degrees_post_startup": {
+        "min": 0.0016374368,
+        "p50": 4.34076548,
+        "p95": 21.857727059999988,
+        "max": 77.0167236
+      }
+    },
+    "unaligned_between_estimators_rotation_difference_degrees": {
+      "min": 53.17667384163581,
+      "p50": 156.91179045144017,
+      "p95": 166.81751497043356,
+      "max": 179.50582758218286
+    },
+    "relative_change_difference_after_causal_startup_reference_degrees": {
+      "min": 0.0,
+      "p50": 10.821724751802131,
+      "p95": 20.510699268912443,
+      "max": 21.944357801289726
+    }
+  }
+}
