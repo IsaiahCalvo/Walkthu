@@ -8,6 +8,10 @@ Date: October 14, 2026, America/New_York
 
 Status: Local inspection of four supplied PDFs and checked-in research results; no learned parser or tracking algorithm executed, no site ground truth available.
 
+## Scope update — October 15, 2026
+
+The owner explicitly excludes the Hard Rock visitor map (S4) and support for visitor schematics depicting multiple floors on one page. S4 remains a historical observation only; it is not a product requirement or acceptance case. The correct Plot repository is `Kal-Voe/Plot`; the separately inspected ArchitecturalArtifact project must not be substituted for it. Plot source has not been reviewed because current connection access is unavailable. Subsequent research uses actual ClickUp attachments, focusing on noise and handwriting without required user-managed AI. See [the follow-up investigation](https://linear.app/kal-voe/issue/KAL-514/evaluate-noisy-clickup-plans-and-alternatives-to-required-user-managed).
+
 ## Result and scope
 
 The supplied documents demonstrate why tracking needs evidence quality assessed by feature and region. Three are vector/text construction or systems sheets with readable architectural underlays, dense device symbols and annotations. The fourth is a polished, mostly raster visitor/property schematic showing several physical floors on one page. Useful evidence exists in all four, but a room name, likely corridor, printed scale and elevator symbol support different claims. None establishes current on-site geometry or the device's position by itself. [S1–S4]
@@ -87,7 +91,7 @@ These are project-reported values inspected in source, **not rerun results**, an
 | Category | Potential evidence | Degradation/fallback options to evaluate |
 | --- | --- | --- |
 | Architectural/trade drawing | Boundaries, openings, rooms, scale and connector candidates | Combine vectors/text/raster; isolate regions; separate trade symbols; preserve feature uncertainty. S1–S3 are actual trade examples. |
-| Visitor schematic | Named areas and selected qualitative connections | Area/topological hypotheses; keep metric motion separate until registered. S4 is actual evidence. |
+| Visitor schematic — excluded | S4 remains historical inspection evidence | Excluded by the owner; do not build or evaluate multi-floor visitor-layout support. |
 | Google Earth/aerial | Visible exterior footprints/paths/entrances; geospatial cues only if present | Site/building/exterior context and sparse position observations. Roof outlines cannot reveal hidden interior corridors or floor connections. No sample inspected. |
 | Hand sketch | Names, deliberate adjacency and route landmarks | Preserve topology while scale/angles may be distorted; evaluate sparse anchors rather than force one metric transform. No sample inspected. |
 | Noisy “CRG” | Meaning and actual contents unconfirmed | Inspect examples; assess features/regions separately. Colored overlays or grid behavior are hypotheses until observed. |
@@ -103,11 +107,11 @@ A useful test separates document truth (what is visibly depicted, including uncl
 
 ## Proposed small corpus and ablations
 
-These four documents contain six pages, with repeated S1 geometry and only two apparent properties. They are an initial inspection set, not a diverse tracking benchmark. Rights for model training/redistribution are unestablished; preserve source privacy.
+The historical inspection covered four documents/six pages. For the active study, S4 is excluded: S1–S3 contribute five trade-drawing pages, with repeated S1 geometry. They are an initial inspection set, not a diverse tracking benchmark. Rights for model training/redistribution are unestablished; preserve source privacy.
 
 Create region-level references for boundaries/openings, rooms/venues, depicted level scope, annotations, scale cues and explicit ambiguity. Include office, hospitality/open area, mechanical and schematic regions. Add actual aerial, sketch, noisy CRG, incomplete bridge/wing and outdated-plan examples when available; label artificial degradations synthetic. Walking tests need independent time-stamped position/level checkpoints, source versions and actual device capabilities.
 
-Compare vector/text versus raster versus combined extraction; annotations present versus hidden where separable; whole sheets versus plan-region crops; assumed versus checked scale/level labels; hard walls versus confidence-weighted/partial constraints versus motion-only; schematic used metrically versus topologically; and editing a previous-level note while physically stationary. S1/S3 offer real numbering ambiguity; S4 offers real multiple-levels-per-page and poor text extraction despite clear visual names.
+Compare vector/text versus raster versus combined extraction; annotations present versus hidden where separable; whole sheets versus plan-region crops; assumed versus checked scale/level labels; hard walls versus confidence-weighted/partial constraints versus motion-only; schematic used metrically versus topologically; and editing a previous-level note while physically stationary. S1/S3 offer real numbering ambiguity. S4 is excluded from this active evaluation by the owner; do not add multi-floor visitor-map requirements from that observation.
 
 Measure extraction/opening errors, connectivity errors, uncertainty calibration, registration residuals, wrong-room/wrong-level rate, confident-error duration, recovery and user correction burden separately. No extraction accuracy, tracking scores or acceptance thresholds are claimed. These observations identify necessary tests; useful cross-device tracking feasibility remains open.
 
