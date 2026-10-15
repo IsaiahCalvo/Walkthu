@@ -12,6 +12,8 @@ Before handing over the QR, remotely check the manifest returns HTTP 200, `expo-
 
 The manifest URL and scope stay fixed across compatible updates. Regenerate the UUID/date and deploy new content-addressed bundles. Reopen/reload the same experience to fetch changes; static hosting does not force a live reload during an active recording. Expo Go SDK changes can require migrating the experiment; never promise every future native capability is OTA-compatible. BLE is still absent from Expo Go.
 
+The owner successfully opened the initial build and supplied an 80-second real iPhone recording. Version0.2 adds playback/turn controls, automatic permission-gated location, honest rates/values and private one-tap sending. See [backend/README.md](./backend/README.md) for future-agent retrieval through the existing Supabase connector. Never ask the owner to attach JSON as the default path now.
+
 ## Why this works and important constraints
 
 Verified against Expo `sdk-57` commit `396da4641605bb19c1e6b3efff1cafaab8890a29`:

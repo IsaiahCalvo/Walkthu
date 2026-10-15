@@ -1,5 +1,13 @@
 # Verification record
 
+## Version0.2 controls and private inbox
+
+The initial build was opened on a physical iPhone and produced the owner's attached 80.310-second trace: 6,567 events, no reported buffer drops, four distinct 1,613-sample streams at20.08Hz. See `docs/research/iphone-first-capture-audit.md` for the derived audit; no raw recording was committed. Raw magnetic observations were50seconds apart. Installed expo-sensors57.0.3 iOS source confirmed missing milliseconds-to-seconds conversion in the uncalibrated module; the narrowly scoped iOSSDK57 argument workaround still needs a fresh phone trace to verify achieved cadence.
+
+Updated Play/Pause, turn-side, stop/return controls, automatic permission-gated location, actual sample/value/rate displays, stopped-test persistence/recovery and one-tap private sending compiled in an iOS plain-JS export (627modules). `npm run verify` passed19 recording/control/upload/auth tests and the export. `expo install --check` passed. Controls preserve pause intervals and sensor data; old callbacks are guarded. Upload tests cover offline retention, retry identity, double taps, ambiguous conflicts, overwrite prevention and size/unfinished validation.
+
+The isolated inbox in existing connected Supabase project `cvamwtpsuvxvjdnotbeg` was created with RLS and insert-only client grants. Live synthetic API checks: insert201; read/update/delete401; expected duplicate409; unfinished test401. Authorized connector retrieval succeeded; only the synthetic fixture was then deleted. Security advisors had zero findings for `phone_lab`; unrelated pre-existing project findings were left unchanged. No new subscription or capacity purchase; existing organization subscription is Pro, so this uses its included allocation rather than claiming that backend subscription is free. Pilot bounded to30submission attempts/8MB JSONB each; client6MB and30kevents. Real phone Send test, local stop/recovery and corrected raw-magnetometer cadence await the updated phone trial.
+
 ## Free static phone delivery — current result
 
 The no-Expo-login route is deployed to `https://walkthu-phone-lab.vercel.app` on the existing Vercel Hobby account. Deployment `dpl_2Xm3vSS3n23qCRcvGfW9McMXShyj` reached READY; compiled source commit `94f0e6e`. The stable experience is `exps://walkthu-phone-lab.vercel.app/manifest.json`. No Expo credential, cloud restart, native build purchase or paid plan was used.

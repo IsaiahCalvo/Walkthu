@@ -27,7 +27,7 @@ const manifest = {
   assets: [], metadata: {},
   extra: {
     scopeKey: '@anonymous/walkthu-motion-check-selfhosted',
-    expoClient: { name: 'Walkthu Motion Check', slug: 'walkthu-motion-check-selfhosted', version: '0.1.0', sdkVersion: '57.0.0', orientation: 'portrait' },
+    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.2.0', sdkVersion: '57.0.0', orientation: 'portrait' },
     expoGo: {},
   },
 };
@@ -58,7 +58,7 @@ await writeFile(path.join(output, 'index.html'), `<!doctype html>
 <style>body{font:18px/1.5 system-ui,sans-serif;max-width:600px;margin:50px auto;padding:0 22px;color:#173047;background:#f5f8fa}a{display:inline-block;padding:14px 22px;background:#126f70;color:white;border-radius:10px;text-decoration:none}img{display:block;width:260px;max-width:100%;margin:20px 0}small{color:#506477}</style>
 <h1>Walkthu phone test</h1><p>Open this free sensor experiment in Expo Go on your iPhone.</p>
 <a href="${link}">Open in Expo Go</a><img src="/phone-qr.png" alt="Scan to open the Walkthu sensor experiment in Expo Go">
-<p>Tap Start, allow Motion &amp; Fitness, and take a short walk. Tap Stop, then Share recording before closing the experiment. Location is optional.</p>
-<p>This is a three-minute sensor check. It does not yet show your position on a floor plan. Recordings stay on your device unless you choose to share them.</p>
+<p>Press Play and allow requested phone permissions. Mark left/right turns, Pause when you stop walking, then Play to continue. Mark Back at start, press Stop, then Send test.</p>
+<p>This is a three-minute sensor check. It does not yet show your position on a floor plan. Send test delivers motion and permitted location to your private research inbox. Unsent stopped tests are saved on your phone for retry.</p>
 <small>Requires Expo Go with SDK 57 support. Reopen the same experience for compatible updates. No TestFlight or paid developer membership.</small></html>`);
 console.log(JSON.stringify({ output, link, updateId: manifest.id, bundleBytes: bundle.length, bundleSha256: digest }));

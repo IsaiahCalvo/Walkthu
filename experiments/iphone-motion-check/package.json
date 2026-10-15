@@ -5,14 +5,15 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start --go --tunnel",
-    "verify": "node --test recording.test.js publisher-auth.test.js && expo export --platform ios --output-dir dist-ios",
-    "test": "node --test recording.test.js publisher-auth.test.js",
+    "verify": "node --test recording.test.js walkthrough-controls.test.js upload-core.test.js publisher-auth.test.js && expo export --platform ios --no-bytecode --output-dir dist-phone && node prepare-static-phone.mjs",
+    "test": "node --test recording.test.js walkthrough-controls.test.js upload-core.test.js publisher-auth.test.js",
     "phone:check": "node publish-phone-update.mjs --check",
     "phone:publish": "node publish-phone-update.mjs",
     "phone:prepare-static": "expo export --platform ios --no-bytecode --output-dir dist-phone && node prepare-static-phone.mjs"
   },
   "dependencies": {
     "expo": "~57.0.30",
+    "expo-crypto": "~57.0.4",
     "expo-device": "~57.0.2",
     "expo-file-system": "~57.0.7",
     "expo-location": "~57.0.21",

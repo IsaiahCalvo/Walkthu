@@ -34,9 +34,9 @@ Current Expo instructions: [start developing](https://docs.expo.dev/get-started/
 
 ## One-minute first test
 
-1. Stand at a recognizable starting point. Tap **Start new test** and allow Motion & Fitness.
-2. Walk normally for about one minute. Tap **Turn** when turning, **Stopped walking** during a stop, and **Back at start** when you return. These buttons only mark events for review; they do not feed a location estimator.
-3. Tap **Stop test**, then **Share recording**. Save the JSON to Files or choose where to share it. You can attach that file to this chat for analysis.
+1. Stand at a recognizable starting point. Press **Play**. Motion, pedometer and foreground location permission are requested automatically; previously granted permissions do not trigger another iOS prompt. Actual status is visible.
+2. Use the **left/right arrows** for turns. **Pause** labels a stationary interval while sensors keep recording; **Play** labels walking resumed. Mark **Back at start** when returning. These are user-reported timestamps, not surveyed position fixes.
+3. Press the separate **Stop test**, then **Send test**. One tap submits to the private [research inbox](./backend/README.md); receipt is shown in the app. No native share sheet or JSON attachment is required. Stopped tests are retained privately on the phone for retry/recovery; send before starting another.
 
 The assistant can check whether readings arrived, the actual delivery cadence, sensor availability, step reports and gaps. Physical path accuracy remains untested because there is no location estimator in this first app. A later test can add a floor-plan position estimate and compare it against known locations.
 
@@ -50,7 +50,9 @@ An optional second recording can include a 10-second app switch or screen lock. 
 - Original sensor values/timestamps plus JavaScript receipt time relative to a monotonic start clock.
 - Explicit checkpoint, app-state and stop events. Device attitude is not labeled as walking direction or geographic map orientation.
 
-Logs are bounded to three minutes/30,000 events and remain in memory until shared. Reloading, closing or OS termination loses an unshared log. A share writes one JSON into the app cache and opens the native share sheet. No account credentials, audio, photos, floor plans or automatic uploads are collected. Optional phone location is off until enabled. Expo's development tunnel serves the development bundle; test recordings are not posted to it by this app.
+Logs are bounded to three minutes/30,000 events. Active capture stays in memory until Stop; Stop persists a pending test into private document storage. Send test uploads that recording, including permitted phone location, to the isolated private research inbox. Network failures keep the same pending test and receipt identifier for retry. No account credentials, audio, photos or floor plans are captured. Foreground phone location is requested automatically, but collection still requires OS permission. The app never fills missing sensor values.
+
+The actual first iPhone trace had 1,613 distinct accel/gyro/motion/calibrated-magnetic samples per stream at about 20 Hz; equal counts were not equal values. Raw magnetic delivery was only two samples roughly 50 seconds apart. Installed `expo-sensors` 57.0.3 iOS code assigns the raw interval directly as seconds while other modules convert milliseconds. The experiment now narrowly compensates for that iOS SDK57 bug and records its sampling configuration; physical corrected cadence still needs a new trace. Readings show actual values/units, sample counts, measured rate, update age and delivery gaps. Step callback counts are kept separate from cumulative steps.
 
 The experiment explicitly records that arbitrary iPhone Wi-Fi scanning is unavailable and BLE scanning is absent from Expo Go. It does not fill either with fake data. Motion/acceleration/gyro and calibrated/raw magnetism can share physical sensors and must not be treated as independent confirming evidence.
 
