@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "profile_id": "ipin2025-getsensordata-euler-source-audit-v1",
+  "default_adapter_state": "unavailable",
+  "hypothesis_id": "getsensordata-2.6-euler-device-to-magnetic-enu",
+  "hypothesis_replay_permitted": true,
+  "evidence": {
+    "logger_source_inspected": true,
+    "android_source_inspected": true,
+    "analytic_gravity_predictions_checked": true,
+    "redundant_logged_orientation_numerically_consistent": true,
+    "binary_identity_verified": false,
+    "physical_device_frame_verified": false,
+    "source_header_version_matches_trial03_header": true,
+    "gradle_version_matches_trial03_header": false,
+    "trial04_device_version_metadata_available": false,
+    "position_labels_used_for_qualification": false
+  },
+  "dataset": {
+    "url": "https://zenodo.org/records/17087349",
+    "archive_name": "2025_IPIN_Competition_Track03.zip",
+    "archive_bytes": 148299059,
+    "archive_sha256": "120049c79f0e75bb8de5cb01ce50e299b7b0c29e5b75bad7d88655bd167f2d77",
+    "annex_member": "2025_IPIN_Competition_Track03/IPIN2025_-_track_3_technical_annex_v2.pdf",
+    "annex_sha256": "80212d7f60f6c49ccc4f96cbcece2d2a4ce8f90e42a515cc927953f34e8c2912"
+  },
+  "logger": {
+    "repository": "https://gitlab.com/getsensordatatools/getsensordata_android",
+    "revision": "c7042f7bd6aa56524b4a45602a60cc3ddd206821",
+    "source_path": "app/src/main/java/es/csic/getsensordata/MainActivity.java",
+    "source_sha256": "c9b384aa239bfd66a24ec9e981793cd0ac1d2b18577e68a24096e2291fed297c",
+    "source_header_version": "2.6.0 June 2025",
+    "gradle_version_name": "2.5.5",
+    "license_reuse_assumed": false,
+    "source_vendored": false
+  },
+  "acceleration": {
+    "tag": "ACCE",
+    "android_type": "TYPE_ACCELEROMETER",
+    "payload_fields_after_timestamps": ["device_x_mps2", "device_y_mps2", "device_z_mps2", "event_accuracy"],
+    "gravity_included": true,
+    "device_axes": "natural-device orientation: x right, y top, z out of screen; not display-rotation remapped",
+    "conditional_world_linear_formula": "R_device_to_enu * acceleration_device - [0,0,g]",
+    "g_is_an_explicit_model_parameter": true
+  },
+  "attitude": {
+    "tag": "AHRS",
+    "android_type": "TYPE_ROTATION_VECTOR",
+    "payload_fields_after_timestamps": ["pitch_x_deg", "roll_y_deg", "yaw_z_deg", "rotation_vector_x", "rotation_vector_y", "rotation_vector_z", "event_accuracy"],
+    "rotation_vector_order": "x*sin(theta/2), y*sin(theta/2), z*sin(theta/2)",
+    "quaternion_scalar_logged": false,
+    "heading_accuracy_radians_logged": false,
+    "android_orientation_to_logged_euler": "pitch=-getOrientation(R)[1]; roll=+getOrientation(R)[2]; yaw=-getOrientation(R)[0]; radians converted to degrees",
+    "conditional_reconstruction": "R_device_to_enu = Rz(yaw_z) * Rx(pitch_x) * Ry(roll_y), right-handed active matrices, column-vector input",
+    "world_axes": "x roughly east, y magnetic north, z up; not true north or PDF axes",
+    "stationary_device_gravity_prediction": "g * [-cos(pitch)*sin(roll), sin(pitch), cos(pitch)*cos(roll)]",
+    "near_gimbal_lock_policy": "unavailable; threshold must be explicitly declared by replay",
+    "generic_event_accuracy_is_not_heading_uncertainty": true
+  },
+  "time": {
+    "sensor_timestamp": "event.timestamp in nanoseconds converted to seconds, written with three decimal places",
+    "sensor_clock_contract": "Android SensorEvent/HAL elapsedRealtimeNano timebase, shared by ACCE and AHRS for the same device boot",
+    "app_timestamp": "(System.nanoTime() - recording_start_System.nanoTime()) * 1e-9, written with three decimal places",
+    "app_clock_contract": "uptime monotonic clock; distinct from elapsed realtime across suspend",
+    "native_to_app_mapping_verified": false,
+    "causal_join": "row already received AND AHRS native time <= ACCE native time in documented same sensor-clock domain; preserve row identity for quantized ties",
+    "clock_offset_must_not_be_inferred_from_first_callback": true,
+    "quantization_seconds": 0.001
+  },
+  "sources": [
+    {
+      "id": "logger",
+      "url": "https://gitlab.com/getsensordatatools/getsensordata_android/-/blob/c7042f7bd6aa56524b4a45602a60cc3ddd206821/app/src/main/java/es/csic/getsensordata/MainActivity.java",
+      "lines": [412, 422, 1706, 1750, 2948, 2988, 3223, 3289]
+    },
+    {
+      "id": "android8_sensor_manager",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/899eecd41a6bf506766dfa64f9f17173add74cbc/core/java/android/hardware/SensorManager.java",
+      "sha256": "3192b811093673bda198c0ec86d5e388bc0d05daa63e1aec59dec277cd9f0d2e",
+      "lines": [1067, 1482, 1642, 1677]
+    },
+    {
+      "id": "android8_sensor_event",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/899eecd41a6bf506766dfa64f9f17173add74cbc/core/java/android/hardware/SensorEvent.java",
+      "sha256": "8df26d4c374a06eaf7872457b3713fca7279f3dcfb7864786fcd0079655b48ff",
+      "lines": [35, 65, 82, 258, 281, 293]
+    },
+    {
+      "id": "android8_sensor_hal_clock",
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+/android-8.0.0_r1/sensors/1.0/types.hal#1208",
+      "sha256": "e04ab978fc28f4c515f4a75617dfda8607733a64f13666beeb0e604a07a39333",
+      "lines": [1208, 1209]
+    },
+    {
+      "id": "android8_system_clock",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/899eecd41a6bf506766dfa64f9f17173add74cbc/core/java/android/os/SystemClock.java#46",
+      "sha256": "d1cc0538129741678f7a335467ed456031700042771053f6649dc0143e128d2d",
+      "lines": [46, 62]
+    }
+  ]
+}
