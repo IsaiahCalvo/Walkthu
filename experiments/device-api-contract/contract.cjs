@@ -37,7 +37,7 @@ function finite(value, label) {
 
 function vector(value, keys = ['x', 'y', 'z'], factor = 1) {
   if (!value || typeof value !== 'object') throw new TypeError('Missing vector');
-  return Object.fromEntries(['x', 'y', 'z'].map((key, index) => [key, finite(value[keys[index]], keys[index]) * factor]));
+  return Object.fromEntries(['x', 'y', 'z'].map((key, index) => [key, finite(finite(value[keys[index]], keys[index]) * factor, `normalized ${key}`)]));
 }
 
 function integer(value, label) {
@@ -117,7 +117,7 @@ function createNormalizer({ sessionId, deviceId, clock, capabilities }) {
         let measurement;
         if (profile.kind === 'pressure') {
           const hPa = profileName.startsWith('windows-') ? value?.StationPressureInHectopascals : value?.pressure;
-          const pressure = finite(hPa, 'pressure') * 100;
+          const pressure = finite(finite(hPa, 'pressure') * 100, 'normalized pressure');
           if (pressure <= 0) throw new RangeError('Pressure must be positive');
           measurement = { pressure };
           if (value.relativeAltitude != null) measurement.relativeAltitudeM = finite(value.relativeAltitude, 'relativeAltitude');

@@ -192,3 +192,19 @@ test('device variants independently gate AR, depth, RTT, and absent barometers',
 test('Expo Go is not a Windows or ChromeOS native runtime claim', () => {
   for (const platform of ['windows', 'chromeos']) assert.equal(assessCapabilities({ platform, runtime: 'expo-go', probes: { acceleration: true }, permissions: { acceleration: 'granted' } }).acceleration.status, 'unsupported-runtime');
 });
+
+
+test('finite source values that overflow during SI conversion are rejected', () => {
+  const source = normalizer();
+  const pressure = source.ingest(input('expo-ios-pressure', { value: { pressure: 1e308 } }));
+  assert.equal(pressure.accepted, false);
+  assert.equal(pressure.reason, 'invalid-measurement');
+  assert.match(pressure.detail, /normalized pressure must be finite/);
+  const acceleration = source.ingest(input('expo-ios-acceleration', { value: { x: 1e308, y: 0, z: 0 } }));
+  assert.equal(acceleration.accepted, false);
+  assert.equal(acceleration.reason, 'invalid-measurement');
+  assert.match(acceleration.detail, /normalized x must be finite/);
+  // A rejected value does not advance stream order or poison later valid data.
+  assert.equal(source.ingest(input('expo-ios-pressure', { value: { pressure: 1013 } })).accepted, true);
+  assert.equal(source.ingest(input('expo-ios-acceleration')).accepted, true);
+});
