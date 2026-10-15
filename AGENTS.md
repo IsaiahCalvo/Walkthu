@@ -6,6 +6,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Verification
 
+- For indoor-tracking phone experiments, read `docs/agents/phone-publishing.md`. Keep execution in the cloud, use the configured private Expo publisher credential, and deliver a permanent QR with compatible updates on reopen. Do not ask for passwords/tokens in chat or revert to a Mac/manual source installation. No paid service/build is authorized; preserve Survey's existing production update branch.
+
 - Run `npm run verify` before handing back code changes when dependencies are installed.
 - `npm run verify` runs shared/web tests, typechecks shared/web/mobile, then builds shared/web.
 - Run `npm run verify:lint` when touching lint-sensitive code or before handoff on broad refactors.
