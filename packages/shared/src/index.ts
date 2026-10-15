@@ -6,6 +6,7 @@ export * from "./storage";
 export * from "./sync";
 export * from "./types";
 export * from "./coords";
+export * from "./canvas-touch-navigation";
 export * from "./outbox";
 export * from "./transcription";
 export * from "./transcript-cues";

@@ -31,6 +31,7 @@ import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
+import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { NotesMediaProvider } from "../notes/notes-media-context";
@@ -234,6 +235,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
 
+  useViewerTouchNavigation({
+    viewportRef, transformRef, viewportSizeRef, layerNaturalRef,
+    canPan: activeTool === "pan", isActive,
+    applyLiveTransform, notifyViewerInteraction, setZoomMode,
+  });
+
   useViewerDragPan({
     viewportRef,
     enabled: activeTool === "pan",
@@ -333,6 +340,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  style={{ touchAction: "none" }}
                   className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"

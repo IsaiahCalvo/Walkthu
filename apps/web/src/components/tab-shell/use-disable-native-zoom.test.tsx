@@ -65,4 +65,26 @@ describe("useDisableNativeZoom", () => {
       expect(event.defaultPrevented).toBe(false);
     }
   });
+
+  it("blocks page pinch without blocking single-finger scroll or canvas touch handlers", () => {
+    const { unmount } = render(<ZoomHarness />);
+    const canvas = screen.getByTestId("notes-canvas");
+    const received: number[] = [];
+    canvas.addEventListener("touchmove", event => received.push((event as TouchEvent).touches.length));
+    const touch = (type: string, count: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "touches", { value: Array.from({ length: count }, (_, identifier) => ({ identifier })) });
+      canvas.dispatchEvent(event);
+      return event;
+    };
+    expect(touch("touchstart", 2).defaultPrevented).toBe(true);
+    expect(touch("touchmove", 2).defaultPrevented).toBe(true);
+    expect(touch("touchmove", 1).defaultPrevented).toBe(false);
+    expect(received).toEqual([2, 1]);
+    unmount();
+    const event = new Event("touchmove", { cancelable: true });
+    Object.defineProperty(event, "touches", { value: [{}, {}] });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
 });

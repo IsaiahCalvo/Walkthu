@@ -26,6 +26,7 @@ import { validateNativeDocument } from "./validate";
 import { tableTabTarget } from "./table-navigation";
 import { guardReadonlyInput, guardNotesMediaKeyboard, isNotesMediaKeyboard } from "./readonly-input";
 import { installPointerCancelCompatibility } from "./pointer-cancel";
+import { installNotesTouchNavigation } from "./touch-navigation";
 import { NotesPlacementTool } from "./placement-tool";
 import { notesFlowWidth, notesInitialViewport, notesPlacementBounds, notesViewport, rememberNotesViewport, clampNotesViewport, notesHomeViewport, notesFitWidthViewport } from "./canvas-session";
 import { NotesCanvasViewportExtension, NotesCanvasMovementExtension, initializeNotesCanvasOrigin, notesViewportOrigin, installNotesCreationBoundary, persistNotesCanvasOrigin } from "./quadrant-boundary";
@@ -503,6 +504,7 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
       const primary=entry.store.getModelsByFlavour("affine:note").find((model):model is NoteBlockModel=>model instanceof NoteBlockModel && model.props.displayMode !== NoteDisplayMode.EdgelessOnly);
       const initial=clampNotesViewport(saved ?? notesInitialViewport(primary ? JSON.parse(primary.props.xywh) as [number,number,number,number] : [origin[0]+32,origin[1]+32,notesFlowWidth(host.clientWidth),160],nextGfx.viewport.width,nextGfx.viewport.height,origin),nextGfx.viewport.width,nextGfx.viewport.height,origin);
       nextGfx.viewport.setViewport(initial.zoom,initial.center,false);rememberViewport();
+      effects.push(installNotesTouchNavigation(host,nextGfx.viewport,()=>active && !disposed,cancelGesture));
       effects.push(installNotesCreationBoundary(nextGfx,()=>active && !disposed && !options.readOnly,()=>entry.activeStyle.width));
       effects.push(installNotesIdleNavigation(nextGfx,{canNavigate:()=>active && !disposed,canEdit:()=>active && !disposed && !options.readOnly}));
       effects.push(installNotesCalloutControls(nextGfx,host,{canEdit:()=>active && !disposed && !options.readOnly,beforeEdit:()=>mark(),afterEdit:()=>{entry.store.captureSync();state();},deleteSelection:()=>{execute("delete-selection");},hasContentEdit:()=>notesNativeInputChanged(input,entry.changed,entry.nativeRevision,inputRevision)}));

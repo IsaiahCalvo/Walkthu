@@ -480,6 +480,29 @@ describe("Walkthrough viewer smoke", () => {
     });
   });
 
+  it("zooms the floor canvas with two fingers and consumes the browser pinch", async () => {
+    render(<WalkthroughViewer initialData={walkthroughFixture()} />);
+    const viewport = screen.getByTestId("viewer-viewport");
+    const layer = viewport.firstElementChild as HTMLElement;
+    const before = layer.style.transform;
+    const touch = (identifier: number, clientX: number) => ({ identifier, clientX, clientY: 180, target: viewport });
+    const send = (type: string, touches: ReturnType<typeof touch>[]) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "touches", { value: touches });
+      Object.defineProperty(event, "targetTouches", { value: touches });
+      act(() => { viewport.dispatchEvent(event); });
+      return event;
+    };
+    send("touchstart", [touch(1, 100)]);
+    const start = send("touchstart", [touch(1, 100), touch(2, 200)]);
+    const move = send("touchmove", [touch(1, 100), touch(2, 300)]);
+    await waitFor(() => expect(layer.style.transform).not.toBe(before));
+    expect(start.defaultPrevented).toBe(true);
+    expect(move.defaultPrevented).toBe(true);
+    expect(viewport.style.touchAction).toBe("none");
+    send("touchend", []);
+  });
+
   it("opens shared pin notes without exposing or saving an owner recovery draft", async () => {
     const key = draftKey.node("walkthrough-smoke", "node-1", "notes");
     const privateDraft = tipTapTextJson("Owner-only recovery draft");
