@@ -2,7 +2,19 @@
 
 A small, separate Expo Go app for a real walking recording. It answers **whether useful motion data arrives on this iPhone**. It does not yet estimate position, interpret a floor plan, or validate indoor-tracking accuracy. It does not change the Walkthu app.
 
-## Open on your iPhone
+## Phone delivery — permanent QR
+
+The owner should scan one QR and receive later compatible updates by reopening the app, matching Survey's published Expo branch workflow. The agent handles compilation and publication; the owner is not expected to unzip code, install Node or run a terminal.
+
+`publish-phone-update.mjs` prepares this workflow on a **separate** `walkthu-motion-check` Expo project and stable `phone-lab` branch. It refuses Survey's project ID. It generates `phone-qr.png` and a permanent branch link only after a successful authenticated publish and branch lookup. It does not generate a placeholder QR or claim a publish happened from a source build.
+
+The current cloud environment has **no authenticated Expo session**; both Expo and EAS report signed out. The chosen route keeps work in the cloud: provision an Expo token once through the environment's encrypted Secrets and private setup credential, as described in [CLOUD-AUTH.md](./CLOUD-AUTH.md). Future publisher runs then authenticate without repeated interactive login. No password/token should be sent in chat, no paid build or SDK should be purchased, and no Survey release branch should be overwritten.
+
+Updates use Expo Go SDK57's already installed native modules. New JavaScript can arrive through the same branch; adding an absent native capability such as BLE scanning requires a compatible native build and cannot be enabled by merely publishing JavaScript to Expo Go. Published updates are fetched on reopen, not guaranteed to replace a running recording session.
+
+## Developer-only local fallback
+
+The following is retained for developers. It is **not** the requested owner-facing delivery workflow.
 
 Use a computer with Node.js 22.13+ or 24 and access to this repository. Update Expo Go on your iPhone to the current version (SDK 57).
 
@@ -31,11 +43,14 @@ An optional second recording can include a 10-second app switch or screen lock. 
 ## What is recorded
 
 - Exact available model/OS, sensor availability and permission status.
-- Acceleration, gyro, device motion, pressure/relative altitude and pedometer updates when available. Requested interval is 50 ms; delivered cadence is measured, not assumed. iOS barometer interval control is not guaranteed.
+- Acceleration, gyro, device motion, calibrated/uncalibrated magnetic fields, pressure/relative altitude and pedometer updates when available. Requested interval is 50 ms; delivered cadence is measured, not assumed. iOS barometer interval control is not guaranteed.
+- Optional OS-fused location/accuracy after the user enables it and grants foreground location permission. It does not expose nearby Wi-Fi APs or imply indoor position accuracy.
 - Original sensor values/timestamps plus JavaScript receipt time relative to a monotonic start clock.
 - Explicit checkpoint, app-state and stop events. Device attitude is not labeled as walking direction or geographic map orientation.
 
-Logs are bounded to three minutes/30,000 events and remain in memory until shared. Reloading, closing or OS termination loses an unshared log. A share writes one JSON into the app cache and opens the native share sheet. No account credentials, audio, photos, GPS, floor plans or automatic uploads are collected. Expo's development tunnel serves the development bundle; test recordings are not posted to it by this app.
+Logs are bounded to three minutes/30,000 events and remain in memory until shared. Reloading, closing or OS termination loses an unshared log. A share writes one JSON into the app cache and opens the native share sheet. No account credentials, audio, photos, floor plans or automatic uploads are collected. Optional phone location is off until enabled. Expo's development tunnel serves the development bundle; test recordings are not posted to it by this app.
+
+The experiment explicitly records that arbitrary iPhone Wi-Fi scanning is unavailable and BLE scanning is absent from Expo Go. It does not fill either with fake data. Motion/acceleration/gyro and calibrated/raw magnetism can share physical sensors and must not be treated as independent confirming evidence.
 
 This short recorder is not the proposed 30-minute acquisition system: it has no durable background service, capture/audio concurrency qualification, route reconstruction or calibrated map transform. Those are later experiments, conditional on the short recording working.
 
@@ -50,3 +65,7 @@ npm run verify
 `verify` tests recording bounds, late callbacks after stop and observable gaps, then bundles the iOS app. It does not run on an iPhone or prove sensor delivery. Tests use synthetic events and are labeled accordingly.
 
 Source research: [Expo Go test options](https://github.com/IsaiahCalvo/Walkthu/blob/2cf9528/docs/research/indoor-expo-go-test-options.md), [existing indoor products](https://github.com/IsaiahCalvo/Walkthu/blob/51662dd/docs/research/indoor-positioning-product-options.md).
+
+### Publisher operations (agent/developer only)
+
+`node publish-phone-update.mjs --check` is a local preflight. Once authenticated and free-plan access is confirmed, `node publish-phone-update.mjs --initialize` links a dedicated project and writes its update URL. Review and commit that configuration, then run `node publish-phone-update.mjs` to publish and produce the actual permanent QR. Use existing free allocation only; do not enable a paid plan, accept overage charges or create a paid native build. No authenticated publish has been performed here.

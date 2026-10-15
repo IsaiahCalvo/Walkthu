@@ -2,3 +2,5 @@ node_modules/
 .expo/
 dist-ios/
 *.log
+phone-qr.png
+phone-link.json
