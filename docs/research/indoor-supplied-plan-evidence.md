@@ -12,20 +12,20 @@ Status: Local inspection of four supplied PDFs and checked-in research results; 
 
 The supplied documents demonstrate why tracking needs evidence quality assessed by feature and region. Three are vector/text construction or systems sheets with readable architectural underlays, dense device symbols and annotations. The fourth is a polished, mostly raster visitor/property schematic showing several physical floors on one page. Useful evidence exists in all four, but a room name, likely corridor, printed scale and elevator symbol support different claims. None establishes current on-site geometry or the device's position by itself. [S1–S4]
 
-The investigation accepts whatever the customer provides. Cleaner architectural drawings are not a prerequisite. Aerial images, hand sketches and the user's “CRGs” remain unrepresented in the inspected files; their treatment below is a proposal, not an observed result. The expansion of “CRG” and the precise name transcribed as “Eastern Data Commerce” are unconfirmed.
+The investigation accepts whatever the customer provides. Cleaner architectural drawings are not a prerequisite. Aerial images, hand sketches and the user's “CRGs” remain unrepresented in the inspected files; their treatment below is a proposal, not an observed result. The expansion and precise format of “CRG” remain unconfirmed.
 
-This extends [the floor-plan and levels inventory](indoor-floor-plan-and-levels.md), which provides primary-paper and licensing evidence. Its distinction between parser geometry, navigation topology, physical registration and tracking remains applicable. Document counts and visual inspection do not establish extraction or tracking accuracy.
+This extends [the floor-plan and levels inventory](https://github.com/IsaiahCalvo/Walkthu/blob/f1c7f6e3e2121a5fad2c144df1af2a060580f504/docs/research/indoor-floor-plan-and-levels.md), which provides primary-paper and licensing evidence. Its distinction between parser geometry, navigation topology, physical registration and tracking remains applicable. Document counts and visual inspection do not establish extraction or tracking accuracy.
 
 ## Exact sources and local method
 
-These attachments were identified in the user's main Gmail account as received from the user's Schneider work account. Gmail links require access; hashes identify exact inspected bytes. PDFs, extracted text and renders stayed locally under `/workspace/scratch/indoor-plan-sources`, outside Git. No source material was uploaded to a third-party parser.
+These attachments were identified in the user's main Gmail account as received from the user's Schneider work account. Gmail links require access; hashes identify exact inspected bytes. PDFs, extracted text and renders stayed locally under `/workspace/scratch/indoor-plan-sources`, outside Git. The inspection used local PDF tools after retrieval through the Gmail connector.
 
 | Ref | Attachment and source | Bytes | Pages | SHA-256 |
 | --- | --- | ---: | ---: | --- |
-| S1 | `RCH Missing Doors.pdf`, [Gmail message](https://mail.google.com/mail/u/0/#all/19a9397bc2eb2227) | 3,219,613 | 3 | `e6b764744b420e8795287ca29e75b25c76fe6244ccf2f55882cdbb2ea60908a0` |
-| S2 | `T-103.00-COMMUNICATIONS-3RD-FLOOR-PLAN-Rev.11-PR R1.pdf`, [Gmail message](https://mail.google.com/mail/u/0/#all/19a128a43fccacd8) | 1,007,931 | 1 | `5f3a5d8cb5ef8367b029acc228b3fa78d71bb15e85265c6f02fd8ac8258b8acb` |
-| S3 | `Drawboard - Combined - 01.pdf`, [Gmail message](https://mail.google.com/mail/u/0/#all/197128abdbfc3209) | 625,289 | 1 | `acde0a67e17fc44098d2eb52f9583da031da37dc9df5c62c9e2907fdea0f89b4` |
-| S4 | `Property Map 05.22.24.pdf`, [Gmail message](https://mail.google.com/mail/u/0/#all/19985c2c43ab850f) | 7,272,783 | 1 | `83de426068813eacf4ee236c2a2be6461863ee7ae3b557122083e59732f36e46` |
+| S1 | `RCH Missing Doors.pdf`, [Gmail message](https://mail.google.com/mail/u/?authuser=isaiahcalvo123%40gmail.com#all/19a9397bc2eb2227) | 3,219,613 | 3 | `e6b764744b420e8795287ca29e75b25c76fe6244ccf2f55882cdbb2ea60908a0` |
+| S2 | `T-103.00-COMMUNICATIONS-3RD-FLOOR-PLAN-Rev.11-PR R1.pdf`, [Gmail message](https://mail.google.com/mail/u/?authuser=isaiahcalvo123%40gmail.com#all/19a128a43fccacd8) | 1,007,931 | 1 | `5f3a5d8cb5ef8367b029acc228b3fa78d71bb15e85265c6f02fd8ac8258b8acb` |
+| S3 | `Drawboard - Combined - 01.pdf`, [Gmail message](https://mail.google.com/mail/u/?authuser=isaiahcalvo123%40gmail.com#all/197128abdbfc3209) | 625,289 | 1 | `acde0a67e17fc44098d2eb52f9583da031da37dc9df5c62c9e2907fdea0f89b4` |
+| S4 | `Property Map 05.22.24.pdf`, [Gmail message](https://mail.google.com/mail/u/?authuser=isaiahcalvo123%40gmail.com#all/19985c2c43ab850f) | 7,272,783 | 1 | `83de426068813eacf4ee236c2a2be6461863ee7ae3b557122083e59732f36e46` |
 
 Used PyMuPDF to inspect metadata, text, drawing paths, images and PDF annotations, and to render pages. Viewed full-page renders of every page and larger architectural-region crops of S1–S3. A drawing-path count is not a wall count; image references are not distinct floor plans; annotation objects need not be visible wall-like shapes.
 
@@ -114,7 +114,7 @@ Measure extraction/opening errors, connectivity errors, uncertainty calibration,
 ## Primary references
 
 - **S1–S4:** Exact private attachments, Gmail links, page references and hashes above; primary sources for document-specific observations.
-- **Prior report:** [Indoor floor-plan understanding and physical-level tracking](indoor-floor-plan-and-levels.md), including primary PDR/map-matching and barometer papers and parser licensing.
+- **Prior report:** [Indoor floor-plan understanding and physical-level tracking](https://github.com/IsaiahCalvo/Walkthu/blob/f1c7f6e3e2121a5fad2c144df1af2a060580f504/docs/research/indoor-floor-plan-and-levels.md), including primary PDR/map-matching and barometer papers and parser licensing.
 - **A-README:** [ArchitecturalArtifact README](https://github.com/IsaiahCalvo/ArchitecturalArtifact/blob/9067f940beb1f1fb7b009b44f038b6a7a8b1f495/README.md), private source; access required.
 - **A-MODEL:** [Model manifest](https://github.com/IsaiahCalvo/ArchitecturalArtifact/blob/9067f940beb1f1fb7b009b44f038b6a7a8b1f495/public/models/architectural-artifact-semantic-v1.json).
 - **A-POLICY:** [Dataset policy](https://github.com/IsaiahCalvo/ArchitecturalArtifact/blob/9067f940beb1f1fb7b009b44f038b6a7a8b1f495/docs/recognition-v2/dataset-policy.md). **A-RENDER:** [Rendering implementation](https://github.com/IsaiahCalvo/ArchitecturalArtifact/blob/9067f940beb1f1fb7b009b44f038b6a7a8b1f495/vision/architectural_vision/rendering.py).
