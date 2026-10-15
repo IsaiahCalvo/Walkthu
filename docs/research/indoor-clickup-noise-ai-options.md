@@ -22,7 +22,7 @@ The user excluded the Hard Rock multi-floor visitor schematic as an anomaly; it 
 
 The correct Plot repository is [Kal-Voe/Plot](https://github.com/Kal-Voe/Plot). Access is currently blocked: connector lookup returned 404 and Git access 403; the connected installation available to the root agent covered IsaiahCalvo. No Plot source was reviewed. The separately inspected ArchitecturalArtifact project below is a reference only, not a substitute for Plot.
 
-No actual CRG attachment was obtained. A ClickUp Livingston task references CRGs in System Surveyor, but the retrieved attachment was a small logo, not a plan. Do not label noisy school drawings “CRGs” or infer the acronym's meaning. New supplied documents confirm the company spelling **Eastern DataComm**. [C2]
+No actual CRG attachment was obtained. The Livingston task and its comments reference CRGs in System Surveyor, but its directly listed attachment is only a 651-byte `image.png`, not an identified CRG PDF. That image was not downloaded or visually classified in this inspection. Do not label noisy school drawings “CRGs” or infer the acronym's meaning. New supplied documents confirm the company spelling **Eastern DataComm**. [C2]
 
 ## Actual ClickUp evidence
 
@@ -30,11 +30,11 @@ Sources were downloaded by the root agent, then inspected locally under `/worksp
 
 | Ref | File, task and exact bytes | SHA-256 |
 | --- | --- | --- |
-| C1 | `image001.jpg` (`handwritten.jpg`), [task 86a7hd3ch](https://app.clickup.com/t/86a7hd3ch), 1,060,114 bytes | `80556079908471d309b370a517f09bb3b6bff9cee0db7670aa857c8a4fa9b221` |
-| C2 | `new_hanover_county_design_AC_081226.pdf` (`school.pdf`), [task 86ak0g6hg](https://app.clickup.com/t/86ak0g6hg), 1,560,383 bytes | `d10f8e3da829f79563f767a80749aa71537cf8a70028c2d6ee1a59659ec6a81c` |
-| C3 | `Item01 Final Layout No Notes Full Aerial Overview` (`aerial-no-notes.pdf`), [task 86abama5y](https://app.clickup.com/t/86abama5y), 10,447,070 bytes | `67b6b994a921e7be0f649b871b76529e2f9670cbd1d814adc903c77427732df5` |
+| C1 | `image001.jpg` (`handwritten.jpg`), [Jewish Community Center of Somerset, Hunter and Warren](https://app.clickup.com/t/86a7hd3ch), 1,060,114 bytes | `80556079908471d309b370a517f09bb3b6bff9cee0db7670aa857c8a4fa9b221` |
+| C2 | `new_hanover_county_design_AC_081226.pdf` (`school.pdf`), [Access Control for Bradley and Murrayville](https://app.clickup.com/t/86ak0g6hg), 1,560,383 bytes | `d10f8e3da829f79563f767a80749aa71537cf8a70028c2d6ee1a59659ec6a81c` |
+| C3 | `Item01 Final Layout No Notes Full Aerial Overview` (`aerial-no-notes.pdf`), [Township of West Milford park camera design](https://app.clickup.com/t/86abama5y), 10,447,070 bytes | `67b6b994a921e7be0f649b871b76529e2f9670cbd1d814adc903c77427732df5` |
 | C4 | `Item02 Final Layout With Notes Full Aerial Overview Bubbling Spring Park` (`aerial-notes.pdf`), [same task](https://app.clickup.com/t/86abama5y), 15,965,420 bytes | `f47e9e226e5f46afa7ec8800ec3d1637d890885fe577ba8c6d9fcd7514f6eecd` |
-| C5 | Murrayville locksmith layout (`murrayville-locksmith.pdf`), [task 86aj6nz8w](https://app.clickup.com/t/86aj6nz8w), 156,555 bytes | `46a3fe808faa86b5332aa948c805098d23f3d01aba42c9d7ae673191ef80008a` |
+| C5 | Murrayville locksmith layout (`murrayville-locksmith.pdf`), [New Hanover County Schools](https://app.clickup.com/t/86aj6nz8w), 156,555 bytes | `46a3fe808faa86b5332aa948c805098d23f3d01aba42c9d7ae673191ef80008a` |
 | C6 | Bradley Creek locksmith layout (`bradley-locksmith.pdf`), [same task](https://app.clickup.com/t/86aj6nz8w), 338,103 bytes | `0adc79d51484a01d7fc40fa77ac07807779aa594d4a9b47e08cf7f0c35e70c47` |
 | C7 | `Murrayville Elementary School Camera Information.pdf` (`murrayville-cameras.pdf`), [same task](https://app.clickup.com/t/86aj6nz8w), 1,551,713 bytes | `37129eae9d7422c8748b701bea3de47af800ad6af4b5ab219ed4d1dc7bb22376` |
 
@@ -101,6 +101,6 @@ For each path measure feature/opening mistakes, false walls from cabling/arrows,
 - **PDF:** PyMuPDF primary documentation source: [drawing extraction](https://github.com/pymupdf/PyMuPDF/blob/main/docs/page.rst) and [optional-content groups](https://github.com/pymupdf/PyMuPDF/blob/main/docs/document.rst). This is the inspection tool, not a product-library licensing selection.
 - **ORT:** [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) and [mobile deployment](https://onnxruntime.ai/docs/tutorials/mobile/); runtime is [MIT licensed](https://github.com/microsoft/onnxruntime/blob/main/LICENSE), which does not license an arbitrary model.
 - **A:** Separate private reference [ArchitecturalArtifact model manifest at inspected commit](https://github.com/IsaiahCalvo/ArchitecturalArtifact/blob/9067f940beb1f1fb7b009b44f038b6a7a8b1f495/public/models/architectural-artifact-semantic-v1.json), plus [checked-in cross-domain test](https://github.com/IsaiahCalvo/ArchitecturalArtifact/blob/9067f940beb1f1fb7b009b44f038b6a7a8b1f495/docs/recognition-v2/results/semantic-v2-cubicasa5k-test.json). Access required; not Plot.
-- Prior research: [floor-plan/multi-level inventory at f1c7f6e](https://github.com/IsaiahCalvo/Walkthu/blob/f1c7f6e/docs/research/indoor-floor-plan-and-levels.md) and [supplied-plan evidence at fc65d4b](https://github.com/IsaiahCalvo/Walkthu/blob/fc65d4b/docs/research/indoor-supplied-plan-evidence.md), separate research commits. Their historical Hard Rock example is excluded from current scope; no broken relative dependency is assumed.
+- Prior research: [floor-plan/multi-level inventory at f1c7f6e](https://github.com/IsaiahCalvo/Walkthu/blob/f1c7f6e/docs/research/indoor-floor-plan-and-levels.md) and [supplied-plan evidence with owner scope correction](https://github.com/IsaiahCalvo/Walkthu/blob/b20697e/docs/research/indoor-supplied-plan-evidence.md), separate research commits. Their historical Hard Rock example is excluded from current scope; no broken relative dependency is assumed.
 
 Only this report is committed. Customer files, images, OCR text and temporary renderings remain outside Git. No physical-site currency, extracted geometry accuracy or cross-device tracking feasibility has been established.
