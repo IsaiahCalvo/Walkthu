@@ -78,4 +78,4 @@ Next radio experiment: one Android phone and one Surface, no network joined, log
 - W6 Microsoft [WlanGetNetworkBssList](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetnetworkbsslist).
 - W7 Microsoft [Barometer.GetDefault](https://learn.microsoft.com/en-us/uwp/api/windows.devices.sensors.barometer.getdefault?view=winrt-26100), null if absent.
 - O1–O6 linked repositories above, cited commit README/root licenses and GitHub metadata.
-- E1 Expo [Custom native code](https://docs.expo.dev/workflow/customizing/), fixed Expo Go runtime versus development builds.
+- E1 Expo [Custom native code](https://docs.expo.dev/workflow/customizing/), fixed Expo Go runtime versus development builds; read through the [official MDX source](https://github.com/expo/expo/blob/main/docs/pages/workflow/customizing.mdx), because direct docs retrieval returned HTTP403.
