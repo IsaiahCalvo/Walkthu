@@ -38,6 +38,7 @@ def main():
         ('causal-orientation-join', [py, '-m', 'unittest', 'discover', '-s', 'experiments/oss-indoor-evaluation', '-p', 'test_*.py', '-v'], ROOT),
         ('magnetic-revisit-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/magnetic-revisit', '-v'], ROOT),
         ('carry-heading-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/carry-heading', '-v'], ROOT),
+        ('ipin-axis-adapter-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/ipin-axis-replay', '-v'], ROOT),
         ('carry-heading-fixtures', [py, 'experiments/carry-heading/run.py', '--output', str(out / 'carry-heading.json')], ROOT),
         ('synthetic-replay', [py, 'experiments/indoor-replay/replay.py', '--synthetic-only', '--output', str(out / 'synthetic')], ROOT),
         ('fusion-ablations', [py, 'experiments/fusion-evaluation/run_experiments.py', '--output', str(out / 'fusion.json')], ROOT),
@@ -49,6 +50,8 @@ def main():
         suites.append(('real-public-replay', command, ROOT))
         suites.append(('magnetic-public-revisit', [py, 'experiments/magnetic-revisit/run_public.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'magnetic-revisit.json')], ROOT))
         suites.append(('magnetic-native-clock-revisit', [py, 'experiments/magnetic-revisit/run_public.py', '--ipin', str(args.ipin.resolve()), '--feature-clock', 'native', '--output', str(out / 'magnetic-native-revisit.json')], ROOT))
+        suites.append(('ipin-axis-public-replay', [py, 'experiments/ipin-axis-replay/run_public.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'ipin-axis.json')], ROOT))
+        suites.append(('entrance-start-ablation', [py, 'experiments/magnetic-revisit/start_at_fix.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'entrance-native.json')], ROOT))
     elif args.phone:
         # The CLI supports owner-only input without downloading the public log.
         suites.append(('private-capture-quality', [py, 'experiments/indoor-replay/replay.py', '--synthetic-only', '--iphone', str(args.phone.resolve()), '--output', str(out / 'phone')], ROOT))
