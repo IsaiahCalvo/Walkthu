@@ -12,6 +12,22 @@ from qualification import finite
 class HorizontalAxisCandidate:
     def __init__(self, window_ms=2000, min_samples=20, min_rms=0.1,
                  min_anisotropy=0.8, max_age_ms=250, max_gap_ms=500):
+        for name, value in (("window_ms", window_ms), ("min_rms", min_rms),
+                            ("max_age_ms", max_age_ms), ("max_gap_ms", max_gap_ms)):
+            try:
+                valid = finite(value) and value > 0
+            except OverflowError:
+                valid = False
+            if not valid:
+                raise ValueError(f"{name} must be finite and positive")
+        if isinstance(min_samples, bool) or not isinstance(min_samples, int) or min_samples < 2:
+            raise ValueError("min_samples must be an integer at least two")
+        try:
+            valid_anisotropy = finite(min_anisotropy) and 0 <= min_anisotropy <= 1
+        except OverflowError:
+            valid_anisotropy = False
+        if not valid_anisotropy:
+            raise ValueError("min_anisotropy must be finite and within zero to one")
         self.window_ms = window_ms
         self.min_samples = min_samples
         self.min_rms = min_rms
@@ -81,16 +97,25 @@ class HorizontalAxisCandidate:
             return dict(base, reason="stale_world_acceleration")
         values = [sample["linear_acceleration_world_xy_mps2"] for sample in samples]
         n = len(values)
-        mx = sum(value[0] for value in values) / n
-        my = sum(value[1] for value in values) / n
-        xx = sum((value[0] - mx) ** 2 for value in values) / n
-        yy = sum((value[1] - my) ** 2 for value in values) / n
-        xy = sum((value[0] - mx) * (value[1] - my) for value in values) / n
-        trace = xx + yy
+        try:
+            mx = sum(value[0] for value in values) / n
+            my = sum(value[1] for value in values) / n
+            if not all(finite(value) for value in (mx, my)):
+                return dict(base, reason="numeric_overflow")
+            xx = sum((value[0] - mx) ** 2 for value in values) / n
+            yy = sum((value[1] - my) ** 2 for value in values) / n
+            xy = sum((value[0] - mx) * (value[1] - my) for value in values) / n
+            trace = xx + yy
+            if not all(finite(value) for value in (xx, yy, xy, trace, 2 * xy)):
+                return dict(base, reason="numeric_overflow")
+        except OverflowError:
+            return dict(base, reason="numeric_overflow")
         base["rms_mps2"] = math.sqrt(trace)
         if base["rms_mps2"] < self.min_rms:
             return dict(base, reason="insufficient_dynamic_energy")
         anisotropy = math.hypot(xx - yy, 2 * xy) / trace
+        if not finite(anisotropy):
+            return dict(base, reason="numeric_overflow")
         base["anisotropy"] = anisotropy
         if anisotropy < self.min_anisotropy:
             return dict(base, reason="no_dominant_horizontal_axis")

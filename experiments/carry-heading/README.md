@@ -46,6 +46,10 @@ Engineering thresholds are declared in the constructors: orientation age 500 ms,
 orientation gap 1 s; PCA window 2 s, at least 20 samples, centered RMS at least
 0.1 m/s², anisotropy at least 0.8, age at most 250 ms and source gap at most
 500 ms. These are fixture gates, not calibrated confidence probabilities.
+Thresholds must be finite and positive (minimum anisotropy is within 0–1,
+minimum sample count is an integer at least two). Finite inputs with
+unrepresentable derived covariance moments return `numeric_overflow`; the
+candidate imposes no invented physical acceleration ceiling.
 
 See [the report](../../docs/research/carry-heading-qualification.md) for actual
 outputs, source-contract links, remaining ambiguity and the next real replay.

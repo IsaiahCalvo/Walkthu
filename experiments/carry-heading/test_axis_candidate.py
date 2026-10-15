@@ -1,4 +1,5 @@
 import copy
+import json
 import math
 import unittest
 
@@ -105,6 +106,40 @@ class AxisTests(unittest.TestCase):
 
     def test_axis_fixture_run_is_deterministic(self):
         self.assertEqual(run_axis_fixtures(), run_axis_fixtures())
+
+    def test_finite_inputs_overflowing_means_squares_or_sums_fail_unknown(self):
+        # No arbitrary sensor ceiling: reject unrepresentable derived moments.
+        windows = ([1e308] * 20,
+                   [1e308, -1e308] * 10,
+                   [5e153, -5e153] * 10)
+        for values in windows:
+            with self.subTest(first=values[0]):
+                candidate = HorizontalAxisCandidate()
+                for index, value in enumerate(values):
+                    candidate.accept(horizontal_packet(index, [value, value]))
+                result = candidate.estimate(380, "fixture-monotonic-ms", 385)
+                self.assertEqual(result["reason"], "numeric_overflow")
+                self.assertIsNone(result["axis_hypotheses_rad"])
+                self.assertIsNone(result["rms_mps2"])
+                self.assertIsNone(result["anisotropy"])
+                json.dumps(result, allow_nan=False)
+
+    def test_constructor_rejects_invalid_numeric_thresholds(self):
+        for name in ("window_ms", "min_rms", "max_age_ms", "max_gap_ms"):
+            for value in (0, -1, float("nan"), float("inf"), True, "1", 10 ** 1000):
+                with self.subTest(name=name, value=str(value)[:20]):
+                    with self.assertRaises(ValueError):
+                        HorizontalAxisCandidate(**{name: value})
+        for value in (1, 0, -1, 2.0, True, float("inf")):
+            with self.subTest(min_samples=value):
+                with self.assertRaises(ValueError):
+                    HorizontalAxisCandidate(min_samples=value)
+        for value in (-0.1, 1.1, float("inf"), float("nan"), True, "0.8", 10 ** 1000):
+            with self.subTest(min_anisotropy=str(value)[:20]):
+                with self.assertRaises(ValueError):
+                    HorizontalAxisCandidate(min_anisotropy=value)
+        for bound in (0, 1):
+            HorizontalAxisCandidate(min_anisotropy=bound, min_samples=2)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ motivate the required contracts; no additional device has been physically tested
 
 [`experiments/carry-heading`](../../experiments/carry-heading/README.md) now has
 three executable carry-policy comparisons, a causal horizontal covariance/PCA
-axis candidate, 30 tests and deterministic
+axis candidate, 32 tests and deterministic
 [`results.json`](../../experiments/carry-heading/results.json).
 
 The carry runner uses 12 fixtures, including phone handling during straight
@@ -56,13 +56,19 @@ python experiments/carry-heading/run.py --output experiments/carry-heading/resul
 git diff --check
 ```
 
-The 30 tests passed and the runner exited 0. Tests cover the indistinguishable
+The 32 tests passed and the runner exited 0. Tests cover the indistinguishable
 selected-input pair, evaluator truth isolation, forward-only correction/history,
 antipodal PCA ambiguity, hand-motion false positives, phone rotation under a
 qualified transform, absence/low-energy/isotropy, stale/future observations,
 frame/epoch/clock changes, gaps and exact deterministic results. Results retain
 SHA-256 hashes of each carry fixture's estimator event stream. No raw recording,
 coordinates belonging to a real person, or published dataset was used here.
+
+A follow-up regression reproduces finite acceleration values whose derived
+means, squared moments or sums overflow floating-point representation. These
+windows now return unknown with `numeric_overflow`, without emitting nonfinite
+JSON or inventing a physical sensor ceiling. Constructor checks reject invalid
+numeric thresholds. The original 18 fixture results remain unchanged.
 
 No application code or dependencies changed. Monorepo `node_modules` is absent
 in this isolated worktree; the standalone standard-library Python gates above
