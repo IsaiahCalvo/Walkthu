@@ -1,5 +1,15 @@
 # Verification record
 
+## Free static phone delivery — current result
+
+The no-Expo-login route is deployed to `https://walkthu-phone-lab.vercel.app` on the existing Vercel Hobby account. Deployment `dpl_2Xm3vSS3n23qCRcvGfW9McMXShyj` reached READY; compiled source commit `94f0e6e`. The stable experience is `exps://walkthu-phone-lab.vercel.app/manifest.json`. No Expo credential, cloud restart, native build purchase or paid plan was used.
+
+Actual public HTTPS checks passed: manifest HTTP200 with `expo-protocol-version:0`, `application/expo+json` and `Cache-Control:no-store,max-age=0`; runtime `exposdk:57.0.0`; UUID `65df9a9b-c16a-425b-aa80-48b49275176c`; launch JavaScript HTTP200, 962060 bytes, SHA256 `af65cb0a5dd68a22ce8d831e6c15dfba4156a3667859c85b1693b3280835252d`, matching local export. Landing page and QR returned HTTP200 without sign-in; remote QR bytes matched the generated artifact. Export `--no-bytecode` bundled 620 modules; all seven recording/auth tests passed. Local checks confirmed no developer/internal configuration in the manifest and valid identity/runtime/hash/header settings.
+
+This establishes publicly hosted artifacts, not a physical phone launch or sensor-delivery success. Owner scan and a real short walk remain necessary. Compatible updates use the same experience address on reopen/reload; live hot updates during a recording are not provided by static hosting. The earlier failed tunnel and optional EAS-authorization notes below are historical and no longer block this route. Only the isolated sensor experiment was uploaded; no plans, recordings or credentials.
+
+## Earlier checks and limitations
+
 October 15, 2026. This is an isolated SDK 57 experiment, not a production tracking change.
 
 - `npx expo install --check`: dependencies up to date for SDK 57.
