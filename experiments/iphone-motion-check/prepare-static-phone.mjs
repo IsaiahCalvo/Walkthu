@@ -27,7 +27,7 @@ const manifest = {
   assets: [], metadata: {},
   extra: {
     scopeKey: '@anonymous/walkthu-motion-check-selfhosted',
-    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.2.0', sdkVersion: '57.0.0', orientation: 'portrait' },
+    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.3.0', sdkVersion: '57.0.0', orientation: 'portrait' },
     expoGo: {},
   },
 };

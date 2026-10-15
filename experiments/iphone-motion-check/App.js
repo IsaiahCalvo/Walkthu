@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Linking, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Accelerometer, Barometer, DeviceMotion, Gyroscope, Magnetometer, MagnetometerUncalibrated, Pedometer } from 'expo-sensors';
 import * as Device from 'expo-device';
@@ -12,23 +12,24 @@ const now = () => performance.now();
 const LIMIT_MS = 3 * 60 * 1000;
 const SENSORS = { acceleration: Accelerometer, gyroscope: Gyroscope, motion: DeviceMotion, magnetometer: Magnetometer, magnetometerUncalibrated: MagnetometerUncalibrated, barometer: Barometer };
 const MARK_LABELS = { 'test-start': 'Test start', 'turn-left': 'Left turn', 'turn-right': 'Right turn', 'back-at-start': 'Back at start' };
-const LABELS = { acceleration: 'Acceleration', gyroscope: 'Gyroscope', motion: 'Device motion', magnetometer: 'Magnetic field', magnetometerUncalibrated: 'Raw magnetic field', barometer: 'Pressure', steps: 'Pedometer', location: 'Phone location' };
-const number = value => Number.isFinite(value) ? value.toFixed(2) : '—';
+const LABELS = { acceleration: 'Accel.', gyroscope: 'Gyro', motion: 'Motion', magnetometer: 'Magnetic', magnetometerUncalibrated: 'Raw magnetic', barometer: 'Pressure', steps: 'Steps', location: 'Location' };
+const number = (value, digits = 1) => Number.isFinite(value) ? value.toFixed(digits) : '—';
 
 function readingValue(name, value) {
-  if (!value) return 'No reading';
-  if (name === 'steps') return `${value.steps ?? '—'} steps reported`;
-  if (name === 'barometer') return `${number(value.pressure)} hPa · ${number(value.relativeAltitude)} m relative`;
-  if (name === 'location') return `${number(value.coords?.latitude)}, ${number(value.coords?.longitude)}° · ±${number(value.coords?.accuracy)} m`;
+  if (!value) return '—';
+  if (name === 'steps') return `${value.steps ?? '—'} steps`;
+  if (name === 'barometer') return `${number(value.pressure)} hPa · ${number(value.relativeAltitude)} m`;
+  if (name === 'location') return Number.isFinite(value.coords?.accuracy) && value.coords.accuracy >= 0 ? `±${Math.round(value.coords.accuracy)} m` : 'Fix received';
   const vector = name === 'motion' ? value.acceleration : value;
-  const unit = name === 'acceleration' ? 'g' : name === 'gyroscope' ? 'rad/s' : name === 'motion' ? 'm/s² acceleration' : 'µT';
-  return `x ${number(vector?.x)} · y ${number(vector?.y)} · z ${number(vector?.z)} ${unit}`;
+  const magnitude = [vector?.x, vector?.y, vector?.z].every(Number.isFinite) ? Math.hypot(vector.x, vector.y, vector.z) : null;
+  const unit = name === 'acceleration' ? 'g' : name === 'gyroscope' ? 'rad/s' : name === 'motion' ? 'm/s²' : 'µT';
+  return `${number(magnitude, 2)} ${unit}`;
 }
 
 function Button({ title, label, onPress, disabled, secondary, style }) {
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label ?? title} disabled={disabled} onPress={onPress}
     style={[styles.button, secondary && styles.secondary, disabled && styles.disabled, style]}>
-    <Text style={[styles.buttonText, secondary && styles.secondaryText]}>{title}</Text>
+    <Text numberOfLines={1} style={[styles.buttonText, secondary && styles.secondaryText]}>{title}</Text>
   </TouchableOpacity>;
 }
 
@@ -40,6 +41,9 @@ export default function App() {
   const sent = useRef(false);
   const mounted = useRef(true);
   const saveTask = useRef(Promise.resolve());
+  const intro = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useRef(false);
+  const [introHeight, setIntroHeight] = useState(0);
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -52,6 +56,16 @@ export default function App() {
   const [stats, setStats] = useState({});
   const [lastValues, setLastValues] = useState({});
   const recent = useRef({});
+
+  function collapseIntro() {
+    Animated.timing(intro, { toValue: 0, duration: reduceMotion.current ? 0 : 260, useNativeDriver: false }).start();
+  }
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(enabled => { reduceMotion.current = enabled; }).catch(() => {});
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', enabled => { reduceMotion.current = enabled; });
+    return () => listener.remove();
+  }, []);
 
   function stop(reason = 'user') {
     const recording = log.current;
@@ -95,6 +109,7 @@ export default function App() {
     loadPendingRecording().then(recording => {
       if (!mounted.current || log.current || busy.current || !recording) return;
       log.current = recording;
+      collapseIntro();
       sent.current = false;
       recent.current = Object.fromEntries(recording.events.map(event => [event.type, event.data]));
       setLastValues({ ...recent.current });
@@ -143,6 +158,7 @@ export default function App() {
   async function start() {
     if (!mounted.current || recovering || busy.current || sendBusy.current || (log.current && !sent.current)) return;
     busy.current = true;
+    collapseIntro();
     setStarting(true);
     setMessage('Checking Motion & Fitness and phone location access…');
     try {
@@ -249,73 +265,73 @@ export default function App() {
   }
 
   const hasUnsentTest = Boolean(log.current?.stoppedAt && !receipt);
-  return <SafeAreaView style={styles.screen}><StatusBar style="dark" /><ScrollView contentContainerStyle={styles.content}>
-    <Text style={styles.eyebrow}>WALKTHU · PHONE EXPERIMENT</Text>
-    <Text style={styles.title}>Walking test</Text>
-    <Text style={styles.description}>Record your phone's motion, magnetic field, pressure and available location. This does not calculate indoor position yet.</Text>
-    <View style={styles.instructions}>
-      <Text style={styles.instruction}>1. Press Play and allow requested phone permissions.</Text>
-      <Text style={styles.instruction}>2. Walk a short loop. Mark left/right turns as you make them.</Text>
-      <Text style={styles.instruction}>3. Mark Back at start, press Stop, then Send test.</Text>
+  const status = recovering ? 'Loading…' : starting ? 'Checking access…' : sending ? 'Sending…' : running ? paused ? 'Paused · sensors on' : 'Recording' : receipt ? 'Received' : hasUnsentTest ? 'Saved · ready to send' : 'Ready';
+  const notice = /^(Could not|No motion streams|Test is still in memory)/.test(message) ? message : null;
+  const blockedPermissions = log.current ? Object.entries({ motion: 'Motion', steps: 'Steps', location: 'Location' }).filter(([name]) => ['denied', 'unavailable'].includes(permissions[name])).map(([, label]) => label) : [];
+  const clock = `${String(Math.floor(elapsed / 60000)).padStart(2, '0')}:${String(Math.floor(elapsed / 1000) % 60).padStart(2, '0')}`;
+  return <SafeAreaView style={styles.screen}><StatusBar style="dark" />
+    <View style={styles.fixedControls}>
+      <Animated.View style={{ overflow: 'hidden', height: introHeight ? intro.interpolate({ inputRange: [0, 1], outputRange: [0, introHeight] }) : undefined, opacity: intro }}>
+        <Animated.View onLayout={event => setIntroHeight(event.nativeEvent.layout.height)} style={{ paddingBottom: 20, transform: [{ translateY: intro.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }}>
+          <Text style={styles.eyebrow}>WALKTHU</Text>
+          <Text style={styles.title}>Walking test</Text>
+        </Animated.View>
+      </Animated.View>
+      <View style={styles.status}>
+        <Text accessibilityLabel={`Elapsed ${clock}`} style={styles.timer}>{clock}<Text style={styles.timerLimit}> / 03:00</Text></Text>
+        <View style={styles.statusLabel}><View style={[styles.dot, { backgroundColor: running ? paused ? '#b87913' : '#126f70' : '#8b99a5' }]} /><Text numberOfLines={1} style={styles.statusText}>{status}</Text></View>
+      </View>
+      <View style={styles.controls}>
+        <Button title="←" label="Mark turn left" secondary disabled={!running} onPress={() => control('turn-left')} style={styles.sideControl} />
+        <Button title={starting || recovering ? '…' : running && !paused ? 'Ⅱ' : '▶'} label={running ? paused ? 'Resume walking' : 'Pause walking' : 'Start walking test'} disabled={starting || recovering || sending || (!running && hasUnsentTest)} onPress={running ? () => control(paused ? 'resume' : 'pause') : start} style={styles.playControl} />
+        <Button title="→" label="Mark turn right" secondary disabled={!running} onPress={() => control('turn-right')} style={styles.sideControl} />
+      </View>
+      <View style={styles.secondaryControls}>
+        <Button title="■  Stop" label="Stop test" secondary disabled={!running || starting} onPress={() => stop()} style={styles.secondaryControl} />
+        <Button title="Back at start" secondary disabled={!running} onPress={() => control('back-at-start')} style={styles.secondaryControl} />
+      </View>
+      {lastValues.checkpoint && <Text numberOfLines={1} style={styles.lastMark}>{MARK_LABELS[lastValues.checkpoint.label] ?? lastValues.checkpoint.label}</Text>}
+      {log.current?.stoppedAt && <Button title={sending ? 'Sending…' : receipt ? '✓  Received' : 'Send test'} disabled={starting || sending || Boolean(receipt)} onPress={send} style={styles.sendButton} />}
+      {blockedPermissions.length > 0 && <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openSettings().catch(() => {})}><Text numberOfLines={2} style={styles.warning}>{blockedPermissions.join(' · ')} unavailable · Settings ↗</Text></TouchableOpacity>}
+      {notice && <Text accessibilityRole="alert" style={styles.warning}>{notice}</Text>}
     </View>
-    <View style={styles.status}><Text style={styles.timer}>{Math.floor(elapsed / 1000)}s</Text><Text style={styles.statusText}>{message}</Text></View>
-    <View style={styles.controls}>
-      <Button title="←" label="Mark turn left" secondary disabled={!running} onPress={() => control('turn-left')} style={styles.sideControl} />
-      <Button title={starting ? 'Checking…' : recovering ? 'Loading…' : running ? paused ? '▶' : 'Ⅱ' : '▶'} label={running ? paused ? 'Resume walking' : 'Pause walking' : 'Start walking test'} disabled={starting || recovering || sending || (!running && hasUnsentTest)} onPress={running ? () => control(paused ? 'resume' : 'pause') : start} style={styles.playControl} />
-      <Button title="→" label="Mark turn right" secondary disabled={!running} onPress={() => control('turn-right')} style={styles.sideControl} />
-    </View>
-    <Text style={styles.controlHelp}>{running ? paused ? 'Paused walking · sensors still recording' : 'Walking · Pause means you stopped walking' : 'Play starts a new walking test'}</Text>
-    <Button title="■  Stop test" disabled={!running || starting} onPress={() => stop()} />
-    <Button title="Back at start" secondary disabled={!running} onPress={() => control('back-at-start')} />
-    <Text style={styles.small}>Turn and return buttons add timestamps. They do not change your estimated position.</Text>
-    {lastValues.checkpoint && <Text style={styles.small}>Last mark: {MARK_LABELS[lastValues.checkpoint.label] ?? lastValues.checkpoint.label}</Text>}
-    <Button title={sending ? 'Sending…' : receipt ? 'Test sent' : 'Send test'} disabled={!log.current?.stoppedAt || running || starting || sending || Boolean(receipt)} onPress={send} style={{ marginTop: 16 }} />
-    {receipt && <Text selectable style={styles.receipt}>Received · {receipt}</Text>}
-    {hasUnsentTest && <Text style={styles.small}>Send this test before starting another. Unsent tests are saved privately on this phone after Stop.</Text>}
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Phone permissions</Text>
-      {Object.entries({ motion: 'Motion & Fitness', steps: 'Step counting', location: 'Foreground location' }).map(([name, label]) => <Text key={name} style={styles.small}>{label}: {permissions[name] ?? 'unknown'}</Text>)}
-      <Text style={styles.small}>Already granted? iOS will not ask again. Location is requested automatically when you start; a denied permission stays visible.</Text>
-    </View>
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Actual sensor readings</Text>
+    <ScrollView style={styles.sensorScroll} contentContainerStyle={styles.sensorContent}>
+      <View style={styles.card}>
+        <View style={styles.sensorHeader}><Text style={styles.sectionTitle}>Sensors</Text><Text style={styles.columnLabel}>Live value</Text><Text style={styles.metricHeading}>Hz / samples</Text></View>
       {Object.entries(LABELS).map(([name, label]) => {
         const summary = stats[name];
         const age = summary ? Math.max(0, elapsed - summary.lastElapsedMs) : null;
         const stale = !['steps', 'location'].includes(name) && age !== null && age > 2500;
+        const rate = summary?.observedHz;
+        const value = readingValue(name, lastValues[name]);
+        const metrics = summary ? `${['steps', 'location'].includes(name) || rate == null ? '—' : rate.toFixed(1)} / ${summary.count}` : '—';
         return <View style={styles.reading} key={name}>
-          <Text style={styles.readingName}>{label}{stale ? ' · STALE' : ''}</Text>
-          <Text style={[styles.readingValue, stale && styles.stale]}>{summary?.count ?? 0} samples · {summary?.observedHz != null ? `${summary.observedHz.toFixed(2)} Hz observed` : 'rate unavailable'}{age !== null ? ` · last ${(age / 1000).toFixed(1)}s ago` : ' · no samples'}</Text>
-          <Text style={styles.small}>{readingValue(name, lastValues[name])}</Text>
-          {summary?.largestGapMs > 2000 && <Text style={styles.stale}>Largest delivery gap: {(summary.largestGapMs / 1000).toFixed(1)}s</Text>}
+          <Text numberOfLines={1} style={styles.readingName}>{label}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.readingValue, stale && styles.stale]} accessibilityLabel={`${label}: ${value}${stale ? `, last reading ${(age / 1000).toFixed(0)} seconds ago` : ''}`}>{stale ? '◷ ' : ''}{value}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.readingMetrics}>{metrics}</Text>
         </View>;
       })}
-      <Text style={styles.small}>Events kept: {log.current?.events.length ?? 0} · Dropped at limit: {log.current?.droppedEvents ?? 0}</Text>
-      <Text style={styles.small}>Pedometer samples are updates, not steps. Steps reported: {stats.steps?.stepsReported ?? '—'}.</Text>
-      <Text style={styles.small}>Rates and gaps show what your phone delivered. Missing readings are not filled in. Step and location updates may be quiet while you stand still.</Text>
-      <Text style={styles.small}>{Device.modelName ?? Platform.OS} · {Platform.Version}</Text>
-    </View>
-    <Text style={styles.note}>Pause labels a stationary interval and keeps every sensor recording. Stop ends the test. The 3-minute wall-clock limit includes pauses; up to 30,000 events are kept.</Text>
-    <Text style={styles.note}>You may switch apps or lock the screen briefly, then return. Expo Go does not guarantee background motion capture; missing readings remain visible.</Text>
-    <Text style={styles.note}>No microphone or camera is used. Send test uploads this sensor recording and phone diagnostics for analysis. Phone location may be inaccurate indoors.</Text>
+      </View>
+      <View style={styles.footer}><Text style={styles.footerText}>{(log.current?.events.length ?? 0).toLocaleString()} events</Text>{log.current?.droppedEvents > 0 && <Text style={styles.stale}>{log.current.droppedEvents} dropped</Text>}</View>
   </ScrollView></SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f5f7fb' }, content: { padding: 24, paddingBottom: 50 },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, color: '#557083', marginTop: 14 },
-  title: { fontSize: 35, fontWeight: '700', color: '#132b3d', marginTop: 10 },
-  description: { fontSize: 16, lineHeight: 24, color: '#43576b', marginTop: 12 },
-  instructions: { marginVertical: 22, gap: 10 }, instruction: { fontSize: 15, color: '#223d51', lineHeight: 22 },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 15, marginBottom: 22 },
-  timer: { fontSize: 38, fontWeight: '600', color: '#126f70', minWidth: 66 }, statusText: { flex: 1, fontSize: 14, color: '#43576b', lineHeight: 21 },
-  controls: { flexDirection: 'row', gap: 12 }, sideControl: { flex: 1 }, playControl: { flex: 1.4 },
-  controlHelp: { color: '#43576b', fontSize: 12, textAlign: 'center', marginBottom: 16 },
-  button: { padding: 17, backgroundColor: '#126f70', borderRadius: 12, alignItems: 'center', marginBottom: 10 },
-  buttonText: { color: '#fff', fontSize: 18, fontWeight: '600' }, secondary: { backgroundColor: '#e2eeee' },
-  secondaryText: { color: '#126f70' }, disabled: { opacity: 0.4 }, card: { padding: 18, backgroundColor: '#fff', borderRadius: 14, marginTop: 20 },
-  sectionTitle: { fontSize: 16, fontWeight: '600', color: '#223d51', marginBottom: 10 },
-  reading: { paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#edf1f5' }, readingName: { color: '#223d51', fontSize: 14, fontWeight: '600' }, readingValue: { color: '#43576b', fontVariant: ['tabular-nums'], fontSize: 12, marginTop: 5 },
-  stale: { color: '#9b4f10', fontSize: 12, marginTop: 5 }, receipt: { color: '#126f70', fontSize: 13, marginTop: 6 },
-  note: { fontSize: 12, color: '#637587', lineHeight: 18, marginTop: 16 }, small: { fontSize: 12, color: '#637587', lineHeight: 18, marginTop: 6 },
+  screen: { flex: 1, backgroundColor: '#f5f7fb' }, fixedControls: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
+  eyebrow: { fontSize: 10, fontWeight: '700', letterSpacing: 1.7, color: '#557083' },
+  title: { fontSize: 30, fontWeight: '700', color: '#132b3d', marginTop: 4 },
+  status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 14 },
+  timer: { fontSize: 32, fontWeight: '600', color: '#132b3d', fontVariant: ['tabular-nums'] }, timerLimit: { fontSize: 12, color: '#7b8b98', fontWeight: '400' },
+  statusLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }, dot: { width: 6, height: 6, borderRadius: 3 }, statusText: { fontSize: 12, color: '#43576b', flexShrink: 1 },
+  controls: { flexDirection: 'row', gap: 10 }, sideControl: { flex: 1 }, playControl: { flex: 1.5 },
+  secondaryControls: { flexDirection: 'row', gap: 10, marginTop: 8 }, secondaryControl: { flex: 1, minHeight: 44, paddingVertical: 11 },
+  button: { minHeight: 56, paddingVertical: 14, paddingHorizontal: 12, backgroundColor: '#126f70', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' }, secondary: { backgroundColor: '#e2eeee' },
+  secondaryText: { color: '#126f70' }, disabled: { opacity: 0.35 }, sendButton: { marginTop: 10, minHeight: 44, paddingVertical: 11 },
+  lastMark: { fontSize: 11, color: '#637587', marginTop: 8 }, warning: { color: '#9b4f10', fontSize: 12, lineHeight: 17, marginTop: 8 },
+  sensorScroll: { flex: 1 }, sensorContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }, card: { paddingHorizontal: 12, backgroundColor: '#fff', borderRadius: 14 },
+  sensorHeader: { flexDirection: 'row', alignItems: 'center', height: 38 }, sectionTitle: { width: 84, fontSize: 13, fontWeight: '600', color: '#223d51' }, columnLabel: { flex: 1, fontSize: 10, color: '#7b8b98', textAlign: 'right' }, metricHeading: { width: 88, textAlign: 'right', fontSize: 10, color: '#7b8b98' },
+  reading: { minHeight: 41, flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#edf1f5', paddingVertical: 10 },
+  readingName: { width: 84, color: '#43576b', fontSize: 12, fontWeight: '500' }, readingValue: { flex: 1, textAlign: 'right', color: '#126f70', fontVariant: ['tabular-nums'], fontSize: 11 }, readingMetrics: { width: 88, textAlign: 'right', color: '#637587', fontVariant: ['tabular-nums'], fontSize: 10 },
+  stale: { color: '#9b4f10', fontSize: 11 }, footer: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 2 }, footerText: { color: '#7b8b98', fontSize: 11 },
 });

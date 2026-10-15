@@ -1,5 +1,11 @@
 # Verification record
 
+## Version0.3 compact recording screen
+
+The introduction collapses upward over260ms on Play (instant with Reduce Motion), moving the timer/controls to the top; recovered stopped tests also open compactly. Controls remain outside the sensor ScrollView. Granted-permission text, instructions, repeated explanations and device metadata paragraphs were removed. Only blocked-permission/actionable-error notices appear. Eight sensor rows each use one horizontal line with a live value and measured Hz/sample count; vector magnitude replaces multi-axis text in the display while all original axes remain in the recording. Steps/location are event-driven and do not get misleading stale warnings from silence alone. Send appears only after Stop; capture, permission requests, upload/recovery logic and recording limits are preserved.
+
+`npm run verify` passed19 existing tests and the iOS plain-JS export. This is a UI-only iteration; no new sensor test or phone walk is requested from the owner, who is at work. Native visual/animation behavior has not been physically checked by the agent.
+
 ## Version0.2 controls and private inbox
 
 The initial build was opened on a physical iPhone and produced the owner's attached 80.310-second trace: 6,567 events, no reported buffer drops, four distinct 1,613-sample streams at20.08Hz. See `docs/research/iphone-first-capture-audit.md` for the derived audit; no raw recording was committed. Raw magnetic observations were50seconds apart. Installed expo-sensors57.0.3 iOS source confirmed missing milliseconds-to-seconds conversion in the uncalibrated module; the narrowly scoped iOSSDK57 argument workaround still needs a fresh phone trace to verify achieved cadence.
