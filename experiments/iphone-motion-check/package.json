@@ -1,0 +1,24 @@
+{
+  "name": "walkthu-iphone-motion-check",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start --go --tunnel",
+    "verify": "node --test recording.test.js && expo export --platform ios --output-dir dist-ios",
+    "test": "node --test recording.test.js"
+  },
+  "dependencies": {
+    "expo": "~57.0.30",
+    "expo-device": "~57.0.2",
+    "expo-file-system": "~57.0.7",
+    "expo-sensors": "~57.0.3",
+    "expo-sharing": "~57.0.23",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.3"
+  },
+  "devDependencies": {
+    "@expo/ngrok": "^4.1.3"
+  }
+}

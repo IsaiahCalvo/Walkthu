@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Walkthu Motion Check",
+    "slug": "walkthu-motion-check",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMotionUsageDescription": "Record motion during a short walking test for indoor tracking research."
+      }
+    },
+    "plugins": [
+      "expo-sensors",
+      "expo-sharing"
+    ]
+  }
+}
