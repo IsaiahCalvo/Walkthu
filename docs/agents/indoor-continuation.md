@@ -1,0 +1,173 @@
+# Continue Walkthu indoor positioning
+
+Owner goal: enter an unfamiliar building, confirm “I am here” on supplied plans,
+and track the walk with little intervention across iPhone/iPad, Android and
+Windows Surface-class hardware. Keep advancing research, code, UI and cloud
+tests without waiting for another owner phone walk. This is implementation and
+research; another design questionnaire is not the current dependency.
+
+## Durable state and boundaries
+
+- Repository: `IsaiahCalvo/Walkthu`, branch `feature/indoor-foundation`.
+  Read the latest branch/PR before acting; this document is a starting point,
+  not permission to overwrite subsequent work. Main application base is
+  `4a4d72e`; the foundation also contains the existing phone-lab prototype.
+- Linear goal: KAL-504; evidence/direction: KAL-511; phone experiment: KAL-520.
+  Keep findings and next actions there and in reviewable commits.
+- Use free, licensed tools. No paid positioning SDK, AI, build, service,
+  subscription, billing change, overage or proprietary binary extraction.
+  No vendor outreach or customer-document uploads to external tools.
+- No mandatory separate survey walk. Learn opportunistically during the real
+  walkthrough. A first magnetic reading cannot locate an unseen room.
+- Preserve all useful available signals: IMU, pressure, magnetic fields,
+  optional Wi-Fi/BLE/ranging, location, optional camera/VIO/depth, explicit
+  user fixes, and plan topology. Availability and permission are runtime facts.
+  Do not pretend generic Wi-Fi scanning works on iOS or custom native modules
+  can be added to Expo Go by publishing JavaScript.
+- Provided maps can be clean shop drawings, aerial images, noisy CRGs or
+  handwriting. Do not require AI, reliable wall recognition, clean geometry
+  or automatic hallway matching. The multi-floor visitor-map anomaly is out
+  of scope. Plot is not a dependency.
+- Separate physical pose/floor, browsed sheet, annotations and equipment nodes.
+  Browsing/editing another sheet or placing a proposed asset never relocates
+  the person. Only an explicit present-location confirmation does that.
+  Keep past observations/history; corrections apply forward.
+- Linked sheet directions describe adjacency on the document. They are not
+  surveyed metric transforms or true north. Preserve nullable physical-floor
+  identity, asset revision and zero-based page identity.
+- Keep audio and tracking controls independent. Record gaps, tracking loss and
+  uncertainty. Phone orientation is not necessarily walking direction.
+- Target workflow: room/hallway and correct floor, offline after loading assets,
+  ideally no more than two corrections beyond the initial fix during a
+  30-minute same-floor walk. These are goals, not achieved accuracy claims.
+
+## Work delivered and reproducible entry points
+
+| Lane | Implemented artifact | Evidence boundary |
+| --- | --- | --- |
+| Device APIs | `experiments/device-api-contract` | Capability/clock/unit/frame tests, not native drivers or device qualification |
+| Cloud replay | `experiments/indoor-replay` | Real public logs, withheld sparse references, explicit synthetic failure injections |
+| Fusion checks | `experiments/fusion-evaluation` | Causal toy model and 100-seed matched-input ablations, not a shipping estimator |
+| Runnable OSS | `experiments/oss-indoor-evaluation` | Pinned MIT Fusion/PDR/EKF/WKNN probes plus existing phone orientation replay |
+| Vendor methods | `docs/research/indoor-vendor-techniques.md` | Primary papers and public implementation constraints, not reproduced vendor performance |
+| Page linking | `/dev/indoor-page-links` in the web app | Synthetic-fixture interaction prototype/model, not production persistence |
+
+Each directory has commands and limits in its README. An aggregate local gate:
+
+```sh
+python scripts/run-indoor-checks.py --output /tmp/walkthu-indoor-checks
+```
+
+This needs Python 3.10+ and Node 18+, no phone, credentials or paid service.
+For the public real-data run, first acquire the free checksummed archive:
+
+```sh
+python experiments/indoor-replay/replay.py --download-ipin
+```
+
+Then use `--ipin /absolute/path/to/archive.zip` on the aggregate gate. Add
+`--phone /absolute/path/to/private-recording.json` only when a recording is
+already available. Add `--oss-cache /tmp/walkthu-oss-source` to execute the
+pinned upstream components; install that directory's requirements in a venv
+and select it with `--oss-python` if needed. First acquisition downloads free
+MIT source, retains notices and verifies hashes. Add `--web` after installing
+monorepo dependencies to include the page-link suites. The aggregate runner
+does not install packages, download the public dataset or publish anything.
+It writes separate logs and derived outputs outside Git and fails on failures.
+
+Earlier source audits remain on the published `research/indoor-ios-radio`,
+`research/indoor-android-windows-radio`, `research/indoor-online-magnetic`,
+`research/indoor-products`, `research/indoor-free-dataset`,
+`research/indoor-opportunistic-fusion`, `research/indoor-supplied-plans` and
+`research/indoor-sheet-links-gli` branches. Read those before repeating the
+same platform, dataset or customer-plan investigation. They are source history;
+the current owner constraints above take precedence over earlier proposals.
+
+Run `npm run verify` for application changes as required by AGENTS.md. Record
+any baseline dependency/test failures precisely; do not turn a partial gate
+into a claim of passing full verification. Do not fix unrelated application
+failures under the indoor feature without justification.
+
+## Important findings to preserve
+
+- The public 29-minute Android route has 576,036 observations. A simple
+  starting-fix pressure baseline matches 49/50 later sparse floor labels under
+  an assumed 3.5 m storey height; **all 50 x/y positions remain unknown**.
+  Injected pressure drift breaks every floor prediction. This is one route's
+  floor-label result, not 98% indoor positioning accuracy.
+- More cues can worsen a result. Synthetic all-cue route RMSE improved while
+  endpoint error worsened. Current toy uncertainty gates reject some plausible
+  radio observations; false correlated revisits can still pass. Do not market
+  these gates as calibrated confidence or ship the toy estimator as validated.
+- The actual upstream EKF accepts a bad fix and can jump hundreds of metres.
+  The actual PDR rotates the path when phone yaw changes. WKNN needs enrollment
+  fingerprints and can confuse duplicate signatures. Preserve these failures.
+- Existing iPhone data supports causal orientation diagnostics, not position
+  accuracy. Keep axis/sign assumptions explicit. Do not mix large raw magnetic
+  readings with calibrated readings or count shared hardware as independent.
+- Expo native interval units/axis mappings differ by platform. Native and JS
+  clocks require measured mapping; package version is not native binary
+  identity. Qualify workarounds against actual build fingerprint and cadence.
+- Online natural-landmark learning exists (UnLoc, CrowdInside, magnetic SLAM).
+  First visits, arbitrary carry, radio restrictions and VIO dependencies remain
+  real limitations. Papers' headline accuracy is not our app's evidence.
+
+## Next bounded work, in priority order
+
+1. Plug a real causal candidate into the public replay contract (`accept` /
+   `estimate`) without exposing later references. Evaluate pressure transition
+   detection on the second long scoring route and floor-height sensitivity.
+   Preserve failure/unknown counts and first-visit versus revisit distinctions.
+2. Build orientation/carry qualification fixtures and compare pedestrian
+   heading candidates. Do not fill unknown x/y using phone yaw or perfect
+   synthetic headings. Test handling the phone while walking straight.
+3. Implement a small magnetic-sequence revisit candidate detector with past
+   enrollment only, hard negatives and optional radio context. Measure false
+   closures before allowing candidates to correct a live pose. A repeated
+   signature is not automatically a known plan coordinate.
+4. Wire the device boundary behind the recorder while preserving raw events.
+   Capture native-build identity, actual cadence and clock provenance; reject
+   silent unit/axis assumptions. Native clock pairs may need a native adapter,
+   unavailable in stock Expo Go. Do not promise an unsupported JS-only fix.
+5. Move the page-link model toward the real viewer through an owned leaf adapter
+   and reviewable change: selection, occupied slots, reciprocal replacement,
+   loops, physical-floor uncertainty and asset revisions. Design persistence
+   separately; do not quietly mutate the production schema or viewer hotspot.
+6. Add optional native radio/VIO providers behind capability checks when a free
+   build/distribution path exists. Keep manual/IMU functionality usable when
+   absent. Android, Surface and iPad support remain unqualified physically.
+
+## Existing phone access and inbox
+
+The stable lab is `https://walkthu-phone-lab.vercel.app`; its experience URL is
+`exps://walkthu-phone-lab.vercel.app/manifest.json`. Existing compatible JS
+updates load on reopen using the same QR. Read
+`experiments/iphone-motion-check/STATIC-PHONE.md` before publishing. Keep the
+dedicated lab Vercel project separate from Survey production; no Expo token,
+Mac/manual installation, paid Apple build or cloud restart is the default path.
+
+Stopped recordings can be sent to the existing private inbox via one button.
+Authorized admin retrieval is Supabase project `cvamwtpsuvxvjdnotbeg`, table
+`public.phone_lab_recordings`. Inspect IDs/created times before reading only
+the needed record. Do not enable anonymous reads, publish raw recordings,
+change retention/capacity, or create another paid backend. Raw traces and
+customer plans stay out of Git, public deployments and automation messages.
+The inbox is optional new evidence, not a prerequisite for further work.
+
+## Continuation operating procedure
+
+1. Read AGENTS.md and `docs/parallel-work-readiness.md`; inspect current branch,
+   working changes, PRs and live agents. Reuse work or isolate a new worktree.
+2. Pick the next concrete bounded task above. The owner explicitly authorized
+   subagents; delegate disjoint paths, keep actual agent status honest, and
+   integrate results after inspecting and testing them.
+3. Run relevant checks, record exact inputs/assumptions/evidence class, commit
+   reviewable changes, and update this backlog/Linear with findings and next
+   action. Push feature branches/draft PRs; do not merge production.
+4. A recurring assistant run is bounded execution, not a persistent 24/7
+   process. If no execution workspace is available, use connected GitHub and
+   Linear for substantive free research/source review and persist findings;
+   never claim tests or code edits occurred when tools were unavailable.
+5. Notify the owner only for meaningful new results, implementation or an
+   unavoidable decision/blocker. Keep unchanged checks quiet. Do not repeatedly
+   ask the owner to walk, scan a code, sign in or restate requirements.
