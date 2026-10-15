@@ -1,0 +1,67 @@
+{
+  "python": "3.12.14",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  },
+  "source_count": 21,
+  "synthetic_only": true,
+  "results": {
+    "orientation": {
+      "stationary_yaw_deg": 0.0,
+      "rotation_yaw_deg": 89.984138,
+      "disturbed_yaw_deg": 0.0,
+      "magnetic_error_deg": 90.0,
+      "magnetometer_ignored": true
+    },
+    "pdr": {
+      "step_counts": [
+        7,
+        7
+      ],
+      "fixed_device_end_m": [
+        0.0,
+        4.606199218644085
+      ],
+      "rotated_device_end_m": [
+        -4.606199218644085,
+        1.3048300421771898e-15
+      ],
+      "end_separation_m": 6.514149405998818
+    },
+    "ekf": {
+      "unfused_final_error_m": 2.0,
+      "good_observations_final_error_m": 0.061245011933799276,
+      "bad_final_observation_error_m": 757.2044732796097
+    },
+    "radio": {
+      "exact_fingerprint_match_m": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "aliased_match_m": [
+        [
+          10.0,
+          0.0
+        ]
+      ],
+      "missing_inputs": [
+        {
+          "case": "empty_history",
+          "status": "ValueError",
+          "detail": "Found array with 0 sample(s) (shape=(0, 2)) while a minimum of 1 is required by KNeighborsRegressor."
+        },
+        {
+          "case": "missing_radio_channel",
+          "status": "ValueError",
+          "detail": "Input X contains NaN."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "LICENSE.md",
+    "sha256": "deea99a9e5920dc1cb5bfd7730fba6ca3fdab691bde7760aa1642e65c650ccca"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Examples/C/Simple/main.c",
+    "sha256": "377a5ca380bde27a68c5576964c41a36f011d0980f3011d74a9e14bfe849d587"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/Fusion.h",
+    "sha256": "5e781bcc6d277487cb9f6f560290ce9bdf96e2316ab9911bc3c3e382de65e1ec"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionAhrs.c",
+    "sha256": "611678dbaa531db3b360cf3f3097a52cd60d7cf2f93be0753748d8674b9cb5fb"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionAhrs.h",
+    "sha256": "fd726d91ece9a5a0074151e5b777aa9578fe3f365a03b94be7d62e4084d23200"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionBias.c",
+    "sha256": "b6409e21bc1a1590e46fd01cd93edae5e0d04494081c4182a48a6116de53e3e0"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionBias.h",
+    "sha256": "88f8f5ebb99c315da39929b57dc8f8695e8a2aff6b2fd1474f84163a095e4868"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionCompass.c",
+    "sha256": "0b431be6d8af609e219eae7f45cacc1ab6dd03db683b2a584c442b93b57d7086"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionCompass.h",
+    "sha256": "39607da574532e16217d2bb667dfa52cc07b3ee9949c280fe4b4415fd9a55d08"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionConfig.h",
+    "sha256": "1042ea5f363551d774a339e53c7cc4ce4cb1a5b90eb8fdda19d5ac2e8009ccd6"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionConvention.c",
+    "sha256": "69356ff3bcf7d22f0bb12df9ba3cc1afc8a3e1bd627eef1f1f237cf7e64a5d65"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionConvention.h",
+    "sha256": "781f26fb04d3d0bee5070c5e4e13f6f6fb953a57368e83a6b9bc87da3e266a3c"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionInline.h",
+    "sha256": "4911c37b8876066054345307f91e6ad015c3b261b036fab619dcd090b45b7dd1"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionMath.h",
+    "sha256": "c7f8a14111418ccc2e8c81ab7718baa7c2b3a6f87756954a2922579405d056a0"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionModel.h",
+    "sha256": "36a146dd7b343b2afb870b1546bcbd5f74dfdae26ea2dfbc73ba4823e8759cde"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionRemap.c",
+    "sha256": "9cde0ce739782c3f55e6d517ba875746462f0d3f72e35a2b6f92bf67ae4fb46e"
+  },
+  {
+    "repo": "xioTechnologies/Fusion",
+    "revision": "a8d7224f36a0ec82345ef49a3db50e65f8d3bab8",
+    "path": "Fusion/FusionRemap.h",
+    "sha256": "2073d51f81e651b0f8f0df5e44796f5f959560d24ea4e63739f99bc4c404787e"
+  },
+  {
+    "repo": "salmoshu/IndoorFusionNav",
+    "revision": "ce44dade702cca816edae921295e363e8bbacb6a",
+    "path": "LICENSE",
+    "sha256": "23b330c191db516848a8e047a19bc8c69755908623f6b295c4a487f7ea270462"
+  },
+  {
+    "repo": "salmoshu/IndoorFusionNav",
+    "revision": "ce44dade702cca816edae921295e363e8bbacb6a",
+    "path": "location/fusion.py",
+    "sha256": "aca342b26f10509c84240643692c49493d1dbf6a19da20a0a85f6571fdd25f36"
+  },
+  {
+    "repo": "salmoshu/IndoorFusionNav",
+    "revision": "ce44dade702cca816edae921295e363e8bbacb6a",
+    "path": "location/wifi.py",
+    "sha256": "61108eb500c28f081ebef6ee4c66423fc8f8cc47eb826bd53bfb4387ab8b0a7a"
+  },
+  {
+    "repo": "salmoshu/IndoorFusionNav",
+    "revision": "ce44dade702cca816edae921295e363e8bbacb6a",
+    "path": "location/pdr.py",
+    "sha256": "2371460d967ed71d64eeaf0ae3df00cb054c365853a3e84f0e5fe1c89c7f9844"
+  }
+]
