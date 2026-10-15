@@ -5,8 +5,13 @@ The user wants all builds/publication to stay in the cloud, with one permanent p
 ## One-time account configuration
 
 1. In Expo account **isaiahcalvo**, create a personal access token named `Codex Walkthu publisher`: <https://expo.dev/settings/access-tokens>.
-2. In the Codex cloud environment for this repository, add it under **Secrets** as **EXPO_TOKEN**. Do not put it in chat, source control, an `EXPO_PUBLIC_*` variable, app config, a public environment variable or build output.
-3. Add the following to the cloud environment's **setup script**. This deliberately provisions a private credential for the authorized publisher. It does not put the token in the app or ordinary runtime environment:
+2. In the managed cloud environment settings for this repository, add it as a **secret** bound to the environment variable **EXPO_TOKEN**. Save the configuration and refresh/recreate the environment so the binding takes effect. Do not put it in chat, source control, an `EXPO_PUBLIC_*` variable, app config, a public environment variable or build output. The publisher already accepts this variable directly. The environment-status tool can check binding readiness without revealing its value.
+
+The current desktop-managed cloud environment reports secret variable/file bindings separately from runtime variables. Its checked configuration has **no secrets configured**. Do not assume this managed environment has the same secret lifecycle as the Codex web setup workflow below. Prefer its supported runtime secret binding when available; no credential file or setup snippet is then required.
+
+### Fallback for setup-only secrets
+
+If using a Codex cloud environment whose secrets are available only during setup, store **EXPO_TOKEN** under **Secrets** and add the following to that environment's **setup script**. This deliberately provisions a private credential for the authorized publisher. It does not put the token in the app:
 
 ```bash
 set +x
@@ -22,7 +27,7 @@ fi
 
 Then restart/recreate the cloud environment so setup receives the secret. Merely adding a secret to an already running container does not establish that it was injected.
 
-This explicit provisioning is necessary because [Codex Cloud removes secrets before the agent phase](https://developers.openai.com/codex/cloud/environments). Setup exports do not persist either. The publisher reads the private file only when publishing and supplies it to its child EAS process; it does not log it or expose it to Metro/application code. The runtime task is intentionally being granted access to publish to Expo. Keep this environment limited to trusted repository work. The file is not a stronger boundary against other code running as the same container user.
+This fallback applies to the [documented setup-only secret lifecycle](https://developers.openai.com/codex/cloud/environments), which removes secrets before the agent phase. Setup exports do not persist either. The publisher reads the private file only when publishing and supplies it to its child EAS process; it does not log it or expose it to Metro/application code. The runtime task is intentionally being granted access to publish to Expo. Keep this environment limited to trusted repository work. The file is not a stronger boundary against other code running as the same container user.
 
 Environment secrets/settings persist across fresh containers; the setup script recreates the private file each time. This avoids relying on a cached interactive Expo login, a Mac or human chat memory. Revoke/replace the token in Expo and update the environment secret if access should end. Refreshing the environment installs the replacement.
 
