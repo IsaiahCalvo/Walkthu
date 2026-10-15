@@ -108,11 +108,12 @@ def audit_windows(observations, references, config=Config(), tolerance_s=1.0,
                 exclusions["receipt_endpoint_separation"] += 1
                 continue
             # Match the detector's whole-window separation in its feature clock.
-            if prior.window.end_s > current.window.start_s-config.min_separation_s:
+            same_provenance = current.window.provenance == prior.window.provenance
+            if same_provenance and prior.window.end_s > current.window.start_s-config.min_separation_s:
                 exclusions["feature_window_separation_or_clock_order"] += 1
                 continue
             label = _label(current_ref, prior_ref, near_m, far_m)
-            if current.window.provenance != prior.window.provenance:
+            if not same_provenance:
                 feature = "abstain_provenance"
             elif not (_information(current.window, config) and _information(prior.window, config)):
                 feature = "abstain_low_information"

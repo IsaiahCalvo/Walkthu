@@ -79,6 +79,12 @@ class PairAuditTests(unittest.TestCase):
         result = audit_windows(rows,[Ref(10,0,0,1),Ref(100,0,0,1)],C)
         self.assertEqual(result["eligible_prior_pairs"],1)
 
+    def test_unrelated_native_epochs_abstain_before_any_clock_comparison(self):
+        rows = [observation(1000000, receipt=10),
+                observation(1000, receipt=100, provenance=replace(P, clock_id='other-clock'))]
+        result = audit_windows(rows, [Ref(10, 0, 0, 1), Ref(100, 0, 0, 1)], C)
+        self.assertEqual(result['truth_like_label_by_magnetic_threshold'], {'compatible:abstain_provenance': 1})
+
     def test_changed_provenance_and_constant_windows_abstain(self):
         for current, expected in ((observation(100,provenance=replace(P,calibration_id="new")),"compatible:abstain_provenance"),
                                    (observation(100,values=(45,)*4),"compatible:abstain_low_information")):
