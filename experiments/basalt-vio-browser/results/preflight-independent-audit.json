@@ -1,0 +1,67 @@
+{
+  "status": "pass-pre-run-source-only",
+  "scope": "independent read-only amended browserhost source/scorer/shim/bounds pre-run audit; actual browser candidate not executed",
+  "hashes": {
+    "prepare.cjs": "a8d24447957dcbd0874cc7eaff032abc77370f9604506bf3560244628536abfc",
+    "host.ts": "171be39644f49df0ff540d4686a36123da2490c08f19b625edfdee2dd0f2e829",
+    "source-receipt.json": "91f25c416b1aa14007da9ce532aec79df06bad252903542a751225b3a1ea4d08",
+    "protocol.md": "37e80f67007f4a0a77695013edcbf96d60f42427c5143524b08acf6a69927c46",
+    "bounded.py": "5ae36493df3f57ea59dd8a938737cb218b00d3d4d0db65d0fd9c10dc428519d5",
+    "LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "host.test.cjs": "15348be69e7b5d53065c57e0fb963ce2bd569ac576c267306071c7e26a8ca280",
+    "run.cjs": "715a2839b31e5152b3308212a2cb60edf19cfaecb1207319303f420f9f5f9b3f",
+    "score.py": "359858b32d731ff974a77c25427eeeeef107f1f3c79085529f32b4369d746fc1",
+    "test_contract.py": "45795d47860fe26337398dc133ad8d2b0a991d363f4b466a116e2e02e590b108",
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+  },
+  "shim_receipt_sha256": "91f25c416b1aa14007da9ce532aec79df06bad252903542a751225b3a1ea4d08",
+  "shim_verified_files": 12,
+  "shim_verified_bytes": 90108,
+  "tests": {
+    "python_contract": {
+      "passed": 4,
+      "log_sha256": "dcf0a7fc200cab9ab36e5d3037278eb791f53b95cc73af6040c74a0a911416bc"
+    },
+    "actual_shim_host_authored": {
+      "passed": 4,
+      "log_sha256": "27c3f795b67e96b8f56e859afe1fb40382e9526bca8d57c815c59eca15185fb1"
+    }
+  },
+  "confirmed_findings": [
+    {
+      "status": "resolved-before-browser-candidate",
+      "finding": "Both compiled catch control digests absent from build-stage2.json substring search; they exist as named entries in immutable stage2 manifest. Current runner fails before controls."
+    },
+    {
+      "status": "resolved-before-browser-candidate",
+      "finding": "Worker timeout rejects before current case record exists; initialize five pending/not-executed cases and persist timed-out case before outer failure."
+    },
+    {
+      "status": "resolved-before-browser-candidate",
+      "finding": "Worker timer does not bound browser launch/page.evaluate transport/close; caller-owned hard deadline and owned process cleanup needed."
+    },
+    {
+      "status": "resolved-before-browser-candidate",
+      "finding": "Preparation measures elapsed after buildSync; external hard deadline needed to enforce120s."
+    }
+  ],
+  "source_checks": [
+    "Real unchanged browser_wasi_shim dual MIT/Apache source imported; no numerical equations/stubs in browser integration.",
+    "Known exception imports terminal; all unknown module/name/kind imports reject.",
+    "Only three inputfiles+output exposed, readonly inputs and bounded file growth; output/log perfile16MiB, totalinputs32MiB.",
+    "Source nanoseconds remain raw text/int64; browser host clock mapping explicitly null.",
+    "Module exactstage2SHA checked; reference/truth absent from browser candidate payload."
+  ],
+  "limits": [
+    "No compiler, module instantiation or actual browser/phone candidate executed by independent reviewer.",
+    "No raw event, image, pose/reference or private/customer rows parsed; tests use small authored metadata/bounds only.",
+    "Actual run must preserve finalsource hashes and retain any timeout/failure receipt; numerical parity/report require separate final audit.",
+    "Offline authored batch only; native/live/carry/calibration/stockGo qualification remains false/unknown."
+  ],
+  "initial_review_sha256": "122f1d34ec1cb3d671749443bf1c13d5ac6a04a94382a5761407e6205255b10c",
+  "resolved_additional_guards": [
+    "Scorer verifies all frozen estimator/parity helper source hashes before import/comparison; full5cases coverage, Python exact int ns, originalparity and fixed61prefix retained.",
+    "Allthree control and fivecase entries initialized; pending/failedtimeout persisted rather than omitted.",
+    "External prepare120s and wholehost165s processgroup supervisor, finalSIGKILL afterTERM even leader exited, cleanup outcomes retained."
+  ]
+}

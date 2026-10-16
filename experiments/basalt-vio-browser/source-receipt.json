@@ -1,0 +1,67 @@
+{
+  "pin": "b068ec2c22d68581c48f2592f8cca1681bf71a98",
+  "archive_bytes": 872670,
+  "archive_sha256": "08bdc4e823ae59dba42ef4bce60959f11ba0a98a5c5ad88bc76e6323dd5c43f1",
+  "selected_regular_bytes": 90108,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "README.md": {
+      "bytes": 2277,
+      "sha256": "0e142d54e0ac559081a041a39f0987d1957396f03d7ef37daa6fe4cc3ea09cf9"
+    },
+    "package.json": {
+      "bytes": 1450,
+      "sha256": "1a3fd7669bbcbb8c805d5cd4d3bdce5b1404f9ecde20e15e0e3c607e9002fc3b"
+    },
+    "src/debug.ts": {
+      "bytes": 896,
+      "sha256": "b1c0d6f271176584a92f6817d6cd44101b1b2c02cd502bf17dbfffd12cde90fd"
+    },
+    "src/fd.ts": {
+      "bytes": 3962,
+      "sha256": "ece6d1170896e7325b08ed18244cf20a97a1e1f1e481030c7ee01b5982483d92"
+    },
+    "src/fs_mem.ts": {
+      "bytes": 22343,
+      "sha256": "c2dde1abad2db7f9c0d499e9614d9d61e69a77a92adae6fb10b43e8fea1544f4"
+    },
+    "src/fs_opfs.ts": {
+      "bytes": 4387,
+      "sha256": "753f19bf25256c7936aacf5d03efe1ee0bc1091b23c8e9bef7802cfeb84259ff"
+    },
+    "src/index.ts": {
+      "bytes": 376,
+      "sha256": "db95cfb5de5be61502462bf3a178487cf395832e5e742818ba91a8f6934d4be6"
+    },
+    "src/strace.ts": {
+      "bytes": 605,
+      "sha256": "e989a7c04cc43323cb58598757315171e57c644541a6f0f6f500f546e877b36e"
+    },
+    "src/wasi.ts": {
+      "bytes": 29765,
+      "sha256": "71779d18872e033dfbf76700debda171be2f9d806f813c6d19f40d6d27db4b22"
+    },
+    "src/wasi_defs.ts": {
+      "bytes": 11667,
+      "sha256": "c2c6a6264a72203f0b0189513e66d735f4b17f8b3ab28874922567064b6b133a"
+    }
+  },
+  "excluded_nonregular_entries": [
+    "test/adapters/browser/adapter.py",
+    "test/adapters/node/adapter.py"
+  ],
+  "license_choice": "MIT OR Apache-2.0; use MIT, retain both original notices",
+  "initial_failures": [
+    "LICENSE probe404: actualnames LICENSE-MIT/LICENSE-APACHE",
+    "strict wholearchive extraction rejected unrelated test symlink; selected source extraction creates/follows no links"
+  ],
+  "new_archive_downloads": 1,
+  "scope": "local source acquisition; no app dependency/install"
+}
