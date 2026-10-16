@@ -1,0 +1,11 @@
+{
+  "files": {
+    "PROTOCOL.md": "6c6e47e7b1053c00db22f80f19cad834047a277efacf09b6a0ff22c027d9ccd8",
+    "case.cjs": "845b119dc59a7cc437a2423c1eb9dd60e5cb70e1e9b06eaaee9fb07bbb48660c",
+    "checks.py": "d69a15dbff39d93cd6b81fb8da6098e24f5e74fba8d239f3b07941419848e8fa",
+    "fixtures.py": "3fe5936109886e023d3314f68e0ee32000f066b56d54467e9eb36a663272dc92",
+    "native-transport.cjs": "dff6eb74dced7eed4e7d779ecb7c86184cc1b3fcdf6915f3e5cc6e64172db6ae",
+    "run.py": "ccd86ab8a58dab85d637fad7b7812c5c9c9e948295eceba8ea14d8b5a1b2e425"
+  },
+  "node_executable_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+}
