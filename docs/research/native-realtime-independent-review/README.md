@@ -1,0 +1,7 @@
+Independent source review found three concrete pre-runtime issues in the frozen real-time budget harness: passed status surviving caught final cleanup errors, an inherited8MiB file limit conflicting with declared16MiB case output, and an initial IMU flush differing from the pinned native producer. Exact historical source digests and requested narrow corrections are in review.json. Mono received all findings before execution and owns the amendments.
+
+The independent producer thread does preserve actual monotonic callback times, separate frame/IMU ACK windows, visible pending-drop counters and non-retrospective camera slots. The shared software observation counter and startup-unadmitted path are explicit. Those source properties do not establish real Android acquisition cadence or physical calibration. No Node import, browser, estimator, WASM or new runtime control was executed by this review.
+
+The450ms case currently proves at most that the hold was reached and the source later retired. Specific camera-gap causation needs the actual following timestamps and existing guard reason; unrelated IMU or deadline failure during the hold cannot be silently relabeled as camera-gap evidence. This is a reporting distinction, not a new threshold or a request to relax production gates.
+
+This review is bound to the listed bytes. Later corrected source needs its own prospective plan and authored controls; existing package104e and earlier passing browser proofs remain historical and are not new real-time evidence.

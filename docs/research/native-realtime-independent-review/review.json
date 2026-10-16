@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-native-realtime-independent-source-review-v1",
+  "status": "changes-required-before-runtime",
+  "source_root_head": "7daacfb3a6138919ee85a25129b6f3a2cd54c679",
+  "files": {
+    "experiments/native-realtime-budget/README.md": "733954f940a185276f3209d64a3fb366af2a139d7bca9a33c17def185914f48b",
+    "experiments/native-realtime-budget/producer.mjs": "127174345e825d18df3f140d09b6b80f223e7e6e28c84dacf32623151bf39b04",
+    "experiments/native-realtime-budget/producer-worker.mjs": "99f45260de69adeb4a427d925c312b9906685f45d834980d8c51bedc957d1e7b",
+    "experiments/native-realtime-budget/producer.test.mjs": "a03e3842b2f127cd45823ae1b2ced6eaf472ff3295c8add5ca4f9086923684bc",
+    "experiments/native-realtime-budget/run.cjs": "0db210efbba19759ccf483e966c054454abb60dd40e7462bc3587acabe71ae69",
+    "experiments/native-realtime-budget/freeze.py": "34c528feeea0efdbcf3aa26de3b73b3ac15875fa59292c808806fb3001af248c",
+    "experiments/basalt-generic-native-worker/packaging-step.py": "1d027bfda8bed5170d467d76152498d48eca829fda9f78e55884ae98f47185e7",
+    "experiments/basalt-generic-native-worker/controller.mjs": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354",
+    "experiments/basalt-generic-native-worker/input.mjs": "0be8d8092ab320eb17638ba2d6b821c79d0fb38876c1ef36d3b2863d9ee7c532",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967"
+  },
+  "findings": [
+    {
+      "id": "cleanup-status",
+      "priority": "P1",
+      "source": "experiments/native-realtime-budget/run.cjs:31-32",
+      "problem": "Case status is assigned before finally; caught cleanupError/browserCleanupError does not downgrade it. A context.close rejection after otherwise successful work can leave overall passed.",
+      "requested_change": "Compute terminal status after all owned disposal/termination/context cleanup, fail on cleanup error/unknown, and add an authored rejection seam."
+    },
+    {
+      "id": "os-file-cap",
+      "priority": "P2",
+      "source": "experiments/native-realtime-budget/freeze.py:16-17; experiments/basalt-generic-native-worker/packaging-step.py:19",
+      "problem": "The selected wrapper imposes RLIMIT_FSIZE8MiB but the new plan declares16MiB raw percase. A lawful9MiB case is killed before its declared bound.",
+      "requested_change": "Use a harness-owned bounded wrapper with explicit compatible limits, or declare the actual smaller limit prospectively; preserve old plans."
+    },
+    {
+      "id": "initial-imu-dispatch",
+      "priority": "P2",
+      "source": "experiments/native-realtime-budget/producer.mjs:4; apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:113,593-598",
+      "problem": "Authored lastDispatch=origin delays first publication until25ms/16records. Native initializes lastImuDispatch=0L, so its first elapsedRealtime callback flushes immediately. This changes startup batching while claiming native-like delivery.",
+      "requested_change": "Mirror initial zero dispatch state and test the actual first-single-record publication plus later25ms/16-record and unacknowledged-drop accounting."
+    }
+  ],
+  "interpretation_limit": {
+    "source": "experiments/native-realtime-budget/run.cjs:20,31",
+    "problem": "heldOnce&&retired does not prove the450ms hold caused a camera gap: an unrelated IMU/deadline/serialization fault can also retire during that interval.",
+    "options": [
+      "Record the actual subsequent camera timestamps, existing>250ms failure and its reason before calling this a camera-gap falsifier.",
+      "Keep weaker held-operation retirement criterion, but report causal reason unknown and do not claim camera-gap proof."
+    ]
+  },
+  "execution": {
+    "application_imports": false,
+    "Node": false,
+    "browser": false,
+    "WASM": false,
+    "new_runtime_claim": false
+  },
+  "ownership": "Review only; Mono owns fixes in the new experiment. No app, harness, source gate or asset edits by reviewer."
+}
