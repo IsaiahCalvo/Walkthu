@@ -1,0 +1,56 @@
+{
+  "schema": "prepared-authored-native-realtime-budget-handoff/v1",
+  "status": "source-prepared-controls-and-runtime-unexecuted",
+  "sourceCommits": [
+    "5940f861",
+    "c7d928b7",
+    "23d666ab"
+  ],
+  "sourceRoot": "/workspace/scratch/indoor-basalt-generic-native-worker",
+  "runtime": {
+    "plan": "/tmp/walkthu-native-realtime-budget-external/plan-6ff4d248-9708-4800-a436-fcf6cb9df710.json",
+    "sha256": "39bf8510d8038a51fe4907713de16979ebae43fcaf740a13fee4ffb218708213",
+    "output": "/tmp/walkthu-native-realtime-budget-external/run-6ff4d248-9708-4800-a436-fcf6cb9df710",
+    "command": [
+      "timeout",
+      "--kill-after=5s",
+      "185s",
+      "taskset",
+      "-c",
+      "3",
+      "python3",
+      "-B",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/packaging-step.py",
+      "--plan",
+      "/tmp/walkthu-native-realtime-budget-external/plan-6ff4d248-9708-4800-a436-fcf6cb9df710.json",
+      "--sha256",
+      "39bf8510d8038a51fe4907713de16979ebae43fcaf740a13fee4ffb218708213",
+      "--output",
+      "/tmp/walkthu-native-realtime-budget-external/run-6ff4d248-9708-4800-a436-fcf6cb9df710"
+    ]
+  },
+  "runtimeInputPins": 359,
+  "controls": {
+    "plan": "/tmp/walkthu-native-realtime-budget-external/controls-plan-23d666ab.json",
+    "sha256": "f2e495ddd198f2d756290c08c6b5f48696fa9fe3d4d32b5042bc6f11afec701c",
+    "output": "/tmp/walkthu-native-realtime-budget-external/controls-23d666ab"
+  },
+  "controlsCases": 5,
+  "frozenAppCoreRootByteEquality": {
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850",
+    "experiments/basalt-generic-native-worker/controller.mjs": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354",
+    "experiments/basalt-generic-native-worker/native-source.ts": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9",
+    "experiments/basalt-generic-native-worker/processing-source.json": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30",
+    "packages/shared/src/indoor/android-capture-qualification.ts": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+  },
+  "sourceThreadHeapLimits": {
+    "oldMiB": 32,
+    "youngMiB": 16,
+    "execArgv": [],
+    "notRSSBound": true
+  },
+  "forecast": "Fresh actual conservative-memory plus2.75GiB runtime reservation required at handoff; no current forecast treated as runtime admission",
+  "actualAndroidAcquisitionAuthority": false,
+  "nativeQualified": false,
+  "metricPose": null
+}
