@@ -1,0 +1,127 @@
+{
+  "schema": "walkthu-final-original-flow-guest-plan/v1",
+  "state": "source-and-selected-tools-checked-not-launched",
+  "protocol_source_commit": "24944cf2f9f5d6423bf92eaf4c8d46764491f5ff",
+  "source_files_sha256": {
+    "run.py": "8451cc275c9f4663d49368690b132bdf0c8889c9eff990b9b772180b067d77d9",
+    "selftest.py": "32b4db60cd6b2e825ca3958719f15b63b1900e29673994fe4f65e6ee7ab5a40b",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+  },
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "python",
+    "/workspace/scratch/indoor-android-cloud-selftest/experiments/android-cloud-runtime/run.py",
+    "--run-id",
+    "cloud35-original-flow-runtime20-v1",
+    "--boot-seconds",
+    "1800",
+    "--smoke-seconds",
+    "600",
+    "--original-flow-selftest",
+    "--authored-original-flow-selftest",
+    "--slow-guest-timeout-multiplier",
+    "20",
+    "--retain-stopped-avd",
+    "--apk",
+    "/workspace/scratch/android-local-apk-delivery/builds/dd0b93df-24a3-4c1f-abe8-b926fdb3f135/walkthu-original-flow-selftest-x86_64.apk",
+    "--apk-sha256",
+    "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+    "--activity",
+    "com.kalvoe.walkthu.indoor/.MainActivity"
+  ],
+  "APK": {
+    "path": "/workspace/scratch/android-local-apk-delivery/builds/dd0b93df-24a3-4c1f-abe8-b926fdb3f135/walkthu-original-flow-selftest-x86_64.apk",
+    "sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+    "bytes": 56395198,
+    "inspection": "actual dd0b93df passed BOTH-required in2.220742s",
+    "actual_generated_and_packaged_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb"
+  },
+  "SDK_extraction_manifest_sha256": "e6cc1ffbece581653977b502b300dbd9253d1bc2b06d1bf00c9a251a4d5208ad",
+  "SDK_identities": {
+    "platform-tools/adb": {
+      "bytes": 10642368,
+      "extraction_verified_sha256": "a902be8f45c6c62e76c9efaf6947a0fa747c9cabd89a2ac8e0d16ecb30b3ed01",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "actual selected tool/kernel/ramdisk/config bytes hashed now",
+      "current_sha256": "a902be8f45c6c62e76c9efaf6947a0fa747c9cabd89a2ac8e0d16ecb30b3ed01",
+      "current_matches_extraction": true
+    },
+    "emulator/emulator": {
+      "bytes": 10144264,
+      "extraction_verified_sha256": "27e9a8cbd545529ba2c1aca973e5bc060f50b36a68d2c03296b0162291a16b83",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "actual selected tool/kernel/ramdisk/config bytes hashed now",
+      "current_sha256": "27e9a8cbd545529ba2c1aca973e5bc060f50b36a68d2c03296b0162291a16b83",
+      "current_matches_extraction": true
+    },
+    "emulator/qemu/linux-x86_64/qemu-system-x86_64": {
+      "bytes": 32658088,
+      "extraction_verified_sha256": "2924da89cef31402e0379b643a73e4d60097239323095730fc8a78aa55b082f6",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "actual selected tool/kernel/ramdisk/config bytes hashed now",
+      "current_sha256": "2924da89cef31402e0379b643a73e4d60097239323095730fc8a78aa55b082f6",
+      "current_matches_extraction": true
+    },
+    "system-images/android-35/default/x86_64/kernel-ranchu": {
+      "bytes": 19137536,
+      "extraction_verified_sha256": "a204606cf2f458540c5437e9ba804b5012acf0a2916d00f099a03e1e553e697e",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "actual selected tool/kernel/ramdisk/config bytes hashed now",
+      "current_sha256": "a204606cf2f458540c5437e9ba804b5012acf0a2916d00f099a03e1e553e697e",
+      "current_matches_extraction": true
+    },
+    "system-images/android-35/default/x86_64/ramdisk.img": {
+      "bytes": 2141835,
+      "extraction_verified_sha256": "60eb16b9c894514f3792c5bef9f58ea478bd1356f6e0fdb8045dca01ab903a30",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "actual selected tool/kernel/ramdisk/config bytes hashed now",
+      "current_sha256": "60eb16b9c894514f3792c5bef9f58ea478bd1356f6e0fdb8045dca01ab903a30",
+      "current_matches_extraction": true
+    },
+    "system-images/android-35/default/x86_64/build.prop": {
+      "bytes": 4757,
+      "extraction_verified_sha256": "ca6377120f658498f4e230829dfc862ece90dd6fd26ce608cc2d5e63830e16c8",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "actual selected tool/kernel/ramdisk/config bytes hashed now",
+      "current_sha256": "ca6377120f658498f4e230829dfc862ece90dd6fd26ce608cc2d5e63830e16c8",
+      "current_matches_extraction": true
+    },
+    "system-images/android-35/default/x86_64/system.img": {
+      "bytes": 1622147072,
+      "extraction_verified_sha256": "8d7b29ad96c15adb663a5a8ced7f3ea40552019626f6a4420c54dc061f569970",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "not-rehashed-beforelaunch; fixed image retained under unchanged owned SDK path"
+    },
+    "system-images/android-35/default/x86_64/vendor.img": {
+      "bytes": 110100480,
+      "extraction_verified_sha256": "07a890bca988a65cd651edf340f1498d8ee3c2d0fe91659bc81425bcdd284750",
+      "extraction_source": "docs/research/android-cloud-runtime-extraction.json original_stage.receipt.files",
+      "current_verification": "not-rehashed-beforelaunch; fixed image retained under unchanged owned SDK path"
+    }
+  },
+  "capture_profile": "unknown/unqualified; AOSP emulated camera/IMU is not a physical device trace",
+  "authored_profile": "separate authored-only packets; no acquired calibration, native ACK or metric-pose substitution",
+  "memory_admission": "WAIT FOR final Mono480-only wrapperterminal, then current baseline+2560MiBguest+1GiBAVD+128MiBlogs <=15GiB conservative estimate; actualOOMincrease stops. Existing per-command guard remains; no overlapping new heavycompiler admitted.",
+  "budgets_seconds": {
+    "boot": 1800,
+    "smoke": 600,
+    "cleanup": 15,
+    "optional_stopped_AVD_retention": 120,
+    "outer_child_wait": 2540
+  },
+  "disk_limits": {
+    "logical_private_AVD_bytes": 8589934592,
+    "allocated_AVD_monitor_bytes": 1073741824,
+    "retained_AVD_bytes": 1073741824,
+    "parent_tmp_min_beforelaunch_bytes": 1610612736,
+    "retention_reserve_bytes": 134217728
+  },
+  "previous_results": "All old600/1800 boot failures and old/stale APKs remain preserved. The property20/new authoredOriginalFlow method has not run yet.",
+  "runtime_result": "not-executed"
+}
