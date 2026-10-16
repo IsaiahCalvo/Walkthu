@@ -1,0 +1,33 @@
+{
+  "scope": "Final amended SOURCE ONLY; no compiler/configure/loader/native estimator or benchmark data",
+  "source_commit": "5c87ccf",
+  "source_freeze_sha256": "38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296",
+  "owned_pins_verified": 121,
+  "old600_owned_pins_unchanged": 100,
+  "syntax_files": 4,
+  "authored_driver_tests": {
+    "passed": 14,
+    "failed": 0,
+    "wall_s": 0.548,
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_driver_completion.py' -v",
+    "log_sha256": "b367ff7e5bc34ea3f7356d062ce920ef808e7d3b6ed9d77447119f28cb98df38"
+  },
+  "shared_supervisor_tests": {
+    "passed": 16,
+    "failed": 0,
+    "wall_s": 0.816,
+    "frozen_source_unchanged": true,
+    "log_sha256": "6c63a1ed6b15223431c1306f7a18b97fe51ba3386cde872ada28d4235c93e4d7"
+  },
+  "guard_amendments": [
+    "Exact full prior build/resume receipt set required; added/missing/duplicate/unknown history fails.",
+    "A control-call exception after intent cannot be overwritten by a successful post-dependency query; cleanup remains null."
+  ],
+  "prior_native_stages_charged_s": 1388.4828875899839,
+  "proposed_new_cap_s": 240,
+  "new_stage_started": false,
+  "public_sensor_image_reference_access": false,
+  "native_qualified_positions": 0,
+  "independent_source_review": "pending",
+  "parent_CPU_release": "not_received"
+}
