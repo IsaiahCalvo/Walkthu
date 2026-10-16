@@ -5,8 +5,8 @@
   "comparison_sha256": "fde32bf4a0458e1e1f2a989d692a1686be7f8b09f2e24ceb8935b63f9c8d93b1",
   "files": {
     "docs/research/basalt-vio-reactor-results.md": {
-      "sha256": "7c162991a7ca4cca483df18e5a1a1078015cb88d8557b8303c63231ffa365f37",
-      "bytes": 5523
+      "sha256": "88e53e421470a0b891bbbc26088323cc32af35aba6fc2000c8592ed6c9c14ce6",
+      "bytes": 5562
     },
     "experiments/basalt-vio-reactor/.gitignore": {
       "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",

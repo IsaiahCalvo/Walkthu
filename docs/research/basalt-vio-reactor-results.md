@@ -6,7 +6,7 @@ a time and each target pumps only after strict IMU lookahead. This does not reru
 a batch per target or replace numerical work with a JavaScript simulation.
 
 Five fixed authored cases produce **545 finite states per runtime**. Node and
-Chromium positions/quaternions agree exactly. Both agree with the actual native
+Chromium positions and orientations agree exactly (quaternions compared up to sign). Both agree with the actual native
 incremental engine within **3.683814569336662e-12 authored metres**. Both prefix
 and future-mutation comparisons are exact: 244 compared prefix pairs across the
 two runtimes. Category, clock, target, frame, revision and support checks pass;
