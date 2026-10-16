@@ -1,0 +1,33 @@
+{
+  "scope": "authored lag/ambiguity/causal-receipt conformance, not Go or recording execution",
+  "cap_seconds": 60,
+  "cpu_affinity": [
+    3
+  ],
+  "source_before": {
+    "experiments/go-camera-clock-contract/lag_hypothesis.py": "d342c99421ec3c8d10ff4861fe216160ea7c8593039fb21c1885979c98eff16e",
+    "experiments/go-camera-clock-contract/test_lag_hypothesis.py": "8555780209807c37292f7dab21850853c4ea1a985483fdc844fe6ff51513cfdf",
+    "experiments/go-camera-clock-contract/protocol.md": "0c08a5e0ddc935fc603afd37d271788f92de35ed343cf790f7b59f7636b8fdb0"
+  },
+  "contention": "Root APK/full verification shared host, no performance claim",
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/go-camera-clock-contract",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit": 0,
+  "wall_seconds_lower_bound": 1.0345058029924985,
+  "source_after": {
+    "experiments/go-camera-clock-contract/lag_hypothesis.py": "d342c99421ec3c8d10ff4861fe216160ea7c8593039fb21c1885979c98eff16e",
+    "experiments/go-camera-clock-contract/test_lag_hypothesis.py": "8555780209807c37292f7dab21850853c4ea1a985483fdc844fe6ff51513cfdf",
+    "experiments/go-camera-clock-contract/protocol.md": "0c08a5e0ddc935fc603afd37d271788f92de35ed343cf790f7b59f7636b8fdb0"
+  },
+  "source_unchanged": true,
+  "log_sha256": "6101b9612cbb5a37c3cd0e681ab31cd9bc7536b8129bc1477495758d73d52bbc"
+}

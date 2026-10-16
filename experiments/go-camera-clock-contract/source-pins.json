@@ -1,0 +1,171 @@
+{
+  "new_primary_fetches": [
+    {
+      "name": "gl-android-camera.java",
+      "url": "https://raw.githubusercontent.com/expo/expo/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/android/src/main/java/expo/modules/gl/GLCameraObject.java",
+      "status": 200,
+      "bytes": 11940,
+      "sha256": "515e28c8fdd8740a295d6bcac363b999c22cce4c8521b17f216aa8e935a77786",
+      "wall_seconds": 0.5695540930028073
+    },
+    {
+      "name": "gl-android-module.kt",
+      "url": "https://raw.githubusercontent.com/expo/expo/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt",
+      "status": 200,
+      "bytes": 3647,
+      "sha256": "760b296cc91be82b7e77dbd9663beaddfc4842d7d03452f4b38e665ad2971a6b",
+      "wall_seconds": 0.3848460180161055
+    },
+    {
+      "name": "camera-android-view.kt",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt",
+      "status": 200,
+      "bytes": 27151,
+      "sha256": "614172f7567dcf2e71699db61b910d4a1b8e3d9c3dfb0b0beb085f8dbb4dbd10",
+      "wall_seconds": 0.5371622630045749
+    },
+    {
+      "name": "surface-texture.java.b64",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-16.0.0_r1/graphics/java/android/graphics/SurfaceTexture.java?format=TEXT",
+      "status": 200,
+      "bytes": 32932,
+      "sha256": "747d63ed797d71de20f038c675db6383558a52d56dc3146527d58eb66e2dcef4",
+      "wall_seconds": 0.4877859009720851
+    },
+    {
+      "name": "kalibr-commit.json",
+      "url": "https://api.github.com/repos/ethz-asl/kalibr/commits/master",
+      "status": 200,
+      "bytes": 6321,
+      "sha256": "d999b3449c5f2a2fcf3a9a8b75db85120f304d7b2b76bde91cba6cb036b47332",
+      "wall_seconds": 0.47627168698818423
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ethz-asl/kalibr/1f60227442d25e36365ef5f72cd80b9666d73467/LICENSE",
+      "path": "LICENSE",
+      "commit": "1f60227442d25e36365ef5f72cd80b9666d73467",
+      "status": 200,
+      "bytes": 1936,
+      "sha256": "1181b1c28fecb9348995fa731e50e36bbe6255660f7554831f8a87f65c9d5b09",
+      "wall_seconds": 2.014286074991105
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ethz-asl/kalibr/1f60227442d25e36365ef5f72cd80b9666d73467/aslam_offline_calibration/kalibr/python/kalibr_imu_camera_calibration/IccSensors.py",
+      "path": "aslam_offline_calibration/kalibr/python/kalibr_imu_camera_calibration/IccSensors.py",
+      "commit": "1f60227442d25e36365ef5f72cd80b9666d73467",
+      "status": 200,
+      "bytes": 53957,
+      "sha256": "1594682a604691bb2b0ef2fc3f1ee0afe149ac23a8c68158f7788af21a52d473",
+      "wall_seconds": 0.8725307529966813
+    },
+    {
+      "url": "https://raw.githubusercontent.com/expo/expo/b9503d06b8e130abfca1bc16f671dbefb41ad709/LICENSE",
+      "status": 200,
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    }
+  ],
+  "new_network_body_bytes": 138990,
+  "new_network_cap_bytes": 1048576,
+  "decoded_surface_texture_sha256": "bfa7b38c6ee8417522974815a66d3b61aae0e510ae40ebb7f3c6209a647b403f",
+  "exact_package_comparisons": [
+    {
+      "source": "gl-android-camera.java",
+      "cached_package_path": "expo-gl/android/src/main/java/expo/modules/gl/GLCameraObject.java",
+      "matches_exact_primary_body": true
+    },
+    {
+      "source": "gl-android-module.kt",
+      "cached_package_path": "expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt",
+      "matches_exact_primary_body": true
+    },
+    {
+      "source": "camera-android-view.kt",
+      "cached_package_path": "expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt",
+      "matches_exact_primary_body": true
+    }
+  ],
+  "reused_sources": [
+    {
+      "path": "packages/expo-gl/src/GLView.tsx",
+      "url": "https://github.com/expo/expo/blob/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/src/GLView.tsx",
+      "sha256": "1c43f26fc4a9c7a5e97979f7f7a9bb56cb38adf31dfb13bc3475d425f4c72cad",
+      "bytes": 7483,
+      "provenance": "reused exact cached npm package source; gitHead metadata, not installed-Go attestation"
+    },
+    {
+      "path": "packages/expo-gl/ios/EXGLObjectManager.mm",
+      "url": "https://github.com/expo/expo/blob/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/ios/EXGLObjectManager.mm",
+      "sha256": "d7a53e5238804e0665ec9843a9e5ebf550af6718a036f180d2e58f482bcfbda0",
+      "bytes": 3597,
+      "provenance": "reused exact cached npm package source; gitHead metadata, not installed-Go attestation"
+    },
+    {
+      "path": "packages/expo-gl/ios/EXGLCameraObject.mm",
+      "url": "https://github.com/expo/expo/blob/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/ios/EXGLCameraObject.mm",
+      "sha256": "effe22243db67ef8d5a7fd05199a0f1beac3ee9ead9bf0f43985f7392780eac0",
+      "bytes": 3587,
+      "provenance": "reused exact cached npm package source; gitHead metadata, not installed-Go attestation"
+    },
+    {
+      "path": "packages/expo-gl/ios/ExpoGLModule.swift",
+      "url": "https://github.com/expo/expo/blob/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/ios/ExpoGLModule.swift",
+      "sha256": "c9fbf4e40a266531f67e417a0288e04130cf9de21db15805d38d3912d7e8bb98",
+      "bytes": 3159,
+      "provenance": "reused exact cached npm package source; gitHead metadata, not installed-Go attestation"
+    },
+    {
+      "path": "packages/expo-camera/src/Camera.types.ts",
+      "url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/src/Camera.types.ts",
+      "sha256": "9039e68c52e4cbed393f3b91e253d0c1b7e01003e317e580d7129e5d2109ee7d",
+      "bytes": 20679,
+      "provenance": "reused exact cached npm package source; gitHead metadata, not installed-Go attestation"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "walkthu_commit": "cfc27e7867a1e98817e079802ed5ba661dcbae53",
+      "sha256": "e44bb7ed53a14bed61fbeeaa5fbb1a2153e8e5560edf74792a51fa9a23128cd8",
+      "bytes": 9741
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/protocol.md",
+      "walkthu_commit": "cfc27e7867a1e98817e079802ed5ba661dcbae53",
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2",
+      "bytes": 1515
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/contract.cjs",
+      "walkthu_commit": "cfc27e7867a1e98817e079802ed5ba661dcbae53",
+      "sha256": "04cb078a0acaaabff5d51f48530b07b5247f361d8b50eeb7624fe4d2e80f9c28",
+      "bytes": 19484
+    },
+    {
+      "path": "ov_msckf/src/state/State.h",
+      "url": "https://github.com/rpng/open_vins/blob/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/State.h",
+      "sha256": "25ea7fb25ddf726ce0d41200d7f824b7d3668dcf60dd568f09073fca93142b8f",
+      "bytes": 6575,
+      "license": "GPL-3.0-or-later, source inspection only; no code copied into MIT helper"
+    },
+    {
+      "path": "ov_msckf/src/state/Propagator.cpp",
+      "url": "https://github.com/rpng/open_vins/blob/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/Propagator.cpp",
+      "sha256": "3ab1402699142475fa588bdb2a1c4c55ee7f66a1b86b8ee703c66bce76d46210",
+      "bytes": 48587,
+      "license": "GPL-3.0-or-later, source inspection only; no code copied into MIT helper"
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/rpng/open_vins/blob/69488123ed9362dd44b6f28e7f4680abbff1442b/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149,
+      "license": "GPL-3.0-or-later, source inspection only; no code copied into MIT helper"
+    }
+  ],
+  "licenses": {
+    "expo": "MIT, verified rootLICENSE",
+    "AOSP_SurfaceTexture": "Apache-2.0 header",
+    "Kalibr": "four-clause BSD-style with advertising acknowledgment; verified actual LICENSE; not BSD-3",
+    "OpenVINS": "GPL-3.0-or-later; no distribution/new app linkage in this slice",
+    "original_helper": "MIT; no upstream source code copied"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "scope": "authored common-receipt/frame-epoch and lag controls only, not Go/dataset",
+  "cap_seconds": 60,
+  "cpu_affinity": [
+    3
+  ],
+  "source_before": {
+    "experiments/go-camera-clock-contract/lag_hypothesis.py": "f451a75eea467445932fd33c19fea034ed9bb4c598eef71bc1a1cc89bcc2c0f3",
+    "experiments/go-camera-clock-contract/test_lag_hypothesis.py": "323a64526fd33b20685339637eeba438cdd1320e225dd74adccc91c9f7dbd7be",
+    "experiments/go-camera-clock-contract/protocol.md": "0c08a5e0ddc935fc603afd37d271788f92de35ed343cf790f7b59f7636b8fdb0",
+    "experiments/go-camera-clock-contract/amendments.md": "78ddc8c6c963be42c02e8083225a3197f274659ff49725d4490d7509374e1d61"
+  },
+  "contention": "Concurrent root jobs; no latency qualification",
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/go-camera-clock-contract",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit": 0,
+  "wall_seconds_lower_bound": 0.42288362700492144,
+  "source_after": {
+    "experiments/go-camera-clock-contract/lag_hypothesis.py": "f451a75eea467445932fd33c19fea034ed9bb4c598eef71bc1a1cc89bcc2c0f3",
+    "experiments/go-camera-clock-contract/test_lag_hypothesis.py": "323a64526fd33b20685339637eeba438cdd1320e225dd74adccc91c9f7dbd7be",
+    "experiments/go-camera-clock-contract/protocol.md": "0c08a5e0ddc935fc603afd37d271788f92de35ed343cf790f7b59f7636b8fdb0",
+    "experiments/go-camera-clock-contract/amendments.md": "78ddc8c6c963be42c02e8083225a3197f274659ff49725d4490d7509374e1d61"
+  },
+  "source_unchanged": true,
+  "log_sha256": "c30b1f027b7a7a6decec0aa5aaa9aa75a7c42f4ad605407aa45bcec9a4835329"
+}

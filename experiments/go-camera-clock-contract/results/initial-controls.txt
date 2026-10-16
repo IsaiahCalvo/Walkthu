@@ -1,0 +1,20 @@
+test_bounded_storage_and_partial_unknown (test_lag_hypothesis.LagHypothesisControls.test_bounded_storage_and_partial_unknown) ... ok
+test_circular_vio_rotation_rejected (test_lag_hypothesis.LagHypothesisControls.test_circular_vio_rotation_rejected) ... ok
+test_constant_gyro_rate_is_unidentifiable (test_lag_hypothesis.LagHypothesisControls.test_constant_gyro_rate_is_unidentifiable) ... ok
+test_future_received_samples_do_not_rewrite_prefix (test_lag_hypothesis.LagHypothesisControls.test_future_received_samples_do_not_rewrite_prefix) ... ok
+test_gap_cannot_be_hidden_by_interpolation (test_lag_hypothesis.LagHypothesisControls.test_gap_cannot_be_hidden_by_interpolation) ... ok
+test_invalid_or_overflow_input_never_leaves_nonfinite_json (test_lag_hypothesis.LagHypothesisControls.test_invalid_or_overflow_input_never_leaves_nonfinite_json) ... ok
+test_known_authored_lag_is_only_a_hypothesis (test_lag_hypothesis.LagHypothesisControls.test_known_authored_lag_is_only_a_hypothesis) ... ok
+test_offsets_share_exactly_the_same_visual_rows (test_lag_hypothesis.LagHypothesisControls.test_offsets_share_exactly_the_same_visual_rows) ... ok
+test_periodic_motion_has_multiple_indistinguishable_lags (test_lag_hypothesis.LagHypothesisControls.test_periodic_motion_has_multiple_indistinguishable_lags) ... ok
+test_raw_units_and_mutation_ownership (test_lag_hypothesis.LagHypothesisControls.test_raw_units_and_mutation_ownership) ... ok
+test_source_rollback_and_epoch_change_preserved (test_lag_hypothesis.LagHypothesisControls.test_source_rollback_and_epoch_change_preserved) ... ok
+test_stationary_or_frozen_image_rates_are_unidentifiable (test_lag_hypothesis.LagHypothesisControls.test_stationary_or_frozen_image_rates_are_unidentifiable) ... ok
+test_unknown_clock_origin_is_not_subtracted_away (test_lag_hypothesis.LagHypothesisControls.test_unknown_clock_origin_is_not_subtracted_away) ... ok
+test_unreceived_bracket_cannot_fill_historical_query (test_lag_hypothesis.LagHypothesisControls.test_unreceived_bracket_cannot_fill_historical_query) ... ok
+test_variable_latency_never_gains_an_error_bound (test_lag_hypothesis.LagHypothesisControls.test_variable_latency_never_gains_an_error_bound) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.038s
+
+OK
