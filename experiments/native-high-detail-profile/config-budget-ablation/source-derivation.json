@@ -47,8 +47,8 @@
     {
       "file": "pipeline.mjs",
       "baselineSha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e",
-      "variantSha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e",
-      "exact": true
+      "variantSha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d",
+      "exact": false
     },
     {
       "file": "post.ts",
@@ -107,7 +107,7 @@
     {
       "file": "stage.py",
       "baselineSha256": "4ce421737fccb582ea1ecc0201c1afb30c6ccf693863ee5e522730c4c90564fb",
-      "variantSha256": "504e31c161ffb24ee862d030c6c740479b1e33c31309c9ca8e3cac113fdc03ef",
+      "variantSha256": "cccb1db5c9f93c469e92e80aa5c7b1a04bfd6d23214a8aece16b5c6b7b39bd1b",
       "exact": false
     },
     {
@@ -119,7 +119,7 @@
     {
       "file": "source.test.mjs",
       "baselineSha256": "310cd685235a70c3cbb7f83e6f84f8b99b304a51a44cb371c1ecb1f7cd141f46",
-      "variantSha256": "e81a526545bffad38d1b1832e58134707e87d1c37e8d186a46bc65839f99dd6b",
+      "variantSha256": "2e4ea9fbfb0817fbf12a7696aa4586f7c4f459825aa18af968735703d798950a",
       "exact": false
     }
   ],
@@ -127,8 +127,9 @@
   "changedOrchestration": "distinct output prefix,14 controls; exact reviewed runtime thresholds and bounds unchanged",
   "profileHelper": "unchanged baseline config7 source helper is retained for compatibility; actual generated immutable files are admitted by current actual generic model-context hashes",
   "explicitChangedFiles": {
-    "stage.py": "distinct budget15 output prefix and expected14-control denominator only",
-    "source.test.mjs": "preserve9 compatibility controls, add5 config/baseline controls"
+    "stage.py": "distinct output prefix and expected17-control reporting",
+    "source.test.mjs": "9 compatibility+5 config+3 actual exported entry/Worker guard controls",
+    "pipeline.mjs": "only literal config identity7\u219215 in prospective ablation; reverse reconstructs baseline exactly"
   },
   "exactRuntimeFiles": [
     "backend.mjs",
@@ -138,7 +139,6 @@
     "inbox.cjs",
     "journal.mjs",
     "materialize.cjs",
-    "pipeline.mjs",
     "post.ts",
     "producer-owner.cjs",
     "producer.py",
@@ -150,5 +150,6 @@
     "seal-output.py",
     "telemetry.mjs"
   ],
-  "noModuleOrDataExecution": true
+  "noModuleOrDataExecution": true,
+  "pipelineReverseReconstructionExact": true
 }

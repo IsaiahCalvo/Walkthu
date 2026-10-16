@@ -4,6 +4,8 @@ This namespace prospectively tests only `value0.config.vio_max_iterations:7→15
 
 The baseline is sealed config7 publication daec19da: 610/610 completed, both101 prefixes exact, eight fixed cases, four negative controls, and all16 fixed schedule results yielded zero map registrations. Candidate chords were below .5m; that verdict is not changed or counted as a variant pass. The source-only boundary finding92f6aafb identifies eight accepted trials without convergence at both first losses. It does not prove that more iterations converge or that those iterates are safe. Both older prospective config15 plans remain historical and UNRUN; this separately frozen method is the only candidate here.
 
+The variant corrects only its copied pipeline admission literal7→15; the old config7 guard remains untouched. A failed creation attempt (all610 unknown) is retained under results/runtime-first-failure and its immutable pre-correction sources under history/admission7-failed. Three new controls exercise the actual exported pipeline/Worker guard with byte hashing and intentionally mocked pre-instantiation ports; they do not instantiate WASM.
+
 The variant retains every runtime equation, profile calibration, source CSV/image identity, floor-center nearest480 sampling, source timestamps/IMU ordering, processing/ACK/retirement rule, positive gate and evaluator equation. Full source snapshots and mechanical derivation hashes identify orchestration-only deltas. A new config hash necessarily creates a different processing hash and profile restart key; it is never aliased to config7's actual model admission.
 
 | Rate | Nominal | Independent causal prefix | Empty | Frozen |
@@ -20,7 +22,7 @@ Bounds are unchanged:600s whole/570 child,900ms process RPC,5s init,1000ms sende
 Preparation and later commands, from this folder:
 
 1. Source-only `python freeze.py` writes exact source/asset/input plan and external generated provided-model source. No decode/module execution.
-2. **Proposed, not yet executed:** `python stage.py controls --cpu 2 --additional-reserve-bytes <fresh-root-reserve> --plan-sha256 <exact-plan>`;14 authored tests,60s whole/30 child, no WASM/images/IMU decode.
+2. **Proposed, not yet executed:** `python stage.py controls --cpu 2 --additional-reserve-bytes <fresh-root-reserve> --plan-sha256 <exact-plan>`;17 authored tests,60s whole/30 child, no WASM/images/IMU decode.
 3. **Proposed, not yet executed:** same stage arguments with `materialize`;60s/40, source-only bundling. `python seal-bundle.py <actual-materialization-receipt>` then pins the new actual manifest and source/runtime plan. No old de60 manifest is reused.
 4. Public runtime stays HELD pending root resource handoff and actual current bundle closure: `python stage.py runtime --cpu 2 --additional-reserve-bytes <fresh-root-reserve> --plan-sha256 <exact-plan> --runtime-plan-sha256 <new-sealed-runtime-plan> --assets-manifest <new-manifest> --assets-sha256 <new-manifest-sha>`.
 5. After terminal cleanup, `seal-output.py`, `post-stage.py <runtime-folder> <manifest>` (unchanged pure `post.ts` bundled fresh) and `compare_inputs.py <post-seal.json> <new-comparison.json>` perform only separately bounded postsealed analysis (60s each). No automatic numerical retry.

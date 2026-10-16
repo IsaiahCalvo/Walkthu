@@ -102,8 +102,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/README.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/README.md",
-      "bytes": 5007,
-      "sha256": "619b3ac232882e40143c5a7919842fb6b1f575fe32fc9f25d78f93b3c889797e"
+      "bytes": 5453,
+      "sha256": "2c5f979da9d2b6b3622feb863a7ee391853f49f55e9f405c9505e6f3ff38411c"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
@@ -151,7 +151,43 @@
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/freeze.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/freeze.py",
       "bytes": 9976,
+      "sha256": "b5dd180ef270993fd4b492c2f6064814a8126b1b41550ccd56e961d37583d4b7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/freeze.py",
+      "bytes": 9976,
       "sha256": "a1088e2f57e733f2d4f71325c68e16842d453a7cd0fd889a2504dd66b659bb4c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/pipeline.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/pipeline.mjs",
+      "bytes": 6941,
+      "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/processing-identities.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/processing-identities.json",
+      "bytes": 7465,
+      "sha256": "8382a82b51bda98d09874c1c8ddae6c9c816b9afafa0871c50a289b3b79a5be1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/source-derivation.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/source-derivation.json",
+      "bytes": 6008,
+      "sha256": "97068834c359fd68e5fbc7803d173dabdedddb383676a0631eefc5a741126b09"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/source.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/source.test.mjs",
+      "bytes": 7619,
+      "sha256": "e81a526545bffad38d1b1832e58134707e87d1c37e8d186a46bc65839f99dd6b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed/stage.py",
+      "bytes": 10406,
+      "sha256": "504e31c161ffb24ee862d030c6c740479b1e33c31309c9ca8e3cac113fdc03ef"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/inbox.cjs",
@@ -174,8 +210,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
-      "bytes": 6941,
-      "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+      "bytes": 6942,
+      "sha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/post-stage.py",
@@ -193,7 +229,7 @@
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/processing-identities.json",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/processing-identities.json",
       "bytes": 7465,
-      "sha256": "8382a82b51bda98d09874c1c8ddae6c9c816b9afafa0871c50a289b3b79a5be1"
+      "sha256": "265f66a689a2bcc9d8b28b72884bbee190bcf24fea5087aa44d96515622125bb"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/producer-owner.cjs",
@@ -246,20 +282,20 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/source-derivation.json",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/source-derivation.json",
-      "bytes": 6008,
-      "sha256": "97068834c359fd68e5fbc7803d173dabdedddb383676a0631eefc5a741126b09"
+      "bytes": 6150,
+      "sha256": "e5f5c60d4f376b8a48d0fce766931c879debab8dac61a0699ba80ab6ad2e7628"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/source.test.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/source.test.mjs",
-      "bytes": 7619,
-      "sha256": "e81a526545bffad38d1b1832e58134707e87d1c37e8d186a46bc65839f99dd6b"
+      "bytes": 10136,
+      "sha256": "2e4ea9fbfb0817fbf12a7696aa4586f7c4f459825aa18af968735703d798950a"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/stage.py",
       "bytes": 10406,
-      "sha256": "504e31c161ffb24ee862d030c6c740479b1e33c31309c9ca8e3cac113fdc03ef"
+      "sha256": "cccb1db5c9f93c469e92e80aa5c7b1a04bfd6d23214a8aece16b5c6b7b39bd1b"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/telemetry.mjs",
@@ -3517,15 +3553,15 @@
     "config.json": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
   },
   "derivedProfiles": {
-    "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-source-4c614d150ab67d2f/sealed-profiles.mjs",
-    "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-source-4c614d150ab67d2f/sealed-profiles.mjs",
+    "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-source-803e732099ea9462/sealed-profiles.mjs",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-source-803e732099ea9462/sealed-profiles.mjs",
     "bytes": 11683,
-    "sha256": "e83d60879a5989410dd30a4d0f82c083731c699a42cad32c897b65ff2f8f522e"
+    "sha256": "258b0f190ef832a7705501e3052fceda4e4b4e5e5b4cc9aa3c5e3ee34dbcbe96"
   },
   "processing": {
     "source20Hz": {
       "id": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
-      "sha256": "ddedf7e25c4428e1b1673929617748d5abd037b3fae0602d8b3ec6b5b9b0ca98",
+      "sha256": "952091e5a9b986a4a850a1b3a3f531e5631bbe6e51b3a64f7c186471e7b658dc",
       "definition": {
         "protocol": "provided-public-high-detail-processing/v1",
         "id": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
@@ -3565,8 +3601,8 @@
           {
             "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
             "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
-            "bytes": 6941,
-            "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+            "bytes": 6942,
+            "sha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d"
           },
           {
             "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
@@ -3585,7 +3621,7 @@
     },
     "authored10Hz": {
       "id": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
-      "sha256": "71dcac64b30b7b6822e4bddadba9e2b9718fa239678405d8e5e61387c7120d62",
+      "sha256": "52da14f6fabfb86bf9993e6c3c3717f21210ce160ab1a52944a14382ce0d5691",
       "definition": {
         "protocol": "provided-public-high-detail-processing/v1",
         "id": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
@@ -3625,8 +3661,8 @@
           {
             "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
             "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
-            "bytes": 6941,
-            "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+            "bytes": 6942,
+            "sha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d"
           },
           {
             "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
@@ -3772,7 +3808,7 @@
   "bounds": {
     "controlsWholeSeconds": 60,
     "controlsChildSeconds": 30,
-    "expectedControls": 14,
+    "expectedControls": 17,
     "materializeWholeSeconds": 60,
     "materializeChildSeconds": 40,
     "runtimeWholeSeconds": 600,

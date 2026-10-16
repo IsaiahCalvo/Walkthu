@@ -51,7 +51,7 @@ def main():
   def alarm(*_):raise TimeoutError('inclusive-stage-deadline')
   signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted);signal.signal(signal.SIGALRM,alarm);signal.alarm(max(1,math.ceil(remaining(10))))
   if sha(H/'plan.json')!=a.plan_sha256:raise ValueError('explicit-plan-sha')
-  plan=json.loads((H/'plan.json').read_text());r['planSha256']=a.plan_sha256;r['expectedControls']=14 if a.action=='controls'else None
+  plan=json.loads((H/'plan.json').read_text());r['planSha256']=a.plan_sha256;r['expectedControls']=17 if a.action=='controls'else None
   if ctypes.CDLL(None).prctl(36,1,0,0,0)!=0 or children():raise ValueError('fresh-subreaper-required')
   if a.action=='runtime':
    if not a.assets_manifest or not a.assets_sha256 or sha(a.assets_manifest)!=a.assets_sha256:raise ValueError('exact-assets-before-module-execution')
@@ -95,8 +95,8 @@ def main():
   r['childWallSeconds']=time.monotonic()-childBegan;r['afterChildDisk']=disk()
   if r['exitCode']!=0:raise ValueError('child-exit-nonzero')
   if a.action=='controls':
-   text=(out/'stdout.txt').read_text();r['all14ControlsPassed']=all(s in text for s in ['# tests 14\n','# pass 14\n','# fail 0\n'])
-   if not r['all14ControlsPassed']:raise ValueError('all14-control-denominators')
+   text=(out/'stdout.txt').read_text();r['all17ControlsPassed']=all(s in text for s in ['# tests 17\n','# pass 17\n','# fail 0\n'])
+   if not r['all17ControlsPassed']:raise ValueError('all17-control-denominators')
   if a.action=='runtime':
    r['summary']=json.loads((out/'runtime/summary.json').read_text())
    if r['summary']['status']!='passed':raise ValueError('whole-public-runtime-failed')

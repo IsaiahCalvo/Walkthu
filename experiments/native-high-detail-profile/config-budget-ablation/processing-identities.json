@@ -1,7 +1,7 @@
 {
   "source20Hz": {
     "id": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
-    "sha256": "ddedf7e25c4428e1b1673929617748d5abd037b3fae0602d8b3ec6b5b9b0ca98",
+    "sha256": "952091e5a9b986a4a850a1b3a3f531e5631bbe6e51b3a64f7c186471e7b658dc",
     "definition": {
       "protocol": "provided-public-high-detail-processing/v1",
       "id": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
@@ -41,8 +41,8 @@
         {
           "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
           "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
-          "bytes": 6941,
-          "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+          "bytes": 6942,
+          "sha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d"
         },
         {
           "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
@@ -61,7 +61,7 @@
   },
   "authored10Hz": {
     "id": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
-    "sha256": "71dcac64b30b7b6822e4bddadba9e2b9718fa239678405d8e5e61387c7120d62",
+    "sha256": "52da14f6fabfb86bf9993e6c3c3717f21210ce160ab1a52944a14382ce0d5691",
     "definition": {
       "protocol": "provided-public-high-detail-processing/v1",
       "id": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
@@ -101,8 +101,8 @@
         {
           "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
           "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
-          "bytes": 6941,
-          "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+          "bytes": 6942,
+          "sha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d"
         },
         {
           "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
