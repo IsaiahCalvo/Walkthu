@@ -13,51 +13,77 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 11:20 UTC
+## Current execution checkpoint — 2026-10-16 11:43 UTC
 
-The Goal remains active. The actual viewer has page linking, explicit physical
-level bindings and bounded device-local recording archives. Seven current
-browser functional scenarios passed, but their strict supervisor failed on an
-adopted process before bounded cleanup; preserve that failure. No broad hardware
-qualification or current full application gate pass is claimed.
+The Goal remains active. Actual-viewer page linking, named physical levels and
+bounded local archives are implemented and browser tested. The live cross-device
+camera/IMU estimator still lacks qualified capture/calibration; a prototype or
+report alone does not finish this Goal. No new owner walk is a dependency.
 
-- The real incremental graph observer now completes 2,361 case packets across
-  native, Node and Chromium, with all 35 comparisons passing. Empty vision can
-  still produce converged states with zero landmarks; qualification stays zero.
-- Combined verification V4 finished on source `084a98d` in 1309.046 seconds,
-  exit 1, with unchanged application/package trees and zero live descendants.
-  Lint, 235 shared and 2,111 web tests passed; three PostgreSQL cases timed out
-  at 15/15/5 seconds. All 294 web files ran. Mobile tests, aggregate types and
-  build were not reached. See `motion-integrated-gate-v4-classification.json`
-  beside the exact receipt/log under `docs/research/indoor-final-integration/`.
-- The four original V3 failed cases passed their separate focused repair check.
-  That does not establish a full V4 pass. A coherent database-fixture proposal
-  is now integrated after actual collection proved all 294 paths exactly once
-  (286 unit + 8 DB). The three exact failed cases and scoped lint pass in
-  54.034 seconds; SQL/assertions and explicit case limits remain unchanged.
-  Ordinary unit deadlines remain 5s/10s, DB fixtures use 30s/30s. Full V5 is
-  prepared and unrun; focused passes do not replace it.
-- Both original native build stages remain failed. Separately audited current
-  artifact authority now permits the next experiments: OpenVINS passed 12 controls
-  and its metadata-only stage in 11.009/120s (949 independent checks). Its fixed
-  six-case runner is source-reviewed, including actual consumed TAR-member
-  reconciliation, but its 17 controls/public cases remain unrun.
-- The frontend's eight controls and fresh four-ELF/953-path capture pass. All
-  seven fixed native jobs then pass: 160 FAST + 56 grid comparisons, six complete
-  ID0/affine streams byte-identical, conservative charge 2.590/30s. Independent
-  result audit passes 115 checks. Authored native samples are not public-image,
-  browser, phone or accuracy qualification; old failures stay charged.
-- The causal 20 Hz lane passed 24 authored tests/21 controls and now owns the
-  sole numerical CPU lease for its fixed four-subject HARTH known-regression
-  replay (240s cap). No private rows yet; native cadence/carry remain unqualified.
+- **Full application CI passed** on `46ad99c` in the existing GitHub verify
+  workflow (job 561s). Its apps/packages/root dependency objects exactly match
+  local `df1757f`. The pinned workflow/API job and step results are preserved in
+  [the CI evidence](../research/indoor-final-integration/ci-38893077304/report.md).
+  `gh --log` returned zero bytes, so no per-test CI counts are invented. Local
+  V5 was intentionally interrupted after learning this result: 158.173s,
+  exit-15/passed:false, unchanged source and zero owned descendants. Its exact
+  receipt/log remain; V4's three PostgreSQL timeouts are also preserved. The
+  coherent serial DB fixture repair is covered by the successful CI source.
+- Seven actual Chromium viewer/XR/camera/motion functional cases pass, including
+  real IndexedDB, reload/gzip, page links and independent physical location.
+  Their strict supervisor still failed on one adopted process before successful
+  bounded cleanup; neither authored browser fixtures nor CI establish hardware
+  accuracy. See `viewer-session-archive-results.md` and existing browser proofs.
+- The real incremental Basalt native/Node/Chromium observer completes 2,361
+  packets and all 35 comparisons. Empty vision can converge with zero landmarks;
+  metric qualification stays zero. The original frontend's seven jobs also pass:
+  160 FAST + 56 grid comparisons, six byte-identical complete streams, 2.590/30s.
+  Its independent actual audit passes 115 checks. Native authored parity is not
+  public-image or phone accuracy. Both original build-admission failures remain.
+- **All six actual OpenVINS public cases completed**, 128.551/1080s, every
+  command exit0. Every case fails the frozen calibration-recovery thresholds.
+  The .5 online case's suffix RMSE improves30.187→0.569m, but still misses
+  focal/ray thresholds; never choose that seed by consulting these outcomes.
+  First-later IMU availability and clock/frame provenance are explicit.
+  [Actual results](../research/openvins-public-runtime-results.md) and the
+  additive [3,738-check audit](../research/openvins-public-runtime-final-audit.md)
+  retain all failures and source limits. A new GT-free innovation/rank-proxy
+  observer is source-only in a separate worktree; no native rerun is authorized
+  by its existence.
+- **The four-subject 20Hz comparison completed** with the original238.520s
+  timeout retained. A separate225.829s completion reuses completed subjects,
+  charges duplicate work and totals464.349/600s; all predictions precede labels.
+  The430-check independent audit passes. Known-regression retained20 activity
+  activation is97.39%positive/24.88%negative and86.29%standing-cycling; overlapping
+  queries are correlated. Hand/DC/alias failures also remain. This cue does not
+  authorize walking, heading, zero velocity or position. See
+  [exact results](../research/motion-20hz-admission-results.md). A separate shared
+  exact-time causal port/private-existing-trace cadence contract is source-only.
+- Optional Android same-session capture is source-reviewed and passes actual
+  Kotlin compilation/51 helper controls in23.144s. **Android API compilation and
+  app mounting are still pending.** Four official tool archives457,359,786B are
+  downloaded and digest-verified, not yet extracted. A safe-extraction/metered
+  Gradle runner is under source review; it needs explicit CPU release before
+  execution. Pure helper compilation is not native API/JNI/hardware proof.
+- SDK57 Expo Go's exact source lock includes `react-native-webview13.16.1`.
+  This corrects a name-based inference from the different Pod name; installed
+  phone binary/runtime remain unverified. A bounded default-off frame/IMU string
+  bridge and actual Chromium/reactor-WASM probe are being implemented in
+  `experiments/go-webview-vio-bridge`; controls/runtime are still unrun. Transport
+  receipt, frontend completion and backend consumption remain distinct. This
+  route adds neither ARKit nor missing camera acquisition/K/extrinsics.
 - Twelve still-prior decoder controls pass without camera execution. Still EXIF
-  cannot establish video K, native clocks or camera/IMU extrinsics. The optional
-  Android single-session native module is source-reviewed at e6110c2, unbuilt and
-  unmounted. A bounded free compiler acquisition is separate from later tests.
-  No phone walk, paid build or lab/QR publication is a dependency.
+  cannot qualify video calibration. The stable SDK57 phone lab/QR/inbox remains
+  unchanged; no paid build, credential, Mac, restart or new walk is required.
 
-The sections below retain earlier checkpoints and their evidence limits; newer
-terminal receipts and the latest dated additions supersede earlier counts.
+Next executable work: finish/review Android StageB and compile real unchanged
+Expo/RN/CameraX APIs; run the bounded Go bridge probe after its source gate; port
+and differentially check causal20Hz contracts. Keep useful lanes advancing when
+one is blocked. Inspect live agents and terminal process receipts before taking
+the shared CPU lease. Do not merge production or create another hourly reminder.
+
+The sections below retain earlier checkpoints and evidence limits. Newer actual
+receipts supersede historical pending counts, never the historical failures.
 
 ## Earlier implementation checkpoint — 2026-10-16
 

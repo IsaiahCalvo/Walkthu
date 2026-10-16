@@ -1,0 +1,9 @@
+{
+  "utc": "2026-10-16T11:40:15.961725+00:00",
+  "action": "SIGTERM local V5 supervisor after exact application-source CI verify success",
+  "supervisor_pid": 212097,
+  "ci_run": "https://github.com/IsaiahCalvo/Walkthu/actions/runs/38893077304",
+  "source_match": "/tmp/walkthu-verify-ci-38893077304/source-match.json",
+  "local_full_gate_pass_claim": false,
+  "reason": "Avoid redundant full test run; advance real Android API build. Preserve terminal interrupted receipt, log and cleanup. GitHub logs retrieval returned0bytes; CI job/steps and pinned workflow establish success, no per-test CI counts claimed."
+}

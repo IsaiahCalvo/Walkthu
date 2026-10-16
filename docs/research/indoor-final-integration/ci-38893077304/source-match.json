@@ -1,0 +1,28 @@
+{
+  "run": "https://github.com/IsaiahCalvo/Walkthu/actions/runs/38893077304",
+  "run_id": 38893077304,
+  "head": "46ad99c8488de07954a8909346b6b46fca715856",
+  "local_head": "df1757fb53ec73e0c092ac38ed9b5ebec26bd4f0",
+  "conclusion": "success",
+  "trees": {
+    "apps": {
+      "ci": "9f818742432def78f4b8d3dbb3cea78c4cf9343e",
+      "local": "9f818742432def78f4b8d3dbb3cea78c4cf9343e"
+    },
+    "packages": {
+      "ci": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+      "local": "0584ef9633f117523513cd4bce7bf72fb5914cdf"
+    },
+    "package.json": {
+      "ci": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "local": "384bec450dbfa0f382324ebf7736e8324f41ab7e"
+    },
+    "package-lock.json": {
+      "ci": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+      "local": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+    }
+  },
+  "all_four_match": true,
+  "log_bytes": 0,
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

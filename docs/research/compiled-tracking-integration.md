@@ -7,6 +7,31 @@ component executes in WebAssembly in Chromium. These are implemented pieces of
 the tracking pipeline; they do not yet form a qualified live phone position
 provider. Physical pose/floor remains separate from browsing and page links.
 
+## Current result — 2026-10-16 11:43 UTC
+
+The existing GitHub full `verify:lint` job passes on46ad99c, whose apps/packages/
+root dependency Git objects match localdf1757f exactly. LocalV5 was intentionally
+stopped after that discovery, preserving passed:false/exit-15 and zero final
+owned descendants; earlier V4 failures remain. [CI/source evidence and limits](indoor-final-integration/ci-38893077304/report.md)
+record the exact workflow/API results. No individual CI log counts are inferred
+from its unavailable zero-byte log response.
+
+[All six OpenVINS public commands completed](openvins-public-runtime-results.md),
+but none met calibration-recovery thresholds; .5online's0.569m suffix RMSE is not
+permission to select a seed from known results. Its [independent actual audit](openvins-public-runtime-final-audit.md)
+passes3,738 checks with clock/availability and diagnostic limits retained. The
+[20Hz activity comparison](motion-20hz-admission-results.md) also completes,
+including original timeout/duplicate work:464.349/600s and430 independent checks.
+Negative-query activation24.88% and standing-cycling86.29% prevent walking or
+position authority. Shared exact-time integration is a separate source lane.
+
+Android capture has actual Kotlin/51-helper-control proof, but real Android API
+compile/mounting is pending. SDK57 Go source includes a WebView route; its bounded
+actual-WASM transport probe is not yet executed. Neither source evidence nor
+these benchmark diagnostics closes unknown live camera K/acquisition/extrinsics.
+The page-linking product path is already integrated; the usable cross-device
+tracking Goal remains active. All older sections below retain historical states.
+
 ## Executed implementation
 
 | Piece | Result | Boundary |

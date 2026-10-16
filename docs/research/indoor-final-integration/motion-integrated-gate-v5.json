@@ -1,0 +1,146 @@
+{
+  "schema": "walkthu-motion-integrated-gate-v5",
+  "attempt": "58ea656a-4808-47c5-988b-18049e2a83fd",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "2"
+  },
+  "supervisor_sha256": "7b54d68b5996592a0f799def697258cd1363236effcfbee8a181f4f6276fa210",
+  "state": "finished",
+  "passed": false,
+  "failure": "AttemptInterrupted('signal15')",
+  "source_commit": "df1757fb53ec73e0c092ac38ed9b5ebec26bd4f0",
+  "source_trees": {
+    "apps": "9f818742432def78f4b8d3dbb3cea78c4cf9343e",
+    "packages": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+  },
+  "post_source_trees": {
+    "apps": "9f818742432def78f4b8d3dbb3cea78c4cf9343e",
+    "packages": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+  },
+  "source_trees_unchanged": true,
+  "execution_cap_s": 2400,
+  "total_planned_phase_cap_s": 2480,
+  "preflight_cap_s": 30,
+  "postcheck_cap_s": 30,
+  "cleanup_cap_s": 20,
+  "process_group_id": 212111,
+  "elapsed_s": 158.17253228799382,
+  "execution_elapsed_s": 157.66344575800758,
+  "preflight_elapsed_s": 0.05408581499068532,
+  "postcheck_elapsed_s": 0.051321428996743634,
+  "phase_within_caps": {
+    "preflight": true,
+    "execution": true,
+    "cleanup": true,
+    "postcheck": true
+  },
+  "phase_cap_failures": [],
+  "exit_code": -15,
+  "timed_out": false,
+  "interrupt_signals": [
+    15
+  ],
+  "linux_child_subreaper": true,
+  "cleanup_errors": [],
+  "original_members_after_exit": [
+    {
+      "pid": 212111,
+      "state": "S",
+      "ppid": 212097,
+      "pgid": 212111,
+      "start_ticks": 12126284
+    },
+    {
+      "pid": 212122,
+      "state": "S",
+      "ppid": 212111,
+      "pgid": 212111,
+      "start_ticks": 12126341
+    },
+    {
+      "pid": 212371,
+      "state": "S",
+      "ppid": 212122,
+      "pgid": 212111,
+      "start_ticks": 12136849
+    },
+    {
+      "pid": 212385,
+      "state": "S",
+      "ppid": 212371,
+      "pgid": 212111,
+      "start_ticks": 12137022
+    },
+    {
+      "pid": 212387,
+      "state": "S",
+      "ppid": 212385,
+      "pgid": 212111,
+      "start_ticks": 12137051
+    },
+    {
+      "pid": 212399,
+      "state": "S",
+      "ppid": 212387,
+      "pgid": 212111,
+      "start_ticks": 12137117
+    },
+    {
+      "pid": 212623,
+      "state": "S",
+      "ppid": 212399,
+      "pgid": 212111,
+      "start_ticks": 12137908
+    },
+    {
+      "pid": 212634,
+      "state": "S",
+      "ppid": 212623,
+      "pgid": 212111,
+      "start_ticks": 12137936
+    },
+    {
+      "pid": 212635,
+      "state": "R",
+      "ppid": 212634,
+      "pgid": 212111,
+      "start_ticks": 12137937
+    },
+    {
+      "pid": 212870,
+      "state": "Z",
+      "ppid": 212635,
+      "pgid": 212111,
+      "start_ticks": 12141450
+    },
+    {
+      "pid": 212883,
+      "state": "S",
+      "ppid": 212635,
+      "pgid": 212111,
+      "start_ticks": 12141978
+    }
+  ],
+  "original_members_observation": "command return or interruption, before owned cleanup",
+  "original_live_members_after_exit": 10,
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 0.40363395199528895,
+  "cleanup_complete": true,
+  "log_sha256": "d35e4ad9dabb0770fce75158581ed22270b96c05af23163f31b190bd61d15390",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "Source is the integrated app/packages and root dependency snapshot.",
+    "Bounded cleanup owns detached descendants; original residue is preserved separately from npm outcome.",
+    "SIGKILL/host loss can leave pending receipt; external cleanup remains required."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-ci-verify-and-local-v5-actual-v1",
+  "entries": [
+    {
+      "path": "docs/research/indoor-final-integration/ci-38893077304/report.md",
+      "bytes": 2044,
+      "sha256": "bf966222df415393dca932485312c92cdb0eab8479dab640affcabdc06d5a9df"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/ci-38893077304/run.json",
+      "bytes": 1835,
+      "sha256": "c13d357359cd2df39c95cd174f55e8cb6f563d8561c36dd427efc6fb0f1acb1f"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/ci-38893077304/source-match.json",
+      "bytes": 955,
+      "sha256": "0120db1e705cf9e1fa72afc14d967df9a642ee9085e3fd45d4a050624dadd739"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/ci-38893077304/workflow.yml",
+      "bytes": 483,
+      "sha256": "b32ae0bf11dbef8eef143e9894c1376db16ad6327f04e779b15a4ea443c64dad"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/motion-integrated-gate-v5.json",
+      "bytes": 3882,
+      "sha256": "3acccd6464f51d981812d332b2cc7fdfedaf1e5711bfed633f47a98bb024246a"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/motion-integrated-gate-v5.log",
+      "bytes": 991,
+      "sha256": "d35e4ad9dabb0770fce75158581ed22270b96c05af23163f31b190bd61d15390"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/motion-integrated-gate-v5.claim",
+      "bytes": 37,
+      "sha256": "71b6f08bf2227ccd3a4ab4a1c485879d30612ebf9082f74bcc317261edbf6c9c"
+    },
+    {
+      "path": "docs/research/indoor-final-integration/motion-integrated-gate-v5-stop-reason.json",
+      "bytes": 615,
+      "sha256": "1eb9ddc4ef28c45c97bd30c38be44182e87537eb3d784f9d5f0eb87660010af9"
+    }
+  ]
+}
