@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 1231,
+      "sha256": "14df7069103729c4e762b7027de17e9b8ec014bec149a44f98c7b3978106527f"
+    },
+    {
+      "path": "report.md",
+      "bytes": 527,
+      "sha256": "f44cb0abe4accaf6ddd497c98c7e20007123fb5e56bca94c48592248b7235150"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 215,
+      "sha256": "0cfa6db8e718b8fa38cacfba7c493be9eba029b1b61b91ca2f7db1f9fd15d894"
+    },
+    {
+      "path": "syntax.json",
+      "bytes": 458,
+      "sha256": "4021febf20799a49dec104ef97ef6d09cd2325415816c7842da881a6a8311f58"
+    }
+  ],
+  "nativeQualifiedPositions": 0
+}

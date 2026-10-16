@@ -2,7 +2,7 @@
   "status": "Frozen fixed method; no new public outputs; source controls separately recorded",
   "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check",
   "provider_source_binding": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
-  "provider_source_commit": "55ccbe05482dfae325c23317adfe2841350139ce",
+  "provider_source_commit": "53b5e9efc841948f1be5ec923ae75e350476a77c",
   "original_public_source_freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db",
   "sources": [
     {
@@ -217,9 +217,9 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
-      "bytes": 17455,
-      "sha256": "bdb5f4d2ead1c04cdceb4dc1d5e5bdeabdb49a28d411f7e66bb39d8fdd453f54",
-      "role": "actual-shared-provider-source55ccbe0"
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55",
+      "role": "actual-shared-provider-source-53b5e9e"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/LICENSE",
@@ -236,7 +236,7 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
       "bytes": 1365,
-      "sha256": "aea5e08bff07542338005caf256466ac78dc394cc32a71f1741943406ace6e55",
+      "sha256": "10b89dc2eb2bbe9262b138eb5858bf980b6eff87e9848d9d4f0ca54d50e79e66",
       "role": "owned-source-or-control"
     },
     {
@@ -613,8 +613,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/README.md",
-      "bytes": 7974,
-      "sha256": "d33eca5b655a430680d142d8344f7efbd866b598d317e5ab01f3bfc5b38740e2",
+      "bytes": 9115,
+      "sha256": "465d5deaaf7b1d772a661da6094a20c9ea8d04f64395d604de64d53ca3a1e7ad",
       "role": "owned-public-observer-source"
     },
     {
@@ -637,8 +637,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/browser.cjs",
-      "bytes": 23422,
-      "sha256": "aa29193839d57ed30bfe211d7acf21260efab71088370eb23503e71f015a7761",
+      "bytes": 25400,
+      "sha256": "42b1a85b71c92472f081abc29d450f826adcf00e7ad05a9e5c20ec564f586ba8",
       "role": "owned-public-observer-source"
     },
     {
@@ -685,8 +685,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/freeze-source.py",
-      "bytes": 2061,
-      "sha256": "eb740862968e5e08ad2ba452f280dca387e4d9c2376c61eac5820016a039911e",
+      "bytes": 2082,
+      "sha256": "04de3fa5c1ae2b5baed40a226d7aeef74045f8fc9a41210de55ee3b76679f079",
       "role": "owned-public-observer-source"
     },
     {
@@ -705,6 +705,12 @@
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/history/source-pins-62800699.json",
       "bytes": 63254,
       "sha256": "62800699a4dfa2138adf67d9dfc125bd8645d50bd38b6ca61b04d3129e7f83b2",
+      "role": "owned-public-observer-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/history/source-pins-e098f7c5.json",
+      "bytes": 63569,
+      "sha256": "e098f7c5ac97b9cc9b245a248d0eaae3ea5af3334675ca9b7d92aa7dcc2e5920",
       "role": "owned-public-observer-source"
     },
     {
@@ -745,8 +751,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/plan.json",
-      "bytes": 3181,
-      "sha256": "a0ead6be3a6db36555b0c6a71535eb411045cb178676ec71209f2ac55c72997c",
+      "bytes": 3846,
+      "sha256": "406e9fd07da8ff20e25f6967e522f026549aa2e3db9a082e8be57879a5add238",
       "role": "owned-public-observer-source"
     },
     {
@@ -769,20 +775,26 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/source-copy-proof.json",
-      "bytes": 774,
-      "sha256": "2a13728fcd46b3d4ce8694388645cab91f73a910e00cd60fb9e901757899de9b",
+      "bytes": 907,
+      "sha256": "5b8180eb43982779764d7809b81bf2bed16307b665604c675f95a034d56b7e2c",
       "role": "owned-public-observer-source"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/stream-delta.diff",
-      "bytes": 2273,
-      "sha256": "636ef4330c7b5662d2235c47ec6376f522c6c351a29becb569f8069fb153a6b5",
+      "bytes": 7029,
+      "sha256": "b73067550cd8b89edb8be17c102090209da9c90435474fb1a9c986a00ba35803",
+      "role": "owned-public-observer-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/stream-encoding.test.cjs",
+      "bytes": 791,
+      "sha256": "aac2eaf936cfafdcdbde90cc59a1a3f8fd538230a2b4e1c61f5017d6c69e5e3a",
       "role": "owned-public-observer-source"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/stream.cjs",
-      "bytes": 5489,
-      "sha256": "f38923a2b23c9e9e2494d798c36ab8febb814e6441cf419ab929a28c317c3af4",
+      "bytes": 6153,
+      "sha256": "d67194e8c07bb2760d03b8b777b714d11e6229b921d0fb91c4078b87c59f6053",
       "role": "owned-public-observer-source"
     },
     {

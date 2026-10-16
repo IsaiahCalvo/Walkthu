@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "whole_cap_s": 20,
+  "controls": 1,
+  "public_input": false,
+  "producer_started": false,
+  "browser_or_WASM_execution": false,
+  "scope": "authored bounded source-encoding phase hooks only",
+  "source_inputs": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/stream.cjs",
+      "sha256": "d67194e8c07bb2760d03b8b777b714d11e6229b921d0fb91c4078b87c59f6053"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/stream-encoding.test.cjs",
+      "sha256": "aac2eaf936cfafdcdbde90cc59a1a3f8fd538230a2b4e1c61f5017d6c69e5e3a"
+    }
+  ],
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 256243,
+    "historical_pid1_zombies_claimed": false
+  },
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 2,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "group_absent": true,
+  "wall_s": 3.5930452030152082
+}

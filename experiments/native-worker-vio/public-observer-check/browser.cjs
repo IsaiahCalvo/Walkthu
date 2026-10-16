@@ -75,14 +75,14 @@ async function main() {
       record(name, value) { Object.assign(result.cases[name], value); save(); if(value.status==='started')phase('case-start',{case:name,expectedFrames:counts[name],dispatchedFrames:0,completedFrames:0,status:'started'}); },
       async run(name) {
       activeCase = name; processOwner = createOwner();
-      phase('producer-preload-begin',{case:name});stream=openStream(name,folder);processOwner.sample();
+      phase('producer-preload-begin',{case:name});stream=openStream(name,folder,(stage,fields)=>phase(stage,{case:name,...fields}));processOwner.sample();
       let firstPacket=await bounded('producer-first-packet',5000,()=>stream.next());
       result.cases[name].producerPreprocessingOutsidePagePulse=true; save();
       phase('producer-preload-end',{case:name,pid:stream.pid});
       phase('browser-launch-begin',{case:name});
       browser = await chromium.launch({ headless: true, timeout:15000, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
       phase('browser-launch-end',{case:name}); result.browserVersion = browser.version(); processOwner.sample();
-      context = await browser.newContext();
+      phase('page-setup-begin',{case:name});context = await browser.newContext();
       phase('browser-context-ready',{case:name});
         const page = await context.newPage();
       await page.exposeFunction('__bridgeTrace', raw => {
@@ -100,13 +100,13 @@ async function main() {
       await page.exposeFunction('__processingAck', () => {stream.acknowledge();completed++;Object.assign(result.cases[name],{dispatchedFrames:dispatched,completedFrames:completed});save();phase('processing-ack',{case:name,dispatchedFrames:dispatched,completedFrames:completed});});
       let rawRecords = 0;
       await page.exposeFunction('__publicDiagnostic', raw => {
-        phase('diagnostic-persist-begin',{case:name,frameOrdinal:rawRecords});
+        phase('diagnostic-persist-begin',{case:name,frameOrdinal:rawRecords});phase('diagnostic-parse-begin',{case:name,frameOrdinal:rawRecords});
         if(typeof raw!=='string')throw Error('owned-serialized-diagnostic-required');const encoded=raw;raw=JSON.parse(encoded);
         phase('diagnostic-parse-end',{case:name,frameOrdinal:rawRecords,guardedBytes:Buffer.byteLength(encoded)});if (Buffer.byteLength(encoded) > 1048576 || rawRecords >= counts[name]) throw Error('raw-diagnostic-cap');
         if (raw.source_camera_index !== rawRecords || typeof raw.source_ns !== 'string' || !Array.isArray(raw.features) || raw.features.length > 80) throw Error('raw-diagnostic-order');
-        const rawPath=path.join(folder,name+'-raw.jsonl');if((fs.existsSync(rawPath)?fs.statSync(rawPath).size:0)+Buffer.byteLength(encoded)+1>33554432)throw Error('external-row-file-cap');fs.appendFileSync(rawPath,encoded+'\n');rawRecords++;result.cases[name].retainedRawRecords=rawRecords;result.cases[name].sourceSummary=updateSummary(result.cases[name].sourceSummary,raw);save();phase('diagnostic-persist-end',{case:name,frameOrdinal:rawRecords-1});
+        const rawPath=path.join(folder,name+'-raw.jsonl');if((fs.existsSync(rawPath)?fs.statSync(rawPath).size:0)+Buffer.byteLength(encoded)+1>33554432)throw Error('external-row-file-cap');phase('diagnostic-file-begin',{case:name,frameOrdinal:rawRecords});fs.appendFileSync(rawPath,encoded+'\n');phase('diagnostic-file-end',{case:name,frameOrdinal:rawRecords});rawRecords++;result.cases[name].retainedRawRecords=rawRecords;result.cases[name].sourceSummary=updateSummary(result.cases[name].sourceSummary,raw);save();phase('diagnostic-persist-end',{case:name,frameOrdinal:rawRecords-1});
       });
-      const aggregate = await page.evaluate(async ({ name, origin, moduleBytes, moduleSha256, files }) => {
+      phase('page-setup-end',{case:name});const aggregate = await page.evaluate(async ({ name, origin, moduleBytes, moduleSha256, files }) => {
         const iframe = document.createElement('iframe'); iframe.src = origin + '/frame.html';
         let endpoint, sender, pending = null, timer, onmessage, footerResolve, footerReject;
         let iframeTraceCount = 0, footerAcknowledged = false;
@@ -214,9 +214,10 @@ async function main() {
         phase('case-cleanup-end',{case:_name,status:'passed'}); activeCase = null;
       },
       async guard() {
+        phase('between-case-source-guards-begin');
         if (digest(read(path.join(HERE, 'source-pins.json'), 262144)) !== process.argv[3]) throw Error('between-case-freeze-mismatch');
         verify(pins);
-        if (traceFailure || errors.length || requests) throw Error('between-case-trace-page-or-network-failure');
+        if (traceFailure || errors.length || requests) throw Error('between-case-trace-page-or-network-failure');phase('between-case-source-guards-end');
       }
     });
     result.networkRequests = requests; result.pageErrors = errors;
@@ -228,11 +229,15 @@ async function main() {
     if (activeCase) { const c=result.cases[activeCase]; c.status='failed'; c.primaryReason??=c.reason??result.reason; c.reason??=result.reason; c.terminalReason=result.reason; }
   } finally {
     try { if (stream) await stream.close(); if (context) await context.close(); if (browser) await browser.close(); if(processOwner) { result.finalBrowserProcesses = await processOwner.close(); processOwner=null; if(!result.finalBrowserProcesses.liveAbsent)throw Error('live-browser-descendants'); } if(server) { result.assetRequests=server.snapshot(); await server.close(); server=null; } result.browserClosed = true; } catch (e) { result.status = 'failed'; result.cleanupError = String(e.message).slice(0, 300); }
-    try { if (pins) { if (digest(read(path.join(HERE, 'source-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed'; } else result.finalGuards = 'not-loaded'; }
+    try { phase('final-source-guards-begin');if (pins) { if (digest(read(path.join(HERE, 'source-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed';phase('final-source-guards-end'); } else result.finalGuards = 'not-loaded'; }
     catch (e) { result.status = 'failed'; result.finalGuards = 'failed'; result.guardError = String(e.message).slice(0, 300); }
     result.networkRequests = requests; result.pageErrors = errors;
     if (traceFailure || errors.length || requests) { result.status = 'failed'; result.finalTraceIntegrity = 'failed'; } else result.finalTraceIntegrity = 'passed';
-    result.trace = { ...ledger.snapshot(), failure: traceFailure, instrumentationMayPerturbTiming: true };phase('node-terminal',{status:result.status});result.phaseJournal=journal.snapshot();journal.close();save();
+    result.trace = { ...ledger.snapshot(), failure: traceFailure, instrumentationMayPerturbTiming: true };phase('node-terminal',{status:result.status});result.phaseJournal=journal.snapshot();journal.close();
+    const times=fs.readFileSync(path.join(folder,'phases.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+    result.nodePhaseCharges={realm:'node',timeOriginMs:performance.timeOrigin,overlappingCategoriesMustNotBeSummed:true,totalNodeMs:times.at(-1).nowMs-times[0].nowMs,phases:{}};
+    for(const name of ['producer-preload','producer-first-packet','browser-launch','page-setup','image-base64','source-wire-encode','source-identity-persist','diagnostic-parse','diagnostic-file','diagnostic-persist','case-cleanup','between-case-source-guards','final-source-guards']){const starts=new Map(),durations=[];let missingBegin=0;for(const event of times){const key=(event.case??'global')+':'+(event.frameOrdinal??'phase');if(event.stage===name+'-begin')starts.set(key,event);else if(event.stage===name+'-end'){const begin=starts.get(key);if(!begin){missingBegin++;continue;}if(event.timeOriginMs!==begin.timeOriginMs||event.nowMs<begin.nowMs)throw Error('node-phase-clock-provenance');durations.push(event.nowMs-begin.nowMs);starts.delete(key);}}result.nodePhaseCharges.phases[name]={completedPairs:durations.length,sumMs:durations.length?durations.reduce((a,b)=>a+b,0):null,maximumMs:durations.length?Math.max(...durations):null,unfinishedBegins:starts.size,missingBegins:missingBegin};}
+    const first=times.find(v=>v.stage==='node-start'),initial=times.find(v=>v.stage==='initial-source-guards-end');result.nodePhaseCharges.initialSourceGuardsMs=first&&initial?initial.nowMs-first.nowMs:null;save();
   }
   if (result.status !== 'passed') throw Error(result.reason || result.cleanupError || result.guardError || 'browser-attempt-failed');
 }

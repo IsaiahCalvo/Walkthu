@@ -1,5 +1,5 @@
 {
-  "status": "Source telemetry ownership amendment; original4519765d actual failure immutable; no new public execution",
+  "status": "Changed public method before outputs: d4 telemetry owner + final53b5e9e actual solver protocol + metadata-only encode phase hooks; all original numerical/time/support gates retained",
   "cases": {
     "nominal": 121,
     "prefix": 60,
@@ -19,7 +19,8 @@
   },
   "new_infrastructure_bounds_ms": {
     "browser_launch": 15000,
-    "page_setup": 5000
+    "page_navigation": 5000,
+    "producer_first_packet": 5000
   },
   "native_compile_or_relink": false,
   "dataset_acquisition": false,
@@ -55,12 +56,12 @@
   "maximum_external_output_file_bytes": 33554432,
   "maximum_whole_output_bytes": 134217728,
   "qualification": "conditional software model/current graph-lineage evidence or explicit abstention; all physical authority unknown",
-  "provider_source_commit": "55ccbe05482dfae325c23317adfe2841350139ce",
+  "provider_source_commit": "53b5e9efc841948f1be5ec923ae75e350476a77c",
   "new_controls": 6,
   "new_controls_whole_cap_s": 20,
   "trace_ledger_max_events": 16384,
   "per_iframe_footer_max_events": 8192,
-  "prior_asset_bundle": "97d43d historical; current native refreshed985d2843 separate from this public research bundle",
+  "prior_asset_bundle": "97d43d/985d2843 historical; final native assetse5cd3a83 separately materialized",
   "telemetry_control_count": 5,
   "telemetry_controls_whole_cap_s": 60,
   "telemetry_policy": {
@@ -72,5 +73,8 @@
     "drain_deadline": "within unchanged180s whole stage; no independent unbounded phase",
     "failure": "no silent discard; pending/failed drain prevents successful footer/continuation",
     "Worker_timeout_retirement": "actual termination+detached handlers/listener+settled owned task; no ABI reentry or destructor claim"
-  }
+  },
+  "infrastructure_bound_scope": "Only navigation has a5000ms setup subdeadline; remaining infrastructure is measured and constrained by180s whole attempt. Original init5000/RPC900/frame1000/UI250 unchanged.",
+  "source_encoding_phase_control": "1 authored exact65536-byte Base64 equivalence/mutation/cap control PASS3.593s/20; no producer/public pixel read",
+  "footer_phase_charges": "Real Node per-phase completed sums/max/count and unfinished/missing boundaries; categories may overlap and must not be summed; iframe encode/drain remains separately clocked"
 }

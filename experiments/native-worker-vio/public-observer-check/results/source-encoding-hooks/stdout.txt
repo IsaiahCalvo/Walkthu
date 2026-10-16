@@ -1,0 +1,9 @@
+✔ phase hooks preserve exact bounded pixel encoding without source/clock rewriting (43.569429ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1874.264724

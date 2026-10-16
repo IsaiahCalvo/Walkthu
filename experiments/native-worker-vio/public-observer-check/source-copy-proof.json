@@ -7,11 +7,12 @@
   },
   "stream": {
     "original_sha256": "f4c3b6a741a6619edc63589d6d3d9c6b529972cdfb31e1d88946c68a807e2f14",
-    "new_sha256": "f38923a2b23c9e9e2494d798c36ab8febb814e6441cf419ab929a28c317c3af4",
+    "new_sha256": "d67194e8c07bb2760d03b8b777b714d11e6229b921d0fb91c4078b87c59f6053",
     "changes": [
       "relative frozenbridge import path",
       "samefixed121/60/1/2 counts",
-      "owned producer filename only"
+      "owned producer filename only",
+      "metadata-only real Node Base64/bridge-encode/identity-persist phase hooks; exact Base64 equivalence authored control passed"
     ]
   }
 }

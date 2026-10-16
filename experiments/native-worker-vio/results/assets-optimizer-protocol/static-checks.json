@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "manifestSha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+  "gradleSha256": "10b89dc2eb2bbe9262b138eb5858bf980b6eff87e9848d9d4f0ca54d50e79e66",
+  "nativeCompilation": false,
+  "targetExecution": false,
+  "checks": 11
+}

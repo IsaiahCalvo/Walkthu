@@ -1,5 +1,5 @@
 {
-  "status": "Current55ccbe0 assets materialized e274b5d4; native Gradle source pins manifest985d2843. Previous runtime failures retained; no new target execution.",
+  "status": "Final53b5e9e assets materialized d82245f8; native Gradle source pins manifeste5cd3a83; previous97d/985 and all failures immutable.",
   "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio",
   "control_files": [
     "profile.test.mjs",
@@ -323,7 +323,7 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
       "bytes": 1365,
-      "sha256": "aea5e08bff07542338005caf256466ac78dc394cc32a71f1741943406ace6e55",
+      "sha256": "10b89dc2eb2bbe9262b138eb5858bf980b6eff87e9848d9d4f0ca54d50e79e66",
       "role": "owned-source-or-control"
     },
     {
@@ -621,9 +621,9 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
-      "bytes": 17455,
-      "sha256": "bdb5f4d2ead1c04cdceb4dc1d5e5bdeabdb49a28d411f7e66bb39d8fdd453f54",
-      "role": "actual-bundled-shared-provider-source-55ccbe0-current-visual-gates"
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55",
+      "role": "actual-bundled-shared-provider-source53b5e9e-complete-optimizer-protocol"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/LICENSE",
@@ -837,8 +837,8 @@
     }
   ],
   "provider_source_binding": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
-  "provider_source_commit": "55ccbe05482dfae325c23317adfe2841350139ce",
-  "provider_source_controls": "50/50+sharedtypes/publicES2017 PASS48.82s perMono; no new runtime claim",
+  "provider_source_commit": "53b5e9efc841948f1be5ec923ae75e350476a77c",
+  "provider_source_controls": "65/65+sharedtypes/publicES2017 PASS25.985317s/120 perMono; actualmodule/solver math unchanged",
   "control_groups": {
     "smoke-assets": {
       "files": [

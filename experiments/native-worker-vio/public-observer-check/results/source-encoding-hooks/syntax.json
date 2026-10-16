@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "file": "browser.cjs",
+      "exit_code": 0,
+      "wall_s": 0.34437562397215515,
+      "stderr": ""
+    },
+    {
+      "file": "stream.cjs",
+      "exit_code": 0,
+      "wall_s": 0.1828275979787577,
+      "stderr": ""
+    },
+    {
+      "file": "entry.mjs",
+      "exit_code": 0,
+      "wall_s": 0.3871325639775023,
+      "stderr": ""
+    }
+  ],
+  "scope": "syntax only; no public/browser/WASM execution"
+}
