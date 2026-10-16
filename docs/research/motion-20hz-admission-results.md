@@ -146,3 +146,67 @@ It did not execute imports, checks, candidates, labels or large hashes. The exac
 prepared command is `PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/motion-20hz-admission/completion_supervise.py`
 from the isolated lane checkout. Source review is complete; execution remains
 held pending the parent's next exclusive CPU release.
+
+## Actual bounded completion
+
+The separately authorized completion passed. Ten supplemental controls passed,
+including actual inherited32MiB/core0 limits. Their supervised child cost was
+5.835717038004077s/20s; the fixed completion child exited0 in217.50304189699818s.
+Admission, both children, hashes and cleanup cost225.8292558069952 new seconds.
+The combined experiment cost464.3488229309878s/600s, including the original failed
+238.5195671239926s verbatim. Both children/groups were absent after cleanup.
+The original240s attempt remains FAILED and was not overwritten or retried.
+
+Actual launch Git HEAD was7b60f62: completion source was still untracked but
+already bound by source-freeze3fd7b97f and independent source ACK8eb08efb.
+The identical bytes were committed as a859094 during the running child, before
+its terminal result. That later commit is not claimed to have existed at launch.
+
+S024/S025 predictions were reused byte-for-byte. Only the interrupted S026 was
+recomputed from its original first row, explicitly marked duplicate processing;
+S027 ran once. All four predictions finished before label scoring. Reused/new
+output, source input and original partial hashes passed before/after guards.
+Preserved historical output plus new output totals251,413,579B/512MiB;
+114,742,203B reused plus100,458,618B new complete outputs are below the original
+active256MiB limit with32MiB reserve. Interrupted partial files remain untouched.
+
+The fixed four-subject pass processed756,019 source rows and56 source gaps.
+Independent100ms evaluation retained151,165 slots and their UNKNOWN coverage.
+There were149,349 primary50/20 pairs with exact raw-scope/four-second-window
+identity, zero one-sided/window-scope mismatches and6,907 state disagreements.
+This is source-order availability, not measured native phone timing.
+
+On the original held-out REGRESSION subjects S026/S027, activation is:
+
+| Fixed method | Positive activation / support | Negative activation / support | Positive UNKNOWN | Negative UNKNOWN |
+| --- | ---: | ---: | ---: | ---: |
+| Original50Hz phase reference |34,801/35,538 (97.93%)|8,346/30,421 (27.43%)|737|17,345|
+| Exact time-bin50Hz |34,796/35,541 (97.90%)|8,346/30,427 (27.43%)|745|17,354|
+| Past-only retained20Hz |34,614/35,541 (97.39%)|7,571/30,427 (24.88%)|927|18,193|
+
+UNKNOWN is included in support, not silently removed. Positive labels include
+walking, running and stairs; the pooled positive figure is dominated by running.
+Four-second windows overlap at100ms evaluation intervals; these counts are
+correlated source queries, not independent walks or accuracy-trial counts.
+Retained20 walking-only activation is4,136/4,681 (88.36%); downstairs is1,114/1,378
+(80.84%). Standing-cycling negatives activate3,154/3,655 (86.29%). These failures,
+the DC-step/hand/alias counterexamples and body-mounted source mean this cue
+cannot authorize a walking step, carry heading or metric motion. The modest
+negative-rate change is not a deployment qualification or fresh validation.
+All12 class counts, zero-support classes, subject results, pair differences,
+exclusions, source/reset/availability aggregates and exact hashes are retained
+in public-replay-completion.json and completion-aggregate-summary.json.
+
+No threshold, seed, split, query or numerical decision source changed after the
+freeze. Original50Hz uses its historical query phase and is a reference rather
+than a falsely identical-window comparison. Actual20Hz handheld performance,
+acquisition/receipt mapping, anti-alias behavior, heading and physical position
+remain unqualified. HAPT remains excluded; HARTH licensing/attribution above
+still applies. No private attachment data was read.
+
+The next executable task is a separately frozen audit of the existing private
+trace through its actual PhoneLabAdapter/source-clock/unit contract: measure
+cadence, gaps and conditional20Hz cue availability without fabricated labels,
+native clock mapping, walking truth or signed displacement. Only aggregate
+counts/hashes/qualification states may be saved. Another owner walk is not
+required. Parent CPU authorization remains separate from this saved next task.

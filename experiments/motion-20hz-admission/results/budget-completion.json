@@ -1,0 +1,160 @@
+{
+  "budget_s": 600,
+  "origin_ledger_sha256": "c2f80ae3bb0838b9fb61f185668cddba1dbc53b50a3e89b87c3c3ca7084d54f8",
+  "original_budget_s": 240,
+  "attempts": [
+    {
+      "attempt_id": "9c79dfab21c74bf4a81ed6862025de66",
+      "status": "failed",
+      "wall_s": 238.5195671239926,
+      "parent_pid": 209574,
+      "started_utc": "2026-10-16T11:16:14.901404+00:00",
+      "started_monotonic_s": 119979.395498372,
+      "deadline_monotonic_s": 120219.395498372,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/capped_entry.py",
+            "replay"
+          ],
+          "label": "replay",
+          "exit_code": -15,
+          "actual_exit_code": -15,
+          "timed_out": true,
+          "wall_s": 238.1735719290009,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 41398,
+            "files": 15,
+            "free_bytes": 14897041408
+          },
+          "declared_inclusive_command_cap_s": 236.87117687800492,
+          "pid": 209575,
+          "process_group": 209575,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              209575,
+              11997959
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 151003171,
+            "files": 29,
+            "free_bytes": 14678237184
+          },
+          "within_inclusive_command_cap": false
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 238.5195671239926,
+      "within_budget": true
+    },
+    {
+      "attempt_id": "5f20e696183f493b897f5c9416bfc172",
+      "status": "complete",
+      "wall_s": 225.8292558069952,
+      "parent_pid": 211380,
+      "started_utc": "2026-10-16T11:28:42.777567+00:00",
+      "started_monotonic_s": 120725.106076126,
+      "deadline_monotonic_s": 121086.58650900201,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/completion_entry.py",
+            "checks"
+          ],
+          "label": "checkpoint-tests",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 5.835717038004077,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 88674,
+            "files": 29,
+            "free_bytes": 14667771904
+          },
+          "declared_inclusive_command_cap_s": 20,
+          "pid": 211382,
+          "process_group": 211382,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              211382,
+              12072768
+            ]
+          ],
+          "log_sha256": "ea13abe2c993ad04f008992333b89906bad3970ec1dba75171fb69229fcab559",
+          "artifacts_after": {
+            "bytes": 90177,
+            "files": 30,
+            "free_bytes": 14667767808
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/completion_entry.py",
+            "complete"
+          ],
+          "label": "complete-fixed-replay",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 217.50304189699818,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 92540,
+            "files": 30,
+            "free_bytes": 14667763712
+          },
+          "declared_inclusive_command_cap_s": 348.4009477280051,
+          "pid": 211386,
+          "process_group": 211386,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              211386,
+              12073335
+            ]
+          ],
+          "log_sha256": "3f75e4a165d89beccd669d00f66473923f988c6d1e7e845d66d9b5723c57ed04",
+          "artifacts_after": {
+            "bytes": 100621727,
+            "files": 40,
+            "free_bytes": 14062014464
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 464.3488229309878,
+      "within_budget": true
+    }
+  ]
+}

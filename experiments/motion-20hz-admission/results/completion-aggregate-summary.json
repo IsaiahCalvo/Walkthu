@@ -1,0 +1,137 @@
+{
+  "scope": "fixed known-regression source-cadence candidate experiment; not walking/pose qualification",
+  "completion_aggregate_sha256": "0e318f27578c37031cb02e5926b58aceee3de1fa3e924f373816b7d24de06971",
+  "completion_receipt_sha256": "a49cb7cc53d5b97e72fd5309c6678c1e5f3edf4b2efd78abd04dd6740539de03",
+  "original_failed_stage_cost_s": 238.5195671239926,
+  "new_completion_wall_s": 225.8292558069952,
+  "cumulative_wall_s": 464.3488229309878,
+  "cumulative_cap_s": 600,
+  "raw_rows": 756019,
+  "source_gaps": 56,
+  "scheduled_new_method_evaluation_slots": 151165,
+  "matched_actual_50_20_full_windows": 149349,
+  "matched_full_window_state_disagreements": 6907,
+  "one_sided_or_scope_window_mismatched_pairs": 0,
+  "groups": {
+    "diagnostic": {
+      "original50": {
+        "positive": {
+          "support": 40972,
+          "locomotion_candidate": 38435,
+          "stationary_candidate": 23,
+          "unknown": 2514,
+          "activation_fraction": 0.9380796641608904,
+          "unknown_fraction": 0.06135897686224739
+        },
+        "negative": {
+          "support": 32701,
+          "locomotion_candidate": 3160,
+          "stationary_candidate": 16471,
+          "unknown": 13070,
+          "activation_fraction": 0.09663313048530627,
+          "unknown_fraction": 0.3996819669123268
+        }
+      },
+      "timebin50": {
+        "positive": {
+          "support": 40975,
+          "locomotion_candidate": 38424,
+          "stationary_candidate": 26,
+          "unknown": 2525,
+          "activation_fraction": 0.9377425259304454,
+          "unknown_fraction": 0.06162294081757169
+        },
+        "negative": {
+          "support": 32715,
+          "locomotion_candidate": 3161,
+          "stationary_candidate": 16469,
+          "unknown": 13085,
+          "activation_fraction": 0.09662234449029497,
+          "unknown_fraction": 0.39996943298181264
+        }
+      },
+      "retained20": {
+        "positive": {
+          "support": 40975,
+          "locomotion_candidate": 37309,
+          "stationary_candidate": 22,
+          "unknown": 3644,
+          "activation_fraction": 0.9105308114704088,
+          "unknown_fraction": 0.08893227577791336
+        },
+        "negative": {
+          "support": 32715,
+          "locomotion_candidate": 2828,
+          "stationary_candidate": 16220,
+          "unknown": 13667,
+          "activation_fraction": 0.08644352743389883,
+          "unknown_fraction": 0.41775943756686534
+        }
+      }
+    },
+    "original-heldout-regression": {
+      "original50": {
+        "positive": {
+          "support": 35538,
+          "locomotion_candidate": 34801,
+          "stationary_candidate": 0,
+          "unknown": 737,
+          "activation_fraction": 0.9792616354324948,
+          "unknown_fraction": 0.020738364567505205
+        },
+        "negative": {
+          "support": 30421,
+          "locomotion_candidate": 8346,
+          "stationary_candidate": 4730,
+          "unknown": 17345,
+          "activation_fraction": 0.2743499556227606,
+          "unknown_fraction": 0.5701653463068275
+        }
+      },
+      "timebin50": {
+        "positive": {
+          "support": 35541,
+          "locomotion_candidate": 34796,
+          "stationary_candidate": 0,
+          "unknown": 745,
+          "activation_fraction": 0.979038293801525,
+          "unknown_fraction": 0.020961706198475
+        },
+        "negative": {
+          "support": 30427,
+          "locomotion_candidate": 8346,
+          "stationary_candidate": 4727,
+          "unknown": 17354,
+          "activation_fraction": 0.27429585565451736,
+          "unknown_fraction": 0.570348703454169
+        }
+      },
+      "retained20": {
+        "positive": {
+          "support": 35541,
+          "locomotion_candidate": 34614,
+          "stationary_candidate": 0,
+          "unknown": 927,
+          "activation_fraction": 0.9739174474550519,
+          "unknown_fraction": 0.02608255254494809
+        },
+        "negative": {
+          "support": 30427,
+          "locomotion_candidate": 7571,
+          "stationary_candidate": 4663,
+          "unknown": 18193,
+          "activation_fraction": 0.24882505669306865,
+          "unknown_fraction": 0.5979228974266276
+        }
+      }
+    }
+  },
+  "unknown_kept_in_denominators": true,
+  "legacy_phase_not_primary_paired": true,
+  "source_hardware_qualification": null,
+  "walking_direction": null,
+  "physical_position": null,
+  "native_qualified_positions": 0,
+  "actual_launch_git_head": "7b60f62ef83eec9c9d7934abc6cfe7c532db503d",
+  "identical_frozen_source_committed_after_launch_as": "a859094424dc1b70e8896206618c5b9e96769984"
+}

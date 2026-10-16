@@ -1,0 +1,1768 @@
+{
+  "schema": "walkthu-motion20hz-completion-actual-independent-audit-v1",
+  "status": "accepted-fixed-known-regression-completion-with-false-positives",
+  "audit_passed": true,
+  "completion_aggregate_sha256": "0e318f27578c37031cb02e5926b58aceee3de1fa3e924f373816b7d24de06971",
+  "completion_receipt_sha256": "a49cb7cc53d5b97e72fd5309c6678c1e5f3edf4b2efd78abd04dd6740539de03",
+  "completion_ledger_sha256": "76c5ebe13b2b85a8a4d55752d4f43567997a7d58719259899eb89b1417778d51",
+  "completion_summary_sha256": "8c5290ac807f47eb99bc9c2ae112335f77d82df96f070986f2752029f75e8598",
+  "actual_report_sha256": "014cf1961925f8f94255a4fcb36da7c749dd60063baa0ab58e45f1727baa40e0",
+  "completion_source_freeze_sha256": "3fd7b97f26b065b749371304890298bcaee635ebe8e077840ca30f25186502be",
+  "original_failed_stage_wall_s": 238.5195671239926,
+  "actual_new_completion_wall_s": 225.8292558069952,
+  "actual_cumulative_wall_s": 464.3488229309878,
+  "cumulative_cap_s": 600,
+  "supplemental_checks_executed": 10,
+  "all_four_predictions_before_labels": true,
+  "labels_access_order_basis": "exact frozen control flow plus completion receipt/checkpoints; not an OS file-access trace",
+  "untracked_launch_source": {
+    "reported_launch_git_head": "7b60f62ef83eec9c9d7934abc6cfe7c532db503d",
+    "later_identical_commit": "a859094424dc1b70e8896206618c5b9e96769984",
+    "freeze_predeclared_at_launch": true,
+    "later_commit_not_claimed_at_launch": true
+  },
+  "primary_pairs": 149349,
+  "primary_pair_state_disagreements": 6907,
+  "retained20_known_regression_positive_activation": {
+    "activated": 34614,
+    "support_including_unknown": 35541
+  },
+  "retained20_known_regression_negative_activation": {
+    "activated": 7571,
+    "support_including_unknown": 30427
+  },
+  "native_qualified_positions": 0,
+  "check_count": 430,
+  "checks": [
+    {
+      "check": "exact completed aggregate",
+      "passed": true
+    },
+    {
+      "check": "receipt and ledger binding",
+      "passed": true
+    },
+    {
+      "check": "exact reviewed completion source freeze",
+      "passed": true
+    },
+    {
+      "check": "unchanged completion source completion-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged completion source completion.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged completion source completion_supervise.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged completion source completion_checks.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged completion source completion_entry.py",
+      "passed": true
+    },
+    {
+      "check": "original failed evidence unchanged public-replay.json",
+      "passed": true
+    },
+    {
+      "check": "original failed evidence unchanged execution-controls.json",
+      "passed": true
+    },
+    {
+      "check": "original failed evidence unchanged execution-replay.json",
+      "passed": true
+    },
+    {
+      "check": "original failed evidence unchanged budget-replay.json",
+      "passed": true
+    },
+    {
+      "check": "original failed evidence unchanged controls.json",
+      "passed": true
+    },
+    {
+      "check": "copied failed old attempt verbatim",
+      "passed": true
+    },
+    {
+      "check": "600cumulative includes failed238s",
+      "passed": true
+    },
+    {
+      "check": "actual successful completion guarded",
+      "passed": true
+    },
+    {
+      "check": "exact two children",
+      "passed": true
+    },
+    {
+      "check": "actual successful child checkpoint-tests",
+      "passed": true
+    },
+    {
+      "check": "actual log checkpoint-tests",
+      "passed": true
+    },
+    {
+      "check": "10authored actual inherited limit assertions passed",
+      "passed": true
+    },
+    {
+      "check": "actual successful child complete-fixed-replay",
+      "passed": true
+    },
+    {
+      "check": "actual log complete-fixed-replay",
+      "passed": true
+    },
+    {
+      "check": "all4prediction before labels source/result guard",
+      "passed": true
+    },
+    {
+      "check": "distinct prediction provenance",
+      "passed": true
+    },
+    {
+      "check": "opaque partial4beforeafterexact",
+      "passed": true
+    },
+    {
+      "check": "complete source row/gap/evaluation counts",
+      "passed": true
+    },
+    {
+      "check": "subject split unchanged S024",
+      "passed": true
+    },
+    {
+      "check": "completed original checkpoint reused exact S024",
+      "passed": true
+    },
+    {
+      "check": "exact raw/window pairing noonesided S024",
+      "passed": true
+    },
+    {
+      "check": "source intervals/gaps denominator S024",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S024/original50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/original50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S024/original50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S024/original50/negative",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/timebin50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S024/timebin50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S024/timebin50/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S024/retained20/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S024/retained20/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S024/retained20/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "subject split unchanged S025",
+      "passed": true
+    },
+    {
+      "check": "completed original checkpoint reused exact S025",
+      "passed": true
+    },
+    {
+      "check": "exact raw/window pairing noonesided S025",
+      "passed": true
+    },
+    {
+      "check": "source intervals/gaps denominator S025",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S025/original50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/original50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S025/original50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S025/original50/negative",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/timebin50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S025/timebin50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S025/timebin50/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S025/retained20/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S025/retained20/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S025/retained20/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "subject split unchanged S026",
+      "passed": true
+    },
+    {
+      "check": "exact raw/window pairing noonesided S026",
+      "passed": true
+    },
+    {
+      "check": "source intervals/gaps denominator S026",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S026/original50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/original50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S026/original50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S026/original50/negative",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S026/timebin50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/timebin50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S026/timebin50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S026/timebin50/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S026/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S026/retained20",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S026/retained20/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S026/retained20/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S026/retained20/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S026/retained20",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S026/retained20",
+      "passed": true
+    },
+    {
+      "check": "subject split unchanged S027",
+      "passed": true
+    },
+    {
+      "check": "exact raw/window pairing noonesided S027",
+      "passed": true
+    },
+    {
+      "check": "source intervals/gaps denominator S027",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S027/original50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/original50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S027/original50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S027/original50/negative",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S027/timebin50",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/timebin50/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S027/timebin50/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S027/timebin50/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S027/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/retained20",
+      "passed": true
+    },
+    {
+      "check": "all12classes denominator/exclusion S027/retained20",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/1",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/2",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/3",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/4",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/5",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/6",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/7",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/8",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/13",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/14",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/130",
+      "passed": true
+    },
+    {
+      "check": "class UNKNOWN retained S027/retained20/140",
+      "passed": true
+    },
+    {
+      "check": "group class sum S027/retained20/positive",
+      "passed": true
+    },
+    {
+      "check": "group class sum S027/retained20/negative",
+      "passed": true
+    },
+    {
+      "check": "independent observed query slots S027/retained20",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/original50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/timebin50",
+      "passed": true
+    },
+    {
+      "check": "prediction aggregate totals S027/retained20",
+      "passed": true
+    },
+    {
+      "check": "pooled all12 classes exact diagnostic/original50",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/1",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/2",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/3",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/4",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/5",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/6",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/7",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/8",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/13",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/14",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/130",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/original50/140",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios diagnostic/original50/positive",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios diagnostic/original50/negative",
+      "passed": true
+    },
+    {
+      "check": "pooled all12 classes exact diagnostic/timebin50",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/1",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/2",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/3",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/4",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/5",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/6",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/7",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/8",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/13",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/14",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/130",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/timebin50/140",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios diagnostic/timebin50/positive",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios diagnostic/timebin50/negative",
+      "passed": true
+    },
+    {
+      "check": "pooled all12 classes exact diagnostic/retained20",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/1",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/2",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/3",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/4",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/5",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/6",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/7",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/8",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/13",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/14",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/130",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic diagnostic/retained20/140",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios diagnostic/retained20/positive",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios diagnostic/retained20/negative",
+      "passed": true
+    },
+    {
+      "check": "pooled all12 classes exact original-heldout-regression/original50",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/1",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/2",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/3",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/4",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/5",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/6",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/7",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/8",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/13",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/14",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/130",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/original50/140",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios original-heldout-regression/original50/positive",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios original-heldout-regression/original50/negative",
+      "passed": true
+    },
+    {
+      "check": "pooled all12 classes exact original-heldout-regression/timebin50",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/1",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/2",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/3",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/4",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/5",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/6",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/7",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/8",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/13",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/14",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/130",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/timebin50/140",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios original-heldout-regression/timebin50/positive",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios original-heldout-regression/timebin50/negative",
+      "passed": true
+    },
+    {
+      "check": "pooled all12 classes exact original-heldout-regression/retained20",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/1",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/2",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/3",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/4",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/5",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/6",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/7",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/8",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/13",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/14",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/130",
+      "passed": true
+    },
+    {
+      "check": "pooled class arithmetic original-heldout-regression/retained20/140",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios original-heldout-regression/retained20/positive",
+      "passed": true
+    },
+    {
+      "check": "summary grouped ratios original-heldout-regression/retained20/negative",
+      "passed": true
+    },
+    {
+      "check": "paired149349 and6907disagreements",
+      "passed": true
+    },
+    {
+      "check": "actual negative7571/30427 notwalkingauthority",
+      "passed": true
+    },
+    {
+      "check": "current exact4file set S024",
+      "passed": true
+    },
+    {
+      "check": "current file size S024/original50",
+      "passed": true
+    },
+    {
+      "check": "current file size S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "current file size S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "current exact4file set S025",
+      "passed": true
+    },
+    {
+      "check": "current file size S025/original50",
+      "passed": true
+    },
+    {
+      "check": "current file size S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "current file size S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "current exact4file set S026",
+      "passed": true
+    },
+    {
+      "check": "current file size S026/original50",
+      "passed": true
+    },
+    {
+      "check": "current file size S026/timebin50",
+      "passed": true
+    },
+    {
+      "check": "current file size S026/retained20",
+      "passed": true
+    },
+    {
+      "check": "current exact4file set S027",
+      "passed": true
+    },
+    {
+      "check": "current file size S027/original50",
+      "passed": true
+    },
+    {
+      "check": "current file size S027/timebin50",
+      "passed": true
+    },
+    {
+      "check": "current file size S027/retained20",
+      "passed": true
+    },
+    {
+      "check": "capacity active/history complete arithmetic",
+      "passed": true
+    },
+    {
+      "check": "all opaque current partial lengths unchanged",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication docs/research/motion-20hz-admission-results.md",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/.gitignore",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/LICENSE",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/README.md",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/admission.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/amendment-source-review.md",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/capped_entry.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/completion-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/completion-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/completion.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/completion_checks.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/completion_entry.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/completion_supervise.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/controls.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/pipeline.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/protocol.md",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/actual-failure-independent-audit.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/budget-controls.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/budget-replay.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/completion-execution-plan.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/completion-final-independent-source-audit.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/controls.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/execution-9c79dfab21c74bf4a81ed6862025de66-replay.log",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/execution-controls.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/execution-fdfc489855f64228a61ec9526f88c3fd-controls.log",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/execution-fdfc489855f64228a61ec9526f88c3fd-tests.log",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/execution-plan.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/execution-replay.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/final-independent-source-audit.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/completion-before-oscap-check/completion-execution-plan.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/completion-before-oscap-check/completion-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/completion-before-oscap-fix/completion-execution-plan.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/completion-before-oscap-fix/completion-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/completion-initial-source/completion-execution-plan.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/completion-initial-source/completion-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/source-572e880/execution-plan.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/source-572e880/source-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/history/source-572e880/source-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/initial-independent-source-audit.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/public-replay.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/results/source-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/retention.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/source-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/supervise.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/test_admission.py",
+      "passed": true
+    },
+    {
+      "check": "historical47leaf source publication experiments/motion-20hz-admission/test_replay_contract.py",
+      "passed": true
+    },
+    {
+      "check": "commit parent consistent oldlaunchHEAD",
+      "passed": true
+    },
+    {
+      "check": "latercommit exact reviewed bytes completion-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "latercommit exact reviewed bytes completion.py",
+      "passed": true
+    },
+    {
+      "check": "latercommit exact reviewed bytes completion_supervise.py",
+      "passed": true
+    },
+    {
+      "check": "latercommit exact reviewed bytes completion_checks.py",
+      "passed": true
+    },
+    {
+      "check": "latercommit exact reviewed bytes completion_entry.py",
+      "passed": true
+    },
+    {
+      "check": "latercommit timestamp inside actual runtime",
+      "passed": true
+    },
+    {
+      "check": "original2completiongroups currently0live",
+      "passed": true
+    },
+    {
+      "check": "report includes failures/knownregression/untrackedlaunch/native limits",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "No numerical replay, candidate/scorer/import/test execution or raw decision/source CSV rows parsed.",
+    "Completed output hashes and unchanged opaque partial before/after hashes reconciled from saved guarded receipts; current file sizes checked, not a second broad output/CSV rehash. Earlier55-check failure audit independently hashed completedS024/S025 outputs.",
+    "All counts are correlated overlapping source queries from four known body-mounted regression subjects; original-heldout partition is not new untouched validation.",
+    "Negative activation24.88%, standing-cycling86.29% and hand/DC/alias controls prevent walking/carry/step/heading/position/floor authority.",
+    "Retained20 from distributed50 is not actual phone20Hz acquisition/anti-alias/native carry qualification.",
+    "S026 restarted once explicitly after interruption; original partial bytes remain preserved and its original238.519567s failed cost remains charged, not an independent second trial.",
+    "Source bytes were SHA-frozen before launch while untracked and committed identically during runtime; later commit identity is not retroactively asserted as launchHEAD.",
+    "Input/target activity statistics and saved source-domain availability do not establish mapping to native acquisition/session/host clocks."
+  ]
+}

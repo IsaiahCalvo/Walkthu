@@ -1,0 +1,15 @@
+test_actual_child_os_caps (__main__.CompletionCheckpoints.test_actual_child_os_caps) ... ok
+test_changed_completed_bytes_rejected (__main__.CompletionCheckpoints.test_changed_completed_bytes_rejected) ... ok
+test_combined_cap_boundary_unchanged (__main__.CompletionCheckpoints.test_combined_cap_boundary_unchanged) ... ok
+test_combined_history_completion_cap_rejects (__main__.CompletionCheckpoints.test_combined_history_completion_cap_rejects) ... ok
+test_completed_symlink_rejected (__main__.CompletionCheckpoints.test_completed_symlink_rejected) ... ok
+test_extra_completed_file_rejected (__main__.CompletionCheckpoints.test_extra_completed_file_rejected) ... ok
+test_missing_completed_file_rejected (__main__.CompletionCheckpoints.test_missing_completed_file_rejected) ... ok
+test_partial_is_opaque_not_parsed_or_admitted (__main__.CompletionCheckpoints.test_partial_is_opaque_not_parsed_or_admitted) ... ok
+test_reuse_requires_all_four_hashes (__main__.CompletionCheckpoints.test_reuse_requires_all_four_hashes) ... ok
+test_same_length_changed_completed_hash_rejected (__main__.CompletionCheckpoints.test_same_length_changed_completed_hash_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.074s
+
+OK
