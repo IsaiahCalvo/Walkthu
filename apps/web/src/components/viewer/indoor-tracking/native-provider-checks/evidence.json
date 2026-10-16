@@ -1,0 +1,288 @@
+{
+  "schema": "walkthu-native-viewer-focused-checks/v1",
+  "source_commit": "d2d0878b2fe03a65005f9bb868199e319d1c6c49",
+  "source_files": [
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHost.test.ts",
+      "sha256": "f2a9c4ae88858e5e7fcd6e9e27427cb20045b5be7557d4f9d35a271d5bf9a6be"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHost.tsx",
+      "sha256": "ae1ad6f949fa10719cd1395047b2ea06cf43651c375cf33d3ae766fdd224ca41"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts",
+      "sha256": "549c68e734a39878167bc66a5434046bfd973b286a00009e8494267aa69a2b1c"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+      "sha256": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "sha256": "c43d9c0a9c23b697e2ebfce46d280d27b69849953a7a9c52289063fb3822a8db"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-fixture.ts",
+      "sha256": "1ee77cbb53981d5ca4682b07acc947dd7371102de14ae46c43bb2adae2f0bcb5"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-integration.md",
+      "sha256": "7313f6aa06a923b264f22dee8d4e8ddc20ae376f2c4709bba622221819e3b2ef"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+      "sha256": "1c5a6cdf5b72a6341b2aa82d566156f11ffebd1886164e64c8ad7c0d18f3519d"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts",
+      "sha256": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+      "sha256": "7edb4b61e061373aa985ba4905e5d1bb754be04f321533586a9a6f107afa57ce"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+      "sha256": "e99e1349477b3f3784bfb51c299e370125e15bd60d25a8d85546883225e6ffc2"
+    }
+  ],
+  "unique_tests_passed": 57,
+  "latest_checks": [
+    {
+      "kind": "mobile host+bridge",
+      "tests": 21,
+      "exit_code": 0,
+      "log": "mobile-spa-final.log",
+      "vitest_duration_s": 9.61
+    },
+    {
+      "kind": "web actual panel+old panel",
+      "tests": 17,
+      "exit_code": 0,
+      "log": "web-ui-final.log",
+      "vitest_duration_s": 19.9
+    },
+    {
+      "kind": "unchanged pure web provider",
+      "tests": 19,
+      "exit_code": 0,
+      "log": "web-final.log",
+      "note": "19 provider +17 panel tests; panel rerun separately after caption amendment"
+    },
+    {
+      "kind": "full mobile TypeScript",
+      "exit_code": 0,
+      "log": "mobile-spa-types.log"
+    },
+    {
+      "kind": "full web TypeScript",
+      "exit_code": 0,
+      "log": "web-ui-types.log"
+    },
+    {
+      "kind": "scoped web ESLint final two changed files",
+      "exit_code": 0,
+      "log": "web-ui-lint.log"
+    },
+    {
+      "kind": "prior scoped web ESLint six files",
+      "exit_code": 0,
+      "log": "web-lint-final.log"
+    }
+  ],
+  "commands": {
+    "mobile_tests": {
+      "cwd": "apps/mobile",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=2s",
+        "60s",
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/NativeViewerHostBridge.test.ts",
+        "src/features/capture/NativeViewerHost.test.ts",
+        "--maxWorkers=1"
+      ]
+    },
+    "web_panel_tests": {
+      "cwd": "apps/web",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=2s",
+        "60s",
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+        "--maxWorkers=1"
+      ]
+    },
+    "types": {
+      "cwd": "each of apps/mobile and apps/web",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=2s",
+        "60s",
+        "node",
+        "../../node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    },
+    "final_lint": {
+      "cwd": "apps/web",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=2s",
+        "60s",
+        "node",
+        "../../node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+      ]
+    }
+  },
+  "initial_failures_retained": [
+    {
+      "log": "web-initial.log",
+      "exit_code": 1,
+      "reason": "wrong Vitest cwd; zero tests"
+    },
+    {
+      "log": "web-focused.log",
+      "exit_code": 1,
+      "reason": "34 pass; 2 authored assertions corrected: no registered pose before fix, and floating point CSS coordinate tolerance"
+    },
+    {
+      "log": "web-types.log",
+      "exit_code": 2,
+      "reason": "7 authored unknown spy-event type errors plus unavailable local PGlite link/cascading types"
+    },
+    {
+      "log": "mobile-types.log",
+      "exit_code": 2,
+      "reason": "missing local links for three already-installed dependencies"
+    }
+  ],
+  "cleanup": {
+    "current_worktree_node_or_timeout_processes": [],
+    "method": "/proc executable and cwd scan after all scoped commands returned terminal exit0",
+    "foreign_jobs_untouched": true
+  },
+  "limits": [
+    "Authored WebView/native rendering and bridge seams, real shared tracking engine and PDF point geometry.",
+    "No real WebView injection, device/camera, native broker hardware close or native SDK accuracy/physical clock qualification.",
+    "No full app build, combined verify or deployment claimed.",
+    "No native source acquisition clock mapping; web receipt-only clock/error remain null.",
+    "Vitest durations are runner-reported, not independently measured whole process wall.",
+    "Dependencies linked to already installed worktrees; no package/config/lock changes."
+  ],
+  "logs": [
+    {
+      "path": "mobile-bridge.log",
+      "sha256": "76c2e7f9057e3d852d40f57954fd0ece48cb37bb17c4d1219d67a94f58937589",
+      "bytes": 238
+    },
+    {
+      "path": "mobile-host-final.log",
+      "sha256": "be1dac72ab32bb6ceafc3213eb510b04f8111f151e5f9737ff6aa86ec73dde18",
+      "bytes": 241
+    },
+    {
+      "path": "mobile-host.log",
+      "sha256": "0e6608ad03af182e1915956128f223cf4924c43e096d850a9adf79767ad1d553",
+      "bytes": 238
+    },
+    {
+      "path": "mobile-spa-final.log",
+      "sha256": "6cfe99c20a32c9e5df2fa03d2a3d968ae9af4cda3eaadd04f20f7865013a700d",
+      "bytes": 240
+    },
+    {
+      "path": "mobile-spa-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "mobile-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "mobile-types-linked.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "mobile-types.log",
+      "sha256": "14339a10b5feb9a4bfe668768a98caeaae8dcbe98a37f6cb7deca4d54c51b52f",
+      "bytes": 556
+    },
+    {
+      "path": "web-corrected.log",
+      "sha256": "49220b6123cc84cd4348f7452c3be9a0b3d4708c0359b4b581d130389629d342",
+      "bytes": 240
+    },
+    {
+      "path": "web-final.log",
+      "sha256": "ff807cfb6b0fa66c9f4819f385144a2b54e63f3b55ec8883e8895df0a051a816",
+      "bytes": 240
+    },
+    {
+      "path": "web-focused.log",
+      "sha256": "a54ae173b35735522348566a6a8354e357e117f73eacb052cdba6c07112a5368",
+      "bytes": 2706
+    },
+    {
+      "path": "web-initial.log",
+      "sha256": "b6af6866f2ece7068bbf0b403928c37df30f3e8e4e66c200dc2fe16a5c4d4fec",
+      "bytes": 561
+    },
+    {
+      "path": "web-lint-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "web-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "web-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "web-types-linked.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "web-types.log",
+      "sha256": "837017ec0b6dec97f1001bfb403587dc6e4398f48756b02ba3587cd21b555d44",
+      "bytes": 5417
+    },
+    {
+      "path": "web-ui-final.log",
+      "sha256": "2da924fc704657c75fc1d7e3fcd93dd7c094adbf04cdfe9d3c1302474995d14b",
+      "bytes": 240
+    },
+    {
+      "path": "web-ui-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "web-ui-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

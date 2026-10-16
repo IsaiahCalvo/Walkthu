@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-viewer/apps/mobile
+
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  14:33:09
+   Duration  9.61s (transform 822ms, setup 0ms, import 1.50s, tests 976ms, environment 5.31s)
+

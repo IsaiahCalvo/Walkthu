@@ -1,0 +1,4 @@
+src/components/WalkthroughLogo.tsx(3,38): error TS2307: Cannot find module 'react-native-svg' or its corresponding type declarations.
+src/lib/supabase.ts(2,26): error TS2307: Cannot find module '@react-native-async-storage/async-storage' or its corresponding type declarations.
+src/sync/syncCoordinator.ts(1,21): error TS2307: Cannot find module '@react-native-community/netinfo' or its corresponding type declarations.
+src/sync/syncQueue.ts(1,21): error TS2307: Cannot find module '@react-native-community/netinfo' or its corresponding type declarations.

@@ -1,0 +1,42 @@
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(51,46): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(51,96): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(63,72): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(63,104): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(66,48): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(67,48): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(67,80): error TS18046: 'event' is of type 'unknown'.
+src/lib/annotation-mutation-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/annotation-mutation-postgres.test.ts(921,29): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/audio-rollout-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/audio-rollout-postgres.test.ts(107,46): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/auth-account-delete-cascade-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/auth-account-delete-cascade-postgres.test.ts(559,41): error TS7031: Binding element 'owner_id' implicitly has an 'any' type.
+src/lib/auth-account-delete-cascade-postgres.test.ts(1280,27): error TS7006: Parameter 'object' implicitly has an 'any' type.
+src/lib/composite-database-rollback-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/composite-database-rollback-postgres.test.ts(479,38): error TS7006: Parameter 'trigger' implicitly has an 'any' type.
+src/lib/composite-database-rollback-postgres.test.ts(483,33): error TS7006: Parameter 'trigger' implicitly has an 'any' type.
+src/lib/composite-database-rollback-postgres.test.ts(1134,27): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(353,10): error TS7006: Parameter 'name' implicitly has an 'any' type.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(519,39): error TS7031: Binding element 'indexname' implicitly has an 'any' type.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(527,34): error TS7031: Binding element 'indexname' implicitly has an 'any' type.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(527,45): error TS7031: Binding element 'indexdef' implicitly has an 'any' type.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(569,26): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/imported-pdf-annotation-edits-postgres.test.ts(1462,29): error TS7031: Binding element 'name' implicitly has an 'any' type.
+src/lib/pdf-first-page-preview-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/pdf-first-page-preview-postgres.test.ts(1291,24): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/pdf-first-page-preview-postgres.test.ts(1308,33): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/pdf-first-page-preview-postgres.test.ts(1309,24): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/pdf-first-page-preview-postgres.test.ts(1401,35): error TS7031: Binding element 'cleanupId' implicitly has an 'any' type.
+src/lib/pdf-first-page-preview-postgres.test.ts(1401,46): error TS7031: Binding element 'objectNames' implicitly has an 'any' type.
+src/lib/transcript-cleanup-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/transcript-cleanup-postgres.test.ts(229,36): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/transcript-cleanup-postgres.test.ts(238,35): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/transcript-cleanup-postgres.test.ts(260,30): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/lib/walkthrough-authorization-postgres.test.ts(2,24): error TS2307: Cannot find module '@electric-sql/pglite' or its corresponding type declarations.
+src/lib/walkthrough-authorization-postgres.test.ts(243,10): error TS7006: Parameter 'policy' implicitly has an 'any' type.
+src/lib/walkthrough-authorization-postgres.test.ts(245,33): error TS7006: Parameter 'policy' implicitly has an 'any' type.
+src/lib/walkthrough-authorization-postgres.test.ts(250,35): error TS7006: Parameter 'policy' implicitly has an 'any' type.
+src/lib/walkthrough-authorization-postgres.test.ts(253,35): error TS7006: Parameter 'policy' implicitly has an 'any' type.
+src/lib/walkthrough-authorization-postgres.test.ts(301,36): error TS7031: Binding element 'policyname' implicitly has an 'any' type.
+src/lib/walkthrough-authorization-postgres.test.ts(301,48): error TS7031: Binding element 'cmd' implicitly has an 'any' type.

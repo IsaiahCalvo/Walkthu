@@ -1,0 +1,17 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-viewer
+
+No test files found, exiting with code 1
+
+filter: apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts, apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx, apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx
+
+|unit| 
+
+include: src/**/*.test.ts, src/**/*.test.tsx
+exclude:  **/node_modules/**, **/.git/**, src/**/*-postgres.test.ts
+
+|postgres-integration| 
+
+include: src/**/*-postgres.test.ts
+exclude:  **/node_modules/**, **/.git/**
+
