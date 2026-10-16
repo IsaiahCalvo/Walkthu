@@ -72,6 +72,7 @@ def interrupted(sig,frame):raise InterruptedError('controlled-signal')
 for sig in [signal.SIGTERM,signal.SIGINT]:signal.signal(sig,interrupted)
 save();print(json.dumps({'started':str(OUT),'pid':os.getpid(),'binding':str(binding),'analysis':str(analysis)}),flush=True)
 try:
+ os.sched_setaffinity(0,{4});r['actual_affinity']=sorted(os.sched_getaffinity(0))
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise RuntimeError('subreaper-required')
  pins();baseline=mem();r['memory'].append(baseline);rss=guest();remaining=max(0,plan['guest']['target_resident_forecast_bytes']-rss);forecast=baseline['conservative_bytes']+remaining+plan['analysis_additional_forecast_bytes']+plan['root_metadata_forecast_bytes'];r['admission']={'observed_guest_rss_bytes':rss,'remaining_guest_forecast_bytes':remaining,'analysis_additional_forecast_bytes':plan['analysis_additional_forecast_bytes'],'root_metadata_forecast_bytes':plan['root_metadata_forecast_bytes'],'conservative_plus_forecast_bytes':forecast,'forecast_is_not_quota':True};watch()
  if forecast>=15*1024**3:raise RuntimeError('fresh-guest-plus-analysis-forecast-over15GiB')
