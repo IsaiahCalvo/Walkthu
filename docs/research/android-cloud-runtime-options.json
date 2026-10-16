@@ -1,0 +1,223 @@
+{
+  "schema": "walkthu-android-cloud-runtime-options-v1",
+  "date_utc": "2026-10-16",
+  "scope": "Read-only host+primary-source/metadata investigation. No emulator, system image, SDK platform-tools or apt/container/kernel acquisition/mutation; no boot/benchmark/phone walk.",
+  "host": {
+    "architecture": "x86_64",
+    "kvm_device_present": false,
+    "gpu_dri_present": false,
+    "emulator_adb_sdkmanager_avdmanager_on_path": false,
+    "memory_max_bytes": 17179869184,
+    "memory_current_bytes_snapshot": 12910235648,
+    "cpu_max": "800000 200000",
+    "filesystems": {
+      "/workspace": {
+        "filesystem_device": 27,
+        "capacity_bytes": 33770192896,
+        "available_bytes": 3947798528
+      },
+      "/tmp": {
+        "filesystem_device": 34,
+        "capacity_bytes": 9466122240,
+        "available_bytes": 8840052736
+      },
+      "/dev/shm": {
+        "filesystem_device": 26,
+        "capacity_bytes": 9466122240,
+        "available_bytes": 9466122240
+      }
+    },
+    "runtime_tools_cached": "JDK17/SDK36/NDK27 present; no discovered emulator/adb/system images. Common libGL/X11/NSS/Pulse/XCB shared libraries present; complete emulator dependency closure untested."
+  },
+  "metadata": {
+    "cap_bytes": 2097152,
+    "observed_body_bytes": 1557121,
+    "records": [
+      {
+        "name": "acceleration",
+        "url": "https://developer.android.com/studio/run/emulator-acceleration?hl=en",
+        "final_url": "https://developer.android.com/studio/run/emulator-acceleration?hl=en",
+        "status": 200,
+        "bytes": 325030,
+        "sha256": "861e8fe333c7dbf8f3a03339e8b944a580ed6a786fe7670aa8afb343f9993dfa",
+        "content_type": "text/html; charset=utf-8"
+      },
+      {
+        "name": "commandline",
+        "url": "https://developer.android.com/studio/run/emulator-commandline?hl=en",
+        "final_url": "https://developer.android.com/studio/run/emulator-commandline?hl=en",
+        "status": 200,
+        "bytes": 368003,
+        "sha256": "ae25e7a3994ae49b60f039f66b974f0f409932341a847fed01f736d426b42e4c",
+        "content_type": "text/html; charset=utf-8"
+      },
+      {
+        "name": "repository",
+        "url": "https://dl.google.com/android/repository/repository2-3.xml",
+        "final_url": "https://dl.google.com/android/repository/repository2-3.xml",
+        "status": 200,
+        "bytes": 421568,
+        "sha256": "237eefe28e55619d3e63d730f8994cc1ae6d9c171096f07a6c147297145787e6",
+        "content_type": "application/xml"
+      },
+      {
+        "name": "system-images",
+        "url": "https://dl.google.com/android/repository/sys-img/android/sys-img2-3.xml",
+        "final_url": "https://dl.google.com/android/repository/sys-img/android/sys-img2-3.xml",
+        "status": 200,
+        "bytes": 186852,
+        "sha256": "ab70efed53b5c289035fb6b3b552b22ad6e04eeab2d58e0e6edcc9ce3640bfad",
+        "content_type": "application/xml"
+      },
+      {
+        "name": "emulator-main-source",
+        "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android-qemu2-glue/main.cpp?format=TEXT",
+        "final_url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android-qemu2-glue/main.cpp?format=TEXT",
+        "status": 200,
+        "bytes": 187376,
+        "sha256": "65f711f3f4510e7b31263ca05dc25abe69e1d4615cbc9643170a144139575712",
+        "decoded_bytes": 140530,
+        "decoded_sha256": "9469dc908eb4d1b1866b94bdc87f7816a65dc18070986af4728cc3beb5131cb9"
+      },
+      {
+        "name": "emulator-launcher-source",
+        "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/emulator/main-emulator.cpp?format=TEXT",
+        "final_url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/emulator/main-emulator.cpp?format=TEXT",
+        "status": 200,
+        "bytes": 68292,
+        "sha256": "94181953b87954db58902a5fad9d2c44d473e71c60a33b788fa99438f6e80934",
+        "decoded_bytes": 51219,
+        "decoded_sha256": "44a90251c090e6cf13f028016b266c1f439218ccf501e27e7e5f5ccb57d11f15"
+      }
+    ]
+  },
+  "licenses": [
+    {
+      "id": "android-sdk-license",
+      "primary_metadata_url": "https://dl.google.com/android/repository/repository2-3.xml",
+      "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+      "summary": "Royalty-free SDK license for compatible Android app development. Open-source components retain their own licenses; do not describe the complete Google SDK distribution as MIT/BSD."
+    }
+  ],
+  "selected_new_packages": [
+    {
+      "package": "platform-tools",
+      "revision": "37.0.1",
+      "channel": "channel-0",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-linux.zip",
+      "compressed_bytes": 9054187,
+      "publisher_checksum": {
+        "algorithm": "sha1",
+        "value": "477254aa5f903c15cf51001717bdf347fb6b53e0"
+      },
+      "license": "android-sdk-license"
+    },
+    {
+      "package": "emulator",
+      "revision": "37.2.12",
+      "channel": "channel-0",
+      "url": "https://dl.google.com/android/repository/emulator-linux_x64-16428233.zip",
+      "compressed_bytes": 349654171,
+      "publisher_checksum": {
+        "algorithm": "sha1",
+        "value": "cd7362ea55dfb86a418958138dc396e74165dd01"
+      },
+      "license": "android-sdk-license"
+    },
+    {
+      "package": "system-images;android-35;default;x86_64",
+      "revision": "2.0.0",
+      "channel": "channel-0",
+      "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-35_r02.zip",
+      "compressed_bytes": 782404023,
+      "publisher_checksum": {
+        "algorithm": "sha1",
+        "value": "2d857d170c0d1b827149565da34b3383e5306f7f"
+      },
+      "license": "android-sdk-license"
+    }
+  ],
+  "selected_total_compressed_bytes": 1141112381,
+  "verdict": {
+    "no_kvm_is_not_impossibility": true,
+    "recommended_route": "Separate x86_64 APK and AOSP35x86_64 system image with softwareTCG. Experimental/supported-runtime status and boot success remain untested.",
+    "required_current_flag": "ANDROID_I_WANT_MY_TCG=yes with -accel off; current primary docs explicitly call this unsupported and very slow.",
+    "direct_modern_arm64_avd_on_x86_host": "Current AOSP emulator launcher explicitly rejects arm64 AVD with API>=28 on x86_64 at lines1050-1054. Source branch not attestation of selected release binary. Avoid downloading arm64 image for this route.",
+    "arm_translation": "Not assumed. Default AOSP image is x86_64; no GoogleAPIs ARM-native-bridge image/license/size was investigated. Rootarm64-only APK is not assumed installable; verify exact guest ABI and APK JNI entries.",
+    "small_old_api_image": "API24 defaultx86_64 is419261998B but does not establish a modern WebView with BigInt/WebAssembly.Exception. It is not the chosen VIO-worker runtime."
+  },
+  "next_executable_task": {
+    "prerequisites": [
+      "Finish/release current heavy native+Node/replay jobs; no runtime launch concurrently. Rootarm64 build currently has no completedAPK, and is not the required x86_64 artifact.",
+      "Produce a separate x86_64 ABI APK from same reviewed app/source; existing NDK includes x86_64 toolchain, inspect every required AAR JNI ABI. Do not relabel arm64-only artifact.",
+      "Recheck overlay and tmpfs free space plus cgroup memory. Existing /tmp has separate capacity; its pages are charged to cgroup memory. Current high memory snapshot is not permission to stage/run now.",
+      "Before extraction inspect archive inventories/uncompressed totals and actual host dependencies/version; publisher SHA1 check plus observedSHA256. No boot claim from docs alone."
+    ],
+    "proposed_new_acquisition_cap_bytes": 1200000000,
+    "proposed_combined_extraction_cap_bytes": 4294967296,
+    "proposed_avd_mutable_file_cap_bytes": 1073741824,
+    "staging": "Keep <=1.2GB compressed archives on overlay only if >=1.8GB free after APK. Extract emulator/image into isolated /tmp prefix, max4GiB combined; AVD writable data/logs max1GiB. No existing source/datasets/caches deleted. Stage/guest memory must fit measured cgroup headroom with reserve; otherwise defer or choose a separately reviewed smaller modern package.",
+    "no_extra_sdkmanager_needed": "A minimal standard AVD config can be written under isolated ANDROID_AVD_HOME using pinned image paths; alternatively exact SDK cmdline-tools is an additional acquisition not included/authorized here. No global HOME override.",
+    "proposed_boot_cpu_cap_s": 600,
+    "proposed_smoke_cap_s": 120,
+    "environment": {
+      "ANDROID_I_WANT_MY_TCG": "yes",
+      "ANDROID_SDK_ROOT": "/tmp/walkthu-android-cloud-runtime/sdk",
+      "ANDROID_AVD_HOME": "/tmp/walkthu-android-cloud-runtime/avd",
+      "ANDROID_EMULATOR_HOME": "/tmp/walkthu-android-cloud-runtime/home"
+    },
+    "launch_argv_template": [
+      "<emulator>/emulator",
+      "-avd",
+      "WalkthuCloud35",
+      "-accel",
+      "off",
+      "-gpu",
+      "software",
+      "-no-window",
+      "-no-audio",
+      "-no-snapshot",
+      "-no-boot-anim",
+      "-cores",
+      "1",
+      "-memory",
+      "2048",
+      "-camera-back",
+      "emulated",
+      "-camera-front",
+      "none",
+      "-partition-size",
+      "1024"
+    ],
+    "smoke_actions": [
+      "Bound adb wait/boot property, record emulator/version/guestABI/API/SystemWebView package+version, software-renderer and actual boot/runtime costs.",
+      "Install only exact x86_64 APK and launch MainActivity; record actual exit/logcat/camera permission and app errors. If auth blocks capture, add an isolated local synthetic-walk test route; no owner credentials/customer plans.",
+      "Check packaged-assets native start/stop and actual WebView hello/Worker module initialization; all unavailable/failed/loss paths remain failures/unknown, never a pose fabricated from finite state.",
+      "Use built-in emulated camera/sensors for callback/ACK/ownership/pause/restart lifecycle only. Optional current emulator imagefile/videofile camera mode can later use authored fixtures; no new owner walk.",
+      "Preserve actual native clocks/epochs/errors and verify zero live processes at deadline. SlowTCG deadlines may validly fail; do not tune estimator gates to make emulation pass."
+    ],
+    "not_qualified": [
+      "Physical phone camera/IMU timing",
+      "walking direction or elevation",
+      "calibration accuracy",
+      "indoor position accuracy",
+      "real-time phone throughput",
+      "ARCore on a noGoogle AOSP image"
+    ],
+    "memory_gate": {
+      "all_other_heavy_jobs_released": true,
+      "maximum_new_tmpfs_bytes": 5368709120,
+      "guest_ram_bytes": 2147483648,
+      "host_emulator_allowance_bytes": 1073741824,
+      "minimum_reserve_bytes": 2147483648,
+      "conservative_baseline_memory_current_ceiling_bytes": 6442450944,
+      "rule": "With16GiB max, baseline<=6GiB admits worst-case5GiB staged/tmpfs+2GiB guest+1GiB host+2GiB reserve. Recheck actual archive uncompressed totals and baseline; after staging do not double-count already charged tmpfs. Monitor whole cgroup, abort owned runtime before14GiB. No current allocation/boot authorized by this report."
+    }
+  },
+  "remaining_uncertainties": [
+    "Selected emulator archive inventory and exact binary TCG support not acquired/run.",
+    "Uncompressed sizes, peak allocated AVD bytes and all host shared-library dependencies not yet known.",
+    "Modern SystemWebView actual capability/version must be measured after boot, not inferred from Android API alone.",
+    "SoftwareTCG may exceed bounded boot/Worker deadlines. No guarantee of performance or complete native pipeline success."
+  ]
+}
