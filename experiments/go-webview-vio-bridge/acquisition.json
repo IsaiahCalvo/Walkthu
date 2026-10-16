@@ -1,0 +1,101 @@
+{
+  "policy": "protocol.md",
+  "attempts": [
+    {
+      "name": "ad1-go.lock",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/ios/Podfile.lock",
+      "status": 200,
+      "bytes": 141709,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go.lock",
+      "sha256": "32263f5ef564e6f69a36aeb5cd9b26fa7c5a23a5a7a4343de9c1f9bf0eead062"
+    },
+    {
+      "name": "ad1-go-Podfile",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/ios/Podfile",
+      "status": 200,
+      "bytes": 6688,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go-Podfile",
+      "sha256": "641f164eb0437b188ed8b70a7ca5bb282d7ccca68e829ff4b1333a814e78316f"
+    },
+    {
+      "name": "ad1-go-package.json",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/package.json",
+      "status": 200,
+      "bytes": 4100,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go-package.json",
+      "sha256": "49a7f3446f332bb23a54d07e3c1fa67d93dd40c66cbc91655f3eeadac46474c4"
+    },
+    {
+      "name": "ad1-webview-directory.json",
+      "url": "https://api.github.com/repos/expo/expo/contents/apps/expo-go/modules/react-native-webview?ref=ad1efa3fa5802156660198ba5d787f91014d8df3",
+      "status": 200,
+      "bytes": 14554,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-directory.json",
+      "sha256": "4949b8a77ee67fdbd23b6f1924d1de19fba11631daf9c8db2f80975b5b555433"
+    },
+    {
+      "name": "ad1-webview-podspec",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/react-native-webview.podspec",
+      "status": 200,
+      "bytes": 1544,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-podspec",
+      "sha256": "bd4a9e079e77910da726a52df375972719917bfb2e94f452d1b7f0999cae7077"
+    },
+    {
+      "name": "ad1-webview-package.json",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/package.json",
+      "status": 200,
+      "bytes": 3656,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-package.json",
+      "sha256": "3c005b61178ac1c10b7136fa2bbd1bf094f235341a4b440a9d38589879349a62"
+    },
+    {
+      "name": "ad1-webview-config.js",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/react-native.config.js",
+      "status": 200,
+      "bytes": 1022,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-config.js",
+      "sha256": "1f430eb7593fad1368023189a0fd6492d79d5d623b034724fe9e0b4150c5c38e"
+    },
+    {
+      "name": "ad1-webview-apple-directory.json",
+      "url": "https://api.github.com/repos/expo/expo/contents/apps/expo-go/modules/react-native-webview/apple?ref=ad1efa3fa5802156660198ba5d787f91014d8df3",
+      "status": 200,
+      "bytes": 17211,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-apple-directory.json",
+      "sha256": "c1ed3612ef91e93484abab271cce5bd764d607da390c22b4c9394e975ec8f756"
+    },
+    {
+      "name": "ad1-webview-manager.mm",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/apple/RNCWebViewManager.mm",
+      "status": 200,
+      "bytes": 11713,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-manager.mm",
+      "sha256": "faae22c17fb80d2aa10e71cc6c85cf8430e91d32e55627c98f9fca8a33a687a1"
+    },
+    {
+      "name": "ad1-webview-impl.m",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/apple/RNCWebViewImpl.m",
+      "status": 200,
+      "bytes": 76460,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-impl.m",
+      "sha256": "737f2ab60f67e748027e35e8ed6dd5bae47adc9c3fd879edff841fcd2a0c99aa"
+    },
+    {
+      "name": "ad1-webview-LICENSE",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/LICENSE",
+      "status": 200,
+      "bytes": 1080,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-LICENSE",
+      "sha256": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb"
+    },
+    {
+      "name": "ad1-expo-package.json",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo/package.json",
+      "status": 200,
+      "bytes": 3795,
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-expo-package.json",
+      "sha256": "0d22ae84d55c5d9eaff5c957225d69bdf1d4ded6cbe72c0f01ba078e7665a049"
+    }
+  ]
+}

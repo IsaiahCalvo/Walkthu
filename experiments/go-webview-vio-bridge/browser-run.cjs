@@ -1,0 +1,130 @@
+// Original MIT. FUTURE LEASE ONLY. A real Chromium iframe/Worker + unchanged JSfeat/Basalt smoke check.
+'use strict';
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const HERE = __dirname;
+const digest = b => crypto.createHash('sha256').update(b).digest('hex');
+function read(file, cap) {
+  const stat = fs.lstatSync(file); if (!stat.isFile() || stat.size > cap) throw Error('input-file-type-or-cap');
+  return fs.readFileSync(file);
+}
+function verify(pins) {
+  for (const p of [...pins.sources, ...pins.runtimeArtifacts]) {
+    const file = p.path.startsWith('/') ? p.path : path.resolve(HERE, p.path);
+    const bytes = read(file, p.bytes);
+    if (bytes.length !== p.bytes || digest(bytes) !== p.sha256) throw Error('frozen-input-mismatch:' + p.path);
+  }
+}
+async function main() {
+  const folder = process.argv[2];
+  if (!folder || !path.resolve(folder).startsWith('/workspace/scratch/go-webview-vio-bridge-external/runs/')) throw Error('supervised-fresh-output-required');
+  const receiptPath = path.join(folder, 'browser.json');
+  if (fs.existsSync(receiptPath)) throw Error('fresh-browser-receipt-required');
+  const result = { status: 'pending', cases: Object.fromEntries(Object.entries({ nominal: 3, empty: 1, frozen: 2 }).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n }])),
+    expectedFrames: 6, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
+  const save = () => fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2) + '\n'); save();
+  let browser, pins, activeCase = null;
+  try {
+    const freeze = read(path.join(HERE, 'source-pins.json'), 262144);
+    if (digest(freeze) !== process.argv[3]) throw Error('reviewed-freeze-required');
+    result.freezeSha256 = process.argv[3]; pins = JSON.parse(freeze); verify(pins);
+    const tmp = path.join(folder, 'browser-tmp'); fs.mkdirSync(tmp); process.env.TMPDIR = tmp;
+    const { chromium } = require('/workspace/Survey/node_modules/playwright');
+    const esbuild = require('/workspace/Walkthu/node_modules/esbuild');
+    const bundled = esbuild.buildSync({ entryPoints: [path.join(HERE, 'browser-entry.mjs')], bundle: true, write: false,
+      format: 'iife', globalName: 'GoBridgeProbe', target: 'es2022', legalComments: 'inline' }).outputFiles[0].contents;
+    if (bundled.length > 1024 * 1024) throw Error('frontend-bundle-cap');
+    fs.writeFileSync(path.join(folder, 'frontend.js'), bundled);
+    result.frontendBundle = { bytes: bundled.length, sha256: digest(bundled) };
+    const runtime = Object.fromEntries(pins.runtimeArtifacts.map(p => [p.role, p]));
+    const module = read(runtime.module.path, 64 * 1024 * 1024), host = read(runtime.host.path, 1024 * 1024).toString('utf8');
+    const calibration = JSON.parse(read(runtime.calibrationShape.path, 1024 * 1024));
+    const c = calibration.value0;
+    c.intrinsics = [{ camera_type: 'ds', intrinsics: { fx: 240, fy: 240, cx: 159.5, cy: 119.5, xi: 0, alpha: .5 } }];
+    c.resolution = [[320, 240]]; c.T_imu_cam = [{ px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1 }];
+    c.calib_accel_bias = Array(c.calib_accel_bias.length).fill(0); c.calib_gyro_bias = Array(c.calib_gyro_bias.length).fill(0);
+    c.imu_update_rate = 100; c.cam_time_offset_ns = 0; c.vignette = [];
+    result.calibrationAuthority = 'explicit-synthetic-pinhole-like-DS-identity-extrinsics-zero-bias-no-phone-authority';
+    const files = { 'calibration.json': JSON.stringify(calibration), 'config.json': read(runtime.config.path, 1024 * 1024).toString('utf8') };
+    const scripts = [read(path.resolve(HERE, '../go-vio-runtime/contract.cjs'), 65536).toString(), read(path.join(HERE, 'bridge.cjs'), 65536).toString(), Buffer.from(bundled).toString()];
+    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
+    const page = await browser.newPage(); let requests = 0; const errors = [];
+    await page.route('**/*', route => { requests++; return route.abort(); });
+    page.on('pageerror', e => errors.push(String(e.message).slice(0, 300)));
+    await page.setContent('<!doctype html><meta charset="utf-8"><title>Authored local bridge check</title>');
+    await page.addScriptTag({ content: scripts[0] }); await page.addScriptTag({ content: scripts[1] });
+    result.browserVersion = browser.version();
+    for (const name of ['nominal', 'empty', 'frozen']) {
+      activeCase = name; result.cases[name].status = 'started'; save();
+      const aggregate = await page.evaluate(async ({ name, scripts, host, moduleBase64, files }) => {
+        const iframe = document.createElement('iframe'); iframe.src = 'about:blank';
+        let endpoint, sender, pending = null, timer, onmessage;
+        try {
+        await new Promise(resolve => { iframe.onload = resolve; document.body.append(iframe); });
+        for (const source of scripts) { const element = iframe.contentDocument.createElement('script'); element.textContent = source; iframe.contentDocument.head.append(element); }
+        const sessionId = 'authored-' + name, epoch = 'epoch-' + name;
+        endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ hostSource: host, moduleBase64, files, sessionId, epoch });
+        sender = GoWebViewVioBridge.createSender({ sessionId, epoch, nowMs: () => performance.now(),
+          postText: text => iframe.contentWindow.postMessage(text, '*') });
+        onmessage = event => {
+          if (event.source !== iframe.contentWindow || typeof event.data !== 'string') return;
+          try {
+            const kind = JSON.parse(event.data).kind;
+            if (kind === 'go-vio-bridge-ack-v1') sender.acknowledge(event.data);
+            else if (kind === 'go-vio-bridge-completion-v1') {
+              const c = sender.complete(event.data); const p = pending; pending = null; clearTimeout(timer); p.resolve(c);
+            } else throw Error('endpoint-failure');
+          } catch (error) { if (pending) { pending.reject(error); pending = null; clearTimeout(timer); } sender.close(); }
+        };
+        addEventListener('message', onmessage);
+        let ordinal = 0, previousNs = 970000000n;
+        const clock = value => ({ id: 'authored-ns', epoch, value, unit: 'ns', semantics: 'acquisition', mappedSessionMs: null, mappingErrorMs: null });
+        const receipt = () => ({ id: 'authored-receipt', epoch, value: performance.now(), unit: 'ms', semantics: 'receipt-only', mappedSessionMs: null, mappingErrorMs: null });
+        const count = name === 'nominal' ? 3 : name === 'empty' ? 1 : 2;
+          for (let sequence = 0; sequence < count; sequence++) {
+            const data = new Uint8Array(320 * 240), shift = name === 'nominal' ? sequence : 0;
+            for (let y = 0; y < 240; y++) for (let x = 0; x < 320; x++) {
+              let h = Math.imul(x - shift + 400, 374761393) ^ Math.imul(y + 20, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
+              data[y * 320 + x] = name === 'empty' ? 0 : (h ^ (h >>> 16)) & 255;
+            }
+            let raw = ''; for (const byte of data) raw += String.fromCharCode(byte); // bounded authored transient; never retained.
+            const target = 1000000000n + BigInt(sequence) * 50000000n, records = [];
+            for (let t = previousNs + 10000000n; t <= target + 10000000n; t += 10000000n) {
+              for (const signal of ['acceleration', 'gyroscope']) records.push({ ordinal: ordinal++, signal, sourceFrameId: null,
+                sourceClock: clock(t.toString()), receiptClock: receipt(), vector: signal === 'acceleration' ? [0, 0, 9.81] : [0, 0, 0],
+                unit: signal === 'acceleration' ? 'm/s2' : 'rad/s', gravityIncluded: signal === 'acceleration' ? true : null, nativeBuildId: null });
+              previousNs = t;
+            }
+            const packet = { kind: 'go-vio-frame-imu-v1', sessionId, epoch, sequence,
+              frame: { ordinal: sequence, readbackId: `${name}-${sequence}`, sourceFrameId: null, frameEpoch: epoch, width: 320, height: 240,
+                format: 'gray8', base64: btoa(raw), sourceClock: clock(target.toString()), receiptClock: receipt(),
+                pixelTransform: null, calibration: null, captureQualification: 'unknown' },
+              imu: { kind: 'vio-imu-input-v1', sessionId, epoch, sequence, records } };
+            await new Promise((resolve, reject) => { pending = { resolve, reject }; timer = setTimeout(() => {
+              sender.close(); endpoint.retire(); pending = null; reject(Error('bridge-transaction-timeout-reset-required'));
+            }, 1001); try { sender.send(packet); } catch (e) { clearTimeout(timer); pending = null; reject(e); } });
+          }
+          const out = JSON.parse(JSON.stringify(endpoint.totals));
+          if (out.frames !== count || out.transportReceipts !== count || out.completions !== count || out.emitted !== count) throw Error('frame-denominator');
+          if (name === 'nominal' && out.frontendStates.map(v => v.state).join(',') !== 'seeded,tracked,tracked') throw Error('nominal-frontend-control');
+          if (name === 'empty' && out.frontendStates[0].observations !== 0) throw Error('empty-control');
+          if (name === 'frozen' && out.frontendStates[1].reason !== 'repeated-pixels-capture-freshness-unknown') throw Error('frozen-control');
+          return out;
+        } finally { clearTimeout(timer); if (onmessage) removeEventListener('message', onmessage); sender?.close();
+          try { if (endpoint) await endpoint.dispose(); } finally { iframe.remove(); } }
+      }, { name, scripts, host, moduleBase64: module.toString('base64'), files });
+      result.cases[name] = { expectedFrames: result.cases[name].expectedFrames, status: 'passed', ...aggregate }; activeCase = null; save();
+    }
+    result.networkRequests = requests; result.pageErrors = errors;
+    if (requests || errors.length) throw Error('offline-page-integrity'); verify(pins);
+    result.status = 'passed';
+  } catch (error) { result.status = 'failed'; result.reason = String(error.message || error).slice(0, 400);
+    if (activeCase) Object.assign(result.cases[activeCase], { status: 'failed', reason: result.reason });
+  } finally {
+    try { if (browser) await browser.close(); result.browserClosed = true; } catch (e) { result.status = 'failed'; result.cleanupError = String(e.message).slice(0, 300); }
+    try { if (pins) { if (digest(read(path.join(HERE, 'source-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed'; } else result.finalGuards = 'not-loaded'; }
+    catch (e) { result.status = 'failed'; result.finalGuards = 'failed'; result.guardError = String(e.message).slice(0, 300); }
+    save();
+  }
+  if (result.status !== 'passed') throw Error(result.reason || result.cleanupError || result.guardError || 'browser-attempt-failed');
+}
+main().catch(error => { process.stderr.write(String(error.message || error) + '\n'); process.exitCode = 1; });

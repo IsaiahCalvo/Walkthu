@@ -1,0 +1,126 @@
+"""Original MIT. Future lease only; fresh receipt, process ownership and inclusive cap."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import subprocess
+import sys
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'basalt-vio-reactor'))
+ROOT = Path('/workspace/scratch/go-webview-vio-bridge-external/runs')
+
+def limits():
+    resource.setrlimit(resource.RLIMIT_FSIZE, (16777216, 16777216))
+
+def main():
+    action = sys.argv[1]
+    if action not in ('controls', 'browser'):
+        raise ValueError('fixed-action-required')
+    cap = 10 if action == 'controls' else 60
+    if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
+        raise ValueError('no-symlink-output-ancestors')
+    folder = ROOT / str(uuid.uuid4())
+    folder.mkdir(parents=True)
+    receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
+               'cleanup_reserved_s': 4, 'exit_code': None, 'native_qualified_positions': 0,
+               'target_execution': 'not-started', 'public_input': False, 'expected_controls': 12 if action == 'controls' else None,
+               'expected_cases': {'nominal': 3, 'empty': 1, 'frozen': 2} if action == 'browser' else None}
+    target = folder / 'supervisor.json'
+    def save():
+        target.write_text(json.dumps(receipt, indent=2) + '\n')
+    def disk():
+        total = 0
+        for p in folder.rglob('*'):
+            if p.is_symlink():
+                raise ValueError('output-symlink')
+            if p.is_file():
+                size = p.stat().st_size
+                if size > 16777216:
+                    raise ValueError('file-cap')
+                total += size
+        if total > 128 * 1024 * 1024:
+            raise ValueError('aggregate-cap')
+    save()
+    started = time.monotonic()
+    child, owned = None, set()
+    try:
+        # Source guards are checked before even the controls import inspected glue.
+        raw_pins = (HERE / 'source-pins.json').read_bytes()
+        if len(sys.argv) != 3 or hashlib.sha256(raw_pins).hexdigest() != sys.argv[2]:
+            raise ValueError('explicit-reviewed-freeze-hash-required')
+        receipt['freeze_sha256'] = sys.argv[2]
+        pins = json.loads(raw_pins)
+        for p in pins['sources']:
+            file = Path(p['path']) if p['path'].startswith('/') else HERE / p['path']
+            if not file.is_file() or file.stat().st_size != p['bytes'] or hashlib.sha256(file.read_bytes()).hexdigest() != p['sha256']:
+                raise ValueError('source-pin-mismatch:' + str(file))
+        from processes import cleanup, watch
+        if action == 'controls':
+            command = ['node', '--test', str(HERE / 'bridge.test.cjs')]
+        else:
+            command = ['node', str(HERE / 'browser-run.cjs'), str(folder), sys.argv[2]]
+        remaining = cap - 4 - (time.monotonic() - started)
+        if remaining <= 0:
+            raise ValueError('no-child-budget')
+        with (folder / 'stdout.log').open('wb') as log:
+            child = subprocess.Popen(command, cwd=HERE, stdout=log, stderr=subprocess.STDOUT,
+                                     start_new_session=True, preexec_fn=limits)
+            receipt.update(target_execution='started', pid=child.pid)
+            save()
+            try:
+                receipt['exit_code'] = watch(child, remaining, owned, monitor=disk)
+            except subprocess.TimeoutExpired:
+                receipt.update(exit_code=124, timed_out=True)
+            finally:
+                receipt['cleanup'] = cleanup(child, owned)
+                receipt['actual_exit_code'] = child.returncode
+        disk()
+        receipt['status'] = 'passed' if receipt['exit_code'] == 0 else 'failed'
+    except BaseException as error:
+        receipt.update(status='failed', reason=str(error)[:400])
+        if child is not None:
+            receipt['cleanup'] = cleanup(child, owned)
+    finally:
+        receipt['wall_s'] = time.monotonic() - started
+        if receipt['wall_s'] > cap or (child is not None and receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1)):
+            receipt['status'] = 'failed'
+        if child is not None:
+            try:
+                os.killpg(child.pid, 0)
+                receipt['process_group_absent'] = False
+            except ProcessLookupError:
+                receipt['process_group_absent'] = True
+        browser_receipt = folder / 'browser.json'
+        if browser_receipt.exists() and receipt['status'] != 'passed':
+            try:
+                state = json.loads(browser_receipt.read_text())
+                state['status'] = 'failed'
+                for case in state['cases'].values():
+                    if case['status'] == 'started':
+                        case['status'] = 'timed-out' if receipt.get('timed_out') else 'interrupted-failed'
+                browser_receipt.write_text(json.dumps(state, indent=2) + '\n')
+            except Exception as error:
+                receipt['browser_receipt_error'] = str(error)[:300]
+        try:
+            disk()
+            if hashlib.sha256((HERE / 'source-pins.json').read_bytes()).hexdigest() != receipt['freeze_sha256']:
+                raise ValueError('post-freeze-mismatch')
+            for p in pins['sources']:
+                file = Path(p['path']) if p['path'].startswith('/') else HERE / p['path']
+                if file.stat().st_size != p['bytes'] or hashlib.sha256(file.read_bytes()).hexdigest() != p['sha256']:
+                    raise ValueError('post-source-pin-mismatch')
+            receipt['post_source_guards'] = 'passed'
+        except Exception as error:
+            receipt.update(status='failed', post_source_guards='failed', post_guard_error=str(error)[:300])
+        receipt['retained_files'] = {p.name: {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
+                                     for p in folder.iterdir() if p.is_file() and p != target}
+        save()
+    print(json.dumps(receipt))
+    return 0 if receipt['status'] == 'passed' else 1
+
+if __name__ == '__main__':
+    raise SystemExit(main())

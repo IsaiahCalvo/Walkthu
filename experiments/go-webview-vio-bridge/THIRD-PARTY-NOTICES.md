@@ -1,0 +1,9 @@
+# Scope and notices
+
+Original adapter, controls, source acquisition and future test orchestration are scoped MIT (LICENSE); this grants no rights beyond each dependency's terms. Expo monorepo source (camera/GL/sensors/Go) is MIT, notice retained in EXPO-LICENSE. react-native-webview13.16.1 including Go's scoped-process-pool adaptation is MIT; exact vendored notice retained in REACT-NATIVE-WEBVIEW-LICENSE. Source bodies remain external, except license notices; acquisition.json/source-pins.json retain source identity and URLs.
+
+WebKit primary source files carry Apple/other contributor BSD-style notices in their original headers. Cached WebKit articles are documentation evidence only; no engine code is copied, compiled or distributed here. Hermes Features.md is cached MIT source documentation; no Hermes binary or code is copied here. Bundled device engine source evidence is not an installed binary attestation.
+
+Existing GoVioContract and visual frontend glue retain their scoped MIT notices. Actual JSfeat selected source retains its BSD notice in experiments/visual-features/vendor/JSFEAT-LICENSE. The future JS-only bundle must preserve legal comments. Existing Basalt WASM host is original MIT glue and browser_wasi_shim MIT/Apache-2.0; Basalt and numerical dependency notices remain in experiments/basalt-vio-wasm/THIRD-PARTY-NOTICES.md and experiments/basalt-vio-reactor/README.md. Nothing here relicenses the numerical module. No native OpenCV/Poppler/GDAL closure is loaded by this source investigation or proposed WASM probe.
+
+No app/Go package is installed, patched or published. A future local browser/phone bundle requires preserving applicable numerical, JSfeat/WASI and WebView notices with that concrete delivery; this source-only result is not distribution approval or a signed/native binary claim.
