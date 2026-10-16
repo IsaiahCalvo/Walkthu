@@ -1,0 +1,9 @@
+{
+  "status": "independent-final-publication-audit-passed",
+  "audited_commit": "baa43db",
+  "checks": 428,
+  "audit_sha256": "fd97f1e4e70ea2eccb9af946a40239758f314d55d96d52f2d469ba831b51d66e",
+  "preserved_historical_manifest_sha256": "dfdc5c0bc9e6b3f1f37c5494ab86e0c8607033dea4b1a48b741fb08ce1acb4fc",
+  "historical_pending_report_status": "Resolved by this additive closure; original21 audited publication leaves unchanged",
+  "raw_rows_or_residuals_independently_recomputed": false
+}

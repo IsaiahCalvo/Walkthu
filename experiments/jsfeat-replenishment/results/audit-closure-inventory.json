@@ -1,0 +1,7 @@
+{
+  "files_sha256": {
+    "experiments/jsfeat-replenishment/results/manifest.json": "dfdc5c0bc9e6b3f1f37c5494ab86e0c8607033dea4b1a48b741fb08ce1acb4fc",
+    "experiments/jsfeat-replenishment/results/independent-final-audit.json": "fd97f1e4e70ea2eccb9af946a40239758f314d55d96d52f2d469ba831b51d66e",
+    "experiments/jsfeat-replenishment/results/final-audit-completion.json": "e9a7dd1b32731c8eca82639736a172d4993e46db1a7d05cb21b4762ddae1c3bb"
+  }
+}

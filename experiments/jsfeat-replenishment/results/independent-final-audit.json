@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-jsfeat-replenishment-final-independent-audit-v1",
+  "state": "pass",
+  "snapshot_commit": "baa43db80503a119d2d77569d575e92af75b2d04",
+  "manifest_sha256": "dfdc5c0bc9e6b3f1f37c5494ab86e0c8607033dea4b1a48b741fb08ce1acb4fc",
+  "report_sha256": "18586c035acf3db3ad7294a46e38d4e8b58272054e8ce15f07f1e70aacdeca80",
+  "assertions": 428,
+  "method": "independent stdlib source/hash/aggregate comparison only; raw feature/pose/log bytes hashed opaquely, never parsed; no dataset image/CSV decode, truth/residual recomputation, scorer import, candidate, compiler, network or phone",
+  "identity": {
+    "publication_working_and_commit_leaves": 21,
+    "selected_frozen_source_tool_baseline_binary_pins": 38,
+    "original_runtime_leaves": 207,
+    "external_opaque_artifact_hashes_and_sizes": 20,
+    "predata_audit_sha256": "eedc70bbb806af96b4bcb2ea60606ba5e336c9a65569c8c205cf04b6caae0a0b",
+    "frozen_protocol_unchanged": true,
+    "preserved_baseline_run": "d657dcb9edf04755a6c0dadb1ca093f7",
+    "all_three_transformed_inputs_match_baseline": true
+  },
+  "reconciled_aggregates": {
+    "queries_finite_and_software_ACKs_each": 1443,
+    "nominal_diagnostic_support": "156/1201",
+    "controls_diagnostic_support": "0/121 each",
+    "native_qualified_positions": 0,
+    "output_clock_missing_revision_contract_violations": 0,
+    "supported_ordinal_bounds": [
+      2,
+      157
+    ],
+    "first_sticky_loss_ordinal": 158,
+    "supported_span_s": 7.750197439,
+    "full_nominal_span_s": 60.002681386,
+    "candidate_observed_packets": 1148,
+    "baseline_observed_packets": 1122,
+    "support_extension": false,
+    "frontend_wall_s": 90.14973378300783,
+    "native_plus_selftest_wall_s": 19.423399863022496,
+    "max_recorded_IPC_bytes": 76800,
+    "native_authored_selfchecks": 103
+  },
+  "limits": [
+    "Saved aggregates/metadata and their artifact identities are internally consistent; no independent raw numeric residual or supported-ID membership reconstruction was performed.",
+    "Known room1 regression, short supported subset and ideal known dataset calibration do not establish sustained tracking, recovery or native phone accuracy.",
+    "The unchanged native wrapper static frontend label is incomplete for the subclass; the report explicitly scopes the actual method to frozen subclass/delta pins.",
+    "Report and inventory are snapshot-scoped; copying this audit and changing final-publication status requires an additive final inventory."
+  ],
+  "blocking_findings": [],
+  "source_edits": false
+}
