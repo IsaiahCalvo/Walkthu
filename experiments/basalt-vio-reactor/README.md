@@ -8,9 +8,9 @@ disjoint worktree. Follow `protocol.md` before expensive execution.
 Current evidence: 14 authored caller/clock/transport checks, nine actual-WASI
 host checks with explicitly mocked ABI exports, and five Python clock/process
 controls pass. The native incremental kernel separately passes its actual 15
-API cases, seven subprocess controls and all five numerical fixtures. The thin
-C ABI itself has not yet compiled or executed. Do not describe host mocks as
-numerical or hardware proof.
+API cases, seven subprocess controls and all five numerical fixtures. At the initial source checkpoint the thin
+C ABI itself had not compiled or executed; later execution belongs in a separate
+results report. Do not describe host mocks as numerical or hardware proof.
 
 The build requires explicit SHA-256 identities for successful native/WASM kernel
 receipts, and refuses incomplete kernels or changed math/SDK/source inputs. It
