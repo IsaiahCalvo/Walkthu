@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-page-link-mvp-source-audit-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/page-link-mvp-audit/README.md",
+      "bytes": 3964,
+      "sha256": "aa20382f3e4d44c12423c1589d0c5a5f6543a69a1a1777435c7bc922ac766152"
+    },
+    {
+      "path": "docs/research/page-link-mvp-audit/retirement.json",
+      "bytes": 650875,
+      "sha256": "b53fb014a48d39d124a186f3f3a9b9bcbdaea70a721d783e480f8237a3faf81f"
+    },
+    {
+      "path": "docs/research/page-link-mvp-audit/source-review.json",
+      "bytes": 9270,
+      "sha256": "c046291f722a01852ad972dfb3f297cf0778bd009ff89d9c4a60110feb53dd79"
+    }
+  ]
+}

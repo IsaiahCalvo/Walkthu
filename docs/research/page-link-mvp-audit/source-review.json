@@ -1,0 +1,221 @@
+{
+  "schema": "walkthu-page-link-mvp-source-audit-v1",
+  "reviewed_commit": "adf0a01d01c99c710edff3ab604b88785f9b680d",
+  "requested_base": "59c9fff15a574df8d847fbd93d2cd8623024eb1d",
+  "scope": "source-only and saved authored screenshot/receipt review, no new tests/browser/server",
+  "core_requested_ui": "implemented; no current core PDF/PNG blocker found",
+  "known_functional_gap": {
+    "format": "heic",
+    "main_viewer_admits": true,
+    "page_link_preview_rejects": true,
+    "reference": "page-preview-session.ts guard and existing rejection test; source only, no currentHEIC decode run",
+    "consequence": "current plan/thumbnail becomes explicit unavailable text after original canvas is hidden",
+    "next_patch": "bounded local HEIC preview adapter reusing existing decoder, no main renderer or physical changes"
+  },
+  "source_inputs": [
+    {
+      "path": "apps/web/src/app/walkthroughs/[id]/page.tsx",
+      "git_blob": "21ebd10bc0493af1794c6f80a235bd7224d5adbd",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/walkthrough-mount.tsx",
+      "git_blob": "1e2948baa7331a3981782124be48f2753ecde30a",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/use-walkthrough-viewer-registry.ts",
+      "git_blob": "3c5131c147a6f4492b62aa27f40b71912080ba92",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/tab-shell.tsx",
+      "git_blob": "6171fdd3194d369470bac72f8f830e144f534407",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.tsx",
+      "git_blob": "be7cc5d8fe878b66842faf0b6a5e8a6a7c6526fa",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+      "git_blob": "827b57860e2dd8d0b22590069d91b6b6d15d046e",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-toolbar.tsx",
+      "git_blob": "7bea4e2708acf4e499d724a93e1373a8d6584d40",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "git_blob": "b974bf952d1160fda7458fef2cedd50d80cef230",
+      "matches_completed_browser_source": false
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+      "git_blob": "b702516872ee8e708b9b9188a0d9ccffff7c4383",
+      "matches_completed_browser_source": false
+    },
+    {
+      "path": "apps/web/src/components/viewer/image-renderer.tsx",
+      "git_blob": "bff02bc4a6bf1403c006ca435628d951077791a4",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/heic-renderer.tsx",
+      "git_blob": "4a029ba26e449eb5f8be0b867a3d5bd70f067feb",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/physical-levels/level-select.tsx",
+      "git_blob": "b4320719d1d8c5832a49acef7d34e464e844d273",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/LICENSE",
+      "git_blob": "e63df1554481b202229126e08eed8a5162127e98",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/focus-layout.test.ts",
+      "git_blob": "adf7b8be100608c00f7ff26be872d41fe15cb9ee",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/focus-layout.ts",
+      "git_blob": "72cd45f1861cb8123199248aabf379a9c9129f25",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/link-icon.tsx",
+      "git_blob": "848d6f6297d3df630a40693ae7de2d774313a9c1",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/lucide-icon-data.d.ts",
+      "git_blob": "2e198c8c944d17c17c1bea709ccbeaaf88c3790e",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus-view.test.tsx",
+      "git_blob": "bb6679c3df04709e827a5164968771e46dbca61b",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx",
+      "git_blob": "30a0c9ad34e4ffe542f525885b01680e939b3f85",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus.css",
+      "git_blob": "2bae6f6650a033b83185071a2e0ac7c5000ae934",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-local-store.test.ts",
+      "git_blob": "98f4266084806b0457500dafa05cabcaadf066c0",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-local-store.ts",
+      "git_blob": "e8bb46add2290de339bd21a5b6ab1ef64810c31e",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-picker.tsx",
+      "git_blob": "e64c4e35c20dca643421b1a15d2756ca885afb91",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-sheet-adapter.ts",
+      "git_blob": "a9b270f792678284a4dcad1a2d42e465e154d311",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-preview-session.test.ts",
+      "git_blob": "bb1d6999bb8e64da1fbfc0901da115be87ca9db8",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-preview-session.ts",
+      "git_blob": "2c9ab767baa7e250150e1493c0b82cfa5905b802",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/sheet-page-link-focus.tsx",
+      "git_blob": "6e866dfcf77037c6971d9183efc0181cca7ff075",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/sheet-preview.tsx",
+      "git_blob": "58e743b6f270a30e3b799e4d19d5d94b716c62f9",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/temporary-scroll-list.css",
+      "git_blob": "8b6f86617dad4ed6396f1f62fd6acfa123dd2700",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/temporary-scroll-list.test.tsx",
+      "git_blob": "6b30b813872df42f60caeceb813ca223f573a7a4",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/temporary-scroll-list.tsx",
+      "git_blob": "faae1199ce1d91e364eb196e6bd2e8dae2d993a7",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/use-viewer-page-links.test.tsx",
+      "git_blob": "ee7d943911ab95d31012bad98c2299714149f0e1",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts",
+      "git_blob": "fa0c61f44fbf10e67a1781013dbbc73dc835e1cd",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.test.tsx",
+      "git_blob": "c7a495982c897137f4bc7950ccea8c26811c7cc9",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx",
+      "git_blob": "f79bf1cf7ff9804d1bb7a57c8c35f76627889fd1",
+      "matches_completed_browser_source": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-links.css",
+      "git_blob": "56c2a7afe4769c536418cb60a0e4cd87d5bd82b0",
+      "matches_completed_browser_source": true
+    }
+  ],
+  "reused_actual_proof": {
+    "docs/research/page-link-owner-browser-check/completed-e4728c01/attempt.json": {
+      "sha256": "950bd05cc436d53db53d89ea6399b365cc9c71009d2627c75785fa1205ec4d33",
+      "bytes": 3523
+    },
+    "docs/research/page-link-owner-browser-check/completed-e4728c01/results.json": {
+      "sha256": "9ab55c8a44d360b50a331c68a6696865fed79753dedd94ceb523f67bbd08b044",
+      "bytes": 5306
+    },
+    "docs/research/page-link-owner-browser-check/completed-e4728c01/publication.json": {
+      "sha256": "5e87c498c0b5cd5a93f2bc2b45458562ead78f24f2183db98301f35f7dc1e32f",
+      "bytes": 999
+    }
+  },
+  "reused_proof_limits": "historical actualChromium2geometries; matches UI leaves, not a new currentroot browser or phone acquisition qualification",
+  "physical_panel_proof": {
+    "source_commit": "c35677677373ab47bbe493400cc25d8b0cae69a1",
+    "panel_blob": "b974bf952d1160fda7458fef2cedd50d80cef230",
+    "test_blob": "b702516872ee8e708b9b9188a0d9ccffff7c4383",
+    "actual_cases": 26,
+    "source_matches_current": true
+  },
+  "application_edits": false,
+  "new_browser_or_tests": false
+}
