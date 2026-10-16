@@ -24,6 +24,7 @@ vi.mock("react-native-webview",async()=>{
     return React.createElement("div",{"data-testid":"real-host-webview-seam"});})};
 });
 vi.mock("./BasaltIndoorSession",()=>({BasaltIndoorSession:()=>null}));
+vi.mock("./OriginalFlowIndoorSession",()=>({OriginalFlowIndoorSession:()=>null}));
 vi.mock("./ArcoreIndoorSession",async()=>{
   const React=await import("react");
   return {ArcoreIndoorSession:(props:ArcoreIndoorSessionProps)=>{mock.source=props;return React.createElement("div",{"data-testid":"native-source-seam"});}};
