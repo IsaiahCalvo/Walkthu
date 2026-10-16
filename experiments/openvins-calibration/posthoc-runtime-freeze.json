@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "SOURCE ONLY unexecuted separate metadata-only canonical-runtime audit proposal; original native gate remains failed",
+  "scope": "SOURCE ONLY amended unexecuted one-shot metadata-only canonical-runtime audit proposal; original native gate remains failed",
   "max_metadata_stage_s": 120,
   "final_reserve_s": 20,
   "max_text_bytes": 8388608,
@@ -41,10 +41,13 @@
   },
   "owned_files": {
     "posthoc_runtime_contract.py": "76925d725504f7fa88ac21e8b84f7323de9b0cc5180f9c24c60243d522b75ed6",
-    "attest_driver_metadata.py": "0d4a2cd2f6fd152696f8d4d02916955cc679003fab2d023dcc94051fcc3e60a6",
-    "test_posthoc_runtime.py": "cf28ef398581abcbb1601dfa55ea21da1cc95a75252881cb821e35c5b3d70149",
-    "posthoc-runtime-protocol.md": "1a66f87aa81f82113d8b8157e06bbf13f453e2285301cd6e24105bb9edf7f3da",
-    "results/independent-driver-completion-actual.json": "0b9b6505f6d0bdc768920f72deb870654d2d7ba88555794e33df0555ab66ef3c"
+    "attest_driver_metadata.py": "423c48f4b51a0a2394d2de5bfcffffecf8e1771c685f247e1a38091611f8f354",
+    "test_posthoc_runtime.py": "e199f49cc4659c50e2879db25ae27de5b4cdb261a81f20fa245318a713f2eb3b",
+    "posthoc-runtime-protocol.md": "4b18641e847d3add43366c7ddd0af812669fc5eb728c585d3d620dca48cf2a04",
+    "results/independent-driver-completion-actual.json": "0b9b6505f6d0bdc768920f72deb870654d2d7ba88555794e33df0555ab66ef3c",
+    "results/posthoc-runtime-freeze-before-lifecycle-review.json": "a7825758e933bf32f2a48b30f1c0dcee6abb46c090ebe8510429f11733834e2c",
+    "results/independent-posthoc-initial-source.json": "1ea56ed8e9791f9a6c3a0ef5e13348d0b7790f2d925e1d0d79733e8c8ea801b4",
+    "results/posthoc-lifecycle-source-amendment.json": "16b10e02298fb0e8a6915c382f15ab87ac7f1afd718dc455ee95e7c621550faa"
   },
   "historical_raw_alias_chain_attestation": false,
   "explicit_original_per_runtime_pre_post_ledger": false,
@@ -58,5 +61,19 @@
     "path": "results/driver-completion-actual-publication-manifest.json",
     "sha256": "f4e4b1acb2a36895d446e8b4662e21549c74284ed33761b15ef3f921b411ace2",
     "mapping": "No earlier report leaf changed; original85/105/116/127 and separatefailure6leaf snapshots remain unchanged."
+  },
+  "one_shot_including_failed_preflight": true,
+  "terminal_timing_semantics": {
+    "persisted_wall_is_lower_bound": true,
+    "required_authoritative_observation": "machine-readable terminal stdout measured after all terminal durable writes",
+    "overcap_or_unknown_budget": "failed durable correction plus final post-publication observation; no retry",
+    "original_native_status": "failed"
+  },
+  "previous_unexecuted_method_snapshot": {
+    "source_commit": "f11c7ff",
+    "path": "results/posthoc-runtime-freeze-before-lifecycle-review.json",
+    "sha256": "a7825758e933bf32f2a48b30f1c0dcee6abb46c090ebe8510429f11733834e2c",
+    "findings_path": "results/independent-posthoc-initial-source.json",
+    "findings_sha256": "1ea56ed8e9791f9a6c3a0ef5e13348d0b7790f2d925e1d0d79733e8c8ea801b4"
   }
 }

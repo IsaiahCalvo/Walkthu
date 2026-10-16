@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-openvins-posthoc-initial-source-audit-v1",
+  "result": "changes-requested-source-only",
+  "source_commit": "f11c7ff",
+  "method_freeze_sha256": "a7825758e933bf32f2a48b30f1c0dcee6abb46c090ebe8510429f11733834e2c",
+  "five_owned_hashes_verified": [
+    "posthoc_runtime_contract.py",
+    "attest_driver_metadata.py",
+    "test_posthoc_runtime.py",
+    "posthoc-runtime-protocol.md",
+    "results/independent-driver-completion-actual.json"
+  ],
+  "python_ast_only": true,
+  "findings": [
+    {
+      "id": "history-missing-receipt",
+      "detail": "Existing attempt directories without a receipt are ignored by glob */receipt.json, hiding unknown interrupted metadata attempts. Reject missing/nonregular receipts and unknown directory state."
+    },
+    {
+      "id": "publication-wall",
+      "detail": "Final status/wall is computed before final durable receipt publication, so a slow final fsync can return exit0 beyond the explicit inclusive120 seconds. Observe and persist completed-publication timing honestly; preserve failure if out of cap."
+    },
+    {
+      "id": "freeze-end-binding",
+      "detail": "Recheck exact method-freeze bytes at end: current code final-checks owned files but not the freeze file itself."
+    }
+  ],
+  "positive_scope": [
+    "Extra canonical branch restricted to executable link and original205canonical path+hash+ET_DYN ELF64LE x86_64.",
+    "Original selected/source/prefix/newdriver branches stay strict; no changed-input fallthrough.",
+    "Original native receipt/failed status remains immutable; no historical raw-alias attestation or invented205prepostledger.",
+    "Metadata-only parser/hash code has no child/loader/compiler/sensor invocation; no public admission or physical qualification."
+  ],
+  "limits": [
+    "No source import, tests, entry execution, subprocess/native/library/driver, full prefix/header/runtime rehash, public sensor/image/reference access.",
+    "Nine authored new controls are unexecuted; source review cannot establish actual future metadata admission.",
+    "Owner started amendments during final initial-hash check; exact immutable f11c7ff Git blobs were used rather than extending audit to changing worktree."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "Source-only amendment of unexecuted posthoc proposal; no tests, native or metadata entry execution",
+  "previous_source_commit": "f11c7ff",
+  "previous_method_freeze_sha256": "a7825758e933bf32f2a48b30f1c0dcee6abb46c090ebe8510429f11733834e2c",
+  "independent_initial_source_findings_sha256": "1ea56ed8e9791f9a6c3a0ef5e13348d0b7790f2d925e1d0d79733e8c8ea801b4",
+  "findings": [
+    "Attempt-directory with missing regular receipt was omitted by prior glob-only history.",
+    "Final durable receipt publication was absent from recorded elapsed/budget outcome.",
+    "Method freeze bytes were not rechecked at end."
+  ],
+  "source_resolutions": [
+    "Exact directory/regular nonsymlink receipt set and pending-receipt rejection for metadata and native history.",
+    "One-shot metadata stage, including failed preflights: no retry can charge a persisted lower-bound tail.",
+    "Reobserve after final durable write, force failed durable correction if budget not proved, and return timing after all final writes in mandatory machine-readable terminal stdout. Persisted wall explicitly lower bound; no false claim of self-write completion time.",
+    "Bind hash to initial freeze snapshot bytes and recheck those exact bytes at end."
+  ],
+  "authored_test_methods": 12,
+  "tests_executed": false,
+  "entry_executed": false,
+  "old_native_receipt_status": "failed",
+  "old_native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "public_stage_admitted": false
+}

@@ -82,7 +82,61 @@ def previous_wall(rows):
     total = sum(row["wall_s"] for row in rows)
     if not math.isfinite(total):
         raise ValueError("Prior metadata wall aggregate overflows")
+    if rows:
+        # A receipt cannot persist its own final-write completion timestamp.
+        # Never charge a later retry from that persisted lower bound. The
+        # separate stage is one-shot, including failed preflights.
+        raise ValueError("Prior metadata attempt exists; no automatic repeat")
     return total
+
+
+def attempt_receipts(parent, deadline, current=None):
+    """An orphan directory or pending publication is unknown, never absent."""
+    receipts = []
+    for folder in parent.iterdir():
+        check_deadline(deadline)
+        if folder.is_symlink() or not folder.is_dir():
+            raise ValueError("Unexpected metadata/native attempt directory entry")
+        receipt = folder / "receipt.json"
+        pending = receipt.with_suffix(".pending")
+        if receipt.is_symlink() or not receipt.is_file() or pending.exists() or pending.is_symlink():
+            raise ValueError("Attempt directory has missing, nonregular or pending receipt")
+        if folder != current:
+            receipts.append(receipt)
+    return receipts
+
+
+def terminal_publication(path, result, started, prior, clock=time.monotonic, publish=write_receipt):
+    """Observe after durable I/O; terminal stdout is the final timing receipt.
+
+    A persisted timestamp cannot include its own write completion. The file
+    explicitly retains a lower bound; the returned observation follows every
+    final publication and must accompany it. A late write always fails closed.
+    """
+    def observed():
+        wall = clock() - started
+        aggregate = prior + wall if prior is not None else None
+        return {"wall_s": wall, "prior_metadata_wall_s": prior,
+                "metadata_aggregate_wall_s": aggregate,
+                "within_budget": aggregate <= MAX_SECONDS if aggregate is not None else None}
+
+    result.update(observed())
+    result.update(persisted_wall_is_lower_bound=True,
+                  final_postpublication_stdout_observation_required=True)
+    if result["within_budget"] is not True:
+        result["status"] = "failed"
+    publish(path, result)
+    final = observed()
+    if final["within_budget"] is not True:
+        result.update(final, status="failed", terminal_publication_budget_not_proven=True,
+                      terminal_publication_exceeded_cap=final["within_budget"] is False)
+        # One bounded correction; its completion is measured in the returned
+        # terminal observation, without pretending to have persisted that time.
+        publish(path, result)
+        final = observed()
+    final.update(status=result["status"], after_all_terminal_durable_writes=True,
+                 original_native_stage_status="failed", public_stage_admitted=False)
+    return final
 
 
 def main():
@@ -109,12 +163,15 @@ def main():
     try:
         if not args.execute:
             raise ValueError("Independent source review and explicit metadata CPU release absent")
-        prior = previous_wall([read_json(p, deadline) for p in parent.glob("*/receipt.json") if p != path])
+        prior = previous_wall([read_json(p, deadline) for p in attempt_receipts(parent, deadline, root)])
         deadline = started + MAX_SECONDS - prior
         if time.monotonic() + FINAL_RESERVE >= deadline:
             raise ValueError("Cumulative metadata allowance exhausted")
-        freeze = read_json(HERE / "posthoc-runtime-freeze.json", deadline)
-        result["method_freeze_sha256"] = digest(HERE / "posthoc-runtime-freeze.json", deadline)
+        freeze_path = HERE / "posthoc-runtime-freeze.json"
+        freeze_text = read_text(freeze_path, deadline)
+        freeze = json.loads(freeze_text)
+        freeze_digest = hashlib.sha256(freeze_text.encode("utf-8")).hexdigest()
+        result["method_freeze_sha256"] = freeze_digest
         if freeze["schema"] != 1 or freeze["max_metadata_stage_s"] != MAX_SECONDS or freeze["final_reserve_s"] != FINAL_RESERVE:
             raise ValueError("Separate metadata method schema or caps differ")
         interpreter = freeze["interpreter"]
@@ -132,7 +189,7 @@ def main():
         for name, expected in profile["owned_files"].items():
             verify(HERE / name, expected, deadline)
         if {str(p) for group in ("build-attempts", "resume-attempts")
-                for p in (external / group).glob("*/receipt.json")} != {
+                for p in attempt_receipts(external / group, deadline)} != {
                     row["path"] for row in profile["prior_receipts"]}:
             raise ValueError("Original native history set changed")
         historical = []
@@ -146,7 +203,7 @@ def main():
         if sum(historical) != profile["prior_charged_wall_s"]:
             raise ValueError("Original native charged wall changed")
         receipt_path = Path(freeze["native_receipt"])
-        if set((external / "driver-attempts").glob("*/receipt.json")) != {receipt_path}:
+        if set(attempt_receipts(external / "driver-attempts", deadline)) != {receipt_path}:
             raise ValueError("Driver attempt history differs from single immutable attempt")
         verify(receipt_path, freeze["native_receipt_sha256"], deadline)
         receipt = read_json(receipt_path, deadline, freeze["native_receipt_sha256"])
@@ -260,6 +317,7 @@ def main():
             verify(HERE / name, expected, deadline)
         for name, expected in profile["owned_files"].items():
             verify(HERE / name, expected, deadline)
+        verify(freeze_path, freeze_digest, deadline)
         result.update(status="passed", observed_current_inputs=len(observations),
                       historical_raw_alias_chain_attested=False,
                       original_pre_post_canonical_basis=basis,
@@ -267,16 +325,10 @@ def main():
     except Exception as error:
         result.update(status="failed", failure_type=type(error).__name__, failure=str(error))
     finally:
-        result["wall_s"] = time.monotonic() - started
-        result["prior_metadata_wall_s"] = prior
-        result["metadata_aggregate_wall_s"] = prior + result["wall_s"] if prior is not None else None
-        result["within_budget"] = result["metadata_aggregate_wall_s"] <= MAX_SECONDS if prior is not None else None
-        if result["within_budget"] is not True:
-            result["status"] = "failed"
-        # Preserve alias observations externally even if a later guard fails.
-        write_receipt(path, result)
-        print(json.dumps({"receipt": str(path), "status": result["status"]}))
-    return 0 if result["status"] == "passed" else 1
+        terminal = terminal_publication(path, result, started, prior)
+        terminal.update(receipt=str(path), method_freeze_sha256=result.get("method_freeze_sha256"))
+        print(json.dumps(terminal, allow_nan=False))
+    return 0 if terminal["status"] == "passed" and terminal["within_budget"] is True else 1
 
 
 if __name__ == "__main__":

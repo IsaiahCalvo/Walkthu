@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "scope": "SOURCE ONLY unexecuted separate metadata-only canonical-runtime audit proposal; original native gate remains failed",
+  "max_metadata_stage_s": 120,
+  "final_reserve_s": 20,
+  "max_text_bytes": 8388608,
+  "external": "/workspace/scratch/openvins-calibration-external",
+  "cache": "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+  "interpreter": {
+    "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "resolved_executable_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "venv_config": "/workspace/scratch/rgbd-odometry-venv/pyvenv.cfg",
+    "venv_config_sha256": "7e6c9980fffea2885909175ee7156f6d062515a72e97a89ceca6c4d7c24c9e45"
+  },
+  "original_method_freeze_sha256": "38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296",
+  "native_receipt": "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/receipt.json",
+  "native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "native_stage_status": "failed",
+  "prior_charged_native_wall_s": 1508.8604496509797,
+  "canonical_runtime_manifest_sha256": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021",
+  "canonical_runtime_entries": 205,
+  "selected_current_input_records": 3628,
+  "independent_actual_audit_sha256": "0b9b6505f6d0bdc768920f72deb870654d2d7ba88555794e33df0555ab66ef3c",
+  "actual_completed_action_records": {
+    "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o": [
+      "45",
+      "62051",
+      "1792146624975931132",
+      "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o",
+      "ad59e498eb64f46b"
+    ],
+    "walkthu_calibration_driver": [
+      "62052",
+      "62778",
+      "1792146625703899621",
+      "walkthu_calibration_driver",
+      "504ebdc667fab0f9"
+    ]
+  },
+  "owned_files": {
+    "posthoc_runtime_contract.py": "76925d725504f7fa88ac21e8b84f7323de9b0cc5180f9c24c60243d522b75ed6",
+    "attest_driver_metadata.py": "0d4a2cd2f6fd152696f8d4d02916955cc679003fab2d023dcc94051fcc3e60a6",
+    "test_posthoc_runtime.py": "cf28ef398581abcbb1601dfa55ea21da1cc95a75252881cb821e35c5b3d70149",
+    "posthoc-runtime-protocol.md": "1a66f87aa81f82113d8b8157e06bbf13f453e2285301cd6e24105bb9edf7f3da",
+    "results/independent-driver-completion-actual.json": "0b9b6505f6d0bdc768920f72deb870654d2d7ba88555794e33df0555ab66ef3c"
+  },
+  "historical_raw_alias_chain_attestation": false,
+  "explicit_original_per_runtime_pre_post_ledger": false,
+  "original_pre_post_basis": "original-frozen-wrapper-control-flow only; no invented historical per-file ledger",
+  "source_tests_executed": false,
+  "metadata_entry_executed": false,
+  "native_or_public_rerun_allowed": false,
+  "public_stage_admitted": false,
+  "previous_failure_publication": {
+    "parent_commit": "7081c24",
+    "path": "results/driver-completion-actual-publication-manifest.json",
+    "sha256": "f4e4b1acb2a36895d446e8b4662e21549c74284ed33761b15ef3f921b411ace2",
+    "mapping": "No earlier report leaf changed; original85/105/116/127 and separatefailure6leaf snapshots remain unchanged."
+  }
+}

@@ -6,7 +6,7 @@ import tempfile
 import time
 import unittest
 
-from attest_driver_metadata import previous_wall
+from attest_driver_metadata import attempt_receipts, previous_wall, terminal_publication
 from posthoc_runtime_contract import (DRIVER, DRIVER_OBJECT, LIBRARY, admit_runtime_alias,
                                      audit_saved_dependencies, digest, identity,
                                      original_attempt_basis, runtime_pins)
@@ -113,14 +113,71 @@ class SavedMetadataGuards(unittest.TestCase):
             original_attempt_basis(receipt)
 
     def test_history_never_resets_failed_wall_or_unknown_started_state(self):
-        self.assertEqual(previous_wall([{"status": "failed", "audit_started": False, "wall_s": 2.5}]), 2.5)
+        self.assertEqual(previous_wall([]), 0)
         for row in ({"status": "pending", "audit_started": False, "wall_s": 1},
                     {"status": "failed", "audit_started": False, "wall_s": True},
                     {"status": "failed", "audit_started": False, "wall_s": float("inf")},
                     {"status": "failed", "audit_started": None, "wall_s": 1},
-                    {"status": "passed", "audit_started": True, "wall_s": 1}):
+                    {"status": "passed", "audit_started": True, "wall_s": 1},
+                    {"status": "failed", "audit_started": False, "wall_s": 2.5}):
             with self.assertRaises(ValueError):
                 previous_wall([row])
+
+    def test_missing_nonregular_symlink_and_pending_attempt_receipts_are_unknown(self):
+        with tempfile.TemporaryDirectory() as t:
+            parent = Path(t)
+            old = parent / "orphan"
+            old.mkdir()
+            deadline = time.monotonic() + 2
+            with self.assertRaisesRegex(ValueError, "missing"):
+                attempt_receipts(parent, deadline)
+            receipt = old / "receipt.json"
+            receipt.mkdir()
+            with self.assertRaisesRegex(ValueError, "nonregular"):
+                attempt_receipts(parent, deadline)
+            receipt.rmdir()
+            target = old / "actual.json"
+            target.write_text("{}")
+            receipt.symlink_to(target.name)
+            with self.assertRaises(ValueError):
+                attempt_receipts(parent, deadline)
+            receipt.unlink()
+            receipt.write_text("{}")
+            self.assertEqual(attempt_receipts(parent, deadline), [receipt])
+            pending = receipt.with_suffix(".pending")
+            pending.write_text("uncommitted")
+            with self.assertRaisesRegex(ValueError, "pending"):
+                attempt_receipts(parent, deadline)
+
+    def test_slow_final_durable_write_cannot_return_a_budget_pass(self):
+        now = [119.0]
+        published = []
+
+        def publish(_path, row):
+            published.append(copy.deepcopy(row))
+            now[0] += 3.0
+
+        terminal = terminal_publication(Path("unused-authored-path"), {"status": "passed"},
+                                        0.0, 0.0, lambda: now[0], publish)
+        self.assertEqual(terminal["status"], "failed")
+        self.assertFalse(terminal["within_budget"])
+        self.assertEqual(terminal["wall_s"], 125.0)
+        self.assertEqual(published[-1]["status"], "failed")
+        self.assertEqual(published[-1]["wall_s"], 122.0)
+        self.assertTrue(published[-1]["persisted_wall_is_lower_bound"])
+        self.assertTrue(terminal["after_all_terminal_durable_writes"])
+
+    def test_terminal_observation_includes_fast_durable_publication(self):
+        now = [10.0]
+
+        def publish(_path, _row):
+            now[0] += 0.25
+
+        terminal = terminal_publication(Path("unused-authored-path"), {"status": "passed"},
+                                        0.0, 0.0, lambda: now[0], publish)
+        self.assertTrue(terminal["within_budget"])
+        self.assertEqual(terminal["wall_s"], 10.25)
+        self.assertFalse(terminal["public_stage_admitted"])
 
     def test_selected_mismatch_never_falls_through_to_runtime_allowance(self):
         with tempfile.TemporaryDirectory() as t:
