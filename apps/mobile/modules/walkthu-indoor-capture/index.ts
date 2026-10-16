@@ -49,3 +49,17 @@ export function getIndoorCaptureHandoffProtocol(): "native-camerax-handoff-v1" |
     return null;
   }
 }
+
+/** Call synchronously before mounting. Exceptions must prevent the camera mount. */
+export function prepareIndoorCaptureHandoff(): "native-participant" | "unbrokered-history-recorded" | "unavailable" {
+  if (getIndoorCaptureHandoffProtocol() === "native-camerax-handoff-v1") return "native-participant";
+  if (Platform.OS !== "android") return "unavailable";
+  const broker = requireOptionalNativeModule<{
+    protocol?: () => unknown;
+    markUnbrokeredCameraUse?: () => void;
+  }>("WalkthuCameraHandoff");
+  if (broker?.protocol?.() !== "native-checked-arcore-reservation-v1") return "unavailable";
+  if (typeof broker.markUnbrokeredCameraUse !== "function") throw new Error("native-camera-history-method-missing");
+  broker.markUnbrokeredCameraUse();
+  return "unbrokered-history-recorded";
+}

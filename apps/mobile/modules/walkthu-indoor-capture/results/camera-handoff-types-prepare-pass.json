@@ -1,0 +1,53 @@
+{
+  "state": "passed",
+  "commands": [
+    {
+      "name": "types",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--esModuleInterop",
+        "--jsx",
+        "react-jsx",
+        "--types",
+        "react",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/index.ts"
+      ],
+      "state": "complete",
+      "exit_code": 0,
+      "elapsed_s": 12.102587877001497,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-d/prepare-controls.cjs"
+      ],
+      "state": "complete",
+      "exit_code": 0,
+      "elapsed_s": 3.53266484499909,
+      "log_sha256": "c75a21678025d97ed3b3a3714b008ec8df776fcd35404660846c6dfffd5d7232"
+    }
+  ],
+  "scope": "real dependency narrow TS plus authored mocked-native module-boundary controls",
+  "native_executed": false,
+  "source_before": {
+    "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/index.ts": "fbdd66fa0389ca9d4311b7b9e0e5c6fcf5e5f9692c3d3c60bfc6eaa145c8b729",
+    "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-d/prepare-controls.cjs": "93687c29cfda6ddecb78083a21e06808d339abce5f7e296a8f436922d6704d5e"
+  },
+  "source_after_unchanged": true,
+  "remaining_owned_members": [],
+  "elapsed_s": 15.917597990992363
+}

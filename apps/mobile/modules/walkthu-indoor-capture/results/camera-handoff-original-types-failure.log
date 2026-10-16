@@ -1,0 +1,2 @@
+apps/mobile/modules/walkthu-indoor-capture/index.ts(2,42): error TS2307: Cannot find module 'react-native' or its corresponding type declarations.
+apps/mobile/modules/walkthu-indoor-capture/index.ts(3,71): error TS2307: Cannot find module 'expo-modules-core' or its corresponding type declarations.

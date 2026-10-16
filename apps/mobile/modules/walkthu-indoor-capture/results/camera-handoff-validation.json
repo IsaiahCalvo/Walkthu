@@ -1,0 +1,389 @@
+{
+  "schema": "walkthu-capture-handoff-validation-v1",
+  "native_source_commit": "e809eb9",
+  "broker_source_commit": "4612445",
+  "native_plan_sha256": "ccc6d5e6f71bf9ba72488a52fded75bbfe6dd6d682449e498c2d351769ec99c3",
+  "original_stage": {
+    "state": "failed",
+    "elapsed_s": 106.15614829800325,
+    "no_child_running": true,
+    "error": "command failed: typescript-entrypoint",
+    "commands": [
+      {
+        "label": "compile-authored-controls",
+        "status": "finished",
+        "actual_exit_code": 0,
+        "wall_s": 33.074719790995005,
+        "timed_out": false
+      },
+      {
+        "label": "authored-controls",
+        "status": "finished",
+        "actual_exit_code": 0,
+        "wall_s": 2.2360286269977223,
+        "timed_out": false
+      },
+      {
+        "label": "compile-real-capture-broker-api",
+        "status": "finished",
+        "actual_exit_code": 0,
+        "wall_s": 50.36040711199166,
+        "timed_out": false
+      },
+      {
+        "label": "typescript-entrypoint",
+        "status": "failed",
+        "actual_exit_code": 2,
+        "wall_s": 5.5312806960137095,
+        "timed_out": false
+      }
+    ]
+  },
+  "original_controls": {
+    "checks": 42,
+    "failed": 0,
+    "androidExecuted": false,
+    "hardwareQualified": false
+  },
+  "real_api_classes": {
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$$inlined$View$1.class": {
+      "bytes": 1450,
+      "sha256": "438bb410aa21256dd76217c6a483bee06aeff8509b26c76700961b77c7e79e78"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$2$2.class": {
+      "bytes": 1726,
+      "sha256": "a300b98e6a5d35d635099cf01c72627f7a585cc13926996731dcad09bfc51085"
+    },
+    "api/expo/modules/walkthuindoorcapture/AdditionalInfoFrames.class": {
+      "bytes": 7366,
+      "sha256": "a85f488d4265b017e8f89596df571ed196c84bb350d95d074c1982de12726057"
+    },
+    "api/expo/modules/walkthuindoorcapture/ObservationCounter.class": {
+      "bytes": 1387,
+      "sha256": "1e6d8320384f93c5be14c9947c98c31ae85b8545c808b398118ca2cc7655e5d0"
+    },
+    "api/expo/modules/walkthuindoorcapture/AckWindow.class": {
+      "bytes": 2954,
+      "sha256": "2a673aae26b5b06b41ff2d0b520843e2c48f01318d59faa3daaee8679f45cf59"
+    },
+    "api/expo/modules/walkthuindoorcapture/CaptureContractsKt.class": {
+      "bytes": 5564,
+      "sha256": "131f7ac799063c97d574d01c628e43759d2f2f16ee1c3819622806aee07f3475"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$12.class": {
+      "bytes": 3050,
+      "sha256": "a8adebed14456a14c859bbd324429eb1ec5b3a2dae58eb372a957b5cb9969f48"
+    },
+    "api/expo/modules/walkthuindoorcapture/IndoorCaptureView$Session.class": {
+      "bytes": 18356,
+      "sha256": "6a35b0318c4ecb6ccb1ae99febb46bc7a38ee864ef90f7f8ecaa2adb672a0e94"
+    },
+    "api/expo/modules/walkthuindoorcapture/CameraCloseParticipation$Companion.class": {
+      "bytes": 2759,
+      "sha256": "8e22a70f3bda8baa712351f9c03afe059854a51111e75f4f567701098bf429ce"
+    },
+    "api/expo/modules/walkthuindoorcapture/TimestampJoin.class": {
+      "bytes": 3797,
+      "sha256": "3d750e3db6630cc68b28dd9921eaf566a2630eb32cf73f4353dde202f23adadb"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$5.class": {
+      "bytes": 1480,
+      "sha256": "58c3be1aee05c3fde9e4657427127ee5c9c4304dbc03ae2cacca4a44a91b187a"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$4.class": {
+      "bytes": 1515,
+      "sha256": "aca05f6ad46c2d4b0c53be9e6041c5839856eebdf43c4bb8873cd93e496cdc2d"
+    },
+    "api/expo/modules/walkthuindoorcapture/SourceClock.class": {
+      "bytes": 1233,
+      "sha256": "14f1e27669db153e230735dfb7e62738aaa549c51d74d4e74950890a9530c026"
+    },
+    "api/expo/modules/walkthuindoorcapture/GrayFrame.class": {
+      "bytes": 3107,
+      "sha256": "50b1283caf582a550ed5b8adfbc4814667a4c8222a3534866ac0b1928c22c920"
+    },
+    "api/expo/modules/walkthuindoorcapture/Mailbox.class": {
+      "bytes": 2903,
+      "sha256": "f53df747e76a8f2474db998c04d3cf5c93af5bf6792de1c2f9c386c01d997861"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$$inlined$FunctionWithoutArgs$1.class": {
+      "bytes": 2332,
+      "sha256": "f1ebabcd65135ff863a2791fb889bfd8a7d7a64258ed0611a66c9595f41f11e2"
+    },
+    "api/expo/modules/walkthuindoorcapture/IndoorCaptureView$begin$1$1.class": {
+      "bytes": 4455,
+      "sha256": "bc6d19c1adae288090535dc2941636c0b70903acdb6a81893dfa5b9774683119"
+    },
+    "api/expo/modules/walkthuindoorcapture/CameraCloseParticipation.class": {
+      "bytes": 4489,
+      "sha256": "8eb1b059df2ab6eb7dd3c57ab9b16a687f2e3a7c1ca20c5555cd92d900d8f390"
+    },
+    "api/expo/modules/walkthuindoorcapture/IndoorCaptureView$startImu$listener$1.class": {
+      "bytes": 15971,
+      "sha256": "24a264328aeb5c2825729eb389986312354d61dc9e0a86ec65964712c730a36e"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$2$1.class": {
+      "bytes": 1718,
+      "sha256": "871e4cab17ae715909164a9ad626dc68e45f55bc4ca0f2da406398b68ab90a8f"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$3.class": {
+      "bytes": 3129,
+      "sha256": "2b27589c0af3441d549ab61b667415f15904d056a5804e5eae3c9db9ea73f0da"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$7.class": {
+      "bytes": 1515,
+      "sha256": "3a86b46b4913676a32d217542bca41c8a666876c75e6e841e164046e9564f8f6"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$9.class": {
+      "bytes": 3133,
+      "sha256": "3e259ead074decc52cd2d6756d13cd6f13d07f40ee409365e3f075d12fd3ffdb"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class": {
+      "bytes": 23355,
+      "sha256": "f85b1bcefcb44dc207220d6dd85b6b8e5d123eb82449ac6996b261b2847769a0"
+    },
+    "api/expo/modules/walkthuindoorcapture/ImageGeometry.class": {
+      "bytes": 5283,
+      "sha256": "971166a16a49c7ec962f415ba80dd1afc2359c78f25be16b96b323d7b1ddc0e1"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$Prop$2.class": {
+      "bytes": 1439,
+      "sha256": "6f5d39b1f2b24ebcf7c918990d217b7bd2f636d2f929cfae0094c543f63a37d7"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$10.class": {
+      "bytes": 2710,
+      "sha256": "a62493e5d689738321487b3ae138c1485c3e28c5958ddf848948c1f3557f598a"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$11.class": {
+      "bytes": 1517,
+      "sha256": "fa5653441d88c3e4b7b9d3010c028ea053156c5e91c745807ab623d5a45e3ba2"
+    },
+    "api/expo/modules/walkthuindoorcapture/AdditionalInfoFrame.class": {
+      "bytes": 4910,
+      "sha256": "e75d6812ee8e931c31f31139117546c2240bee74d49fc3385b28c0b40ab2a77b"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$6.class": {
+      "bytes": 3127,
+      "sha256": "a8db99bd8472e93ebda7f90da8a690ad13ef8ac597ca280b0b979e971407da74"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$Prop$1.class": {
+      "bytes": 1439,
+      "sha256": "bb25f32cea9ebb5135ca8b84b2bd1af8f71f883844ab9e8532d2e18d0e4dad15"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$2.class": {
+      "bytes": 1480,
+      "sha256": "33b35ad7738a985f20807e42ccc319258369c69dae73c8368f086384a9b51c07"
+    },
+    "api/expo/modules/walkthuindoorcapture/IndoorCaptureView.class": {
+      "bytes": 65825,
+      "sha256": "21c8a6845fd7fe943f5afed08ed233d1e21700dee9a15a7c419ee0d547deabda"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$1.class": {
+      "bytes": 1515,
+      "sha256": "f9969a0c4bea08b6e64e98d34e210f6bb80640485867f86d137eb06981eb2f0f"
+    },
+    "api/expo/modules/walkthuindoorcapture/IndoorCaptureView$SensorSlot.class": {
+      "bytes": 4214,
+      "sha256": "12588de2315bc4b377ca5b8f4adb2fccbcbffba1518a86b233c30c8d674b7e71"
+    },
+    "api/expo/modules/walkthuindoorcapture/Generation.class": {
+      "bytes": 990,
+      "sha256": "c5f3e4f7c98aa67d96f04bffc2a4eb90c6857d9ab9c597375f2ab26b87da8c4b"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$OnViewDestroys$1.class": {
+      "bytes": 2436,
+      "sha256": "13a5e047f64ca273a4f89d24ec2ed1657b32940ed46db799c4abfe1756287fb2"
+    },
+    "api/expo/modules/walkthuindoorcapture/ResultMetadata.class": {
+      "bytes": 4328,
+      "sha256": "717c040505ac161b2dc41d882081725266029c707d1066acad3e09a1b69b3c66"
+    },
+    "api/expo/modules/walkthuindoorcapture/IndoorCaptureView$Companion.class": {
+      "bytes": 2013,
+      "sha256": "90614e9dc9dd3c6ce671daf8a45450c7cc55b0ad307dfac0f0f8c189a775c970"
+    },
+    "api/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$7$lambda$6$$inlined$AsyncFunction$8.class": {
+      "bytes": 1480,
+      "sha256": "c55359b3619aef97f9530d596cf92b9a3c3c17565e1f8daab471515978789ffa"
+    },
+    "api/expo/modules/walkthuindoorcapture/MailboxOffer.class": {
+      "bytes": 2456,
+      "sha256": "c94fcc1ce4163243fcdfeec5044900909feadf4badbf9f2e452771073fb93922"
+    },
+    "api/expo/modules/walkthucamerahandoff/CaptureTicket.class": {
+      "bytes": 529,
+      "sha256": "c0ded5189dbdf11ff32a430de460ab4715b1158f07c087c9fdd1da168a36a66f"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$4$$inlined$Function$1.class": {
+      "bytes": 1450,
+      "sha256": "013542043db4e3c40f1853ecebed775cc98fc7866a313eedcb4f51a684a0d2bd"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$4$$inlined$Function$3.class": {
+      "bytes": 1450,
+      "sha256": "20e07fbc64788d1accfed106527abdc4ec3fdb81c499a5119033fc30927c7312"
+    },
+    "api/expo/modules/walkthucamerahandoff/CameraHandoffCore$Arcore.class": {
+      "bytes": 4374,
+      "sha256": "2aacb68c87dd7de05d1688a54e339ad3caf81e4b2b0bf926a1886b84dc0e5d12"
+    },
+    "api/expo/modules/walkthucamerahandoff/CameraHandoff.class": {
+      "bytes": 2066,
+      "sha256": "8c9cc130446fe20d2e4b969024087773e98bda0e1221c5eba6b8ac2cd5d009e5"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$4$$inlined$FunctionWithoutArgs$1.class": {
+      "bytes": 2345,
+      "sha256": "b644aaf954d584dbd477e668b5dd7fa916505389e373ff081f4296eac80b9425"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.class": {
+      "bytes": 10529,
+      "sha256": "4e75c35609d094bc32ac95ed2920b764ebc1d09f623981cd8696b39ebf21e3c5"
+    },
+    "api/expo/modules/walkthucamerahandoff/CameraHandoffCore$Closed.class": {
+      "bytes": 4329,
+      "sha256": "a8aa127eb920132b3dd7d743f00103f358ce17f0671c2e65982a8dbfd86956f8"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$4$$inlined$Function$4.class": {
+      "bytes": 3109,
+      "sha256": "0275c2dc0647e3f1c3bfb7d7fe7c4d38826c673e36325c2275f5dbe349a206e6"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$4$$inlined$FunctionWithoutArgs$2.class": {
+      "bytes": 2653,
+      "sha256": "466492744be2188e0b93958645d65962b8e46e9db8e670e6b1fa6c34f4fad9e3"
+    },
+    "api/expo/modules/walkthucamerahandoff/CameraHandoffCore.class": {
+      "bytes": 17124,
+      "sha256": "453637d9377474e24733e2516c9682d2d13cdccd5b2c38056f8de26a52f510ee"
+    },
+    "api/expo/modules/walkthucamerahandoff/CameraHandoffCore$Capture.class": {
+      "bytes": 4136,
+      "sha256": "cbb8ed371a943785d7e78534acd114ca5e2969e96ff02cfccc6b4934722f95f4"
+    },
+    "api/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$4$$inlined$Function$2.class": {
+      "bytes": 3119,
+      "sha256": "67336b27003d1523e54bc1ae4abb9830e1c37c89e8ae07b730c06cefb2f37f7c"
+    },
+    "api/expo/modules/walkthucamerahandoff/CameraHandoff$core$1.class": {
+      "bytes": 1263,
+      "sha256": "5b4d253b52a01abafda31ff5f01e0c815d4f253b44c63f2bb955ac8ac52d07df"
+    },
+    "api/expo/modules/walkthucamerahandoff/ArcoreTicket.class": {
+      "bytes": 1037,
+      "sha256": "2680fce4836f85b7c91262410c9e35b8a0bc6f49da8e861efcff9abfb3622ceb"
+    },
+    "pure/expo/modules/walkthuindoorcapture/CameraCloseParticipation$Companion.class": {
+      "bytes": 2759,
+      "sha256": "8e22a70f3bda8baa712351f9c03afe059854a51111e75f4f567701098bf429ce"
+    },
+    "pure/expo/modules/walkthuindoorcapture/CameraCloseParticipation.class": {
+      "bytes": 4489,
+      "sha256": "8eb1b059df2ab6eb7dd3c57ab9b16a687f2e3a7c1ca20c5555cd92d900d8f390"
+    },
+    "pure/expo/modules/walkthuindoorcapture/CameraCloseControlsKt.class": {
+      "bytes": 6655,
+      "sha256": "e2cdbb7e2190e83e266665e32b87035d9b4ca8f8728a6ae06733c100317bb9ee"
+    },
+    "pure/expo/modules/walkthucamerahandoff/CaptureTicket.class": {
+      "bytes": 529,
+      "sha256": "c0ded5189dbdf11ff32a430de460ab4715b1158f07c087c9fdd1da168a36a66f"
+    },
+    "pure/expo/modules/walkthucamerahandoff/CameraHandoffCore$Arcore.class": {
+      "bytes": 4374,
+      "sha256": "2aacb68c87dd7de05d1688a54e339ad3caf81e4b2b0bf926a1886b84dc0e5d12"
+    },
+    "pure/expo/modules/walkthucamerahandoff/CameraHandoffCore$Closed.class": {
+      "bytes": 4329,
+      "sha256": "a8aa127eb920132b3dd7d743f00103f358ce17f0671c2e65982a8dbfd86956f8"
+    },
+    "pure/expo/modules/walkthucamerahandoff/CameraHandoffCore.class": {
+      "bytes": 17124,
+      "sha256": "453637d9377474e24733e2516c9682d2d13cdccd5b2c38056f8de26a52f510ee"
+    },
+    "pure/expo/modules/walkthucamerahandoff/CameraHandoffCore$Capture.class": {
+      "bytes": 4136,
+      "sha256": "cbb8ed371a943785d7e78534acd114ca5e2969e96ff02cfccc6b4934722f95f4"
+    },
+    "pure/expo/modules/walkthucamerahandoff/ArcoreTicket.class": {
+      "bytes": 1037,
+      "sha256": "2680fce4836f85b7c91262410c9e35b8a0bc6f49da8e861efcff9abfb3622ceb"
+    }
+  },
+  "typescript_repair": {
+    "state": "passed",
+    "commands": [
+      {
+        "name": "types",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+          "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--strict",
+          "--skipLibCheck",
+          "--target",
+          "ES2022",
+          "--module",
+          "ESNext",
+          "--moduleResolution",
+          "Bundler",
+          "--esModuleInterop",
+          "--jsx",
+          "react-jsx",
+          "--types",
+          "react",
+          "--typeRoots",
+          "/workspace/scratch/indoor-runtime/node_modules/@types",
+          "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/index.ts"
+        ],
+        "state": "complete",
+        "exit_code": 0,
+        "elapsed_s": 12.102587877001497,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "controls",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+          "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-d/prepare-controls.cjs"
+        ],
+        "state": "complete",
+        "exit_code": 0,
+        "elapsed_s": 3.53266484499909,
+        "log_sha256": "c75a21678025d97ed3b3a3714b008ec8df776fcd35404660846c6dfffd5d7232"
+      }
+    ],
+    "scope": "real dependency narrow TS plus authored mocked-native module-boundary controls",
+    "native_executed": false,
+    "source_before": {
+      "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/index.ts": "fbdd66fa0389ca9d4311b7b9e0e5c6fcf5e5f9692c3d3c60bfc6eaa145c8b729",
+      "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-d/prepare-controls.cjs": "93687c29cfda6ddecb78083a21e06808d339abce5f7e296a8f436922d6704d5e"
+    },
+    "source_after_unchanged": true,
+    "remaining_owned_members": [],
+    "elapsed_s": 15.917597990992363
+  },
+  "prepare_controls": {
+    "checks": 17,
+    "failed": 0,
+    "nativeExecuted": false,
+    "hardwareQualified": false
+  },
+  "scope": {
+    "native_api_compiled": true,
+    "pure_state_machine_executed": true,
+    "actual_Android_or_camera_executed": false,
+    "APK_built": false,
+    "metric_pose_qualified": false,
+    "original_failure_preserved": true,
+    "symlinks": "isolated root and apps/mobile node_modules point to existing read-only root dependencies; no install"
+  },
+  "artifacts": {
+    "camera-handoff-pure-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "camera-handoff-focused-partial.json": "41f6d294e52173b93b8f23ffefdb6dce29f5e0226d3c4f141a3fbf5dc3308057",
+    "camera-handoff-real-api.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "camera-handoff-42-controls.log": "68a478658a8ef3d820a8c7f54f3477c888def846cd64b480f9a336c10d9b7565",
+    "camera-handoff-original-types-failure.log": "b128791a2939d8c710be032020198138a213839a8380a929e7d807031d4f6fb6",
+    "camera-handoff-prepare-controls.log": "c75a21678025d97ed3b3a3714b008ec8df776fcd35404660846c6dfffd5d7232",
+    "camera-handoff-types-corrected.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "camera-handoff-types-prepare-pass.json": "e89731f4ac0a2f8da0957776a278945b3639290d1df2ae5eb10f9b134491dbda",
+    "camera-handoff-budget.json": "e0fd0e6fb08d7db1e760f2069d425f5a4c0db1897ac3d09e365ea65a06011356"
+  }
+}
