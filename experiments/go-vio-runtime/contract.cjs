@@ -2,9 +2,10 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.GoVioContract = factory();
-})(globalThis, function () {
+})(globalThis, function makeContract(version) {
   'use strict';
-  const LIMITS = Object.freeze({ textChars: 32768, records: 16, idChars: 128, vectorMagnitude: 1000000 });
+  if (version === undefined) version = 1;
+  const LIMITS = Object.freeze({ textChars: version === 1 ? 32768 : 131072, records: version === 1 ? 16 : 64, idChars: 128, vectorMagnitude: 1000000 });
   const object = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const exact = (v, keys) => object(v) && Reflect.ownKeys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
   const id = v => typeof v === 'string' && v.length > 0 && v.length <= LIMITS.idChars && /^[\x21-\x7e]+$/.test(v);
@@ -23,7 +24,7 @@
     return v.unit === 'ns' ? typeof v.value === 'string' && /^(0|[1-9][0-9]{0,23})$/.test(v.value) : number(v.value);
   }
   function validate(packet) {
-    if (!exact(packet, ['kind', 'sessionId', 'epoch', 'sequence', 'records']) || packet.kind !== 'vio-imu-input-v1' ||
+    if (!exact(packet, ['kind', 'sessionId', 'epoch', 'sequence', 'records']) || packet.kind !== 'vio-imu-input-v' + version ||
         !id(packet.sessionId) || !id(packet.epoch) || !index(packet.sequence) || !Array.isArray(packet.records) ||
         packet.records.length < 1 || packet.records.length > LIMITS.records || !dense(packet.records)) return false;
     let last = -1;
@@ -103,7 +104,7 @@
               !consumedOrdinals.every(value => index(value) && packet.records.some(r => r.ordinal === value))) return fail('bridge-invalid-consumption-attestation', 'failed');
           const consumed = packet.records.filter(r => consumedOrdinals.includes(r.ordinal)).map(r => ({ ordinal: r.ordinal, signal: r.signal,
             sourceFrameId: r.sourceFrameId, sourceClock: clone(r.sourceClock) }));
-          return { ok: true, state: 'conditional-consumption-attestation', kind: 'vio-consumed-v1', sessionId, epoch, sequence,
+          return { ok: true, state: 'conditional-consumption-attestation', kind: 'vio-consumed-v' + version, sessionId, epoch, sequence,
             ingestedThrough: ordinal, bridgeReceiptClock: clone(receipt), consumed,
             consumptionUnknownOrdinals: packet.records.filter(r => !consumedOrdinals.includes(r.ordinal)).map(r => r.ordinal),
             acquisitionTimeAlignment: 'unknown', nativeBuildId: null, metricPose: null };
@@ -121,5 +122,7 @@
       return { state: result === 42 ? 'available' : 'failed', reason: 'authored-i32-add-only', result };
     } catch { return { state: 'failed', reason: 'wasm-compile-or-execute-failed', result: null }; }
   }
-  return Object.freeze({ LIMITS, encode, decode, createConsumptionGate, probeWasm, WASM_ADD: Object.freeze(WASM_ADD) });
+  const api = { protocolVersion: version, LIMITS, encode, decode, createConsumptionGate, probeWasm, WASM_ADD: Object.freeze(WASM_ADD) };
+  if (version === 1) api.v2 = makeContract(2);
+  return Object.freeze(api);
 });

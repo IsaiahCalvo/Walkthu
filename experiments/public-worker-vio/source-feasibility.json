@@ -1,0 +1,67 @@
+{
+  "scope": "authorized source feasibility only: first40 camera/IMU timestamps and first PNG IHDR, no decoded pixels/GT/output",
+  "camera_count": 40,
+  "prefix_span_ns": 1950179386,
+  "camera_intervals_ns": {
+    "min": 49957000,
+    "max": 50051895
+  },
+  "imu_samples_to_first_later_after_last": 394,
+  "initial_imu_minus_first_camera_ns": -17546157,
+  "imu_interval_ns": {
+    "min": 5014000,
+    "max": 5018000
+  },
+  "paired_signal_record_batch_sizes_including_first_later_imu": [
+    10,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    18,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+  ],
+  "png_ihdr": {
+    "width": 512,
+    "height": 512,
+    "bitdepth": 16,
+    "color_type": 0
+  },
+  "index_sha256": {
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+  }
+}

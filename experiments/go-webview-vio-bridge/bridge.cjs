@@ -4,9 +4,12 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('../go-vio-runtime/contract.cjs'));
   else root.GoWebViewVioBridge = factory(root.GoVioContract);
-})(globalThis, function (imuContract) {
+})(globalThis, function makeBridge(imuContract, version) {
   'use strict';
-  const LIMITS = Object.freeze({ width: 512, height: 480, pixels: 245760, textChars: 524288, imuRecords: 16, ackDeadlineMs: 1000 });
+  if (version === undefined) version = 1;
+  const originalContract = imuContract;
+  if (version === 2) imuContract = imuContract.v2;
+  const LIMITS = Object.freeze({ width: 512, height: 480, pixels: 245760, textChars: 524288, imuRecords: version === 1 ? 16 : 64, ackDeadlineMs: 1000 });
   const fail = reason => { throw Error(reason); };
   const exact = (v, keys) => v && typeof v === 'object' && !Array.isArray(v) &&
     Reflect.ownKeys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
@@ -43,7 +46,7 @@
   }
   function validate(v) {
     if (!imuContract || !exact(v, ['kind', 'sessionId', 'epoch', 'sequence', 'frame', 'imu']) ||
-        v.kind !== 'go-vio-frame-imu-v1' || !id(v.sessionId) || !id(v.epoch) || !ordinal(v.sequence)) fail('bridge-envelope-contract');
+        v.kind !== 'go-vio-frame-imu-v' + version || !id(v.sessionId) || !id(v.epoch) || !ordinal(v.sequence)) fail('bridge-envelope-contract');
     frame(v.frame);
     // Canonical IMU contract validates every source clock, unit, vector, ordinal and missing native build.
     const imuText = imuContract.encode(v.imu);
@@ -98,7 +101,7 @@
           if (typeof text !== 'string' || text.length > 4096) fail('bridge-ack-cap');
           const ack = JSON.parse(text), p = pending.packet;
           if (!exact(ack, ['kind', 'sessionId', 'epoch', 'sequence', 'frameOrdinal', 'stage']) ||
-            ack.kind !== 'go-vio-bridge-ack-v1' || ack.sessionId !== sessionId || ack.epoch !== epoch ||
+            ack.kind !== 'go-vio-bridge-ack-v' + version || ack.sessionId !== sessionId || ack.epoch !== epoch ||
             ack.sequence !== p.sequence || ack.frameOrdinal !== p.frame.ordinal || ack.stage !== 'transport-received' ||
             pending.received) fail('bridge-ack-contract');
           pending.received = true; return freeze(ack); // Receipt does NOT release the outstanding frame.
@@ -111,7 +114,7 @@
           const c = JSON.parse(text), p = pending.packet;
           if (!exact(c, ['kind', 'sessionId', 'epoch', 'sequence', 'frameOrdinal', 'stage', 'consumedImuOrdinals',
             'consumptionUnknownOrdinals', 'backendConsumption', 'nativeQualified', 'metricPose', 'acquisitionTimeAlignment']) ||
-            c.kind !== 'go-vio-bridge-completion-v1' || !pending.received || c.sessionId !== sessionId || c.epoch !== epoch ||
+            c.kind !== 'go-vio-bridge-completion-v' + version || !pending.received || c.sessionId !== sessionId || c.epoch !== epoch ||
             c.sequence !== p.sequence || c.frameOrdinal !== p.frame.ordinal || c.stage !== 'frontend-processed-callback-attestation' ||
             c.nativeQualified !== false || c.metricPose !== null || c.acquisitionTimeAlignment !== 'unknown' ||
             !Array.isArray(c.consumedImuOrdinals) || !Array.isArray(c.consumptionUnknownOrdinals) ||
@@ -155,11 +158,11 @@
         previous = { context, sequence: packet.sequence, ordinal: f.ordinal, value: f.sourceClock.value === null ? previous?.value ?? null : f.sourceClock.value };
         busy = true; activeFrame = freeze(clone(f)); processed = false;
         try {
-          postReceipt(JSON.stringify({ kind: 'go-vio-bridge-ack-v1', sessionId, epoch, sequence: packet.sequence, frameOrdinal: f.ordinal, stage: 'transport-received' }));
+          postReceipt(JSON.stringify({ kind: 'go-vio-bridge-ack-v' + version, sessionId, epoch, sequence: packet.sequence, frameOrdinal: f.ordinal, stage: 'transport-received' }));
           if (closed) fail('bridge-closed-during-receipt');
           const result = await gate.receive(imuContract.encode(packet.imu));
           if (closed || !processed || !result.ok) fail('bridge-processing-failed-reset-required');
-          return JSON.stringify({ kind: 'go-vio-bridge-completion-v1', sessionId, epoch, sequence: packet.sequence,
+          return JSON.stringify({ kind: 'go-vio-bridge-completion-v' + version, sessionId, epoch, sequence: packet.sequence,
             frameOrdinal: f.ordinal, stage: 'frontend-processed-callback-attestation',
             consumedImuOrdinals: result.consumed.map(r => r.ordinal),
             consumptionUnknownOrdinals: result.consumptionUnknownOrdinals, backendConsumption: result.consumed.length ? 'callback-attested-subset' : 'unknown', nativeQualified: false, metricPose: null, acquisitionTimeAlignment: 'unknown' });
@@ -168,5 +171,7 @@
       }
     });
   }
-  return Object.freeze({ LIMITS, encode, decode, decodeGray8, createSender, createReceiver });
+  const api = { protocolVersion: version, LIMITS, encode, decode, decodeGray8, createSender, createReceiver };
+  if (version === 1) api.v2 = makeBridge(originalContract, 2);
+  return Object.freeze(api);
 });
