@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { uuid } from "expo-modules-core";
 import { WebView } from "react-native-webview";
+import { ArcoreIndoorSession } from "./ArcoreIndoorSession";
 import { NativeViewerHostBridge, type NativeViewerProviderPortProps, type NativeViewerRequest } from "./NativeViewerHostBridge";
 
 export type NativeViewerHostProps = {
@@ -10,17 +11,25 @@ export type NativeViewerHostProps = {
    * Native UI reports source readiness only; absence stays unsupported.
    * The browser owns all PDF dimensions, explicit map fixes and registration.
    */
-  renderProvider?: (props: NativeViewerProviderPortProps) => ReactNode;
+  renderProvider?: ((props: NativeViewerProviderPortProps) => ReactNode) | null;
 };
 
+function defaultProvider({ request, onEvent, onClose }: NativeViewerProviderPortProps) {
+  // The request is already bound to owner/walkthrough/navigation. A fresh native
+  // mount uses the actual default broker; no caller token can start a camera.
+  return <ArcoreIndoorSession ownerScope={request.requestId} locationAuthority="external-viewer"
+    allowConditionalSdkPlane onEvent={onEvent} onClose={onClose} />;
+}
+
 export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly = false, renderProvider }: NativeViewerHostProps) {
+  const renderSource = renderProvider === undefined ? defaultProvider : renderProvider;
   const web = useRef<WebView>(null);
   const current = useRef<NativeViewerHostBridge | null>(null);
   const [model, setModel] = useState<NativeViewerHostBridge | null>(null);
   const [requested, setRequested] = useState<{ owner: NativeViewerHostBridge; request: NativeViewerRequest } | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [navigation, setNavigation] = useState(0);
-  const portAvailable = renderProvider !== undefined;
+  const portAvailable = renderSource !== null;
   useLayoutEffect(() => {
     let bridge: NativeViewerHostBridge;
     try {
@@ -63,8 +72,8 @@ export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly =
     <Pressable accessibilityRole="button" onPress={() => setNavigation(value => value+1)} style={styles.return}>
       <Text>Open walkthrough</Text><Text style={styles.hint}>Sign in on the web page if asked. Your native camera starts only from this walkthrough.</Text>
     </Pressable>
-    {request && model && renderProvider ? <View key={`${request.navigationNonce}:${request.requestId}`} style={styles.native}>
-      {renderProvider({ request, onEvent: (event, diagnostic) => { model.publish(request, event, diagnostic); }, onClose: () => model.close(request) })}
+    {request && model && renderSource ? <View key={`${request.navigationNonce}:${request.requestId}`} style={styles.native}>
+      {renderSource({ request, onEvent: (event, diagnostic) => { model.publish(request, event, diagnostic); }, onClose: () => model.close(request) })}
     </View> : null}
   </View>;
 }
