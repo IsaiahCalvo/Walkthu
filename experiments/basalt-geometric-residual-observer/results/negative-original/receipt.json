@@ -1,0 +1,783 @@
+{
+  "schema": "walkthu-geometric-fixed-negatives-actual-v1",
+  "status": "failed",
+  "commands": [
+    {
+      "name": "authored-fixture-checks",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/checks.py"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 10,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 287353,
+      "process_group": 287353,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "301fe988539a63ff66581254407d32c932e576a1c8494087e2c776db500f2abf",
+      "artifacts_after": {
+        "bytes": 5816,
+        "files": 2
+      },
+      "wall_s": 0.5571434550220147
+    },
+    {
+      "name": "native-baseline",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/case.cjs",
+        "native",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/negative-b2a47f351a3a47ac9e8d82a1cdb02e07/baseline.events.jsonl",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/build/support-native",
+        "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/calibration.json",
+        "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/config.json",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/negative-b2a47f351a3a47ac9e8d82a1cdb02e07/native-baseline.jsonl",
+        "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 287354,
+      "process_group": 287354,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 49849537,
+        "files": 11
+      },
+      "wall_s": 5.154426821973175
+    },
+    {
+      "name": "native-wrong-current-ID-coordinate-association",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/case.cjs",
+        "native",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/negative-b2a47f351a3a47ac9e8d82a1cdb02e07/wrong-current-ID-coordinate-association.events.jsonl",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/build/support-native",
+        "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/calibration.json",
+        "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/config.json",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/negative-b2a47f351a3a47ac9e8d82a1cdb02e07/native-wrong-current-ID-coordinate-association.jsonl",
+        "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 287373,
+      "process_group": 287373,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 93785393,
+        "files": 16
+      },
+      "wall_s": 4.594383927993476
+    },
+    {
+      "name": "native-pixel-shift",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/case.cjs",
+        "native",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/negative-b2a47f351a3a47ac9e8d82a1cdb02e07/pixel-shift.events.jsonl",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/build/support-native",
+        "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/calibration.json",
+        "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/config.json",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/negative-b2a47f351a3a47ac9e8d82a1cdb02e07/native-pixel-shift.jsonl",
+        "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js"
+      ],
+      "status": "failed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": -15,
+      "timed_out": false,
+      "cleanup_complete": null,
+      "pid": 287410,
+      "process_group": 287410,
+      "original_members_before_cleanup": [
+        {
+          "pid": 287410,
+          "state": "R",
+          "ppid": 287340,
+          "pgid": 287410,
+          "start_ticks": 14661664
+        },
+        {
+          "pid": 287417,
+          "state": "S",
+          "ppid": 287410,
+          "pgid": 287410,
+          "start_ticks": 14661675
+        }
+      ],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cleanup_error": "RuntimeError('Combined negative artifact cap')",
+      "wall_s": 4.103543715988053,
+      "error": "RuntimeError('Combined negative artifact cap')"
+    }
+  ],
+  "budget_s": 120,
+  "runtime_context": {
+    "calibration": {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/calibration.json",
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "bytes": 10779
+    },
+    "config": {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/config.json",
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "bytes": 2403
+    },
+    "image_processing_identity": "existing-authored-stereo-unmodified-image-coordinates"
+  },
+  "expected_queries": 640,
+  "cases": {
+    "native": {
+      "baseline": {
+        "status": "passed",
+        "expected_queries": 80,
+        "emitted_queries": 80,
+        "missing_queries": 0,
+        "case_receipt": {
+          "status": "passed",
+          "runtime": "native",
+          "emitted_states": 80,
+          "expected_queries": 80,
+          "missing_queries": 0,
+          "error": null,
+          "summary": {
+            "emitted_states": 80,
+            "waiting_imu_responses": 80,
+            "duplicate_responses": 160,
+            "native_qualified_positions": 0,
+            "physical_position_qualification": false
+          },
+          "fixture_sha256": "ee96607ed9ca7ad519d2d48a42b1552f8584593c3a68f3319990e487899712a9",
+          "artifact_sha256": "3775a7ffdb9eb41702f22ca5787f68cd752be3a7101048ac3ea348b23cb950b6",
+          "output_sha256": "5b648160c2bb8afb93d89982fc7119eeb5ef8e5da22fc1ec24ffa6fc44e12359",
+          "output_bytes": 21828655,
+          "wall_ms": 4744.787786,
+          "native_qualified_positions": 0
+        },
+        "metadata_complete": 80,
+        "pre_intervention_synthetic_eligible": 59,
+        "intervention_synthetic_eligible": 20,
+        "diagnostic_unavailable": 0,
+        "phases": {
+          "pre": {
+            "packets": 80,
+            "complete_packets": 80,
+            "retained_keys": 30240,
+            "stored_current": 29862,
+            "finite_count": 29862,
+            "sse_px2": 0.0035976954226335997,
+            "sse_complete": true,
+            "maximum_norm_px": 0.0009640234676629758,
+            "norm_bin_counts": [
+              29862,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "statuses": {
+              "finite-residual": 29862,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 378
+            },
+            "older_host_finite": 29862,
+            "host_self_finite": 0,
+            "older_host_sse_px2": 0.0035976954226335997,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 0.0009640234676629758,
+            "older_host_norm_bin_counts": [
+              29862,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rmse_px": 0.0003470985115024473,
+            "older_host_rmse_px": 0.0003470985115024473
+          },
+          "post": {
+            "packets": 80,
+            "complete_packets": 80,
+            "retained_keys": 30240,
+            "stored_current": 30240,
+            "finite_count": 30240,
+            "sse_px2": 0.0007729987335312054,
+            "sse_complete": true,
+            "maximum_norm_px": 0.0004728768799881133,
+            "norm_bin_counts": [
+              30240,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "statuses": {
+              "finite-residual": 30240,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 0
+            },
+            "older_host_finite": 29862,
+            "host_self_finite": 189,
+            "older_host_sse_px2": 0.0007729886653194799,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 0.0004728768799881133,
+            "older_host_norm_bin_counts": [
+              29862,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rmse_px": 0.00015988160441898086,
+            "older_host_rmse_px": 0.000160889283381195
+          }
+        },
+        "intervention_phases": {
+          "pre": {
+            "packets": 20,
+            "complete_packets": 20,
+            "retained_keys": 7560,
+            "stored_current": 7560,
+            "finite_count": 7560,
+            "sse_px2": 0.0005497226955319578,
+            "sse_complete": true,
+            "maximum_norm_px": 0.0007146061834721963,
+            "norm_bin_counts": [
+              7560,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "statuses": {
+              "finite-residual": 7560,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 0
+            },
+            "older_host_finite": 7560,
+            "host_self_finite": 0,
+            "older_host_sse_px2": 0.0005497226955319578,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 0.0007146061834721963,
+            "older_host_norm_bin_counts": [
+              7560,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rmse_px": 0.0002696565264667851,
+            "older_host_rmse_px": 0.0002696565264667851
+          },
+          "post": {
+            "packets": 20,
+            "complete_packets": 20,
+            "retained_keys": 7560,
+            "stored_current": 7560,
+            "finite_count": 7560,
+            "sse_px2": 8.41634970127053e-05,
+            "sse_complete": true,
+            "maximum_norm_px": 0.00034055238956729643,
+            "norm_bin_counts": [
+              7560,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "statuses": {
+              "finite-residual": 7560,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 0
+            },
+            "older_host_finite": 7560,
+            "host_self_finite": 0,
+            "older_host_sse_px2": 8.41634970127053e-05,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 0.00034055238956729643,
+            "older_host_norm_bin_counts": [
+              7560,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "rmse_px": 0.00010551178938911657,
+            "older_host_rmse_px": 0.00010551178938911657
+          }
+        },
+        "native_qualified_positions": 0,
+        "qualification": "diagnostic-only",
+        "candidate_before60": true,
+        "output_sha256": "5b648160c2bb8afb93d89982fc7119eeb5ef8e5da22fc1ec24ffa6fc44e12359",
+        "output_bytes": 21828655
+      },
+      "wrong-current-ID-coordinate-association": {
+        "status": "passed",
+        "expected_queries": 80,
+        "emitted_queries": 80,
+        "missing_queries": 0,
+        "case_receipt": {
+          "status": "passed",
+          "runtime": "native",
+          "emitted_states": 80,
+          "expected_queries": 80,
+          "missing_queries": 0,
+          "error": null,
+          "summary": {
+            "emitted_states": 80,
+            "waiting_imu_responses": 80,
+            "duplicate_responses": 160,
+            "native_qualified_positions": 0,
+            "physical_position_qualification": false
+          },
+          "fixture_sha256": "4973caeb169fedbafc41593f5718cb3e84f2ca1b186a44ece92fbbd4c5b673db",
+          "artifact_sha256": "3775a7ffdb9eb41702f22ca5787f68cd752be3a7101048ac3ea348b23cb950b6",
+          "output_sha256": "a8bede595e95c1437b6e12ad094b515a6e37980b62d40fa49db73c3763d7284d",
+          "output_bytes": 21740336,
+          "wall_ms": 4250.941644,
+          "native_qualified_positions": 0
+        },
+        "metadata_complete": 80,
+        "pre_intervention_synthetic_eligible": 59,
+        "intervention_synthetic_eligible": 20,
+        "diagnostic_unavailable": 0,
+        "phases": {
+          "pre": {
+            "packets": 80,
+            "complete_packets": 80,
+            "retained_keys": 30240,
+            "stored_current": 29862,
+            "finite_count": 29862,
+            "sse_px2": 41716719.18868066,
+            "sse_complete": true,
+            "maximum_norm_px": 296.4105832774608,
+            "norm_bin_counts": [
+              25163,
+              1701,
+              831,
+              44,
+              268,
+              561,
+              327,
+              127,
+              0,
+              840
+            ],
+            "statuses": {
+              "finite-residual": 29862,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 378
+            },
+            "older_host_finite": 29862,
+            "host_self_finite": 0,
+            "older_host_sse_px2": 41716719.18868066,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 296.4105832774608,
+            "older_host_norm_bin_counts": [
+              25163,
+              1701,
+              831,
+              44,
+              268,
+              561,
+              327,
+              127,
+              0,
+              840
+            ],
+            "rmse_px": 37.37624151874646,
+            "older_host_rmse_px": 37.37624151874646
+          },
+          "post": {
+            "packets": 80,
+            "complete_packets": 80,
+            "retained_keys": 30240,
+            "stored_current": 30240,
+            "finite_count": 30240,
+            "sse_px2": 40838366.17286831,
+            "sse_complete": true,
+            "maximum_norm_px": 295.59949071506793,
+            "norm_bin_counts": [
+              25587,
+              2533,
+              506,
+              266,
+              221,
+              156,
+              131,
+              0,
+              0,
+              840
+            ],
+            "statuses": {
+              "finite-residual": 30240,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 0
+            },
+            "older_host_finite": 29862,
+            "host_self_finite": 189,
+            "older_host_sse_px2": 40838366.172868304,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 295.59949071506793,
+            "older_host_norm_bin_counts": [
+              25209,
+              2533,
+              506,
+              266,
+              221,
+              156,
+              131,
+              0,
+              0,
+              840
+            ],
+            "rmse_px": 36.74881048216542,
+            "older_host_rmse_px": 36.98066647610371
+          }
+        },
+        "intervention_phases": {
+          "pre": {
+            "packets": 20,
+            "complete_packets": 20,
+            "retained_keys": 7560,
+            "stored_current": 7560,
+            "finite_count": 7560,
+            "sse_px2": 41716719.18563269,
+            "sse_complete": true,
+            "maximum_norm_px": 296.4105832774608,
+            "norm_bin_counts": [
+              2861,
+              1701,
+              831,
+              44,
+              268,
+              561,
+              327,
+              127,
+              0,
+              840
+            ],
+            "statuses": {
+              "finite-residual": 7560,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 0
+            },
+            "older_host_finite": 7560,
+            "host_self_finite": 0,
+            "older_host_sse_px2": 41716719.18563269,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 296.4105832774608,
+            "older_host_norm_bin_counts": [
+              2861,
+              1701,
+              831,
+              44,
+              268,
+              561,
+              327,
+              127,
+              0,
+              840
+            ],
+            "rmse_px": 74.28381080938236,
+            "older_host_rmse_px": 74.28381080938236
+          },
+          "post": {
+            "packets": 20,
+            "complete_packets": 20,
+            "retained_keys": 7560,
+            "stored_current": 7560,
+            "finite_count": 7560,
+            "sse_px2": 40838366.172179475,
+            "sse_complete": true,
+            "maximum_norm_px": 295.59949071506793,
+            "norm_bin_counts": [
+              2907,
+              2533,
+              506,
+              266,
+              221,
+              156,
+              131,
+              0,
+              0,
+              840
+            ],
+            "statuses": {
+              "finite-residual": 7560,
+              "invalid-calibration": 0,
+              "invalid-host": 0,
+              "invalid-key": 0,
+              "invalid-projection": 0,
+              "missing-state": 0,
+              "nonfinite-residual": 0,
+              "nonfinite-state": 0,
+              "stored-current-absent": 0,
+              "unassociated": 0
+            },
+            "older_host_finite": 7560,
+            "host_self_finite": 0,
+            "older_host_sse_px2": 40838366.172179475,
+            "older_host_sse_complete": true,
+            "older_host_maximum_norm_px": 295.59949071506793,
+            "older_host_norm_bin_counts": [
+              2907,
+              2533,
+              506,
+              266,
+              221,
+              156,
+              131,
+              0,
+              0,
+              840
+            ],
+            "rmse_px": 73.49762096371097,
+            "older_host_rmse_px": 73.49762096371097
+          }
+        },
+        "native_qualified_positions": 0,
+        "qualification": "diagnostic-only",
+        "candidate_before60": true,
+        "output_sha256": "a8bede595e95c1437b6e12ad094b515a6e37980b62d40fa49db73c3763d7284d",
+        "output_bytes": 21740336
+      },
+      "pixel-shift": {
+        "status": "failed",
+        "expected_queries": 80,
+        "emitted_queries": 0,
+        "missing_queries": 80,
+        "error": "Fresh build step failed: native-pixel-shift"
+      },
+      "gyro-bias": {
+        "status": "not-executed",
+        "expected_queries": 80,
+        "emitted_queries": 0,
+        "missing_queries": 80
+      }
+    },
+    "wasm": {
+      "baseline": {
+        "status": "not-executed",
+        "expected_queries": 80,
+        "emitted_queries": 0,
+        "missing_queries": 80
+      },
+      "wrong-current-ID-coordinate-association": {
+        "status": "not-executed",
+        "expected_queries": 80,
+        "emitted_queries": 0,
+        "missing_queries": 80
+      },
+      "pixel-shift": {
+        "status": "not-executed",
+        "expected_queries": 80,
+        "emitted_queries": 0,
+        "missing_queries": 80
+      },
+      "gyro-bias": {
+        "status": "not-executed",
+        "expected_queries": 80,
+        "emitted_queries": 0,
+        "missing_queries": 80
+      }
+    }
+  },
+  "source_qualification": "authored simulation known regression and explicit interventions",
+  "native_qualified_positions": 0,
+  "ground_truth_or_reference_labels_opened": false,
+  "threshold_tuning": false,
+  "cpu_affinity": [
+    3
+  ],
+  "shared_host_contention": true,
+  "wall_s_lower_bound": 21.784114512993256,
+  "runtime_context_verification": {
+    "matched_build_context": true,
+    "physical_calibration_qualified": false,
+    "candidate_or_reference_rows_opened": false
+  },
+  "actual_native_loaded_libraries_sha256": {
+    "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12": "2a86790dd68863af0da537ee5d2f70aa2818f39e70b9f1e45ee3dbfac24f38f0",
+    "/lib/x86_64-linux-gnu/libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+    "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+    "/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "/lib64/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+  },
+  "fresh_compiled_closure": {
+    "actual_header_files": 1745,
+    "artifacts": {
+      "support-native": {
+        "path": "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/build/support-native",
+        "sha256": "3775a7ffdb9eb41702f22ca5787f68cd752be3a7101048ac3ea348b23cb950b6",
+        "bytes": 1690616
+      },
+      "reactor.wasm": {
+        "path": "/workspace/scratch/basalt-geometric-residual-observer-external/backend-continuation-v1/build/reactor.wasm",
+        "sha256": "fd352225ec22f50b5989aad2b9830b2ce12dd36f8f85593a7e8fdb316793cfde",
+        "bytes": 4734638
+      }
+    },
+    "build_receipt_sha256": "69051b5cf872caadf7cf881342f1815701939b437ff1b02464aa4d66bdd5f445",
+    "all_build_commands_passed": true
+  },
+  "transport_and_host_sha256": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-vio-reactor/inputs.cjs": "851476271a8510df8d671aac62e1011fa629c48edc4689153be554dc413b0860",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-vio-reactor/sequence.cjs": "b672d0351d35a59ff6ae3d33f1c3f761bb9409392333ffe24bb76d5820d87372",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-incremental-support/client.mjs": "6e461d294b690c3558c12c974df8cb0301bec012b275c0595765be6c649a0434",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-vio-reactor/client.mjs": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "fixture_sidecars": {
+    "baseline": {
+      "case": "baseline",
+      "camera_queries": 80,
+      "intervention_camera_queries": 20,
+      "changed_scalar_or_assignment_count": 0,
+      "source_timestamps_and_order_unchanged": true,
+      "authored_intervention": false,
+      "canonical_frontend_evidence": false
+    },
+    "wrong-current-ID-coordinate-association": {
+      "case": "wrong-current-ID-coordinate-association",
+      "camera_queries": 80,
+      "intervention_camera_queries": 20,
+      "changed_scalar_or_assignment_count": 7560,
+      "source_timestamps_and_order_unchanged": true,
+      "authored_intervention": true,
+      "canonical_frontend_evidence": false
+    },
+    "pixel-shift": {
+      "case": "pixel-shift",
+      "camera_queries": 80,
+      "intervention_camera_queries": 20,
+      "changed_scalar_or_assignment_count": 7560,
+      "source_timestamps_and_order_unchanged": true,
+      "authored_intervention": true,
+      "canonical_frontend_evidence": false
+    },
+    "gyro-bias": {
+      "case": "gyro-bias",
+      "camera_queries": 80,
+      "intervention_camera_queries": 20,
+      "changed_scalar_or_assignment_count": 191,
+      "source_timestamps_and_order_unchanged": true,
+      "authored_intervention": true,
+      "canonical_frontend_evidence": false
+    }
+  },
+  "selected_source_sha256": "edcd65704c473bc2fb27aed3c7a6cdad3a121cc4afa1b4742124a093817a4bc4",
+  "camera_targets_sha256": "9b14d7ad3b0bfdf990de0e11d2e10396ff3885696376285ed89405b712c95f40",
+  "error": "RuntimeError: Fresh build step failed: native-pixel-shift",
+  "emitted_queries": 160,
+  "missing_queries": 480,
+  "no_child_running": false,
+  "within_budget": true
+}

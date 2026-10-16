@@ -1,0 +1,10 @@
+{
+  "actual_tool_session": 17431,
+  "actual_tool_exit_code": 0,
+  "post_primary_publication_wall_s_lower_bound": 78.20380632200977,
+  "budget_s": 300,
+  "aggregate_actual_build_attempt_wall_s_lower_bound": 590.8038196770067,
+  "original_attempt_remains_failed": true,
+  "no_child_running": true,
+  "final_same_process_tail": "unmeasured"
+}

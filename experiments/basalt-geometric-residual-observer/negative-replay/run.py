@@ -13,7 +13,7 @@ import uuid
 HERE=Path(__file__).resolve().parent
 PARENT=HERE.parent
 sys.path.insert(0,str(PARENT))
-from process_runner import Runner
+from owned_runner import Runner
 from verify_runtime_context import check
 from decode import decode
 from fixtures import bounded_source,intervene,CASES
@@ -45,7 +45,10 @@ class RuntimeRunner(Runner):
         return super().remaining()+50
     def capacity(self):
         value=super().capacity()
-        if value['bytes']>128*1024*1024:raise RuntimeError('Combined negative artifact cap')
+        history=BASE/'negative-b2a47f351a3a47ac9e8d82a1cdb02e07'
+        previous=sum(p.stat().st_size for p in history.rglob('*') if p.is_file())
+        if value['bytes']+previous>1024*1024*1024:raise RuntimeError('Combined retained negative history cap')
+        value['previous_failed_artifact_bytes']=previous
         return value
 
 

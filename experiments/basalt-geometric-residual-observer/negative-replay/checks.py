@@ -2,7 +2,12 @@
 import copy
 import json
 import unittest
+import tempfile
+import sys
+import time
+from pathlib import Path
 from fixtures import bounded_source,intervene,CASES
+from owned_runner import Runner
 
 
 def authored():
@@ -50,6 +55,18 @@ class Fixtures(unittest.TestCase):
         m,e,t=prepare();old=copy.deepcopy(e)
         for case in CASES:intervene(m,e,t,case)
         self.assertEqual(e,old)
+    def test_artifact_failure_keeps_actual_cleanup_and_exit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt={'commands':[]};runner=Runner(directory,time.monotonic(),90,receipt);capacity=runner.capacity
+            def fail_after_actual_cleanup():
+                value=capacity()
+                if receipt['commands'][-1].get('actual_exit_code') is not None:raise RuntimeError('authored post-cleanup capacity failure')
+                return value
+            runner.capacity=fail_after_actual_cleanup
+            with self.assertRaises(RuntimeError):runner.run([sys.executable,'-c','pass'],'actual-clean-exit',10)
+            record=receipt['commands'][-1]
+            self.assertEqual(record['status'],'failed');self.assertEqual(record['actual_exit_code'],0)
+            self.assertFalse(record['timed_out']);self.assertTrue(record['cleanup_complete']);self.assertEqual(record['remaining_after_cleanup'],[])
 
 
 if __name__=='__main__':unittest.main()

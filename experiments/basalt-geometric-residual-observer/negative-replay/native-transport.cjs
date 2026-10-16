@@ -54,12 +54,13 @@ async function nativeTransport(binary,files,logFile,timeoutMs) {
   child.stdout.on('data',chunk=>{
     try {
       bytes+=chunk.length;if(bytes>32*1024*1024)throw Error('native-stdout-cap');
-      if(!log.write(chunk))child.stdout.pause();
       text+=decoder.decode(chunk,{stream:true});
       if(Buffer.byteLength(text)>2*1024*1024)throw Error('native-line-cap');
       while(text.includes('\n')) {
         const index=text.indexOf('\n'),line=text.slice(0,index);text=text.slice(index+1);
-        if(!line.startsWith('WALKTHU_RESPONSE '))continue;
+        // Full emitted responses are retained once in the external JSONL;
+        // initialization/debug lines and stderr stay in the native log.
+        if(!line.startsWith('WALKTHU_RESPONSE ')){log.write(line+'\n');continue;}
         if(!pending)throw Error('unexpected-native-response');
         const value=JSON.parse(line.slice('WALKTHU_RESPONSE '.length)),current=pending;
         diagnostic(value,current.input);pending=null;clearTimeout(current.timer);current.resolve(immutable(value));

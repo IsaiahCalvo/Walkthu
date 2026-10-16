@@ -1,0 +1,110 @@
+{
+  "schema": "walkthu-geometric-negative-storage-failure-v1",
+  "original_receipt_sha256": "f2e4bf1c40873b0a3490418dc1ef65b6b17cb38f0222ed4e7958fcf35cf21dfc",
+  "tool_session": 43303,
+  "actual_tool_exit": 1,
+  "post_publication_wall_s_lower_bound": 21.7890718030103,
+  "budget_s": 120,
+  "original_status": "failed",
+  "original_no_child_running": false,
+  "original_step_cleanup_complete": null,
+  "original_finalized_queries": 160,
+  "expected_queries": 640,
+  "partial_pixel_shift_progress": {
+    "status": "running",
+    "emitted_states": 77,
+    "expected_queries": 80,
+    "missing_queries": 3,
+    "native_qualified_positions": 0
+  },
+  "partial_pixel_shift_finalization": "unknown; no case terminal receipt",
+  "post_exit_exact_failed_group": 287410,
+  "post_exit_remaining": [],
+  "post_exit_group_absent": true,
+  "original_flags_not_rewritten": true,
+  "retained_artifact_bytes": 136143163,
+  "external_inventory": {
+    "authored-fixture-checks.log": {
+      "sha256": "301fe988539a63ff66581254407d32c932e576a1c8494087e2c776db500f2abf",
+      "bytes": 111
+    },
+    "baseline.events.jsonl": {
+      "sha256": "ee96607ed9ca7ad519d2d48a42b1552f8584593c3a68f3319990e487899712a9",
+      "bytes": 1433064
+    },
+    "gyro-bias.events.jsonl": {
+      "sha256": "dfa5f2afb18883bbbbf5b1ec9079bf49fd738ea5e1f858ece66eb3c27d995bb2",
+      "bytes": 1432300
+    },
+    "native-baseline.jsonl": {
+      "sha256": "5b648160c2bb8afb93d89982fc7119eeb5ef8e5da22fc1ec24ffa6fc44e12359",
+      "bytes": 21828655
+    },
+    "native-baseline.jsonl.case.json": {
+      "sha256": "f104565ccbb8d9b87769f81966d2cbec811411f9b372b0d140e2da5447f8ca3c",
+      "bytes": 684
+    },
+    "native-baseline.jsonl.native.log": {
+      "sha256": "d14409e8f9862c5fc5e562daabc8751532a6941ac7b8027b9bfb2c10bbcb2e18",
+      "bytes": 22279868
+    },
+    "native-baseline.jsonl.progress.json": {
+      "sha256": "fe21f2c801b15f7c51be9ab69a53df95e9563491801f77105413583eb843389f",
+      "bytes": 112
+    },
+    "native-baseline.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native-pixel-shift.jsonl": {
+      "sha256": "ec850e4cef0f565cc89131967f9edbd7e5fef14bb584d5961b7220a4561608fd",
+      "bytes": 20958170
+    },
+    "native-pixel-shift.jsonl.native.log": {
+      "sha256": "4a7c8a2b77dafa19dc7c9cabdb8166db0a025848bbc292cd93ddce770f0df56d",
+      "bytes": 21389549
+    },
+    "native-pixel-shift.jsonl.progress.json": {
+      "sha256": "cc8cd8585684ce93124880ce413e8f8e51857554cda317768bf8724cbae034d8",
+      "bytes": 113
+    },
+    "native-pixel-shift.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl": {
+      "sha256": "a8bede595e95c1437b6e12ad094b515a6e37980b62d40fa49db73c3763d7284d",
+      "bytes": 21740336
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl.case.json": {
+      "sha256": "b0c3f7c9df2c864fa826726fe5c93b668ad186f34974d0f567f7fac5c1a56427",
+      "bytes": 684
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl.native.log": {
+      "sha256": "2de82544d51d776a744fc18daa3afd16607ffa1e7453fa41d7b09b99f3e3fdfe",
+      "bytes": 22185633
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl.progress.json": {
+      "sha256": "fe21f2c801b15f7c51be9ab69a53df95e9563491801f77105413583eb843389f",
+      "bytes": 112
+    },
+    "native-wrong-current-ID-coordinate-association.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pixel-shift.events.jsonl": {
+      "sha256": "dc260906129d2e68cbc1897ddd22f0ddbef6c543862b183ce7c033e0fd906a5b",
+      "bytes": 1433003
+    },
+    "receipt.json": {
+      "sha256": "f2e4bf1c40873b0a3490418dc1ef65b6b17cb38f0222ed4e7958fcf35cf21dfc",
+      "bytes": 27705
+    },
+    "wrong-current-ID-coordinate-association.events.jsonl": {
+      "sha256": "4973caeb169fedbafc41593f5718cb3e84f2ca1b186a44ece92fbbd4c5b673db",
+      "bytes": 1433064
+    }
+  },
+  "raw_outputs_copied_to_git": false,
+  "fixed_same_input_rerun_is_explicit": true
+}
