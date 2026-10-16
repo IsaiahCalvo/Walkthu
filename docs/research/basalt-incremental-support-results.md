@@ -1,7 +1,8 @@
 # Incremental Basalt observer integration
 
-Source implementation is frozen in the isolated incremental-support lane.
-No compiler, new generated event/pose/reference rows or numerical runtime has run.
+The original source checkpoint froze the isolated incremental-support lane
+before compilation. The bounded build below has now executed; generated
+event/pose/reference rows and numerical runtime remain unopened.
 The new external CPP reconstructs the completed incremental estimator exactly
 after removing observer-only callbacks and restoring the pre-existing legacy
 hooks; its derived header/class layout remains unchanged. The persistent C ABI
@@ -37,8 +38,9 @@ pass (actual command walls 7.743532269s and 0.683976845s). They exercise source
 reconstruction, exact clocks above binary64 integer precision, source/owner
 scope, unavailable clocks, malformed solver metadata, stale success receipts,
 strict ordered target coverage, cumulative timeout/file/disk caps and detached
-child cleanup. Mechanical controller ACKs do not execute Basalt. Actual C++
-encoding controls, native/WASM compilation and all seven-case runs are pending.
+child cleanup. Mechanical controller ACKs do not execute Basalt. At that source checkpoint, C++ encoding controls, native/WASM compilation and
+all seven-case runs were pending. The later build below supersedes only the
+compilation/control status.
 
 A retained first regression run exposed sampled descendant discovery missing a
 detached child whose leader exited between observations. The new supervisor uses
@@ -73,8 +75,54 @@ old success. Two first-target emissions in a fresh-owner control are counted
 separately from the 787 case queries. No observer status, convergence or count
 authorizes a physical pose, clears loss or changes the original source gates.
 
-Next executable task: independent full-method review, then the parent's explicit
-serial CPU handoff for the bounded build; independently inspect actual compiled
-closure before native/Node/Chromium runs and final no-truth parity scoring. No
-new data, source survey, paid tooling or owner action is needed. Source preparation
-is not numerical execution or usable physical indoor tracking qualification.
+The original source checkpoint and source publication manifest remain preserved.
+Compilation does not establish physical indoor tracking qualification.
+
+## Actual bounded build (2026-10-16)
+
+Parent explicitly released the exclusive compiler lease. The exact frozen
+`build.py --external /workspace/scratch/basalt-incremental-support-external`
+command ran from clean source commit `1633eaea2c044600f07006b0cdb589b542caa0a3`.
+One cumulative attempt completed successfully in **560.164497/900 seconds**.
+All 21 actual commands exited 0: SDK archive/sysroot/version verification, eight
+preprocessors, eleven planned control/build/link jobs, and fresh host bundling.
+There was no retry, dependency acquisition, source/math/header-layout change or
+fixture execution. Terminal ledger records within-budget and no-child true; the
+whole build process exited and a matching owned-process scan found none.
+
+The fresh native encoding executable actually passed **19 authored controls**
+with numerical backend/sensor rows explicitly false. The actual compiler header
+closure contains **1,740 files**, unchanged across compilation. Thirteen cached
+native math members, fourteen cached WASM/fmt objects and their original layout
+proofs remain the frozen reused closure; they are not claimed freshly rebuilt.
+Native output has ELF magic, and the new 4,657,484-byte module has WebAssembly v1
+magic. No module or executable is committed or linked into the application.
+
+Exact receipts:
+
+- Build: `c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f`.
+- Cumulative ledger: `33152681f33bfe6158e689ca8393b9aa3e5d06eb40b78d5cbe1edfcc4fc58076`.
+- Actual header closure: `0628e537a2a17ced4ef3da5195f5b83b4d364c19b37da538079cd7251485799b`.
+- Native executable: `bf55e85339ab6dfa8a6c1402da1fa6fee1263bf6617c2b694dcdf481065b3f57`.
+- WASM: `922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f`.
+- Host bundle: `8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223`.
+- Runtime freeze: `b2231f21c80c2e99f738e5d249e02342d021ffa3e4410cd44b643953abfa24b5`.
+
+The supported `freeze.py runtime` command verified the unchanged source and new
+compiled artifacts, then pinned twelve leaves including six observed native
+dynamic libraries. It executes `ldd`, not the candidate. This observed closure
+is an identity check, not a complete operating-system/license attestation.
+
+Independent compiled/pre-data review passes **3,116 mechanical/hash checks**.
+It verifies actual headers/objects/SDK/ELF/WASM/host/import/export/memory closure,
+the fresh nineteen controls, command order, inclusive budgets and recorded
+PID/start identities. Exact immutable audit:
+`73f343fee50d2d6ef69202ab723a97011358a1d46c5c7fb8e12cd4665775f188`.
+The reviewer ran no compiler, verifier, encoding control or candidate and opened
+no numerical rows. **Hard pause before the seven
+fixtures/787 case rows**, all three numerical hosts and no-truth parity scorer.
+The next task is a separately authorized serial runtime lease after the
+parent releases the current application checks. Empty/wrong-ID controls, source clocks and unknown geometric
+health remain mandatory; convergence/counts still cannot authorize a pose or
+clear loss. No phone/browser capture, walking direction, floor or metric map
+registration qualification follows from this build.

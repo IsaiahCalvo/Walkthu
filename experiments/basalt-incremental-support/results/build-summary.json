@@ -1,0 +1,55 @@
+{
+  "scope": "actual build and mechanical encoding controls only; no numerical estimator fixture execution",
+  "historical_source_commit": "1633eaea2c044600f07006b0cdb589b542caa0a3",
+  "attempt_id": "f659e80b288c4f629aec472b295bc35b",
+  "completed": true,
+  "commands": 21,
+  "all_actual_exits_zero": true,
+  "all_inclusive_command_caps_pass": true,
+  "all_groups_empty_after_cleanup": true,
+  "cumulative_wall_s": 560.1644967549946,
+  "budget_s": 900,
+  "within_budget": true,
+  "terminal_no_child_running": true,
+  "actual_header_files": 1740,
+  "actual_encoding_controls": {
+    "authored_controls": 19,
+    "native_qualified_positions": 0,
+    "numeric_backend_or_sensor_rows_executed": false,
+    "passed": true
+  },
+  "runtime_freeze_leaves": 12,
+  "observed_dynamic_libraries": 6,
+  "artifacts": {
+    "support-native": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/support-native",
+      "sha256": "bf55e85339ab6dfa8a6c1402da1fa6fee1263bf6617c2b694dcdf481065b3f57",
+      "bytes": 1616728
+    },
+    "reactor.wasm": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "bytes": 4657484
+    },
+    "host.js": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+      "bytes": 83249
+    },
+    "host-preparation.json": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889",
+      "bytes": 1259
+    }
+  },
+  "magic_bytes": {
+    "support-native": "7f454c4602010103",
+    "reactor.wasm": "0061736d01000000"
+  },
+  "seven_cases_executed": false,
+  "native_qualified_positions": 0,
+  "clock_frame_physical_qualification": "unknown",
+  "build_receipt_sha256": "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+  "runtime_freeze_sha256": "b2231f21c80c2e99f738e5d249e02342d021ffa3e4410cd44b643953abfa24b5",
+  "all_owned_descendants_inactive_after_cleanup": true
+}

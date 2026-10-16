@@ -1,0 +1,1521 @@
+{
+  "status": "complete",
+  "completed": true,
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/sdk.py"
+      ],
+      "label": "SDK-extraction-verifier",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 38.679359122004826,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 198520,
+        "files": 21,
+        "free_bytes": 15303450624
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 198968,
+      "process_group": 198968,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198968,
+          11524467
+        ],
+        [
+          198990,
+          11528090
+        ]
+      ],
+      "log_sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a",
+      "artifacts_after": {
+        "bytes": 199412,
+        "files": 22,
+        "free_bytes": 15303200768
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-pthread",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-encoding-controls.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/controls.cpp"
+      ],
+      "label": "headers-native-encoding-controls",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.426260666004964,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 206433,
+        "files": 22,
+        "free_bytes": 15303196672
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 198991,
+      "process_group": 198991,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198991,
+          11528325
+        ],
+        [
+          198992,
+          11528329
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 226517,
+        "files": 24,
+        "free_bytes": 15303172096
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-estimator.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/basalt-incremental-support-external/port/sqrt_keypoint_vio.cpp"
+      ],
+      "label": "headers-native-estimator",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 3.9481798429915216,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 231921,
+        "files": 24,
+        "free_bytes": 15303172096
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 198993,
+      "process_group": 198993,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198993,
+          11528610
+        ],
+        [
+          198994,
+          11528613
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 310059,
+        "files": 26,
+        "free_bytes": 15303090176
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-bridge.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/basalt-incremental-support-external/port/bridge.cpp"
+      ],
+      "label": "headers-native-bridge",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.514178268989781,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 315389,
+        "files": 26,
+        "free_bytes": 15303081984
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 198997,
+      "process_group": 198997,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198997,
+          11529008
+        ],
+        [
+          198998,
+          11529018
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 335472,
+        "files": 28,
+        "free_bytes": 15303061504
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-DWALKTHU_NATIVE_HARNESS",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-reactor.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/basalt-incremental-support-external/port/reactor.cpp"
+      ],
+      "label": "headers-native-reactor",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 5.028250755000045,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 340826,
+        "files": 28,
+        "free_bytes": 15303053312
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 198999,
+      "process_group": 198999,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198999,
+          11529275
+        ],
+        [
+          199000,
+          11529276
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 412996,
+        "files": 30,
+        "free_bytes": 15302963200
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-harness.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/native.cpp"
+      ],
+      "label": "headers-native-harness",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.026739979002741,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 418380,
+        "files": 30,
+        "free_bytes": 15302963200
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 199012,
+      "process_group": 199012,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199012,
+          11529781
+        ],
+        [
+          199013,
+          11529782
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 428895,
+        "files": 32,
+        "free_bytes": 15302950912
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-estimator.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/basalt-incremental-support-external/port/sqrt_keypoint_vio.cpp"
+      ],
+      "label": "headers-wasm-estimator",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 3.278042773003108,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 434683,
+        "files": 32,
+        "free_bytes": 15302942720
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 199014,
+      "process_group": 199014,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199014,
+          11529995
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 596829,
+        "files": 34,
+        "free_bytes": 15302778880
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-bridge.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/basalt-incremental-support-external/port/bridge.cpp"
+      ],
+      "label": "headers-wasm-bridge",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.4681802640116075,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 602809,
+        "files": 34,
+        "free_bytes": 15302770688
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 199017,
+      "process_group": 199017,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199017,
+          11530331
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 717506,
+        "files": 36,
+        "free_bytes": 15302656000
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-M",
+        "-MF",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-reactor.d",
+        "-MT",
+        "observer",
+        "/workspace/scratch/basalt-incremental-support-external/port/reactor.cpp"
+      ],
+      "label": "headers-wasm-reactor",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.8112828039884334,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 723474,
+        "files": 36,
+        "free_bytes": 15302651904
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 199018,
+      "process_group": 199018,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199018,
+          11530592
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 881507,
+        "files": 38,
+        "free_bytes": 15302492160
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/controls.cpp",
+        "-pthread",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/encoding-controls"
+      ],
+      "label": "native-encoding-controls",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 16.772248003995628,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1210764,
+        "files": 39,
+        "free_bytes": 15302164480
+      },
+      "declared_inclusive_command_cap_s": 120,
+      "pid": 199019,
+      "process_group": 199019,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 4,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199019,
+          11530980
+        ],
+        [
+          199020,
+          11530981
+        ],
+        [
+          199036,
+          11532478
+        ],
+        [
+          199037,
+          11532479
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 1319073,
+        "files": 41,
+        "free_bytes": 15302053888
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-incremental-support-external/build/encoding-controls"
+      ],
+      "label": "native-encoding-controls-execute",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 1.927582785996492,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1323115,
+        "files": 41,
+        "free_bytes": 15302045696
+      },
+      "declared_inclusive_command_cap_s": 20,
+      "pid": 199038,
+      "process_group": 199038,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199038,
+          11532655
+        ]
+      ],
+      "log_sha256": "6a3245b69c8c37677d84663745986f6ead09a702ac7619da8c5855eb3d684a75",
+      "artifacts_after": {
+        "bytes": 1323477,
+        "files": 42,
+        "free_bytes": 15302041600
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-c",
+        "/workspace/scratch/basalt-incremental-support-external/port/sqrt_keypoint_vio.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-estimator.o"
+      ],
+      "label": "native-estimator",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 116.6813553640095,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1327168,
+        "files": 42,
+        "free_bytes": 15302041600
+      },
+      "declared_inclusive_command_cap_s": 450,
+      "pid": 199039,
+      "process_group": 199039,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 3,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199039,
+          11532861
+        ],
+        [
+          199040,
+          11532864
+        ],
+        [
+          199091,
+          11544349
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 1970261,
+        "files": 44,
+        "free_bytes": 15301394432
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-c",
+        "/workspace/scratch/basalt-incremental-support-external/port/bridge.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-bridge.o"
+      ],
+      "label": "native-bridge",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 10.655820600004517,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1975629,
+        "files": 44,
+        "free_bytes": 15301390336
+      },
+      "declared_inclusive_command_cap_s": 120,
+      "pid": 199092,
+      "process_group": 199092,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 3,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199092,
+          11544523
+        ],
+        [
+          199093,
+          11544524
+        ],
+        [
+          199120,
+          11545477
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 2112282,
+        "files": 46,
+        "free_bytes": 15301251072
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-DWALKTHU_NATIVE_HARNESS",
+        "-c",
+        "/workspace/scratch/basalt-incremental-support-external/port/reactor.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-reactor.o"
+      ],
+      "label": "native-reactor",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 52.24911921599414,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 2117678,
+        "files": 46,
+        "free_bytes": 15301246976
+      },
+      "declared_inclusive_command_cap_s": 120,
+      "pid": 199121,
+      "process_group": 199121,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 3,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199121,
+          11545585
+        ],
+        [
+          199122,
+          11545586
+        ],
+        [
+          199137,
+          11550617
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 2867947,
+        "files": 48,
+        "free_bytes": 15300493312
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-c",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/native.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-harness.o"
+      ],
+      "label": "native-harness",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 3.993522236996796,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 2873371,
+        "files": 48,
+        "free_bytes": 15300485120
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 199142,
+      "process_group": 199142,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199142,
+          11550878
+        ],
+        [
+          199148,
+          11550879
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 2883399,
+        "files": 50,
+        "free_bytes": 15300472832
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-estimator.o",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-reactor.o",
+        "/workspace/scratch/basalt-vio-incremental-external/native-unaffected.a",
+        "/workspace/scratch/basalt-runtime-external/authored-build/fmt/libfmt.a",
+        "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12.14",
+        "-Wl,-rpath,/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/support-native",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-bridge.o",
+        "/workspace/scratch/basalt-incremental-support-external/build/native-harness.o"
+      ],
+      "label": "native-link",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.4402064559981227,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 2889128,
+        "files": 50,
+        "free_bytes": 15300468736
+      },
+      "declared_inclusive_command_cap_s": 90,
+      "pid": 199151,
+      "process_group": 199151,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 3,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199151,
+          11551215
+        ],
+        [
+          199152,
+          11551217
+        ],
+        [
+          199153,
+          11551217
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 4506100,
+        "files": 52,
+        "free_bytes": 15298846720
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-c",
+        "/workspace/scratch/basalt-incremental-support-external/port/sqrt_keypoint_vio.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-estimator.o"
+      ],
+      "label": "wasm-estimator",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 134.90744389800238,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 4512356,
+        "files": 52,
+        "free_bytes": 15298846720
+      },
+      "declared_inclusive_command_cap_s": 450,
+      "pid": 199166,
+      "process_group": 199166,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199166,
+          11551472
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 4862415,
+        "files": 54,
+        "free_bytes": 15298224128
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-c",
+        "/workspace/scratch/basalt-incremental-support-external/port/bridge.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-bridge.o"
+      ],
+      "label": "wasm-bridge",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 21.459983063992695,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 4868305,
+        "files": 54,
+        "free_bytes": 15298215936
+      },
+      "declared_inclusive_command_cap_s": 120,
+      "pid": 199449,
+      "process_group": 199449,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199449,
+          11564955
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 4955779,
+        "files": 56,
+        "free_bytes": 15298125824
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "-c",
+        "/workspace/scratch/basalt-incremental-support-external/port/reactor.cpp",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-reactor.o"
+      ],
+      "label": "wasm-reactor",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 104.93543797101302,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 4961655,
+        "files": 56,
+        "free_bytes": 15298117632
+      },
+      "declared_inclusive_command_cap_s": 120,
+      "pid": 199478,
+      "process_group": 199478,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199478,
+          11567103
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 5398865,
+        "files": 58,
+        "free_bytes": 15297642496
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-I",
+        "/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-I",
+        "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim",
+        "-I",
+        "/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/source/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-estimator.o",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-reactor.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-1.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-2.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-3.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-4.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-5.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-6.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-7.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-8.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-9.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-10.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-11.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-12.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-13.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-14.o",
+        "-Wl,--initial-memory=67108864",
+        "-Wl,--max-memory=536870912",
+        "-Wl,-z,stack-size=8388608",
+        "-Wl,--allow-undefined-file=/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/exception-imports.txt",
+        "-o",
+        "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+        "/workspace/scratch/basalt-incremental-support-external/build/wasm-bridge.o",
+        "-mexec-model=reactor",
+        "-Wl,--export=walkthu_alloc",
+        "-Wl,--export=walkthu_free",
+        "-Wl,--export=walkthu_call",
+        "-Wl,--export=walkthu_result_ptr",
+        "-Wl,--export=walkthu_result_len"
+      ],
+      "label": "wasm-link",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 1.7715203319967259,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 5406167,
+        "files": 58,
+        "free_bytes": 15297634304
+      },
+      "declared_inclusive_command_cap_s": 90,
+      "pid": 199622,
+      "process_group": 199622,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199622,
+          11577597
+        ],
+        [
+          199623,
+          11577603
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 10063895,
+        "files": 60,
+        "free_bytes": 15292973056
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/prepare.cjs",
+        "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b"
+      ],
+      "label": "actual-host-bundle",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.076787662008428,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 10069456,
+        "files": 60,
+        "free_bytes": 15292968960
+      },
+      "declared_inclusive_command_cap_s": 30,
+      "pid": 199638,
+      "process_group": 199638,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          199638,
+          11577776
+        ],
+        [
+          199646,
+          11577834
+        ]
+      ],
+      "log_sha256": "fd09bef2c8fefa99a49d60b613d508290ad49d2bbac2db42486137a466961d56",
+      "artifacts_after": {
+        "bytes": 10155388,
+        "files": 63,
+        "free_bytes": 15292870656
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "native_qualified_positions": 0,
+  "attempt_id": "f659e80b288c4f629aec472b295bc35b",
+  "source_freeze": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "BASALT-LICENSE.txt": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "README.md": "1b87a14f672c392fe07d12662ad1267e3a6d99bd01337296d8af74c11baf9fb4",
+    "THIRD-PARTY-NOTICES.md": "ce3c8d4289b5971d9fd718f182790de85a2f192ea71cb259696c34a1bba4ad8f",
+    "build.py": "2b54117ab387c02f0ec531644e59559a74ff7838b80739c90f79ec57eac82aa8",
+    "client.mjs": "6e461d294b690c3558c12c974df8cb0301bec012b275c0595765be6c649a0434",
+    "client.test.mjs": "720b1c82cd6aa7817bea1731ee74a62533e948917296d100c2e7196830737f76",
+    "component-freeze.json": "4337dc024bd56d663c5da4cdd1074e991f52b1bee8e84997e8b43f4799759594",
+    "controls.cpp": "315b19e264422b49c1e7066a025980a0ccd797dc7a22d7e3968d9750ef21773f",
+    "diagnostics.h": "05bdf9eda7f57bfcb2e772ccac91cd9ca3031494743c902ded2e560f7430e431",
+    "execution.py": "e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855",
+    "freeze.py": "04dd544173e0d86f7b1487e2bf8c8d5edbed97cd14828f25069773493c998d77",
+    "host.ts": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+    "integration.patch": "43297f34a4ec21ba7a7f1412aaf413715e677eeed51347fec2cd55b899030769",
+    "lifecycle.cjs": "4ba5a9c0813c9dd73f26e3bd72baab06250d158b0bf271a7b16ede6a8e36b816",
+    "lifecycle.test.cjs": "ccc6beef95b68ccefb7df1033f438ab5f103a995d2c92c0619913e23bf8b7728",
+    "native-transport.cjs": "3141dff5c853bd35a22c3ea6c0d9e011338a1af3463ce492a3ee4771ba345101",
+    "native-transport.test.cjs": "ebc6f444b7bf63e3a9310b092eaedb4f8410a952cc3b06ca8643c57ba0a00702",
+    "native.cpp": "813c90b6d5050e7476b77389942dd5d7f1cc9443a029abb90c8bc3e098f64db2",
+    "plan.py": "256de66df5ef32afda5f9f33ef062586da1c62032a4af8c01342da4066fbc126",
+    "prepare.cjs": "179f699ecc8834e499407e09680c50d5be7886f9f2e3c257b7b1da4f1f435fe0",
+    "prepare.py": "68acb51895868acfa8933f6f2c0fc1d9020cf563d6d85406ef925fb012a76202",
+    "protocol.md": "94ba7f98cf0feb75e8ac6a6c8c7a4e274b7802d86cf334d7a89666bed752da07",
+    "run.cjs": "c340c185de7f2ad66632b0b8b3f4f581ccfd0a450efa498e7bae2f4acb00a387",
+    "score.py": "bf2d17bd7e8c23b3280ab93f66efe478c3c425b8d620cf40f952284112ccaf8f",
+    "sdk.py": "92cddf6dba138b6179250fd4235d06dd85b080a1d02c4328d2065ab508e1f16a",
+    "supervise.py": "ce34906b7684365e7b327f97bb30cf22c2a86ee7449739408c14023b8695a52b",
+    "test_execution.py": "18c8cc1ad1da82cd3d432db5afba376567b008635f5c6674c3f30078ac080067",
+    "test_freeze.py": "50dffdefdfa51477f8ad6a13a2e0baa5d62e7a64e5f57e888652a57fd9753f29",
+    "test_orchestration.py": "e59b8179ab898746838c1ac2346ac22498f7a2212e7d590fb6ffaf9033ef10ef",
+    "test_prepare.py": "79f49054f3305adf7f32433a717777ff51364f48425cd6336b74b4b909f75019"
+  },
+  "method_sha256": "cf697e3dbcd0ce6f3da10026c2d7c6356cfe1541668442b4fb05f6c21a9dd4ee",
+  "actual_header_closure_sha256": "0628e537a2a17ced4ef3da5195f5b83b4d364c19b37da538079cd7251485799b",
+  "actual_header_files": 1740,
+  "actual_header_receipt": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/actual-headers-f659e80b288c4f629aec472b295bc35b.json",
+  "source_unchanged": true,
+  "artifacts": {
+    "support-native": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/support-native",
+      "sha256": "bf55e85339ab6dfa8a6c1402da1fa6fee1263bf6617c2b694dcdf481065b3f57",
+      "bytes": 1616728
+    },
+    "reactor.wasm": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "bytes": 4657484
+    },
+    "host.js": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+      "bytes": 83249
+    },
+    "host-preparation.json": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889",
+      "bytes": 1259
+    }
+  },
+  "other_math_objects_unchanged": true,
+  "header_and_class_layout_unchanged": true,
+  "actual_header_closure_unchanged": true,
+  "cumulative_wall_s": 560.1644967549946,
+  "within_budget": true,
+  "no_child_running": true,
+  "budget_ledger": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/build-attempts.json",
+  "budget_ledger_sha256": "33152681f33bfe6158e689ca8393b9aa3e5d06eb40b78d5cbe1edfcc4fc58076"
+}

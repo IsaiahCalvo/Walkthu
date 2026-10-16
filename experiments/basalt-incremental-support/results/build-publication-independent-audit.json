@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T10:11:31.940603+00:00",
+  "status": "publication-identity-pass",
+  "manifest_sha256": "fdfc19618418b217e9fa9fe70f0b471dc332c5d9ca177b84d449e9f1bb9b1cb5",
+  "files_verified": 29,
+  "copied_actual_compiled_audit_sha256": "73f343fee50d2d6ef69202ab723a97011358a1d46c5c7fb8e12cd4665775f188",
+  "method_and_actual_build_receipt_unchanged": true,
+  "noncircular": true,
+  "scope": "Hash-only consistency; no compiler, preprocessor, browser, module, numerical rows, tests or replay. Source/body/runtime conclusions remain exactly those of the immutable actual compiled audit.",
+  "findings": []
+}

@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T10:10:38.856977+00:00",
+  "status": "actual-compiled-pre-data-pass; numerical replay still requires parent CPU authorization",
+  "worktree": "/workspace/scratch/indoor-basalt-incremental-support",
+  "source_commit": "1633eaea2c044600f07006b0cdb589b542caa0a3",
+  "build_receipt_sha256": "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+  "method_sha256": "cf697e3dbcd0ce6f3da10026c2d7c6356cfe1541668442b4fb05f6c21a9dd4ee",
+  "runtime_freeze_sha256": "b2231f21c80c2e99f738e5d249e02342d021ffa3e4410cd44b643953abfa24b5",
+  "actual_header_receipt_sha256": "0628e537a2a17ced4ef3da5195f5b83b4d364c19b37da538079cd7251485799b",
+  "source_closure_counts": {
+    "method": 854,
+    "component": 24,
+    "runtime": 12,
+    "actual_headers": 1740,
+    "plan_external_inputs": 140,
+    "cached_link_artifacts": 15
+  },
+  "actual_preprocessor_files": [
+    {
+      "unit": "native-encoding-controls",
+      "sha256": "96b6b1d1ce7fb89eafbbf152767068c502bb9bf764282878ca808af3b5f77efd",
+      "files": 381
+    },
+    {
+      "unit": "native-estimator",
+      "sha256": "abbc2d1f71dbca1fdcfd8db21b5202abb682bb6e25375c661ffb3a2a85e5ba5b",
+      "files": 909
+    },
+    {
+      "unit": "native-bridge",
+      "sha256": "521a2492dc2eb3a91bc943f72b6fbc3f0f6a2f1f22cdd231732f627879c745e9",
+      "files": 382
+    },
+    {
+      "unit": "native-reactor",
+      "sha256": "7e07254a58d8f0e6acd2046314e353b403f9cad8d0cc7af988a21ac119966afa",
+      "files": 877
+    },
+    {
+      "unit": "native-harness",
+      "sha256": "9b1959ba9f3f4924e32012ede90a39129357ece4cb46727504c74e2de390bff3",
+      "files": 239
+    },
+    {
+      "unit": "wasm-estimator",
+      "sha256": "6ad08bb3f746a0cafac46606ce14dcbcea10e16e8ed0beec1eb63464fd712840",
+      "files": 1141
+    },
+    {
+      "unit": "wasm-bridge",
+      "sha256": "21a546b0500ac567fcb87a71f0a6d3e73e9e59d9791a803c2b944b1a1d5350b5",
+      "files": 746
+    },
+    {
+      "unit": "wasm-reactor",
+      "sha256": "8b6defe4831e71bee8b7b50f08a79536ed512fea41c26f4cdf74ce3b63a59d0b",
+      "files": 1104
+    }
+  ],
+  "actual_headers": 1740,
+  "actual_preprocessors": 8,
+  "commands": 21,
+  "all_actual_exit_codes": 0,
+  "cumulative_inclusive_wall_s": 560.1644967549946,
+  "child_wall_s_sum": 533.0515020650055,
+  "budget_s": 900,
+  "cached_link_artifacts": 15,
+  "native_math_archive_members": 13,
+  "prior_header_exclusion_proofs": 26,
+  "artifacts": {
+    "support-native": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/support-native",
+      "sha256": "bf55e85339ab6dfa8a6c1402da1fa6fee1263bf6617c2b694dcdf481065b3f57",
+      "bytes": 1616728
+    },
+    "reactor.wasm": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "bytes": 4657484
+    },
+    "host.js": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+      "bytes": 83249
+    },
+    "host-preparation.json": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889",
+      "bytes": 1259
+    }
+  },
+  "native_format": "ELF64LE x86_64 ET_DYN",
+  "WASM": {
+    "imports": [
+      [
+        "env",
+        "__cxa_allocate_exception"
+      ],
+      [
+        "env",
+        "__cxa_throw"
+      ],
+      [
+        "env",
+        "__cxa_free_exception"
+      ],
+      [
+        "env",
+        "__cxa_begin_catch"
+      ],
+      [
+        "env",
+        "__cxa_end_catch"
+      ],
+      [
+        "env",
+        "__cxa_rethrow"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "environ_get"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "environ_sizes_get"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "clock_time_get"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_close"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_fdstat_get"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_fdstat_set_flags"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_prestat_get"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_prestat_dir_name"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_read"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_seek"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "fd_write"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "path_open"
+      ],
+      [
+        "wasi_snapshot_preview1",
+        "proc_exit"
+      ]
+    ],
+    "exports": {
+      "memory": {
+        "kind": 2,
+        "index": 0
+      },
+      "_initialize": {
+        "kind": 0,
+        "index": 21
+      },
+      "walkthu_alloc": {
+        "kind": 0,
+        "index": 353
+      },
+      "walkthu_free": {
+        "kind": 0,
+        "index": 354
+      },
+      "walkthu_result_ptr": {
+        "kind": 0,
+        "index": 355
+      },
+      "walkthu_result_len": {
+        "kind": 0,
+        "index": 356
+      },
+      "walkthu_call": {
+        "kind": 0,
+        "index": 357
+      }
+    },
+    "memories": [
+      {
+        "flags": 1,
+        "min_pages": 1024,
+        "max_pages": 8192
+      }
+    ],
+    "byte_length": 4657484,
+    "module_instantiated_by_auditor": false
+  },
+  "actual_this_build_SDK_evidence": {
+    "matched_completed_kernel_tool": true,
+    "tool": {
+      "archive_sha256": "b7d4d944c88503e4f21d84af07ac293e3440b1b6210bfd7fe78e0afd92c23bc2",
+      "regular_files_verified": 12158,
+      "compiler_sha256": "e78c818b321d834a20df5796afa9a9329dc53fd1f0a2597166c7a283b355be77",
+      "compiler_version": "clang version 20.1.8-wasi-sdk (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)\nTarget: wasm32-unknown-wasi\nThread model: posix\nInstalledDir: /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin\nConfiguration file: /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg"
+    }
+  },
+  "SDK_archive_compiler_current_sha_verified": true,
+  "actual_authored_controls": {
+    "authored_controls": 19,
+    "native_qualified_positions": 0,
+    "numeric_backend_or_sensor_rows_executed": false,
+    "passed": true
+  },
+  "recorded_owned_process_identities_checked": 41,
+  "live_recorded_owned_processes": 0,
+  "mechanical_check_count": 3116,
+  "findings": [],
+  "commands_scope": [
+    "Read-only JSON/source/aggregate build-log inspection; independent current hashes, AR/native/WASM binary section parsing, eight saved dependency-file union and /proc PID/start identity metadata",
+    "python3 /tmp/audit_incremental_support_compiled.py"
+  ],
+  "not_executed": [
+    "compiler/preprocessor/bundle/SDK verifier repeated by auditor",
+    "native encoding controls repeated by auditor",
+    "native/WASM engine/Node/browser/module instantiation or numerical replay",
+    "sensor/image/event/pose/reference rows or fixture bodies"
+  ],
+  "limits": [
+    "This is actual built-artifact/source/header/clock-ABI pre-data admission, not seven-case numerical correctness or phone/physical qualification.",
+    "1740 is independently recomputed from this actual eight-preprocessor closure; old987-header/native stage counts are not reused.",
+    "Full12158 SDK extraction verification was actually executed and logged inside this build; auditor checked its source/log/tool equality plus official archive/compiler and consumed current header hashes, but did not repeat full SDK tar extraction verifier.",
+    "Process audit checks exact recorded PID/start identities plus successful subreaper/cleanup receipts; no exhaustive future/unrelated-process absence is claimed.",
+    "Prepared observer sources remain exact frozen bodies/header/layout; unchanged13native archive/14WASM+fmt artifacts checked by byte hash. No independent recompilation or numerical equivalence proof is inferred.",
+    "Native/shared runtime6-library closure is the actual recorded pre-data ldd freeze and current byte hashes; no new ldd/runtime invocation by auditor.",
+    "Build passed actual19 encoding/ABI metadata controls only. All7fixedcases787queries plus2fresh-owner controls and native/Node/Chromium numerical comparison remain unexecuted under this audit.",
+    "No model threshold/native health/recovery promotion, clock mapping, carry direction, physical position, calibration or tracking accuracy qualification added."
+  ]
+}

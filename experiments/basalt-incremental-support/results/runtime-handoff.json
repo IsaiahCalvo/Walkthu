@@ -1,0 +1,67 @@
+{
+  "status": "prepared-only-not-executed",
+  "cwd": "/workspace/scratch/indoor-basalt-incremental-support",
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "historical_source_commit": "1633eaea2c044600f07006b0cdb589b542caa0a3",
+  "method_sha256": "cf697e3dbcd0ce6f3da10026c2d7c6356cfe1541668442b4fb05f6c21a9dd4ee",
+  "runtime_freeze_sha256": "b2231f21c80c2e99f738e5d249e02342d021ffa3e4410cd44b643953abfa24b5",
+  "build_receipt_sha256": "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+  "requires": [
+    "independent compiled/pre-data ACK",
+    "parent explicit serial runtime CPU release"
+  ],
+  "serial_commands": [
+    {
+      "runtime": "native",
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/supervise.py",
+        "--runtime",
+        "native",
+        "--external",
+        "/workspace/scratch/basalt-incremental-support-external"
+      ],
+      "cumulative_budget_s": 120
+    },
+    {
+      "runtime": "node",
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/supervise.py",
+        "--runtime",
+        "node",
+        "--external",
+        "/workspace/scratch/basalt-incremental-support-external"
+      ],
+      "cumulative_budget_s": 180
+    },
+    {
+      "runtime": "browser",
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/supervise.py",
+        "--runtime",
+        "browser",
+        "--external",
+        "/workspace/scratch/basalt-incremental-support-external"
+      ],
+      "cumulative_budget_s": 180
+    }
+  ],
+  "score_only_after_all_runtime_owners_exit": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+    "--native-receipt",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+    "--node-receipt",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+    "--browser-receipt",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+  ],
+  "fixed_queries_per_runtime": 787,
+  "separate_fresh_owner_control_emissions": 2,
+  "new_download_bytes": 0,
+  "native_qualified_positions": 0
+}
