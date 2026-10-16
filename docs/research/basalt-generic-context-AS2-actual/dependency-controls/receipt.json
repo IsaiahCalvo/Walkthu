@@ -1,0 +1,90 @@
+{
+  "status": "completed-authored-generic-controls",
+  "passed": true,
+  "whole_cap_s": 30,
+  "execution_cap_s": 20,
+  "steps": {
+    "dependency-guards": {
+      "status": "passed",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context",
+        "-p",
+        "test_build_metadata.py",
+        "-v"
+      ],
+      "pid": 343765,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 0.39141490901238285
+    }
+  },
+  "actual_affinity": [
+    3
+  ],
+  "plan_sha256": "0f6508f7553f2a35e69f8a1071c699e5e733366034850f89b9c67d1e6222b6ec",
+  "input_checkpoint_sha256": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5",
+  "numerical_estimator_run": false,
+  "generic_registry_admitted": false,
+  "source_before": {
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/build.py": "442e524d2f2e19e01837e8db41b00d7c8404dd17d567dbaf0d5a926eba6e8f4f",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/plan_build.py": "0645eeceddeac5dceeb8d702ac7556fd204f7c9c6b6d1e8df48b01ba809b7acd",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/prepare.py": "5d46b8c6f5866b4c81e210e08801deee9b31ff3b806aa5eb520c49f39d7bd6a5",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/test_build_metadata.py": "28032fcb04060a5bb023de4ffc3b2fef79299affc64e27154f287f378742b43c",
+    "/tmp/walkthu-basalt-generic-context-external/check-deps-bdb98f41.py": "fa79fad633cfea278643ae541f10931a0fef57348dd9e29a94dcd10082ff3fb4",
+    "/tmp/walkthu-basalt-generic-context-external/build-plan-AS2-bdb98f41.json": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/build.py": "442e524d2f2e19e01837e8db41b00d7c8404dd17d567dbaf0d5a926eba6e8f4f",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/plan_build.py": "0645eeceddeac5dceeb8d702ac7556fd204f7c9c6b6d1e8df48b01ba809b7acd",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/prepare.py": "5d46b8c6f5866b4c81e210e08801deee9b31ff3b806aa5eb520c49f39d7bd6a5",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/test_build_metadata.py": "28032fcb04060a5bb023de4ffc3b2fef79299affc64e27154f287f378742b43c",
+    "/tmp/walkthu-basalt-generic-context-external/check-deps-bdb98f41.py": "fa79fad633cfea278643ae541f10931a0fef57348dd9e29a94dcd10082ff3fb4",
+    "/tmp/walkthu-basalt-generic-context-external/build-plan-AS2-bdb98f41.json": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+  },
+  "source_unchanged": true,
+  "remaining_owned": [],
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 9985572864,
+    "peak_memory_current_bytes": 12791037952,
+    "minimum_disk_free_bytes": 1807212544,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 415707136,
+      "shmem": 7658913792,
+      "kernel": 1910951936,
+      "memory_current": 12791037952,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1807212544,
+      "conservative_bytes": 9985572864,
+      "stage": "terminal",
+      "monotonic_s": 158668.743914184,
+      "ordinal": 3
+    }
+  },
+  "elapsed_s": 0.8340031180123333,
+  "post_publication_checkpoint_s": 0.8342199430044275
+}

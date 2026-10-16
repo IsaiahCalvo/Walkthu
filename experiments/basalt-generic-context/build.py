@@ -40,6 +40,7 @@ def main():
   if sha(a.plan)!=a.sha256:raise ValueError('caller-plan')
   plan=json.loads(a.plan.read_text());r['plan_sha256']=a.sha256;r['actual_affinity']=sorted(os.sched_getaffinity(0));r['stages']={stage['stage']:{'status':'not-executed'}for stage in plan['stages']}
   if str(folder)!=plan['build_output']:raise ValueError('planned-output-binding')
+  if plan['compiler_AS_limit_bytes']!=2*1024**3:raise ValueError('planned-AS2-limit-required')
   watch=ResourceWatch(folder);watch.sample('preflight-before-input-verification');r['source_before']=verify();r['reuse_objects']=plan['reuse_objects'];r['dependency_evidence']={}
   # Existing complete object/MD/current-input identities and actual prior
   # compiler commands are in caller-pinned plan and checked BEFORE any compiler.
@@ -58,7 +59,7 @@ def main():
    watch.sample(name+'-before-launch')
    with(folder/(name+'.txt')).open('x')as log:
     def limits():
-     resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(64*1024**2,64*1024**2));resource.setrlimit(resource.RLIMIT_AS,(6*1024**3,6*1024**3))
+     resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(64*1024**2,64*1024**2));resource.setrlimit(resource.RLIMIT_AS,(2*1024**3,2*1024**3))
     child=subprocess.Popen(command,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'});row['pid']=child.pid;save()
     try:
      end=before+min(stage['cap_s'],remaining-4)

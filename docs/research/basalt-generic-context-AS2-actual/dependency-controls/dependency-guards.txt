@@ -1,0 +1,8 @@
+test_canonical_alias_and_escaped_paths (test_build_metadata.MetadataControls.test_canonical_alias_and_escaped_paths) ... ok
+test_known_header_drift_rejected (test_build_metadata.MetadataControls.test_known_header_drift_rejected) ... ok
+test_unknown_header_rejected_before_compile (test_build_metadata.MetadataControls.test_unknown_header_rejected_before_compile) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK

@@ -1,0 +1,29 @@
+{
+  "schema": "basalt-generic-AS2-build-prelaunch-admission-v1",
+  "utc": "2026-10-16T22:01:17Z",
+  "build_plan_sha256": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5",
+  "controls_receipt_sha256": "376cc00e232ca2a94bf898ad0a82e3b0aad9d28c8e36866b45f39bb8d1cccfc6",
+  "controls_passed": 3,
+  "controls_elapsed_s": 0.8340031180123333,
+  "controls_source_unchanged": true,
+  "controls_owned": [],
+  "conservative_components": {
+    "anon": 343887872,
+    "shmem": 7658917888,
+    "kernel": 1913114624
+  },
+  "conservative_bytes": 9915920384,
+  "memory_current_bytes": 12722581504,
+  "OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "disk_free_bytes": 1807208448,
+  "compiler_AS_cap_bytes": 2147483648,
+  "helper_estimate_bytes": 268435456,
+  "helper_estimate_is_not_quota": true,
+  "per_process_AS_is_not_RSS_reservation": true,
+  "planned_output": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851",
+  "compiler_started": false
+}

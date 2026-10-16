@@ -1,0 +1,73 @@
+{
+  "schema": "basalt-generic-dependency-guards-controls-v1",
+  "whole_s": 30,
+  "execution_s": 20,
+  "output": "/tmp/walkthu-basalt-generic-context-external/dependency-controls-bdb98f41",
+  "input_checkpoint_sha256": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/build.py",
+      "bytes": 8036,
+      "sha256": "442e524d2f2e19e01837e8db41b00d7c8404dd17d567dbaf0d5a926eba6e8f4f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/plan_build.py",
+      "bytes": 8933,
+      "sha256": "0645eeceddeac5dceeb8d702ac7556fd204f7c9c6b6d1e8df48b01ba809b7acd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/prepare.py",
+      "bytes": 8452,
+      "sha256": "5d46b8c6f5866b4c81e210e08801deee9b31ff3b806aa5eb520c49f39d7bd6a5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/test_build_metadata.py",
+      "bytes": 1235,
+      "sha256": "28032fcb04060a5bb023de4ffc3b2fef79299affc64e27154f287f378742b43c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/check-deps-bdb98f41.py",
+      "bytes": 4587,
+      "sha256": "fa79fad633cfea278643ae541f10931a0fef57348dd9e29a94dcd10082ff3fb4"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-plan-AS2-bdb98f41.json",
+      "bytes": 1729481,
+      "sha256": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    }
+  ],
+  "commands": [
+    {
+      "name": "dependency-guards",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context",
+        "-p",
+        "test_build_metadata.py",
+        "-v"
+      ]
+    }
+  ],
+  "compiler_executed": false,
+  "previous_26_controls_not_repeated": true
+}

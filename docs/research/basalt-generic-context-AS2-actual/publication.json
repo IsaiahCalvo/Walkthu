@@ -1,0 +1,85 @@
+{
+  "schema": "basalt-generic-AS2-safe-build-publication-v1",
+  "files": [
+    {
+      "path": "baseline-exact-link.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build-plan.json",
+      "bytes": 1729481,
+      "sha256": "e9fc9d3d19022c70fc095554efe563eb3305759addeaa6a9238b38f9e3467fa5"
+    },
+    {
+      "path": "dependency-controls/dependency-guards.txt",
+      "bytes": 468,
+      "sha256": "5396d816db139ae71af52780a618eb9e44958ab262c8075afb1fa627e69cc587"
+    },
+    {
+      "path": "dependency-controls/receipt.json",
+      "bytes": 5004,
+      "sha256": "376cc00e232ca2a94bf898ad0a82e3b0aad9d28c8e36866b45f39bb8d1cccfc6"
+    },
+    {
+      "path": "dependency-controls/resource-samples.jsonl",
+      "bytes": 766,
+      "sha256": "fac939846e6aa3c1a7ee7c024074e7fbd03c37eae22fc141d3337cc0b4057dca"
+    },
+    {
+      "path": "dependency-controls-plan.json",
+      "bytes": 2888,
+      "sha256": "0f6508f7553f2a35e69f8a1071c699e5e733366034850f89b9c67d1e6222b6ec"
+    },
+    {
+      "path": "dependency-controls-runner.py",
+      "bytes": 4587,
+      "sha256": "fa79fad633cfea278643ae541f10931a0fef57348dd9e29a94dcd10082ff3fb4"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 1925,
+      "sha256": "5c9e3b9e7f310f0cab396231de5af254debdf2db4ff118a84111f7757198760f"
+    },
+    {
+      "path": "generic-link.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "generic-reactor-preflight.d",
+      "bytes": 158535,
+      "sha256": "52579e573ad4d728022e07fbc6daaf73751c50b1c2ae18b53293b19cf49035e3"
+    },
+    {
+      "path": "generic-reactor-preflight.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "generic-reactor.d",
+      "bytes": 158631,
+      "sha256": "6b29855f12095d6dd89defc8ce3c2a9ba24c2386571c761f43a18f7e166d5b1b"
+    },
+    {
+      "path": "generic-reactor.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prelaunch-admission.json",
+      "bytes": 1012,
+      "sha256": "63f26339f322d1c8b5f6553c351357e0d7bef4721bfe3125ab3e414d25ed5cda"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1697253,
+      "sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 25651,
+      "sha256": "d0855e7ae63437f9c47a31d466f501af49bd530665cc261fbae0406af15470d5"
+    }
+  ]
+}
