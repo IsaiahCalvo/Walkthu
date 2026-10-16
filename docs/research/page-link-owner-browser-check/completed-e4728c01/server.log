@@ -1,0 +1,18 @@
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://127.0.0.1:3057
+- Network:       http://127.0.0.1:3057
+- Environments: .env.local
+✓ Ready in 2.8s
+⚠ Slow filesystem detected. The benchmark took 839ms. If /workspace/scratch/indoor-runtime/apps/web/.next/dev is a network drive, consider moving it to a local folder.
+See more: https://nextjs.org/docs/app/guides/local-development
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+○ Compiling /dev/indoor-page-links/host ...
+ GET /dev/indoor-page-links/host 200 in 7.8s (next.js: 6.0s, proxy.ts: 159ms, application-code: 1617ms)
+ GET /dev/indoor-page-links/host 200 in 258ms (next.js: 44ms, proxy.ts: 105ms, application-code: 109ms)
+ GET /dev/indoor-page-links/host 200 in 268ms (next.js: 13ms, proxy.ts: 9ms, application-code: 245ms)
+ GET /dev/indoor-page-links/host 200 in 466ms (next.js: 17ms, proxy.ts: 30ms, application-code: 419ms)
+ GET /dev/indoor-page-links/host 200 in 309ms (next.js: 17ms, proxy.ts: 25ms, application-code: 266ms)
+[?25h
