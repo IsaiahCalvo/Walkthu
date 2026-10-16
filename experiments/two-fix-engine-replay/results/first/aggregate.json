@@ -1,0 +1,182 @@
+{
+  "schema": "two-fix-engine-aggregate-v1",
+  "development_only": true,
+  "reference_orientation_used": false,
+  "oracle_fix_indices": [
+    33,
+    200
+  ],
+  "second_fix_x_offset_m": [
+    0,
+    0.25,
+    1
+  ],
+  "cases": {
+    "basalt:0": {
+      "queries": 601,
+      "state_counts": {
+        "no-fix": 33,
+        "awaiting-registration": 167,
+        "estimated": 401
+      },
+      "reason_counts": {
+        "no-location-fix": 33,
+        "two-current-location-fixes-and-floor-continuity-required": 167,
+        "conditional-two-fix-plan-registration": 401
+      },
+      "estimated_queries": 401,
+      "first_estimated": 200,
+      "last_estimated": 600,
+      "before_second_fix_estimated": 0,
+      "after_second_fix_unknown": 0,
+      "reference_unavailable": 0,
+      "post_second_fix_error_m": {
+        "count": 400,
+        "mean": 0.023113044833383164,
+        "rmse": 0.02970905412570287,
+        "median": 0.01787051706067075,
+        "p95_nearest_rank": 0.05580422499265971,
+        "max": 0.060986996711136894
+      },
+      "registered_px_per_provider_m": 9.966433114468629
+    },
+    "basalt:0.25": {
+      "queries": 601,
+      "state_counts": {
+        "no-fix": 33,
+        "awaiting-registration": 167,
+        "estimated": 401
+      },
+      "reason_counts": {
+        "no-location-fix": 33,
+        "two-current-location-fixes-and-floor-continuity-required": 167,
+        "conditional-two-fix-plan-registration": 401
+      },
+      "estimated_queries": 401,
+      "first_estimated": 200,
+      "last_estimated": 600,
+      "before_second_fix_estimated": 0,
+      "after_second_fix_unknown": 0,
+      "reference_unavailable": 0,
+      "post_second_fix_error_m": {
+        "count": 400,
+        "mean": 0.10212284122115063,
+        "rmse": 0.1243819618262696,
+        "median": 0.07603911525074233,
+        "p95_nearest_rank": 0.24739342146031268,
+        "max": 0.25576940244318785
+      },
+      "registered_px_per_provider_m": 8.32799124714485
+    },
+    "basalt:1": {
+      "queries": 601,
+      "state_counts": {
+        "no-fix": 33,
+        "awaiting-registration": 568
+      },
+      "reason_counts": {
+        "no-location-fix": 33,
+        "two-current-location-fixes-and-floor-continuity-required": 568
+      },
+      "estimated_queries": 0,
+      "first_estimated": null,
+      "last_estimated": null,
+      "before_second_fix_estimated": 0,
+      "after_second_fix_unknown": 400,
+      "reference_unavailable": 0,
+      "post_second_fix_error_m": {
+        "count": 0,
+        "mean": null,
+        "rmse": null,
+        "median": null,
+        "p95_nearest_rank": null,
+        "max": null
+      },
+      "registered_px_per_provider_m": null
+    },
+    "jsfeat:0": {
+      "queries": 601,
+      "state_counts": {
+        "no-fix": 33,
+        "awaiting-registration": 125,
+        "awaiting-provider": 443
+      },
+      "reason_counts": {
+        "no-location-fix": 33,
+        "two-current-location-fixes-and-floor-continuity-required": 125,
+        "no-fresh-qualified-provider-pose": 443
+      },
+      "estimated_queries": 0,
+      "first_estimated": null,
+      "last_estimated": null,
+      "before_second_fix_estimated": 0,
+      "after_second_fix_unknown": 400,
+      "reference_unavailable": 0,
+      "post_second_fix_error_m": {
+        "count": 0,
+        "mean": null,
+        "rmse": null,
+        "median": null,
+        "p95_nearest_rank": null,
+        "max": null
+      },
+      "registered_px_per_provider_m": null
+    },
+    "jsfeat:0.25": {
+      "queries": 601,
+      "state_counts": {
+        "no-fix": 33,
+        "awaiting-registration": 125,
+        "awaiting-provider": 443
+      },
+      "reason_counts": {
+        "no-location-fix": 33,
+        "two-current-location-fixes-and-floor-continuity-required": 125,
+        "no-fresh-qualified-provider-pose": 443
+      },
+      "estimated_queries": 0,
+      "first_estimated": null,
+      "last_estimated": null,
+      "before_second_fix_estimated": 0,
+      "after_second_fix_unknown": 400,
+      "reference_unavailable": 0,
+      "post_second_fix_error_m": {
+        "count": 0,
+        "mean": null,
+        "rmse": null,
+        "median": null,
+        "p95_nearest_rank": null,
+        "max": null
+      },
+      "registered_px_per_provider_m": null
+    },
+    "jsfeat:1": {
+      "queries": 601,
+      "state_counts": {
+        "no-fix": 33,
+        "awaiting-registration": 125,
+        "awaiting-provider": 443
+      },
+      "reason_counts": {
+        "no-location-fix": 33,
+        "two-current-location-fixes-and-floor-continuity-required": 125,
+        "no-fresh-qualified-provider-pose": 443
+      },
+      "estimated_queries": 0,
+      "first_estimated": null,
+      "last_estimated": null,
+      "before_second_fix_estimated": 0,
+      "after_second_fix_unknown": 400,
+      "reference_unavailable": 0,
+      "post_second_fix_error_m": {
+        "count": 0,
+        "mean": null,
+        "rmse": null,
+        "median": null,
+        "p95_nearest_rank": null,
+        "max": null
+      },
+      "registered_px_per_provider_m": null
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scope": "post-run inspection; no claim of full installed dependency/tool closure or quiet-host latency",
+  "utc": "2026-10-16T19:29:47Z",
+  "tools": {
+    "node": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+      "version": "v22.23.3"
+    },
+    "esbuild": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c",
+      "version": "0.28.1"
+    }
+  }
+}

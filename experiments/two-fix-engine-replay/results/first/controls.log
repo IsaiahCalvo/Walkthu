@@ -1,0 +1,1 @@
+{"passed":true,"checks":["one-fix-no-registration","known-nonsquare-reflection","no-future-rewrite","loss-removes-estimate","short-baseline-refused","frame-change-retires-registration"]}
