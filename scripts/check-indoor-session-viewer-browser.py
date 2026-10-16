@@ -11,6 +11,8 @@ import time
 import urllib.request
 import uuid
 
+start = time.monotonic()
+deadline = start + 540
 root = pathlib.Path(sys.argv[1]).resolve()
 attempt = str(uuid.uuid4())
 external = root.parent / 'viewer-session-browser-external' / attempt
@@ -19,8 +21,9 @@ assert ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) == 0
 paths = ['apps', 'packages', 'package.json', 'package-lock.json',
          'scripts/check-indoor-runtime-browser.cjs', 'scripts/check-camera-observations-browser.cjs',
          'scripts/session-archive-browser-reader.cjs', 'scripts/check-indoor-session-viewer-browser.py']
+postchecking = False
 def git(*args):
-    return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=5).strip()
+    return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=5 if postchecking else max(.001, min(5, deadline - time.monotonic()))).strip()
 def source():
     return {p: git('rev-parse', f'HEAD:{p}') for p in paths}
 def clean():
@@ -32,8 +35,6 @@ env.update(NEXT_PUBLIC_SUPABASE_URL='http://127.0.0.1:54321',
            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_local_ui_fixture',
            WALKTHU_INDOOR_RUNTIME_URL='http://127.0.0.1:3057/dev/indoor-page-links/host',
            WALKTHU_PAGE_LINK_HOST_URL='http://127.0.0.1:3057/dev/indoor-page-links/host')
-start = time.monotonic()
-deadline = start + 540
 processes, commands = [], []
 failure, original_members, remaining = None, [], []
 def allowance(cap):
@@ -140,11 +141,12 @@ finally:
     for item in remaining:
         if item['state'] != 'Z':
             signal_member(item, signal.SIGKILL)
+postchecking = True
 post = source()
 result = {'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': attempt,
           'source_commit': head, 'source_inputs': before, 'post_source_inputs': post,
           'source_unchanged': before == post and clean(), 'elapsed_s': time.monotonic() - start,
-          'wall_cap_s': 540, 'cleanup_grace_s': 5, 'commands': commands, 'failure': failure,
+          'execution_cap_s': 540, 'cleanup_grace_s': 5, 'postcheck_git_cap_s_per_call': 5, 'commands': commands, 'failure': failure,
           'original_members_after_stop': original_members, 'remaining_before_final_kill': remaining,
           'live_members_after_stop': sum(x['state'] != 'Z' for x in original_members),
           'external_artifact_directory': str(external),
