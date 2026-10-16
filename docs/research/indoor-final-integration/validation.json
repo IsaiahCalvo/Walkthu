@@ -394,7 +394,8 @@
     "state": "original180s build timed out; two targets linked; all seven runtime jobs not executed",
     "limits": "180s serial build +30s authored only; no public data/WASM/phone qualification",
     "actual_child_wall_s": 176.67261951600085,
-    "separate_continuation": "source6f13d11 cleared after bounded Git and unknown-launch repairs;16 controls/7872 source hashes pass; compile180/runtime30 remain unexecuted pending CPU release and actual four-binary closure audit"
+    "separate_continuation": "actual5compile2links child0/131.149s butwhole137.044632/180failedunprepinnedtransitiveTBB;4ELFs exist; no runtime/seal; additivepostbuildsourceproposalunexecuted",
+    "cumulative_original_and_separate_compile_wall_s": 313.717251668
   },
   "webxr_cancelled_start": {
     "implementation_commit": "b2f5d9f10253b144208bd81622eb9eccc7b9c623",
@@ -566,5 +567,21 @@
     "public_sensor_rows": "not run",
     "historical_raw_alias_chain_attestation": false,
     "next": "independent actual failure audit and narrow approved-runtime guard source correction; no old receipt rewrite"
+  },
+  "full_gate_v4": {
+    "state": "running",
+    "source_commit": "084a98d554b4641c35f51d455f5cc6fe6c584016",
+    "supervisor_sha256": "f2862b598d0545221de80f6eaea849ebaf6654c2382e201e11d627d33ebc01f2",
+    "workers": 1,
+    "execution_cap_s": 2400,
+    "preflight_cap_s": 30,
+    "cleanup_cap_s": 20,
+    "postcheck_cap_s": 30,
+    "actual_process_controls_passed": 4,
+    "process_controls_elapsed_s": 5.091776,
+    "lint": "passed",
+    "shared_tests_passed": 235,
+    "web_mobile_types_build_audit": "not complete",
+    "whole_pass_claimed": false
   }
 }

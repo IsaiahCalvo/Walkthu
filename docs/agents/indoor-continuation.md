@@ -679,3 +679,15 @@ pre/post/cleanup phase caps and pending/interruption receipts. Its isolated sour
 review/4 fake-npm controls remain pending; do not confuse those process controls
 with npm verify. Run the full combined feature once those preconditions pass.
 Stable phone lab/QR/inbox and production remain untouched; Goal continues.
+
+FULL V4 IS NOW ACTUALLY RUNNING, not merely prepared: source084a98d554b4641c35f51d455f5cc6fe6c584016,
+supervisorf2862b598d0545221de80f6eaea849ebaf6654c2382e201e11d627d33ebc01f2,
+one worker/npm run verify:lint, command cap2400s plus pre30/cleanup20/post30.
+All4 authored process controls pass5.091776s/30 and final0live; source/AST review
+b75546da... requires measured phase duration gates independently of child exit.
+Root session39336 retains active command; motion-integrated-gate-v4.json/log/claim
+are fresh local pending/running outputs, not a success. Lint and235shared tests
+have passed; web/mobile/types/build/audit are not yet complete. No protected
+apps/packages/root dependency changes while it runs. Native posthoc proposals
+and20Hz cadence work are SOURCE-ONLY disjoint experimental lanes during this
+CPU lease; tests/replays/full runtime hashes wait for explicit release.
