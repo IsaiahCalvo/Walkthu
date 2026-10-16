@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 11:02 UTC
+## Current execution checkpoint — 2026-10-16 11:07 UTC
 
 The Goal remains active. The actual viewer has page linking, explicit physical
 level bindings and bounded device-local recording archives. Seven current
@@ -32,15 +32,21 @@ qualification or current full application gate pass is claimed.
   beside the exact receipt/log under `docs/research/indoor-final-integration/`.
 - The four original V3 failed cases passed their separate focused repair check.
   That does not establish a full V4 pass. A coherent database-fixture proposal
-  is now source-reviewed separately; its actual collection and exact three
-  failed-case validation own the next serial CPU lease.
+  is now integrated after actual collection proved all 294 paths exactly once
+  (286 unit + 8 DB). The three exact failed cases and scoped lint pass in
+  54.034 seconds; SQL/assertions and explicit case limits remain unchanged.
+  Ordinary unit deadlines remain 5s/10s, DB fixtures use 30s/30s. Full V5 is
+  prepared and unrun; focused passes do not replace it.
 - OpenVINS and native frontend stages produced real binaries but failed
   dependency admission. Separate post-build metadata methods are source-reviewed;
-  their controls, fresh artifact checks and subsequent jobs are held until the
-  V4 CPU lease ends. Never rewrite the original failed receipts as successes.
+  OpenVINS now owns the separately released 12-control/current-metadata lease;
+  frontend artifact capture and public jobs remain held. Never rewrite the
+  original failed receipts as successes.
 - A separate causal 20 Hz activity adapter and camera metadata investigation are
-  source-only lanes. Still-photo EXIF cannot establish video intrinsics, native
-  acquisition clocks or camera/IMU extrinsics. No phone walk or publish is needed.
+  separate lanes. The twelve still-prior decoder controls now pass, without
+  camera execution. Still EXIF cannot establish video intrinsics, native clocks
+  or camera/IMU extrinsics. A disjoint optional Android single-session native
+  capture module is being implemented, unbuilt. No phone walk or publish is needed.
 
 The sections below retain earlier checkpoints and their evidence limits; newer
 terminal receipts and the latest dated additions supersede earlier counts.

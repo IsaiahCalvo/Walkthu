@@ -367,3 +367,21 @@ finishes with46.831s cumulative cost. Complete observer metadata exposes100
 converged optimizations on121zero-graph empty packets, reinforcing that counts
 and convergence cannot authorize tracking or recovery. Native qualification is0.
 Canonical continuation tracks the pending full v4 app gate and native lanes.
+
+## Complete V4 gate and bounded database-fixture repair
+
+The exact one-worker `npm run verify:lint` V4 finished on084a98d in1309.046s,
+exit1. Lint/235shared/2111web tests passed; three functional PostgreSQL cases
+timed out at15/15/5s. All294web files ran; mobile/types/build were not reached.
+Application/package/root dependency identities stayed unchanged and owned cleanup
+finished with zero descendants. Exact receipt, log and classification are under
+`indoor-final-integration/motion-integrated-gate-v4*`; earlier pending statements
+above are historical.
+
+The integrated repair centralizes only the eight direct-PGlite files into a
+serial30s test/hook project; ordinary unit5s/10s and explicit20/30/60s cases stay.
+Actual Vitest discovery proves294unique files=286unit+8DB,162DBcase identities
+and their exact budgets; inherited include/group-order errors were caught before
+execution. The same three failed cases and scoped lint then pass54.034s, no
+SQL/assertion/lock changes. See `indoor-db-integration-focused/summary.json` and
+its checksummed exact artifacts. Full V5 is prepared, not yet run.
