@@ -1,0 +1,53 @@
+--- a/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx
++++ b/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx
+@@ -17,0 +18 @@
++  fetchPageAnnotations: vi.fn(),
+@@ -304,0 +306,5 @@
++    mocks.fetchPageAnnotations.mockResolvedValue({
++      ok: true,
++      json: async () => ({ annotations: [] }),
++    });
++    vi.stubGlobal("fetch", mocks.fetchPageAnnotations);
+@@ -376 +382,9 @@
+-    vi.restoreAllMocks();
++    try {
++      for (const [url, options] of mocks.fetchPageAnnotations.mock.calls) {
++        expect(url).toMatch(/^\/api\/walkthroughs\/walkthrough-smoke\/annotations\?floorId=floor-[12]&pageIndex=0$/);
++        expect(options).toEqual({ credentials: "same-origin", headers: { Accept: "application/json" } });
++      }
++    } finally {
++      vi.restoreAllMocks();
++      vi.unstubAllGlobals();
++    }
+@@ -467,0 +482,9 @@
++  function labelledViewerButton(scope: ReturnType<typeof within>, name: string | RegExp) {
++    const button = scope.getByLabelText(name, { selector: "button" });
++    expect(button).toHaveAccessibleName(name);
++    expect(button).toBeVisible();
++    expect(button).not.toBeDisabled();
++    expect(button.closest('[aria-hidden="true"], [inert]')).toBeNull();
++    return button;
++  }
++
+@@ -485 +508 @@
+-    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
++    fireEvent.click(labelledViewerButton(viewerToolbar(), "Link pages"));
+@@ -490,2 +513,2 @@
+-    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Connect page right" }));
+-    fireEvent.click(pageLinkOverlay().getByRole("button", { name: /^Page 2,/ }));
++    fireEvent.click(labelledViewerButton(pageLinkOverlay(), "Connect page right"));
++    fireEvent.click(labelledViewerButton(pageLinkOverlay(), /^Page 2,/));
+@@ -506 +529 @@
+-    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
++    fireEvent.click(labelledViewerButton(viewerToolbar(), "Link pages"));
+@@ -513,2 +536,2 @@
+-    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
+-    fireEvent.click(viewerToolbar().getByRole("button", { name: "Draw tools" }));
++    fireEvent.click(labelledViewerButton(viewerToolbar(), "Link pages"));
++    fireEvent.click(labelledViewerButton(viewerToolbar(), "Draw tools"));
+@@ -516 +539 @@
+-    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
++    fireEvent.click(labelledViewerButton(viewerToolbar(), "Link pages"));
+@@ -521 +544 @@
+-    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
++    fireEvent.click(labelledViewerButton(viewerToolbar(), "Link pages"));

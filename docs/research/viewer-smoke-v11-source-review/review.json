@@ -1,0 +1,87 @@
+{
+  "schema": "walkthu-viewer-smoke-v11-source-review-v1",
+  "status": "source-only-proposal-unapplied-unexecuted",
+  "root_observed_head": "4a8a583c386854d460512e39554a6a3ebdeb7acd",
+  "own_base": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "smoke_identical_to_current_root": true,
+  "early_results": {
+    "file_tests": 4,
+    "file_failed": 2,
+    "file_ms": 29101,
+    "link_case_ms": 13175,
+    "retirement_case_ms": 12912,
+    "failure_reason": "unknown-final-trace-pending",
+    "budgets_ms": {
+      "link_case": 10000,
+      "retirement_case": 5000
+    }
+  },
+  "confirmed_logs": {
+    "annotation_fetch_failures": 4,
+    "kind": "Node fetch cannot parse authored relative annotations URL",
+    "cause_of_case_failure": "not established"
+  },
+  "scope": {
+    "app_files_edited": false,
+    "tests_run": false,
+    "browsers_run": false,
+    "runtime_imports": false,
+    "timeouts_changed": false
+  },
+  "source_inputs": [
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+      "git_blob": "8dea75154f180e0751f7ea39e48e14091f76f64d",
+      "sha256": "241034feef67ccf5c5ff2a9e5c7dbab09da00a3b88c09fdef08ac5a7faea908b",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/stroke-layer/use-stroke-annotation-state.ts",
+      "git_blob": "55eb847bff1e114f745f44e527b9f248a7db5b88",
+      "sha256": "7222bc44583c142b98553bf061ab9805778392a95b160f2ded2ab341a0f3066b",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/stroke-layer/stroke-layer-model.ts",
+      "git_blob": "1295d5f535e8395ea6fb4abe84c0aa46e8cb8947",
+      "sha256": "a31ba81a4147d961692b779353714aad99eafae7c35f1d5b1d045b32e2d709f4",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts",
+      "git_blob": "fa0c61f44fbf10e67a1781013dbbc73dc835e1cd",
+      "sha256": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx",
+      "git_blob": "f79bf1cf7ff9804d1bb7a57c8c35f76627889fd1",
+      "sha256": "8f3883f466b8c3bee32d8dc9e58e6ba4d96d9cb0abe8b2f8e688e370945128fc",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-picker.tsx",
+      "git_blob": "e64c4e35c20dca643421b1a15d2756ca885afb91",
+      "sha256": "eb113eed01adbb70a97bc5640ca1e9381e57383fe4ad025fc0cc733e07c9f7c2",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx",
+      "git_blob": "30a0c9ad34e4ffe542f525885b01680e939b3f85",
+      "sha256": "b880734f425a201c286c75d40f7376cda582bced97d5cc9b3e55e9bbbf8297ea",
+      "matches_observed_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-toolbar.tsx",
+      "git_blob": "7bea4e2708acf4e499d724a93e1373a8d6584d40",
+      "sha256": "d818d0aeb3c6c179d30b0646924b389019272c71af10288a9db2e72b0749e5d9",
+      "matches_observed_root": true
+    }
+  ],
+  "static_checks": {
+    "eight_owned_source_inputs_match_current_root": true,
+    "application_source_unchanged": true,
+    "proposal_preserves_original_case_budgets": true,
+    "runtime_checks_executed": false
+  }
+}

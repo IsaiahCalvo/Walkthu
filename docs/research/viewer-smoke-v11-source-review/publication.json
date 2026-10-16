@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-viewer-smoke-v11-source-review-publication-v1",
+  "status": "source-only-unapplied-unexecuted",
+  "files": [
+    {
+      "path": "docs/research/viewer-smoke-v11-source-review/README.md",
+      "bytes": 5988,
+      "sha256": "2fc65674f2ef0993a9f6e8407bf4fd041536cc84f891d42848dcfa6d5e616aab"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-source-review/fixture.UNAPPLIED.patch",
+      "bytes": 2641,
+      "sha256": "fdb8b5ed0eac48e10738e53de941e1a09b61c12e272273bc165c1bb67360374d"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-source-review/observed-v11-early-smoke.txt",
+      "bytes": 2243,
+      "sha256": "3de29d80225436351ba669f8b80f601694e694fa7c7456f15ade8d5a772ca7af"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-source-review/review.json",
+      "bytes": 3377,
+      "sha256": "2d4f5d12d6c8e8633994c0d2a12546e56a051eab9b8a9811dbf23ecf512dbbf2"
+    }
+  ]
+}

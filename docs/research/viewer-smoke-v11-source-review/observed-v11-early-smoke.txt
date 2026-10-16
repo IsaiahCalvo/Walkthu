@@ -1,0 +1,32 @@
+stdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view
+[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }
+
+stderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-1:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'
+}
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-2:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'
+}
+
+stdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases
+[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }
+[draw:canvas:tool-active] { tool: 'pen' }
+
+stderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-1:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'
+}
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-2:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'
+}
+
+ ❯ |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx (4 tests | 2 failed) 29101ms
+     × runs page linking in the real host while preserving the mounted canvas, annotation selection and view 13175ms
+     × exits on another tool, readonly transition and asset replacement without duplicating canvases 12912ms
+ ❯ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts (20 tests | 1 failed) 48622ms
+     × archives a declared30min100Hz authored stream beyond the tiny ring with exact prefix/counts 45009ms
