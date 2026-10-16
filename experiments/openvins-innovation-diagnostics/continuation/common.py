@@ -29,9 +29,13 @@ def read_json(path, deadline, expected=None):
     check_deadline(deadline)
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 16 * 1024**2:
         raise ValueError('Bounded regular metadata file required')
-    if expected is not None and digest(path, deadline) != expected:
+    data = path.read_bytes()
+    check_deadline(deadline)
+    if len(data) > 16 * 1024**2:
+        raise ValueError('Metadata grew beyond fixed byte cap')
+    if expected is not None and hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('Pinned metadata identity changed')
-    return json.loads(path.read_text(), parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite metadata')))
+    return json.loads(data, parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite metadata')))
 
 
 def pinned(record, deadline):
@@ -89,14 +93,21 @@ def release(path, expected, phase, deadline):
     return binding, frozen, freeze_hash
 
 
-def fresh_attempt(phase, started):
+def fresh_attempt(phase, started, bootstrap_root=None):
     parent = EXTERNAL / (phase + '-attempts')
     parent.mkdir(exist_ok=True)
     # Even a crash before the first receipt is an attempt, never a free retry.
-    if any(parent.iterdir()):
-        raise ValueError('Existing phase state prevents any repeated attempt')
-    root = parent / str(uuid.uuid4())
-    root.mkdir()
+    if bootstrap_root is None:
+        if any(parent.iterdir()): raise ValueError('Existing phase state prevents any repeated attempt')
+        root = parent / str(uuid.uuid4()); root.mkdir()
+    else:
+        root = Path(bootstrap_root)
+        if root.parent != parent or root.is_symlink() or list(parent.iterdir()) != [root]:
+            raise ValueError('Exact one-shot bootstrap attempt handoff absent')
+        preliminary = read_json(root / 'receipt.json', started + (60 if phase == 'hook-build' else 90))
+        if (preliminary.get('phase') != phase or preliminary.get('status') != 'bootstrap-verified-entry-outcome-pending' or
+                preliminary.get('started_host_monotonic_s') != started):
+            raise ValueError('Bootstrap marker is orphaned or belongs to another invocation')
     result = {'schema': 'walkthu-openvins-innovation-' + phase + '-v1', 'status': 'pending',
               'phase': phase, 'attempt': root.name, 'started_host_monotonic_s': started,
               'no_children_remaining': True, 'original_native_stage_status': 'failed',

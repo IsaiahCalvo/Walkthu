@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-openvins-innovation-continuation-initial-source-findings-v1",
+  "status": "changes-required",
+  "source_commit": "c3cee3cb89cd95af7fe0165d736468e447f290f0",
+  "freeze_sha256": "542aea32998c96f2b2ded574686a4c4047c753d566a863a4a6f36ad0a921b8ef",
+  "source_files": {
+    "PROTOCOL.md": "e255911ffbd3afbb0bd492d36078641e66f4f227f4a811993c92789904d75d6b",
+    "build_plan.py": "8f3df1b1cf7dcc64135b775f61428ed290f40fd89397e981572f9b48f2f7dcae",
+    "common.py": "acfdca02e4718f4614e4a972b92d9884d12276bd577646b450f4dde1d6db9c41",
+    "gt_free_capture.py": "e136664d9988576695b0e5b01aa59848e3a69814bd28bbf0fe4f0f7527239e92",
+    "hook-build-release-example.json": "4fe76c8c8cb0b56364b7ee92653658f37f2e20bebf592e552ca146d461c1cfb4",
+    "hook-capture-release-example.json": "f7c4d1d7049d2be17ccc4df0541b869f78a2099b4a4125f0be51a112dc3d37a7",
+    "input-pins.json": "58571d70a48f98edb4fb0773c0d0775b1017630c1efce536330e19c7e82849ab",
+    "native_build.py": "152acf1e109d7b092edb0f39d13a492d25f25d9ea090b5b9c1b35f501bf32b94",
+    "test_continuation.py": "13305954c5a8a13fe7ad7d1ee9d0c72963e1bcedc941a36ed0e986c822b642fc"
+  },
+  "review_scope": "Source-only; no project import, tests, compiler, loader, candidate, sensor/image/reference, numerical processing or broad artifact hashing",
+  "findings": [
+    {
+      "id": "quoted-sibling-headers",
+      "file": "build_plan.py",
+      "finding": "Sparse overlay source lacks UpdaterMSCKF.h and UpdaterHelper.h, and original donor include flags contain original src but not original src/update. Add the unchanged original sibling include directory or exact pinned header copies before compilation.",
+      "owner_status": "fixed in draft; regression authored and unrun"
+    },
+    {
+      "id": "guard-before-project-import",
+      "files": [
+        "common.py",
+        "native_build.py",
+        "gt_free_capture.py"
+      ],
+      "finding": "Project helper imports occur before source validation or invocation clock. Bootstrap must verify an externally expected frozen source map before project imports and carry the early invocation start through phase clocks. Hash and parse identical metadata bytes.",
+      "owner_status": "requested"
+    },
+    {
+      "id": "started-case-terminal-unknown",
+      "file": "gt_free_capture.py",
+      "finding": "If run_candidate raises after durable on_start, terminal experiment fails but case remains pending with nonterminal launch evidence. Mark the started case failed/terminal-outcome-unknown and cleanup unknown, preserving its PID and existing evidence. Ordinary returned unsafe cleanup already aborts before another case.",
+      "owner_status": "requested"
+    }
+  ],
+  "verified_scope": [
+    "Five-action plan keeps donor flags and fresh outputs;34 original library objects reused read-only, original cache descriptors pinned",
+    "Prospective pre/post namespace plus emitted compile/link dependencies; extra205-runtime namespace restricted to links",
+    "Fresh library actual loader binding, six no-sensor smokes and eight malformed parser rejects precede independent actual build review",
+    "Fixed all-six order601/401/200; no GT/true-K/reference scorer or seed-selection call in new capture",
+    "Packets match exact staged targets and first-strictly-later raw IMU brackets; no target-time/session mapping assertion",
+    "Conditional local diagnostic proxy and original observer numerical bodies remain previously frozen; prior helper tests do not qualify this new continuation"
+  ],
+  "execution_admitted": false,
+  "continuation_controls_run": false,
+  "native_qualified_positions": 0
+}

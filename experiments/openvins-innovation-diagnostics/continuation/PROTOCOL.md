@@ -24,7 +24,7 @@ extrinsic block has unknown conditional information, not a rank certificate.
 Missing arbitrary physical calibration remains unresolved.
 
 The program never calls the reference/true-K/GT/pose scorer. It reads only pinned
-source/build/control metadata, six guessed-prior files, the existing causal
+source/build/control metadata, six guessed-prior configuration sets, the existing causal
 camera/IMU stage and precisely the 603 selected original TAR bodies. Existing
 legacy helpers import stdlib scoring definitions but no scorer/reference API is
 called. Native pose/model streams remain external, are hashed, and are never
@@ -46,7 +46,8 @@ With a separately reviewed, explicitly released binding and a fresh CPU lease:
 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 BLAS_NUM_THREADS=1 \
 /usr/bin/timeout --signal=TERM --kill-after=2s 305s \
 /workspace/scratch/rgbd-odometry-venv/bin/python \
-experiments/openvins-innovation-diagnostics/continuation/native_build.py \
+experiments/openvins-innovation-diagnostics/continuation/bootstrap.py --phase hook-build \
+--freeze-sha256 EXACT_METHOD_FREEZE_SHA256 \
 --binding /workspace/scratch/openvins-innovation-external/hook-build-release.json \
 --binding-sha256 EXACT_RELEASE_BYTES_SHA256 --execute
 ```
@@ -69,7 +70,7 @@ target, old object/library/executable or configuration is written.
 Before the first compiler spawn, hash a dedicated current raw-path/alias/size
 input ledger against the original 3628-file closure, already-frozen 205 canonical
 runtime namespace, accepted current 161 aliases, tools, cache artifacts and
-metadata, and six guessed-prior files. Hashes of original objects in input-pins
+metadata, and six guessed-prior configuration sets. Hashes of original objects in input-pins
 are copied from saved actual artifacts; source preparation did not rehash those
 objects. The six small current cache descriptors were hashed in this source
 lane. The future executable must actually rehash every admitted input before
@@ -95,7 +96,8 @@ CPU lease, use the separate exact binding:
 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 BLAS_NUM_THREADS=1 \
 /usr/bin/timeout --signal=TERM --kill-after=2s 1085s \
 /workspace/scratch/rgbd-odometry-venv/bin/python \
-experiments/openvins-innovation-diagnostics/continuation/gt_free_capture.py \
+experiments/openvins-innovation-diagnostics/continuation/bootstrap.py --phase hook-capture \
+--freeze-sha256 EXACT_METHOD_FREEZE_SHA256 \
 --binding /workspace/scratch/openvins-innovation-external/hook-capture-release.json \
 --binding-sha256 EXACT_RELEASE_BYTES_SHA256 --execute
 ```
@@ -130,20 +132,63 @@ never success. Old method failure is never rewritten.
 
 ## Authored controls, still unexecuted
 
-12 stdlib controls cover exact five-action/34-object plan, original flag guard,
+18 stdlib controls cover exact five-action/34-object plan, original flag guard,
 duplicate database output, dependency record shape, strict context/brackets,
 unreleased binding, orphan attempt, terminal cap and absence of scorer calls.
 Run once under a separate 20s lease:
 
 ```
 PYTHONDONTWRITEBYTECODE=1 /usr/bin/timeout --signal=TERM --kill-after=2s 18s \
-/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover \
--s experiments/openvins-innovation-diagnostics/continuation \
--p test_continuation.py -v
+/workspace/scratch/rgbd-odometry-venv/bin/python \
+experiments/openvins-innovation-diagnostics/continuation/bootstrap.py --phase controls \
+--freeze-sha256 EXACT_METHOD_FREEZE_SHA256 \
+--binding /workspace/scratch/openvins-innovation-external/continuation-controls-release.json \
+--binding-sha256 EXACT_RELEASE_BYTES_SHA256 --execute
 ```
 
 Freeze exact source, get independent source ACK, then actual controls and their
-review before any native build. New `hook-build-release-example.json` and `hook-capture-release-example.json` is deliberately
+review before any native build. The three phase release examples are deliberately
 unreleased. Populate a fresh external binding only from exact reviewed receipts;
 the example never grants admission. The capture binding additionally needs the
 actual new build receipt, mandatory terminal and independent actual review.
+
+## Source-review amendment before any continuation execution
+
+Initial c3cee3c/freeze 542aea source and its three concrete findings are retained
+in history/initial-freeze.json and history/initial-independent-source-findings.json
+(SHA 628502648cf273a591eac0392ceb7c711e321fb8fd27a5c728f7ed193716f5b1).
+The new freeze corrects these before any compiler, controls or data execution:
+
+- Preserve original quoted sibling-header lookup by adding the exact original
+  ov_msckf/src/update include directory after the overlay root. Original header
+  bytes remain under the admitted pre/post input ledger; no numerical body changes.
+- Start a stdlib-only bootstrap clock before experiment imports. Require the
+  externally expected freeze and released binding hash, verify the exact source
+  review and imported closure, and serve all project imports from checked cached
+  bytes. Parse/hash identical metadata bytes. Direct entrypoints refuse before
+  any project import; the early clock carries into their phase/whole deadlines.
+  The independent outer supervisor must pin bootstrap.py before invocation and
+  measure actual startup plus terminal cleanup inside the declared whole cap.
+- If a candidate helper unexpectedly raises after its durable launch callback,
+  preserve its actual started/PID evidence but explicitly mark terminal outcome
+  and cleanup unknown. Such a case cannot become not-executed or completed.
+
+The 18 controls include 13 plan/protocol controls (including sibling-header
+lookup) plus five bootstrap/cache/launch-exception regressions; all remain unrun. Completion of
+the experiment still does not imply success of every native or diagnostic case.
+
+The controls phase uses the same verified-source bootstrap and a fresh controls
+binding, but requires only its expected freeze and exact source ACK: there is
+no circular requirement for a prior controls result. Raw test entry/discovery
+refuses before project imports. It runs the 18 controls in
+an actual __main__ module so unittest discovers their class, then durably records
+its exit and mandatory postwrite wall. The independent outer log review must
+also observe exactly 18 executed checks. Build/capture subsequently require the
+separate actual controls review before any compiler/loader/parser/data process.
+
+The bootstrap creates the one-shot phase marker before admission checks. Failed
+binding/source admission is durably failed; a crash/orphan is unknown and blocks
+retry. Successful bootstrap passes its exact root/early start to the entry; the
+entry may continue that marker only, not create a second attempt. All imported
+project bytes come from the verified cache, even if an on-disk helper changes
+later; final source checks still reject any persistent drift.

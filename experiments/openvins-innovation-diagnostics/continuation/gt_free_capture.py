@@ -1,4 +1,6 @@
 """Exactly six unchanged priors; real native capture and GT-free diagnostics."""
+if __name__ == '__main__' and '_VERIFIED_BOOTSTRAP' not in globals():
+    raise SystemExit('Use the externally pinned stdlib bootstrap before project imports')
 import argparse
 import bisect
 import json
@@ -150,14 +152,34 @@ def process_cases(result, root, targets, brackets, deadline):
         check_deadline(deadline)
 
 
+def recorded_candidate(case, result, receipt_path, command, log, output, root, deadline, env):
+    def launched(evidence):
+        case.update(status='running', execution=dict(evidence))
+        result['no_children_remaining'] = False
+        durable_json(receipt_path, result)
+
+    try:
+        return run_candidate(command, log, output, root, deadline, env, on_start=launched)
+    except Exception as error:
+        # The known helper normally returns its failures. An exceptional final
+        # cleanup/hash must not erase the durable launched PID or invent exit.
+        evidence = dict(case.get('execution', {}))
+        evidence.update(status='terminal-outcome-unknown', terminal_outcome_known=False,
+                        no_children_remaining=None, failure_type=type(error).__name__, failure=str(error))
+        case.update(status='terminal-outcome-unknown', execution=evidence)
+        result['no_children_remaining'] = None
+        durable_json(receipt_path, result)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--binding', type=Path, required=True)
     parser.add_argument('--binding-sha256', required=True)
     parser.add_argument('--execute', action='store_true')
     args = parser.parse_args()
-    started = time.monotonic(); deadline = started + CAP
-    root, result = fresh_attempt('hook-capture', started)
+    started = _VERIFIED_BOOTSTRAP['started']; deadline = started + CAP
+    root, result = fresh_attempt('hook-capture', started, _VERIFIED_BOOTSTRAP['attempt_root'])
     result.update(cases=case_manifest(), query_denominator=601, warmup_denominator=401, suffix_denominator=200,
                   source_to_session_clock_mapping=None, target_time_publication=False,
                   global_observability_certificate=False, sensor_access_started=False,
@@ -203,14 +225,10 @@ def main():
             result['no_children_remaining'] = None
             durable_json(root / 'receipt.json', result)
 
-            def launched(evidence):
-                case['execution'] = evidence
-                result['no_children_remaining'] = False
-                durable_json(root / 'receipt.json', result)
-
-            execution = run_candidate(command, root / (name + '-native.log'), output, root,
-                                      min(native_deadline, time.monotonic() + 100),
-                                      dict(env, WALKTHU_INNOVATION_DIAGNOSTIC_PATH=str(diagnostic)), on_start=launched)
+            execution = recorded_candidate(case, result, root / 'receipt.json', command,
+                                           root / (name + '-native.log'), output, root,
+                                           min(native_deadline, time.monotonic() + 100),
+                                           dict(env, WALKTHU_INNOVATION_DIAGNOSTIC_PATH=str(diagnostic)))
             case.update(status=execution['status'], execution=execution)
             result['no_children_remaining'] = execution['no_children_remaining']
             if diagnostic.is_file():

@@ -1,20 +1,24 @@
 {
   "schema": "walkthu-openvins-innovation-continuation-freeze-v1",
-  "scope": "SOURCE ONLY separate five-action hooked build and six unchanged GT-free native innovation captures; actual21 Python and authored C++ owner checks are historical distinct results",
+  "scope": "SOURCE ONLY amended stdlib verified-byte bootstrap/one-shot admission, exact original sibling-header lookup, and unknown launched-case failure seam; numerical bodies/policy unchanged",
   "parent_source_commit": "79b0fc4226893616c9fc4a73b78b04bfd9ff4560",
   "parent_source_freeze_sha256": "91df41de58be997e9204becd091addf3a6b2ff6488e650c913c3bd2b00b14202",
   "parent_source_ack_sha256": "768420f15d231d82f60d41468321480cdde833ba1a75216b5fc0a0178aa97620",
   "actual_prior_controls_commit": "cebd48ada044244c544814fd606412fed7ed2fad",
   "source_files": {
-    "PROTOCOL.md": "e255911ffbd3afbb0bd492d36078641e66f4f227f4a811993c92789904d75d6b",
-    "build_plan.py": "8f3df1b1cf7dcc64135b775f61428ed290f40fd89397e981572f9b48f2f7dcae",
-    "common.py": "acfdca02e4718f4614e4a972b92d9884d12276bd577646b450f4dde1d6db9c41",
-    "gt_free_capture.py": "e136664d9988576695b0e5b01aa59848e3a69814bd28bbf0fe4f0f7527239e92",
+    "PROTOCOL.md": "cbd1edcf2f58157dbbe594041209b8fea939b1dc28783a6c5d86d2a374f6e458",
+    "bootstrap.py": "ed7f1c55a3242a5eb56d8bec951d4732a398d5ca1f893609b451aa3dbc87279b",
+    "build_plan.py": "573ed9a4965c7bed4e3ef4c07e706a96527e185247a38041daec6a359f268e7e",
+    "common.py": "33ef3d3fd638f6f30de1ddc198c3cc31c1c8d670e6b5f70241e8149450a07086",
+    "controls-release-example.json": "e559ef47eab35f20f04bc9e61dfd0cad4d8f9993304d714ed04990c17393c93c",
+    "gt_free_capture.py": "f3fdb9197b3a1f66afb999adcd7802f22872b9af838d87ba446b55929f9ac427",
+    "history/initial-freeze.json": "542aea32998c96f2b2ded574686a4c4047c753d566a863a4a6f36ad0a921b8ef",
+    "history/initial-independent-source-findings.json": "628502648cf273a591eac0392ceb7c711e321fb8fd27a5c728f7ed193716f5b1",
     "hook-build-release-example.json": "4fe76c8c8cb0b56364b7ee92653658f37f2e20bebf592e552ca146d461c1cfb4",
     "hook-capture-release-example.json": "f7c4d1d7049d2be17ccc4df0541b869f78a2099b4a4125f0be51a112dc3d37a7",
     "input-pins.json": "58571d70a48f98edb4fb0773c0d0775b1017630c1efce536330e19c7e82849ab",
-    "native_build.py": "152acf1e109d7b092edb0f39d13a492d25f25d9ea090b5b9c1b35f501bf32b94",
-    "test_continuation.py": "13305954c5a8a13fe7ad7d1ee9d0c72963e1bcedc941a36ed0e986c822b642fc"
+    "native_build.py": "2fc65ac534d2767e806d462e2bde361d7aa4e82d9cc69b0c4d14f59c0a8ce3a1",
+    "test_continuation.py": "22c4f23715253b9a5b403f222afa5424122efb6234ff1a1e25fc288501d5997d"
   },
   "legacy_source_files": {
     "acquire_dependencies.py": "057c0b1c0906d48501664de19f9a922f02008613c3f52e145042eaef50bf4ce2",
@@ -55,12 +59,13 @@
   },
   "report": {
     "path": "docs/research/openvins-innovation-diagnostics-continuation.md",
-    "sha256": "a3057b18484995773d1a56864b223084b687c6f670b22c5c8bec8af0cde4b19e"
+    "sha256": "48e653e530a0403ac845b5e8a009c40c226854655815b179a98bd065de2d6ec3"
   },
-  "authored_continuation_controls": 12,
+  "authored_continuation_controls": 18,
   "authored_control_names": [
     "test_exact_five_actions_reuse34_old_objects",
     "test_changed_cache_action_count_rejected",
+    "test_moved_updater_retains_original_quoted_sibling_header_search",
     "test_duplicate_compile_database_output_rejected",
     "test_compiler_or_existing_depfile_flag_rejected",
     "test_actual_make_dependencies_and_empty_phony_rules",
@@ -70,7 +75,12 @@
     "test_unreleased_binding_rejects_before_actual_review_access",
     "test_orphan_attempt_is_not_a_free_retry",
     "test_lower_bound_without_matching_final_observation_rejected",
-    "test_capture_has_no_reference_or_seed_selection_call"
+    "test_capture_has_no_reference_or_seed_selection_call",
+    "test_bootstrap_hashes_and_parses_the_same_metadata_bytes",
+    "test_bootstrap_rejects_changed_helper_before_executing_it",
+    "test_verified_loader_executes_checked_cached_bytes_after_disk_changes",
+    "test_direct_entries_refuse_before_any_project_import",
+    "test_exception_after_durable_launch_retains_pid_and_unknown_outcome"
   ],
   "continuation_controls_executed": false,
   "controls_outer_cap_s": 20,
@@ -80,14 +90,16 @@
     "--kill-after=2s",
     "18s",
     "/workspace/scratch/rgbd-odometry-venv/bin/python",
-    "-m",
-    "unittest",
-    "discover",
-    "-s",
-    "experiments/openvins-innovation-diagnostics/continuation",
-    "-p",
-    "test_continuation.py",
-    "-v"
+    "experiments/openvins-innovation-diagnostics/continuation/bootstrap.py",
+    "--phase",
+    "controls",
+    "--freeze-sha256",
+    "EXACT_METHOD_FREEZE_SHA256",
+    "--binding",
+    "/workspace/scratch/openvins-innovation-external/continuation-controls-release.json",
+    "--binding-sha256",
+    "EXACT_RELEASE_BYTES_SHA256",
+    "--execute"
   ],
   "new_hooked_native_build_executed": false,
   "new_public_capture_executed": false,
@@ -148,5 +160,20 @@
   "metric_provider_qualified": false,
   "native_qualified_positions": 0,
   "admission": "Independent exact source review; separately leased authored controls and actual review; separately leased one-shot build; actual independent build/closure/loader/parser audit; fresh separately leased capture release",
-  "no_project_imports_or_numerical_execution_during_source_preparation": true
+  "no_project_imports_or_numerical_execution_during_source_preparation": true,
+  "bootstrap_clock_before_project_imports": true,
+  "project_imports_execute_verified_cached_bytes": true,
+  "phase_marker_before_binding_source_admission": true,
+  "controls_require_prior_continuation_controls_review": false,
+  "build_and_capture_require_actual_controls_review": true,
+  "raw_control_discovery_and_direct_entry_refused": true,
+  "prior_continuation_source": {
+    "commit": "c3cee3cb89cd95af7fe0165d736468e447f290f0",
+    "freeze_sha256": "542aea32998c96f2b2ded574686a4c4047c753d566a863a4a6f36ad0a921b8ef",
+    "findings_sha256": "628502648cf273a591eac0392ceb7c711e321fb8fd27a5c728f7ed193716f5b1",
+    "scope": "source-only three concrete blockers; preserved in history"
+  },
+  "bootstrap_entry": "bootstrap.py",
+  "bootstrap_outer_pinning_required": true,
+  "unknown_candidate_exception_outcome": "Started PID retained; terminal-outcome-unknown and cleanup None; no diagnostic recovery"
 }

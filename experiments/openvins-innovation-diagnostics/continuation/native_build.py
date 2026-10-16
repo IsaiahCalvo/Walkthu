@@ -1,4 +1,6 @@
 """One separate five-action hooked variant; no public sensor input accepted."""
+if __name__ == '__main__' and '_VERIFIED_BOOTSTRAP' not in globals():
+    raise SystemExit('Use the externally pinned stdlib bootstrap before project imports')
 import argparse
 import json
 from pathlib import Path
@@ -160,8 +162,8 @@ def main():
     parser.add_argument('--binding-sha256', required=True)
     parser.add_argument('--execute', action='store_true')
     args = parser.parse_args()
-    started = time.monotonic(); deadline = started + CAP
-    root, result = fresh_attempt('hook-build', started)
+    started = _VERIFIED_BOOTSTRAP['started']; deadline = started + CAP
+    root, result = fresh_attempt('hook-build', started, _VERIFIED_BOOTSTRAP['attempt_root'])
     result.update(actions=[], processes=[], public_sensor_access=False, capture_admitted=False)
     try:
         if not args.execute: raise ValueError('Separate build CPU release absent')

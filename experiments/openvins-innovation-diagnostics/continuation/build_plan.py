@@ -4,6 +4,7 @@ from pathlib import Path
 import shlex
 
 CACHE = Path('/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build')
+ORIGINAL_UPDATE = Path('/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/update')
 UPDATER = 'CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterMSCKF.cpp.o'
 DRIVER = 'CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o'
 LIBRARY = 'libov_msckf_lib.so'
@@ -34,7 +35,10 @@ def compilation(record, source, output, overlay):
         raise ValueError('Original simple compiler command changed')
     words[words.index('-o') + 1] = str(output)
     words[words.index('-c') + 1] = str(source)
-    words[1:1] = ['-I' + str(overlay / 'ov_msckf/src'), '-MD', '-MF', str(output) + '.d', '-MT', str(output)]
+    # Moved UpdaterMSCKF.cpp retains quoted basename includes for its unchanged
+    # sibling headers, which the donor src-root include path cannot resolve.
+    words[1:1] = ['-I' + str(overlay / 'ov_msckf/src'), '-I' + str(ORIGINAL_UPDATE),
+                  '-MD', '-MF', str(output) + '.d', '-MT', str(output)]
     return words
 
 

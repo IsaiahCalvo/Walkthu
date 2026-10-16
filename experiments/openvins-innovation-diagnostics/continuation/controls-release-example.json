@@ -1,0 +1,10 @@
+{
+  "schema": "walkthu-openvins-innovation-release-v1",
+  "execute": false,
+  "released_phase": "controls",
+  "freeze_sha256": "COPY_EXACT_FROZEN_METHOD_HASH",
+  "source_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/continuation-independent-source-review.json",
+    "sha256": "COPY_EXACT_REVIEW_HASH"
+  }
+}
