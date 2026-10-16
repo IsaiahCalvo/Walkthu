@@ -33,3 +33,9 @@ export type {
   CalibrationDecision as AndroidVideoCalibrationDecision,
   Matrix3 as AndroidVideoCalibrationMatrix3,
 } from "./indoor/android-video-calibration";
+
+export { deriveCameraImuBinding } from "./indoor/android-camera-imu-binding";
+export type {
+  AndroidCameraImuScope, AndroidCameraImuSnapshot, AndroidCameraImuBindingDecision,
+  AndroidCameraImuTransform, AndroidBindingSensor, AndroidSensorPlacementBatch,
+} from "./indoor/android-camera-imu-binding";
