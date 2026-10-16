@@ -1,0 +1,15 @@
+{
+  "schema": "walkthu-certified-continuity-independent-audit-publication/v1",
+  "files": {
+    "experiments/basalt-certified-continuity-audit/README.md": {
+      "bytes": 3668,
+      "sha256": "9604329a525846fbf76cfcebc1780258d7d276403c1a34294a2f9b3a19a2defd"
+    },
+    "experiments/basalt-certified-continuity-audit/audit.json": {
+      "bytes": 6365,
+      "sha256": "5406b6ef882f2aa54e4132e08df666f1b4c6f6f8e72534b08aa68871c5742536"
+    }
+  },
+  "product_edits": false,
+  "new_runtime_execution": false
+}

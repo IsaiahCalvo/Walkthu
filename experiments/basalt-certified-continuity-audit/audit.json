@@ -1,0 +1,107 @@
+{
+  "schema": "walkthu-certified-continuity-independent-source-audit/v1",
+  "status": "source-reviewed-no-current-blocker-in-scoped-contract",
+  "producer_commit": "9aad8f7e1b8823615c0552780111edc9e7180854",
+  "producer_freeze_sha256": "5a1d70bed9497c39715750818f1d7737fd6d8a130782dc632d7cceaf9545f606",
+  "producer_files": {
+    "experiments/basalt-solver-health/continuity/continuity_abi.h": {
+      "sha256": "e4550489e1fd8151fbeea24b60779441724adadfeb22b65cd35052fb5db8cc65",
+      "git_blob": "e4da132529e3ef6e9e85595c905dead7b55d9064"
+    },
+    "experiments/basalt-solver-health/continuity/continuity_collector.h": {
+      "sha256": "95c08430b347c421b184c07d02423e91f1ce6c252f32bd4e4e698a854550957b",
+      "git_blob": "d9d549e796a34459e6b64b81d5d204e28ee9ade7"
+    },
+    "experiments/basalt-solver-health/continuity/core.h": {
+      "sha256": "59b5c73b3d5bb41f7b02314a0c9703c3ca59aaffaeac372ccedb1beb9d6e5fcd",
+      "git_blob": "0e237f24ecd3ee3a98b81bdadc12a3ca596672f6"
+    },
+    "experiments/basalt-solver-health/continuity/prepare.py": {
+      "sha256": "62849e883303bd5c6677cd5b0f434a95dcf90c8d13a2d672aac40c0e1b770bc8",
+      "git_blob": "674e1d72e6aa11c98f3bee2f4b12f448de23795d"
+    },
+    "experiments/basalt-solver-health/continuity/protocol.md": {
+      "sha256": "37f1cd810c64dfbcdd8f864020e1116a9af0cc3d698019aa451ef5d7c2246fde",
+      "git_blob": "0219cdc50feaaa49f0954af6ea89a81b847904c4"
+    },
+    "experiments/basalt-solver-health/continuity/snapshot.h": {
+      "sha256": "03a2be717486fa26fe49fc944a6bb0a8392739395ef51e574b97d6419b753db3",
+      "git_blob": "4c2cda3d1fc5fbb6266c0b870ab31bfc2c7946b7"
+    },
+    "experiments/basalt-solver-health/continuity/test_collector.cc": {
+      "sha256": "b29ae6b7799f3c355bb0a47b8372b710bfc638267ef2a7e9b9ed3f64382496c9",
+      "git_blob": "003e356d746fa6eb0488785635bee4d5b4e30c9d"
+    },
+    "experiments/basalt-solver-health/continuity/test_core.cc": {
+      "sha256": "149777f8c267aab47f5f6eb24d3553c2daed166ba68d531decbc2b3fd464c7ee",
+      "git_blob": "dd78e1259a833b3ffd0cc8b718b83db8fb2dd5a6"
+    }
+  },
+  "static_assertions": [
+    "immutable producer:experiments/basalt-solver-health/continuity/continuity_abi.h",
+    "immutable producer:experiments/basalt-solver-health/continuity/continuity_collector.h",
+    "immutable producer:experiments/basalt-solver-health/continuity/core.h",
+    "immutable producer:experiments/basalt-solver-health/continuity/prepare.py",
+    "immutable producer:experiments/basalt-solver-health/continuity/protocol.md",
+    "immutable producer:experiments/basalt-solver-health/continuity/snapshot.h",
+    "immutable producer:experiments/basalt-solver-health/continuity/test_collector.cc",
+    "immutable producer:experiments/basalt-solver-health/continuity/test_core.cc",
+    "unique actual estimator hook anchor:incremental = std::make_unique<IncrementalWorker>();",
+    "unique actual estimator hook anchor:initialized = true;",
+    "unique actual estimator hook anchor:walkthuObserveCurrentGraph(this, opt_flow_meas->t_ns, 0, lmdb, *opt_flow_meas);",
+    "unique actual estimator hook anchor:walkthuObserveCurrentGraph(this, opt_flow_meas->t_ns, 1, lmdb, *opt_flow_meas);",
+    "unique actual estimator hook anchor:backup();",
+    "unique actual estimator hook anchor:if (step_is_successful) {",
+    "unique actual estimator hook anchor:restore();",
+    "actual wrapper register before initialize before create reply",
+    "exact actual producer registration fields equal strict consumer field set",
+    "exact actual producer certificate fields equal strict consumer field set",
+    "numeric creation sequence0 wire matches; physical_same_world must remain null"
+  ],
+  "new_finding": {
+    "id": "registration-sequence-wire-type",
+    "severity": "would reject all actual producer admissions",
+    "initial_observation": "Initial uncommitted consumer read required frame_sequence_at_registration string0; actual producer outputs numeric0. No complete original draft hash was captured, so no immutable initial-consumer identity claimed.",
+    "producer_ref": "experiments/basalt-solver-health/continuity/continuity_collector.h:59",
+    "consumer_ref": "experiments/basalt-certified-continuity/certificate.ts:17",
+    "resolution": "Resolved in immutable consumer17facae1: numeric0 and physical_same_world:null required, actual C++ registration/certificate key sets match consumer exact object field sets."
+  },
+  "no_new_execution": {
+    "project_imports": false,
+    "tests": false,
+    "compiler": false,
+    "source_preparation_entry": false,
+    "estimator": false,
+    "public_rows_or_GT": false
+  },
+  "limits": [
+    "Source-only review; no actual producer artifact currently admitted.",
+    "Exact equality scope is public current/linearized pose/state/delta and landmark parameters/observation identities and coordinates only. Private caches, full-frame rollback and physical same-world recovery are not certified.",
+    "Root original strict loss/thresholds/product defaults unchanged; new reentry is separately named experimental conditional output.",
+    "Owner authored controls are separate evidence; this auditor does not duplicate them."
+  ],
+  "consumer_commit": "17facae1de4c9f527527c181e8ab301f3d9d5846",
+  "consumer_files": {
+    "experiments/basalt-certified-continuity/certificate.ts": {
+      "sha256": "11f4579c893419aad04a5707161085f038cf28cd74f5837762608d052bc2bfbd",
+      "git_blob": "2a65288fb12eb550444cfd5191fd57951771e6db"
+    },
+    "experiments/basalt-certified-continuity/policy.ts": {
+      "sha256": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad",
+      "git_blob": "c2aede7e8b4f4edef4632a7b66a73ed5a521c031"
+    },
+    "experiments/basalt-certified-continuity/positive-source.ts": {
+      "sha256": "5724985b027f0b45cb947c6533b1ea317deb98e051e52ec826f0576931d53974",
+      "git_blob": "734ed55a732d6afd7c4f80db34b01d1f760ca566"
+    },
+    "experiments/basalt-certified-continuity/controls.mjs": {
+      "sha256": "28fc6cd8be5ff875c6b2e75857f44ff49db8f233e5bc1ade7e942f6bdccb1e85",
+      "git_blob": "ab4d7be9d40b4ca64c06c5301cd1f6b779ac7246"
+    },
+    "experiments/basalt-certified-continuity/PROTOCOL.md": {
+      "sha256": "ed1510cf407a1673c952d0232988f87f00635343cf41293177cd7e34bcd9d1f1",
+      "git_blob": "c2ff56597975030bb4ad97a74cce0dfcfbc933c3"
+    }
+  },
+  "remaining_findings": []
+}
