@@ -38,8 +38,10 @@ def main():
         ('causal-orientation-join', [py, '-m', 'unittest', 'discover', '-s', 'experiments/oss-indoor-evaluation', '-p', 'test_*.py', '-v'], ROOT),
         ('magnetic-revisit-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/magnetic-revisit', '-v'], ROOT),
         ('carry-heading-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/carry-heading', '-v'], ROOT),
+        ('axis-control-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/axis-controls', '-v'], ROOT),
         ('ipin-axis-adapter-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/ipin-axis-replay', '-v'], ROOT),
         ('carry-heading-fixtures', [py, 'experiments/carry-heading/run.py', '--output', str(out / 'carry-heading.json')], ROOT),
+        ('axis-false-activity-controls', [py, 'experiments/axis-controls/runner.py', '--output', str(out / 'axis-controls.json')], ROOT),
         ('synthetic-replay', [py, 'experiments/indoor-replay/replay.py', '--synthetic-only', '--output', str(out / 'synthetic')], ROOT),
         ('fusion-ablations', [py, 'experiments/fusion-evaluation/run_experiments.py', '--output', str(out / 'fusion.json')], ROOT),
     ]

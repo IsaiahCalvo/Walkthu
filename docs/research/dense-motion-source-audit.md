@@ -1,6 +1,6 @@
 # A free dense activity reference for the next motion qualifier
 
-Audited October 16, 2026. **UCI HAPT is an actionable independent dataset for
+Audited October 15, 2026 (America/New_York; October 16 UTC). **UCI HAPT is an actionable independent dataset for
 walking versus static-posture/postural-transition checks. It cannot establish
 stationary phone handling, arbitrary carry or pedestrian heading.** Its
 video-derived activity intervals provide a useful missing evaluation layer

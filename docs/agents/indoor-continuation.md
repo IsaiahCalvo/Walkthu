@@ -6,6 +6,12 @@ Windows Surface-class hardware. Keep advancing research, code, UI and cloud
 tests without waiting for another owner phone walk. This is implementation and
 research; another design questionnaire is not the current dependency.
 
+The owner now requests Goal-driven continuation rather than hourly reminders.
+The existing hourly automation was paused, not replaced with another schedule.
+See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md).
+No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
+work during active execution; do not wait for a scheduler or another phone walk.
+
 ## Durable state and boundaries
 
 - Repository: `IsaiahCalvo/Walkthu`, branch `feature/indoor-foundation`.
