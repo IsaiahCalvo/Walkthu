@@ -30,9 +30,14 @@ def distribution(values):
             'p95': quantile(.95), 'max': ordered[-1], 'mean': statistics.fmean(values)}
 
 
-def replay(events):
+def replay(events, axis_factory=HorizontalAxisCandidate, on_query=None):
+    """Replay the same causal inputs, optionally observing each fixed-time query.
+
+    The observer is for derived comparison diagnostics only; no references or
+    observer feedback enter an estimator. The default baseline is unchanged.
+    """
     adapters = {mode: AxisInputAdapter(mode) for mode in ('strict', 'documented-hypothesis')}
-    axis = HorizontalAxisCandidate()
+    axis = axis_factory()
     attitude_statuses, acceleration_statuses, axis_states = Counter(), Counter(), Counter()
     strict_statuses = Counter()
     ages, world_vertical, world_horizontal, raw_horizontal, changes, anisotropy = [], [], [], [], [], []
@@ -58,7 +63,7 @@ def replay(events):
             result = adapters['documented-hypothesis'].accept_acceleration(a)
             acceleration_statuses[result['reason']] += 1
             if not finite(a.native_s) or result['reason'] in ('invalid_timestamp', 'nonincreasing_acceleration_native_time'):
-                axis = HorizontalAxisCandidate()
+                axis = axis_factory()
                 previous_axis, last_query = None, None
                 invalid_query_times += 1
                 native_order_failures += int(result['reason'] == 'nonincreasing_acceleration_native_time')
@@ -69,7 +74,7 @@ def replay(events):
             previous_acc_native = a.native_s if finite(a.native_s) else None
             if result['packet'] is None:
                 # A failed adapter segment cannot silently retain a previous axis.
-                axis = HorizontalAxisCandidate()
+                axis = axis_factory()
                 previous_axis = None
             else:
                 packet = result['packet']
@@ -86,6 +91,8 @@ def replay(events):
                 queries += 1
                 if result['packet'] is None:
                     axis_states['unavailable_adapter'] += 1
+                    if on_query is not None:
+                        on_query(None)
                     continue
                 packet = result['packet']
                 estimate = axis.estimate(packet['source_ms'], packet['source_clock'], packet['received_ms'])
@@ -101,6 +108,8 @@ def replay(events):
                     anisotropy.append(estimate['anisotropy'])
                 if estimate['walking_heading_rad'] is not None or estimate['position_m'] is not None:
                     raise AssertionError('Axis experiment must not invent heading or position')
+                if on_query is not None:
+                    on_query(estimate)
     return {'attitude_statuses': dict(attitude_statuses),
             'conditional_acceleration_statuses': dict(acceleration_statuses),
             'strict_acceleration_statuses': dict(strict_statuses),
