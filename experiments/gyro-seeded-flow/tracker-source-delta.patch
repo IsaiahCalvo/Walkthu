@@ -1,0 +1,191 @@
+--- canonical-unchanged-tracker.js
++++ experimental-gyro-tracker.mjs
+@@ -1,140 +1,49 @@
+-import cv from './vendor/jsfeat-selected.cjs';
++// Original MIT deterministic authored rasters; software geometry, never hardware evidence.
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
++import {VisualFeatureTracker} from '../visual-features/tracker.js';
++import {FeatureObservationAdapter} from '../visual-features/feature-observations.js';
++import {GyroSeededFeatureTracker} from './tracker.mjs';
++import {expRotation,transpose,projectDS,unprojectDS} from './rotation-seed.mjs';
++const width=320,height=240,origin=1500000000000000000n,I=[1,0,0,0,1,0,0,0,1];
++const camera={fx:150,fy:150,cx:159.5,cy:119.5,xi:0,alpha:0};
++const scope={calibrationId:'authored-pinhole-as-DS',cameraFrame:'authored-camera',clockEpoch:'authored-source1',clockId:'authored-ns',imuFrame:'authored-imu',imageTransformId:'authored320x240'};
++const profile={scope,camera,imageWidth:width,imageHeight:height,rotationImuFromCamera:I,biasPrior:{kind:'declared-zero-residual-bias',vector:[0,0,0]}};
++function texture(x,y){return((Math.floor(x/5)*73856093^Math.floor(y/5)*19349663)>>>0)%220+15;}
++function translated(dx=0){const a=new Uint8Array(width*height);for(let y=0;y<height;y++)for(let x=0;x<width;x++)a[y*width+x]=texture(x-dx,y);return a;}
++const apply=(a,v)=>[0,1,2].map(r=>a[3*r]*v[0]+a[3*r+1]*v[1]+a[3*r+2]*v[2]);
++function rotated(r){const back=transpose(r),a=new Uint8Array(width*height);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const ray=unprojectDS(camera,[x,y]),p=projectDS(camera,apply(back,ray));a[y*width+x]=p?texture(...p):0;}return a;}
++function frame(i,data=translated(i*2)){return{frameId:scope.cameraFrame,epoch:'authored-source1',imageTransformId:scope.imageTransformId,width,height,format:'gray8',stride:width,data,nativeFrameId:null,callbackFrameId:'authored-'+i,callbackSequence:i,receiptClock:{id:'authored-receipt',epoch:'epoch1',unit:'ms',value:i*50+1},presentationClock:null,mediaClock:null,captureClock:null};}
++function motion(i,w=[0,0,0]){const samples=[];for(let ms=Math.max(0,(i-1)*50);ms<=i*50+5;ms+=5)samples.push({source_ns:String(origin+BigInt(ms)*1000000n),gyro:[...w],gyro_unit:'rad/s',source_vector_frame:scope.imuFrame});return{frameId:scope.cameraFrame,frameEpoch:'authored-source1',imageTransformId:scope.imageTransformId,callbackFrameId:'authored-'+i,callbackSequence:i,currentNs:String(origin+BigInt(i)*50000000n),scope:{...scope},samples};}
++const xy=r=>r.tracks.map(t=>t.to);
+ 
+-export const VISUAL_FEATURE_CONFIG = Object.freeze({ protocol: 'visual-feature-frontend-v1',
+-  minWidth: 64, minHeight: 64, maxWidth: 640, maxHeight: 480, maxPixels: 307200,
+-  maxFeatures: 80, fastThreshold: 20, border: 12, spacing: 8, pyramidLevels: 3,
+-  lkWindow: 15, lkIterations: 30, lkEpsilon: .01, lkMinEigen: .0001,
+-  maxForwardBackwardErrorPx: 1, minTracks: 8, minTrackRatio: .5, maxReceiptGapMs: 250 });
+-const finite = x => typeof x === 'number' && Number.isFinite(x);
+-const id = x => typeof x === 'string' && x.trim().length > 0;
+-const copy = x => JSON.parse(JSON.stringify(x));
+-const clockNames = ['receiptClock', 'presentationClock', 'mediaClock', 'captureClock'];
+-function validClock(clock, required = false) {
+-  if (clock == null) return !required;
+-  return clock && typeof clock === 'object' && !Array.isArray(clock) && id(clock.id) && id(clock.epoch) &&
+-    ['ms', 's', 'unknown'].includes(clock.unit) &&
+-    (finite(clock.value) && clock.value >= 0 || !required && clock.value === null) &&
+-    (!required || ['ms', 's'].includes(clock.unit)) &&
+-    Object.values(clock).every(v => v === null || typeof v === 'string' || typeof v === 'boolean' || finite(v));
+-}
+-const clockKey = clock => clock == null ? null : JSON.stringify([clock.id, clock.epoch, clock.unit]);
+-const receiptMs = clock => clock.value * (clock.unit === 's' ? 1000 : 1);
+-
+-/** Fixed pixel-only frontend. Pixels never become a user position or a walking heading. */
+-export class VisualFeatureTracker {
+-  constructor() {
+-    this.previous = null;
+-    this.context = null;
+-    this.clocks = null;
+-    this.watermarks = {};
+-    this.lastNativeFrameId = null;
+-    this.readAttempt = 0;
+-  }
+-  clear() { this.previous = null; }
+-  reset() { this.clear(); this.context = null; this.clocks = null; this.watermarks = {}; this.lastNativeFrameId = null; }
+-  accept(frame) {
+-    const output = { protocol: VISUAL_FEATURE_CONFIG.protocol, state: 'unknown', reason: 'invalid-frame',
+-      readAttempt: this.readAttempt++, provenance: null, coordinateUnit: 'pixels', tracks: [],
+-      quality: { seeded: 0, previous: 0, forwardAccepted: 0, retained: 0, retainedRatio: null },
+-      acquisitionQualification: 'unknown', nativeFrameIdentity: 'unknown', metricPose: null,
+-      walkingHeadingRad: null, walkingState: 'unknown' };
+-    const fail = reason => { this.clear(); output.reason = reason; return output; };
+-    const c = VISUAL_FEATURE_CONFIG;
+-    if (!frame || typeof frame !== 'object' || !id(frame.frameId) || !id(frame.epoch) || !id(frame.imageTransformId)) return fail('invalid-source-identity');
+-    const { width, height, format, data } = frame;
+-    if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < c.minWidth || height < c.minHeight ||
+-        width > c.maxWidth || height > c.maxHeight || width * height > c.maxPixels || !['rgba8', 'gray8'].includes(format)) return fail('invalid-image-dimensions-or-format');
+-    if (!clockNames.every(name => validClock(frame[name], name === 'receiptClock')) || !finite(receiptMs(frame.receiptClock))) return fail('invalid-clock-contract');
+-    if (frame.nativeFrameId != null && !id(frame.nativeFrameId)) return fail('invalid-native-frame-id');
+-    if (frame.callbackFrameId != null && !id(frame.callbackFrameId) ||
+-        frame.callbackSequence != null && (!Number.isSafeInteger(frame.callbackSequence) || frame.callbackSequence < 0)) return fail('invalid-callback-identity');
+-    const rowBytes = width * (format === 'rgba8' ? 4 : 1);
+-    const stride = frame.stride ?? rowBytes;
+-    const clocks = Object.fromEntries(clockNames.map(name => [name, frame[name] == null ? null : copy(frame[name])]));
+-    const context = JSON.stringify([frame.frameId, frame.epoch, frame.imageTransformId, width, height,
+-      ...clockNames.map(name => clockKey(clocks[name]))]);
+-    const changed = context !== this.context;
+-    // One numeric watermark per slot survives absent/unknown values and bad pixels.
+-    // Explicit clock identity changes replace only that slot; this is not a per-epoch history map.
+-    let rollback = false;
+-    let unknownValue = false;
+-    for (const name of clockNames) {
+-      const after = clocks[name];
+-      if (!after) continue;
+-      if (!finite(after.value)) { unknownValue = true; continue; }
+-      const key = clockKey(after), before = this.watermarks[name];
+-      if (before && before.key === key && (after.value < before.value || name === 'receiptClock' && after.value === before.value)) {
+-        rollback = true;
+-      } else this.watermarks[name] = { key, value: after.value };
+-    }
+-    const gap = !changed && this.clocks && receiptMs(clocks.receiptClock) - receiptMs(this.clocks.receiptClock) > c.maxReceiptGapMs;
+-    const duplicateNative = !changed && frame.nativeFrameId != null && frame.nativeFrameId === this.lastNativeFrameId;
+-    this.clocks = clocks;
+-    this.context = context;
+-    this.lastNativeFrameId = frame.nativeFrameId ?? null;
+-    if (changed) this.clear();
+-    if (!Number.isSafeInteger(stride) || stride < rowBytes || stride > rowBytes + 4096 ||
+-        !(data instanceof Uint8Array || data instanceof Uint8ClampedArray) ||
+-        data.length < stride * (height - 1) + rowBytes || data.length > c.maxPixels * 8) return fail('invalid-pixel-buffer');
+-    output.provenance = { frameId: frame.frameId, epoch: frame.epoch, imageTransformId: frame.imageTransformId,
+-      width, height, format, stride, nativeFrameId: frame.nativeFrameId ?? null,
+-      callbackFrameId: frame.callbackFrameId ?? null, callbackSequence: frame.callbackSequence ?? null, ...copy(clocks) };
+-    output.nativeFrameIdentity = frame.nativeFrameId == null ? 'unknown' : 'source-reported-not-hardware-verified';
+-    if (rollback) return fail('nonincreasing-source-clock');
+-    if (unknownValue) return fail('unknown-source-clock-value');
+-    if (gap) return fail('receipt-gap');
+-    if (duplicateNative) return fail('duplicate-source-reported-native-frame');
+-    const packed = new Uint8Array(rowBytes * height);
+-    for (let y = 0; y < height; y++) packed.set(data.subarray(y * stride, y * stride + rowBytes), y * rowBytes);
+-    const gray = new cv.matrix_t(width, height, cv.U8_t | cv.C1_t);
+-    if (format === 'rgba8') cv.imgproc.grayscale(packed, width, height, gray, cv.COLOR_RGBA2GRAY);
+-    else gray.data.set(packed);
+-    if (this.previous && frame.nativeFrameId == null && gray.data.length === this.previous.gray.length &&
+-        gray.data.every((v, i) => v === this.previous.gray[i])) return fail('repeated-pixels-capture-freshness-unknown');
+-    const pyramid = new cv.pyramid_t(c.pyramidLevels);
+-    pyramid.allocate(width, height, cv.U8_t | cv.C1_t);
+-    pyramid.build(gray, false);
+-    if (!this.previous) {
+-      // Pinned FAST reads an unwritten scratch slot zero. Fresh pool prevents prior calls
+-      // influencing the detector; keep upstream source untouched and bound the pool.
+-      cv.cache.allocate(30, 640 * 4);
+-      const corners = Array.from({ length: width * height }, () => new cv.keypoint_t(0, 0, 0, 0));
+-      cv.fast_corners.set_threshold(c.fastThreshold);
+-      const count = cv.fast_corners.detect(gray, corners, c.border);
+-      const ranked = corners.slice(0, count).sort((a, b) => b.score - a.score || a.y - b.y || a.x - b.x);
+-      const selected = [];
+-      for (const point of ranked) {
+-        if (selected.every(other => Math.hypot(point.x - other.x, point.y - other.y) >= c.spacing)) selected.push({ x: point.x, y: point.y });
+-        if (selected.length >= c.maxFeatures) break;
+-      }
+-      output.quality.seeded = selected.length;
+-      if (selected.length < c.minTracks) return fail('insufficient-seed-features');
+-      this.previous = { pyramid, gray: gray.data.slice(), points: selected };
+-      output.state = 'seeded'; output.reason = changed ? 'source-context-seeded' : 'features-reseeded';
+-      return output;
+-    }
+-    const points = this.previous.points;
+-    const from = new Float32Array(points.flatMap(p => [p.x, p.y]));
+-    const forward = new Float32Array(from.length), backward = new Float32Array(from.length);
+-    const forwardStatus = new Uint8Array(points.length), backwardStatus = new Uint8Array(points.length);
+-    cv.optical_flow_lk.track(this.previous.pyramid, pyramid, from, forward, points.length, c.lkWindow, c.lkIterations, forwardStatus, c.lkEpsilon, c.lkMinEigen);
+-    cv.optical_flow_lk.track(pyramid, this.previous.pyramid, forward, backward, points.length, c.lkWindow, c.lkIterations, backwardStatus, c.lkEpsilon, c.lkMinEigen);
+-    output.quality.previous = points.length;
+-    output.quality.forwardAccepted = Array.from(forwardStatus).filter(Boolean).length;
+-    const tracks = [];
+-    for (let i = 0; i < points.length; i++) {
+-      const x = forward[2 * i], y = forward[2 * i + 1];
+-      const error = Math.hypot(backward[2 * i] - from[2 * i], backward[2 * i + 1] - from[2 * i + 1]);
+-      if (forwardStatus[i] && backwardStatus[i] && finite(x) && finite(y) && finite(error) &&
+-          x >= c.border && x < width - c.border && y >= c.border && y < height - c.border && error <= c.maxForwardBackwardErrorPx) {
+-        tracks.push({ from: { ...points[i] }, to: { x, y }, forwardBackwardErrorPx: error });
+-      }
+-    }
+-    output.quality.retained = tracks.length; output.quality.retainedRatio = tracks.length / points.length;
+-    if (tracks.length < c.minTracks || output.quality.retainedRatio < c.minTrackRatio) return fail('insufficient-consistent-tracks');
+-    this.previous = { pyramid, gray: gray.data.slice(), points: tracks.map(t => ({ ...t.to })) };
+-    output.tracks = tracks;
+-    output.state = 'tracked'; output.reason = 'pixel-correspondences-only';
+-    return output;
+-  }
+-}
++test('disabled fork retains byte-identical original packets across translated/occluded/reseeded streams',()=>{
++ const a=new VisualFeatureTracker(),b=new GyroSeededFeatureTracker();
++ for(let i=0;i<10;i++){const f=frame(i);if(i===3)for(let y=0;y<height;y++)f.data.fill(0,y*width,y*width+120);if(i===6)f.data.fill(0);assert.equal(JSON.stringify(b.accept(f)),JSON.stringify(a.accept(f)));}
++});
++test('zero rotation matches original flow without silently changing pixels/coordinates/IDs',()=>{
++ const a=new VisualFeatureTracker(),b=new GyroSeededFeatureTracker(profile),aa=new FeatureObservationAdapter({streamId:'same'}),bb=new FeatureObservationAdapter({streamId:'same'});
++ for(let i=0;i<5;i++){const f=frame(i),data=f.data.slice(),x=a.accept(f),y=b.accept(f,motion(i));assert.deepEqual(y,x);assert.deepEqual(aa.accept(x),bb.accept(y));assert.deepEqual(f.data,data);if(i>0){assert.equal(b.lastGyroSeed.state,'available');assert.ok(b.lastGyroSeed.forwardUsed>0);}}
++});
++test('known signed camera rotation runs real forward/inverse-seeded LK and retains authored geometric matches',()=>{
++ const r=expRotation([0,-.08,0]),t=new GyroSeededFeatureTracker(profile);assert.equal(t.accept(frame(0,translated()),motion(0)).state,'seeded');
++ const result=t.accept(frame(1,rotated(r)),motion(1,[0,1.6,0]));assert.equal(t.lastGyroSeed.state,'available');assert.ok(t.lastGyroSeed.forwardUsed>=30);assert.ok(t.lastGyroSeed.backwardUsed>=30);assert.equal(result.state,'tracked');assert.ok(result.tracks.length>=30);
++ const errors=result.tracks.map(track=>{const expected=projectDS(camera,apply(r,unprojectDS(camera,[track.from.x,track.from.y])));return Math.hypot(expected[0]-track.to.x,expected[1]-track.to.y);}).sort((a,b)=>a-b);
++ assert.ok(errors[Math.floor(errors.length/2)]<1,'authored raster correspondence median<1px; no physical camera claim');assert.ok(result.tracks.every(v=>v.forwardBackwardErrorPx<=1));assert.equal(result.metricPose,null);assert.equal(result.walkingHeadingRad,null);
++});
++test('future rate values do not affect current real LK or consumed seed metadata',()=>{
++ const a=new GyroSeededFeatureTracker(profile),b=new GyroSeededFeatureTracker(profile);a.accept(frame(0),motion(0));b.accept(frame(0),motion(0));
++ const one=motion(1),two=structuredClone(one);two.samples.at(-1).gyro=[99,-99,30];assert.deepEqual(a.accept(frame(1),one),b.accept(frame(1),two));assert.deepEqual(a.lastGyroSeed,b.lastGyroSeed);
++});
++test('unknown/mismatched owner cannot seed or backfill a prior frame; rollback remains retired until explicit reset',()=>{
++ const t=new GyroSeededFeatureTracker(profile);t.accept(frame(0),motion(0));const wrong=motion(1);wrong.scope.clockEpoch='other';t.accept(frame(1),wrong);assert.equal(t.lastGyroSeed.state,'unavailable');
++ t.accept(frame(2),motion(2));assert.equal(t.lastGyroSeed.state,'unavailable');t.accept(frame(3),motion(3));assert.equal(t.lastGyroSeed.state,'available');
++ const back=motion(4);back.currentNs=String(origin+100000000n);t.accept(frame(4),back);assert.equal(t.lastGyroSeed.state,'unavailable');t.accept(frame(5),motion(5));assert.equal(t.lastGyroSeed.state,'unavailable');t.reset();t.accept(frame(6),motion(6));t.accept(frame(7),motion(7));assert.equal(t.lastGyroSeed.state,'available');
++});
++test('blank/repeated/gap frames never become observations through a rotation guess',()=>{
++ for(const kind of ['blank','repeated','gap']){const t=new GyroSeededFeatureTracker(profile),adapter=new FeatureObservationAdapter({streamId:kind});adapter.accept(t.accept(frame(0),motion(0)));let f=frame(kind==='gap'?20:1);if(kind==='blank')f.data.fill(0);if(kind==='repeated')f.data=translated();const result=t.accept(f,motion(kind==='gap'?20:1));assert.equal(result.state,'unknown');assert.equal(adapter.accept(result).observations.length,0);assert.equal(t.previous,null);assert.equal(result.metricPose,null);}
++});
++test('local licensed LK source differs solely by optional coarsest initial-flow branch',()=>{
++ const vendor=fs.readFileSync(new URL('../visual-features/vendor/jsfeat-selected.cjs',import.meta.url),'utf8').replaceAll('\r\n','\n');const start=vendor.indexOf('        // short link to shar deriv',vendor.indexOf('var optical_flow_lk =')),end=vendor.indexOf('    })();',start),original=vendor.slice(start,end);
++ const expected=original.replace('min_eigen_threshold) {','min_eigen_threshold, initial_xy = null) {').replace('                            next_x = prev_x;\n                            next_y = prev_y;','                            next_x = initial_xy === null ? prev_x : initial_xy[i]*lev_sc;\n                            next_y = initial_xy === null ? prev_y : initial_xy[j]*lev_sc;');
++ const fork=fs.readFileSync(new URL('./seeded-lk.mjs',import.meta.url),'utf8');assert.equal(fork.slice(fork.indexOf('        // short link to shar deriv'),-2),expected);assert.ok(xy({tracks:[]}).length===0);
++});

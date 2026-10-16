@@ -1,5 +1,8 @@
 # Gyroscope-seeded LK feasibility — source only
 
+Initial proposal58a1771. Implementation is now authored in this namespace; see
+protocol.md for its exact source/API and UNRUN checks. Canonical code is untouched.
+
 A calibrated causal rotation seed is feasible as a new optional experiment.
 It is not an existing JSfeat option: merely pre-filling the current point array
 would do nothing. No current tracker, plan, app, asset or estimator is changed.

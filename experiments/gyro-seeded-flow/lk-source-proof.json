@@ -1,0 +1,12 @@
+{
+  "status": "source-only-unrun",
+  "source": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/jsfeat-selected.cjs",
+  "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+  "extraction_start_marker": "// short link to shar deriv",
+  "extraction_end_marker": "    })();",
+  "normalization": "CRLF to LF only before mechanical extraction",
+  "original_factory_sha256": "b244102f48e0c8d34c4516dea9499a4691898e5b7e43a9ec2872a66841648395",
+  "optional_factory_sha256": "f0933ec201c437f939958dac36f258b395ef9afc1fc86a324323c56e05c495bb",
+  "default_branch_numeric_statements_unchanged": true,
+  "changed_branches": "optional initial_xy parameter and coarsest initial x/y only"
+}

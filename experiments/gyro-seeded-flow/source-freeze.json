@@ -1,0 +1,137 @@
+{
+  "status": "source-only-unrun",
+  "source_inputs": [
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/BASALT-HEADERS-LICENSE",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/BASALT-HEADERS-LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/JSFEAT-LICENSE",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/LICENSE",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/OPENCV-LK-NOTICE.txt",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/case.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/case.mjs",
+      "bytes": 17989,
+      "sha256": "9cc1313e84445fbba40ca28fe1be572865d8d8f44dc579f46f0fb9ad607e346f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-delta.patch",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-delta.patch",
+      "bytes": 1223,
+      "sha256": "617b59526caac7fac1b56fd30cccb7004a20a0a075332f146e8a9d6badb9e70c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-proof.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-proof.json",
+      "bytes": 730,
+      "sha256": "d966a638e21ed0f85fe4e2db8b6dc6c4d5a464c8041b5b6768495e0bbfb9025d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/plan.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/plan.json",
+      "bytes": 26032,
+      "sha256": "45b7f8690d23ae9edf198cc19d92e6a60accb98c5b9ddabbba7ac54931f31271"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/producer.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/producer.py",
+      "bytes": 3594,
+      "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/profile.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/profile.mjs",
+      "bytes": 1397,
+      "sha256": "d9423d8fa14cc07cad22f70fed0a09d729c808d14d9f63f42c221497e6cfb887"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/protocol.md",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/protocol.md",
+      "bytes": 6902,
+      "sha256": "d3c782024d67b2257f54983fc17e76632b94260eeb132f85e45813a43963d0e4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/public-source-delta.patch",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/public-source-delta.patch",
+      "bytes": 10022,
+      "sha256": "1f354dbe04da3c320ce8a6de46749a44ac8456b04dec01e05654fef6fe7ab979"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs",
+      "bytes": 6271,
+      "sha256": "d845f6475029cb66143a7abd8cd18e083fab72b4770a4562f67cbef5b1c3cefa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs",
+      "bytes": 5001,
+      "sha256": "c2573f698cb8900dc1991773569299c917e946263f5eeeeaff81741bae63d5fc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/run.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/run.py",
+      "bytes": 14174,
+      "sha256": "30b168007b27bbfd8fec5939208bd19de02e5ce18ad1ee1cfcc510fed3445bd8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/seeded-lk.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/seeded-lk.mjs",
+      "bytes": 10766,
+      "sha256": "caf24984aeb796376c2fd1570ac57075a34368fe2e63ee6b982297e1ecb6758c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-pins.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-pins.json",
+      "bytes": 2788,
+      "sha256": "ee05cf406d9803c75c807549b798a389df332bee9a4022e29c2db1abfc946c0f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-review.md",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-review.md",
+      "bytes": 8150,
+      "sha256": "355f51f64f3bf4ded533ad04ec70a07b15b3602389df4153c29f64786660e4b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/test_run.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/test_run.py",
+      "bytes": 2411,
+      "sha256": "ef9d9701bdad0a45e8e2c364b8e0e486e642291fa039865edfdf5ea907e417dc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker-source-delta.patch",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker-source-delta.patch",
+      "bytes": 17200,
+      "sha256": "2fa80a18256331377e8a19d660c150a3521a93dbdf420091400d6709d5ffd17f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.mjs",
+      "bytes": 14044,
+      "sha256": "ec9ae2dce171ca9421099bfa134a0292a63b39095198f2f4383370c46cb39154"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs",
+      "bytes": 7242,
+      "sha256": "6c01e7d11437ef4a51c6f96af4a27158bf43ae63624bd234906696e96cbc320d"
+    }
+  ]
+}

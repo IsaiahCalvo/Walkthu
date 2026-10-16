@@ -1,0 +1,22 @@
+--- original-LK-factory-normalized-newlines
++++ optional-initial-flow-factory
+@@ -2,7 +2,7 @@
+         var scharr_deriv = jsfeat.imgproc.scharr_derivatives;
+ 
+         return {
+-            track: function(prev_pyr, curr_pyr, prev_xy, curr_xy, count, win_size, max_iter, status, eps, min_eigen_threshold) {
++            track: function(prev_pyr, curr_pyr, prev_xy, curr_xy, count, win_size, max_iter, status, eps, min_eigen_threshold, initial_xy = null) {
+                 if (typeof max_iter === "undefined") { max_iter = 30; }
+                 if (typeof status === "undefined") { status = new Uint8Array(count); }
+                 if (typeof eps === "undefined") { eps = 0.01; }
+@@ -77,8 +77,8 @@
+                         prev_y = prev_xy[j]*lev_sc;
+ 
+                         if( level == max_level ) {
+-                            next_x = prev_x;
+-                            next_y = prev_y;
++                            next_x = initial_xy === null ? prev_x : initial_xy[i]*lev_sc;
++                            next_y = initial_xy === null ? prev_y : initial_xy[j]*lev_sc;
+                         } else {
+                             next_x = curr_xy[i]*2.0;
+                             next_y = curr_xy[j]*2.0;

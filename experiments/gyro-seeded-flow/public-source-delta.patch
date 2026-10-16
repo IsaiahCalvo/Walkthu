@@ -1,0 +1,142 @@
+--- iteration-budget/case.mjs
++++ gyro-seeded-flow/case.mjs
+@@ -1,6 +1,6 @@
+ // Original MIT research driver; actual unmodified host/estimator/observer/gates.
+ import fs from 'node:fs';
+-import { openAbiTape } from './abi-tape.mjs';
++import { openAbiTape } from '../basalt-iteration-budget/abi-tape.mjs';
+ import path from 'node:path';
+ import vm from 'node:vm';
+ import crypto from 'node:crypto';
+@@ -8,13 +8,14 @@
+ import { fileURLToPath } from 'node:url';
+ import { VisualFeatureTracker } from '../visual-features/tracker.js';
+ import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
+-import { QuotaReplenishingFeatureTracker } from '../jsfeat-replenishment-quota/tracker.mjs';
++import { GyroSeededFeatureTracker } from './tracker.mjs';
++import { declaredProfile } from './profile.mjs';
+ import { Reader, frame } from '../jsfeat-device-profiles/frontend.mjs';
+ import { retireReactor } from '../public-worker-vio/retirement.mjs';
+ import { createBasaltProviderState } from '../../packages/shared/src/indoor/basalt-provider-state.ts';
+ 
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+-const METHODS = { baseline8: VisualFeatureTracker, baseline16: VisualFeatureTracker, quota60x8: QuotaReplenishingFeatureTracker, quota60x16: QuotaReplenishingFeatureTracker };
++const METHODS = { baseline16: VisualFeatureTracker, gyro16: GyroSeededFeatureTracker };
+ const COUNTS = { nominal: 201, prefix: 101, empty: 1, frozen: 2 };
+ const MODULE_SHA = '922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f';
+ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+@@ -70,7 +71,7 @@
+     fs.writeFileSync(path.join(directory, 'provided-config.json'), files['config.json']);
+     if (pins.captureAbiTape === true) tape = openAbiTape(path.join(directory, 'abi-tape.jsonl'), { moduleSha256: MODULE_SHA, hostSha256: pins.host.sha256, files });
+     session = await globalThis.WalkthuBasaltReactor.create({ module: moduleBytes.toString('base64'), files });
+-    const scope = { source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'iteration-comparison-world-'+method };
++    const scope = { source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'gyro-comparison-world-'+method };
+     let handle = null, previousEmission = null, lastImu = -1n, lastImuOrdinal = -1, lastCamera = -1n, origin = null, priorPixels = null, terminal = false;
+     const call = input => {
+       const started = performance.now();
+@@ -84,10 +85,12 @@
+     const created = call({ action: 'create', mode: 'mono', qualification: 'unqualified-source' });
+     if (created.status !== 'created') throw Error('actual-created-handle'); handle = created.handle;
+     const gate = createBasaltProviderState({ sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch,
+-      worldEpoch: 'iteration-public-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
++      worldEpoch: 'gyro-public-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
+     { profileId: 'provided-room1-DS320x240-INTER_AREA', profileRestartKey: 'provided-calib:'+hash(files['calibration.json'])+':config:'+hash(files['config.json']),
+       allowUnmeasuredExperimentalModel: true, allowConfiguredGravityZUpAssumption: true });
+-    const tracker = new METHODS[method](), adapter = new FeatureObservationAdapter({ streamId: 'iteration-public-'+method });
++    let tracker = null, gyroProfile = null, motionWindow = [];
++    const adapter = new FeatureObservationAdapter({ streamId: 'gyro-public-'+method });
++    summary.gyroSeedStates = {}; summary.gyroSeedForwardUsed = 0; summary.gyroSeedFallbackPoints = 0;
+     const log = fs.openSync(path.join(directory, 'producer.log'), 'wx');
+     producer = spawn(pins.python.path, [path.join(HERE, 'producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
+     closed = new Promise(resolve => { producer.once('error', error => resolve({ error })); producer.once('close', (code, signal) => resolve({ code, signal })); });
+@@ -102,7 +105,20 @@
+       lastCamera = target; origin ??= header.source_ns;
+       const pixels = await reader.exact(76800); if (hash(pixels) !== header.transformed_pixels_sha256) throw Error('pixels-identity');
+       const repeat = priorPixels !== null && pixels.every((v, i) => v === priorPixels[i]), empty = pixels.every(v => v === 0); priorPixels = pixels.slice();
+-      const result = tracker.accept(frame(pixels, header.source_ns, origin, index, 320, 240)), observations = adapter.accept(result);
++      const visualFrame = frame(pixels, header.source_ns, origin, index, 320, 240);
++      if (tracker === null) {
++        gyroProfile = declaredProfile(JSON.parse(files['calibration.json']), hash(files['calibration.json']), visualFrame);
++        tracker = method === 'gyro16' ? new GyroSeededFeatureTracker(gyroProfile) : new VisualFeatureTracker();
++      }
++      motionWindow = [...motionWindow, ...header.imu].slice(-128);
++      const motion = { frameId: visualFrame.frameId, frameEpoch: visualFrame.epoch, imageTransformId: visualFrame.imageTransformId,
++        callbackFrameId: visualFrame.callbackFrameId, callbackSequence: visualFrame.callbackSequence, currentNs: header.source_ns,
++        scope: gyroProfile.scope, samples: motionWindow };
++      const result = tracker.accept(visualFrame, motion), observations = adapter.accept(result);
++      if (tracker.lastGyroSeed) {
++        const seed = tracker.lastGyroSeed; summary.gyroSeedStates[seed.state] = (summary.gyroSeedStates[seed.state] ?? 0)+1;
++        summary.gyroSeedForwardUsed += seed.forwardUsed ?? 0; summary.gyroSeedFallbackPoints += seed.fallbackPoints ?? 0;
++      }
+       const features = observations.observations.map(v => [v.featureId, v.x, v.y]);
+       const valid = observations.provenance !== null && !repeat && !empty;
+       summary.frontendStates[result.state] = (summary.frontendStates[result.state] ?? 0)+1;
+@@ -153,7 +169,7 @@
+         transformed_pixels_sha256: header.transformed_pixels_sha256, imu: header.imu, available_source_ns: header.available_source_ns };
+       inputDigest.update(JSON.stringify(input)+'\n');
+       const row = JSON.stringify({ input, frontend_state: result.state, frontend_reason: result.reason, frontend_quality: result.quality,
+-        frontend_provenance: result.provenance, replenishment: tracker.lastReplenishment ?? null, observations: features,
++        frontend_provenance: result.provenance, gyro_seed: tracker.lastGyroSeed ?? null, replenishment: tracker.lastReplenishment ?? null, observations: features,
+         adapter_state: observations.state, output, provider: evidence })+'\n';
+       const bytes = Buffer.byteLength(row); rawBytes += bytes;
+       if (bytes > 1024*1024 || rawBytes > 32*1024*1024) throw Error('bounded-external-rows');
+--- iteration-budget/run.py
++++ gyro-seeded-flow/run.py
+@@ -10,11 +10,13 @@
+ import subprocess
+ import time
+ import uuid
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'basalt-iteration-budget'))
+ from configuration import prepare
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parent.parent
+-METHODS = ('baseline8', 'baseline16', 'quota60x8', 'quota60x16')
++METHODS = ('baseline16', 'gyro16')
+ COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ HOST_FIELDS = {'emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'}
+ 
+@@ -142,12 +144,12 @@
+     args = cli.parse_args()
+     started = time.monotonic()
+     folder = Path(args.output).resolve()
+-    allowed = Path('/tmp/walkthu-basalt-iteration-budget-external')
++    allowed = Path('/tmp/walkthu-gyro-seeded-flow-external')
+     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
+         raise ValueError('fresh-dedicated-external-directory')
+     folder.mkdir(parents=True)
+-    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 900,
+-               'execution_cap_s': 890, 'affinity': [2], 'groundTruthRead': False,
++    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 600,
++               'execution_cap_s': 590, 'affinity': [2], 'groundTruthRead': False,
+                'cases': {f'{method}-{name}': {'status': 'not-executed', 'expected': count} for method in METHODS for name, count in COUNTS.items()},
+                'prefix_comparisons': {method: {'status': 'not-executed'} for method in METHODS},
+                'nativeQualifiedPositions': 0, 'liveLatencyQualified': False}
+@@ -163,7 +165,7 @@
+         signal.signal(signal.SIGTERM, interrupted)
+         signal.signal(signal.SIGINT, interrupted)
+         signal.signal(signal.SIGALRM, deadline)
+-        signal.alarm(890)
++        signal.alarm(590)
+         os.sched_setaffinity(0, {2})
+         if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+             raise OSError('fresh-subreaper-required')
+@@ -180,7 +182,7 @@
+         for method in METHODS:
+             for name, count in COUNTS.items():
+                 current = f'{method}-{name}'
+-                remaining = 890-(time.monotonic()-started)
++                remaining = 590-(time.monotonic()-started)
+                 if remaining <= 5:
+                     raise TimeoutError('cumulative-deadline')
+                 if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 768*1024*1024:
+@@ -275,7 +277,7 @@
+                 receipt['passed'] = False
+                 receipt['status'] = 'failed'
+         receipt['elapsed_s'] = time.monotonic()-started
+-        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 900:
++        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 600:
+             receipt['passed'] = False
+             receipt['status'] = 'failed'
+         save()
