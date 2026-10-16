@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-apk-metadata-controls-v1",
+  "status": "passed",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-local-apk",
+    "-p",
+    "test_inspect_metadata.py",
+    "-v"
+  ],
+  "interpreter": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "test_count": 12,
+  "unittest_reported_seconds": 0.055,
+  "tool_wall_seconds": 0.549058623,
+  "exit_code": 0,
+  "source_sha256_observed_after_check": {
+    "experiments/android-local-apk/inspect.py": "f973e72a6c47fadc3c9a299ce550164f71bfc9fa836753db98469284030b248e",
+    "experiments/android-local-apk/test_inspect_metadata.py": "992adc55b316dc1baa0c69db94ad15bad47b057e8401d2b524965f5f35cc8cab",
+    "experiments/android-local-apk/apk_assets.py": "46b191ec48a09878280d6c9c82d9bca1d0b8b5ee5fd146cfd2ce405b97a3cf72"
+  },
+  "source_during_check": "same authored files; no independent pre-check hash snapshot",
+  "inputs": "authored in-memory ZIP metadata only; no generated APK or guest execution",
+  "native_manifest_resource_binding": "not yet inspected; packaged fingerprint is not automatically claimed to be native resolved runtime",
+  "actual_apk_inspection": "unrun",
+  "app_entry_execution": "unknown",
+  "stable_expo_go_lab": "unchanged"
+}

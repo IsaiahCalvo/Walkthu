@@ -52,7 +52,7 @@ Completed implementation/evidence:
 - Actual8/16solver-attempt comparison completes1220/16 in399.677s,4x101exact
   prefixes and8negative cases pass. Originalconfig7 means8attempts; config15
   means16. Both16variants extend candidate spans33..157 but lose at158 because
-  FB-consistent flow falls below unchanged support gates. Source/82pins clean.
+  FB-consistent flow falls below unchanged support gates. Source/53pins clean.
   Postsealed independent reference score covers0.645–1.287m eligible path:
   106/125/109/125 of201queries, nonanchorRMSE5.851/7.440/3.903/4.762mm.
   Entire input10.001s/3.272m; ALL lose before it ends. FixedfirstcandidateSE3,

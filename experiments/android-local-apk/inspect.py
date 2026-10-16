@@ -13,13 +13,64 @@ from apk_assets import ASSETS, MANIFEST_SHA256
 
 SDK = Path('/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0')
 JAVA = Path('/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java')
+PACKAGE = 'com.kalvoe.walkthu.indoor'
+UPDATE_URL = 'https://walkthu-phone-lab.vercel.app/native-android/manifest.json'
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def inspect(apk, abi):
+def embedded_config(archive, require_self_test=False):
+    """Inspect the packaged Constants input, not the source app.config.ts.
+
+    Expo Constants reads assets/app.config. Updates resolves the Android
+    file:fingerprint resource from assets/fingerprint. Neither is attestation
+    that the JS entry actually ran; the guest must establish that separately.
+    """
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate embedded configuration key')
+            result[key] = value
+        return result
+
+    info = archive.getinfo('assets/app.config')
+    if not 0 < info.file_size <= 1024 * 1024:
+        raise ValueError('Embedded app.config size')
+    data = archive.read(info)
+    config = json.loads(data, object_pairs_hook=unique)
+    if not isinstance(config, dict):
+        raise ValueError('Embedded app.config must be an object')
+    android, extra, updates = (config.get(key) for key in ('android', 'extra', 'updates'))
+    if not all(isinstance(value, dict) for value in (android, extra, updates)):
+        raise ValueError('Missing embedded Android/extra/update configuration')
+    if android.get('package') != PACKAGE or extra.get('walkthuIndoorAndroidBuild') is not True:
+        raise ValueError('Embedded configuration does not select isolated indoor app')
+    self_test = extra.get('walkthuIndoorSelfTest')
+    if type(self_test) is not bool or (require_self_test and not self_test):
+        raise ValueError('Embedded self-test gate is missing, malformed or disabled')
+    if (updates.get('url') != UPDATE_URL or updates.get('enabled') is not True or
+            config.get('runtimeVersion') != {'policy': 'fingerprint'}):
+        raise ValueError('Embedded update URL/runtime policy differs')
+    fingerprint_info = archive.getinfo('assets/fingerprint')
+    if not 0 < fingerprint_info.file_size <= 256:
+        raise ValueError('Embedded fingerprint size')
+    fingerprint = archive.read(fingerprint_info)
+    # Updates reads the file verbatim; accepting stripped whitespace would
+    # silently report a different runtime string from the native loader.
+    runtime = fingerprint.decode('ascii')
+    if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', runtime):
+        raise ValueError('Embedded fingerprint is not an exact hash runtime')
+    return {'app_config_bytes': len(data), 'app_config_sha256': sha(data),
+            'package': PACKAGE, 'android_variant_gate': True, 'self_test_gate': self_test,
+            'runtime_policy': 'fingerprint', 'packaged_fingerprint': runtime,
+            'fingerprint_sha256': sha(fingerprint), 'update_url': UPDATE_URL,
+            'js_entry_execution': 'unknown', 'update_compatibility': 'not-executed'}
+
+
+def inspect(apk, abi, require_self_test=False):
     started = time.monotonic()
     result = {'schema': 'walkthu-local-apk-inspection-v1', 'device_execution': False,
               'apk_bytes': apk.stat().st_size, 'apk_sha256': sha(apk.read_bytes()),
@@ -52,6 +103,7 @@ def inspect(apk, abi):
         result['packaged_native_abis'] = abis
         if abis != [abi]:
             raise ValueError('APK native ABI differs from requested sole ABI')
+        result['embedded_configuration'] = embedded_config(archive, require_self_test)
         # Record update metadata bytes/hashes; no update server or credentials used.
         metadata = {}
         for name in names:
@@ -79,7 +131,7 @@ def inspect(apk, abi):
             result['tools'][key]['apksigner_jar_sha256'] = sha((SDK / 'lib/apksigner.jar').read_bytes())
     badging = result['tools']['badging']['stdout']
     match = re.search(r"^package: name='([^']+)'", badging, re.MULTILINE)
-    if not match or match.group(1) != 'com.kalvoe.walkthu.indoor':
+    if not match or match.group(1) != PACKAGE:
         raise ValueError('APK is not the isolated indoor application')
     result['package'] = match.group(1)
     result['development_signing_only'] = 'Android Debug' in result['tools']['signature']['stdout']
@@ -96,11 +148,13 @@ def main():
     parser.add_argument('apk', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--abi', choices=['arm64-v8a', 'x86_64'], required=True)
+    parser.add_argument('--require-self-test', action='store_true',
+                        help='Require actual packaged Constants config to select the isolated self-test entry.')
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit('Preserve earlier inspection; select a fresh output')
     try:
-        result = inspect(args.apk.resolve(strict=True), args.abi)
+        result = inspect(args.apk.resolve(strict=True), args.abi, args.require_self_test)
     except Exception as error:
         result = {'passed': False, 'device_execution': False, 'failure': repr(error)}
     args.output.parent.mkdir(parents=True, exist_ok=True)

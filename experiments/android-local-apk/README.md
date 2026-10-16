@@ -76,6 +76,17 @@ claiming the entry is selected. This route never loads normal authentication or
 sync and uses the actual capture/Basalt components with their explicit starts.
 It provides no plans, accounts, raw-event store or synthetic position success.
 
+After a real APK exists, run `inspect.py APK FRESH_REPORT --abi x86_64
+--require-self-test`. It verifies the ZIP's actual Constants `assets/app.config`
+package, exact boolean entry gates, dedicated update URL and fingerprint policy,
+and reads the exact `assets/fingerprint` bytes. Installed Expo Constants generates
+`app.config`; Expo Updates' Android `UpdatesConfiguration.getRuntimeVersion`
+reads `fingerprint` verbatim when its native resource is `file:fingerprint`.
+Do not trim that file or substitute the source configuration for packaged bytes.
+Native resource binding, entry execution and update compatibility still need
+their actual inspections/runs. Twelve authored ZIP controls pass; their receipt
+is `results/embedded-metadata-controls.json`. That is not an APK or device pass.
+
 Build-only ownership sampling is once per second; PID/start ticks, final process
 group and subreaper cleanup remain. The original100ms replay helper stays
 unchanged. Sampling is an observed-process ledger, not proof every short-lived

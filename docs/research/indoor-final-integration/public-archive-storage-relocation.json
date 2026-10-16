@@ -1,0 +1,32 @@
+{
+  "purpose": "Preserve inactive public dataset archives byte-for-byte on existing tmpfs; free overlay for Android APK and web build. No raw input deleted or uploaded.",
+  "rows": [
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-v2-data/xyz.tgz",
+      "preserved_path": "/tmp/walkthu-preserved-public-archives-1802/xyz.tgz",
+      "bytes": 448204271,
+      "sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+      "open_fds_before": [],
+      "original_path_resolves_identical_bytes": true
+    },
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-data/planar.tgz",
+      "preserved_path": "/tmp/walkthu-preserved-public-archives-1802/planar.tgz",
+      "bytes": 211008272,
+      "sha256": "e4a921052d342fd52fac74509bb75f65149acbda3d31b25f36402041625fdba9",
+      "open_fds_before": [],
+      "original_path_resolves_identical_bytes": true
+    },
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-data/desk.tgz",
+      "preserved_path": "/tmp/walkthu-preserved-public-archives-1802/desk.tgz",
+      "bytes": 344011403,
+      "sha256": "e983d6830916e66dc4a46a71368046b149b283de87769690e7aa4e0b9483530c",
+      "open_fds_before": [],
+      "original_path_resolves_identical_bytes": true
+    }
+  ],
+  "freed_overlay_bytes": 1003223946,
+  "elapsed_s": 34.456546633999096,
+  "active_tum_vi_archive_untouched": true
+}
