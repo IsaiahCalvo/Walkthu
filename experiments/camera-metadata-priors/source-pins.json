@@ -1,0 +1,294 @@
+{
+  "scope": "public-source-and-installed-package-bytes-not-phone-or-Go-attestation",
+  "review_date_utc": "2026-10-16",
+  "protocol_commit": "a6cec28",
+  "expo_camera_package_version": "57.0.6",
+  "expo_camera_npm_git_head": "ad1efa3fa5802156660198ba5d787f91014d8df3",
+  "expo_gl_version": "57.0.2",
+  "expo_gl_npm_git_head": "b9503d06b8e130abfca1bc16f671dbefb41ad709",
+  "published_photo_source_matches_installed": true,
+  "new_acquisition": {
+    "scope": "free-primary-bodies-not-runtime-or-images",
+    "total_observed_body_bytes": 898698,
+    "body_cap_total": 1048576,
+    "request_count": 8,
+    "items": [
+      {
+        "name": "apple-focal-mm",
+        "url": "https://developer.apple.com/tutorials/data/documentation/imageio/kcgimagepropertyexiffocallength.json",
+        "status": 200,
+        "bytes": 26943,
+        "sha256": "b39365e4baaca6458303ed773efbbc7b2cb78efe19bbe71b617054701ca8d2fc",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/apple-focal-mm",
+        "retrieved_unix_s": 1792147853.035307
+      },
+      {
+        "name": "apple-focal-35mm",
+        "url": "https://developer.apple.com/tutorials/data/documentation/imageio/kcgimagepropertyexiffocallenin35mmfilm.json",
+        "status": 200,
+        "bytes": 27031,
+        "sha256": "8457f2551b869ae4bdbf909ff9b766c3db8e6eaa988590571af5b8d15ecd85cc",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/apple-focal-35mm",
+        "retrieved_unix_s": 1792147853.4738634
+      },
+      {
+        "name": "apple-camera-intrinsics",
+        "url": "https://developer.apple.com/tutorials/data/documentation/avfoundation/avcaptureconnection/iscameraintrinsicmatrixdeliveryenabled.json",
+        "status": 200,
+        "bytes": 18746,
+        "sha256": "3600dfe77eb9a5d411d3a52c07ef01f340ba8b9e8eb77c198e9eb47f66908e3c",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/apple-camera-intrinsics",
+        "retrieved_unix_s": 1792147855.4027288
+      },
+      {
+        "name": "androidx-head",
+        "url": "https://api.github.com/repos/androidx/androidx/commits/androidx-main",
+        "status": 200,
+        "bytes": 424967,
+        "sha256": "6af14bfddb2fc6ee3031dbfd0b2bab11d3aced272b8c823c1b2f2b60ee6c012c",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/androidx-head",
+        "retrieved_unix_s": 1792147856.645135
+      },
+      {
+        "name": "androidx-ExifInterface.java",
+        "url": "https://raw.githubusercontent.com/androidx/androidx/76eae202ba1c69da5147dd2a9292cca9aa659241/exifinterface/exifinterface/src/main/java/androidx/exifinterface/media/ExifInterface.java",
+        "status": 200,
+        "bytes": 369645,
+        "sha256": "37ae0795015c35faa4e113e6a8d6102c354a5f071a2eea12e62796ddeec2f2a2",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/androidx-ExifInterface.java",
+        "retrieved_unix_s": 1792147858.1220436
+      },
+      {
+        "name": "androidx-ImageInfo.java",
+        "url": "https://raw.githubusercontent.com/androidx/androidx/76eae202ba1c69da5147dd2a9292cca9aa659241/camera/camera-core/src/main/java/androidx/camera/core/ImageInfo.java",
+        "status": 200,
+        "bytes": 5645,
+        "sha256": "d4886f4c54c74268ebe92ddfb4ea80470b82e35440f3463b9248837b723cde92",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/androidx-ImageInfo.java",
+        "retrieved_unix_s": 1792147858.5616705
+      },
+      {
+        "name": "published-CameraPhotoCapture.swift",
+        "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/ios/Current/CameraPhotoCapture.swift",
+        "status": 200,
+        "bytes": 12459,
+        "sha256": "5b504399d379ba7465a757f1af971408a1d27d54f60ba78300e98f292866f740",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/published-CameraPhotoCapture.swift",
+        "retrieved_unix_s": 1792147859.673274
+      },
+      {
+        "name": "apple-photo-timestamp",
+        "url": "https://developer.apple.com/tutorials/data/documentation/avfoundation/avcapturephoto/timestamp.json",
+        "status": 200,
+        "bytes": 13262,
+        "sha256": "0e3c297d26125f263331cf728da90d9d908136cc0cddc38e8e1dcc128293ba9f",
+        "path": "/tmp/walkthu-camera-metadata-prior-sources/apple-photo-timestamp",
+        "retrieved_unix_s": 1792148107.0227063
+      }
+    ]
+  },
+  "reused_sources": [
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/package.json",
+      "bytes": 1613,
+      "sha256": "8cbddecdaf7f78d72d8ecd0ff1ab8c99dc828b72a568bb3df8e00276a819e7a1",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/package.json",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/src/Camera.types.ts",
+      "bytes": 20679,
+      "sha256": "9039e68c52e4cbed393f3b91e253d0c1b7e01003e317e580d7129e5d2109ee7d",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/src/Camera.types.ts",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/src/CameraView.tsx",
+      "bytes": 13398,
+      "sha256": "9cc30edace7a97f4f5e9a7180266ec19c4e921c9ddf0b77e1c70eae764e2f881",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/src/CameraView.tsx",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/src/ExpoCamera.web.tsx",
+      "bytes": 4967,
+      "sha256": "a3a1dd803fd26437bfba1afede363652d3bb390dc731d0c8d0c8a686c1e6bc79",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/src/ExpoCamera.web.tsx",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/src/web/WebCameraUtils.ts",
+      "bytes": 11524,
+      "sha256": "5d138a9e3113d71b223af379e8e7f522f9f606b175b9d5978ad39c042840e9a1",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/src/web/WebCameraUtils.ts",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Current/CameraPhotoCapture.swift",
+      "bytes": 12459,
+      "sha256": "5b504399d379ba7465a757f1af971408a1d27d54f60ba78300e98f292866f740",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/ios/Current/CameraPhotoCapture.swift",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Common/PictureOptions.swift",
+      "bytes": 948,
+      "sha256": "318736c97915d28290aaec001c818f1ffa2ab0150aef499a9177501f0ab435e3",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/ios/Common/PictureOptions.swift",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Current/CameraView.swift",
+      "bytes": 12811,
+      "sha256": "7d80d1025c2815643623e74befe945af67ff321d995747e187f2ffa8ac8cb403",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/ios/Current/CameraView.swift",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Current/CameraSessionManager.swift",
+      "bytes": 11949,
+      "sha256": "35302ddf8177d061c36c9377e7afbbd044e7b38c0b328a6d43b00d9713e5ae5f",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/ios/Current/CameraSessionManager.swift",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Current/CameraVideoRecording.swift",
+      "bytes": 4418,
+      "sha256": "0e8a2b6bb3254e4fd4ec4abd4679b770bbfe1172e50c6263a87f32fcb0707e00",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/ios/Current/CameraVideoRecording.swift",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/android/build.gradle",
+      "bytes": 1742,
+      "sha256": "21efd4cefccede17906fffefb921bebcfb98719e56885e8b067e4241e5687241",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/android/build.gradle",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt",
+      "bytes": 27151,
+      "sha256": "614172f7567dcf2e71699db61b910d4a1b8e3d9c3dfb0b0beb085f8dbb4dbd10",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/android/src/main/java/expo/modules/camera/tasks/ResolveTakenPicture.kt",
+      "bytes": 11043,
+      "sha256": "4bf1d61c55c8a19b938e8553a1c50bfcbc2713a9894454fb7053a4aa01e59286",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/android/src/main/java/expo/modules/camera/tasks/ResolveTakenPicture.kt",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/android/src/main/java/expo/modules/camera/utils/ExifTags.kt",
+      "bytes": 7502,
+      "sha256": "0df40bfaff2ae19ef2c3563905d0678944319d6b35d878764ecf5675bbf3145f",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/android/src/main/java/expo/modules/camera/utils/ExifTags.kt",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/android/src/main/java/expo/modules/camera/utils/CameraViewHelper.kt",
+      "bytes": 3547,
+      "sha256": "84481ef079ea0f99d5a26d32e30560df40c344e5768bb75bbc106a2d5998aa76",
+      "expected_upstream_url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/android/src/main/java/expo/modules/camera/utils/CameraViewHelper.kt",
+      "origin": "existing installed JS/source package57.0.6; not a Go-binary fingerprint",
+      "license": "Expo MIT"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/gl-ios_EXGLCameraObject.mm",
+      "bytes": 3587,
+      "sha256": "effe22243db67ef8d5a7fd05199a0f1beac3ee9ead9bf0f43985f7392780eac0",
+      "url": "https://github.com/expo/expo/blob/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/ios/EXGLCameraObject.mm",
+      "origin": "reused existing primary source cache",
+      "license": "Expo MIT/code; registry metadata factual record"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/expo-LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+      "url": "https://github.com/expo/expo/blob/ad1efa3fa5802156660198ba5d787f91014d8df3/LICENSE",
+      "origin": "reused existing primary source cache",
+      "license": "Expo MIT/code; registry metadata factual record"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/expo-camera-metadata.json",
+      "bytes": 3154,
+      "sha256": "e981c0737e6d5c2d1cb810c2eeaf35d6f4fd1c51d01453fa1ccaa22a58f9dde7",
+      "url": "https://registry.npmjs.org/expo-camera/57.0.6",
+      "origin": "reused existing primary source cache",
+      "license": "Expo MIT/code; registry metadata factual record"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/expo-gl-metadata.json",
+      "bytes": 3271,
+      "sha256": "edb02896df733a5af041e3171c0c8a064c45a2bee1012755b55493f1a43ab856",
+      "url": "https://registry.npmjs.org/expo-gl/57.0.2",
+      "origin": "reused existing primary source cache",
+      "license": "Expo MIT/code; registry metadata factual record"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-capture-sources/rvfc.html",
+      "bytes": 141894,
+      "sha256": "ab99d1d44947e99488c862a1efafe35cd8071d34db62964a32c15f185ec52979",
+      "url": "https://wicg.github.io/video-rvfc/",
+      "origin": "reused existing draft/doc snapshot; not implementation proof",
+      "license": "W3C/WICG documentation/source terms retained in external bodies"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-capture-sources/image-capture.bs",
+      "bytes": 61195,
+      "sha256": "959dc0ed77436f693d7d6a9a76c2a61b711d03b899a264689323e68c5fcf20e5",
+      "url": "https://raw.githubusercontent.com/w3c/mediacapture-image/main/index.bs",
+      "origin": "reused existing draft/doc snapshot; not implementation proof",
+      "license": "W3C/WICG documentation/source terms retained in external bodies"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-capture-sources/image-capture-LICENSE.md",
+      "bytes": 167,
+      "sha256": "232da9c6c2b9f7e19e5d85cc7cf43760d80b7c4174406ac6404fa2c1b51d531b",
+      "url": "https://raw.githubusercontent.com/w3c/mediacapture-image/main/LICENSE.md",
+      "origin": "reused existing draft/doc snapshot; not implementation proof",
+      "license": "W3C/WICG documentation/source terms retained in external bodies"
+    },
+    {
+      "path": "/tmp/walkthu-ios-xr-source/hello-coordinator.swift",
+      "bytes": 8703,
+      "sha256": "1514aa2c789913da19508f3d4aae04b1d81260bb70fc6bf21373514176feac22",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/ARWebCoordinator.swift",
+      "origin": "reused primary host source; not installed binary",
+      "license": "Hello Apache2 / iQ3 MPL2; see prior host audit"
+    },
+    {
+      "path": "/tmp/walkthu-ios-xr-source/iq3-frame.swift",
+      "bytes": 11629,
+      "sha256": "2137c9a0f75e25a992c8e52707c2ca401da0dff52072a2fe6482011fa7809647",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+Frame.swift",
+      "origin": "reused primary host source; not installed binary",
+      "license": "Hello Apache2 / iQ3 MPL2; see prior host audit"
+    }
+  ],
+  "upstream_license_scope": "No upstream source/doc bodies copied intoGit; original decoder/test/license only. Apple docs terms, AndroidX Apache2 header, Expo MIT and existing host notices remain upstream.",
+  "execution": {
+    "source_imports": false,
+    "decoder_tests": false,
+    "camera_capture": false,
+    "browser": false,
+    "phone": false,
+    "native": false,
+    "app_or_lab_changes": false
+  }
+}
