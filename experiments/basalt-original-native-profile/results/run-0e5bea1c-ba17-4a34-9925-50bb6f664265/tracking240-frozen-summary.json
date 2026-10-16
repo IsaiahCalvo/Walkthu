@@ -1,0 +1,87 @@
+{
+  "method": "tracking240",
+  "case": "frozen",
+  "status": "completed-offline-source-comparison",
+  "expected": 2,
+  "processed": 2,
+  "emitted": 1,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 1,
+    "tracked": 1
+  },
+  "frontendReasons": {
+    "original-basalt-affine-frontend": 2
+  },
+  "providerStates": {
+    "waiting": 1,
+    "lost": 1
+  },
+  "providerReasons": {
+    "optimizer-warmup": 1,
+    "source-failure-reset-required": 1
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 1,
+  "originalSupport": 0,
+  "graphBeforeNonempty": 0,
+  "graphAfterNonempty": 0,
+  "maximumBeforeAssociatedIds": 0,
+  "maximumAfterAssociatedIds": 0,
+  "optimizerAttempted": 0,
+  "optimizerConverged": 0,
+  "observedPackets": 2,
+  "maximumCurrentObservations": 30,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 1,
+  "maximumKernelCallWallMs": 52.35883799999999,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "hostInit": {
+    "stage": "create-end",
+    "monotonicMs": 645.639143,
+    "elapsedMs": 70.94783999999993,
+    "realm": "case-node-performance",
+    "nativeQualified": false
+  },
+  "maximumFrontendWallMs": 6.820617999999968,
+  "zeroIdPackets": 2,
+  "inputDigest": "04bd2b74804a41596b6eaa6015029d4abb85dd93aa4015d0b7421e079055a079",
+  "sourceDigest": "2404fff44ba12acc2edfc24623563836573f2937b63aca774a3e98b930c67946",
+  "profile": {
+    "width": 240,
+    "height": 240,
+    "kind": "native-floor-nearest-center-full512square-div256",
+    "nativeOutputProfile": "tracking-320x240"
+  },
+  "rawBytes": 12273,
+  "sourceSpanS": 0.050001,
+  "rawSha256": "ef1a1c7785a66e5e5f1401b9dd00adec724f3ffe835bffb897c6a58739984e25",
+  "nativeFrontend": {
+    "status": "finished",
+    "frames": 2,
+    "zeroIdSeen": true,
+    "exitCode": 0
+  },
+  "hostRetirement": {
+    "beforeState": "poisoned",
+    "afterState": "poisoned",
+    "reason": "source-failure-reset-required",
+    "activeFinished": false,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 13205,
+    "sha256": "a598e92ccb68c34377ced064732e641423d841b69dce912ac6d90563efbf1a0d",
+    "callCount": 19,
+    "status": "completed-offline-source-comparison"
+  }
+}

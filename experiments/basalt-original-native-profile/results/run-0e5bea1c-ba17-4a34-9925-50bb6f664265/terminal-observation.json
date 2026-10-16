@@ -1,0 +1,16 @@
+{
+  "status": "completed",
+  "exit_code": 0,
+  "actual_exit_evidence": "exec session84899 terminal exit0",
+  "receipt_sha256": "df50daeb3caf28d752e43cd01636c4cab7b56ba7f1df9b43a8a3a309970550f0",
+  "remaining_owned": [],
+  "all_case_groups_absent": true,
+  "all_build_stage_groups_absent": true,
+  "postexit_exact_output_or_unique_binary_arguments": [],
+  "observed_postexit_monotonic_s": 148346.584753586,
+  "guarded_elapsed_s": 196.7452901059878,
+  "post_publication_checkpoint_s": 196.75479235700914,
+  "exact_outer_wall_s": null,
+  "source_final_unchanged": true,
+  "groundTruthRead": false
+}

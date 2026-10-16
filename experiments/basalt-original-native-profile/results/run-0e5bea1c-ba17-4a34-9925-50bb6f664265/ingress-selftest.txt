@@ -1,0 +1,1 @@
+native ingress selftest:10 assertions passed; no image/flow/backend execution

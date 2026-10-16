@@ -1,0 +1,842 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-0-affines.bin",
+    "bytes": 8992,
+    "sha256": "a25aa21d8a914e823dd9bd22007ba2abbf5358734773b6b979f410fc8b57796a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-1-affines.bin",
+    "bytes": 8992,
+    "sha256": "a25aa21d8a914e823dd9bd22007ba2abbf5358734773b6b979f410fc8b57796a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-authored-calibration.json",
+    "bytes": 2687,
+    "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/diagnostic120-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/native-check-summary.json",
+    "bytes": 1009,
+    "sha256": "caac0a4441435088e0e075b68d294def37654007bf73243a461b9dc899ab2bb8"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-0-affines.bin",
+    "bytes": 48992,
+    "sha256": "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-1-affines.bin",
+    "bytes": 48992,
+    "sha256": "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-authored-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/reference320-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-0-affines.bin",
+    "bytes": 36800,
+    "sha256": "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-1-affines.bin",
+    "bytes": 36800,
+    "sha256": "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-authored-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored/tracking240-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/authored-native-check.txt",
+    "bytes": 813,
+    "sha256": "36e6b18d5f0e0f94f25bec6fce5efa3b016910a76c8b06e4882277978182aaee"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/basalt_frontend_profiles",
+    "bytes": 538464,
+    "sha256": "6260cc1413c958d45b35a02141e82b9f7fa7a060d2e3a4dd0a31f3a9fcbfc20d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/compile-ingress.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/configuration/original-8-attempts.json",
+    "bytes": 2403,
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/configuration/preparation.json",
+    "bytes": 966,
+    "sha256": "2a3df99ba5c661c756e586e09f2492d96f132deb28d550ec06862a61c8cf12ca"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/configuration/variant-16-attempts.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/abi-tape.jsonl",
+    "bytes": 8532,
+    "sha256": "312503f3d468b831497cc7650a84d738e2c00a5ccf0c62fc9fce04e95bd8020c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/host-init-phases.jsonl",
+    "bytes": 1821,
+    "sha256": "d9a5d6f9d3fdd5cb0a55c5172c6f1402f53d21ca64810700e9ef07e6484d12db"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/raw.jsonl",
+    "bytes": 2549,
+    "sha256": "a7be36fd17a804c98dc2af6f43d3dbe53314ca37f22eb3a33fef99e7bea69abc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty/summary.json",
+    "bytes": 2368,
+    "sha256": "e8b69298949f91617ef34b6a57dbf2088abf3eab725857564f9f0c7bca5102ca"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-empty.log",
+    "bytes": 2567,
+    "sha256": "c410a428dbacaded5c3e1df2190a787d4e267a76e1db084be994c2b28afa1265"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/abi-tape.jsonl",
+    "bytes": 12722,
+    "sha256": "8f57f07eae6d52dfc96790ba4d48d2d5b156154831652f598e48632ccbe7f847"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/host-init-phases.jsonl",
+    "bytes": 1811,
+    "sha256": "48d5c74a9df622daddc8b7dcf14473559ac2d21cedb00e79ccc6c72fb1e16142"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/raw.jsonl",
+    "bytes": 9930,
+    "sha256": "accddccf6bf7bc148c0c243ea45e3c01d7287dfb6bcca73e55c289aacbce6e71"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen/summary.json",
+    "bytes": 2464,
+    "sha256": "00354eedd0fc51789b32d0a6fd715a693074c3ecae1febd3f9324bbbefcac207"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-frozen.log",
+    "bytes": 2641,
+    "sha256": "e1c94813d0ae03eac07f3de7f62e2d7285901ec48e35745f0a9cd9787f795645"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/abi-tape.jsonl",
+    "bytes": 871298,
+    "sha256": "947d01041953061aeb068812f7538b672b7aa9cd85cd4f4455c6ae6c39628eba"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/host-init-phases.jsonl",
+    "bytes": 1805,
+    "sha256": "0ec7878b1edff4f877ad7aeb3b095ec2f938459acc4adf97939cb402b08d0ddb"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/raw.jsonl",
+    "bytes": 1901124,
+    "sha256": "75b1e53638b79b5a5b251d5c2445c42c63c9f73aae77cfd24055540b5eec9d1b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal/summary.json",
+    "bytes": 2474,
+    "sha256": "1b553f3356938850a76b826920b1f1cd6db3c4790ebbf0490529a030a9a8f629"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-nominal.log",
+    "bytes": 2657,
+    "sha256": "b77563095667538e024cb2c46e65287b854a5b74533021776e2f518dcacb3c86"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/abi-tape.jsonl",
+    "bytes": 438132,
+    "sha256": "e9cd5bcd6800b7a56b74a58189418dab51a5965b8dc4eaf766beead8e8355744"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/host-init-phases.jsonl",
+    "bytes": 1812,
+    "sha256": "7dd5ca9afec7a5514005eb28a9b06804fb22b2bb605a5f355ec21709ffdae08e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/raw.jsonl",
+    "bytes": 917794,
+    "sha256": "5b1a744268842e2ff889bf9ce6ca54736b9d749d4c994aa3a76556d1d11dde99"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix/summary.json",
+    "bytes": 2467,
+    "sha256": "63f0863599b4b2c5dfbe444caa92355daa94c7b44df2679d7f867f1cdd983ceb"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/diagnostic120-prefix.log",
+    "bytes": 2650,
+    "sha256": "0f68180fe4b455f54d6a8b8580e9fa07e570adbaf4f0cf231a18c36fc3885b2e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/frontend.d",
+    "bytes": 72692,
+    "sha256": "b5bdcc3ba1939ed840793e66ea68856f493c6f26edebfd2938b4bddfe12287bd"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/frontend.o",
+    "bytes": 875720,
+    "sha256": "23eae9b80a8dce902a8326d5070b9dd2702d829ff8f9eda9554979c0b18713bc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/ingress-selftest.txt",
+    "bytes": 78,
+    "sha256": "bf17a49bf2aff5e187814413c6f3ad88a95268afd5a0cc59be091951d81daac7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/link.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/node-controls.txt",
+    "bytes": 2362,
+    "sha256": "d7ec1f97a85d4929ca9e566d11124b665b6b18339ec43c15268a5794d85ca603"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/python-controls.txt",
+    "bytes": 1339,
+    "sha256": "9a57c44b53acbbcbe2b943ab5e7248e586fbe71590d635397bee42a69167c3c9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/receipt.json",
+    "bytes": 228093,
+    "sha256": "df50daeb3caf28d752e43cd01636c4cab7b56ba7f1df9b43a8a3a309970550f0"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/abi-tape.jsonl",
+    "bytes": 8523,
+    "sha256": "f6912276c806fbc491946fc5b290e8b294466ea463b7cf9dc940b3690e8b10cb"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/host-init-phases.jsonl",
+    "bytes": 1810,
+    "sha256": "f305492ac121dd4f30455dd610afa4f9d403f54b170f1683d035581a33b76d5c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/provided-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/raw.jsonl",
+    "bytes": 2514,
+    "sha256": "3beab2ce9f4d7130ba41bda026d3bc4784f35c69bf7993e90dc9ee7d5ee7ecb0"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty/summary.json",
+    "bytes": 2335,
+    "sha256": "778dbcfb2faec47f71f92dcb6e2bcd791e50db81858f00f7bbf74936e5344e5a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-empty.log",
+    "bytes": 2534,
+    "sha256": "cc666b31b21b4d955f0cabe1aee204a7aabe564867d16c927fd47d2ebf612a7d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/abi-tape.jsonl",
+    "bytes": 13235,
+    "sha256": "f320dbeb8e850d610d8c6ea31bd714826b15095cb5dfb8def6b0c68f38d69d33"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/host-init-phases.jsonl",
+    "bytes": 1812,
+    "sha256": "a197c553ea4812a6d14e96416fe7dbd9275b285c27cd1c0090144586258c08c5"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/provided-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/raw.jsonl",
+    "bytes": 12310,
+    "sha256": "582c815ba89fccee9d381de1a04d783c06613b12e3e9e10286be2e00b9e535b9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen/summary.json",
+    "bytes": 2430,
+    "sha256": "429178ea318d4deb01042647d995e02fa1551ae5dea4e8881979cbc3cf4bf4a2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-frozen.log",
+    "bytes": 2607,
+    "sha256": "14fb1d897d9f298657fb339e12e76e2dad1701079106c90b35f50e166dedd123"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/abi-tape.jsonl",
+    "bytes": 1211390,
+    "sha256": "65d0aaa2d4299647f6795c39c73b51a87f67a6e469f3c86fd5169671bc1c91a1"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/host-init-phases.jsonl",
+    "bytes": 1836,
+    "sha256": "849eddd13813bb31696e75f86fa8820adb497dfcef9e1fecd578abbd5da3eb40"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/provided-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/raw.jsonl",
+    "bytes": 4310410,
+    "sha256": "1a7aba55ee13366a25db1373e2e7e884ae817eadb8c173ae50e98c67118ce1f8"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal/summary.json",
+    "bytes": 2645,
+    "sha256": "60df821d7aeb944df03e18a5617b336829629b69e1825aba1cd54a5342711d8b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-nominal.log",
+    "bytes": 2798,
+    "sha256": "9e2248460871a9045dbed546d897180dcde55bf1c32f3a63d05e77e32f275b7e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/abi-tape.jsonl",
+    "bytes": 574725,
+    "sha256": "18dd3bf5506050d56bee4e78e41da9b3be9a0afbdbf694c512f2b3b951911649"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/host-init-phases.jsonl",
+    "bytes": 1812,
+    "sha256": "28039954fd9d8c87056b0001fd8a8d2f33fe7871bada40d68ba37bca0d07f069"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/provided-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/raw.jsonl",
+    "bytes": 1751711,
+    "sha256": "3aba1aaaa853c85483201e82d5a9e96c1214c2465fffdc686431e88cb298f34f"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix/summary.json",
+    "bytes": 2635,
+    "sha256": "5a4b6c2e6575e1ac3b7bc77c69872ad7844936690ccad531b61c6d6942ebec59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/reference320-prefix.log",
+    "bytes": 2788,
+    "sha256": "65c0b61ef74b525731d862f1a146be83b6a8611a08bf5a47e2ce00ab8ffc4aed"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/terminal-observation.json",
+    "bytes": 596,
+    "sha256": "d4b61ee72524fe660bed0f3b23ca9940810ed492d93996d16c4e3efdca52f174"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/abi-tape.jsonl",
+    "bytes": 8517,
+    "sha256": "5b7927aa2b86d8b3855b36f10482b47ebf505a276ce1e8766f754ffa99650699"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/host-init-phases.jsonl",
+    "bytes": 1810,
+    "sha256": "db28c89ee406242db627f50904482c9d3a1dc10f169bb0d4740f259e19990831"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/raw.jsonl",
+    "bytes": 2545,
+    "sha256": "376f89827b074ac17d23ac056d6c28a412350b7f1b8c81a827dd18621ade9e49"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty/summary.json",
+    "bytes": 2367,
+    "sha256": "b389c9318161f701427cf0df38f2efcf076018ed7d61a09b65ba21d103f4cf5d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-empty.log",
+    "bytes": 2566,
+    "sha256": "c56b0786e9e682020434fd93d4e3a38e755a846a4ea7094ac9010f2858c82e00"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/abi-tape.jsonl",
+    "bytes": 13205,
+    "sha256": "a598e92ccb68c34377ced064732e641423d841b69dce912ac6d90563efbf1a0d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/host-init-phases.jsonl",
+    "bytes": 1816,
+    "sha256": "a9c4b8aaa8320041f0c4bc27d39e6e583a8ed061be22a3d7a09ac87bcc196685"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/raw.jsonl",
+    "bytes": 12273,
+    "sha256": "ef1a1c7785a66e5e5f1401b9dd00adec724f3ffe835bffb897c6a58739984e25"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen/summary.json",
+    "bytes": 2461,
+    "sha256": "3767f9d7299a42548773be3f0546586254a014899fef3ece4b3a6d359f22f98b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-frozen.log",
+    "bytes": 2638,
+    "sha256": "623420f16fbd8d651d0ea09bc50c0b595507dfadbe443ffb6845ca8287790c40"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/abi-tape.jsonl",
+    "bytes": 1067122,
+    "sha256": "ef82e0af7305e500df171b2965fe286e5afdb1e5e2c46d9350ff4a9042d41212"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/host-init-phases.jsonl",
+    "bytes": 1808,
+    "sha256": "f795dca7c90b6ad18cb06081b3a468ff4cbdd9e7536159634614c999679423b8"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/raw.jsonl",
+    "bytes": 2912665,
+    "sha256": "cac22c1f841b6f3e01c34d7eb4fe5b2c67a49f36aa1e279fa4629bb892f3b95e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal/summary.json",
+    "bytes": 2599,
+    "sha256": "07c872d42ef947b5ab82b60092ca5ff1a73c660561d60777461fb21e93653052"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-nominal.log",
+    "bytes": 2758,
+    "sha256": "5733b7ccd19ca4cde90f59a17c973461d4d367c7f8b52c68603e870a39efeaff"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/abi-tape.jsonl",
+    "bytes": 528233,
+    "sha256": "d62079eacd8de574415dd467bab65cc36306e0ad329775e412939da58ea098dd"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/host-init-phases.jsonl",
+    "bytes": 1821,
+    "sha256": "a7052123ab8900fb3d1cc461ebdba1d16d8ffcd4c8b1cc8f859637d606eb436d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/raw.jsonl",
+    "bytes": 1334433,
+    "sha256": "61e868d6f1056304d9b8b3aebb7e116189410856512972e673a1fbe929824725"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix/summary.json",
+    "bytes": 2592,
+    "sha256": "59c1bb97c77402943f1dfa2f5214a3e2748c7b91c8ec88ba12640faaa7362f22"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix-runtime-pins.json",
+    "bytes": 5583,
+    "sha256": "3506c101879334598b81fad69618d66c1bcddcef91030a3ba30f14e6996ece45"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-profile-external/run-0e5bea1c-ba17-4a34-9925-50bb6f664265/tracking240-prefix.log",
+    "bytes": 2751,
+    "sha256": "b583d0bb4167a6ac1fa2f549412195d5d42b90b73a744ea10338ead99a339619"
+  }
+]

@@ -1,0 +1,13 @@
+test_exact101prefix_and_future_tail_cannot_change_past (test_run.ComparisonControls.test_exact101prefix_and_future_tail_cannot_change_past) ... ok
+test_missing_extra_and_wrong_source_ordinal_fail_closed (test_run.ComparisonControls.test_missing_extra_and_wrong_source_ordinal_fail_closed) ... ok
+test_same_count_changed_IMU_vector_is_actual_prefix_difference (test_run.ComparisonControls.test_same_count_changed_IMU_vector_is_actual_prefix_difference) ... ok
+test_exact_native_square_bounds_and_edge_locations (test_sampler.SamplerControls.test_exact_native_square_bounds_and_edge_locations) ... ok
+test_invalid_geometry_dtype_and_profile_do_not_guess (test_sampler.SamplerControls.test_invalid_geometry_dtype_and_profile_do_not_guess) ... ok
+test_nonaffine_grid_quantization_is_bounded_not_silently_exact_K (test_sampler.SamplerControls.test_nonaffine_grid_quantization_is_bounded_not_silently_exact_K) ... ok
+test_reference_is_byte_identical_to_existing_area_transform (test_sampler.SamplerControls.test_reference_is_byte_identical_to_existing_area_transform) ... ok
+test_selected_y_samples_are_actual_floor_pixels_without_area_blend (test_sampler.SamplerControls.test_selected_y_samples_are_actual_floor_pixels_without_area_blend) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.357s
+
+OK

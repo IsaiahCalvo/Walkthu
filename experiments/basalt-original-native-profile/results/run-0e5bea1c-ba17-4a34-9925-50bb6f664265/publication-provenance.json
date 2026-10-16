@@ -1,0 +1,11 @@
+{
+  "executed_source_commit": "100eaa6",
+  "source_plan_sha256": "adb8aefb0030250744dbc0b7a7cc6e97b9eb7373d3995af592f7e7f254d1642a",
+  "postseal_publisher_sha256": "308e2815ff6b4bc1bd1022e4b018b30fa7b7949ef8d6dfec54ffe1464e5aa7db",
+  "postseal_helper_source_path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-long-run/publish.py",
+  "postseal_helper_sha256": "27ccc0343068b60a11b1afe6db84700bcfcdb209de5f2764209764d8036b784d",
+  "no_estimator_rerun": true,
+  "ground_truth_read": false,
+  "raw_rows_in_git": false,
+  "terminal_raw_filenames_external_only": true
+}

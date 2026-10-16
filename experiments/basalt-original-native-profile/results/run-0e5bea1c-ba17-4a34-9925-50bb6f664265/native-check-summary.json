@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "successful_packets": 288,
+  "negative_warmup_frames": 6,
+  "terminal_negatives": 6,
+  "profiles": {
+    "reference320": {
+      "deterministic_affine_packets": 48,
+      "stream_sha256": [
+        "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41",
+        "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+      ],
+      "original_full_affine_byte_parity_packets": 48
+    },
+    "tracking240": {
+      "deterministic_affine_packets": 48,
+      "stream_sha256": [
+        "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67",
+        "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+      ]
+    },
+    "diagnostic120": {
+      "deterministic_affine_packets": 48,
+      "stream_sha256": [
+        "a25aa21d8a914e823dd9bd22007ba2abbf5358734773b6b979f410fc8b57796a",
+        "a25aa21d8a914e823dd9bd22007ba2abbf5358734773b6b979f410fc8b57796a"
+      ]
+    }
+  },
+  "backend_executed": false,
+  "native_qualified": false
+}
