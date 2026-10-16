@@ -1,0 +1,133 @@
+{
+  "schema": "walkthu-openvins-innovation-source-freeze-v1",
+  "scope": "SOURCE ONLY actual hook overlay, bounded packet observer/processor and twenty unexecuted authored controls; not a built/calibrated/observable provider",
+  "base_commit": "0408e631bbb553f02f30d316a594c4a42ff8c77e",
+  "owned_files": {
+    "PROTOCOL.md": "c2b8f475a72b2df02ac913a8b0bb94558c915d21fc74f54bd6ed7ac260b25e06",
+    "diagnostic_contract.py": "440057817877c5d0dd51d1d4983a545ae71b66bde58481d50f67429139ec70d8",
+    "process_stream.py": "fb08588033bf6ccc05188e8d3d2d7c149b3cf7a917567bf94b1b85efb3d53160",
+    "source-hooks.patch": "ce27fdd9f0045c3180180f3c3920cec8b444588354d6560a5f83f990fef923a9",
+    "source-pins.json": "9c3aad57f5c446e1f8cb5c8cdc9c812be040e6124fbc11449316673e2f69dfd9",
+    "source_hooks.py": "4037065b6a60b8c1742a16628a9ccb0248f3712aa1715e136851c995ce407e36",
+    "test_diagnostics.py": "cb61433e6dec22010f78f268799cebf584f1ca86ca639edf317ce65fd1825abb",
+    "walkthu_innovation_observer.cpp": "67dfa4b8191b593f1b82f54bfec011c861873af44f41f945b2c5aaa21cb592f7",
+    "walkthu_innovation_observer.h": "e7446fb6f6f388be7d9402258174a75c2a49cf2b83f09ed2452df5724816f5f4"
+  },
+  "report": {
+    "path": "docs/research/openvins-innovation-diagnostics-source.md",
+    "sha256": "f7087c0e3feb8222466a3bf6de37f5b120887f8170da34820e6cd31b86bd5293"
+  },
+  "primary_source_files": {
+    "ov_msckf/src/update/UpdaterMSCKF.cpp": "b0c2c51bb7e5a0593702cba93c006304fd9408be0c5b1bbfd79499248a6327b5",
+    "ov_msckf/cmake/ROS1.cmake": "44aa4267404e4e1e492385c34d740804ef865dd5f5e0fe566ef3994e9a97af5e",
+    "ov_msckf/walkthu_calibration_driver.cpp": "787805d27d7a0c1e30f3fc5662136b17dc7c793c93f9ae8c7967b3a0a85c4b78"
+  },
+  "supporting_source_files": {
+    "ov_msckf/src/update/UpdaterHelper.cpp": "f68fc2e1dd04a6a33e94c576839dc4643114d2100ddb69f1b00da09bd7b12714",
+    "ov_msckf/src/state/State.h": "25ea7fb25ddf726ce0d41200d7f824b7d3668dcf60dd568f09073fca93142b8f",
+    "ov_msckf/src/state/StateOptions.h": "f3fec7fcbb213b145a2a7cfa4a051ff948e3c0f03f914edfa5b58c5ba82eb525",
+    "ov_core/src/types/PoseJPL.h": "25886235f0c608a7ce4da951520fa95aaeffc67ad790a14207e45d0d0ee9ca3d",
+    "ov_core/src/types/Vec.h": "0092f5e5b6bf296bd3758e096d3e8f43272192729b845148c723b61c19736e3c"
+  },
+  "interpreter": {
+    "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "resolved_executable_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "venv_config": "/workspace/scratch/rgbd-odometry-venv/pyvenv.cfg",
+    "venv_config_sha256": "7e6c9980fffea2885909175ee7156f6d062515a72e97a89ceca6c4d7c24c9e45"
+  },
+  "numpy_version": "unobserved in this source lane; capture actual installed version on future controls; no install",
+  "controls_command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "18s",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/openvins-innovation-diagnostics",
+    "-p",
+    "test_diagnostics.py",
+    "-v"
+  ],
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "BLAS_NUM_THREADS": "1"
+  },
+  "controls_outer_cap_s": 20,
+  "authored_controls": 20,
+  "authored_control_names": [
+    "test_zero_design_has_zero_local_information",
+    "test_orthogonal_unit_scaled_information_rank_eight",
+    "test_calibration_direction_confounded_by_nuisance_is_removed",
+    "test_nuisance_column_units_do_not_create_information",
+    "test_noise_variance_and_orthogonal_measurement_rotation",
+    "test_active_extrinsic_block_separate_from_fixed_prior",
+    "test_rank_tolerance_does_not_promote_tiny_or_confounded_residue",
+    "test_absent_duplicate_reordered_and_inactive_columns_rejected",
+    "test_nonfinite_bad_noise_and_resource_bounds_rejected",
+    "test_original_gate_scalar_and_drop_counters_conserve",
+    "test_inconsistent_original_gate_and_counts_rejected",
+    "test_invalid_upstream_nis_is_unknown_not_an_observer_gate_fix",
+    "test_complete_source_context_and_zero_update_camera_stay_distinct",
+    "test_captured_packet_has_local_rank_without_seed_promotion",
+    "test_stale_target_only_or_unknown_session_context_rejected",
+    "test_interrupted_duplicate_footer_and_missing_update_count_rejected",
+    "test_unavailable_jacobian_retains_unknown_rank",
+    "test_deadline_and_oversized_line_bound",
+    "test_actual_pinned_source_patch_only_adds_observer_hooks",
+    "test_changed_or_repeated_source_anchor_refuses_overlay"
+  ],
+  "controls_executed": false,
+  "numerical_project_imports_executed": false,
+  "cpp_compiler_loader_native_capture_executed": false,
+  "original_config_K_reference_pose_labels_opened": false,
+  "source_overlay_executed": false,
+  "native_runtime_release": false,
+  "immutable_original_public_six_source_freeze_sha256": "52bc3f81606142c386044a8ae7b1dfb8eef854cd5c7453b95af64ccbc906b023",
+  "numerical_method": {
+    "relative_rank_tolerance": 1e-10,
+    "absolute_rank_tolerance": 1e-12,
+    "pixel_domain": 512,
+    "intrinsic_scales": [
+      512,
+      512,
+      512,
+      512,
+      1,
+      1,
+      1,
+      1
+    ],
+    "extrinsic_tangent_error_scales": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "nuisance_method": "max-first column unit normalization then SVD span; conditional projection repeated twice",
+    "conditional_rank_reference": "unprojected whitened/scaled calibration Frobenius norm",
+    "prior_information_used": false,
+    "global_observability_certificate": false
+  },
+  "capture_bounds": {
+    "cameras": 601,
+    "updates": 2048,
+    "input_features_per_update": 512,
+    "matrix_rows": 128,
+    "matrix_columns": 128,
+    "line_bytes": 524288,
+    "stream_bytes": 67108864
+  },
+  "seed_selected": null,
+  "metric_provider_qualified": false,
+  "native_qualified_positions": 0,
+  "next_admission": "Independent exact source ACK, then explicit root20-second control CPU lease; separate future native build/capture protocol still required"
+}

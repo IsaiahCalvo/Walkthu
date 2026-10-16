@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-openvins-innovation-primary-source-v1",
+  "source_root": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight",
+  "reference_source_receipt": "experiments/openvins-calibration/results/observer-preparation.json",
+  "reference_source_receipt_sha256": "bdd97bd85481a135bcf41976ccd6235b96dd7dd72f71f4c19325d50ca254f35c",
+  "primary_source_files": {
+    "ov_msckf/src/update/UpdaterMSCKF.cpp": "b0c2c51bb7e5a0593702cba93c006304fd9408be0c5b1bbfd79499248a6327b5",
+    "ov_msckf/cmake/ROS1.cmake": "44aa4267404e4e1e492385c34d740804ef865dd5f5e0fe566ef3994e9a97af5e",
+    "ov_msckf/walkthu_calibration_driver.cpp": "787805d27d7a0c1e30f3fc5662136b17dc7c793c93f9ae8c7967b3a0a85c4b78"
+  },
+  "claim": "Exact source-only existing hook inputs, each matched to recorded original instrumented-source pin; no new compiled variant exists",
+  "upstream_source_revision": "69488123ed9362dd44b6f28e7f4680abbff1442b",
+  "forbidden_access": "No original config/K, benchmark, reference or pose-label contents read during source preparation",
+  "supporting_source_files": {
+    "ov_msckf/src/update/UpdaterHelper.cpp": "f68fc2e1dd04a6a33e94c576839dc4643114d2100ddb69f1b00da09bd7b12714",
+    "ov_msckf/src/state/State.h": "25ea7fb25ddf726ce0d41200d7f824b7d3668dcf60dd568f09073fca93142b8f",
+    "ov_msckf/src/state/StateOptions.h": "f3fec7fcbb213b145a2a7cfa4a051ff948e3c0f03f914edfa5b58c5ba82eb525",
+    "ov_core/src/types/PoseJPL.h": "25886235f0c608a7ce4da951520fa95aaeffc67ad790a14207e45d0d0ee9ca3d",
+    "ov_core/src/types/Vec.h": "0092f5e5b6bf296bd3758e096d3e8f43272192729b845148c723b61c19736e3c"
+  }
+}
