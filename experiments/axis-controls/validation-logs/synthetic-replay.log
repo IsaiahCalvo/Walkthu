@@ -1,0 +1,8 @@
+{
+  "output": "/tmp/walkthu-goal-axis-checks/synthetic",
+  "datasets": [
+    "synthetic"
+  ],
+  "ipin_clean": null,
+  "iphone_ground_truth": null
+}

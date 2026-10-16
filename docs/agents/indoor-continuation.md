@@ -61,6 +61,7 @@ work during active execution; do not wait for a scheduler or another phone walk.
 | Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
 | Real axis inputs | `experiments/ipin-axis-replay` | Source-audited conditional attitude/gravity adapter and actual public replay; strict physical qualification stays unavailable |
 | Periodic axis comparison | `experiments/ipin-axis-replay/compare_frequency.py` | Fixed frequency-selective method, matched query times and exact PCA baseline reproduction; no activity or signed-heading claim |
+| Axis stress controls | `experiments/axis-controls` | Frozen 420-case noise/alias/transient matrix; byte-identical repeat, no physical activity/FPR claim |
 
 Each directory has commands and limits in its README. An aggregate local gate:
 
@@ -156,18 +157,31 @@ failures under the indoor feature without justification.
   both logs. These are availability diagnostics, not walking/heading accuracy;
   see `docs/research/frequency-axis-comparison.md`. The core gate passes 226
   checks; app/browser/physical qualification was not rerun.
+- The [frozen axis controls](../research/axis-false-activity-controls.md) now
+  execute 20 deterministic cases and four 100-seed noise families. Two complete
+  runs reproduce exactly. Frequency axes occur on colored-isotropic noise at
+  1,097/3,100 elapsed-window queries, on stationary hand motion, chirps and
+  ideal-sampling aliases. These are counterexamples to treating availability as
+  walking, not wrong-axis counts or a real false-positive rate. Candidates and
+  thresholds remain unchanged; 237 focused checks and all 12 aggregate gates
+  pass. The [HAPT source audit](../research/dense-motion-source-audit.md) adds a
+  free CC BY 4.0 dense activity reference, not heading/pose truth or a completed
+  real-data replay. No app/browser/physical check was rerun for this slice.
 
 ## Next bounded work, in priority order
 
-1. Qualify the fixed axis candidates with a predeclared noise/alias/transient
-   false-positive experiment, then seek free license-compatible dense motion and
-   carrying-mode references. Audit code/data/model rights and clock/frame identity
-   before acquisition; do not interpolate sparse IPIN checkpoints into invented
-   instantaneous walking directions. Preserve strict unavailable mode, both
-   heading signs and unknown activity/plan registration. Output availability or
-   agreement between these correlated methods is not accuracy. Keep x/y unknown
-   until walking direction/registration is independently justified. Pressure
-   floor-height sensitivity remains open.
+1. Build an independent causal activity-eligibility replay from the audited
+   free HAPT reference: bounded anonymous ZIP acquisition, observed hash/CRC,
+   actual README/units/label-boundary checks and official disjoint subject
+   partitions. Predeclare rotation-invariant device-frame features and method
+   before held-out scoring. Report transitions, onset/stop lag and unknowns.
+   HAPT has a nominal index clock, waist mounting and no world attitude/pose;
+   never feed raw XYZ as qualified world acceleration or claim handheld heading
+   qualification. Preserve the frozen authored handling/alias controls. Keep
+   seeking permitted dense carry/heading evidence; sparse IPIN checkpoints
+   cannot supply invented instantaneous directions. Keep both heading signs,
+   strict unavailable mode and x/y unknown until direction/registration are
+   independently justified. Pressure floor-height sensitivity remains open.
 2. Predeclare and compare reversal/speed-tolerant magnetic sequence candidates
    against the current fixed-index failure baseline. Enrollment is past-only;
    current gates miss compatible endpoints and can match conflicting ones.

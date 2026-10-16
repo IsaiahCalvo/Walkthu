@@ -1,0 +1,20 @@
+test_absent_motion_does_not_prove_stationarity_after_a_fix (test_replay.CausalReplayTests.test_absent_motion_does_not_prove_stationarity_after_a_fix) ... ok
+test_baseline_rejects_time_travel (test_replay.CausalReplayTests.test_baseline_rejects_time_travel) ... ok
+test_correction_is_scored_before_it_is_applied (test_replay.CausalReplayTests.test_correction_is_scored_before_it_is_applied) ... ok
+test_future_observations_and_labels_cannot_change_earlier_scores (test_replay.CausalReplayTests.test_future_observations_and_labels_cannot_change_earlier_scores) ... ok
+test_known_synthetic_heading_can_move_without_reference_leak (test_replay.CausalReplayTests.test_known_synthetic_heading_can_move_without_reference_leak) ... ok
+test_missing_walk_heading_makes_trajectory_unknown (test_replay.CausalReplayTests.test_missing_walk_heading_makes_trajectory_unknown) ... ok
+test_no_pressure_ablation_reports_unknown (test_replay.CausalReplayTests.test_no_pressure_ablation_reports_unknown) ... ok
+test_orientation_page_edits_and_nodes_do_not_supply_physical_fixes (test_replay.CausalReplayTests.test_orientation_page_edits_and_nodes_do_not_supply_physical_fixes) ... ok
+test_outage_does_not_integrate_missing_direction_history (test_replay.CausalReplayTests.test_outage_does_not_integrate_missing_direction_history) ... ok
+test_replay_scenarios_are_seeded_and_deterministic (test_replay.CausalReplayTests.test_replay_scenarios_are_seeded_and_deterministic) ... ok
+test_stale_pressure_never_freezes_as_confident_floor (test_replay.CausalReplayTests.test_stale_pressure_never_freezes_as_confident_floor) ... ok
+test_iphone_units_raw_timestamp_and_checkpoints_are_not_truth (test_replay.LoaderTests.test_iphone_units_raw_timestamp_and_checkpoints_are_not_truth) ... ok
+test_ipin_counter_field_and_two_clocks_and_hidden_labels (test_replay.LoaderTests.test_ipin_counter_field_and_two_clocks_and_hidden_labels) ... ok
+test_separate_scoring_labels_do_not_enter_observation_stream (test_replay.LoaderTests.test_separate_scoring_labels_do_not_enter_observation_stream) ... ok
+test_unknown_owner_acceleration_units_fail_closed (test_replay.LoaderTests.test_unknown_owner_acceleration_units_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.015s
+
+OK

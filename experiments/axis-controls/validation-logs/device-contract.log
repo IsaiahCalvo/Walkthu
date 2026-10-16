@@ -1,0 +1,29 @@
+✔ platform families do not manufacture hardware or permission (8.600749ms)
+✔ permission denied and missing sensors produce no measurements (2.023027ms)
+✔ Expo Go cannot gain native radios/AR from a JavaScript capability claim (1.308056ms)
+✔ web fallback checks HTTPS, user interaction and background eligibility (0.591603ms)
+✔ g acceleration, radians and microteslas normalize to explicit SI units (2.43889ms)
+✔ pressure and altitude preserve the real timestamp and independent units (0.487388ms)
+✔ native Android nanosecond clocks subtract exact integer anchor before conversion (1.360516ms)
+✔ clock origin and unit mismatches never silently mix native, wall and web times (1.489037ms)
+✔ out-of-order/duplicate samples remain inspectable but cannot enter estimator order (0.578292ms)
+✔ invalid null/NaN vectors, future samples and invalid pressure fail closed (1.561311ms)
+✔ Windows gyroscope degrees convert to radians using an explicit wall-clock anchor (0.933626ms)
+✔ web DeviceMotion axis names and milliseconds have their own profile (0.627108ms)
+✔ Expo nested motion timestamps and OS-specific axis/interval differences remain explicit (4.882293ms)
+✔ calibrated and raw magnetic streams are explicitly correlated, not two independent votes (2.621559ms)
+✔ barometer cadence is not configurable and raw magnetic workaround is version-specific (0.715393ms)
+✔ AR poses retain local reference and tracking state and cannot claim floor-plan coordinates (0.564307ms)
+✔ profile names cannot silently mislabel a physical platform or browser data (0.475153ms)
+✔ lost AR tracking is retained as diagnostic evidence but excluded from estimator (0.387759ms)
+✔ device variants independently gate AR, depth, RTT, and absent barometers (1.534706ms)
+✔ Expo Go is not a Windows or ChromeOS native runtime claim (0.677261ms)
+✔ finite source values that overflow during SI conversion are rejected (6.736263ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.572768

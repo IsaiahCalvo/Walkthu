@@ -111,11 +111,24 @@ attempted: 82 shared tests passed, then five unchanged PostgreSQL authorization
 tests failed; the process was stopped and downstream gates did not finish.
 No new replay or positioning accuracy result is claimed for this UI-only slice.
 
+The [frozen axis-control matrix](axis-false-activity-controls.md) now runs 420
+authored noise/alias/handling trials and reproduces byte-for-byte across two
+invocations. **237 focused checks and all 12 aggregate gates pass**. The fixed
+frequency method also emits axes on colored noise, stationary handling and
+ideal-sampling aliases; this reinforces unknown activity/direction rather than
+establishing a physical false-positive rate. Candidates were not retuned. The
+[new HAPT primary-source audit](dense-motion-source-audit.md) identifies free
+CC BY 4.0 dense activity intervals for an independent causal eligibility replay,
+with waist-mounting, nominal clocks and absent attitude/pose explicitly limited.
+No app, original recording or private trace was changed/read by this follow-up.
+
 Use [the durable continuation instructions](../agents/indoor-continuation.md)
 and `python scripts/run-indoor-checks.py --web` after dependency setup. Next
-work is frozen-parameter noise/alias/transient false-positive qualification and
-free dense-reference source investigation, speed/reversal revisit comparisons
+work is bounded HAPT acquisition/contract verification and a predeclared causal
+activity-eligibility replay, speed/reversal revisit comparisons
 in fresh first-fix mode, and production
 page-link integration through an owned adapter. Owner phone testing adds
-evidence later; it does not block those tasks. Recurring execution status
-belongs in the actual scheduler/Linear record, not an unsupported promise here.
+evidence later; it does not block those tasks. The owner requested Goal-driven
+work; the hourly indoor automation is now paused. See the
+[Goal prompt and actual tool limits](../agents/indoor-goal.md). No Goal creation
+or continuous-runtime guarantee is claimed.

@@ -1,0 +1,55 @@
+{
+  "evidence_class": "synthetic_algorithm_mechanics_only",
+  "seeds": 100,
+  "scenario": "80m square, known initial map heading and step distances, injected gyro drift/noise",
+  "assumptions": [
+    "Known map heading at start",
+    "Step distances already detected/calibrated",
+    "Synthetic radio positions already registered to metric map",
+    "Revisit candidate scores supplied, not recognized from magnetic/RSSI data",
+    "Fixed three-metre floor spacing for separate vertical tests",
+    "Toy scalar uncertainties are not statistically calibrated"
+  ],
+  "ablations": {
+    "gyro_steps": {
+      "mean_synthetic_route_rmse_m": 1.863646,
+      "mean_synthetic_endpoint_error_m": 3.30992,
+      "radio_observations_rejected": 0,
+      "injected_999m_outliers_rejected": 0,
+      "plausible_radio_observations_rejected": 0,
+      "candidate_revisits_fused": 0
+    },
+    "plus_two_user_fixes": {
+      "mean_synthetic_route_rmse_m": 1.634919,
+      "mean_synthetic_endpoint_error_m": 4.276491,
+      "radio_observations_rejected": 0,
+      "injected_999m_outliers_rejected": 0,
+      "plausible_radio_observations_rejected": 0,
+      "candidate_revisits_fused": 0
+    },
+    "plus_registered_radio": {
+      "mean_synthetic_route_rmse_m": 1.735968,
+      "mean_synthetic_endpoint_error_m": 2.962746,
+      "radio_observations_rejected": 146,
+      "injected_999m_outliers_rejected": 100,
+      "plausible_radio_observations_rejected": 46,
+      "candidate_revisits_fused": 0
+    },
+    "plus_candidate_revisit": {
+      "mean_synthetic_route_rmse_m": 1.855805,
+      "mean_synthetic_endpoint_error_m": 2.93966,
+      "radio_observations_rejected": 0,
+      "injected_999m_outliers_rejected": 0,
+      "plausible_radio_observations_rejected": 0,
+      "candidate_revisits_fused": 100
+    },
+    "all_injected_cues": {
+      "mean_synthetic_route_rmse_m": 1.588152,
+      "mean_synthetic_endpoint_error_m": 3.880669,
+      "radio_observations_rejected": 172,
+      "injected_999m_outliers_rejected": 100,
+      "plausible_radio_observations_rejected": 72,
+      "candidate_revisits_fused": 100
+    }
+  }
+}

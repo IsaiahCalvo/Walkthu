@@ -1,0 +1,16 @@
+test_activity_labels_are_not_present_in_identical_candidate_packets (test_controls.AxisControlTests.test_activity_labels_are_not_present_in_identical_candidate_packets) ... ok
+test_declared_matrix_is_fixed_and_unique (test_controls.AxisControlTests.test_declared_matrix_is_fixed_and_unique) ... ok
+test_exact_aliases_reproduce_available_unoriented_axes (test_controls.AxisControlTests.test_exact_aliases_reproduce_available_unoriented_axes) ... ok
+test_family_summary_retains_seed_level_unknown_denominators (test_controls.AxisControlTests.test_family_summary_retains_seed_level_unknown_denominators) ... ok
+test_jitter_samples_actual_time_and_never_extends_declared_duration (test_controls.AxisControlTests.test_jitter_samples_actual_time_and_never_extends_declared_duration) ... ok
+test_noise_reproducible_and_reuses_one_stationary_initial_state (test_controls.AxisControlTests.test_noise_reproducible_and_reuses_one_stationary_initial_state) ... ok
+test_packet_provenance_and_clock_offset_are_explicit (test_controls.AxisControlTests.test_packet_provenance_and_clock_offset_are_explicit) ... ok
+test_prefix_results_are_unchanged_by_later_transient_packets (test_controls.AxisControlTests.test_prefix_results_are_unchanged_by_later_transient_packets) ... ok
+test_query_denominators_include_warmup_and_disclose_cadence (test_controls.AxisControlTests.test_query_denominators_include_warmup_and_disclose_cadence) ... ok
+test_unknown_trial_and_misapplied_seed_are_rejected (test_controls.AxisControlTests.test_unknown_trial_and_misapplied_seed_are_rejected) ... ok
+test_zero_motion_remains_unknown_and_transients_never_emit_signed_heading (test_controls.AxisControlTests.test_zero_motion_remains_unknown_and_transients_never_emit_signed_heading) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.310s
+
+OK

@@ -1,0 +1,107 @@
+{
+  "recorded_at_utc": "2026-10-16T02:03:01.870211+00:00",
+  "evaluated_runner_commit": "4aebadf",
+  "protocol_declaration_commit": "ba1ff0a",
+  "integration_commit": "e84432e654966bb01d28a536b74a09a3b020c900",
+  "source_identity_note": "Integration commit contains byte-identical tested runner/wrapper; only docs/source-audit changed after executions",
+  "parent_feature_commit": "7aa48427077f23c45ed293438a886901e3a0b3ed",
+  "python": "3.12.14",
+  "commands": [
+    "python -m unittest discover -s experiments/axis-controls -v",
+    "python experiments/axis-controls/runner.py --output /tmp/walkthu-axis-controls-results.json",
+    "python scripts/run-indoor-checks.py --output /tmp/walkthu-goal-axis-checks"
+  ],
+  "source_sha256": {
+    "experiments/axis-controls/runner.py": "277b5b7622cf42e172b52a775d4b26d71128a964c0ff81156d5943f45706906d",
+    "experiments/axis-controls/test_controls.py": "59945c405365fdb337f2d663b52c08d099eb115290c9edc499fd6f1225cfdbbd",
+    "experiments/axis-controls/protocol.md": "b80be1c3697c7efd551913f94af461465a1004032ed020fcefac8ec7a0a0affb",
+    "scripts/run-indoor-checks.py": "20f1ab640a8ebd61d6494994b44681a33d56627f9075fd8aba2607685e2dccc5",
+    "experiments/carry-heading/axis_candidate.py": "c929bc3590b5d2786fa32c1cee542ebdbeafe5e219d0174fe564bf22fca5a780",
+    "experiments/carry-heading/frequency_axis.py": "98a85c62db73a4100609ecedcdb55467874a85677d3ae172d10b1793dfe75201",
+    "experiments/carry-heading/qualification.py": "91fb0d3f871a6cc556ccba16b6685cd97915fad8a8fb3417f16ac19a4a7acd68"
+  },
+  "artifacts": {
+    "results.json": {
+      "sha256": "563f4e218d71e43dc088ab1f89c019128a1aa82e1824c2ec8c6094e9a971aad4",
+      "bytes": 916787
+    },
+    "gate-summary.json": {
+      "sha256": "36a81b0beee4a5b73a7207a44f903981ed834edc3649cb624bae4f6f749d08f0",
+      "bytes": 2663
+    },
+    "validation-logs/axis-control-invariants.log": {
+      "sha256": "c1ea68b884961103e3ff58d4621354f923b10f95961989a016d0df5dcb5894dc",
+      "bytes": 1851
+    },
+    "validation-logs/axis-false-activity-controls.log": {
+      "sha256": "8d8fa65086a217a24941164cd107e3ccdc48b4fc44753312e01bb7b79f1a3a53",
+      "bytes": 158
+    },
+    "validation-logs/carry-heading-fixtures.log": {
+      "sha256": "ea63c29d2786076f8004f1a36ca77c1213f1b3bcd10a8e22f0061844d8b2dbec",
+      "bytes": 87
+    },
+    "validation-logs/carry-heading-invariants.log": {
+      "sha256": "9fb6fcdbff2554685c1184764e8c2a238743153574acb1922ade82ade6ef97b4",
+      "bytes": 9249
+    },
+    "validation-logs/causal-orientation-join.log": {
+      "sha256": "5c2d049f2fc73c3ad2b30f949db45d99317fb3e326dadec5e6e13adfdecba3cb",
+      "bytes": 579
+    },
+    "validation-logs/device-contract.log": {
+      "sha256": "02719dc6ad61faf7b0001bc242179e8b2a4567bb6d32a894fbed9c5c0d261c7e",
+      "bytes": 2056
+    },
+    "validation-logs/fusion-ablations.log": {
+      "sha256": "743f5363144ef3b5789687f5f2f55763b55ed87b43cdbd6955c0391af4702dba",
+      "bytes": 2111
+    },
+    "validation-logs/fusion-invariants.log": {
+      "sha256": "a4af53b559ecd12e0d1715ecbce6974dad26d69e2694e559cd6b2e64c11934af",
+      "bytes": 5411
+    },
+    "validation-logs/ipin-axis-adapter-invariants.log": {
+      "sha256": "4c9d1e9aeacbb6de0c08eccfbfc7e076d69eb106b263519aef076df685011705",
+      "bytes": 4484
+    },
+    "validation-logs/magnetic-revisit-invariants.log": {
+      "sha256": "a3bb679288b023c57f7486484b00dca10ff60e2f536cd2e71031e643d1eafbeb",
+      "bytes": 9262
+    },
+    "validation-logs/replay-invariants.log": {
+      "sha256": "20be090a468e304eaa195eb1061cf18d98ec3ba63837aa3ec4406dd47f951834",
+      "bytes": 2294
+    },
+    "validation-logs/synthetic-replay.log": {
+      "sha256": "cf524448b181d4231e9e99beb80dbbd62a8864f0522b24affd632597c2ed916d",
+      "bytes": 148
+    }
+  },
+  "result": {
+    "declared_trials": 420,
+    "focused_tests_passed": 237,
+    "node_tests": 21,
+    "python_tests": 216,
+    "gates_passed": 12,
+    "full_matrix_invocations": 2,
+    "byte_identical": true,
+    "result_sha256": "563f4e218d71e43dc088ab1f89c019128a1aa82e1824c2ec8c6094e9a971aad4",
+    "walking_heading_and_position_outputs_always_unknown": true,
+    "candidate_sources_unchanged_from_parent": true
+  },
+  "independent_review": {
+    "mode": "Read-only protocol, implementation, alias mathematics and derived-count audit",
+    "verified": "All420 trial totals/ratios/run bounds,100-seed family aggregates, source invariants and exact result hashes",
+    "limits": "No physical input, no independent human dataset and no third full-matrix rerun"
+  },
+  "evidence_limits": [
+    "Authored synthetic activity labels never supplied to candidates",
+    "An emitted axis on no-walking control is not necessarily incorrect; no activity classifier or physical FPR claim",
+    "Paired shared-seed families and overlapping query windows are correlated",
+    "Point sampling aliases assume no analog anti-alias filtering; physical phone bandwidth unknown",
+    "No original dataset/private trace/customer plan/inbox access",
+    "No app code/dependencies changed; no application/browser/physical-device rerun",
+    "Goal not created: no creation tool exposed; existing hourly automation paused after owner request; no continuous-runtime guarantee"
+  ]
+}

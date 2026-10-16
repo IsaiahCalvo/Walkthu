@@ -1,0 +1,44 @@
+test_ablation_reuses_identical_base_sensor_noise (test_fusion.FusionRequirements.test_ablation_reuses_identical_base_sensor_noise) ... ok
+test_absent_pressure_does_not_silently_bind_later_sample (test_fusion.FusionRequirements.test_absent_pressure_does_not_silently_bind_later_sample) ... ok
+test_asset_pin_is_not_current_location (test_fusion.FusionRequirements.test_asset_pin_is_not_current_location) ... ok
+test_capture_dropout_increases_uncertainty (test_fusion.FusionRequirements.test_capture_dropout_increases_uncertainty) ... ok
+test_duplicate_magnetic_only_revisits_never_reduce_uncertainty (test_fusion.FusionRequirements.test_duplicate_magnetic_only_revisits_never_reduce_uncertainty) ... ok
+test_elevator_does_not_need_steps (test_fusion.FusionRequirements.test_elevator_does_not_need_steps) ... ok
+test_exact_three_second_pressure_age_can_bind_fix (test_fusion.FusionRequirements.test_exact_three_second_pressure_age_can_bind_fix) ... ok
+test_explicit_user_relocation_can_override_small_prior_variance (test_fusion.FusionRequirements.test_explicit_user_relocation_can_override_small_prior_variance) ... ok
+test_future_anchor_not_available_to_online_filter (test_fusion.FusionRequirements.test_future_anchor_not_available_to_online_filter) ... ok
+test_future_events_do_not_rewrite_past_outputs (test_fusion.FusionRequirements.test_future_events_do_not_rewrite_past_outputs) ... ok
+test_gyro_turn_changes_known_heading (test_fusion.FusionRequirements.test_gyro_turn_changes_known_heading) ... ok
+test_initial_fix_not_made_exact (test_fusion.FusionRequirements.test_initial_fix_not_made_exact) ... ok
+test_invalid_or_backwards_timestamps_are_rejected (test_fusion.FusionRequirements.test_invalid_or_backwards_timestamps_are_rejected) ... ok
+test_invalid_pressure_acquisition_age_rejected (test_fusion.FusionRequirements.test_invalid_pressure_acquisition_age_rejected) ... ok
+test_invalid_pressure_and_fix_are_rejected (test_fusion.FusionRequirements.test_invalid_pressure_and_fix_are_rejected) ... ok
+test_known_heading_straight_hallway (test_fusion.FusionRequirements.test_known_heading_straight_hallway) ... ok
+test_known_limitation_correlated_wrong_matches_can_pass_gates (test_fusion.FusionRequirements.test_known_limitation_correlated_wrong_matches_can_pass_gates) ... ok
+test_known_limitation_pressure_drift_is_ambiguous (test_fusion.FusionRequirements.test_known_limitation_pressure_drift_is_ambiguous) ... ok
+test_known_limitation_rotating_phone_is_not_turning_person (test_fusion.FusionRequirements.test_known_limitation_rotating_phone_is_not_turning_person) ... ok
+test_new_explicit_fix_with_fresh_pressure_restores_floor_anchor (test_fusion.FusionRequirements.test_new_explicit_fix_with_fresh_pressure_restores_floor_anchor) ... ok
+test_page_edit_has_no_position_or_floor_effect (test_fusion.FusionRequirements.test_page_edit_has_no_position_or_floor_effect) ... ok
+test_page_link_does_not_calibrate_metric_position (test_fusion.FusionRequirements.test_page_link_does_not_calibrate_metric_position) ... ok
+test_pause_does_not_process_steps (test_fusion.FusionRequirements.test_pause_does_not_process_steps) ... ok
+test_plausible_radio_observation_is_optional_bounded_correction (test_fusion.FusionRequirements.test_plausible_radio_observation_is_optional_bounded_correction) ... ok
+test_position_fix_does_not_magically_fix_heading (test_fusion.FusionRequirements.test_position_fix_does_not_magically_fix_heading) ... ok
+test_pressure_without_floor_anchor_has_no_ordinal_floor (test_fusion.FusionRequirements.test_pressure_without_floor_anchor_has_no_ordinal_floor) ... ok
+test_radio_outlier_cannot_move_person_999_metres (test_fusion.FusionRequirements.test_radio_outlier_cannot_move_person_999_metres) ... ok
+test_recent_receipt_does_not_hide_stale_acquisition_at_fix (test_fusion.FusionRequirements.test_recent_receipt_does_not_hide_stale_acquisition_at_fix) ... ok
+test_resume_explicitly_grows_uncertainty (test_fusion.FusionRequirements.test_resume_explicitly_grows_uncertainty) ... ok
+test_short_pressure_spike_does_not_change_floor (test_fusion.FusionRequirements.test_short_pressure_spike_does_not_change_floor) ... ok
+test_single_magnetic_match_cannot_teleport_user (test_fusion.FusionRequirements.test_single_magnetic_match_cannot_teleport_user) ... ok
+test_spatially_impossible_match_is_rejected (test_fusion.FusionRequirements.test_spatially_impossible_match_is_rejected) ... ok
+test_stairs_estimate_relative_floor (test_fusion.FusionRequirements.test_stairs_estimate_relative_floor) ... ok
+test_stale_cached_pressure_cannot_shift_floor_after_late_fix (test_fusion.FusionRequirements.test_stale_cached_pressure_cannot_shift_floor_after_late_fix) ... ok
+test_stale_pressure_is_not_fused (test_fusion.FusionRequirements.test_stale_pressure_is_not_fused) ... ok
+test_start_pin_does_not_supply_map_heading (test_fusion.FusionRequirements.test_start_pin_does_not_supply_map_heading) ... ok
+test_uninitialized_motion_does_not_invent_position (test_fusion.FusionRequirements.test_uninitialized_motion_does_not_invent_position) ... ok
+test_unknown_acquisition_age_is_not_assumed_fresh (test_fusion.FusionRequirements.test_unknown_acquisition_age_is_not_assumed_fresh) ... ok
+test_wrong_floor_revisit_is_rejected (test_fusion.FusionRequirements.test_wrong_floor_revisit_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.042s
+
+OK

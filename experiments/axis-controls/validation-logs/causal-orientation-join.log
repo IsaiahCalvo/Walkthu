@@ -1,0 +1,8 @@
+test_duplicate_gyro_and_stale_acceleration_are_rejected (test_replay_orientation.CausalJoinTests.test_duplicate_gyro_and_stale_acceleration_are_rejected) ... ok
+test_future_measurement_and_later_arrival_are_never_used (test_replay_orientation.CausalJoinTests.test_future_measurement_and_later_arrival_are_never_used) ... ok
+test_gap_restarts_instead_of_integrating_missing_time (test_replay_orientation.CausalJoinTests.test_gap_restarts_instead_of_integrating_missing_time) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
