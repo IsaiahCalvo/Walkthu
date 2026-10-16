@@ -1,0 +1,30 @@
+{
+  "protocol": "walkthu-retained-iterate-reverse-proof/v1",
+  "baseline": {
+    "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+    "bytes": 18786,
+    "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+  },
+  "derived": {
+    "bytes": 21203,
+    "sha256": "f3d91f45d6742daec3eb8595d9916ae5f10c4af6fcfba30f3ede16720a5b3421"
+  },
+  "patch_sha256": "0d3db4ea9f1bc4de6d2be19c836b1a8344c44ae6f1a9d5741246283f7bce99fe",
+  "replacement_rules": 11,
+  "reverse_reconstructs_baseline_bytes": true,
+  "baseline_not_written": true,
+  "rules_change_scope": [
+    "explicit-new-policy/config declaration",
+    "distinct qualification basis/version",
+    "raw solver class provenance",
+    "solver admission for finite partly accepted exact-budget iterates only"
+  ],
+  "unchanged": [
+    "source/clock/owner/fault checks",
+    "30/30/.05 visual gates",
+    "four mature sets/eight exact identities/three transitions",
+    "strict lifetime/loss/no revival",
+    "geometric/null physical authority"
+  ],
+  "compilation_or_controls_executed": false
+}
