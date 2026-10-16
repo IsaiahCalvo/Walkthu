@@ -1,0 +1,12 @@
+{
+  "root_dependencies_still_present": true,
+  "root_web_dependencies_still_present": true,
+  "held_paths_present": {
+    "/workspace/scratch/indoor-products": true,
+    "/workspace/scratch/page-link-focus/apps/web/.next": true,
+    "/workspace/scratch/indoor-five-app-fixture-checks": true,
+    "/workspace/scratch/indoor-go-camera-clock-contract": true,
+    "/workspace/scratch/page-link-mvp-audit": true
+  },
+  "proof_limit": "Existence checks only, not retroactive byte hashes of held/dependency trees."
+}

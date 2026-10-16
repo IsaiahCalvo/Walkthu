@@ -1,0 +1,63 @@
+{
+  "schema": "walkthu-overlay-retirement-results-v1",
+  "started_utc": "2026-10-16T22:54:15Z",
+  "authorization": "Root explicitly authorized two additional clean completed app-diagnosis worktrees after fresh admission, ordinary git worktree remove only, preserving all held/current paths.",
+  "scan_path": "/tmp/walkthu-overlay-retirement-scan-stage2.json",
+  "retirements": [
+    {
+      "path": "/workspace/scratch/indoor-app-query-checks",
+      "head": "1447e9afee940131e97407d9f698df68ec7821fe",
+      "retained_ref": "refs/heads/fix/bounded-app-query-checks",
+      "allocated_bytes_before": 180469760,
+      "ignored_known_generated_or_symlinks": [
+        "apps/web/node_modules",
+        "node_modules"
+      ],
+      "free_before_bytes": 173129728,
+      "argv": [
+        "git",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-app-query-checks"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "path_absent": true,
+      "free_after_bytes": 354312192,
+      "retained_ref_after": "1447e9afee940131e97407d9f698df68ec7821fe",
+      "retained_ref_matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-deferred-viewer-diagnosis",
+      "head": "cf3c60cb80b898580ada681e07231709272cbdf9",
+      "retained_ref": "refs/heads/feature/indoor-deferred-viewer-diagnosis",
+      "allocated_bytes_before": 209539072,
+      "ignored_known_generated_or_symlinks": [
+        "apps/web/node_modules",
+        "node_modules"
+      ],
+      "free_before_bytes": 354312192,
+      "argv": [
+        "git",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-deferred-viewer-diagnosis"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "path_absent": true,
+      "free_after_bytes": 564637696,
+      "retained_ref_after": "cf3c60cb80b898580ada681e07231709272cbdf9",
+      "retained_ref_matches": true
+    }
+  ],
+  "overlay_free_before_bytes": 173129728,
+  "overlay_free_after_bytes": 564637696,
+  "finished_utc": "2026-10-16T22:54:16Z",
+  "dirty_products_preserved": true,
+  "current_audit_tree_preserved": true,
+  "observed_free_delta_bytes": 391507968,
+  "attribution_limit": "Concurrent writers may affect free-space deltas. No cache/SDK/archive/raw-data deletion or process signal."
+}

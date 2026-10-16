@@ -1,0 +1,136 @@
+{
+  "schema": "walkthu-overlay-retirement-scan-v1",
+  "time_utc": "2026-10-16T22:54:14Z",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-app-query-checks",
+      "exists": true,
+      "head": {
+        "output": "1447e9afee940131e97407d9f698df68ec7821fe\n"
+      },
+      "branch": {
+        "output": "refs/heads/fix/bounded-app-query-checks\n"
+      },
+      "status": {
+        "output": ""
+      },
+      "ignored": {
+        "output": "apps/web/node_modules\nnode_modules\n"
+      },
+      "allocated_bytes": 180469760,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-deferred-viewer-diagnosis",
+      "exists": true,
+      "head": {
+        "output": "cf3c60cb80b898580ada681e07231709272cbdf9\n"
+      },
+      "branch": {
+        "output": "refs/heads/feature/indoor-deferred-viewer-diagnosis\n"
+      },
+      "status": {
+        "output": ""
+      },
+      "ignored": {
+        "output": "apps/web/node_modules\nnode_modules\n"
+      },
+      "allocated_bytes": 209539072,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+        }
+      ]
+    }
+  ],
+  "scanned_paths": [
+    "/workspace/scratch/indoor-app-query-checks",
+    "/workspace/scratch/indoor-deferred-viewer-diagnosis"
+  ],
+  "active_references": [],
+  "process_count": 1608,
+  "fd_count": 43,
+  "maps_read": 1606,
+  "alias_count": 2912,
+  "inbound_aliases": [],
+  "candidate_internal_aliases": [],
+  "alias_scope": "all registered worktree module roots, apps/* and packages/* module roots, .bin/@walkthrough/@electric-sql symlinks transitively resolved",
+  "overlay_free_bytes": 173129728,
+  "unreadable": {
+    "live_checks_unknown": [
+      {
+        "pid": 221,
+        "kind": "cwd",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 221,
+        "kind": "exe",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 221,
+        "kind": "fd-directory",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 221,
+        "kind": "maps",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "cwd",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "exe",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "fd-directory",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "maps",
+        "uid": 0,
+        "state": "S"
+      }
+    ],
+    "zombie_unreadable_check_count": 1600,
+    "limit": "No global FD absence claim; same UID0 infrastructure unknowns."
+  },
+  "agent_confirmations": {
+    "root": "Explicitly authorized exact two; current typeplan/gate uses root only",
+    "owning_physical_level_review": "Both are my completed test-investigation lanes; no current/planned pins",
+    "Activity": "Explicit CLEAR after checking all four current experiment closures/sourceplans with rg",
+    "JS": "No current/planned dependencies",
+    "Mono": "No current/planned inputs/aliases/pins",
+    "Dense": "No current/planned dependencies; GREEN only own restart tree/shareddeps",
+    "Tracking": "No current/planned dependencies; guest inputs separate"
+  }
+}

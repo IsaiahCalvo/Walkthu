@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-overlay-additional-two-publication-v1",
+  "files": {
+    "README.md": {
+      "sha256": "fd35076e5b46d3caf65e579fa1188efdf1e631d16ebbf690ecc0f266ac8e7d1c",
+      "bytes": 2143
+    },
+    "admission.json": {
+      "sha256": "d007cc82e8ae54788b1e61eaacd8c9cb8773783a1c4f63c53f86bd37c6f6d2e5",
+      "bytes": 3690
+    },
+    "external-full-scan-pin.json": {
+      "sha256": "ead4b65756f6364694fa77eb6e9ae484b8d9d728e8ac0de61f6a04108feb05d7",
+      "bytes": 164
+    },
+    "remove-owned-worktrees.py": {
+      "sha256": "fd631d5c3d6e88571099240b4f0cbd42dd162b6eb0fc4dea67bb340e24a24b1e",
+      "bytes": 2766
+    },
+    "results.json": {
+      "sha256": "359f86fe03a671ace6686077aa8fbd24f6eafd04734bd574b8abdff8c2eac8f4",
+      "bytes": 2296
+    },
+    "retention-checks.json": {
+      "sha256": "9f2316d0083711866de8572f502b375875a6d4d601023d7dac3a7e7ab46e63d0",
+      "bytes": 510
+    },
+    "scan-scope.py": {
+      "sha256": "d5de84e3b24efd980d839b7fa9a9d7e45f18865c68dc0b3a02647386255e0e93",
+      "bytes": 3571
+    }
+  }
+}
