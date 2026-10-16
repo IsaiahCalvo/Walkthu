@@ -1,0 +1,79 @@
+{
+  "status": "syntax-ast-only-passed",
+  "controls": "unexecuted",
+  "runtime": "unexecuted",
+  "files": [
+    {
+      "path": "experiments/native-realtime-budget/cleanup.mjs",
+      "sha256": "714a8fa0a8af3c904d04a97a7310d714928f64f592ab5c189ee0b93f8d66aa93",
+      "parser": "node--check-no-source-execution",
+      "exit_code": 0,
+      "elapsed_s": 0.06680649099871516
+    },
+    {
+      "path": "experiments/native-realtime-budget/cleanup.test.mjs",
+      "sha256": "de57ba498f275db923a21bbbc9bcaccd91618ce5596b9198b87de47b26f11d58",
+      "parser": "node--check-no-source-execution",
+      "exit_code": 0,
+      "elapsed_s": 0.052204445004463196
+    },
+    {
+      "path": "experiments/native-realtime-budget/freeze.py",
+      "sha256": "0e45234f72fc65d2afae42c5561b2b1be99b9b03ec21b634c48febef01cab343",
+      "parser": "stdlib-ast-no-source-import",
+      "exit_code": 0
+    },
+    {
+      "path": "experiments/native-realtime-budget/process_limits.py",
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4",
+      "parser": "stdlib-ast-no-source-import",
+      "exit_code": 0
+    },
+    {
+      "path": "experiments/native-realtime-budget/producer-worker.mjs",
+      "sha256": "99f45260de69adeb4a427d925c312b9906685f45d834980d8c51bedc957d1e7b",
+      "parser": "node--check-no-source-execution",
+      "exit_code": 0,
+      "elapsed_s": 0.0630702390044462
+    },
+    {
+      "path": "experiments/native-realtime-budget/producer.mjs",
+      "sha256": "4c1acdeebd14978e9a12762d623585ec4efa949fb1e14355bbeb442a3582fa81",
+      "parser": "node--check-no-source-execution",
+      "exit_code": 0,
+      "elapsed_s": 0.057908235990908
+    },
+    {
+      "path": "experiments/native-realtime-budget/producer.test.mjs",
+      "sha256": "4d78ace4138e904878e9e36fe8b2086e8745dd7e4de981b12b7afcaf80f28694",
+      "parser": "node--check-no-source-execution",
+      "exit_code": 0,
+      "elapsed_s": 0.04334595400723629
+    },
+    {
+      "path": "experiments/native-realtime-budget/run-controls.py",
+      "sha256": "59703c5ade667ba773497dcd952e8d8e486dedbc8685f47151919de2c77ee79b",
+      "parser": "stdlib-ast-no-source-import",
+      "exit_code": 0
+    },
+    {
+      "path": "experiments/native-realtime-budget/run.cjs",
+      "sha256": "aff4f2a52de6f7b034d9d2e49322d9400dd4533224f4ae80c818a678faac9432",
+      "parser": "node--check-no-source-execution",
+      "exit_code": 0,
+      "elapsed_s": 0.04983338399324566
+    },
+    {
+      "path": "experiments/native-realtime-budget/supervise.py",
+      "sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462",
+      "parser": "stdlib-ast-no-source-import",
+      "exit_code": 0
+    },
+    {
+      "path": "experiments/native-realtime-budget/test_process_limits.py",
+      "sha256": "8f808affc31e34cde3892c8912592889ad13a491a7fb41b82139851cbddaf35c",
+      "parser": "stdlib-ast-no-source-import",
+      "exit_code": 0
+    }
+  ]
+}

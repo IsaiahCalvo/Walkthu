@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Authored JS monotonic contract producer. No native clock/acquisition assertion.
 export function createAuthoredLiveProducer({nowNs,onFrame,onImu,onRecord=()=>{},makeFrame,durationMs=5000}){
- const epoch='session',origin=nowNs(),end=origin+BigInt(durationMs)*1000000n;let stopped=false,lastSlot=-1,lastFrame=null,lastDispatch=origin,frameToken=null,imuToken=null,frames=0,batches=0,ordinal=0,buffer=[];
+ const epoch='session',origin=nowNs(),end=origin+BigInt(durationMs)*1000000n;let stopped=false,lastSlot=-1,lastFrame=null,lastDispatch=0n,frameToken=null,imuToken=null,frames=0,batches=0,ordinal=0,buffer=[];
  const timing={accelerometer:{first:null,last:null,min:null,max:0n},gyroscope:{first:null,last:null,min:null,max:0n}};let maxCameraGap=0n;
  const m={scheduledCameraOpportunities:50,observedCameraOpportunities:0,missedCameraSchedulerSlots:0,cameraDroppedForPendingAck:0,cameraCadenceSkipped:0,framesPublished:0,frameAcks:0,frameAckRejected:0,sensorCallbacks:{accelerometer:0,gyroscope:0},rawRecordsGenerated:0,rawRecordsPublished:0,imuBatchesPublished:0,imuAcks:0,imuAckRejected:0,droppedSamples:0,droppedBatchesForUnacknowledgedImu:0,retiredUnpublishedSamples:0,retiredPendingFrame:0,retiredPendingImu:0};
  const record=(kind,value)=>onRecord({kind,...value});
