@@ -43,8 +43,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/protocol.md",
-      "bytes": 4316,
-      "sha256": "85bb2e4207e499d98bdd1411549fcbb8e0be3bc3be7ee9d8bc7c16b361b50bc9"
+      "bytes": 2410,
+      "sha256": "c472a3b4b53f39f65b0a74985e5399d57280238ef2e98e0324c3ea715b9e0756"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
@@ -65,6 +65,11 @@
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_trace.mjs",
       "bytes": 4483,
       "sha256": "d9dba8db482bed798e4f2337dbb140f6e943ca9a591f1e4ec0d2dbf0d768482a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace-protocol.md",
+      "bytes": 1905,
+      "sha256": "b27cb8907d098a9e54cd593aa030aff3252d2fffa178c70c2d3e9c68e4184d73"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace.mjs",
