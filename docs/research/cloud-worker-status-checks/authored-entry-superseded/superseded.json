@@ -1,0 +1,9 @@
+{
+  "reason": "Parent reported confirmed609 fixture lint errors; after independent menu23/23 passed, runner received explicit SIGINT to avoid qualifying stale14-file dependency; corrected40272f9 now tested by owner and admitted for next combined check",
+  "signal": "SIGINT",
+  "runner_pid": 285812,
+  "actual_lint_exit": -15,
+  "actual_whole_state": "failed",
+  "fixture_source_after_terminal": "40272f91ad656e574388f449cd7ee172e195dc6f",
+  "no_pass_claim_for_interrupted_lint": true
+}

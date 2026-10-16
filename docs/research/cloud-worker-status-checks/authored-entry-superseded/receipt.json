@@ -1,0 +1,78 @@
+{
+  "state": "failed",
+  "cpu": 1,
+  "whole_cap_s": 300,
+  "contention": "Root full verification terminal; concurrent Mono controls/types CPU0, JS CPU2 and Dense CPU3; functional checks only, no latency or hardware qualification",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "9d98e5addf6dfd8ff808459d0072da737a24cd791d8b8a1c17957a058d12095c",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "8d6caf3427da28524bf4aa5d2859344084e2d5e8e40492203859996ea995ec0b",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "a83db31ab16fdfe0f11d06adbf66b3fe4e7c91895b8e55930ab6ac732e7bf639",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "cc7a10fe0442239b6277fd894ee912148a2b6a5c57c3a4d9f6ed94dcf9a57d99",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "84a4e94bbae6320058c7f5b712b2a05f121e0868b6bdf1731d7d33aa95e42c8f",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "056025b32abb50075c472b557cefd5811548c4e10f07a42e80b70b88d36813a3",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf",
+    "apps/mobile/src/features/capture/cloud-worker-status.test.ts": "f0ad09f2a54e17759440fc3983daa29458dd2b684682b81895f806dacb659557",
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx": "cc9cdc730cf5b21cf56b8709bf56be198ca707eac1b482ac2bfd6e89422192cb",
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts": "f20be94743f910f94ff84329e9909ac44716d1714ffd264b55c3d5823995fc80",
+    "apps/mobile/src/features/capture/authored-worker-fixture.mjs": "b4e4a37ce2c95f8b2bcaacbd619f80043f2b22adf6ebc4e71d06804d035d61ed",
+    "apps/mobile/src/features/capture/authored-worker-fixture.d.mts": "51fa4838afad26ce8352e6445c72df060615ca63f1aef3fe8057548609d92085",
+    "apps/mobile/src/features/capture/authored-worker-fixture.test.mjs": "23a8b93a61576ea19c810e08e1e0120838627ccfe007f9ac78933fdaa8a6cbeb"
+  },
+  "source_change": "Separate explicit authored Worker menu mode after real diagnostic guard fix; fixture dependencies e985a61+609b6d7 unchanged",
+  "stages": [
+    {
+      "label": "tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/IndoorCloudSelfTest.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile",
+      "cap_s": 90,
+      "state": "passed",
+      "pid": 285814,
+      "exit_code": 0,
+      "wall_s": 26.544563127012225,
+      "final_owned_group": [],
+      "log_sha256": "6f584543dfcb7eb5c30cbc7984fab255bdd7c2f0b0a589934dad7fd762d7ccbb"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+        "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+        "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+        "apps/mobile/src/features/capture/cloud-worker-status.ts",
+        "apps/mobile/src/features/capture/cloud-worker-status.test.ts",
+        "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx",
+        "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts",
+        "apps/mobile/src/features/capture/authored-worker-fixture.mjs",
+        "apps/mobile/src/features/capture/authored-worker-fixture.d.mts",
+        "apps/mobile/src/features/capture/authored-worker-fixture.test.mjs"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "cap_s": 190,
+      "state": "failed",
+      "pid": 285906,
+      "exit_code": -15,
+      "wall_s": 19.679544451995753,
+      "final_owned_group": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": "KeyboardInterrupt:",
+  "inputs_unchanged": true,
+  "whole_wall_s": 46.38291488797404,
+  "cumulative_check_wall_s": 512.0501106729789
+}

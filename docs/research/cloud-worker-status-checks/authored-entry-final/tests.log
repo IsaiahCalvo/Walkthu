@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile
+
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  18:33:46
+   Duration  15.03s (transform 3.05s, setup 0ms, import 5.37s, tests 3.91s, environment 4.99s)
+
