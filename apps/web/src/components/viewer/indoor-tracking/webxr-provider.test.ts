@@ -1,3 +1,4 @@
+import { IndoorTrackingEngine } from "@walkthrough/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createWebXRProvider, type WebXRFrame, type WebXRGraphics, type WebXRProviderEnvironment,
   type WebXRProviderEvent, type WebXRReferenceSpace, type WebXRSession } from "./webxr-provider";
@@ -18,10 +19,13 @@ class Session extends EventTarget implements WebXRSession {
   }
   frame(time = 1020, position: { x: number; y: number; z: number } | null = { x: 2, y: 1.7, z: -3 },
     emulatedPosition = false, prediction: number | undefined = time) {
+    this.rawFrame({ predictedDisplayTime: prediction,
+      getViewerPose: () => position ? { emulatedPosition, transform: { position } } : null }, time);
+  }
+  rawFrame(frame: WebXRFrame, time = 1020) {
     const [id, callback] = this.callbacks.entries().next().value!;
     this.callbacks.delete(id);
-    callback(time, { predictedDisplayTime: prediction,
-      getViewerPose: () => position ? { emulatedPosition, transform: { position } } : null });
+    callback(time, frame);
   }
 }
 
@@ -114,6 +118,163 @@ describe("optional WebXR browser provider lifecycle (fake browser, no physical q
     expect(h.poses().at(-1)?.pose.tracking).toBe("limited");
     expect(h.events.at(-1)).toMatchObject({ status: "unknown", reason: "webxr-position-emulated" });
     await h.provider.stop();
+  });
+
+
+  it.each([undefined, null, 0, 1, "false", "true", {}, []])(
+    "does not authorize an initially malformed emulatedPosition %j", async (emulatedPosition) => {
+      const h = harness(); await h.provider.start();
+      h.session.rawFrame({ predictedDisplayTime: 1040, getViewerPose: () => ({
+        emulatedPosition, transform: { position: { x: 2, y: 1.7, z: -3 } },
+      }) } as unknown as WebXRFrame);
+      expect(h.poses()).toHaveLength(0);
+      expect(h.events.at(-1)).toMatchObject({ status: "unknown", reason: "webxr-position-emulation-unknown",
+        webXR: { frameSequence: 1, animationFrameCallbackTimeMs: 1020, predictedDisplayTimeMs: 1040 } });
+      expect(h.provider.isRunning()).toBe(true);
+      await h.provider.stop();
+    },
+  );
+
+  it.each([undefined, null, 0, "false", {}])(
+    "retires a prior valid pose when emulatedPosition becomes %j", async (emulatedPosition) => {
+      const h = harness({ origin: 1000 }); await h.provider.start(); h.session.frame();
+      const valid = h.poses()[0];
+      const malformed = { predictedDisplayTime: 1060, getViewerPose: () => ({
+        emulatedPosition, transform: { position: { x: 999, y: 999, z: 999 } },
+      }) } as unknown as WebXRFrame;
+      h.session.rawFrame(malformed, 1040);
+      expect(h.poses()).toHaveLength(2);
+      expect(h.poses()[1].pose).toMatchObject({ tracking: "lost", xM: valid.pose.xM,
+        frameEpoch: valid.pose.frameEpoch, reportedErrorM: null });
+      expect(h.poses()[1].clock).toMatchObject({ value: null, semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null });
+      expect(h.poses()[1].webXR).toMatchObject({ frameSequence: 2, animationFrameCallbackTimeMs: 1040,
+        predictedDisplayTimeMs: 1060, referenceEpoch: 0 });
+      h.session.rawFrame(malformed, 1060);
+      expect(h.poses()).toHaveLength(2); // No repeated emission of retired coordinates.
+      h.session.frame(1080, { x: 4, y: 2, z: -5 });
+      expect(h.poses()).toHaveLength(3);
+      expect(h.poses().at(-1)?.pose).toMatchObject({ tracking: "tracking", xM: 4, yM: 5,
+        qualification: "conditional", reportedErrorM: null });
+      await h.provider.stop();
+    },
+  );
+
+  it.each([undefined, null, 0, true, "", "VISIBLE", "unknown", {}])(
+    "does not authorize initially unknown or malformed visibility %j", async (visibility) => {
+      const h = harness();
+      Object.assign(h.session, { visibilityState: visibility });
+      await h.provider.start(); h.session.frame();
+      expect(h.poses()).toHaveLength(0);
+      expect(h.events.at(-1)).toMatchObject({ status: "unknown", reason: "webxr-session-visibility-unknown" });
+      h.session.visibilityState = "visible";
+      h.session.dispatchEvent(new Event("visibilitychange"));
+      expect(h.poses()).toHaveLength(0); // A visibility event cannot restore a pose.
+      h.session.frame(1040);
+      expect(h.poses().at(-1)?.pose.tracking).toBe("tracking");
+      await h.provider.stop();
+    },
+  );
+
+  it.each([undefined, "unknown", false])(
+    "invalidates immediately on visibilitychange to %j and waits for fresh pose", async (visibility) => {
+      const h = harness(); await h.provider.start(); h.session.frame();
+      Object.assign(h.session, { visibilityState: visibility });
+      h.session.dispatchEvent(new Event("visibilitychange"));
+      expect(h.poses().at(-1)?.pose.tracking).toBe("lost");
+      expect(h.events.at(-1)).toMatchObject({ status: "unknown", reason: "webxr-session-visibility-unknown" });
+      h.session.frame(1040);
+      expect(h.poses()).toHaveLength(2);
+      h.session.visibilityState = "visible";
+      h.session.dispatchEvent(new Event("visibilitychange"));
+      expect(h.poses()).toHaveLength(2);
+      h.session.frame(1060, null);
+      expect(h.poses()).toHaveLength(2);
+      h.session.frame(1080);
+      expect(h.poses().at(-1)?.pose.tracking).toBe("tracking");
+      await h.provider.stop();
+    },
+  );
+
+  it("checks visibility on every frame even when no change event is delivered", async () => {
+    const h = harness(); await h.provider.start(); h.session.frame();
+    Object.assign(h.session, { visibilityState: undefined });
+    h.session.frame(1040);
+    expect(h.poses().at(-1)?.pose.tracking).toBe("lost");
+    expect(h.events.at(-1)).toMatchObject({ status: "unknown", reason: "webxr-session-visibility-unknown" });
+    await h.provider.stop();
+  });
+
+  it("retains valid visible-blurred poses and the explicit emulated-position limitation", async () => {
+    const h = harness(); h.session.visibilityState = "visible-blurred";
+    await h.provider.start(); h.session.frame();
+    expect(h.poses().at(-1)?.pose).toMatchObject({ tracking: "tracking", qualification: "conditional", reportedErrorM: null });
+    h.session.frame(1040, undefined, true);
+    expect(h.poses().at(-1)?.pose.tracking).toBe("limited");
+    expect(h.events.at(-1)).toMatchObject({ status: "unknown", reason: "webxr-position-emulated" });
+    await h.provider.stop();
+  });
+
+
+  it.each([[1020, undefined], [1000, undefined], [1020, true], [1000, true]] as const)(
+    "invalidates the actual engine at prediction %j and emulation %j", async (prediction, emulatedPosition) => {
+    const h = harness({ origin: 1000 });
+    const engine = new IndoorTrackingEngine("authored-webxr-quality", {
+      allowConditionalProviders: true, allowPredictedProviderPoses: true, allowReceiptTimedProviderPoses: true,
+    });
+    expect(engine.accept({ eventId: "authored-current-fix", receivedSessionMs: 10,
+      clock: { id: "authored-fix-clock", epoch: "one", value: 10, unit: "ms", semantics: "acquisition",
+        mappedSessionMs: 10, mappingErrorMs: 0 },
+      kind: "confirm-location", physicalFloorId: "authored-floor",
+      page: { documentId: "authored-document", assetId: "authored-asset", pageIndex: 0, xPct: 0.5, yPct: 0.5,
+        width: 1000, height: 500 },
+    }).accepted).toBe(true);
+    await h.provider.start(); h.session.frame();
+    const first = h.poses()[0];
+    expect(engine.accept(first).accepted).toBe(true);
+    expect(engine.snapshot(20).localPose).not.toBeNull();
+    h.session.rawFrame({ predictedDisplayTime: prediction, getViewerPose: () => ({
+      emulatedPosition, transform: { position: { x: 999, y: 999, z: 999 } },
+    }) } as unknown as WebXRFrame, 1040);
+    const loss = h.poses()[1];
+    expect(loss.pose.tracking).toBe("lost");
+    expect(engine.accept(loss).accepted).toBe(true);
+    expect(engine.snapshot(20).localPose).toBeNull();
+    if (emulatedPosition === true) {
+      const limited = h.poses().at(-1)!;
+      expect(limited.pose.tracking).toBe("limited");
+      expect(engine.accept(limited).accepted).toBe(false);
+      expect(engine.snapshot(20).localPose).toBeNull();
+    }
+    expect(loss.webXR).toMatchObject({ predictedDisplayTimeMs: prediction, receiptPerformanceMs: 1010,
+      animationFrameCallbackTimeMs: 1040, frameSequence: 2 });
+    // A fresh pose followed by a second loss at the same receipt clock also retires.
+    h.session.frame(1060);
+    expect(engine.accept(h.poses().at(-1)!).accepted).toBe(true);
+    expect(engine.snapshot(60).localPose).not.toBeNull();
+    Object.assign(h.session, { visibilityState: undefined });
+    h.session.dispatchEvent(new Event("visibilitychange"));
+    expect(engine.accept(h.poses().at(-1)!).accepted).toBe(true);
+    expect(engine.snapshot(60).localPose).toBeNull();
+    await h.provider.stop();
+  });
+
+
+  it("snapshots the validated emulation flag once and fails closed if the runtime getter throws", async () => {
+    const h = harness(); await h.provider.start();
+    const readFlag = vi.fn(() => true);
+    h.session.rawFrame({ getViewerPose: () => ({
+      get emulatedPosition() { return readFlag(); }, transform: { position: { x: 2, y: 1.7, z: -3 } },
+    }) });
+    expect(readFlag).toHaveBeenCalledOnce();
+    expect(h.poses().at(-1)?.pose.tracking).toBe("limited");
+    h.session.rawFrame({ getViewerPose: () => ({
+      get emulatedPosition(): boolean { throw new Error("quality flag unavailable"); },
+      transform: { position: { x: 999, y: 999, z: 999 } },
+    }) }, 1040);
+    expect(h.poses().at(-1)?.pose.tracking).toBe("lost");
+    expect(h.events.some((event) => event.kind === "signal-status" && event.status === "failed")).toBe(true);
+    expect(h.provider.isRunning()).toBe(false);
+    expect(h.session.end).toHaveBeenCalledOnce();
   });
 
   it("invalidates old registration on a reference-space reset and changes the epoch", async () => {
@@ -219,7 +380,7 @@ describe("optional WebXR browser provider lifecycle (fake browser, no physical q
     await h.provider.stop();
     const loss = h.poses().at(-1)!;
     expect(prediction.clock.value).toBe(1040);
-    expect(loss.clock.value).toBe(1010);
+    expect(loss.clock.value).toBeNull();
     expect(loss.clock.id).not.toBe(prediction.clock.id);
     const j = harness(); await j.provider.start(); j.session.frame();
     expect(j.poses()[0].eventId).not.toBe(prediction.eventId);
@@ -227,7 +388,8 @@ describe("optional WebXR browser provider lifecycle (fake browser, no physical q
     await j.provider.stop();
     const k = harness(); await k.provider.start(); k.session.frame(1010, undefined, false, NaN);
     const receiptPose = k.poses()[0]; await k.provider.stop();
-    expect(k.poses().at(-1)?.clock.value).toBe(receiptPose.clock.value);
+    expect(receiptPose.clock.value).toBe(1010);
+    expect(k.poses().at(-1)?.clock.value).toBeNull();
     expect(k.poses().at(-1)?.clock.id).not.toBe(receiptPose.clock.id);
   });
 
@@ -257,9 +419,11 @@ describe("optional WebXR browser provider lifecycle (fake browser, no physical q
   });
 
   it("retains unknown rather than emitting nonfinite source time", async () => {
-    const h = harness(); await h.provider.start(); h.session.frame(); h.session.frame(NaN);
+    const h = harness(); await h.provider.start(); h.session.frame(); h.session.frame(NaN, undefined, false, 1060);
     expect(h.poses().at(-1)?.pose.tracking).toBe("lost");
-    expect(h.poses().at(-1)?.clock).toMatchObject({ semantics: "receipt-only", value: 1010 });
+    expect(h.poses().at(-1)?.clock).toMatchObject({ semantics: "receipt-only", value: null });
+    expect(h.poses().at(-1)?.webXR).toMatchObject({ predictedDisplayTimeMs: 1060, animationFrameCallbackTimeMs: null });
+    expect(h.events.at(-1)?.webXR).toMatchObject({ predictedDisplayTimeMs: 1060, animationFrameCallbackTimeMs: null });
     expect(JSON.stringify(h.events)).not.toContain("NaN");
     await h.provider.stop();
   });

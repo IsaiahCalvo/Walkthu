@@ -14,6 +14,7 @@ export interface WebXRFrame {
   } | null;
 }
 export interface WebXRSession {
+  /** Required by WebXR; optional here to represent incomplete runtime implementations. */
   visibilityState?: string;
   domOverlayState?: { type: string } | null;
   requestReferenceSpace(type: "local-floor"): Promise<WebXRReferenceSpace>;
@@ -139,18 +140,33 @@ export function createWebXRProvider(options: WebXRProviderOptions) {
         domOverlayType: record?.session.domOverlayState?.type ?? null },
     };
   }
-  function status(state: "available" | "unknown" | "denied" | "failed" | "unsupported", reason: string, record?: Active) {
-    options.onEvent({ ...envelope(record), kind: "signal-status", signal: "vio", status: state, reason });
+  function status(state: "available" | "unknown" | "denied" | "failed" | "unsupported", reason: string, record?: Active,
+    prediction: number | null = null) {
+    const receipt = envelope(record);
+    receipt.webXR.predictedDisplayTimeMs = prediction;
+    options.onEvent({ ...receipt, kind: "signal-status", signal: "vio", status: state, reason });
+  }
+  function visibilityLossReason(session: WebXRSession): string | null {
+    const visibility = session.visibilityState;
+    if (visibility === "visible" || visibility === "visible-blurred") return null;
+    return visibility === "hidden" ? "webxr-session-hidden" : "webxr-session-visibility-unknown";
   }
   function lost(record: Active, reason: string, prediction: number | null = null) {
-    if (record.lastPose) {
-      const invalidation = envelope(record, prediction);
-      // Lifecycle invalidation must survive equal/coarsened receipt timestamps.
-      if (prediction === null) invalidation.clock.id = "browser-performance-lifecycle-receipt";
+    const previousPose = record.lastPose;
+    // Retire continuity before notifying subscribers; recovery needs a new runtime pose.
+    record.lastPose = null;
+    if (previousPose) {
+      const invalidation = envelope(record);
+      // Loss is a current lifecycle fact, not a pose predicted for a future display.
+      // Unknown ordering avoids rejecting invalidation on repeated/coarsened clocks;
+      // the raw receipt and frame prediction remain available in metadata.
+      invalidation.clock.id = "browser-performance-lifecycle-receipt";
+      invalidation.clock.value = null;
+      invalidation.webXR.predictedDisplayTimeMs = prediction;
       options.onEvent({ ...invalidation, kind: "provider-pose",
-        pose: { ...record.lastPose, correlationGroups: [...record.lastPose.correlationGroups], tracking: "lost" } });
+        pose: { ...previousPose, correlationGroups: [...previousPose.correlationGroups], tracking: "lost" } });
     }
-    status("unknown", reason, record);
+    status("unknown", reason, record, prediction);
   }
   function dispose(record: Active) {
     if (record.disposed) return;
@@ -194,24 +210,32 @@ export function createWebXRProvider(options: WebXRProviderOptions) {
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         const prediction = typeof frame.predictedDisplayTime === "number" && Number.isFinite(frame.predictedDisplayTime)
           ? frame.predictedDisplayTime : null;
-        if (!Number.isFinite(time)) lost(record, "webxr-invalid-animation-callback-time");
-        else if (record.session.visibilityState === "hidden") lost(record, "webxr-session-hidden", prediction);
+        const visibilityLoss = visibilityLossReason(record.session);
+        if (!Number.isFinite(time)) lost(record, "webxr-invalid-animation-callback-time", prediction);
+        else if (visibilityLoss) lost(record, visibilityLoss, prediction);
         else {
           const view = frame.getViewerPose(record.reference);
           const p = view?.transform.position;
+          const emulatedPosition = view?.emulatedPosition;
           if (!p || ![p.x, p.y, p.z].every(Number.isFinite)) lost(record, "webxr-pose-unavailable", prediction);
+          else if (typeof emulatedPosition !== "boolean") lost(record, "webxr-position-emulation-unknown", prediction);
           else {
+            // A limited prediction may be rejected for repeated/backward target time.
+            // Invalidate prior tracking independently before publishing that diagnostic.
+            if (emulatedPosition && record.lastPose?.tracking === "tracking") {
+              lost(record, "webxr-position-emulated", prediction);
+            }
             const pose: IndoorPose = { providerId: PROVIDER,
               frameId: "webxr-local-floor-x-minus-z-up-y", frameEpoch: `${instanceId}:${sessionSequence}:${record.epoch}`,
               horizontalHandedness: "right-handed-up", xM: p.x, yM: -p.z, upM: p.y,
-              reportedErrorM: null, tracking: view!.emulatedPosition ? "limited" : "tracking",
+              reportedErrorM: null, tracking: emulatedPosition ? "limited" : "tracking",
               qualification: "conditional", qualificationEvidenceId: EVIDENCE, nativeBuildId: null,
               providerVersion: VERSION, correlationGroups: ["browser-xr-runtime-pose"], physicalFloorId: null };
             record.lastPose = { ...pose, correlationGroups: [...pose.correlationGroups] };
             const timed = envelope(record, prediction, receipt);
             options.onEvent({ ...timed, kind: "provider-pose", pose });
-            status(view!.emulatedPosition ? "unknown" : "available",
-              view!.emulatedPosition ? "webxr-position-emulated" : prediction === null ? "webxr-conditional-receipt-pose-source-time-unknown" :
+            status(emulatedPosition ? "unknown" : "available",
+              emulatedPosition ? "webxr-position-emulated" : prediction === null ? "webxr-conditional-receipt-pose-source-time-unknown" :
                 "webxr-conditional-local-floor-pose", record);
           }
         }
@@ -261,7 +285,10 @@ export function createWebXRProvider(options: WebXRProviderOptions) {
         const current = record;
         current.end = () => { current.endRequested = true; lost(current, "webxr-session-ended"); dispose(current); };
         current.reset = () => { lost(current, "webxr-reference-space-reset"); current.epoch++; current.lastPose = null; };
-        current.visibility = () => { if (session.visibilityState === "hidden") lost(current, "webxr-session-hidden"); };
+        current.visibility = () => {
+          const reason = visibilityLossReason(session);
+          if (reason) lost(current, reason);
+        };
         current.contextLost = (event) => { event.preventDefault(); lost(current, "webxr-webgl-context-lost");
           status("failed", "webxr-webgl-context-lost", current); void endSession(current); };
         active = current;
