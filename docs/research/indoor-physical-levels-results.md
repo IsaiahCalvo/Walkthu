@@ -80,3 +80,20 @@ browser coverage for IndexedDB reload/CAS, sheet assignment and selection-only
 no-fix behavior before claiming product verification. Root owns the subsequent
 fresh combined full application gate. No app/lab publication, QR change, backend,
 RLS, inbox or native build is part of this slice.
+
+## Independent source checkpoint
+
+Frozen implementation commit `db55a13ab28d07a2ac992bf05aac615619b35f6c` received
+an independent read-only source ACK: 23 source/hash assertions, exact 19-file
+working/commit identities and clean tree, plus `git diff --check`, all passed.
+A concrete review finding—known level conflicts hidden through an unassigned
+intermediate page—was fixed before this freeze with component-wide warnings and
+prepared regressions. No remaining concrete source blocker was reported.
+
+Proof `/tmp/walkthu-physical-level-independent-audit.json`, SHA256
+`f09a898358c06c10a52926741ecf049c1772f4aded326762ed6bfe4f7999cc84`.
+The owner's source inventory `/tmp/walkthu-physical-levels-source-freeze.json`
+has SHA256 `246ca8a94268cb1f8235a2945ddf49958fe8a3e5827c4c2d3cb170a1ef46bfb9`.
+This additive note does not alter the frozen source. The ACK is not a runtime,
+release or actual IndexedDB validation: focused execution and the combined gate
+remain pending the parent's CPU release.
