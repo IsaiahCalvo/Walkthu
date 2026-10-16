@@ -26,11 +26,11 @@ describe("actual panel archive producer and click-time diagnostic", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Location/ }));
     fireEvent.click(screen.getByRole("button", { name: "I am here" }));
     fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 100, clientY: 250 });
-    fireEvent.click(screen.getByRole("button", { name: "Pause", exact: true }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Resume", exact: true })).toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: "Resume", exact: true }));
-    expect(screen.getAllByRole("button", { name: "Save local session", exact: true })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Save local session", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    expect(screen.getAllByRole("button", { name: "Save local session" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Save local session" }));
     expect(picker).toHaveBeenCalledOnce(); // Invoked synchronously in the click, before IndexedDB awaits.
     await waitFor(() => expect(sink.close).toHaveBeenCalledOnce());
     const decoder = new TextDecoder(); const rows = encoded.map(b => decoder.decode(b)).join("").trim().split("\n").map(s => JSON.parse(s));

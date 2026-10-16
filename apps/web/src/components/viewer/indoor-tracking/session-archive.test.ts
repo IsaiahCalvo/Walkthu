@@ -8,7 +8,7 @@ import { collectArchive, saveArchive } from "./session-archive-export";
 
 const key = { ownerId: "authored-owner", walkthroughId: "authored-building", sessionId: "authored-session" };
 const decision = (n: number): IndoorDecision => ({ accepted: n % 11 !== 0, reason: n % 11 ? "accepted" : "authored-rejection",
-  eventId: `authored-${n}`, receivedSessionMs: n * 10, clock: { id: "unmapped-source", epoch: "source-one", value: `${9007199254740993000n + BigInt(n)}`,
+  eventId: `authored-${n}`, receivedSessionMs: n * 10, clock: { id: "unmapped-source", epoch: "source-one", value: `${BigInt("9007199254740993000") + BigInt(n)}`,
     unit: "ns", semantics: "acquisition", mappedSessionMs: null, mappingErrorMs: null } });
 const raw = (n: number) => ({ kind: "authored-motion", source: { intervalMs: 10, rawTimestampMs: n * 10, frame: null,
   acquisitionTimeNs: null, clockMapping: null, acceleration: { x: n % 97 / 97, y: 0.2, z: -0.3 },
@@ -22,7 +22,7 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
     const factory = new IDBFactory(); const db = await openSessionArchive(factory); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
     const j = new IndoorSessionJournal(key.sessionId, { maxEvents: 1 });
     offer(w, j, 1); const first = j.latestAttempt()!.serialized!;
-    offer(w, j, 2, undefined); offer(w, j, 3);
+    j.append(undefined, decision(2)); w.offer(j.latestAttempt()!); offer(w, j, 3);
     await w.close(); db.dispose();
     const reopened = await openSessionArchive(factory); const out = await text(reopened);
     expect(out.split("\n")).toContain(first);

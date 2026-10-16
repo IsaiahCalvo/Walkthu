@@ -131,7 +131,7 @@ export async function openSessionArchive(factory: IDBFactory | undefined, name =
         const m = cursor.value as ArchiveMetadata; if (m.ownerId === scope.ownerId && m.walkthroughId === scope.walkthroughId) rows.push(m); cursor.continue(); };
     }); },
     chunk(key, index) { key = { ...key }; return transact(["chunks"], "readonly", (tx, set) => { const req = tx.objectStore("chunks").get([id(key), index]); req.onsuccess = () => set(req.result); }); },
-    remove(key) { key = { ...key }; validateKey(key); return transact(["sessions", "chunks", "budget"], "readwrite", (tx, set, fail) => getMeta(tx, key, m => {
+    async remove(key) { key = { ...key }; validateKey(key); return transact(["sessions", "chunks", "budget"], "readwrite", (tx, set, fail) => getMeta(tx, key, m => {
       const req = tx.objectStore("budget").get("origin");
       req.onsuccess = () => { try { const b = req.result;
         if (!b || b.bytes < m.bytes || b.sessions < 1) { fail(new ArchiveError("corrupt")); return; }

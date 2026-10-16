@@ -55,10 +55,11 @@ export function useSessionArchive({ scope, journal, diagnostic }: { scope?: Arch
     if ((!sessionId || sessionId === journal.sessionId) && diagnostic && runtime.active) {
       try { const value = diagnostic();
         const fields = Object.getOwnPropertyDescriptors(value);
+        const queryAtSessionMs = fields.queryAtSessionMs?.value;
         if (!fields.queryAtSessionMs || !fields.snapshot || !("value" in fields.queryAtSessionMs) || !("value" in fields.snapshot) ||
-            !Number.isFinite(fields.queryAtSessionMs.value) || fields.queryAtSessionMs.value < 0) throw new ArchiveError("corrupt");
+            typeof queryAtSessionMs !== "number" || !Number.isFinite(queryAtSessionMs) || queryAtSessionMs < 0) throw new ArchiveError("corrupt");
         captured = { observedThroughSequence, ...serializeIndoorJournalMetadata({ observedThroughSequence,
-          queryAtSessionMs: fields.queryAtSessionMs.value, snapshot: fields.snapshot.value }) };
+          queryAtSessionMs, snapshot: fields.snapshot.value }) };
       } catch { captured = { observedThroughSequence, serialized: null, reason: "callback-failed" }; }
     }
     try {
