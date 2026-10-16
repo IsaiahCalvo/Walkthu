@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-session-archive-pending-flush-full-validation-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/README.md",
+      "bytes": 2892,
+      "sha256": "95a9d3c68a3a01c720ec45e8a7c95bf3f5271b231e1221b770efcd3eda73cb27"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/plan.json",
+      "bytes": 230266,
+      "sha256": "710d674e14147b368b1aa80eb5842c22360ff187d49ac8c919887a9d4a6771c0"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/receipt.json",
+      "bytes": 302803,
+      "sha256": "2bef6ea891eb1558a0eb327bd7e9a225cc08a16cdf2cfc67709e46a185cc801e"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/resource-watch.jsonl",
+      "bytes": 23743,
+      "sha256": "b1d3739260d523fd4724078b716414652eceece856cfb1a42bf65563c5fc8294"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/run.py",
+      "bytes": 6681,
+      "sha256": "7c230e73813eb98f1b38e8bf8bcf5d03aa6f462973f49db121d6423e8853f652"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/sequence.json",
+      "bytes": 1162,
+      "sha256": "ecc09d42bbd9808b5c2b7df7f42ccef93b6c1abd1acf1845664548235e0fa190"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/sequence.py",
+      "bytes": 1035,
+      "sha256": "e2249b6e0f8038b762ee4bb135044b187da659219609f28e4d5759c9b34c57cb"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/summary.json",
+      "bytes": 3298,
+      "sha256": "7bad7b191096a0201fc2c7e314cd491c14917e54e320e589bcf2ed062687bd9d"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/terminal.json",
+      "bytes": 204,
+      "sha256": "25002f3c77b3ac0a7144532962f384e675718fe17bba0704415b954155216ba0"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-validation/test.log",
+      "bytes": 6528,
+      "sha256": "5d6edabf889a2b5ba6550271bc3235a5ccafcf06aaf5fa59b6d8d37902501de5"
+    }
+  ]
+}

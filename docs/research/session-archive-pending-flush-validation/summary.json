@@ -1,0 +1,106 @@
+{
+  "schema": "walkthu-session-archive-pending-flush-full-validation-v1",
+  "status": "passed",
+  "source_commit": "6101917e",
+  "product_commit": "280cad0458bace2fdb3b43d5edd61daa3121b200",
+  "test_commit": "707f889feb432ad0d9f3157026af00d452c049e3",
+  "commands": [
+    {
+      "phase": "full22",
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/indoor-tracking/session-archive.test.ts",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter",
+        "verbose"
+      ],
+      "status": "passed",
+      "started_s": 2.1460000425577164e-06,
+      "pid": 337927,
+      "exit_code": 0,
+      "finished_s": 35.48984784199274
+    },
+    {
+      "phase": "two-file-eslint",
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/indoor-tracking/session-archive-writer.ts",
+        "src/components/viewer/indoor-tracking/session-archive.test.ts"
+      ],
+      "status": "passed",
+      "started_s": 35.491334037011256,
+      "pid": 338154,
+      "exit_code": 0,
+      "finished_s": 47.6990644930047
+    }
+  ],
+  "tests": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "stress_reported_ms": 26111,
+    "stress_original_limit_ms": 45000,
+    "other_original_case_limit_ms": 5000,
+    "stress_source_block_unchanged_from_pre_fix": true,
+    "stress_source_block_sha256": "80b2a71f76a9f11ccdb9e7aae3ea991e32d88253d2013e26e5fcb05d4c62cf9e"
+  },
+  "verified_by_original_assertions": {
+    "raw_records": 180000,
+    "export_records": 180000,
+    "through_sequence": 180000,
+    "ring_retained": 8,
+    "ring_evictions": 179992,
+    "gap_attempts": 0,
+    "closed_metadata": true,
+    "captured_prefix_complete": true,
+    "whole_session_complete": false,
+    "first_last_serialized_record_exact": true,
+    "origin_capacity_bound": true
+  },
+  "actual_numeric_chunk_count": null,
+  "chunk_count_note": "not printed/asserted numerically in canonical full run; no borrowing2813 from prior diagnostic",
+  "full_web_typecheck_or_gate_pass": false,
+  "old_failed_results_retained": true,
+  "volume_timeout_cause": "not established by this passing run",
+  "whole": {
+    "observed_after_receipt_write_s": 51.51857808898785,
+    "cap_s": 180,
+    "execution_cap_s": 150,
+    "precise_external_outer_s": null,
+    "remaining_owned": []
+  },
+  "source_guard": {
+    "count": 1092,
+    "unchanged": true
+  },
+  "resources": {
+    "samples": 93,
+    "watch_interval_s": 0.5,
+    "min_overlay_free_bytes": 185458688,
+    "min_tmp_free_bytes": 2063163392,
+    "max_anon_shmem_kernel_bytes": 14350843904,
+    "oom_final": 0,
+    "oom_kill_final": 0,
+    "observed_cache_delta_bytes": 0,
+    "cache_delta_ownership": "namespace observation; not independently attributed",
+    "reported_tmp_output_bytes_before_final_publication": 10507927
+  },
+  "cpu2_released": true,
+  "additional_runs": false
+}

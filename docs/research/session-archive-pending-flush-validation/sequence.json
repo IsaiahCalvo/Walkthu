@@ -1,0 +1,46 @@
+[
+  {
+    "phase": "full22",
+    "command": [
+      "taskset",
+      "-c",
+      "2",
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "../../node_modules/vitest/vitest.mjs",
+      "run",
+      "src/components/viewer/indoor-tracking/session-archive.test.ts",
+      "--config",
+      "vitest.config.ts",
+      "--project",
+      "unit",
+      "--maxWorkers",
+      "1",
+      "--no-file-parallelism",
+      "--no-cache",
+      "--reporter",
+      "verbose"
+    ],
+    "status": "passed",
+    "started_s": 2.1460000425577164e-06,
+    "pid": 337927,
+    "exit_code": 0,
+    "finished_s": 35.48984784199274
+  },
+  {
+    "phase": "two-file-eslint",
+    "command": [
+      "taskset",
+      "-c",
+      "2",
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "../../node_modules/eslint/bin/eslint.js",
+      "src/components/viewer/indoor-tracking/session-archive-writer.ts",
+      "src/components/viewer/indoor-tracking/session-archive.test.ts"
+    ],
+    "status": "passed",
+    "started_s": 35.491334037011256,
+    "pid": 338154,
+    "exit_code": 0,
+    "finished_s": 47.6990644930047
+  }
+]
