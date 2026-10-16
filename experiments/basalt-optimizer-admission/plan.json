@@ -1,0 +1,152 @@
+{
+  "protocol": "walkthu-basalt-optimizer-admission-plan/v1",
+  "sourceStage": "failed",
+  "selection": "sealed packaged grid40/public provided DS240square/config7 only; no native authority",
+  "configMaxIterations": 7,
+  "configSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "scope": {
+    "source_clock": "TUMVI-author-common-nanoseconds",
+    "clock_epoch": "room1-author-export-1",
+    "frame_epoch": "original-flow-worker-first-origin-v1"
+  },
+  "receipt": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/receipt.json",
+    "bytes": 16584,
+    "sha256": "338b107a645fda39df280cc67d3924df5b0162016514079eaa8bf4e3081f519b"
+  },
+  "sourceManifest": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-packaged-replay/results/preflight-final/manifest.json",
+    "bytes": 7693,
+    "sha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc"
+  },
+  "cases": {
+    "nominal": {
+      "queries": 201,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/raw.jsonl",
+        "bytes": 2798591,
+        "sha256": "3d64d00253e6261df3c0195b727d460960bc750359fd97ff4acec74c4692300a"
+      }
+    },
+    "prefix": {
+      "queries": 101,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/raw.jsonl",
+        "bytes": 1271629,
+        "sha256": "edd273ed6e1b592a4b690bd00c4e76f0b15307d0c32079fdd46804cd1765ee22"
+      }
+    }
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-optimizer-admission/LICENSE",
+      "bytes": 1075,
+      "sha256": "46a17444892465d56af7db7386058997728f6e7541bea03864195148601899e5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-optimizer-admission/README.md",
+      "bytes": 2191,
+      "sha256": "80c16e7034a5a5f275b9363ee4308517a8548142bbc2fdefe894b0648b617ffd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-optimizer-admission/analyze.py",
+      "bytes": 7319,
+      "sha256": "7298d69ba21a01fd81eeae546a39108a83235de8265d5f1013c2b65daf7f085c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-optimizer-admission/classify.py",
+      "bytes": 4833,
+      "sha256": "17f29ae0acac80464a78c657395aeadab2a3457dfdd01d8c9b362999cbacb828"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-optimizer-admission/test_classify.py",
+      "bytes": 6000,
+      "sha256": "eab83b8525d670e5a670e6ace5995a60c1d9017aa9b68b5f7f06c11024c3393a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/basalt-optimizer-admission/source-proof.json",
+      "bytes": 3728,
+      "sha256": "baf5c9a9d20f731a2c7f0c1cc30e47a4c634a806942b7e692abbc53b1a289089"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/basalt-optimizer-admission/README.md",
+      "bytes": 9779,
+      "sha256": "a873a69154f2b07d0bb17733c72d60cebbcb389adcec3f879a6fff3ce62efc39"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    {
+      "path": "/workspace/scratch/basalt-incremental-support-external/port/sqrt_keypoint_vio.cpp",
+      "bytes": 57312,
+      "sha256": "584631d11fce636774536a60fde9a842118ecdfc55ad24a0afda27106ca51142"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/ba_base.h",
+      "bytes": 6215,
+      "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/landmark_database.h",
+      "bytes": 4603,
+      "sha256": "9f25d3b004d20226839a9520f0958c99be62a0173d3bf5c2ac8da77607537b84"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality.ts",
+      "bytes": 21958,
+      "sha256": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-solver-health.md",
+      "bytes": 7550,
+      "sha256": "e8f0ae4e37b2050e07d33188242aaf2b167707e8135bae87acc99c70af3d14f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/live-basalt-public-eligibility-source-review.md",
+      "bytes": 15812,
+      "sha256": "527c8cb1028fe770e191e04de354c7eea0fd764a18666be0b7023a5dfda039be"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-geometric-health-source.md",
+      "bytes": 13032,
+      "sha256": "e05c44b7f22203fcf79e37f8ab9e2989956005e7cf174cd1d38bc8263b08285b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-geometric-residual-observer.md",
+      "bytes": 18015,
+      "sha256": "37b90574b237dcd8b78d475a641c9f88eca73c03f1319bc36d360cf295b5401d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/results/all601-solver-metadata.json",
+      "bytes": 22009,
+      "sha256": "bb4454de72ab884350e653f2014978ef4b7bae311d204d4388548ada59bd538b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/source-evidence.json",
+      "bytes": 1632,
+      "sha256": "8b1a4afcf9b21140b9a7337ac8ca481ec299a38c541ecea32314e71c8c818e56"
+    }
+  ],
+  "GTRead": false,
+  "estimatorRerun": false,
+  "poseCoordinatesAccessed": false,
+  "candidateCounterfactualProduced": false,
+  "preparedControls": 25,
+  "preparedPostOnlyCapSeconds": 30,
+  "python": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "stat": {
+      "bytes": 30894944,
+      "mtime_ns": 1791399883000000000,
+      "inode": 9223372036854862023
+    }
+  },
+  "futureExecution": "controls before any raw metadata; exact caller SHA required; new resource lease required"
+}
