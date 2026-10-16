@@ -1,0 +1,32 @@
+{
+  "protocol": "high-detail-source-stages-summary/v1",
+  "sourceCommit": "1f8c7615",
+  "planSha256": "d160bf4eede2928dff583eb4d05eb82e4dabe8c4326f0437fdce1de16c05a4d7",
+  "firstControls": {
+    "status": "failed",
+    "passed": 6,
+    "expected": 7,
+    "wholeSeconds": 3.4344506690104026,
+    "cause": "authored fake process response omitted required fields before intended conflicting-context assertion; production unchanged"
+  },
+  "correctedControls": {
+    "status": "passed",
+    "passed": 7,
+    "expected": 7,
+    "wholeSeconds": 1.283126499998616
+  },
+  "materialization": {
+    "status": "passed",
+    "wholeSeconds": 1.6994994099950418,
+    "assetBytes": 9209374,
+    "manifestSha256": "b15f96e6467136b071539a26ef443ad7d5b34ca0d89a1ab4d6cff4c7c457647f"
+  },
+  "moduleExecuted": false,
+  "smokeStatus": "UNRUN awaiting separate resource handoff",
+  "publicStatus": "UNRUN; separate authority implementation and later smoke/root review required",
+  "allOwnedGroupsAbsent": true,
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "uiResponsiveness": "not-assessed-node-only",
+  "durationLimit": "wholeSeconds is controller monotonic through final guards; terminal post-write observation retained stdout; no separately timed external whole-process duration was retained"
+}
