@@ -69,3 +69,8 @@ state. Three authored epochs require total `27021597764222970`; the retained
 [aggregate regression](phone-camera-release/counter-overflow-aggregate.json)
 preserves it exactly instead of rounding. These extreme counters are authored
 boundary evidence, not physical sensor readings.
+
+Verbatim npm logs retain their final blank lines; staged diff checking reports
+only those terminal-log EOF whitespace lines. Source changes pass diff checking
+when these captured `.log` files are excluded. Log bytes and manifest hashes are
+preserved rather than silently normalised.

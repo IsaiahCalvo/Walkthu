@@ -1,0 +1,18 @@
+
+> walkthrough@0.1.0 test:shared
+> npm run test -w @walkthrough/shared --maxWorkers=2
+
+npm warn Unknown cli config "--maxWorkers". This will stop working in the next major version of npm.
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  19 passed (19)
+      Tests  228 passed (228)
+   Start at  05:00:28
+   Duration  6.55s (transform 2.10s, setup 0ms, import 3.40s, tests 3.50s, environment 16ms)
+

@@ -1,0 +1,26 @@
+✔ protocol budget is fixed before native-boundary tests (12.270197ms)
+✔ native GL path compiles, links, draws to its bounded framebuffer and uses actual readPixels (13.480697ms)
+✔ real frontend consumes native-boundary pixels; summaries are throttled and contain no image or feature arrays (431.916608ms)
+✔ repeated pixels remain freshness unknown in real frontend and interval aggregates retain that loss (174.866039ms)
+✔ disposing before camera texture resolves releases it without drawing or scheduling (1.891726ms)
+✔ stop/unmount cancels pending read and releases native texture once, with no late summaries (1.313199ms)
+✔ shader/framebuffer/native read failure releases GPU/camera resources and stays failed (2.258626ms)
+✔ missing native camera integration fails explicitly rather than claiming a working capture (2.338584ms)
+✔ camera is default off and never requests permission merely because the normal test starts (0.957809ms)
+✔ explicit enabling requests camera only, denial and permission failure never enable it (1.857748ms)
+✔ background/stop invalidates in-flight permission; foreground does not auto-enable (1.032221ms)
+✔ unmount invalidates late permission callbacks and never invokes a recorder or audio pause API (2.164422ms)
+✔ retained native callbacks from a stopped old session cannot disable a newly enabled session (2.460239ms)
+✔ same mounted session supports effect cleanup/replay but callbacks stay inert after final cleanup (0.987143ms)
+✔ camera status history preserves permission/failed/background/off without claiming readable camera or pose (5.137239ms)
+✔ denial and request failure remain explicit; duplicate transitions and hostile toggling are bounded (2.344474ms)
+✔ invalid status clocks remain unknown and status accepts no arbitrary raw failure payload (2.71007ms)
+✔ missing/malformed permission result is unavailable rather than invented permission denial (1.298196ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1067.256845
