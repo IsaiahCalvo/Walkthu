@@ -1,0 +1,20 @@
+{
+  "scope": "pending build source inputs only, NOT APK or device execution",
+  "observed_utc": "2026-10-16T18:39:51.815340+00:00",
+  "build_receipt": "/workspace/scratch/android-local-apk-delivery/builds/c28353d3-1c92-41dd-858c-f560b2f3406a/receipt.json",
+  "status_at_observation": "running",
+  "action": "assembleRelease",
+  "abi": "x86_64",
+  "self_test_requested": true,
+  "apk_present_in_receipt": false,
+  "matching_producer_source_inputs": {
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx": "04425936a0a5dc4f6386bf0019f46d700cc9856049a473d430efd72aeabe0d98",
+    "apps/mobile/src/features/capture/authored-worker-fixture.mjs": "2f09144e2bacfd5f00ab04f6c98f516f20637ea7ff6ca3bd7dfda8f6f2f6651d",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "a83db31ab16fdfe0f11d06adbf66b3fe4e7c91895b8e55930ab6ac732e7bf639",
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf"
+  },
+  "all_present_producer_inputs_match": true,
+  "missing_producer_source_inputs": [
+    "apps/mobile/src/features/capture/authored-worker-fixture.d.mts"
+  ]
+}
