@@ -13,7 +13,67 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 19:36 UTC
+## Current execution checkpoint — 2026-10-16 19:58 UTC
+
+Goal remains active and unfinished. Actual-viewer page links are delivered in
+source and browser-tested; sustained device tracking is not delivered. No new
+owner walk is required. Latest KAL504/511/520 descriptions/comments were checked
+again; no newer owner constraint was found. Continue implementation, not a
+report-only handoff or another hourly reminder.
+
+Original Flow now mounts in the actual mobile viewer's source chooser, with
+explicit start, native-profile/optional-asset gates, versioned web emissions,
+independent physical-position state, and a gated cloud self-test route. The web
+viewer accepts only its distinct current-owned protocol; old ARCore/Basalt
+decoders remain unchanged. See OriginalFlowIndoorSession and
+experiments/basalt-frontend-pipeline/native-worker-host. The source is integrated;
+current post-mount checks and independent boundary audit are in progress.
+
+The actual two-module Worker processes four authored native-profile frames at
+160x120 and240square, then disposes successfully (31.062s whole); zero candidates,
+no physical evidence. The packaged string-WebView smoke failed on its second
+frame's900ms RPC deadline; ABI disposal is unconfirmed. A genuine native API
+compile attempt timed out before diagnostics. Both failures are retained; JS
+is repairing/instrumenting the actual channel and compiling against current
+cached release APIs, without relaxing the gates or claiming native parity.
+
+New optional APK asset verification is implemented in original_flow_assets.py
+and build.py/inspect.py. All29 authored corruption/metadata/process controls and
+the actual current external optional tree pass in3.662s. Source pin ba52e1c5
+is independent of the inspected payload. Old assets remain pinned separately;
+no new-namespace APK build or installed runtime success is claimed.
+
+The1800s Android guest is now terminal FAILED: outer1801.924797s, framework
+restarts and boot never completes; APK install and all app lanes are unexecuted.
+Owned processes are cleared. A source-backed optional stopped-AVD disk retention
+helper and16 controls are implemented. No actual checkpoint exists and no blind
+cold retry is authorized by elapsed time. Early watchdog-property availability
+must be measured on the userdebug guest; settings/global and -prop shortcuts are
+not assumed fixes. See android-cloud-selftest-framework-failure and watchdog-
+checkpoint reports. Stable Go lab/QR and production are unchanged.
+
+Solver diagnostics now retain all601 raw outcomes for native240 and exploratory
+480. Many later frames converge despite the conservative provider remaining lost.
+Independent fixed-reference-orientation/scale1 scoring finds post-loss converged
+RMSE52.270mm (240) and28.081mm (480), with accumulated error retained; differing
+fixed anchors/suffixes prohibit profile ranking. No recovery or phone qualification
+follows. The separate prospective gap proposal completes2404 saved decisions with
+NO reentries; strict candidates are unchanged. See basalt-solver-health-score and
+basalt-solver-gap. Mono is building a separately opted-in debug wrapper to inspect
+actual solver decisions; original numerical math/defaults stay unchanged.
+
+Immediate implementation: fix screen-rotation-only source invalidation while
+preserving raw upright metadata; fix pre-admission initialization gap retirement
+without weakening post-admission gaps; complete Worker string-channel/API checks;
+then assemble/inspect the cached new-source self-test APK and run current full
+application checks. Disjoint Activity/JS/Dense/Mono/Physical/Tracking agents are
+active in isolated worktrees. Root owns integration, APK verifier and continuation.
+624 shared tests and native-adapter mobile types61.253s passed on earlier
+snapshots; full-v5 remains FAILED and separate stage passes do not erase it.
+Raw frames/poses/reference data remain external. No paid services, default tracker
+promotion, mandatory survey/AI, new owner walk or production merge.
+
+## Earlier execution checkpoint — 2026-10-16 19:36 UTC
 
 Goal active and unfinished. The next work is actual native Worker/app/viewer
 mounting and solver-health qualification; do not stop at another report.

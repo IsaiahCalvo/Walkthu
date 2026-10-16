@@ -1,0 +1,82 @@
+{
+  "schema": "walkthu-original-flow-apk-assets-check-v1",
+  "source_commit": "7e4293c3ff0f3f10c1b444912d24f703e1b2621b",
+  "started_utc": "2026-10-16T19:57:34.656288+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-local-apk",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "controls_cap_s": 30,
+  "exit_code": 0,
+  "log_sha256": "d19c846f825127255c4ff8b05d19a1120b6397203ab99224a7fba86abe72bb76",
+  "asset_input_path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-93151cb8-6472-4270-95b7-05f62f571c20/assets/apk-assets",
+  "actual_external_assets": {
+    "protocol": "walkthu-original-flow-native-worker-assets/v1",
+    "manifest_sha256": "ba52e1c574a4d8c49000bef3c6023488c53d9f0cc6b36093d98df4d45a6611b4",
+    "files": {
+      "LICENSES.txt": {
+        "bytes": 175615,
+        "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+      },
+      "THIRD-PARTY-NOTICES.txt": {
+        "bytes": 992,
+        "sha256": "4a4a683d68c554a57aa6e7a95f650fecdbd6e5d33427e82e191eef14dbccd8aa"
+      },
+      "backend.wasm": {
+        "bytes": 4658684,
+        "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+      },
+      "config.json": {
+        "bytes": 2403,
+        "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+      },
+      "frontend.wasm": {
+        "bytes": 3271389,
+        "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+      },
+      "native-host.js": {
+        "bytes": 11968,
+        "sha256": "ae7ada0d28f09d71035f30093336668a5f3739e0353acadb6444c6d2e790a135"
+      },
+      "native-worker.html": {
+        "bytes": 351,
+        "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+      },
+      "native-worker.js": {
+        "bytes": 261701,
+        "sha256": "81899eb1a2b0f53c6f26d1c40bcc331a8031bb453d0d46fd2a852ebeacac6e61"
+      }
+    },
+    "total_asset_bytes": 8383103,
+    "runtime_execution": "unknown"
+  },
+  "source_before": {
+    "experiments/android-local-apk/original_flow_assets.py": "86b4eadaf8e4a691e1f60af5f47fe7e0b728098d59bc462fc783358414d74db1",
+    "experiments/android-local-apk/inspect.py": "63b8a8458c2056cddeb69674865a7c039bf2ca1fd6fba0989e9da045119c3881",
+    "experiments/android-local-apk/build.py": "fc36a61e4d7e8be9adc4092ebf20c69e75c5a531255b02482e7d1d1407868f27",
+    "experiments/android-local-apk/test_original_flow_assets.py": "48be27d997c0e52f8b9d608ee25fc8f9d668fb495a570ccd09eee796e74c6e9c",
+    "apps/mobile/modules/walkthu-vio-assets/android/build.gradle": "5f2967af093b88d8b836c1c2bb99a210c75f4e66c0793c7fddb05ac1bba6142b"
+  },
+  "source_after": {
+    "experiments/android-local-apk/original_flow_assets.py": "86b4eadaf8e4a691e1f60af5f47fe7e0b728098d59bc462fc783358414d74db1",
+    "experiments/android-local-apk/inspect.py": "63b8a8458c2056cddeb69674865a7c039bf2ca1fd6fba0989e9da045119c3881",
+    "experiments/android-local-apk/build.py": "fc36a61e4d7e8be9adc4092ebf20c69e75c5a531255b02482e7d1d1407868f27",
+    "experiments/android-local-apk/test_original_flow_assets.py": "48be27d997c0e52f8b9d608ee25fc8f9d668fb495a570ccd09eee796e74c6e9c",
+    "apps/mobile/modules/walkthu-vio-assets/android/build.gradle": "5f2967af093b88d8b836c1c2bb99a210c75f4e66c0793c7fddb05ac1bba6142b"
+  },
+  "source_unchanged": true,
+  "elapsed_s": 3.6616916689963546,
+  "evidence_limits": [
+    "Authored ZIP/metadata/process controls and real external asset byte identity only.",
+    "No Gradle build, installed APK, WebView ABI retirement, device execution or physical accuracy follows.",
+    "Direct finite subprocess; no owned subreaper instrumentation."
+  ],
+  "passed": true
+}

@@ -1,5 +1,18 @@
 # Free cloud Android build path
 
+The separate optional Original Flow build also accepts
+`WALKTHU_ORIGINAL_FLOW_ASSETS_DIR`. Its eight-file namespace is verified before
+and after Gradle against the exact manifest hash declared in the reviewed
+native module's `build.gradle`; it cannot appoint its own authority from an
+external manifest. The original seven-file assets remain independently pinned.
+Use `inspect.py APK FRESH_REPORT --abi x86_64 --require-self-test
+--require-original-flow` for that variant. The inspector rejects unexpected,
+missing or modified optional assets, including an unrequested optional namespace.
+These checks establish byte identity, not Worker execution or device accuracy.
+The actual current external optional tree and 29 authored controls passed in
+3.662s; see `docs/research/indoor-final-integration/original-flow-apk-assets-v1/`.
+No APK containing this new namespace has been built or executed yet.
+
 The installed Expo55 template (`node_modules/expo/template.tgz`) already includes
 an Android application, Gradle9.0.0 and a development signing configuration.
 Its exact SHA256 is
