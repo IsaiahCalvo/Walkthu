@@ -6,7 +6,14 @@ not supplied by this module. PCA cannot choose between directions 180° apart.
 """
 import math
 
-from qualification import finite
+from qualification import finite as _finite
+
+
+def finite(value):
+    try:
+        return _finite(value)
+    except OverflowError:
+        return False
 
 
 class HorizontalAxisCandidate:
@@ -41,10 +48,22 @@ class HorizontalAxisCandidate:
         self.rejections = 0
 
     def accept(self, event):
+        def invalid_provenance():
+            self.rejections += 1
+            self.samples = []
+            self.reason = "invalid_packet_provenance"
+            # Keep receipt/native watermarks, so a bad packet cannot authorize
+            # replaying older data. Duplicate deliveries below are discarded.
+        if not isinstance(event, dict):
+            invalid_provenance()
+            return
         timestamp, receipt = event.get("source_ms"), event.get("received_ms")
         clock, frame, epoch = (event.get(key) for key in ("source_clock", "frame_id", "epoch"))
-        if (not finite(timestamp) or not finite(receipt) or receipt < self.last_receipt or
+        if (not finite(timestamp) or not finite(receipt) or
                 any(not isinstance(value, str) or not value for value in (clock, frame, epoch))):
+            invalid_provenance()
+            return
+        if receipt < self.last_receipt:
             self.rejections += 1
             return
         self.last_receipt = receipt

@@ -141,6 +141,22 @@ class AxisTests(unittest.TestCase):
         for bound in (0, 1):
             HorizontalAxisCandidate(min_anisotropy=bound, min_samples=2)
 
+    def test_malformed_provenance_clears_axis_without_rolling_back_watermarks(self):
+        for bad in (None, {}, {"source_ms": float("nan")},
+                    horizontal_packet(100, [1, 0], source_clock=""),
+                    horizontal_packet(100, [1, 0], source_ms=10**1000)):
+            candidate = self.candidate()
+            candidate.accept(bad)
+            result = self.estimate(candidate, receipt=2005)
+            self.assertIsNone(result["axis_hypotheses_rad"])
+            self.assertEqual(result["sample_count"], 0)
+            candidate.accept(horizontal_packet(98, [100, 100], received_ms=2006))
+            self.assertEqual(self.estimate(candidate, receipt=2006)["sample_count"], 0)
+
+    def test_huge_integer_query_stays_unknown_instead_of_crashing(self):
+        self.assertEqual(self.estimate(self.candidate(), source_ms=10**1000)["reason"],
+                         "invalid_query_time")
+
 
 if __name__ == "__main__":
     unittest.main()
