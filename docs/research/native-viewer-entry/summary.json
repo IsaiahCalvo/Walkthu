@@ -1,0 +1,34 @@
+{
+  "scope": "actual CaptureScreen component with authored native viewer/media/capture seams; no physical WebView/device execution",
+  "tests": {
+    "exit_code": 0,
+    "files": 1,
+    "tests": 16,
+    "vitest_duration_s": 16.23,
+    "command": "node ../../node_modules/vitest/vitest.mjs run src/features/capture/CaptureScreen.camera-integration.test.ts --maxWorkers=1",
+    "cwd": "apps/mobile"
+  },
+  "mobile_types": {
+    "exit_code": 0,
+    "command": "node node_modules/typescript/bin/tsc --noEmit -p apps/mobile/tsconfig.json",
+    "scope": "after styles.screen repair; subsequent owner_id selection is same-type string and covered by final16 component tests; final full verification pending"
+  },
+  "preserved_failures": [
+    "incorrect initial Vitest entrypoint path (no tests ran)",
+    "full types caught invalid styles.root; repaired to existing styles.screen"
+  ],
+  "source_sha256": {
+    "apps/mobile/src/features/capture/CaptureScreen.tsx": "6e557e041d76b841b1d2f9916bb8fc1990ffc222c52b4490fb78d78e86aad8bc",
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": "5314d4fa9048100dc73f932bc889703fa0c514545c730bb5f8b0743f82a9a36c",
+    "apps/mobile/src/features/capture/capture-camera-owner.ts": "6a918caf2e022780ac0bd134f8aea396727ec774e9f0f9daa90b297e1d2019b4"
+  },
+  "log_sha256": {
+    "capture-viewer-entry-setup-failure.log": "427e8654b236380cfb26bc5bd76264071fa0cfb8f98a9508808c8e6c18c30573",
+    "capture-viewer-entry-tests.log": "ddd6b97ac18d5f6fe4dafe8923129c5e29c56c074eb26e0f138628b4decc69dc",
+    "capture-viewer-entry-final-tests.log": "74bf66569a4674f200321c63597a9774281c438973fc0ab1d1bfb71fcba71795",
+    "capture-viewer-entry-types-initial-failure.log": "0b695dac8f813747e46b8c62e3831096865cb9d66684b27d6ec6e9014f3f87b4",
+    "capture-viewer-entry-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "actual_hardware_accuracy": null,
+  "camera_release_from_js": false
+}

@@ -10,6 +10,8 @@ const native = vi.hoisted(() => ({
   requestClose: null as (() => void) | null, nativeMounts: 0, nativeUnmounts: 0, mediaMounts: 0, mediaUnmounts: 0,
   requestCamera: vi.fn(async () => ({ granted: true })), takePicture: vi.fn(async () => ({ uri: "authored-local-photo" })),
   frameAck: vi.fn(async () => true), imuAck: vi.fn(async () => true),
+  prepareMedia: vi.fn(() => true), viewerConfigAvailable: true,
+  viewerProps: null as { viewerUrl: string; ownerId: string; walkthroughId: string } | null,
   recorder: { prepareToRecordAsync: vi.fn(async () => {}), record: vi.fn(), stop: vi.fn(async () => {}), getStatus: () => ({ durationMillis: 1000 }), uri: "authored-audio-file" },
   createMedia: vi.fn(async (_value: unknown) => "authored-media"), copyMedia: vi.fn(async (_value: unknown) => "authored-copied-photo"),
 }));
@@ -55,7 +57,20 @@ vi.mock("../../../modules/walkthu-indoor-capture", async () => {
     }, [props.active]);
     return R.createElement("div", { "data-testid": "indoor-native-camera" });
   });
-  return { getIndoorCaptureView: () => native.available ? NativeView : null };
+  return { getIndoorCaptureView: () => native.available ? NativeView : null,
+    prepareIndoorCaptureHandoff: () => "native-participant" };
+});
+vi.mock("../../../modules/walkthu-camera-handoff", () => ({ prepareUnbrokeredCameraUse: () => native.prepareMedia() }));
+vi.mock("@/lib/env", () => ({ mobileAppUrl: () => {
+  if (!native.viewerConfigAvailable) throw new Error("authored missing configuration");
+  return "https://authored-walkthu.example";
+} }));
+vi.mock("./NativeViewerHost", async () => {
+  const R = await import("react");
+  return { NativeViewerHost: (props: { viewerUrl: string; ownerId: string; walkthroughId: string }) => {
+    native.viewerProps = props;
+    return R.createElement("div", { "data-testid": "native-plan-viewer" });
+  } };
 });
 vi.mock("expo-audio", () => ({ AudioModule: { requestRecordingPermissionsAsync: async () => ({ granted: true }) }, RecordingPresets: { HIGH_QUALITY: {} }, setAudioModeAsync: vi.fn(async () => {}), useAudioRecorder: () => native.recorder }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => {}), getStringAsync: vi.fn(async () => "") }));
@@ -86,10 +101,50 @@ beforeEach(() => {
   native.nativeMounts = 0; native.nativeUnmounts = 0; native.mediaMounts = 0; native.mediaUnmounts = 0;
   native.requestCamera.mockReset().mockResolvedValue({ granted: true }); native.takePicture.mockReset().mockResolvedValue({ uri: "authored-local-photo" });
   native.copyMedia.mockReset().mockResolvedValue("authored-copied-photo"); native.createMedia.mockReset().mockResolvedValue("authored-media");
+  native.prepareMedia.mockReset().mockReturnValue(true); native.viewerConfigAvailable = true; native.viewerProps = null;
 });
 afterEach(cleanup);
 
 describe("actual CaptureScreen camera composition with authored native hosts", () => {
+  it("opens the actual plan host with account/walkthrough identity, independently of audio and equipment", async () => {
+    render(element());
+    fireEvent.click(screen.getByRole("button", { name: "Plan & tracking" }));
+    expect(screen.getByTestId("native-plan-viewer")).toBeTruthy();
+    expect(native.viewerProps).toEqual({ viewerUrl: "https://authored-walkthu.example/walkthroughs/authored-walkthrough",
+      ownerId: session.user.id, walkthroughId: walkthrough.id });
+    expect(native.requestCamera).not.toHaveBeenCalled(); expect(native.recorder.record).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("media-camera")).toBeNull(); expect(screen.queryByTestId("indoor-native-camera")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close plan" }));
+    expect(screen.queryByTestId("native-plan-viewer")).toBeNull();
+    await openIndoor(); expect(screen.getByTestId("indoor-native-camera")).toBeTruthy();
+  });
+  it("retires the plan host on account changes and backgrounding", async () => {
+    const view = render(element()); fireEvent.click(screen.getByRole("button", { name: "Plan & tracking" }));
+    view.rerender(element({ user: { id: "next-authored-owner" } } as Session));
+    expect(screen.queryByTestId("native-plan-viewer")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Plan & tracking" }));
+    expect(native.viewerProps?.ownerId).toBe(walkthrough.owner_id);
+    act(() => { native.appState = "background"; for (const listener of native.listeners) listener("background"); });
+    expect(screen.queryByTestId("native-plan-viewer")).toBeNull();
+  });
+  it("refuses media before native ownership admission and refuses an unconfigured viewer", () => {
+    render(element()); native.prepareMedia.mockReturnValue(false);
+    fireEvent.click(screen.getByRole("button", { name: "Photo/video" }));
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(native.mediaMounts).toBe(0);
+    native.prepareMedia.mockImplementation(() => { throw new Error("authored native failure"); });
+    fireEvent.click(screen.getByRole("button", { name: "Photo/video" }));
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(native.mediaMounts).toBe(0);
+    native.viewerConfigAvailable = false; fireEvent.click(screen.getByRole("button", { name: "Plan & tracking" }));
+    expect(screen.queryByTestId("native-plan-viewer")).toBeNull();
+  });
+  it("uses the shared walkthrough owner for viewer data while keeping account scope independent", () => {
+    const shared = { ...walkthrough, owner_id: "authored-shared-owner" };
+    const view = render(element(session, shared));
+    fireEvent.click(screen.getByRole("button", { name: "Plan & tracking" }));
+    expect(native.viewerProps?.ownerId).toBe(shared.owner_id);
+    view.rerender(element({ user: { id: "another-authored-editor" } } as Session, shared));
+    expect(screen.queryByTestId("native-plan-viewer")).toBeNull();
+  });
   it("keeps the Android action absent when the module is missing or platform is unsupported", async () => {
     native.available = false; const view = render(element()); await waitFor(() => expect(screen.queryByRole("button", { name: "Indoor sources" })).toBeNull());
     expect(screen.getByRole("button", { name: "Photo/video" })).toBeTruthy(); expect(native.requestCamera).not.toHaveBeenCalled();

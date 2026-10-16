@@ -15,6 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: "walkthu-indoor",
     scheme: "walkthu-indoor",
     platforms: ["android"],
+    plugins: [...(config.plugins ?? []), "./plugins/with-indoor-local-assets.cjs"],
     android: { ...config.android, package: "com.kalvoe.walkthu.indoor" },
     runtimeVersion: { policy: "fingerprint" },
     updates: {

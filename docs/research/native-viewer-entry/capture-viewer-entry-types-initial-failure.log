@@ -1,0 +1,1 @@
+apps/mobile/src/features/capture/CaptureScreen.tsx(651,31): error TS2339: Property 'root' does not exist on type '{ screen: { flex: number; backgroundColor: string; paddingTop: number; }; header: { paddingHorizontal: number; paddingBottom: number; flexDirection: "row"; justifyContent: "space-between"; alignItems: "center"; }; ... 22 more ...; noteRowText: { ...; }; }'.

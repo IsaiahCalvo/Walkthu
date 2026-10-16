@@ -1,4 +1,4 @@
-export type CaptureCameraMode = "media" | "indoor";
+export type CaptureCameraMode = "media" | "indoor" | "viewer";
 export type CaptureCameraLease = Readonly<{ mode: CaptureCameraMode; scopeKey: string; generation: number }>;
 
 /** Software view ownership, not a hardware-session-close acknowledgement. */

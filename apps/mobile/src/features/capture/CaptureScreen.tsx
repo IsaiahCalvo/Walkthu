@@ -37,6 +37,9 @@ import {
 import { syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
 import { IndoorCaptureSession } from "./IndoorCaptureSession";
+import { NativeViewerHost } from "./NativeViewerHost";
+import { mobileAppUrl } from "@/lib/env";
+import { prepareUnbrokeredCameraUse } from "../../../modules/walkthu-camera-handoff";
 import { createIndoorFeatureProcessor } from "./indoor-capture-controller";
 import { CaptureCameraOwner, type CaptureCameraLease, type CaptureCameraMode } from "./capture-camera-owner";
 import { getIndoorCaptureView } from "../../../modules/walkthu-indoor-capture";
@@ -98,6 +101,7 @@ export function CaptureScreen({
   const [camera, setCamera] = useState<CaptureCameraLease | null>(null);
   const [cameraOwner] = useState(() => new CaptureCameraOwner());
   const [indoorAvailable, setIndoorAvailable] = useState(false);
+  const [viewerUrl, setViewerUrl] = useState<string | null>(null);
   const indoorProcessor = useMemo(() => createIndoorFeatureProcessor(), []);
   const scopeKey = JSON.stringify([session.user.id, walkthrough.id]);
   const cameraMode = camera !== null && camera.scopeKey === scopeKey ? camera.mode : null;
@@ -128,6 +132,26 @@ export function CaptureScreen({
   function openCamera(mode: CaptureCameraMode) {
     if (mode === "indoor" && !indoorAvailable) return;
     if (AppState.currentState !== "active") return;
+    if (mode === "media") {
+      try {
+        if (!prepareUnbrokeredCameraUse()) {
+          Alert.alert("Camera is closing", "Try again when the tracking camera has finished closing.");
+          return;
+        }
+      } catch {
+        Alert.alert("Camera unavailable", "The previous camera could not be released. Close tracking and try again.");
+        return;
+      }
+    }
+    if (mode === "viewer") {
+      try {
+        const origin = new URL(mobileAppUrl()).origin;
+        setViewerUrl(`${origin}/walkthroughs/${encodeURIComponent(walkthrough.id)}`);
+      } catch {
+        Alert.alert("Plan viewer unavailable", "This build needs its Walkthu web address configured.");
+        return;
+      }
+    }
     setCamera(cameraOwner.open(mode, scopeKey));
   }
   function closeCamera(lease: CaptureCameraLease | null) {
@@ -485,6 +509,9 @@ export function CaptureScreen({
 
       <ScrollView contentContainerStyle={styles.controls}>
         <View style={styles.buttonRow}>
+          <Pressable onPress={() => openCamera("viewer")} style={styles.secondaryButton}>
+            <Text style={styles.secondaryButtonText}>Plan &amp; tracking</Text>
+          </Pressable>
           <Pressable
             onPress={recording ? stopRecording : startRecording}
             disabled={startingRecording}
@@ -618,6 +645,16 @@ export function CaptureScreen({
       ) : cameraMode === "indoor" ? (
         <Modal visible animationType="slide" onRequestClose={() => closeCamera(camera)}>
           <IndoorCaptureSession key={`${scopeKey}:${camera?.generation}`} processor={indoorProcessor} onClose={() => closeCamera(camera)} />
+        </Modal>
+      ) : cameraMode === "viewer" && viewerUrl ? (
+        <Modal visible animationType="slide" onRequestClose={() => closeCamera(camera)}>
+          <View style={styles.screen}>
+            <Pressable accessibilityRole="button" onPress={() => closeCamera(camera)} style={styles.secondaryButton}>
+              <Text style={styles.secondaryButtonText}>Close plan</Text>
+            </Pressable>
+            <NativeViewerHost key={`${scopeKey}:${camera?.generation}`} viewerUrl={viewerUrl}
+              ownerId={walkthrough.owner_id} walkthroughId={walkthrough.id} />
+          </View>
         </Modal>
       ) : null}
     </View>
