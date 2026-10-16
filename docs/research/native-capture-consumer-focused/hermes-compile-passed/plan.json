@@ -1,0 +1,111 @@
+{
+  "state": "SOURCE ONLY; no compiler/version/controls/runtime executed",
+  "execution_cap_s_proposal": 30,
+  "cleanup_cap_s_proposal": 5,
+  "whole_cap_s_proposal": 35,
+  "compiler_package": "hermes-compiler0.14.1 exact RN0.83.6 dependency/lock",
+  "compiler_elf_static_metadata": "ELF64LSBx86-64 statically linked, Linux3.2+, executable mode; binary not yet invoked",
+  "inputs": {
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc": {
+      "sha256": "b4c37f09410c6c6c0ce90df00eb270dc257d2184c85ca320382ebe06057f2a14",
+      "bytes": 3787344
+    },
+    "/workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c/dist/_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js": {
+      "sha256": "70b4e9743d0587e5b018069a967ab7cd31b7f5c7407de386a161bb662a4e015a",
+      "bytes": 2046192
+    },
+    "/workspace/scratch/native-capture-hermes-source/compatibility.js": {
+      "sha256": "33b6450995788981ae16d696fec26b47b2ca6c7eb6f0541845dcf313d46e6ce0",
+      "bytes": 575
+    },
+    "/workspace/scratch/native-capture-hermes-source/invalid-syntax.js": {
+      "sha256": "059eede6e9b5d828187badb4152c0a276f439ffb500a4703702fdcfc5865c489",
+      "bytes": 26
+    },
+    "/workspace/scratch/indoor-native-capture-consumer/package-lock.json": {
+      "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+      "bytes": 684740
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/package.json": {
+      "sha256": "c8e3688e0371eb0e9e3e66e0bd515b0c6f2685adb192ccbd962a608e282088df",
+      "bytes": 282
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/README.md": {
+      "sha256": "4aa00f40999a024ec81e900fa67e6326115778f00cd85c9b5995d6194a276ccb",
+      "bytes": 401
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json": {
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851",
+      "bytes": 6314
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/sdks/hermes-engine/version.properties": {
+      "sha256": "85e06b20b7c549f15b45166910510d8b973956a70175570589e55b3a3d3a6116",
+      "bytes": 64
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/@expo/metro-config/build/serializer/exportHermes.js": {
+      "sha256": "c79a7730f835c6dbf85f536528695a6639ce43d458b367fcfa18362323679fb0",
+      "bytes": 5167
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactCommon/jsi/jsi/jsi.h": {
+      "sha256": "953891d786e1337c95b56bff8097924301679310db08acbf7e380e722299b554",
+      "bytes": 69193
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "bytes": 20413
+    }
+  },
+  "commands": [
+    {
+      "stage": "compiler-version",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-version"
+      ],
+      "expected": "terminal exit0; preserve printed version/features as actual evidence, no package-version inference substituted"
+    },
+    {
+      "stage": "positive-authored-feature-compile",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-emit-binary",
+        "-out",
+        "<fresh external>/compatibility.hbc",
+        "/workspace/scratch/native-capture-hermes-source/compatibility.js",
+        "-O"
+      ],
+      "expected": "terminal exit0/nonempty Hermes header; authored checks compile ONLY and are not semantic runtime controls"
+    },
+    {
+      "stage": "invalid-syntax-negative-compile",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-emit-binary",
+        "-out",
+        "<fresh external>/invalid.hbc",
+        "/workspace/scratch/native-capture-hermes-source/invalid-syntax.js",
+        "-O"
+      ],
+      "expected": "actual nonzero terminal parser error, timeout unknown/rejection not pass"
+    },
+    {
+      "stage": "actual-exported-android-bundle-compile",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-emit-binary",
+        "-out",
+        "<fresh external>/android.hbc",
+        "/workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c/dist/_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js",
+        "-O"
+      ],
+      "expected": "terminal exit0/nonempty Hermes magic c61fbc03c103191f; parse little-endian HBC version from bytes8..11 per installed Expo header reader"
+    }
+  ],
+  "output_rule": "All HBC/input bundle remain external; only exact hashes/sizes/header/version/log/aggregate evidence in Git. No code/runtime/APK/device executes; no network/download/install/EAS/login/source/config/lock changes.",
+  "coverage_limits": [
+    "BigInt literal/constructor and DataView occur in actual bundle, but compiler acceptance does not execute built-ins or prove semantic/runtime/device support.",
+    "Current root shared activity-time-bin is a newer source than this isolated bundle; source_cadence_mismatch marker absent from bundle. Authored control covers its BigInt/DataView syntax shape only, not its module or assertions execution.",
+    "Installed JSI surface exposes BigInt and RNglobals type mentions DataView; interface evidence does not prove a particular installed native runtime.",
+    "Compiler version will be measured only after a separate parent CPU grant. APK runtime/compiler bytecode-version match remains unqualified."
+  ]
+}

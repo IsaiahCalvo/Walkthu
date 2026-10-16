@@ -1,0 +1,62 @@
+{
+  "source_plan_commit": "4d26439c0e3e0f5d9ff625e6b73c0adb1563f064",
+  "state": "passed",
+  "qualification": "Actual parse/optimization/HBC codegen only; authored semantic checks, input bundle and HBC were NOT executed",
+  "compiler_package": "hermes-compiler0.14.1/RN0.83.6 pin",
+  "actual_reported_release": "0.12.0",
+  "actual_reported_hbc_version": 96,
+  "stages": [
+    {
+      "stage": "compiler-version",
+      "state": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.09619055999792181,
+      "log_sha256": "176b970c55ad178d5a0aad9183e0519f2aa9f82cb3467131b030274714274274"
+    },
+    {
+      "stage": "positive-authored-feature-compile",
+      "state": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.07325269200373441,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "invalid-syntax-negative-compile",
+      "state": "passed",
+      "exit_code": 2,
+      "elapsed_s": 0.07781062400317751,
+      "log_sha256": "56601d60039d7eeffd5a52ad5f316bb3164384769eee77e1de7f0855f02e3279"
+    },
+    {
+      "stage": "actual-exported-android-bundle-compile",
+      "state": "passed",
+      "exit_code": 0,
+      "elapsed_s": 9.127680342004169,
+      "log_sha256": "382e0e0826f03644f4e80cf4ae648738f834c692c598f0b242bb8f9c613bbb46"
+    }
+  ],
+  "input_identities_unchanged": true,
+  "original_owned_processes": [],
+  "remaining_owned_processes": [],
+  "execution_elapsed_s": 9.481133908993797,
+  "cleanup_elapsed_s": 0.08691874399664812,
+  "whole_elapsed_s": 9.627175764995627,
+  "outputs_external_only": {
+    "android.hbc": {
+      "sha256": "3d59e8ed08a5b5fba3746cff049462903192fc9edf3b72cabde92415cae61ce8",
+      "bytes": 3268259,
+      "header_hex": "c61fbc03c103191f60000000",
+      "hermes_magic_valid": true,
+      "bytecode_version": 96
+    },
+    "compatibility.hbc": {
+      "sha256": "9766321cad6164059aa3c4b3736b750d762247fa4e61b3a853bcc3b1ddc29d61",
+      "bytes": 1496,
+      "header_hex": "c61fbc03c103191f60000000",
+      "hermes_magic_valid": true,
+      "bytecode_version": 96
+    }
+  },
+  "warning_headers_retained": 48,
+  "raw_bundle_or_hbc_copied_into_git": false
+}

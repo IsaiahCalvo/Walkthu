@@ -1,0 +1,202 @@
+{
+  "state": "passed",
+  "passed": true,
+  "source_commit": "4d26439",
+  "execution_cap_s": 30,
+  "cleanup_cap_s": 5,
+  "whole_cap_s": 35,
+  "steps": [
+    {
+      "stage": "compiler-version",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-version"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/compiler-version.log",
+      "pid": 222407,
+      "exit_code": 0,
+      "expected_nonzero": false,
+      "elapsed_s": 0.09619055999792181,
+      "log_sha256": "176b970c55ad178d5a0aad9183e0519f2aa9f82cb3467131b030274714274274"
+    },
+    {
+      "stage": "positive-authored-feature-compile",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-emit-binary",
+        "-out",
+        "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/compatibility.hbc",
+        "/workspace/scratch/native-capture-hermes-source/compatibility.js",
+        "-O"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/positive-authored-feature-compile.log",
+      "pid": 222410,
+      "exit_code": 0,
+      "expected_nonzero": false,
+      "elapsed_s": 0.07325269200373441,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "invalid-syntax-negative-compile",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-emit-binary",
+        "-out",
+        "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/invalid.hbc",
+        "/workspace/scratch/native-capture-hermes-source/invalid-syntax.js",
+        "-O"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/invalid-syntax-negative-compile.log",
+      "pid": 222411,
+      "exit_code": 2,
+      "expected_nonzero": true,
+      "elapsed_s": 0.07781062400317751,
+      "log_sha256": "56601d60039d7eeffd5a52ad5f316bb3164384769eee77e1de7f0855f02e3279"
+    },
+    {
+      "stage": "actual-exported-android-bundle-compile",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc",
+        "-emit-binary",
+        "-out",
+        "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/android.hbc",
+        "/workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c/dist/_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js",
+        "-O"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/actual-exported-android-bundle-compile.log",
+      "pid": 222412,
+      "exit_code": 0,
+      "expected_nonzero": false,
+      "elapsed_s": 9.127680342004169,
+      "log_sha256": "382e0e0826f03644f4e80cf4ae648738f834c692c598f0b242bb8f9c613bbb46"
+    }
+  ],
+  "qualification": "Compile only, no semantic assertions/runtime/bundle/device execution",
+  "inputs_before": {
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc": {
+      "sha256": "b4c37f09410c6c6c0ce90df00eb270dc257d2184c85ca320382ebe06057f2a14",
+      "bytes": 3787344
+    },
+    "/workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c/dist/_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js": {
+      "sha256": "70b4e9743d0587e5b018069a967ab7cd31b7f5c7407de386a161bb662a4e015a",
+      "bytes": 2046192
+    },
+    "/workspace/scratch/native-capture-hermes-source/compatibility.js": {
+      "sha256": "33b6450995788981ae16d696fec26b47b2ca6c7eb6f0541845dcf313d46e6ce0",
+      "bytes": 575
+    },
+    "/workspace/scratch/native-capture-hermes-source/invalid-syntax.js": {
+      "sha256": "059eede6e9b5d828187badb4152c0a276f439ffb500a4703702fdcfc5865c489",
+      "bytes": 26
+    },
+    "/workspace/scratch/indoor-native-capture-consumer/package-lock.json": {
+      "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+      "bytes": 684740
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/package.json": {
+      "sha256": "c8e3688e0371eb0e9e3e66e0bd515b0c6f2685adb192ccbd962a608e282088df",
+      "bytes": 282
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/README.md": {
+      "sha256": "4aa00f40999a024ec81e900fa67e6326115778f00cd85c9b5995d6194a276ccb",
+      "bytes": 401
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json": {
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851",
+      "bytes": 6314
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/sdks/hermes-engine/version.properties": {
+      "sha256": "85e06b20b7c549f15b45166910510d8b973956a70175570589e55b3a3d3a6116",
+      "bytes": 64
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/@expo/metro-config/build/serializer/exportHermes.js": {
+      "sha256": "c79a7730f835c6dbf85f536528695a6639ce43d458b367fcfa18362323679fb0",
+      "bytes": 5167
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactCommon/jsi/jsi/jsi.h": {
+      "sha256": "953891d786e1337c95b56bff8097924301679310db08acbf7e380e722299b554",
+      "bytes": 69193
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "bytes": 20413
+    }
+  },
+  "plan_sha256": "3b6126c481cea2b3f6cf5b2d932782962ca88af050abbe904319e4dc71ad0b1b",
+  "execution_elapsed_s": 9.481133908993797,
+  "original_cleanup_members": [],
+  "remaining_owned_members": [],
+  "cleanup_elapsed_s": 0.08691874399664812,
+  "inputs_after": {
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc": {
+      "sha256": "b4c37f09410c6c6c0ce90df00eb270dc257d2184c85ca320382ebe06057f2a14",
+      "bytes": 3787344
+    },
+    "/workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c/dist/_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js": {
+      "sha256": "70b4e9743d0587e5b018069a967ab7cd31b7f5c7407de386a161bb662a4e015a",
+      "bytes": 2046192
+    },
+    "/workspace/scratch/native-capture-hermes-source/compatibility.js": {
+      "sha256": "33b6450995788981ae16d696fec26b47b2ca6c7eb6f0541845dcf313d46e6ce0",
+      "bytes": 575
+    },
+    "/workspace/scratch/native-capture-hermes-source/invalid-syntax.js": {
+      "sha256": "059eede6e9b5d828187badb4152c0a276f439ffb500a4703702fdcfc5865c489",
+      "bytes": 26
+    },
+    "/workspace/scratch/indoor-native-capture-consumer/package-lock.json": {
+      "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+      "bytes": 684740
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/package.json": {
+      "sha256": "c8e3688e0371eb0e9e3e66e0bd515b0c6f2685adb192ccbd962a608e282088df",
+      "bytes": 282
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/hermes-compiler/README.md": {
+      "sha256": "4aa00f40999a024ec81e900fa67e6326115778f00cd85c9b5995d6194a276ccb",
+      "bytes": 401
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json": {
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851",
+      "bytes": 6314
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/sdks/hermes-engine/version.properties": {
+      "sha256": "85e06b20b7c549f15b45166910510d8b973956a70175570589e55b3a3d3a6116",
+      "bytes": 64
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/@expo/metro-config/build/serializer/exportHermes.js": {
+      "sha256": "c79a7730f835c6dbf85f536528695a6639ce43d458b367fcfa18362323679fb0",
+      "bytes": 5167
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactCommon/jsi/jsi/jsi.h": {
+      "sha256": "953891d786e1337c95b56bff8097924301679310db08acbf7e380e722299b554",
+      "bytes": 69193
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "bytes": 20413
+    }
+  },
+  "inputs_unchanged": true,
+  "outputs": {
+    "android.hbc": {
+      "sha256": "3d59e8ed08a5b5fba3746cff049462903192fc9edf3b72cabde92415cae61ce8",
+      "bytes": 3268259,
+      "header_hex": "c61fbc03c103191f60000000",
+      "hermes_magic_valid": true,
+      "bytecode_version": 96
+    },
+    "compatibility.hbc": {
+      "sha256": "9766321cad6164059aa3c4b3736b750d762247fa4e61b3a853bcc3b1ddc29d61",
+      "bytes": 1496,
+      "header_hex": "c61fbc03c103191f60000000",
+      "hermes_magic_valid": true,
+      "bytecode_version": 96
+    }
+  },
+  "total_elapsed_s": 9.627175764995627
+}

@@ -1,0 +1,13 @@
+LLVM (http://llvm.org/):
+  LLVH version 8.0.0svn
+  Optimized build
+
+Hermes JavaScript compiler.
+  Hermes release version: 0.12.0
+  HBC bytecode version: 96
+
+  Features:
+    Debugger
+    Contiguous Heap
+    Unicode RegExp Property Escapes
+    Zip file input

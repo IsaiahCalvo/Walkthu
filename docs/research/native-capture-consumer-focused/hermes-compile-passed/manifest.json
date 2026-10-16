@@ -1,0 +1,41 @@
+{
+  "kind": "Actual existing-tool bytecode compile proof; no semantic/runtime/native/hardware qualification",
+  "files": {
+    "aggregate.json": {
+      "sha256": "52af66ffedac674c3861e120b7d6d3ba134d19e2d8b726259fd28748028f899f",
+      "bytes": 2162
+    },
+    "bundle-compile-diagnostics.json": {
+      "sha256": "9892211cec043c9fe9253ca9d4ddf6b8f2eee90c1143f2c12e4e198742d58289",
+      "bytes": 13404
+    },
+    "compiler-version.log": {
+      "sha256": "176b970c55ad178d5a0aad9183e0519f2aa9f82cb3467131b030274714274274",
+      "bytes": 257
+    },
+    "invalid-syntax-negative-compile.log": {
+      "sha256": "56601d60039d7eeffd5a52ad5f316bb3164384769eee77e1de7f0855f02e3279",
+      "bytes": 144
+    },
+    "plan.json": {
+      "sha256": "3b6126c481cea2b3f6cf5b2d932782962ca88af050abbe904319e4dc71ad0b1b",
+      "bytes": 5760
+    },
+    "positive-authored-feature-compile.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "receipt.json": {
+      "sha256": "b63312a620a704d3963ec92712c5acc4834ed397a02cf34ea7a267ff9a1cc03f",
+      "bytes": 9143
+    },
+    "run.py": {
+      "sha256": "af3069d6911b1fe9d97bbcd3a2e990ecd36570051f498b9673c00349818cf7f5",
+      "bytes": 5543
+    },
+    "supervisor.log": {
+      "sha256": "b63312a620a704d3963ec92712c5acc4834ed397a02cf34ea7a267ff9a1cc03f",
+      "bytes": 9143
+    }
+  }
+}

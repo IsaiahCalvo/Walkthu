@@ -1,0 +1,349 @@
+{
+  "publication_rule": "Only diagnostic headers; every source/caret/context line omitted. Full original compiler log stays external because it includes minified source bundle lines.",
+  "raw_log": {
+    "path": "/workspace/scratch/native-capture-hermes-compile/5d2c4156-989d-441c-b8dc-56ad38e5182c/actual-exported-android-bundle-compile.log",
+    "sha256": "382e0e0826f03644f4e80cf4ae648738f834c692c598f0b242bb8f9c613bbb46",
+    "bytes": 2157460
+  },
+  "warning_count": 48,
+  "undeclared_global_warning_names": {
+    "AbortController": 1,
+    "Promise": 1,
+    "queueMicrotask": 1,
+    "structuredClone": 1,
+    "self": 1,
+    "ErrorUtils": 1,
+    "FormData": 1,
+    "Blob": 1,
+    "TextDecoder": 1,
+    "TransformStream": 1,
+    "TextEncoder": 1,
+    "Iterator": 1,
+    "URL": 1,
+    "DebuggerInternal": 1,
+    "location": 1,
+    "reportError": 1,
+    "performance": 1,
+    "setTimeout": 1,
+    "nativeFabricUIManager": 1,
+    "clearTimeout": 1,
+    "RN$enableMicrotasksInReact": 1,
+    "__REACT_DEVTOOLS_GLOBAL_HOOK__": 1,
+    "setImmediate": 1,
+    "AbortSignal": 1,
+    "FileReader": 1,
+    "URLSearchParams": 1,
+    "XMLHttpRequest": 1,
+    "MessageChannel": 1,
+    "nativeRuntimeScheduler": 1,
+    "clearImmediate": 1,
+    "requestAnimationFrame": 1,
+    "Image": 1,
+    "SharedArrayBuffer": 1,
+    "clearInterval": 1,
+    "Worker": 1,
+    "WebSocket": 1,
+    "btoa": 1,
+    "atob": 1,
+    "CloseEvent": 1,
+    "ReadableStream": 1,
+    "Buffer": 1,
+    "crypto": 1,
+    "setInterval": 1,
+    "__magic__": 1,
+    "PublicKeyCredential": 1,
+    "WritableStream": 1,
+    "localStorage": 1
+  },
+  "warnings": [
+    {
+      "line": 15,
+      "column": 35065,
+      "message": "the variable \"AbortController\" was not declared in anonymous function \" 79#\"",
+      "raw_header_sha256": "dc18c35f6d05253dc3fc90d4e81785fca95d2504a5a8cf436b6389741333397d"
+    },
+    {
+      "line": 15,
+      "column": 39769,
+      "message": "the variable \"Promise\" was not declared in anonymous arrow function \" 103#\"",
+      "raw_header_sha256": "68802682a80c608c7384a4cd4ae365fa0825edf4698c1c5aa429284273d57882"
+    },
+    {
+      "line": 15,
+      "column": 1313,
+      "message": "the variable \"queueMicrotask\" was not declared in arrow function \"w 1#\"",
+      "raw_header_sha256": "b6d9b24f29b1e6b44e1575f326cec7ce7151b7816a147eb2410099fc0cf5c974"
+    },
+    {
+      "line": 15,
+      "column": 7091,
+      "message": "the variable \"structuredClone\" was not declared in arrow function \"de\"",
+      "raw_header_sha256": "457c472b7fcb623397e6e0bf9f3206fea7c5387ddbef40d423ef7e1c14589286"
+    },
+    {
+      "line": 15,
+      "column": 38892,
+      "message": "the variable \"self\" was not declared in anonymous function \" 36#\"",
+      "raw_header_sha256": "1ce877105f942355187925d66ca888d715cefb056674310601015337d02a3824"
+    },
+    {
+      "line": 18,
+      "column": 156,
+      "message": "the variable \"ErrorUtils\" was not declared in anonymous function \" 245#\"",
+      "raw_header_sha256": "d1c6df95ed31585206b7fb889a02116b056e4a6aee1365ea75bbf4a8986ca0d6"
+    },
+    {
+      "line": 20,
+      "column": 542,
+      "message": "the variable \"FormData\" was not declared in anonymous function \" 247#\"",
+      "raw_header_sha256": "c139d91e7ef89832adec234b3031d41c9865ae2948553c1c0ef72041ae8e29d1"
+    },
+    {
+      "line": 21,
+      "column": 249,
+      "message": "the variable \"Blob\" was not declared in function \"o 4#\"",
+      "raw_header_sha256": "1a3b18bf22208fd63e1f1f43286610785d1cc31e4c71c6cc9e623e1ed3468fdb"
+    },
+    {
+      "line": 29,
+      "column": 456,
+      "message": "the variable \"TextDecoder\" was not declared in function \"c 2#\"",
+      "raw_header_sha256": "2d6736cd438413fba8fdce407f282f440a7db09a24a25d0becf679d3fa993778"
+    },
+    {
+      "line": 29,
+      "column": 918,
+      "message": "the variable \"TransformStream\" was not declared in anonymous function \" 286#\"",
+      "raw_header_sha256": "d2bdfa5a94184a6693e3c63768514ef63120b392bfb98f538e1de96a00d41e55"
+    },
+    {
+      "line": 29,
+      "column": 1004,
+      "message": "the variable \"TextEncoder\" was not declared in function \"c 3#\"",
+      "raw_header_sha256": "ea1a3e8c9e117d6a8bb3767c10c908c223356fa473a67418946f432715394997"
+    },
+    {
+      "line": 41,
+      "column": 17376,
+      "message": "the variable \"Iterator\" was not declared in anonymous function \" 311#\"",
+      "raw_header_sha256": "7fa47d8d7690bbe680dbd14d45bb03f19cf009f5bbb20a8eb94cd8d262dd4635"
+    },
+    {
+      "line": 43,
+      "column": 232,
+      "message": "the variable \"URL\" was not declared in anonymous function \" 345#\"",
+      "raw_header_sha256": "617cc98c5dbb8431a8734638b4a208932bdfe2cf2bd86eabf016a0edb81f8f7e"
+    },
+    {
+      "line": 56,
+      "column": 2844,
+      "message": "the variable \"DebuggerInternal\" was not declared in function \"value 91#\"",
+      "raw_header_sha256": "c8cbaddb9d42de42ffbc7a132c8158b80e46ff4c2ec55978538e9c1c215a742e"
+    },
+    {
+      "line": 71,
+      "column": 182,
+      "message": "the variable \"location\" was not declared in anonymous function \" 423#\"",
+      "raw_header_sha256": "b098d47beb73ba00c82f69e7867273e54c2cfce26f15dfed304135b34318e27f"
+    },
+    {
+      "line": 73,
+      "column": 503,
+      "message": "Direct call to eval(), but lexical scope is not supported.",
+      "raw_header_sha256": "4866b643653de52ca8c873467caf46c11e1dcb10daf2f129d71d6f07127c0516"
+    },
+    {
+      "line": 130,
+      "column": 3628,
+      "message": "the variable \"reportError\" was not declared in anonymous function \" 527#\"",
+      "raw_header_sha256": "c2426e7ece61e72d3df3ce58e9c72a1383508aca5f11b312eed70bd34202dbca"
+    },
+    {
+      "line": 181,
+      "column": 388,
+      "message": "the variable \"performance\" was not declared in function \"e 49#\"",
+      "raw_header_sha256": "6e3541e9e752a728dc1258f2a46cd6e6fd4f597ec9385d00e9b7a4ddcf87dace"
+    },
+    {
+      "line": 203,
+      "column": 61702,
+      "message": "the variable \"setTimeout\" was not declared in function \"Ra\"",
+      "raw_header_sha256": "38bfdf64ff6862de0f8025a1538638a05cb92b137efcf38ad0c6a293573fbd22"
+    },
+    {
+      "line": 203,
+      "column": 113363,
+      "message": "the variable \"nativeFabricUIManager\" was not declared in anonymous function \" 789#\"",
+      "raw_header_sha256": "6abdff5c41c2ed6393187c7527a89736295c2ebfc03c1b659ae713dc58f25c4d"
+    },
+    {
+      "line": 203,
+      "column": 115354,
+      "message": "the variable \"clearTimeout\" was not declared in anonymous function \" 789#\"",
+      "raw_header_sha256": "bd5a1f20cff4f78330939f3b054cfce7114635d03989205bfca456a35e66ae20"
+    },
+    {
+      "line": 203,
+      "column": 115655,
+      "message": "the variable \"RN$enableMicrotasksInReact\" was not declared in anonymous function \" 789#\"",
+      "raw_header_sha256": "a73180429633af171e6c0cb3e53620d9ffd9e27789c80e94dd4ee8214bb28b11"
+    },
+    {
+      "line": 203,
+      "column": 117063,
+      "message": "the variable \"__REACT_DEVTOOLS_GLOBAL_HOOK__\" was not declared in anonymous function \" 789#\"",
+      "raw_header_sha256": "b0ae729d118c52d0f04d4aace7e6936d2f946d54621e3aa78741dbb6ec7549e9"
+    },
+    {
+      "line": 230,
+      "column": 780,
+      "message": "the variable \"setImmediate\" was not declared in function \"l 23#\"",
+      "raw_header_sha256": "b7c0cd9f91d24096713065885e240298e0c10b384ffc891a07c3c6e2efc79d0e"
+    },
+    {
+      "line": 247,
+      "column": 900,
+      "message": "the variable \"AbortSignal\" was not declared in function \"value 206#\"",
+      "raw_header_sha256": "afa23f5243063d9b113b33e86eff9601bfe5f2dac0b06a9fa1af4d0283795ce7"
+    },
+    {
+      "line": 266,
+      "column": 1670,
+      "message": "the variable \"FileReader\" was not declared in function \"v 17#\"",
+      "raw_header_sha256": "0b3a50dd1414d34a9a42e75b8ba50c958a19514e614409bf415b855d6f7c1fcb"
+    },
+    {
+      "line": 266,
+      "column": 2239,
+      "message": "the variable \"URLSearchParams\" was not declared in anonymous function \" 1096#\"",
+      "raw_header_sha256": "4b66cf81ceee23cff1723fc9142cca65aabd9c3b8ec4db6016be737991af7c9d"
+    },
+    {
+      "line": 266,
+      "column": 7991,
+      "message": "the variable \"XMLHttpRequest\" was not declared in anonymous function \" 1104#\"",
+      "raw_header_sha256": "2cfec8e18e8ff8dafad75d649270a205dc385c37c078d37425903697c9cf6b4c"
+    },
+    {
+      "line": 343,
+      "column": 1783,
+      "message": "the variable \"MessageChannel\" was not declared in anonymous function \" 1303#\"",
+      "raw_header_sha256": "17d72fff6d2753a48e6ce69b2f23ae7afcba0f5dc8725a6bca33b4f1dc3354f7"
+    },
+    {
+      "line": 343,
+      "column": 1982,
+      "message": "the variable \"nativeRuntimeScheduler\" was not declared in anonymous function \" 1303#\"",
+      "raw_header_sha256": "26c45953054cd63bfa9ea0afa5356411718cfa68d91a6a003f733e217f5c3af1"
+    },
+    {
+      "line": 370,
+      "column": 1450,
+      "message": "the variable \"clearImmediate\" was not declared in anonymous function \" 1456#\"",
+      "raw_header_sha256": "62c77b4137eddf1b6bde3103f68d2b8721eaadf75239a654ccf64c7c43f75750"
+    },
+    {
+      "line": 385,
+      "column": 963,
+      "message": "the variable \"requestAnimationFrame\" was not declared in function \"value 392#\"",
+      "raw_header_sha256": "7cc4ffa6728072093d640aedfcdfaacec0f52f6805767c6bdb96dd2e91c33352"
+    },
+    {
+      "line": 608,
+      "column": 338,
+      "message": "the variable \"Image\" was not declared in anonymous arrow function \" 2330#\"",
+      "raw_header_sha256": "1588e45a745ec41d0e6b84adb867828f00fb0399848476a8a3e3371c48cedc8a"
+    },
+    {
+      "line": 654,
+      "column": 931,
+      "message": "the variable \"SharedArrayBuffer\" was not declared in function \"u 48#\"",
+      "raw_header_sha256": "e58a98b766bf1560a6e0fafdd8fd5e628f7f130b2747418f5303aa5baa62684a"
+    },
+    {
+      "line": 692,
+      "column": 3281,
+      "message": "the variable \"clearInterval\" was not declared in anonymous arrow function \" 2791#\"",
+      "raw_header_sha256": "059d2ce9667f8ba60cd716d9958908d483be677ef5f118d002a548c911704f28"
+    },
+    {
+      "line": 692,
+      "column": 8411,
+      "message": "the variable \"Worker\" was not declared in function \"value 867#\"",
+      "raw_header_sha256": "1a1d1842de3c965a0ac8fcfd13589ee8471c8f988994224a73f73c19fafb2188"
+    },
+    {
+      "line": 693,
+      "column": 285,
+      "message": "the variable \"WebSocket\" was not declared in function \"value 871#\"",
+      "raw_header_sha256": "0a99e015c2d2b4666fc497bcfa59c64b5612777d469627f2085a969def6e6cf5"
+    },
+    {
+      "line": 701,
+      "column": 9571,
+      "message": "the variable \"btoa\" was not declared in arrow function \"J 5#\"",
+      "raw_header_sha256": "967f64a961113bcb2add5e5db0ed8e091be4c9c27c6bb975f5c8d5e6a9adb8d4"
+    },
+    {
+      "line": 701,
+      "column": 9682,
+      "message": "the variable \"atob\" was not declared in function \"e 200#\"",
+      "raw_header_sha256": "0c753b8e3a4c5a9ac8bd70bd27c792a97234c295d0d53b990c3354d4686995be"
+    },
+    {
+      "line": 701,
+      "column": 12247,
+      "message": "the variable \"CloseEvent\" was not declared in function \"value 951#\"",
+      "raw_header_sha256": "cbd7d196ee0b4b7dcb17ad1d8a5d2121534b4a479e9092a2d1fc96fb65cfd125"
+    },
+    {
+      "line": 706,
+      "column": 10163,
+      "message": "the variable \"ReadableStream\" was not declared in function \"?anon_0_ 59#\"",
+      "raw_header_sha256": "ad365fdc1eace848239580ffa650494bfe48c514a552e81fca7dbbe3de16d03b"
+    },
+    {
+      "line": 706,
+      "column": 17576,
+      "message": "the variable \"Buffer\" was not declared in function \"value 1070#\"",
+      "raw_header_sha256": "ba2b6b108b4226288ccb73a65f3504e684a26a37bccde0b3f18df5f26efccc47"
+    },
+    {
+      "line": 713,
+      "column": 5928,
+      "message": "the variable \"crypto\" was not declared in function \"b 25#\"",
+      "raw_header_sha256": "53676f5867beda67cbba2f9d00103b2f41d5e7a1c335b2f5d730a9335ea26165"
+    },
+    {
+      "line": 717,
+      "column": 53020,
+      "message": "the variable \"setInterval\" was not declared in function \"?anon_0_ 287#\"",
+      "raw_header_sha256": "f466782ed64db2c7aa9d662d8e2fd6f5424e3974e7d0eb1a8a2c9adbc7fc7b0b"
+    },
+    {
+      "line": 720,
+      "column": 266,
+      "message": "the variable \"__magic__\" was not declared in anonymous function \" 3764#\"",
+      "raw_header_sha256": "b4e754e05348bb507d973ca4e0d0b0982d7f8b605c86b12010c7227b09d69a52"
+    },
+    {
+      "line": 722,
+      "column": 4911,
+      "message": "the variable \"PublicKeyCredential\" was not declared in function \"?anon_0_ 348#\"",
+      "raw_header_sha256": "4c4e5de3317e0ac1e3d35e8bc759a4f4778efb0cd85b5959d7854a80a6074e19"
+    },
+    {
+      "line": 802,
+      "column": 1841,
+      "message": "the variable \"WritableStream\" was not declared in function \"value 1206#\"",
+      "raw_header_sha256": "260e92d324e8e6c712c1ef0cf31d22994a1ee4454d5eafa77a6a3ca718836d51"
+    },
+    {
+      "line": 834,
+      "column": 1013,
+      "message": "the variable \"localStorage\" was not declared in anonymous function \" 4699#\"",
+      "raw_header_sha256": "f733e9b2efb9aa9856d95df2cbe5daa1d34615f21f61e8654c5b0bbf42f1020b"
+    }
+  ],
+  "qualification": "Warnings are retained, not waived or proof that native runtime globals/polyfills exist."
+}
