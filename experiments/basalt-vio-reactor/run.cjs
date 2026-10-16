@@ -7,14 +7,17 @@ const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, i, all) => i % 2 ? pairs : [...pairs, [value, all[i + 1]]], []));
 const runtime = args['--runtime'];
 if (!['node', 'browser'].includes(runtime)) throw Error('explicit-runtime-required');
-for (const key of ['--module', '--module-sha256', '--host', '--host-sha256', '--external']) if (!args[key]) throw Error('missing-argument:' + key);
+for (const key of ['--module', '--module-sha256', '--host', '--host-sha256', '--external', '--build-receipt', '--build-receipt-sha256', '--preparation', '--preparation-sha256']) if (!args[key]) throw Error('missing-argument:' + key);
 const root = path.resolve(args['--external']), runId = crypto.randomUUID(), directory = path.join(root, 'runs', runId);
+if (root !== '/workspace/scratch/basalt-vio-reactor-external') throw Error('dedicated-external-root-required');
+for (let parent = root; parent !== path.dirname(parent); parent = path.dirname(parent))
+  if (fs.existsSync(parent) && fs.lstatSync(parent).isSymbolicLink()) throw Error('external-symlink-ancestor');
 fs.mkdirSync(directory, { recursive: true });
 const resultPath = path.join(directory, 'result.json');
 const names = ['stereo', 'mono', 'empty', 'stereo-prefix', 'stereo-future'];
 const controls = ['invalid-gyro-shape', 'invalid-source-valid', 'fractional-feature-id'];
 const result = { run_id: runId, runtime, status: 'pending', passed: false, native_qualified_positions: 0,
-  candidate_receives_truth_or_reference: false, cases: Object.fromEntries(names.map(name => [name, { status: 'not-executed' }])),
+  candidate_receives_truth_or_reference: false, cases: Object.fromEntries(names.map(name => [name, { status: 'not-executed', expected_queries: name === 'stereo-prefix' ? 61 : 121, emitted_states: 0 }])),
   controls: Object.fromEntries(controls.map(name => [name, { status: 'not-executed' }])) };
 const save = () => fs.writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n');
 save();
@@ -94,6 +97,16 @@ async function main() {
   reserve(64 * 1024 * 1024);
   const module = read(args['--module'], 64 * 1024 * 1024), bundle = read(args['--host'], 1024 * 1024);
   if (sha(module) !== args['--module-sha256'] || sha(bundle) !== args['--host-sha256']) throw Error('explicit-module-or-host-identity');
+  const builtBytes = read(args['--build-receipt'], 16 * 1024 * 1024), preparedBytes = read(args['--preparation'], 1024 * 1024);
+  if (sha(builtBytes) !== args['--build-receipt-sha256'] || sha(preparedBytes) !== args['--preparation-sha256']) throw Error('build-preparation-receipt-identities');
+  const built = JSON.parse(builtBytes), prepared = JSON.parse(preparedBytes);
+  if (built.completed !== true || built.source_unchanged !== true || built.artifacts?.['reactor.wasm']?.sha256 !== sha(module) ||
+      path.resolve(args['--module']) !== built.artifacts['reactor.wasm'].path || prepared.status !== 'completed' || prepared.bundle_sha256 !== sha(bundle)) throw Error('proved-reactor-artifact-required');
+  for (const [name, digest] of Object.entries(built.source_freeze))
+    if (sha(fs.readFileSync(path.join(__dirname, name))) !== digest) throw Error('compiled-reactor-source-changed');
+  for (const [name, digest] of Object.entries(prepared.sources_sha256))
+    if (sha(fs.readFileSync(path.join(__dirname, '../..', name))) !== digest) throw Error('prepared-host-source-changed');
+  result.build_receipt_sha256 = sha(builtBytes); result.preparation_sha256 = sha(preparedBytes);
   const previous = '/workspace/scratch/basalt-vio-wasm-external';
   const receiptBytes = read(path.join(previous, 'execution-stage2.json'), 1024 * 1024);
   if (sha(receiptBytes) !== '6420707de8a5a7bcf85ed9bc7f58d0acf3ef3bee9bcd10a7b87f0eb105883de8') throw Error('baseline-identity');
@@ -112,7 +125,7 @@ async function main() {
   }
   if (selected > 32 * 1024 * 1024) throw Error('selected-input-cap');
   result.module_sha256 = sha(module); result.host_sha256 = sha(bundle); result.input_bytes = selected;
-  const sourceNames = ['run.cjs', 'inputs.cjs', 'sequence.cjs', 'client.mjs', 'reactor.cpp', 'protocol.md'];
+  const sourceNames = ['run.cjs', 'inputs.cjs', 'sequence.cjs', 'client.mjs', 'reactor.cpp', 'protocol.md', 'score.py', 'supervise.py', 'processes.py', 'host.ts', 'prepare.cjs', '../basalt-vio-browser/host.ts'];
   result.source_freeze = Object.fromEntries(sourceNames.map(name => [name, sha(fs.readFileSync(path.join(__dirname, name)))])); save();
   let browser = null, page = null; const errors = [], requests = [];
   const start = performance.now();
@@ -132,7 +145,7 @@ async function main() {
         browserTransport(page, bundle.toString('utf8'), payload, Math.min(30000, remaining));
     }
     for (const name of controls) {
-      result.controls[name] = { status: 'pending' }; save(); const session = await transport('stereo');
+      result.current = { group: 'controls', name }; result.controls[name] = { status: 'pending' }; save(); const session = await transport('stereo');
       try {
         const { metadata } = inputs.stereo;
         const scope = Object.fromEntries(['source_clock', 'clock_epoch', 'frame_epoch'].map(key => [key, metadata[key]]));
@@ -147,7 +160,7 @@ async function main() {
       } finally { await session.close(); }
     }
     for (const name of names) {
-      result.cases[name] = { status: 'pending' }; save(); const session = await transport(name); let output = '';
+      result.current = { group: 'cases', name }; result.cases[name] = { ...result.cases[name], status: 'pending' }; save(); const session = await transport(name); let output = '';
       try {
         const aggregate = await sequence(inputs[name].metadata, inputs[name].events, session.send, async row => {
           const line = JSON.stringify(row) + '\n'; if (Buffer.byteLength(output) + Buffer.byteLength(line) > 16 * 1024 * 1024) throw Error('output-file-cap'); output += line;
@@ -162,8 +175,10 @@ async function main() {
     result.page_errors = errors; result.network_requests = requests;
     result.source_unchanged = sourceNames.every(name => sha(fs.readFileSync(path.join(__dirname, name))) === result.source_freeze[name]);
     if (!result.source_unchanged) throw Error('source-changed');
-    result.status = 'candidates-completed-awaiting-independent-comparison';
+    delete result.current; result.status = 'candidates-completed-awaiting-independent-comparison';
   } finally { if (browser) await browser.close(); result.wall_ms = performance.now() - start; }
 }
 main().then(() => { save(); console.log(JSON.stringify({ run_id: runId, status: result.status, result_path: resultPath })); })
-  .catch(error => { result.status = 'failed'; result.failure = String(error.stack || error); save(); console.error(result.failure); process.exitCode = 1; });
+  .catch(error => { result.status = 'failed'; result.failure = String(error.stack || error);
+    if (result.current) { const { group, name } = result.current; result[group][name] = { ...result[group][name], status: 'failed', timed_out: result.failure.includes('timeout'), error: result.failure }; }
+    save(); console.error(result.failure); process.exitCode = 1; });

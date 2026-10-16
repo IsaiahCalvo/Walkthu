@@ -13,18 +13,7 @@ import uuid
 HERE = Path(__file__).resolve().parent
 
 
-def cleanup(child):
-    try:
-        os.killpg(child.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        return
-    time.sleep(.1)
-    # The leader's exit says nothing about a stubborn worker/browser descendant.
-    try:
-        os.killpg(child.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    child.wait(timeout=3)
+from processes import cleanup, watch
 
 
 def limits():
@@ -39,41 +28,51 @@ def main():
     forwarded = args.runner_args[1:] if args.runner_args[:1] == ['--'] else args.runner_args
     if '--external' in forwarded:
         raise ValueError('supervisor owns artifact root')
-    root = Path(args.external).resolve()
+    requested = Path(args.external).absolute()
+    if str(requested) != '/workspace/scratch/basalt-vio-reactor-external' or any(parent.is_symlink() for parent in [requested, *requested.parents]):
+        raise ValueError('dedicated-external-root-required/no-symlink-ancestors')
+    root = requested.resolve()
     folder = root / 'supervisor' / str(uuid.uuid4())
     folder.mkdir(parents=True)
     receipt = folder / 'result.json'
     out = {'status': 'pending', 'exit_code': None, 'deadline_s': 180,
-           'child_budget_s': 176, 'cleanup_reserve_s': 4, 'timed_out': False,
+           'actual_exit_code': None, 'child_budget_s': 176, 'cleanup_reserve_s': 4, 'timed_out': False,
            'supervisor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     def save():
         receipt.write_text(json.dumps(out, indent=2) + '\n')
     save()
     started = time.monotonic()
     child = None
+    owned = set()
     try:
         with (folder / 'runner.log').open('wb') as log:
             child = subprocess.Popen(['node', str(HERE / 'run.cjs'), '--external', str(root), *forwarded],
                                      cwd=HERE.parent.parent, stdout=log, stderr=subprocess.STDOUT,
                                      start_new_session=True, preexec_fn=limits)
             try:
-                out['exit_code'] = child.wait(timeout=max(.01, 176 - (time.monotonic() - started)))
+                out['exit_code'] = watch(child, max(.01, 176 - (time.monotonic() - started)), owned)
             except subprocess.TimeoutExpired:
                 out['timed_out'] = True
                 out['exit_code'] = 124
             finally:
-                cleanup(child)
+                out['cleanup'] = cleanup(child, owned)
+                out['actual_exit_code'] = child.returncode
+                try:
+                    os.killpg(child.pid, 0)
+                    out['process_group_absent'] = False
+                except ProcessLookupError:
+                    out['process_group_absent'] = True
         out['status'] = 'completed' if out['exit_code'] == 0 else 'failed'
     except BaseException as error:
         out['status'] = 'failed'
         out['error'] = str(error)
         if child is not None:
-            cleanup(child)
+            out['cleanup'] = cleanup(child, owned)
         raise
     finally:
         out['wall_s'] = time.monotonic() - started
         out['within_deadline'] = out['wall_s'] <= 180
-        if not out['within_deadline']:
+        if not out['within_deadline'] or out.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1):
             out['status'] = 'failed'
         out['log_sha256'] = hashlib.sha256((folder / 'runner.log').read_bytes()).hexdigest() if (folder / 'runner.log').exists() else None
         save()

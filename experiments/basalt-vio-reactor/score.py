@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -63,6 +64,12 @@ def main():
     # Pin the reused comparison implementation before importing it.
     if sha(BASE / 'replay.py') != '5695c003d9b1d613f20af0ede5544bfb0a43e47b78763bb64af8c9071eb85d93':
         raise ValueError('comparison-helper-identity')
+    closure_path = Path('/workspace/scratch/basalt-vio-wasm-external/build-stage2.json')
+    if sha(closure_path) != '512b1dd54598607040a218ad06c4395a20b11972ba05469348fd233dcd679f48':
+        raise ValueError('baseline-source-receipt-identity')
+    closure = load(closure_path)['source_freeze']
+    if any(sha(BASE / name) != digest for name, digest in closure.items()):
+        raise ValueError('comparison-transitive-source-closure-changed')
     import sys
     sys.path.insert(0, str(BASE))
     spec = importlib.util.spec_from_file_location('baseline_parity', BASE / 'replay.py')
@@ -83,14 +90,29 @@ def main():
     if sha(baseline_receipt_path) != '6420707de8a5a7bcf85ed9bc7f58d0acf3ef3bee9bcd10a7b87f0eb105883de8':
         raise ValueError('reference-receipt-changed')
     baseline = load(baseline_receipt_path)
+    native_root = Path('/workspace/scratch/basalt-vio-incremental-external')
+    native_path = native_root / 'execution-native.json'
+    if sha(native_path) != '4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606':
+        raise ValueError('native-incremental-phase-identity')
+    native = load(native_path)
+    if native.get('selected_phase_passed') is not True or native.get('source_unchanged') is not True or native.get('native_qualified_positions') != 0:
+        raise ValueError('actual-native-incremental-phase-required')
+    out['native_phase_sha256'] = sha(native_path)
     for name in NAMES:
         reference_path = baseline_root / name / 'output.jsonl'
         if sha(reference_path) != baseline['cases'][name]['output_sha256']:
             raise ValueError('reference-output-identity')
         reference = base.rows(reference_path)
-        expected = [row['target_ns'] for row in reference]
+        native_file = native_root / native['run_id'] / 'cases/native' / name / 'output.jsonl'
+        if sha(native_file) != native['cases']['native-' + name]['output_sha256'] or native['cases']['native-' + name]['input_sha256'] != baseline['cases'][name]['input_sha256']:
+            raise ValueError('actual-native-output-or-input-identity')
+        native_rows = base.rows(native_file)
+        expected = [row['target_ns'] for row in native_rows]
+        if len(expected) != (61 if name == 'stereo-prefix' else 121):
+            raise ValueError('native-fixed-query-denominator')
         entry = {'node': base.compare(reference, outputs['node'][name]), 'browser': base.compare(reference, outputs['browser'][name]),
                  'node_browser': base.compare(outputs['node'][name], outputs['browser'][name]),
+                 'native_node': base.compare(native_rows, outputs['node'][name]), 'native_browser': base.compare(native_rows, outputs['browser'][name]),
                  'node_coverage': base.coverage(expected, outputs['node'][name]), 'browser_coverage': base.coverage(expected, outputs['browser'][name])}
         out['cases'][name] = entry
         if name == 'empty' and any(row['synthetic_support_eligible'] for runtime in outputs.values() for row in runtime[name]):
@@ -100,11 +122,23 @@ def main():
     out['passed'] = all(check['passed'] for entry in out['cases'].values() for check in entry.values()) and all(check['passed'] for entry in out['prefixes'].values() for check in entry.values())
     out['finite_states_per_runtime'] = {runtime: sum(row['finite'] for rows in cases.values() for row in rows) for runtime, cases in outputs.items()}
     # Save aggregates separately; never rewrite candidate evidence or raw rows.
-    destination = paths['browser'].parent / 'comparison.json'
+    destination = COMPARISON_RECEIPT
     destination.write_text(json.dumps(out, indent=2) + '\n')
     print(json.dumps(out))
     return 0 if out['passed'] else 2
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    root = Path('/workspace/scratch/basalt-vio-reactor-external')
+    if any(path.is_symlink() for path in [root, *root.parents]):
+        raise ValueError('external-symlink-ancestor')
+    folder = root / 'comparisons'
+    folder.mkdir(parents=True, exist_ok=True)
+    COMPARISON_RECEIPT = folder / (str(uuid.uuid4()) + '.json')
+    COMPARISON_RECEIPT.write_text(json.dumps({'status': 'pending', 'passed': False, 'fixed_cases': 5, 'expected_queries_per_runtime': 545}) + '\n')
+    try:
+        code = main()
+    except BaseException as error:
+        COMPARISON_RECEIPT.write_text(json.dumps({'status': 'failed', 'passed': False, 'error': str(error), 'fixed_cases': 5, 'expected_queries_per_runtime': 545}) + '\n')
+        raise
+    raise SystemExit(code)
