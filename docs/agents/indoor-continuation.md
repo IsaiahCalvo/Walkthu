@@ -228,6 +228,8 @@ anchors are diagnostic only. Do not promote v1 into a live provider.
   26.536 s, 794 independently scored, RMSE 0.127781 m; frozen controls zero
   tracked. Desk loses tracking after 5.936 s; all planar absolute estimates are
   unscorable at the fixed origin. No phone/gravity/floor/long-walk qualification.
+  The [supplemental final audit](../research/rgbd-odometry-v2-final-audit.md)
+  reconciles all six run totals without claiming a new residual/trajectory audit.
 - [RGB-only odometry](../research/monocular-odometry-results.md) is implemented
   but **fails qualification**: severe drift and false translation in authored
   rotation-only raster controls. Units stay arbitrary; no metric live provider.
