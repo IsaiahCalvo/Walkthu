@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-shared-exact-time-activity-component-actual-independent-review-v1",
+  "status": "verified-component-tests-types-only",
+  "passed": true,
+  "publication_sha256": "06ffc8c7966cb284dc9fd90490f55a41aa10aab2ac46c78ee8a4d44e5028a84e",
+  "files_verified": 13,
+  "actual_tests_passed": 19,
+  "actual_tests_failed": 0,
+  "actual_shared_types_exit": 0,
+  "cumulative_wall_s": 33.11897131000296,
+  "cap_s": 60,
+  "source_unchanged": true,
+  "native_qualified_positions": 0,
+  "limits": [
+    "Read-only13smallpublication/JSON/loghash checks; no tests/types/imports rerun.",
+    "No private/public harness/inputhash/data or runtime/provider qualification; component actualpass does not extend component-sourceACK to pending private method.",
+    "Launchsource untracked butSHA-frozen and independentlyreviewed beforelatercommit, as publication explicitly records.",
+    "Cleanup0live is retained audited-helper receipt evidence; this proof does not repeat live process scanning or full toolclosure hashing."
+  ]
+}
