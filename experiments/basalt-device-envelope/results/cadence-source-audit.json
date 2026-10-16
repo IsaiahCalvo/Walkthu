@@ -1,0 +1,50 @@
+{
+  "scope": "Primary source cadence inspection, not observed installed Go capability",
+  "package": {
+    "name": "expo-sensors",
+    "published_version": "57.0.3",
+    "published_git_head": "9e5319c0f821a27b7924841903abae50e2b41790",
+    "earlier_SDK57_source": "396da4641605bb19c1e6b3efff1cafaab8890a29",
+    "license": "MIT"
+  },
+  "source_acquisition": {
+    "files": 15,
+    "total_bytes": 406650,
+    "cap_files": 16,
+    "cap_total_bytes": 8388608,
+    "third_party_bodies_stay_external": true
+  },
+  "lab_configuration": {
+    "requested_interval_ms": 50,
+    "existing_derived_median_native_interval_ms": 49.793,
+    "configured_not_hardware_ceiling": true,
+    "actual_installed_native_build": null
+  },
+  "ios": {
+    "native_milliseconds_divided_by1000": true,
+    "inspected_fixed20Hz_clamp": false,
+    "CoreMotion_hardware_caps_and_observed_timestamp_guidance": true,
+    "higher_rate_observed_on_owner_phone": null
+  },
+  "android": {
+    "subscription_default_requested_interval_ms": 100,
+    "set_update_interval_changes_callback_throttle_ms": true,
+    "throttle_clock": "System.currentTimeMillis, strict elapsed > interval",
+    "pre_Android_S_registration": "SENSOR_DELAY_FASTEST",
+    "Android_S_or_later_high_permission_declared_registration": "SENSOR_DELAY_FASTEST",
+    "Android_S_or_later_other_registration": "SENSOR_DELAY_NORMAL",
+    "module_manifest_declares_HIGH_SAMPLING_RATE_SENSORS": false,
+    "actual_full_Go_manifest_permission": null,
+    "sensor_registration_delays_are_hints": true
+  },
+  "same_bytes_across_published_and_SDK_snapshots": [
+    "AccelerometerModule.swift",
+    "SensorProxy.kt",
+    "SensorSubscription.kt"
+  ],
+  "local_source_context_hashes": {
+    "experiments/iphone-motion-check/App.js": "c3b30a249eccf9ba0a5c4f49928f38f65b12db025b4415a937a9528d74afe227",
+    "experiments/iphone-motion-check/walkthrough-controls.js": "5cda36f93a9ee1ea9fcda277cf75e4df071d7a28dbc67aff55a0aa6400a304d0",
+    "docs/research/iphone-first-capture-audit.md": "a44dc8290e634954d8b581156efde39e8c0458b7b2c2c087d3715057bb8f3ff1"
+  }
+}
