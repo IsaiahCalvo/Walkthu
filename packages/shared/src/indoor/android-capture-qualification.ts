@@ -27,6 +27,10 @@ type Spec = Record<string, Reader>;
 type Data = Record<string, unknown>;
 class Invalid extends Error {}
 class Missing extends Error {}
+function required(value: unknown, reason: string): unknown {
+  if (value === null || value === undefined) throw new Missing(reason);
+  return value;
+}
 const PIXELS = "sourceX=left+floor((2*x+1)*cropWidth/(2*outputWidth));sourceY=top+floor((2*y+1)*cropHeight/(2*outputHeight));no-rotation";
 function object(value: unknown): Data {
   if (value === null || typeof value !== "object" || Array.isArray(value) ||
@@ -133,14 +137,17 @@ function frozen<T>(value: T): T {
 }
 function same(a: unknown, b: unknown): boolean { return JSON.stringify(a) === JSON.stringify(b); }
 function owner(value: unknown): AndroidCaptureOwner {
-  const source = own(value, "sourceClock"), sessionEpoch = text(own(value, "sessionEpoch"));
-  if (own(source, "id") !== "android-camera-imageinfo" || own(source, "epoch") !== sessionEpoch ||
-      own(source, "unit") !== "ns" || own(source, "semantics") !== "api-image-timestamp") throw new Invalid("source-clock-scope");
+  const source = required(own(value, "sourceClock"), "source-clock-unavailable");
+  const scopedText = (key: string) => text(required(own(value, key), "scope-unavailable:" + key));
+  const clockField = (key: string) => required(own(source, key), "source-clock-field-unavailable:" + key);
+  const sessionEpoch = scopedText("sessionEpoch");
+  if (clockField("id") !== "android-camera-imageinfo" || clockField("epoch") !== sessionEpoch ||
+      clockField("unit") !== "ns" || clockField("semantics") !== "api-image-timestamp") throw new Invalid("source-clock-scope");
   const result: AndroidCaptureOwner = {
-    sessionEpoch, cameraBindingEpoch: text(own(value, "cameraBindingEpoch")), frameId: text(own(value, "frameId")),
-    frameEpoch: text(own(value, "frameEpoch")), opticalFrameId: text(own(value, "opticalFrameId")), opticalEpoch: text(own(value, "opticalEpoch")),
-    sourceClock: { id: "android-camera-imageinfo", epoch: sessionEpoch, value: nanos(own(source, "value")), unit: "ns", semantics: "api-image-timestamp" },
-    sensorRegistrationEpoch: text(own(value, "sensorRegistrationEpoch")),
+    sessionEpoch, cameraBindingEpoch: scopedText("cameraBindingEpoch"), frameId: scopedText("frameId"),
+    frameEpoch: scopedText("frameEpoch"), opticalFrameId: scopedText("opticalFrameId"), opticalEpoch: scopedText("opticalEpoch"),
+    sourceClock: { id: "android-camera-imageinfo", epoch: sessionEpoch, value: nanos(clockField("value")), unit: "ns", semantics: "api-image-timestamp" },
+    sensorRegistrationEpoch: text(required(own(value, "sensorRegistrationEpoch"), "sensor-registration-epoch-unavailable")),
     accelerometerRegistrationId: own(value, "accelerometerRegistrationId") === null ? null : text(own(value, "accelerometerRegistrationId")),
     gyroscopeRegistrationId: own(value, "gyroscopeRegistrationId") === null ? null : text(own(value, "gyroscopeRegistrationId")),
   };
@@ -215,13 +222,15 @@ export function qualifyAndroidCaptureFrame(event: unknown, current: unknown): An
     const nested = own(event, "nativeEvent"), payload = nested === null ? event : nested;
     if (own(payload, "protocol") !== "walkthu-android-capture-v1" || own(payload, "kind") !== "camera-frame-candidate") throw new Missing("unsupported-capture-kind");
     const raw = record(payload, payloadSpec); out.raw = raw;
-    const metadata = object(raw.sensorMetadata), sensors = (metadata.sensors ?? []) as Data[];
+    const metadata = object(required(raw.sensorMetadata, "sensor-metadata-unavailable"));
+    const sensors = required(metadata.sensors, "sensor-registrations-unavailable") as Data[];
     const observed = owner({ ...raw, sensorRegistrationEpoch: metadata.registrationEpoch,
       accelerometerRegistrationId: sensors.find(s => s.typeRaw === 1)?.registrationId ?? null,
       gyroscopeRegistrationId: sensors.find(s => s.typeRaw === 4)?.registrationId ?? null });
     out.scope = observed;
     if (current === null || current === undefined || !same(owner(current), observed)) throw new Missing("not-current-owned-frame");
-    const ordinal = integer(raw.observationOrdinal, 1), receipt = object(raw.receiptClock);
+    const ordinal = integer(required(raw.observationOrdinal, "observation-ordinal-unavailable"), 1);
+    const receipt = object(required(raw.receiptClock, "receipt-clock-unavailable"));
     if (receipt.id !== "android-elapsed-realtime" || receipt.epoch !== observed.sessionEpoch || receipt.unit !== "ns" || receipt.semantics !== "receipt-only") throw new Invalid("receipt-clock-scope");
     const receiptNs = nanos(receipt.value);
     if (raw.dispatchElapsedRealtimeNs !== null && BigInt(raw.dispatchElapsedRealtimeNs as string) < BigInt(receiptNs)) throw new Invalid("dispatch-before-receipt");

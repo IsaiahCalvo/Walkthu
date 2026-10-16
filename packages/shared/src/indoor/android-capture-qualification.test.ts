@@ -130,6 +130,37 @@ describe("native frame normalization without added authority", () => {
   it("rejects an unknown owner without recovering one from the event", () => {
     const out = qualifyAndroidCaptureFrame(fixture(), null); expect(out.status).toBe("unknown"); expect(out.binding).toBeNull();
   });
+  it("keeps an older real-shaped v1 camera DTO unknown when the new stage-C metadata is absent", () => {
+    const older = fixture();
+    for (const key of ["sensorMetadata", "observationOrdinal", "cameraBindingEpoch", "opticalFrameId", "opticalEpoch",
+      "rawCameraCharacteristics", "matrixPopulationEvidence", "opticalFrameQualification"]) Reflect.deleteProperty(older, key);
+    const out = qualify(older);
+    expect(out.status).toBe("unknown"); expect(out.reason).toBe("sensor-metadata-unavailable");
+    expect(data(out.raw?.sourceClock).value).toBe(stamp);
+    expect(out.raw?.sourceDimensions).toEqual([640,480]);
+    expect(data(out.raw?.captureResult).androidLensIntrinsicCalibration).toEqual([512,510,320,240,2]);
+    expect(out.geometry).toBeNull(); expect(out.binding).toBeNull(); expect(out.estimatorAdmission).toBe(false);
+  });
+  for (const missing of ["omitted-sensor-metadata", "null-sensor-metadata", "source-clock", "registration-epoch", "registration-list", "observation-ordinal"] as const) {
+    it(`keeps ${missing} unavailable rather than malformed`, () => {
+      const f = fixture();
+      if (missing === "omitted-sensor-metadata") Reflect.deleteProperty(f, "sensorMetadata");
+      if (missing === "null-sensor-metadata") Object.defineProperty(f, "sensorMetadata", { value: null });
+      if (missing === "source-clock") Reflect.deleteProperty(f, "sourceClock");
+      if (missing === "registration-epoch") Reflect.deleteProperty(f.sensorMetadata, "registrationEpoch");
+      if (missing === "registration-list") Reflect.deleteProperty(f.sensorMetadata, "sensors");
+      if (missing === "observation-ordinal") Reflect.deleteProperty(f, "observationOrdinal");
+      const out = qualify(f); expect(out.status).toBe("unknown"); expect(out.binding).toBeNull();
+    });
+  }
+  it("still fails malformed supplied metadata rather than hiding it as older-runtime absence", () => {
+    const f = fixture(); Object.defineProperty(f, "sensorMetadata", { value: "not-a-data-map" });
+    expect(qualify(f).status).toBe("failed");
+  });
+  it("still fails a supplied source-clock identity contradiction", () => {
+    const f = fixture(); f.sourceClock.id = "host-clock";
+    expect(qualify(f).reason).toBe("source-clock-scope"); expect(qualify(f).status).toBe("failed");
+  });
   for (const key of ["sessionEpoch","cameraBindingEpoch","frameId","frameEpoch","opticalFrameId","opticalEpoch","sensorRegistrationEpoch","gyroscopeRegistrationId"] as const) {
     it(`does not reuse a frame across a changed ${key}`, () => {
       const c = current(); c[key] = "other";
