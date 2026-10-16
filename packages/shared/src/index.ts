@@ -18,6 +18,7 @@ export * from "./indoor/registration";
 export * from "./indoor/engine";
 
 export * from "./indoor/activity";
+export * from "./indoor/activity-time-bin";
 export * from "./indoor/phone-lab";
 export * from "./indoor/phone-lab-camera";
 export * from "./indoor/journal";

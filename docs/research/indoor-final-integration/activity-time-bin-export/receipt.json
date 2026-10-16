@@ -1,0 +1,27 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "typecheck",
+    "-w",
+    "@walkthrough/shared"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 14.707174497991218,
+  "execution_cap_s": 45,
+  "process_group_absent": true,
+  "source_before": {
+    "packages/shared/src/index.ts": "aaea5846d73d55a02705c378a363021bf14cb2f1191fe37a82d4f6e7c3cc592b",
+    "packages/shared/src/indoor/README.md": "3e74af41e4676cff60bf0855c774e41a786e4d7831bcea5ede7baaf579a05b03",
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8"
+  },
+  "source_after": {
+    "packages/shared/src/index.ts": "aaea5846d73d55a02705c378a363021bf14cb2f1191fe37a82d4f6e7c3cc592b",
+    "packages/shared/src/indoor/README.md": "3e74af41e4676cff60bf0855c774e41a786e4d7831bcea5ede7baaf579a05b03",
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8"
+  },
+  "log_sha256": "42fafb95e5b4e119d5a76b2c18326a7621ff58c4351ec9e41c7210e454cefb24",
+  "scope": "Root public barrel export and explanatory README; no private/public data, no device test, no position authority.",
+  "passed": true
+}

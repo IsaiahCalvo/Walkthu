@@ -90,3 +90,22 @@ Its activity input remains `cadence-unqualified`; the existing approximately
 with source-clock/frame/epoch/g/gravity provenance and null heading/position.
 Held-out cycling-standing false activation was 86.88%; it must not authorize
 pedestrian displacement. See `docs/research/motion-activity-results.md`.
+
+`IndoorActivityTimeBinCandidate` is the separate 20/50Hz causal time-bin cue.
+It validates observed source cadence, keeps forty 100ms bins and limits retained
+raw-source contexts to eight. Integer source nanoseconds remain strings; supplied
+native seconds/milliseconds retain their binary64 bits and exact rational unit
+conversion. Those fractions do not imply native timestamp precision or a mapping
+to session time. Binary64 inputs require an explicit conditional API profile;
+unknown clocks, gaps and scope changes remain unknown. No future samples or labels
+enter a result.
+
+The fixed public regression and authored controls expose cycling, hand-motion,
+DC-step and alias false activations. Both `stationary_candidate` and
+`locomotion_candidate` are diagnostic labels: walking, zero velocity, heading,
+position, floor and native hardware authority remain null. Existing 50Hz
+eligibility behavior is unchanged. This barrel export makes the new contract
+available to consumers; live-provider wiring and the existing private recording's
+cadence audit are separate checks, not implied by this export. See
+`docs/research/motion-private-cadence-results.md` and
+`docs/research/motion-20hz-admission-results.md`.
