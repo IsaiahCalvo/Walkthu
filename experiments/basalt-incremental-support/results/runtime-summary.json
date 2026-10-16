@@ -1,0 +1,298 @@
+{
+  "scope": "authored unchanged-backend numerical parity and owned diagnostic metadata only; no real sensor/image/phone accuracy",
+  "passed": true,
+  "total_case_emissions": 2361,
+  "separate_lifecycle_emissions_total": 6,
+  "native_qualified_positions": 0,
+  "all_geometric_qualification_unknown": true,
+  "runtimes": {
+    "native": {
+      "total_outputs": 787,
+      "total_metadata_complete": 787,
+      "per_case_metadata": {
+        "stereo": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 106,
+          "optimizer_not_converged": 11,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 43,
+          "zero_post_graph": 42,
+          "zero_graph_and_converged": 21,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "empty": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "stereo-prefix": {
+          "outputs": 61,
+          "metadata_complete": 61,
+          "optimizer_converged": 46,
+          "optimizer_not_converged": 11,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "stereo-future": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 52,
+          "optimizer_not_converged": 65,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 61,
+          "zero_post_graph": 60,
+          "zero_graph_and_converged": 6,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono-empty": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono-recycled": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 36,
+          "optimizer_not_converged": 81,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 58,
+          "zero_post_graph": 57,
+          "zero_graph_and_converged": 36,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        }
+      },
+      "all_exact_coverage": true
+    },
+    "node": {
+      "total_outputs": 787,
+      "total_metadata_complete": 787,
+      "per_case_metadata": {
+        "stereo": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 103,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 43,
+          "zero_post_graph": 42,
+          "zero_graph_and_converged": 21,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "empty": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "stereo-prefix": {
+          "outputs": 61,
+          "metadata_complete": 61,
+          "optimizer_converged": 43,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "stereo-future": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 48,
+          "optimizer_not_converged": 69,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 61,
+          "zero_post_graph": 60,
+          "zero_graph_and_converged": 5,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono-empty": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono-recycled": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 36,
+          "optimizer_not_converged": 81,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 58,
+          "zero_post_graph": 57,
+          "zero_graph_and_converged": 36,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        }
+      },
+      "all_exact_coverage": true
+    },
+    "browser": {
+      "total_outputs": 787,
+      "total_metadata_complete": 787,
+      "per_case_metadata": {
+        "stereo": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 103,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 43,
+          "zero_post_graph": 42,
+          "zero_graph_and_converged": 21,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "empty": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "stereo-prefix": {
+          "outputs": 61,
+          "metadata_complete": 61,
+          "optimizer_converged": 43,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "stereo-future": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 48,
+          "optimizer_not_converged": 69,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 61,
+          "zero_post_graph": 60,
+          "zero_graph_and_converged": 5,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono-empty": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "mono-recycled": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 36,
+          "optimizer_not_converged": 81,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 58,
+          "zero_post_graph": 57,
+          "zero_graph_and_converged": 36,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        }
+      },
+      "all_exact_coverage": true
+    }
+  },
+  "baseline_comparisons": 15,
+  "cross_runtime_comparisons": 14,
+  "prefix_comparisons": 6,
+  "all_35_comparisons_pass": true,
+  "max_translation_difference_authored_m": 3.776073080913368e-12,
+  "max_rotation_difference_degrees": 0.0,
+  "comparison_sha256": "d755eeb7fc45a57da4fcb1d452a7dd18df6232ddde411789d5f9f2400b266420",
+  "old_failed_scoring_wall_s": 30.712059621000662,
+  "scoring_continuation": {
+    "passed": true,
+    "cumulative_wall_s": 46.83057347399881,
+    "current_attempt_wall_s": 16.11851385299815,
+    "within_budget": true,
+    "no_child_running": true
+  }
+}

@@ -1,0 +1,169 @@
+"""One explicitly reviewed scoring continuation. No candidate/build execution."""
+import copy
+import datetime
+import hashlib
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+
+START = time.monotonic()
+START_UTC = datetime.datetime.now(datetime.timezone.utc).isoformat()
+HERE = Path('/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support')
+RESULTS = HERE / 'results'
+PREFIX = Path('/workspace/scratch/basalt-incremental-support-external')
+PLAN_PATH = RESULTS / 'scoring-continuation-plan.json'
+RECEIPT = RESULTS / 'scoring-continuation-execution.json'
+LEDGER = RESULTS / 'scoring-continuation-attempts.json'
+MARKERS = RESULTS / 'scoring-continuation-markers.json'
+BUDGET_S = 180
+out = {'status': 'pending', 'passed': False, 'scope': 'unchanged scorer only',
+       'numerical_candidate_or_build_rerun': False, 'native_qualified_positions': 0}
+markers = []
+budget = None
+seed_created = False
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_small(path, cap=2 * 1024 * 1024):
+    path = Path(path)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > cap:
+        raise ValueError('Bounded regular metadata required')
+    return json.loads(path.read_text())
+
+
+def save():
+    RECEIPT.write_text(json.dumps(out, indent=2, allow_nan=False) + '\n')
+
+
+def mark(stage):
+    markers.append({'stage': stage, 'host_elapsed_s': time.monotonic() - START})
+    MARKERS.write_text(json.dumps(markers, indent=2, allow_nan=False) + '\n')
+
+
+def main():
+    global budget, seed_created
+    # Preserve every previous admission receipt. The ledger itself is one-shot.
+    if RECEIPT.exists():
+        previous = RESULTS / 'attempt-history'
+        previous.mkdir(exist_ok=True)
+        target = previous / ('scoring-continuation-execution.' + str(time.time_ns()) + '.json')
+        with target.open('xb') as handle:
+            handle.write(RECEIPT.read_bytes())
+    save()
+    if MARKERS.exists():
+        raise ValueError('Existing continuation markers: no silent admission retry')
+    mark('fresh-pending-receipt-written')
+    plan = read_small(PLAN_PATH)
+    if plan['cumulative_scoring_budget_s'] != BUDGET_S:
+        raise ValueError('Fixed cumulative scoring cap changed')
+    for name, digest in plan['bounded_metadata_sha256'].items():
+        path = Path(name)
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024 * 1024 or sha(path) != digest:
+            raise ValueError('Bound original failure/source/terminal metadata changed')
+    if Path(sys.executable).resolve() != Path(plan['interpreter_resolved']):
+        raise ValueError('Interpreter path changed')
+    if sha(Path(sys.executable).resolve()) != plan['interpreter_sha256']:
+        raise ValueError('Interpreter identity changed')
+    original = read_small(RESULTS / 'scorer-original-failure/scoring-attempts.json')
+    failed = read_small(RESULTS / 'scorer-original-failure/scoring-execution.json')
+    if original['budget_s'] != 30 or len(original['attempts']) != 1:
+        raise ValueError('Exact exhausted original scoring ledger required')
+    prior = original['attempts'][0]
+    cost = prior['wall_s']
+    if type(cost) not in {int, float} or not math.isfinite(cost) or cost != plan['prior_actual_wall_s']:
+        raise ValueError('Exact prior cost required')
+    if prior['status'] != 'failed' or prior['within_budget'] is not False or prior['no_child_running'] is not True:
+        raise ValueError('Original exhausted failure/cleanup must remain explicit')
+    if failed['passed'] is not False or failed['within_budget'] is not False or failed['no_child_running'] is not True:
+        raise ValueError('Original failed scoring outcome changed')
+    if len(prior['commands']) != 1:
+        raise ValueError('Original command denominator changed')
+    old_command = prior['commands'][0]
+    if old_command['actual_exit_code'] != -15 or old_command['timed_out'] is not True:
+        raise ValueError('Original timeout failure must remain explicit')
+    for runtime in ['native', 'node', 'browser']:
+        value = read_small(RESULTS / ('execution-' + runtime + '.json'))
+        if value['runtime'] != runtime or value['execution_integrity_ok'] is not True or value['within_budget'] is not True or value['no_child_running'] is not True:
+            raise ValueError('All three original runtime owners must remain terminal and valid')
+    mark('bound-original-lineage-and-terminal-metadata-validated')
+    # Copy the exhausted original attempt verbatim into a NEW declared 180s ledger.
+    # The original 30s ledger/receipt and archived pending comparison never change.
+    imported = copy.deepcopy(original['attempts'])
+    initial = {'budget_s': BUDGET_S, 'attempts': imported,
+               'lineage': {'original_budget_s': 30, 'original_actual_wall_s': cost,
+                           'original_attempts_sha256': sha(RESULTS / 'scorer-original-failure/scoring-attempts.json'),
+                           'continuation_plan_sha256': sha(PLAN_PATH)}}
+    with LEDGER.open('x') as handle:
+        json.dump(initial, handle, indent=2, allow_nan=False)
+        handle.write('\n')
+    seed_created = True
+    sys.path.insert(0, str(HERE))
+    from execution import Budget
+    budget = Budget(LEDGER, BUDGET_S)
+    # Charge all this invocation's metadata admission/import/setup to the same cap.
+    budget.start = START
+    budget.attempt.update(started_monotonic_s=START, started_utc=START_UTC,
+                          deadline_monotonic_s=START + BUDGET_S - cost)
+    budget.save()
+    out.update(prior_actual_wall_s=cost, remaining_at_admission_s=budget.remaining(),
+               cumulative_budget_s=BUDGET_S, continuation_plan_sha256=sha(PLAN_PATH))
+    mark('budget-opened-with-prior-actual-cost-and-admission-wall-charged')
+    comparison = RESULTS / 'comparison.json'
+    if sha(comparison) != plan['original_pending_comparison_sha256']:
+        raise ValueError('Pre-continuation comparison changed; cannot borrow another result')
+    # An immutable copy was pinned above. score.py alone may replace current pending.
+    command = plan['unchanged_scorer_argv']
+    handoff = read_small(RESULTS / 'runtime-handoff.json')
+    if command != handoff['score_only_after_all_runtime_owners_exit']:
+        raise ValueError('Exact original scorer argv required')
+    if command[1] != str(HERE / 'score.py'):
+        raise ValueError('Scorer entrypoint changed')
+    mark('unchanged-scorer-starting-full-mandatory-pre-and-post-verification')
+    record = budget.run(command, RESULTS / 'scoring-continuation.log', PREFIX,
+                        'unchanged-frozen-score-continuation', max(.01, budget.remaining() - 3))
+    out['command'] = record
+    mark('unchanged-scorer-exited')
+    if record['actual_exit_code'] != 0 or record['timed_out']:
+        raise RuntimeError('Actual unchanged scorer did not succeed')
+    comparison_value = read_small(comparison)
+    out.update(comparison_sha256=sha(comparison), comparison_passed=comparison_value.get('passed'))
+    if comparison_value.get('passed') is not True:
+        raise ValueError('Actual comparison gates did not pass')
+    # Recheck small binding metadata after the scorer; current comparison is excluded.
+    for name, digest in plan['bounded_metadata_sha256'].items():
+        if sha(name) != digest:
+            raise ValueError('Bound scoring lineage/source/runtime metadata changed')
+    out['status'] = 'complete'
+
+
+try:
+    main()
+except Exception as error:
+    out.update(status='failed', failure_type=type(error).__name__, failure=str(error))
+finally:
+    if budget is not None:
+        out['commands'] = budget.attempt['commands']
+        try:
+            budget.close(out['status'])
+            out.update(cumulative_wall_s=budget.attempt['cumulative_wall_s'],
+                       current_attempt_wall_s=budget.attempt['wall_s'],
+                       within_budget=budget.attempt['within_budget'],
+                       no_child_running=budget.attempt['no_child_running'])
+        except Exception as error:
+            out.update(status='failed', finalization_failure=str(error),
+                       no_child_running=budget.attempt['no_child_running'])
+        out.update(budget_ledger=str(LEDGER), budget_ledger_sha256=sha(LEDGER))
+    else:
+        out.update(admission_failed_before_child=True, admission_wall_s=time.monotonic() - START,
+                   continuation_seed_created=seed_created, no_child_running=True)
+    out['passed'] = (out['status'] == 'complete' and out.get('comparison_passed') is True
+                     and out.get('within_budget') is True and out.get('no_child_running') is True)
+    save()
+print(json.dumps({key: out.get(key) for key in ['status', 'passed', 'cumulative_wall_s', 'no_child_running']}))
+raise SystemExit(0 if out['passed'] else 1)

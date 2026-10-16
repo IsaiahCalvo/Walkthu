@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T10:25:58.788434+00:00",
+  "status": "source-only-pass; root exclusive CPU release still required",
+  "plan_sha256": "28ec825219de328a60d6e2a566bb93490c8a8e27d290965542c095712d467faa",
+  "wrapper_sha256": "f886f2eebd47bea693cd4d9537043795a3d1b41d0f953eb6a3ab1f2a7902b7c1",
+  "protocol_sha256": "fecbaedf245b2e59ea482050e852fe078a104c34b1e769d99114f4dd3484ac3b",
+  "small_metadata_pins_verified": 25,
+  "small_metadata_total_bytes": 314265,
+  "interpreter_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "immutable_original_scoring_failure": {
+    "budget_s": 30,
+    "wall_s": 30.712059621000662,
+    "actual_exit_code": -15,
+    "timed_out": true,
+    "within_budget": false,
+    "no_child_running": true,
+    "exact_internal_timeout_phase": "unknown",
+    "pending_comparison_preserved": true
+  },
+  "proposed_cumulative_scoring_budget_s": 180,
+  "maximum_new_attempt_wall_s": 149.28794037899934,
+  "cleanup_reserve_s": 3,
+  "terminal_runtime_prerequisites": [
+    {
+      "runtime": "native",
+      "receipt_sha256": "6e8640b550d4e4f94b90632077d1d3f5e8e840b8426e9d0015afedb5bf8fb56f",
+      "status": "terminal-valid",
+      "cumulative_wall_s": 51.49072868398798
+    },
+    {
+      "runtime": "node",
+      "receipt_sha256": "c74d69faf67b81c1d765217086662a7212234570ab8a80f4284ea55ee947f42b",
+      "status": "terminal-valid",
+      "cumulative_wall_s": 79.40703135999502
+    },
+    {
+      "runtime": "browser",
+      "receipt_sha256": "a3fdd67a1c090126dd0cf98ff6550af744dd3597dff89274a0ba10e5ec1d91b5",
+      "status": "terminal-valid",
+      "cumulative_wall_s": 96.90932755899848
+    }
+  ],
+  "reviewed_guards": [
+    "One-shot markers plus exclusive newledger; previous admissionreceipt preserved before freshpending/validation",
+    "Exact originalfailed attempt deep-copied verbatim into separate180s ledger; old30s ledger/receipt/log/pending comparison remain immutable",
+    "Early invocation monotonic start overwrites Budget.start/deadline and charges admission/import/setup against prior30.712+new cumulative180; childcap reserves3seconds",
+    "Admission only25 bounded regular nonsymlink metadata/interpreter hashes; no expensive fullsource pass before bounded scorer",
+    "Only exact originalpublished score.py argv can run; no candidates/build/SDK/main/numerical estimator rerun",
+    "All3runtime owners must already be terminal/valid/withinbudget/nochild; runtime metadata and priorfailure/source identity pinned before+after scorer",
+    "Original unchanged scorer retains mandatory full cf697/component/runtime pre+post hash guards, exactsource/input/output/metadata gates and originalparityhelper; no thresholds/scorer/math/fixture edits",
+    "Current comparison must still equal preservedpending SHA beforeexecution; later successfulcomparison requires actualscorerexit0/no timeout and passedtrue",
+    "Budget records actualexit/timeouts/logs/ownedsubreaper cleanup; unresolvedcleanup/budgetexpiry/finalization failure cannot pass",
+    "Markers describe outerhost elapsed only and neverinvent internal timeout phases; interruptedpending one-shot attempts require explicitnewreview before retry"
+  ],
+  "findings": [],
+  "commands_scope": [
+    "Read-only wrapper/protocol/Budget/scorer source inspection; ASTparse only;25small hashes+interpreter+original/runtime metadata consistency",
+    "python3 /tmp/audit_incremental_support_scorer_continuation_source.py"
+  ],
+  "not_executed": [
+    "wrapper/scorer/Budget/process/native/Node/Chromium/candidate/SDK/math/test/compile",
+    "full854leaf672MBmethod/hash or runtime data closures repeated by auditor",
+    "input/event/pose/reference rows read by auditor"
+  ],
+  "limits": [
+    "Source clearance does not assert actual180s completion or a passed comparison. Actualterminal score aggregate and future original/native/Node/browser parity/gap/clock/observer claims require separate independent results audit.",
+    "Original30.712059621failed scoring elapsed and unknownphase cannot be replaced by a laterpassing stage.",
+    "Normalbounded completion/cleanup paths reviewed; an external abrupt interpreter kill can leave pending/unknown state and requires independent ownedprocess inspection rather than a false cleanup or retry claim.",
+    "Read-only metadata scope under root actualbrowser CPU lease; no largefile method rehash or numerical reprocessing.",
+    "Raw observation/backend rows remain external; no phoneaccuracy/nativequalification/recoverygate is implied."
+  ]
+}

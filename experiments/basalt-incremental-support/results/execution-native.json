@@ -1,0 +1,299 @@
+{
+  "status": "complete",
+  "passed": false,
+  "runtime": "native",
+  "cases": {
+    "stereo": {
+      "emitted_states": 121,
+      "waiting_imu_responses": 121,
+      "duplicate_responses": 242,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 121,
+      "output_sha256": "0d5525f058a061f1687ee1fa1f952c8436d1bd40097fb3a34ca4557cd5d71ce9",
+      "output_bytes": 7779788
+    },
+    "mono": {
+      "emitted_states": 121,
+      "waiting_imu_responses": 121,
+      "duplicate_responses": 242,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 121,
+      "output_sha256": "77a3e0a5bd3de3fdb52b0fdb08d96f4523900544690d50bab5af7b7c447640f4",
+      "output_bytes": 2777521
+    },
+    "empty": {
+      "emitted_states": 121,
+      "waiting_imu_responses": 121,
+      "duplicate_responses": 242,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 121,
+      "output_sha256": "7c6fd936436cd6d0976e1e180c09181cc90ca36cfd05dd66f598b3db3d7acbd9",
+      "output_bytes": 354802
+    },
+    "stereo-prefix": {
+      "emitted_states": 61,
+      "waiting_imu_responses": 61,
+      "duplicate_responses": 122,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 61,
+      "output_sha256": "8ffcc2bd890865a31cca38c1080e65516bdfe400ac772cb035376c81b9a1e0ed",
+      "output_bytes": 3906488
+    },
+    "stereo-future": {
+      "emitted_states": 121,
+      "waiting_imu_responses": 121,
+      "duplicate_responses": 242,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 121,
+      "output_sha256": "96e8c6904e47d0cdd1473fc1b6961bde76371689ab0afcf75d48c8e0018d5117",
+      "output_bytes": 4087007
+    },
+    "mono-empty": {
+      "emitted_states": 121,
+      "waiting_imu_responses": 121,
+      "duplicate_responses": 242,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 121,
+      "output_sha256": "b429147c0a6b575e476fd5b4c9d937b798cdc0ddc582d421e36e1a05f5ca4f8c",
+      "output_bytes": 354681
+    },
+    "mono-recycled": {
+      "emitted_states": 121,
+      "waiting_imu_responses": 121,
+      "duplicate_responses": 242,
+      "native_qualified_positions": 0,
+      "physical_position_qualification": false,
+      "status": "completed",
+      "expected_queries": 121,
+      "output_sha256": "a3f720779f20cc4e321630daa835952eb9df76af7d0f3459d0eed8d154af8251",
+      "output_bytes": 2320628
+    }
+  },
+  "expected_queries": 787,
+  "native_qualified_positions": 0,
+  "controls": {
+    "invalid-gyro-shape": {
+      "status": "completed",
+      "passed": true,
+      "inappropriate_emissions": 0
+    },
+    "invalid-source-valid": {
+      "status": "completed",
+      "passed": true,
+      "inappropriate_emissions": 0
+    },
+    "fractional-feature-id": {
+      "status": "completed",
+      "passed": true,
+      "inappropriate_emissions": 0
+    },
+    "fresh-owner-no-stale-packet": {
+      "status": "completed",
+      "passed": true,
+      "actual_emissions": 2,
+      "fresh_instance_epochs": 2,
+      "immutable_owned_snapshots": true,
+      "native_qualified_positions": 0
+    }
+  },
+  "attempt_id": "86271dedb5c84808b60515113973cea7",
+  "command": {
+    "command": [
+      "node",
+      "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/run.cjs",
+      "--runtime",
+      "native",
+      "--external",
+      "/workspace/scratch/basalt-incremental-support-external",
+      "--module",
+      "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+      "--module-sha256",
+      "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "--host",
+      "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+      "--host-sha256",
+      "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+      "--build-receipt",
+      "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/build.json",
+      "--build-receipt-sha256",
+      "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+      "--preparation",
+      "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+      "--preparation-sha256",
+      "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    ],
+    "label": "actual-native",
+    "exit_code": 0,
+    "actual_exit_code": 0,
+    "timed_out": false,
+    "wall_s": 40.904559489004896,
+    "status": "finished",
+    "artifacts_before": {
+      "bytes": 9610186,
+      "files": 27,
+      "free_bytes": 15289778176
+    },
+    "declared_inclusive_command_cap_s": 111.10254008001357,
+    "pid": 200659,
+    "process_group": 200659,
+    "process_group_final_kill_attempted": true,
+    "active_group_members_after_cleanup": 0,
+    "cleanup": {
+      "observed_owned_processes": 8,
+      "active_owned_processes_after_cleanup": 0,
+      "linux_subreaper_enabled": true
+    },
+    "owned_processes": [
+      [
+        200659,
+        11629140
+      ],
+      [
+        200716,
+        11629281
+      ],
+      [
+        200732,
+        11629985
+      ],
+      [
+        200761,
+        11630517
+      ],
+      [
+        200762,
+        11630686
+      ],
+      [
+        200767,
+        11631139
+      ],
+      [
+        200772,
+        11631664
+      ],
+      [
+        200773,
+        11631844
+      ]
+    ],
+    "log_sha256": "7225a82810469104b254a5754d73b7300f9734d3e34a1e4ca9e215d3661705c6",
+    "artifacts_after": {
+      "bytes": 64492844,
+      "files": 54,
+      "free_bytes": 15234699264
+    },
+    "within_inclusive_command_cap": true
+  },
+  "runner_result": "/workspace/scratch/basalt-incremental-support-external/runs/8615f266-6fbe-4440-a3f4-1c839d0deaa6/result.json",
+  "runner_result_sha256": "4544d3f241d9f4af6dc8dc97b9762508b535c16ab33403c63bd9c5786b05b96b",
+  "execution_integrity_ok": true,
+  "source_and_runtime_unchanged": true,
+  "commands": [
+    {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/run.cjs",
+        "--runtime",
+        "native",
+        "--external",
+        "/workspace/scratch/basalt-incremental-support-external",
+        "--module",
+        "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+        "--module-sha256",
+        "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+        "--host",
+        "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+        "--host-sha256",
+        "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+        "--build-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/build.json",
+        "--build-receipt-sha256",
+        "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+        "--preparation",
+        "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+        "--preparation-sha256",
+        "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+      ],
+      "label": "actual-native",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 40.904559489004896,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 9610186,
+        "files": 27,
+        "free_bytes": 15289778176
+      },
+      "declared_inclusive_command_cap_s": 111.10254008001357,
+      "pid": 200659,
+      "process_group": 200659,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 8,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          200659,
+          11629140
+        ],
+        [
+          200716,
+          11629281
+        ],
+        [
+          200732,
+          11629985
+        ],
+        [
+          200761,
+          11630517
+        ],
+        [
+          200762,
+          11630686
+        ],
+        [
+          200767,
+          11631139
+        ],
+        [
+          200772,
+          11631664
+        ],
+        [
+          200773,
+          11631844
+        ]
+      ],
+      "log_sha256": "7225a82810469104b254a5754d73b7300f9734d3e34a1e4ca9e215d3661705c6",
+      "artifacts_after": {
+        "bytes": 64492844,
+        "files": 54,
+        "free_bytes": 15234699264
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "cumulative_wall_s": 51.49072868398798,
+  "within_budget": true,
+  "no_child_running": true,
+  "budget_ledger": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/runtime-native-attempts.json",
+  "budget_ledger_sha256": "a57320e377da3bf2428716f14a67c60184f5cad5e5491b35fd55204d25cbb3c2"
+}

@@ -1,0 +1,113 @@
+{
+  "status": "complete",
+  "passed": true,
+  "scope": "unchanged scorer only",
+  "numerical_candidate_or_build_rerun": false,
+  "native_qualified_positions": 0,
+  "prior_actual_wall_s": 30.712059621000662,
+  "remaining_at_admission_s": 148.79405505099567,
+  "cumulative_budget_s": 180,
+  "continuation_plan_sha256": "28ec825219de328a60d6e2a566bb93490c8a8e27d290965542c095712d467faa",
+  "command": {
+    "command": [
+      "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+      "--native-receipt",
+      "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+      "--node-receipt",
+      "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+      "--browser-receipt",
+      "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+    ],
+    "label": "unchanged-frozen-score-continuation",
+    "exit_code": 0,
+    "actual_exit_code": 0,
+    "timed_out": false,
+    "wall_s": 15.460031131005962,
+    "status": "finished",
+    "artifacts_before": {
+      "bytes": 122819970,
+      "files": 149,
+      "free_bytes": 15128293376
+    },
+    "declared_inclusive_command_cap_s": 145.79079337099392,
+    "pid": 201819,
+    "process_group": 201819,
+    "process_group_final_kill_attempted": true,
+    "active_group_members_after_cleanup": 0,
+    "cleanup": {
+      "observed_owned_processes": 1,
+      "active_owned_processes_after_cleanup": 0,
+      "linux_subreaper_enabled": true
+    },
+    "owned_processes": [
+      [
+        201819,
+        11707603
+      ]
+    ],
+    "log_sha256": "b00568c00202682e1d6b0b434b324d276aee420403707ac46d96d4d45a433927",
+    "artifacts_after": {
+      "bytes": 122852297,
+      "files": 150,
+      "free_bytes": 15086362624
+    },
+    "within_inclusive_command_cap": true
+  },
+  "comparison_sha256": "d755eeb7fc45a57da4fcb1d452a7dd18df6232ddde411789d5f9f2400b266420",
+  "comparison_passed": true,
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+        "--native-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+        "--node-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+        "--browser-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+      ],
+      "label": "unchanged-frozen-score-continuation",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 15.460031131005962,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 122819970,
+        "files": 149,
+        "free_bytes": 15128293376
+      },
+      "declared_inclusive_command_cap_s": 145.79079337099392,
+      "pid": 201819,
+      "process_group": 201819,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          201819,
+          11707603
+        ]
+      ],
+      "log_sha256": "b00568c00202682e1d6b0b434b324d276aee420403707ac46d96d4d45a433927",
+      "artifacts_after": {
+        "bytes": 122852297,
+        "files": 150,
+        "free_bytes": 15086362624
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "cumulative_wall_s": 46.83057347399881,
+  "current_attempt_wall_s": 16.11851385299815,
+  "within_budget": true,
+  "no_child_running": true,
+  "budget_ledger": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-continuation-attempts.json",
+  "budget_ledger_sha256": "70468faaefce44528d1f36438f72d08c819f8f52febaea34bc9949ead690379c"
+}

@@ -1,0 +1,58 @@
+{
+  "status": "source-only-prepared-not-executed",
+  "cumulative_scoring_budget_s": 180,
+  "prior_actual_wall_s": 30.712059621000662,
+  "maximum_new_wall_s": 149.28794037899934,
+  "cleanup_reserve_s": 3,
+  "interpreter_resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "interpreter_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "unchanged_scorer_argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+    "--native-receipt",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+    "--node-receipt",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+    "--browser-receipt",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+  ],
+  "supervisor_argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-continuation.py.source"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-incremental-support",
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "bounded_metadata_sha256": {
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py": "bf2d17bd7e8c23b3280ab93f66efe478c3c425b8d620cf40f952284112ccaf8f",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/execution.py": "e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/component-freeze.json": "4337dc024bd56d663c5da4cdd1074e991f52b1bee8e84997e8b43f4799759594",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/method-freeze.json": "cf697e3dbcd0ce6f3da10026c2d7c6356cfe1541668442b4fb05f6c21a9dd4ee",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/runtime-freeze.json": "b2231f21c80c2e99f738e5d249e02342d021ffa3e4410cd44b643953abfa24b5",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/runtime-handoff.json": "3e4dafb8ad5176cc1171218019b1aa2c01cc9bd1d5eb963261e7ae2eb5ea2f24",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/build.json": "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-execution.json": "0df4ab804b902f9414d58c12a08e6efed14087bfc6d5e229a8e517fd116e6ebe",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-attempts.json": "1b0bdb0e44150cde275fe7a4b68852a6045cd3909c99bd19cb982fd53ddc4b5c",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-continuation.py.source": "f886f2eebd47bea693cd4d9537043795a3d1b41d0f953eb6a3ab1f2a7902b7c1",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-continuation-protocol.md": "fecbaedf245b2e59ea482050e852fe078a104c34b1e769d99114f4dd3484ac3b",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scorer-original-failure/comparison.json": "d0cec4ecc07bb5bb818b00dc7bc29994ef144b66be88476a382ed70261b53599",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scorer-original-failure/scoring-attempts.json": "1b0bdb0e44150cde275fe7a4b68852a6045cd3909c99bd19cb982fd53ddc4b5c",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scorer-original-failure/scoring-execution.json": "0df4ab804b902f9414d58c12a08e6efed14087bfc6d5e229a8e517fd116e6ebe",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scorer-original-failure/scoring.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scorer-original-failure/supervisor.py.source": "8f56897ef40b418adf04af1ba18ad3c0d4a385f8f4b79698561c326ca7422d29",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json": "6e8640b550d4e4f94b90632077d1d3f5e8e840b8426e9d0015afedb5bf8fb56f",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/runtime-native-attempts.json": "a57320e377da3bf2428716f14a67c60184f5cad5e5491b35fd55204d25cbb3c2",
+    "/workspace/scratch/basalt-incremental-support-external/runs/8615f266-6fbe-4440-a3f4-1c839d0deaa6/result.json": "4544d3f241d9f4af6dc8dc97b9762508b535c16ab33403c63bd9c5786b05b96b",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json": "c74d69faf67b81c1d765217086662a7212234570ab8a80f4284ea55ee947f42b",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/runtime-node-attempts.json": "cbeabe33bd7d8b8d9e5a4109dade56014345b86dd097e4340a735a2e47a25f94",
+    "/workspace/scratch/basalt-incremental-support-external/runs/c48815d7-7648-4fe7-a49e-6323c846183e/result.json": "ac78dafd2a975c60347d50e48614c346aad77361f82089435465e24f2f6bdfdd",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json": "a3fdd67a1c090126dd0cf98ff6550af744dd3597dff89274a0ba10e5ec1d91b5",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/runtime-browser-attempts.json": "da6c14bc7f68d3b5fe550ae14d9d6f53b9a11c32de3f0b7f5d516be1cad5dc39",
+    "/workspace/scratch/basalt-incremental-support-external/runs/b208478a-2313-4c2d-bc83-7f2f4381c9d2/result.json": "7701cc930e3e29063228a0ba264c2a45c12875075596ce89fadfa2993c610700"
+  },
+  "original_pending_comparison_sha256": "d0cec4ecc07bb5bb818b00dc7bc29994ef144b66be88476a382ed70261b53599",
+  "fixed_queries_per_runtime": 787,
+  "new_candidate_or_build_runs": 0,
+  "native_qualified_positions": 0
+}

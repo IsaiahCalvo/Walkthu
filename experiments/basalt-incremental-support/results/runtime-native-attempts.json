@@ -1,0 +1,108 @@
+{
+  "budget_s": 120,
+  "attempts": [
+    {
+      "attempt_id": "86271dedb5c84808b60515113973cea7",
+      "status": "complete",
+      "wall_s": 51.49072868398798,
+      "parent_pid": 200643,
+      "started_utc": "2026-10-16T10:14:39.874040+00:00",
+      "started_monotonic_s": 116284.41074647,
+      "deadline_monotonic_s": 116404.41074647,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "node",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/run.cjs",
+            "--runtime",
+            "native",
+            "--external",
+            "/workspace/scratch/basalt-incremental-support-external",
+            "--module",
+            "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+            "--module-sha256",
+            "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+            "--host",
+            "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+            "--host-sha256",
+            "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+            "--build-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/build.json",
+            "--build-receipt-sha256",
+            "c411d13ceb5c9a2ab48d32116cd155f9e9dbc9c3f7498a94b0ba7ed6d542b33f",
+            "--preparation",
+            "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+            "--preparation-sha256",
+            "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+          ],
+          "label": "actual-native",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 40.904559489004896,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 9610186,
+            "files": 27,
+            "free_bytes": 15289778176
+          },
+          "declared_inclusive_command_cap_s": 111.10254008001357,
+          "pid": 200659,
+          "process_group": 200659,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 8,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              200659,
+              11629140
+            ],
+            [
+              200716,
+              11629281
+            ],
+            [
+              200732,
+              11629985
+            ],
+            [
+              200761,
+              11630517
+            ],
+            [
+              200762,
+              11630686
+            ],
+            [
+              200767,
+              11631139
+            ],
+            [
+              200772,
+              11631664
+            ],
+            [
+              200773,
+              11631844
+            ]
+          ],
+          "log_sha256": "7225a82810469104b254a5754d73b7300f9734d3e34a1e4ca9e215d3661705c6",
+          "artifacts_after": {
+            "bytes": 64492844,
+            "files": 54,
+            "free_bytes": 15234699264
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 51.49072868398798,
+      "within_budget": true
+    }
+  ]
+}

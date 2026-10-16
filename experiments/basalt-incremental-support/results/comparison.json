@@ -1,0 +1,940 @@
+{
+  "passed": true,
+  "scope": "same-source authored parity and diagnostic metadata, no physical qualification",
+  "cases": {
+    "native": {
+      "stereo": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 106,
+          "optimizer_not_converged": 11,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 9.547918011776346e-15,
+          "max_translation_difference_authored_m": 9.796351940892724e-15,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 2.7448272062365053e-16,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "mono": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 43,
+          "zero_post_graph": 42,
+          "zero_graph_and_converged": 21,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 2.020605904817785e-14,
+          "max_translation_difference_authored_m": 2.0648548706421008e-14,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 9.010804255527027e-16,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "empty": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 3.0228358547815303e-19,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "stereo-prefix": {
+        "metadata": {
+          "outputs": 61,
+          "metadata_complete": 61,
+          "optimizer_converged": 46,
+          "optimizer_not_converged": 11,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 61,
+          "emitted_queries": 61,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 61,
+        "original_baseline_parity": {
+          "reference_states": 61,
+          "candidate_states": 61,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 61,
+          "max_position_component_difference_authored_m": 4.193694003173931e-16,
+          "max_translation_difference_authored_m": 4.910952833065001e-16,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 2.220446049250313e-16,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "stereo-future": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 52,
+          "optimizer_not_converged": 65,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 61,
+          "zero_post_graph": 60,
+          "zero_graph_and_converged": 6,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 3.135269821541442e-12,
+          "max_translation_difference_authored_m": 3.683814569336662e-12,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 5.787234637366113e-13,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "mono-empty": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121
+      },
+      "mono-recycled": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 36,
+          "optimizer_not_converged": 81,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 58,
+          "zero_post_graph": 57,
+          "zero_graph_and_converged": 36,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121
+      }
+    },
+    "node": {
+      "stereo": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 103,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "mono": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 43,
+          "zero_post_graph": 42,
+          "zero_graph_and_converged": 21,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "empty": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "stereo-prefix": {
+        "metadata": {
+          "outputs": 61,
+          "metadata_complete": 61,
+          "optimizer_converged": 43,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 61,
+          "emitted_queries": 61,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 61,
+        "original_baseline_parity": {
+          "reference_states": 61,
+          "candidate_states": 61,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 61,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "stereo-future": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 48,
+          "optimizer_not_converged": 69,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 61,
+          "zero_post_graph": 60,
+          "zero_graph_and_converged": 5,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "mono-empty": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121
+      },
+      "mono-recycled": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 36,
+          "optimizer_not_converged": 81,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 58,
+          "zero_post_graph": 57,
+          "zero_graph_and_converged": 36,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121
+      }
+    },
+    "browser": {
+      "stereo": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 103,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "mono": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 43,
+          "zero_post_graph": 42,
+          "zero_graph_and_converged": 21,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "empty": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "stereo-prefix": {
+        "metadata": {
+          "outputs": 61,
+          "metadata_complete": 61,
+          "optimizer_converged": 43,
+          "optimizer_not_converged": 14,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 1,
+          "zero_post_graph": 0,
+          "zero_graph_and_converged": 0,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 61,
+          "emitted_queries": 61,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 61,
+        "original_baseline_parity": {
+          "reference_states": 61,
+          "candidate_states": 61,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 61,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "stereo-future": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 48,
+          "optimizer_not_converged": 69,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 61,
+          "zero_post_graph": 60,
+          "zero_graph_and_converged": 5,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121,
+        "original_baseline_parity": {
+          "reference_states": 121,
+          "candidate_states": 121,
+          "contract_or_category_violations": 0,
+          "numeric_pairs": 121,
+          "max_position_component_difference_authored_m": 0.0,
+          "max_translation_difference_authored_m": 0.0,
+          "max_rotation_difference_degrees": 0.0,
+          "max_sign_invariant_quaternion_component_difference": 0.0,
+          "prefix_control": false,
+          "passed": true
+        }
+      },
+      "mono-empty": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 100,
+          "optimizer_not_converged": 17,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 121,
+          "zero_post_graph": 121,
+          "zero_graph_and_converged": 100,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121
+      },
+      "mono-recycled": {
+        "metadata": {
+          "outputs": 121,
+          "metadata_complete": 121,
+          "optimizer_converged": 36,
+          "optimizer_not_converged": 81,
+          "optimizer_warmup": 4,
+          "zero_pre_graph": 58,
+          "zero_post_graph": 57,
+          "zero_graph_and_converged": 36,
+          "native_qualified_positions": 0,
+          "all_geometric_qualification_unknown": true
+        },
+        "coverage": {
+          "expected_queries": 121,
+          "emitted_queries": 121,
+          "missing": 0,
+          "unexpected": 0,
+          "duplicate": 0,
+          "target_mismatches": 0
+        },
+        "expected_queries": 121
+      }
+    }
+  },
+  "prefixes": {
+    "native": {
+      "stereo-prefix": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "stereo-future": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": true,
+        "passed": true
+      }
+    },
+    "node": {
+      "stereo-prefix": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "stereo-future": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": true,
+        "passed": true
+      }
+    },
+    "browser": {
+      "stereo-prefix": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "stereo-future": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": true,
+        "passed": true
+      }
+    }
+  },
+  "native_qualified_positions": 0,
+  "cross_runtime": {
+    "stereo": {
+      "native_node": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 9.547918011776346e-15,
+        "max_translation_difference_authored_m": 9.796351940892724e-15,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 2.7448272062365053e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    },
+    "mono": {
+      "native_node": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 2.020605904817785e-14,
+        "max_translation_difference_authored_m": 2.0648548706421008e-14,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 9.010804255527027e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    },
+    "empty": {
+      "native_node": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 3.0228358547815303e-19,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    },
+    "stereo-prefix": {
+      "native_node": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 4.193694003173931e-16,
+        "max_translation_difference_authored_m": 4.910952833065001e-16,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 2.220446049250313e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    },
+    "stereo-future": {
+      "native_node": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 3.135269821541442e-12,
+        "max_translation_difference_authored_m": 3.683814569336662e-12,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 5.787234637366113e-13,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    },
+    "mono-empty": {
+      "native_node": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 3.0228358547815303e-19,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    },
+    "mono-recycled": {
+      "native_node": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 3.7080893910967916e-12,
+        "max_translation_difference_authored_m": 3.776073080913368e-12,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 1.3395499987023385e-12,
+        "prefix_control": false,
+        "passed": true
+      },
+      "node_browser": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0,
+        "prefix_control": false,
+        "passed": true
+      }
+    }
+  }
+}

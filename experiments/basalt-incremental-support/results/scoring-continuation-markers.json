@@ -1,0 +1,22 @@
+[
+  {
+    "stage": "fresh-pending-receipt-written",
+    "host_elapsed_s": 0.0050583709962666035
+  },
+  {
+    "stage": "bound-original-lineage-and-terminal-metadata-validated",
+    "host_elapsed_s": 0.4290083119994961
+  },
+  {
+    "stage": "budget-opened-with-prior-actual-cost-and-admission-wall-charged",
+    "host_elapsed_s": 0.49398101000406314
+  },
+  {
+    "stage": "unchanged-scorer-starting-full-mandatory-pre-and-post-verification",
+    "host_elapsed_s": 0.49675292600295506
+  },
+  {
+    "stage": "unchanged-scorer-exited",
+    "host_elapsed_s": 15.972886190007557
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "status": "failed",
+  "passed": false,
+  "scope": "unchanged frozen scorer after all three owners exited",
+  "supervisor_source_sha256": "8f56897ef40b418adf04af1ba18ad3c0d4a385f8f4b79698561c326ca7422d29",
+  "failure_type": "RuntimeError",
+  "failure": "Inclusive command cap exceeded",
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+        "--native-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+        "--node-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+        "--browser-receipt",
+        "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+      ],
+      "label": "unchanged-frozen-score",
+      "exit_code": -15,
+      "actual_exit_code": -15,
+      "timed_out": true,
+      "wall_s": 30.590016141999513,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 122781244,
+        "files": 135,
+        "free_bytes": 15176617984
+      },
+      "declared_inclusive_command_cap_s": 28.99497845300357,
+      "pid": 201114,
+      "process_group": 201114,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          201114,
+          11663342
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 122781582,
+        "files": 137,
+        "free_bytes": 15176613888
+      },
+      "within_inclusive_command_cap": false
+    }
+  ],
+  "cumulative_wall_s": 30.712059621000662,
+  "within_budget": false,
+  "no_child_running": true,
+  "budget_ledger": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/scoring-attempts.json",
+  "budget_ledger_sha256": "1b0bdb0e44150cde275fe7a4b68852a6045cd3909c99bd19cb982fd53ddc4b5c"
+}

@@ -1,0 +1,133 @@
+{
+  "budget_s": 180,
+  "attempts": [
+    {
+      "attempt_id": "daa5662857cc414d982e6b25adff62ad",
+      "status": "failed",
+      "wall_s": 30.712059621000662,
+      "parent_pid": 201112,
+      "started_utc": "2026-10-16T10:20:28.808963+00:00",
+      "started_monotonic_s": 116633.346002548,
+      "deadline_monotonic_s": 116663.346002548,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+            "--native-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+            "--node-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+            "--browser-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+          ],
+          "label": "unchanged-frozen-score",
+          "exit_code": -15,
+          "actual_exit_code": -15,
+          "timed_out": true,
+          "wall_s": 30.590016141999513,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 122781244,
+            "files": 135,
+            "free_bytes": 15176617984
+          },
+          "declared_inclusive_command_cap_s": 28.99497845300357,
+          "pid": 201114,
+          "process_group": 201114,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              201114,
+              11663342
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 122781582,
+            "files": 137,
+            "free_bytes": 15176613888
+          },
+          "within_inclusive_command_cap": false
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 30.712059621000662,
+      "within_budget": false
+    },
+    {
+      "attempt_id": "7702fc9722d942ab8fac6b87537f0971",
+      "status": "complete",
+      "wall_s": 16.11851385299815,
+      "parent_pid": 201818,
+      "started_utc": "2026-10-16T10:27:50.892749+00:00",
+      "started_monotonic_s": 117075.432649967,
+      "deadline_monotonic_s": 117224.720590346,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py",
+            "--native-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-native.json",
+            "--node-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-node.json",
+            "--browser-receipt",
+            "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/results/execution-browser.json"
+          ],
+          "label": "unchanged-frozen-score-continuation",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 15.460031131005962,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 122819970,
+            "files": 149,
+            "free_bytes": 15128293376
+          },
+          "declared_inclusive_command_cap_s": 145.79079337099392,
+          "pid": 201819,
+          "process_group": 201819,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              201819,
+              11707603
+            ]
+          ],
+          "log_sha256": "b00568c00202682e1d6b0b434b324d276aee420403707ac46d96d4d45a433927",
+          "artifacts_after": {
+            "bytes": 122852297,
+            "files": 150,
+            "free_bytes": 15086362624
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 46.83057347399881,
+      "within_budget": true
+    }
+  ],
+  "lineage": {
+    "original_budget_s": 30,
+    "original_actual_wall_s": 30.712059621000662,
+    "original_attempts_sha256": "1b0bdb0e44150cde275fe7a4b68852a6045cd3909c99bd19cb982fd53ddc4b5c",
+    "continuation_plan_sha256": "28ec825219de328a60d6e2a566bb93490c8a8e27d290965542c095712d467faa"
+  }
+}

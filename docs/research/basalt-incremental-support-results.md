@@ -1,8 +1,9 @@
 # Incremental Basalt observer integration
 
 The original source checkpoint froze the isolated incremental-support lane
-before compilation. The bounded build below has now executed; generated
-event/pose/reference rows and numerical runtime remain unopened.
+before compilation. The bounded build and three authored numerical hosts below have now executed;
+the unchanged numerical comparison subsequently passed after the first scorer
+exceeded its initial budget. That failure remains preserved and charged.
 The new external CPP reconstructs the completed incremental estimator exactly
 after removing observer-only callbacks and restoring the pre-existing legacy
 hooks; its derived header/class layout remains unchanged. The persistent C ABI
@@ -119,10 +120,107 @@ the fresh nineteen controls, command order, inclusive budgets and recorded
 PID/start identities. Exact immutable audit:
 `73f343fee50d2d6ef69202ab723a97011358a1d46c5c7fb8e12cd4665775f188`.
 The reviewer ran no compiler, verifier, encoding control or candidate and opened
-no numerical rows. **Hard pause before the seven
-fixtures/787 case rows**, all three numerical hosts and no-truth parity scorer.
-The next task is a separately authorized serial runtime lease after the
-parent releases the current application checks. Empty/wrong-ID controls, source clocks and unknown geometric
+no numerical rows. That pre-data pause was subsequently cleared by separate
+parent CPU releases for each of the three numerical hosts below. Empty/wrong-ID controls, source clocks and unknown geometric
 health remain mandatory; convergence/counts still cannot authorize a pose or
 clear loss. No phone/browser capture, walking direction, floor or metric map
 registration qualification follows from this build.
+
+## Actual seven-case host execution and scorer interruption
+
+The unchanged fixtures and frozen native/WASM/host ran serially under separate
+explicit parent CPU releases. Each supervisor completed all seven cases with
+exactly **787 case emissions**, four declared malformed/lifecycle controls and
+two fresh-owner lifecycle emissions counted separately. All controls passed;
+malformed controls emitted no inappropriate state, fresh owners used two epochs,
+and host-owned snapshots remained immutable. Every host exited 0, remained
+within its original cap, preserved source/runtime hashes and recorded no live
+owned descendants or process-group members after cleanup.
+
+| Host | Actual inclusive wall | Declared cumulative cap | Receipt SHA256 |
+| --- | ---: | ---: | --- |
+| Native | 51.490728684 s | 120 s | `6e8640b550d4e4f94b90632077d1d3f5e8e840b8426e9d0015afedb5bf8fb56f` |
+| Node WASM | 79.407031360 s | 180 s | `c74d69faf67b81c1d765217086662a7212234570ab8a80f4284ea55ee947f42b` |
+| Chromium WASM | 96.909327559 s | 180 s | `a3fdd67a1c090126dd0cf98ff6550af744dd3597dff89274a0ba10e5ec1d91b5` |
+
+These completion/transport counts alone do not establish numerical parity or
+physical health; the separate numerical comparison below establishes only parity. All geometry/observability/recovery/physical qualification remains
+unknown/false. No public dataset, private phone trace or owner walk was used.
+
+After all three owners exited, the parent separately authorized an unchanged
+scorer with a new 30-second supervision ceiling. It was actually terminated
+with exit **-15**, timeout true, after **30.712059621 seconds** including cleanup.
+The attempt is **failed and outside budget**, with no live child/group remaining.
+Its log is empty and comparison remains pending/false; there is no pass or
+identified internal timeout phase. Receipt:
+`0df4ab804b902f9414d58c12a08e6efed14087bfc6d5e229a8e517fd116e6ebe`.
+Original receipt, ledger, pending comparison, log and supervisor source are
+preserved byte-for-byte under `results/scorer-original-failure/`.
+
+Source-only inspection found full mandatory pre/post method hashing of
+672,771,735 bytes per pass plus component/runtime and original helper validation,
+output/input parsing and comparisons. This is a workload description, not a
+measured attribution of the timeout. The imported SDK helper is defined but
+**not invoked** by the scorer. No validation is removed.
+
+A separately declared continuation retains the actual prior
+30.712059621 seconds inside a total **180-second scoring ceiling**, leaving at
+most 149.287940379 new seconds including admission, verification, comparison and
+cleanup. The original 30-second ledger remains exhausted/failed. Exact unchanged
+scorer argv/interpreter and three terminal receipts are pinned; one-shot ledger/
+markers reject silent repeat admission, and fresh pending receipts cannot borrow
+a prior result. Outer host-elapsed markers do not instrument scorer internals.
+Plan `28ec825219de328a60d6e2a566bb93490c8a8e27d290965542c095712d467faa`
+is independently source-reviewed as
+`2e491e26296a64060ef977ca3cf467035b8effeaa823468bc67f867be7a59cbe`;
+no tests/scorer/candidates/rows/large hashes were run by that review.
+
+## Actual unchanged numerical comparison
+
+After separate parent release, the reviewed continuation actually passed in
+**16.118513853 new seconds**, **46.830573474/180 cumulative seconds** including
+the original failed 30.712059621 seconds. The exact frozen scorer exited 0 with
+full mandatory pre/post checks; current child and group cleanup both found zero
+active processes. Source, build, fixture and numeric gates were unchanged. No
+phase attribution is inferred from the shorter later attempt.
+
+- Continuation receipt: `f334bf8ec407e6c6f97476a9963b90787f7932fe5e550d0d2c0403658ade7806`.
+- Cumulative ledger: `70468faaefce44528d1f36438f72d08c819f8f52febaea34bc9949ead690379c`.
+- Actual aggregate comparison: `d755eeb7fc45a57da4fcb1d452a7dd18df6232ddde411789d5f9f2400b266420`.
+
+All **2,361 case emissions** have complete owned observer metadata and exact
+ordered target coverage: no missing/unexpected/duplicate/mismatched targets.
+Six lifecycle emissions remain counted separately. All **35** comparisons pass:
+15 against unchanged original five-case outputs, 14 across runtimes and six
+causal prefix controls. Node/Chromium numerical pose differences are zero in
+these fixtures. Maximum native/WASM translation difference is approximately
+3.7761e-12 authored metres and reported rotation difference is zero; every
+prefix position/quaternion component difference is zero. These are numerical
+equivalence results on known authored regressions, not measured physical error.
+
+Both empty-input cases each report 121 zero-pre/post-graph packets and **100
+converged optimizations per runtime**. Solver convergence therefore cannot be
+used as a visual-observability or valid-position signal. Native stereo/prefix/
+future convergence counts differ slightly from WASM despite passing pose parity;
+solver flags are retained as platform-specific diagnostics. Wrong-ID fixture
+counts remain whole-fixture aggregates and do not locate recovery or claim a
+specific post-drop event. All geometric-inlier/visual-observability/recovery
+qualifications remain unknown; native-qualified positions remain **zero**.
+
+Independent actual runtime/result audit passes **288 checks**. It reconciles
+actual receipts/coverage/control counts, all 35 comparisons, imported prior
+failure/cumulative budget, exact small metadata/interpreter identities and
+qualification limits. Exact immutable audit:
+`a46890d5d76ce54bb070b9daa1ac46be118a5ee73bbcf7aafba134940e2e7c0b`.
+The reviewer read no raw rows and reran no scorer/candidate/large closure hash;
+reported numeric errors are reviewed aggregates rather than independent
+coordinate recomputation. Historical transport `passed:false` placeholders stay
+unchanged; successful transport is explicitly `execution_integrity_ok:true`,
+while the independent comparison has its separate actual `passed:true`.
+
+Next executable integration:
+connect this owned per-target diagnostics ABI to the viewer's existing worker
+transport/status display while preserving epoch/retirement/unknown states. A
+separate defensible geometric-health qualification is needed before any graph
+recovery can clear loss or authorize a position. No candidate/build/fixture
+rerun or threshold/physical-tracking promotion follows from this report.

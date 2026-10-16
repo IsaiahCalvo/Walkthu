@@ -1,0 +1,31 @@
+import hashlib,json,sys
+from pathlib import Path
+HERE=Path('/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support')
+assert hashlib.sha256((HERE/'execution.py').read_bytes()).hexdigest()=='e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855'
+sys.path.insert(0,str(HERE))
+from execution import Budget,sha,save_previous
+receipt=HERE/'results/scoring-execution.json';save_previous(receipt)
+out={'status':'pending','passed':False,'scope':'unchanged frozen scorer after all three owners exited','supervisor_source_sha256':sha(__file__)}
+save=lambda:receipt.write_text(json.dumps(out,indent=2)+'\n')
+save();budget=None
+try:
+ budget=Budget(HERE/'results/scoring-attempts.json',30)
+ handoff=json.loads((HERE/'results/runtime-handoff.json').read_text())
+ command=handoff['score_only_after_all_runtime_owners_exit']
+ record=budget.run(command,HERE/'results/scoring.log',Path('/workspace/scratch/basalt-incremental-support-external'),'unchanged-frozen-score',max(.01,budget.remaining()-1))
+ out.update(command=record,status='complete'if record['exit_code']==0 and not record['timed_out']else'failed')
+ comparison=HERE/'results/comparison.json'
+ if comparison.exists():out.update(comparison_sha256=sha(comparison),comparison_passed=json.loads(comparison.read_text()).get('passed'))
+except Exception as error:
+ out.update(status='failed',failure_type=type(error).__name__,failure=str(error))
+finally:
+ if budget:
+  out['commands']=budget.attempt['commands']
+  try:
+   budget.close(out['status']);out.update(cumulative_wall_s=budget.attempt['cumulative_wall_s'],within_budget=budget.attempt['within_budget'],no_child_running=budget.attempt['no_child_running'])
+  except Exception as error:out.update(status='failed',finalization_failure=str(error),no_child_running=budget.attempt['no_child_running'])
+  out.update(budget_ledger=str(budget.path),budget_ledger_sha256=sha(budget.path))
+ out['passed']=out['status']=='complete'and out.get('comparison_passed')is True and out.get('within_budget')is True and out.get('no_child_running')is True
+ save()
+print(json.dumps({key:out.get(key)for key in ['status','passed','cumulative_wall_s','no_child_running']}))
+raise SystemExit(0 if out['passed']else 1)

@@ -1,0 +1,1368 @@
+{
+  "schema": "walkthu-independent-incremental-support-actual-audit-v1",
+  "result": "pass-authored-parity-and-metadata-only",
+  "checks": [
+    {
+      "check": "actual receipt identity comparison.json",
+      "passed": true
+    },
+    {
+      "check": "actual receipt identity scoring-continuation-execution.json",
+      "passed": true
+    },
+    {
+      "check": "actual receipt identity scoring-continuation-attempts.json",
+      "passed": true
+    },
+    {
+      "check": "actual receipt identity scoring-continuation-plan.json",
+      "passed": true
+    },
+    {
+      "check": "actual receipt identity runtime-summary.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata score.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata execution.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata component-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata method-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata runtime-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata runtime-handoff.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata build.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring-execution.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring-attempts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring-continuation.py.source",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring-continuation-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata comparison.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring-attempts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring-execution.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata scoring.log",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata supervisor.py.source",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata execution-native.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata runtime-native-attempts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata result.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata execution-node.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata runtime-node-attempts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata result.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata execution-browser.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata runtime-browser-attempts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged bounded admitted metadata result.json",
+      "passed": true
+    },
+    {
+      "check": "actual admitted interpreter unchanged",
+      "passed": true
+    },
+    {
+      "check": "failed old attempt verbatim including outside-budget/timeout/exit",
+      "passed": true
+    },
+    {
+      "check": "original 30-second failure remains failed",
+      "passed": true
+    },
+    {
+      "check": "old actual exit and later cleanup retained",
+      "passed": true
+    },
+    {
+      "check": "exact prior and one new attempt in declared 180 ceiling",
+      "passed": true
+    },
+    {
+      "check": "exact unchanged scorer argv single invocation",
+      "passed": true
+    },
+    {
+      "check": "actual scorer exit zero within inclusive cap",
+      "passed": true
+    },
+    {
+      "check": "actual cumulative prior plus new arithmetic",
+      "passed": true
+    },
+    {
+      "check": "actual scoring cumulative budget/cleanup/pass",
+      "passed": true
+    },
+    {
+      "check": "admission/cleanup charged around actual command",
+      "passed": true
+    },
+    {
+      "check": "outer-only marker order and bound",
+      "passed": true
+    },
+    {
+      "check": "actual native supervisor integrity and cleanup",
+      "passed": true
+    },
+    {
+      "check": "actual native wall and child exit",
+      "passed": true
+    },
+    {
+      "check": "actual native ledger identity",
+      "passed": true
+    },
+    {
+      "check": "actual native one fixed-cap attempt",
+      "passed": true
+    },
+    {
+      "check": "actual native runner metadata identity",
+      "passed": true
+    },
+    {
+      "check": "historical native transport receipt does not borrow scorer pass",
+      "passed": true
+    },
+    {
+      "check": "actual native no reference/physical qualification/network/page error",
+      "passed": true
+    },
+    {
+      "check": "actual native fixed denominators copied exactly",
+      "passed": true
+    },
+    {
+      "check": "native four actual controls",
+      "passed": true
+    },
+    {
+      "check": "native malformed no emitted state invalid-gyro-shape",
+      "passed": true
+    },
+    {
+      "check": "native malformed no emitted state invalid-source-valid",
+      "passed": true
+    },
+    {
+      "check": "native malformed no emitted state fractional-feature-id",
+      "passed": true
+    },
+    {
+      "check": "native separate actual owner lifetime control",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator stereo",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage stereo",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition stereo",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health stereo",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata stereo",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length stereo",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator mono",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage mono",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition mono",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health mono",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata mono",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length mono",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator empty",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage empty",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition empty",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health empty",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata empty",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length empty",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator stereo-future",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage stereo-future",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition stereo-future",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health stereo-future",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata stereo-future",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length stereo-future",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator mono-empty",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage mono-empty",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition mono-empty",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health mono-empty",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata mono-empty",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length mono-empty",
+      "passed": true
+    },
+    {
+      "check": "native fixed actual query denominator mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "native exact ordered aggregate coverage mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "native complete observer/optimization partition mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "native metadata cannot promote geometric health mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "native summary exact comparison metadata mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "native external output bounded exact length mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "native 787 complete cases",
+      "passed": true
+    },
+    {
+      "check": "native actual empty graph convergence counterexample empty",
+      "passed": true
+    },
+    {
+      "check": "native actual empty graph convergence counterexample mono-empty",
+      "passed": true
+    },
+    {
+      "check": "actual node supervisor integrity and cleanup",
+      "passed": true
+    },
+    {
+      "check": "actual node wall and child exit",
+      "passed": true
+    },
+    {
+      "check": "actual node ledger identity",
+      "passed": true
+    },
+    {
+      "check": "actual node one fixed-cap attempt",
+      "passed": true
+    },
+    {
+      "check": "actual node runner metadata identity",
+      "passed": true
+    },
+    {
+      "check": "historical node transport receipt does not borrow scorer pass",
+      "passed": true
+    },
+    {
+      "check": "actual node no reference/physical qualification/network/page error",
+      "passed": true
+    },
+    {
+      "check": "actual node fixed denominators copied exactly",
+      "passed": true
+    },
+    {
+      "check": "node four actual controls",
+      "passed": true
+    },
+    {
+      "check": "node malformed no emitted state invalid-gyro-shape",
+      "passed": true
+    },
+    {
+      "check": "node malformed no emitted state invalid-source-valid",
+      "passed": true
+    },
+    {
+      "check": "node malformed no emitted state fractional-feature-id",
+      "passed": true
+    },
+    {
+      "check": "node separate actual owner lifetime control",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator stereo",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage stereo",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition stereo",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health stereo",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata stereo",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length stereo",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator mono",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage mono",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition mono",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health mono",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata mono",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length mono",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator empty",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage empty",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition empty",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health empty",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata empty",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length empty",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator stereo-future",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage stereo-future",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition stereo-future",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health stereo-future",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata stereo-future",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length stereo-future",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator mono-empty",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage mono-empty",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition mono-empty",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health mono-empty",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata mono-empty",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length mono-empty",
+      "passed": true
+    },
+    {
+      "check": "node fixed actual query denominator mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "node exact ordered aggregate coverage mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "node complete observer/optimization partition mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "node metadata cannot promote geometric health mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "node summary exact comparison metadata mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "node external output bounded exact length mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "node 787 complete cases",
+      "passed": true
+    },
+    {
+      "check": "node actual empty graph convergence counterexample empty",
+      "passed": true
+    },
+    {
+      "check": "node actual empty graph convergence counterexample mono-empty",
+      "passed": true
+    },
+    {
+      "check": "actual browser supervisor integrity and cleanup",
+      "passed": true
+    },
+    {
+      "check": "actual browser wall and child exit",
+      "passed": true
+    },
+    {
+      "check": "actual browser ledger identity",
+      "passed": true
+    },
+    {
+      "check": "actual browser one fixed-cap attempt",
+      "passed": true
+    },
+    {
+      "check": "actual browser runner metadata identity",
+      "passed": true
+    },
+    {
+      "check": "historical browser transport receipt does not borrow scorer pass",
+      "passed": true
+    },
+    {
+      "check": "actual browser no reference/physical qualification/network/page error",
+      "passed": true
+    },
+    {
+      "check": "actual browser fixed denominators copied exactly",
+      "passed": true
+    },
+    {
+      "check": "browser four actual controls",
+      "passed": true
+    },
+    {
+      "check": "browser malformed no emitted state invalid-gyro-shape",
+      "passed": true
+    },
+    {
+      "check": "browser malformed no emitted state invalid-source-valid",
+      "passed": true
+    },
+    {
+      "check": "browser malformed no emitted state fractional-feature-id",
+      "passed": true
+    },
+    {
+      "check": "browser separate actual owner lifetime control",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator stereo",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage stereo",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition stereo",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health stereo",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata stereo",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length stereo",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator mono",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage mono",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition mono",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health mono",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata mono",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length mono",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator empty",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage empty",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition empty",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health empty",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata empty",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length empty",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator stereo-future",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage stereo-future",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition stereo-future",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health stereo-future",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata stereo-future",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length stereo-future",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator mono-empty",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage mono-empty",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition mono-empty",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health mono-empty",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata mono-empty",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length mono-empty",
+      "passed": true
+    },
+    {
+      "check": "browser fixed actual query denominator mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "browser exact ordered aggregate coverage mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "browser complete observer/optimization partition mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "browser metadata cannot promote geometric health mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "browser summary exact comparison metadata mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "browser external output bounded exact length mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "browser 787 complete cases",
+      "passed": true
+    },
+    {
+      "check": "browser actual empty graph convergence counterexample empty",
+      "passed": true
+    },
+    {
+      "check": "browser actual empty graph convergence counterexample mono-empty",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity node module_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity node host_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity node build_receipt_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity node preparation_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity node source_freeze",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity node exact_canonical_input_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity browser module_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity browser host_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity browser build_receipt_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity browser preparation_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity browser source_freeze",
+      "passed": true
+    },
+    {
+      "check": "actual shared source/module/input identity browser exact_canonical_input_sha256",
+      "passed": true
+    },
+    {
+      "check": "actual 15+6+14 comparison denominators",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 0",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 1",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 2",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 3",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 4",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 5",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 6",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 7",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 8",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 9",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 10",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 11",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 12",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 13",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 14",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 15",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 16",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 17",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 18",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 19",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 20",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 21",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 22",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 23",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 24",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 25",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 26",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 27",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 28",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 29",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 30",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 31",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 32",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 33",
+      "passed": true
+    },
+    {
+      "check": "actual comparison complete/passed 34",
+      "passed": true
+    },
+    {
+      "check": "actual causal prefix exact zero 0",
+      "passed": true
+    },
+    {
+      "check": "actual causal prefix exact zero 1",
+      "passed": true
+    },
+    {
+      "check": "actual causal prefix exact zero 2",
+      "passed": true
+    },
+    {
+      "check": "actual causal prefix exact zero 3",
+      "passed": true
+    },
+    {
+      "check": "actual causal prefix exact zero 4",
+      "passed": true
+    },
+    {
+      "check": "actual causal prefix exact zero 5",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant stereo",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant mono",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant empty",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant stereo-prefix",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant stereo-future",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant mono-empty",
+      "passed": true
+    },
+    {
+      "check": "actual Node/browser pose exact sign invariant mono-recycled",
+      "passed": true
+    },
+    {
+      "check": "independent aggregate maximum across cross-runtime comparisons",
+      "passed": true
+    },
+    {
+      "check": "2361 cases plus six separate lifecycle emissions",
+      "passed": true
+    },
+    {
+      "check": "actual authored numerical parity only pass",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope 30.712059621",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope 46.830573474",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope 16.118513853",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope 2,361",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope wrong-ID",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope unknown",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope 100",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope No public dataset",
+      "passed": true
+    },
+    {
+      "check": "report retains evidence scope not measured physical error",
+      "passed": true
+    }
+  ],
+  "check_count": 288,
+  "aggregate_counts": {
+    "case_emissions": 2361,
+    "lifecycle_emissions_separate": 6,
+    "metadata_complete": 2361,
+    "baseline_comparisons": 15,
+    "cross_runtime_comparisons": 14,
+    "prefix_comparisons": 6,
+    "total_comparisons": 35,
+    "prefix_numeric_pairs": 366,
+    "native_qualified_positions": 0
+  },
+  "actual_scoring_wall": {
+    "original_failed_s": 30.712059621000662,
+    "new_attempt_s": 16.11851385299815,
+    "cumulative_s": 46.83057347399881,
+    "declared_total_cap_s": 180,
+    "original_30s_failure_preserved": true
+  },
+  "native_wasm_max_translation_difference_authored_m": 3.776073080913368e-12,
+  "recorded_input_output_hash_bindings": {
+    "native/stereo": {
+      "output_sha256": "0d5525f058a061f1687ee1fa1f952c8436d1bd40097fb3a34ca4557cd5d71ce9",
+      "output_bytes": 7779788,
+      "canonical_input_sha256": "08d3b0ed625853ec06f7c2d5566be2b43ff7348d7cc5953a0eeff69f6f644b7e"
+    },
+    "native/mono": {
+      "output_sha256": "77a3e0a5bd3de3fdb52b0fdb08d96f4523900544690d50bab5af7b7c447640f4",
+      "output_bytes": 2777521,
+      "canonical_input_sha256": "1332b4977eff0115faa0534e7ee8948c9c56b4a6066896f4f7a88c96ae57457b"
+    },
+    "native/empty": {
+      "output_sha256": "7c6fd936436cd6d0976e1e180c09181cc90ca36cfd05dd66f598b3db3d7acbd9",
+      "output_bytes": 354802,
+      "canonical_input_sha256": "6501e616d5f5dc5a5b87cf1fba7fbaa8ddce96a531d0550a8fe88b98866d1165"
+    },
+    "native/stereo-prefix": {
+      "output_sha256": "8ffcc2bd890865a31cca38c1080e65516bdfe400ac772cb035376c81b9a1e0ed",
+      "output_bytes": 3906488,
+      "canonical_input_sha256": "f814e8f04058bb35b640537d3f67e578eb030e8e01a0105dde4b1e3e62cdacec"
+    },
+    "native/stereo-future": {
+      "output_sha256": "96e8c6904e47d0cdd1473fc1b6961bde76371689ab0afcf75d48c8e0018d5117",
+      "output_bytes": 4087007,
+      "canonical_input_sha256": "0cdd370335eaddf06c57cf393133ca7ee34a28cfcc4de14f4b9ddd4ece03ccea"
+    },
+    "native/mono-empty": {
+      "output_sha256": "b429147c0a6b575e476fd5b4c9d937b798cdc0ddc582d421e36e1a05f5ca4f8c",
+      "output_bytes": 354681,
+      "canonical_input_sha256": "c697375a7523a4c52abf0d685c93079aa597b62180389b316984154d71889131"
+    },
+    "native/mono-recycled": {
+      "output_sha256": "a3f720779f20cc4e321630daa835952eb9df76af7d0f3459d0eed8d154af8251",
+      "output_bytes": 2320628,
+      "canonical_input_sha256": "00b2cdb05afcd1ac3e7d7f1cedff1887ee15fbc0f1cdf5a048332d1a4d6527d6"
+    },
+    "node/stereo": {
+      "output_sha256": "fea3c9d92326936a93e51abe6c8d170867efe03f1db263e935baf6f9bef02112",
+      "output_bytes": 7778545,
+      "canonical_input_sha256": "08d3b0ed625853ec06f7c2d5566be2b43ff7348d7cc5953a0eeff69f6f644b7e"
+    },
+    "node/mono": {
+      "output_sha256": "92e9da649d9f004b195e2780d32363b0a514b7e80b6a7e2b8091d3fa6397e839",
+      "output_bytes": 2776067,
+      "canonical_input_sha256": "1332b4977eff0115faa0534e7ee8948c9c56b4a6066896f4f7a88c96ae57457b"
+    },
+    "node/empty": {
+      "output_sha256": "04219ac6777c2491a5684d4f61e7d17314e0a24f66b25d80a8ef3a283609cfcc",
+      "output_bytes": 353346,
+      "canonical_input_sha256": "6501e616d5f5dc5a5b87cf1fba7fbaa8ddce96a531d0550a8fe88b98866d1165"
+    },
+    "node/stereo-prefix": {
+      "output_sha256": "eb07c4a9d67fcbb837139e8f0fa9e720b7776b49c1ad881af3400ccd14a43fe7",
+      "output_bytes": 3905945,
+      "canonical_input_sha256": "f814e8f04058bb35b640537d3f67e578eb030e8e01a0105dde4b1e3e62cdacec"
+    },
+    "node/stereo-future": {
+      "output_sha256": "0c84bb16c6958322399014519800151f9ed3ca00a3f00b1eb126902262dc8255",
+      "output_bytes": 4085777,
+      "canonical_input_sha256": "0cdd370335eaddf06c57cf393133ca7ee34a28cfcc4de14f4b9ddd4ece03ccea"
+    },
+    "node/mono-empty": {
+      "output_sha256": "e6416dd8db01ea7cbef9c74637ac1f9e95cc3f75c52e0031b8edf18fc97df2f7",
+      "output_bytes": 353225,
+      "canonical_input_sha256": "c697375a7523a4c52abf0d685c93079aa597b62180389b316984154d71889131"
+    },
+    "node/mono-recycled": {
+      "output_sha256": "c634a48b9394c7b52b0932d1555802ecc5fcf66764b1cdc3a216e98d925e9b3e",
+      "output_bytes": 2319190,
+      "canonical_input_sha256": "00b2cdb05afcd1ac3e7d7f1cedff1887ee15fbc0f1cdf5a048332d1a4d6527d6"
+    },
+    "browser/stereo": {
+      "output_sha256": "7d07f5c685a988b612a8a04174b12e4307c4ef5cf4413be013721bbef25419c5",
+      "output_bytes": 7778287,
+      "canonical_input_sha256": "08d3b0ed625853ec06f7c2d5566be2b43ff7348d7cc5953a0eeff69f6f644b7e"
+    },
+    "browser/mono": {
+      "output_sha256": "4ab81a52680280d4e1c222379feccecb3562bf73cc73159ca335cceca270703e",
+      "output_bytes": 2775752,
+      "canonical_input_sha256": "1332b4977eff0115faa0534e7ee8948c9c56b4a6066896f4f7a88c96ae57457b"
+    },
+    "browser/empty": {
+      "output_sha256": "3a979fd2371dc5109e9cb29de3242aa8675a29dbad9cad3304d31f4f844d8734",
+      "output_bytes": 352983,
+      "canonical_input_sha256": "6501e616d5f5dc5a5b87cf1fba7fbaa8ddce96a531d0550a8fe88b98866d1165"
+    },
+    "browser/stereo-prefix": {
+      "output_sha256": "6911cefb40b9ef30be040a1d4e9f8a509bbc0511aec77af6d270987fb9dfcfc5",
+      "output_bytes": 3905762,
+      "canonical_input_sha256": "f814e8f04058bb35b640537d3f67e578eb030e8e01a0105dde4b1e3e62cdacec"
+    },
+    "browser/stereo-future": {
+      "output_sha256": "493fe18dd48327dd11cb9c364f5fb5bcc245eef91399c065927e158442e74b41",
+      "output_bytes": 4085414,
+      "canonical_input_sha256": "0cdd370335eaddf06c57cf393133ca7ee34a28cfcc4de14f4b9ddd4ece03ccea"
+    },
+    "browser/mono-empty": {
+      "output_sha256": "f5f41f95a3a63c17d0ed5bc20a635c3c672b3d16ba8d2e363f55abea89d80efa",
+      "output_bytes": 352862,
+      "canonical_input_sha256": "c697375a7523a4c52abf0d685c93079aa597b62180389b316984154d71889131"
+    },
+    "browser/mono-recycled": {
+      "output_sha256": "fa51a1a4ad77e89379b6e1d001d3bb326092565dcd5b1c2fe25303c11e39b855",
+      "output_bytes": 2318962,
+      "canonical_input_sha256": "00b2cdb05afcd1ac3e7d7f1cedff1887ee15fbc0f1cdf5a048332d1a4d6527d6"
+    }
+  },
+  "metadata_artifact_hashes": {
+    "experiments/basalt-incremental-support/results/execution-browser.json": {
+      "sha256": "a3fdd67a1c090126dd0cf98ff6550af744dd3597dff89274a0ba10e5ec1d91b5",
+      "bytes": 9274
+    },
+    "experiments/basalt-incremental-support/results/execution-node.json": {
+      "sha256": "c74d69faf67b81c1d765217086662a7212234570ab8a80f4284ea55ee947f42b",
+      "bytes": 8598
+    },
+    "experiments/basalt-incremental-support/results/execution-native.json": {
+      "sha256": "6e8640b550d4e4f94b90632077d1d3f5e8e840b8426e9d0015afedb5bf8fb56f",
+      "bytes": 9374
+    },
+    "experiments/basalt-incremental-support/results/comparison.json": {
+      "sha256": "d755eeb7fc45a57da4fcb1d452a7dd18df6232ddde411789d5f9f2400b266420",
+      "bytes": 32006
+    },
+    "experiments/basalt-incremental-support/results/runtime-summary.json": {
+      "sha256": "bb7d465cf7a0b88c6d038c9a54984b1fcf81fd9a12606bd2d64832939b761aaf",
+      "bytes": 10020
+    },
+    "experiments/basalt-incremental-support/results/scoring-continuation-execution.json": {
+      "sha256": "f334bf8ec407e6c6f97476a9963b90787f7932fe5e550d0d2c0403658ade7806",
+      "bytes": 4282
+    },
+    "experiments/basalt-incremental-support/results/scoring-continuation-attempts.json": {
+      "sha256": "70468faaefce44528d1f36438f72d08c819f8f52febaea34bc9949ead690379c",
+      "bytes": 5147
+    },
+    "experiments/basalt-incremental-support/results/scoring-continuation-markers.json": {
+      "sha256": "84b4b776b98057b5023d0b569cc36a4d7c37deae71bf5a2ed26acbde186667c9",
+      "bytes": 578
+    },
+    "experiments/basalt-incremental-support/results/scoring-continuation-plan.json": {
+      "sha256": "28ec825219de328a60d6e2a566bb93490c8a8e27d290965542c095712d467faa",
+      "bytes": 6603
+    },
+    "experiments/basalt-incremental-support/results/scoring-continuation.py.source": {
+      "sha256": "f886f2eebd47bea693cd4d9537043795a3d1b41d0f953eb6a3ab1f2a7902b7c1",
+      "bytes": 8883
+    },
+    "experiments/basalt-incremental-support/results/scorer-original-failure/comparison.json": {
+      "sha256": "d0cec4ecc07bb5bb818b00dc7bc29994ef144b66be88476a382ed70261b53599",
+      "bytes": 76
+    },
+    "experiments/basalt-incremental-support/results/scorer-original-failure/supervisor.py.source": {
+      "sha256": "8f56897ef40b418adf04af1ba18ad3c0d4a385f8f4b79698561c326ca7422d29",
+      "bytes": 2233
+    },
+    "experiments/basalt-incremental-support/results/scorer-original-failure/scoring.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-incremental-support/results/scorer-original-failure/scoring-execution.json": {
+      "sha256": "0df4ab804b902f9414d58c12a08e6efed14087bfc6d5e229a8e517fd116e6ebe",
+      "bytes": 2356
+    },
+    "experiments/basalt-incremental-support/results/scorer-original-failure/scoring-attempts.json": {
+      "sha256": "1b0bdb0e44150cde275fe7a4b68852a6045cd3909c99bd19cb982fd53ddc4b5c",
+      "bytes": 2439
+    },
+    "docs/research/basalt-incremental-support-results.md": {
+      "sha256": "c3bfe4f9e0f725e37403f07975066cae48bd4e1c18d975041188f6b18c0e9e10",
+      "bytes": 14060
+    }
+  },
+  "method": [
+    "Read actual terminal supervisor/runner/ledger/control/comparison metadata and immutable original failure.",
+    "Rehash 25 bounded admitted metadata pins, selected exact interpreter, runner receipts and aggregate/report bytes; compare saved input/output hashes and output lengths.",
+    "Independently reconcile coverage/optimizer partitions/totals/comparison maxima and 180-second prior-plus-new arithmetic.",
+    "Inspect frozen scorer source for exact ns/revision/provenance/order, all candidates exited before row reads, baseline-only/no truth fitting and full unchanged pre/post guards."
+  ],
+  "limits": [
+    "No compiler, browser, native/WASM instantiation, test, scorer/candidate rerun or raw sensor/pose/reference row read.",
+    "No independent numerical residual recomputation; recorded parity values remain scorer results, independently reconciled from saved aggregates.",
+    "Did not repeat full 672MB method freeze or hash 120MB raw outputs; exact raw hashes are preserved metadata bindings already checked by the executed frozen scorer.",
+    "Authored perfect-ID/calibrated known fixtures are not physical/phone/device, optical frontend or carry-heading accuracy qualification.",
+    "Empty graphs still report 100 converged optimizations per empty case/runtime: convergence cannot establish observability/position/recovery health.",
+    "Native solver flags differ slightly from WASM despite numerical pose parity; platform-specific diagnostics retained.",
+    "Wrong-ID counts are whole-fixture aggregates, not a post-drop same-event recovery conclusion.",
+    "Historical transport receipts intentionally remain passed:false awaiting independent comparison; new comparison is a separate artifact.",
+    "Original 30-second scorer failure remains failed/outside budget; internal timeout phase unknown."
+  ]
+}
