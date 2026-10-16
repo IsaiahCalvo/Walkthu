@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT
+// Sealed saved-output postanalysis only. No estimator, GT, WASM or source mutation.
+import fs from'node:fs';import path from'node:path';import crypto from'node:crypto';import assert from'node:assert/strict';import{evaluate,type Sample}from'./evaluator';
+const[planFile,expected,out]=process.argv.slice(2),sha=(b:Buffer)=>crypto.createHash('sha256').update(b).digest('hex');
+assert.equal(sha(fs.readFileSync(planFile)),expected);const p=JSON.parse(fs.readFileSync(planFile,'utf8'));
+const read=(pin:any)=>{const st=fs.lstatSync(pin.path);assert(st.isFile()&&!st.isSymbolicLink()&&st.size===pin.bytes);const b=fs.readFileSync(pin.path);assert.equal(sha(b),pin.sha256);return b;};
+for(const x of p.pins)read(x);const binding=JSON.parse(read(p.binding).toString());const result:any={schema:'walkthu-readiness-registration-reachability-v1',status:'pending',profiles:{},GTRead:false,estimatorExecuted:false,physicalAccuracy:null,physicalSameWorldRecoveryQualification:null,sourceToHostMapping:null,authoredOracleFixesNotMeasuredPhysicalFixes:true,poseValuesExported:false};
+const save=()=>fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(result,null,2)+'\n');save();
+for(const label of p.profiles){
+ const c=p.cases[label],meta=binding.cases[label],rows=read(c.raw).toString().trimEnd().split('\n'),old=read(c.old).toString().trimEnd().split('\n').map((s:string)=>JSON.parse(s)),next=read(c.next).toString().trimEnd().split('\n').map((s:string)=>JSON.parse(s));assert.equal(rows.length,601);assert.equal(old.length,601);assert.equal(next.length,601);const cases:any[]=[];let prefixExact=0;
+ const parsed=rows.map((s:string,i:number)=>{assert(Buffer.byteLength(s)<=1048576);const r=JSON.parse(s);assert.equal(r.source_index,i);const d=r.output;assert.equal(d.source_clock,meta.profile.source_clock);assert.equal(d.clock_epoch,meta.profile.clock_epoch);assert.equal(d.frame_epoch,meta.profile.frame_epoch);assert.equal(d.capture_id,'room1-cam0-'+i);assert.equal(d.target_ns,r.sealed_source_context.input.source_ns);assert.equal(old[i].index,i);assert.equal(next[i].index,i);assert.equal(old[i].original_strict_state,next[i].original_strict_state);return r;});
+ for(const selection of p.selections){
+  const verdicts=selection==='old-combined'?old:next;
+  const samples:Sample[]=parsed.map((r:any,i:number)=>{const v=verdicts[i],d=r.output;const eligible=v.strictAndCandidate===true||(selection==='new-with-reentry'&&v.conditionalReentry===true);if(eligible)assert(Array.isArray(d.position)&&d.position.length===3&&d.position.every(Number.isFinite));return{index:i,sourceNs:d.target_ns,consumedNs:d.consumed_imu_ns,sourceClock:d.source_clock,clockEpoch:d.clock_epoch,frameEpoch:d.frame_epoch,ownerKey:JSON.stringify([meta.provider_owner,meta.profile.artifact_sha256,d.source_support_observer.reactor_handle,d.source_support_observer.local_instance_epoch]),eligible,qualification:eligible?(v.conditionalReentry?'conditional-reentry':'initial'):'none',status:v.status,reason:v.reason,position:eligible?d.position:null,receiptSteadyNs:d.receipt_steady_ns??null,emissionSteadyNs:d.emission_steady_ns??null};});
+  for(const minimumChordM of p.minimum_chords_m)for(const variant of p.variants){
+   const options={minimumChordM,variant},a=evaluate(samples,options),prefix=evaluate(samples.slice(0,101),options);assert.deepEqual(prefix.records,a.records.slice(0,101),'independent chronological prefix records');assert.deepEqual(prefix.summary.fixes,a.summary.fixes.filter((f:any)=>f.index<101),'no outcome-chosen future tap');prefixExact+=101;
+   cases.push({selection,minimumChordM,variant,...a.summary});
+  }
+ }
+ result.profiles[label]={allSourceRows:601,policyComparisons:cases.length,fullEngineQueries:cases.reduce((n,v)=>n+v.queries,0),prefixExact,sourceProfileSha256:sha(Buffer.from(JSON.stringify(meta.profile))),clockAndReceiptProvenancePreservedInternally:true,sourceValuesExported:false,cases};save();
+}
+for(const pin of p.pins)read(pin);assert.equal(sha(fs.readFileSync(planFile)),expected);result.status='completed-software-reachability-not-physical-tracking';save();console.log(JSON.stringify({status:result.status,profiles:Object.fromEntries(Object.entries(result.profiles).map(([k,v]:any)=>[k,{fullEngineQueries:v.fullEngineQueries,prefixExact:v.prefixExact,normal:v.cases.filter((x:any)=>x.variant==='normal').map((x:any)=>({selection:x.selection,chord:x.minimumChordM,estimatedQueries:x.estimatedQueries,taps:x.explicitAuthoredTapCount,episodes:x.episodes.length}))}]))}));
