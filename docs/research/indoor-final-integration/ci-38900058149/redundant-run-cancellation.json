@@ -1,0 +1,7 @@
+{
+  "run_id": 38901155777,
+  "head": "c66c2031d5684c9c3c9b13506f64f6faf21c41df",
+  "requested_action": "cancel",
+  "reason": "Full application/code+dependency+scripts/workflow objects match the completed552s successful2eeef44 run exactly. Subsequent source changes are standalone experiments with separate checks. Avoid a redundant full application run while native/mobile integration is active.",
+  "not_claimed": "The cancelled run is not a passing run; later mobile source changes need fresh integrated verification."
+}

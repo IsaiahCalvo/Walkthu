@@ -14,8 +14,10 @@ The exact-time cue is exported through the shared API. A newer full CI run on
 Rooteb0b054 replaces28 literals with equivalent constructors without changing
 arithmetic or targets;19 cue tests and full shared/web types pass in90.095s.
 [Exact failure, source audit and passing local checks](indoor-final-integration/activity-bigint-compatibility/report.md)
-are retained. Full CI46ad99c below is an earlier source-specific pass, not a
-latest-source verification claim.
+are retained. Full CI38900058149 subsequently passes on2eeef44 in552s; exact currentc66c203
+application/dependency/scripts/workflow objects match. [Its actual evidence](indoor-final-integration/ci-38900058149/report.md)
+retains the source boundary and deliberate cancellation of a redundant later run.
+New native/mobile integration still needs its own fresh full verification.
 
 The [existing private cadence and public-prefix method](motion-private-cadence-results.md)
 now executes:1,613 native/receipt/vector bit-preserving acceleration samples,

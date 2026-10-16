@@ -1,0 +1,43 @@
+{
+  "ci_head": "2eeef44faabd98de13320da83d805e5551897b1d",
+  "local_head": "c66c2031d5684c9c3c9b13506f64f6faf21c41df",
+  "objects": [
+    {
+      "path": "apps",
+      "ci_object": "9f818742432def78f4b8d3dbb3cea78c4cf9343e",
+      "local_object": "9f818742432def78f4b8d3dbb3cea78c4cf9343e",
+      "same": true
+    },
+    {
+      "path": "packages",
+      "ci_object": "f52c17166232853fc3e1a32009f96f0ab03dd18b",
+      "local_object": "f52c17166232853fc3e1a32009f96f0ab03dd18b",
+      "same": true
+    },
+    {
+      "path": "package.json",
+      "ci_object": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "local_object": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "same": true
+    },
+    {
+      "path": "package-lock.json",
+      "ci_object": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+      "local_object": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+      "same": true
+    },
+    {
+      "path": "scripts",
+      "ci_object": "89d8a0db398b821b7d01363850b129a44050afce",
+      "local_object": "89d8a0db398b821b7d01363850b129a44050afce",
+      "same": true
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "ci_object": "59c0b94ef6474440cdf3d67bc0232affff7a47f9",
+      "local_object": "59c0b94ef6474440cdf3d67bc0232affff7a47f9",
+      "same": true
+    }
+  ],
+  "limit": "Matches application/check entrypoints; new standalone experiment code has separate runtime evidence."
+}

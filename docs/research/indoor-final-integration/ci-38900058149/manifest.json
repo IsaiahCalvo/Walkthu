@@ -1,0 +1,29 @@
+{
+  "artifacts": [
+    {
+      "path": "redundant-run-cancellation.json",
+      "bytes": 523,
+      "sha256": "08d19052a3a85ae94f6ce7ae30251eaaeeee530e433874523d1931f2aa6fdadc"
+    },
+    {
+      "path": "report.md",
+      "bytes": 833,
+      "sha256": "9ecba85676cdb0a12c81733d1a814e42f54822ab225ee639bef9f951b41b6af7"
+    },
+    {
+      "path": "run.json",
+      "bytes": 1067,
+      "sha256": "dc08219e8fdee2229cb77867f19b7347d865fc98a3fe01e6f06cda26ce2ba254"
+    },
+    {
+      "path": "source-match.json",
+      "bytes": 1404,
+      "sha256": "c90c4112aed44cd1d40006c82193d3d8886c125081fe08632622ada24c3f700b"
+    },
+    {
+      "path": "workflow.yml",
+      "bytes": 483,
+      "sha256": "b32ae0bf11dbef8eef143e9894c1376db16ad6327f04e779b15a4ea443c64dad"
+    }
+  ]
+}

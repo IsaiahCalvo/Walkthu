@@ -19,15 +19,16 @@ The Goal is active. Actual-viewer page links are implemented and browser tested;
 usable automatic cross-device tracking is not yet delivered. Continue execution
 without an owner walk, production merge or hourly reminder.
 
-- The newer full CI run38897939782 on36bcce2 failed. API annotations identify
-  BigInt literal syntax rejected by the web consumer’s ES2017 target. Rooteb0b054
-  changes28 literals to exactly equivalent constructors, preserving arithmetic
-  and compiler targets. All19 cue tests, full shared types and full web types
-  pass on the amended source in90.095s, with unchanged source and absent process
-  groups. Exact CI annotations, independent source audit and actual logs are in
-  `docs/research/indoor-final-integration/activity-bigint-compatibility/`.
-  Earlier full CI38893077304 remains a pass on its earlier exact source; no new
-  full verify pass is claimed for the latest integration.
+- **Full application CI now passes with the shared cue and compatibility fix**:
+  run38900058149 on2eeef44, job552s. Exact apps/packages/root package+lock/scripts/
+  workflow objects match localc66c203. API/workflow/source proof is retained in
+  `docs/research/indoor-final-integration/ci-38900058149/`; no individual test counts
+  are inferred. Redundant c66c203 verify38901155777 was deliberately cancelled
+  after this source match, not passed. Later mobile integration requires fresh
+  verification. The earlier36bcce2 CI failure is retained: ES2017 rejected BigInt
+  literals; rooteb0b054 changes28 to equivalent constructors. Its19 cue tests and
+  full shared/web types also pass locally in90.095s. Exact failure/audit/logs are
+  in `docs/research/indoor-final-integration/activity-bigint-compatibility/`.
 - The existing private trace and four fixed public30s regression prefixes now
   execute successfully. All1,613 acceleration samples preserve native/receipt/
   vector bits; cadence is conditionally20Hz, not50Hz. All2,182 shared/reference
@@ -56,8 +57,20 @@ without an owner walk, production merge or hourly reminder.
   moving frontend work off the page thread and retiring queued handlers are
   active implementation work, not yet a passing runtime.
 
-Next: source-reviewed GT-free observer controls, actual offline mobile bundle
-export, then resume unchanged Android API compilation from exact caches. Native
+The GT-free observer now passes21 Python controls and separately compiled/executed
+C++ ownership controls,5.036/20s and4.450/20s, source unchanged/all groups absent.
+The actual hooked upstream build/public capture remains separate unexecuted work.
+Mobile Metro has now exposed and repaired a nested dependency layout issue, then
+found the canonical frontend missing from Expo’s default watch folders. A narrow
+production config addition is being prepared; both failures remain. Android’s
+same-cache continuation compiled both actual plugins and reached our module,
+then failed missing defaultConfig.versionName:335.001s, zero owned descendants.
+Minimal module version metadata is fixed in50b4584; API classes remain unqualified.
+Remaining aggregate Maven/preflight allowance is841,715,090B.
+
+Next: amended20s Go worker control stage/conditional60s browser run, the native
+API compile with fixed version metadata, and actual Metro export with the exact
+frontend watch folder. Native
 capture metadata/calibration and worker frontend lanes may advance source code
 in parallel. Inspect agents and explicit CPU-release receipts before compilers.
 Preserve the stable phone lab/QR/inbox; no publication or owner trial is needed.
