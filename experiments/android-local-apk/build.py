@@ -204,6 +204,7 @@ def main():
             # Refresh its normal SDK action, without patching that dependency
             # or invalidating unrelated Kotlin/CMake tasks.
             'gradle.projectsEvaluated {\n'
+            '  if (gradle.rootProject.projectDir.canonicalFile != new File('+json.dumps(str(android))+').canonicalFile) return\n'
             '  def app = gradle.rootProject.findProject(":app")\n'
             '  def updates = app?.tasks?.findByName("createReleaseUpdatesResources")\n'
             '  if (updates == null) throw new GradleException("Required indoor Updates resource task missing")\n'

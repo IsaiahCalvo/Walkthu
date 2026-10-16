@@ -1,0 +1,26 @@
+{
+  "status": "failed",
+  "whole_wall_s": 53.14921388900257,
+  "exit_code": 1,
+  "source_unchanged": true,
+  "assets_unchanged": true,
+  "original_flow_assets_unchanged": true,
+  "cleanup": {
+    "observed_owned_processes": 2,
+    "history_limit": 8192,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "failure": "Owned global projectsEvaluated hook also ran for included ReactNative Gradle plugin build, which legitimately has no app/Updates task.",
+  "minimal_fix": "Skip hook when rootProject.projectDir.canonicalFile differs from exact intended Android project root; require both tasks fail-closed only in intended root. No dependency/app/native source edit.",
+  "old_attempt_still_failed": true,
+  "cumulative_repackage_allowance_s": 900,
+  "remaining_after_actual_failure_s": 846.8507861109974,
+  "next_shorter_whole_build_cap_s": 846,
+  "old_immutable_c7_untouched": true
+}
