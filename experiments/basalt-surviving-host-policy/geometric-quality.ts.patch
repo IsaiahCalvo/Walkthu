@@ -1,0 +1,44 @@
+--- /workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts
++++ geometric-quality.ts
+@@ -3,3 +3,3 @@
+-import type { BasaltConditionalCandidate } from './basalt-provider-state';
+-import { clock, copyOwned, decodeGeometricPacket, digest, integer, need, object, text } from './basalt-geometric-quality-packet';
+-import type { JsonRecord } from './basalt-geometric-quality-packet';
++import type { BasaltConditionalCandidate } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-provider-state';
++import { clock, copyOwned, decodeGeometricPacket, digest, integer, need, object, text } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet';
++import type { JsonRecord } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet';
+@@ -7 +7 @@
+-  strict: 'older-host-full-huber-pre-post-v1', support: 'post-full-huber-8-host-3-transitions-v1',
++  strict: 'older-host-full-huber-pre-post-v1', support: 'post-surviving-host-full-huber-8-host-3-transitions-v2',
+@@ -35 +35 @@
+-  schema: 'walkthu-basalt-geometric-quality-v1'; policyVersion: BasaltGeometricQualityPolicy;
++  schema: 'walkthu-basalt-surviving-host-quality-v2'; policyVersion: BasaltGeometricQualityPolicy;
+@@ -80 +80 @@
+-    schema: 'walkthu-basalt-geometric-quality-v1', policyVersion: policy, status, reason, targetNs: target,
++    schema: 'walkthu-basalt-surviving-host-quality-v2', policyVersion: policy, status, reason, targetNs: target,
+@@ -100,0 +101,10 @@
++      if (policy !== strict) {
++        need(!p.keys.some((k: JsonRecord) => ['invalid-key','invalid-host','invalid-calibration','invalid-projection','missing-state','nonfinite-state','nonfinite-residual'].includes(k.status)), 'surviving-policy-domain-or-nonfinite-fault');
++        if (name === 'post') {
++          const previous = new Map<string, JsonRecord>(packet.pre.keys.map((k: JsonRecord) => [k.camera + ':' + k.id, k]));
++          for (const key of p.keys) {
++            const pre = previous.get(key.camera + ':' + key.id)!;
++            if (pre.associated && key.associated) need(pre.host_source_ns === key.host_source_ns && pre.host_camera === key.host_camera, 'host-lineage-changed-inside-target');
++          }
++        }
++      }
+@@ -109 +119 @@
+-    if (phases.pre.size !== phases.post.size || [...phases.pre.keys()].some(k => !phases.post.has(k))) return ['unknown', 'stored-older-host-evidence-changed-across-phases', coverage];
++    if (policy === strict && (phases.pre.size !== phases.post.size || [...phases.pre.keys()].some(k => !phases.post.has(k)))) return ['unknown', 'stored-older-host-evidence-changed-across-phases', coverage];
+@@ -117,0 +128,7 @@
++    const removed = [...phases.pre.keys()].filter(k => !phases.post.has(k));
++    const gained = [...phases.post.keys()].filter(k => !phases.pre.has(k));
++    coverage!.survivingHostAccounting = { policy: support, immutableIncomingKeyAccounting: true,
++      preOlderKeys: phases.pre.size, postOlderKeys: phases.post.size,
++      survivingOlderKeys: phases.post.size - gained.length,
++      removedOlderUnverifiedKeys: removed.length, gainedOlderUnverifiedKeys: gained.length,
++      removedResidualsImputed: false, addedAssociationsAdmitted: false };
+@@ -120 +137,2 @@
+-      const pre = phases.pre.get(id)!;
++      const pre = phases.pre.get(id);
++      if (!pre) { excluded++; continue; }

@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-surviving-host-reversible-source-v1",
+  "geometric": {
+    "original_path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts",
+    "original_sha256": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb",
+    "derived_sha256": "20bf3941c887d9f494b17f5c8415666d59cfd43319b5510e6b73de55be20ac2b",
+    "patch_sha256": "036bde7c4c278d8e7626ede6eedaedbcac5ff48dfe5639e716a8b22235c26d13",
+    "reverse_restores_all_original_bytes": true,
+    "old_source_written": false,
+    "replacement_rules": 8
+  },
+  "consumer": {
+    "original_path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/policy.ts",
+    "original_sha256": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad",
+    "derived_sha256": "7b02324107f8882c5d9a631060b27a1c92f5a518a42101ab839dca861bb910e7",
+    "patch_sha256": "33fce18c8bbc2a835e9ecfc8f42f360431e403243683764a6ff3a0162d7299ba",
+    "reverse_restores_all_original_bytes": true,
+    "old_source_written": false,
+    "replacement_rules": 6
+  },
+  "thresholds_unchanged": {
+    "postMaxPx": 1,
+    "continuousIdentities": 8,
+    "transitions": 3,
+    "positiveVisualCurrent": 30,
+    "positiveVisualPersistent": 30,
+    "positiveArea": 0.05,
+    "maximumSourceGapNs": "1000000000"
+  },
+  "oldVerdictsRevived": false
+}

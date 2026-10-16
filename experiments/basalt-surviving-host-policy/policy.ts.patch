@@ -1,0 +1,16 @@
+--- /workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/policy.ts
++++ policy.ts
+@@ -3,5 +3,5 @@
+-import { createBasaltProviderState, BASALT_LINEAGE_POLICY } from './positive-source';
+-import { createBasaltGeometricQuality } from '../../packages/shared/src/indoor/basalt-geometric-quality';
+-import {createCertificateReader,canonical} from './certificate';
+-import { copyOwned, clock, need } from '../../packages/shared/src/indoor/basalt-geometric-quality-packet';
+-export const CERTIFIED_CONTINUITY_POLICY = Object.freeze({ version:'source-certified-trial-continuity-v1', maximumGapNs:'1000000000', futureHealthyEmissions:4, minimumHostIdentities:8, postMaximumPx:1 });
++import { createBasaltProviderState, BASALT_LINEAGE_POLICY } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/positive-source';
++import { createBasaltGeometricQuality } from './geometric-quality';
++import {createCertificateReader,canonical} from '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/certificate';
++import { copyOwned, clock, need } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet';
++export const CERTIFIED_CONTINUITY_POLICY = Object.freeze({ version:'source-certified-surviving-host-continuity-v2', maximumGapNs:'1000000000', futureHealthyEmissions:4, minimumHostIdentities:8, postMaximumPx:1 });
+@@ -34 +34 @@
+-    schema:'walkthu-basalt-certified-continuity-consumer-v1',policyVersion:CERTIFIED_CONTINUITY_POLICY.version,status,reason,
++    schema:'walkthu-basalt-surviving-host-continuity-consumer-v2',policyVersion:CERTIFIED_CONTINUITY_POLICY.version,status,reason,
