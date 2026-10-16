@@ -1,0 +1,100 @@
+{
+  "run_id": "9d410b0344ab46489bfd12bb8b7190cb",
+  "method": "post-execution descriptive metadata only; position/quaternion/reference fields parsed but not used; no scoring, eligibility, gate or candidate changes",
+  "cases": {
+    "320x240-nominal": {
+      "source_span_s": 60.002681386,
+      "source_cadence": {
+        "min": 48.755263,
+        "max": 50.830912,
+        "effective_hz": 19.999106244608388
+      },
+      "current_id_range": [
+        0,
+        80
+      ],
+      "shared_id_range": [
+        0,
+        80
+      ],
+      "supported_count": 156,
+      "first_supported_query_ordinal": 2,
+      "last_supported_query_ordinal": 157,
+      "supported_elapsed_span_s": 7.750197439,
+      "first_loss_query_ordinal": 158,
+      "first_loss_elapsed_source_s": 7.900773316,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 0,
+      "native_qualified_positions": 0,
+      "first_loss_mechanical_counts": {
+        "current_unique_landmark_ids": 0,
+        "shared_unique_landmark_ids": 0,
+        "bbox_area_ratio": 0.0,
+        "source_valid": true
+      }
+    },
+    "320x240-empty": {
+      "source_span_s": 6.000318088,
+      "source_cadence": {
+        "min": 49.902,
+        "max": 50.101,
+        "effective_hz": 19.998939762874784
+      },
+      "current_id_range": [
+        0,
+        0
+      ],
+      "shared_id_range": [
+        0,
+        0
+      ],
+      "supported_count": 0,
+      "first_supported_query_ordinal": null,
+      "last_supported_query_ordinal": null,
+      "supported_elapsed_span_s": null,
+      "first_loss_query_ordinal": 0,
+      "first_loss_elapsed_source_s": 0.0,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 121,
+      "native_qualified_positions": 0,
+      "first_loss_mechanical_counts": {
+        "current_unique_landmark_ids": 0,
+        "shared_unique_landmark_ids": 0,
+        "bbox_area_ratio": 0.0,
+        "source_valid": false
+      }
+    },
+    "320x240-frozen": {
+      "source_span_s": 6.000318088,
+      "source_cadence": {
+        "min": 49.902,
+        "max": 50.101,
+        "effective_hz": 19.998939762874784
+      },
+      "current_id_range": [
+        0,
+        0
+      ],
+      "shared_id_range": [
+        0,
+        0
+      ],
+      "supported_count": 0,
+      "first_supported_query_ordinal": null,
+      "last_supported_query_ordinal": null,
+      "supported_elapsed_span_s": null,
+      "first_loss_query_ordinal": 1,
+      "first_loss_elapsed_source_s": 0.050001,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 120,
+      "native_qualified_positions": 0,
+      "first_loss_mechanical_counts": {
+        "current_unique_landmark_ids": 0,
+        "shared_unique_landmark_ids": 0,
+        "bbox_area_ratio": 0.0,
+        "source_valid": false
+      }
+    }
+  },
+  "reused_native_binary_sha256": "611a2d29506bc13839d595b80f920f3876594c01efb55ab4d40164083b32d076"
+}

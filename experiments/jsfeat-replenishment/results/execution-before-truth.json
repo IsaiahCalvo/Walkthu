@@ -1,0 +1,256 @@
+{
+  "run_id": "9d410b0344ab46489bfd12bb8b7190cb",
+  "candidate_processes_exited": 3,
+  "all_three_candidates_complete": true,
+  "ground_truth_read": false,
+  "cases": {
+    "320x240-nominal": {
+      "status": "candidate-complete",
+      "width": 320,
+      "height": 240,
+      "control": "nominal",
+      "expected_queries": 1201,
+      "frontend": {
+        "command": [
+          "node",
+          "/workspace/scratch/indoor-jsfeat-replenishment/experiments/jsfeat-replenishment/frontend.mjs",
+          "/workspace/scratch/rgbd-odometry-venv/bin/python",
+          "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+          "320",
+          "240",
+          "nominal",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-nominal-features.jsonl",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-nominal-producer.log"
+        ],
+        "exit_code": 0,
+        "wall_s": 78.551595618992,
+        "remaining_inclusive_budget_s": 120,
+        "cleanup_reserved_s": 4,
+        "timed_out": false,
+        "owned_group_active_after_cleanup": false,
+        "external_log_sha256": "3a264620e2037a6c2bfe13320a9ced976bc3939659b1e739e81ffeabf3945df3",
+        "aggregate": {
+          "width": 320,
+          "height": 240,
+          "control": "nominal",
+          "selected_queries": 1201,
+          "software_ingestion_acks": 1201,
+          "maximum_ipc_buffer_bytes": 76800,
+          "observed_packets": 1148,
+          "max_current_ids": 80,
+          "frontend_reasons": {
+            "source-context-seeded": 1,
+            "pixel-correspondences-only": 1148,
+            "insufficient-consistent-tracks": 26,
+            "features-reseeded": 26
+          },
+          "repeated_transformed_frames": 0,
+          "empty_transformed_frames": 0,
+          "transformed_input_sha256": "9d733d5d5458abbd8f8d4e8f2c833ba3a41d08a256c6d4d1743e1294e29436fb",
+          "native_qualified_positions": 0,
+          "backend_consumption_claimed": false,
+          "ground_truth_read": false
+        }
+      },
+      "features_sha256": "0a91cfbafb83810653c9026800010d21b7116d3fba0f0d339dad48464cf624ef",
+      "candidate": {
+        "command": [
+          "/workspace/scratch/jsfeat-device-profiles-external/build/basalt_jsfeat_profiles",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-nominal-features.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "320",
+          "240",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-nominal-poses.jsonl",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-nominal-native-status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 19.013249940006062,
+        "remaining_inclusive_budget_s": 119.94741443499515,
+        "cleanup_reserved_s": 4,
+        "timed_out": false,
+        "owned_group_active_after_cleanup": false,
+        "external_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+      },
+      "poses_sha256": "2c8f1695a5afd280afc36a8cfa2c8fea129443086d2fe02f4a5898dcdc6112c1",
+      "native_status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "diagnostic_supported": 156,
+        "emitted_states": 1201,
+        "frontend": "actual-unchanged-JSfeat-and-current-identity-adapter",
+        "ground_truth_read": false,
+        "height": 240,
+        "native_qualified_positions": 0,
+        "selected_queries": 1201,
+        "source_integrity_lost": false,
+        "submitted_queries": 1201,
+        "width": 320
+      }
+    },
+    "320x240-empty": {
+      "status": "candidate-complete",
+      "width": 320,
+      "height": 240,
+      "control": "empty",
+      "expected_queries": 121,
+      "frontend": {
+        "command": [
+          "node",
+          "/workspace/scratch/indoor-jsfeat-replenishment/experiments/jsfeat-replenishment/frontend.mjs",
+          "/workspace/scratch/rgbd-odometry-venv/bin/python",
+          "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+          "320",
+          "240",
+          "empty",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-empty-features.jsonl",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-empty-producer.log"
+        ],
+        "exit_code": 0,
+        "wall_s": 6.055564159003552,
+        "remaining_inclusive_budget_s": 41.448404381008004,
+        "cleanup_reserved_s": 4,
+        "timed_out": false,
+        "owned_group_active_after_cleanup": false,
+        "external_log_sha256": "6239e92d7dac5735347676eef83665d9897fd29f55d0f2fa080d6ecb6d65c142",
+        "aggregate": {
+          "width": 320,
+          "height": 240,
+          "control": "empty",
+          "selected_queries": 121,
+          "software_ingestion_acks": 121,
+          "maximum_ipc_buffer_bytes": 76800,
+          "observed_packets": 0,
+          "max_current_ids": 0,
+          "frontend_reasons": {
+            "insufficient-seed-features": 121
+          },
+          "repeated_transformed_frames": 120,
+          "empty_transformed_frames": 121,
+          "transformed_input_sha256": "d81114e10ab16a320a49f2404cd4977e2158480771c6a744926a5dd0f8e609df",
+          "native_qualified_positions": 0,
+          "backend_consumption_claimed": false,
+          "ground_truth_read": false
+        }
+      },
+      "features_sha256": "7438f8884b9b52c67a07f88490f95d92a27ac1eae69a82c7e6350e3bfd643fca",
+      "candidate": {
+        "command": [
+          "/workspace/scratch/jsfeat-device-profiles-external/build/basalt_jsfeat_profiles",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-empty-features.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "320",
+          "240",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-empty-poses.jsonl",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-empty-native-status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.15292513700842392,
+        "remaining_inclusive_budget_s": 100.93416449498909,
+        "cleanup_reserved_s": 4,
+        "timed_out": false,
+        "owned_group_active_after_cleanup": false,
+        "external_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+      },
+      "poses_sha256": "6929834f979bf05fbb246cb74ca16e56d8305aab3849a4a1307cefb0d4dd4583",
+      "native_status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "frontend": "actual-unchanged-JSfeat-and-current-identity-adapter",
+        "ground_truth_read": false,
+        "height": 240,
+        "native_qualified_positions": 0,
+        "selected_queries": 121,
+        "source_integrity_lost": false,
+        "submitted_queries": 121,
+        "width": 320
+      }
+    },
+    "320x240-frozen": {
+      "status": "candidate-complete",
+      "width": 320,
+      "height": 240,
+      "control": "frozen",
+      "expected_queries": 121,
+      "frontend": {
+        "command": [
+          "node",
+          "/workspace/scratch/indoor-jsfeat-replenishment/experiments/jsfeat-replenishment/frontend.mjs",
+          "/workspace/scratch/rgbd-odometry-venv/bin/python",
+          "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+          "320",
+          "240",
+          "frozen",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-frozen-features.jsonl",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-frozen-producer.log"
+        ],
+        "exit_code": 0,
+        "wall_s": 5.542574005012284,
+        "remaining_inclusive_budget_s": 35.39284022200445,
+        "cleanup_reserved_s": 4,
+        "timed_out": false,
+        "owned_group_active_after_cleanup": false,
+        "external_log_sha256": "72c73419604650acf864bcb04370a6d0c684696e0144f3bb6248dd658f1d8f62",
+        "aggregate": {
+          "width": 320,
+          "height": 240,
+          "control": "frozen",
+          "selected_queries": 121,
+          "software_ingestion_acks": 121,
+          "maximum_ipc_buffer_bytes": 76800,
+          "observed_packets": 0,
+          "max_current_ids": 0,
+          "frontend_reasons": {
+            "source-context-seeded": 1,
+            "repeated-pixels-capture-freshness-unknown": 60,
+            "features-reseeded": 60
+          },
+          "repeated_transformed_frames": 120,
+          "empty_transformed_frames": 0,
+          "transformed_input_sha256": "e9847ebe4a00d5ba2ef23bba90fd979f738186a574776316cf9669ff22daf137",
+          "native_qualified_positions": 0,
+          "backend_consumption_claimed": false,
+          "ground_truth_read": false
+        }
+      },
+      "features_sha256": "6d0c6302f93c4f5fd0bf80a29e6cfc568d1c788b0771ab166f1164cf638b2b58",
+      "candidate": {
+        "command": [
+          "/workspace/scratch/jsfeat-device-profiles-external/build/basalt_jsfeat_profiles",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-frozen-features.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "320",
+          "240",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-frozen-poses.jsonl",
+          "/workspace/scratch/jsfeat-replenishment-external/runs/9d410b0344ab46489bfd12bb8b7190cb/320x240-frozen-native-status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.20463922100316267,
+        "remaining_inclusive_budget_s": 100.78123935798067,
+        "cleanup_reserved_s": 4,
+        "timed_out": false,
+        "owned_group_active_after_cleanup": false,
+        "external_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+      },
+      "poses_sha256": "1d4060761c75e0ea699c92ee92f049a4cd6bb190f32139684b0af2ac7f03c907",
+      "native_status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "frontend": "actual-unchanged-JSfeat-and-current-identity-adapter",
+        "ground_truth_read": false,
+        "height": 240,
+        "native_qualified_positions": 0,
+        "selected_queries": 121,
+        "source_integrity_lost": false,
+        "submitted_queries": 121,
+        "width": 320
+      }
+    }
+  }
+}

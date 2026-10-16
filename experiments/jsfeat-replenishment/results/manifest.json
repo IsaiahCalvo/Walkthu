@@ -1,0 +1,27 @@
+{
+  "status": "completed-results-independent-final-publication-review-pending",
+  "run_id": "9d410b0344ab46489bfd12bb8b7190cb",
+  "files_sha256": {
+    "docs/research/jsfeat-replenishment-results.md": "18586c035acf3db3ad7294a46e38d4e8b58272054e8ce15f07f1e70aacdeca80",
+    "experiments/jsfeat-replenishment/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "experiments/jsfeat-replenishment/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "experiments/jsfeat-replenishment/README.md": "7697de0b906497672afbbc7d2b1bd53cfaa4ae94f16fc8970f086bb3c9e32702",
+    "experiments/jsfeat-replenishment/describe_metadata.py": "d975656abf8ad79bd151dc8b19b71f8350409eef65a0b54331a7f7ca7af6e47b",
+    "experiments/jsfeat-replenishment/freeze.json": "9bd5ee392b881fbfa1d95b13b73f0a19d1dd35c93710b5243e387bb156afca0c",
+    "experiments/jsfeat-replenishment/frontend.mjs": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090",
+    "experiments/jsfeat-replenishment/protocol.md": "61b47bfdc03cb345a2a9d0072ffe3d4a55e5d3676e2effa9022938a91e69f5a1",
+    "experiments/jsfeat-replenishment/results/action-receipt.json": "16cba53be43a659315428b10d70d3fd044201cb4979b56b2b66c4011bac916ec",
+    "experiments/jsfeat-replenishment/results/authored-checks.json": "4f6a902998b9ed8612ff09e95e6a66fdabdbb5d8983e1d5dc0bdfdcac34e655b",
+    "experiments/jsfeat-replenishment/results/cpu-release.json": "b32f28e40339ece2d51051ad87ed1606b189138b76f750c13aae6076512029b8",
+    "experiments/jsfeat-replenishment/results/execution-before-truth.json": "d925e9c91d35dec9dd9ef5fcfb531db2338048f845e6bb168ac564230d6d2b46",
+    "experiments/jsfeat-replenishment/results/final-verification.json": "d42ebc6f1bef677b0c1dbbe88cc1d1ce88c6694cd31012f26bdc885102eda565",
+    "experiments/jsfeat-replenishment/results/independent-predata-audit.json": "eedc70bbb806af96b4bcb2ea60606ba5e336c9a65569c8c205cf04b6caae0a0b",
+    "experiments/jsfeat-replenishment/results/metadata-summary.json": "efb404f4322874a92673f5ec0a386f0fea45086bd3ef84477dd1d528270942f0",
+    "experiments/jsfeat-replenishment/results/replay.json": "fb840365724665befc60ee5c66b492d73b7afd86696dddf4f99e868515da72dc",
+    "experiments/jsfeat-replenishment/run.py": "fe6553db92037145e20abd7621c73333fc48f82818388c1c90d92f05dbf08699",
+    "experiments/jsfeat-replenishment/source-delta.json": "2824ab99ae0425fe3f184688f28dd51f0188bd1be371beb1c5b1a73db21443aa",
+    "experiments/jsfeat-replenishment/test_runner.py": "527c8ba5f4cbc4641cf20a520ffdff8bc8c6158c816a57537e1800f692a67f55",
+    "experiments/jsfeat-replenishment/test_tracker.mjs": "5bac1a898a575114fee3a124db567625180be7e5945b2f287488f8a3cbcec4a4",
+    "experiments/jsfeat-replenishment/tracker.mjs": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+  }
+}
