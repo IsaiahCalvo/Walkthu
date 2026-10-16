@@ -13,7 +13,46 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:12 UTC
+## Current execution checkpoint — 2026-10-16 20:20 UTC
+
+The final new mobile batch is closed. Source87d5866b/54536cbf/f4c915ec adds a
+separate gated authored OriginalFlow route: verified new assets→actual native
+WebView/Worker, two independent160/240 profiles/four authored frames, no camera,
+hardware-calibration claim or provider-position sink.31 component/menu checks,
+final6 lifecycle/navigation checks,5 pure checks, full mobile types and scoped
+lint pass. Physical/native execution remains untested by these authored ports.
+The27-field cloud collector is separate from acquired and legacy authored routes.
+Final asset body remains4fbd23a6; no new Go lab publication.
+
+Root found an actual installed-Metro configuration gap: both imported new runtime
+folders were outside projectRoot/watchFolders. Minimal21597675 adds only those
+two roots, preserving defaults/old roots. Actual Node22 loaded-config before/after
+checks show both previously unwatched and all required inputs now watched;
+actual release bundling still must establish full resolution.
+
+Tracking's new-source native assembly ACTUALLY STARTED20:19:44.825UTC on isolated
+Nativef4cd2e87/CPU0, whole3600s/one worker, JVM1536MiB/metaspace768/Node2048.
+Receipt builds/4e021ab8-4e57-44b6-903c-9f8aae083780/receipt.json. Both e5cd and
+4fbd asset namespaces, transitive source/tools and owned cleanup are guarded.
+Initial memory14.121GB/17.180cap, anon+shmem+kernel estimate10.552GB/OOM0;
+parent/tmp1.493GB/overlay816MB. No APK success or guest result yet. Mono's heavy
+certificate build remains held until assembly terminal/resource admission.
+
+Root is starting fresh whole Node22 verify:lint mounted-full-v8 with2workers/
+CPU1,4 on this final integrated snapshot, exact pinned Node22 PATH. Do not edit
+ROOT apps/packages/imported-experiment source while this guard runs. Other
+worktrees remain independent. The earlier full failures/interruption stay intact.
+JS proof-only metadata may be integrated AFTER this gate to preserve tree guards.
+
+The separate certified-continuity consumer now passes19 authored groups/ES2017,
+31.959715s/180; independent read-only wire audit confirms the corrected numeric
+registration shape. Strict provider loss/defaults remain unchanged. Actual
+producer module/emission admission is still absent; no recovery/physical-quality
+claim follows. Continue current application/APK/runtime work and then that
+bounded explicit-certificate replay. No owner walk, paid service/build, survey/AI,
+customer upload, production merge, new reminder or stable QR/lab/inbox change.
+
+## Earlier execution checkpoint — 2026-10-16 20:12 UTC
 
 Goal active. Actual new packaged string-WebView/Worker four-frame execution is
 now independently saved/audited: d769c7ce,11.009317s/180 (observer12.362157s),
