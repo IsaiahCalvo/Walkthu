@@ -76,6 +76,15 @@ class Relay(unittest.TestCase):
 
 
 class UpstreamContract(unittest.TestCase):
+ def test_exact_official_react_native_redirect_host_only(self):
+  remote=mock.Mock();remote.recv.side_effect=[bytes([c]) for c in b'HTTP/1.1 200 OK\r\n\r\n']
+  with mock.patch('transport.urllib.request.getproxies',return_value={'https':'http://local-proxy.test:8080'}),mock.patch('transport.socket.create_connection',return_value=remote) as connect:
+   upstream=Upstream();self.assertIs(upstream.connect('repo.reactnative.dev'),remote)
+   self.assertIn(b'CONNECT repo.reactnative.dev:443',remote.sendall.call_args.args[0])
+   for host in ['repo.reactnative.dev.example.com','example.repo.reactnative.dev','reactnative.dev','repo.reactnative.dev.']:
+    with self.subTest(host=host),self.assertRaisesRegex(ValueError,'repository-not-allowlisted'):upstream.connect(host)
+   self.assertEqual(connect.call_count,1)
+
  def test_tls_upstream_pending_bytes_do_not_wait_for_fd(self):
   import ssl
   remote=mock.Mock(spec=ssl.SSLSocket);remote.pending.return_value=8;request=object()

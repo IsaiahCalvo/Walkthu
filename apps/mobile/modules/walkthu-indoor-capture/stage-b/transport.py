@@ -1,7 +1,7 @@
 """Original bounded loopback CONNECT relay; no TLS interception or certificate changes."""
 import base64,hashlib,select,socket,socketserver,ssl,threading,time,urllib.parse,urllib.request
 
-OFFICIAL_HOSTS=frozenset({'repo.maven.apache.org','repo1.maven.org','dl.google.com','maven.google.com','plugins.gradle.org','plugins-artifacts.gradle.org','repo.gradle.org'})
+OFFICIAL_HOSTS=frozenset({'repo.maven.apache.org','repo1.maven.org','dl.google.com','maven.google.com','plugins.gradle.org','plugins-artifacts.gradle.org','repo.gradle.org','repo.reactnative.dev'})
 
 class Upstream:
  """Use the existing managed HTTP proxy; never direct-route an Internet destination."""

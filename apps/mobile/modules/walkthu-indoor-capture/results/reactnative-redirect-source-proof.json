@@ -1,0 +1,56 @@
+{
+  "head_probe": {
+    "scope": "exact public fixed artifact HEAD redirect probe; no artifact body downloaded",
+    "elapsed_s": 0.5782329760113498,
+    "requests": [
+      {
+        "url": "https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar",
+        "method": "HEAD",
+        "status": 301,
+        "location": "https://repo.reactnative.dev/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar",
+        "content_length": null,
+        "content_type": "text/html; charset=UTF-8",
+        "body_bytes_read": 0
+      },
+      {
+        "url": "https://repo.reactnative.dev/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar",
+        "method": "HEAD",
+        "status": 200,
+        "location": null,
+        "content_length": "232151160",
+        "content_type": "application/java-archive",
+        "body_bytes_read": 0
+      }
+    ]
+  },
+  "primary_tagged_source_identity": {
+    "scope": "official tagged React Native repository identity; exact Maven Central301 is redirect authority, repository files alone do not prove host ownership",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/facebook/react-native/v0.83.6/README.md",
+        "path": "/tmp/walkthu-reactnative-redirect/README.md",
+        "bytes": 6680,
+        "sha256": "543ae2714aa136fedf537448646f54f07a0ed8089320e4e7bc6006c24166d052"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/facebook/react-native/v0.83.6/packages/react-native/package.json",
+        "path": "/tmp/walkthu-reactnative-redirect/package.json",
+        "bytes": 6314,
+        "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+      }
+    ]
+  },
+  "published_gradle_module_artifact": {
+    "name": "react-android-0.83.6-debug.aar",
+    "url": "react-android-0.83.6-debug.aar",
+    "size": 232151160,
+    "sha512": "fa46d88e274611393ff74470ea8d0fe71410bf04819261d35630cadddfd5a097f75de0993352240a260b53f331093721cd4350077975367d838a7ee1fb01b686",
+    "sha256": "3218ed658e1fee2f951f9f1cf82567011aebae01073f338a17a9397c3f9758df",
+    "sha1": "743d7e58ca2fbd3a2b3f86207b0800169f866974",
+    "md5": "1acb3e35e1a53ca46245af0120d72607"
+  },
+  "new_primary_source_body_bytes": 12994,
+  "head_body_bytes": 0,
+  "encrypted_path_enforcement": false,
+  "scope": "exact fixed public URLs proven via HEAD; CONNECT allowlist is exacthostname443, cannot inspect encrypted HTTP paths; no MITM, trust changes or source/API changes"
+}

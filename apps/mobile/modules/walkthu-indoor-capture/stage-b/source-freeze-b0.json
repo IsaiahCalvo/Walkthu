@@ -17,6 +17,26 @@
       "sha256": "237eefe28e55619d3e63d730f8994cc1ae6d9c171096f07a6c147297145787e6"
     },
     {
+      "path": "/tmp/walkthu-reactnative-redirect/README.md",
+      "bytes": 6680,
+      "sha256": "543ae2714aa136fedf537448646f54f07a0ed8089320e4e7bc6006c24166d052"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/head-probe.json",
+      "bytes": 885,
+      "sha256": "f34009927d8b33efea25d54157ab6a2c80faaec347b6d34acfbcaa5fd2550f6c"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/package.json",
+      "bytes": 6314,
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/primary-source.json",
+      "bytes": 747,
+      "sha256": "7e59d5a7555911d643477eb2c67c7a17d2fab24cadb195b442dc6162d15a6a8b"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/LICENSE",
       "bytes": 1077,
       "sha256": "114f878ae76606da8eea2737674d4a47728011b27aab5fdfdc5fe35905bde6bd"
@@ -132,6 +152,11 @@
       "sha256": "d2badaf6f6f7e98adbe04ffa0abd8bf66634436e100cb97f7a8ba17771880375"
     },
     {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/reactnative-redirect-source-proof.json",
+      "bytes": 2537,
+      "sha256": "5fd32d2c873fcb856693fe4c4366af8314dfdd5d4a5fdd3af29c3601eafb0f4c"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/source-independent-audit.json",
       "bytes": 11945,
       "sha256": "8bfffbbd6538952f5343196bbf136a90a3a83f763448d1abe65382327105d006"
@@ -148,8 +173,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 18763,
-      "sha256": "a7c9a0ec50abd9136b7df399ccf4d6faaa015ccf7a824d476ec9cd57bfc1b662"
+      "bytes": 20196,
+      "sha256": "54f4203cb1d877d76b5f1655a798138bca824b227807a1e2f21c2e35d082842e"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -163,8 +188,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
-      "bytes": 2906897,
-      "sha256": "c6ef45df25df413dda2aa718a6aaccf07ad2fd1c5d097bed77e85ec210d988b5"
+      "bytes": 3143869,
+      "sha256": "47117095d9ca9a09e8fb0320a77e9a729c78c9cf2c522746f0041c9d2bdbc4b6"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
@@ -212,6 +237,16 @@
       "sha256": "a4ad0f7efee68df0922d3be73704975e283a61d49a50129adf8c168d2051ae69"
     },
     {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-continuation-inputs.json",
+      "bytes": 2906897,
+      "sha256": "c6ef45df25df413dda2aa718a6aaccf07ad2fd1c5d097bed77e85ec210d988b5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-source-freeze-b0.json",
+      "bytes": 120505,
+      "sha256": "c0f77920684530353474f2f92eea6fc33208af007aab3185ed3dcb9245cbf49d"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-same-harness-source-freeze-b0.json",
       "bytes": 115991,
       "sha256": "ef2af5fa309dab8e3ce13ac7e725166bd762f2af4dd009681e9cc26c8424a31c"
@@ -243,8 +278,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 22575,
-      "sha256": "36d81efdc86f345fdae03219b03df42b0f2dbef5faad7693bf48829a2fa3e328"
+      "bytes": 22581,
+      "sha256": "e9e1319e4b3b7611a073323bb34b5b54d1c196a610e255bae19c69aeba60b2f5"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -273,8 +308,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_controls.py",
-      "bytes": 7815,
-      "sha256": "ad214366ae8c2739ba0e1d216df536dcc23b0d811eae6aa4ff88b14d97c517b6"
+      "bytes": 8627,
+      "sha256": "dd6c84b7e3a2236bc2f9d6f19aa5bcece8a33c518704bdfd719064a43267cd18"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/tool-artifacts.json",
@@ -283,8 +318,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
-      "bytes": 9661,
-      "sha256": "8d04118d6c6d68bd98ac71194038b05c069b20a5966e0b418fab97989dbeb0e5"
+      "bytes": 9684,
+      "sha256": "f2715cd9a9a665636716c2e7e01f4d39814dbbde70369aa4f7918db28e5a20d8"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport_preflight.py",
@@ -632,21 +667,6 @@
       "sha256": "4ac9e39825ed5f5bf77bbdf1ee01ce5dced9a6b9eefaac44e807f187a3e32284"
     },
     {
-      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts",
-      "bytes": 1183,
-      "sha256": "8cb397c7d640a836c2edce904cf2fbf90c069a2b228b539c0243e3d7997854bf"
-    },
-    {
-      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/OsRule.kt",
-      "bytes": 1503,
-      "sha256": "7a3900c9618c4a5c7971c11e81ce51e15ac39e01de8b2ab692f40e3a403d9ab7"
-    },
-    {
-      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/WithOs.kt",
-      "bytes": 513,
-      "sha256": "aaa1cffec62241e86d03d72a5b630b81e1cabcf6cf9863866b0d4fd0e7be5d31"
-    },
-    {
       "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/build.gradle.kts",
       "bytes": 1331,
       "sha256": "fd66179022462615f054ccf03af25bc8b9399dc6b492d75b022bf2961f0f034e"
@@ -735,6 +755,21 @@
       "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/TaskUtilsTest.kt",
       "bytes": 2225,
       "sha256": "af7dda84b50ef5cd6f81b3fc558578a5bb16aafd9cd3d38d2fd280eb534e8768"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts",
+      "bytes": 1183,
+      "sha256": "8cb397c7d640a836c2edce904cf2fbf90c069a2b228b539c0243e3d7997854bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/OsRule.kt",
+      "bytes": 1503,
+      "sha256": "7a3900c9618c4a5c7971c11e81ce51e15ac39e01de8b2ab692f40e3a403d9ab7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/WithOs.kt",
+      "bytes": 513,
+      "sha256": "aaa1cffec62241e86d03d72a5b630b81e1cabcf6cf9863866b0d4fd0e7be5d31"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/AndroidManifest.xml",
@@ -2230,5 +2265,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Explicit actualAndroidDSL verifiedinstalled36; exactoldSDK+3knownresolverrecords baseline no waiver;18controlsprepared;remainingaggregate841493415B; samecode/tools/harness"
+  "amendment": "Exact officialRNredirect hostname443 only, no TLSpathfilterclaim;19controlsprepared;remaining827213966; additional12994sourcebody charged total; samecode/tools/harness; no runtime thissnapshot"
 }
