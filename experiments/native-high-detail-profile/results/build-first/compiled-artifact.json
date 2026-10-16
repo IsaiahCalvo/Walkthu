@@ -1,0 +1,34 @@
+{
+  "protocol": "walkthu-high-detail-frontend-compiled-unexecuted/v1",
+  "status": "compiled-unexecuted",
+  "artifact": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/high-detail-build-620cf7f5-4406-4470-85af-c44ca38d0785/frontend.wasm",
+    "bytes": 3277652,
+    "sha256": "37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1"
+  },
+  "buildReceipt": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/results/build-first/build-receipt.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/results/build-first/build-receipt.json",
+    "bytes": 471786,
+    "sha256": "7950bf66d66d5396c0bafa91240664894e6b81f50ebda9725ad71fc3d657b01c"
+  },
+  "sourceCapabilityNotYetRuntimeWitnessed": {
+    "protocol": "walkthu-basalt-wasi-high-detail-frontend-v1",
+    "capacity_profile": "experimental-isotropic-cap480-square/v1",
+    "maximum_resolution": [
+      480,
+      480
+    ],
+    "maximum_pixels": 230400,
+    "detection_grid_size": 40,
+    "maximum_current_ids": 512,
+    "id_zero_preserved": true
+  },
+  "actualWorkerAssetManifest": null,
+  "actualFrontendReadyReceipt": null,
+  "nativeAffineParity": "unqualified; historical25/48mismatch remains",
+  "nativeQualified": false,
+  "geometricVerification": null,
+  "moduleExecuted": false,
+  "defaultPromotion": false
+}

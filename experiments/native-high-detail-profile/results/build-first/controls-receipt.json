@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "expectedControls": 6,
+  "wholeCapSeconds": 60,
+  "childCapSeconds": 30,
+  "output": "/tmp/walkthu-native-high-detail-profile-external/controls-1e5ec06c-692f-42fb-b778-acb4daf615ad",
+  "moduleExecution": false,
+  "compilerExecution": false,
+  "planSha256": "072734cae9c7bc4a03ceee664bf571886aa8987439450a9d0d419b071737cc35",
+  "sourcePreGuard": true,
+  "projectedConservative": 12340154368,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.test.mjs"
+  ],
+  "ownedPG": 356392,
+  "exitCode": 0,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "all6Passed": true,
+  "sourcePostGuard": true,
+  "noNewOOM": true,
+  "wholeSeconds": 1.3289133920043241
+}

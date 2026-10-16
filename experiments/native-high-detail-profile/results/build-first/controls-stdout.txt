@@ -1,0 +1,14 @@
+✔ single isotropiccap gives480square and480x360, no upsizing (2.731057ms)
+✔ encoded pixel lengths explicit and bounds reject (0.427648ms)
+✔ 64 actual raw IMU DTO records in two32sample batches; no aux-channel fields (15.663897ms)
+✔ 64 one-sample native batches remain exact or failclosed, never drop records (32.180172ms)
+✔ actual serialized packet cap rejects oversized metadata and65records (11.816143ms)
+✔ UTF8 byte count matches TextEncoder including nonASCII and escapes (0.663568ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.918027

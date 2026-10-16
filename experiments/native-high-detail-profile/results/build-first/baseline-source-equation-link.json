@@ -1,0 +1,49 @@
+{
+  "sourceOnlyBodyRelationCheckedDuringCompileBeforeAnyTargetExecution": true,
+  "proof": [
+    {
+      "baseline": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+        "bytes": 6242,
+        "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+      },
+      "historicalOriginalBuildSource": {
+        "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+        "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+        "bytes": 6242,
+        "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+      },
+      "exactBodyMatch": true,
+      "derived": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+        "bytes": 6405,
+        "sha256": "bcfaa8b31e32a4ba171ddd92a674027f8dd3363e0106dce7cc0af815b72d12c4"
+      },
+      "reverseReconstructionExact": true
+    },
+    {
+      "baseline": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+        "bytes": 6552,
+        "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+      },
+      "historicalOriginalBuildSource": {
+        "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+        "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+        "bytes": 6552,
+        "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+      },
+      "exactBodyMatch": true,
+      "derived": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend-client.mjs",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend-client.mjs",
+        "bytes": 6744,
+        "sha256": "922129800d6c52bda1ceeb6d48c129ee17487d8f953fdcf69d285dd7caa72926"
+      },
+      "reverseReconstructionExact": true
+    }
+  ]
+}
