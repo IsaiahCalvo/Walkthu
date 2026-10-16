@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-geometric-original-build-terminal-v1",
+  "actual_tool_session": 79646,
+  "actual_tool_exit_code": 1,
+  "post_primary_publication_wall_s_lower_bound": 512.6000133549969,
+  "same_process_final_tail": "not measured; terminal exec return observed",
+  "original_status": "failed",
+  "failed_action": "wasm-reactor",
+  "failed_action_inclusive_cap_s": 60,
+  "failed_action_wall_s": 60.29147575001116,
+  "actual_exit_code": -15,
+  "timed_out": true,
+  "no_child_running": true,
+  "compiled_artifacts_complete": false,
+  "candidate_executed": false,
+  "continuation_separate": true
+}
