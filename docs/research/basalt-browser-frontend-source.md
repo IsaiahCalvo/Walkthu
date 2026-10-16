@@ -136,3 +136,14 @@ admission/post-child/publication guard, not a hard filesystem quota while a
 child writes multiple files; transient exceedance can occur and must fail with
 artifacts retained.32MiB per-child regular-file limits remain hard. Failure
 receipts preserve byte accounting rather than deleting evidence for compliance.
+
+
+Actual bounded native attempt (no authored parity execution)
+
+The reviewed freeze `3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835` was attempted once after explicit CPU release. Configuration completed in 0.841s; the serial compilation child timed out with exit124 after 175.832s, including its reserved cleanup handling. Their measured child wall times sum to 176.673s. The frozen 180s build budget was not reset or retried; source verification and publication work are recorded separately from child time.
+
+The extracted scalar FAST object compiled, and the original threaded and scheduling-only direct frontend targets compiled and linked. Compilation was interrupted during the scalar frontend probe translation unit. The scalar frontend and detector-comparison executables do not exist. This is a build-budget failure with partial compiled evidence; it does not establish detector or scheduler equivalence.
+
+All seven authored parity jobs remain unexecuted because the complete four-binary prerequisite failed. No target program, authored C++ image generator, public sensor replay, WASM port or app integration ran. The two linked targets each resolve 21 dependency files whose actual bytes match the pre-data source/runtime closure. All 4,837 selected source/tool/header/object pins and 207 original runtime leaves still match after the attempt, with original Git sources clean. The failed build's external artifacts total 3,359,264 bytes and remain retained. Exact hashes and byte counts are in `results/native-partial-external-inventory.json`; compiled dependency identities are in `results/native-partial-compiled-closure.json`.
+
+The build parent exited. Independent process inspection found zero live owned workers and two adopted zombies: PID191235 in group191234 and PID191516 in group191514, both with no executable. The original process-group receipt reports no active workers; the separate inspection does not claim those groups have disappeared. CPU was explicitly released to the parent's app checks. The earlier source-only publication manifest and audit snapshots remain historical and unchanged; the additive partial-native manifest describes this actual outcome. Native-qualified positions remain0. A separately reviewed exact-cache continuation would be needed to finish the remaining translation units and links before any of the seven jobs can run; no continuation is executed or implied here.

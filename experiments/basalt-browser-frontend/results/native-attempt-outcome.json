@@ -1,0 +1,61 @@
+{
+  "status": "native-build-timeout-authored-parity-not-executed",
+  "reviewed_commit": "40d0e7b",
+  "source_freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+  "build_attempts": 1,
+  "build_exit_code": 1,
+  "compile_child_exit_code": 124,
+  "configure_child_wall_s": 0.8408422130014515,
+  "compile_child_wall_s": 175.8317773029994,
+  "child_wall_s_sum": 176.67261951600085,
+  "compile_cap_s": 180,
+  "runtime_cap_s": 30,
+  "runtime_subprocess_wall_s_sum": 0,
+  "runtime_attempt_claim_absent": true,
+  "fixed_jobs": {
+    "frontend_threaded-default": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    },
+    "frontend_direct-default": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    },
+    "frontend_scalar-default": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    },
+    "frontend_threaded-disabled": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    },
+    "frontend_direct-disabled": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    },
+    "frontend_scalar-disabled": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    },
+    "detector_compare-matrix": {
+      "status": "not-executed",
+      "reason": "complete four-target build prerequisite failed"
+    }
+  },
+  "partial_linked_targets": [
+    "frontend_threaded",
+    "frontend_direct"
+  ],
+  "partial_linked_dependencies_match_predata_pins": true,
+  "post_attempt_source_pins_unchanged": true,
+  "live_owned_workers": 0,
+  "zombie_residue_retained": true,
+  "aggregate_external_bytes": 3359264,
+  "all_failed_artifacts_retained": true,
+  "public_sensor_data_read": false,
+  "authored_detector_or_frontend_program_executed": false,
+  "WASM_compiled": false,
+  "native_qualified_positions": 0,
+  "retry_executed": false,
+  "prior_source_publication_manifest_is_historical": true
+}

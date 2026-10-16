@@ -1,0 +1,24 @@
+{
+  "scope": "owned build process groups and lane-path command lines; excludes this inspection shell",
+  "observed_unix_s": 1792141824.0644782,
+  "processes": [
+    {
+      "pid": 191235,
+      "ppid": 1,
+      "pgid": 191234,
+      "state": "Z",
+      "exe": null,
+      "cmdline": ""
+    },
+    {
+      "pid": 191516,
+      "ppid": 1,
+      "pgid": 191514,
+      "state": "Z",
+      "exe": null,
+      "cmdline": ""
+    }
+  ],
+  "live_workers": 0,
+  "parent_build_process_exited": true
+}

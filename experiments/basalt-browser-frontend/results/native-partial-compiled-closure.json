@@ -1,0 +1,291 @@
+{
+  "status": "partial-linked-targets-only-not-runtime-clearance",
+  "source_freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+  "post_attempt_source_verification": {
+    "selected_pins": 4837,
+    "original_leaves": 207,
+    "clean_original_Git": true,
+    "passed": true
+  },
+  "targets": {
+    "frontend_threaded": {
+      "exists": true,
+      "sha256": "3cd99e1e93eb71060cd1f4ee7b938a15ee78c445461f6248cd8e3d99f131ab80",
+      "bytes": 519840,
+      "ldd_exit_code": 0,
+      "dependencies": {
+        "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12": {
+          "resolved_path": "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12.14",
+          "sha256": "2a86790dd68863af0da537ee5d2f70aa2818f39e70b9f1e45ee3dbfac24f38f0",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12"
+        },
+        "/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu/libopengv.so.1.0": {
+          "resolved_path": "/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu/libopengv.so.1.0",
+          "sha256": "b146391681cec5ff0e5eae1d0cae8065903a92520303880f21a19367d5ef3192",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu/libopengv.so.1.0"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_core.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+          "sha256": "f858246820b4cfa078c0c0776ac08d56d2e664c7be89fd214b3dfe777bfab2fe",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_core.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_imgproc.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0",
+          "sha256": "423afee50896b6f58c477d1696f973adc8c9dcd9cf3e9efdffedf0b8f89b234e",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_imgproc.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_features2d.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0",
+          "sha256": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_features2d.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libstdc++.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+          "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libstdc++.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libm.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+          "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libm.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libgcc_s.so.1"
+        },
+        "/lib/x86_64-linux-gnu/libc.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libc.so.6"
+        },
+        "/lib64/ld-linux-x86-64.so.2": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "sha256": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib64/ld-linux-x86-64.so.2"
+        },
+        "/lib/x86_64-linux-gnu/libz.so.1": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+          "sha256": "85590dd58edf5445e18bc7193e5ebc01ac5841f1ae187e97705a662e90c6421e",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libz.so.1"
+        },
+        "/lib/x86_64-linux-gnu/libGLX.so.0": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0",
+          "sha256": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libGLX.so.0"
+        },
+        "/lib/x86_64-linux-gnu/liblapack.so.3": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1",
+          "sha256": "7efae004d2cafae3d37c7690bbf3c1ad9e4cd01db01c125755d2db74f7a565b1",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/liblapack.so.3"
+        },
+        "/lib/x86_64-linux-gnu/libblas.so.3": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1",
+          "sha256": "2b3fdbf8e9daa85ce62e449b9738cad4c8b50ba220342f51501c9ade19670895",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libblas.so.3"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_flann.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0",
+          "sha256": "b2f3f9ee73d6f4112641794405f66f2d09b3b0b605e5bdce79d9591a12aa70c5",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_flann.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libGLdispatch.so.0": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0",
+          "sha256": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libGLdispatch.so.0"
+        },
+        "/lib/x86_64-linux-gnu/libX11.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+          "sha256": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libX11.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libgfortran.so.5": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+          "sha256": "d1c716d10039872bb5481b921d2142577c7873cad4d8d9f09028231aa7e42127",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libgfortran.so.5"
+        },
+        "/lib/x86_64-linux-gnu/libxcb.so.1": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0",
+          "sha256": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libxcb.so.1"
+        },
+        "/lib/x86_64-linux-gnu/libXau.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0",
+          "sha256": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libXau.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libXdmcp.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0",
+          "sha256": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libXdmcp.so.6"
+        }
+      },
+      "all_loaded_dependencies_match_predata_pins": true,
+      "missing_or_changed_pins": []
+    },
+    "frontend_direct": {
+      "exists": true,
+      "sha256": "7c7d4a897a8101dbcceeb92408f32e00e5238c287478b5279532bbcfdfcd208b",
+      "bytes": 497744,
+      "ldd_exit_code": 0,
+      "dependencies": {
+        "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12": {
+          "resolved_path": "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12.14",
+          "sha256": "2a86790dd68863af0da537ee5d2f70aa2818f39e70b9f1e45ee3dbfac24f38f0",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12"
+        },
+        "/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu/libopengv.so.1.0": {
+          "resolved_path": "/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu/libopengv.so.1.0",
+          "sha256": "b146391681cec5ff0e5eae1d0cae8065903a92520303880f21a19367d5ef3192",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu/libopengv.so.1.0"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_core.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+          "sha256": "f858246820b4cfa078c0c0776ac08d56d2e664c7be89fd214b3dfe777bfab2fe",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_core.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_imgproc.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0",
+          "sha256": "423afee50896b6f58c477d1696f973adc8c9dcd9cf3e9efdffedf0b8f89b234e",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_imgproc.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_features2d.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0",
+          "sha256": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_features2d.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libstdc++.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+          "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libstdc++.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libm.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+          "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libm.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libgcc_s.so.1"
+        },
+        "/lib/x86_64-linux-gnu/libc.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libc.so.6"
+        },
+        "/lib64/ld-linux-x86-64.so.2": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "sha256": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib64/ld-linux-x86-64.so.2"
+        },
+        "/lib/x86_64-linux-gnu/libz.so.1": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+          "sha256": "85590dd58edf5445e18bc7193e5ebc01ac5841f1ae187e97705a662e90c6421e",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libz.so.1"
+        },
+        "/lib/x86_64-linux-gnu/libGLX.so.0": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0",
+          "sha256": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libGLX.so.0"
+        },
+        "/lib/x86_64-linux-gnu/liblapack.so.3": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1",
+          "sha256": "7efae004d2cafae3d37c7690bbf3c1ad9e4cd01db01c125755d2db74f7a565b1",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/liblapack.so.3"
+        },
+        "/lib/x86_64-linux-gnu/libblas.so.3": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1",
+          "sha256": "2b3fdbf8e9daa85ce62e449b9738cad4c8b50ba220342f51501c9ade19670895",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libblas.so.3"
+        },
+        "/lib/x86_64-linux-gnu/libopencv_flann.so.410": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0",
+          "sha256": "b2f3f9ee73d6f4112641794405f66f2d09b3b0b605e5bdce79d9591a12aa70c5",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libopencv_flann.so.410"
+        },
+        "/lib/x86_64-linux-gnu/libGLdispatch.so.0": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0",
+          "sha256": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libGLdispatch.so.0"
+        },
+        "/lib/x86_64-linux-gnu/libX11.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+          "sha256": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libX11.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libgfortran.so.5": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+          "sha256": "d1c716d10039872bb5481b921d2142577c7873cad4d8d9f09028231aa7e42127",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libgfortran.so.5"
+        },
+        "/lib/x86_64-linux-gnu/libxcb.so.1": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0",
+          "sha256": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libxcb.so.1"
+        },
+        "/lib/x86_64-linux-gnu/libXau.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0",
+          "sha256": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libXau.so.6"
+        },
+        "/lib/x86_64-linux-gnu/libXdmcp.so.6": {
+          "resolved_path": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0",
+          "sha256": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040",
+          "matches_predata_pin": true,
+          "predata_pin_path": "/lib/x86_64-linux-gnu/libXdmcp.so.6"
+        }
+      },
+      "all_loaded_dependencies_match_predata_pins": true,
+      "missing_or_changed_pins": []
+    },
+    "frontend_scalar": {
+      "exists": false
+    },
+    "detector_compare": {
+      "exists": false
+    }
+  },
+  "target_programs_executed": false
+}
