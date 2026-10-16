@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-android-presentation-rotation-source-review-v1",
+  "implementation_branch_base": "03c300a8a788c3e30afc80478befda4d8b3f0757",
+  "module_declares_CameraX": "1.5.1",
+  "cached_API_inspected_CameraX": "1.5.1",
+  "requested_primary_source_inspected_CameraX": "1.5.3",
+  "no_dependency_upgrade": true,
+  "source_records": [
+    {
+      "path": "/tmp/walkthu-presentation-rotation-sources/camera-core-1.5.3-sources.jar",
+      "sha256": "477f524f76a08526505dd3e80a97134cefc5fff1b96c0308dea86f4d71325b70",
+      "bytes": 802400
+    },
+    {
+      "path": "/tmp/walkthu-presentation-rotation-sources/ImageInfo.java",
+      "sha256": "f50941921a52077b23583c6644c53b4a9c84f92fc34deb863d2a4cd2f5c4c206",
+      "bytes": 5531
+    },
+    {
+      "path": "/tmp/walkthu-presentation-rotation-sources/ImageAnalysis.java",
+      "sha256": "f1fb29d47dff538918472f99bfc3acea62227757a06d5bda84ef5b23019aea89",
+      "bytes": 81332
+    },
+    {
+      "path": "/tmp/walkthu-presentation-rotation-sources/ImageAnalysisAbstractAnalyzer.java",
+      "sha256": "6bc4bb9ba79c51b8972bd48ef299314f179e6b2cfa077c5530d5b76bc63a8287",
+      "bytes": 21951
+    },
+    {
+      "path": "/tmp/walkthu-android-capture-source/ImageInfo.java",
+      "sha256": "f50941921a52077b23583c6644c53b4a9c84f92fc34deb863d2a4cd2f5c4c206",
+      "bytes": 5531
+    },
+    {
+      "path": "/tmp/walkthu-android-capture-source/ImageAnalysis.java",
+      "sha256": "f1fb29d47dff538918472f99bfc3acea62227757a06d5bda84ef5b23019aea89",
+      "bytes": 81332
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar",
+      "sha256": "e3e05df3dd1a3ad0dcff9832d818fcc86ff7fed1271c9132cd016ebde4719420",
+      "bytes": 2546753
+    }
+  ],
+  "primary_findings": [
+    {
+      "member": "ImageInfo.java",
+      "lines": [
+        49,
+        72
+      ],
+      "finding": "rotationDegrees is required presentation rotation, not proof pixels were rotated"
+    },
+    {
+      "member": "ImageAnalysis.java",
+      "lines": [
+        234,
+        769,
+        1304
+      ],
+      "finding": "output image rotation defaults false; public Builder setter exists, API23; module minSDK24"
+    },
+    {
+      "member": "ImageAnalysisAbstractAnalyzer.java",
+      "lines": [
+        182,
+        190,
+        278,
+        302
+      ],
+      "finding": "disabled output rotation uses buffer rotation0, does not transform on presentation-only relative rotation, publishes raw relativeRotation separately"
+    }
+  ],
+  "real_geometry_invalidations_untouched": [
+    "source dimensions/crop/layout",
+    "matched physical optical key",
+    "sensor-to-buffer matrix",
+    "matched projection/mode/pose fields",
+    "matched versus unknown metadata",
+    "source/frame/session/clock scope",
+    "native declared profile intrinsics/extrinsics/config/registration checks"
+  ],
+  "limitations": [
+    "source and authored checks, not observed phone UI behavior",
+    "module does not explicitly update target rotation during session",
+    "session rebinding/lifecycle restart still produces a fresh session",
+    "unreported pixel warp/rotation remains unresolved, no hardware qualification"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "failed",
+  "commands": [
+    {
+      "name": "experiment-types",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/typescript/bin/tsc",
+        "--project",
+        "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/tsconfig.json"
+      ],
+      "status": "failed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 2,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 311150,
+      "process_group": 311150,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "03eab56df91c683f81027a5342d959aed9f016a9f067c70e8c794d850ad09c24",
+      "artifacts_after": {
+        "bytes": 1307,
+        "files": 2
+      },
+      "wall_s": 12.521604837995255
+    }
+  ],
+  "budget_s": 120,
+  "cpu_affinity": [
+    0
+  ],
+  "wall_s_lower_bound": 12.522371412982466,
+  "error": "Fresh build step failed: experiment-types",
+  "no_child_running": true
+}

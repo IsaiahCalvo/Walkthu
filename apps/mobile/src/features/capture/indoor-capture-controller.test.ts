@@ -461,3 +461,40 @@ describe("camera mount history admission",()=>{
     reentrant.setMounted(true);expect(await reentrant.start()).toBe(false);expect(reentrant.snapshot().active).toBe(false);
   });
 });
+
+
+describe("unrotated pixels versus presentation rotation", () => {
+  it("keeps actual frontend tracks while retaining changing upright rotation provenance", async () => {
+    const seen: NativeFeatureObservation[] = []; const p = createIndoorFeatureProcessor(value => { seen.push(value); });
+    const { controller: c, ticket } = await running(p);
+    for (const [index, rotation] of [0, 90, 180, 270].entries()) {
+      const frame = event(index + 1, epoch, texture(index)); frame.rotationDegreesToUpright = rotation;
+      await c.receiveFrame(ticket, frame);
+    }
+    expect(seen.map(value => value.rotationDegreesToUpright)).toEqual([0, 90, 180, 270]);
+    expect(seen.map(value => value.observations.state)).toEqual(["seeded", "observed", "observed", "observed"]);
+    expect(new Set(seen.map(value => value.observations.provenance?.imageTransformId)).size).toBe(1);
+    expect(seen[3].observations.observations.length).toBeGreaterThanOrEqual(8);
+    expect(c.snapshot()).toMatchObject({ active: true, framesProcessed: 4, metricPose: null }); c.stop();
+  });
+  it("still reseeds when actual source resolution changes with identical output dimensions", async () => {
+    const seen: NativeFeatureObservation[] = []; const { controller: c, ticket } = await running(createIndoorFeatureProcessor(value => { seen.push(value); }));
+    await c.receiveFrame(ticket, event(1, epoch, texture()));
+    const next = event(2, epoch, texture(1)); next.sourceDimensions = [800, 600]; next.cropRect = [0, 0, 800, 600]; next.sourceRowStride = 800;
+    await c.receiveFrame(ticket, next);
+    expect(seen[1].observations.state).toBe("seeded");
+    expect(seen[1].observations.provenance?.imageTransformId).not.toBe(seen[0].observations.provenance?.imageTransformId); c.stop();
+  });
+  it("still resets the frontend on a native source geometry epoch change", async () => {
+    const seen: NativeFeatureObservation[] = []; const { controller: c, ticket } = await running(createIndoorFeatureProcessor(value => { seen.push(value); }));
+    await c.receiveFrame(ticket, event(1, epoch, texture()));
+    const next = event(2, epoch, texture(1)); next.frameEpoch = "1"; await c.receiveFrame(ticket, next);
+    expect(seen[1].observations.state).toBe("seeded"); expect(seen[1].rawFrameEpoch).toBe("1"); c.stop();
+  });
+  it("refuses actually rotated pixels rather than treating them as display metadata", async () => {
+    const seen: NativeFeatureObservation[] = []; const { controller: c, ticket } = await running(createIndoorFeatureProcessor(value => { seen.push(value); }));
+    await c.receiveFrame(ticket, event(1, epoch, texture()));
+    await c.receiveFrame(ticket, { ...event(2, epoch, texture(1)), rotationAppliedToPixels: true });
+    expect(seen).toHaveLength(1); expect(c.snapshot()).toMatchObject({ active: false, phase: "failed", featureCount: 0 });
+  });
+});

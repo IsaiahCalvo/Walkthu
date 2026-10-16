@@ -604,7 +604,8 @@ export function createIndoorFeatureProcessor(onObservations?: (value: NativeFeat
       const result = tracker.accept({ width: packet.outputWidth, height: packet.outputHeight, format: "gray8",
         data: decodeCaptureGray(packet.pixelsBase64, packet.outputWidth * packet.outputHeight), stride: packet.outputRowStride,
         frameId: packet.frameId, epoch: `${packet.sessionEpoch}:${packet.frameEpoch}`,
-        imageTransformId: JSON.stringify([packet.sourceDimensions, packet.cropRect, packet.sourceRowStride, packet.sourcePixelStride, packet.outputWidth, packet.outputHeight, packet.rotationDegreesToUpright, packet.pixelTransform]),
+        // The native parser admits only unrotated pixels. Upright rotation remains raw provenance below.
+        imageTransformId: JSON.stringify([packet.sourceDimensions, packet.cropRect, packet.sourceRowStride, packet.sourcePixelStride, packet.outputWidth, packet.outputHeight, packet.pixelTransform]),
         nativeFrameId: null, callbackFrameId: packet.token,
         receiptClock: { id: packet.receiptClock.id, epoch: packet.sessionEpoch, value: Number(relative) / 1e6, unit: "ms",
           rawNanoseconds: packet.receiptClock.value, originNanoseconds: receiptOrigin!.toString(), derivation: "bounded-exact-integer-ns-difference-divided-by-1e6", acquisitionMapping: null },

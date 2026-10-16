@@ -237,6 +237,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         val builder = ImageAnalysis.Builder().setResolutionSelector(resolution)
           .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
           .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
+          .setOutputImageRotationEnabled(false) // rotationDegrees is presentation metadata; copyGray is unrotated.
         Camera2Interop.Extender(builder).setSessionCaptureCallback(object : CameraCaptureSession.CaptureCallback() {
           override fun onCaptureFailed(cameraSession: CameraCaptureSession, request: CaptureRequest, failure: CaptureFailure) {
             fail(session, "camera-capture-failed")
@@ -420,7 +421,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         session.physicalCameraSeen = true
         session.physicalCamera = matched.opticalKey
       }
-      if (session.geometry != null && session.geometry != geometry) {
+      if (session.geometry?.sameUnrotatedPixelGeometry(geometry) == false) {
         session.geometryEpoch = increment(session.geometryEpoch)
       }
       session.geometry = geometry

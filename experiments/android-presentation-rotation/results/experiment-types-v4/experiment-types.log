@@ -1,0 +1,3 @@
+../../workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts(22,58): error TS18046: 'next.profile.cameraPrior' is of type 'unknown'.
+../../workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts(38,9): error TS18046: 'next.profile.declaration.extrinsics' is of type 'unknown'.
+../../workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts(38,83): error TS18046: 'baseline.profile.declaration.extrinsics' is of type 'unknown'.

@@ -112,6 +112,13 @@ internal data class ImageGeometry(
   val width: Int, val height: Int, val left: Int, val top: Int, val right: Int, val bottom: Int,
   val rowStride: Int, val pixelStride: Int, val rotationDegrees: Int
 ) {
+  /** copyGray never applies this presentation hint to pixels. Preserve it as raw
+   * metadata, but compare all actual source-buffer geometry fields independently.
+   * Not applicable to a producer that rotates/mirrors pixels. */
+  fun sameUnrotatedPixelGeometry(other: ImageGeometry): Boolean {
+    validate(); other.validate()
+    return copy(rotationDegrees = 0) == other.copy(rotationDegrees = 0)
+  }
   fun validate() {
     require(width in 1..8192 && height in 1..8192)
     require(left >= 0 && top >= 0 && right <= width && bottom <= height && left < right && top < bottom)

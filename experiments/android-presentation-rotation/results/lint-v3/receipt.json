@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "commands": [
+    {
+      "name": "explicit-existing-TS-lint",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-presentation-rotation",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "/workspace/scratch/indoor-presentation-rotation/apps/web/eslint.config.mjs",
+        "--no-ignore",
+        "--max-warnings=0",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+        "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 310738,
+      "process_group": 310738,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "8598c3b39480fa21c07d3a28ff1491a41dc85944d7fef2d36c7184848ebef5e4",
+      "artifacts_after": {
+        "bytes": 3754,
+        "files": 2
+      },
+      "wall_s": 13.24771032499848
+    }
+  ],
+  "budget_s": 120,
+  "cpu_affinity": [
+    0
+  ],
+  "shared_host_contention": true,
+  "source_pins": {
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/PresentationRotationControls.kt": "3526462eaf4388c15403ad6b44051cf34dff813bc9c94dbd25863bebc857bce3",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.ts": "abc1024a2bf652b73755bec5d9f1c1db523cb25fcbbf6145e3bef68ecfae3c3e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "60a8dd48e184523d4835daef5bc907f27ae3fc9d2b60956e9f415d807936e116",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts": "1f8a54b674a0913bbf5282f75bcd05c6e67e8cb229db70ee5d2e5f05817d1372",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/vitest.config.ts": "ff64cfce0af9db715bfaaf022f295752c75e402f619b3114ecc91c1a7a6c1b5c",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/run_checks.py": "5b4092f48d5e5bbd2fdb07365b02616a7a3af85731afd7d5856ee19334987cef"
+  },
+  "lint_config": "/workspace/scratch/indoor-presentation-rotation/apps/web/eslint.config.mjs",
+  "lint_config_sha256": "6a2c094cb4bf2ca5b67249e162eea3d2548d53d812121c8b67ed9f0367940e3e",
+  "no_repeated_type_or_unit_tests": true,
+  "wall_s_lower_bound": 13.324835975974565,
+  "sources_unchanged": true,
+  "no_child_running": true,
+  "within_budget": true
+}

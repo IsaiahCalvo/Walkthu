@@ -1,0 +1,24 @@
+{
+  "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.3/camera-core-1.5.3-sources.jar",
+  "sha256": "477f524f76a08526505dd3e80a97134cefc5fff1b96c0308dea86f4d71325b70",
+  "bytes": 802400,
+  "license": "Apache-2.0, source file headers",
+  "selected_members": [
+    {
+      "member": "androidx/camera/core/ImageInfo.java",
+      "sha256": "f50941921a52077b23583c6644c53b4a9c84f92fc34deb863d2a4cd2f5c4c206",
+      "bytes": 5531
+    },
+    {
+      "member": "androidx/camera/core/ImageAnalysis.java",
+      "sha256": "f1fb29d47dff538918472f99bfc3acea62227757a06d5bda84ef5b23019aea89",
+      "bytes": 81332
+    },
+    {
+      "member": "androidx/camera/core/ImageAnalysisAbstractAnalyzer.java",
+      "sha256": "6bc4bb9ba79c51b8972bd48ef299314f179e6b2cfa077c5530d5b76bc63a8287",
+      "bytes": 21951
+    }
+  ],
+  "no_dependency_upgrade": true
+}

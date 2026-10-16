@@ -1,0 +1,88 @@
+{
+  "status": "failed",
+  "commands": [
+    {
+      "name": "full-mobile-types",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 310207,
+      "process_group": 310207,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 3107,
+        "files": 2
+      },
+      "wall_s": 39.358024211018346
+    },
+    {
+      "name": "scoped-lint",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/eslint/bin/eslint.js",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.test.ts"
+      ],
+      "status": "failed",
+      "declared_inclusive_cap_s": 20.427680358989164,
+      "actual_exit_code": 2,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 310457,
+      "process_group": 310457,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e13547504b238755704f4c6faebaa9684753730d7aa6667117efde076bc6a88f",
+      "artifacts_after": {
+        "bytes": 4868,
+        "files": 3
+      },
+      "wall_s": 2.3056701959867496
+    }
+  ],
+  "budget_s": 120,
+  "cpu_affinity": [
+    0
+  ],
+  "shared_host_contention": true,
+  "prior_failed_receipt_sha256": "21a64c0bb80cccd8f41a090ce7ab2da4913c1e0dab28f2f62008c35a8702d238",
+  "source_pins": {
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/PresentationRotationControls.kt": "3526462eaf4388c15403ad6b44051cf34dff813bc9c94dbd25863bebc857bce3",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.ts": "abc1024a2bf652b73755bec5d9f1c1db523cb25fcbbf6145e3bef68ecfae3c3e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "60a8dd48e184523d4835daef5bc907f27ae3fc9d2b60956e9f415d807936e116",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts": "1f8a54b674a0913bbf5282f75bcd05c6e67e8cb229db70ee5d2e5f05817d1372",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/vitest.config.ts": "ff64cfce0af9db715bfaaf022f295752c75e402f619b3114ecc91c1a7a6c1b5c",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/run_checks.py": "5b4092f48d5e5bbd2fdb07365b02616a7a3af85731afd7d5856ee19334987cef"
+  },
+  "workspace_dependency_bindings": {
+    "node_modules": "/workspace/scratch/indoor-runtime/node_modules",
+    "apps/mobile/node_modules": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+  },
+  "no_repeated_unit_tests": true,
+  "wall_s_lower_bound": 41.87836840900127,
+  "error": "RuntimeError: Fresh build step failed: scoped-lint",
+  "no_child_running": true,
+  "within_budget": true
+}

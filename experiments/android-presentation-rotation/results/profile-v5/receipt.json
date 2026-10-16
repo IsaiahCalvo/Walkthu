@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "commands": [
+    {
+      "name": "experiment-types",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/typescript/bin/tsc",
+        "--project",
+        "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/tsconfig.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 311481,
+      "process_group": 311481,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 1546,
+        "files": 2
+      },
+      "wall_s": 12.344993742008228
+    },
+    {
+      "name": "current8-profile-regressions",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-presentation-rotation",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/vitest.config.ts",
+        "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=/tmp/walkthu-presentation-rotation-profile-v5/vitest.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 311507,
+      "process_group": 311507,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "2464f545b5503ece542ecadadd5cad8cc73b7f89edef4628b6a8f37927c8c8b8",
+      "artifacts_after": {
+        "bytes": 6136,
+        "files": 4
+      },
+      "wall_s": 5.68820507399505
+    }
+  ],
+  "budget_s": 150,
+  "cpu_affinity": [
+    0
+  ],
+  "source_pins": {
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts": "459ec69fd2d9afb5efcba67ba3d204a712449afea668f404391e8ad548437355",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/tsconfig.json": "43103ac0001f3ad774dc7a661c5d40991f3e62a3de1baee7cd5432e390a3bf25",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.ts": "abc1024a2bf652b73755bec5d9f1c1db523cb25fcbbf6145e3bef68ecfae3c3e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "60a8dd48e184523d4835daef5bc907f27ae3fc9d2b60956e9f415d807936e116"
+  },
+  "no_production_source_changed_since_initial94": true,
+  "wall_s_lower_bound": 18.094774898985634,
+  "source_unchanged": true,
+  "passed_tests": 8,
+  "no_child_running": true,
+  "within_budget": true
+}

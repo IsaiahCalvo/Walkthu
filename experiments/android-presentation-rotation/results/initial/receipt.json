@@ -1,0 +1,191 @@
+{
+  "status": "failed",
+  "commands": [
+    {
+      "name": "compile-real-helper-and-controls",
+      "command": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx512m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/tmp/walkthu-presentation-rotation-checks-v1/classes",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/PresentationRotationControls.kt"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 100,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 309727,
+      "process_group": 309727,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 89405,
+        "files": 21
+      },
+      "wall_s": 29.877976167976158
+    },
+    {
+      "name": "existing-helper-controls",
+      "command": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/walkthu-presentation-rotation-checks-v1/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.CaptureContractsControlsKt"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 309821,
+      "process_group": 309821,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d",
+      "artifacts_after": {
+        "bytes": 90385,
+        "files": 22
+      },
+      "wall_s": 0.8686724550207146
+    },
+    {
+      "name": "presentation-sampler-controls",
+      "command": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/walkthu-presentation-rotation-checks-v1/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.PresentationRotationControls"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 309837,
+      "process_group": 309837,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "9ffc875b1e1a9c4c3176be89015bf74405dcd51efe9503f4dac964bf113d16e3",
+      "artifacts_after": {
+        "bytes": 91322,
+        "files": 23
+      },
+      "wall_s": 0.7376765030203387
+    },
+    {
+      "name": "controller-prior-profile-tests",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-presentation-rotation",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/vitest.config.ts",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=/tmp/walkthu-presentation-rotation-checks-v1/vitest.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 90,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 309850,
+      "process_group": 309850,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "f377afa8baa81efef752d0c265dfbcbed81d1920e2137d2b8410efb54dd57450",
+      "artifacts_after": {
+        "bytes": 128605,
+        "files": 25
+      },
+      "wall_s": 9.82408907401259
+    },
+    {
+      "name": "mobile-types",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-presentation-rotation/apps/mobile",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-presentation-rotation/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "status": "failed",
+      "declared_inclusive_cap_s": 60,
+      "actual_exit_code": 2,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 309959,
+      "process_group": 309959,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "14339a10b5feb9a4bfe668768a98caeaae8dcbe98a37f6cb7deca4d54c51b52f",
+      "artifacts_after": {
+        "bytes": 130278,
+        "files": 26
+      },
+      "wall_s": 27.163868589006597
+    }
+  ],
+  "budget_s": 300,
+  "cpu_affinity": [
+    0
+  ],
+  "shared_host_contention": true,
+  "timing_qualification": false,
+  "camera_backend_Gradle_or_hardware_executed": false,
+  "wall_s_lower_bound": 69.39697027299553,
+  "source_pins": {
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/modules/walkthu-indoor-capture/android/controls/PresentationRotationControls.kt": "3526462eaf4388c15403ad6b44051cf34dff813bc9c94dbd25863bebc857bce3",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.ts": "abc1024a2bf652b73755bec5d9f1c1db523cb25fcbbf6145e3bef68ecfae3c3e",
+    "/workspace/scratch/indoor-presentation-rotation/apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "60a8dd48e184523d4835daef5bc907f27ae3fc9d2b60956e9f415d807936e116",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/profile.test.ts": "1f8a54b674a0913bbf5282f75bcd05c6e67e8cb229db70ee5d2e5f05817d1372",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/vitest.config.ts": "ff64cfce0af9db715bfaaf022f295752c75e402f619b3114ecc91c1a7a6c1b5c",
+    "/workspace/scratch/indoor-presentation-rotation/experiments/android-presentation-rotation/run_checks.py": "5b4092f48d5e5bbd2fdb07365b02616a7a3af85731afd7d5856ee19334987cef"
+  },
+  "tool_pins": {
+    "/usr/lib/jvm/java-21-openjdk-amd64/bin/java": "6698f6f10143ed8463b06062281c727152d2e0ae2a3569b1716fbb2c6cedf0ba",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar": "c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar": "ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar": "d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+    "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+  },
+  "vitest_counts": {
+    "numTotalTests": 94,
+    "numPassedTests": 94,
+    "numFailedTests": 0
+  },
+  "error": "RuntimeError: Fresh build step failed: mobile-types",
+  "no_child_running": true,
+  "within_budget": true
+}

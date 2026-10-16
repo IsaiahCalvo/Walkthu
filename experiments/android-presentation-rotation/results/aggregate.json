@@ -1,0 +1,142 @@
+{
+  "schema": "walkthu-android-presentation-rotation-checks-v1",
+  "status": "completed-with-preserved-failed-attempts",
+  "production_sources_unchanged_since_initial94": true,
+  "checks": {
+    "initial_javascript_tests_passed": 94,
+    "current_profile_tests_rerun_after_test_type_fix": 8,
+    "unchanged_controller_and_prior_tests_reused": 86,
+    "existing_kotlin_assertions": 81,
+    "new_sampler_assertions": 27,
+    "full_mobile_types": "passed",
+    "new_experiment_types": "passed-after-unknown-field-assertion-correction",
+    "scoped_controller_lint": "passed-with-explicit-existing-config"
+  },
+  "outcomes": [
+    {
+      "path": "experiments/android-presentation-rotation/results/initial/receipt.json",
+      "sha256": "21a64c0bb80cccd8f41a090ce7ab2da4913c1e0dab28f2f62008c35a8702d238",
+      "status": "failed",
+      "no_child_running": true,
+      "commands": [
+        {
+          "name": "compile-real-helper-and-controls",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        },
+        {
+          "name": "existing-helper-controls",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        },
+        {
+          "name": "presentation-sampler-controls",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        },
+        {
+          "name": "controller-prior-profile-tests",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        },
+        {
+          "name": "mobile-types",
+          "actual_exit": 2,
+          "cleanup_complete": true
+        }
+      ]
+    },
+    {
+      "path": "experiments/android-presentation-rotation/results/types-v2/receipt.json",
+      "sha256": "2f70da153c1cb17b478b052835f94f0086958c483c1a81a682d26d8aad023b71",
+      "status": "failed",
+      "no_child_running": true,
+      "commands": [
+        {
+          "name": "full-mobile-types",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        },
+        {
+          "name": "scoped-lint",
+          "actual_exit": 2,
+          "cleanup_complete": true
+        }
+      ]
+    },
+    {
+      "path": "experiments/android-presentation-rotation/results/lint-v3/receipt.json",
+      "sha256": "15156b75c2874d927e181d50f5817aa3574bb40dc977a095c7ef5635474e3ab4",
+      "status": "passed",
+      "no_child_running": true,
+      "commands": [
+        {
+          "name": "explicit-existing-TS-lint",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        }
+      ]
+    },
+    {
+      "path": "experiments/android-presentation-rotation/results/experiment-types-v4/receipt.json",
+      "sha256": "b6218751fa272cb897a08c24ce3a4d7a1b4ab797ee5d1930590899391cef169d",
+      "status": "failed",
+      "no_child_running": true,
+      "commands": [
+        {
+          "name": "experiment-types",
+          "actual_exit": 2,
+          "cleanup_complete": true
+        }
+      ]
+    },
+    {
+      "path": "experiments/android-presentation-rotation/results/profile-v5/receipt.json",
+      "sha256": "c1ae1d75b88376139cef65418ab1b31178b04c9d1bb5dd5b63cdd796c29861ed",
+      "status": "passed",
+      "no_child_running": true,
+      "commands": [
+        {
+          "name": "experiment-types",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        },
+        {
+          "name": "current8-profile-regressions",
+          "actual_exit": 0,
+          "cleanup_complete": true
+        }
+      ]
+    }
+  ],
+  "process_groups": [
+    309727,
+    309821,
+    309837,
+    309850,
+    309959,
+    310207,
+    310457,
+    310738,
+    311150,
+    311481,
+    311507
+  ],
+  "remaining_members_including_zombies": [],
+  "hardware_or_Android_runtime_or_pose_backend_executed": false,
+  "new_APK_or_View_API_compilation_performed": false,
+  "source_only_API_evidence": "official CameraX1.5.3 source +cached1.5.1 API method inspection; module dependency unchanged",
+  "cpu_affinity": [
+    0
+  ],
+  "shared_host_contention": true,
+  "no_latency_or_hardware_qualification": true,
+  "terminal_post_receipt_lower_bounds_s": [
+    69.39742786900024,
+    41.878504415013595,
+    13.325196392979706,
+    12.522641532006674,
+    18.09500580499298
+  ],
+  "each_final_same_process_exit_tail": "unmeasured; tool terminals exited, group scan absent"
+}
