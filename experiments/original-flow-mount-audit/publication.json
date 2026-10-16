@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-original-flow-mount-independent-publication/v1",
+  "files": {
+    "experiments/original-flow-mount-audit/AUDIT.md": {
+      "sha256": "c158f2a172735ce0875db586cfd40fd560ac78ed51f9ae69281da4d809479e53",
+      "bytes": 5724
+    },
+    "experiments/original-flow-mount-audit/audit.json": {
+      "sha256": "67db56dd68c7f8563073681349715db9b62b8a673627cdff5f645fd96881bb65",
+      "bytes": 1790
+    },
+    "experiments/original-flow-mount-audit/bridge-engine.test.ts": {
+      "sha256": "d99d5e4961a4072042b481fb76cc089644d392d046ca7a6e9629ea77daedbb90",
+      "bytes": 8905
+    },
+    "experiments/original-flow-mount-audit/control-receipt.json": {
+      "sha256": "78b093f66610f0c9b0e95af8c5c14e12adc8bcec0a2ae955ee0b1e28b84e4e88",
+      "bytes": 4211
+    },
+    "experiments/original-flow-mount-audit/controls.log": {
+      "sha256": "d7a492c2ab01db1a6f9c62aca2515bb80b0ee752d9841704e16341898f443d09",
+      "bytes": 236
+    },
+    "experiments/original-flow-mount-audit/saved-proof-read.json": {
+      "sha256": "412679707ba367a893fe43b8d6297fdb6c244460f278d378bffcabeeccc25cba",
+      "bytes": 2555
+    },
+    "experiments/original-flow-mount-audit/source-inputs.json": {
+      "sha256": "d677e9d295b1112556babade2efc2afc4ef51d9ae0e7bbe228b0529080e38058",
+      "bytes": 14121
+    },
+    "experiments/original-flow-mount-audit/terminal.json": {
+      "sha256": "b2ee4f30580606b81ac2cf7d9662d17be6f156164b48905f997043cf017df302",
+      "bytes": 122
+    },
+    "experiments/original-flow-mount-audit/vitest.config.mts": {
+      "sha256": "ea1e98efa08850124578e9812927a453b1b8dfe65d2c8e1ed3c43f4ec0284001",
+      "bytes": 232
+    }
+  },
+  "product_files_changed": false,
+  "raw_records_committed": false,
+  "reruns_after_terminal": false
+}

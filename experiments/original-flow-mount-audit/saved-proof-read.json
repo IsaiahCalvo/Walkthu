@@ -1,0 +1,50 @@
+{
+  "schema": "walkthu-original-flow-mount-saved-proof-read/v1",
+  "proof_commit": "d769c7ce",
+  "scope": "read saved small committed JSON only, no runtime replay or independently reconstructed raw transaction stream",
+  "files": {
+    "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/summary.json": {
+      "sha256": "538ae5f1b20808166a86306d3d89114fc00309358f659ef5461bcc6fbbbeecbd",
+      "bytes": 11853,
+      "git_blob": "896a4d01109310cff5f68402202063b7b140897b"
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/observation.json": {
+      "sha256": "7fc40782406c28b7deb14f6128bbdd4a23b51120c98370d42f2161bf49d4435a",
+      "bytes": 2290,
+      "git_blob": "1987573d7176a594e2086b214ae555c9bcb629fc"
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/browser-receipt.json": {
+      "sha256": "e60c0542db6ce098b97b8ccdc0b962fb74c59cb06f3c9240cc5063811a715c8d",
+      "bytes": 69764,
+      "git_blob": "f955acf974ef69ab1ca1f189bde539f41b6ef077"
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/browser.json": {
+      "sha256": "f1a58ab1e838fee3a45a4a0fd0ec3d73db4ca6095e6beb9534a2e6343c853115",
+      "bytes": 64030,
+      "git_blob": "77f69b800d9955514d5a2e20e4ef3855cfd9e633"
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/manifest.json": {
+      "sha256": "ae58ad98200142649328ae42197da0583177173f652fe739d516527619daa6eb",
+      "bytes": 2858,
+      "git_blob": "ab697c6c8a66da0a9fcb11bb00b55342ec045696"
+    }
+  },
+  "result": {
+    "completed_frames": 4,
+    "conditional_candidates": 0,
+    "inner_wall_s": 11.009317201009253,
+    "outer_wall_s": 12.362156724004308,
+    "inner_cap_s": 180,
+    "outer_cap_s": 195,
+    "both_cases_disposal_confirmed": true,
+    "remaining_owned": []
+  },
+  "limits": [
+    "authored native-wire pinhole fixtures; not API-acquired calibration",
+    "actual packaged HTML/JS/Worker/modules via standard string bridge in Chromium; not physical Android/WKWebView/Hermes",
+    "failed numerical affine parity and unknown geometric verification remain",
+    "root full verification on other CPUs/artifact relocation may overlap; no isolated latency or causal speedup claim",
+    "metadata instrumentation and ownership fixed; original fourframe900 failure cannot be assigned to lifetime counter defect"
+  ],
+  "old_failed_attempt_retained": "FAILED34.170s/180 secondframe900timeout; unchanged and causeUNKNOWN"
+}

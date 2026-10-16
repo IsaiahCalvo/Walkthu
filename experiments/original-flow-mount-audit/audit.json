@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-original-flow-mount-independent-audit/v1",
+  "status": "no-new-source-blocker-with-six-authored-crosschain-controls-passed",
+  "source_input_manifest_sha256": "d677e9d295b1112556babade2efc2afc4ef51d9ae0e7bbe228b0529080e38058",
+  "mount_source_commit": "f615620f6106f0bd48dee0ee4f84cbaa4a1daeee",
+  "js_runtime_commit": "396e715c8315a589b7de2086b290f09fc85756c2",
+  "authored_control_source_commit": "e6b19443d7aee3e948af140ca4b5f07043b192b2",
+  "actual_controls": {
+    "passed": 6,
+    "total": 6,
+    "exit_code": 0,
+    "whole_post_publication_s": 6.130545084015466,
+    "whole_cap_s": 180,
+    "execution_wall_s": 5.407088131993078,
+    "source_unchanged": true,
+    "remaining_owned": [],
+    "node_version": "v22.23.3",
+    "node_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "cpu": 2
+  },
+  "new_findings": [],
+  "resolved_prior_issue": "Root-owned startup gap gate corrected in f615; actual port admission begins the 250ms history requirement; source ordering/profile/owner checks remain before admission.",
+  "qualification": "Conditional only. No hardware, live candidate delivery, acquisition-to-host mapping, metric/up/walking accuracy, affine parity, recovery, or default source promotion is established.",
+  "check_boundary": "Actual mobile emitter + VM-executed HostBridge injection + web decoder/provider + real shared engine; authored current candidate/native frame evidence, no React camera/Worker/WASM/native/GT execution. Only selected named source hashes guarded in controls, not full transitive installed-tool closure.",
+  "saved_runtime_proof": "Small committed d769c7ce summary/receipt/observation read separately; four actual software string-channel frames, zero candidates, old failed attempt retained."
+}

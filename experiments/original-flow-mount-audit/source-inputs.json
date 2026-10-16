@@ -1,0 +1,277 @@
+{
+  "schema": "walkthu-original-flow-mount-source-audit/v1",
+  "status": "source-read-with-independent-authored-integration-controls-pending",
+  "reviewed_mount": {
+    "source_commit": "f615620f6106f0bd48dee0ee4f84cbaa4a1daeee",
+    "evidence_commit": "6c8ff32bc455931351a254e1f4ccc1066d1ffd32",
+    "files": {
+      "apps/mobile/modules/walkthu-vio-assets/original-flow.ts": {
+        "git_blob": "0c41eb4f480d12b7f4100636f192497e4346ddc0",
+        "sha256": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a",
+        "bytes": 2479
+      },
+      "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": {
+        "git_blob": "480d516ac5068bba652914122ceafdf0773201a6",
+        "sha256": "3c15878b84d60553f01ca6dc144c4e5cc2ded1468bc73864323a15eb60824470",
+        "bytes": 22541
+      },
+      "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": {
+        "git_blob": "aab2575a6fa0167a819ec24d8969146d47a1455d",
+        "sha256": "a429502a3fda0f27417cc030239515fdb9b2ce0161e5f3d95fbedb78229a2471",
+        "bytes": 8272
+      },
+      "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": {
+        "git_blob": "aceff711939a1d8327701917b8ff89c4e876f418",
+        "sha256": "05db5b2bfd3c8faa4ff12fd899eaacecaef79a1a025e4f05ffd2e91fea1564ce",
+        "bytes": 7159
+      },
+      "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": {
+        "git_blob": "b1a9b1181a60b8142d4e46ee8a2d950e685eba8e",
+        "sha256": "c99819fb97a95b84d35bf1213a219b1e13ede5f21acf80ce71e598f35ecf08a3",
+        "bytes": 2908
+      },
+      "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": {
+        "git_blob": "cac7378ea22e6d919166a5a62c4cbe09f5b6d009",
+        "sha256": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b",
+        "bytes": 11297
+      },
+      "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": {
+        "git_blob": "8b03e656aff739ca1b83ba9ad123eb609d2d3b05",
+        "sha256": "78a73ac572aac47b9f0aa0b38da73b795263e1c9ccbe967e8ae9077f693026f5",
+        "bytes": 13585
+      },
+      "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": {
+        "git_blob": "54d6c9f39e81d76e165bdececc7d9f7e63f2bcb3",
+        "sha256": "f4011ab18ecc5d1460f236becf8c13ef6665e2f12cddeec24a7e93c667509238",
+        "bytes": 8577
+      },
+      "apps/mobile/src/features/capture/capture-processing-cap.test.ts": {
+        "git_blob": "9275eb958284f67494224d9448fb3137de1b43e1",
+        "sha256": "3c4bd9a152162fb89c8187e87fbcc805eeb063486bd8c69741871092eb172ae8",
+        "bytes": 2662
+      },
+      "apps/mobile/src/features/capture/capture-processing-cap.ts": {
+        "git_blob": "dede22c1af8a9c04352ca5e108a344526c31a953",
+        "sha256": "51f6d163920979fe41bbdcc693cbef565e15da57aa646b7af9679e9e9d78f955",
+        "bytes": 839
+      },
+      "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+        "git_blob": "9c7805d0983ec882c0e92657909c7db36a9dc47e",
+        "sha256": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+        "bytes": 47554
+      },
+      "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+        "git_blob": "1cfe2e2e921bf9f49eef8b5b9984ffac1b7961c3",
+        "sha256": "46f601c101f25889c269f47169f4a56bb574859df4bd5f716cb06f1cd3a50970",
+        "bytes": 54543
+      },
+      "apps/mobile/src/features/capture/original-flow-asset-capability.ts": {
+        "git_blob": "4a9f67d12dae6220e056f4c31b2f442d4b0c127c",
+        "sha256": "f6626dd78433e5819d9f9f50fe71404b7f31997e328510cb574861d3ec8de9c5",
+        "bytes": 558
+      },
+      "apps/mobile/src/features/capture/original-flow-native-source.ts": {
+        "git_blob": "832d8073bcc819f6cf84c22c6bbdc2f16afc0d2b",
+        "sha256": "dbc59785782eef57481493272805f55c6761359eac0405c7488b8d9b348fd420",
+        "bytes": 2837
+      },
+      "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts": {
+        "git_blob": "ce354da944f0aed1f184551e22e07edb3e1dac2c",
+        "sha256": "eaedc1c69215293e54920d6ec8d2ce5dfe27b9ae575b49adac7ad2a7b0b76bfa",
+        "bytes": 6991
+      },
+      "apps/mobile/src/features/capture/original-flow-viewer-source.ts": {
+        "git_blob": "e30d60fddedd611b895b73c5c92715f9fe7162fd",
+        "sha256": "2cca038a7d3a4dd6afc1e322e1924a68975faf35d8157e79c2016dd6537d6f98",
+        "bytes": 7855
+      },
+      "apps/mobile/src/features/capture/original-flow-worker-status.test.ts": {
+        "git_blob": "e0950742065cbd5431fced3b0c28ab874d306603",
+        "sha256": "1b8362a14dc741eb12d426913853a2793e4740ca4bfa5d352c788e872cc8eb1f",
+        "bytes": 5284
+      },
+      "apps/mobile/src/features/capture/original-flow-worker-status.ts": {
+        "git_blob": "d89a0bb993e939de754cd5a63f6014faeed547da",
+        "sha256": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+        "bytes": 6143
+      },
+      "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts": {
+        "git_blob": "249008b80b399e425ccb0dd7f015b813c4dc8bb6",
+        "sha256": "e5583b6873c9af9df900cb070c6bad2df915d42eeb679fafcef50a36e19c4b55",
+        "bytes": 4872
+      },
+      "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": {
+        "git_blob": "e1f461322ee3397f65197407a0b8bfbcf61ab38e",
+        "sha256": "b2b0feab3c231bc9d4e7076bbf275dd9ea0f454c55311296fd8ec480d6ee0fd9",
+        "bytes": 9414
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx": {
+        "git_blob": "996b632b78c3ed6d0f63998fee18a571a85eaa28",
+        "sha256": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7",
+        "bytes": 5951
+      },
+      "experiments/original-flow-native-runtime/candidate.mjs": {
+        "git_blob": "cd721e970f895dc734198ee61b8523dc3a319812",
+        "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+        "bytes": 2203
+      },
+      "experiments/original-flow-native-runtime/candidate.test.mjs": {
+        "git_blob": "520f02b26a0958e90edefafa4c41fcff71297708",
+        "sha256": "c18e1f13b48ac453d9429d4e257b2ea669ada94e146f329b541c2cc646961dc5",
+        "bytes": 3062
+      },
+      "experiments/original-flow-native-runtime/controller.d.mts": {
+        "git_blob": "176de1eedeff8530765b6ada75097f2acee43042",
+        "sha256": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
+        "bytes": 2167
+      },
+      "experiments/original-flow-native-runtime/controller.mjs": {
+        "git_blob": "f5ac16e3f308f06143e10d41494b673a12f05dd2",
+        "sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
+        "bytes": 11087
+      },
+      "experiments/original-flow-native-runtime/controller.test.mjs": {
+        "git_blob": "7096023bdbd66555b59cfb5d89118b2369d76dff",
+        "sha256": "03d672fbce965c00730507adf60e8fb4bb206ca902c819c6b74072cd5276e26a",
+        "bytes": 13540
+      },
+      "experiments/original-flow-native-runtime/pins.d.mts": {
+        "git_blob": "f98833ffc4011853a47a574b6dea7a1b23cadff0",
+        "sha256": "61fa70289bb672681dec35dba60eac0c29d51de0be5e4fb785ce8fc3fa739e1d",
+        "bytes": 64
+      },
+      "experiments/original-flow-native-runtime/retirement.mjs": {
+        "git_blob": "de79d1d85d78047fef02ac87fcafbf95febdb2f8",
+        "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+        "bytes": 1284
+      },
+      "experiments/original-flow-native-runtime/retirement.test.mjs": {
+        "git_blob": "c6e140951c94b1451221a3316b677b46b6fd4481",
+        "sha256": "71c078c6914b1439d3ba86284160d8ece00ab379dd92be6bcf7a6154b078dcc9",
+        "bytes": 2049
+      }
+    }
+  },
+  "reviewed_js": {
+    "commit": "396e715c8315a589b7de2086b290f09fc85756c2",
+    "hook_original_commit": "aa273eff",
+    "files": {
+      "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx": {
+        "git_blob": "996b632b78c3ed6d0f63998fee18a571a85eaa28",
+        "sha256": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7",
+        "bytes": 5951
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/owner.mjs": {
+        "git_blob": "193126b27606922105a64301a41a410df438f2a5",
+        "sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84",
+        "bytes": 1116
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs": {
+        "git_blob": "54ec8fb5f057c82af27614c3cb2f42f75bc23ce9",
+        "sha256": "36cb6ea7a5e9be82d32cfa083610b445b3e253fcec7e7ad33a23cf3424f842a8",
+        "bytes": 3535
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/client.mjs": {
+        "git_blob": "c58b4abcc2a316aa4d8f3db6936869ee9b55cdc2",
+        "sha256": "956f8a1f9c3718e146e9bd009dc1d0bdca375089498da90d42ab1a8009b8dc1f",
+        "bytes": 4357
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/webview-host.mjs": {
+        "git_blob": "9e664102e86c52ac909663e92b2f54050af06a48",
+        "sha256": "97ebf86cacca57b2b2c021b82887d6846d5fea982c5a779d524efc833d2d86b9",
+        "bytes": 4686
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/runtime.mjs": {
+        "git_blob": "071fe78b5538808d2f381d29b9ccaf08e14ef864",
+        "sha256": "5560554b36e37a04da6aa088b365f88f93a83aac3059720437b2bb8dba14a92b",
+        "bytes": 3433
+      },
+      "experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs": {
+        "git_blob": "a7494b1ea3dd411f5e012fa5f05e99e252c86132",
+        "sha256": "4ea859a5cc0890d6e40619ac000c353d83a79d158c4d5985187b7d19da7e03fd",
+        "bytes": 2161
+      },
+      "experiments/native-worker-vio/bridge-client.mjs": {
+        "git_blob": "ff7829cef06a36f26add4ecc25caa6df2477a356",
+        "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136",
+        "bytes": 4353
+      },
+      "experiments/native-worker-vio/NativeWorkerHost.tsx": {
+        "git_blob": "8a66efc7fd4986c7faec42ab0e724acbfb1bcd0b",
+        "sha256": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e",
+        "bytes": 5578
+      },
+      "apps/mobile/modules/walkthu-vio-assets/original-flow.ts": {
+        "git_blob": "0c41eb4f480d12b7f4100636f192497e4346ddc0",
+        "sha256": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a",
+        "bytes": 2479
+      }
+    }
+  },
+  "executed_integration_sources": {
+    "base_commit": "8f2b0b3b82cbf8fe46a598ad394a3cdadda061eb",
+    "files": {
+      "apps/mobile/src/features/capture/original-flow-viewer-source.ts": {
+        "git_blob": "e30d60fddedd611b895b73c5c92715f9fe7162fd",
+        "sha256": "2cca038a7d3a4dd6afc1e322e1924a68975faf35d8157e79c2016dd6537d6f98",
+        "bytes": 7855
+      },
+      "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": {
+        "git_blob": "cac7378ea22e6d919166a5a62c4cbe09f5b6d009",
+        "sha256": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b",
+        "bytes": 11297
+      },
+      "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": {
+        "git_blob": "8b6c4c6d3dfac53122d0f6315e5f429ee4f87484",
+        "sha256": "8d5c9d96b0861e3814c6c060ca1b12a2ae29598c1647fa3368fc84526dd17011",
+        "bytes": 12535
+      },
+      "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": {
+        "git_blob": "e1f461322ee3397f65197407a0b8bfbcf61ab38e",
+        "sha256": "b2b0feab3c231bc9d4e7076bbf275dd9ea0f454c55311296fd8ec480d6ee0fd9",
+        "bytes": 9414
+      },
+      "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts": {
+        "git_blob": "249008b80b399e425ccb0dd7f015b813c4dc8bb6",
+        "sha256": "e5583b6873c9af9df900cb070c6bad2df915d42eeb679fafcef50a36e19c4b55",
+        "bytes": 4872
+      },
+      "apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts": {
+        "git_blob": "ca5e44eac31e1cc6cce32a1fe59d1cd0d5278407",
+        "sha256": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc",
+        "bytes": 4640
+      },
+      "packages/shared/src/indoor/engine.ts": {
+        "git_blob": "6be6f3cddce854f059370d7489af24c8de5146e1",
+        "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+        "bytes": 29154
+      },
+      "packages/shared/src/indoor/registration.ts": {
+        "git_blob": "d25c5ecd14b4306a8a124a9e38ac02eb84e112e0",
+        "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+        "bytes": 5347
+      },
+      "packages/shared/src/indoor/types.ts": {
+        "git_blob": "78c897bde3453106fedc4326a6a68acd274c9023",
+        "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+        "bytes": 4352
+      }
+    }
+  },
+  "boundary": "controls execute actual emitter/hostbridge/webprovider/engine; no Reactcamera/Worker/WASM/native/hardware/GT; remaining source reviewed statically",
+  "source_findings": [],
+  "known_existing_resolved_issue": "root-owned startup gap now applies only after first actual port.process admission; owner/order/profile checks remain strict",
+  "actual_runtime_limit": {
+    "old_failure": {
+      "proof": "998a6b2c",
+      "outcome": "second mobile string-channel frame 900ms timeout/disposal unconfirmed; retained failed"
+    },
+    "later_software_result": {
+      "proof": "d769c7ce",
+      "reported_outcome": "4/4 frames PASS, 11.009s inner/12.362s external, 0 candidates, both ABI disposed, Worker terminated, strict owned processes0",
+      "evidence_basis": "writer notification; not independently rerun by this audit"
+    },
+    "qualification": "authored positive-candidate bridge controls and software four-frame result do not prove native hardware or live candidate delivery"
+  },
+  "preparation_limits": "two metadata-binding preparations failed before any tests; final binding checks working SHA256 plus immutable Git blob identities explicitly, and uses engine.ts clock implementation rather than nonexistent clocks.ts"
+}
