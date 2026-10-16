@@ -13,7 +13,83 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 16:48 UTC
+## Current execution checkpoint — 2026-10-16 17:25 UTC
+
+Goal active; continue execution rather than a report-only handoff. Latest owner
+constraints and KAL504/511/520 comments reread; no newer owner change found.
+
+- Exact native-envelope replay COMPLETES8/8cases/910transactions in110.983s/300:
+  baseline and quota60 both match151/151 fresh prefixes, but BOTH produce ZERO
+  eligible poses. It is an operational comparison pass, not tracking success.
+  Native512-square sampling is120-square NEAREST/floor, not160x120 squash or
+  320x240 INTER_AREA. JS gates on100ms native receipt; nominal10Hz public replay
+  is authored and does not reproduce measured native backpressure. Quota support
+  improves1→96/301, but first loss68 has31current/28persistent despite a converged
+  six-iteration solver; baseline first loss104 has29/29. Published proof:
+  experiments/native-capture-envelope/results/public-first/publication.json,
+  SHA ff563c66a0aa622eaa6087e965efea9040a4fb97ec4fdc011924cb358e04d0a8.
+- Actual longer601/301 comparison FAILS573.686s/600:12cases attempted,
+  1873/2715processed/842missing; official full causal comparisons UNEXECUTED.
+  Original disk admission failure is preserved; only external output storage moved
+  to /tmp with the same2GiB reserve. Baseline first loss140, legacy80 loss73,
+  quota60 loss143: only a0.15s source-frame delay, not walking improvement.
+  All three first losses have strong current/persistent visual support and exact
+  optimizer-not-converged after8 attempts. Config vio_max_iterations7 means8
+  because source loops inclusively. Raw inputs/tapes remain external/no GT read.
+  Actual proof/partial-prefix limitations are in long-actual-results.md;
+  publication1c9535031f7e683091994f00b7b20a8c1b69dd36e66498fc08b87df2e44b1f09.
+- A separate frozen8-versus16 attempt comparison is NOW RUNNING CPU2:201nominal,
+  101freshprefix, empty/frozen for baseline/quota60 =16cases/1220queries,
+  plan5ada39f161240e8cf3c5908458939748d1c1eb04a2c4781b3442e1fb947bec7f,
+  ordinary900whole/890execution.13 authored controls actually pass9.788s/120,
+  unchanged pins/zeroowned. Run d3042135-8c46-4f7d-8cc3-7cbd7532a65b in external
+  /tmp/walkthu-basalt-iteration-budget-external. Exact full pre-call ABI tapes
+  preserve config bytes/calibration/clocks/frame/scope for subsequent O3 parity.
+  Convergence/30current/30persistent/.05coverage/8mature/3transition gates fixed.
+- Full verify:lint v3 TERMINATED FAILED1388.681s, npm1, no timeout/interruption,
+  original source3910e68 unchanged, cleanup0. Lint/548shared pass; web293files/
+  2166tests pass but7fail:two initial pin smoke failures, one30sDB setup-hook and
+  four30sDB test timeouts. Later mobile/types/build/audits UNRUN. Saved receipt/log
+  and native-integrated-gate-v3-results.md distinguish stale descriptive totalcap
+  2480 from actual declared phase sum3680; executed evidence is unchanged.
+  Focused unchanged4smoke+4DBfiles run CPU0,1/oneworker/original case limits,
+  original-limit-focused-v1.*; initial pin-notes case again times out, page-link
+  host case passes. No functional root cause or complete focused result yet.
+- ARM64 APK9f8875d7 still assembling at17:25 on isolated tree2d879d7/CPU3:
+  four custom modules compile, JS bundle completes940modules/116.093s; dex/resource
+  packaging active. Original3600s ceiling remains. No APK/signature/install claim.
+  Dedicated artifact auditor will inspect real output once terminal. Source/e5cd
+  assets guarded; native tree stays frozen. Actual log/resource splits external.
+- Free TCG guest attempt FAILED at original cumulative boot deadline. All four
+  failures and602.143s aggregate inclcleanup are preserved. Graphics initializes;
+  ADB offline/timeout, boot/API/ABI/WebView UNKNOWN, smoke unexecuted, allowned0.
+  Actual sparse6GiB disk allocates509931520B, RAMminimum2560MiB, noOOM but real
+  reclaim pressure. Next diagnostic kernel logging/auth flag is source-backed,
+  not evidence auth caused failure. No proof TCG impossible.
+- Optional native320x240 capture profile/source is being implemented in a disjoint
+  worktree;160x120 diagnostic default stays fixed. Exact profile parser/prop-batch
+  acquisition/session retirement need checked integration. It is not yet promoted
+  to Basalt. Prospective public240-square nearest sampling must qualify separately.
+- Mixed estimator-TU O3 / other objects O1 build+exact ABI comparator source ready,
+  plan def50a2c3287290f5d502804c4138b8b70e48ced4978ff1da2632f7050a49e2e,
+  nineteen controls/build UNRUN pending cores. No fastmath/SIMD/gate/config change.
+  Require exact baseline relink before candidate and sealed actual pre-call tapes.
+- Geometric-health source investigation pins21files296999B: aggregate existing
+  objective mixes visual/IMU/bias/prior; no statistical inlier/covariance authority.
+  Real pixel-residual diagnostic requires explicit new C++ observer/serializer;
+  current9224 WASM has none. No unimplemented health called available.
+- Actual-viewer owner UI is integrated with16focused/scoped lint passing; targeted
+  two-geometry actual browser check and changed184transaction monitored replay
+  still UNRUN waiting quieter cores. Full application pass remains REQUIRED.
+
+Next: finish actual APK and read-only assets/ABI/signature/config inspection;
+finish original-limit focused tests and fix actual cause; finish budget experiment,
+then prospective native resolution and O3 parity; run changed public browser replay
+and actual-viewer two-geometry check, final verify:lint after product source settles.
+Stable Go QR/phone lab/inbox/production remain unchanged. No paid service/build/AI,
+new owner walk, mandatory survey, customer upload or raw trace/coordinate in Git.
+
+## Earlier execution checkpoint — 2026-10-16 16:48 UTC
 
 Goal active; implementation and actual cloud execution continue. Do not hand back
 only this checkpoint or wait for another owner walk.
