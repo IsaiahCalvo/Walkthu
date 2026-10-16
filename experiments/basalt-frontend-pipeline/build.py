@@ -8,11 +8,11 @@ def main():
     started=time.monotonic();sys.dont_write_bytecode=True
     cli=argparse.ArgumentParser();cli.add_argument('--plan-sha256',required=True);args=cli.parse_args()
     base=Path('/tmp/walkthu-basalt-frontend-pipeline-external');folder=base/('build-'+str(uuid.uuid4()));folder.mkdir(parents=True)
-    r={'status':'pending','id':folder.name,'whole_cap_s':600,'execution_cap_s':570,'plan_sha256':args.plan_sha256,'commands':[],'native_qualified_positions':0,'output':str(folder)}
+    r={'status':'pending','id':folder.name,'whole_cap_s':460,'execution_cap_s':430,'plan_sha256':args.plan_sha256,'commands':[],'native_qualified_positions':0,'output':str(folder)}
     save=lambda:(folder/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
     save();plan=None;runner=None;child=None
     def remaining():
-        value=600-(time.monotonic()-started)
+        value=460-(time.monotonic()-started)
         if value<=0:raise TimeoutError('whole-build-deadline')
         return value
     def sha(path):
@@ -33,7 +33,7 @@ def main():
         return value
     def command(argv,cap):
         nonlocal child
-        seconds=min(cap,570-(time.monotonic()-started)-4)
+        seconds=min(cap,430-(time.monotonic()-started)-4)
         if seconds<=0:raise TimeoutError('no-build-child-budget')
         disk();entry={'argv':argv,'status':'started'};r['commands'].append(entry);save();before=time.monotonic()
         def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(33554432,33554432));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -51,20 +51,20 @@ def main():
     try:
         def interrupted(*_):raise InterruptedError('caller-interrupted')
         signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
-        signal.signal(signal.SIGALRM,alarm);signal.alarm(max(1,math.ceil(570-(time.monotonic()-started))))
+        signal.signal(signal.SIGALRM,alarm);signal.alarm(max(1,math.ceil(430-(time.monotonic()-started))))
         if any(os.environ.get(key)for key in ['CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','LD_PRELOAD']):raise ValueError('ambient-build-input')
         if sha(HERE/'plan.json')!=args.plan_sha256:raise ValueError('caller-plan-identity')
         plan=json.loads((HERE/'plan.json').read_text())
         if plan['execution_tree']!=str(HERE):raise ValueError('exact-execution-tree')
         spec=importlib.util.spec_from_file_location('pipeline_run',HERE/'run.py');runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
-        runner.WHOLE_DEADLINE=started+600;r['source_before']=runner.verify(plan)
+        runner.WHOLE_DEADLINE=started+460;r['source_before']=runner.verify(plan)
         for path,digest in plan['native_closure_sha256'].items():
             if sha(path)!=digest:raise ValueError('original-native-closure-identity')
         git_pins()
         if ctypes.CDLL(None).prctl(36,1,0,0,0)!=0 or runner.children():raise ValueError('fresh-subreaper-required')
         binary=folder/'basalt_frontend';obj=folder/'frontend.o';dep=folder/'frontend.d'
         commands=[[str(binary)if token=='@BINARY@'else str(obj)if token=='@OBJECT@'else str(dep)if token=='@DEPFILE@'else token for token in job]for job in plan['native_commands']]
-        command(commands[0],450);command(commands[1],60)
+        command(commands[0],330);command(commands[1],45)
         deps=dep.read_text().replace('\\\n',' ').split(':',1)[1].split()
         known={**plan['native_closure_sha256'],**{v['path']:v['sha256']for v in plan['sources']}}
         r['actual_compile_dependencies']={}
@@ -102,9 +102,9 @@ def main():
         except BaseException as e:r.update(status='failed',post_guard_error_type=type(e).__name__)
         finally:signal.alarm(0)
         r['wall_s']=time.monotonic()-started
-        if r['wall_s']>600:r['status']='failed'
+        if r['wall_s']>460:r['status']='failed'
         save();r['post_publication_s']=time.monotonic()-started
-        if r['post_publication_s']>600:r['status']='failed';save()
+        if r['post_publication_s']>460:r['status']='failed';save()
     print(json.dumps({'status':r['status'],'wall_s':time.monotonic()-started,'receipt':str(folder/'receipt.json'),'receipt_sha256':hashlib.sha256((folder/'receipt.json').read_bytes()).hexdigest()}))
     return 0 if r['status']=='completed-native-build'else 1
 

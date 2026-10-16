@@ -1,0 +1,13 @@
+file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs:17
+  while(this.buffer.length<n){const next=await this.iterator.next();if(next.done)throw Error('Truncated producer stream');this.buffer=Buffer.concat([this.buffer,next.value]);this.maximumBuffered=Math.max(this.maximumBuffered,this.buffer.length);if(this.buffer.length>512*512+65536)throw Error('IPC buffer cap');}
+                                                                                       ^
+
+Error: Truncated producer stream
+    at Reader.exact (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs:17:88)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async receive (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-peer.mjs:40:20)
+    at async deadline (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-peer.mjs:46:23)
+    at async openNativePeer (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-peer.mjs:69:17)
+    at async file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-check.mjs:24:14
+
+Node.js v24.19.0

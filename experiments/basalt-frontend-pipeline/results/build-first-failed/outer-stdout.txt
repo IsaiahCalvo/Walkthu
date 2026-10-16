@@ -1,0 +1,1 @@
+{"status": "failed", "wall_s": 110.9431834120187, "receipt": "/tmp/walkthu-basalt-frontend-pipeline-external/build-27e5df9c-9dea-46d4-95e6-bf44317820ea/receipt.json", "receipt_sha256": "2e68b180f40766af166667fd089dd2a6a76853f97cb5a237e07aa9d47ce81886"}

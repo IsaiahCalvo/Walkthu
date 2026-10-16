@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-basalt-frontend-pipeline-controls-v1",
+  "status": "passed",
+  "plan_sha256": "b2d3204fb4d896c40f1c3e94e68c7f348d89d8284129f21ff3cac22772bd305b",
+  "controls": 16,
+  "public_execution": false,
+  "native_execution": false,
+  "native_qualified_positions": 0,
+  "leaves": [
+    {
+      "path": "Node9.txt",
+      "bytes": 1019,
+      "sha256": "eac3d5fcb4a31164b400ceac0a72f6c6169555d5af76948bcdeae2a2db5c3a62"
+    },
+    {
+      "path": "NodeSyntax.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Python7.txt",
+      "bytes": 1213,
+      "sha256": "f827c4ac3a334c9353342a525e9565737efa2c74e533d1067829f4cc2b786cdb"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1420,
+      "sha256": "d4d27ce94f7002bac3dfe76148dcc61731a58ad0132f78bbe8eb7854786f46d2"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 157,
+      "sha256": "e4a8a0f7f230122733a939f1dea9dc1d13a482faa9f28de065742757f9147930"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 24613,
+      "sha256": "6d16a3a3a74ef3edd53cf00df2b2181d58f425331950b27e043de97ceb2f7e0e"
+    },
+    {
+      "path": "report.md",
+      "bytes": 805,
+      "sha256": "1286b6ea007f8c6a6389fbd6855f9de1617d865e242ed48b9cda8bf06641102c"
+    }
+  ]
+}

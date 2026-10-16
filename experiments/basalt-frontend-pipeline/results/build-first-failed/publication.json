@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-basalt-frontend-build-failure-v1",
+  "status": "failed",
+  "native_qualified_positions": 0,
+  "leaves": [
+    {
+      "path": "authored-nominal.log",
+      "bytes": 50,
+      "sha256": "d23569d027b2e4b196d4e8849f9fabe0855688179ec503c77d60345b26352436"
+    },
+    {
+      "path": "failure-summary.json",
+      "bytes": 714,
+      "sha256": "1769d78a8a85452c1a189c7dc0ef662ad919e3e66e537fad9b94ae0c5e84af66"
+    },
+    {
+      "path": "job-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "job-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "job-3.txt",
+      "bytes": 78,
+      "sha256": "bf17a49bf2aff5e187814413c6f3ad88a95268afd5a0cc59be091951d81daac7"
+    },
+    {
+      "path": "job-4.txt",
+      "bytes": 1321,
+      "sha256": "7a2cc49efedeac3e96a341a9ac7cf52b00efc0226f74003bb86085516317a28e"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1412,
+      "sha256": "3d7d77fb429db40cec6b4c98974017220e7df1cf185fddd65bf3705288d033b5"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 253,
+      "sha256": "7216b9507ee978e1c097f65728ccf689f8de87d29f387936855f6b4802e549d7"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 1272129,
+      "sha256": "b2d3204fb4d896c40f1c3e94e68c7f348d89d8284129f21ff3cac22772bd305b"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 157714,
+      "sha256": "2e68b180f40766af166667fd089dd2a6a76853f97cb5a237e07aa9d47ce81886"
+    }
+  ]
+}

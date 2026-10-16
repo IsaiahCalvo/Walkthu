@@ -1,0 +1,20 @@
+{
+  "first_build_status": "failed",
+  "charged_complete_outer_wall_s": 111.85619339399273,
+  "reason": "exact guard compared loaded float .04/.005 with double literals; no frontend packet emitted",
+  "public_queries_executed": 0,
+  "all_8_public_cases": "not-executed",
+  "all_610_public_transactions": "not-executed",
+  "compiler_and_link_exit_codes": [
+    0,
+    0
+  ],
+  "native_ingress_assertions": 10,
+  "actual_authored_packets": 0,
+  "original_plan_sha256": "b2d3204fb4d896c40f1c3e94e68c7f348d89d8284129f21ff3cac22772bd305b",
+  "new_build_whole_cap_s": 460,
+  "new_build_execution_cap_s": 430,
+  "combined_charged_plus_new_cap_s": 571.8561933939927,
+  "observer_reserve_s": 15,
+  "no_budget_reset": true
+}

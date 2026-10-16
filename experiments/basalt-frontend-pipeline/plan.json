@@ -78,10 +78,17 @@
       "role": "owned-native-pipeline-source"
     },
     {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/build-history.json",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/build-history.json",
+      "bytes": 714,
+      "sha256": "1769d78a8a85452c1a189c7dc0ef662ad919e3e66e537fad9b94ae0c5e84af66",
+      "role": "owned-native-pipeline-source"
+    },
+    {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/build.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/build.py",
       "bytes": 7926,
-      "sha256": "58ab108743e61b130366e18bdf3a2159eea9542c5561ec1c848a4b06a1bfe84a",
+      "sha256": "d486357d2173a702355a0e2d35555de68ab7d15faaeda39172d60aba5a8c7922",
       "role": "owned-native-pipeline-source"
     },
     {
@@ -122,15 +129,15 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/freeze.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/freeze.py",
-      "bytes": 7356,
-      "sha256": "7d707cc8b65e4e05ef94f030e0220e16776d5fd2be435243e613e151aa780d95",
+      "bytes": 7448,
+      "sha256": "f1e2d3c8411545754a24c32dbdc5e6eca1090666ec4ac172609c5eb51d8ac1df",
       "role": "owned-native-pipeline-source"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/frontend.cpp",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/frontend.cpp",
-      "bytes": 6445,
-      "sha256": "516374ec10d95e8ccf99eb7232cfdab745e8a143844d330e3e50bca90add9f7c",
+      "bytes": 6447,
+      "sha256": "381620800e56eda075b2822c37cb09832db7d793d84670c4639c355ae1a11d38",
       "role": "owned-native-pipeline-source"
     },
     {
@@ -171,8 +178,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/protocol.md",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/protocol.md",
-      "bytes": 8752,
-      "sha256": "93c434af48eb3355f8951387a7a371784956b84acb450e32035e268efdc69b28",
+      "bytes": 9186,
+      "sha256": "96f246256f19554eb8e6d1067a40a3e8aaf6d64c2f8c7bb816f7b2ab3c9e56c6",
       "role": "owned-native-pipeline-source"
     },
     {
@@ -8124,7 +8131,9 @@
     "source": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
     "headers": "aa441ba3e51050c47ba1902537792a2e4db7e43d"
   },
-  "native_build_whole_cap_s": 600,
+  "native_build_whole_cap_s": 460,
+  "native_build_execution_cap_s": 430,
+  "prior_failed_native_build_charged_s": 111.85619339399273,
   "native_public_whole_cap_s": 600,
   "execution_cap_s": 570,
   "control_cap_s": 120,

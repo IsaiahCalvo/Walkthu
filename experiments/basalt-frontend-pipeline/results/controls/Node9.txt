@@ -1,0 +1,17 @@
+✔ verbatim file strings and complete ordered call snapshots precede invocation (20.850577ms)
+✔ failed persistence/invalid input cannot invoke estimator and incomplete tape is not complete (6.132314ms)
+✔ untracked disposal is explicitly separate and duplicate tape files fail closed (2.889507ms)
+✔ provided DS resize preserves pixel-center affine map, lens tail and extrinsics (14.778951ms)
+✔ causal equality omits only named host timing, retaining source clocks/zero IDs/pose/graph (3.967552ms)
+✔ source clock, consumed watermark, graph revision and pose differences remain failures (3.181558ms)
+✔ raw ID0/max int32 and full affines survive exact translation-only adapter (9.183886ms)
+✔ fractional/negative/repeated/reordered IDs and invalid affines fail without truncation (3.127147ms)
+✔ raw ns/scope/capture/ordinal mismatches cannot be relabelled into current evidence (1.153726ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2097.496757
