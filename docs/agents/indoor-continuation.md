@@ -573,8 +573,17 @@ WASM and host identities pass3116 independent compiled checks (SHA73f343fe...),
 build evidence source2f99fd1 is integrated without changing equations/layout or
 sourcefreezecf697e3d.... Native runtime then completed7cases/787states plus2
 separate fresh-owner emissions,51.490729/120s,4 controls pass,0live; receipt
-6e8640b5.... Node-only180s stage is active; browser/scorer remain unexecuted.
-No count/convergence/finite-output promotion to graph health, recovery or accuracy.
+6e8640b5.... Node79.407031/180s and Chromium96.909328/180s also finish all787cases
+with4controls+2separatefresh-owner outputs each,0live. Unchanged scorer first
+hit an operator-selected30s cap (30.712060s/exit-15/within=false), preserved
+verbatim with unknown timeout phase. Source-reviewed separate180s cumulative
+continuation INCLUDES that cost;16.118514s later completes actual comparison,
+cumulative46.830573s,0live. All35 baseline/cross-runtime/prefix comparisons pass;
+Node/browser pose differences0 and maxnative/WASM3.7761e-12 authored metres.
+All2361 packets carry complete raw metadata. Actual independent288 checks
+(audita46890d5...) confirm finite/count/convergence is not health: both empty
+cases produce100 converged optimizations with121 zero-pre/post graphs/runtime.
+Native-qualified positions0; all geometric/recovery/physical health remains unknown.
 
 OpenVINS has all35 genuine library objects and linked library21b27f3e..., but its
 600s separate continuation timed out compiling the driver. Whole529.599518s plus
@@ -622,8 +631,25 @@ and repaired archive37 (including180k-event LOGICAL-time fixture) and shared typ
 pass. Initial35/37 test failure,8 actual full-web typing errors and7 lint errors
 are retained, not relabelled as pass. Observed deletion API/type corrections
 69a9bed are integrated; proper effect-owned runtime/lint correction is under
-source review before fresh bounded checks. No real browser/30-minute wall-clock
-retention/hardware claim yet. The existing8MiB/30k-event ring is not a guaranteed30-minute raw archive.
+source review before fresh bounded checks. Corrected effect-owned runtimeada219e
+then passes a SEPARATE134.146991/180s phase: journal14, archive38, full web types,
+scoped lint and3 harness syntax checks.20 source hashes unchanged/0live; actual
+independent auditbcc31c40... reconciles logs/receipts without rerunning. The
+180k-event logical fixture is not a wall-clock30minute/hardware guarantee.
+
+Actual viewer attemptdb42c14b-b807-4cd1-87c5-03b74b4a3b32 runs all5 XR/viewer +2
+camera/motion scenarios successfully, source8blobs unchanged (apps122f822e...,
+packages0584ef96...). Named levels bind/reuse two sheets without fixing position;
+explicit selected-level tap fixes; reload keeps catalog/IDB prefix but not live
+pose; saved historical export has no invented snapshot; foreign owner/walkthrough
+and readonly exclusions hold. Actual gzip records retain finite sequence/footer
+coverage and clickM<=archiveN. The executed supervisor EXIT1 remains: one adopted
+running process after leaders stopped (command/cause unknown), then bounded
+cleanup0.541s leaves0; no whole-supervisor pass or erasing the original flag.
+Functional exits are0, whole124.949588s. Independent15606 structural checks and
+44 opaque artifact hashes (full auditfca15ddb..., compact projection2cfe935d...)
+are committed separately from that failure. All raw records stay external. No
+physical-device or native file-picker qualification is claimed. The existing8MiB/30k-event ring is not a guaranteed30-minute raw archive.
 Neither page binding nor browsing may emit a present-location fix. These are code
 tasks, not reasons to request another owner walk. Stable phone lab,
 QR, inbox access/capacity and production remain unchanged; Goal remains active.
@@ -634,5 +660,22 @@ postcheck bounds. Three actual authored-process controls pass5.203687s/30 with
 0live: dirty input and SIGTERM/INT during blocked HTTP headers. Historical source
 findings, amended source audit and actual OS-process proof17deb0ac... are committed
 in indoor-final-integration/session-browser-supervisor-controls. Fake HTTP server
-controls are not real viewer/browser/storage tests. Actual5XR+2camera scenarios
-remain gated on corrected archive focused checks. No new schedule was created.
+controls are not real viewer/browser/storage tests. Actual5XR+2camera scenarios now complete as above, with the original wrapper
+resource failure preserved separately. No new schedule was created.
+
+OpenVINS driver-only stage now completes driverTU/link and actual loader6smokes/
+8rejects, but WHOLE stage remains FAILED: consumed dependency audit omits its
+separate approved runtime manifest.120.377562/240s plus prior1388.482888s
+=1508.860450s,0live. Source-only diagnosis finds161 raw aliases resolving now to
+160 canonical ELFs in already-frozen205runtime manifest3a414f6d...; pre/post
+canonical hashes were recorded, but no historical alias-chain claim follows.
+Independent actual-failure audit and narrow source guard correction are pending;
+NO public rows, compiler/parser rerun or old failed receipt rewriting. Original
+frontend source6f13d11/dcc4... now owns the active separate180s exact-cache build,
+not7runtimejobs; actual four-binary audit is required before authored parity.
+
+Next full application check is v4, one worker/2400s execution with explicit
+pre/post/cleanup phase caps and pending/interruption receipts. Its isolated source
+review/4 fake-npm controls remain pending; do not confuse those process controls
+with npm verify. Run the full combined feature once those preconditions pass.
+Stable phone lab/QR/inbox and production remain untouched; Goal continues.

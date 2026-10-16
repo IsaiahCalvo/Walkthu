@@ -341,3 +341,29 @@ Optional reusable physical levels are now implemented and pass94 focused tests,
 remain pending. Durable session archive wiring is under source review, unexecuted.
 Current native active/queued stages and source-reviewed frontend admission are in
 the canonical continuation. New one-worker combined gate v4 is prepared, not run.
+
+
+## Current integrated recording and physical-level behavior
+
+The actual viewer now has optional reusable physical levels and a bounded durable
+device-local journal archive. Creating/binding/browsing pages does not relocate
+the person. Only an explicit selected-level location tap creates a physical fix.
+Reload retains local catalog/recordings while starting a fresh live engine; saved
+recordings never restore old poses. Archive exports distinguish actual click-time
+sequence M from archive horizon N and preserve gaps/unknown future suffix.
+
+Corrected archive checks pass52tests, web types, scoped lint and syntax in134.147s;
+initial failures are retained. Actual Chromium passes5viewer/XR and2camera/motion
+functional cases in124.950s; real IDB/reload/scope/gzip behavior is audited. The
+executed supervisor is still failed due one adopted running process after leaders
+stopped; bounded cleanup ends with zero. No whole-wrapper/hardware claim follows.
+Independent actual metadata audit checks15606 assertions/44 artifact hashes; only
+sanitary aggregates and proof identities are committed.
+
+The real incremental estimator now compiles and runs native/Node/Chromium with
+787states each and all35 baseline/cross-runtime/causal-prefix comparisons passing.
+An original30s scorer timeout is retained; a separately reviewed continuation
+finishes with46.831s cumulative cost. Complete observer metadata exposes100
+converged optimizations on121zero-graph empty packets, reinforcing that counts
+and convergence cannot authorize tracking or recovery. Native qualification is0.
+Canonical continuation tracks the pending full v4 app gate and native lanes.

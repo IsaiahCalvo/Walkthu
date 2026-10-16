@@ -332,7 +332,7 @@
     "python_tests": 23,
     "node_tests": 9,
     "publication_leaves": 52,
-    "actual_build_or_replay": "build completed and independently audited; native-only runtime completed; Node stage active, browser/scorer unexecuted",
+    "actual_build_or_replay": "native/Node/Chromium7cases787each complete; unchanged scorer comparison passes; actual independent audit passes288 checks",
     "build_wall_s": 560.164496755,
     "build_cap_s": 900,
     "actual_exit0_commands": 21,
@@ -349,7 +349,28 @@
       "receipt_sha256": "6e8640b550d4e4f94b90632077d1d3f5e8e840b8426e9d0015afedb5bf8fb56f",
       "remaining_live": 0
     },
-    "phone_accuracy_qualified": false
+    "phone_accuracy_qualified": false,
+    "node_runtime_wall_s": 79.407031,
+    "browser_runtime_wall_s": 96.909328,
+    "case_packets": 2361,
+    "separate_lifecycle_emissions": 6,
+    "comparisons_passed": 35,
+    "node_browser_pose_difference_max": 0,
+    "native_wasm_translation_difference_authored_m_max": 3.7761e-12,
+    "scorer_first_attempt": {
+      "wall_s": 30.712059621,
+      "exit_code": -15,
+      "within_budget": false,
+      "state": "failed and preserved; exact timeout phase unknown"
+    },
+    "scorer_continuation": {
+      "new_wall_s": 16.118513853,
+      "cumulative_wall_s_including_failed_prior": 46.830573474,
+      "cumulative_cap_s": 180,
+      "passed": true,
+      "comparison_sha256": "d755eeb7fc45a57da4fcb1d452a7dd18df6232ddde411789d5f9f2400b266420"
+    },
+    "actual_audit_sha256": "a46890d5d76ce54bb070b9daa1ac46be118a5ee73bbcf7aafba134940e2e7c0b"
   },
   "openvins_separate_resume_actual": {
     "attempt": "b94c846a-97c6-48f8-8a23-3568fd11d49a",
@@ -481,17 +502,29 @@
     "full_gate_after_repair": "not run"
   },
   "session_archive_current": {
-    "scope": "actual viewer wiring integrated locally; source-only audits passed; proper effect-owned runtime lint correction in progress",
+    "scope": "integrated actual viewer; corrected effect-owned resource sourceada219e independently checked",
     "historical_source_ack": "7a428a31",
-    "tests_types_lint_browser": "not fully passed; actual browser pending; logical180000event authored fixture is not wall-clock30minutes",
+    "tests_types_lint_browser": "focused final checks pass; actual5+2 browser command exits0; supervisor original resource failure preserved separately",
     "raw_trace_in_git": false,
     "initial_focused_lease_wall_s": 289.76,
     "initial_focused_lease_cap_s": 300,
     "shared_tests_passed": 14,
     "archive_tests_after_initial_repairs_passed": 37,
     "shared_types": "passed",
-    "full_web_types": "eight errors found; source corrected but not yet rerun",
-    "scoped_lint": "seven React rules errors found; source lifecycle correction pending"
+    "full_web_types": "final corrected snapshot passed; historical eight errors retained",
+    "scoped_lint": "final corrected snapshot passed; historical seven React errors retained",
+    "final_focused": {
+      "wall_s": 134.146991344,
+      "cap_s": 180,
+      "journal_passed": 14,
+      "archive_passed": 38,
+      "full_web_types": "passed",
+      "scoped_lint": "passed",
+      "syntax_checks_passed": 3,
+      "source_hashes_unchanged": 20,
+      "live_owned_after": 0,
+      "independent_actual_audit_sha256": "bcc31c402f2fcb1a70dbda9bd395e69e8e469f588377ff8b1b30102a0dbe6963"
+    }
   },
   "session_browser_supervisor_controls": {
     "source_commit": "436018a",
@@ -502,5 +535,36 @@
     "live_owned_after": 0,
     "proof_sha256": "17deb0acde0da1834b56633fb397ac85f371703b2614638662b3843a2f7bef41",
     "actual_viewer_or_browser_executed": false
+  },
+  "session_viewer_actual_browser": {
+    "attempt": "db42c14b-b807-4cd1-87c5-03b74b4a3b32",
+    "functional_scenarios_passed": 7,
+    "command_exits": [
+      0,
+      0
+    ],
+    "supervisor_exit": 1,
+    "elapsed_s": 124.94958826700167,
+    "source_blobs_unchanged": 8,
+    "live_adopted_after_stopping_leaders": 1,
+    "adopted_command_cause": "unknown",
+    "final_owned_members": [],
+    "cleanup_s": 0.5414429789962014,
+    "actual_independent_checks": 15606,
+    "opaque_artifact_hashes": 44,
+    "original_full_audit_sha256": "fca15ddb499d40a9907f403247df08af2aa3627ccdaf75cba25f6d979e502309",
+    "compact_projection_sha256": "2cfe935d21256d0558af2fbc24207ee9ea475f1d3c50a114df88eefcbd82a5c8",
+    "hardware_accuracy_qualified": false
+  },
+  "openvins_driver_actual": {
+    "state": "failed final consumed-dependency audit despite successful compile/link/loader6smokes8rejects",
+    "wall_s": 120.377562061,
+    "stage_cap_s": 240,
+    "prior_s": 1388.4828875899839,
+    "cumulative_s": 1508.860449651,
+    "live_owned_after": 0,
+    "public_sensor_rows": "not run",
+    "historical_raw_alias_chain_attestation": false,
+    "next": "independent actual failure audit and narrow approved-runtime guard source correction; no old receipt rewrite"
   }
 }
