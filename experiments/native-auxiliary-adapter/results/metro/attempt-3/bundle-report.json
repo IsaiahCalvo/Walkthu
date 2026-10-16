@@ -1,0 +1,166 @@
+{
+  "phase": "bundle",
+  "status": "passed",
+  "config_sha256": "8bd289faa8242bd1dad6f38ee2d7caf0038cc1784af298baa3f882d2b67c9197",
+  "baseline_config_sha256": "bcabed2e6240cd5c3506e50dff888e15ac82bd28bfa03521c0ea37ce1b3feb4d",
+  "single_watch_entry_delta_verified": true,
+  "projectRoot": "/workspace/scratch/native-auxiliary-integration/apps/mobile",
+  "watchFolders": [
+    "/workspace/scratch/native-auxiliary-integration/node_modules",
+    "/workspace/scratch/native-auxiliary-integration/apps/mobile",
+    "/workspace/scratch/native-auxiliary-integration/packages/shared",
+    "/workspace/scratch/native-auxiliary-integration/experiments/visual-features",
+    "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter",
+    "/workspace/scratch/native-auxiliary-integration/experiments/native-worker-vio",
+    "/workspace/scratch/native-auxiliary-integration/experiments/original-flow-native-runtime",
+    "/workspace/scratch/native-auxiliary-integration/experiments/basalt-frontend-pipeline/native-worker-host"
+  ],
+  "default_watch_folders_retained": true,
+  "packages": {
+    "expo": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo/package.json",
+      "version": "55.0.27",
+      "sha256": "7c16bac7e09a2ce2909c523b2f8e7f5fcdd9d1d754b1902f781d0a0781271e86"
+    },
+    "metro": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/metro/package.json",
+      "version": "0.83.7",
+      "sha256": "eb7663377cf11103edf3e01b0e008989e9332f1ee09beb3401761b029442182d"
+    },
+    "@expo/metro-config": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@expo/metro-config/package.json",
+      "version": "55.0.24",
+      "sha256": "9c9cdec8f77b289569221f0154d9ad7558bc53390b6ecda9d95c3ec39694b16e"
+    },
+    "react-native": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json",
+      "version": "0.83.6",
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    }
+  },
+  "required_sources_before": {
+    "apps/mobile/src/features/capture/native-auxiliary-source.ts": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0",
+    "experiments/native-auxiliary-adapter/adapter.ts": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369",
+    "experiments/native-auxiliary-adapter/processor-port.ts": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5",
+    "experiments/native-auxiliary-adapter/transport.ts": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35",
+    "packages/shared/src/indoor/clock-bracket.ts": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+  },
+  "whole_app_bundle": false,
+  "APK_built": false,
+  "bundle_executed": false,
+  "hardware_qualification": null,
+  "runtime_overrides": {
+    "maxWorkers": 1,
+    "cache_placement": "fresh-external-only",
+    "isolated_symlink_dependency_watch_root": "/workspace/scratch/indoor-runtime/node_modules",
+    "production_config_unchanged": true
+  },
+  "module_progress": {
+    "transformed": 0,
+    "total": 0
+  },
+  "source_count": 19,
+  "required_bundle_sources": {
+    "apps/mobile/src/features/capture/native-auxiliary-source.ts": {
+      "source_name": "/workspace/scratch/native-auxiliary-integration/apps/mobile/src/features/capture/native-auxiliary-source.ts",
+      "source_content_sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0"
+    },
+    "experiments/native-auxiliary-adapter/adapter.ts": {
+      "source_name": "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/adapter.ts",
+      "source_content_sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369"
+    },
+    "experiments/native-auxiliary-adapter/processor-port.ts": {
+      "source_name": "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/processor-port.ts",
+      "source_content_sha256": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5"
+    },
+    "experiments/native-auxiliary-adapter/transport.ts": {
+      "source_name": "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/transport.ts",
+      "source_content_sha256": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35"
+    },
+    "packages/shared/src/indoor/clock-bracket.ts": {
+      "source_name": "/workspace/scratch/native-auxiliary-integration/packages/shared/src/indoor/clock-bracket.ts",
+      "source_content_sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+    }
+  },
+  "actual_mapped_source_closure": [
+    {
+      "virtual_source": "__prelude__",
+      "source_content_sha256": "c118cbe823031197e989134a0354275067d0f5c0157dde853f46dac3b132adc9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/metro-runtime/src/polyfills/require.js",
+      "sha256": "95bda41a2332b06fc9b000761e96ca745dcfc127a4ab2d7e194696b8baca9a05"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/js-polyfills/console.js",
+      "sha256": "3446f28d3f79e91ed37f40f56faf520fc9f914e30566879b4605db05cacfa9f2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/js-polyfills/error-guard.js",
+      "sha256": "c33e093d444a963723050ff6c98d285bed5290ce59001d72f5fbf8b10440e13c"
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration/apps/mobile/src/features/capture/native-auxiliary-source.ts",
+      "sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0"
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/adapter.ts",
+      "sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/toConsumableArray.js",
+      "sha256": "37f9e823fe8f4a2ed288bbcd592f30c58258861cb6015000a97ffdb911e7269b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/arrayWithoutHoles.js",
+      "sha256": "64e62cd80b014ccac0a6a80c4a5491cda93c1e8ac4939495c46c4f9148961d97"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/arrayLikeToArray.js",
+      "sha256": "66115a7e135e20013756c8d42417a75ee0c9661e28225799afca147b5cd2b2c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/iterableToArray.js",
+      "sha256": "0e67ed978751b6c1c240cee571cc9a464a4e3cd4e1794b5f820ad66bd905ac29"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/unsupportedIterableToArray.js",
+      "sha256": "316c7b1404093c97f80c55b0a658cd20a519f73d0e5db71b8bdec80406154fba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/nonIterableSpread.js",
+      "sha256": "4a8e511d237e5b0f6fed2f9d44a57eb10ebb49ba9e06d6c78194a974bdf42785"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/slicedToArray.js",
+      "sha256": "948fc984a2129185ac7978f47964850e48fb6d5be5d1de598ea2c58f73aa1a56"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/arrayWithHoles.js",
+      "sha256": "7c0b4ff1b7dda597d4332a3bc04f5110b8fcd2c5461ebb9251884323feafbea2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/iterableToArrayLimit.js",
+      "sha256": "e356723691878b73bbbb52c6c8c6025262832710741f446736341b46c52bcdca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@babel/runtime/helpers/nonIterableRest.js",
+      "sha256": "0017ec49ad3a5a7b4628c9f86314e38f1c0ddcfc7b937c6fc91f6a75c12ed8ec"
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration/packages/shared/src/indoor/clock-bracket.ts",
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/processor-port.ts",
+      "sha256": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5"
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/transport.ts",
+      "sha256": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35"
+    }
+  ],
+  "bundle_sha256": "be517be1035d4d8767095c9d6cea96835ee287392c451a40b6e28a005a218768",
+  "map_sha256": "48e111b06b0487d6ef5a34176bdbce949bfac5008d7962faaeb9f708e2703172",
+  "wall_ms_lower_bound": 16208.034075000001
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-native-auxiliary-adapter-source-status-v1",
+  "status": "atomic-mobile-viewer-journal-focused-checks-passed",
+  "authored_test_cases": 24,
+  "actual_device_measurements": 0,
+  "project_imports_executed": true,
+  "tests_executed": true,
+  "typecheck_executed": true,
+  "native_api_changes": false,
+  "production_wiring_changed": true,
+  "position_authority": false,
+  "heading_authority": false,
+  "floor_authority": false,
+  "physical_acquisition_error_ms": null,
+  "integration_status": "implemented separate auxiliary channel with one atomic journal batch and all actual decisions",
+  "authored_and_existing_integration_test_cases": 162,
+  "metro_bundle_status": "pending independent narrow proof",
+  "android_apk_contains_this_source": false
+}

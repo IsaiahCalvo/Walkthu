@@ -1,0 +1,18 @@
+[metro-file-map] Cache write error
+: Error: ENOENT: no such file or directory, open '/tmp/walkthu-native-auxiliary-metro/b3137461-0f5f-4ed3-a41f-c1a4b0c61e58/file-map-cache/metro-file-map-2cff95beb437db02bf2bb12e1a4c9d77-11c2005a2affc151948da995ab01d04e'
+    at async open (node:internal/fs/promises:639:25)
+    at async Object.writeFile (node:internal/fs/promises:1222:14)
+    at async /workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/cache/DiskCacheManager.js:80:11
+    at async DiskCacheManager.write (/workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/cache/DiskCacheManager.js:106:7)
+    at async #takeSnapshotAndPersist (/workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/index.js:469:5)
+    at async /workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/index.js:295:9
+    at async DependencyGraph.ready (/workspace/scratch/indoor-runtime/node_modules/metro/src/node-haste/DependencyGraph.js:94:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/walkthu-native-auxiliary-metro/b3137461-0f5f-4ed3-a41f-c1a4b0c61e58/file-map-cache/metro-file-map-2cff95beb437db02bf2bb12e1a4c9d77-11c2005a2affc151948da995ab01d04e'
+}
+Error: The resource `/workspace/scratch/native-auxiliary-integration/src/features/capture/native-auxiliary-source.ts` was not found.
+    at /workspace/scratch/indoor-runtime/node_modules/metro/src/IncrementalBundler.js:299:24
+    at gotStat (node:fs:2946:21)
+    at FSReqCallback.oncomplete (node:fs:196:21)

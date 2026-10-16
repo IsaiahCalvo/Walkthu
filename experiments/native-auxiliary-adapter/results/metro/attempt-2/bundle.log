@@ -1,0 +1,24 @@
+Error: Unable to resolve module @babel/runtime/helpers/toConsumableArray from /workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/adapter.ts: @babel/runtime/helpers/toConsumableArray could not be found within the project.
+[0m[31m[1m>[22m[39m[90m 1 |[39m [90m// SPDX-License-Identifier: MIT[39m
+ [90m 2 |[39m [36mimport[39m type {[33mNativeAuxiliaryBatch[39m[33m,[39m [33mNativeAuxiliarySample[39m[33m,[39m [33mNativeDiagnostic[39m} [36mfrom[39m [32m'./native-types'[39m[33m;[39m
+ [90m 3 |[39m [36mimport[39m {mapIndoorClockBracket[33m,[39m type [33mIndoorClockBracket[39m[33m,[39m type [33mIndoorClockBracketResult[39m[33m,[39m type [33mIndoorClockScope[39m} [36mfrom[39m [32m'../../packages/shared/src/indoor/clock-bracket'[39m[33m;[39m
+ [90m 4 |[39m [36mimport[39m type {[33mIndoorClock[39m[33m,[39m [33mIndoorTrackingEvent[39m} [36mfrom[39m [32m'../../packages/shared/src/indoor/types'[39m[33m;[39m[0m
+    at ModuleResolver.resolveDependency (/workspace/scratch/indoor-runtime/node_modules/metro/src/node-haste/DependencyGraph/ModuleResolution.js:179:15)
+    at DependencyGraph.resolveDependency (/workspace/scratch/indoor-runtime/node_modules/metro/src/node-haste/DependencyGraph.js:263:43)
+    at /workspace/scratch/indoor-runtime/node_modules/metro/src/lib/transformHelpers.js:165:21
+    at resolveDependencies (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:43:25)
+    at visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:81:30)
+    at async Promise.all (index 0)
+    at async visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:90:5)
+    at async Promise.all (index 0)
+    at async buildSubgraph (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:105:3)
+    at async Graph._buildDelta (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/Graph.js:163:22)
+    at async Graph.initialTraverseDependencies (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/Graph.js:146:19)
+    at async DeltaCalculator._getChangedDependencies (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/DeltaCalculator.js:164:25)
+    at async DeltaCalculator.getDelta (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/DeltaCalculator.js:74:16)
+    at async DeltaBundler.buildGraph (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler.js:42:5)
+    at async IncrementalBundler.buildGraphForEntries (/workspace/scratch/indoor-runtime/node_modules/metro/src/IncrementalBundler.js:94:19)
+    at async IncrementalBundler.buildGraph (/workspace/scratch/indoor-runtime/node_modules/metro/src/IncrementalBundler.js:178:19)
+    at async Server.build (/workspace/scratch/indoor-runtime/node_modules/metro/src/Server.js:241:32)
+    at async Object.runBuild (/workspace/scratch/indoor-runtime/node_modules/metro/src/index.flow.js:355:25)
+    at async main (/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/metro-check.cjs:32:16)

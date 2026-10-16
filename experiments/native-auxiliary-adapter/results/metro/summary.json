@@ -1,0 +1,43 @@
+{
+  "schema": "walkthu-native-auxiliary-metro-proof-v1",
+  "attempts": [
+    {
+      "attempt": 1,
+      "external": "/tmp/walkthu-native-auxiliary-metro/b3137461-0f5f-4ed3-a41f-c1a4b0c61e58",
+      "status": "failed",
+      "wall_s_lower_bound": 13.324137651012279,
+      "no_child_running": true,
+      "receipt_sha256": "66fdadbdc44f9b4df32945caeaa1c5e202e976b7759b2dc3d31f0ca55a3731ce",
+      "error": "RuntimeError: bundle child/cap failed"
+    },
+    {
+      "attempt": 2,
+      "external": "/tmp/walkthu-native-auxiliary-metro/4cfc008a-1bbf-48c3-894d-a1cbbffc1f3c",
+      "status": "failed",
+      "wall_s_lower_bound": 66.45955826001591,
+      "no_child_running": true,
+      "receipt_sha256": "9a5298cf853921fa4d38d170c742e6f206a9c17cd831bf4eb9086a3fefcab1be",
+      "error": "RuntimeError: bundle child/cap failed"
+    },
+    {
+      "attempt": 3,
+      "external": "/tmp/walkthu-native-auxiliary-metro/48bf15f3-103f-4612-902f-e57a6cbdfff4",
+      "status": "passed",
+      "wall_s_lower_bound": 21.71106960598263,
+      "no_child_running": true,
+      "receipt_sha256": "224cfb0568682115220e4bdb1a54753f0ee654b26d71b3c2a684dc62fbd71f31",
+      "error": null
+    }
+  ],
+  "final_post_receipt_wall_s_from_tool_stdout": 21.712628356995992,
+  "terminal_stdout_original_file_retained": false,
+  "terminal_stdout_basis": "observed functions tool output; elapsed value transcribed here",
+  "production_app_source_commit": "fff1e928",
+  "actual_module_source_count": 19,
+  "reporter_transform_counts": "callbacks were not observed; retained zero counters are not source denominators",
+  "bundle_execution": false,
+  "full_expo_android_bundle": false,
+  "APK_built": false,
+  "device_execution": false,
+  "runtime_overrides": "one worker, external cache placement, explicit real dependency root required by isolated symlink checkout; production resolver/config unchanged"
+}

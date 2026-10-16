@@ -14,6 +14,6 @@
   "physical_acquisition_error_ms": null,
   "integration_status": "implemented separate auxiliary channel with one atomic journal batch and all actual decisions",
   "authored_and_existing_integration_test_cases": 162,
-  "metro_bundle_status": "pending independent narrow proof",
+  "metro_bundle_status": "narrow19-source-Android-Metro-build-passed-not-executed",
   "android_apk_contains_this_source": false
 }

@@ -1,0 +1,53 @@
+{
+  "phase": "config",
+  "status": "passed",
+  "config_sha256": "8bd289faa8242bd1dad6f38ee2d7caf0038cc1784af298baa3f882d2b67c9197",
+  "baseline_config_sha256": "bcabed2e6240cd5c3506e50dff888e15ac82bd28bfa03521c0ea37ce1b3feb4d",
+  "single_watch_entry_delta_verified": true,
+  "projectRoot": "/workspace/scratch/native-auxiliary-integration/apps/mobile",
+  "watchFolders": [
+    "/workspace/scratch/native-auxiliary-integration/node_modules",
+    "/workspace/scratch/native-auxiliary-integration/apps/mobile",
+    "/workspace/scratch/native-auxiliary-integration/packages/shared",
+    "/workspace/scratch/native-auxiliary-integration/experiments/visual-features",
+    "/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter",
+    "/workspace/scratch/native-auxiliary-integration/experiments/native-worker-vio",
+    "/workspace/scratch/native-auxiliary-integration/experiments/original-flow-native-runtime",
+    "/workspace/scratch/native-auxiliary-integration/experiments/basalt-frontend-pipeline/native-worker-host"
+  ],
+  "default_watch_folders_retained": true,
+  "packages": {
+    "expo": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo/package.json",
+      "version": "55.0.27",
+      "sha256": "7c16bac7e09a2ce2909c523b2f8e7f5fcdd9d1d754b1902f781d0a0781271e86"
+    },
+    "metro": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/metro/package.json",
+      "version": "0.83.7",
+      "sha256": "eb7663377cf11103edf3e01b0e008989e9332f1ee09beb3401761b029442182d"
+    },
+    "@expo/metro-config": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@expo/metro-config/package.json",
+      "version": "55.0.24",
+      "sha256": "9c9cdec8f77b289569221f0154d9ad7558bc53390b6ecda9d95c3ec39694b16e"
+    },
+    "react-native": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json",
+      "version": "0.83.6",
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    }
+  },
+  "required_sources_before": {
+    "apps/mobile/src/features/capture/native-auxiliary-source.ts": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0",
+    "experiments/native-auxiliary-adapter/adapter.ts": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369",
+    "experiments/native-auxiliary-adapter/processor-port.ts": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5",
+    "experiments/native-auxiliary-adapter/transport.ts": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35",
+    "packages/shared/src/indoor/clock-bracket.ts": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+  },
+  "whole_app_bundle": false,
+  "APK_built": false,
+  "bundle_executed": false,
+  "hardware_qualification": null,
+  "wall_ms_lower_bound": 3657.5654250000002
+}

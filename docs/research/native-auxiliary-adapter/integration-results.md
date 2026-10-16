@@ -104,12 +104,23 @@ memory guard is anon+shmem+kernel plus heap projection/safety; memory.current
 (including reclaimable cache) is retained separately. This is no OS reservation or
 quiet-host timing claim. Fresh OOM deltas were zero and owned/group scans empty.
 
-Metro config/default loads have passed. Two narrow module-build attempts are
-preserved as failures: a relative entry/cache-directory setup error, then the
-isolated checkout's symlinked node_modules target lying outside Metro's physical
-watch roots. The next checker keeps production defaults and adds the real installed
-dependency root only as a disclosed test-filesystem accommodation. Its actual
-narrow bundle result is pending a separate receipt.
+Metro proof is now terminal: actual config/default load2.223111s/30, narrow
+Android Metro.runBuild17.032686s/120 and whole21.712628s/180 passed. The map
+contains19 actual sources, with all5 required source contents matching frozen
+files. Bundle SHA256 `be517be1035d4d8767095c9d6cea96835ee287392c451a40b6e28a005a218768`.
+The reporter did not supply transform-progress callbacks; its retained zero
+counters are not the source denominator. Source guards held, fresh OOM deltas
+zero, all owned processes/groups absent. Installed Expo/Metro/RN versions and
+package hashes, config/default checks and all mapped physical source hashes are
+retained. Two earlier build failures and the prelaunch wrapper indentation error
+remain failures: relative entry/cache setup, then the isolated symlinked dependency
+root outside physical watch coverage. The successful harness adds that real
+installed dependency root as a disclosed test-only filesystem accommodation; the
+production config changes only the approved auxiliary watch entry. Default
+resolver, serializer and transformer remain unchanged, with one worker/external
+cache placement. Compiled bundle/map/cache remain external, metadata only in Git.
+The former fff1e928 report/status bytes are retained under results/metro/history;
+its publication manifest remains an immutable historical checkpoint.
 A narrow JS bundle is not the whole Expo app, a new APK, device execution, hardware
 qualification, or evidence that the pre-auxiliary APK contains this code. Root's
 full application verification and any future Android bundle/package remain separate.

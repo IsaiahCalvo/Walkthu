@@ -1,0 +1,9 @@
+{
+  "status": "failed-before-child-launch",
+  "action": "initial metadata runner parse",
+  "error": "IndentationError: unexpected indent line61",
+  "observed_tool_wall_s": 0.466566085,
+  "runtime_or_bundle_child_started": false,
+  "source_changes_to_fix": "owned external wrapper indentation only",
+  "source_or_package_inputs_changed": false
+}

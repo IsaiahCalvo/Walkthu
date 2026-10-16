@@ -1,0 +1,120 @@
+{
+  "schema": "walkthu-native-auxiliary-metro-publication-v1",
+  "excludes_itself": true,
+  "entries": [
+    {
+      "path": "docs/research/native-auxiliary-adapter/integration-results.md",
+      "bytes": 8766,
+      "sha256": "4bc3235bdbe0d158de85358ba30cb4710951ad9e47edd7eb4aa9d8c6110cc6bc"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/status.json",
+      "bytes": 793,
+      "sha256": "8aa36c130a50f0ad6239b07b44095594a1f1726a5ac8ade336c43abb3039029b"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-1/bundle-report.json",
+      "bytes": 2794,
+      "sha256": "4334063eb73cc750c00f3370164ec1a6ea29850c442924dc696654a7113b409c"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-1/bundle.log",
+      "bytes": 1505,
+      "sha256": "26b46fe0954f6835cb283661541671f4c6be1afe53e7b32af10abbd09edbfe41"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-1/config-report.json",
+      "bytes": 2838,
+      "sha256": "fb66af687396f4c99aabd9edba4e374b4e7c572adc7c5e783a51a067246bd23e"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-1/config.log",
+      "bytes": 176,
+      "sha256": "db8efe6df02afb340dd72e6d9a7760c8d7a1b7a375ef21cda772a19a092e8bc6"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-1/receipt.json",
+      "bytes": 61017,
+      "sha256": "66fdadbdc44f9b4df32945caeaa1c5e202e976b7759b2dc3d31f0ca55a3731ce"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-2/bundle-report.json",
+      "bytes": 2794,
+      "sha256": "4334063eb73cc750c00f3370164ec1a6ea29850c442924dc696654a7113b409c"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-2/bundle.log",
+      "bytes": 3192,
+      "sha256": "e15212aa780d2898aa92869122f2aaaf961a5abe6536ad7c8ad6a8986bc8979e"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-2/config-report.json",
+      "bytes": 2832,
+      "sha256": "007625fe65e4b3fdf9689d967646f0d73f4f6378d5d1ceae6a923c502f3e5d2f"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-2/config.log",
+      "bytes": 177,
+      "sha256": "921a1f8e560ed508a0500520b41434645dfd828257e066a1a8ab06eb3ca447e7"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-2/receipt.json",
+      "bytes": 63619,
+      "sha256": "9a5298cf853921fa4d38d170c742e6f206a9c17cd831bf4eb9086a3fefcab1be"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-3/bundle-report.json",
+      "bytes": 8699,
+      "sha256": "b89713209e1b8af5045a5e04ed3d15fa92a9edce088823dce3b90b542f0d118a"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-3/bundle.log",
+      "bytes": 181,
+      "sha256": "9359fc6f4964a35580f26cb2f928812d3c61b110fe5e08d14dc57251d1b716cc"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-3/config-report.json",
+      "bytes": 2831,
+      "sha256": "da4d2464f74b231167e3cac7d5c7ac47df05699815d6d9c067a37804b43fdfbd"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-3/config.log",
+      "bytes": 176,
+      "sha256": "9a22cc4f5046a231dc65e155d5c9eadb8f08641882a951051c66f78de2781586"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/attempt-3/receipt.json",
+      "bytes": 68289,
+      "sha256": "224cfb0568682115220e4bdb1a54753f0ee654b26d71b3c2a684dc62fbd71f31"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/history/fff1e928-integration-results.md",
+      "bytes": 7874,
+      "sha256": "ad3dbd36e2f5149dea0900af94348060d749b3d03e0b4e832db56fdaeb995423"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/history/fff1e928-status.json",
+      "bytes": 770,
+      "sha256": "4d91349af64dac524a77fec806683b17b6b398b254467b9fe57fafef4ddb853e"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/prelaunch-wrapper-failure.json",
+      "bytes": 345,
+      "sha256": "776c2cf9e57a4a2a6b17c7db6175dd21aa37f48355caaacf8e3b62dc337ffba7"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/run.py.source",
+      "bytes": 6517,
+      "sha256": "885364a37f4761b152963ada0b7ccaa7292f669fa9207dfcf485db6ad67febac"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/metro/summary.json",
+      "bytes": 1876,
+      "sha256": "82f2242c234ba64d0aaf2179d3e4518ca32e4cc07773c66b2b27de89c718db11"
+    }
+  ],
+  "total_bytes": 248061,
+  "source_parent_commit": "fff1e928",
+  "new_app_source_changes": false,
+  "bundle_and_map_external_only": true
+}
