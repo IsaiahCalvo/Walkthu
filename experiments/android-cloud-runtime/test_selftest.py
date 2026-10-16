@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from xml.sax.saxutils import escape
 
-from selftest import Snapshot, Evidence, WORKER_PREFIX, worker_status, collect
+from selftest import Snapshot, Evidence, WORKER_PREFIX, worker_status, collect, native_worker_outcome
 
 PACKAGE = 'com.kalvoe.walkthu.indoor'
 
@@ -80,6 +80,16 @@ class ParserControls(unittest.TestCase):
     def test_primitive_marker_predicate_only_not_android_execution(self):
         # This validates the authored predicate, never a real app/ABI execution claim.
         self.assertEqual(Evidence().accept(snapshot(node(diagnostic())))['worker'], 'passed')
+
+    def test_missing_native_model_is_separate_unknown_not_worker_pass(self):
+        for phase, frames, expected in (('waiting-model', 1, 'unknown-model'), ('waiting-model', 0, 'pending'),
+                                        ('waiting-host', 1, 'pending'), ('unavailable', 0, 'unknown-unavailable'),
+                                        ('failed', 1, 'failed')):
+            s = snapshot(node(diagnostic(phase=phase, completedFrames=0, kernelReadyObserved=False,
+                                        startupFramesNotAdmitted=frames)))
+            s.evaluation = Evidence().accept(s)
+            self.assertEqual(native_worker_outcome(s), expected)
+            self.assertNotEqual(s.evaluation['worker'], 'passed')
 
     def test_capture_all_channel_counts_alone_do_not_prove_frame_ack(self):
         for frame, ack, failure, expected in ((0, 0, 0, 'unknown'), (1, 0, 0, 'unknown'),
@@ -222,6 +232,110 @@ class ParserControls(unittest.TestCase):
         self.assertEqual(saved[-1]['snapshots'], 64)
         self.assertEqual(saved[-1]['status'], 'unknown')
         self.assertFalse(any('tap' in argv for argv in commands))
+
+# Authored marker fixtures exercise collection contracts, never an Android execution claim.
+from selftest import AUTHORED_PREFIX, authored_status, AuthoredEvidence, collection_outcome
+
+
+def authored_diagnostic(**changes):
+    value = dict(protocol='walkthu-authored-worker-selftest/v1', sourceKind='authored-packets-only',
+                 runId='authored-fixture-control-1', phase='completed', requestedFrames=2, fulfilledFrames=2,
+                 workerInitialized=True, backendFramesCompleted=2, backendConsumptionObserved=True,
+                 disposeFulfilled=True, assetsStopped=True, nativeQualified=False, metricPose=None,
+                 acquiredSamples=0, reason='authored-control-only')
+    value.update(changes)
+    return AUTHORED_PREFIX + json.dumps(value)
+
+
+class AuthoredMarkerControls(unittest.TestCase):
+    def test_authored_result_cannot_be_acquired_or_pose_qualified(self):
+        for changes in ({'sourceKind': 'acquired-camera'}, {'acquiredSamples': 1}, {'acquiredSamples': False},
+                        {'nativeQualified': True}, {'metricPose': [0, 0, 0]}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                authored_status(authored_diagnostic(**changes))
+
+    def test_actual_completion_requires_both_frames_consumption_disposal_and_asset_stop(self):
+        for changes in ({'fulfilledFrames': 1}, {'backendFramesCompleted': 1}, {'workerInitialized': False},
+                        {'backendConsumptionObserved': False}, {'disposeFulfilled': False}, {'assetsStopped': False}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                AuthoredEvidence().accept(snapshot(node(authored_diagnostic(**changes))))
+
+    def test_host_or_worker_start_alone_not_authored_completion(self):
+        for phase in ('waiting-assets', 'waiting-host', 'initializing', 'processing', 'closing', 'unsupported'):
+            with self.subTest(phase=phase):
+                self.assertEqual(AuthoredEvidence().accept(snapshot(node(authored_diagnostic(phase=phase)))), 'unknown')
+
+    def test_explicit_authored_failure_is_retained(self):
+        for phase in ('failed', 'retired'):
+            self.assertEqual(AuthoredEvidence().accept(snapshot(node(authored_diagnostic(phase=phase)))), 'failed')
+
+    def test_fixture_predicate_positive_is_not_native_runtime_result(self):
+        self.assertEqual(AuthoredEvidence().accept(snapshot(node(authored_diagnostic()))), 'passed')
+        self.assertEqual(collection_outcome(('passed', 'unknown', 'passed'), complete=True), 'completed-with-unknown')
+        self.assertEqual(collection_outcome(('passed', 'failed', 'passed'), complete=True), 'failed')
+        self.assertEqual(collection_outcome(('passed', 'failed', 'unknown'), complete=False), 'failed')
+
+    def test_missing_authored_marker_remains_unknown(self):
+        self.assertEqual(AuthoredEvidence().accept(snapshot(node(diagnostic()))), 'unknown')
+
+    def test_malformed_boolean_counts_denominator_and_duplicates_rejected(self):
+        for changes in ({'fulfilledFrames': True}, {'requestedFrames': 3}, {'backendFramesCompleted': 3},
+                        {'workerInitialized': 1}, {'runId': ''}, {'runId': 'x' * 129}, {'extra': 0}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                authored_status(authored_diagnostic(**changes))
+        with self.assertRaises(ValueError):
+            authored_status(authored_diagnostic().replace('"fulfilledFrames": 2', '"fulfilledFrames": 1,"fulfilledFrames": 2'))
+
+    def test_authored_run_change_or_rewind_never_fresh_admission(self):
+        for changes in ({'runId': 'other-run'}, {'fulfilledFrames': 0}, {'backendFramesCompleted': 0}):
+            with self.subTest(changes=changes):
+                e = AuthoredEvidence()
+                e.accept(snapshot(node(authored_diagnostic(phase='processing'))))
+                with self.assertRaises(ValueError):
+                    e.accept(snapshot(node(authored_diagnostic(phase='processing', **changes))))
+
+    def test_duplicate_or_foreign_authored_results(self):
+        with self.assertRaises(ValueError):
+            snapshot(node(authored_diagnostic()), node(authored_diagnostic(runId='other')))
+        self.assertEqual(AuthoredEvidence().accept(snapshot(node(authored_diagnostic(), package='other.app'))), 'unknown')
+
+
+class SeparateCollectionControls(unittest.TestCase):
+    def test_scripted_unknown_native_model_not_overwritten_by_authored_fixture(self):
+        # UI transport fixture only: no tools/APK/Worker execute in this test.
+        for native_phase, final_status in (('waiting-model', 'completed-with-unknown'), ('failed', 'failed')):
+            with self.subTest(native_phase=native_phase):
+                button = lambda text: node(text, clickable=True)
+                menu = xml(node('Indoor cloud self-test'), button('Open capture diagnostics'),
+                           button('Open offline Basalt'), button('Run authored Worker check'))
+                title = node('Indoor cloud self-test')
+                capture = (node('Frames accepted 2 · ACK successes (all channels) 2 · failures 0'),
+                           node('Frame ACK successes 1 · IMU ACK successes 1 · failures 0'))
+                pages = iter([
+                    menu, xml(title, button('Start sources'), button('Close')),
+                    xml(title, *capture, button('Stop sources'), button('Close')),
+                    xml(title, *capture, button('Start sources'), button('Close')),
+                    menu, xml(title, button('☐ Use experimental camera tracking'), button('Close')),
+                    xml(title, node(diagnostic(phase='waiting-host', completedFrames=0, kernelReadyObserved=False,
+                        captureGeneration=0, frameAckSuccesses=0, imuAckSuccesses=0, transportAckSuccesses=0)),
+                        button('Start camera'), button('Close')),
+                    xml(title, node(diagnostic(phase=native_phase, completedFrames=0, kernelReadyObserved=False)),
+                        button('Stop camera'), button('Close')),
+                    xml(title, button('☐ Use experimental camera tracking'), button('Close')),
+                    menu, xml(title, node(authored_diagnostic()), button('Close')), menu,
+                ])
+                saved = []
+                def fixture(argv, _label):
+                    return next(pages) if 'exec-out' in argv else ''
+                with patch('selftest.time.sleep'):
+                    result = collect(fixture, ['authored-UI-fixture-no-tools'], PACKAGE, saved.append)
+                self.assertEqual(result['status'], final_status)
+                self.assertEqual(result['worker'], 'unknown' if native_phase == 'waiting-model' else 'failed')
+                self.assertEqual(result['worker_outcome'], 'unknown-model' if native_phase == 'waiting-model' else 'failed')
+                self.assertEqual(result['authored_worker'], 'passed')
+                self.assertIsNone(result['physical_accuracy'])
+                self.assertFalse(result['native_qualified'])
+                self.assertEqual(result['returned_to_menu'], 'observed')
 
 
 if __name__ == '__main__':

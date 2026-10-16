@@ -13,6 +13,7 @@ MAX_COUNT = 9007199254740991
 WORKER_PREFIX = 'WALKTHU_WORKER_STATUS '
 PROTOCOL = 'walkthu-cloud-worker-status/v2'
 LEGACY_PROTOCOL = 'walkthu-cloud-worker-status/v1'
+AUTHORED_PREFIX = 'WALKTHU_AUTHORED_WORKER_V1 '
 CAPTURE = re.compile(r'^Frames accepted (0|[1-9][0-9]*) · ACK successes \(all channels\) (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
 CHANNELS = re.compile(r'^Frame ACK successes (0|[1-9][0-9]*) · IMU ACK successes (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
 SOURCE_PHASE = re.compile(r'^(idle|permission|starting|capturing|unsupported|denied|failed) · [0-9]+ features · [0-9]+ IMU samples received$')
@@ -71,6 +72,65 @@ def worker_status(text):
     return value
 
 
+def authored_status(text):
+    if not text.startswith(AUTHORED_PREFIX):
+        return None
+    if len(text) > 4096:
+        raise ValueError('Authored result exceeds primitive bound')
+    def unique(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError('Duplicate authored result field')
+            result[key] = value
+        return result
+    value = json.loads(text[len(AUTHORED_PREFIX):], object_pairs_hook=unique)
+    required = {'protocol', 'sourceKind', 'runId', 'phase', 'requestedFrames', 'fulfilledFrames',
+                'workerInitialized', 'backendFramesCompleted', 'backendConsumptionObserved', 'disposeFulfilled',
+                'assetsStopped', 'nativeQualified', 'metricPose', 'acquiredSamples', 'reason'}
+    if type(value) is not dict or set(value) != required or value['protocol'] != 'walkthu-authored-worker-selftest/v1':
+        raise ValueError('Unexpected authored result schema')
+    if value['sourceKind'] != 'authored-packets-only' or type(value['acquiredSamples']) is not int or value['acquiredSamples'] != 0 or value['nativeQualified'] is not False or value['metricPose'] is not None:
+        raise ValueError('Authored fixture must not claim acquired input or physical pose')
+    if type(value['runId']) is not str or not 0 < len(value['runId']) <= 128 or type(value['reason']) is not str or len(value['reason']) > 128:
+        raise ValueError('Unbounded authored run/reason')
+    if value['phase'] not in ('waiting-assets', 'waiting-host', 'initializing', 'processing', 'closing',
+                              'completed', 'failed', 'retired', 'unsupported'):
+        raise ValueError('Unexpected authored phase')
+    if type(value['requestedFrames']) is not int or value['requestedFrames'] != 2:
+        raise ValueError('Authored fixture frame denominator changed')
+    for key in ('fulfilledFrames', 'backendFramesCompleted'):
+        count(value[key])
+        if value[key] > 2:
+            raise ValueError('Authored fulfilled count exceeds fixed denominator')
+    for key in ('workerInitialized', 'backendConsumptionObserved', 'disposeFulfilled', 'assetsStopped'):
+        if type(value[key]) is not bool:
+            raise ValueError('Authored lifecycle/consumption observation must be boolean')
+    return value
+
+
+class AuthoredEvidence:
+    def __init__(self):
+        self.previous = None
+
+    def accept(self, snapshot):
+        a = snapshot.authored if snapshot.is_selftest else None
+        if a is None:
+            return 'unknown'
+        if self.previous:
+            if a['runId'] != self.previous['runId'] or any(a[k] < self.previous[k] for k in ('fulfilledFrames', 'backendFramesCompleted')):
+                raise ValueError('Authored run identity/counter changed')
+        self.previous = a
+        if a['phase'] in ('failed', 'retired'):
+            return 'failed'
+        if a['phase'] == 'completed':
+            if a['fulfilledFrames'] != 2 or a['backendFramesCompleted'] != 2 or not all(a[k] is True for k in
+                    ('workerInitialized', 'backendConsumptionObserved', 'disposeFulfilled', 'assetsStopped')):
+                raise ValueError('Incomplete authored result falsely claims completion')
+            return 'passed'
+        return 'unknown'
+
+
 class Snapshot:
     def __init__(self, text, package):
         if not isinstance(text, str) or len(text.encode('utf-8')) > MAX_XML or '<!' in text:
@@ -89,6 +149,7 @@ class Snapshot:
         captures = set()
         channels = set()
         workers = []
+        authored = []
         for label in self.texts:
             match = CAPTURE.fullmatch(label)
             if match:
@@ -98,13 +159,16 @@ class Snapshot:
                 channels.add(tuple(count(int(v)) for v in channel_match.groups()))
             if label.startswith(WORKER_PREFIX):
                 workers.append(worker_status(label))
-        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1:
+            if label.startswith(AUTHORED_PREFIX):
+                authored.append(authored_status(label))
+        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1 or len(authored) > 1:
             raise ValueError('Ambiguous self-test diagnostics')
         self.capture = next(iter(captures), None)
         self.channels = next(iter(channels), None)
         if self.capture and self.channels and (self.capture[2] != self.channels[2] or sum(self.channels[:2]) > self.capture[1]):
             raise ValueError('Capture channel/total ACK diagnostics inconsistent')
         self.worker = workers[0] if workers else None
+        self.authored = authored[0] if authored else None
         self.is_selftest = 'Indoor cloud self-test' in self.texts
         self.source_failed = any((SOURCE_PHASE.fullmatch(label) and label.split(' · ', 1)[0] in ('failed', 'denied')) for label in self.texts) or (
             'Camera source' in self.texts and bool(self.texts & {'failed', 'denied'}))
@@ -184,17 +248,43 @@ class Evidence:
 
 
 
+def native_worker_outcome(snapshot):
+    """A source-declared missing model is an UNKNOWN result, never a pose failure fix."""
+    if not snapshot.is_selftest:
+        return 'pending'
+    if snapshot.source_failed or snapshot.evaluation['worker'] == 'failed':
+        return 'failed'
+    if snapshot.evaluation['worker'] == 'passed':
+        return 'passed'
+    w = snapshot.worker
+    if w is not None and w['phase'] == 'waiting-model' and w['startupFramesNotAdmitted'] is not None and w['startupFramesNotAdmitted'] > 0:
+        return 'unknown-model'
+    if w is not None and w['phase'] == 'unavailable':
+        return 'unknown-unavailable'
+    return 'pending'
+
+
+def collection_outcome(statuses, complete):
+    if 'failed' in statuses:
+        return 'failed'
+    if complete:
+        return 'passed' if all(v == 'passed' for v in statuses) else 'completed-with-unknown'
+    return 'unknown'
+
+
 def collect(command, device, package, publish):
     """Runs under caller's smoke deadline and command/group cleanup, with fresh UI dumps.
 
     No APK fixture or adb process exit can manufacture a completed result. Partial states
     are published before each risky operation and retained when the smoke budget ends.
     """
-    result = {'protocol': 'walkthu-cloud-selftest-collection/v2', 'status': 'pending',
-              'capture_ack': 'unknown', 'worker': 'unknown', 'capture_stopped': 'unknown',
+    result = {'protocol': 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
+              'capture_ack': 'unknown', 'worker': 'unknown', 'authored_worker': 'unknown', 'capture_stopped': 'unknown',
               'worker_stopped': 'unknown', 'returned_to_menu': 'unknown', 'snapshots': 0,
               'physical_accuracy': None, 'native_qualified': False, 'step': 'selftest-menu'}
     evidence = Evidence()
+    authored_evidence = AuthoredEvidence()
+    stage = {'authored': False}
     publish(dict(result))
 
     def observe():
@@ -209,7 +299,7 @@ def collect(command, device, package, publish):
         snapshot = Snapshot(raw, package)
         actual = evidence.accept(snapshot)
         snapshot.evaluation = actual
-        result['source_failure_observed'] = snapshot.source_failed
+        result['source_failure_observed'] = result.get('source_failure_observed', False) or snapshot.source_failed
         if snapshot.capture is not None:
             result['capture_counters'] = list(snapshot.capture)
             result['capture_channel_counters'] = list(snapshot.channels) if snapshot.channels is not None else None
@@ -217,9 +307,12 @@ def collect(command, device, package, publish):
         if snapshot.worker is not None and not evidence.worker_retired:
             result['worker_diagnostic'] = snapshot.worker
             result['worker'] = actual['worker']
+        if stage['authored']:
+            snapshot.authored_evaluation = authored_evidence.accept(snapshot)
+            result['authored_worker'] = snapshot.authored_evaluation
+            if snapshot.authored is not None:
+                result['authored_worker_diagnostic'] = snapshot.authored
         publish(dict(result))
-        if actual['capture'] == 'failed' or actual['worker'] == 'failed':
-            raise RuntimeError('App reported self-test ACK or Worker failure')
         return snapshot
 
     def wait(predicate, step):
@@ -240,32 +333,60 @@ def collect(command, device, package, publish):
     try:
         menu = wait(lambda s: s.target('Open capture diagnostics') is not None and s.target('Open offline Basalt') is not None, 'selftest-menu')
         tap(menu, 'Open capture diagnostics')
-        ready = wait(lambda s: s.target('Start sources') is not None, 'capture-start-control')
-        tap(ready, 'Start sources')
-        running = wait(lambda s: s.evaluation['capture'] == 'passed' and s.target('Stop sources') is not None, 'native-frame-and-ack')
-        tap(running, 'Stop sources')
-        stopped = wait(lambda s: s.target('Start sources') is not None, 'capture-stopped')
-        result['capture_stopped'] = 'observed-ui-stopped-not-native-closed-proof'
-        tap(stopped, 'Close')
+        ready = wait(lambda s: s.target('Start sources') is not None or s.source_failed or
+                     'Indoor capture unavailable in this build' in s.texts, 'capture-start-control')
+        current = ready
+        if ready.target('Start sources') is not None:
+            tap(ready, 'Start sources')
+            current = wait(lambda s: s.evaluation['capture'] in ('passed', 'failed'), 'native-frame-and-ack')
+        result['capture_ack'] = current.evaluation['capture']
+        if current.target('Stop sources') is not None:
+            tap(current, 'Stop sources')
+            current = wait(lambda s: s.target('Start sources') is not None, 'capture-stopped')
+            result['capture_stopped'] = 'observed-ui-stopped-not-native-closed-proof'
+        else:
+            result['capture_stopped'] = 'no-running-control-observed'
+        tap(current, 'Close')
         menu = wait(lambda s: s.target('Open offline Basalt') is not None, 'capture-closed-menu')
         tap(menu, 'Open offline Basalt')
         optin = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'worker-explicit-opt-in')
         tap(optin, '☐ Use experimental camera tracking')
-        ready = wait(lambda s: s.target('Start camera') is not None, 'worker-camera-start-control')
-        tap(ready, 'Start camera')
-        running = wait(lambda s: s.evaluation['worker'] == 'passed' and s.target('Stop camera') is not None, 'actual-worker-frame-result')
+        ready = wait(lambda s: s.target('Start camera') is not None or
+                     native_worker_outcome(s) in ('unknown-unavailable', 'failed'), 'worker-camera-start-control')
+        current = ready
+        if ready.target('Start camera') is not None:
+            if ready.worker is not None and (ready.worker['completedFrames'] or 0) > 0:
+                raise ValueError('Acquired Worker results before explicit camera start')
+            tap(ready, 'Start camera')
+            current = wait(lambda s: native_worker_outcome(s) != 'pending', 'actual-worker-frame-result-or-source-unknown')
+        outcome = native_worker_outcome(current)
+        result['worker_outcome'] = outcome
+        result['worker'] = outcome if outcome in ('passed', 'failed') else 'unknown'
+        # This UNKNOWN belongs to acquired metadata. The next test's authored model
+        # cannot supply missing native K, extrinsics or acquisition-clock evidence.
         evidence.retire_worker()
-        tap(running, 'Stop camera')
-        # Stop retires this entire Basalt run and withdraws its opt-in; it must not restart.
-        stopped = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'worker-stopped-opt-in-withdrawn')
-        result['worker_stopped'] = 'observed-opt-in-withdrawn-not-native-closed-proof'
-        tap(stopped, 'Close')
+        if current.target('Stop camera') is not None:
+            tap(current, 'Stop camera')
+            current = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'worker-stopped-opt-in-withdrawn')
+            result['worker_stopped'] = 'observed-opt-in-withdrawn-not-native-closed-proof'
+        else:
+            result['worker_stopped'] = 'no-running-control-observed'
+        tap(current, 'Close')
+        menu = wait(lambda s: s.target('Run authored Worker check') is not None, 'separate-authored-worker-menu')
+        stage['authored'] = True
+        tap(menu, 'Run authored Worker check')
+        authored = wait(lambda s: s.authored is not None and s.authored['phase'] in
+                        ('completed', 'failed', 'retired', 'unsupported'), 'actual-authored-worker-result')
+        result['authored_worker'] = authored.authored_evaluation
+        stage['authored'] = False  # Completed authored evidence cannot be overwritten by the later menu.
+        tap(authored, 'Close')
         wait(lambda s: s.target('Open capture diagnostics') is not None and s.target('Open offline Basalt') is not None, 'returned-to-menu')
         result['returned_to_menu'] = 'observed'
-        result['status'] = 'passed'
+        statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
+        result['status'] = collection_outcome(statuses, complete=True)
         result['step'] = 'complete'
     except TimeoutError:
-        result['status'] = 'unknown'
+        result['status'] = collection_outcome((result['capture_ack'], result['worker'], result['authored_worker']), complete=False)
         result['reason'] = 'bounded-observation-ended-without-complete-evidence'
         raise
     except BaseException:

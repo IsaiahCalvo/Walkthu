@@ -381,13 +381,13 @@ def main():
             def publish_selftest(value):
                 receipt['app_selftest'] = value
                 save()
-            collect_selftest(command, device, package, publish_selftest)
+            app_result = collect_selftest(command, device, package, publish_selftest)
             command(device + ['logcat', '-d', '-t', '1500'], 'app-logcat')
-            receipt['app_smoke'] = 'actual UI-observed native ACK and fulfilled Worker frame result; physical accuracy unknown'
+            receipt['app_smoke'] = 'separate acquired-input and authored-Worker observations; consult per-lane statuses; physical accuracy unknown'
         else:
             receipt['app_smoke'] = 'not-executed; no x86_64 APK supplied'
-        receipt['smoke'] = 'passed'
-        receipt['status'] = 'passed'
+        receipt['smoke'] = app_result['status'] if args.apk else 'passed'
+        receipt['status'] = receipt['smoke']
     except BaseException as exc:
         receipt['status'] = 'failed'
         receipt['error'] = type(exc).__name__ + ': ' + str(exc)
