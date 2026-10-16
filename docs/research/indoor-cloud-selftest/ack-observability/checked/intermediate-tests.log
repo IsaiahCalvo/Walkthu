@@ -1,0 +1,30 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-cloud-selftest/apps/mobile
+
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {} 184ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_SELF_TEST":"1"} 34ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_ANDROID_BUILD":"true","WALKTHU_INDOOR_SELF_TEST":"1"} 36ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > keeps the existing Android variant on the normal app without the explicit self-test flag 35ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > selects only the local screen with both explicit build flags 112ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata null 20ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 17ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthrough"},"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 12ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthu.indoor"},"extra":{"walkthuIndoorAndroidBuild":"1","walkthuIndoorSelfTest":true}} 31ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > preserves variant update/identity defaults when self-test is enabled 51ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > requests no camera or Worker on the initial local menu 102ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > opens real diagnostics without camera until Start, then closes and reopens stopped 615ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > requires actual Basalt opt-in and camera Start separately, never fabricating candidates 205ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > backgrounds an active Basalt camera without restarting on foreground 88ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual accepted-frame/awaited-ACK diagnostics without raw-event exposure > shows frame acceptance before ACK resolves and success only after the actual promise 68ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual accepted-frame/awaited-ACK diagnostics without raw-event exposure > does not count rejected ACKs as success 62ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual accepted-frame/awaited-ACK diagnostics without raw-event exposure > ignores late ACKs and callbacks after Stop and resets on Close/reopen 194ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual accepted-frame/awaited-ACK diagnostics without raw-event exposure > exports only immutable primitive aggregate fields, and a throwing observer cannot reject an ACK 42ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > native type lookup and per-controller lifecycle ownership > keeps denied permission stopped and reports no invented ACK 58ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > native type lookup and per-controller lifecycle ownership > keeps an absent native module explicitly unavailable without requesting permission 24ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > native type lookup and per-controller lifecycle ownership > a retired processor/controller permission cannot disable or mount over the new owner 53ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  16:39:25
+   Duration  10.44s (transform 2.27s, setup 0ms, import 3.99s, tests 2.05s, environment 2.93s)
+

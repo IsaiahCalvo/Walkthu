@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const native = vi.hoisted(() => ({ permission: vi.fn(), frameAck: vi.fn(), imuAck: vi.fn(), reset: vi.fn(),
   props: null as null | { onFrame(e: { nativeEvent: Record<string, unknown> }): void; onCaptureStatus(e: { nativeEvent: Record<string, unknown> }): void },
-  mounts: 0, workerCalls: 0, active: "active", listeners: new Set<(value: string) => void>() }));
+  available: true, mounts: 0, workerCalls: 0, active: "active", listeners: new Set<(value: string) => void>() }));
 vi.mock("react-native", async () => {
   const R = await import("react");
   const box = (p: { children?: React.ReactNode }) => R.createElement("div", null, p.children);
@@ -29,7 +29,7 @@ vi.mock("../../../modules/walkthu-indoor-capture", async () => {
     R.useEffect(() => { native.mounts++; props.onCaptureStatus({ nativeEvent: { protocol: "walkthu-android-capture-v1", state: "warming", sessionEpoch: "authored-native" } }); return () => { native.mounts--; }; }, []);
     return R.createElement("div", { "data-testid": "mock-native-camera" });
   });
-  return { getIndoorCaptureView: () => Native, prepareIndoorCaptureHandoff: () => "native-participant" };
+  return { getIndoorCaptureView: () => native.available ? Native : null, prepareIndoorCaptureHandoff: () => "native-participant" };
 });
 vi.mock("../../../../../experiments/native-worker-vio/OfflineNativeWorkerHost", async () => {
   const R = await import("react");
@@ -64,7 +64,7 @@ function entry(expoConfig: unknown) {
   runInNewContext(ts.transpileModule(text("index.js"), { compilerOptions: { module: ts.ModuleKind.CommonJS, allowJs: true } }).outputText, { require, exports: {} });
   return { calls, registered, SelfTest, Normal };
 }
-beforeEach(() => { cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
+beforeEach(() => { cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.available = true; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
 afterEach(cleanup);
 describe("explicit build configuration and lazy native root selection", () => {
   it.each([{}, { WALKTHU_INDOOR_SELF_TEST: "1" }, { WALKTHU_INDOOR_ANDROID_BUILD: "true", WALKTHU_INDOOR_SELF_TEST: "1" }])("leaves normal app configuration and route unchanged for %j", env => {
@@ -173,5 +173,31 @@ describe("actual accepted-frame/awaited-ACK diagnostics without raw-event exposu
     expect(Object.isFrozen(summaries.at(-1))).toBe(true);
     expect(Object.keys(summaries.at(-1)!)).toEqual(["counterScope", "generation", "phase", "active", "framesAccepted", "imuBatchesAccepted", "imuSamplesAccepted", "auxiliaryBatchesAccepted", "transportAckSuccesses", "transportAckFailures"]);
     expect(native.mounts).toBe(1);
+  });
+});
+
+describe("native type lookup and per-controller lifecycle ownership", () => {
+  it("keeps denied permission stopped and reports no invented ACK", async () => {
+    native.permission.mockResolvedValueOnce({ granted: false }); render(React.createElement(IndoorCloudSelfTest)); await diagnosticsStart();
+    expect(native.mounts).toBe(0); expect(native.frameAck).not.toHaveBeenCalled(); expect(screen.getByText(/denied · 0 features/)).toBeTruthy();
+    expect(screen.getByText(/Frames accepted 0 · ACK successes \(all channels\) 0 · failures 0/)).toBeTruthy();
+  });
+  it("keeps an absent native module explicitly unavailable without requesting permission", () => {
+    native.available = false; render(React.createElement(IndoorCloudSelfTest)); fireEvent.click(screen.getByRole("button", { name: "Open capture diagnostics" }));
+    expect(screen.getByText("Indoor capture unavailable in this build")).toBeTruthy(); expect(screen.queryByRole("button", { name: "Start sources" })).toBeNull();
+    expect(native.permission).not.toHaveBeenCalled(); expect(native.mounts).toBe(0);
+  });
+  it("a retired processor/controller permission cannot disable or mount over the new owner", async () => {
+    const firstPermission = deferred<{ granted: boolean }>(); native.permission.mockReturnValueOnce(firstPermission.promise);
+    const a = { processFrame: async () => ({ state: "unknown" as const, featureCount: 0, reason: "authored-a" }), reset: vi.fn() };
+    const b = { processFrame: async () => ({ state: "unknown" as const, featureCount: 0, reason: "authored-b" }), reset: vi.fn() };
+    const summaries: IndoorCaptureDiagnostics[] = []; const report = (summary: IndoorCaptureDiagnostics) => { summaries.push(summary); };
+    const view = render(React.createElement(IndoorCaptureSession, { processor: a, onClose() {}, onDiagnostics: report }));
+    fireEvent.click(screen.getByRole("button", { name: "Start sources" })); expect(native.permission).toHaveBeenCalledOnce(); expect(native.mounts).toBe(0);
+    view.rerender(React.createElement(IndoorCaptureSession, { processor: b, onClose() {}, onDiagnostics: report }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start sources" })); });
+    expect(native.permission).toHaveBeenCalledTimes(2); expect(native.mounts).toBe(1);
+    await act(async () => { firstPermission.resolve({ granted: true }); });
+    expect(native.mounts).toBe(1); expect(summaries.at(-1)).toMatchObject({ active: true, framesAccepted: 0, transportAckSuccesses: 0 }); expect(a.reset).toHaveBeenCalled();
   });
 });

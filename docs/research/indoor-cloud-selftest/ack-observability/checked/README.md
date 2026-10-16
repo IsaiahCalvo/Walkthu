@@ -1,0 +1,11 @@
+# Checked capture/ACK diagnostics amendment
+
+Final source passes **21 focused tests and scoped lint** with official Node22.23.3. Tests took 12.717s child wall (Vitest10.96s); lint took 9.062s. All three attempts total 70.254s under the180s allowance. Exact argv, source SHA256, raw stdout and outcomes are retained. Native build/emulator work ran concurrently; these are functional results, not latency or native-device proof.
+
+The first18 tests passed, then lint identified inherited render-time availability-ref access and effect-time native-view state assignment. The changed21 tests passed, then lint rejected a mutable closure-local availability variable. Both failures remain intact. Final source resolves the native **component type** once through lazy state initialization and gives each controller an immutable capability boolean. The existing mounted/app-active, pending-permission, generation, native history, raw-frame and ACK guards remain intact. Cleanup cannot change another controller's availability. No lint rule or test timeout was relaxed.
+
+The added regressions exercise permission denial, missing native capability and processor/controller replacement while old permission remains pending. The previous deferred/rejected ACK, late Stop/Close/reopen, primitive-only summary and observer-throw controls also pass. Native/Worker boundaries are mocks; successful awaited native ACK **behavior in this authored contract test** is not real CameraX execution, exposure provenance, calibration, estimator consumption, hardware closure or tracking accuracy.
+
+The source-only lookup check reads the installed Expo component factory and unchanged capture module: factory lookup returns a class/type, permission remains an explicit Start callback, and the native view appears only when the controller becomes active. No native code was executed to establish this source fact. The practical future ADB sequence remains in the parent directory.
+
+Final owned-source hashes are unchanged across execution. A terminal worktree-scoped Node-check scan is empty. The original mobile-type timeout remains unqualified; no broad types/build/full application verify ran here. The parent owns final combined gates and any subsequent real emulator test. Original source-only manifests and all earlier failures remain snapshot-scoped and unchanged.

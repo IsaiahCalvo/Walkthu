@@ -1,0 +1,18 @@
+Pages directory cannot be found at /workspace/scratch/indoor-native-cloud-selftest/pages or /workspace/scratch/indoor-native-cloud-selftest/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-native-cloud-selftest/apps/mobile/src/features/capture/IndoorCaptureSession.tsx
+  44:77  error  Error: Cannot reassign variable after render completes
+
+Reassigning `available` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-native-cloud-selftest/apps/mobile/src/features/capture/IndoorCaptureSession.tsx:44:77
+  42 |       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
+  43 |       onChange: snapshot => setRendered({ owner: next, snapshot }) });
+> 44 |     return { controller: next, configureAvailability: (value: boolean) => { available = value; } };
+     |                                                                             ^^^^^^^^^ Cannot reassign `available` after render completes
+  45 |   }, [processor]);
+  46 |   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
+  47 |   const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({  react-hooks/immutability
+
+✖ 1 problem (1 error, 0 warnings)
+

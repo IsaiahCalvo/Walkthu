@@ -1,0 +1,66 @@
+{
+  "state": "focused tests and scoped lint passed",
+  "source_parent": "a43dd6cda3ff53a7d363d1a84b490879ffb3f353",
+  "source_before_after": {
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "207b81834794d4205a76f2fbaa94bc69de9a8b7f2ae4ef8f6f53421fea768697",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "33988a3574f1d7df01a576d233edef834cec5f559997d392006a6e0eb1b5f192"
+  },
+  "entry_config_pins": {
+    "apps/mobile/index.js": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712",
+    "apps/mobile/app.config.ts": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+  },
+  "actual_test_count": 21,
+  "final_test_child_wall_s": 12.717228560999501,
+  "final_vitest_reported_s": 10.96,
+  "final_lint_child_wall_s": 9.062104905984597,
+  "final_stage_wall_s": 21.781764428014867,
+  "all_attempts_wall_s": 70.25432280500536,
+  "declared_cumulative_allowance_s": 180,
+  "cpu_affinity": [
+    0
+  ],
+  "runtime": "official Node22.23.3 (exact argv in receipts)",
+  "concurrency": "Root native build on CPUs0,1,3 and emulator guest onCPU2; functional results only, no latency/capacity inference.",
+  "initial_retained": "18 tests passed; lint failed ref access and setState-in-effect inherited patterns.",
+  "intermediate_retained": "21 tests passed; lint rejected mutable closure-local availability.",
+  "final_fix": "Native view TYPE lookup is a lazy state initializer. Each memoized controller receives immutable capability bool; mounted/appActive/generation/transport/native history gates unchanged. No mutable availability or render-time refs.",
+  "three_new_regressions": [
+    "denied permission does not mount or invent ACKs",
+    "missing native module remains unavailable with no permission request",
+    "old pending permission after processor/controller replacement cannot mount over or disable the new owner"
+  ],
+  "final_matching_check_processes": [],
+  "cleanup_scope": "Read-only /proc scan for Node/taskset Vitest/TypeScript/ESLint commands with cwd in this worktree. Not global-zero.",
+  "lookup_source_checks": [
+    {
+      "path": "node_modules/expo-modules-core/src/NativeViewManagerAdapter.native.tsx",
+      "bytes": 5029,
+      "sha256": "1c754d89b485ecb29257ec3e7b11d1e5f394c29e6c33486a960dd38d91538820"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "bytes": 3207,
+      "sha256": "fbdd66fa0389ca9d4311b7b9e0e5c6fcf5e5f9692c3d3c60bfc6eaa145c8b729"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "bytes": 1177,
+      "sha256": "07e6a0ea00d7efe45c2e571d502a9fe8f5ab6c84d871d60a64b4660e172b99ec"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 52179,
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011"
+    }
+  ],
+  "source_limit": "The Expo factory returns the native component type; getIndoorCaptureView does not itself mount a camera or request permission. Native module definition has no camera OnCreate. Actual device/native startup remains unexecuted by this lane.",
+  "not_executed": [
+    "broad mobile types",
+    "full application verify/build",
+    "Android/JVM/native module tests",
+    "emulator/device actions",
+    "actual Worker estimator or physical tracking"
+  ],
+  "prior_failure_scope": "Original14-pass source plus type timeout and older lint failure remain unchanged in ancestor evidence. This final scope qualifies only21 focused tests and scoped lint; full mobile types still require parent final gate."
+}

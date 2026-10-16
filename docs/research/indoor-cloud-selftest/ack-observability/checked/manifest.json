@@ -1,0 +1,91 @@
+{
+  "format": "walkthu-evidence-inventory/v1",
+  "scope": "Current three source leaves, unchanged entry/config pins and additive actual check evidence; excludes itself.",
+  "files": [
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 7910,
+      "sha256": "207b81834794d4205a76f2fbaa94bc69de9a8b7f2ae4ef8f6f53421fea768697"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 4632,
+      "sha256": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "bytes": 17712,
+      "sha256": "33988a3574f1d7df01a576d233edef834cec5f559997d392006a6e0eb1b5f192"
+    },
+    {
+      "path": "apps/mobile/index.js",
+      "bytes": 733,
+      "sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712"
+    },
+    {
+      "path": "apps/mobile/app.config.ts",
+      "bytes": 1291,
+      "sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/README.md",
+      "bytes": 2344,
+      "sha256": "0e944a96205bd38d3051edeb04c73a9c013e78db165ff7c115f47258edb9752f"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/checks.json",
+      "bytes": 3797,
+      "sha256": "82d19e1466ee33f63f8b194945602dbb2629b283d170076951cff14d6854c674"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/final-lint.log",
+      "bytes": 259,
+      "sha256": "052d9831f177054d552f73013218dcd11d841745c455ef66c4d71dce8d9b8c0e"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/final-receipt.json",
+      "bytes": 2536,
+      "sha256": "ac4071959b2af874a85b0073fed43a5d3f8366d14bcca13ed7e230ff0ca5303f"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/final-tests.log",
+      "bytes": 4783,
+      "sha256": "25a82cbb610f19d6abcffd8c1061c061a8ca9ea89e2a0ff1a825f5f7d8a6461e"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/initial-lint.log",
+      "bytes": 3765,
+      "sha256": "ff84c927edea6e05bda9514fb0e7eee4477700e59824cccabaf873907e2321ce"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/initial-receipt.json",
+      "bytes": 2535,
+      "sha256": "954767f5d858aaa5154df6900de3a08c91d11db40611bc9c9479523366656f2c"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/initial-tests.log",
+      "bytes": 4193,
+      "sha256": "60f98a9b382a87e9fbdb0d47e44f4e0aba9b8fa2581fd1150972a6df0e24ee38"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/intermediate-lint.log",
+      "bytes": 1455,
+      "sha256": "ce93f38c12c6e08299a05f59550fbf06649135c4246962c6e70b67fcbd2094d0"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/intermediate-receipt.json",
+      "bytes": 2536,
+      "sha256": "1b6cf5b9c4867035ee36ac24432dedae73675b3652c27a44799dfb7b25c1c55c"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/intermediate-tests.log",
+      "bytes": 4783,
+      "sha256": "6ee3a3fd82c2a88890b8f01a90d444081ed03b79d16e90e75214a1e7dda4d7c2"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/checked/run-checks.py",
+      "bytes": 2481,
+      "sha256": "54852c1a92044e605b7e800d19d6c7c0d86f3dcaec7eb5d95afa3dc8ea77d9e8"
+    }
+  ]
+}

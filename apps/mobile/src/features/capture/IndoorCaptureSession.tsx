@@ -28,18 +28,20 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
   processor?: IndoorCaptureProcessor; onClose(): void; presentation?: "diagnostics" | "source-only";
   onDiagnostics?(summary: IndoorCaptureDiagnostics): void;
 }) {
-  const [NativeView, setNativeView] = useState<ReturnType<typeof getIndoorCaptureView>>(null);
-  const available = useRef(false);
+  // This only resolves the native component type. Permission and camera mounting stay explicit.
+  const [NativeView] = useState<ReturnType<typeof getIndoorCaptureView>>(() => {
+    try { return getIndoorCaptureView(); } catch { return null; }
+  });
   const diagnosticsCallback = useRef(onDiagnostics);
   useEffect(() => { diagnosticsCallback.current = onDiagnostics; }, [onDiagnostics]);
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
   const controller = useMemo(() => {
-    const next: IndoorCaptureController = new IndoorCaptureController({ available: () => available.current,
+    const next: IndoorCaptureController = new IndoorCaptureController({ available: NativeView !== null,
       requestPermission: () => Camera.requestCameraPermissionsAsync(), processor,
       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
       onChange: snapshot => setRendered({ owner: next, snapshot }) });
     return next;
-  }, [processor]);
+  }, [processor, NativeView]);
   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
   const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({
     counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,
@@ -51,15 +53,10 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
     try { diagnosticsCallback.current?.(summary); } catch { /* Presentation failure cannot change native ACK or camera ownership. */ }
   }, [summary]);
   useEffect(() => {
-    let view: ReturnType<typeof getIndoorCaptureView> = null;
-    try { view = getIndoorCaptureView(); } catch { /* Missing native capability stays unavailable. */ }
-    available.current = view !== null;
-    // A component constructor is a state value, not a state-updater function.
-    setNativeView(() => view);
     controller.setMounted(true);
     controller.setAppActive(AppState.currentState === "active");
     const subscription = AppState.addEventListener("change", state => controller.setAppActive(state === "active"));
-    return () => { subscription.remove(); controller.setMounted(false); available.current = false; };
+    return () => { subscription.remove(); controller.setMounted(false); };
   }, [controller]);
   const diagnostics = snapshot.nativeDiagnostics;
   const sensorReport = diagnostics.sensorReport?.details;

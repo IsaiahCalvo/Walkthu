@@ -1,0 +1,62 @@
+{
+  "state": "failed",
+  "cap_s": 180,
+  "cpu_affinity": [
+    0
+  ],
+  "source_before": {
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "6fa16ec38a852d89f6709ff9a3b2bcb25abfffcd4b31ca87ceb7f21e63f915b3",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "b7a3eefb453cb2c39f7eb49d29475d7783eed77bcda545102c6c2ae2d81bb403"
+  },
+  "entry_config_sha256": {
+    "apps/mobile/index.js": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712",
+    "apps/mobile/app.config.ts": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+  },
+  "stages": [
+    {
+      "name": "tests",
+      "cwd": "/workspace/scratch/indoor-native-cloud-selftest/apps/mobile",
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/IndoorCloudSelfTest.test.ts",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 13.21836709298077,
+      "log_sha256": "60f98a9b382a87e9fbdb0d47e44f4e0aba9b8fa2581fd1150972a6df0e24ee38"
+    },
+    {
+      "name": "lint",
+      "cwd": "/workspace/scratch/indoor-native-cloud-selftest",
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 15.037384587980341,
+      "log_sha256": "ff84c927edea6e05bda9514fb0e7eee4477700e59824cccabaf873907e2321ce"
+    }
+  ],
+  "elapsed_s": 28.27264685300179,
+  "source_after": {
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "6fa16ec38a852d89f6709ff9a3b2bcb25abfffcd4b31ca87ceb7f21e63f915b3",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "b7a3eefb453cb2c39f7eb49d29475d7783eed77bcda545102c6c2ae2d81bb403"
+  },
+  "source_unchanged": true
+}
