@@ -51,7 +51,12 @@ export class SessionArchiveWriter {
   }
   private admitPending() { if (this.pendingGap && this.push(this.pendingGap)) this.pendingGap = null; }
   offer(attempt: IndoorJournalAttempt) {
-    if (this.stopped || this.failure) return;
+    if (this.stopped) {
+      this.failure = "interrupted";
+      if (Number.isSafeInteger(attempt?.sequence) && attempt.sequence > this.offered) this.offered = attempt.sequence;
+      this.notify(); return;
+    }
+    if (this.failure) return;
     if (!attempt) { this.fail(new ArchiveError("corrupt")); return; }
     const sequence = attempt.sequence;
     if ( !["retained", "serialization-failure", "record-limit-exceeded"].includes(attempt.reason) ||
@@ -109,8 +114,9 @@ export class SessionArchiveWriter {
 }
 
 /** Streaming NDJSON. Missing/corrupt chunks fail export; they cannot receive a complete footer. */
-export async function* archiveLines(store: ArchiveStore, key: ArchiveKey): AsyncGenerator<string> {
-  const meta = await store.metadata(key);
+export async function* archiveLines(store: ArchiveStore, key: ArchiveKey, signal?: AbortSignal): AsyncGenerator<string> {
+  const current = () => { if (signal?.aborted) throw new ArchiveError("interrupted"); };
+  current(); const meta = await store.metadata(key); current();
   if (meta.ownerId !== key.ownerId || meta.walkthroughId !== key.walkthroughId || meta.sessionId !== key.sessionId ||
       ![meta.chunks, meta.lastSequence, meta.rawRecords, meta.gapAttempts, meta.bytes].every(n => Number.isSafeInteger(n) && n >= 0) ||
       meta.lastSequence > C.sessionEvents || meta.chunks > meta.lastSequence || meta.bytes > C.originBytes ||
@@ -119,9 +125,10 @@ export async function* archiveLines(store: ArchiveStore, key: ArchiveKey): Async
     completeness: meta.footer === "closed" ? "closed-prefix-to-validate" : "interrupted-or-recording-unknown", livePoseRestored: false } }) + "\n";
   let last = 0, bytes = 0, raws = 0, gaps = 0;
   for (let index = 0; index < meta.chunks; index++) {
-    const c: ArchiveChunk | undefined = await store.chunk(key, index);
+    current(); const c: ArchiveChunk | undefined = await store.chunk(key, index); current();
     if (!c) throw new ArchiveError("missing-segment");
     if (typeof c.text !== "string" || c.text.length > C.chunkBytes || c.index !== index || c.first !== last + 1 || c.bytes !== size(c.text) || c.bytes > C.chunkBytes || c.sha256 !== await archiveDigest(c.text)) throw new ArchiveError("corrupt");
+    current();
     const lines = c.text.split("\n"); if (lines.pop() !== "" || lines.length > C.chunkEntries) throw new ArchiveError("corrupt");
     for (const line of lines) {
       const record = JSON.parse(line);
@@ -135,10 +142,11 @@ export async function* archiveLines(store: ArchiveStore, key: ArchiveKey): Async
       }
     }
     if (last !== c.last) throw new ArchiveError("corrupt");
-    bytes += c.bytes; yield c.text; // Exact serialized source records; no clock/frame reinterpretation.
+    current(); bytes += c.bytes; yield c.text; // Exact serialized source records; no clock/frame reinterpretation.
   }
   if (last !== meta.lastSequence || bytes !== meta.bytes || raws !== meta.rawRecords || gaps !== meta.gapAttempts) throw new ArchiveError("corrupt");
+  current();
   yield JSON.stringify({ archiveFooter: { throughSequence: last, rawRecords: raws, gapAttempts: gaps,
-    sessionClosed: meta.footer === "closed", rawCoverage: gaps ? "gapped" : "contiguous-durable-prefix",
-    wholeSessionComplete: meta.footer === "closed" && gaps === 0 } }) + "\n";
+    archiveClosed: meta.footer === "closed", rawCoverage: gaps ? "gapped" : "contiguous-durable-prefix",
+    capturedPrefixComplete: gaps === 0, wholeSessionComplete: false, sourceSuffixCoverage: "unknown" } }) + "\n";
 }

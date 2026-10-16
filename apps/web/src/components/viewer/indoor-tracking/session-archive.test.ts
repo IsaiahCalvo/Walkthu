@@ -1,5 +1,5 @@
 import { webcrypto } from "node:crypto";
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IndoorSessionJournal, type IndoorDecision } from "@walkthrough/shared";
 import { ARCHIVE_CAPS as C, ArchiveError, archiveDigest, openSessionArchive, type ArchiveStore, type ArchiveChunk } from "./session-archive-store";
@@ -15,7 +15,7 @@ const raw = (n: number) => ({ kind: "authored-motion", source: { intervalMs: 10,
   rotationRateDegreesPerSecond: { alpha: 0, beta: n % 17 / 17, gamma: 0 }, calibration: null } });
 function offer(w: SessionArchiveWriter, j: IndoorSessionJournal, n: number, value: unknown = raw(n)) { j.append(value, decision(n)); w.offer(j.latestAttempt()!); }
 const text = async (db: ArchiveStore, k = key) => { let result = ""; for await (const part of archiveLines(db, k)) result += part; return result; };
-beforeEach(() => { vi.stubGlobal("crypto", webcrypto); });
+beforeEach(() => { vi.stubGlobal("crypto", webcrypto); vi.stubGlobal("IDBKeyRange", IDBKeyRange); });
 
 describe("bounded browser-local durable archive (authored IndexedDB protocol, no hardware)", () => {
   it("preserves exact sanitized records and rejected decisions after connection reload, never live pose restoration", async () => {
@@ -39,7 +39,7 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
     const j = new IndoorSessionJournal(key.sessionId); offer(w, j, 1); await w.flush();
     const lines = (await text(db)).trim().split("\n").map(x => JSON.parse(x));
     expect(lines[0].archiveHeader.completeness).toBe("interrupted-or-recording-unknown");
-    expect(lines.at(-1).archiveFooter).toMatchObject({ sessionClosed: false, wholeSessionComplete: false }); await w.dispose();
+    expect(lines.at(-1).archiveFooter).toMatchObject({ archiveClosed: false, wholeSessionComplete: false }); await w.dispose();
   });
 
   it("detects absent/corrupt segments, never emits a success footer or a successful partial download", async () => {
@@ -101,6 +101,43 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
     expect((await db.metadata(key))).toMatchObject({ lastSequence: 3, rawRecords: 1, gapAttempts: 2 }); db.dispose();
   });
 
+  it("a late producer after close cannot authorize whole-session completeness", async () => {
+    const db = await openSessionArchive(new IDBFactory()); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
+    const j = new IndoorSessionJournal(key.sessionId); offer(w, j, 1); await w.close(); offer(w, j, 2);
+    expect(w.snapshot()).toMatchObject({ phase: "failed", reason: "interrupted", offeredThrough: 2, durableThrough: 1 });
+    const last = JSON.parse((await text(db)).trim().split("\n").at(-1)!);
+    expect(last.archiveFooter).toMatchObject({ archiveClosed: true, throughSequence: 1, wholeSessionComplete: false, sourceSuffixCoverage: "unknown" }); db.dispose();
+  });
+
+  it("deletes only an explicitly scoped saved archive and releases capacity atomically", async () => {
+    const db = await openSessionArchive(new IDBFactory()); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
+    offer(w, new IndoorSessionJournal(key.sessionId), 1); await w.close();
+    await expect(db.remove({ ...key, ownerId: "different-owner" })).rejects.toMatchObject({ reason: "missing-segment" });
+    expect((await db.metadata(key)).rawRecords).toBe(1);
+    await expect(db.remove({ ...key, readOnly: true })).rejects.toMatchObject({ reason: "denied" });
+    await db.remove(key); expect(await db.list(key)).toEqual([]); expect(await db.chunk(key, 0)).toBeUndefined();
+    await db.create(key, "fresh-writer"); expect((await db.metadata(key)).bytes).toBe(0); db.dispose();
+  });
+
+  it("aborts a late file-picker sink after export ownership is cancelled", async () => {
+    const control = new AbortController(); let resolve!: (sink: { write(): Promise<void>; close(): Promise<void>; abort(): Promise<void> }) => void;
+    const picker = new Promise<{ write(): Promise<void>; close(): Promise<void>; abort(): Promise<void> }>(done => { resolve = done; });
+    const db = await openSessionArchive(new IDBFactory()); const download = vi.fn();
+    const run = saveArchive(db, key, { pickFile: () => picker, download }, undefined, control.signal);
+    control.abort(); const sink = { write: vi.fn(async () => {}), close: vi.fn(async () => {}), abort: vi.fn(async () => {}) };
+    resolve(sink); await expect(run).rejects.toMatchObject({ reason: "interrupted" });
+    expect(sink.abort).toHaveBeenCalledOnce(); expect(sink.write).not.toHaveBeenCalled(); expect(sink.close).not.toHaveBeenCalled(); expect(download).not.toHaveBeenCalled(); db.dispose();
+  });
+
+  it("suppresses download when cancellation occurs during an awaited metadata read", async () => {
+    const control = new AbortController(); const db = await openSessionArchive(new IDBFactory()); const m = await db.create(key, "one");
+    let resolve!: (value: typeof m) => void; const pending = new Promise<typeof m>(done => { resolve = done; });
+    const reading = vi.fn(() => pending); const download = vi.fn();
+    const run = saveArchive({ ...db, metadata: reading }, key, { download }, undefined, control.signal);
+    await vi.waitFor(() => expect(reading).toHaveBeenCalled()); control.abort(); resolve(m);
+    await expect(run).rejects.toMatchObject({ reason: "interrupted" }); expect(download).not.toHaveBeenCalled(); db.dispose();
+  });
+
   it("caps compressed/plain output collection and aborts a streaming sink on missing data", async () => {
     await expect(collectArchive(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(8)); c.close(); } }), 7)).rejects.toMatchObject({ reason: "capacity" });
     const db = await openSessionArchive(new IDBFactory()); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db)); offer(w, new IndoorSessionJournal(key.sessionId), 1); await w.close();
@@ -128,6 +165,6 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
       if (part.startsWith('{"archiveFooter"')) footer = JSON.parse(part).archiveFooter;
       else if (!part.startsWith('{"archiveHeader"')) records += part.trim().split("\n").length;
     }
-    expect(records).toBe(total); expect(footer).toMatchObject({ wholeSessionComplete: true, throughSequence: total }); db.dispose();
+    expect(records).toBe(total); expect(footer).toMatchObject({ wholeSessionComplete: false, capturedPrefixComplete: true, throughSequence: total }); db.dispose();
   }, 45_000);
 });

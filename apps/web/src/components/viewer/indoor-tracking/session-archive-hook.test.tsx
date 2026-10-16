@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { webcrypto } from "node:crypto";
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -19,7 +19,7 @@ function Consumer({ journal, access = scope }: { journal: IndoorSessionJournal; 
   return <><button onClick={() => archive.append({ clock: "9007199254740993001", frame: null }, decision)}>Authored source callback</button>
     <SessionArchiveControls archive={archive} fallbackTail={fallback} /></>;
 }
-beforeEach(() => { vi.stubGlobal("indexedDB", new IDBFactory()); vi.stubGlobal("crypto", webcrypto); fallback.mockClear(); });
+beforeEach(() => { vi.stubGlobal("indexedDB", new IDBFactory()); vi.stubGlobal("crypto", webcrypto); vi.stubGlobal("IDBKeyRange", IDBKeyRange); fallback.mockClear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("archive consumer hook and local export leaf", () => {
@@ -47,6 +47,17 @@ describe("archive consumer hook and local export leaf", () => {
     expect(fallback).toHaveBeenCalledOnce();
     expect(screen.getByLabelText("Local archive status")).toHaveTextContent("Current recording recent data only");
   });
+  it("turns a throwing IndexedDB capability getter into explicit denied fallback", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true, get() { throw new DOMException("denied", "SecurityError"); } });
+    try {
+      render(<Consumer journal={new IndoorSessionJournal("getter-denied")} />);
+      await waitFor(() => expect(latest.state?.reason).toBe("denied"));
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Save local session" })); });
+      expect(fallback).toHaveBeenCalledOnce();
+    } finally { if (descriptor) Object.defineProperty(globalThis, "indexedDB", descriptor); }
+  });
+
   it("metadata selection after reload never replays old engine pose or writes old sessions", async () => {
     const db = await openSessionArchive(indexedDB); await db.create({ ...scope, sessionId: "previous" }, "authored-writer"); db.dispose();
     const journal = new IndoorSessionJournal("fresh-engine-session"); render(<Consumer journal={journal} />);

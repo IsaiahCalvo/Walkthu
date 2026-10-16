@@ -23,11 +23,15 @@ function byteStream(lines: AsyncGenerator<string>): ReadableStream<Uint8Array> {
   } catch (e) { controller.error(e); } }, async cancel() { await lines.return(undefined); } });
 }
 /** Bounded compressed collector when no native streaming file sink exists (including Safari). */
-export async function collectArchive(stream: ReadableStream<Uint8Array>, cap: number): Promise<Blob> {
+export async function collectArchive(stream: ReadableStream<Uint8Array>, cap: number, signal?: AbortSignal): Promise<Blob> {
   if (!Number.isSafeInteger(cap) || cap < 1 || cap > C.compressedExportBytes) throw new ArchiveError("capacity");
-  const reader = stream.getReader(); const parts: ArrayBuffer[] = []; let bytes = 0;
+  if (signal?.aborted) throw new ArchiveError("interrupted");
+  const reader = stream.getReader();
+  const abort = () => { void reader.cancel().catch(() => {}); };
+  signal?.addEventListener("abort", abort, { once: true });
+  const parts: ArrayBuffer[] = []; let bytes = 0;
   let slab = new Uint8Array(Math.min(65536, cap)), used = 0;
-  try { while (true) { const next = await reader.read(); if (next.done) break;
+  try { while (true) { const next = await reader.read(); if (signal?.aborted) throw new ArchiveError("interrupted"); if (next.done) break;
     bytes += next.value.byteLength; if (bytes > cap) throw new ArchiveError("capacity");
     let offset = 0;
     while (offset < next.value.length) {
@@ -36,28 +40,35 @@ export async function collectArchive(stream: ReadableStream<Uint8Array>, cap: nu
       if (used === slab.length) { parts.push(slab.buffer); slab = new Uint8Array(Math.min(65536, cap)); used = 0; }
     }
   } if (used) parts.push(slab.slice(0, used).buffer);
-  return new Blob(parts); } catch (e) { await reader.cancel().catch(() => {}); throw e; } finally { reader.releaseLock(); }
+  return new Blob(parts); } catch (e) { await reader.cancel().catch(() => {}); throw e; } finally { signal?.removeEventListener("abort", abort); reader.releaseLock(); }
 
 }
 export async function saveArchive(store: ArchiveStore | Promise<ArchiveStore>, key: ArchiveKey, env: ArchiveSaveEnvironment,
-  beforeRead?: () => Promise<unknown>): Promise<void> {
+  beforeRead?: () => Promise<unknown>, signal?: AbortSignal): Promise<void> {
   const filename = `walkthu-session-${key.sessionId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100)}.ndjson`;
   // File permission is requested directly in the caller's gesture, before any await.
+  const current = () => { if (signal?.aborted) throw new ArchiveError("interrupted"); };
+  current();
   const sinkPromise = env.pickFile?.(filename);
   const sink = sinkPromise ? await sinkPromise : undefined;
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let abortRequested = false;
+  const abort = () => { if (abortRequested) return; abortRequested = true;
+    void reader?.cancel().catch(() => {}); void sink?.abort().catch(() => {}); };
+  signal?.addEventListener("abort", abort, { once: true });
   try {
-    await beforeRead?.();
-    const lines = archiveLines(await store, key);
+    current(); await beforeRead?.(); current();
+    const db = await store; current();
+    const lines = archiveLines(db, key, signal);
     if (sink) {
       reader = byteStream(lines).getReader();
-      while (true) { const next = await reader.read(); if (next.done) break; await sink.write(next.value); }
-      await sink.close();
+      while (true) { const next = await reader.read(); current(); if (next.done) break; await sink.write(next.value); current(); }
+      current(); await sink.close(); current();
     } else {
       const source = byteStream(lines); const compressed = env.compress?.(source);
-      const blob = await collectArchive(compressed ?? source, compressed ? C.compressedExportBytes : C.plainExportBytes);
-      env.download(blob, filename + (compressed ? ".gz" : ""));
+      const blob = await collectArchive(compressed ?? source, compressed ? C.compressedExportBytes : C.plainExportBytes, signal);
+      current(); env.download(blob, filename + (compressed ? ".gz" : ""));
     }
-  } catch (e) { await reader?.cancel().catch(() => {}); await sink?.abort().catch(() => {}); throw e; }
-  finally { reader?.releaseLock(); }
+  } catch (e) { abort(); throw e; }
+  finally { signal?.removeEventListener("abort", abort); reader?.releaseLock(); }
 }

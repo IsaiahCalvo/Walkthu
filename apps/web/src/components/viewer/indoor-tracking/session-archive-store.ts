@@ -20,6 +20,7 @@ export type ArchiveStore = {
   metadata(key: ArchiveKey): Promise<ArchiveMetadata>;
   list(scope: ArchiveScope): Promise<ArchiveMetadata[]>;
   chunk(key: ArchiveKey, index: number): Promise<ArchiveChunk | undefined>;
+  remove(key: ArchiveKey): Promise<void>;
   dispose(): void;
 };
 export const ARCHIVE_CAPS = Object.freeze({ originBytes: 256 * 1024 * 1024, sessions: 16,
@@ -76,7 +77,7 @@ export async function openSessionArchive(factory: IDBFactory | undefined, name =
   }
   function getMeta(tx: IDBTransaction, key: ArchiveKey, yes: (m: ArchiveMetadata) => void, fail: (e: unknown) => void) {
     const req = tx.objectStore("sessions").get(id(key));
-    req.onsuccess = () => { if (!req.result) fail(new ArchiveError("missing-segment")); else yes(req.result as ArchiveMetadata); };
+    req.onsuccess = () => { try { if (!req.result) fail(new ArchiveError("missing-segment")); else yes(req.result as ArchiveMetadata); } catch (e) { fail(e); } };
   }
   return {
     async create(key, writer) {
@@ -84,18 +85,18 @@ export async function openSessionArchive(factory: IDBFactory | undefined, name =
       if (!writer || writer.length > 256) throw new ArchiveError("denied");
       return transact(["sessions", "budget"], "readwrite", (tx, set, fail) => {
         const sessions = tx.objectStore("sessions"); const exists = sessions.get(id(key));
-        exists.onsuccess = () => {
+        exists.onsuccess = () => { try {
           if (exists.result) { fail(new ArchiveError("conflict")); return; }
           const budget = tx.objectStore("budget").get("origin");
-          budget.onsuccess = () => {
+          budget.onsuccess = () => { try {
             const b = budget.result ?? { bytes: 0, sessions: 0 };
             if (b.sessions >= ARCHIVE_CAPS.sessions) { fail(new ArchiveError("capacity")); return; }
             const now = Date.now(); const m: ArchiveMetadata = { schema: 1, ownerId: key.ownerId, walkthroughId: key.walkthroughId,
               sessionId: key.sessionId, writer, createdAtReceiptUnixMs: now, updatedAtReceiptUnixMs: now,
               chunks: 0, lastSequence: 0, rawRecords: 0, gapAttempts: 0, bytes: 0, footer: "open" };
             sessions.add(m, id(key)); tx.objectStore("budget").put({ ...b, sessions: b.sessions + 1 }, "origin"); set(m);
-          };
-        };
+          } catch (e) { fail(e); } };
+        } catch (e) { fail(e); } };
       });
     },
     async commit(key, writer, chunk) {
@@ -108,14 +109,14 @@ export async function openSessionArchive(factory: IDBFactory | undefined, name =
       return transact(["sessions", "chunks", "budget"], "readwrite", (tx, set, fail) => getMeta(tx, key, m => {
         if (m.writer !== writer || m.footer !== "open" || m.chunks !== chunk.index || m.lastSequence + 1 !== chunk.first) { fail(new ArchiveError("conflict")); return; }
         const req = tx.objectStore("budget").get("origin");
-        req.onsuccess = () => {
+        req.onsuccess = () => { try {
           const b = req.result;
           if (!b || b.bytes + chunk.bytes > ARCHIVE_CAPS.originBytes || chunk.last > ARCHIVE_CAPS.sessionEvents) { fail(new ArchiveError("capacity")); return; }
           const next = { ...m, chunks: m.chunks + 1, lastSequence: chunk.last, rawRecords: m.rawRecords + chunk.rawRecords,
             gapAttempts: m.gapAttempts + chunk.gapAttempts, bytes: m.bytes + chunk.bytes, updatedAtReceiptUnixMs: Date.now() };
           tx.objectStore("chunks").add(chunk, [id(key), chunk.index]); tx.objectStore("sessions").put(next, id(key));
           tx.objectStore("budget").put({ ...b, bytes: b.bytes + chunk.bytes }, "origin"); set(next);
-        };
+        } catch (e) { fail(e); } };
       }, fail));
     },
     finish(key, writer) { key = { ...key }; validateKey(key); return transact(["sessions"], "readwrite", (tx, set, fail) => getMeta(tx, key, m => {
@@ -130,6 +131,15 @@ export async function openSessionArchive(factory: IDBFactory | undefined, name =
         const m = cursor.value as ArchiveMetadata; if (m.ownerId === scope.ownerId && m.walkthroughId === scope.walkthroughId) rows.push(m); cursor.continue(); };
     }); },
     chunk(key, index) { key = { ...key }; return transact(["chunks"], "readonly", (tx, set) => { const req = tx.objectStore("chunks").get([id(key), index]); req.onsuccess = () => set(req.result); }); },
+    remove(key) { key = { ...key }; validateKey(key); return transact(["sessions", "chunks", "budget"], "readwrite", (tx, set, fail) => getMeta(tx, key, m => {
+      const req = tx.objectStore("budget").get("origin");
+      req.onsuccess = () => { try { const b = req.result;
+        if (!b || b.bytes < m.bytes || b.sessions < 1) { fail(new ArchiveError("corrupt")); return; }
+        tx.objectStore("chunks").delete(IDBKeyRange.bound([id(key), 0], [id(key), Number.MAX_SAFE_INTEGER]));
+        tx.objectStore("sessions").delete(id(key));
+        tx.objectStore("budget").put({ bytes: b.bytes - m.bytes, sessions: b.sessions - 1 }, "origin"); set(undefined);
+      } catch (e) { fail(e); } };
+    }, fail)); },
     dispose() { disposed = true; db.close(); },
   };
 }

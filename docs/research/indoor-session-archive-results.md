@@ -105,3 +105,17 @@ The30-minute experiment is a logical-time fixture:180,000 authored100Hz packets 
   }
 ]
 ```
+
+## Source-review amendment after880a7db (still NOT RUN)
+
+The independent source-only review of immutable checkpoint880a7db found three concrete lifecycle issues before execution: export could outlive scope/logout teardown, a closed writer could ignore later journal attempts while claiming whole-session completion, and a throwing `indexedDB` capability getter could bypass hook error handling. Initial audit `/tmp/walkthu-indoor-session-archive-initial-independent-audit.json`, SHA256 `42e54b6a727f19ee899d5b7f4cede560cad045b2eaa0e191e53ed385aa66a15b`, remains historical evidence of those findings.
+
+The amended source threads an AbortSignal through source reads, digest/chunk iteration, bounded compression collection, file writes/close and final download. Hook teardown aborts its owned export; a late granted picker/writable is aborted instead of writing. Async success/fallback UI callbacks require the same active owner. A native operation already initiated cannot be retroactively undone with certainty; cancellation discards later results and attempts native sink abort, without claiming native cancellation success.
+
+The exported footer now explicitly describes a **captured durable prefix**. `wholeSessionComplete` is always false and `sourceSuffixCoverage` stays unknown, including a closed archive. `capturedPrefixComplete` means no observed gaps within the acknowledged range, not all physical sensor callbacks or all future journal attempts. A producer arriving after writer close changes the writer state to interrupted. Closed/archive metadata does not restore live poses or qualify whole-session acquisition completeness. This narrows the earlier checkpoint's footer wording and completion expectation; no source data is invented.
+
+Capability lookup itself is guarded, so an IndexedDB SecurityError becomes denied archive/tail-fallback state. Additional prepared controls cover throwing capability getters, late picker grants/cancelled metadata reads, producer-after-close and scoped deletion.
+
+At the owner's request, the amended metadata UI includes explicit user-managed deletion of a selected saved recording, using a browser confirmation, never the active current recording. The same exact owner/walkthrough/session key is used; read-only/invalid scopes cannot delete. One atomic transaction removes that archive's chunk range and metadata and releases its logical origin budget/session slot. No automatic eviction or other-owner/session deletion is introduced. An unfinished recording in another tab can fail after explicit deletion, which the confirmation states.
+
+No test/lint/typecheck/browser/install/npm verification has run on this amendment. The original source inventory above is the880a7db historical snapshot; a new frozen source inventory follows in the review handoff. Actual panel wiring remains pending the physical-level owner's release and retains one existing **Save local session** action.
