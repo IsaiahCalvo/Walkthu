@@ -1,0 +1,81 @@
+{
+  "schema": "walkthu-continuity-host-metadata-plan/v1",
+  "preparedOnly": true,
+  "indices": [
+    154,
+    155,
+    156,
+    157
+  ],
+  "raw": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/exploratory480/raw.jsonl",
+    "bytes": 63203411,
+    "sha256": "645bc8aa1543ec06607710bfbbb1e9bfaf30e08987ff4b5a7f60864e86d8778f"
+  },
+  "whole_cap_s": 30,
+  "cpu": 4,
+  "python_address_space_mib": 256,
+  "authored_controls": 8,
+  "noNode": true,
+  "noCoordinateDecoding": true,
+  "noGT": true,
+  "noEstimator": true,
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts",
+      "bytes": 21958,
+      "sha256": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/policy.ts",
+      "bytes": 8931,
+      "sha256": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad"
+    },
+    {
+      "path": "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port/sqrt_keypoint_vio.cpp",
+      "bytes": 64296,
+      "sha256": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+      "bytes": 7544,
+      "sha256": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/landmark_database.h",
+      "bytes": 4603,
+      "sha256": "9f25d3b004d20226839a9520f0958c99be62a0173d3bf5c2ac8da77607537b84"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-geometric-residual-observer/residual_serializer.h",
+      "bytes": 7474,
+      "sha256": "9a4eceface87005cfa3e91865ab8ae52211defd1db32b067639653020ce28cce"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-host-evidence-audit/cli.py",
+      "bytes": 1902,
+      "sha256": "ebabc129ce867e3333afa9d0d8f16d8c10a6a315ea93bb8b4d2aba99fe16003a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-host-evidence-audit/project.py",
+      "bytes": 5340,
+      "sha256": "bb294c5023e9255282b3b6311caaa5ee5f13fd4e7fc3fdcba26617ec0d2b4ebd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-host-evidence-audit/test_project.py",
+      "bytes": 2163,
+      "sha256": "ca1aa7b716595fc41d95e6b5a4fa2bc0adb68e688e594b30fc23ffbf368cf7db"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/continuity-host-evidence-audit/README.md",
+      "bytes": 3534,
+      "sha256": "b484f2036cb92415370342ad903515fefc10530cf13978695c5521067bc84325"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-host-evidence-audit/run.py",
+      "bytes": 5392,
+      "sha256": "6e276ea3ca5c4d2b88662f2b994b3e5352b6cbedcc0999f1741a55d2dc5307a2"
+    }
+  ],
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+}
