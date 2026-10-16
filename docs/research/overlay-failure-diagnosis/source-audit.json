@@ -1,0 +1,252 @@
+{
+  "status": "source-comparison-complete; actual full-run cause unknown",
+  "method": "Read-only Git blob/lock JSON comparison, installed implementation text inspection and parent-run evidence reading. No tests, browser, source imports or mock probe executed by this reviewer.",
+  "baseline_commit": "c848447f31a7739b70d36787ebd099609432ce0a",
+  "executed_commit": "3d6677139a77be8dec53d88e10aa42ef6e676817",
+  "baseline_success_scope": "Parent-reported prior full CI pass; this audit does not independently re-execute CI.",
+  "static_file_comparisons": [
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx",
+      "baseline_blob": "4cab41968c7acfa42a1a8dd95c528b5626ec35e8",
+      "executed_blob": "4cab41968c7acfa42a1a8dd95c528b5626ec35e8",
+      "sha256": "312027dffc0362d59a6c9d121cf51acbb7e302da4da150d6061c65a76d8de5ff",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-overlay.tsx",
+      "baseline_blob": "0c93561330b14711604468f39ef765bc0e1ec2cc",
+      "executed_blob": "0c93561330b14711604468f39ef765bc0e1ec2cc",
+      "sha256": "d8eb8bcd7d012b19569fc1000ab7b3d7260186dc232999345f3b5c574e86340d",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-overlay-components.tsx",
+      "baseline_blob": "443a231e62880f83521d9975c976ea87df8320b5",
+      "executed_blob": "443a231e62880f83521d9975c976ea87df8320b5",
+      "sha256": "1416737ff368c4a2518c564700fa102c382bcc7a19505cbbb860ea641e8ebb4f",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-overlay-model.ts",
+      "baseline_blob": "88d229d07d6b7620ac662751e0bd9c93e454c16b",
+      "executed_blob": "88d229d07d6b7620ac662751e0bd9c93e454c16b",
+      "sha256": "0ab36dc84b924be86697dc0ac9ac67008cf5f02ea9e4e4fb008cb9d8b73c7091",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-overlay-edit-context.tsx",
+      "baseline_blob": "1f3f313a7abb4826af5c2c84513620542ec88fc1",
+      "executed_blob": "1f3f313a7abb4826af5c2c84513620542ec88fc1",
+      "sha256": "2b1aaf47a8b78ad0da556070b1974118d17ed1ebd0aaee44bebdcb1dba986473",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/use-imported-annotation-edit-actions.ts",
+      "baseline_blob": "fe526c42e8b29169969f87e216c031df6c200911",
+      "executed_blob": "fe526c42e8b29169969f87e216c031df6c200911",
+      "sha256": "40bbb4c46996340c86d7ff88637fc487878bcd454e9be9af6a36f61ee366cb20",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/use-pdf-imported-annotations.ts",
+      "baseline_blob": "44cb8ca350d95227070285b87b1af7e18e5dec30",
+      "executed_blob": "44cb8ca350d95227070285b87b1af7e18e5dec30",
+      "sha256": "9b5907a05d3d544bb8b48bc13cd5892e7f1ba56ca80133f681f0c1001bfbb52a",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotations.ts",
+      "baseline_blob": "6c28064151b4fdb8cdd70b64d5e5dd350687c13c",
+      "executed_blob": "6c28064151b4fdb8cdd70b64d5e5dd350687c13c",
+      "sha256": "34f69f0b3a05f957a59db816feab882e0e99d04b55c35c9fbdd8f00b34ae6baf",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-rendering.ts",
+      "baseline_blob": "a4da1d862ae9ff6143af519cfd5f67dc2d067ec3",
+      "executed_blob": "a4da1d862ae9ff6143af519cfd5f67dc2d067ec3",
+      "sha256": "9f3e7e3b7e4040d1757e4e900eebaae2bd8f7081fc79845d763aba3c626dccf9",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-imported-annotation-edits.ts",
+      "baseline_blob": "a341c02388f554c8465693a660647f1ce8aa78b2",
+      "executed_blob": "a341c02388f554c8465693a660647f1ce8aa78b2",
+      "sha256": "04f88f48fbd98815e5fd1debd370181fbabef148720856994b868b028455fb93",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/pdf-raster-canvas.tsx",
+      "baseline_blob": "ab98a2e32d5aafc56abd57f3177a84219ee94ef9",
+      "executed_blob": "ab98a2e32d5aafc56abd57f3177a84219ee94ef9",
+      "sha256": "231b8e152cf7312b2f2293014d162aad5bc0d927bdbdd8a0eb235189c2bd6d22",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-active-state.tsx",
+      "baseline_blob": "e824b81575795101968702842ec398206a8e21df",
+      "executed_blob": "e824b81575795101968702842ec398206a8e21df",
+      "sha256": "d8b886edf87b10d28b84684e9767af85617797ffc89e3721f2887c07c9566b21",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-mode.ts",
+      "baseline_blob": "77600e93fb6188c25ef2c3bba7a280fb0d8d1d42",
+      "executed_blob": "77600e93fb6188c25ef2c3bba7a280fb0d8d1d42",
+      "sha256": "9a790142048b0167d7bb2cb83aec147982a937005a919e0e95165d5ca082a379",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/lib/imported-pdf-annotation-edit-contract.ts",
+      "baseline_blob": "e634e75856060ef873dbb0248093ac66a5f5812f",
+      "executed_blob": "e634e75856060ef873dbb0248093ac66a5f5812f",
+      "sha256": "6150db33f1a639f7d89f1f8753ac3bdbd79dacf7a3340f6b133eeffb9dfd0122",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/lib/walkthrough-events.ts",
+      "baseline_blob": "fc91fea7cce6c75ded0283640ebd799ad3f9d957",
+      "executed_blob": "fc91fea7cce6c75ded0283640ebd799ad3f9d957",
+      "sha256": "c8e88b7210b37e6f745d28c9cd58542861c575b0b7c342078c9a6fdddd40bb33",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/vitest.config.ts",
+      "baseline_blob": "52be0f5e737697b999c711bb453353dea9c4db34",
+      "executed_blob": "52be0f5e737697b999c711bb453353dea9c4db34",
+      "sha256": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    },
+    {
+      "path": "apps/web/src/test/web-storage.ts",
+      "baseline_blob": "0d3cfe50ed54f121ef13e4de4b430f31c178be69",
+      "executed_blob": "0d3cfe50ed54f121ef13e4de4b430f31c178be69",
+      "sha256": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f",
+      "baseline_equals_executed": true,
+      "working_equals_executed": true
+    }
+  ],
+  "lock_package_comparisons": [
+    {
+      "package": "react",
+      "version": "19.2.7",
+      "equal": true,
+      "canonical_record_sha256": "c1b8050f4f0382908e830efba1eeab61911aa2ecb34d986002c00df84cd5aaf3"
+    },
+    {
+      "package": "react-dom",
+      "version": "19.2.7",
+      "equal": true,
+      "canonical_record_sha256": "3ff963f2dd828c3dd59651108c34ba7d21897e15413636957bcad8d03f8e16b2"
+    },
+    {
+      "package": "@testing-library/react",
+      "version": "16.3.2",
+      "equal": true,
+      "canonical_record_sha256": "6524152bf93542336e186f0bf21a34137b64e8559f5d9b01b2bccbec159f3e2d"
+    },
+    {
+      "package": "@testing-library/dom",
+      "version": "10.4.1",
+      "equal": true,
+      "canonical_record_sha256": "16fa926cd5593ffd699775cb892112eb75c2914f7042967fc23ee9d5cbe151f3"
+    },
+    {
+      "package": "vitest",
+      "version": "4.1.10",
+      "equal": true,
+      "canonical_record_sha256": "035febe2c56b6d9c0151314582fd60101d7101b658510c424c3fc0247c4a2cf1"
+    },
+    {
+      "package": "@vitest/spy",
+      "version": "4.1.10",
+      "equal": true,
+      "canonical_record_sha256": "085b13d2074c8b9a0ba77ecba84e90f5c478ef96df442469d771d1fe2838c5c6"
+    },
+    {
+      "package": "jsdom",
+      "version": "29.1.1",
+      "equal": true,
+      "canonical_record_sha256": "ea567927fbc820f8ea9579d0c093118e9ca7c9c5774e22723f011b429981e2f4"
+    }
+  ],
+  "installed_implementation_texts": [
+    {
+      "path": "node_modules/@vitest/spy/dist/index.js",
+      "sha256": "125bd25008172821d8d88c96fa2ebd189d52bf1494302486669dde9a4bc5c62d",
+      "bytes": 16604
+    },
+    {
+      "path": "node_modules/@testing-library/dom/dist/config.js",
+      "sha256": "3627f6265cccd26604777602d7249788c2347a273bdd1cae41719c790f2c5a7a",
+      "bytes": 2526
+    },
+    {
+      "path": "node_modules/@testing-library/dom/dist/wait-for.js",
+      "sha256": "7ead4a09f15329a1bb9fb175f8af64757bcae28b6f49b62981bdbe1bc6dea391",
+      "bytes": 6734
+    }
+  ],
+  "historical_full_run_snapshot": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/native-integrated-gate-v1.log",
+    "bytes": 1676,
+    "sha256": "71591fe96b674ae1454cbcdc9152ec51a91f9245862ea31a1cd5babca97e3ca1",
+    "failed_case_count": 4,
+    "footer_present": false
+  },
+  "observed_overlay_failure_durations_ms": [
+    1698,
+    1297,
+    1289,
+    227
+  ],
+  "static_risk": {
+    "finding": "beforeEach clearAllMocks does not clear unused once implementations. A test that exits before consuming a queued commit response can affect a later test.",
+    "test_path": "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx",
+    "test_line": 273,
+    "queue_example_line": 416,
+    "installed_spy_lines": [
+      142,
+      156
+    ],
+    "actual_failure_cascade_proven": false,
+    "rtl_default_wait_timeout_ms": 1000,
+    "interpretation": "A source isolation risk only. Durations do not establish why the first assertion failed."
+  },
+  "parent_focused_evidence": {
+    "commit": "ac6ff63",
+    "path": "docs/research/indoor-final-integration/node22-qualification/viewer.json",
+    "receipt_sha256": "930eb324164ea4f265d8440208b37471f664e92e268616862495490084a3a3e0",
+    "result": "passed",
+    "tests": 37,
+    "files": 2,
+    "vitest_reported_duration_s": 21.93,
+    "whole_wall_s": null,
+    "log_sha256": "e6dd4e85cdfda85e445407d46097094862f7a34378cbc30313ec218dd9bb6f4e",
+    "executor": "parent; not this reviewer",
+    "comparison": "Node22.23.3 focused37 all pass with unchanged source/assertions; original full run uses Node24.19.0. Runtime and load differ, so no isolated causal attribution."
+  },
+  "limits": [
+    "Only17 selected source/setup files and7 lock records compared; not the complete dependency installation/environment.",
+    "The original full run remained active at publication; its first assertion and final footer were unavailable. Its failures remain failures.",
+    "Focused component results do not qualify a full application build, actual device tracking or physical accuracy.",
+    "No product/test/reset/timeout edits justified by the available evidence."
+  ],
+  "next_action": "Parent retains full-run terminal/footer and required final verification; inspect first assertion if further diagnosis is needed. No further focused rerun or mockReset requested."
+}

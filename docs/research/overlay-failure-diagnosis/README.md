@@ -1,0 +1,9 @@
+# Imported-overlay failure source comparison
+
+No changed overlay implementation, test or selected setup dependency was found between prior passing CI commit `c848447` and the executed integration commit `3d66771`. All 17 selected files are byte-identical; seven relevant lock records also match. [Exact source identities](source-audit.json) delimit that comparison; it does not cover every installed dependency or environment input.
+
+The active Node24 full run reported four overlay failures. At this audit's publication its first assertion and final footer were unavailable, so the actual cause remains unknown. Test source uses `vi.clearAllMocks()` while commit responses use queued once implementations. The installed spy clears those queues only on reset. An early failure could therefore affect subsequent cases, but no actual cascade was demonstrated. The observed durations alone do not establish timing failure.
+
+Parent subsequently ran the same overlay29 and native-provider-panel8 tests unchanged using the checksummed Node22.23.3 runtime: all37 passed, with Vitest reporting21.93s; whole wall time is unknown. The existing [focused receipt](../indoor-final-integration/node22-qualification/viewer.json) and [log](../indoor-final-integration/node22-qualification/viewer.log), committed in `ac6ff63`, retain the exact command, runtime acquisition and scope. This reviewer read that evidence and did not execute tests. Runtime and load conditions differed, so neither Node version nor contention is established as the cause. The original full-run failures remain preserved.
+
+No product, test, reset or timeout changes were made. Parent retains responsibility for the original terminal/footer and final required full verification. These source comparisons and focused component tests make no device, calibration or tracking-accuracy claim.
