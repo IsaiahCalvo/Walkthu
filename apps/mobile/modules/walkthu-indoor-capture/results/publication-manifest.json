@@ -1,0 +1,135 @@
+{
+  "scope": "noncircular source/A1/A2 publication inventory; original source and history preserved",
+  "files": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/LICENSE",
+      "bytes": 1077,
+      "sha256": "114f878ae76606da8eea2737674d4a47728011b27aab5fdfdc5fe35905bde6bd"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/README.md",
+      "bytes": 4307,
+      "sha256": "f396e2ff0ac99e41cbe0d7c9c86d90bdbb02e378050e67abd4b4314e05c3f22e"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "bytes": 430,
+      "sha256": "5be0420d308c5c09fc4b04c38515f25e0bf21b50c22789de4a7c64c8fe662a8c"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "bytes": 4817,
+      "sha256": "ddd80e91484f09b139dc83e3d6d1e0d4cd6c4aad16f10bb28903cfc769033b6f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml",
+      "bytes": 232,
+      "sha256": "a1aadcf70eb6445f7948e7b8460f1b2ae8731835876392ad9c6577f8cf6edcb1"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 5948,
+      "sha256": "82bbbefecdbecc55e214ddc152fed9ecacbce45341291df915039a1672cd3122"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 22763,
+      "sha256": "fe4eae4cb26eec69af2e53054c7af0035c38b689c332c3cebb0dee26480d0cab"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "bytes": 858,
+      "sha256": "7e959849e15124f5147a8eff5ae7bc2f2685fa31fc075a0b5f00d7af6b5ac33b"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json",
+      "bytes": 113,
+      "sha256": "1cb82c612ae058fd61acc9b4f7a2be0113ac300d348db39952c82dd15a3a72cb"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "bytes": 1189,
+      "sha256": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/package.json",
+      "bytes": 101,
+      "sha256": "14c17d499545abadd934b6a332c9a4a803bc83d36bf23e5ca3d6b234c080cb67"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition-source.py",
+      "bytes": 4676,
+      "sha256": "52e5f8ecc83b22cd306b89b06e5284da60548685586813cd450db91873ffdcf6"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition.json",
+      "bytes": 5770,
+      "sha256": "3cbb85b1136cd87ee160078d508283c09113aca05ffd6ae8bcaff0bcb8058ff3"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-checkpoint.md",
+      "bytes": 2611,
+      "sha256": "78bb0bf402561d594a3f8aec9fa4381f8eb874127501efbadf56e51e27552598"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-compiler.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-controls.log",
+      "bytes": 107,
+      "sha256": "d336e3710897bbee0dfe97e84aeb081c1bfff6c0333db57938ff5c4d9167a8a9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-execution-source.py",
+      "bytes": 5981,
+      "sha256": "4cd5ae4955822ece2811cdf6dfbd4dd76c6ecaaf0e3ac54de6fd61670891a2fe"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-execution.json",
+      "bytes": 5567,
+      "sha256": "bd3569710352d5ec65c4c2c1e0c0e29036d953c811fa3f04e8de16bff05dc0aa"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-validation.json",
+      "bytes": 4659,
+      "sha256": "aa379381c222a5d7d8c3c2c1692fd7fca772cd5d09ea0249a01667e47def7bdf"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/checkpoint.md",
+      "bytes": 1304,
+      "sha256": "67571a753ddad97aa1df3ca1f02527ff3686c4832530ec1c75227f9ca7462572"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/source-independent-audit.json",
+      "bytes": 11945,
+      "sha256": "8bfffbbd6538952f5343196bbf136a90a3a83f763448d1abe65382327105d006"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/source-evidence.json",
+      "bytes": 18675,
+      "sha256": "89a361bd0102ba2408fed5e0a6b338fdf3be11d8bfc64d416b2243310b196b0c"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/source-protocol.md",
+      "bytes": 726,
+      "sha256": "525d52292799d3761de1ca02225841446c40b5eb32cade12c424dbba2d6aac89"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/toolchain-candidate.json",
+      "bytes": 3262,
+      "sha256": "2dcd26951c7f5ba3b44365af1a0e7bbde2e39476c0c1ccc212e3fe5df9de5c83"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/toolchain-protocol.md",
+      "bytes": 2718,
+      "sha256": "527b884840cb17f34a3c372a3952bf518dc33c73df665729db665accf3646b84"
+    },
+    {
+      "path": "docs/research/android-indoor-capture-source.md",
+      "bytes": 7400,
+      "sha256": "c70c2c9552e14ed04f9c5e77260f03de4f8b315e0618a216ddaf0c87ab4dad35"
+    }
+  ]
+}

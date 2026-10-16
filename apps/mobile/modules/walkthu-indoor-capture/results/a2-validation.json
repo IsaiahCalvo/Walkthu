@@ -1,0 +1,121 @@
+{
+  "scope": "actual pure Kotlin compile and authored controls only; Android native/API/hardware not qualified",
+  "frozen_source_commit": "e6110c2cea58d2c2ee481c582d1c3186d172d44d",
+  "runtime_result": {
+    "checks": 51,
+    "failed": 0,
+    "cameraApiExecuted": false
+  },
+  "artifacts": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition-source.py",
+      "bytes": 4676,
+      "sha256": "52e5f8ecc83b22cd306b89b06e5284da60548685586813cd450db91873ffdcf6"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition.json",
+      "bytes": 5770,
+      "sha256": "3cbb85b1136cd87ee160078d508283c09113aca05ffd6ae8bcaff0bcb8058ff3"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-checkpoint.md",
+      "bytes": 2611,
+      "sha256": "78bb0bf402561d594a3f8aec9fa4381f8eb874127501efbadf56e51e27552598"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-compiler.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-controls.log",
+      "bytes": 107,
+      "sha256": "d336e3710897bbee0dfe97e84aeb081c1bfff6c0333db57938ff5c4d9167a8a9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-execution-source.py",
+      "bytes": 5981,
+      "sha256": "4cd5ae4955822ece2811cdf6dfbd4dd76c6ecaaf0e3ac54de6fd61670891a2fe"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/a2-execution.json",
+      "bytes": 5567,
+      "sha256": "bd3569710352d5ec65c4c2c1e0c0e29036d953c811fa3f04e8de16bff05dc0aa"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/checkpoint.md",
+      "bytes": 1304,
+      "sha256": "67571a753ddad97aa1df3ca1f02527ff3686c4832530ec1c75227f9ca7462572"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/source-independent-audit.json",
+      "bytes": 11945,
+      "sha256": "8bfffbbd6538952f5343196bbf136a90a3a83f763448d1abe65382327105d006"
+    }
+  ],
+  "external_compiled_outputs": [
+    {
+      "path": "classes/META-INF/main.kotlin_module",
+      "bytes": 109,
+      "sha256": "4893fe482375ad80959858a7f92b3c1d440055b0fa0df72b4dd312f37b10408a"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/AckWindow.class",
+      "bytes": 2809,
+      "sha256": "136f14a4d79356198d831e25d536580da2ed34e3bc959e391c1c7e4dff47c5cb"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/CaptureContractsControlsKt.class",
+      "bytes": 13805,
+      "sha256": "a776719cfdee85207a52cea5fe98debf128bab61f5ab3b8e9b3498944ef0812b"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/CaptureContractsKt.class",
+      "bytes": 2770,
+      "sha256": "92582cc58a555dc462626873c4fb0e30360538dc7833cc3a534127193e56838c"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/Generation.class",
+      "bytes": 990,
+      "sha256": "692b73131d592120e8b51019e0959e14c5e032437db39ad6859441cd41f1e07b"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/GrayFrame.class",
+      "bytes": 3019,
+      "sha256": "fddf4ee37814961a92c02b9afbdd3523550085a1d25fe160ee288e066ac31c2a"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/ImageGeometry.class",
+      "bytes": 5279,
+      "sha256": "939726e9b4dbd059abbc8de6922e7109bca2ae835e13e55639c63001d46cd9f5"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/Mailbox.class",
+      "bytes": 2903,
+      "sha256": "76a3cdda6f2289801d5e037694e9920b070ce5d7e8b97de4e81b3417855fca1d"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/MailboxOffer.class",
+      "bytes": 2373,
+      "sha256": "34c0cf69db29d47676d5f851ae2532c979d81f1bb1cdd62a6a353f16857d330d"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/ResultMetadata.class",
+      "bytes": 4296,
+      "sha256": "5c31667fef077dcb7103e9a5c263e0662e9833e85e899d89521221f2e71dd4c7"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/SourceClock.class",
+      "bytes": 1233,
+      "sha256": "237404995adb4f01596a65cebdf955d87fdb39490506c7cfdfd8807e3a63302c"
+    },
+    {
+      "path": "classes/expo/modules/walkthuindoorcapture/TimestampJoin.class",
+      "bytes": 3797,
+      "sha256": "beb172dc47525a9615c39ca5fd00500b3473c5ee0bae16a4e0dd34e2055ee402"
+    }
+  ],
+  "exact_executed_command": "timeout 100s python /tmp/walkthu-android-capture-tools/run-a2.py",
+  "source_unchanged": true,
+  "sdk_or_gradle_executed": false
+}
