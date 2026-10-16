@@ -13,81 +13,116 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 17:25 UTC
+## Current execution checkpoint — 2026-10-16 17:53 UTC
 
-Goal active; continue execution rather than a report-only handoff. Latest owner
-constraints and KAL504/511/520 comments reread; no newer owner change found.
+Goal active; reliable sustained tracking is NOT complete. Continue actual code,
+replay and native delivery, not another report-only handoff or owner walk.
+KAL504/511/520 owner constraints were reread; preserve all stated boundaries.
 
-- Exact native-envelope replay COMPLETES8/8cases/910transactions in110.983s/300:
-  baseline and quota60 both match151/151 fresh prefixes, but BOTH produce ZERO
-  eligible poses. It is an operational comparison pass, not tracking success.
-  Native512-square sampling is120-square NEAREST/floor, not160x120 squash or
-  320x240 INTER_AREA. JS gates on100ms native receipt; nominal10Hz public replay
-  is authored and does not reproduce measured native backpressure. Quota support
-  improves1→96/301, but first loss68 has31current/28persistent despite a converged
-  six-iteration solver; baseline first loss104 has29/29. Published proof:
-  experiments/native-capture-envelope/results/public-first/publication.json,
-  SHA ff563c66a0aa622eaa6087e965efea9040a4fb97ec4fdc011924cb358e04d0a8.
-- Actual longer601/301 comparison FAILS573.686s/600:12cases attempted,
-  1873/2715processed/842missing; official full causal comparisons UNEXECUTED.
-  Original disk admission failure is preserved; only external output storage moved
-  to /tmp with the same2GiB reserve. Baseline first loss140, legacy80 loss73,
-  quota60 loss143: only a0.15s source-frame delay, not walking improvement.
-  All three first losses have strong current/persistent visual support and exact
-  optimizer-not-converged after8 attempts. Config vio_max_iterations7 means8
-  because source loops inclusively. Raw inputs/tapes remain external/no GT read.
-  Actual proof/partial-prefix limitations are in long-actual-results.md;
-  publication1c9535031f7e683091994f00b7b20a8c1b69dd36e66498fc08b87df2e44b1f09.
-- A separate frozen8-versus16 attempt comparison is NOW RUNNING CPU2:201nominal,
-  101freshprefix, empty/frozen for baseline/quota60 =16cases/1220queries,
-  plan5ada39f161240e8cf3c5908458939748d1c1eb04a2c4781b3442e1fb947bec7f,
-  ordinary900whole/890execution.13 authored controls actually pass9.788s/120,
-  unchanged pins/zeroowned. Run d3042135-8c46-4f7d-8cc3-7cbd7532a65b in external
-  /tmp/walkthu-basalt-iteration-budget-external. Exact full pre-call ABI tapes
-  preserve config bytes/calibration/clocks/frame/scope for subsequent O3 parity.
-  Convergence/30current/30persistent/.05coverage/8mature/3transition gates fixed.
-- Full verify:lint v3 TERMINATED FAILED1388.681s, npm1, no timeout/interruption,
-  original source3910e68 unchanged, cleanup0. Lint/548shared pass; web293files/
-  2166tests pass but7fail:two initial pin smoke failures, one30sDB setup-hook and
-  four30sDB test timeouts. Later mobile/types/build/audits UNRUN. Saved receipt/log
-  and native-integrated-gate-v3-results.md distinguish stale descriptive totalcap
-  2480 from actual declared phase sum3680; executed evidence is unchanged.
-  Focused unchanged4smoke+4DBfiles run CPU0,1/oneworker/original case limits,
-  original-limit-focused-v1.*; initial pin-notes case again times out, page-link
-  host case passes. No functional root cause or complete focused result yet.
-- ARM64 APK9f8875d7 still assembling at17:25 on isolated tree2d879d7/CPU3:
-  four custom modules compile, JS bundle completes940modules/116.093s; dex/resource
-  packaging active. Original3600s ceiling remains. No APK/signature/install claim.
-  Dedicated artifact auditor will inspect real output once terminal. Source/e5cd
-  assets guarded; native tree stays frozen. Actual log/resource splits external.
-- Free TCG guest attempt FAILED at original cumulative boot deadline. All four
-  failures and602.143s aggregate inclcleanup are preserved. Graphics initializes;
-  ADB offline/timeout, boot/API/ABI/WebView UNKNOWN, smoke unexecuted, allowned0.
-  Actual sparse6GiB disk allocates509931520B, RAMminimum2560MiB, noOOM but real
-  reclaim pressure. Next diagnostic kernel logging/auth flag is source-backed,
-  not evidence auth caused failure. No proof TCG impossible.
-- Optional native320x240 capture profile/source is being implemented in a disjoint
-  worktree;160x120 diagnostic default stays fixed. Exact profile parser/prop-batch
-  acquisition/session retirement need checked integration. It is not yet promoted
-  to Basalt. Prospective public240-square nearest sampling must qualify separately.
-- Mixed estimator-TU O3 / other objects O1 build+exact ABI comparator source ready,
-  plan def50a2c3287290f5d502804c4138b8b70e48ced4978ff1da2632f7050a49e2e,
-  nineteen controls/build UNRUN pending cores. No fastmath/SIMD/gate/config change.
-  Require exact baseline relink before candidate and sealed actual pre-call tapes.
-- Geometric-health source investigation pins21files296999B: aggregate existing
-  objective mixes visual/IMU/bias/prior; no statistical inlier/covariance authority.
-  Real pixel-residual diagnostic requires explicit new C++ observer/serializer;
-  current9224 WASM has none. No unimplemented health called available.
-- Actual-viewer owner UI is integrated with16focused/scoped lint passing; targeted
-  two-geometry actual browser check and changed184transaction monitored replay
-  still UNRUN waiting quieter cores. Full application pass remains REQUIRED.
+Completed implementation/evidence:
 
-Next: finish actual APK and read-only assets/ABI/signature/config inspection;
-finish original-limit focused tests and fix actual cause; finish budget experiment,
-then prospective native resolution and O3 parity; run changed public browser replay
-and actual-viewer two-geometry check, final verify:lint after product source settles.
-Stable Go QR/phone lab/inbox/production remain unchanged. No paid service/build/AI,
-new owner walk, mandatory survey, customer upload or raw trace/coordinate in Git.
+- Actual-viewer page links now pass BOTH owner layout geometries in Chromium:
+  600x900 focus content and1280x880 browser. Link beside Pin, animated focus,
+  28px visual/44px hit targets, thumbnails/search, linked-neighbor captions,
+  unobstructed top picker, real5px fading scroll thumb, same unfinished level
+  input, original pages/transform/scroll restored. Whole114.457609s/540,
+  source unchanged/finalowned0. Evidence/screenshots in
+  docs/research/page-link-owner-browser-check/completed-e4728c01/.
+  Original metadata preflight and pre-cleanup ownership failures retained;
+  corrected supervisor measures actual bounded cleanup before deciding success.
+- Page portals attach to an existing committed wrapper immediately and still
+  reanchor/cancel on replacement. Node22 actual10focused tests+scoped lint PASS
+  59.349s/120. Only the long13-action page-link integration case now explicitly
+  allows10s; other3smoke cases retain5s. Its actual3.312s is NOT an original5s
+  rerun/pass. All original failures and primitive-phase diagnostics retained;
+  scoped queries/listener-finally improve the test without changing assertions.
+- Optional native320x240 profile is implemented end-to-end through typed prop,
+  native batched acquisition settings, immutable session, bounded pixels/base64,
+  parser/admission and retirement on change. Default diagnostic160x120 remains.
+  Actual132shared+63mobile tests, scoped lint, shared/fullmobile types and actual
+  Kotlin old81/new19assertions+76800pixel comparisons PASS131.683s/300,
+  source unchanged/all8groupsabsent. ReceiptSHA
+  e391db43424a70d60aae426d6979658fc11121e356a332b04f82cf7ae073c33d.
+  No visible selector, AndroidAPI/device qualification or Basalt promotion yet.
+- Changed1Hz monitored public browser replay completes ALL184transactions,
+  exact60/60causal pairs,87nominal+26prefix conditional candidates; negatives
+  pass,9709traceevents sealed/durable, source/cleanup0. Whole45.980s still FAILS
+  nominalUIheartbeat260.6ms>unchanged250ms, no whole pipeline pass.
+  public-observer-check/results/public-monitor-1hz publication53d6f1bbf773c79b227a490101288acf887497f36db32a8d3903b1a4d22cb61c.
+- Actual8/16solver-attempt comparison completes1220/16 in399.677s,4x101exact
+  prefixes and8negative cases pass. Originalconfig7 means8attempts; config15
+  means16. Both16variants extend candidate spans33..157 but lose at158 because
+  FB-consistent flow falls below unchanged support gates. Source/82pins clean.
+  Postsealed independent reference score covers0.645–1.287m eligible path:
+  106/125/109/125 of201queries, nonanchorRMSE5.851/7.440/3.903/4.762mm.
+  Entire input10.001s/3.272m; ALL lose before it ends. FixedfirstcandidateSE3,
+  scale1,<=20msbrackets; actualserializer and correctedGT bothIMUframe, no
+  double camera leverarm. No phone/carry/heading/floor/live qualification.
+  See experiments/basalt-iteration-budget and iteration-translation-score.
+- Actual exact-native resolution/budget factorial1220/16 PASS177.378s operational:
+  120square both0candidates; prospective240square gives3(config7) or11(config15)
+  nominal candidates before loss68/74. At74 solver hits maximum damping after
+  10steps/7rejects despite49current/47persistent. Four101prefixes/factor equality
+  and negatives pass; defaults remain unchanged. Native sampling is isotropic
+  floor-nearest, authored10Hz is not measured native receipt/backpressure.
+  Publication7d21473fdabdebf74aac1c6b19faff97d96cca68d671d32bd07a0a53ed16d0b4.
+- Actual licensed gyro-seeded LK implementation610/8 PASS65.611s,18corrected
+  controls pass with originalscope-sort failure retained. Guesses active197/201,
+  10855points seeded, but BOTH variants still lose158 (FB16vs17), no improvement.
+  Canonical tracker/gates unchanged; no promotion. Code/proof gyro-seeded-flow.
+- Actual scalarO3 estimator build succeeds after preserved basename/dependency
+  failures. Exact baseline9224 identity retained; new4c39b58f artifact4669271B.
+  Real independent-host paired replay2403/2403calls/201targets PASS23.232s,
+  201DIAGNOSTIC emissions/197optimizer pumps perbackend, no differences under
+  frozen tolerances. O3 is not faster: median17.750→17.886ms, p9563.671→72.632.
+  No asset/default promotion, no negative paired cases/live qualification.
+  experiments/basalt-wasm-optimization preserves all three builds and original
+  0-call host-singleton failure. Candidate binary stays external.
+- Actual ARM64 build9f8875d7 FAILED originaldeadline3587.840s/3600 at mergeExtDex,
+  after all custom modules and940module JS bundle compiled. NO APK. All source/
+  assets unchanged/owned0; exact2.72MBlog/resource changes sealed, publication
+  2da1fba544199a4a48b5985f9297d74ddf42b60998609f42e690f7beb3b284ad.
+  An inactive byte-identical740608590B extracted tool duplicate was removed,
+  preserving active tools/unique cache/all run logs/archives, receipt retained.
+
+Actual work NOW running / ownership:
+
+- Native x86_64 selftest APK76129ae8-5b5b-4649-9c3c-aaac3db0cacc, source3f2dbb9
+  in /workspace/scratch/indoor-native-apk, existinge5cd7-file assets UNCHANGED,
+  original3600s, session90047. Includes checkedselftest/ACK/lifecycle and optional
+  capture-profile source. StartedCPU0, now0,3 afterO3terminal; exact identity/
+  thread allocation is externalexpanded-resource-split.json. AGP allmoduleABI
+  headersx86_64; real WorkletsC++ compile active. DO NOT mutate this tree/assets.
+  No APK/install/embedded config or native execution result yet.
+- Full verify:lint v4 NOW RUNNING on ef02939, Node22,1worker/CPU1,3600execution
+  +30preflight20cleanup30post. Current app/package/oldruntime trees FROZEN until
+  terminal; v4receipt/log/claim in indoor-final-integration. Native0,3 shares
+  memory, next frontendcompileCPU2; no quiet-host/performance claim.
+  v3 FAILED1388.681s:lint/548shared pass, web2166pass7fail; laterstagesunrun.
+  Unchanged focused102DBtests later ALLPASS, initial pin5s timeout retained.
+  No final combined app pass yet. Newgeneric scripts/check-application-gate.py
+  fixes stale totalcap metadata and records worker/affinity; executedv3 untouched.
+- AgentJS owns NEWbasalt-frontend-pipeline: persistent actualBasaltSE2/normalized
+  patch frontend→existing9224 backend, not another JSfeat tweak. Cached native
+  scheduler/scalarFAST parity already passes7jobs/288frames. Newboundeddriver
+  reuses exact originalfullaffinestate/ID0/detector, providedDS and same320x240
+  pixels; fixed201/101/empty/frozen comparison planned, noGT. Source/controls then
+  ordinary600nativebuild/600public onCPU2, no existing backend rebuild.
+- AgentDense owns NEWbasalt-geometric-residual-observer source C++collector/
+  optionaldecoder. Calibrated current-observation pixelerror/validity separate
+  from mixed objective; camera-model-aware projection, no z<0 generalization,
+  statisticalinlier/covariance/observability claim or gate change. No new artifact
+  yet; current9224 has none. Source only until next ordinary CPU lease.
+
+Next executable tasks: finish real nativebuild and inspect actual APK ABI/assets/
+signature/embeddedselftest+fingerprint; finish fullv4 without app/source mutation;
+execute actualBasaltfrontend pipeline (thenWASIintegration if useful) and geometric
+health negatives. FreeTCG guest prior4attempts remain failed/bootUNKNOWN, allowned0;
+next diagnostic kernel logging/authflag under quieter resources, separatex86APK
+needed. Physical tracking stays separate from browsing/annotation/equipment,
+pageadjacency is not metric registration, yaw is not walking direction. StableGo
+QR/lab/inbox/production untouched; no paid service/build/AI, mandatorysurvey,
+new ownerwalk or raw/customer uploads. Do not merge production or stop Goal here.
 
 ## Earlier execution checkpoint — 2026-10-16 16:48 UTC
 
