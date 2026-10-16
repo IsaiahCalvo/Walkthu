@@ -1,0 +1,8 @@
+{
+  "reason": "Source producer reported a new post-closure cancellation-race fix1a3eced5 after this immutable-source build had started; stop old-source build before modifying source",
+  "pid": 316556,
+  "start_ticks": "15259311",
+  "signal": "SIGTERM",
+  "utc": "2026-10-16T20:20:41Z",
+  "source_edited": false
+}

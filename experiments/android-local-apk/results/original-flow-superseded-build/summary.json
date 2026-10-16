@@ -1,0 +1,39 @@
+{
+  "status": "failed",
+  "reason": "Stopped at owned configuration phase after producer reported new genuine cancellation-race sourcefix1a3eced5; no code was modified during this build.",
+  "build_source_commit": "f4cd2e87c39b83b56d01d33106f48f6ac782401a",
+  "exit_code": 143,
+  "wall_s": 60.24939158599591,
+  "cap_s": 3600,
+  "apk": null,
+  "source_unchanged": true,
+  "assets_unchanged": true,
+  "original_flow_assets_unchanged": true,
+  "cleanup": {
+    "observed_owned_processes": 2,
+    "history_limit": 8192,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [
+      {
+        "pid": 316583,
+        "wait_status": 0
+      }
+    ],
+    "signalled": [
+      {
+        "pid": 316583,
+        "signal": 15
+      }
+    ],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "files": {
+    "source-superseded-stop.json": "bda9f0a755cfcb023d33fd43a18bd96307d49c628463e19a76d4a953136a1be6",
+    "gradle.log": "7fa1f76f60013feeaaa68493214928f272a2c1b08a45b3b619a4f0d1fdb0ca56",
+    "receipt.json": "d7d38be57b32d81d601922c329550a349daae88544cadeadb0c445c5e2e2e96a"
+  },
+  "retry_semantics": "An explicitly source-changed replacement remains a new bounded build; this failed60.249392s attempt stays failed and its resource cost is retained, never counted as a successful APK build."
+}
