@@ -1,0 +1,167 @@
+{
+  "schema": "walkthu-cloud-android-watchdog-source/v1",
+  "scope": "free bounded primary source plus official help and authored file/process controls; no additional guest launch",
+  "source_requests": [
+    {
+      "name": "Watchdog.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/Watchdog.java?format=TEXT",
+      "status": 200,
+      "transfer_bytes": 64192,
+      "decoded_bytes": 48144,
+      "decoded_sha256": "2bf6c417c43e8f408985c1fb4db802551b9ffc47c04f923ad8ae6345d167177d"
+    },
+    {
+      "name": "Build.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/os/Build.java?format=TEXT",
+      "status": 200,
+      "transfer_bytes": 98392,
+      "decoded_bytes": 73793,
+      "decoded_sha256": "ce3c4c46051d0f845491ab39b39d3291f4e3994cea1d2271aa2a91bf0713e8d9"
+    },
+    {
+      "name": "property_contexts",
+      "url": "https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/property_contexts?format=TEXT",
+      "status": 200,
+      "transfer_bytes": 147296,
+      "decoded_bytes": 110472,
+      "decoded_sha256": "4144fba801ec36235665fd5f305e4b45f961550a6b7de3f3fdab526cdbeb3618"
+    },
+    {
+      "name": "init.ranchu.rc",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/android-15.0.0_r1/init.ranchu.rc?format=TEXT",
+      "status": 200,
+      "transfer_bytes": 7832,
+      "decoded_bytes": 5873,
+      "decoded_sha256": "b740d8ba9ffd5fadbc31c98611a3f9e10a8caf9c1fc5550672ffde043d59c77b"
+    },
+    {
+      "name": "qemu-props.cpp",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/android-15.0.0_r1/qemu-props/qemu-props.cpp?format=TEXT",
+      "transfer_bytes": 8136,
+      "decoded_bytes": 6102,
+      "decoded_sha256": "8731ea767dbf9004b1cb0f14491858e6cd90bb9945a71fac78c72927aae8f50b"
+    },
+    {
+      "name": "qemu_props.te",
+      "url": "https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/qemu_props.te?format=TEXT",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "goldfish-qemu_props.te",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/android-15.0.0_r1/sepolicy/common/qemu_props.te?format=TEXT",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "property_service.cpp",
+      "url": "https://android.googlesource.com/platform/system/core/+/android-15.0.0_r1/init/property_service.cpp?format=TEXT",
+      "transfer_bytes": 79536,
+      "decoded_bytes": 59651,
+      "decoded_sha256": "db04cf9add647bafb9f08b468b2e33c603a67e07644330b318204c7dd5bd07d2"
+    },
+    {
+      "name": "SystemServer.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/java/com/android/server/SystemServer.java?format=TEXT",
+      "transfer_bytes": 207888,
+      "decoded_bytes": 155914,
+      "decoded_sha256": "9c25841942a67ba8eb23cb2f34ed8ff3751c39aa5e84b3e3bb1d0a0faeeb675d"
+    }
+  ],
+  "successful_decoded_body_transfer_bytes": 613272,
+  "source_license": "AOSP Java/init/goldfish inspected snippets Apache-2.0; cached emulator glue GPL-2.0, not vendored or relicensed",
+  "installed_image_source_correspondence": "unknown; Android15r1 source explains semantics, not proof of exact installed framework binary",
+  "actual_guest_ro_hw_timeout_multiplier": null,
+  "actual_guest_watchdog_initiating_kill_reason": "unknown",
+  "actual_software_image_descriptor": {
+    "ro.build.type": "userdebug",
+    "ro.debuggable": "1",
+    "scope": "extracted SDK build.prop, not measured guest property"
+  },
+  "findings": {
+    "Build.java:1299-1308": "HW_TIMEOUT_MULTIPLIER from ro.hw_timeout_multiplier default1 expressly intended for slow software emulators",
+    "Watchdog.java:100,849-850": "default60s; default handler checks use timeout*Build.HW_TIMEOUT_MULTIPLIER; custom timeouts separate",
+    "Watchdog.java:952-961": "full watchdog kill logs distinct KILLING SYSTEM PROCESS then kills own process; current run captured only pre-watchdog, so initiating reason remains unknown",
+    "SystemServer.java:930-940": "watchdog Settings.Global observer installed only after starting bootstrap/core/other/APEX services; setting alone not early-startup fix",
+    "qemu-props.cpp:47-52,112-126": "only qemu.sf.lcd_density and qemu.hw.mainkeys bypass vendor prefix; -prop ro.hw_timeout_multiplier cannot be presumed to set the Build property",
+    "property_service.cpp:1336-1355": "androidboot import aliases omit hw_timeout_multiplier, so androidboot.hw_timeout_multiplier alone is also not established fix"
+  },
+  "conditional_debug_plan_not_executed": {
+    "method": "measure actual ro.hw_timeout_multiplier/build.type/debuggable/root; if existing ro property is nonempty, do not try overwrite. Only if absent and actual root-shell proven, stop zygote, set previously-unset ro.hw_timeout_multiplier=20, require readback20, then always start zygote; fresh Build initialization is required. Denied root/setprop/start or unsupported metadata stays unknown. No resetprop/SELinux disable/custom kernel.",
+    "qualification": "engineering guest startup variant only; no app latency, physical capture or estimator qualification"
+  },
+  "official_help_actual": {
+    "wall_s": 0.13062438101042062,
+    "commands": [
+      {
+        "argv": [
+          "-help-datadir"
+        ],
+        "exit": 0,
+        "bytes": 237,
+        "sha256": "6090f4d858fd9d85630b94b8eab4915a614e2afa57adf628ea07c344170a6d3c"
+      },
+      {
+        "argv": [
+          "-help-data"
+        ],
+        "exit": 0,
+        "bytes": 146,
+        "sha256": "fee426a1f1f22e92a1938ff72058e4dda8be4794a3379c34240cdcf607648cd5"
+      },
+      {
+        "argv": [
+          "-help-snapshot"
+        ],
+        "exit": 0,
+        "bytes": 1021,
+        "sha256": "e250a0cfbf61729e6e3fcf066343eec04ea12d08c89181dd0c1364b70750c0bc"
+      },
+      {
+        "argv": [
+          "-help-no-snapshot-save"
+        ],
+        "exit": 0,
+        "bytes": 129,
+        "sha256": "bfc564da35b3090251ce63e2e617ea4c7da4e3adbe73a99e042702e1722eb5dd"
+      }
+    ],
+    "scope": "official tool help, no guest"
+  },
+  "stopped_avd_implementation": {
+    "file": "experiments/android-cloud-runtime/stopped_avd.py",
+    "integration": "run.py optional --retain-stopped-avd; post-cleanup only",
+    "retention_seconds": 120,
+    "retention_allocated_cap_bytes": 1073741824,
+    "runtime_avd_allocated_cap_bytes": 1073741824,
+    "whole_optional_max_bytes": 2147483648,
+    "logical_file_sum_bound_bytes": 17179869184,
+    "disk_reserve_bytes": 134217728,
+    "full_sdk_image_identity_hashes_only_when_retention_requested": [
+      "system.img",
+      "vendor.img",
+      "kernel-ranchu",
+      "ramdisk.img",
+      "build.prop",
+      "emulator launcher"
+    ],
+    "actual_stopped_guest_retention": "NOT EXECUTED; prior temporary AVD already discarded",
+    "restore_and_vm_snapshot": "NOT implemented/qualified; future caller must verify identities, copy disk images+related key together, regenerate configs, independently prove boot. No stale ini/lock-as-ownership claim."
+  },
+  "authored_controls_actual": {
+    "initial_helper_tests": 6,
+    "initial_unittest_s": 0.254,
+    "final_helper_tests": 6,
+    "final_helper_unittest_s": 0.301,
+    "final_runner_tests": 10,
+    "final_runner_unittest_s": 0.302,
+    "final_combined_tool_wall_s": 0.862001877,
+    "exits": 0,
+    "real_child_cleanup_and_real_sparse_io": true,
+    "fake_Android_success": false
+  },
+  "sources_sha256": {
+    "experiments/android-cloud-runtime/run.py": "e055bced556e7964718b63626bdef9d6afb53748b4573e61912e670e4863bf0e",
+    "experiments/android-cloud-runtime/stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "experiments/android-cloud-runtime/test_stopped_avd.py": "fe8f9fa4c8101ff2b70e3661414cc3721053300845d9d4009fe7b7f3df91aaf5",
+    "experiments/android-cloud-runtime/test_run.py": "7a6ea20a666fd1af4a6d5ba06c42416337ce2511ebf261bb1f17c28e28cd72fe"
+  }
+}

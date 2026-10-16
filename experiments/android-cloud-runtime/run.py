@@ -20,6 +20,7 @@ import uuid
 import zipfile
 
 from selftest import collect as collect_selftest
+from stopped_avd import retain_stopped_avd
 
 SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
 ROOT = SDK.parent / 'boot-runs'
@@ -36,7 +37,8 @@ def digest(path):
 
 
 def source_hashes():
-    return {name: digest(Path(__file__).with_name(name)) for name in ('run.py', 'selftest.py')}
+    return {name: digest(Path(__file__).with_name(name))
+            for name in ('run.py', 'selftest.py', 'stopped_avd.py')}
 
 
 def memory():
@@ -164,6 +166,8 @@ def parser():
     p.add_argument('--apk', type=Path)
     p.add_argument('--apk-sha256')
     p.add_argument('--activity', help='Exact package/activity, required with APK')
+    p.add_argument('--retain-stopped-avd', action='store_true',
+                   help='After owned cleanup only, retain sparse disk files under a separate120s/1GiB cap; not a VM snapshot')
     return p
 
 
@@ -197,7 +201,7 @@ def main():
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 outer['namespace'] = 'started'
                 outer_path.write_text(json.dumps(outer, indent=2) + '\n')
-                child.wait(timeout=remaining_boot + 140)  # Declared boot +120 smoke +15 cleanup +5 publication.
+                child.wait(timeout=remaining_boot + 140 + (120 if args.retain_stopped_avd else 0))
             outer.update(status='passed' if child.returncode == 0 else 'failed', exit=child.returncode)
         except BaseException as exc:
             outer.update(status='failed', error=type(exc).__name__ + ': ' + str(exc))
@@ -223,7 +227,8 @@ def main():
                'app_selftest': {'status': 'not-executed'},
                'guest_pose_or_hardware_qualification': 'unknown',
                'budgets_seconds': {'boot_cumulative': args.boot_seconds, 'boot_prior_actual': args.prior_boot_seconds,
-                                   'boot_remaining': remaining_boot, 'smoke': 120, 'cleanup': 15},
+                                   'boot_remaining': remaining_boot, 'smoke': 120, 'cleanup': 15,
+                                   'optional_stopped_avd_retention': 120 if args.retain_stopped_avd else 0},
                'network': 'owned network namespace; loopback only; no external interface',
                'clock_note': 'Host monotonic observations and raw guest outputs are distinct; no mapping asserted.'}
     path = root / 'receipt.json'
@@ -232,6 +237,7 @@ def main():
     phase_deadline = boot_start + remaining_boot
     cleanup_error = None
     old_handler = {}
+    avd = None
 
     def save():
         receipt['observed_elapsed_seconds_lower_bound'] = time.monotonic() - boot_start
@@ -445,6 +451,28 @@ def main():
                                           for p, role, _ in children]}
         if cleanup_error:
             receipt['status'] = 'failed'
+        if args.retain_stopped_avd:
+            retained_at = time.monotonic()
+            receipt['stopped_avd_retention'] = {'status': 'not-executed',
+                'allocated_limit_bytes': MAX_WRITABLE, 'ram_snapshot': False,
+                'boot_or_restore_qualification': 'unknown'}
+            try:
+                if cleanup_error or avd is None:
+                    raise RuntimeError('Owned cleanup/source unavailable; cannot retain live disk state')
+                image = SDK / 'system-images/android-35/default/x86_64'
+                identity = {'emulator_launcher_sha256': digest(SDK / 'emulator/emulator')}
+                for name in ('system.img', 'vendor.img', 'kernel-ranchu', 'ramdisk.img', 'build.prop'):
+                    identity[name + '_sha256'] = digest(image / name)
+                exported = retain_stopped_avd(avd, root / 'stopped-avd',
+                    [p for p, _role, _log in children], identity, retained_at + 120)
+                receipt['stopped_avd_retention'] = exported
+                if time.monotonic() - retained_at > 120:
+                    raise TimeoutError('Whole stopped AVD retention phase exceeded120s')
+            except BaseException as failure:
+                receipt['stopped_avd_retention'].update(status='failed-or-unavailable',
+                    error_type=type(failure).__name__, error=str(failure))
+                receipt['status'] = 'failed'
+            receipt['stopped_avd_retention']['elapsed_seconds_lower_bound'] = time.monotonic() - retained_at
         receipt['memory_after'] = memory()
         receipt['owned_allocated_bytes'] = allocated(root)
         receipt['log_hashes'] = {p.name: digest(p) for p in root.glob('*.log')}
