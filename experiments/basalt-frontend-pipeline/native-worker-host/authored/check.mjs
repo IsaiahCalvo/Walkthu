@@ -5,9 +5,9 @@ export const initialAuthoredFlowState=()=>Object.freeze({protocol:'walkthu-autho
 export const authoredFlowMarker=state=>'WALKTHU_AUTHORED_ORIGINAL_FLOW_STATUS '+JSON.stringify(state);
 /** One explicitly authored run. Each effect owns this object, never a dynamic global owner. */
 export function createAuthoredOriginalFlowCheck({assetFactory,mountHost,unmountHost,createFixture,onChange=()=>{},context,nowMs=()=>performance.now(),capMs=45000,makeBinding=createOriginalFlowBridgeBinding,makeFactory=createNativeFlowBridgeFactory}){
- let state=initialAuthoredFlowState(),running=null,retiring=false,port=null,binding=null,input=null,leaseOwner=null,assetStart=null,closing=null,stopped=false,ordinal=0,lastNow=null;
+ let state=initialAuthoredFlowState(),running=null,retiring=false,port=null,binding=null,input=null,leaseOwner=null,assetStart=null,closing=null,stopped=false,ordinal=0,lastNow=null,heartbeatMaximum=0;
  const now=()=>{const t=nowMs();if(!Number.isFinite(t)||t<0||lastNow!==null&&t<lastNow)throw Error('clock-reset');lastNow=t;return t;};
- const publish=patch=>{state=Object.freeze({...state,...patch});try{onChange(state);}catch{}return state;};
+ const publish=patch=>{state=Object.freeze({...state,...patch,maxJsHeartbeatGapMs:heartbeatMaximum});try{onChange(state);}catch{}return state;};
  const ensure=()=>{if(retiring)throw Error('retired');};
  async function bounded(promise,ms,reason){const began=now();let timer;try{const out=await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(reason)),ms);})]);if(now()-began>=ms)throw Error(reason);return out;}finally{clearTimeout(timer);}}
  async function cleanup(){
@@ -25,7 +25,7 @@ export function createAuthoredOriginalFlowCheck({assetFactory,mountHost,unmountH
  }
  function retire(){if(closing)return closing;retiring=true;binding?.close('authored-original-flow-cancelled');closing=(async()=>{if(running)await running;else await cleanup();return{retired:true,assetsStopped:stopped};})();return closing;}
  function run(){if(running)throw Error('authored-run-once');running=(async()=>{
-  const start=now();let previous=start,pulse=setInterval(()=>{try{const t=now();publish({maxJsHeartbeatGapMs:Math.max(state.maxJsHeartbeatGapMs,t-previous)});previous=t;}catch{retiring=true;binding?.close('authored-clock-reset');}},20),whole=setTimeout(()=>{retiring=true;binding?.close('authored-whole-deadline');},capMs);
+  const start=now();let previous=start,heartbeatSamples=0,pulse=setInterval(()=>{try{const t=now();heartbeatSamples++;heartbeatMaximum=Math.max(heartbeatMaximum,t-previous);previous=t;}catch{retiring=true;binding?.close('authored-clock-reset');}},20),whole=setTimeout(()=>{retiring=true;binding?.close('authored-whole-deadline');},capMs);
   try{
    for(const[width,height]of[[160,120],[240,240]]){
     ensure();const owner=context+'-case-'+(++ordinal);leaseOwner=owner;stopped=false;publish({phase:'starting-assets',reason:'authored-only',currentCase:width+'x'+height});assetStart=assetFactory.start(owner);const lease=await bounded(assetStart,5000,'assets-start-deadline');ensure();
@@ -38,8 +38,8 @@ export function createAuthoredOriginalFlowCheck({assetFactory,mountHost,unmountH
     }
     publish({phase:'retiring',reason:'actual-both-owner-disposal'});await cleanup();ensure();publish({casesCompleted:state.casesCompleted+1});
    }
-   const t=now();publish({maxJsHeartbeatGapMs:Math.max(state.maxJsHeartbeatGapMs,t-previous)});if(state.maxJsHeartbeatGapMs>250)throw Error('react-native-js-heartbeat250');if(now()-start>=capMs)throw Error('whole-deadline');publish({phase:'completed',reason:'authored-software-only-no-position'});
-  }catch(error){publish({phase:retiring?'cancelled':'failed',reason:['retired','clock-reset','new-assets-unavailable','host-load-deadline','host-closed','assets-start-deadline','frame900','react-native-js-heartbeat250','whole-deadline','disposal-unconfirmed','retirement-unconfirmed','asset-stop-unconfirmed'].includes(error.message)?error.message:'authored-runtime-failed'});}
+   const t=now();heartbeatMaximum=Math.max(heartbeatMaximum,t-previous);publish({maxJsHeartbeatGapMs:heartbeatMaximum});if(heartbeatSamples<2)throw Error('heartbeat-insufficient-samples');if(state.maxJsHeartbeatGapMs>250)throw Error('react-native-js-heartbeat250');if(now()-start>=capMs)throw Error('whole-deadline');publish({phase:'completed',reason:'authored-software-only-no-position'});
+  }catch(error){publish({phase:retiring?'cancelled':'failed',reason:['retired','clock-reset','new-assets-unavailable','host-load-deadline','host-closed','assets-start-deadline','frame900','react-native-js-heartbeat250','heartbeat-insufficient-samples','whole-deadline','disposal-unconfirmed','retirement-unconfirmed','asset-stop-unconfirmed'].includes(error.message)?error.message:'authored-runtime-failed'});}
   finally{clearInterval(pulse);clearTimeout(whole);try{await cleanup();}catch{publish({phase:'failed',reason:'cleanup-unconfirmed'});}return state;}
  })();return running;}
  return Object.freeze({run,retire,snapshot:()=>state});
