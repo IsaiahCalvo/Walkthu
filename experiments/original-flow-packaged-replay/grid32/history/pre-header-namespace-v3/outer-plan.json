@@ -1,0 +1,237 @@
+{
+  "schema": "walkthu-grid32-build-launch/v1",
+  "innerPlanSha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377",
+  "cpu": 2,
+  "cpuCorrection": "root originally CPU0; corrected to actual frozenCPU2 before any launch",
+  "wholeSeconds": 600,
+  "childSeconds": 570,
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.test.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.test.py",
+      "bytes": 1497,
+      "sha256": "053351c5cad295db7a48e78b89cbe540f11b329c61c649a9199b4694fbf6ec2e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "bytes": 2131,
+      "sha256": "44823911ca0c36559b4224ec7966e7926172973a1ba4172cca513cb9342388c8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build.py",
+      "bytes": 8430,
+      "sha256": "0c69b4e33929881b9fc81444bcea92b03909d419556bf4266f7308961b0941d4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.test.mjs",
+      "bytes": 1910,
+      "sha256": "454d8068f29382bd5092781a9013c83999eeb9602c0121db6b94403ccfa3cd42"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/assets-manifest.draft.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/assets-manifest.draft.json",
+      "bytes": 12185,
+      "sha256": "30b568c088a91f0f99b5926de3ebe394346bddc2a360b2b74dae5700122a20f9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/wrapper-delta.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/wrapper-delta.json",
+      "bytes": 888,
+      "sha256": "a6cc22961ee276ec8c428dd875a0e1c4485afff470593e79e032bc1d9350edce"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/frontend.cpp",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/frontend.cpp",
+      "bytes": 6335,
+      "sha256": "c5ca538279dbf54eb7b4cd8f0904039b7ab31a5449df791495d2c2c221e0cacf"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/protocol.md",
+      "bytes": 6630,
+      "sha256": "1ef8faba385a01210bcb420d9485fdeb5442443155f32c3e1f34620529ceb177"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/prepare.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/prepare.py",
+      "bytes": 7793,
+      "sha256": "8a3aaf443a342d31716cde53975bb685b7b368473981ae9339b2ddd335599c2c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
+      "bytes": 1302,
+      "sha256": "ae7ce40c7d22448b22956d98056b6c976859ef0f15b7f6b4148266d73bc29f97"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "bytes": 2116,
+      "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "bytes": 9469,
+      "sha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-runtime/authored/common.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-runtime/authored/common.h",
+      "bytes": 712,
+      "sha256": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "bytes": 15728,
+      "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "bytes": 5005,
+      "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp",
+      "bytes": 17728,
+      "sha256": "b49f5e5dc6873bcbcb4cbac4cb9e129575c5fecabe3c492d8bbc25a1ce4b6b1b"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+      "bytes": 12950,
+      "sha256": "4dcea7e31e8e0bc8cb24e307b46345057caa924f574c81c91460ad6b3365ae5e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-incremental-support/sdk.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-incremental-support/sdk.py",
+      "bytes": 962,
+      "sha256": "92cddf6dba138b6179250fd4235d06dd85b080a1d02c4328d2065ab508e1f16a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/build.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/build.py",
+      "bytes": 11224,
+      "sha256": "528cf6e5b282795ffff647bc07ac70e8395376ec3404d3fde012fbb3b70f2e98"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/prepare.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/prepare.py",
+      "bytes": 7884,
+      "sha256": "420671a55a90da7bd67d53656bd5ac3c7ae570f8c197273039efa329bc656615"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-incremental-support/results/build-plan.json",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-incremental-support/results/build-plan.json",
+      "bytes": 67117,
+      "sha256": "08c59dc76409706208ac1612e911abfcf4d2eb1a1b9c9012b6752e8b8aaec404"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.o",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.o",
+      "bytes": 15471,
+      "sha256": "1d0fd93fdf9136241d174efebda928c62340ab9296bbb7dbcb0f2a4fa14ed622"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.o",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.o",
+      "bytes": 24950,
+      "sha256": "c27a12babcd8260db7fce461e39698ec3e61a2597e1ee4c511789ca92bac6582"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.d",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.d",
+      "bytes": 100005,
+      "sha256": "21efcf1bff5b0cf787114e158e6693333ac9739c606cf2428a486ba8232fb98f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.d",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.d",
+      "bytes": 137883,
+      "sha256": "89e217c8ea0416987bb5988615c5d506cd5e44493bfbd2488516fdd172e7f015"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/unit-12.o",
+      "realpath": "/workspace/scratch/basalt-vio-wasm-external/unit-12.o",
+      "bytes": 144644,
+      "sha256": "38a4078260523948b41fa7b0b24c2314c47f7c50a5a1261bd7bef645ae3829af"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "bytes": 1633,
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "bytes": 1919,
+      "sha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/continuation/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/continuation/plan.json",
+      "bytes": 1612470,
+      "sha256": "3dc768237218c1c6102f61b3a000c1b510a90971e892b891ac43c092e6ca39d0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/plan.json",
+      "bytes": 1610191,
+      "sha256": "445b60a3443b6ebc17595565d1b87dba7aa0bc2ef9b0a305d65698744e743a94"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "bytes": 18510,
+      "sha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/validation-batch/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/validation-batch/plan.json",
+      "bytes": 5993,
+      "sha256": "3cd6b09cc4a2f893bd3ba9eeea523065a6aabcd01911e3cee49b51f65c0715e7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/validation-batch/results/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/validation-batch/results/receipt.json",
+      "bytes": 6588,
+      "sha256": "0ff0045395592867e73a1be873a21a72d4fb1bbfd7aeaa7af58a5dc8d796bdbd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/run.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/run.py",
+      "bytes": 6365,
+      "sha256": "10bb20c977d23949b77fea8503ef5662f45952a70d781f70dea2fce6f8a62aa6"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "python": {
+    "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "bytes": 30894944,
+    "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+  },
+  "preexistingBuildFolders": [],
+  "noModulesOrPublicRows": true
+}

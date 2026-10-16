@@ -32,6 +32,8 @@ def main():
   return n
  def verify():
   if str(HERE.parents[2])!=plan['executionTree']:raise ValueError('executing-tree')
+  check(plan['actualPreprocessorClosure'])
+  for p in json.loads(Path(plan['actualPreprocessorClosure']['path']).read_text())['dependencies']:check(p)
   for p in plan['sourcePins']+plan['licensePins']+plan['retainedObjectsAndDepfiles']+[plan['oldCompleteClosurePlan'],plan['originalCompilePlan']]:check(p)
   for p,digest in old['known_sha256'].items():
    if sha(p)!=digest:raise ValueError('retained-source-header-or-object-changed:'+p)
@@ -49,7 +51,8 @@ def main():
   entry['status']='passed'if entry.get('exitCode')==0 and entry['wait4'].get('status')=='observed' and entry['cleanup']=={'remaining_owned':[],'group_absent':True}else'failed';disk();save()
   if entry['status']!='passed' or memory['failure']:raise RuntimeError('declared-build-job-failed')
  def depfiles():
-  known={**old['known_sha256'],**{x['path']:x['sha256']for x in plan['sourcePins']},**{x['path']:x['sha256']for x in old['sources']}}
+  expected=json.loads(Path(plan['actualPreprocessorClosure']['path']).read_text())['dependencies']
+  known={**{p['path']:p['sha256']for p in expected},**{p['realpath']:p['sha256']for p in expected},**old['known_sha256'],**{x['path']:x['sha256']for x in plan['sourcePins']},**{x['path']:x['sha256']for x in old['sources']}}
   sdk=Path(plan['SDK_namespace']).resolve();actual={};official=[]
   for dep in [folder/'frontend.d',*[Path(p['path'])for p in plan['retainedObjectsAndDepfiles']if p['path'].endswith('.d')]]:
    if not dep.is_file()or dep.stat().st_size>262144:raise ValueError('bounded-actual-depfile')
