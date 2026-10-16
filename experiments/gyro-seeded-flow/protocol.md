@@ -47,7 +47,8 @@ Exactly ordered nonnegative int64 nanosecond strings are subtracted as BigInt
 before small differences convert to seconds. A bounded128-sample window and
 maximum250ms frame interval suffice. Zero-order hold integrates chronological
 actual samples at/before the current target, clipping first/last intervals to
-image endpoints. Prior sample and all held gaps/tails must be <=10ms; no missing
+image endpoints. The last angular-rate sample integrated for positive duration
+is reported separately from an endpoint sample merely read/validated. Prior sample and all held gaps/tails must be <=10ms; no missing
 endpoint is extrapolated indefinitely. Already-ingested first-later sample time
 is retained but its angular rate is NOT read for current integration. Nonfinite,
 wrong-unit/frame or >100rad/s consumed gyro is invalid, never clamped. The100rad/s

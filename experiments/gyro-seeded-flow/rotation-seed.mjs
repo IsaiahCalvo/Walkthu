@@ -75,8 +75,8 @@ export function causalRotation({previousNs,currentNs,samples,scope,expectedScope
   }
   for(const sample of usable)if(sample.t<=a)held=sample;
   if(held===null||a-held.t>10000000n)return unavailable('unavailable','prior-endpoint-not-covered');
-  let segments=0;
-  const integrate=end=>{const dt=Number(end-cursor)/1e9;d=multiply(d,expRotation(held.w.map(v=>v*dt)));cursor=end;segments++;};
+  let segments=0,lastIntegrated=null;
+  const integrate=end=>{const dt=Number(end-cursor)/1e9;d=multiply(d,expRotation(held.w.map(v=>v*dt)));cursor=end;lastIntegrated=held.t;segments++;};
   for(const sample of usable){
    if(sample.t<=a)continue;
    if(sample.t-held.t>10000000n)return unavailable('unavailable','IMU-sample-gap');
@@ -86,6 +86,6 @@ export function causalRotation({previousNs,currentNs,samples,scope,expectedScope
   if(cursor<b)integrate(b);
   const r=multiply(multiply(transpose(rotationImuFromCamera),transpose(d)),rotationImuFromCamera);
   if(!isRotation(r))return unavailable('invalid','nonfinite-rotation-integration');
-  return {state:'available',reason:'declared-calibrated-causal-rotation-guess',rotation:r,segments,previousNs,currentNs,lastUsedGyroNs:held.t.toString(),usedFutureGyro:false,residualBiasPrior:biasPrior.kind,physicalPosition:null,walkingHeading:null,acquisitionQualification:'unknown'};
+  return {state:'available',reason:'declared-calibrated-causal-rotation-guess',rotation:r,segments,previousNs,currentNs,lastUsedGyroNs:lastIntegrated.toString(),lastReadAtOrBeforeImageNs:held.t.toString(),usedFutureGyro:false,residualBiasPrior:biasPrior.kind,physicalPosition:null,walkingHeading:null,acquisitionQualification:'unknown'};
  } catch {return unavailable('invalid','malformed-raw-motion-contract');}
 }

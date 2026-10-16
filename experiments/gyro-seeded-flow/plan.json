@@ -251,8 +251,8 @@
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/protocol.md",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/protocol.md",
-      "bytes": 6902,
-      "sha256": "d3c782024d67b2257f54983fc17e76632b94260eeb132f85e45813a43963d0e4"
+      "bytes": 7034,
+      "sha256": "f53ce46de32a94cc6bd78a10b608362d3c64eecf332fe742591fb75987a37538"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/public-source-delta.patch",
@@ -263,14 +263,14 @@
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs",
-      "bytes": 6271,
-      "sha256": "d845f6475029cb66143a7abd8cd18e083fab72b4770a4562f67cbef5b1c3cefa"
+      "bytes": 6365,
+      "sha256": "d4deaeaec268157bdffda471eeb1199cea07598d9bc59506095ffd26e9f491f5"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs",
-      "bytes": 5001,
-      "sha256": "c2573f698cb8900dc1991773569299c917e946263f5eeeeaff81741bae63d5fc"
+      "bytes": 5068,
+      "sha256": "f7b2e90d04cf4d4ba97ce7896c026a4a2452d64fd8b1181668427ebf7454d2e0"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/run.py",
