@@ -1,0 +1,29 @@
+
+ RUN  v4.1.10 /workspace/scratch/motion-private-cadence/packages/shared
+
+ ✓ src/indoor/activity-time-bin.test.ts > source representation and exact rational comparisons > preserves original Double bits and the exact fraction rather than rounding to nominal nanoseconds 7ms
+ ✓ src/indoor/activity-time-bin.test.ts > source representation and exact rational comparisons > retains negative zero bits and subnormal source values 4ms
+ ✓ src/indoor/activity-time-bin.test.ts > source representation and exact rational comparisons > converts units by exact rational arithmetic while keeping the original value/unit 1ms
+ ✓ src/indoor/activity-time-bin.test.ts > source representation and exact rational comparisons > rejects unknown/receipt/nominal clock semantics and nonfinite/negative/oversized values 5ms
+ ✓ src/indoor/activity-time-bin.test.ts > source representation and exact rational comparisons > closes fractional native bins only after their actual exact edge 5ms
+ ✓ src/indoor/activity-time-bin.test.ts > source representation and exact rational comparisons > does not call recognized accessors or traverse arbitrary cyclic extras 1ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > retains the fixed four-second/sample-count window at both supported rates 123ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > supports conditional native20Hz without asserting native build/session mapping 12ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > never changes the fixed50Hz profile into20Hz by configuration shorthand 3ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > invalidates gap/rate/frame/epoch/encoding changes instead of padding history 3ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > retains raw watermarks across adapter epochs and external resets 0ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > seals the ninth raw context and cannot revive an evicted replay 1ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > does not spend another raw context for each adapter window reset 2ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > rejects wrong units/gravity/mapping and preserves clocks through bad acceleration 1ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > fails finite-derived overflow closed without losing the raw replay guard 1ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > returned nested metadata mutation cannot alter the retained candidate 5ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > future source changes cannot rewrite any earlier result 110ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > retains hand/walk ambiguity, nonzero-axis turn invariance and no heading authority 161ms
+ ✓ src/indoor/activity-time-bin.test.ts > bounded causal activity cues > keeps the DC-step and18Hz point-sampling failure controls visible 66ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  11:54:08
+   Duration  1.86s (transform 436ms, setup 0ms, import 485ms, tests 516ms, environment 0ms)
+
+JSON report written to /workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/results/component-vitest.json

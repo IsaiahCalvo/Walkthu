@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE-only-no-imports-tests-types-build-or-private-data",
+  "base_commit": "df1757fb53ec73e0c092ac38ed9b5ebec26bd4f0",
+  "protocol_declaration_commit": "d35b5f5",
+  "authored_tests_written_not_run": 19,
+  "shared_writes": [
+    "packages/shared/src/indoor/activity-time-bin.ts",
+    "packages/shared/src/indoor/activity-time-bin.test.ts"
+  ],
+  "clock_basis": "exact rational sourceDouble or separately declared publicintegerNS, never receipt mapped",
+  "native_hardware_qualification": null,
+  "source_to_session_mapping": null,
+  "files_sha256": {
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8",
+    "packages/shared/src/indoor/activity-time-bin.test.ts": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+    "experiments/motion-private-cadence/protocol.md": "c12f9c18b754d8b0a92dc7d7faf73d73db319470b1474fb0c4b8a3bc8730c0bb",
+    "experiments/motion-20hz-admission/admission.py": "967ee971adf5eb29e26cfd60b521a19e9e7a0d19d5222ab0291691a74f464979"
+  }
+}

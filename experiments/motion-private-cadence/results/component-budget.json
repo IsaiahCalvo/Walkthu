@@ -1,0 +1,119 @@
+{
+  "budget_s": 60,
+  "attempts": [
+    {
+      "attempt_id": "55c94b15ad4248e49e6ccd99425ffbd6",
+      "status": "complete",
+      "wall_s": 33.11897131000296,
+      "parent_pid": 214373,
+      "started_utc": "2026-10-16T11:54:01.140466+00:00",
+      "started_monotonic_s": 122245.601156069,
+      "deadline_monotonic_s": 122305.601156069,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "/workspace/scratch/motion-private-cadence/packages/shared/vitest.config.ts",
+            "src/indoor/activity-time-bin.test.ts",
+            "--maxWorkers",
+            "1",
+            "--reporter",
+            "verbose",
+            "--reporter",
+            "json",
+            "--outputFile",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/results/component-vitest.json"
+          ],
+          "label": "component-tests",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 7.642317614008789,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 1809,
+            "files": 3,
+            "free_bytes": 12938391552
+          },
+          "declared_inclusive_command_cap_s": 51.492298318000394,
+          "pid": 214409,
+          "process_group": 214409,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 2,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              214409,
+              12225029
+            ],
+            [
+              214433,
+              12225266
+            ]
+          ],
+          "log_sha256": "866cc88f4920303da71061b48996c442717ce2da4df2c3e1d682f370b7b8adc7",
+          "artifacts_after": {
+            "bytes": 12892,
+            "files": 5,
+            "free_bytes": 12937945088
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "-p",
+            "/workspace/scratch/motion-private-cadence/packages/shared/tsconfig.json",
+            "--noEmit"
+          ],
+          "label": "component-shared-types",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 20.124785473002703,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 15894,
+            "files": 5,
+            "free_bytes": 12938080256
+          },
+          "declared_inclusive_command_cap_s": 43.83892817799642,
+          "pid": 214465,
+          "process_group": 214465,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              214465,
+              12225802
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 16150,
+            "files": 6,
+            "free_bytes": 12937994240
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 33.11897131000296,
+      "within_budget": true
+    }
+  ]
+}

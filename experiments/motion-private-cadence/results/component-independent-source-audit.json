@@ -1,0 +1,58 @@
+{
+  "schema": "walkthu-shared-exact-time-activity-component-independent-source-review-v1",
+  "status": "component-source-ack-only",
+  "passed": true,
+  "component_freeze_sha256": "f493ed93a991ced8217cab0baee0650d8f12016a576d8b761042b61a6d698f07",
+  "component_source_files_sha256": {
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8",
+    "packages/shared/src/indoor/activity-time-bin.test.ts": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+    "experiments/motion-private-cadence/protocol.md": "c12f9c18b754d8b0a92dc7d7faf73d73db319470b1474fb0c4b8a3bc8730c0bb",
+    "experiments/motion-20hz-admission/admission.py": "967ee971adf5eb29e26cfd60b521a19e9e7a0d19d5222ab0291691a74f464979"
+  },
+  "tests_imports_types_or_private_data_accessed": false,
+  "native_qualified_positions": 0,
+  "reviewed_contracts": [
+    "ExactIEEE754 exponent/significand rational decomposition, original Double bits/rawunit and explicit conditional API profile; subnormal and signed-zero bit provenance retained, integerNS publicsource separate, no rounding nativeDouble to invented acquisitionNS.",
+    "Rational compare/subtract/100ms-bin boundaries and20/50cadence/gap checks avoid binary floating time rounding; source-time coordinates explicitly bookkeeping, not acquisition precision/mapping.",
+    "Source encoding/unit is in rawscope, adapterepoch separately resetswindow;8rawwatermarks survive resets and invalidacceleration, ninth permanently seals without eviction.",
+    "40completehalf-open100msbins,10samples/bin, actual closing sample excluded from completed result, fixedsamplecounts/thresholds/lags/ties.",
+    "Owned whitelisted descriptors reject known accessors and ignore cyclic extras; cloned source/window/raw metadata and immutable prior outputs; no receipt-derived source time.",
+    "All walking/position/floor/ZUPT/stationarity/native qualification authorities remainnull for every cue. Hand/DC/alias/cyclingfalsepositives remain qualification negatives.",
+    "Rational timestamp range bounds binIndex belowJSsafeinteger; boundedbinary64 exponent/decimal int64 lengths prevent unbounded source-coordinate arithmetic.",
+    "Partialsum/magnitude/RMS/correlation arithmetic reject nonfinite overflow toUNKNOWN and retain clock watermark. Numerical parity vs Python is not proven by source review and must later retain any mismatch."
+  ],
+  "check_count": 6,
+  "checks": [
+    {
+      "check": "exact component freeze",
+      "passed": true
+    },
+    {
+      "check": "exact component/ref source packages/shared/src/indoor/activity-time-bin.ts",
+      "passed": true
+    },
+    {
+      "check": "exact component/ref source packages/shared/src/indoor/activity-time-bin.test.ts",
+      "passed": true
+    },
+    {
+      "check": "exact component/ref source experiments/motion-private-cadence/protocol.md",
+      "passed": true
+    },
+    {
+      "check": "exact component/ref source experiments/motion-20hz-admission/admission.py",
+      "passed": true
+    },
+    {
+      "check": "19authored controls UNRUN",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Component-only SOURCE ACK. Private harness/supervisor/inputprofile/replay/differentialmethod not yet reviewed or released.",
+    "All19tests/types/lint/moduleimports/private rows/inputhash/public prefixes remain UNRUN/unread.",
+    "Raw Double bits describe parsed source values, not original native capture precision, hardware availability, validated API profile or source-to-session mapping.",
+    "Fixed known-regression sourceport and provisionalactivity do not establish walking/carry/heading/signed displacement/physicaltracking.",
+    "Caller-supplied conditional profile and source-domain availability are not independently attested by this component."
+  ]
+}

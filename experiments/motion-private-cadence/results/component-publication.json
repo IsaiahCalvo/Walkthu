@@ -1,0 +1,22 @@
+{
+  "scope": "actual-component-software-only-private-method-unexecuted",
+  "actual_launch_git_head": "d35b5f565a859ee2e1d46495dca9f5e86a04da5e",
+  "source_was_untracked_but_SHA_frozen_and_independently_reviewed_at_launch": true,
+  "component_freeze_sha256": "f493ed93a991ced8217cab0baee0650d8f12016a576d8b761042b61a6d698f07",
+  "no_private_or_public_input_read": true,
+  "files_sha256": {
+    "docs/research/motion-private-cadence-results.md": "e3a45bf0adc65972fde0ce52fcfb27ac7d4a3a14355a32f464dee6f0a0cff47e",
+    "experiments/motion-private-cadence/component-freeze.json": "f493ed93a991ced8217cab0baee0650d8f12016a576d8b761042b61a6d698f07",
+    "experiments/motion-private-cadence/component-plan.json": "8cbbb636bffc69d6e0391d2b13df520290d8a95ca55f7262d4b354485da136b0",
+    "experiments/motion-private-cadence/component-run.py": "2ff7bf43f7de1e812a57e557460e6e2a3bc057ee1ca91798eb39b4bfb4b41eb7",
+    "experiments/motion-private-cadence/protocol.md": "c12f9c18b754d8b0a92dc7d7faf73d73db319470b1474fb0c4b8a3bc8730c0bb",
+    "experiments/motion-private-cadence/results/component-budget.json": "ef524c73c2571816516dfe3ce14504f5cc29d00608fa331af5e3721055c47831",
+    "experiments/motion-private-cadence/results/component-execution.json": "3f2896e32627f1a2f218545ca4f74dae5148a226d6932f2d98ef367d5c1212be",
+    "experiments/motion-private-cadence/results/component-independent-source-audit.json": "b6815e068ab190626dfb910f016210bbcfcbf15d28020327010718440eddad99",
+    "experiments/motion-private-cadence/results/component-shared-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/motion-private-cadence/results/component-tests.log": "866cc88f4920303da71061b48996c442717ce2da4df2c3e1d682f370b7b8adc7",
+    "experiments/motion-private-cadence/results/component-vitest.json": "41efbbc82c44d38aaee6405b88ea2ab080e8a681e0277e1eb5afecd598348539",
+    "packages/shared/src/indoor/activity-time-bin.test.ts": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8"
+  }
+}
