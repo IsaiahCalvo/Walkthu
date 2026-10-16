@@ -1,0 +1,148 @@
+{
+  "schema": "walkthu-cloud-framework-boot-observation/v1",
+  "source_commit_at_launch": "2a2d2f6",
+  "status": "failed",
+  "error": "TimeoutError: Current phase deadline reached",
+  "outer_wall_seconds_lower_bound": 1801.9247969599965,
+  "inner_wall_seconds_lower_bound": 1801.4794514130044,
+  "boot_seconds_bound": 1800,
+  "earlier_600_run_failed_wall_seconds_lower_bound": 602.0563253310102,
+  "both_outer_observations_total_seconds_lower_bound": 2403.9811222910066,
+  "boot_completed": false,
+  "apk_sha256": "699c8027bcd95c247d594bea78f94bbe806913eb45259b80374cde0e0652604a",
+  "apk_installed": false,
+  "native_capture_ack": "not-executed",
+  "native_worker_v2": "not-executed",
+  "authored_worker": "not-executed",
+  "hardware_camera_position_accuracy": "unknown",
+  "sources_unchanged": true,
+  "cleanup": {
+    "inner_error": null,
+    "outer_adopted_error": null,
+    "owned_emulator_adb_leaders_exited": true,
+    "post_terminal_targeted_process_scan": "no owned runner/emulator matched (only scan command itself)"
+  },
+  "framework_observations": {
+    "after300seconds": {
+      "zygote": "running",
+      "system_server_pid_present": false,
+      "selected_error_filter_bytes": 0
+    },
+    "informational_live_log": {
+      "zygote_beginPreload": true,
+      "preloading_classes": true,
+      "one_class_not_found_warning": true,
+      "fatal_observed": false,
+      "absence_is_not_crash_free_proof": true
+    },
+    "after900seconds": {
+      "zygote": "running",
+      "system_server_pid_present": true,
+      "selected_error_filter_bytes": 0
+    },
+    "later_process_snapshot": {
+      "same_original_system_server": true,
+      "dex2oat_count": 3,
+      "dex2oat_runnable_count": 2,
+      "dex2oat_uninterruptible_sleep_count": 1
+    },
+    "near_deadline_process_snapshot": {
+      "zygote_and_system_server_pids_changed": true,
+      "dex2oat_count": 0
+    },
+    "crash_buffer": {
+      "fatal_exception_count": 2,
+      "processes": [
+        "com.android.systemui",
+        "com.android.permissioncontroller"
+      ],
+      "exception": "DeadSystemException",
+      "initiating_system_death_reason": "unknown"
+    },
+    "system_buffer": {
+      "watchdog_pre_timeout_marker_observed": true,
+      "marker": "WAITED_UNTIL_PRE_WATCHDOG",
+      "full_watchdog_kill_reason_observed": false
+    },
+    "kernel": {
+      "zygote_received_signal9_before_restart": true,
+      "panic": false
+    },
+    "assessment": "Real framework/ART execution and a framework generation restart observed. Watchdog under slow TCG is a supported investigation hypothesis, not yet proved initiating cause."
+  },
+  "memory_before": {
+    "current": 12778184704,
+    "max": "17179869184",
+    "stat": {
+      "anon": 308764672,
+      "file": 10802192384,
+      "kernel": 1666199552,
+      "shmem": 6595956736,
+      "inactive_file": 529231872,
+      "slab_reclaimable": 1609544336
+    },
+    "events": "low 0\nhigh 0\nmax 64426\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "memory_guard_final": {
+    "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+    "latest_current_bytes": 16870150144,
+    "latest_estimate_bytes": 13849194496,
+    "estimate_stop_bytes": 16106127360,
+    "cgroup_limit": "17179869184",
+    "oom_increase": false
+  },
+  "memory_after": {
+    "current": 13408800768,
+    "max": "17179869184",
+    "stat": {
+      "anon": 1623056384,
+      "file": 10389401600,
+      "kernel": 1395699712,
+      "shmem": 7369007104,
+      "inactive_file": 802861056,
+      "slab_reclaimable": 1290353216
+    },
+    "events": "low 0\nhigh 0\nmax 76328\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "owned_allocated_bytes": 528031744,
+  "kernel": {
+    "state": "observed",
+    "linux_version_line": true,
+    "init_started": true,
+    "kernel_panic": false,
+    "bytes": 463469,
+    "sha256": "e9a061b5b7c669f08cd13a1d8024b664c01d1130cbbf2bcf48de4a75d71380f0",
+    "boot_completion": "unknown-use-adb-property",
+    "hardware_qualification": "unknown"
+  },
+  "receipt_sha256": "b151340f54af0fa127ecfc1785b0b08728d5bb16719dcbeaace897369726848e",
+  "outer_sha256": "8b254c9eb7ea133cf3f56ada04cda65e7e5258f2f6df0d3e69ca4de4345ba47e",
+  "raw_diagnostic_log_hashes": {
+    "guest-process-state-live.log": {
+      "bytes": 10872,
+      "sha256": "a0cf9026c71bce7a4fd062709a25da4e8a8ffa129c333c96621569c20013f757"
+    },
+    "system-server-live.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "framework-info-live.log": {
+      "bytes": 298,
+      "sha256": "f44148544a5228125130aba7730f41aad29ca5f0ffffb0af76efa1a907eaa656"
+    },
+    "framework-system-late.log": {
+      "bytes": 99,
+      "sha256": "4eec3651ecaebcd8219f3627cc02a2f3fb9758cb7168490a035a01755689c52c"
+    },
+    "framework-crash-late.log": {
+      "bytes": 621,
+      "sha256": "4fbfce9590a6b15e34eaf8c8aec137768796ac53ef598074a87b5de090bcb9f3"
+    },
+    "guest-process-state-late.log": {
+      "bytes": 10682,
+      "sha256": "f4e75d466de7b628a3b069bcfaaac77aeee9e6f6caefe1f61a232f774ed1b764"
+    }
+  },
+  "raw_logs_external_only": true,
+  "next_task": "Source-audit AOSP Watchdog timeout multiplier/property permission and official stopped-AVD/userdata or snapshot persistence. No blind unchanged coldboot and no inferred Android/Worker success."
+}
