@@ -1,0 +1,163 @@
+{
+  "attempt": "b94c846a-97c6-48f8-8a23-3568fd11d49a",
+  "scope": "Separate exact-cache original native build/loader/parser checks only; no public data",
+  "status": "failed",
+  "processes": [
+    {
+      "name": "dry-run",
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-n",
+        "-v",
+        "walkthu_calibration_driver"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.07054539900855161,
+      "within_budget": true,
+      "pid": 190770,
+      "log_bytes": 21053,
+      "log_sha256": "25ad1739ddd387caae2432232b492dcdc61288ede6fe64b16e22899b67f733dc",
+      "no_children_remaining": true
+    },
+    {
+      "name": "compile-link",
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "--build",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "--target",
+        "walkthu_calibration_driver",
+        "--parallel",
+        "1"
+      ],
+      "status": "failed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": -15,
+      "timed_out": true,
+      "termination": {
+        "sigterm_sent": true,
+        "sigkill_sent": true,
+        "leader_exit_code": -15,
+        "original_process_group_still_present": true
+      },
+      "wall_s": 494.1025606440089,
+      "within_budget": true,
+      "pid": 190771,
+      "failure_type": "ValueError",
+      "failure": "Inclusive allowance or group cleanup failed",
+      "log_bytes": 733,
+      "log_sha256": "f13144660cc674debf1f34f3e9866e21930b3a5f613239356084bd1bce8fa5a5",
+      "no_children_remaining": false
+    }
+  ],
+  "no_children_remaining": false,
+  "compiler_started": true,
+  "build_process_started": true,
+  "native_process_started": true,
+  "public_data_opened": false,
+  "native_qualified_positions": 0,
+  "original_stage_wall_s": 858.8833693039778,
+  "max_separate_stage_s": 600,
+  "resume_freeze_sha256": "5d5d029b14f5567956830bbde05cf0aea0805691e8222458e432391362ad1170",
+  "freeze_sha256": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+  "original_group_current": {
+    "group": 183918,
+    "members": [
+      {
+        "pid": 183919,
+        "state": "Z",
+        "ppid": 1
+      }
+    ],
+    "live_non_zombie_members": 0
+  },
+  "failure_type": "ValueError",
+  "failure": "Native stage failed: compile-link",
+  "new_compilation_evidence": [
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/core/VioManager.cpp.o",
+      "sha256": "37b313ed7ee81377fc62b6a97e6afbf8ac6fc48f7e7ab6b3f0db2cf9b924ba91",
+      "bytes": 597096,
+      "ninja_start_ms": 143768,
+      "ninja_end_ms": 199571,
+      "ninja_command_hash": "82b01cedaa6f54e3"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/core/VioManagerHelper.cpp.o",
+      "sha256": "2fd30011d2b25c902e6d5a881bc5caeb49c494555291c013e785379aa837cdc3",
+      "bytes": 249560,
+      "ninja_start_ms": 199573,
+      "ninja_end_ms": 274401,
+      "ninja_command_hash": "806a054e2fa29201"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/state/Propagator.cpp.o",
+      "sha256": "dea59d153f36be021c77a8a50d64eaf59a9b1d6d9b2e67b327e2438bad5ebd97",
+      "bytes": 371656,
+      "ninja_start_ms": 65923,
+      "ninja_end_ms": 143768,
+      "ninja_command_hash": "2bab04b1cd0ca980"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/state/StateHelper.cpp.o",
+      "sha256": "4d522c4e7bbed7a3a678180c7230325ec0e7901e1df7c470cf52f32dfb95bc10",
+      "bytes": 579000,
+      "ninja_start_ms": 45,
+      "ninja_end_ms": 65923,
+      "ninja_command_hash": "a6a9b64f2fdf68f4"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterHelper.cpp.o",
+      "sha256": "a290080a87568ea7530dfbb3eade4400ed239a2fd4a60b4bd91879a769359105",
+      "bytes": 184400,
+      "ninja_start_ms": 274402,
+      "ninja_end_ms": 297334,
+      "ninja_command_hash": "33ea7a5e59431bb9"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterMSCKF.cpp.o",
+      "sha256": "5440e8996245ea7544985335dfa27902254e54b6aadbf069e32ec6aa27ece26b",
+      "bytes": 477752,
+      "ninja_start_ms": 297335,
+      "ninja_end_ms": 366400,
+      "ninja_command_hash": "a6d152b34d81ec9"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterSLAM.cpp.o",
+      "sha256": "dbaa4f78c0a27835bcada070cd770a0a027ea92a78dad37d54b38b151f2633f5",
+      "bytes": 673624,
+      "ninja_start_ms": 366400,
+      "ninja_end_ms": 415996,
+      "ninja_command_hash": "6e283989335418c0"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterZeroVelocity.cpp.o",
+      "sha256": "edd9b58873b301d568af4f1d91da2d7c89a09dd3c1be7bbae65461f3be611603",
+      "bytes": 376792,
+      "ninja_start_ms": 415997,
+      "ninja_end_ms": 448291,
+      "ninja_command_hash": "d7584193a7cb5c3"
+    }
+  ],
+  "frozen_inputs_postcheck": {
+    "status": "passed"
+  },
+  "wall_s": 529.5995182860061,
+  "prior_separate_stage_wall_s": 0,
+  "separate_aggregate_wall_s": 529.5995182860061,
+  "within_budget": true,
+  "cumulative_original_and_resume_wall_s": 1388.4828875899839
+}

@@ -1,0 +1,436 @@
+{
+  "scope": "Post-exit artifact/process inventory only; no compiler/loader/numerical/publicdata execution",
+  "attempt": "b94c846a-97c6-48f8-8a23-3568fd11d49a",
+  "actual_receipt_sha256": "eb760bf8bad6aa9392a776a8e1c2ef323acfe36de73680650042ee497cb13fc3",
+  "objects": [
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV1.cpp.o",
+      "sha256": "6c1471bbc9fe35397bff5b9e1f7b728611eba580438bb435bf309a5513b5b0fc",
+      "bytes": 97368,
+      "ninja_start_ms": 15,
+      "ninja_end_ms": 36519,
+      "ninja_command_hash": "b265c6964df360ee",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV1.cpp",
+      "source_sha256": "9efcb6d30f05746f1c1c569e42774727dbfadc5c5f7c2a02fb8bf1f15374ada9",
+      "compile_command_sha256": "c9cf71f4c6bca28b6a71a14fe604b18fe5996352b3245933638540d0e3f862dd"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV2.cpp.o",
+      "sha256": "1975ea01a260aa1ba754a58b671be17878b65896e4899e00edb73655b7af5fff",
+      "bytes": 138504,
+      "ninja_start_ms": 36529,
+      "ninja_end_ms": 80907,
+      "ninja_command_hash": "552dd554bcc978f2",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV2.cpp",
+      "source_sha256": "2380ba95165db4d1cdcfeb03315bd10ba4c6b8ee9334b3686c67dbbbc9a364d1",
+      "compile_command_sha256": "9035f30997aa896cb4aeccd080dc996ede1950b39cd9bf0df6de3114e4568c77"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/dummy.cpp.o",
+      "sha256": "424c0192b84e0dfcda5534a018d51f1f58bdbffff2a60270ee0d68d074323425",
+      "bytes": 800,
+      "ninja_start_ms": 80907,
+      "ninja_end_ms": 80945,
+      "ninja_command_hash": "f4d4844409d528e1",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/dummy.cpp",
+      "source_sha256": "62e7f7a503df9b92c3b744356c8b0af8c18b92f89a3ff72eb2c3cf7d527c9953",
+      "compile_command_sha256": "a21e1ecd00a0810515993c1a1825084b17d857ce811d3b6d93d046541033522c"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/Feature.cpp.o",
+      "sha256": "3de98b29b737733eb06b8ab36c51292e693b4927698b31f9e05bd1d941168afc",
+      "bytes": 12800,
+      "ninja_start_ms": 80945,
+      "ninja_end_ms": 84853,
+      "ninja_command_hash": "f5418a8005bedb7c",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/Feature.cpp",
+      "source_sha256": "dccfa63da40b5f54a7aea3ae42dfdca9d4622b9f0320bf567e5cffdd59e9305c",
+      "compile_command_sha256": "44683073a18b9a408eb10a4613e176226ca5672b8f99e4051031d6f9c9141651"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureDatabase.cpp.o",
+      "sha256": "e42404599ec4c3b53d3b27615c350cdf8b23e78794efa44ae8bef7fe5b8cc614",
+      "bytes": 90840,
+      "ninja_start_ms": 84853,
+      "ninja_end_ms": 92047,
+      "ninja_command_hash": "db1e4a31c749b46d",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureDatabase.cpp",
+      "source_sha256": "2ebdd23caadabd6ad76588b4d8de6fcfcab5fae7409e7fab7a1872af60439239",
+      "compile_command_sha256": "6c46b14c02dc1e8ffd8ebd27aec7a9f5692a6d7ce0043193fda86b520b309b10"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureInitializer.cpp.o",
+      "sha256": "fe2471e2634d32a6668aaa923b030eb5aeda756d100d3315ae912ebfe059937b",
+      "bytes": 249560,
+      "ninja_start_ms": 92048,
+      "ninja_end_ms": 151119,
+      "ninja_command_hash": "d366a0c0b87414b0",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureInitializer.cpp",
+      "source_sha256": "a016e3eeedbe371c56ce43b16f279a58b043ceeb3cc17078ed2b6c4d3ad1058e",
+      "compile_command_sha256": "0b94e1aed1940a83f682c185c290fe927e36f03c602573fcbd06e7944b1380fe"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/sim/BsplineSE3.cpp.o",
+      "sha256": "ed0863e372170eb1de518c6c6e0f2b124d3ec973f9e5ac87da6e5584b5c4f769",
+      "bytes": 81704,
+      "ninja_start_ms": 151120,
+      "ninja_end_ms": 173484,
+      "ninja_command_hash": "6a020855bb8d1c48",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/sim/BsplineSE3.cpp",
+      "source_sha256": "3f9d342e789613e461e4845931289ef3b151adcd1da15f09d10a7ecc033f9ddd",
+      "compile_command_sha256": "8f54550adef1c9f93994454c1d04858002ebb98a9edd2cae61ca805938a46439"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackAruco.cpp.o",
+      "sha256": "c2e74b167216875e89325f33ac944013c892a6d98514305468527d32f1bef0a8",
+      "bytes": 14096,
+      "ninja_start_ms": 173484,
+      "ninja_end_ms": 191356,
+      "ninja_command_hash": "f61c851fadf99fc5",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackAruco.cpp",
+      "source_sha256": "a67709aa8d026529aa9d19dacc3388ca658e6b788addb74400fcadf290f2ac1c",
+      "compile_command_sha256": "264239e66b1cb928f3c514e8b0a83982fe4cb92df0cc968a2e13ce62a7bf6f34"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackBase.cpp.o",
+      "sha256": "d9ff1fb4cbc467555e37e83d4429bc736d7310a0b57ae09c6c44fb0ff90f30c8",
+      "bytes": 101216,
+      "ninja_start_ms": 191357,
+      "ninja_end_ms": 205509,
+      "ninja_command_hash": "8844661f2053d781",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackBase.cpp",
+      "source_sha256": "699d95687ad614dc449cc061a9f35afdd7e0a6e648c70357c0ef39fea13dede9",
+      "compile_command_sha256": "14b8c4e4d8762e33f80ffd05cf0970302d284be292848c0a48f6221ebff61d5a"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackDescriptor.cpp.o",
+      "sha256": "fc23878d83fb3ce8243d1e5114a5dd800faf4798c6a5b00c1fa8f6d6775669d0",
+      "bytes": 180712,
+      "ninja_start_ms": 205511,
+      "ninja_end_ms": 269956,
+      "ninja_command_hash": "18b99ff0932fb981",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackDescriptor.cpp",
+      "source_sha256": "e040ac088f9439c23bdfd798a1da9644f99eee7fe5e63fc0538132e8624a8715",
+      "compile_command_sha256": "52684b6939164ed6f16a532f1cef0748ff7698179b7f72f5e147b841a1689131"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackKLT.cpp.o",
+      "sha256": "a6f4b2cdb2ffd88b23b3feebbda8d11bebb02cbaabc2e7f81d6cb11bbeda8ea2",
+      "bytes": 215008,
+      "ninja_start_ms": 269956,
+      "ninja_end_ms": 283720,
+      "ninja_command_hash": "ddfdd9aff0e81f26",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackKLT.cpp",
+      "source_sha256": "05af28f9b547ae07f619eb01f37b7682216d6ec3b8a5db491834b34790aeeaea",
+      "compile_command_sha256": "fdd9e217c6e82d84a84897922f6d2f1c6fce56019a476978c0979789f004fe17"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackSIM.cpp.o",
+      "sha256": "37a22fabaad4699c42b46921ebbf1bc8dd6024e8dc97f31b529f4930744e71ea",
+      "bytes": 21992,
+      "ninja_start_ms": 283720,
+      "ninja_end_ms": 292474,
+      "ninja_command_hash": "5f333e08b63c5a8e",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackSIM.cpp",
+      "source_sha256": "af761beeb45e67c5c14a2a8738b08639859293e825c11012db3f45328880e1db",
+      "compile_command_sha256": "bfb459031b717c1b3084dc7b8d74019fd6ffc7199cfacfdbedf5976f36b61c55"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/types/Landmark.cpp.o",
+      "sha256": "c71cb9739513ad0d58e1e94d3e001999b5c072106075ceb6cb5e83c9ba0d25fb",
+      "bytes": 9784,
+      "ninja_start_ms": 292474,
+      "ninja_end_ms": 295347,
+      "ninja_command_hash": "2d971c3282f819e8",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/types/Landmark.cpp",
+      "source_sha256": "6b52cd26f96272d0d5ce250bb0cf1c42126d11b41568c6f9d2e669aa7ed0c85f",
+      "compile_command_sha256": "1858084e136bf6363752906ac3af3f09561684bd1fcc5e08ad3f9566a3b574d7"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/print.cpp.o",
+      "sha256": "956541bff7f3f0e4a448e71dcaaf3ca0976822f53a637be5a242e7464ebe4a6a",
+      "bytes": 9696,
+      "ninja_start_ms": 295347,
+      "ninja_end_ms": 295898,
+      "ninja_command_hash": "2552da7d69e8407a",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/print.cpp",
+      "source_sha256": "4629a1f9c34bbc33ae20f596a60b80d9ecd5c6212cf7abbafcb36e3fa6fd6b97",
+      "compile_command_sha256": "2f8e4abba923d7dc3fe9792a592aaa933db081abf342473cfacb1ba36db5ba3f"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/walkthu_imu_observer.cpp.o",
+      "sha256": "3c991524b33f670018e0dc108ee9389501cb924990035309d7e2653e8b0f89d0",
+      "bytes": 5584,
+      "ninja_start_ms": 295898,
+      "ninja_end_ms": 296187,
+      "ninja_command_hash": "1cddb1b20c49745a",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/walkthu_imu_observer.cpp",
+      "source_sha256": "642001316c7df4cce4589d38c0d5d4014c4802a16d7371791c1d79719387c55c",
+      "compile_command_sha256": "2131be9ede62216ee350cb64a3fe83e2a32d41b807d11c4916c19d647cca5c6b"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_GenericPrior.cpp.o",
+      "sha256": "5f8f7a1ea571a852842f4f333bc2dfff49e3d9eed9c6a43016dd78d5d7bb8d5b",
+      "bytes": 223472,
+      "ninja_start_ms": 296187,
+      "ninja_end_ms": 335969,
+      "ninja_command_hash": "5137588c5f590881",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_GenericPrior.cpp",
+      "source_sha256": "c388c428fa58125281f1e3d2d93093eddbac10da917e4a72e5e41bdbf6130e67",
+      "compile_command_sha256": "f090f0bdbeb03e378276aa60b6064bfd089cbf006acaaa49862244c0409c99d4"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImageReprojCalib.cpp.o",
+      "sha256": "96357b625d2d1b47f4ddc1c17977e5f0a73f6ac8585071ae0a9becb885dde4bf",
+      "bytes": 108272,
+      "ninja_start_ms": 335969,
+      "ninja_end_ms": 363560,
+      "ninja_command_hash": "cb4ed9a6c88b69e9",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImageReprojCalib.cpp",
+      "source_sha256": "828404bf550be35ced68f950ca6dd684566ca2063ad19a6ef3429226801a892c",
+      "compile_command_sha256": "352744b64530b1c034924d3e7f9b1d70dae02460d6d6b5dc8eba3dd1abc2618c"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImuCPIv1.cpp.o",
+      "sha256": "797ac1825347c20b4eae1a0cd6d79314480ef68778522243cf125e8234690506",
+      "bytes": 203824,
+      "ninja_start_ms": 363560,
+      "ninja_end_ms": 394302,
+      "ninja_command_hash": "5d66147427eaef4a",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImuCPIv1.cpp",
+      "source_sha256": "495ef7e88a4628a02cff5c51cbd4fedc456745d2bf8bff9f94bde3496b5985d6",
+      "compile_command_sha256": "3c7ac9836212fc474db8fa6c419110e7611feb756f1cfd50144c25a0f7b43804"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/State_JPLQuatLocal.cpp.o",
+      "sha256": "f1b425ffee5569368a9f4ff1063f2ca8735952f2351514833f8fe4239154ff94",
+      "bytes": 14936,
+      "ninja_start_ms": 394303,
+      "ninja_end_ms": 420519,
+      "ninja_command_hash": "4a7c7e10d95e81f3",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/State_JPLQuatLocal.cpp",
+      "source_sha256": "c72d5af943daf9692a5ca8dc1467ea571cb5c1f0a5972323e145d4e9295ec57b",
+      "compile_command_sha256": "eec33c6b4f841d3a35a4f083969cc0cdcc51afe4efbba5489f68f2ffd5cf5391"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dummy.cpp.o",
+      "sha256": "424c0192b84e0dfcda5534a018d51f1f58bdbffff2a60270ee0d68d074323425",
+      "bytes": 800,
+      "ninja_start_ms": 420519,
+      "ninja_end_ms": 420589,
+      "ninja_command_hash": "f0649bfbc9a16220",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dummy.cpp",
+      "source_sha256": "5083f27573e5efcaffabd84550042ad47dd2d81f3f23655f8d839153f2d06ea9",
+      "compile_command_sha256": "71964c383697e11409f4508b603747f4cad9cd952b77b1a96e1364147e70a607"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dynamic/DynamicInitializer.cpp.o",
+      "sha256": "3899f1713740be63a0df2f4005dbc5824284f34843fbb770a59e9b24a8460e59",
+      "bytes": 892088,
+      "ninja_start_ms": 420589,
+      "ninja_end_ms": 512482,
+      "ninja_command_hash": "445ac90e15b4c0ea",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dynamic/DynamicInitializer.cpp",
+      "source_sha256": "d223bff748a3836c035c7829a5d054240a76db7aa938283f7a52429533bb0d3e",
+      "compile_command_sha256": "274d91fbb31139898c94a3495142d333dfb6ecaa7949cd97dbe1cb77bd873764"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/init/InertialInitializer.cpp.o",
+      "sha256": "936307e322e81849ff59ef2da4e49ebb89f484bd4d80e00046580b4e75921ec6",
+      "bytes": 79104,
+      "ninja_start_ms": 512482,
+      "ninja_end_ms": 557467,
+      "ninja_command_hash": "4f3546646865916b",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/init/InertialInitializer.cpp",
+      "source_sha256": "211601b4cf1ccc65392fe38e7c59ab5a3c61041d70984978028d3f166073df00",
+      "compile_command_sha256": "02fb97d4580a3fdc26df13eb0257ecdcfe7006f7c13a5baf6d7b4fc611e57d75"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/sim/SimulatorInit.cpp.o",
+      "sha256": "c3dff2b55057f88beaad8451205eeb6d1576f1ec70da127529823e4aa3092e0c",
+      "bytes": 234144,
+      "ninja_start_ms": 557467,
+      "ninja_end_ms": 588444,
+      "ninja_command_hash": "cdf3f11780f582dc",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/sim/SimulatorInit.cpp",
+      "source_sha256": "91e571e8862790dc2d074fd4956bde841176f15f6cd96cd3b4eb72b484898a49",
+      "compile_command_sha256": "861c13eb1d3476472702d3ece196fa4f0157c29b57f029aa02ba6f64800c9cdc"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/static/StaticInitializer.cpp.o",
+      "sha256": "ccfed9336222473fe07151365f7d005185a58d3856c54041943238c2f7229975",
+      "bytes": 52576,
+      "ninja_start_ms": 588445,
+      "ninja_end_ms": 625991,
+      "ninja_command_hash": "a8d374f11db719e9",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/static/StaticInitializer.cpp",
+      "source_sha256": "19d5b24d2a94b1a5fccc24539d0f08ad8b82792c1e906758ac126e602a0c7e70",
+      "compile_command_sha256": "281ba919940982fcb5d1f706c51e6a68082e1ef416ec1e257bc14b746147f50f"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/dummy.cpp.o",
+      "sha256": "424c0192b84e0dfcda5534a018d51f1f58bdbffff2a60270ee0d68d074323425",
+      "bytes": 800,
+      "ninja_start_ms": 625992,
+      "ninja_end_ms": 626111,
+      "ninja_command_hash": "14c171d08aafc888",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/dummy.cpp",
+      "source_sha256": "bdd0c10ab86468fae96d8bf8d365b606d39835ca7ac70d1cd4b7dcfcdbe555b2",
+      "compile_command_sha256": "43a30d035d9c41da0e614b2ec2571d48bd997866b7a6b7a4014e143e157ba3a9"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/sim/Simulator.cpp.o",
+      "sha256": "dae0ed17394fcc94fdb607d9dbdeebc93f7e1b1d3c01fb9c85bff0b06e951884",
+      "bytes": 559944,
+      "ninja_start_ms": 626111,
+      "ninja_end_ms": 672139,
+      "ninja_command_hash": "5ec37501197be74d",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/sim/Simulator.cpp",
+      "source_sha256": "c87eaf8abae5495b5a19fc38e2b7bd28f74c63602e2bad4502a3ebf3c3c90369",
+      "compile_command_sha256": "7a70c31f8f63ff2ab1701f656ce5b86fe0614938964bb5cd4abab315dbaa13d5"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/state/State.cpp.o",
+      "sha256": "19a2fdd0999815a8978ada1705894cb333b8005419be376cc346966c224cd4b8",
+      "bytes": 180032,
+      "ninja_start_ms": 672140,
+      "ninja_end_ms": 690060,
+      "ninja_command_hash": "d49c3b1c8c6e4fcc",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/state/State.cpp",
+      "source_sha256": "f9e523eeb63a83bc96e7be7dbb7ad1ecf0300e8195b939fcd233f8c5f9763050",
+      "compile_command_sha256": "fb766c9e7a8cd8099f117a9f9a9bcea6119c0d3fc6a35f682221135da46905a2"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/state/StateHelper.cpp.o",
+      "sha256": "4d522c4e7bbed7a3a678180c7230325ec0e7901e1df7c470cf52f32dfb95bc10",
+      "bytes": 579000,
+      "ninja_start_ms": 45,
+      "ninja_end_ms": 65923,
+      "ninja_command_hash": "a6a9b64f2fdf68f4",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/state/StateHelper.cpp",
+      "source_sha256": "efbc95a15fbd931178af75a5b65b60cbf563c6f0f311624d7b6c1e010be37945",
+      "compile_command_sha256": "cca41a32006b9341c9ffb1171d8bea6965e74e3d435dbb4e4315bbf1fe073629"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/state/Propagator.cpp.o",
+      "sha256": "dea59d153f36be021c77a8a50d64eaf59a9b1d6d9b2e67b327e2438bad5ebd97",
+      "bytes": 371656,
+      "ninja_start_ms": 65923,
+      "ninja_end_ms": 143768,
+      "ninja_command_hash": "2bab04b1cd0ca980",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/state/Propagator.cpp",
+      "source_sha256": "893ee05f1cd7e67759c7282aabef37402fd49cad2d7cec0663c5754a35bcdba3",
+      "compile_command_sha256": "024db3f24ec6f117c72e94bad3dc933b0054f547804c2efaf68c04fb0fdda0ea"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/core/VioManager.cpp.o",
+      "sha256": "37b313ed7ee81377fc62b6a97e6afbf8ac6fc48f7e7ab6b3f0db2cf9b924ba91",
+      "bytes": 597096,
+      "ninja_start_ms": 143768,
+      "ninja_end_ms": 199571,
+      "ninja_command_hash": "82b01cedaa6f54e3",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/core/VioManager.cpp",
+      "source_sha256": "13d0c40710f2d267e8b5967c9a91d026c12a79fec174b63154942ae97b896182",
+      "compile_command_sha256": "92103dc106441eebf636706a9f26e70112ab03796ffcf6e9a8d10c4b68b4c94a"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/core/VioManagerHelper.cpp.o",
+      "sha256": "2fd30011d2b25c902e6d5a881bc5caeb49c494555291c013e785379aa837cdc3",
+      "bytes": 249560,
+      "ninja_start_ms": 199573,
+      "ninja_end_ms": 274401,
+      "ninja_command_hash": "806a054e2fa29201",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/core/VioManagerHelper.cpp",
+      "source_sha256": "c095a93de47de41e4dc22026dd110fb629272770339b232e030e0d7ebfe11355",
+      "compile_command_sha256": "54ad134415023c153ee0e10c7e6b52012c914c6b56324c40afa3beeac22a272e"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterHelper.cpp.o",
+      "sha256": "a290080a87568ea7530dfbb3eade4400ed239a2fd4a60b4bd91879a769359105",
+      "bytes": 184400,
+      "ninja_start_ms": 274402,
+      "ninja_end_ms": 297334,
+      "ninja_command_hash": "33ea7a5e59431bb9",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/update/UpdaterHelper.cpp",
+      "source_sha256": "f68fc2e1dd04a6a33e94c576839dc4643114d2100ddb69f1b00da09bd7b12714",
+      "compile_command_sha256": "1f6f1cbcc4285d8db16c7c6e6e8cce84479399d725329a9fb6c7dab97e0e065a"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterMSCKF.cpp.o",
+      "sha256": "5440e8996245ea7544985335dfa27902254e54b6aadbf069e32ec6aa27ece26b",
+      "bytes": 477752,
+      "ninja_start_ms": 297335,
+      "ninja_end_ms": 366400,
+      "ninja_command_hash": "a6d152b34d81ec9",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/update/UpdaterMSCKF.cpp",
+      "source_sha256": "b0c2c51bb7e5a0593702cba93c006304fd9408be0c5b1bbfd79499248a6327b5",
+      "compile_command_sha256": "0178f4ea23fd28ee761feb2c44d57702983972c71d22109e2b0851a192f4e61d"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterSLAM.cpp.o",
+      "sha256": "dbaa4f78c0a27835bcada070cd770a0a027ea92a78dad37d54b38b151f2633f5",
+      "bytes": 673624,
+      "ninja_start_ms": 366400,
+      "ninja_end_ms": 415996,
+      "ninja_command_hash": "6e283989335418c0",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/update/UpdaterSLAM.cpp",
+      "source_sha256": "6f44e7dbab3b1787821597d275e7c4a59a8d447eac25e4dcfdeb4a70c1bd7e3c",
+      "compile_command_sha256": "024b62b8791875a11e7a2e1d569fd7378fa98f8bdd76113dd5804c78e48ed6a2"
+    },
+    {
+      "path": "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterZeroVelocity.cpp.o",
+      "sha256": "edd9b58873b301d568af4f1d91da2d7c89a09dd3c1be7bbae65461f3be611603",
+      "bytes": 376792,
+      "ninja_start_ms": 415997,
+      "ninja_end_ms": 448291,
+      "ninja_command_hash": "d7584193a7cb5c3",
+      "source": "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src/update/UpdaterZeroVelocity.cpp",
+      "source_sha256": "adeacc26e9286acb4cab7fb31eab383b23a5362a8dd1d28878c83c2934881ea1",
+      "compile_command_sha256": "64e511d388cfcab5894c6581b9b6606d176dcca1aeb3302cca83c6098dfbb73c"
+    }
+  ],
+  "completed_compile_actions": 35,
+  "completed_link_actions": 1,
+  "remaining_requested_compile_outputs": [
+    "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o"
+  ],
+  "library": {
+    "path": "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/libov_msckf_lib.so",
+    "sha256": "21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520",
+    "bytes": 2811872,
+    "elf_type": "ET_DYN",
+    "ninja_command_hash": "dc397263b1c639c2"
+  },
+  "driver_exists": false,
+  "original27_objects_unchanged": true,
+  "source_freeze_owned100_unchanged": true,
+  "original85_publication_unchanged": true,
+  "current_descriptors": {
+    "build.ninja": "baa0a91de8f82bcbe3dbf9fd886bfa4c5c60d8d0d87e3b4a2e7a3aed1d3a61ac",
+    "CMakeCache.txt": "60ae7f28d09fd3f17595699d5f3f4dca52069f674b1ccbc19f057e92ed4a832f",
+    "compile_commands.json": "a7050f6e9a7cbd2c776f29ff992e85bbe3a82a93efd66d5d13d6a758a10f5922",
+    ".ninja_log": "5f95294f4f946b0493eb7943267ccf2f4a046b97a0e3b321b2f5d47055cece6a",
+    ".ninja_deps": "d3590229ba773b07724af0b9fdcad01e4e42a2f3142fbb5d7ed4500522b5b837"
+  },
+  "process_group_audit": {
+    "observed_at_utc": "2026-10-16T09:05:08.592521+00:00",
+    "group": 190771,
+    "members": [
+      {
+        "pid": 190772,
+        "state": "Z",
+        "ppid": 1,
+        "has_executable": false
+      }
+    ],
+    "live_non_zombie_members": 0,
+    "original_no_children_false_preserved": true
+  },
+  "limit": "Ninja start/end milliseconds are local to their build invocation, not a shared cumulative clock. Loader/sixsmokes/eightrejects and benchmark sensor/image/reference execution remain absent. Header closure for35objects awaits post-exit independent audit.",
+  "remaining_all_target_compilation_database_outputs": [
+    "CMakeFiles/run_simulation.dir/src/run_simulation.cpp.o",
+    "CMakeFiles/test_sim_meas.dir/src/test_sim_meas.cpp.o",
+    "CMakeFiles/test_sim_repeat.dir/src/test_sim_repeat.cpp.o",
+    "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o"
+  ]
+}
