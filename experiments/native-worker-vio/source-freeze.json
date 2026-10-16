@@ -48,8 +48,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/controls.py",
-      "bytes": 4311,
-      "sha256": "38ccd1794c7cbe22a5acaedb3c2d44825700e2d24db96e9d230fe7a1573a6466",
+      "bytes": 4310,
+      "sha256": "3a7a146d94277bcc7b4b94ccccfe41a6d5b69f15bdeeb2919bc7752cd2778488",
       "role": "selected-source-input"
     },
     {
@@ -133,7 +133,7 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/source-static-checks.json",
       "bytes": 626,
-      "sha256": "a2be5069dbb429b73f93252242653c187b9eaaf8479516bb124d611862c37a59",
+      "sha256": "cae65baaf2f2f115392d6035b8a1e59fccd1832f5917651a8af8f7ab42935c6d",
       "role": "selected-source-input"
     },
     {
@@ -294,5 +294,6 @@
   "no_public_input_or_GT": true,
   "native_qualified_positions": 0,
   "app_shared_contract_changed": false,
-  "old_public_freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db"
+  "old_public_freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db",
+  "previous_source_freeze_sha256": "8fb033c0c455cd622975a263d81ba90395a106adc029d528fb2cddea8164675b"
 }

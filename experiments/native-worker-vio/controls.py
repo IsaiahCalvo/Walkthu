@@ -6,7 +6,7 @@ ROOT=Path('/workspace/scratch/native-worker-vio-external/controls')
 
 def main():
  started=time.monotonic();run_id=str(uuid.uuid4());folder=ROOT/run_id
- 
+
  if any(p.is_symlink()for p in [folder,*folder.parents]):raise ValueError('no-output-symlink')
  folder.mkdir(parents=True,exist_ok=False);target=folder/'receipt.json'
  receipt={'uuid':run_id,'status':'pending','whole_cap_s':20,'expected_controls':30,'target_execution':'not-started','public_input':False,'native_qualified_positions':0}
