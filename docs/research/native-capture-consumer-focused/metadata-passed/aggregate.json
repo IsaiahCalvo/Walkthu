@@ -2,7 +2,7 @@
   "sourceCommit": "1dd34315422ff44508fe490e1d121a32b25aa245",
   "state": "passed",
   "passed": true,
-  "testFiles": 11,
+  "testFiles": 3,
   "testsPassed": 56,
   "testsFailed": 0,
   "testsTotal": 56,
@@ -19,5 +19,6 @@
     "sha256": "cecde07e78f0b98a42d6809bd1ff64ebd9d0bf347ed3d744b321eab5159c5b80",
     "bytes": 24205
   },
-  "limits": "Authored software controls and full mobile typecheck only; no native bridge/device/hardware accuracy/metric positioning qualification."
+  "limits": "Authored software controls and full mobile typecheck only; no native bridge/device/hardware accuracy/metric positioning qualification.",
+  "vitestSuiteCountIncludingDescribeBlocks": 11
 }

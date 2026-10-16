@@ -1,9 +1,13 @@
 {
-  "kind": "Actual56mobile+fullmobiletypes pass; noncircular publication inventory",
+  "kind": "Actual56mobile+fullmobiletypes pass; noncircular publication inventory; suite-count label corrected, original aggregate retained",
   "files": {
-    "aggregate.json": {
+    "aggregate-before-suite-count-label-correction.json": {
       "bytes": 840,
       "sha256": "371fa348ce519901ad46387df4a1d9de7f4225c17f1082fa8955b2f5cb21c242"
+    },
+    "aggregate.json": {
+      "bytes": 888,
+      "sha256": "f5120cd6f6583ea69b52dda079929d645bfdc497c028e98ec4308d193512dfbe"
     },
     "full-mobile-types.log": {
       "bytes": 0,

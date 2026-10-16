@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "1dd34315422ff44508fe490e1d121a32b25aa245",
+  "state": "passed",
+  "passed": true,
+  "testFiles": 11,
+  "testsPassed": 56,
+  "testsFailed": 0,
+  "testsTotal": 56,
+  "fullMobileTypesExitCode": 0,
+  "executionElapsedSeconds": 28.815304460993502,
+  "cleanupElapsedSeconds": 0.07580910899559967,
+  "wholeElapsedSeconds": 28.94160822899721,
+  "sourcePins": 26,
+  "toolPins": 4,
+  "sourceAndToolsUnchanged": true,
+  "finalOwned": [],
+  "rawTestReport": {
+    "path": "/workspace/scratch/native-capture-metadata-focused/2043073a-001c-4e57-aac4-906c68143702/tests.json",
+    "sha256": "cecde07e78f0b98a42d6809bd1ff64ebd9d0bf347ed3d744b321eab5159c5b80",
+    "bytes": 24205
+  },
+  "limits": "Authored software controls and full mobile typecheck only; no native bridge/device/hardware accuracy/metric positioning qualification."
+}

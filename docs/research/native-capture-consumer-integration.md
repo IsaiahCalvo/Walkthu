@@ -216,3 +216,8 @@ The source-only/unrun statements above describe their historical checkpoint;
 this actual result applies to the corrected frozen1dd3431 source. No native
 bridge, Android device, source synchronization, physical accuracy, qualified K,
 extrinsic or metric-position claim follows from these authored software checks.
+
+The first metadata aggregate mislabeled Vitest's11 suites (including describe
+blocks) as testFiles. A metadata-only correction records3 actual testResult files
+and the original11-suite count separately, preserving the original aggregate.
+All56 assertions, command exits, receipts, source hashes and durations are unchanged.
