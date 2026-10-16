@@ -55,4 +55,13 @@ describe("actual-native-read bracket mapping contract", () => {
     Object.assign(input, { hostBeforeMs: 999 });
     expect(r.raw?.bracket.hostBeforeMs).toBe(100.125);
   });
+  it("fails malformed rate assertions instead of treating them as a zero-error clock", () => {
+    for (const rate of [undefined, [], { basis: "guessed", maxErrorPpb: 0, evidenceId: "x" },
+      { basis: "api-common-rate", maxErrorPpb: NaN, evidenceId: "x" },
+      { basis: "api-common-rate", maxErrorPpb: -1, evidenceId: "x" },
+      { basis: "api-common-rate", maxErrorPpb: 0, evidenceId: "" }]) {
+      const input = { ...bracket(), rate } as unknown as IndoorClockBracket;
+      expect(map(input.sourceNanoseconds, input)).toMatchObject({ state: "failed", reason: "invalid-relative-clock-rate", mapping: null });
+    }
+  });
 });
