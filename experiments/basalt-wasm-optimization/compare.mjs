@@ -41,12 +41,57 @@ export function difference(a,b,path='') {
   if(JSON.stringify(ak)!==JSON.stringify(bk))return{path,reason:'exact-object-keys'};
   for(const k of ak){const d=difference(a[k],b[k],path+'/'+k);if(d)return d;}return null;
 }
-function validateCommand(command) {
+export function validateCommand(command) {
   if(!command||typeof command!=='object'||Array.isArray(command)||!ACTIONS.has(command.action))throw Error('ABI-action');
   const keys=new Set(['action','handle','source_clock','clock_epoch','frame_epoch',
     ...({create:['mode','qualification'],imu:['source_ns','accel','gyro'],camera:['source_ns','capture_id','observations','source_valid'],pump:[],finish:[],destroy:[]}[command.action])]);
   if(Object.keys(command).some(k=>!keys.has(k)))throw Error('unknown-ABI-input-no-truth');
+  if(['imu','camera'].includes(command.action)&&typeof command.source_ns!=='string')throw Error('explicit-source-ns');
   if(command.source_ns!==undefined&&(typeof command.source_ns!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(command.source_ns)||BigInt(command.source_ns)>MAX_NS))throw Error('exact-ns');
+  if(command.action==='camera'&&typeof command.source_valid!=='boolean')throw Error('explicit-source-valid-required');
+}
+function exactKeys(value,keys,label) {
+  if(!value||typeof value!=='object'||Array.isArray(value)||JSON.stringify(Object.keys(value).sort())!==JSON.stringify([...keys].sort()))throw Error(label);
+}
+// This is the wrapper call boundary, not reconstructed C++ request_id input.
+// IncrementalClient assigns its own request IDs identically in each fresh host.
+export function parseAbiTape(text,expected) {
+  if(typeof text!=='string'||Buffer.byteLength(text)>32*1024*1024||!text.endsWith('\n'))throw Error('bounded-complete-tape');
+  const lines=text.slice(0,-1).split('\n');
+  if(lines.length<3||lines.length>65538||lines.some(line=>Buffer.byteLength(line)>1024*1024))throw Error('bounded-tape-rows');
+  const header=JSON.parse(lines[0]),footer=JSON.parse(lines.at(-1));
+  exactKeys(header,['kind','format','moduleSha256','hostSha256','files','fileSha256'],'tape-header-keys');
+  if(header.kind!=='header'||header.format!=='walkthu-basalt-abi-tape-v1'||header.moduleSha256!==expected.moduleSha256||header.hostSha256!==expected.hostSha256)throw Error('tape-origin-identity');
+  for(const object of [header.files,header.fileSha256,expected.files])exactKeys(object,['calibration.json','config.json'],'tape-files');
+  for(const name of ['calibration.json','config.json']) {
+    if(typeof header.files[name]!=='string'||header.files[name]!==expected.files[name]||header.fileSha256[name]!==HASH(Buffer.from(header.files[name],'utf8')))throw Error('tape-file-bytes');
+  }
+  exactKeys(footer,['kind','status','callCount','hostRetirement','internalHostDisposeIsNotWrapperCall','completeness'],'tape-footer-keys');
+  if(footer.kind!=='footer'||typeof footer.status!=='string'||footer.status.length>128||footer.internalHostDisposeIsNotWrapperCall!==true||footer.completeness!=='wrapper-issued calls only; a terminal footer is required')throw Error('tape-footer');
+  if(!Number.isSafeInteger(footer.callCount)||footer.callCount!==lines.length-2||footer.callCount!==expected.expectedCommands)throw Error('command-denominator');
+  const commands=[];let cameras=0,scope=null,handle=null,terminal=false;
+  for(let ordinal=0;ordinal<footer.callCount;ordinal++) {
+    const row=JSON.parse(lines[ordinal+1]);exactKeys(row,['kind','ordinal','input'],'tape-call-keys');
+    if(row.kind!=='call'||row.ordinal!==ordinal)throw Error('tape-call-order');
+    const command=row.input;validateCommand(command);
+    if(terminal)throw Error('tape-call-after-destroy');
+    for(const key of ['source_clock','clock_epoch','frame_epoch'])if(typeof command[key]!=='string'||command[key].length<1||command[key].length>256)throw Error('explicit-source-scope');
+    const currentScope=JSON.stringify([command.source_clock,command.clock_epoch,command.frame_epoch]);
+    if(ordinal===0) {
+      if(command.action!=='create'||Object.hasOwn(command,'handle'))throw Error('tape-first-create');
+      scope=currentScope;
+    }else {
+      if(command.action==='create'||currentScope!==scope)throw Error('tape-scope-change');
+      if(!Number.isSafeInteger(command.handle)||command.handle<1||command.handle>2147483647)throw Error('tape-handle');
+      if(handle===null)handle=command.handle;
+      if(command.handle!==handle)throw Error('tape-handle-change');
+    }
+    if(command.action==='camera')cameras++;
+    if(command.action==='destroy')terminal=true;
+    commands.push(command);
+  }
+  if(cameras!==expected.expectedCameras||cameras>601)throw Error('camera-denominator');
+  return {commands,header,footer};
 }
 function percentile(values,q){if(!values.length)return null;const v=[...values].sort((a,b)=>a-b);return v[Math.ceil(q*v.length)-1];}
 async function main(){
@@ -63,15 +108,18 @@ async function main(){
     if(built.state!=='compiled-not-numerically-qualified'||built.output?.sha256!==m.candidate.sha256||built.plan_sha256!==m.buildPlanSha256)throw Error('actual-compiled-candidate-receipt');
     const calibration=readPinned(m.calibration,1024*1024).toString('utf8'),config=readPinned(m.config,65536).toString('utf8');
     if(m.config.sha256!=='3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d'||JSON.parse(config).value0?.['config.vio_max_iterations']!==7)throw Error('original-config7-eight-attempts');
-    const tape=readPinned(m.commands,64*1024*1024).toString('utf8');const lines=tape.split('\n');if(lines.at(-1)==='')lines.pop();
-    if(lines.length!==m.expectedCommands)throw Error('command-denominator');
+    const tape=readPinned(m.commands,32*1024*1024).toString('utf8');
+    const parsed=parseAbiTape(tape,{moduleSha256:m.baseline.sha256,hostSha256:m.host.sha256,files:{'calibration.json':calibration,'config.json':config},expectedCommands:m.expectedCommands,expectedCameras:m.expectedCameras});
+    report.tapeSha256=m.commands.sha256;report.tapeTerminalStatus=parsed.footer.status;report.tapeHostRetirementSha256=HASH(JSON.stringify(parsed.footer.hostRetirement));
+    if(parsed.footer.status!=='completed-offline-source-comparison')throw Error('tape-source-attempt-incomplete');
+    const commands=parsed.commands;
     const modules=[new WebAssembly.Module(baseline),new WebAssembly.Module(candidate)];
     for(const field of ['imports','exports'])if(JSON.stringify(WebAssembly.Module[field](modules[0]))!==JSON.stringify(WebAssembly.Module[field](modules[1])))throw Error('module-'+field+'-changed');
     globalThis.self=globalThis;vm.runInThisContext(host.toString('utf8'),{filename:'unchanged-observed-host.js'});
     for(const bytes of [baseline,candidate])sessions.push(await globalThis.WalkthuBasaltReactor.create({module:bytes.toString('base64'),files:{'calibration.json':calibration,'config.json':config}}));
-    for(let ordinal=0;ordinal<lines.length;ordinal++) {
+    for(let ordinal=0;ordinal<commands.length;ordinal++) {
       if(performance.now()-started>600000)throw Error('backend-comparison-cap');
-      if(Buffer.byteLength(lines[ordinal])>1024*1024)throw Error('command-size');const command=JSON.parse(lines[ordinal]);validateCommand(command);
+      const command=commands[ordinal];
       if(command.action==='camera'&&++report.cameras>601)throw Error('camera-cap');
       const responses=[];
       for(const index of ordinal%2?[1,0]:[0,1]) {
@@ -81,6 +129,7 @@ async function main(){
       }
       const mismatch=difference(responses[0],responses[1]);report.commands++;
       if(mismatch){report.firstDifference={ordinal,...mismatch};throw Error('parity-failed');}
+      if(command.action==='create'&&(responses[0].status!=='created'||commands[ordinal+1]?.handle!==responses[0].handle))throw Error('tape-returned-handle-mismatch');
       if(responses[0].status==='emitted')report.emitted++;
     }
     if(report.cameras!==m.expectedCameras)throw Error('camera-denominator');
@@ -92,6 +141,7 @@ async function main(){
     report.wallMs=performance.now()-started;if(report.wallMs>600000)report.state='failed';
     const timing=v=>({calls:v.length,medianMs:percentile(v,.5),p95Ms:percentile(v,.95),maxMs:v.length?Math.max(...v):null});
     report.callTimes=times.map(timing);report.pumpTimes=pumpTimes.map(timing);report.optimizerAttemptedPumpTimes=optimizerTimes.map(timing);
+    report.numericalEstimatorExercised=report.emitted>0&&optimizerTimes.every(values=>values.length>0);
     atomic(output,report);
   }
   process.exitCode=report.state==='paired-ABI-parity-passed-unqualified'?0:1;

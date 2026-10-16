@@ -2905,9 +2905,9 @@
   "own_source_sha256": {
     "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
     "build.py": "28ab451cad0b0d189c65e281eb0ce4c5013296ccdc84a954671efeaed24becb7",
-    "compare.mjs": "8dd9d84423a9f383b94aa00ec88ec369bebd0afbfc68aa8e5256ac6b4a243fa7",
-    "compare.test.mjs": "88e42e021bbc9363765d1ba0d1c2d917b664da9b70bc2b84601ae24604ce2814",
-    "protocol.md": "4b36ad0ca2a00f96bb0dfd5ad5f964e6cd097d2e718cdd5f6d1bd9e5662168a7"
+    "compare.mjs": "df126c7da16e6497fa9006935461e783d2c2cdcbc22dc256ac25457b2f414896",
+    "compare.test.mjs": "6b27a38023df45f4fc6f669ae2de77cc7bb5f6bb839ee62788943d3845b90e87",
+    "protocol.md": "8c77f4575269df6ac520ccacd70ee36cda8ac8bf46a4b0f50cbdf4bba8f11db4"
   },
   "execution_cap_s": 900,
   "cleanup_cap_s": 20,
@@ -2923,5 +2923,5 @@
     "value": 7,
     "inclusive_attempts": 8
   },
-  "later_replay_scope": "Separately frozen incoming ABI command tape/identical files, no GT. No active long outputs read."
+  "later_replay_scope": "Separately frozen walkthu-basalt-abi-tape-v1 header/call/footer, exact pre-call packets and UTF8 files; original config7 only; no GT/reconstruction. Nineteen comparator controls authored, unexecuted."
 }
