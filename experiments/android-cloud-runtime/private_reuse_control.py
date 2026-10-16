@@ -88,6 +88,12 @@ def main():
         if p.returncode:
             raise RuntimeError('Real private-volume control child failed')
         receipt['actual'] = json.loads(stdout)
+        # The read-only bind must not make the host's source path read-only.
+        # Touch only this authored fixture, then remove it before body audit.
+        probe = fixture.root / 'parent-write-after-child-exit'
+        probe.write_text('authored parent mount-isolation probe')
+        probe.unlink()
+        receipt['parent_source_writable_after_namespace_exit'] = True
         # Observe source manifest/body equality again in the unchanged parent
         # namespace, after the child mount namespace has actually exited.
         receipt['source_after_child_exit'] = fixture.audit()['status']

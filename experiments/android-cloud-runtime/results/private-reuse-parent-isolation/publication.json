@@ -1,0 +1,10 @@
+{
+  "files_sha256": {
+    "experiments/android-cloud-runtime/private_reuse_control.py": "e3092824135a49efcf965ae48825d19b2b1db210532def590317c777084c38ee",
+    "experiments/android-cloud-runtime/results/private-reuse-parent-isolation/observed.json": "89a9df212c8305e905d556dbc000232aa62bc2b15f2c1faf52310735b069dd49",
+    "experiments/android-cloud-runtime/results/private-reuse-parent-isolation/receipt.json": "44467453df3841850aebe80972e4408129c3a8464e0c5a1ac67e80972be3ccea"
+  },
+  "prior_component_publication_commit": "f9a4495c",
+  "protocol": "walkthu-private-reuse-parent-isolation-publication/v1",
+  "scope": "Additional parent-write-after-child-exit control only; runtime source/template unchanged. Prior source manifest remains historical at its commit."
+}

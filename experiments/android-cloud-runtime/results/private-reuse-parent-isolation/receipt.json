@@ -1,0 +1,45 @@
+{
+  "actual": {
+    "actual_file_allocated_bytes": 16384,
+    "logical_mount_bytes": 8589934592,
+    "namespace_identity": {
+      "mnt": 4026532216,
+      "net": 4026532217,
+      "user": 4026532213
+    },
+    "no_emulator_started": true,
+    "readonly_bind_observed": true,
+    "source_copy": {
+      "copy": {
+        "copied_files": 6,
+        "ram_snapshot": false,
+        "restoration_ready": false,
+        "status": "paired-disks-cloned-unqualified"
+      },
+      "manifest_sha256": "8f3915cdf52742101c3685b991c67ce60f796ae302ed2d7ad3e535dfba1ddcad",
+      "restoration_ready": false,
+      "source_bodies_before_after_equal": true,
+      "status": "private-volume-seeded-unqualified"
+    },
+    "status": "passed-private-fixture-only"
+  },
+  "child_stderr": "",
+  "child_terminal_exit": 0,
+  "elapsed_seconds_lower_bound": 0.14468829199904576,
+  "exit": 0,
+  "group_absent": true,
+  "no_emulator_started": true,
+  "parent_source_writable_after_namespace_exit": true,
+  "source_after_child_exit": "forensic-files-and-peer-chain-verified",
+  "sources_after": {
+    "private_reuse_control.py": "e3092824135a49efcf965ae48825d19b2b1db210532def590317c777084c38ee",
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "test_reuse_avd.py": "e8c443680d4e73c90c915008a12b273acde529f86f213be75a55836f699049ab"
+  },
+  "sources_before": {
+    "private_reuse_control.py": "e3092824135a49efcf965ae48825d19b2b1db210532def590317c777084c38ee",
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "test_reuse_avd.py": "e8c443680d4e73c90c915008a12b273acde529f86f213be75a55836f699049ab"
+  },
+  "status": "passed"
+}

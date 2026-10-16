@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "seconds": 0.6418897630064748,
+  "source_before": "e3092824135a49efcf965ae48825d19b2b1db210532def590317c777084c38ee",
+  "source_after": "e3092824135a49efcf965ae48825d19b2b1db210532def590317c777084c38ee",
+  "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "no_android_started": true
+}
