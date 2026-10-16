@@ -1,0 +1,10 @@
+{
+  "scope": "connected Vercel read of main-app feature preview; no new publication or phone-lab change",
+  "commit": "9165430f1ddfe6229d3fb7e74c887052498b5206",
+  "project_id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+  "deployment_id": "dpl_6L9bpE2ApzUMm15KxDa8nejaPLbo",
+  "state": "READY",
+  "target": null,
+  "url": "https://walkthrough-jucwzvx0r-isaiahcalvo123-5536s-projects.vercel.app",
+  "full_local_gate_substitute": false
+}

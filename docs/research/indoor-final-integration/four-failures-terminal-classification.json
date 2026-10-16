@@ -1,0 +1,42 @@
+{
+  "scope": "terminal errors from actual full verification; not inferred from case durations",
+  "source_commit": "39ce76a7a6c5752a40ca5a29301cc0dac46f0118",
+  "source_trees": {
+    "apps": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+    "packages": "7ce721e6c8e05e77c236d0c02e2c895917771158"
+  },
+  "elapsed_s": 749.6639034600084,
+  "exit_code": 1,
+  "lint": "passed",
+  "shared_passed": 233,
+  "web_passed": 2053,
+  "web_failed": 4,
+  "web_total": 2057,
+  "web_files": 286,
+  "mobile_types_build_audit": "not reached after test:web failure",
+  "failures": [
+    {
+      "file": "annotation-mutation-postgres.test.ts",
+      "test": "invalid mutation batches case2",
+      "framework_timeout_ms": 5000
+    },
+    {
+      "file": "composite-database-rollback-postgres.test.ts",
+      "test": "fails closed when prerequisites absent",
+      "framework_timeout_ms": 15000
+    },
+    {
+      "file": "pdf-first-page-preview-postgres.test.ts",
+      "test": "rollback on failed attestation",
+      "framework_timeout_ms": 20000
+    },
+    {
+      "file": "floor-rail-search-panel.test.tsx",
+      "test": "bounded rows and distant pagination",
+      "framework_timeout_ms": 5000
+    }
+  ],
+  "no_live_or_residual_owned_members": true,
+  "causes": "framework deadlines confirmed; no SQL/assertion failure reported; resource causal explanation not inferred",
+  "next": "serial four-target diagnostic with unchanged timeouts/source before considering repairs"
+}

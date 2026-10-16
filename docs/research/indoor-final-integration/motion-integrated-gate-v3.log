@@ -1,0 +1,120 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  19 passed (19)
+      Tests  233 passed (233)
+   Start at  09:29:54
+   Duration  7.59s (transform 1.40s, setup 0ms, import 2.27s, tests 1.66s, environment 9ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ src/lib/annotation-mutation-postgres.test.ts (38 tests | 1 failed) 155280ms
+     × rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 2) 21477ms
+ ❯ src/lib/pdf-first-page-preview-postgres.test.ts (27 tests | 1 failed) 99321ms
+     × rolls back the preview switch and cleanup record when attestation fails 24007ms
+ ❯ src/lib/composite-database-rollback-postgres.test.ts (11 tests | 1 failed) 63464ms
+     × fails closed before removing policies when prerequisites are absent 17306ms
+ ❯ src/components/viewer/floor-rail-search-panel.test.tsx (11 tests | 1 failed) 7648ms
+     × bounds rows, shows the logical total, and paginates to distant results 5134ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 2)
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/annotation-mutation-postgres.test.ts:586:80
+    584|
+    585|
+    586|   it.each(invalidMutationCases.map((testCase, index) => ({ testCase, i…
+       |                                                                                ^
+    587|     "rejects stale, foreign, deleted, missing, duplicate, and malforme…
+    588|     async ({ testCase, index }) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > fails closed before removing policies when prerequisites are absent
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/composite-database-rollback-postgres.test.ts:214:3
+    212|   });
+    213|
+    214|   it("fails closed before removing policies when prerequisites are abs…
+       |   ^
+    215|     const contractDatabase = await deployedDatabase({
+    216|       applyPolicyCleanup: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > rolls back the preview switch and cleanup record when attestation fails
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/pdf-first-page-preview-postgres.test.ts:632:3
+    630|   });
+    631|
+    632|   it("rolls back the preview switch and cleanup record when attestatio…
+       |   ^
+    633|     const database = await deployedDatabase();
+    634|     await createPdfScaffold(database);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > bounds rows, shows the logical total, and paginates to distant results
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/viewer/floor-rail-search-panel.test.tsx:181:3
+    179|   });
+    180|
+    181|   it("bounds rows, shows the logical total, and paginates to distant r…
+       |   ^
+    182|     const results = Array.from({ length: 500 }, (_, index) =>
+    183|       searchResult(`result-${index}`, index + 1),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 282 passed (286)
+      Tests  4 failed | 2053 passed (2057)
+   Start at  09:30:04
+   Duration  626.65s (transform 32.37s, setup 6.12s, import 99.52s, tests 743.50s, environment 265.36s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c vitest run

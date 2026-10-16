@@ -394,10 +394,28 @@
     "orphan_zombie_count": 3
   },
   "full_gate_v3": {
-    "state": "running from39ce76a; no final result yet",
+    "state": "completed failed: four explicit framework timeouts",
     "command": "python3 docs/research/indoor-final-integration/motion-integrated-gate-v3-supervisor.py /workspace/scratch/indoor-runtime",
     "workers": 2,
-    "cap_s": 2400
+    "cap_s": 2400,
+    "receipt": "motion-integrated-gate-v3.json",
+    "source_commit": "39ce76a7a6c5752a40ca5a29301cc0dac46f0118",
+    "source_trees": {
+      "apps": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+      "packages": "7ce721e6c8e05e77c236d0c02e2c895917771158"
+    },
+    "elapsed_s": 749.6639034600084,
+    "exit_code": 1,
+    "lint": "passed",
+    "shared_passed": 233,
+    "web_passed": 2053,
+    "web_failed": 4,
+    "web_total": 2057,
+    "web_files": 286,
+    "source_unchanged": true,
+    "all_owned_members_after_exit": [],
+    "mobile_types_build_audit": "not reached",
+    "next": "unchanged serial four-case diagnosis; future combined feature gate uses exact new source"
   },
   "viewer_ux_browser_current": {
     "attempt": "0ff933ae-062a-4437-aa48-2287314c421a",

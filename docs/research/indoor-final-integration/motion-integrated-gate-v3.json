@@ -1,0 +1,36 @@
+{
+  "schema": "walkthu-motion-integrated-gate-v3",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "2"
+  },
+  "source_commit": "39ce76a7a6c5752a40ca5a29301cc0dac46f0118",
+  "source_trees": {
+    "apps": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+    "packages": "7ce721e6c8e05e77c236d0c02e2c895917771158"
+  },
+  "post_source_trees": {
+    "apps": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+    "packages": "7ce721e6c8e05e77c236d0c02e2c895917771158"
+  },
+  "source_trees_unchanged": true,
+  "wall_cap_s": 2400,
+  "cleanup_grace_s": 5,
+  "process_group_id": 193907,
+  "elapsed_s": 749.6639034600084,
+  "exit_code": 1,
+  "timed_out": false,
+  "linux_child_subreaper": true,
+  "original_members_after_exit": [],
+  "original_live_members_after_exit": 0,
+  "remaining_before_final_kill": [],
+  "log_sha256": "73bdf9bed23842432c5932398a2b3beebc0744cb4d6771a66bbb72dd419b01c1",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "Source is the integrated app/packages snapshot, not an earlier separately passing build."
+  ]
+}

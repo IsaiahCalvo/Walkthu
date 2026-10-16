@@ -541,8 +541,15 @@ drift, floor or phone-accuracy qualification. Raw journals stay external; Git ha
 sanitized booleans/counts/identities. New independent actual-result audit passes168 checks with41 opaque artifact hashes
 (SHA782412bec15ce72bca8ca6a94e0744bcbcd018c658237ed12fd389a22b926814).
 
-The required new full verify:lint v3 is RUNNING under the root's exclusive CPU
-lease, two workers/2400s, starting source39ce76a. Its versioned supervisor adopts/
+The required new full verify:lint v3 completed in749.663903s/exit1, two workers,
+starting source39ce76a: lint/233shared pass,2053web pass and4 fail. All four terminal
+errors explicitly report framework timeouts (annotation5s,composite15s,PDF20s,
+floor-rail5s); no SQL/assertion failure is reported.286web files/2057tests completed;
+mobile/types/build/audit were not reached. App/packages are unchanged and original/
+remaining owned process lists are empty. Tracking owns the next180s unchanged
+serial four-target diagnostic before considering repairs. Activity then has240s
+focused optional physical-level checks; only after explicit release may the
+queued900s incremental native build start. Its versioned supervisor adopts/
 reaps child processes, preserves original residue/liveness observations and checks
 unchanged app/packages source. No current whole-suite/types/production-build pass
 is claimed yet. Original interrupted gate1166.454s/exit130 is retained; focused
