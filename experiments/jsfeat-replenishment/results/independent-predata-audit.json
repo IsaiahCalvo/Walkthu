@@ -1,0 +1,83 @@
+{
+  "schema": "walkthu-jsfeat-replenishment-independent-predata-audit-v1",
+  "state": "pass",
+  "snapshot_commit": "24c2486ec371be1634477d813ce21e365e8c1743",
+  "freeze_sha256": "9bd5ee392b881fbfa1d95b13b73f0a19d1dd35c93710b5243e387bb156afca0c",
+  "scope": "source-only plus authored controls; no public sensor rows, images, profile/candidate replay, compiler, phone or new acquisition",
+  "frozen_identity": {
+    "own_tool_baseline_binary_pins": 38,
+    "original_runtime_leaf_pins": 207,
+    "clean_source_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+    "clean_header_commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+    "baseline_commit": "f8d4ad2",
+    "baseline_files_byte_identity_checked": [
+      "experiments/jsfeat-device-profiles/frontend.mjs",
+      "experiments/jsfeat-device-profiles/producer.py",
+      "experiments/jsfeat-device-profiles/profiles_vio.cpp",
+      "experiments/jsfeat-device-profiles/results/replay.json",
+      "experiments/visual-features/tracker.js",
+      "experiments/visual-features/feature-observations.js"
+    ],
+    "source_delta_hashes_match": true,
+    "transport_delta_exactly_four_declared_substitutions": true,
+    "native_binary_sha256": "611a2d29506bc13839d595b80f920f3876594c01efb55ab4d40164083b32d076"
+  },
+  "executed_authored_controls": [
+    {
+      "command": "timeout 40s /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/jsfeat-replenishment -p 'test_*.py'",
+      "passed": 7,
+      "failed": 0,
+      "reported_wall_s": 6.88
+    },
+    {
+      "command": "timeout 40s node --test experiments/jsfeat-replenishment/test_tracker.mjs",
+      "passed": 8,
+      "failed": 0,
+      "reported_wall_ms": 6896.299785
+    },
+    {
+      "scope": "independent authored current-packet equivalence probe",
+      "passed": true,
+      "entire_current_tracked_packet_equal_to_original": true,
+      "base_future_points": 16,
+      "candidate_future_points": 80
+    }
+  ],
+  "source_review": {
+    "original_accept_validation_and_LK_before_replenishment": true,
+    "only_successful_tracked_replenishes": true,
+    "survivors_order_and_exact_coordinates_preserved": true,
+    "new_detections_only_future_points_not_current_observations": true,
+    "unchanged_adapter_allocates_ID_only_after_future_flow": true,
+    "original_spacing_threshold_capacity_and_cache_discipline": true,
+    "no_current_quality_threshold_relaxation": true,
+    "fixed_cases": [
+      "320x240-nominal:1201",
+      "320x240-empty:121",
+      "320x240-frozen:121"
+    ],
+    "raw_ns_string_BigInt_int64_separate_from_synthetic_ms": true,
+    "backend_calibration_support_clock_loss_gates_frozen_unchanged": true,
+    "all_three_candidates_complete_before_truth_load": true,
+    "original_past_only_first_origin_no_fit_scorer": true,
+    "fresh_pending_failed_denominators_and_one_attempt_claim": true,
+    "group_cleanup_not_suppressed_by_leader_exit": true,
+    "cleanup_4s_reserved_inside_phase_command_allowance": true,
+    "caps": {
+      "frontend_total_s": 120,
+      "native_including_selftest_total_s": 120,
+      "external_disk_MiB": 128,
+      "child_regular_file_MiB": 32,
+      "feature_capacity": 80
+    },
+    "no_public_external_output_directory_at_review": true
+  },
+  "limitations": [
+    "Pre-data source/contract clearance only; actual candidate outcomes are unknown.",
+    "Known room1 regression and calibration do not qualify phone acquisition, native runtime, physical carry, recovery or general accuracy.",
+    "Candidate appends future unvalidated points, so next original retained-ratio denominator may differ; original numerical gates remain unchanged.",
+    "CPU/data execution still requires parent queue release."
+  ],
+  "blocking_findings": [],
+  "reviewer_source_edits": false
+}
