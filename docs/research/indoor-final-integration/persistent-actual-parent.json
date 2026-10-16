@@ -1,0 +1,25 @@
+{
+  "scope": "actual persistent kernel and browser integration parent verification; no repeated raw replay",
+  "source_checkpoint": "b874632",
+  "publication_entries_verified": {
+    "incremental_stage2": 47,
+    "persistent_reactor": 53
+  },
+  "total_entries_verified": 100,
+  "parent_incremental_source_controls": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/basalt-vio-incremental -p 'test_*.py'",
+    "exit_code": 0,
+    "tests_passed": 18,
+    "reported_test_wall_s": 1.093
+  },
+  "actual_module_sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+  "actual_comparison_sha256": "fde32bf4a0458e1e1f2a989d692a1686be7f8b09f2e24ceb8935b63f9c8d93b1",
+  "actual_final_audit_sha256": "f897bc9b211cef5d2c079fc9d1a12f31b36706ec4bdcd53b647662a57b0cd38b",
+  "publication_final_audit_sha256": "9639f51d034451aedd34f036357d1bfe08dac16f1b5006cd7b4cc0ffd21b928d",
+  "native_qualified_positions": 0,
+  "physical_phone_accuracy": "unknown",
+  "actual_viewer_integration_blocker": "no browser IMU ingress yet; camera intrinsics/extrinsics/acquisition unknown; no benchmark calibration fallback",
+  "current_next_implementation": "real browser motion capture in existing viewer and local journal; independently checked replenishment and graph observer; OpenVINS calibration experiment",
+  "optional_inbox_metadata_rows": 0,
+  "private_sensor_records_retrieved": 0
+}

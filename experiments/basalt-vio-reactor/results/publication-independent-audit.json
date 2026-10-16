@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "scope": "Independent final persistentreactor publication/report audit only; no rerun or rawrows",
+  "publication_commit": "b8746322264c66505d130e2943b4a1fe2e9bebc0",
+  "manifest_sha256": "afa803fdd18c4ec720686e8e913921539553c72381f8c8c00d6f8655e7454523",
+  "report_sha256": "88e53e421470a0b891bbbc26088323cc32af35aba6fc2000c8592ed6c9c14ce6",
+  "files_checked": 53,
+  "failures": [],
+  "actual_audit_sha256": "f897bc9b211cef5d2c079fc9d1a12f31b36706ec4bdcd53b647662a57b0cd38b",
+  "reviewed_report_claims": [
+    "Actualpersistent C ABI withunchanged originalkernel executesNode+Chromium545finite each; nostubor batch-per-target claim",
+    "Savedpositions/orientations exact under quaternion sign equivalence; native3.683814569336662e-12authoredm and244prefixpairs match actualaggregate",
+    "19imports(13WASI+6terminalEH),7exports,_initialize/no_start,4,388,298B actualbinary,64/512MiB initial/linkedmax; peakphysicalmemory explicitlyunmeasured",
+    "Actualcompile110.818s/300s and finalsame-source supervisors28.760s/38.536s exit0/zero trackeddescendants/absentgroups",
+    "Initialfixture-role preworkerfailure, firsthistoricalNodepass and30sbrowserCDPfailure remain separate; originalpartialcount explicitunknown",
+    "Actual545waiting/1090duplicate responsesperruntime/3malformed controls withzero inappropriateemissions; physicalqualificationnative0",
+    "Sourceclock/ingested/consumed/host exactstringprovenance, unknownnativecalibration/synchronization/carry/walking/floor/pagegeometry preserved",
+    "Browser IMU ingress is next actualapp task; ideal authoredsuccess doesnotenablephonephysicalposition; stablelab/QR/inbox/production unchanged",
+    "365check independentactualaudit limit no rawposes/residualrecomputation/instantiate/replay explicitly stated; processownership limitedobservedschedules"
+  ],
+  "limits": [
+    "Publicationhash/report check only; no tests/compiler/wasm/node/browser/scorer rerun",
+    "Actualsource/binary/receipt365check proof remains immutable separately f897bc...",
+    "No actualphone/camera calibration/heading/floor/metricposition qualification or completedMVP claim",
+    "Finalmetadata wording amendedonly for quaternion sign equivalence; actualdata/source/results unchanged"
+  ]
+}

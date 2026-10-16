@@ -1,0 +1,7 @@
+{
+  "scope": "additive publication proof, excludes self",
+  "files_sha256": {
+    "experiments/basalt-vio-reactor/results/publication-manifest.json": "afa803fdd18c4ec720686e8e913921539553c72381f8c8c00d6f8655e7454523",
+    "experiments/basalt-vio-reactor/results/publication-independent-audit.json": "9639f51d034451aedd34f036357d1bfe08dac16f1b5006cd7b4cc0ffd21b928d"
+  }
+}

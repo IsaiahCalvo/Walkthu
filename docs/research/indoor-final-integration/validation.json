@@ -159,5 +159,30 @@
     "parent_publication_source_entries_verified": 121,
     "preserved_setup_failure": "default Python missing cached cv2; documented existing scientific interpreter passes without install",
     "goal": "unfinished: genuinely incremental live kernel, capture/calibration admission and continuity qualification remain active"
+  },
+  "persistent_reactor": {
+    "module_bytes": 4388298,
+    "module_sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+    "build_exit_code": 0,
+    "build_wall_s": 110.81830269099737,
+    "node_states": 545,
+    "browser_states": 545,
+    "node_browser_max_translation_difference_authored_m": 0,
+    "native_max_translation_difference_authored_m": 3.683814569336662e-12,
+    "prefix_comparison_pairs": 244,
+    "node_supervisor_exit_code": 0,
+    "node_supervisor_wall_s": 28.759642585995607,
+    "browser_supervisor_exit_code": 0,
+    "browser_supervisor_wall_s": 38.53581973598921,
+    "actual_independent_checks": 365,
+    "publication_entries": 53,
+    "historical_failures_retained": [
+      "empty fixture mode rejected in preflight before worker",
+      "Chromium per-event CDP transport case timeout"
+    ],
+    "native_qualified_positions": 0,
+    "physical_phone_qualification": false,
+    "actual_viewer_live_backend": "blocked on camera/IMU capture model and ingress; real viewer motion capture implementation in progress",
+    "parent_receipt": "persistent-actual-parent.json"
   }
 }

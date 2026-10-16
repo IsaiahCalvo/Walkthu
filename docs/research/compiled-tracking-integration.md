@@ -227,3 +227,31 @@ records exact commands and evidence limits; no duplicate raw replay, application
 source change, lab/QR/inbox update, paid build or owner phone walk occurred.
 The Goal continues through actual persistent browser execution and capability-
 gated application integration; a report alone is not completion.
+
+
+## Actual persistent browser execution delivered
+
+The [persistent reactor](basalt-vio-reactor-results.md) now compiles and runs the
+real incremental engine in Node and Chromium, one source input/ACK/pump at a
+time. Both emit all 545 states, positions and orientations agree exactly across
+runtimes (quaternions compared up to sign), native error stays below 3.684e-12
+ideal authored metres, and 244 prefix comparisons remain unchanged. Real
+malformed-input, waiting and duplicate controls pass; native qualification stays
+zero. The actual build takes 110.818 s; final Node/browser supervisors exit 0 in
+28.760/38.536 s. Independent review passes 365 actual checks and 53 publication
+hashes. The initial empty-fixture preflight failure and Chromium CDP timeout are
+retained, including the first failed browser's unknown partial-emission count.
+
+Parent verifies 100 current incremental/reactor publication leaves and reruns
+18 current incremental source controls. Exact receipts are in
+[indoor-final-integration/persistent-actual-parent.json](indoor-final-integration/persistent-actual-parent.json).
+The earlier 98-leaf/84-test preflight receipt is a historical checkpoint before
+the separately committed kernel stage 2, not a claim about unchanged source.
+
+The remaining actual-viewer connection cannot use invented inputs: its current
+camera source exposes no calibrated intrinsics/extrinsics/acquisition and there
+is no browser IMU ingress. A real motion-capture source is being implemented in
+the existing panel and bounded local journal. It preserves permissions, raw
+units, event timestamps and separate receipts without authorizing a reactor
+create or a metric pose. The source/calibration/carry limitation is concrete;
+no paid SDK, guessed benchmark calibration or new owner walk is substituted.

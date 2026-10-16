@@ -26,8 +26,10 @@ phone walk, paid tool or hourly reminder is a dependency.
   180-second compiler timeout is retained; a separate declared stage 2 succeeds.
 - `experiments/basalt-vio-reactor` implements the actual C ABI, exact-clock
   JavaScript caller, persistent readonly WASI host and one-event/ACK/pump browser
-  runner. Its thin wrapper is currently compiling against the proved kernel;
-  host/transport controls are not numerical backend or physical-phone proof.
+  runner. Its real thin wrapper and both persistent Node/Chromium runs now pass:
+  545 states each, exact cross-runtime parity, 244 unchanged prefix pairs, actual
+  malformed/wait/retry controls, and an independent 365-check audit. See
+  `docs/research/basalt-vio-reactor-results.md`; this is still not phone proof.
 - Real JSfeat device profiles complete 3,845 queries. At 320×240 and 512×384,
   only 156/1,201 queries support tracking (7.750 seconds of roughly 60 seconds);
   160×120 supports 10/1,201. Empty/frozen controls remain zero. Source, fixed
@@ -49,8 +51,12 @@ Parent source checks verify 98 publication entries and 84 authored controls;
 see `docs/research/indoor-final-integration/persistent-preflight-parent.json`.
 These checks do not repeat a physical walk or a raw numerical replay. The
 application source and stable phone lab/QR/inbox are unchanged by this checkpoint.
-Current compiler priority: persistent reactor, then the remaining source-cleared
-OpenVINS setup retry and graph observer. Do not start a competing compiler.
+The actual viewer still lacks browser IMU ingress and has unknown camera model/
+acquisition. Real user-initiated motion capture is now being implemented in its
+existing panel/journal, without fake calibration or a backend pose. Graph
+observer execution, feature replenishment and OpenVINS discovery/calibration are
+separate active lanes. Inspect live agents and explicit no-child handoffs before
+starting another compiler; this document is not a stale queue-release signal.
 
 ## Durable state and boundaries
 
