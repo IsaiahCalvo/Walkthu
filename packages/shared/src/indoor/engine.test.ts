@@ -109,6 +109,99 @@ describe("causal indoor tracking pipeline", () => {
     expect(engine.snapshot().availableProviderIds).toEqual([]);
   });
 
+  it("uses conditional display predictions only after target time with explicit opt-in", () => {
+    const engine = new IndoorTrackingEngine("predicted", { allowConditionalProviders: true, allowPredictedProviderPoses: true });
+    const prediction = (receipt: number, target: number, x: number, changes: Partial<IndoorPose> = {}) =>
+      pose(receipt, x, 0, { qualification: "conditional", reportedErrorM: null, ...changes },
+        { value: target, mappedSessionMs: target, semantics: "prediction" });
+    expect(engine.accept(prediction(0, 10, 0)).accepted).toBe(true);
+    expect(engine.snapshot(0).localPose).toBeNull();
+    expect(engine.snapshot(10).availableProviderIds).toEqual(["vio"]);
+    engine.accept(fix(10, 0.1));
+    expect(engine.snapshot(10).localPose?.clock.semantics).toBe("prediction");
+    engine.accept(prediction(100, 110, 1));
+    // The newer display prediction cannot replace the most recent past target yet.
+    expect(engine.snapshot(100).localPose?.xM).toBe(0);
+    engine.accept(fix(110, 0.2));
+    engine.accept(prediction(200, 210, 2));
+    expect(engine.snapshot(200).pageEstimate?.xPct).toBeCloseTo(0.2);
+    expect(engine.snapshot(210).pageEstimate?.xPct).toBeCloseTo(0.3);
+    expect(engine.snapshot(210).uncertainty).toBe("unknown");
+    expect(engine.snapshot(210).localPose?.qualification).toBe("conditional");
+    expect(engine.snapshot(1211).pageEstimate).toBeNull();
+    expect(engine.accept(prediction(1300, 1500, 9)).reason).toBe("invalid-conditional-provider-prediction");
+    expect(engine.accept(prediction(1300, 1310, 9, { qualification: "qualified" })).accepted).toBe(false);
+  });
+
+  it("prediction queues preserve floor loss, reset bindings on lost/frame changes and reject target rollback", () => {
+    const engine = new IndoorTrackingEngine("predicted-loss", { allowConditionalProviders: true, allowPredictedProviderPoses: true });
+    const prediction = (at: number, x: number, changes: Partial<IndoorPose> = {}, target = at + 10) =>
+      pose(at, x, 0, { qualification: "conditional", ...changes }, { value: target, mappedSessionMs: target, semantics: "prediction" });
+    engine.accept(prediction(0, 0)); engine.accept(fix(10, 0.1));
+    engine.accept(prediction(100, 1)); engine.accept(fix(110, 0.2));
+    engine.accept(prediction(200, 2, { upM: 2 }));
+    expect(engine.snapshot(200).pageEstimate).not.toBeNull();
+    expect(engine.snapshot(210).reason).toBe("physical-floor-reconfirmation-needed");
+    engine.accept(fix(210, 0.3));
+    engine.accept(prediction(220, 2, { tracking: "lost" }));
+    expect(engine.snapshot(220).pageEstimate).toBeNull();
+    engine.accept(prediction(230, 3, { frameEpoch: "new" }));
+    expect(engine.snapshot(240).pageEstimate).toBeNull();
+    expect(engine.accept(prediction(250, 4, { frameEpoch: "new" }, 239)).reason).toBe("nonincreasing-predicted-target-time");
+    const rollback = prediction(250, 4, { frameEpoch: "new" }, 239);
+    rollback.clock.value = 999;
+    expect(engine.accept(rollback).reason).toBe("nonincreasing-predicted-target-time");
+  });
+
+  it("variable clock errors cannot block a later mature prediction or erase a vertical excursion", () => {
+    const engine = new IndoorTrackingEngine("variable-prediction", { allowConditionalProviders: true, allowPredictedProviderPoses: true });
+    const prediction = (at: number, target: number, x: number, upM = 0, mappingErrorMs = 0) =>
+      pose(at, x, 0, { qualification: "conditional", upM }, { value: target, mappedSessionMs: target,
+        mappingErrorMs, semantics: "prediction" });
+    engine.accept(prediction(0, 10, 0)); engine.accept(fix(10, 0.1));
+    engine.accept(prediction(100, 110, 1)); engine.accept(fix(110, 0.2));
+    engine.accept(prediction(120, 130, 2, 0, 100));
+    engine.accept(prediction(125, 140, 3));
+    expect(engine.snapshot(140).localPose?.xM).toBe(3);
+    expect(engine.snapshot(230).localPose?.xM).toBe(3);
+    engine.accept(prediction(240, 260, 4, 2));
+    engine.accept(prediction(250, 270, 5, 0));
+    expect(engine.snapshot(270).reason).toBe("physical-floor-reconfirmation-needed");
+    expect(engine.snapshot(270).pageEstimate).toBeNull();
+  });
+
+  it("a later explicit fix supersedes a not-yet-mature prediction targeting an older instant", () => {
+    const engine = new IndoorTrackingEngine("late-prediction", { allowConditionalProviders: true, allowPredictedProviderPoses: true });
+    const prediction = (at: number, target: number, x: number, upM = 0, mappingErrorMs = 0) =>
+      pose(at, x, 0, { qualification: "conditional", upM }, { value: target, mappedSessionMs: target,
+        mappingErrorMs, semantics: "prediction" });
+    engine.accept(prediction(0, 10, 0)); engine.accept(fix(10, 0.1));
+    engine.accept(prediction(100, 110, 1)); engine.accept(fix(110, 0.2));
+    engine.accept(prediction(120, 130, 5, 2, 100));
+    engine.accept(fix(200, 0.6));
+    expect(engine.snapshot(230).pageEstimate?.xPct).toBeCloseTo(0.6);
+    expect(engine.snapshot(230).physicalFloorId).toBe("physical-floor");
+  });
+
+  it("keeps explicitly enabled receipt-timed conditional display poses distinct from acquisition time", () => {
+    const engine = new IndoorTrackingEngine("receipt-pose", { allowConditionalProviders: true, allowReceiptTimedProviderPoses: true });
+    const receiptPose = (at: number, x: number, qualification: IndoorPose["qualification"] = "conditional") =>
+      pose(at, x, 0, { qualification, reportedErrorM: null }, { semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null });
+    engine.accept(receiptPose(0, 0)); engine.accept(fix(0, 0.1));
+    engine.accept(receiptPose(100, 1)); engine.accept(fix(100, 0.2));
+    engine.accept(receiptPose(200, 2));
+    expect(engine.snapshot().pageEstimate?.xPct).toBeCloseTo(0.3);
+    expect(engine.snapshot().localPose?.timeBasis).toBe("receipt-only");
+    expect(engine.snapshot().localPose?.clock.mappedSessionMs).toBeNull();
+    expect(engine.snapshot().uncertainty).toBe("unknown");
+    expect(engine.snapshot(1201).pageEstimate).toBeNull();
+    const strict = new IndoorTrackingEngine("receipt-strict", { allowConditionalProviders: true });
+    strict.accept(receiptPose(0, 0)); strict.accept(fix(0, 0.1));
+    expect(strict.snapshot().availableProviderIds).toEqual([]);
+    engine.accept(receiptPose(1300, 3, "qualified"));
+    expect(engine.snapshot().pageEstimate).toBeNull();
+  });
+
   it("freshness bounds cover the entire acquisition clock-error interval", () => {
     const engine = new IndoorTrackingEngine("clock-error", { maxPoseAgeMs: 100 });
     engine.accept(pose(0, 0, 0, {}, { mappingErrorMs: 30 })); engine.accept(fix(0, 0.1));

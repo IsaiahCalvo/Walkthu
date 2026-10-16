@@ -10,8 +10,9 @@ Provider motion stays in its own named frame/epoch until two explicit current
 location fixes on the same page and physical floor establish an assumed pixel
 similarity. Fractional page X/Y are scaled by actual unrotated page dimensions.
 Right-handed horizontal coordinates relative to physical up are reflected to
-the page's Y-down convention. Unknown handedness, stale/unmapped clocks,
-unknown qualification or degenerate anchors cannot register the provider.
+the page's Y-down convention. Unknown handedness, stale clocks, unknown
+qualification or degenerate anchors cannot register the provider. Unmapped
+clocks are excluded from the default acquisition-qualified tier.
 The mapping does not imply a clean/current/undistorted plan. No wall or AI model
 is required; page adjacency supplies no metric transform.
 
@@ -62,3 +63,30 @@ including turns/handedness, stale fixes, pressure rollback, delayed acquisition
 eligibility, source/build changes, conflicting providers, pause/recovery and
 malformed/extreme values. They establish software contracts, not physical
 tracking accuracy. Runtime adapters must preserve these distinctions.
+
+## Explicit experimental timing tiers
+
+`allowPredictedProviderPoses` plus `allowConditionalProviders` accepts conditional
+display-prediction poses with known same-clock mapping. At most 64 pending poses
+per provider are held; a target must mature before use, within the configured
+100ms lead guard. Variable mapping errors cannot block a later mature sample.
+Every mature vertical excursion is checked, including an out-and-back before a
+query. A newer explicit fix supersedes uncertain old targets. These predictions
+retain `prediction` semantics and unknown prediction accuracy.
+
+`allowReceiptTimedProviderPoses` plus `allowConditionalProviders` accepts only
+conditional `receipt-only` poses with null source mapping/error. The one-second
+guard bounds receipt age, **not acquisition age**. Snapshots declare
+`localPose.timeBasis = receipt-only`; they do not fabricate sensor timestamps.
+This allows the actual optional WebXR display-pose adapter to remain useful when
+a browser does not expose prediction time, without qualifying its timing or
+accuracy. The default core rejects this tier. Pressure never uses this exception.
+
+`PhoneLabAdapter` preserves actual recorder observations, SI conversion,
+correlation identity, raw native and receipt clocks and unknown native build.
+Its activity input remains `cadence-unqualified`; the existing approximately
+20Hz phone recording cannot be relabelled 50Hz for the frozen HARTH rule.
+`IndoorActivityEligibility` is a port of the predeclared original causal pilot,
+with source-clock/frame/epoch/g/gravity provenance and null heading/position.
+Held-out cycling-standing false activation was 86.88%; it must not authorize
+pedestrian displacement. See `docs/research/motion-activity-results.md`.

@@ -94,7 +94,7 @@ export type IndoorTrackingSnapshot = {
   lastConfirmedFix: IndoorFix | null;
   physicalFloorId: string | null;
   floorStatus: "confirmed-at-fix" | "conditional-continuity" | "unknown";
-  localPose: (IndoorPose & { eventId: string; atSessionMs: number; clock: IndoorClock }) | null;
+  localPose: (IndoorPose & { eventId: string; atSessionMs: number; timeBasis: "acquisition" | "prediction" | "receipt-only"; clock: IndoorClock }) | null;
   pageEstimate: (IndoorPagePoint & { registration: IndoorRegistration; reportedProviderErrorM: number | null }) | null;
   pressureHint: { relativeHeightM: number; referenceFixId: string; model: "standard-atmosphere-relative-height-not-floor-truth" } | null;
   uncertainty: "unknown" | "provider-reported-not-calibrated";

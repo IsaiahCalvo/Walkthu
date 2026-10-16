@@ -7,13 +7,19 @@ type PoseSample = { pose: IndoorPose; envelope: IndoorEnvelope; key: string; upA
 type PressureSample = { value: number; envelope: IndoorEnvelope; providerId: string };
 type Settings = {
   allowConditionalProviders: boolean;
+  /** WebXR display predictions remain conditional and cannot enter before their target time. */
+  allowPredictedProviderPoses: boolean;
+  /** Conditional display poses with unavailable source time; receipt age is not acquisition age. */
+  allowReceiptTimedProviderPoses: boolean;
+  maxPredictionLeadMs: number;
   maxPoseAgeMs: number;
   maxClockErrorMs: number;
   maxPressureAgeMs: number;
   verticalChangeM: number;
   disagreementM: number;
 };
-const DEFAULTS: Settings = { allowConditionalProviders: false, maxPoseAgeMs: 1000,
+const DEFAULTS: Settings = { allowConditionalProviders: false, allowPredictedProviderPoses: false, allowReceiptTimedProviderPoses: false,
+  maxPredictionLeadMs: 100, maxPoseAgeMs: 1000,
   maxClockErrorMs: 100, maxPressureAgeMs: 3000, verticalChangeM: 1.5, disagreementM: 5 };
 const SIGNALS: readonly IndoorSignal[] = ["acceleration", "gyroscope", "magnetic", "pressure", "steps",
   "location", "wifi", "ble", "ranging", "vio", "depth"];
@@ -51,7 +57,7 @@ function validEnvelope(event: IndoorEnvelope): boolean {
 
 function poseKey(pose: IndoorPose, clock: IndoorClock) {
   return JSON.stringify([pose.providerId, pose.frameId, pose.frameEpoch, pose.horizontalHandedness,
-    pose.qualificationEvidenceId, pose.nativeBuildId, pose.providerVersion, clock.id, clock.epoch, clock.unit]);
+    pose.qualification, pose.qualificationEvidenceId, pose.nativeBuildId, pose.providerVersion, clock.id, clock.epoch, clock.unit, clock.semantics]);
 }
 
 function validPose(pose: IndoorPose): boolean {
@@ -73,6 +79,7 @@ function validPose(pose: IndoorPose): boolean {
 export class IndoorTrackingEngine {
   private readonly settings: Settings;
   private readonly poses = new Map<string, PoseSample>();
+  private readonly predictions = new Map<string, PoseSample[]>();
   private readonly registrations = new Map<string, IndoorRegistration>();
   private readonly ties = new Map<string, IndoorTiePoint>();
   private readonly currentAssets = new Map<string, string>();
@@ -94,7 +101,10 @@ export class IndoorTrackingEngine {
     if (!indoorId(sessionId)) throw new TypeError("A tracking session ID is required");
     this.settings = { ...DEFAULTS, ...settings };
     if (typeof this.settings.allowConditionalProviders !== "boolean" ||
-        Object.entries(this.settings).some(([key, value]) => key !== "allowConditionalProviders" &&
+        typeof this.settings.allowPredictedProviderPoses !== "boolean" ||
+        typeof this.settings.allowReceiptTimedProviderPoses !== "boolean" ||
+        Object.entries(this.settings).some(([key, value]) =>
+          !["allowConditionalProviders", "allowPredictedProviderPoses", "allowReceiptTimedProviderPoses"].includes(key) &&
           (!indoorFinite(value) || value <= 0))) throw new TypeError("Invalid tracking settings");
   }
 
@@ -108,11 +118,47 @@ export class IndoorTrackingEngine {
       envelope.receivedSessionMs <= nowMs;
   }
 
+  private promotePredictions(nowMs: number) {
+    for (const [providerId, pending] of this.predictions) {
+      const mature = pending.filter(sample => sample.envelope.clock.mappedSessionMs! +
+        sample.envelope.clock.mappingErrorMs! <= nowMs);
+      const future = pending.filter(sample => !mature.includes(sample));
+      for (const sample of mature) {
+        const prior = this.poses.get(providerId);
+        const baseline = prior?.key === sample.key ? prior.upAtFixM : null;
+        sample.upAtFixM = baseline;
+        // Check every mature transition, including an excursion followed by return.
+        // Evidence targeting before an explicit current fix cannot invalidate that later fix.
+        if (this.mode === "tracking" && this.fix && sample.envelope.clock.mappedSessionMs! > this.fix.atSessionMs &&
+            ((sample.pose.physicalFloorId && sample.pose.physicalFloorId !== this.fix.physicalFloorId) ||
+              (baseline !== null && sample.pose.upM !== null &&
+                Math.abs(sample.pose.upM - baseline) >= this.settings.verticalChangeM))) this.floorLost = true;
+        if (!prior || prior.key !== sample.key || sample.envelope.clock.mappedSessionMs! >
+            prior.envelope.clock.mappedSessionMs!) this.poses.set(providerId, sample);
+      }
+      if (future.length) this.predictions.set(providerId, future);
+      else this.predictions.delete(providerId);
+    }
+  }
+
   private eligible(sample: PoseSample, nowMs: number): boolean {
+    const clock = sample.envelope.clock;
+    const predicted = this.settings.allowPredictedProviderPoses && this.settings.allowConditionalProviders &&
+      sample.pose.qualification === "conditional" && clock.semantics === "prediction" &&
+      clock.value !== null && clock.mappedSessionMs !== null && clock.mappingErrorMs !== null &&
+      clock.mappingErrorMs <= this.settings.maxClockErrorMs &&
+      clock.mappedSessionMs + clock.mappingErrorMs <= nowMs &&
+      nowMs - clock.mappedSessionMs + clock.mappingErrorMs <= this.settings.maxPoseAgeMs &&
+      sample.envelope.receivedSessionMs <= nowMs;
+    const receiptTimed = this.settings.allowReceiptTimedProviderPoses && this.settings.allowConditionalProviders &&
+      sample.pose.qualification === "conditional" && clock.semantics === "receipt-only" &&
+      clock.value !== null && clock.mappedSessionMs === null && clock.mappingErrorMs === null &&
+      sample.envelope.receivedSessionMs <= nowMs &&
+      nowMs - sample.envelope.receivedSessionMs <= this.settings.maxPoseAgeMs;
     return sample.pose.tracking === "tracking" &&
       (sample.pose.qualification === "qualified" ||
         (this.settings.allowConditionalProviders && sample.pose.qualification === "conditional")) &&
-      this.mapped(sample.envelope, nowMs, this.settings.maxPoseAgeMs);
+      (this.mapped(sample.envelope, nowMs, this.settings.maxPoseAgeMs) || predicted || receiptTimed);
   }
 
   private pressureHeight(nowMs: number): IndoorTrackingSnapshot["pressureHint"] {
@@ -153,7 +199,7 @@ export class IndoorTrackingEngine {
     if (!input || typeof input !== "object") return this.receipt({}, false, "invalid-event");
     const event = input as IndoorTrackingEvent;
     if (!validEnvelope(event)) return this.receipt(event, false, "invalid-clock-envelope");
-    if (event.clock.mappedSessionMs !== null && event.clock.mappingErrorMs !== null &&
+    if (event.clock.semantics !== "prediction" && event.clock.mappedSessionMs !== null && event.clock.mappingErrorMs !== null &&
         event.clock.mappedSessionMs > event.receivedSessionMs + event.clock.mappingErrorMs) {
       return this.receipt(event, false, "acquisition-after-receipt-outside-clock-error");
     }
@@ -168,6 +214,12 @@ export class IndoorTrackingEngine {
         }
         const knownAsset = this.currentAssets.get(event.page.documentId);
         if (knownAsset && knownAsset !== event.page.assetId) { failure = "fix-asset-revision-mismatch"; break; }
+        this.promotePredictions(event.receivedSessionMs);
+        // A later present-location confirmation supersedes still-uncertain old display targets.
+        for (const [providerId, pending] of this.predictions) {
+          const later = pending.filter(sample => sample.envelope.clock.mappedSessionMs! > event.receivedSessionMs);
+          if (later.length) this.predictions.set(providerId, later); else this.predictions.delete(providerId);
+        }
         this.currentAssets.set(event.page.documentId, event.page.assetId);
         this.fix = { eventId: event.eventId, atSessionMs: event.receivedSessionMs,
           physicalFloorId: event.physicalFloorId, page: pageCopy(event.page), clock: clockCopy(event.clock) };
@@ -197,17 +249,45 @@ export class IndoorTrackingEngine {
       }
       case "provider-pose": {
         if (!validPose(event.pose)) { failure = "invalid-provider-pose"; break; }
+        const prediction = event.clock.semantics === "prediction";
+        if (prediction && this.settings.allowPredictedProviderPoses &&
+            (event.pose.qualification !== "conditional" || event.clock.mappedSessionMs === null ||
+              event.clock.mappingErrorMs === null || event.clock.mappingErrorMs > this.settings.maxClockErrorMs ||
+              event.clock.mappedSessionMs - event.receivedSessionMs > this.settings.maxPredictionLeadMs)) {
+          failure = "invalid-conditional-provider-prediction"; break;
+        }
+        this.promotePredictions(event.receivedSessionMs);
         const key = poseKey(event.pose, event.clock);
+        const pendingTail = this.predictions.get(event.pose.providerId)?.at(-1);
+        const current = this.poses.get(event.pose.providerId);
+        const latestPrediction = !pendingTail || (current && current.envelope.clock.mappedSessionMs! >
+          pendingTail.envelope.clock.mappedSessionMs!) ? current : pendingTail;
+        if (prediction && this.settings.allowPredictedProviderPoses && latestPrediction?.key === key &&
+            latestPrediction.envelope.clock.mappedSessionMs !== null && event.clock.mappedSessionMs! <=
+              latestPrediction.envelope.clock.mappedSessionMs) {
+          failure = "nonincreasing-predicted-target-time"; break;
+        }
         if (!this.sourceOrder(event, `pose:${event.pose.providerId}`)) {
           failure = "nonincreasing-provider-source-time"; break;
         }
         const prior = this.poses.get(event.pose.providerId);
+        const pending = this.predictions.get(event.pose.providerId);
+        if ((prior && prior.key !== key) || (pending?.length && pending[0].key !== key) ||
+            event.pose.tracking !== "tracking" || !prediction) this.predictions.delete(event.pose.providerId);
         if (prior && (prior.key !== key || event.pose.tracking !== "tracking")) {
           this.registrations.delete(prior.key); this.ties.delete(prior.key);
+          this.poses.delete(event.pose.providerId);
         }
         const sample: PoseSample = { pose: poseCopy(event.pose), envelope: envelopeCopy(event), key,
           upAtFixM: prior?.key === key ? prior.upAtFixM : null };
-        this.poses.set(event.pose.providerId, sample);
+        if (prediction && this.settings.allowPredictedProviderPoses && event.pose.tracking === "tracking") {
+          const queue = this.predictions.get(event.pose.providerId) ?? [];
+          queue.push(sample);
+          // A bounded future queue cannot retain unlimited source observations.
+          if (queue.length > 64) queue.shift();
+          this.predictions.set(event.pose.providerId, queue);
+          this.promotePredictions(event.receivedSessionMs);
+        } else this.poses.set(event.pose.providerId, sample);
         if (this.eligible(sample, event.receivedSessionMs) && sample.upAtFixM !== null &&
             sample.pose.upM !== null && Math.abs(sample.pose.upM - sample.upAtFixM) >= this.settings.verticalChangeM) {
           this.floorLost = true;
@@ -242,7 +322,7 @@ export class IndoorTrackingEngine {
         if (!["pause", "resume", "stop"].includes(event.action)) { failure = "invalid-control"; break; }
         this.mode = event.action === "pause" ? "paused" : event.action === "stop" ? "stopped" : "tracking";
         // Pause is a capture gap, never evidence that the person remained stationary.
-        this.poses.clear(); this.ties.clear(); this.registrations.clear();
+        this.poses.clear(); this.predictions.clear(); this.ties.clear(); this.registrations.clear();
         this.pressureBaseline = null; this.floorLost = true;
         this.reason = event.action === "resume" ? "current-location-reconfirmation-needed" : `tracking-${this.mode}`;
         break;
@@ -268,6 +348,7 @@ export class IndoorTrackingEngine {
   }
 
   snapshot(nowMs = this.lastReceiptMs): IndoorTrackingSnapshot {
+    if (indoorFinite(nowMs) && nowMs >= this.lastReceiptMs) this.promotePredictions(nowMs);
     const available = [...this.poses.values()].filter(sample => this.eligible(sample, nowMs));
     const pressureHint = this.pressureHeight(nowMs);
     // A sample can become time-eligible after receipt as its clock-error interval matures.
@@ -299,7 +380,8 @@ export class IndoorTrackingEngine {
     const local = available[0];
     if (!local) return { ...base, reason: "no-fresh-qualified-provider-pose" };
     base.localPose = { ...copy(local.pose), eventId: local.envelope.eventId,
-      atSessionMs: local.envelope.clock.mappedSessionMs!, clock: copy(local.envelope.clock) };
+      atSessionMs: local.envelope.clock.mappedSessionMs ?? local.envelope.receivedSessionMs,
+      timeBasis: local.envelope.clock.semantics as "acquisition" | "prediction" | "receipt-only", clock: copy(local.envelope.clock) };
     const candidates = available.flatMap(sample => {
       const registration = this.registrations.get(sample.key);
       if (!registration || this.currentAssets.get(registration.documentId) !== registration.assetId) return [];
@@ -312,7 +394,8 @@ export class IndoorTrackingEngine {
     const selected = candidates[0];
     if (!selected) return { ...base, state: "awaiting-registration", reason: "two-current-location-fixes-and-floor-continuity-required" };
     base.localPose = { ...copy(selected.sample.pose), eventId: selected.sample.envelope.eventId,
-      atSessionMs: selected.sample.envelope.clock.mappedSessionMs!, clock: copy(selected.sample.envelope.clock) };
+      atSessionMs: selected.sample.envelope.clock.mappedSessionMs ?? selected.sample.envelope.receivedSessionMs,
+      timeBasis: selected.sample.envelope.clock.semantics as "acquisition" | "prediction" | "receipt-only", clock: copy(selected.sample.envelope.clock) };
     for (const other of candidates.slice(1)) {
       if (other.registration.documentId !== selected.registration.documentId ||
           other.registration.assetId !== selected.registration.assetId ||

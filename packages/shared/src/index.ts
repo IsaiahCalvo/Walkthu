@@ -16,3 +16,6 @@ export * from "./ai-jobs";
 export * from "./indoor/types";
 export * from "./indoor/registration";
 export * from "./indoor/engine";
+
+export * from "./indoor/activity";
+export * from "./indoor/phone-lab";
