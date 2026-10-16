@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "passed": false,
+  "expectedParityPackets": 48,
+  "successfulPackets": 1,
+  "clientTerminalRejections": 0,
+  "geometryInlierVerification": null,
+  "nativeQualified": false,
+  "GTRead": false,
+  "toleranceFrozenBeforeOutputs": {
+    "translationAbsolutePx": 0.0001,
+    "linearAffineAbsolute": 0.000001
+  },
+  "error": "linear-affine-native-target-parity"
+}
