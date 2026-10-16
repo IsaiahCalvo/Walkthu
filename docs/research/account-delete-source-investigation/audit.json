@@ -1,0 +1,197 @@
+{
+  "schema": "walkthu-auth-account-delete-source-investigation/v1",
+  "status": "source-provenance-classified-runtime-failure-unclassified",
+  "baseline": {
+    "commit": "ab34dcd155e096a8677ff8885912bb4bce1fff19",
+    "definition": "parent of first shared indoor engine166a708f; explicit pre-engine reference, no claim it predates all older phone experiments"
+  },
+  "current_full_gate_source": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "test_file": {
+    "path": "apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "baseline_git_blob": "11d828e1ef6bac28534a13b62ef470307311ce55",
+    "current_git_blob": "791dac69fb7b35726f7fd389930f5855087d0e22",
+    "sha256": "00bd5cc2443bfe1935e0367864970ae0410e17a168750bd866acb74b14b82072",
+    "changed_during_indoor_verification": true,
+    "changes": [
+      "fda8e251: per-case prepared fresh PGlite waitReady in30s beforeEach and tracked cleanup",
+      "8107db7d: replace file15s override with separate DB project30s test/hook default"
+    ]
+  },
+  "failing_case": {
+    "name": "restores the account-deletion boundary after KAL-355 rollback and re-forward",
+    "body_unchanged": true,
+    "body_sha256": "d40c657bf13d9b5f14f0f24798cdd89d6b55c3030173cb25116bf86a6c43f4f9",
+    "reported_case_elapsed_ms": 91563,
+    "reported_file_elapsed_ms": 284329,
+    "reported_file_total": 24,
+    "reported_file_failed": 1,
+    "error_type": "unknown until terminal stack: setup/body/assertion/teardown/timeout not distinguishable from elapsed",
+    "full_run_failure_retained": true
+  },
+  "sql_tree": {
+    "baseline": "04aa7f6bb6868ed7d0e27f5b46dd27155bfeb7a7",
+    "current": "04aa7f6bb6868ed7d0e27f5b46dd27155bfeb7a7",
+    "identical": true
+  },
+  "sql_inputs": [
+    {
+      "path": "supabase/migrations/20260715062638_kal_362_auth_account_delete_cascade.sql",
+      "git_blob": "58baba423139cf9af018bb1bd384f1a704fc6611",
+      "sha256": "784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97",
+      "source_bytes": 9842
+    },
+    {
+      "path": "supabase/migrations/20260715070404_kal_362_account_deletion_orchestration.sql",
+      "git_blob": "7b6224db23f828c46bad1a9c20ad9b0f1bfc3699",
+      "sha256": "a1061b2f7bccdb279d5cd88792c6af990217c1ce248dc471a0906f905d50cbfe",
+      "source_bytes": 44966
+    },
+    {
+      "path": "supabase/migrations/20260715182639_kal_362_allow_storage_reconcile_noop.sql",
+      "git_blob": "0e6efc24c74a76438f2916ce8791f58098e936b3",
+      "sha256": "61f54c40ca57c9f2ec1ac99e0dd863f4bc8c840a134ec8e93e3d18c4b654c6a2",
+      "source_bytes": 3156
+    },
+    {
+      "path": "supabase/migrations/20260715201000_kal_362_allow_storage_reconcile_with_generated_path_tokens.sql",
+      "git_blob": "93ec47c1c787062ad9463d668e3410dfed3a35ec",
+      "sha256": "05f7d06beb9be67d19a646762cf644a2aa5e7b13d4bf0d9b87dd02d32a061f15",
+      "source_bytes": 4378
+    },
+    {
+      "path": "supabase/contract/20260715201000_rollback_kal_362_storage_generated_column_noop.sql",
+      "git_blob": "f3f7aa636ac11f4d71e9860d3d2d73d83619f115",
+      "sha256": "991cd86e9d746b6acf61dadabc4fd0d2aacfa3fb7f828d57a8227b74d31ae8b0",
+      "source_bytes": 3009
+    },
+    {
+      "path": "supabase/migrations/20260715190859_kal_362_allow_prepared_auth_pending_scaffold_cascade.sql",
+      "git_blob": "49ef7dae85f20b0f78a9882bbd86b310b00e7e84",
+      "sha256": "64356343fc84a3b3bac0b3999f4a3aa87504097d04346b10eaa63eb8bfb5b3d7",
+      "source_bytes": 5638
+    },
+    {
+      "path": "supabase/contract/20260715190859_rollback_kal_362_pending_scaffold_auth_cascade.sql",
+      "git_blob": "5962021fcc568e495871f319b0b9053ebafc23e3",
+      "sha256": "f0169957e27528b341f7cf4752629e9e4e2fda0fd2fa7ec07d9fc139b4cad933",
+      "source_bytes": 5562
+    },
+    {
+      "path": "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+      "git_blob": "fc05aa3b0d0876a017e2327de5134203f13cc3de",
+      "sha256": "16d7bcf20216e04f562f051d936ea6a5ecd395919c6a1a312914be3f1751fba2",
+      "source_bytes": 88947
+    },
+    {
+      "path": "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+      "git_blob": "326211eabd862fc334fff7d575059d18d3667a3b",
+      "sha256": "db67aa07a6705bd8de8e1b5ccb0c272282e8122f9816cc59d73d38e832fd91fe",
+      "source_bytes": 78618
+    },
+    {
+      "path": "supabase/contract/20260715072000_restore_kal_362_after_reforward.sql",
+      "git_blob": "a4fe68c4735af8bf4cbc71c79bd8993d9e40d851",
+      "sha256": "5fceb468e902c42e0375cdd7d1cd7cad30fcc3befddea090eaa0e0af75bf7adc",
+      "source_bytes": 19058
+    }
+  ],
+  "helpers": {
+    "deleteAuthUser": {
+      "sha256": "c2b781be677aeae65955d73680c9a7857705765782567b8b68e19118348ee399",
+      "source_bytes": 201
+    },
+    "count": {
+      "sha256": "28c7736b13014be9811671393a258b30d8e97318d1fe51a67038dc96aeac5cd2",
+      "source_bytes": 304
+    },
+    "prepareAccountDeletion": {
+      "sha256": "7071b470a0a0b5ca1e850973561b8106c08a089fc3578dcef1daa6e413902832",
+      "source_bytes": 288
+    },
+    "insertCollaboratorAudio": {
+      "sha256": "2cf0530178a38db8df4d068563aee405b509235b36d78e569860646dc278ab2d",
+      "source_bytes": 936
+    },
+    "installKal187PendingScaffoldGuards": {
+      "sha256": "9ee0e6049a707e5bfb5fb32796edbb5e73d8a665ab950f6c19128dc4772d7cee",
+      "source_bytes": 728
+    },
+    "function seedSql()": {
+      "sha256": "c5720fa24006749b47033cc8126dd8acac29857970cabb80e22561bd3740aa58",
+      "source_bytes": 2173
+    },
+    "const BASELINE_SQL = `": {
+      "sha256": "1f0762dcd8ab94bfef98a411418d09c39e97fe5777514d32a2dde7d9bc8eb1e6",
+      "source_bytes": 10064
+    }
+  },
+  "dependencies": {
+    "locked_pglite": {
+      "version": "0.3.14",
+      "resolved": "https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.3.14.tgz",
+      "integrity": "sha512-3DB258dhqdsArOI1fIt7cb9RpUOgcDg5hXWVgVHAeqVQ/qxtFy605QKs4gx6mFq3jWsSPqDN8TgSEsqC3OfV9Q==",
+      "dev": true,
+      "license": "Apache-2.0"
+    },
+    "installed_pglite_metadata_version": "0.3.14",
+    "installed_runner_metadata_version": "4.1.10",
+    "runner_source_sha256": "c10a7a80fca65fb42e27eabf7655c5ce5ecf36e8aaeb1811499efd063df62556",
+    "runner_source_lines": {
+      "duration_start": 2920,
+      "beforeEach": 2947,
+      "callback": 2949,
+      "afterEach": 2973,
+      "duration_assignment": 3051
+    },
+    "installed_binary_or_WASM_hash_or_execution": false
+  },
+  "cost_source_facts": {
+    "fresh_beforeEach_for_every_case": 24,
+    "two_initial_cases_are_text_assertions_without_database_helper": true,
+    "database_helper_calls_across_all_bodies": 24,
+    "normal_completion_constructor_count_current": 26,
+    "normal_completion_constructor_count_pre_engine": 24,
+    "count_is_static_source_reasoning_not_runtime_observation": true,
+    "last_case_includes_baseline_seed_pending_guards_inside_body": true,
+    "last_case_source_level_sequential_database_exec_query_calls_including_helpers": 15,
+    "last_case_direct_per_case_timeout_override": null,
+    "budget_source": "DB project testTimeout30000/hookTimeout30000; beforeEach explicit30000; afterEach inherits hook budget",
+    "cleanup": "all tracked DB objects closed via Promise.all(splice); no untracked DB leak identified from source",
+    "duration": "Installed Vitest duration includes beforeEach, callback and afterEach;91563ms cannot be assigned to SQL body alone"
+  },
+  "classification": "No indoor estimator/UI import or production SQL semantic delta identified. Fixture startup scheduling and budget changes exist; source alone cannot prove whether they caused the actual failure.",
+  "potential_future_action": "If later runtime evidence warrants fixture cost work, separate two text-only cases from DB warmup while retaining fresh DB isolation, all SQL/assertions and cleanup. Do not alter security SQL or classify failure without stack.",
+  "static_assertions": [
+    "failing case bytes identical to pre-engine baseline",
+    "entire Supabase tree object identical",
+    "loaded SQL input unchanged:supabase/migrations/20260715062638_kal_362_auth_account_delete_cascade.sql",
+    "loaded SQL input unchanged:supabase/migrations/20260715070404_kal_362_account_deletion_orchestration.sql",
+    "loaded SQL input unchanged:supabase/migrations/20260715182639_kal_362_allow_storage_reconcile_noop.sql",
+    "loaded SQL input unchanged:supabase/migrations/20260715201000_kal_362_allow_storage_reconcile_with_generated_path_tokens.sql",
+    "loaded SQL input unchanged:supabase/contract/20260715201000_rollback_kal_362_storage_generated_column_noop.sql",
+    "loaded SQL input unchanged:supabase/migrations/20260715190859_kal_362_allow_prepared_auth_pending_scaffold_cascade.sql",
+    "loaded SQL input unchanged:supabase/contract/20260715190859_rollback_kal_362_pending_scaffold_auth_cascade.sql",
+    "loaded SQL input unchanged:supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+    "loaded SQL input unchanged:supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+    "loaded SQL input unchanged:supabase/contract/20260715072000_restore_kal_362_after_reforward.sql",
+    "unchanged helper:deleteAuthUser",
+    "unchanged helper:count",
+    "unchanged helper:prepareAccountDeletion",
+    "unchanged helper:insertCollaboratorAudio",
+    "unchanged helper:installKal187PendingScaffoldGuards",
+    "unchanged embedded fixture:function seedSql()",
+    "unchanged embedded fixture:const BASELINE_SQL = `",
+    "PGlite0.3.14 lock metadata unchanged",
+    "source declares24 tests and24 body helper calls",
+    "installed runner duration encloses beforeEach callback afterEach"
+  ],
+  "execution": {
+    "PGlite": false,
+    "WASM": false,
+    "database_or_SQL": false,
+    "app_tests": false,
+    "compiler": false,
+    "production_edits": false,
+    "timeout_edits": false
+  }
+}

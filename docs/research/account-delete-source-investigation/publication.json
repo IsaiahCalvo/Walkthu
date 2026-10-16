@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-account-delete-source-investigation-publication/v1",
+  "current_full_gate_source": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "files": {
+    "docs/research/account-delete-source-investigation/README.md": {
+      "bytes": 3292,
+      "sha256": "9bb2bec93d7f9d3719e2d690e2ccfd2a49cd1188aa823e1ffe1209e35a9637f1"
+    },
+    "docs/research/account-delete-source-investigation/audit.json": {
+      "bytes": 9825,
+      "sha256": "c104dac6d821bb3860b647f6acd232168b68ad8614b258e5b9dfd4185990938d"
+    },
+    "docs/research/account-delete-source-investigation/fixture-only-history.patch": {
+      "bytes": 2124,
+      "sha256": "8ff90747e3ae26d7fafee36755cab9163cc8d19611bdeb341790732c6f056b9e"
+    }
+  },
+  "SQL_or_security_or_test_fixture_changed": false,
+  "new_database_or_WASM_execution": false
+}

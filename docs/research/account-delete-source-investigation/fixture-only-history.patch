@@ -1,0 +1,47 @@
+diff --git a/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts b/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts
+index 11d828e1..791dac69 100644
+--- a/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts
++++ b/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts
+@@ -1,4 +1,4 @@
+-import { afterEach, describe, expect, it, vi } from "vitest";
++import { afterEach, beforeEach, describe, expect, it } from "vitest";
+ import { PGlite } from "@electric-sql/pglite";
+ import { readFileSync } from "node:fs";
+ import { dirname, join } from "node:path";
+@@ -97,11 +97,23 @@ const ORGANIZATION_OBJECT = `${SURVIVING_USER}/walkthroughs/${ORGANIZATION_WALKT
+ const COLLABORATOR_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/recordings/${COLLABORATOR_RECORDING}.m4a`;
+ const SURVIVOR_OWNED_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/survivor-owned.pdf`;
+ 
++// DB fixture/cleanup budgets are centralized in the postgres-integration
++// project in vitest.config.ts; explicit per-case limits stay local.
+ const databases: PGlite[] = [];
++let preparedDatabase: PGlite | undefined;
++
++// WASM startup is fixture work: cold readiness exceeded the assertion deadline.
++// Keep migration/security SQL in each test, and retain a fresh database per case.
++beforeEach(async () => {
++  preparedDatabase = new PGlite();
++  databases.push(preparedDatabase);
++  await preparedDatabase.waitReady;
++}, 30_000);
++
+ 
+-vi.setConfig({ testTimeout: 15_000 });
+ 
+ afterEach(async () => {
++  preparedDatabase = undefined;
+   await Promise.all(databases.splice(0).map((database) => database.close()));
+ });
+ 
+@@ -1519,8 +1531,9 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
+ });
+ 
+ async function createDatabase() {
+-  const database = new PGlite();
+-  databases.push(database);
++  const database = preparedDatabase ?? new PGlite();
++  if (!preparedDatabase) databases.push(database);
++  preparedDatabase = undefined;
+   await database.exec(BASELINE_SQL);
+   await database.exec(seedSql());
+   await installKal187PendingScaffoldGuards(database);
