@@ -1,0 +1,77 @@
+{
+  "budget_s": 180,
+  "attempts": [
+    {
+      "attempt_id": "b5a08cee51b342298e492805210281be",
+      "status": "failed",
+      "wall_s": 37.32541505500558,
+      "parent_pid": 197894,
+      "started_utc": "2026-10-16T09:43:11.854161+00:00",
+      "started_monotonic_s": 114396.39390728,
+      "deadline_monotonic_s": 114576.39390728,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "bash",
+            "-c",
+            "PGLITE_AUDIT_DIR=$(mktemp -d /tmp/walkthu-four-failures.XXXXXX)\ncd /workspace/scratch/indoor-runtime/apps/web\nnode /workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs run src/lib/annotation-mutation-postgres.test.ts src/lib/pdf-first-page-preview-postgres.test.ts src/lib/composite-database-rollback-postgres.test.ts src/components/viewer/floor-rail-search-panel.test.tsx --config /workspace/scratch/indoor-runtime/apps/web/vitest.config.ts --maxWorkers=1 --no-file-parallelism --reporter=verbose --reporter=json --outputFile.json=\"$PGLITE_AUDIT_DIR/results.json\" --testNamePattern 'rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes \\(case 2\\)|rolls back the preview switch and cleanup record when attestation fails|fails closed before removing policies when prerequisites are absent|bounds rows, shows the logical total, and paginates to distant results'"
+          ],
+          "label": "same-four-original-timeouts-one-worker",
+          "exit_code": 1,
+          "actual_exit_code": 1,
+          "timed_out": false,
+          "wall_s": 37.01560545100074,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 6971,
+            "files": 3,
+            "free_bytes": 8933965824
+          },
+          "declared_inclusive_command_cap_s": 178,
+          "pid": 197912,
+          "process_group": 197912,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 5,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              197912,
+              11439655
+            ],
+            [
+              197937,
+              11439827
+            ],
+            [
+              197948,
+              11440402
+            ],
+            [
+              197959,
+              11440768
+            ],
+            [
+              197970,
+              11442375
+            ]
+          ],
+          "log_sha256": "697760c285e2c94d6180942bf7964175f2b8aab1e30fb20c3e80bfb9b76b32f9",
+          "artifacts_after": {
+            "bytes": 23256,
+            "files": 4,
+            "free_bytes": 8933916672
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 37.32541505500558,
+      "within_budget": true
+    }
+  ]
+}

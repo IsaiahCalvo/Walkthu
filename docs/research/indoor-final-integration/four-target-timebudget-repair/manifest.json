@@ -1,0 +1,28 @@
+{
+  "scope": "three local test deadlines/comments and actual focused evidence",
+  "base": "489685773d31f8acb217612f9ff63ebf11d65d04",
+  "files_sha256": {
+    "apps/web/src/components/viewer/floor-rail-search-panel.test.tsx": "4dd569b35c001e19a58a5e9385ab9b58d6250d7bee70d1b96b3cfd706ca1a6ed",
+    "apps/web/src/lib/annotation-mutation-postgres.test.ts": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+    "apps/web/src/lib/composite-database-rollback-postgres.test.ts": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/README.md": "edb1b131a3e825feb40235fb0d66d9bd2bf77a1d09377ab5bd251bf761169509",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/original-serial-attempts.json": "2029dcc219126a3d2c8d7cf10059ded66aa26902f93983cc3d16822fc1a959c0",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/original-serial-result.json": "936de3c53d9eebe3a884b8f9d0d887aa444d711116d5615b8a9f57d29f24a74c",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/original-serial-stdout.log": "697760c285e2c94d6180942bf7964175f2b8aab1e30fb20c3e80bfb9b76b32f9",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/original-serial-vitest.json": "4161a0780605c9f5241a460b10ddd55e50d28cdef57b11117c9a3c2c90584458",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/original-supervisor.py.source": "45a68a63cdf8637e9d9902d859104f684df668d6e22d52ebd577e01d528f8fb2",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/postrepair-attempts.json": "63f16c9d66aa813f969edd37c1db45297cc2a00d2fa5a2c8f9551089916cd9b3",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/postrepair-result.json": "3a10b775d0836a33bb775e76fdeeee6885ddbc424e2b1a5389ceb9ffb1a1cef5",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/postrepair-scoped-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/postrepair-stdout.log": "4165d0e4d498e05153c44fb2600d5bcd6d5b4bd4148340a021df6378e7e0c6c4",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/postrepair-supervisor.py.source": "8edc1c496b3b701c5a66f1920fdbae12010a27b2bd52bdfa0c5305e2b9ba428a",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/postrepair-vitest.json": "76a9be1c0e4a63385b1c75c5c6ef1a5adbe0d1f2b6e935bfed9424609de30207",
+    "docs/research/indoor-final-integration/four-target-timebudget-repair/source-reverse-proof.json": "4c5446da26ca8d9c380a6c4a6c56547ad8963bcfa3cef41c01f41ee2c47e4807"
+  },
+  "original_result_sha256": "936de3c53d9eebe3a884b8f9d0d887aa444d711116d5615b8a9f57d29f24a74c",
+  "postrepair_result_sha256": "3a10b775d0836a33bb775e76fdeeee6885ddbc424e2b1a5389ceb9ffb1a1cef5",
+  "selected_tests": 4,
+  "skipped_tests": 83,
+  "full_suite_run_after_repair": false,
+  "SQL_or_app_or_globaltimeout_changed": false
+}

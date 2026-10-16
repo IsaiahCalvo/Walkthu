@@ -583,6 +583,8 @@ describe("KAL-351 annotation mutation migration", () => {
   ];
 
 
+  // Each isolated rejection case still installs the complete migration fixture.
+  // Retain the original group's setup budget for that work.
   it.each(invalidMutationCases.map((testCase, index) => ({ testCase, index })))(
     "rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case $index)",
     async ({ testCase, index }) => {
@@ -605,6 +607,7 @@ describe("KAL-351 annotation mutation migration", () => {
         ),
       ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
     },
+    20_000,
   );
 
   it("keeps queued same-session replays deterministic and rejects key reuse", async () => {

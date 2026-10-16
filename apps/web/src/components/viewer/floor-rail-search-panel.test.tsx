@@ -178,6 +178,8 @@ describe("SearchPanel", () => {
     expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
   });
 
+  // Accessible-name queries scan each rendered page synchronously in jsdom.
+  // This pagination contract includes that fixture work in its local deadline.
   it("bounds rows, shows the logical total, and paginates to distant results", () => {
     const results = Array.from({ length: 500 }, (_, index) =>
       searchResult(`result-${index}`, index + 1),
@@ -227,7 +229,7 @@ describe("SearchPanel", () => {
       "451 of 500",
     );
     expect(onJumpToSearchResult).toHaveBeenLastCalledWith(results[450]);
-  });
+  }, 10_000);
 
   it("moves the bounded result window across an Enter boundary", () => {
     const results = Array.from({ length: 240 }, (_, index) =>

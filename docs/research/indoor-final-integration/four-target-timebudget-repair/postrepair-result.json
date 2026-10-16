@@ -1,0 +1,376 @@
+{
+  "status": "complete",
+  "passed": true,
+  "expected_selected_tests": 4,
+  "expected_total_tests": 87,
+  "expected_skipped_tests": 83,
+  "source_proof_sha256": "4c5446da26ca8d9c380a6c4a6c56547ad8963bcfa3cef41c01f41ee2c47e4807",
+  "original_serial_result_sha256": "936de3c53d9eebe3a884b8f9d0d887aa444d711116d5615b8a9f57d29f24a74c",
+  "expected_target_names": [
+    "KAL-351 annotation mutation migration rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 2)",
+    "KAL-355 composite database rollback fails closed before removing policies when prerequisites are absent",
+    "KAL-360 persisted PDF first-page preview database boundary rolls back the preview switch and cleanup record when attestation fails",
+    "SearchPanel bounds rows, shows the logical total, and paginates to distant results"
+  ],
+  "cases": {
+    "KAL-351 annotation mutation migration rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 2)": {
+      "status": "passed",
+      "duration_ms": 3938.3173709999996,
+      "failureMessages": [],
+      "file": "/workspace/scratch/indoor-four-target-timebudgets/apps/web/src/lib/annotation-mutation-postgres.test.ts"
+    },
+    "KAL-355 composite database rollback fails closed before removing policies when prerequisites are absent": {
+      "status": "passed",
+      "duration_ms": 20528.747741,
+      "failureMessages": [],
+      "file": "/workspace/scratch/indoor-four-target-timebudgets/apps/web/src/lib/composite-database-rollback-postgres.test.ts"
+    },
+    "KAL-360 persisted PDF first-page preview database boundary rolls back the preview switch and cleanup record when attestation fails": {
+      "status": "passed",
+      "duration_ms": 4994.348989,
+      "failureMessages": [],
+      "file": "/workspace/scratch/indoor-four-target-timebudgets/apps/web/src/lib/pdf-first-page-preview-postgres.test.ts"
+    },
+    "SearchPanel bounds rows, shows the logical total, and paginates to distant results": {
+      "status": "passed",
+      "duration_ms": 2823.758542,
+      "failureMessages": [],
+      "file": "/workspace/scratch/indoor-four-target-timebudgets/apps/web/src/components/viewer/floor-rail-search-panel.test.tsx"
+    }
+  },
+  "assertions_SQL_data_globaltimeouts_unchanged": true,
+  "attempt_id": "9f5a9c60e02541c78b1c3bc3684833bf",
+  "HEAD_before": "489685773d31f8acb217612f9ff63ebf11d65d04",
+  "source_before": {
+    "apps/web/src/lib/annotation-mutation-postgres.test.ts": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+    "apps/web/src/lib/pdf-first-page-preview-postgres.test.ts": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc",
+    "apps/web/src/test/annotation-mutation-postgres-baseline.sql": "b1db62c2ab12092a2043c29c394270e3c552587df41be59ed4a17fb5c25ce2a0",
+    "apps/web/src/test/imported-pdf-annotation-edit-postgres-baseline.sql": "772144f24da2854a5d69900c391c9835e7005d419e7ab3eb436b8f303d28d5ab",
+    "apps/web/src/test/pdf-first-page-preview-postgres-baseline.sql": "408934a8240b524f64d37749e8eb5b09853d57beebbd3d3a4e950d67f8b157e0",
+    "apps/web/vitest.config.ts": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1",
+    "apps/web/src/test/web-storage.ts": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f",
+    "package-lock.json": "dc765cfec35210c8b22f57511decc6a259c70ab7ec253d8bb7f1a1824d73041d",
+    "package.json": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+    "apps/web/package.json": "4e0059060cd7efacd15c8b4d950e57e5e73a4ea6db1bebc9ffe628b9a983f484",
+    "supabase/migrations/20260714153411_kal_351_annotation_mutation_contract.sql": "9e47c4714b2dd7987774f245273a737694888df4ecfcad6725369019ee8276ba",
+    "supabase/migrations/20260714171157_kal_352_annotation_create_restore_contract.sql": "a9566db38ec730d2c65a3d9b6e406ffdc2d464195c7072bdb529c99a6a3ee2f5",
+    "supabase/migrations/20260714221610_kal_358_rpc_invoker_entrypoint.sql": "fdbaeae2e4ed1e2d62026f00576a25a07f4a65b621e4d6d615e92fcf72691f82",
+    "supabase/migrations/20260714183404_kal_353_imported_pdf_annotation_edit_contract.sql": "999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277",
+    "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql": "f6d333bc0bb6f48ac092ff6e16be38f73639d90dab3b65c25304ffa3188a14b8",
+    "supabase/migrations/20260715151831_kal_360_preview_attestation_version_token.sql": "a22533e428c82a6da265d6476030a5716f0ab32bf6d91b8ec8aed9efb2984373",
+    "apps/web/src/components/viewer/floor-rail-icons.tsx": "88a82e1f9cb0750db12e474701bfe32cff69875f4c5cc76b35075044338dc4f0",
+    "apps/web/src/components/viewer/floor-rail-model.ts": "92646908c6b06a2eb873c6dc6f3aa26fb80ccc2411877a4d30ea0eb1d562f50c",
+    "apps/web/src/components/viewer/floor-rail-pdf.ts": "3424efd0f3c97e139417f4832cfcbf29edc9154dff702f767370d799441f6586",
+    "apps/web/src/components/viewer/floor-rail-search-panel.test.tsx": "4dd569b35c001e19a58a5e9385ab9b58d6250d7bee70d1b96b3cfd706ca1a6ed",
+    "apps/web/src/components/viewer/floor-rail-search-panel.tsx": "3c01452820f8e4744d190a96ebf0a230a22fc7842a48a6b9365b3572d024c09b",
+    "apps/web/src/components/viewer/viewer-active-state.tsx": "d8b886edf87b10d28b84684e9767af85617797ffc89e3721f2887c07c9566b21",
+    "apps/web/src/lib/composite-database-rollback-postgres.test.ts": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8",
+    "apps/web/src/test/audio-rollout-postgres-baseline.sql": "1ca737eeb039c06a44a1ec04710df611cdb83caca33c50d329cbc21c75adf97d",
+    "apps/web/src/test/walkthrough-authorization-postgres-baseline.sql": "5173f71e640c68a99c96e9a378ca6ee1ae18dd111496da5868809b844ceb4b9b",
+    "supabase/contract/20260712023000_server_validated_audio_finalization.sql": "9f13901523f2157d1402496623bc4b86dc6c9a829ad653f290d825865fe89fad",
+    "supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql": "f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781",
+    "supabase/contract/20260714194700_restore_kal_187_after_reforward.sql": "3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b",
+    "supabase/contract/20260714195000_restore_kal_351_352_after_reforward.sql": "0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05",
+    "supabase/contract/20260715072000_restore_kal_362_after_reforward.sql": "5fceb468e902c42e0375cdd7d1cd7cad30fcc3befddea090eaa0e0af75bf7adc",
+    "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql": "16d7bcf20216e04f562f051d936ea6a5ecd395919c6a1a312914be3f1751fba2",
+    "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql": "db67aa07a6705bd8de8e1b5ccb0c272282e8122f9816cc59d73d38e832fd91fe",
+    "supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql": "d4c457015907ae77872a3a34edf904de9305cc8ae28ef703ca0bd1a88f83f762",
+    "supabase/migrations/20260714214602_kal_357_remove_redundant_walkthrough_policies.sql": "d78873c072721dd6c9dbfeae89c296a06a3d841eeac6baa250a5e8dbcefcc70b"
+  },
+  "test_name_pattern_parenthesis_prefix_codepoints": [
+    92,
+    40
+  ],
+  "test_command": {
+    "command": [
+      "node",
+      "/workspace/scratch/indoor-four-target-timebudgets/node_modules/vitest/vitest.mjs",
+      "run",
+      "src/lib/annotation-mutation-postgres.test.ts",
+      "src/lib/pdf-first-page-preview-postgres.test.ts",
+      "src/lib/composite-database-rollback-postgres.test.ts",
+      "src/components/viewer/floor-rail-search-panel.test.tsx",
+      "--config",
+      "/workspace/scratch/indoor-four-target-timebudgets/apps/web/vitest.config.ts",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=verbose",
+      "--reporter=json",
+      "--outputFile.json=/tmp/walkthu-four-target-timebudget-check-b270715d00274998951da31ddc916f12/vitest-results.json",
+      "--testNamePattern",
+      "rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes \\(case 2\\)|rolls back the preview switch and cleanup record when attestation fails|fails closed before removing policies when prerequisites are absent|bounds rows, shows the logical total, and paginates to distant results"
+    ],
+    "label": "four-original-assertion-bodies-with-local-budgets",
+    "exit_code": 0,
+    "actual_exit_code": 0,
+    "timed_out": false,
+    "wall_s": 42.52725934100454,
+    "status": "finished",
+    "artifacts_before": {
+      "bytes": 2808,
+      "files": 3,
+      "free_bytes": 8933806080
+    },
+    "declared_inclusive_command_cap_s": 100,
+    "pid": 198641,
+    "process_group": 198641,
+    "process_group_final_kill_attempted": true,
+    "active_group_members_after_cleanup": 0,
+    "cleanup": {
+      "observed_owned_processes": 5,
+      "active_owned_processes_after_cleanup": 0,
+      "linux_subreaper_enabled": true
+    },
+    "owned_processes": [
+      [
+        198641,
+        11497822
+      ],
+      [
+        198665,
+        11498058
+      ],
+      [
+        198691,
+        11500260
+      ],
+      [
+        198734,
+        11500742
+      ],
+      [
+        198742,
+        11501400
+      ]
+    ],
+    "log_sha256": "4165d0e4d498e05153c44fb2600d5bcd6d5b4bd4148340a021df6378e7e0c6c4",
+    "artifacts_after": {
+      "bytes": 48527,
+      "files": 5,
+      "free_bytes": 8933744640
+    },
+    "within_inclusive_command_cap": true
+  },
+  "test_report": {
+    "path": "/tmp/walkthu-four-target-timebudget-check-b270715d00274998951da31ddc916f12/vitest-results.json",
+    "sha256": "76a9be1c0e4a63385b1c75c5c6ef1a5adbe0d1f2b6e935bfed9424609de30207"
+  },
+  "test_totals": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 0,
+    "numTotalTests": 87,
+    "numPassedTests": 4,
+    "numFailedTests": 0,
+    "numPendingTests": 83,
+    "success": true
+  },
+  "exact_original_four_selected": true,
+  "lint_command": {
+    "command": [
+      "node",
+      "/workspace/scratch/indoor-four-target-timebudgets/node_modules/eslint/bin/eslint.js",
+      "src/lib/composite-database-rollback-postgres.test.ts",
+      "src/lib/annotation-mutation-postgres.test.ts",
+      "src/components/viewer/floor-rail-search-panel.test.tsx"
+    ],
+    "label": "scoped-three-test-file-eslint",
+    "exit_code": 0,
+    "actual_exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.251706968003418,
+    "status": "finished",
+    "artifacts_before": {
+      "bytes": 50084,
+      "files": 5,
+      "free_bytes": 8933744640
+    },
+    "declared_inclusive_command_cap_s": 18,
+    "pid": 198756,
+    "process_group": 198756,
+    "process_group_final_kill_attempted": true,
+    "active_group_members_after_cleanup": 0,
+    "cleanup": {
+      "observed_owned_processes": 1,
+      "active_owned_processes_after_cleanup": 0,
+      "linux_subreaper_enabled": true
+    },
+    "owned_processes": [
+      [
+        198756,
+        11502069
+      ]
+    ],
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts_after": {
+      "bytes": 50324,
+      "files": 6,
+      "free_bytes": 8933740544
+    },
+    "within_inclusive_command_cap": true
+  },
+  "source_after": {
+    "apps/web/src/lib/annotation-mutation-postgres.test.ts": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+    "apps/web/src/lib/pdf-first-page-preview-postgres.test.ts": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc",
+    "apps/web/src/test/annotation-mutation-postgres-baseline.sql": "b1db62c2ab12092a2043c29c394270e3c552587df41be59ed4a17fb5c25ce2a0",
+    "apps/web/src/test/imported-pdf-annotation-edit-postgres-baseline.sql": "772144f24da2854a5d69900c391c9835e7005d419e7ab3eb436b8f303d28d5ab",
+    "apps/web/src/test/pdf-first-page-preview-postgres-baseline.sql": "408934a8240b524f64d37749e8eb5b09853d57beebbd3d3a4e950d67f8b157e0",
+    "apps/web/vitest.config.ts": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1",
+    "apps/web/src/test/web-storage.ts": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f",
+    "package-lock.json": "dc765cfec35210c8b22f57511decc6a259c70ab7ec253d8bb7f1a1824d73041d",
+    "package.json": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+    "apps/web/package.json": "4e0059060cd7efacd15c8b4d950e57e5e73a4ea6db1bebc9ffe628b9a983f484",
+    "supabase/migrations/20260714153411_kal_351_annotation_mutation_contract.sql": "9e47c4714b2dd7987774f245273a737694888df4ecfcad6725369019ee8276ba",
+    "supabase/migrations/20260714171157_kal_352_annotation_create_restore_contract.sql": "a9566db38ec730d2c65a3d9b6e406ffdc2d464195c7072bdb529c99a6a3ee2f5",
+    "supabase/migrations/20260714221610_kal_358_rpc_invoker_entrypoint.sql": "fdbaeae2e4ed1e2d62026f00576a25a07f4a65b621e4d6d615e92fcf72691f82",
+    "supabase/migrations/20260714183404_kal_353_imported_pdf_annotation_edit_contract.sql": "999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277",
+    "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql": "f6d333bc0bb6f48ac092ff6e16be38f73639d90dab3b65c25304ffa3188a14b8",
+    "supabase/migrations/20260715151831_kal_360_preview_attestation_version_token.sql": "a22533e428c82a6da265d6476030a5716f0ab32bf6d91b8ec8aed9efb2984373",
+    "apps/web/src/components/viewer/floor-rail-icons.tsx": "88a82e1f9cb0750db12e474701bfe32cff69875f4c5cc76b35075044338dc4f0",
+    "apps/web/src/components/viewer/floor-rail-model.ts": "92646908c6b06a2eb873c6dc6f3aa26fb80ccc2411877a4d30ea0eb1d562f50c",
+    "apps/web/src/components/viewer/floor-rail-pdf.ts": "3424efd0f3c97e139417f4832cfcbf29edc9154dff702f767370d799441f6586",
+    "apps/web/src/components/viewer/floor-rail-search-panel.test.tsx": "4dd569b35c001e19a58a5e9385ab9b58d6250d7bee70d1b96b3cfd706ca1a6ed",
+    "apps/web/src/components/viewer/floor-rail-search-panel.tsx": "3c01452820f8e4744d190a96ebf0a230a22fc7842a48a6b9365b3572d024c09b",
+    "apps/web/src/components/viewer/viewer-active-state.tsx": "d8b886edf87b10d28b84684e9767af85617797ffc89e3721f2887c07c9566b21",
+    "apps/web/src/lib/composite-database-rollback-postgres.test.ts": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8",
+    "apps/web/src/test/audio-rollout-postgres-baseline.sql": "1ca737eeb039c06a44a1ec04710df611cdb83caca33c50d329cbc21c75adf97d",
+    "apps/web/src/test/walkthrough-authorization-postgres-baseline.sql": "5173f71e640c68a99c96e9a378ca6ee1ae18dd111496da5868809b844ceb4b9b",
+    "supabase/contract/20260712023000_server_validated_audio_finalization.sql": "9f13901523f2157d1402496623bc4b86dc6c9a829ad653f290d825865fe89fad",
+    "supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql": "f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781",
+    "supabase/contract/20260714194700_restore_kal_187_after_reforward.sql": "3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b",
+    "supabase/contract/20260714195000_restore_kal_351_352_after_reforward.sql": "0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05",
+    "supabase/contract/20260715072000_restore_kal_362_after_reforward.sql": "5fceb468e902c42e0375cdd7d1cd7cad30fcc3befddea090eaa0e0af75bf7adc",
+    "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql": "16d7bcf20216e04f562f051d936ea6a5ecd395919c6a1a312914be3f1751fba2",
+    "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql": "db67aa07a6705bd8de8e1b5ccb0c272282e8122f9816cc59d73d38e832fd91fe",
+    "supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql": "d4c457015907ae77872a3a34edf904de9305cc8ae28ef703ca0bd1a88f83f762",
+    "supabase/migrations/20260714214602_kal_357_remove_redundant_walkthrough_policies.sql": "d78873c072721dd6c9dbfeae89c296a06a3d841eeac6baa250a5e8dbcefcc70b"
+  },
+  "source_SQL_config_unchanged_during_checks": true,
+  "git_diff_check_exit": 0,
+  "git_status_after": [
+    " M apps/web/src/components/viewer/floor-rail-search-panel.test.tsx",
+    " M apps/web/src/lib/annotation-mutation-postgres.test.ts",
+    " M apps/web/src/lib/composite-database-rollback-postgres.test.ts",
+    "?? docs/research/indoor-final-integration/four-target-timebudget-repair/"
+  ],
+  "commands": [
+    {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-four-target-timebudgets/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/lib/annotation-mutation-postgres.test.ts",
+        "src/lib/pdf-first-page-preview-postgres.test.ts",
+        "src/lib/composite-database-rollback-postgres.test.ts",
+        "src/components/viewer/floor-rail-search-panel.test.tsx",
+        "--config",
+        "/workspace/scratch/indoor-four-target-timebudgets/apps/web/vitest.config.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=verbose",
+        "--reporter=json",
+        "--outputFile.json=/tmp/walkthu-four-target-timebudget-check-b270715d00274998951da31ddc916f12/vitest-results.json",
+        "--testNamePattern",
+        "rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes \\(case 2\\)|rolls back the preview switch and cleanup record when attestation fails|fails closed before removing policies when prerequisites are absent|bounds rows, shows the logical total, and paginates to distant results"
+      ],
+      "label": "four-original-assertion-bodies-with-local-budgets",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 42.52725934100454,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 2808,
+        "files": 3,
+        "free_bytes": 8933806080
+      },
+      "declared_inclusive_command_cap_s": 100,
+      "pid": 198641,
+      "process_group": 198641,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 5,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198641,
+          11497822
+        ],
+        [
+          198665,
+          11498058
+        ],
+        [
+          198691,
+          11500260
+        ],
+        [
+          198734,
+          11500742
+        ],
+        [
+          198742,
+          11501400
+        ]
+      ],
+      "log_sha256": "4165d0e4d498e05153c44fb2600d5bcd6d5b4bd4148340a021df6378e7e0c6c4",
+      "artifacts_after": {
+        "bytes": 48527,
+        "files": 5,
+        "free_bytes": 8933744640
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-four-target-timebudgets/node_modules/eslint/bin/eslint.js",
+        "src/lib/composite-database-rollback-postgres.test.ts",
+        "src/lib/annotation-mutation-postgres.test.ts",
+        "src/components/viewer/floor-rail-search-panel.test.tsx"
+      ],
+      "label": "scoped-three-test-file-eslint",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 6.251706968003418,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 50084,
+        "files": 5,
+        "free_bytes": 8933744640
+      },
+      "declared_inclusive_command_cap_s": 18,
+      "pid": 198756,
+      "process_group": 198756,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          198756,
+          11502069
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 50324,
+        "files": 6,
+        "free_bytes": 8933740544
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "cumulative_wall_s": 49.10105108699645,
+  "within_budget": true,
+  "no_child_running": true,
+  "budget_ledger": "/tmp/walkthu-four-target-timebudget-check-b270715d00274998951da31ddc916f12/attempts.json",
+  "budget_ledger_sha256": "63f16c9d66aa813f969edd37c1db45297cc2a00d2fa5a2c8f9551089916cd9b3"
+}

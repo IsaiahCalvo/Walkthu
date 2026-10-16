@@ -1,0 +1,97 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-four-target-timebudgets/apps/web
+
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > keeps the KAL-357 cleanup bounded to two guarded policy drops
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > removes the 42501 failure while preserving the pending guard
+ ✓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > fails closed before removing policies when prerequisites are absent 20529ms
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > fails KAL-358 closed when KAL-321 or canonical-only KAL-357 state is absent
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > is one guarded transaction and contains no destructive application-data DDL
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > preserves receipts through forward, rollback, and re-forward
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > rolls back every change when an in-transaction step fails
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > rejects rollback and re-forward when the KAL-352 marker is absent
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > fails the KAL-362 re-forward closed when path_tokens becomes writable
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > fails rollback and re-forward closed when RPC execute ACLs drift
+ ↓ src/lib/composite-database-rollback-postgres.test.ts > KAL-355 composite database rollback > keeps legacy soft deletes available during capability rollback
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > exists as one additive transaction with minimum RPC grants
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > keeps the public RPC invoker-only and the privileged body private
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > executes and returns authoritative disconnected geometry and revisions
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > enforces SQL nested and payload budgets at their boundaries
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > commits a valid mixed batch atomically and returns input order
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > allows active organization collaborators and denies outsiders
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > keeps receipts private and RPC execution authenticated-only
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects every pending scaffold actor before receipt or annotation writes
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case +0)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 1)
+ ✓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 2) 3938ms
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 3)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 4)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 5)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 6)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 7)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > keeps queued same-session replays deterministic and rejects key reuse
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > is additive, bounded, hardened, and authenticated-only
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > creates with deterministic identity and replays after response loss
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > restores the exact tombstone payload and replays its durable result
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > commits create, restore, update, and delete atomically in request order
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case +0)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 1)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 2)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 3)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 4)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 5)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 6)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 7)
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects pending and outsider annotation creation atomically
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > allows an active organization collaborator to create and restore
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > enforces aggregate restore points at the exact boundary before writes
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rolls back restore when durable receipt metadata exceeds its cap
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > locks all create floors in UUID order independent of operation order
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > rejects restoring a tombstone anchored to a deleted floor
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > canonicalizes uppercase UUID output and rejects case-variant duplicates
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > restores and replays a bounded legacy flat stroke without rewriting storage
+ ↓ src/lib/annotation-mutation-postgres.test.ts > KAL-352 annotation create and restore migration > fails closed on a malformed stored legacy tombstone
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > clears results for an empty query
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > searches PDF text and emits active results
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > clears a visible query and focuses the input
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > navigates search results with buttons, Enter, and F3
+ ✓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > bounds rows, shows the logical total, and paginates to distant results 2824ms
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > moves the bounded result window across an Enter boundary
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > fails closed without an exact active viewer identity
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > fails closed when rendered outside a viewer provider
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > ignores shortcuts for an identified inactive viewer
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > handles viewer shortcuts only for the active identified viewer
+ ↓ src/components/viewer/floor-rail-search-panel.test.tsx > SearchPanel > leaves unrelated Escape handling alone
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > is transactional, JPEG-scoped, service-only, and preserves PDF raster derivatives
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > installs over an active legacy PDF without a preview so rollout can backfill it
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > keeps legacy PDF scaffolds compatible until explicit enforcement activation
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > refuses activation when an active preview object has no byte attestation
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > creates the PDF and bounded JPEG preview atomically and enforces their relationship
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > invalidates an attestation when the stored preview object version changes
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > refuses to attest bytes when the storage version changed during validation
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > binds validation to an opaque server token for the exact storage version
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > keeps token, atomic publication, and cleanup acknowledgement service-only
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > atomically switches, attests, and queues the old preview object
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > rejects unbounded client IDs and preview identity drift before publication
+ ✓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > rolls back the preview switch and cleanup record when attestation fails 4994ms
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > never publishes a new preview row when atomic attestation fails
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > rebinds and finalizes only when both exact storage objects exist
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > enforces exactly one live marker preview for every newly activated PDF across direct writes
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > rolls back an exact PDF-preview pair and tombstones both object paths
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > refuses rollback when non-preview raster derivatives exist
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > supports soft preview replacement and cascades source soft deletion
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > hard-deletes source and walkthrough rows without an FK-trigger deadlock
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > returns source_asset_id for the token-bound public preview payload
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > makes a finalized preview object immutable without changing source or other raster workflows
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > lets a rollout-era previewless PDF upload be canceled
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > supports multiple atomic existing-floor uploads and exact object finalization
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > cancels only the proven existing-floor upload and is repeat-safe
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > durably queues only unreferenced replaced preview objects
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > leases, backs off, and fairly claims 'existing_floor_upload_cleanup_outbox' jobs
+ ↓ src/lib/pdf-first-page-preview-postgres.test.ts > KAL-360 persisted PDF first-page preview database boundary > leases, backs off, and fairly claims 'pdf_preview_object_cleanup_outbox' jobs
+
+ Test Files  4 passed (4)
+      Tests  4 passed | 83 skipped (87)
+   Start at  09:52:55
+   Duration  39.45s (transform 824ms, setup 173ms, import 1.79s, tests 32.30s, environment 2.15s)
+
+JSON report written to /tmp/walkthu-four-target-timebudget-check-b270715d00274998951da31ddc916f12/vitest-results.json

@@ -1,0 +1,58 @@
+"""Exactly four unchanged assertion bodies plus scoped lint; run only after lease release."""
+import hashlib, importlib.util, json, os, subprocess, uuid
+from pathlib import Path
+repo=Path('/workspace/scratch/indoor-four-target-timebudgets')
+old_result=Path('/tmp/walkthu-four-target-supervision-5f035180e06a45af803a9c1b2672decd/result.json')
+source_proof=Path('/tmp/walkthu-three-local-timebudgets-source-proof.json')
+original_proof=Path('/tmp/walkthu-four-fullweb-failures-source-audit.json')
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+for path,digest in [(old_result,'936de3c53d9eebe3a884b8f9d0d887aa444d711116d5615b8a9f57d29f24a74c'),(source_proof,'4c5446da26ca8d9c380a6c4a6c56547ad8963bcfa3cef41c01f41ee2c47e4807'),(original_proof,'288c0754fa7e094f2f6e130b140c27dd6c785a8e16e64a9a280faaec47d4ca2a')]:
+ if sha(path)!=digest:raise ValueError('Prepared immutable evidence changed')
+prior=json.loads(old_result.read_text());source=json.loads(source_proof.read_text());original=json.loads(original_proof.read_text())
+helper=Path('/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/execution.py')
+if sha(helper)!='e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855':raise ValueError('Approved supervisor changed')
+spec=importlib.util.spec_from_file_location('approved_repair_supervisor',helper);e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e)
+root=Path('/tmp')/('walkthu-four-target-timebudget-check-'+uuid.uuid4().hex);root.mkdir();outcome=root/'result.json'
+r={'status':'pending','passed':False,'expected_selected_tests':4,'expected_total_tests':87,'expected_skipped_tests':83,'source_proof_sha256':sha(source_proof),'original_serial_result_sha256':sha(old_result),'expected_target_names':sorted(prior['cases']),'cases':{},'assertions_SQL_data_globaltimeouts_unchanged':True}
+save=lambda:outcome.write_text(json.dumps(r,indent=2)+'\n')
+save();budget=None
+try:
+ budget=e.Budget(root/'attempts.json',120);r['attempt_id']=budget.id
+ r['HEAD_before']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
+ r['source_before']={name:sha(repo/name) for name in original['source_identities']}
+ for name,digest in r['source_before'].items():
+  expected=source['source_changes'][name]['after_sha256'] if name in source['source_changes'] else original['source_identities'][name]['working_tree_sha256']
+  if digest!=expected:raise ValueError('Unapproved source/SQL/config drift')
+ os.chdir(repo/'apps/web')
+ pattern=r'rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes \(case 2\)|rolls back the preview switch and cleanup record when attestation fails|fails closed before removing policies when prerequisites are absent|bounds rows, shows the logical total, and paginates to distant results'
+ command=['node',str(repo/'node_modules/vitest/vitest.mjs'),'run','src/lib/annotation-mutation-postgres.test.ts','src/lib/pdf-first-page-preview-postgres.test.ts','src/lib/composite-database-rollback-postgres.test.ts','src/components/viewer/floor-rail-search-panel.test.tsx','--config',str(repo/'apps/web/vitest.config.ts'),'--maxWorkers=1','--no-file-parallelism','--reporter=verbose','--reporter=json','--outputFile.json='+str(root/'vitest-results.json'),'--testNamePattern',pattern]
+ r['test_name_pattern_parenthesis_prefix_codepoints']=[ord(char) for char in pattern[pattern.index('\\('):pattern.index('\\(')+2]]
+ test=budget.run(command,root/'vitest.log',root,'four-original-assertion-bodies-with-local-budgets',100);r['test_command']=test
+ report_path=root/'vitest-results.json'
+ if report_path.stat().st_size>16*1024*1024:raise ValueError('Structured report cap')
+ report=json.loads(report_path.read_text());r['test_report']={'path':str(report_path),'sha256':sha(report_path)}
+ r['test_totals']={key:report.get(key) for key in ['numTotalTestSuites','numPassedTestSuites','numFailedTestSuites','numTotalTests','numPassedTests','numFailedTests','numPendingTests','success']}
+ for suite in report.get('testResults',[]):
+  for case in suite.get('assertionResults',[]):
+   if case.get('status') in ['passed','failed']:r['cases'][case['fullName']]={'status':case['status'],'duration_ms':case.get('duration'),'failureMessages':case.get('failureMessages',[]),'file':suite.get('name')}
+ r['exact_original_four_selected']=set(r['cases'])==set(prior['cases'])
+ lint=['node',str(repo/'node_modules/eslint/bin/eslint.js'),'src/lib/composite-database-rollback-postgres.test.ts','src/lib/annotation-mutation-postgres.test.ts','src/components/viewer/floor-rail-search-panel.test.tsx']
+ r['lint_command']=budget.run(lint,root/'scoped-eslint.log',root,'scoped-three-test-file-eslint',min(18,max(.01,budget.remaining()-2)))
+ r['source_after']={name:sha(repo/name) for name in original['source_identities']}
+ r['source_SQL_config_unchanged_during_checks']=r['source_before']==r['source_after']
+ r['git_diff_check_exit']=subprocess.run(['git','diff','--check'],cwd=repo,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True).returncode
+ r['git_status_after']=subprocess.check_output(['git','status','--porcelain=v1'],cwd=repo,text=True).splitlines()
+ r['passed']=test['actual_exit_code']==0 and not test['timed_out'] and r['lint_command']['actual_exit_code']==0 and not r['lint_command']['timed_out'] and r['exact_original_four_selected'] and len(r['cases'])==4 and all(v['status']=='passed' for v in r['cases'].values()) and report['numTotalTests']==87 and report['numPendingTests']==83 and r['source_SQL_config_unchanged_during_checks'] and r['git_diff_check_exit']==0
+ r['status']='complete' if r['passed'] else 'failed'
+except Exception as error:r.update(status='failed',passed=False,failure_type=type(error).__name__,failure=str(error))
+finally:
+ if budget is not None:
+  r['commands']=budget.attempt['commands']
+  try:
+   budget.close(r['status']);r.update(cumulative_wall_s=budget.attempt['cumulative_wall_s'],within_budget=budget.attempt['within_budget'],no_child_running=budget.attempt['no_child_running'])
+   if not r['within_budget']:r.update(status='failed',passed=False)
+  except Exception as error:r.update(status='failed',passed=False,no_child_running=budget.attempt['no_child_running'],finalization_failure=str(error))
+  r.update(budget_ledger=str(budget.path),budget_ledger_sha256=sha(budget.path))
+ save()
+print(json.dumps({'result_path':str(outcome),'sha256':sha(outcome),'passed':r['passed'],'cases':r['cases'],'test_totals':r.get('test_totals'),'cumulative_wall_s':r.get('cumulative_wall_s'),'no_child_running':r.get('no_child_running')}))
+raise SystemExit(0 if r['passed'] else 1)

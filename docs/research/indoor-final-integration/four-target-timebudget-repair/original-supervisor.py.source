@@ -1,0 +1,67 @@
+"""Execute only the already prepared four-target diagnostic under one owned cap."""
+import hashlib, importlib.util, json, os, subprocess, time, uuid
+from pathlib import Path
+repo = Path('/workspace/scratch/indoor-runtime')
+proof_path = Path('/tmp/walkthu-four-fullweb-failures-source-audit.json')
+if hashlib.sha256(proof_path.read_bytes()).hexdigest() != '288c0754fa7e094f2f6e130b140c27dd6c785a8e16e64a9a280faaec47d4ca2a':
+    raise ValueError('Prepared source/command proof changed')
+proof = json.loads(proof_path.read_text())
+helper = Path('/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/execution.py')
+if hashlib.sha256(helper.read_bytes()).hexdigest() != 'e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855':
+    raise ValueError('Approved actual owner supervisor changed')
+spec = importlib.util.spec_from_file_location('approved_four_target_supervision', helper)
+e = importlib.util.module_from_spec(spec); spec.loader.exec_module(e)
+root = Path('/tmp') / ('walkthu-four-target-supervision-' + uuid.uuid4().hex)
+root.mkdir(); outcome = root / 'result.json'
+result = {'status':'pending','passed':False,'scope':'same four targets; original timeouts; one worker; no source/SQL changes', 'prepared_proof_sha256':e.sha(proof_path),'supervisor_source_sha256':e.sha(helper),'expected_target_tests':4,'cases':{},'actual_test_exit':None,'root':str(root)}
+save = lambda: outcome.write_text(json.dumps(result,indent=2) + '\n')
+save(); budget = None
+try:
+    budget = e.Budget(root / 'attempts.json', 180)
+    result['attempt_id'] = budget.id
+    result['HEAD_before'] = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
+    result['source_before'] = {name:e.sha(repo/name) for name in proof['source_identities']}
+    if any(digest != proof['source_identities'][name]['working_tree_sha256'] for name,digest in result['source_before'].items()):
+        raise ValueError('A target source, config or SQL changed from the prepared command audit')
+    result['git_status_before'] = subprocess.check_output(['git','status','--porcelain=v1'],cwd=repo,text=True).splitlines()
+    previous_reports = {p.resolve() for p in Path('/tmp').glob('walkthu-four-failures.*/results.json')}
+    os.chdir(proof['next_diagnostic_command_only_not_executed']['cwd'])
+    save()
+    record = budget.run(proof['next_diagnostic_command_only_not_executed']['argv'],root/'vitest.log',root,'same-four-original-timeouts-one-worker',178)
+    result['actual_test_exit'] = record['actual_exit_code']
+    result['command'] = record
+    reports = [p for p in Path('/tmp').glob('walkthu-four-failures.*/results.json') if p.resolve() not in previous_reports]
+    if len(reports) != 1:
+        raise ValueError('Exactly one fresh structured test report required')
+    report_path = reports[0]
+    if report_path.is_symlink() or report_path.stat().st_size > 16 * 1024 * 1024:
+        raise ValueError('Structured report cap/type')
+    report = json.loads(report_path.read_text())
+    result['structured_report'] = {'path':str(report_path),'sha256':e.sha(report_path),'bytes':report_path.stat().st_size}
+    result['test_totals'] = {key:report.get(key) for key in ['numTotalTestSuites','numPassedTestSuites','numFailedTestSuites','numTotalTests','numPassedTests','numFailedTests','numPendingTests','success','startTime']}
+    for suite in report.get('testResults',[]):
+        for case in suite.get('assertionResults',[]):
+            if case.get('status') in ['passed','failed']:
+                result['cases'][case['fullName']] = {'status':case.get('status'),'duration_ms':case.get('duration'),'failureMessages':case.get('failureMessages',[]),'file':suite.get('name')}
+    result['source_after'] = {name:e.sha(repo/name) for name in proof['source_identities']}
+    result['source_sql_config_unchanged'] = result['source_before'] == result['source_after']
+    result['HEAD_after'] = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
+    result['git_status_after'] = subprocess.check_output(['git','status','--porcelain=v1'],cwd=repo,text=True).splitlines()
+    result['passed'] = record['actual_exit_code'] == 0 and not record['timed_out'] and len(result['cases']) == 4 and all(v['status'] == 'passed' for v in result['cases'].values()) and result['source_sql_config_unchanged']
+    result['status'] = 'complete' if result['passed'] else 'failed'
+except Exception as error:
+    result.update(status='failed',passed=False,failure_type=type(error).__name__,failure=str(error))
+finally:
+    if budget is not None:
+        result['commands'] = budget.attempt['commands']
+        try:
+            budget.close(result['status'])
+            result.update(cumulative_wall_s=budget.attempt['cumulative_wall_s'],within_budget=budget.attempt['within_budget'],no_child_running=budget.attempt['no_child_running'])
+            if not result['within_budget']:
+                result.update(status='failed',passed=False)
+        except Exception as error:
+            result.update(status='failed',passed=False,no_child_running=budget.attempt['no_child_running'],finalization_failure=str(error))
+        result.update(budget_ledger=str(budget.path),budget_ledger_sha256=e.sha(budget.path))
+    save()
+print(json.dumps({'result_path':str(outcome),'sha256':e.sha(outcome),'status':result['status'],'passed':result['passed'],'actual_exit':result['actual_test_exit'],'cases':result['cases'],'cumulative_wall_s':result.get('cumulative_wall_s'),'no_child_running':result.get('no_child_running')}))
+raise SystemExit(0 if result['passed'] else 1)

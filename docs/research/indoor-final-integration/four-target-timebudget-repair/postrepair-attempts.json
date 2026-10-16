@@ -1,0 +1,133 @@
+{
+  "budget_s": 120,
+  "attempts": [
+    {
+      "attempt_id": "9f5a9c60e02541c78b1c3bc3684833bf",
+      "status": "complete",
+      "wall_s": 49.10105108699645,
+      "parent_pid": 198639,
+      "started_utc": "2026-10-16T09:52:53.540176+00:00",
+      "started_monotonic_s": 114978.076823548,
+      "deadline_monotonic_s": 115098.076823548,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "node",
+            "/workspace/scratch/indoor-four-target-timebudgets/node_modules/vitest/vitest.mjs",
+            "run",
+            "src/lib/annotation-mutation-postgres.test.ts",
+            "src/lib/pdf-first-page-preview-postgres.test.ts",
+            "src/lib/composite-database-rollback-postgres.test.ts",
+            "src/components/viewer/floor-rail-search-panel.test.tsx",
+            "--config",
+            "/workspace/scratch/indoor-four-target-timebudgets/apps/web/vitest.config.ts",
+            "--maxWorkers=1",
+            "--no-file-parallelism",
+            "--reporter=verbose",
+            "--reporter=json",
+            "--outputFile.json=/tmp/walkthu-four-target-timebudget-check-b270715d00274998951da31ddc916f12/vitest-results.json",
+            "--testNamePattern",
+            "rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes \\(case 2\\)|rolls back the preview switch and cleanup record when attestation fails|fails closed before removing policies when prerequisites are absent|bounds rows, shows the logical total, and paginates to distant results"
+          ],
+          "label": "four-original-assertion-bodies-with-local-budgets",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 42.52725934100454,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 2808,
+            "files": 3,
+            "free_bytes": 8933806080
+          },
+          "declared_inclusive_command_cap_s": 100,
+          "pid": 198641,
+          "process_group": 198641,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 5,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              198641,
+              11497822
+            ],
+            [
+              198665,
+              11498058
+            ],
+            [
+              198691,
+              11500260
+            ],
+            [
+              198734,
+              11500742
+            ],
+            [
+              198742,
+              11501400
+            ]
+          ],
+          "log_sha256": "4165d0e4d498e05153c44fb2600d5bcd6d5b4bd4148340a021df6378e7e0c6c4",
+          "artifacts_after": {
+            "bytes": 48527,
+            "files": 5,
+            "free_bytes": 8933744640
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "node",
+            "/workspace/scratch/indoor-four-target-timebudgets/node_modules/eslint/bin/eslint.js",
+            "src/lib/composite-database-rollback-postgres.test.ts",
+            "src/lib/annotation-mutation-postgres.test.ts",
+            "src/components/viewer/floor-rail-search-panel.test.tsx"
+          ],
+          "label": "scoped-three-test-file-eslint",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 6.251706968003418,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 50084,
+            "files": 5,
+            "free_bytes": 8933744640
+          },
+          "declared_inclusive_command_cap_s": 18,
+          "pid": 198756,
+          "process_group": 198756,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              198756,
+              11502069
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 50324,
+            "files": 6,
+            "free_bytes": 8933740544
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 49.10105108699645,
+      "within_budget": true
+    }
+  ]
+}

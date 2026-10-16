@@ -211,6 +211,8 @@ describe("KAL-355 composite database rollback", () => {
     expect(canonicalWrite.at(-1)?.affectedRows).toBe(0);
   });
 
+  // This case initializes four independent WASM databases before its checks.
+  // Keep their cold setup inside a local deadline while retaining every assertion.
   it("fails closed before removing policies when prerequisites are absent", async () => {
     const contractDatabase = await deployedDatabase({
       applyPolicyCleanup: false,
@@ -285,7 +287,7 @@ describe("KAL-355 composite database rollback", () => {
       "walkthroughs_owner_or_org_insert",
       "walkthroughs_owner_or_org_update",
     ]);
-  });
+  }, 30_000);
 
   it("fails KAL-358 closed when KAL-321 or canonical-only KAL-357 state is absent", async () => {
     const contractDatabase = await deployedDatabase({

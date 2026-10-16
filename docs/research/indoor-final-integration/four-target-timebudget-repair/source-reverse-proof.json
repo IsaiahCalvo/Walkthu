@@ -1,0 +1,35 @@
+{
+  "scope": "Only three local timing arguments/comments; all original SQL/data/assertion bodies mechanically preserved",
+  "base": "489685773d31f8acb217612f9ff63ebf11d65d04",
+  "source_changes": {
+    "apps/web/src/lib/composite-database-rollback-postgres.test.ts": {
+      "before_sha256": "8389438e02fee57dfd1a64b3705bc077ceec3accc5eec730a1bb87fa3e218886",
+      "after_sha256": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8",
+      "reverse_sha256": "8389438e02fee57dfd1a64b3705bc077ceec3accc5eec730a1bb87fa3e218886",
+      "full_original_file_restored_exact": true,
+      "only_local_comment_and_test_timeout_changed": true,
+      "new_case_timeout_ms": 30000
+    },
+    "apps/web/src/lib/annotation-mutation-postgres.test.ts": {
+      "before_sha256": "20ed059ea6d38c9792b2499bb750f69fa125019b169faead6be9d1e262dfcfff",
+      "after_sha256": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+      "reverse_sha256": "20ed059ea6d38c9792b2499bb750f69fa125019b169faead6be9d1e262dfcfff",
+      "full_original_file_restored_exact": true,
+      "only_local_comment_and_test_timeout_changed": true,
+      "new_case_timeout_ms": 20000
+    },
+    "apps/web/src/components/viewer/floor-rail-search-panel.test.tsx": {
+      "before_sha256": "22b7eb114204c6a8204081bffacfafbbadef630b8eac1718b1e99cc90b3810ba",
+      "after_sha256": "4dd569b35c001e19a58a5e9385ab9b58d6250d7bee70d1b96b3cfd706ca1a6ed",
+      "reverse_sha256": "22b7eb114204c6a8204081bffacfafbbadef630b8eac1718b1e99cc90b3810ba",
+      "full_original_file_restored_exact": true,
+      "only_local_comment_and_test_timeout_changed": true,
+      "new_case_timeout_ms": 10000
+    }
+  },
+  "old_diagnostic_result": "/tmp/walkthu-four-target-supervision-5f035180e06a45af803a9c1b2672decd/result.json",
+  "old_diagnostic_result_sha256": "936de3c53d9eebe3a884b8f9d0d887aa444d711116d5615b8a9f57d29f24a74c",
+  "actual_composite_terminal_error": "Test timed out in 15000ms.",
+  "no_global_timeout_SQL_app_or_PDF_changes": true,
+  "test_execution_after_repair": false
+}
