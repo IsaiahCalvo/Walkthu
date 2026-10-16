@@ -4,7 +4,8 @@
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 import {createOriginalFlowNativeFactory,ARTIFACTS} from './factory.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
-const require=createRequire(import.meta.url),root=path.resolve(import.meta.dirname,'../..'),out=path.resolve(process.argv[2]??'');
+const require=createRequire(import.meta.url),esbuild=require('esbuild'),root=path.resolve(import.meta.dirname,'../..'),out=path.resolve(process.argv[2]??'');
+try{
 if(!process.argv[2]||!fs.existsSync(out)||fs.readdirSync(out).length)throw Error('fresh-owned-output-directory-required');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sources={frontendHost:'experiments/basalt-frontend-pipeline/wasi/host.js',frontendClient:'experiments/basalt-frontend-pipeline/wasi/client.mjs',backendHost:'experiments/basalt-frontend-pipeline/lifecycle/host-binary.js',provider:'experiments/basalt-frontend-pipeline/rolling/provider.ts'};
@@ -13,7 +14,7 @@ assert.equal(hash(config),'3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4
 const frontendModule=new Uint8Array(fs.readFileSync('/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-link-9c8d5796-89fc-477a-ad3f-5867df381317/frontend.wasm'));
 const backendModule=new Uint8Array(fs.readFileSync('/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm'));
 for(const [name,bytes]of Object.entries({frontend:frontendModule,backend:backendModule})){assert.equal(hash(bytes),ARTIFACTS[name].sha256);assert.equal(bytes.length,ARTIFACTS[name].bytes);}
-const bundle=path.join(out,'authored-profile.mjs');require('esbuild').buildSync({stdin:{contents:`export {originalFlowNativeRawFixture} from './apps/mobile/src/features/capture/original-flow-native-fixtures';export {createDeveloperFrameProfile} from './experiments/native-worker-vio/developer-profile';export {qualifyAndroidCaptureFrame} from './packages/shared/src/indoor/android-capture-qualification';export {createBasaltProviderState} from './${sources.provider}';`,resolveDir:root,sourcefile:'authored-smoke-entry.ts'},outfile:bundle,bundle:true,platform:'node',format:'esm',target:'node22',logLevel:'silent'});
+const bundle=path.join(out,'authored-profile.mjs');esbuild.buildSync({stdin:{contents:`export {originalFlowNativeRawFixture} from './apps/mobile/src/features/capture/original-flow-native-fixtures';export {createDeveloperFrameProfile} from './experiments/native-worker-vio/developer-profile';export {qualifyAndroidCaptureFrame} from './packages/shared/src/indoor/android-capture-qualification';export {createBasaltProviderState} from './${sources.provider}';`,resolveDir:root,sourcefile:'authored-smoke-entry.ts'},outfile:bundle,bundle:true,platform:'node',format:'esm',target:'node22',logLevel:'silent'});
 const {originalFlowNativeRawFixture,createDeveloperFrameProfile,qualifyAndroidCaptureFrame,createBasaltProviderState}=await import(bundle);
 const {BasaltFrontendClient}=await import(path.join(root,sources.frontendClient));globalThis.self=globalThis;globalThis.WalkthuBasaltFrontendClient=BasaltFrontendClient;
 vm.runInThisContext(fs.readFileSync(path.join(root,sources.frontendHost),'utf8')+';globalThis.__nativeFlowFront=WalkthuBasaltFrontendHost;');
@@ -33,3 +34,5 @@ try{for(const[width,height]of[[160,120],[240,240]]){ordinal=0;const first=frame(
  input.acceptImu(batch([['gyroscope',17],['accelerometer',20],['gyroscope',22],['accelerometer',25],['gyroscope',27],['accelerometer',30]]));const b=session.process(input.prepareFrame(frame(width,height,20,2)));input.complete(b);entry.completedFrames++;entry.candidates+=b.backend.conditionalCandidate?1:0;entry.observations=[a.diagnostic.observations,b.diagnostic.observations];entry.exactSourceClockPreserved=a.localOnly.rawSourceClock.value===stamp(10)&&b.localOnly.rawSourceClock.value===stamp(20);assert.equal(entry.exactSourceClockPreserved,true);
  }finally{input.close();if(session){const response=await session.dispose();assert.equal(response.disposed,true);entry.disposed=true;}save();}}
  summary.state='passed';save();console.log(JSON.stringify(summary));}catch(error){summary.state='failed';summary.error=String(error?.message??error).slice(0,256);save();throw error;}
+
+}finally{await esbuild.stop();}
