@@ -1,0 +1,11 @@
+{
+  "status": "failed-authored-fixture",
+  "python_tests_run": 11,
+  "passed": 10,
+  "errors": 1,
+  "error": "FileNotFoundError reading authored descendant readiness PID after 0.3s execution allowance",
+  "public_profile_pixels_decoded": false,
+  "native_compilation": false,
+  "amendment": "Authored grandchild writes readiness PID only after TERM-ignore installed; allow3s execution inside7s inclusive test budget. Production phase caps unchanged.",
+  "failed_source_freeze_sha256": "7c4fed4b7515d82a27d3b6a5f7999425c45353b66e7282d8b860e1e5aae828a8"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "python_tests": 11,
+  "node_tests": 6,
+  "python_command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/jsfeat-device-profiles -p 'test_*.py'",
+  "node_command": "node --test experiments/jsfeat-device-profiles/test_frontend.mjs",
+  "actual_public_profile_pixels_decoded": false,
+  "actual_public_profile_outputs_created": false,
+  "native_wrapper_compiled": false,
+  "native_projection_checks": "planned, not yet executed",
+  "authored_512x512_canonical_rejection": "unknown/invalid-image-dimensions-or-format; no observations or provenance",
+  "software_ACK": "actual121-frame synthetic PNG\u2192privatepipe\u2192canonical frontend; no backend consumption or acquisition claim",
+  "python_wall_s": 9.287,
+  "owned_descendant_timeout_control": "passed: grandchild installs TERM-ignore before readiness PID; leader exits on TERM; whole group escalated; no active owned member survives",
+  "cleanup_budget": "4s reserved inside each remaining inclusive phase budget",
+  "prior_authored_failure_retained": "failed-authored-startup-check.json",
+  "node_wall_s": 5.320663
+}

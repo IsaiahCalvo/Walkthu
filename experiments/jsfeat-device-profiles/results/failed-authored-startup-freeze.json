@@ -1,0 +1,53 @@
+{
+  "status": "frozen-before-new-profile-outputs",
+  "frozen_utc": "2026-10-16T07:11:55.934249+00:00",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "opencv_version": "4.12.0",
+  "numpy_version": "2.2.6",
+  "tool_commands": {
+    "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "c++": "/usr/bin/x86_64-linux-gnu-g++-14"
+  },
+  "dataset_archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+  "files_sha256": {
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/profiles_vio.cpp": "32870e7f4c5b881b143f2679682b54d396b4a75d82b28f6817ca5645f126923b",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/protocol.md": "d5c8a055e42378bc0720745f335dc35a6149b8d887422bc0f9e335705317e897",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/CMakeLists.txt": "a80ec9df69231ba4a1b635b450f11181a746f43bacd96123a82639dccba1849b",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/test_runner.py": "3e3faacde7f79af17980e0ee1c25eaad69d634b1fa64f17428887feacae6edfc",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/test_producer.py": "73b89ca6e8ead245017e3e66bc8fc1ec3fae8b9c988b5d7323d0ffd22da45a3b",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/producer.py": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/run.py": "5e2f744558083c844dcfe59f8ff263b3b47ee0feb58de3e1a6141c17cf80b456",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/test_frontend.mjs": "28ae655fabe6af7b69f932150a0fcf9e9ae7b719cbc3049f9a54e942b0ba17fb",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/frontend.mjs": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/visual-features/tracker.js": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/visual-features/feature-observations.js": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/visual-features/vendor/JSFEAT-LICENSE": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+    "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/basalt-runtime/authored/common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/evaluate.py": "2624427653220294fc70aa05d47f3e14fdd5a28312abfd7737cf3679fcee9e2a",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-runtime/authored/evaluate.py": "805ea87d737d0ad9a09b35ab96b027a43e2457c5610374114d1f01c9463a9caa",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/runtime-freeze.json": "4decd2de006b6567a13405f471bae49df5af7d985b0d74e820194a8ef15c0501",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/dataset-acquisition.json": "bdc7fb485f14052fe8a304a6a10cea7cc8c3e7ecb56a599b713cb8c75a159648",
+    "/workspace/scratch/basalt-runtime-external/authored-build/backend/libbasalt_headless_subset.a": "5ff6f9a77d93598cbf8e8ca6301dc4f888217ae204e78a683caf8223ba3a08c6",
+    "/workspace/scratch/basalt-runtime-external/authored-build/fmt/libfmt.a": "ac24fbbf5ff411575ba29d6b7a085e555fad46b67df9b069e8ffeb638e497cc5",
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake": "57452fa01ed0f69552c06d3e25edd0d9375347b982dfb709393526cb45396d6b",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+    "/usr/bin/x86_64-linux-gnu-g++-14": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7",
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+  },
+  "fixed_cases": [
+    "160x120-nominal",
+    "320x240-nominal",
+    "512x384-nominal",
+    "320x240-empty",
+    "320x240-frozen"
+  ]
+}
