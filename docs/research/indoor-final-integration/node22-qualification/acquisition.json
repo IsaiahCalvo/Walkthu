@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "source": "official Node.js distribution; matches repository CI Node22 major",
+  "version": "v22.23.3",
+  "archive": "node-v22.23.3-linux-x64.tar.xz",
+  "url": "https://nodejs.org/dist/v22.23.3/node-v22.23.3-linux-x64.tar.xz",
+  "paid_service": false,
+  "scope": "Reuse exact official checksummed cached archive after correcting top-level directory guard; no repeated download.",
+  "archive_sha256": "df450af89261115ef9f9e3830c3eeb2cc9213b63c720b1af623cb5dcbe2e02de",
+  "archive_bytes": 31001304,
+  "checksums_sha256": "4fe99a2ba9d552a6f51c13ed68fb11104cfa5df601aec616be689253a8139e7a",
+  "node_path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "node_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+  "actual_version": "v22.23.3",
+  "members": 5866,
+  "extraction_and_check_wall_s": 35.11586421501124
+}

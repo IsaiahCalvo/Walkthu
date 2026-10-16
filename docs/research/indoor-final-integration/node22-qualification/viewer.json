@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "scope": "Focused37 authored component tests on CI Node22 major, unchanged source/assertions; not full application/device proof and not isolated Node-version causal attribution. Other Node24 full verification was active; native build was closed.",
+  "exit_code": 0,
+  "tests": 37,
+  "files": 2,
+  "vitest_reported_duration_s": 21.93,
+  "whole_wall_s": null,
+  "command": "PATH=/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin:$PATH timeout --kill-after=10s 240s node ../../node_modules/vitest/vitest.mjs run src/components/viewer/pdf-imported-annotation-overlay.test.tsx src/components/viewer/indoor-tracking/native-provider-panel.test.tsx --maxWorkers=1 --reporter=verbose",
+  "cwd": "apps/web",
+  "log_sha256": "e6dd4e85cdfda85e445407d46097094862f7a34378cbc30313ec218dd9bb6f4e",
+  "input_sha256": {
+    "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx": "312027dffc0362d59a6c9d121cf51acbb7e302da4da150d6061c65a76d8de5ff",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx": "d1bbaa0c387ea22908a07f3a351341d315c010cff0473fc35f600348cef586ef",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "package-lock.json": "2d4def8ec163c74eb73eb7a157f157da82b45d24ea40272e83403967e87ab099"
+  },
+  "source_tree": "81c35950e6e4596164aebf83b7c9d9350b989815",
+  "environment_change": "Node24.19.0 to official Node22.23.3; timing/assertion gates unchanged"
+}

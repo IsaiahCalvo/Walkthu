@@ -1,0 +1,84 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > allows readonly selection but hides and blocks edit controls
+[pdf:annotation:selected] {
+  annotationId: 'note-1',
+  pageKey: '22222222-2222-4222-8222-222222222222:0',
+  subtype: 'FreeText',
+  selectionMode: 'replace'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > allows readonly selection but hides and blocks edit controls 468ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > persists a drag and applies the authoritative geometry 354ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps confirmed revisions authoritative across consecutive saves, remount, and appearance reload 500ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > reloads a rotated appearance from the source crop before applying its edit transform 221ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > uses selectedAnnotationId as the keyboard primary in a multi-selection 138ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > sequences immediate keyboard edits from the live authoritative revision 128ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > drops queued keyboard edits when the page unmounts during a save 41ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > does not commit a click or sub-pixel drag 99ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps an unrelated pointer drag active when a keyboard shortcut fires 235ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps an authoritative absent conflict across remount and appearance reload 268ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > hides a selected imported annotation on Delete and persists it 39ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > renders nothing without dimensions or annotations 5ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > scales annotation boxes and marks text-editable subtypes 22ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > exposes normalized ink geometry for marquee hit testing 24ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps resized hydrated path geometry in immutable source coordinates 13ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > paints no-appearance ink in the separately controlled visual layer 13ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > adopts a source-id appearance canvas without baking it into page rasters 16ms
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > shift-click adds imported PDF path annotations to the current selection
+[pdf:annotation:selected] {
+  annotationId: 'ink-1',
+  pageKey: 'floor-1:0',
+  subtype: 'Ink',
+  selectionMode: 'add'
+}
+
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > alt-click subtracts imported PDF path annotations from the current selection
+[pdf:annotation:selected] {
+  annotationId: 'ink-1',
+  pageKey: 'floor-1:0',
+  subtype: 'Ink',
+  selectionMode: 'subtract'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > fails closed for controlled annotations without a supported appearance 19ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > removes hidden source appearances instead of leaving stale pixels 13ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > selects annotations and emits the selection event 31ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > shift-click adds imported PDF path annotations to the current selection 20ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > alt-click subtracts imported PDF path annotations from the current selection 22ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > renders selection handles and clears selection on Escape 63ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > reflects marquee-driven multi-selection events for imported PDF annotations 71ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > merges imported PDF marquee selection events when Shift adds hits 14ms
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > cancels ownership-lost drag state before accepting fresh click and Escape input
+[pdf:annotation:selected] {
+  annotationId: 'annotation-a',
+  pageKey: '22222222-2222-4222-8222-222222222222:0',
+  subtype: 'FreeText',
+  selectionMode: 'replace'
+}
+[pdf:annotation:selected] {
+  annotationId: 'annotation-a',
+  pageKey: '22222222-2222-4222-8222-222222222222:0',
+  subtype: 'FreeText',
+  selectionMode: 'replace'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > subtracts imported PDF marquee selection events when Option or Alt is held 16ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > only the active matching walkthrough receives imported PDF selection events 17ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > cancels ownership-lost drag state before accepting fresh click and Escape input 220ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > fails closed for missing, malformed, and mismatched selection details 12ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > uses real PDF geometry and two explicit taps; incoming native poses never confirm a location 1311ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > renders only a fresh registered Movement estimate and clears loss/fix/stale state 501ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > hides movement immediately on pause or a new fix 1134ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > expires the arrow and keeps pull-expiry registration loss until explicit reconfirmation 184ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > registers conditional OSS translation on the real plan and loses registration on a worker-world reset 176ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > pauses/stops native delivery and requires a fresh request after resume 154ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > suspension/readonly/asset revision do not emit a fix or restore a retired pose 696ms
+ ✓ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > never discovers or starts a provider from a readonly public viewer 14ms
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  15:16:58
+   Duration  21.93s (transform 2.99s, setup 246ms, import 4.75s, tests 7.28s, environment 8.38s)
+

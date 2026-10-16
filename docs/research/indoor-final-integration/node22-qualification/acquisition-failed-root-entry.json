@@ -1,0 +1,11 @@
+{
+  "status": "failed-before-extraction",
+  "source": "official Node.js distribution; matches repository CI Node22 major",
+  "version": "v22.23.3",
+  "archive": "node-v22.23.3-linux-x64.tar.xz",
+  "url": "https://nodejs.org/dist/v22.23.3/node-v22.23.3-linux-x64.tar.xz",
+  "paid_service": false,
+  "reason": "Guard required trailing slash for every member, rejecting the valid top-level directory entry. Archive acquired and SHA256 verified; no extracted runtime yet.",
+  "archive_sha256": "df450af89261115ef9f9e3830c3eeb2cc9213b63c720b1af623cb5dcbe2e02de",
+  "archive_bytes": 31001304
+}
