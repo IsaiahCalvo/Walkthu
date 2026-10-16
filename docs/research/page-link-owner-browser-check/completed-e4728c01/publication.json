@@ -1,0 +1,29 @@
+{
+  "scope": "Actual viewer two-geometry UI only; synthetic documents, no customer data or hardware/positioning qualification",
+  "files": {
+    "attempt.json": {
+      "bytes": 3523,
+      "sha256": "950bd05cc436d53db53d89ea6399b365cc9c71009d2627c75785fa1205ec4d33"
+    },
+    "overlap-focus-600x900-top-picker.png": {
+      "bytes": 38290,
+      "sha256": "cf164929eeb0d637e2bbeaa2f774e61ab911a475feaa3c74a3ec22a605f5441d"
+    },
+    "page-link-owner.log": {
+      "bytes": 128,
+      "sha256": "d69b38c0adb35cf332575d4f45c9551b20aacdda1eab7807c8a6cd0e02e5eb8f"
+    },
+    "results.json": {
+      "bytes": 5306,
+      "sha256": "9ab55c8a44d360b50a331c68a6696865fed79753dedd94ceb523f67bbd08b044"
+    },
+    "server.log": {
+      "bytes": 1027,
+      "sha256": "1fe4a9880cba92366bb512efdc91e29710a67bdc6399d3d6a5b9d9f12cf284b4"
+    },
+    "tablet-window-1280x880-top-picker.png": {
+      "bytes": 40807,
+      "sha256": "2f759460dae24b69a776ffe55b7d012d45f86f46afd64353214001f5ed067c68"
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "url": "http://127.0.0.1:3057/dev/indoor-page-links/host",
+  "browserVersion": "147.0.7727.15",
+  "cases": [
+    {
+      "name": "overlap-focus-600x900",
+      "initialViewport": {
+        "width": 1000,
+        "height": 1100
+      },
+      "focusSize": {
+        "width": 600,
+        "height": 900
+      },
+      "state": "passed",
+      "result": {
+        "actualBrowserViewport": {
+          "width": 648,
+          "height": 989
+        },
+        "actualFocusRect": {
+          "x": 48,
+          "y": 89,
+          "width": 600,
+          "height": 900
+        },
+        "activePage": 1,
+        "targetNumber": 3,
+        "availableNumber": 2,
+        "toolbarLinkBesidePin": true,
+        "originalDocumentHidden": true,
+        "fit": {
+          "contained": true,
+          "declaredTransition": "0.24s, 0.24s, 0.24s, 0.24s"
+        },
+        "controls": [
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          },
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          },
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          },
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          }
+        ],
+        "placement": "anchored",
+        "hiddenControls": {
+          "hidden": true,
+          "inert": true,
+          "display": "none",
+          "inputConnected": true,
+          "value": "Unfinished owner UI level"
+        },
+        "searchHit": {
+          "unobstructed": true,
+          "x": 359.5,
+          "y": 179.5,
+          "width": 343,
+          "height": 21,
+          "hitTag": "INPUT",
+          "hitLabel": "Find a page"
+        },
+        "candidateHit": {
+          "unobstructed": true,
+          "x": 348,
+          "y": 269.78125,
+          "width": 402,
+          "height": 131.5625,
+          "hitTag": "BUTTON",
+          "hitLabel": "Page 2, Sheet 2. Available"
+        },
+        "existingNeighborCaption": true,
+        "overflow": {
+          "height": 128,
+          "scrollHeight": 241
+        },
+        "visibleThumb": {
+          "state": "visible",
+          "width": "5px",
+          "pointerEvents": "none"
+        },
+        "thumbFaded": true,
+        "unsavedInputRetained": true,
+        "restored": {
+          "pagesConnected": true,
+          "transform": "translate(0px, 0px) scale(1)",
+          "scrollChain": true,
+          "inert": false
+        },
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "name": "tablet-window-1280x880",
+      "initialViewport": {
+        "width": 1280,
+        "height": 880
+      },
+      "focusSize": null,
+      "state": "passed",
+      "result": {
+        "actualBrowserViewport": {
+          "width": 1280,
+          "height": 880
+        },
+        "actualFocusRect": {
+          "x": 48,
+          "y": 89,
+          "width": 1232,
+          "height": 791
+        },
+        "activePage": 1,
+        "targetNumber": 3,
+        "availableNumber": 2,
+        "toolbarLinkBesidePin": true,
+        "originalDocumentHidden": true,
+        "fit": {
+          "contained": true,
+          "declaredTransition": "0.24s, 0.24s, 0.24s, 0.24s"
+        },
+        "controls": [
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          },
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          },
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          },
+          {
+            "hit": 44,
+            "height": 44,
+            "visible": 28
+          }
+        ],
+        "placement": "anchored",
+        "hiddenControls": {
+          "hidden": true,
+          "inert": true,
+          "display": "none",
+          "inputConnected": true,
+          "value": "Unfinished owner UI level"
+        },
+        "searchHit": {
+          "unobstructed": true,
+          "x": 675.5,
+          "y": 179.5,
+          "width": 343,
+          "height": 21,
+          "hitTag": "INPUT",
+          "hitLabel": "Find a page"
+        },
+        "candidateHit": {
+          "unobstructed": true,
+          "x": 664,
+          "y": 233.78125,
+          "width": 402,
+          "height": 131.5625,
+          "hitTag": "BUTTON",
+          "hitLabel": "Page 2, Sheet 2. Available"
+        },
+        "existingNeighborCaption": true,
+        "overflow": {
+          "height": 92,
+          "scrollHeight": 241
+        },
+        "visibleThumb": {
+          "state": "visible",
+          "width": "5px",
+          "pointerEvents": "none"
+        },
+        "thumbFaded": true,
+        "unsavedInputRetained": true,
+        "restored": {
+          "pagesConnected": true,
+          "transform": "translate(96px, 0px) scale(1)",
+          "scrollChain": true,
+          "inert": false
+        },
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    }
+  ],
+  "evidenceLimits": [
+    "Actual viewer and local authored PDF/image fixtures; browser resize and real pointer hit-testing.",
+    "600x900 is focus content, 1280x880 is browser viewport; actual rectangles are recorded separately.",
+    "No customer assets, auth/RLS changes, native hardware or positioning accuracy qualification."
+  ]
+}
