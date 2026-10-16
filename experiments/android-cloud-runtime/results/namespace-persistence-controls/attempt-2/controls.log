@@ -1,0 +1,31 @@
+test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit (__main__.ActualNamespaceControl.test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit) ... FAIL
+test_absence_only_skips_inside_loopback_namespace (__main__.PhoneControls.test_absence_only_skips_inside_loopback_namespace) ... ok
+test_present_service_disable_failure_is_not_ignored (__main__.PhoneControls.test_present_service_disable_failure_is_not_ignored) ... ok
+test_present_service_requires_actual_disable_command (__main__.PhoneControls.test_present_service_requires_actual_disable_command) ... ok
+test_unknown_query_and_query_failure_are_not_absence (__main__.PhoneControls.test_unknown_query_and_query_failure_are_not_absence) ... ok
+
+======================================================================
+FAIL: test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit (__main__.ActualNamespaceControl.test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-android-cloud-selftest/experiments/android-cloud-runtime/test_namespace_persistence.py", line 124, in test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit
+    self.assertEqual(good.returncode, 0, error.decode(errors='replace'))
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/workspace/scratch/indoor-android-cloud-selftest/experiments/android-cloud-runtime/quarantine_avd.py", line 194, in <module>
+    result = quarantine(root / 'avd/WalkthuCloud35.avd', root / 'quarantined-avd',
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-android-cloud-selftest/experiments/android-cloud-runtime/quarantine_avd.py", line 39, in quarantine
+    namespace_fence(expected)
+  File "/workspace/scratch/indoor-android-cloud-selftest/experiments/android-cloud-runtime/quarantine_avd.py", line 31, in namespace_fence
+    if process.joinpath('ns/mnt').stat().st_ino == expected['mnt']['ino']:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/proc/1/ns/mnt'
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.429s
+
+FAILED (failures=1)
