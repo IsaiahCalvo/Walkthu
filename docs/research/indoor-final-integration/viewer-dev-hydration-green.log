@@ -1,0 +1,18 @@
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://127.0.0.1:3048
+- Network:       http://127.0.0.1:3048
+✓ Ready in 1387ms
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+ GET /dev/indoor-page-links/host 200 in 2.5s (next.js: 430ms, proxy.ts: 688ms, application-code: 1410ms)
+ GET /dev/indoor-page-links/host 200 in 242ms (next.js: 7ms, proxy.ts: 22ms, application-code: 214ms)
+ GET /dev/indoor-page-links/host 200 in 189ms (next.js: 7ms, proxy.ts: 11ms, application-code: 171ms)
+ GET /dev/indoor-page-links/host 200 in 139ms (next.js: 15ms, proxy.ts: 18ms, application-code: 106ms)
+ GET /dev/indoor-page-links/host 200 in 214ms (next.js: 34ms, proxy.ts: 13ms, application-code: 168ms)
+ GET /dev/indoor-page-links/host 200 in 312ms (next.js: 22ms, proxy.ts: 10ms, application-code: 280ms)
+ GET /dev/indoor-page-links/host 200 in 228ms (next.js: 15ms, proxy.ts: 32ms, application-code: 180ms)
+ GET /dev/indoor-page-links/host 200 in 109ms (next.js: 8ms, proxy.ts: 7ms, application-code: 94ms)
+ GET /dev/indoor-page-links/host 200 in 161ms (next.js: 10ms, proxy.ts: 6ms, application-code: 145ms)
+[?25h

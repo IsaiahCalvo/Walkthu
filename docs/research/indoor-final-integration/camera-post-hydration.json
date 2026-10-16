@@ -1,0 +1,104 @@
+{
+  "url": "http://127.0.0.1:3048/dev/indoor-page-links/host",
+  "browserVersion": "147.0.7727.15",
+  "scriptSha256": "d995004fe647f7d5eaca3ba100694519aee2caa535b52a243d2664a9932c4620",
+  "evidenceLimits": [
+    "Canvas-generated synthetic camera; no hardware permission or physical phone qualification",
+    "Actual viewer, browser video, Canvas readback, frame callbacks, JSfeat, engine and local journal execute",
+    "Pixel correspondences are not odometry, walking direction or position"
+  ],
+  "results": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "evidenceTier": "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
+      "physicalAccuracyQualified": false,
+      "source": {
+        "requests": [
+          {
+            "audio": false,
+            "video": {
+              "facingMode": {
+                "ideal": "environment"
+              },
+              "width": {
+                "ideal": 640,
+                "max": 640
+              },
+              "height": {
+                "ideal": 480,
+                "max": 480
+              },
+              "frameRate": {
+                "ideal": 15,
+                "max": 15
+              }
+            }
+          }
+        ],
+        "stopCalls": 1,
+        "generatedFrames": 24
+      },
+      "observedFeatureFrames": 13,
+      "trackedFeatureFrames": 6,
+      "missingCaptureClockFrames": 13,
+      "identifiedFeatureFrames": 6,
+      "currentIdentityProvenanceChecked": true,
+      "backendConsumptionAndWorldFrameUnknown": true,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "journalSha256": "3caf58a89a4dc12e26798e086611362b5c8d66393a62b7d798dfc32efd775cef",
+      "pageErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "evidenceTier": "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
+      "physicalAccuracyQualified": false,
+      "source": {
+        "requests": [
+          {
+            "audio": false,
+            "video": {
+              "facingMode": {
+                "ideal": "environment"
+              },
+              "width": {
+                "ideal": 640,
+                "max": 640
+              },
+              "height": {
+                "ideal": 480,
+                "max": 480
+              },
+              "frameRate": {
+                "ideal": 15,
+                "max": 15
+              }
+            }
+          }
+        ],
+        "stopCalls": 1,
+        "generatedFrames": 28
+      },
+      "observedFeatureFrames": 19,
+      "trackedFeatureFrames": 10,
+      "missingCaptureClockFrames": 19,
+      "identifiedFeatureFrames": 10,
+      "currentIdentityProvenanceChecked": true,
+      "backendConsumptionAndWorldFrameUnknown": true,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "journalSha256": "a3a10b3b02dbdd64fce368cd99cc232dc4a6ed261288478333e7115ba2a60502",
+      "pageErrors": []
+    }
+  ]
+}

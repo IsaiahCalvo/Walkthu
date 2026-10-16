@@ -17,6 +17,8 @@ provider. Physical pose/floor remains separate from browsing and page links.
 | [Actual Basalt WebAssembly component](basalt-wasm-results.md) | Native 488, Node/browser 506 assertions each; maximum native/WASM difference 0 | Two zero-gyro fixtures; not full VIO, arbitrary carry, Expo Go or phone accuracy |
 | [Angular component follow-up](basalt-wasm-results.md#actual-nonzero-gyro-follow-up) | Five rotating fixtures: 1,140 native / 1,185 Node and browser assertions each; maximum native/WASM difference 2.22e-16 | Ideal authored gyro/force, not physical carry, walking direction or full VIO |
 | [Bounded browser/Expo DOM contract](go-vio-runtime-parent.md) | Exact decimal source ns and separate receipt/consumption acknowledgement; 16 contract tests | Source capability and cloud browser evidence do not identify an installed phone binary |
+| [Actual-estimator carry controls](basalt-carry-controls-results.md) | Ten fixed cases pass; 14 parent controls and independent 1,761-check raw-row audit pass | Ideal calibrated features/IMU; wrong gravity can still produce plausible supported poses |
+| [Full VIO WASM port stage 1](basalt-vio-wasm-results.md) | Six real objects compiled; original 900-second deadline retained | Partial build only: no linked module, source-row execution or full-estimator WASM result |
 
 The authored estimator records actual popped IMU source time before upstream
 temporary timestamp substitution. All 363 outputs consume an IMU sample 2.5 ms
@@ -91,6 +93,33 @@ React hydration transform mismatch on reload, not captured by the old harness's
 and a console-error regression are underway. This is not a clean-console claim.
 All browser images and journals are authored synthetic fixtures and remain local.
 
+The subsequent [saved-session source fix](viewer-session-hydration-followup.md)
+restores the saved tool/page/zoom/transform after a matching first hydration
+render, retaining the canvas and preventing default cache writes. Its parent
+red browser run fails on the old source; the new desktop/mobile host runs both
+pass with empty console-error lists. Parent reran 29 hook/parser tests. Two
+camera cases and three XR/manual cases subsequently reach their passing assertion
+artifacts; their combined shell exit was not retained after a later session poll
+reported an unknown ID, so that exit remains unknown. No physical accuracy
+follows. The completed production build exits 0 in 129.455 seconds on application
+tree `4fe37f78815d7cce275c0a734dcd3bac0567ffdd`; its client-bundle audit exits 0.
+These are separate follow-up phases, not a newly repeated full test command.
+
+Actual carry execution used the original native estimator once across ten
+fixtures (24.006 seconds). Stationary yaw/roll produced no translation direction;
+straight motion with an independently yawing phone retained direction within
+0.343 degrees. The independent audit recomputes all raw support/clock/pose/direction
+aggregates without importing the generator/scorer: 1,210 finite states, 1,019
+mechanically supported, 779 known-convention authored-qualified, zero native
+positions. Wrong gravity still has 120 plausible supported poses. Only the
+authored source-physics oracle rejects those; deployed detection is not claimed.
+
+The observed roughly 20 Hz private capture matched its explicitly requested
+50 ms interval (`App.js` and the existing first-capture audit). It does not prove
+a device/Expo Go ceiling. A separately frozen device-envelope lane will compare
+200/100/20 Hz retained public IMU with identical camera input, preserving the
+existing gap/delay gates and unknown native capture/build/calibration.
+
 ## Work continuing without an owner walk
 
 Disjoint isolated worktrees now advance fixed licensed TUM-VI room1 replay,
@@ -99,7 +128,9 @@ carry-heading controls through the actual native estimator, and hydration-safe
 viewer-session restoration. The original image frontend has built/linked and
 passed 31 pre-data checks. The full-estimator WASM has compiled initial units
 but has not yet linked/executed; component parity is not substituted for it.
-Compilation lanes are serialized. Protocols/budgets precede data or expensive
+Compiler handoffs are coordinated. The first full-port attempt records a possible
+overlap caused by a process-boundary handoff race; universal nonoverlap is not
+claimed. Later handoffs wait for a complete attempt exit. Protocols/budgets precede data or expensive
 execution. Public images, raw trajectories, private recordings, tool archives
 and compiled binaries stay outside Git.
 
@@ -109,7 +140,10 @@ stable v0.4 phone lab, compatible runtime, QR and private inbox are unchanged by
 this checkpoint. No new phone test, paid service/build, AI, customer upload,
 hourly reminder or production merge is required or performed.
 
-The reliable cross-device MVP remains unfinished. Next integration must feed
+The reliable cross-device MVP remains unfinished. Active new lanes scale the
+original low-resolution feature grid and connect the existing real JSfeat frontend
+to the actual backend, preserving the unmodified failed baseline and gates.
+Next integration must feed
 current observations into an actual backend with explicit consumption and frame
 lifecycle, retaining unknown output when capture clocks/calibration/carry are
 unqualified. A batch port or public calibrated replay alone cannot complete the

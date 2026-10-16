@@ -1,0 +1,53 @@
+{
+  "url": "http://127.0.0.1:3048/dev/indoor-page-links/host",
+  "browserVersion": "147.0.7727.15",
+  "scriptSha256": "0ad3f5ce319c4aa20611122f88edf61ca13d9aa1363f31b63df46e17c25f0bc3",
+  "evidenceLimits": [
+    "All XR hardware and motion are synthetic",
+    "Actual app viewer, PDF rendering, provider and engine execute",
+    "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"
+  ],
+  "results": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "evidenceTier": "synthetic-browser-XR-hardware-actual-viewer-and-provider",
+      "physicalAccuracyQualified": false,
+      "receiptOnlyUnknownTiming": true,
+      "pageBrowsingPreservedPhysicalFix": true,
+      "locationCardContained": true,
+      "compactSelectionUncovered": true,
+      "hiddenPoseLost": true,
+      "stopCleanedSessionAndGL": true,
+      "pageErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "evidenceTier": "synthetic-browser-XR-hardware-actual-viewer-and-provider",
+      "physicalAccuracyQualified": false,
+      "receiptOnlyUnknownTiming": true,
+      "pageBrowsingPreservedPhysicalFix": true,
+      "locationCardContained": true,
+      "compactSelectionUncovered": true,
+      "hiddenPoseLost": true,
+      "stopCleanedSessionAndGL": true,
+      "pageErrors": []
+    }
+  ],
+  "unsupported": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browserXRAbsent": true,
+    "manualFixRecorded": true,
+    "inventedMarker": false,
+    "pageErrors": []
+  },
+  "original_external_result_sha256": "f4c4f5ecbe6dbec141476fdc3462c8c5fb157fdda1dd9b6d6cdc3b95fee8fb50"
+}

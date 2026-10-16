@@ -272,16 +272,33 @@ production build and production client-bundle audit both succeed. Consult
 the exact manifest for actual stage results; no single-command full pass or
 reliable phone-positioning claim follows.
 
-Current disjoint implementation: original-image TUM-VI replay, bounded full VIO
-WASM scheduling port, actual-estimator authored carry controls and hydration-safe
-viewer-session restoration. Checked-runner repair and five-case rotational
+The next checkpoint below supersedes this preceding lane status. Original-image
+TUM-VI replay, bounded full VIO WASM scheduling, actual-estimator carry controls
+and hydration-safe viewer restoration have advanced. Checked-runner repair and five-case rotational
 component parity are now integrated; the original image frontend builds/links
 with 31 pre-data checks. Actual desktop/mobile viewer camera and page-link
-actions pass, but reload logs a hydration mismatch; preserve that failure and
-use the new console-error assertion when validating the pending source fix.
+actions initially passed while reload logged a hydration mismatch. Preserve that
+red failure and the subsequent source fix/green console-error regression.
 Inspect live agents and ownership before writing those paths. The phone
 lab/QR remain unchanged; no owner walk is a dependency. Existing negative
 magnetic, monocular and empty-vision controls remain relevant.
+
+Newer checkpoint: the hydration-safe saved-view source fix is integrated and
+the actual desktop/mobile host reload cases pass with no console errors. The
+parent's 29 hook tests and seven browser case assertions pass; production build
+and bundle audit pass on the updated application tree. See the compiled report
+for the camera/XR combined-shell exit-recording limit and exact receipts.
+Ten actual native-estimator carry controls and an independent 1,761-check audit
+pass under ideal calibration, while wrong gravity still yields plausible output
+and needs the offline physics oracle to reject it. No native positions qualify.
+Full-estimator WASM stage 1 is a retained six-object partial build; a separately
+bounded incremental stage 2 is running. The first public original-frontend
+replay has completed, with real low-resolution replenishment starvation now
+identified. Source owner is finalizing its reviewed report; preserve its failures.
+Active disjoint next code: area-scaled original grid, actual JSfeat→backend
+replay, 200/100/20 Hz device-envelope comparison, and source-audited online
+calibration. The earlier private 20 Hz capture was requested at 50 ms, not a
+demonstrated hardware ceiling. No phone-lab/QR/inbox change or new walk is needed.
 
 ## Current implementation and remaining critical dependency
 

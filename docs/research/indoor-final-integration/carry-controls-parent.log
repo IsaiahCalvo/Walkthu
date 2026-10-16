@@ -1,0 +1,19 @@
+test_affine_uses_full_matrix_and_subtracts_bias (test_controls.Controls.test_affine_uses_full_matrix_and_subtracts_bias) ... ok
+test_basis_pair_removes_only_known_body_basis (test_controls.Controls.test_basis_pair_removes_only_known_body_basis) ... ok
+test_clock_retimestamp_not_on_raw_grid_is_rejected (test_controls.Controls.test_clock_retimestamp_not_on_raw_grid_is_rejected) ... ok
+test_corotation_refuses_unrepresentable_real_scale_or_anisotropic_noise (test_controls.Controls.test_corotation_refuses_unrepresentable_real_scale_or_anisotropic_noise) ... ok
+test_finite_difference_body_gyro_and_world_acceleration (test_controls.Controls.test_finite_difference_body_gyro_and_world_acceleration) ... ok
+test_first_origin_only_does_not_fit_endpoint_or_later_restart (test_controls.Controls.test_first_origin_only_does_not_fit_endpoint_or_later_restart) ... ok
+test_invalid_first_source_cannot_anchor_later_valid_states (test_controls.Controls.test_invalid_first_source_cannot_anchor_later_valid_states) ... ok
+test_known_wrong_frame_does_not_become_native_qualification (test_controls.Controls.test_known_wrong_frame_does_not_become_native_qualification) ... ok
+test_lost_visual_counts_cannot_be_overridden_by_reported_eligibility (test_controls.Controls.test_lost_visual_counts_cannot_be_overridden_by_reported_eligibility) ... ok
+test_quaternion_roundtrip_at_pi_and_mixed_axes (test_controls.Controls.test_quaternion_roundtrip_at_pi_and_mixed_axes) ... ok
+test_real_shipped_calibration_preflight_and_negative_oracle (test_controls.Controls.test_real_shipped_calibration_preflight_and_negative_oracle) ... ok
+test_rotation_alone_never_creates_travel_direction (test_controls.Controls.test_rotation_alone_never_creates_travel_direction) ... ok
+test_threshold_failures_do_not_publish_success_or_exit_zero (test_controls.Controls.test_threshold_failures_do_not_publish_success_or_exit_zero) ... ok
+test_translation_direction_independent_of_phone_yaw (test_controls.Controls.test_translation_direction_independent_of_phone_yaw) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.652s
+
+OK

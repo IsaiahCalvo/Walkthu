@@ -1,0 +1,13 @@
+{
+  "state": "success",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "source": "8adab0cc678510a949d06013c425f1e024c14020",
+  "apps_tree": "4fe37f78815d7cce275c0a734dcd3bac0567ffdd",
+  "cap_seconds": 600,
+  "exit_code": 0,
+  "elapsed_seconds": 129.4546503550082
+}
