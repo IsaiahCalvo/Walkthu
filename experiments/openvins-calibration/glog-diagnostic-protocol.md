@@ -18,3 +18,13 @@ config/modules/target files and referenced real libraries/headers. Target paths
 must match pinned glog0.6.0, unwind1.8.1 and Ceres2.2 real libraries before pass.
 This is host dependency-discovery evidence, not parser, estimator, native-phone or
 physical calibration evidence. No public sensor/index/image/reference access.
+
+## Pre-retry diagnostic assertion correction
+
+The first actual diagnostic18e6c9f5... found genuine glog/Unwind targets and Ceres,
+but failed its Ceres path check because it queried IMPORTED_LOCATION_RELEASE.
+The original signed CeresTargets-none.cmake exports IMPORTED_LOCATION_NONE,
+whereas glog exports RELEASE. Correct only this source-evidenced property key,
+retain the failure and original pin set, then allow one second identical bounded
+diagnostic under the original cumulative900s budget. No dependency/source/target
+creation changes or parameter changes. The first diagnostic3.092s is charged.
