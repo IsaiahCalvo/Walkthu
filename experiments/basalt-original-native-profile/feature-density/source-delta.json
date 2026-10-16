@@ -1,0 +1,13 @@
+{
+  "status": "source-only-not-executed",
+  "base_frontend_sha256": "8c8ba15ec7d0353839d43abe3ead1988f5bd61907b5013855fe7010f16fc4f65",
+  "new_frontend_sha256": "8502d81390e2d5709c60979304b6f5bc5d7250bb3ab5c3e221ca894734e1e6ec",
+  "exact_allowed_changes": [
+    "relative common.h include depth",
+    "guard accepts only original40 ordeclared20 detection grid"
+  ],
+  "all_other_frontend_bytes_unchanged": true,
+  "cached_numerical_objects_rebuilt": false,
+  "backend_changed": false,
+  "public_images_or_IMU_or_GT_read": false
+}

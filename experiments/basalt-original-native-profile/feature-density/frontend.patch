@@ -1,0 +1,18 @@
+--- ../frontend.cpp
++++ frontend.cpp
+@@ -1,5 +1,5 @@
+ // MIT ingress/stream wrapper; unchanged cached Basalt BSD3/FAST numerical source.
+-#include "../basalt-runtime/authored/common.h"
++#include "../../basalt-runtime/authored/common.h"
+ #include <basalt/optical_flow/frame_to_frame_optical_flow.h>
+ #include <tbb/global_control.h>
+ #include <array>
+@@ -36,7 +36,7 @@
+   if(argc==2&&std::string(argv[1])=="--self-test")return selftest();
+   require(argc==3,"calibration-config-arguments");auto calib=loadCalibration(argv[1],true);const int width=calib.resolution[0].x(),height=calib.resolution[0].y();require((width==320&&height==240)||(width==240&&height==240)||(width==120&&height==120),"declared-calibration-resolution");
+   basalt::VioConfig config;config.load(argv[2]);
+-  require(config.optical_flow_type=="frame_to_frame"&&config.optical_flow_pattern==51&&config.optical_flow_detection_grid_size==40&&config.optical_flow_levels==3&&config.optical_flow_skip_frames==1&&config.optical_flow_max_iterations==5&&config.optical_flow_max_recovered_dist2==.04f&&config.optical_flow_epipolar_error==.005f,"original-frontend-configuration");
++  require(config.optical_flow_type=="frame_to_frame"&&config.optical_flow_pattern==51&&(config.optical_flow_detection_grid_size==40||config.optical_flow_detection_grid_size==20)&&config.optical_flow_levels==3&&config.optical_flow_skip_frames==1&&config.optical_flow_max_iterations==5&&config.optical_flow_max_recovered_dist2==.04f&&config.optical_flow_epipolar_error==.005f,"original-frontend-configuration");
+   tbb::global_control serial(tbb::global_control::max_allowed_parallelism,1);
+   tbb::concurrent_bounded_queue<basalt::OpticalFlowResult::Ptr> output;output.set_capacity(1);
+   auto flow=std::make_shared<Flow>(config,calib);flow->output_queue=&output;

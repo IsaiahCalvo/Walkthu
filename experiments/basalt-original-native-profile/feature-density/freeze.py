@@ -1,0 +1,34 @@
+"""MIT source-only freeze; no public image/IMU/GT rows or numerical execution."""
+from pathlib import Path
+import hashlib,json,difflib
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parent.parent.parent;BASE=ROOT/'experiments/basalt-frontend-pipeline'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def pin(p,role):
+ p=Path(p);return{'path':str(p),'realpath':str(p.resolve()),'bytes':p.stat().st_size,'sha256':sha(p),'role':role}
+def main():
+ old=json.loads((BASE/'lifecycle/runtime-plan.json').read_text());native=json.loads((BASE/'plan.json').read_text());known=dict(native['native_closure_sha256'])
+ sources=[]
+ for p in sorted(HERE.iterdir()):
+  if p.is_file()and p.name!='plan.json':sources.append(pin(p,'new-prospective-feature-density-source'))
+ for relative in ['experiments/basalt-original-native-profile/profiles.mjs','experiments/basalt-original-native-profile/native-peer.mjs','experiments/basalt-original-native-profile/plan.json','experiments/basalt-frontend-pipeline/plan.json','experiments/basalt-frontend-pipeline/lifecycle/runtime-plan.json','experiments/basalt-frontend-pipeline/lifecycle/results/build/artifact-pins.json','experiments/basalt-frontend-pipeline/rolling/source-proof.json','experiments/basalt-frontend-pipeline/rolling/provider.patch','experiments/basalt-frontend-pipeline/abi-tape.mjs','experiments/basalt-runtime/authored/common.h','experiments/jsfeat-device-profiles/producer.py','experiments/jsfeat-device-profiles/frontend.mjs','experiments/visual-features/tracker.js','experiments/visual-features/feature-observations.js','experiments/visual-features/package.json','experiments/visual-features/vendor/jsfeat-selected.cjs','experiments/visual-features/vendor/JSFEAT-LICENSE','experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt','experiments/native-worker-vio/public-observer-check/producer.py','experiments/public-worker-vio/retirement.mjs','apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt']:
+  sources.append(pin(ROOT/relative,'actual-import-native-sampler-or-existing-authority'))
+ for p in [Path(old['native_frontend_build_receipt']),Path('/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.test.ts')]:sources.append(pin(p,'exact-checked-proof-or-authored-control-fixture'))
+ provider=pin(BASE/'rolling/provider.ts','experimental-exact-rolling-four-set-policy');sources.append(provider)
+ if provider['sha256']!='4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099':raise ValueError('exact-rolling-policy')
+ commands=[[str(HERE/'frontend.cpp')if arg.endswith('/basalt-frontend-pipeline/frontend.cpp')else arg for arg in cmd]for cmd in native['native_commands']]
+ # New wrapper shares original cached equations/headers/detector objects; all actual deps must fit known identities.
+ for entry in sources:known[entry['path']]=entry['sha256'];known[entry['realpath']]=entry['sha256']
+ value={'schema':'walkthu-original-basalt-feature-density-v1','status':'source-before-controls-compile-public-execution','execution_tree':str(HERE),'methods':['grid40','grid20'],'counts':{'nominal':201,'prefix':101,'empty':1,'frozen':2},'source_queries':610,'all_cases':8,'whole_cap_s':900,'execution_cap_s':880,'source_prefix':'original chronological camera0 indices0..200 source20Hz; development interval not Android delivery or holdout','raster':'both full512square crop/no rotation/floor-nearest to240square then uint16//256; exact input/source digest equality required','factor':{'field':'config.optical_flow_detection_grid_size','grid40':40,'grid20':20,'all_other_config_bytes_unchanged':True},'baseline_config_sha256':'ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9','grid20_config_sha256':None,'calibration':'same provided monoDS nominal continuous pixelcenter rescale; floor quantization nonaffine residual<=.5sourcepixel, not exact K/physicalerrorbound; DSxi/alpha/T_imu_cam unchanged; authorcorrectedIMU=>identityaffineonce','optimizer_actual_max_attempts':16,'positive_gates':[30,30,.05,8,3],'lineagePolicy':'rolling-four-mature-sets-v1','native_frontend_plan_sha256':old['native_frontend_plan_sha256'],'native_frontend_build_receipt':old['native_frontend_build_receipt'],'native_frontend_build_sha256':old['native_frontend_build_sha256'],'native_commands':commands,'native_closure_sha256':known,'original_source_clean_pins':native['original_source_clean_pins'],'runtime':old['runtime'],'provider':provider,'lifecycleArtifact':old['lifecycleArtifact'],'contract':old['contract'],'sources':sources,'pure_controls':{'node':15,'python':7},'actual_native_controls':{'successful_affine_packets':240,'native240_repeat_packets_per_factor':48,'original_reference_byte_parity_packets':48,'negative_warmup_frames':4,'terminal_scope_or_clock_rejections':4,'undeclared_grid30_rejection':True},'native_config_guard':'accept only declared grid20 or40; all other original frontend guards unchanged','new_backend_compile':False,'new_numerical_source_equations':False,'app_or_default_or_asset_changes':False,'ground_truth_read':False,'physical_accuracy':None,'native_qualified_positions':0,'hard_file_cap_bytes':33554432,'disk_aggregate_cap_bytes':536870912,'disk_reserve_bytes':536870912,'body_rehash_at_freeze':False,'contention':'inherited authorizedCPU3 only; other build/fullgate owners and sharedmemory/cache may overlap; no latencyclaim'}
+ # Pure source configuration derivation, before any image/IMU/pose/GT execution.
+ import re
+ raw=Path(old['runtime']['config']['path']).read_bytes()
+ if hashlib.sha256(raw).hexdigest()!='3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d':raise ValueError('original-config-source')
+ baseline,n=re.subn(rb'("config\.vio_max_iterations"\s*:\s*)7(?=\s*[,}])',lambda m:m[1]+b'15',raw)
+ if n!=1 or hashlib.sha256(baseline).hexdigest()!=value['baseline_config_sha256']:raise ValueError('baseline-config-source')
+ variant,n=re.subn(rb'("config\.optical_flow_detection_grid_size"\s*:\s*)40(?=\s*[,}])',lambda m:m[1]+b'20',baseline)
+ expected=json.loads(baseline);expected['value0']['config.optical_flow_detection_grid_size']=20
+ if n!=1 or json.loads(variant)!=expected:raise ValueError('one-grid-field-source')
+ value['grid20_config_sha256']=hashlib.sha256(variant).hexdigest()
+ (HERE/'plan.json').write_text(json.dumps(value,indent=2)+'\n');digest=sha(HERE/'plan.json')
+ print(json.dumps({'plan_sha256':digest,'command':['taskset','-c','3',old['runtime']['python']['path'],'-B',str(HERE/'run.py'),'--plan-sha256',digest,'--output','/tmp/walkthu-basalt-feature-density-external/<freshUUID>','--build-receipt',old['native_frontend_build_receipt'],'--build-sha256',old['native_frontend_build_sha256']],'public_or_numerical_execution':False}))
+if __name__=='__main__':main()
