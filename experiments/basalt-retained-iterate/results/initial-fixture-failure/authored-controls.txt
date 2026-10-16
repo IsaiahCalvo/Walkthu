@@ -1,0 +1,360 @@
+TAP version 13
+# Subtest: policy requires its own explicit declaration
+ok 1 - policy requires its own explicit declaration
+  ---
+  duration_ms: 9.119935
+  type: 'test'
+  ...
+# Subtest: config15 cannot be silently interpreted as the config7 policy
+ok 2 - config15 cannot be silently interpreted as the config7 policy
+  ---
+  duration_ms: 0.535892
+  type: 'test'
+  ...
+# Subtest: another config hash cannot borrow this source qualification
+ok 3 - another config hash cannot borrow this source qualification
+  ---
+  duration_ms: 1.296977
+  type: 'test'
+  ...
+# Subtest: three mature sets remain insufficient even for budget iterates
+ok 4 - three mature sets remain insufficient even for budget iterates
+  ---
+  duration_ms: 113.562166
+  type: 'test'
+  ...
+# Subtest: four partly accepted budget iterates qualify only in the new namespace
+ok 5 - four partly accepted budget iterates qualify only in the new namespace
+  ---
+  duration_ms: 9.086306
+  type: 'test'
+  ...
+# Subtest: all eight accepted attempts still remain explicitly nonconverged
+ok 6 - all eight accepted attempts still remain explicitly nonconverged
+  ---
+  duration_ms: 1.851438
+  type: 'test'
+  ...
+# Subtest: normal convergence remains labeled as source tolerance convergence
+ok 7 - normal convergence remains labeled as source tolerance convergence
+  ---
+  duration_ms: 4.016036
+  type: 'test'
+  ...
+# Subtest: source packet flags are never rewritten to true
+ok 8 - source packet flags are never rewritten to true
+  ---
+  duration_ms: 7.99822
+  type: 'test'
+  ...
+# Subtest: old strict state remains lost while separate new policy accepts same packet
+ok 9 - old strict state remains lost while separate new policy accepts same packet
+  ---
+  duration_ms: 7.604274
+  type: 'test'
+  ...
+# Subtest: new basis cannot masquerade as the original strict qualification
+ok 10 - new basis cannot masquerade as the original strict qualification
+  ---
+  duration_ms: 1.272314
+  type: 'test'
+  ...
+# Subtest: all-rejected exact budget stays waiting before any candidate
+ok 11 - all-rejected exact budget stays waiting before any candidate
+  ---
+  duration_ms: 0.936516
+  type: 'test'
+  ...
+# Subtest: all-rejected budget retires an already conditional new owner
+ok 12 - all-rejected budget retires an already conditional new owner
+  ---
+  duration_ms: 2.592641
+  type: 'test'
+  ...
+# Subtest: maximum damping is not reclassified as a finite budget iterate
+ok 13 - maximum damping is not reclassified as a finite budget iterate
+  ---
+  duration_ms: 0.383622
+  type: 'test'
+  ...
+# Subtest: maximum damping after eligibility stays terminal
+ok 14 - maximum damping after eligibility stays terminal
+  ---
+  duration_ms: 0.705107
+  type: 'test'
+  ...
+# Subtest: false false before the exact budget cannot qualify
+not ok 15 - false false before the exact budget cannot qualify
+  ---
+  duration_ms: 2.436383
+  type: 'test'
+  location: '/tmp/walkthu-basalt-retained-iterate/b3d8db5504ed41a89a5f9591b6f39fcd/controls.cjs:698:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'lost' !== 'waiting'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'waiting'
+  actual: 'lost'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/walkthu-basalt-retained-iterate/b3d8db5504ed41a89a5f9591b6f39fcd/controls.cjs:701:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: too many attempts fails even when source says converged
+ok 16 - too many attempts fails even when source says converged
+  ---
+  duration_ms: 0.644218
+  type: 'test'
+  ...
+# Subtest: false false with a nonempty reason is not known budget exhaustion
+ok 17 - false false with a nonempty reason is not known budget exhaustion
+  ---
+  duration_ms: 0.282078
+  type: 'test'
+  ...
+# Subtest: truncated reason cannot qualify
+ok 18 - truncated reason cannot qualify
+  ---
+  duration_ms: 0.19292
+  type: 'test'
+  ...
+# Subtest: missing finish cannot be filled from finite coordinates
+ok 19 - missing finish cannot be filled from finite coordinates
+  ---
+  duration_ms: 0.313121
+  type: 'test'
+  ...
+# Subtest: warmup is not an accepted-iterate solve
+ok 20 - warmup is not an accepted-iterate solve
+  ---
+  duration_ms: 0.363457
+  type: 'test'
+  ...
+# Subtest: numerically invalid linearization remains fatal
+ok 21 - numerically invalid linearization remains fatal
+  ---
+  duration_ms: 0.351283
+  type: 'test'
+  ...
+# Subtest: nonfinite linearization remains fatal
+ok 22 - nonfinite linearization remains fatal
+  ---
+  duration_ms: 0.945026
+  type: 'test'
+  ...
+# Subtest: negative finite mixed linearization cost is not invented failure
+ok 23 - negative finite mixed linearization cost is not invented failure
+  ---
+  duration_ms: 1.376964
+  type: 'test'
+  ...
+# Subtest: repeated linearization index fails
+ok 24 - repeated linearization index fails
+  ---
+  duration_ms: 0.911141
+  type: 'test'
+  ...
+# Subtest: sparse ordered linearizations after inner rejection remain valid
+ok 25 - sparse ordered linearizations after inner rejection remain valid
+  ---
+  duration_ms: 1.2043
+  type: 'test'
+  ...
+# Subtest: contradictory converged but unterminated finish is malformed
+ok 26 - contradictory converged but unterminated finish is malformed
+  ---
+  duration_ms: 1.477298
+  type: 'test'
+  ...
+# Subtest: source clock change cannot reuse previous graph
+ok 27 - source clock change cannot reuse previous graph
+  ---
+  duration_ms: 2.058644
+  type: 'test'
+  ...
+# Subtest: frame epoch change cannot reuse previous graph
+ok 28 - frame epoch change cannot reuse previous graph
+  ---
+  duration_ms: 1.115389
+  type: 'test'
+  ...
+# Subtest: observer instance change cannot be called same-world recovery
+ok 29 - observer instance change cannot be called same-world recovery
+  ---
+  duration_ms: 2.434916
+  type: 'test'
+  ...
+# Subtest: replayed target cannot enter retained branch
+ok 30 - replayed target cannot enter retained branch
+  ---
+  duration_ms: 1.397589
+  type: 'test'
+  ...
+# Subtest: source gap beyond250ms remains terminal
+ok 31 - source gap beyond250ms remains terminal
+  ---
+  duration_ms: 0.915149
+  type: 'test'
+  ...
+# Subtest: consumed watermark beyond10ms remains terminal
+ok 32 - consumed watermark beyond10ms remains terminal
+  ---
+  duration_ms: 0.611277
+  type: 'test'
+  ...
+# Subtest: IMU consumed gap beyond20ms remains terminal
+ok 33 - IMU consumed gap beyond20ms remains terminal
+  ---
+  duration_ms: 0.374758
+  type: 'test'
+  ...
+# Subtest: observer dropped metadata is never ignored
+ok 34 - observer dropped metadata is never ignored
+  ---
+  duration_ms: 0.180718
+  type: 'test'
+  ...
+# Subtest: unchanged visual boundary current
+ok 35 - unchanged visual boundary current
+  ---
+  duration_ms: 1.047221
+  type: 'test'
+  ...
+# Subtest: unchanged visual boundary persistent
+ok 36 - unchanged visual boundary persistent
+  ---
+  duration_ms: 0.33842
+  type: 'test'
+  ...
+# Subtest: unchanged visual boundary area
+ok 37 - unchanged visual boundary area
+  ---
+  duration_ms: 0.635744
+  type: 'test'
+  ...
+# Subtest: inclusive30/30/.05 visual boundary still accepts only after3 transitions
+ok 38 - inclusive30/30/.05 visual boundary still accepts only after3 transitions
+  ---
+  duration_ms: 0.668657
+  type: 'test'
+  ...
+# Subtest: new landmarks only after optimization cannot qualify
+ok 39 - new landmarks only after optimization cannot qualify
+  ---
+  duration_ms: 0.990672
+  type: 'test'
+  ...
+# Subtest: pairwise overlap without8 identities across all3 transitions remains unknown
+ok 40 - pairwise overlap without8 identities across all3 transitions remains unknown
+  ---
+  duration_ms: 1.305093
+  type: 'test'
+  ...
+# Subtest: lineage break after eligibility remains sticky despite later budget outputs
+ok 41 - lineage break after eligibility remains sticky despite later budget outputs
+  ---
+  duration_ms: 1.436701
+  type: 'test'
+  ...
+# Subtest: explicit stop never revives old owner
+ok 42 - explicit stop never revives old owner
+  ---
+  duration_ms: 5.826656
+  type: 'test'
+  ...
+# Subtest: raw source failure is not hidden by accepted solver trials
+ok 43 - raw source failure is not hidden by accepted solver trials
+  ---
+  duration_ms: 1.648238
+  type: 'test'
+  ...
+# Subtest: missing physical/geometric authority stays null for new candidates
+ok 44 - missing physical/geometric authority stays null for new candidates
+  ---
+  duration_ms: 1.128635
+  type: 'test'
+  ...
+# Subtest: new instance starts waiting without inheriting old strict eligibility
+ok 45 - new instance starts waiting without inheriting old strict eligibility
+  ---
+  duration_ms: 1.489684
+  type: 'test'
+  ...
+# Subtest: nonfinite final position is never a retained candidate
+ok 46 - nonfinite final position is never a retained candidate
+  ---
+  duration_ms: 2.934842
+  type: 'test'
+  ...
+# Subtest: reported nonfinite output stays fatal
+ok 47 - reported nonfinite output stays fatal
+  ---
+  duration_ms: 0.316498
+  type: 'test'
+  ...
+# Subtest: accepted attempt count cannot borrow an incomplete outer-loop callback stream
+ok 48 - accepted attempt count cannot borrow an incomplete outer-loop callback stream
+  ---
+  duration_ms: 1.48623
+  type: 'test'
+  ...
+# Subtest: research solver class can remain conditional without reviving strict baseline
+ok 49 - research solver class can remain conditional without reviving strict baseline
+  ---
+  duration_ms: 10.816513
+  type: 'test'
+  ...
+# Subtest: same fixed authored taps exercise real engine: missing source is not fabricated
+ok 50 - same fixed authored taps exercise real engine: missing source is not fabricated
+  ---
+  duration_ms: 20.439706
+  type: 'test'
+  ...
+# Subtest: later synthetic fix cannot rewrite engine prefix
+ok 51 - later synthetic fix cannot rewrite engine prefix
+  ---
+  duration_ms: 10.75706
+  type: 'test'
+  ...
+# Subtest: opportunity is not an automatically chosen fix plan
+ok 52 - opportunity is not an automatically chosen fix plan
+  ---
+  duration_ms: 4.50341
+  type: 'test'
+  ...
+# Subtest: all four actual schedules are fixed and never selected from output
+ok 53 - all four actual schedules are fixed and never selected from output
+  ---
+  duration_ms: 2.670508
+  type: 'test'
+  ...
+# Subtest: actual decoder refuses changing source while leaving saved strict result stale
+ok 54 - actual decoder refuses changing source while leaving saved strict result stale
+  ---
+  duration_ms: 5.611204
+  type: 'test'
+  ...
+# Subtest: new research candidate retains raw source clocks and no physical authority
+ok 55 - new research candidate retains raw source clocks and no physical authority
+  ---
+  duration_ms: 4.479744
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 54
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 752.710094

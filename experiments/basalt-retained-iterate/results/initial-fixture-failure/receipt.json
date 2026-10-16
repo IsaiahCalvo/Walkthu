@@ -1,0 +1,327 @@
+{
+  "protocol": "walkthu-basalt-retained-iterate-receipt/v1",
+  "status": "failed",
+  "freeze_sha256": "2920146aec0900d239f694031235a1d79da81ee9368e9ef06b740178e9bb08f4",
+  "source_commit": "de48481e94706f9fae2cc966c79866ca44ebf1ea",
+  "stages": [
+    {
+      "name": "reverse-source-control",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/basalt-retained-iterate",
+        "-p",
+        "test_reverse.py",
+        "-v"
+      ],
+      "state": "passed",
+      "pid": 342742,
+      "wall_s": 3.253307909995783,
+      "exit_code": 0,
+      "log_sha256": "66447de82fc1a694a9af1d706450ce2679f5b3e3906b186e4bb461823119442d"
+    },
+    {
+      "name": "bundle-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "experiments/basalt-retained-iterate/checks.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-basalt-retained-iterate/b3d8db5504ed41a89a5f9591b6f39fcd/controls.cjs"
+      ],
+      "state": "passed",
+      "pid": 342747,
+      "wall_s": 0.9072061990154907,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "--test",
+        "/tmp/walkthu-basalt-retained-iterate/b3d8db5504ed41a89a5f9591b6f39fcd/controls.cjs"
+      ],
+      "state": "failed-or-interrupted",
+      "pid": 342750,
+      "wall_s": 3.423750629008282,
+      "exit_code": 1,
+      "log_sha256": "b387038be767920e0ded22b1cceb45597c2f9279b360e8886aaa72a740e9b095"
+    }
+  ],
+  "execution_cap_s": 150,
+  "cleanup_cap_s": 10,
+  "post_cap_s": 20,
+  "whole_cap_s": 180,
+  "cpu": 3,
+  "node_old_space_mib": 384,
+  "node_heap_is_not_os_rss_quota": true,
+  "GTRead": false,
+  "estimatorRerun": false,
+  "actual_rows_read": false,
+  "memory": [
+    {
+      "current": 13038530560,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10227232768,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13038792704,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10227232768,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13039058944,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10227597312,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13039202304,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10227773440,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13041168384,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10229567488,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13041430528,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10229911552,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13041692672,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10229911552,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13045350400,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10233868288,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821339648,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13043875840,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10232381440,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821335552,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13044359168,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10232602624,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821331456,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13045784576,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10234122240,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821233152,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13045956608,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10234216448,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821233152,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13047152640,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10235301888,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821233152,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13054365696,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10242891776,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821233152,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13073457152,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10261225472,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821229056,
+      "overlay_free_bytes": 220254208
+    },
+    {
+      "current": 13055172608,
+      "conservative_anon_shmem_kernel_dirty_writeback": 10243584000,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 97758,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free_bytes": 1821220864,
+      "overlay_free_bytes": 220254208
+    }
+  ],
+  "contention": "shared host; concurrent assigned compiler/Node/guest lanes may run; no quiet-host latency or physical qualification",
+  "output_peak_bytes": 102413,
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:authored-controls"
+  },
+  "execution_elapsed_s": 8.198144599999068,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.33706669000093825,
+  "source_unchanged": true,
+  "outputs": {
+    "authored-controls.log": {
+      "bytes": 11026,
+      "sha256": "b387038be767920e0ded22b1cceb45597c2f9279b360e8886aaa72a740e9b095"
+    },
+    "controls.cjs": {
+      "bytes": 96213,
+      "sha256": "836b5cec4b73e2a088cfd1afa7db039701354fa771a7c7c8c8a1f43fd8be606a"
+    },
+    "bundle-controls.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reverse-source-control.log": {
+      "bytes": 230,
+      "sha256": "66447de82fc1a694a9af1d706450ce2679f5b3e3906b186e4bb461823119442d"
+    }
+  },
+  "post_elapsed_s": 0.002930468996055424,
+  "whole_wall_s": 8.538277846993878
+}
