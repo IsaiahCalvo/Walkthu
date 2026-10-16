@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-final-check-intent-v1",
+  "created_utc": "2026-10-16T21:14:51.325961+00:00",
+  "source_commit": "9d796a67f09b08af5dd5c05dfaa14e804562d3fb",
+  "stage": "full",
+  "label": "mounted-full-v11",
+  "command": "npm run verify:lint",
+  "node_major": 22,
+  "workers": 2,
+  "cpu_affinity": [
+    1,
+    4
+  ],
+  "node_options": "--max-old-space-size=768",
+  "per_node_heap_limit_bytes": 805306368,
+  "memory_observation": {
+    "conservative_anon_shmem_kernel": 11138744320,
+    "events": "low 0\nhigh 0\nmax 94783\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "reason": "App fixtures changed since failed full-v10: actual annotation hook direct-await and optional native camera mock; current mobile453/38 PASS. Full npm chain unchanged. No SQL/RLS/security/timeout change.",
+  "concurrency": "Guest cloud35-original-flow-runtime20-v1 CPU0 active; Mono and Chromium held. Heap flags per Node, not aggregate OS quota.",
+  "limits": [
+    "Earlier full-v10 failed three timed gates; those receipts retained. This intent is not a result.",
+    "No hardware walk or positioning-accuracy qualification."
+  ]
+}

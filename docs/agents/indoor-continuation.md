@@ -13,7 +13,64 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:47 UTC
+## Current execution checkpoint — 2026-10-16 21:17 UTC
+
+Actual viewer page links and physical-source preservation are implemented; the
+reliable tracking Goal remains active. No new owner walk, paid service, mandatory
+survey/AI, production merge, lab/QR/inbox change or hourly reminder.
+
+The corrected OriginalFlow APK now PASSES actual cached build400.108s and strict
+both-namespace/26ELF/signature/fingerprint inspection2.221s:56,395,198B,
+SHA256 `5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b`.
+Actual refreshed generated metadata = packaged metadata = fresh installed-SDK
+fingerprint `60df85c22543afe63ca735777c1554cc76d409eb`;970-module bundle rebuilt.
+The old stale APK/failed included-build task guard are retained. Actual changed
+guest cloud35-original-flow-runtime20-v1 STARTED21:13:10 UTC, CPU0/group330237,
+startticks15578070; boot pending, app lanes unexecuted. New0.5s guarded idle slices
+preserve2sADB cadence and1800boot/600smoke deadlines. Acquired UNKNOWN and authored
+software witnesses remain separate. No actual native WebView/device success yet.
+
+Full-v10 FAILED1262.752s on unchangeda621: lint624sharedPASS;web2223PASS/3FAIL.
+Exact failures were annotation5s test timeout, account-delete BEFORE EACH30s
+waitReady hook timeout (91.563s includes hook/cleanup), and transcript SQL/runtime
+manifest30s body timeout. No failing security assertion or productionSQL change.
+Annotation fixture e88da1b3 now directly awaits real hook/cache promises (13PASS
+and lint); original pending-patch evidence stays immutable. Mobile-v1 then failed
+collection at an optional expo-camera mock import;142f7473 isolates that optional
+rendering seam. Actual mobile-final-v2 PASSES453tests/38files137.698s, unchanged
+source/owned0. Current full-v11 is ACTUALLY RUNNING on9d796a67, Node22.23.3,
+CPU1,4/two workers/768MiB per-Node heap/group330754. All transitive guarded app
+sources remain frozen; no full-pass claim. Intent and immutable receipts live in
+`docs/research/indoor-final-integration`. Database fixture source audit continues
+without SQL/RLS/security/timeout changes or concurrent PGlite execution.
+
+Packaged public Worker305-method attempt FAILED159.371s:201 nominal completions
+with243.3ms maxUI gap and2 conditional candidates;101 prefix completions failed
+250ms gate at475.2ms; empty source had no durable completion/900ms timeout;
+frozen2 unexecuted. Separate frozen post-analysis confirms101/101 exact causal
+prefix pairs, not a relabelled whole pass.3055 nominal progress records prove
+old512 lifetime ceiling passed; sustained model loses persistent tracks at125.
+Current native4f assets unchanged. Producer signal-close ownership bug fixed with
+3 actual-child controlsPASS2.915s; no post-fix browser replay yet. Next is a
+separately planned negatives-only run/phase diagnostic, not a blind305 retry or
+quality/deadline relaxation. Exact reports and source guards are in
+`experiments/original-flow-packaged-replay/results`.
+
+Continuity producer original estimator/bridges and240 wrapper/module compiled;
+480 wrapper and whole artifact/replay remain pending. All partial/failed attempts
+and verified object reuse retained. Latest SDK180/remainingwrapper300/whole900
+plan SHA2562958afbea335ab2f46b0ece9866c3f904199d937e29d0f4c14d206b9f3516160
+is HELD for actual guest resource handoff. No new Eigen compilation is required.
+Dense consumer11 authored mapping/tape controls and ES2017PASS12.378s, but actual
+1202-row/202-prefix producer/certificate analysis remains unexecuted. No recovery
+admission or physical same-world/accuracy claim.
+
+Next: finish guarded guest and full-v11; resource-admit exact missing480 build,
+actual producer parity/lifecycle replay then independent Dense consumer; complete
+changed Worker negatives and causal performance diagnostics. Retain failed gates,
+raw external data, source clocks/frames and strict provider uncertainty.
+
+## Earlier execution checkpoint — 2026-10-16 20:47 UTC
 
 Current whole gate remains full-v10/a621ccaf/PG322438: lint and624shared pass,
 web suite running; no whole-pass claim or source mutation. Guarded Mono's first

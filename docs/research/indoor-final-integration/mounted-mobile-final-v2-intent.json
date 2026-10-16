@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-final-mobile-gate-intent-v1",
+  "at_utc": "2026-10-16T21:11:23.962788+00:00",
+  "source_app_snapshot": "142f747304697d741405761ecaf32fa1ec08a7e7",
+  "reason": "Repeat complete mobile suite after one-line optional OriginalFlow source mock repairs the measured host lifecycle fixture collection error; no product source or test timeout changes.",
+  "cpu_affinity": [
+    2
+  ],
+  "node_major": 22,
+  "workers": 1,
+  "node_options": "--max-old-space-size=768",
+  "concurrent_jobs": [
+    "No other root test/compiler active; guest admission and SDK/source preparation are separately coordinated"
+  ],
+  "evidence_limit": "Separate mobile stage does not establish a whole verify:lint pass; heap cap applies per Node process.",
+  "previous_attempt_resource_observation": {
+    "source": "mounted-mobile-final-v1-intent.json",
+    "conservative_memory_before": 9497927680,
+    "memory_events_before": "low 0\nhigh 0\nmax 94783\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "timing": "Historical previous-attempt observation; not this launch admission."
+  },
+  "post_launch_resource_observation": {
+    "at_utc": "2026-10-16T21:11:41.728965+00:00",
+    "conservative_memory": 9734627328,
+    "memory_events": "low 0\nhigh 0\nmax 94783\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "timing": "After launch; not retroactively a preflight measurement."
+  }
+}

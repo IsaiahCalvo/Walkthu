@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-applied-fixture-v1",
+  "created_utc": "2026-10-16T21:15:14.713886+00:00",
+  "source_commit": "0954e4d3c0aceff6a2a61e91e017db839882ff7d",
+  "root_applied_commit": "e88da1b3",
+  "path": "apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx",
+  "change": "Direct await of actual hook load/cache promises; no product or timeout changes.",
+  "prior_pending_receipt": "docs/research/indoor-final-integration/annotation-fixture-pending-integration.json",
+  "prior_receipt_policy": "Retained as historical pending state; this separate record supersedes only integration state.",
+  "final_blob": "17cdac1325671b3f9ed1d9b09940039afcecdbe3",
+  "full_verification": "full-v11 running; no whole-pass claim"
+}
