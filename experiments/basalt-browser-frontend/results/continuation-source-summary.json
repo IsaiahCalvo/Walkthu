@@ -1,0 +1,33 @@
+{
+  "status": "source-only-exact-cache-continuation-awaiting-independent-review-and-parent-release",
+  "freeze_sha256": "4568b997f1de6e042bb931fc3c7fcfd85895b1d029ef8b4bfd2b0a06bab76c27",
+  "additional_source_header_tool_runtime_inputs": 2804,
+  "cache_file_count": 19,
+  "preserved_cache_file_count": 17,
+  "observed_dependency_paths": 930,
+  "remaining_compile_actions": 5,
+  "remaining_link_actions": 2,
+  "completed_objects_rebuilt": false,
+  "new_CMake_configure_or_regeneration_executed": false,
+  "source_only_metadata_commands": "Ninja -n -v, Ninja -t deps, ldd selected cached tools/partial binaries",
+  "authored_temp_only_controls": {
+    "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_continuation.py'",
+    "passed": 5,
+    "failed": 0,
+    "test_wall_s": 0.035
+  },
+  "freeze_and_verify_exit_codes": [
+    0,
+    0
+  ],
+  "historical_child_wall_s": 176.67261951600085,
+  "historical_compile_child_wall_s": 175.8317773029994,
+  "new_compile_inclusive_cap_s": 180,
+  "inside_cap_final_verification_reserve_s": 20,
+  "native_continuation_claim_absent": true,
+  "runtime_attempt_claim_absent": true,
+  "all_seven_authored_jobs_unexecuted": true,
+  "public_sensor_data_read": false,
+  "native_qualified_positions": 0,
+  "runtime_admission": "Still blocked by original failed build; all four complete independently audited binaries and separate reviewed admission required"
+}

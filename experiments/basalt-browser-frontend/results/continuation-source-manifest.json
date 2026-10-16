@@ -1,0 +1,10 @@
+{
+  "status": "additive-source-only-continuation-snapshot",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/continuation.py": "92d10b9d03ba96f07520c50202f7dfc98ca1883129c38cd7be9f5bc5bde97af1",
+    "experiments/basalt-browser-frontend/continuation-method.md": "7ea5dd0da1835df4ec7c278d4afeb86b84886c07642f967340ea58600ca92253",
+    "experiments/basalt-browser-frontend/test_continuation.py": "2cd2631ecc0ea8e8cd98f1defd4302e889892a9f484758c3b691fcb7672c20cf",
+    "experiments/basalt-browser-frontend/continuation-freeze.json": "4568b997f1de6e042bb931fc3c7fcfd85895b1d029ef8b4bfd2b0a06bab76c27",
+    "experiments/basalt-browser-frontend/results/continuation-source-summary.json": "e468e9c353f268cc9d7d338a8b9edab3d480711bd9ddd7ef185d4f02e2a2f9ab"
+  }
+}
