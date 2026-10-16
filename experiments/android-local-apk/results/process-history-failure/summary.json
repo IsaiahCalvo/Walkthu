@@ -1,0 +1,17 @@
+{
+  "status": "failed",
+  "run_id": "76129ae8-5b5b-4649-9c3c-aaac3db0cacc",
+  "supervisor_failure": "owned-process-cap; cleanup repeated the same cap exception before retiring Gradle",
+  "supervisor_wall_s": 1682.114170942019,
+  "gradle_terminal": "BUILD FAILED in 35m 2s;738 actionable tasks:210executed/528up-to-date",
+  "subsequent_gradle_failure": "error_prone_annotations2.15.0 download failed after supervisor closed its local proxy",
+  "apk": null,
+  "source_and_assets_unchanged_at_failed_supervisor_exit": true,
+  "original_gradle_log": {
+    "path": "/workspace/scratch/android-local-apk-delivery/builds/76129ae8-5b5b-4649-9c3c-aaac3db0cacc/gradle.log",
+    "bytes": 1722799,
+    "sha256": "b55bba58205975d25adbfedee30d8dbb398084be9be22bf290c23641c57d7d5c"
+  },
+  "recovery_scope": "Existing PPID1 descendants could not be adopted; observed terminal zombie exit words launcher256/JVM0, no live owned workers, no reaping or successful-build claim",
+  "historical_failure_never_relabeled": true
+}

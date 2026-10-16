@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-failed-native-build-recovery-observation-v1",
+  "original_status": "failed",
+  "original_reason": "ValueError: owned-process-cap",
+  "original_receipt_sha256": "eef02ee1f7e7a6446f4d71af1b5d15ad07c6ef700d116abcc627eec45259d613",
+  "source_sha256": "a9da9f2c72b9f2184cb22e69c16ae2ce5221132b8a809a9e08f37daa51e5fbeb",
+  "started_utc": "2026-10-16T18:21:21.595891+00:00",
+  "remaining_original_deadline_s": 1490.897429227829,
+  "roots": {
+    "275675": 14338018,
+    "275728": 14338343
+  },
+  "source_matches_original_before": true,
+  "adoption": "not possible for existing PPID1 children; terminal zombies retained, never called reaped",
+  "status": "terminal-observed",
+  "new_build_success_claimed": false,
+  "elapsed_s": 1.141766147018643,
+  "current_processes": {
+    "275728": {
+      "state": "Z",
+      "ppid": 1,
+      "pgid": 275728,
+      "start_ticks": 14338343,
+      "exit_word": 0
+    },
+    "275675": {
+      "state": "Z",
+      "ppid": 1,
+      "pgid": 275675,
+      "start_ticks": 14338018,
+      "exit_word": 256
+    }
+  },
+  "observed_identity_count": 2,
+  "final_processes": {
+    "275728": {
+      "state": "Z",
+      "ppid": 1,
+      "pgid": 275728,
+      "start_ticks": 14338343,
+      "exit_word": 0
+    },
+    "275675": {
+      "state": "Z",
+      "ppid": 1,
+      "pgid": 275675,
+      "start_ticks": 14338018,
+      "exit_word": 256
+    }
+  },
+  "final_live_count": 0,
+  "terminal_zombies": [
+    275728,
+    275675
+  ],
+  "source_matches_original_after": true,
+  "gradle_log_sha256": "b55bba58205975d25adbfedee30d8dbb398084be9be22bf290c23641c57d7d5c",
+  "observed_identities": {
+    "275728:14338343": {
+      "state": "Z",
+      "ppid": 1,
+      "pgid": 275728,
+      "start_ticks": 14338343,
+      "exit_word": 0
+    },
+    "275675:14338018": {
+      "state": "Z",
+      "ppid": 1,
+      "pgid": 275675,
+      "start_ticks": 14338018,
+      "exit_word": 256
+    }
+  },
+  "apk": null
+}

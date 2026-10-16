@@ -1,0 +1,48 @@
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for AarTransform: /workspace/scratch/android-local-apk-delivery/gradle-home/caches/9.0.0/transforms/82cb8dd51202b9501b401f6aae91707b/transformed/constraintlayout-2.1.0 because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for AarTransform: /workspace/scratch/android-local-apk-delivery/gradle-home/caches/9.0.0/transforms/9345cab731c0f5001930a0c6f65f3ecb/transformed/graphics-shapes-release because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for AarTransform: /workspace/scratch/android-local-apk-delivery/gradle-home/caches/9.0.0/transforms/037f173e5bac144045dd4ba8f93a39f6/transformed/material-1.13.0 because:
+  Build cache is disabled
+  Caching not enabled.
+
+> Task :expo-log-box:generateReleaseLintModel FAILED
+Build df413ec8-8777-4b58-8596-e328a25fc444 is closed
+Build 89181943-2af9-40a5-8464-fdd3ecfd67e8 is closed
+Build af44d4e2-2275-4ddb-bd92-cd960523ad09 is closed
+Build 9dea57cd-20f1-47f5-8662-ff6e7efaf00a is closed
+Build 103c569b-78a8-4b1b-977d-2ea5478e0da8 is closed
+Build 247bccbd-5e7c-4b2a-b7ee-f15d2e702463 is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/indoor-native-apk/apps/mobile/android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':expo-log-box:generateReleaseLintModel'.
+> Could not resolve all files for configuration ':expo-log-box:releaseRuntimeClasspath'.
+   > Could not download error_prone_annotations-2.15.0.jar (com.google.errorprone:error_prone_annotations:2.15.0)
+      > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.jar'.
+         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.jar'.
+            > Got socket exception during request. It might be caused by SSL misconfiguration
+               > Connect to 127.0.0.1:43083 [/127.0.0.1] failed: Connection refused
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 35m 2s
+738 actionable tasks: 210 executed, 528 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.

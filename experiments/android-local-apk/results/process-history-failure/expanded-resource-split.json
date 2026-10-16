@@ -1,0 +1,1128 @@
+{
+  "utc": "2026-10-16T17:50:45Z",
+  "root_pid": 275644,
+  "root_start_ticks": 14337682,
+  "allowed_cpu": [
+    0,
+    3
+  ],
+  "threads": [
+    {
+      "pid": 275644,
+      "tid": 275644,
+      "start_ticks": 14337682,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275644,
+      "tid": 275674,
+      "start_ticks": 14337951,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275675,
+      "start_ticks": 14338018,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275687,
+      "start_ticks": 14338032,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275688,
+      "start_ticks": 14338042,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275689,
+      "start_ticks": 14338043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275690,
+      "start_ticks": 14338043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275691,
+      "start_ticks": 14338043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275692,
+      "start_ticks": 14338043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275693,
+      "start_ticks": 14338043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275694,
+      "start_ticks": 14338043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275695,
+      "start_ticks": 14338044,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275696,
+      "start_ticks": 14338044,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275697,
+      "start_ticks": 14338049,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275698,
+      "start_ticks": 14338058,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275699,
+      "start_ticks": 14338058,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275726,
+      "start_ticks": 14338280,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275675,
+      "tid": 275729,
+      "start_ticks": 14338347,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275728,
+      "start_ticks": 14338343,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275730,
+      "start_ticks": 14338347,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275733,
+      "start_ticks": 14338356,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275734,
+      "start_ticks": 14338356,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275735,
+      "start_ticks": 14338356,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275736,
+      "start_ticks": 14338357,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275737,
+      "start_ticks": 14338357,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275738,
+      "start_ticks": 14338357,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275739,
+      "start_ticks": 14338357,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275740,
+      "start_ticks": 14338357,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275741,
+      "start_ticks": 14338357,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275742,
+      "start_ticks": 14338361,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275743,
+      "start_ticks": 14338370,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275744,
+      "start_ticks": 14338370,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275746,
+      "start_ticks": 14338973,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275747,
+      "start_ticks": 14339061,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275748,
+      "start_ticks": 14339102,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275749,
+      "start_ticks": 14339114,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275750,
+      "start_ticks": 14339116,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275751,
+      "start_ticks": 14339126,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275752,
+      "start_ticks": 14339128,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275753,
+      "start_ticks": 14339132,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275754,
+      "start_ticks": 14339133,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275755,
+      "start_ticks": 14339138,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275756,
+      "start_ticks": 14339339,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275757,
+      "start_ticks": 14339342,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275758,
+      "start_ticks": 14339389,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275763,
+      "start_ticks": 14339810,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275764,
+      "start_ticks": 14339811,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275765,
+      "start_ticks": 14339879,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275766,
+      "start_ticks": 14339882,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275767,
+      "start_ticks": 14339947,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275768,
+      "start_ticks": 14340043,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275771,
+      "start_ticks": 14340113,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275772,
+      "start_ticks": 14340147,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275824,
+      "start_ticks": 14340602,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275825,
+      "start_ticks": 14340987,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275827,
+      "start_ticks": 14340992,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275828,
+      "start_ticks": 14340994,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275829,
+      "start_ticks": 14340994,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275843,
+      "start_ticks": 14341101,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275849,
+      "start_ticks": 14341575,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275850,
+      "start_ticks": 14341606,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275851,
+      "start_ticks": 14341627,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275854,
+      "start_ticks": 14341865,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275864,
+      "start_ticks": 14342298,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275865,
+      "start_ticks": 14342308,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275866,
+      "start_ticks": 14342346,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275867,
+      "start_ticks": 14342719,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275868,
+      "start_ticks": 14342853,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275869,
+      "start_ticks": 14343332,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275870,
+      "start_ticks": 14343414,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275871,
+      "start_ticks": 14343596,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275872,
+      "start_ticks": 14343598,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275873,
+      "start_ticks": 14343605,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275894,
+      "start_ticks": 14343975,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275895,
+      "start_ticks": 14344013,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275938,
+      "start_ticks": 14344646,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275941,
+      "start_ticks": 14344651,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275942,
+      "start_ticks": 14344655,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275943,
+      "start_ticks": 14344721,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275944,
+      "start_ticks": 14344802,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275945,
+      "start_ticks": 14344943,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275950,
+      "start_ticks": 14345596,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275951,
+      "start_ticks": 14345602,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275952,
+      "start_ticks": 14345673,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275953,
+      "start_ticks": 14346870,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 275965,
+      "start_ticks": 14348002,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 276350,
+      "start_ticks": 14357492,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 275728,
+      "tid": 276351,
+      "start_ticks": 14357521,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 276444,
+      "tid": 276444,
+      "start_ticks": 14358504,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 276448,
+      "tid": 276448,
+      "start_ticks": 14358523,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 276449,
+      "tid": 276449,
+      "start_ticks": 14358523,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 276662,
+      "tid": 276662,
+      "start_ticks": 14364992,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    },
+    {
+      "pid": 276663,
+      "tid": 276663,
+      "start_ticks": 14364994,
+      "before": [
+        0
+      ],
+      "after": [
+        0,
+        3
+      ]
+    }
+  ],
+  "reason": "CPU3 released by completed O3 pair; full app check reservesCPU1, next frontend compileCPU2. No quiet/performance inference; original native deadline/source/assets unchanged."
+}

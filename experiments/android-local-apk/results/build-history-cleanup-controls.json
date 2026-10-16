@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-build-history-cleanup-controls-v1",
+  "status": "passed",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-local-apk",
+    "-p",
+    "test_build_processes.py",
+    "-v"
+  ],
+  "tests": 5,
+  "reported_test_s": 0.707,
+  "tool_wall_s": 0.892522513,
+  "interpreter": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "exit_code": 0,
+  "scope": "Authored ledger controls plus actual owned sleeping child terminated despite cap failure; not a build or Android runtime pass",
+  "source_sha256_observed_after": {
+    "build.py": "8c8ffaec2d462829b6cc8b020df7c9d60f6dea6f8c143167325312aacbeb68b9",
+    "build_processes.py": "62354b63afd569d48ff581188742ab3057ebc141805f0c50b9474f58cda0e313",
+    "test_build_processes.py": "5abdff0d88c1d4fc78fbe898e31677c55803a797b15e13953cb15f1be56a36b2"
+  }
+}

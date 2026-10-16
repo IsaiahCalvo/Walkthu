@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(REPO/'experiments/basalt-vio-reactor'),
                 str(REPO/'experiments/go-webview-vio-bridge'),
                 str(REPO/'apps/mobile/modules/walkthu-indoor-capture/stage-b')]
-from processes import remember, cleanup
+from build_processes import remember, cleanup
 from reaping import enable_subreaper, cleanup_adopted
 import transport
 from transport import Transport
@@ -95,6 +95,7 @@ def main():
                'cpu_affinity': sorted(os.sched_getaffinity(0))}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
+    receipt['process_helper_sha256'] = digest(HERE/'build_processes.py')
     child, proxy, owned = None, None, set()
     assets_dir = os.environ.get('WALKTHU_VIO_ASSETS_DIR')
     def save():
@@ -198,11 +199,7 @@ def main():
         with (folder/'gradle.log').open('wb') as log:
             child = subprocess.Popen(command, cwd=REPO, env=env, stdout=log,
                                      stderr=subprocess.STDOUT, start_new_session=True)
-            try:
-                receipt['exit_code'] = watch_build(child, cap-15-(time.monotonic()-started), owned)
-            finally:
-                receipt['cleanup'] = cleanup(child, owned)
-                receipt['adopted_cleanup'] = cleanup_adopted()
+            receipt['exit_code'] = watch_build(child, cap-15-(time.monotonic()-started), owned)
         receipt['status'] = 'passed' if receipt['exit_code'] == 0 else 'failed'
         if action != 'help' and receipt['exit_code'] == 0:
             native_abis = task_abis((folder/'gradle.log').read_text(errors='replace'))
@@ -214,10 +211,22 @@ def main():
             receipt['apk'] = {'path': str(apk), 'bytes': apk.stat().st_size, 'sha256': digest(apk)}
     except BaseException as error:
         receipt.update(status='failed', reason=type(error).__name__+': '+str(error)[:400])
-        if child is not None:
-            receipt['cleanup'] = cleanup(child, owned)
-            receipt['adopted_cleanup'] = cleanup_adopted()
     finally:
+        if child is not None:
+            try:
+                receipt['cleanup'] = cleanup(child, owned)
+            except BaseException as error:
+                receipt.update(status='failed', cleanup_error=repr(error))
+                # A failing discovery/ledger helper must not skip the known group.
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            finally:
+                try:
+                    receipt['adopted_cleanup'] = cleanup_adopted()
+                except BaseException as error:
+                    receipt.update(status='failed', adopted_cleanup_error=repr(error))
         if proxy is not None: receipt['transport'] = proxy.close()
         if assets_dir:
             try:
@@ -229,8 +238,10 @@ def main():
             if not receipt['assets_unchanged']: receipt['status'] = 'failed'
         receipt['runner_unchanged'] = receipt['runner_sha256'] == digest(Path(__file__).resolve())
         receipt['asset_verifier_unchanged'] = receipt['asset_verifier_sha256'] == digest(HERE/'apk_assets.py')
+        receipt['process_helper_unchanged'] = receipt['process_helper_sha256'] == digest(HERE/'build_processes.py')
         if not receipt['runner_unchanged']: receipt['status'] = 'failed'
         if not receipt['asset_verifier_unchanged']: receipt['status'] = 'failed'
+        if not receipt['process_helper_unchanged']: receipt['status'] = 'failed'
         receipt['source_unchanged'] = receipt.get('source_before') == source_inputs()
         if not receipt['source_unchanged']: receipt['status'] = 'failed'
         if receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 0): receipt['status'] = 'failed'

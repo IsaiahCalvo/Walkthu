@@ -93,6 +93,22 @@ unchanged. Sampling is an observed-process ledger, not proof every short-lived
 process was seen. This avoids spending a large part of native compile CPU on
 repeated process scans; the prior attempt and its scheduler intervention remain.
 
+The x86_64 attempt76129 failed its supervisor after1682.114s: the reused replay
+helper capped the history at512 sequential process identities, and cleanup
+repeated that exception before stopping Gradle. The closed proxy then caused a
+later dependency download failure. Native compilation and D8 outputs remain
+cached; no APK exists from this attempt. A bounded follow-up observed both exact
+Gradle identities terminal (launcher exit1/JVM exit0), no live workers, and
+unreapable PPID1 zombies; it does not relabel the failed run. See
+`results/process-history-failure/` for original receipts and exact full-log hash.
+
+Build ownership now uses a separate8192-identity finite history and enforces the
+cap only while watching. Cleanup can discover/retire descendants even after the
+cap trips, and adopted-child cleanup runs independently of helper failure. The
+helper itself is pinned before/after a build. Five regression controls pass,
+including an actual sleeping child terminated after a forced cap failure. A
+fresh cached build is still required; these controls are not an APK pass.
+
 The offline estimator build requires `WALKTHU_VIO_ASSETS_DIR` pointing to the
 external `apk-assets` directory emitted by `experiments/native-worker-vio/assets.py`.
 `apk_assets.py` requires the reviewed manifest SHA256
