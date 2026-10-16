@@ -53,3 +53,17 @@ candidate imposes no invented physical acceleration ceiling.
 
 See [the report](../../docs/research/carry-heading-qualification.md) for actual
 outputs, source-contract links, remaining ambiguity and the next real replay.
+
+`frequency_axis.py` adds a separately predeclared, fixed four-second periodic-axis
+candidate. It performs native-time weighted detrending and Fourier polarization
+on nine frequencies from 1 to 3 Hz. It preserves provider qualification tier,
+both opposite directions and unknown walking activity/position. Its stricter
+coverage/cadence gates and mathematical method are in
+[frequency-axis-protocol.md](frequency-axis-protocol.md). Synthetic fixtures
+include periodic stationary hand motion that aliases the nominal walk signal.
+Real-data comparison belongs to `../ipin-axis-replay/compare_frequency.py`;
+additional axis output does not establish more accurate walking direction.
+
+Malformed PCA timestamps/provenance now clear active covariance history while
+retaining order watermarks. Duplicate/native or old receipt deliveries remain
+discarded without adding evidence; they are distinct from missing provenance.

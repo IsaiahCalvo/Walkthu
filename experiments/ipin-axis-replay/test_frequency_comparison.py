@@ -5,7 +5,7 @@ from compare_frequency import Queries, agreement, compare
 from run_public import replay
 from axis_candidate import HorizontalAxisCandidate
 from frequency_axis import FrequencyAxisCandidate
-from test_replay import acceleration, orientation
+from test_ipin_replay import acceleration, orientation
 
 
 def signal(seconds=8):

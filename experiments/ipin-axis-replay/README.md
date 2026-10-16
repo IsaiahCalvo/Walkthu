@@ -54,3 +54,24 @@ Read [the source audit](../../docs/research/ipin-attitude-source-audit.md) and
 [the executed results](../../docs/research/ipin-axis-replay-results.md) before
 using the conditional packet in another experiment. No application/native
 collector or phone publication is modified by this directory.
+
+## Fixed frequency-selective comparison
+
+```sh
+python experiments/ipin-axis-replay/compare_frequency.py --ipin /absolute/path/to/verified.zip --output /tmp/frequency-axis.json
+```
+
+This reuses the same adapter inputs and query schedule for PCA and the fixed
+frequency-selective candidate. It requires PCA to reproduce the saved real-data
+baseline exactly and checks the source profile and input-member hashes before
+reporting comparison results. Parameters/protocol hashes are saved with derived
+counts and antipodal disagreement; no per-query route or raw samples are saved.
+The candidate uses a four-second window versus PCA's two seconds. Its band,
+energy and polarization gates are engineering hypotheses, not calibrated gait
+detection or confidence. A hand shake can pass the same gates.
+
+Read [the comparison protocol](frequency-comparison-protocol.md),
+[candidate protocol](../carry-heading/frequency-axis-protocol.md) and
+[actual results](../../docs/research/frequency-axis-comparison.md). The protocols
+were committed before the first public replay; this remains exploratory work
+on previously inspected recordings, not a held-out accuracy benchmark.
