@@ -150,12 +150,12 @@
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/generate.py",
       "bytes": 6579,
-      "sha256": "0b9e0fbe6b69fe098108c12ef23b10535478f038c1f451843276d1eb17dc7cda"
+      "sha256": "b073219c6388530b7ce7f768801df3bef38d9a11de2d272c6cea3a1e9abf6a1d"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/mechanical.patch",
-      "bytes": 8062,
-      "sha256": "0d3db4ea9f1bc4de6d2be19c836b1a8344c44ae6f1a9d5741246283f7bce99fe"
+      "bytes": 4191,
+      "sha256": "3c9b551c8a20ef2e8ec7131b2fda873fbf494c1d1fd4af82caff59712efaa49c"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/provider.test.ts",
@@ -170,12 +170,17 @@
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/reverse-proof.json",
       "bytes": 1135,
-      "sha256": "e8fbe7ee8d28134a3c7789c659a88f4663bfb874871ad5fb60dc9bd631003b85"
+      "sha256": "39b82ef39ac66d2c604f15a64fb347735c0d802e16bf97dab1eb180244f8f8a4"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/run.py",
-      "bytes": 7391,
-      "sha256": "11920064e7e00ad521d6d80bb57fe4c7104bed2f6af305e31e7d2fffc00bd4cb"
+      "bytes": 7578,
+      "sha256": "79237871f1d9bfa91f21acf6fa4018e993e415fb1a50b66177f9dd65cc294a66"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/test_reverse.py",
+      "bytes": 696,
+      "sha256": "2c287d37d86896efbb80f9db0b825e282794b1442054f2fdb18cc090d1d55792"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/engine.ts",
@@ -193,7 +198,6 @@
       "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
     }
   ],
-  "preparedControls": 54,
   "GTRead": false,
   "estimatorRerun": false,
   "poseCoordinatesUsedOnlyInMemoryForActualEngine": true,
@@ -203,5 +207,7 @@
   "configMaxIterations": 7,
   "configSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
   "originalSourceStageStatus": "failed",
-  "scope": "NEW provided DS/public research qualification only; no native/model/accuracy promotion"
+  "scope": "NEW provided DS/public research qualification only; no native/model/accuracy promotion",
+  "preparedNodeControls": 54,
+  "preparedReverseSourceControls": 1
 }

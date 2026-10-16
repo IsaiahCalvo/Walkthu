@@ -46,7 +46,7 @@ def generate():
         reverse=reverse.replace(after,before)
     if reverse!=original or BASE.read_text()!=original:raise ValueError('baseline-not-exactly-preserved')
     (HERE/'provider.ts').write_text(transformed)
-    diff=''.join(difflib.unified_diff(original.splitlines(True),transformed.splitlines(True),fromfile='strict/provider.ts',tofile='retained-iterate/provider.ts',n=3))
+    diff=''.join(difflib.unified_diff(original.splitlines(True),transformed.splitlines(True),fromfile='strict/provider.ts',tofile='retained-iterate/provider.ts',n=0))
     (HERE/'mechanical.patch').write_text(diff)
     proof={'protocol':'walkthu-retained-iterate-reverse-proof/v1','baseline':{'path':str(BASE),'bytes':len(original.encode()),'sha256':EXPECTED},'derived':{'bytes':len(transformed.encode()),'sha256':hashlib.sha256(transformed.encode()).hexdigest()},'patch_sha256':hashlib.sha256(diff.encode()).hexdigest(),'replacement_rules':len(changes),'reverse_reconstructs_baseline_bytes':True,'baseline_not_written':True,'rules_change_scope':['explicit-new-policy/config declaration','distinct qualification basis/version','raw solver class provenance','solver admission for finite partly accepted exact-budget iterates only'],'unchanged':['source/clock/owner/fault checks','30/30/.05 visual gates','four mature sets/eight exact identities/three transitions','strict lifetime/loss/no revival','geometric/null physical authority'],'compilation_or_controls_executed':False}
     (HERE/'reverse-proof.json').write_text(json.dumps(proof,indent=2)+'\n');return proof

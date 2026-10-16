@@ -42,7 +42,7 @@ def command(label,args):
  def limit():resource.setrlimit(resource.RLIMIT_FSIZE,(16*1024**2,16*1024**2))
  try:
   with log.open('xb')as handle:
-   child=subprocess.Popen(['taskset','-c','1',*args],cwd=ROOT,env={**os.environ,'NODE_OPTIONS':'--max-old-space-size=384'},stdout=handle,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limit)
+   child=subprocess.Popen(['taskset','-c','1',*args],cwd=ROOT,env={**os.environ,'NODE_OPTIONS':'--max-old-space-size=384','PYTHONDONTWRITEBYTECODE':'1'},stdout=handle,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limit)
    groups.append(child.pid);children.append(child);stage['pid']=child.pid;save()
    while child.poll()is None:watch();time.sleep(.5)
   if child.returncode:raise RuntimeError('child-failed:'+label)
@@ -60,6 +60,7 @@ try:
  receipt['source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True,timeout=3).strip();save()
  node=freeze['node'];esbuild=freeze['esbuild'];folder='experiments/basalt-retained-iterate/'
  common=['--bundle','--platform=node','--format=cjs','--target=node22','--log-level=warning']
+ command('reverse-source-control',[freeze['python'],'-B','-m','unittest','discover','-s','experiments/basalt-retained-iterate','-p','test_reverse.py','-v'])
  command('bundle-controls',[esbuild,folder+'checks.ts',*common,'--outfile='+str(OUT/'controls.cjs')])
  command('authored-controls',[node,'--max-old-space-size=384','--test',str(OUT/'controls.cjs')])
  command('isolated-types',[node,freeze['tsc'],'--noEmit','--strict','--skipLibCheck','--target','ES2022','--module','ESNext','--moduleResolution','Bundler','--types','node',folder+'checks.ts',folder+'cli.ts'])

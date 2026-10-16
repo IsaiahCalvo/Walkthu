@@ -1,9 +1,6 @@
 --- strict/provider.ts
 +++ retained-iterate/provider.ts
-@@ -11,16 +11,29 @@
-   sourceClock: string; clockEpoch: string; frameEpoch: string; worldEpoch: string;
-   reactorHandle: number; artifactSha256: string;
- }>;
+@@ -13,0 +14,9 @@
 +export const BASALT_RETAINED_ITERATE_POLICY = "walkthu-retained-accepted-iterate/config7-v1";
 +export type BasaltRetainedOptimizerEvidence = Readonly<{
 +  policy: typeof BASALT_RETAINED_ITERATE_POLICY;
@@ -13,88 +10,43 @@
 +  attempts: number; rejectedAttempts: number; acceptedAttempts: number;
 +  allTrialCostsFinite: null; restorationEqualityVerified: null; finalRetainedCost: null;
 +}>;
- export type BasaltExperimentalDeclaration = Readonly<{
+@@ -14,0 +24,2 @@
 +  optimizerAdmissionPolicy: typeof BASALT_RETAINED_ITERATE_POLICY;
 +  configMaxIterations: 7; configSha256: "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d";
-   lineagePolicy: typeof BASALT_LINEAGE_POLICY;
-   profileId: string; profileRestartKey: string;
-   allowUnmeasuredExperimentalModel: boolean;
-   allowConfiguredGravityZUpAssumption: boolean;
- }>;
- export type BasaltConditionalCandidate = Readonly<{
+@@ -20,0 +32,2 @@
 +  qualificationPolicy: typeof BASALT_RETAINED_ITERATE_POLICY;
 +  optimizerAdmission: BasaltRetainedOptimizerEvidence;
-   lineagePolicy: typeof BASALT_LINEAGE_POLICY;
-   xM: number; yM: number; upM: number; quaternionWxyz: readonly number[];
+@@ -23 +36 @@
 -  qualification: "conditional"; qualificationBasis: "explicit-unmeasured-Basalt-model-and-current-graph-lineage";
 +  qualification: "conditional"; qualificationBasis: "explicit-unmeasured-Basalt-retained-accepted-iterate-and-current-graph-lineage/v1";
-   coordinateBasis: "Basalt-world-XY-and-positive-Z-from-configured-gravity-model";
-   physicalUp: null; reportedErrorM: null; walkingHeading: null; physicalFloor: null;
-   nativeQualified: false; geometricInlierVerification: null; visualObservability: null;
-@@ -32,6 +45,7 @@
-   captureId: string; continuousLandmarks: number; consecutiveSupportedEmissions: number;
- }>;
- export type BasaltProviderResult = Readonly<{
+@@ -34,0 +48 @@
 +  qualificationPolicy: typeof BASALT_RETAINED_ITERATE_POLICY;
-   lineagePolicy: typeof BASALT_LINEAGE_POLICY;
-   state: "waiting" | "conditional" | "lost"; reason: string;
-   candidate: BasaltConditionalCandidate | null; resetRequired: boolean;
-@@ -95,14 +109,17 @@
- }
- 
- /** One instance owns exactly one backend world/profile. Loss requires a fresh backend world. */
+@@ -98 +112 @@
 -export function createBasaltProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration) {
 +export function createBasaltRetainedIterateState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration) {
-   const owner = Object.freeze({ sourceClock: ownerInput.sourceClock, clockEpoch: ownerInput.clockEpoch,
-     frameEpoch: ownerInput.frameEpoch, worldEpoch: ownerInput.worldEpoch,
-     reactorHandle: ownerInput.reactorHandle, artifactSha256: ownerInput.artifactSha256 });
+@@ -102 +116,2 @@
 -  const declaration = Object.freeze({ lineagePolicy: declarationInput.lineagePolicy, profileId: declarationInput.profileId,
 +  const declaration = Object.freeze({ optimizerAdmissionPolicy: declarationInput.optimizerAdmissionPolicy,
 +    configMaxIterations: declarationInput.configMaxIterations, configSha256: declarationInput.configSha256, lineagePolicy: declarationInput.lineagePolicy, profileId: declarationInput.profileId,
-     profileRestartKey: declarationInput.profileRestartKey,
-     allowUnmeasuredExperimentalModel: declarationInput.allowUnmeasuredExperimentalModel,
-     allowConfiguredGravityZUpAssumption: declarationInput.allowConfiguredGravityZUpAssumption });
+@@ -105,0 +121,2 @@
 +  if (declaration.optimizerAdmissionPolicy !== BASALT_RETAINED_ITERATE_POLICY ||
 +      declaration.configMaxIterations !== 7 || declaration.configSha256 !== "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d") throw Error("explicit-exact-config7-retained-iterate-policy-required");
-   if (declaration.lineagePolicy !== BASALT_LINEAGE_POLICY) throw Error("explicit-rolling-lineage-policy-required");
-   for (const key of ["sourceClock", "clockEpoch", "frameEpoch", "worldEpoch"] as const) text(owner[key]);
-   text(declaration.profileId); text(declaration.profileRestartKey, 16384);
-@@ -112,7 +129,7 @@
-   let matureWindow: Array<Set<string>> = [], streak = 0, lastCapture: string | null = null;
-   let last: BasaltProviderResult = result("waiting", "awaiting-current-source-evidence");
-   function result(state: BasaltProviderResult["state"], reason: string, candidate: BasaltConditionalCandidate | null = null): BasaltProviderResult {
+@@ -115 +132 @@
 -    return Object.freeze({ lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired: state === "lost", nativeQualified: false, physicalAccuracy: null });
 +    return Object.freeze({ qualificationPolicy: BASALT_RETAINED_ITERATE_POLICY, lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired: state === "lost", nativeQualified: false, physicalAccuracy: null });
-   }
-   function lose(reason = "source-retired"): BasaltProviderResult {
-     retired = true; matureWindow = []; streak = 0;
-@@ -191,9 +208,11 @@
-       // Exhausted iterations can be false/false with every attempt rejected.
-       // Actual convergence, however, requires termination and an accepted step.
-       if (iterations <= iteration || rejected > iterations || (converged && (!terminated || rejected === iterations))) throw Error("solver-finish-invalid");
+@@ -193,0 +211,2 @@
 +      if (iterations > 8) throw Error("exact-config7-solver-budget-mismatch");
 +      const retainedAcceptedBudget = !converged && !terminated && iterations === 8 && rejected < iterations && sourceReason === "";
-       instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;
-       if (!originalVisualSupport) return unsupported("original-current-visual-support-insufficient");
+@@ -196 +215 @@
 -      if (!converged) return unsupported("optimizer-not-converged");
 +      if (!converged && !retainedAcceptedBudget) return unsupported("optimizer-no-admitted-retained-iterate");
-       // Mature keys must exist before triangulation and survive after optimization.
-       const mature = new Set([...before].filter(key => after.has(key)));
-       matureWindow.push(mature);
-@@ -211,9 +230,15 @@
-       if (streak < BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions) return last = result("waiting", "qualifying-current-graph-lineage");
-       everConditional = true;
-       const candidate: BasaltConditionalCandidate = Object.freeze({
+@@ -213,0 +233,6 @@
 +        qualificationPolicy: BASALT_RETAINED_ITERATE_POLICY,
 +        optimizerAdmission: Object.freeze({ policy: BASALT_RETAINED_ITERATE_POLICY,
 +          solverClass: converged ? "source-tolerance-converged" : "fixed-budget-retained-accepted-iterate",
 +          rawConverged: converged, rawTerminated: terminated, configMaxIterations: 7, maximumAttempts: 8,
 +          configSha256: declaration.configSha256, attempts: iterations, rejectedAttempts: rejected, acceptedAttempts: iterations - rejected,
 +          allTrialCostsFinite: null, restorationEqualityVerified: null, finalRetainedCost: null }),
-         lineagePolicy: BASALT_LINEAGE_POLICY,
-         xM: position[0], yM: position[1], upM: position[2], quaternionWxyz: Object.freeze(quaternion),
+@@ -216 +241 @@
 -        qualification: "conditional", qualificationBasis: "explicit-unmeasured-Basalt-model-and-current-graph-lineage",
 +        qualification: "conditional", qualificationBasis: "explicit-unmeasured-Basalt-retained-accepted-iterate-and-current-graph-lineage/v1",
-         coordinateBasis: "Basalt-world-XY-and-positive-Z-from-configured-gravity-model",
-         physicalUp: null, reportedErrorM: null, walkingHeading: null, physicalFloor: null,
-         nativeQualified: false, geometricInlierVerification: null, visualObservability: null, sameWorldRecoveryQualified: null,

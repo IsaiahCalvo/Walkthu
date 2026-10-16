@@ -39,15 +39,15 @@
     },
     "experiments/basalt-retained-iterate/generate.py": {
       "bytes": 6579,
-      "sha256": "0b9e0fbe6b69fe098108c12ef23b10535478f038c1f451843276d1eb17dc7cda"
+      "sha256": "b073219c6388530b7ce7f768801df3bef38d9a11de2d272c6cea3a1e9abf6a1d"
     },
     "experiments/basalt-retained-iterate/mechanical.patch": {
-      "bytes": 8062,
-      "sha256": "0d3db4ea9f1bc4de6d2be19c836b1a8344c44ae6f1a9d5741246283f7bce99fe"
+      "bytes": 4191,
+      "sha256": "3c9b551c8a20ef2e8ec7131b2fda873fbf494c1d1fd4af82caff59712efaa49c"
     },
     "experiments/basalt-retained-iterate/plan.json": {
-      "bytes": 7965,
-      "sha256": "d513dfb85e554db6de0ff02b4f7990db9f7354a040b9dfe0bb3448bdd3ed5a24"
+      "bytes": 8245,
+      "sha256": "026edeafae25d8b31925a7a3380757bd102714c58413fe5d1df61ee475d2ae4c"
     },
     "experiments/basalt-retained-iterate/provider.test.ts": {
       "bytes": 12114,
@@ -59,11 +59,15 @@
     },
     "experiments/basalt-retained-iterate/reverse-proof.json": {
       "bytes": 1135,
-      "sha256": "e8fbe7ee8d28134a3c7789c659a88f4663bfb874871ad5fb60dc9bd631003b85"
+      "sha256": "39b82ef39ac66d2c604f15a64fb347735c0d802e16bf97dab1eb180244f8f8a4"
     },
     "experiments/basalt-retained-iterate/run.py": {
-      "bytes": 7391,
-      "sha256": "11920064e7e00ad521d6d80bb57fe4c7104bed2f6af305e31e7d2fffc00bd4cb"
+      "bytes": 7578,
+      "sha256": "79237871f1d9bfa91f21acf6fa4018e993e415fb1a50b66177f9dd65cc294a66"
+    },
+    "experiments/basalt-retained-iterate/test_reverse.py": {
+      "bytes": 696,
+      "sha256": "2c287d37d86896efbb80f9db0b825e282794b1442054f2fdb18cc090d1d55792"
     },
     "packages/shared/src/indoor/engine.ts": {
       "bytes": 29154,
@@ -78,7 +82,7 @@
       "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
     }
   },
-  "plan_sha256": "d513dfb85e554db6de0ff02b4f7990db9f7354a040b9dfe0bb3448bdd3ed5a24",
+  "plan_sha256": "026edeafae25d8b31925a7a3380757bd102714c58413fe5d1df61ee475d2ae4c",
   "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
   "esbuild": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
   "tsc": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
@@ -107,6 +111,11 @@
       "st_size": 6213092,
       "st_mtime_ns": 1791930113248968202,
       "st_ino": 1068514
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "st_size": 30894944,
+      "st_mtime_ns": 1791399883000000000,
+      "st_ino": 9223372036854862023
     }
   },
   "compiler_identity": [
@@ -142,5 +151,6 @@
   },
   "preparedOnly": true,
   "controlsNotRun": true,
-  "newComparisonNotRun": true
+  "newComparisonNotRun": true,
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
 }
