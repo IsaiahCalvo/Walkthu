@@ -33,7 +33,9 @@ export function PortalToPageWrapper({
       rafId = requestAnimationFrame(tick);
     }
 
-    rafId = requestAnimationFrame(tick);
+    // The page wrapper is already committed before effects run. Mount pins now;
+    // subsequent frames still re-anchor them after PDF wrapper replacement.
+    tick();
     return () => {
       cancelled = true;
       if (rafId !== null) cancelAnimationFrame(rafId);

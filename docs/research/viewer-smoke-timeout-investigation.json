@@ -1,0 +1,66 @@
+{
+  "schema": "walkthu-viewer-smoke-timeout-source-investigation-v1",
+  "root_source_head_observed": "61d8e235c9a49d8c2f42f5818e5fd334866033a4",
+  "source_hashes": {
+    "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "303997043719b83ebac5096986a1ff8b9a6dc40371859a8bbee56b4b4f306fa9",
+    "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "51fa6329a6ab0665be2532817b66264498e1101e6b4e0ad8157a46a0ada63636",
+    "apps/web/src/components/viewer/asset-canvas.tsx": "97d1166ed1aa408c4f2134ef1cbe4bdb33a33eeb9f89aeaac0d3274a165209bf",
+    "apps/web/src/components/viewer/pin-layer/pin-overlay.tsx": "6942f0ecd10c47b34fd9e4eb57651d09f39aaf162b81791f647f675b96e544ca",
+    "apps/web/src/components/viewer/pin-layer/pin.tsx": "36acb6c75a62461ec557b303adfd9c1426f2fa5843a1bebc4871698cc4485edf",
+    "apps/web/src/components/viewer/pin-layer/popup.tsx": "32c62ffd03c8d106cd8279f554aae89e3ef9b142b8eab8e1e978bc4afc6bb8af",
+    "apps/web/src/components/viewer/pin-layer/use-popup-floating-position.ts": "ea34b1cf18ab40b3a9bf79db1b71f6092766ab40ebc3d0637197796099b8606a",
+    "apps/web/src/components/viewer/pin-layer/use-popup-notes.ts": "ab0de47481ec543eff1e6930d9221e8df3b8056fdf19782d649743a2623eb331",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "package.json": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+    "docs/research/indoor-final-integration/original-limit-focused-v1-supervisor.py": "1c83dc4d42d338ad1556b9173c768165960069b763bc916a1fe53ad3c2730010",
+    "node_modules/vitest/dist/chunks/coverage.DM_a_rWm.js": "e509f3cc1bd81ae6426265253fa926cbde02be5cebfe35b1df422017bffdca31"
+  },
+  "observed_results": {
+    "full_v3": "Smoke notes case framework5000ms timeout; real page-link case initial pin lookup fails (default1000ms).",
+    "focused_v1_snapshot": "First notes workflow reported5259ms framework timeout; parent reports page-link case passes. Focused supervisor still running when source investigation began. No assertion-phase markers for first notes workflow.",
+    "worker_qualification": "npm forwarding drops maxWorkers/no-file-parallelism argv in displayed leaf command, BUT supervisor sets VITEST_MAX_WORKERS=1 and installed resolver line380 applies it. Parent measured one worker. Earlier categorical invalidation of serial execution was retracted."
+  },
+  "hypothesis": {
+    "mechanism": "Existing committed page wrapper is not resolved until first real animation frame. Initial target null => no portal/pin; first case starts an accessible-role poll immediately, with inner5000ms equal entire test5000ms. Broad cold role-query work could compound frame scheduling.",
+    "strength": "Concrete deferred-availability seam. Exact first-case timeout cause remains unverified without phase timestamps; no deterministic deadlock or load-only cause established.",
+    "source_lines": [
+      "page-wrapper-portal.tsx17-44",
+      "walkthrough-viewer.smoke.test.tsx408-420,470",
+      "asset-canvas.tsx107-116",
+      "pin-overlay.tsx855-884"
+    ]
+  },
+  "excluded_or_limited_explanations": {
+    "image_load_and_dimensions": "PNG page wrapper exists independently of image load. PinOverlay renders page nodes without width/height gate; zero jsdom layout is not an established missing-pin cause.",
+    "notes_debounce": "750ms save timer is downstream; content and notes.changed event are synchronous before timer. Test does not await server save.",
+    "annotation_fetch": "Relative URL parse error is logged/caught and appears in both workflows; not proven to block pin/notes.",
+    "missing_global_raf": "Both workflows use same actual portal and later page-link passes; no proof scheduler absent."
+  },
+  "bounded_product_change": {
+    "path": "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx",
+    "change": "Call tick immediately from effect for committed wrapper; tick still schedules exactly one next RAF. Existing reanchor/absence/scope/unmount cleanup stays intact.",
+    "new_focused_test": "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx",
+    "six_authored_cases": [
+      "committed wrapper synchronous availability",
+      "late wrapper append using real RAF",
+      "removal withdraws detached portal content",
+      "replacement reanchors with one child",
+      "exact floor/page scope change",
+      "unmount cancels actual outstanding RAF and removes portal"
+    ],
+    "test_status": "UNRUN; source-only while root focused supervisor freezes main source."
+  },
+  "forbidden_changes_not_made": [
+    "smoke test body or limits",
+    "Vitest global configuration",
+    "main root apps/packages",
+    "SQL/data/assertions",
+    "new supervisor or harness"
+  ],
+  "next_exact_commands": [
+    "VITEST_MAX_WORKERS=1 node /workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs run src/components/viewer/pin-layer/page-wrapper-portal.test.tsx src/components/viewer/walkthrough-viewer.smoke.test.tsx --maxWorkers=1 --no-file-parallelism",
+    "node /workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js src/components/viewer/pin-layer/page-wrapper-portal.tsx src/components/viewer/pin-layer/page-wrapper-portal.test.tsx"
+  ],
+  "command_cwd": "/workspace/scratch/viewer-smoke-timeout/apps/web; own dependency symlink to root installed node_modules required if absent, no package install",
+  "execution_status": "No project imports/tests/lint/types or runtime executed for this lane. Parent must release CPU before checks."
+}
