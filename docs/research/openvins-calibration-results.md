@@ -427,3 +427,14 @@ with all original858.883s retained as cumulative history. First validate the
 partial inventory and source parity, then freeze a smaller resume cap for the
 nine remaining units/links and original checks. No continuation compiler or sensor
 execution is authorized by this evidence alone; root's app gate owns CPU next.
+
+
+Independent post-timeout audit passed615 checks, including all27 object/source/
+command identities, the requested link graph, all7receipt accounting and preserved
+zombie state. Artifact SHA256
+70a904ad466c9b58c67d55f13e62d62a69df87efdf660814c1be0f3c43e1d1c4.
+Its scope is source/partial artifact evidence, not a working build or full
+historical header-ABI attestation. The proposed single600s exact-cache continuation
+is described in native-resume-proposal.md. It first requires captured/reviewed
+Ninja header dependency closure, an independently frozen wrapper and a later CPU
+release; no new compile or sensor execution follows from the proposal itself.

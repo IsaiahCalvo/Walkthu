@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "scope": "Independent read-only original native partial-build/source/flags/terminal-time-accounting audit at b9787f3, no continuation release",
+  "checks": 615,
+  "method": "python /tmp/audit_openvins_partial.py; stdlib SHA256/ELF header parsing, independent exact requested Ninja link graph and registered-object/compile-command/source join; seven original receipts summed; /proc original group metadata only",
+  "inputs_sha256": {
+    "native_partial_inventory": "2b6d9eda76abaaa0f4e35824c2dfcd2df035e7f01505c9499c50fa87afe8a0b0",
+    "native_terminal_receipt": "92e7a7310a2c5e9b4569c651817dc2056525eac5faecf7f442136a43fa676dbf",
+    "original_stage_summary": "172e0d6128a153f2a0cb919a23687e3e48c24391b80cc2fa24f8ff7dac299afb",
+    "native_freeze": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+    "report": "cecb0079cce41f018df0442ccc81e4576c9c18f44351cc778981dce89e5872e2",
+    "saved_inventory_program": "c896d3b09489699cc64299e14e88f4f4f7e871d0c01b1182e5b4679107d9e8ea"
+  },
+  "actual": {
+    "all_target_compile_database_entries": 39,
+    "requested_target_compiles": 36,
+    "requested_target_links": 2,
+    "completed_registered_ELF_objects": 27,
+    "completed_object_bytes": 3779656,
+    "remaining_exact_translation_units": 9,
+    "native_shared_library_exists": false,
+    "native_driver_exists": false,
+    "native_smokes_executed": 0,
+    "native_malformed_rejects_executed": 0,
+    "public_cases_executed": 0,
+    "whole_attempt_wall_s": 769.940313464991,
+    "all_seven_attempts_charged_wall_s": 858.8833693039778,
+    "nominal_remaining_s": 41.116630696022185,
+    "postcheck_reserve_s": 60,
+    "retries_in_original_stage": 0,
+    "original_no_children_remaining": false,
+    "post_exit_owned_group_live_members": 0,
+    "post_exit_owned_group_members": [
+      {
+        "pid": 183919,
+        "state": "Z",
+        "ppid": 1,
+        "process_group": 183918,
+        "session": 183918,
+        "has_executable": false
+      }
+    ],
+    "native_qualified_positions": 0
+  },
+  "source_verification": {
+    "owned_native_freeze_files": 55,
+    "pinned_tools": 10,
+    "instrumented_source_files": 130,
+    "guessed_configs_all_six_hashes_checked": true,
+    "last_effective_optimization_flag": "-O1",
+    "original_upstream_flags_and_cpp17_preserved": true
+  },
+  "findings": [],
+  "next_reviewable_task": "Owner may prepare a distinct source-frozen continuation proposal reusing exact27 objects/Ninja/cache/source/config/dependency/tool identities under an explicitly approved smaller separate cap; preserve original858.883s failed stage and fresh pending/cleanup evidence. No compiler while parent app gate owns CPU.",
+  "limits": [
+    "No CMake, compiler, original native parser/library/driver/estimator, replay, sensor/index/image/IMU/pose/reference row reads or network by auditor.",
+    "Partial ELF/source/command identities prove bounded build progress only; no successful linkage/runtime/calibration/tracking or absence of future errors.",
+    "Original immutable receipt retains uncleared zombie/group false flag;0live later observation does not rewrite past cleanup failure or establish arbitrary daemon containment.",
+    "Current125+ instrumented source/config/tool identity rechecked; full17344dependency-prefix header closure was previously audited and actual build reports successful pre/postcheck, not repeated wholesale in this bounded audit.",
+    "Continued build requires explicit parent cap/queue approval and independent source/runtime guards; this artifact itself does not authorize continuation or public inputs."
+  ]
+}
