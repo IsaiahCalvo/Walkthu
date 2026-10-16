@@ -1,0 +1,87 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-five-app-fixture-checks/apps/web
+
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > roundtrips bounded bytes through the actual platform gzip BufferSource bridge 75ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves exact sanitized records and rejected decisions after connection reload, never live pose restoration 243ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > keeps a crash/unclosed prefix explicitly unknown even without any observed gap 211ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > detects absent/corrupt segments, never emits a success footer or a successful partial download 237ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > rejects concurrent session writers and does not overwrite the first durable prefix 8ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > bounds pending queues and stores explicit backpressure/missed-attempt gaps 545ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves quota failure and refuses false close 206ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves denied failure and refuses false close 205ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves blocked failure and refuses false close 918ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves aborted failure and refuses false close 323ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves interrupted failure and refuses false close 208ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > refuses unsupported/readonly scopes and hard session/event/record capacity without auto-deletion 35ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > captures a missed producer prefix and an archive-specific large-record gap independently of ring eviction 207ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > a late producer after close cannot authorize whole-session completeness 205ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > deletes only an explicitly scoped saved archive and releases capacity atomically 217ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > aborts a late file-picker sink after export ownership is cancelled 5ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > suppresses download when cancellation occurs during an awaited metadata read 55ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > labels an actual diagnostic at M separately when the durable export prefix later reaches N 211ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > caps compressed/plain output collection and aborts a streaming sink on missing data 217ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > archives a declared30min100Hz authored stream beyond the tiny ring with exact prefix/counts 20223ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > removes a hidden annotation by exact PDF.js ref and preserves similar refs/names 34ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > treats an already-absent hidden annotation as an idempotent no-op 13ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > treats a hidden edit on a page with no Annots array as already removed 21ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > fails closed when a hidden source ref appears more than once 15ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > updates a visible native Square in place without duplicating it 1757ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > updates a visible native Circle in place with its appearance intact 41ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > removes hidden edits for every controlled subtype 119ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > fails visible edits for every unsupported subtype, rotation, or appearance 111ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > rejects a normal appearance that is not a valid Form XObject 25ms
+ ✓ |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > rejects imported edits beyond the shared annotation-record cap before matching 7ms
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows already-connected pages and stages a new reciprocal connection 2213ms
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > requires an unlink review before clearing an occupied edge 426ms
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > searches candidate titles and preserves unknown floor status 752ms
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows the exact occupied connection before replacement 406ms
+stdout | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > adds categories optimistically and swaps the temp id after create succeeds
+[templates] type:created { tempId: 'temp-9221368a-1ca6-456b-a657-e71f360c6f27', id: 'type-new' }
+
+stderr | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > adds categories optimistically and swaps the temp id after create succeeds
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > adds categories optimistically and swaps the temp id after create succeeds
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > queues category renames as optimistic appearance patches 527ms
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > adds categories optimistically and swaps the temp id after create succeeds 212ms
+stderr | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > rolls back appearance fields after failed save but keeps queued rename
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > rolls back appearance fields after failed save but keeps queued rename
+The current testing environment is not configured to support act(...)
+
+stderr | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > rolls back appearance fields after failed save but keeps queued rename
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > rolls back appearance fields after failed save but keeps queued rename 136ms
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > reorders categories optimistically and persists the ordered ids 78ms
+ ✓ |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > renders and triggers the load-more control for paged walkthroughs 916ms
+stderr | src/components/upload/home/home-index.test.tsx > HomeIndex > hydrates deterministic dates before starting the client relative clock
+The current testing environment is not configured to support act(...)
+
+ ✓ |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > disables load-more while the next page is loading 320ms
+stderr | src/components/upload/home/home-index.test.tsx > HomeIndex > hydrates deterministic dates before starting the client relative clock
+The current testing environment is not configured to support act(...)
+
+ ✓ |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > hydrates deterministic dates before starting the client relative clock 293ms
+
+ Test Files  5 passed (5)
+      Tests  41 passed (41)
+   Start at  19:21:45
+   Duration  52.25s (transform 3.61s, setup 379ms, import 6.96s, tests 33.05s, environment 8.84s)
+

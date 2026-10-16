@@ -1,0 +1,68 @@
+{
+  "schema": "app-query-focused-results/v1",
+  "state": "passed",
+  "source_commit": "464437539a66036863df53a9b654a56e65305c93",
+  "base_commit": "464437539a66036863df53a9b654a56e65305c93",
+  "whole_cap_s": 300,
+  "affinity": [
+    4
+  ],
+  "contention": "CPU4 assigned. Root types CPU1, native guest CPU0, JS CPU2, Mono CPU3 concurrent; shared memory, no quiet-host/product latency claim.",
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "version": "v22.23.3"
+  },
+  "source_before": {
+    "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts": "319ca161847d932222f7ac15eb723b7a3509fe9a489ef411a6d08e1f57240461",
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "2d725dc55d4e42c415ed4870fb1ef0d9476c4f5d002dee4402938530675a0159",
+    "apps/web/src/lib/pdf-export/imported-edit-bake.test.ts": "3fe1438e7998d32feecd07dd9b320e733e6eb060081f2a881018998e75ce2d79",
+    "apps/web/src/components/upload/home/home-index.test.tsx": "37bd245c79b4941584eb365ea32477fb8e58106a71880edcb02b7e24fcbc40e0",
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": "6b883ae4bb5a8849740257fcd0a33fc42cbc06bb8bfd02195844737f858bbf7a"
+  },
+  "commands": [
+    {
+      "name": "focused-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-five-app-fixture-checks/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/indoor-tracking/session-archive.test.ts",
+        "src/components/dev/indoor-page-links/indoor-page-links.test.tsx",
+        "src/lib/pdf-export/imported-edit-bake.test.ts",
+        "src/components/upload/home/home-index.test.tsx",
+        "src/components/upload/templates/use-template-editor-actions.test.tsx",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "cwd": "/workspace/scratch/indoor-five-app-fixture-checks/apps/web",
+      "cap_s": 280,
+      "state": "terminal",
+      "pgid": 299043,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 54.777752096008044,
+      "log_sha256": "57a964d9554a0c1d5c238f0b89cf09ef69db88aaa58612d6b2c38022bc54dd98",
+      "group_after": []
+    }
+  ],
+  "tests_timeout_changed": false,
+  "product_source_changed": false,
+  "full_v5_history": "Retained original full-v5 six failures/2173 web pass; unchanged focused five-suite run does not replace full gate. Sixth deferred rAF fixture owned by Activity.",
+  "original_owned_groups": {
+    "299043": []
+  },
+  "final_owned_groups": {
+    "299043": []
+  },
+  "source_after": {
+    "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts": "319ca161847d932222f7ac15eb723b7a3509fe9a489ef411a6d08e1f57240461",
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "2d725dc55d4e42c415ed4870fb1ef0d9476c4f5d002dee4402938530675a0159",
+    "apps/web/src/lib/pdf-export/imported-edit-bake.test.ts": "3fe1438e7998d32feecd07dd9b320e733e6eb060081f2a881018998e75ce2d79",
+    "apps/web/src/components/upload/home/home-index.test.tsx": "37bd245c79b4941584eb365ea32477fb8e58106a71880edcb02b7e24fcbc40e0",
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": "6b883ae4bb5a8849740257fcd0a33fc42cbc06bb8bfd02195844737f858bbf7a"
+  },
+  "source_unchanged": true,
+  "whole_wall_s": 56.594086286990205,
+  "within_cap": true
+}

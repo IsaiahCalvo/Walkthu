@@ -1,0 +1,27 @@
+{
+  "source_commit": "464437539a66036863df53a9b654a56e65305c93",
+  "five_test_git_blobs": {
+    "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts": "f6ddd79aff961ed2a97d41f38cb477370aae2782",
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "bff418d89b90d726b9a08292e2d185bba72517a8",
+    "apps/web/src/lib/pdf-export/imported-edit-bake.test.ts": "1b176655b9f823a3db2392cbc2b4147f8679999c",
+    "apps/web/src/components/upload/home/home-index.test.tsx": "d5d7420dfd0958f02396848cb7371631061f9a2b",
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": "8c019caf004d74b13ac62dfac51ea8133af91925"
+  },
+  "files": {
+    "focused-tests.log": {
+      "bytes": 11583,
+      "sha256": "57a964d9554a0c1d5c238f0b89cf09ef69db88aaa58612d6b2c38022bc54dd98"
+    },
+    "run.py": {
+      "bytes": 4438,
+      "sha256": "f7a637fb480fa90a4fe3ce00e200b1dd9ae4044d05e8c41deaf8c29eb5186699"
+    },
+    "receipt.json": {
+      "bytes": 3531,
+      "sha256": "33ec588cad713e758223a251f178b7ebe41def6233b524ef9e20812ea79557dd"
+    }
+  },
+  "all41_passed_original_deadlines": true,
+  "no_product_edits": true,
+  "full_gate_still_failed": true
+}
