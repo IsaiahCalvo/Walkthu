@@ -1,0 +1,32 @@
+{
+  "status": "completed-post-only-not-tracking-qualification",
+  "source_commit": "82b14930f0a8946dfef56a95716914c96363bb82",
+  "plan_sha256": "4bd8cf15947820feedf596f76fde6783f7651f51915d0827641dac1e8807ab5a",
+  "whole_wall_s": 1.409997745999135,
+  "controls_passed": 25,
+  "metadata_queries": 302,
+  "classification_prefix_exact": 101,
+  "source_and_inputs_unchanged": true,
+  "original_residue": [],
+  "final_owned": [],
+  "original_nominal_provider_states": {
+    "waiting": 123,
+    "conditional": 2,
+    "lost": 76
+  },
+  "first_original_loss_category": "converged",
+  "budget_exhaustions": 43,
+  "budget_with_all8_attempts_accepted": 14,
+  "budget_and_original_visual_pass": 10,
+  "budget_visual_pass_while_original_waiting": 9,
+  "candidate_output": null,
+  "physical_accuracy": null,
+  "peak_conservative_bytes": 10237845504,
+  "minimum_tmp_free_bytes": 1926692864,
+  "oom_delta": {
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "metadata_projection_scope": "JSON containers include poses, but code accesses only solver/source/support/provider-class metadata; no pose fields projected, transformed or exported",
+  "no_new_estimator_or_GT": true
+}

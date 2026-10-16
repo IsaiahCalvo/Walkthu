@@ -1,0 +1,1 @@
+{"status": "completed-metadata-projection", "elapsed_s": 0.25840377001441084, "output_sha256": "11f9c3607fd0c51b8014c83159e8adf52c811e5c31d44f0e70ddaaf27e83ec8d"}

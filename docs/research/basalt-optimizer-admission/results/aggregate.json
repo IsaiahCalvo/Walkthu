@@ -1,0 +1,571 @@
+{
+  "protocol": "walkthu-basalt-optimizer-admission-post-only/v1",
+  "status": "completed-metadata-projection",
+  "elapsed_s": 0.25840377001441084,
+  "plan_sha256": "4bd8cf15947820feedf596f76fde6783f7651f51915d0827641dac1e8807ab5a",
+  "sourceStageStatus": "failed",
+  "cases": {
+    "nominal": {
+      "queries": 201,
+      "categories": {
+        "warmup": {
+          "count": 4,
+          "inclusiveIndexRanges": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        "converged": {
+          "count": 153,
+          "inclusiveIndexRanges": [
+            [
+              4,
+              27
+            ],
+            [
+              37,
+              37
+            ],
+            [
+              39,
+              39
+            ],
+            [
+              42,
+              42
+            ],
+            [
+              46,
+              50
+            ],
+            [
+              53,
+              59
+            ],
+            [
+              61,
+              65
+            ],
+            [
+              68,
+              72
+            ],
+            [
+              74,
+              77
+            ],
+            [
+              91,
+              100
+            ],
+            [
+              102,
+              108
+            ],
+            [
+              110,
+              132
+            ],
+            [
+              135,
+              135
+            ],
+            [
+              137,
+              137
+            ],
+            [
+              141,
+              164
+            ],
+            [
+              166,
+              181
+            ],
+            [
+              183,
+              200
+            ]
+          ]
+        },
+        "budget-exhausted-with-accepted-step": {
+          "count": 43,
+          "inclusiveIndexRanges": [
+            [
+              28,
+              36
+            ],
+            [
+              38,
+              38
+            ],
+            [
+              40,
+              40
+            ],
+            [
+              43,
+              45
+            ],
+            [
+              51,
+              52
+            ],
+            [
+              60,
+              60
+            ],
+            [
+              66,
+              67
+            ],
+            [
+              73,
+              73
+            ],
+            [
+              78,
+              90
+            ],
+            [
+              101,
+              101
+            ],
+            [
+              109,
+              109
+            ],
+            [
+              133,
+              134
+            ],
+            [
+              136,
+              136
+            ],
+            [
+              138,
+              140
+            ],
+            [
+              165,
+              165
+            ],
+            [
+              182,
+              182
+            ]
+          ]
+        },
+        "maximum-damping": {
+          "count": 1,
+          "inclusiveIndexRanges": [
+            [
+              41,
+              41
+            ]
+          ]
+        }
+      },
+      "categoryVisualProviderCrossCounts": [
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "lost",
+          "queries": 7
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 26
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "lost",
+          "queries": 1
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "waiting",
+          "queries": 9
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "lost",
+          "queries": 30
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 68
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "conditional",
+          "queries": 2
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "lost",
+          "queries": 38
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "waiting",
+          "queries": 15
+        },
+        {
+          "category": "maximum-damping",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 1
+        },
+        {
+          "category": "warmup",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 4
+        }
+      ],
+      "acceptedAttemptCountHistogram": [
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 2,
+          "queries": 12
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 3,
+          "queries": 6
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 5,
+          "queries": 7
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 6,
+          "queries": 2
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 7,
+          "queries": 2
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 8,
+          "queries": 14
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 1,
+          "queries": 24
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 2,
+          "queries": 15
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 3,
+          "queries": 43
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 4,
+          "queries": 33
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 5,
+          "queries": 22
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 6,
+          "queries": 6
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 7,
+          "queries": 7
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 8,
+          "queries": 3
+        },
+        {
+          "category": "maximum-damping",
+          "acceptedAttempts": 1,
+          "queries": 1
+        }
+      ],
+      "recordedProviderStates": {
+        "waiting": 123,
+        "conditional": 2,
+        "lost": 76
+      },
+      "firstRecordedProviderLoss": 125,
+      "convergedAfterRecordedLoss": 67,
+      "outerLinearizationCostIncreaseQueries": 0,
+      "costIsMixedRobustVisualImuBiasPriorNotPixelHealth": true,
+      "counterfactualCandidatesProduced": false,
+      "rawCoordinatesExported": false,
+      "allTrialCostsFinite": null,
+      "restorationEqualityVerified": null
+    },
+    "prefix": {
+      "queries": 101,
+      "categories": {
+        "warmup": {
+          "count": 4,
+          "inclusiveIndexRanges": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        "converged": {
+          "count": 63,
+          "inclusiveIndexRanges": [
+            [
+              4,
+              27
+            ],
+            [
+              37,
+              37
+            ],
+            [
+              39,
+              39
+            ],
+            [
+              42,
+              42
+            ],
+            [
+              46,
+              50
+            ],
+            [
+              53,
+              59
+            ],
+            [
+              61,
+              65
+            ],
+            [
+              68,
+              72
+            ],
+            [
+              74,
+              77
+            ],
+            [
+              91,
+              100
+            ]
+          ]
+        },
+        "budget-exhausted-with-accepted-step": {
+          "count": 33,
+          "inclusiveIndexRanges": [
+            [
+              28,
+              36
+            ],
+            [
+              38,
+              38
+            ],
+            [
+              40,
+              40
+            ],
+            [
+              43,
+              45
+            ],
+            [
+              51,
+              52
+            ],
+            [
+              60,
+              60
+            ],
+            [
+              66,
+              67
+            ],
+            [
+              73,
+              73
+            ],
+            [
+              78,
+              90
+            ]
+          ]
+        },
+        "maximum-damping": {
+          "count": 1,
+          "inclusiveIndexRanges": [
+            [
+              41,
+              41
+            ]
+          ]
+        }
+      },
+      "categoryVisualProviderCrossCounts": [
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 26
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "waiting",
+          "queries": 7
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 57
+        },
+        {
+          "category": "converged",
+          "originalVisualGate": "originalVisualPass",
+          "recordedProviderState": "waiting",
+          "queries": 6
+        },
+        {
+          "category": "maximum-damping",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 1
+        },
+        {
+          "category": "warmup",
+          "originalVisualGate": "originalVisualFail",
+          "recordedProviderState": "waiting",
+          "queries": 4
+        }
+      ],
+      "acceptedAttemptCountHistogram": [
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 2,
+          "queries": 5
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 3,
+          "queries": 5
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 5,
+          "queries": 6
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 6,
+          "queries": 1
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 7,
+          "queries": 2
+        },
+        {
+          "category": "budget-exhausted-with-accepted-step",
+          "acceptedAttempts": 8,
+          "queries": 14
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 1,
+          "queries": 24
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 3,
+          "queries": 2
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 4,
+          "queries": 8
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 5,
+          "queries": 14
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 6,
+          "queries": 6
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 7,
+          "queries": 6
+        },
+        {
+          "category": "converged",
+          "acceptedAttempts": 8,
+          "queries": 3
+        },
+        {
+          "category": "maximum-damping",
+          "acceptedAttempts": 1,
+          "queries": 1
+        }
+      ],
+      "recordedProviderStates": {
+        "waiting": 101
+      },
+      "firstRecordedProviderLoss": null,
+      "convergedAfterRecordedLoss": 0,
+      "outerLinearizationCostIncreaseQueries": 0,
+      "costIsMixedRobustVisualImuBiasPriorNotPixelHealth": true,
+      "counterfactualCandidatesProduced": false,
+      "rawCoordinatesExported": false,
+      "allTrialCostsFinite": null,
+      "restorationEqualityVerified": null
+    }
+  },
+  "classificationPrefixExact": 101,
+  "classificationPrefixExpected": 101,
+  "GTRead": false,
+  "estimatorRerun": false,
+  "providerOrGeometryRulesChanged": false,
+  "candidateOutput": null,
+  "physicalAccuracy": null,
+  "rawConvergedFlagsPreserved": true,
+  "interpretation": "Termination metadata is not candidate eligibility. No baseline is reclassified or revived; accepted-step budget class is advisory only."
+}

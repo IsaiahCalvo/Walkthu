@@ -1,0 +1,52 @@
+{
+  "protocol": "walkthu-basalt-optimizer-admission-publication/v1",
+  "source_commit": "82b14930",
+  "actual_status": "completed-post-only-not-tracking-qualification",
+  "leaves": [
+    {
+      "path": "README.md",
+      "bytes": 9779,
+      "sha256": "a873a69154f2b07d0bb17733c72d60cebbcb389adcec3f879a6fff3ce62efc39"
+    },
+    {
+      "path": "results/aggregate.json",
+      "bytes": 13234,
+      "sha256": "11f9c3607fd0c51b8014c83159e8adf52c811e5c31d44f0e70ddaaf27e83ec8d"
+    },
+    {
+      "path": "results/controls.txt",
+      "bytes": 3554,
+      "sha256": "0fde9053b36a8860fdc4dd948f6004fc2c809a2c9e0f4d0896bcc5f8830b6beb"
+    },
+    {
+      "path": "results/executed-supervisor.py",
+      "bytes": 6089,
+      "sha256": "c3f99d5aa984a754cb8904294f2e9bc8034f1520f17d9c5874193da4eb2efafe"
+    },
+    {
+      "path": "results/interpretation.json",
+      "bytes": 1150,
+      "sha256": "7e47e90ef00f44430831688449536ce47a4176d8c84d268920a9f9b1d61e2539"
+    },
+    {
+      "path": "results/receipt.json",
+      "bytes": 9643,
+      "sha256": "74ed787fa47374cd7d064be7999745f52831abb58dce68a62ab02eb4023ee894"
+    },
+    {
+      "path": "results/sealed-metadata.txt",
+      "bytes": 163,
+      "sha256": "315279dda2547d3cce368652ad0d3a9525b1a44180cb84df295fbf169ae5826e"
+    },
+    {
+      "path": "results.md",
+      "bytes": 3948,
+      "sha256": "7b973f45241af3bc97b0a732755f28ba07740b842f28745b6986ac71109e7186"
+    },
+    {
+      "path": "source-proof.json",
+      "bytes": 3728,
+      "sha256": "baf5c9a9d20f731a2c7f0c1cc30e47a4c634a806942b7e692abbc53b1a289089"
+    }
+  ]
+}
