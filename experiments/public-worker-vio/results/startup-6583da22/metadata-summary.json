@@ -1,0 +1,709 @@
+{
+  "status": "passed",
+  "source_commit": "0118376",
+  "source_freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db",
+  "control_assertions": {
+    "source_normalization": 1,
+    "node": 9
+  },
+  "expected_frames": 3,
+  "frontend_completions": 3,
+  "transport_receipts": 3,
+  "kernel_emissions": 1,
+  "unexecuted_frames": 0,
+  "ground_truth_read": false,
+  "native_qualified_positions": 0,
+  "method": "Metadata-only same-realm event pairing; no image/feature/pose/GT row read, no numerical candidate rerun. Instrumentation may perturb timing. Not a controlled single-factor comparison with previous failures.",
+  "cases": {
+    "empty": {
+      "status": "passed",
+      "expected_frames": 1,
+      "frames": 1,
+      "transport_receipts": 1,
+      "completions": 1,
+      "kernel_emissions": 0,
+      "backend_consumed_records": 0,
+      "backend_unknown_records": 10,
+      "frontend_states": [
+        {
+          "state": "unknown",
+          "reason": "insufficient-seed-features",
+          "observations": 0,
+          "emitted": 0,
+          "sourceRejected": true,
+          "integrityValid": true
+        }
+      ],
+      "heartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 396.20000000298023,
+        "previousNowMs": 1696.5,
+        "maximumGapMs": 154.70000000298023,
+        "samples": 13,
+        "previousPhase": "ready"
+      },
+      "heartbeat_intervals": [
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 550.9000000059605,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 396.20000000298023,
+            "gapMs": 154.70000000298023,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 1,
+            "fromPhase": "setup",
+            "toPhase": "setup"
+          },
+          "eventOrdinal": 1
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 643.7000000029802,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 550.9000000059605,
+            "gapMs": 92.79999999701977,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 2,
+            "fromPhase": "setup",
+            "toPhase": "setup"
+          },
+          "eventOrdinal": 4
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 696.5999999940395,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 643.7000000029802,
+            "gapMs": 52.8999999910593,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 3,
+            "fromPhase": "setup",
+            "toPhase": "init"
+          },
+          "eventOrdinal": 9
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 797.5999999940395,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 696.5999999940395,
+            "gapMs": 101,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 4,
+            "fromPhase": "init",
+            "toPhase": "init"
+          },
+          "eventOrdinal": 19
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 897,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 797.5999999940395,
+            "gapMs": 99.40000000596046,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 5,
+            "fromPhase": "init",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 35
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 996.7999999970198,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 897,
+            "gapMs": 99.79999999701977,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 6,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 36
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1099,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 996.7999999970198,
+            "gapMs": 102.20000000298023,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 7,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 37
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1196.7999999970198,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 1099,
+            "gapMs": 97.79999999701977,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 8,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 38
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1310.5,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 1196.7999999970198,
+            "gapMs": 113.70000000298023,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 9,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 39
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1396.7000000029802,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 1310.5,
+            "gapMs": 86.20000000298023,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 10,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 40
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1497.9000000059605,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 1396.7000000029802,
+            "gapMs": 101.20000000298023,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 11,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 41
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1596.5999999940395,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 1497.9000000059605,
+            "gapMs": 98.69999998807907,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 12,
+            "fromPhase": "fixture",
+            "toPhase": "processing"
+          },
+          "eventOrdinal": 64
+        },
+        {
+          "case": "empty",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1696.5,
+          "timeOrigin": 1792158718494.1,
+          "heartbeat": {
+            "startNowMs": 396.20000000298023,
+            "previousNowMs": 1596.5999999940395,
+            "gapMs": 99.90000000596046,
+            "maximumGapMs": 154.70000000298023,
+            "samples": 13,
+            "fromPhase": "processing",
+            "toPhase": "ready"
+          },
+          "eventOrdinal": 74
+        }
+      ],
+      "same_realm_stage_ms": {
+        "worker_init": [
+          157.20000000298023
+        ],
+        "module_network": [
+          31.100000008940697
+        ],
+        "module_stream": [
+          32.599999994039536
+        ],
+        "module_hash": [
+          14.200000002980232
+        ],
+        "owned_binary_copy": [
+          3.2000000029802322
+        ],
+        "wasm_compile": [
+          29.5
+        ],
+        "wasm_instantiate": [
+          3.9000000059604645
+        ],
+        "wasi_initialize": [
+          4.700000002980232
+        ],
+        "frontend": [
+          95.59999999403954
+        ]
+      },
+      "host_retirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "producer": {
+        "pid": 231179,
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "threadSamples": 10,
+        "peakObservedThreads": 1,
+        "firstFrameAfterSpawnMs": 608.7355170000001,
+        "threadLimitsBeforePythonImport": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "OPENCV_FOR_THREADS_NUM": "1"
+        },
+        "processed": 1,
+        "closed": true
+      },
+      "cleanup": {
+        "case": "passed",
+        "browser_disconnected": true,
+        "observed_browser_processes": {
+          "observed": 7,
+          "remainingLive": [],
+          "scope": "only descendants observed after this case baseline, matched starttime; dead/zombie adoptees reaped by outer subreaper at whole-stage exit",
+          "liveAbsent": true
+        },
+        "source_guards": "passed"
+      }
+    },
+    "frozen": {
+      "status": "passed",
+      "expected_frames": 2,
+      "frames": 2,
+      "transport_receipts": 2,
+      "completions": 2,
+      "kernel_emissions": 1,
+      "backend_consumed_records": 10,
+      "backend_unknown_records": 20,
+      "frontend_states": [
+        {
+          "state": "seeded",
+          "reason": "source-context-seeded",
+          "observations": 0,
+          "emitted": 1,
+          "sourceRejected": false,
+          "integrityValid": true
+        },
+        {
+          "state": "unknown",
+          "reason": "repeated-pixels-capture-freshness-unknown",
+          "observations": 0,
+          "emitted": 0,
+          "sourceRejected": true,
+          "integrityValid": true
+        }
+      ],
+      "heartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 123.5,
+        "previousNowMs": 1125.9000000059605,
+        "maximumGapMs": 130.30000001192093,
+        "samples": 10,
+        "previousPhase": "processing"
+      },
+      "heartbeat_intervals": [
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 229.6000000089407,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 123.5,
+            "gapMs": 106.1000000089407,
+            "maximumGapMs": 106.1000000089407,
+            "samples": 1,
+            "fromPhase": "setup",
+            "toPhase": "init"
+          },
+          "eventOrdinal": 90
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 327.40000000596046,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 229.6000000089407,
+            "gapMs": 97.79999999701977,
+            "maximumGapMs": 106.1000000089407,
+            "samples": 2,
+            "fromPhase": "init",
+            "toPhase": "init"
+          },
+          "eventOrdinal": 91
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 424,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 327.40000000596046,
+            "gapMs": 96.59999999403954,
+            "maximumGapMs": 106.1000000089407,
+            "samples": 3,
+            "fromPhase": "init",
+            "toPhase": "init"
+          },
+          "eventOrdinal": 96
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": null,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 525.1000000089407,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 424,
+            "gapMs": 101.1000000089407,
+            "maximumGapMs": 106.1000000089407,
+            "samples": 4,
+            "fromPhase": "init",
+            "toPhase": "init"
+          },
+          "eventOrdinal": 111
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 624.4000000059605,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 525.1000000089407,
+            "gapMs": 99.29999999701977,
+            "maximumGapMs": 106.1000000089407,
+            "samples": 5,
+            "fromPhase": "init",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 118
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 725,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 624.4000000059605,
+            "gapMs": 100.59999999403954,
+            "maximumGapMs": 106.1000000089407,
+            "samples": 6,
+            "fromPhase": "fixture",
+            "toPhase": "fixture"
+          },
+          "eventOrdinal": 119
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 855.3000000119209,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 725,
+            "gapMs": 130.30000001192093,
+            "maximumGapMs": 130.30000001192093,
+            "samples": 7,
+            "fromPhase": "fixture",
+            "toPhase": "processing"
+          },
+          "eventOrdinal": 124
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": 0,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 924.8000000119209,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 855.3000000119209,
+            "gapMs": 69.5,
+            "maximumGapMs": 130.30000001192093,
+            "samples": 8,
+            "fromPhase": "processing",
+            "toPhase": "processing"
+          },
+          "eventOrdinal": 143
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": 1,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1037.1000000089407,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 924.8000000119209,
+            "gapMs": 112.29999999701977,
+            "maximumGapMs": 130.30000001192093,
+            "samples": 9,
+            "fromPhase": "processing",
+            "toPhase": "processing"
+          },
+          "eventOrdinal": 161
+        },
+        {
+          "case": "frozen",
+          "stage": "ui-heartbeat",
+          "transaction": 1,
+          "rpc": null,
+          "action": null,
+          "status": null,
+          "realm": "page",
+          "nowMs": 1125.9000000059605,
+          "timeOrigin": 1792158721667.1,
+          "heartbeat": {
+            "startNowMs": 123.5,
+            "previousNowMs": 1037.1000000089407,
+            "gapMs": 88.79999999701977,
+            "maximumGapMs": 130.30000001192093,
+            "samples": 10,
+            "fromPhase": "processing",
+            "toPhase": "processing"
+          },
+          "eventOrdinal": 195
+        }
+      ],
+      "same_realm_stage_ms": {
+        "worker_init": [
+          160.70000000298023
+        ],
+        "module_network": [
+          24.099999994039536
+        ],
+        "module_stream": [
+          50.20000000298023
+        ],
+        "module_hash": [
+          11.0
+        ],
+        "owned_binary_copy": [
+          8.0
+        ],
+        "wasm_compile": [
+          29.100000008940697
+        ],
+        "wasm_instantiate": [
+          2.7999999970197678
+        ],
+        "wasi_initialize": [
+          1.6000000089406967
+        ],
+        "frontend": [
+          64.59999999403954,
+          17.5
+        ]
+      },
+      "host_retirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "producer": {
+        "pid": 231250,
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "threadSamples": 9,
+        "peakObservedThreads": 1,
+        "firstFrameAfterSpawnMs": 241.25579499999913,
+        "threadLimitsBeforePythonImport": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1",
+          "OPENCV_FOR_THREADS_NUM": "1"
+        },
+        "processed": 2,
+        "closed": true
+      },
+      "cleanup": {
+        "case": "passed",
+        "browser_disconnected": true,
+        "observed_browser_processes": {
+          "observed": 7,
+          "remainingLive": [],
+          "scope": "only descendants observed after this case baseline, matched starttime; dead/zombie adoptees reaped by outer subreaper at whole-stage exit",
+          "liveAbsent": true
+        },
+        "source_guards": "passed"
+      }
+    }
+  }
+}

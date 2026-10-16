@@ -1,0 +1,44 @@
+{
+  "uuid": "7698bdab-4e5e-4023-86a5-352d40c82090",
+  "action": "startup-controls",
+  "status": "passed",
+  "whole_cap_s": 20,
+  "cleanup_reserved_s": 4,
+  "exit_code": 0,
+  "native_qualified_positions": 0,
+  "target_execution": "started",
+  "public_input": false,
+  "expected_controls": {
+    "source_normalization": 1,
+    "startup_node": 9
+  },
+  "expected_cases": null,
+  "freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 231058,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 231059,
+  "cleanup": {
+    "observed_owned_processes": 3,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "actual_exit_code": 0,
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "process_group_absent": true,
+  "post_source_guards": "passed",
+  "retained_files": {
+    "stdout.log": {
+      "bytes": 1443,
+      "sha256": "0651933c37c6a593cec4d2d8a62320546fad986b88d6f0ff527f9d4af60d684e"
+    }
+  },
+  "wall_s": 3.4021507290017325,
+  "wall_measurement": "lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success"
+}

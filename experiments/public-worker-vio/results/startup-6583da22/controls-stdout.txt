@@ -1,0 +1,18 @@
+{"original_sha256": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715", "derived_sha256": "1973ea1111856cf1eba56b65cff10dd8b2ec431d6b79ee7f3f16a8da3c2d44c4", "normalized_original_exact": true, "differences": ["binary-owned-module ingress replaces base64 decode", "relative client import resolves exact same original module", "metadata-only phase hooks around same original operations"], "kernel_WASM_changed": false, "algorithm_math_changed": false, "executed_runtime": false}
+✔ proc stat parser locates fields after a comm containing closing parentheses (3.058488ms)
+✔ case descendants exclude unrelated process families (1.51453ms)
+✔ reused PID has a different ownership identity and cannot match saved starttime (0.395825ms)
+✔ standard streaming module loader owns exact hash-verified bytes and real phase sequence (61.582714ms)
+✔ wrong MIME or declared size rejects before trusting a module body (2.765255ms)
+✔ truncated, oversized and hash-mismatched module bytes cannot enter actual host (8.334386ms)
+✔ URL authority, exact5000 bound and finite size are checked before fetch (1.224562ms)
+✔ actual entry retains specific module error and flushable retirement on failed initialization (3.540327ms)
+✔ actual entry retains Worker script failure instead of generic cleanup reason (0.459342ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217.375566

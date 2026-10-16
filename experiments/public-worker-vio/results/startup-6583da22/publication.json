@@ -1,0 +1,65 @@
+{
+  "scope": "Actual new startup source/control/negative-browser proof; old failed attempts unchanged. Additive noncircular manifest.",
+  "files": {
+    "experiments/public-worker-vio/results/startup-6583da22/asset-requests.json": {
+      "bytes": 3759,
+      "sha256": "c2553eb1ed50ec5f7743ed4c1a931c6fa39e809a9ddf9a1274055c5144f359bf"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/browser-outer.json": {
+      "bytes": 1339,
+      "sha256": "62c269e7e223fe2a7ed29e04e0d9796f34fb480d220692d48569b4ed990b3a99"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/browser-raw-supervisor-stdout.txt": {
+      "bytes": 3108,
+      "sha256": "34f3a484b98d0ae86510a07adf1f74042898f98949e981a6f0a09e62f5ba4d58"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/browser-stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/browser-supervisor.json": {
+      "bytes": 3626,
+      "sha256": "8fa1eba08373737d1e151cfd8cc5bc64689f20f56cfa71730bf409bf5d8be676"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/browser.json": {
+      "bytes": 22624,
+      "sha256": "7c6bb9af026597d6aff582a79d410b99b424f803fcaefc172bc5f163cf309091"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/controls-outer.json": {
+      "bytes": 1337,
+      "sha256": "6ec65940646783d425605186609b9f8619925d72f68f32e809e434cc9a2ab2b7"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/controls-raw-supervisor-stdout.txt": {
+      "bytes": 1399,
+      "sha256": "cac2089ca7d85b2851e8c3e2e6f96bf1fea8889693291b69dc293b852fc488f7"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/controls-stdout.txt": {
+      "bytes": 1443,
+      "sha256": "0651933c37c6a593cec4d2d8a62320546fad986b88d6f0ff527f9d4af60d684e"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/controls-supervisor.json": {
+      "bytes": 1341,
+      "sha256": "870cdf010116dea5d7df98c3cc5670a7f87d1bef440eb2983139d8e8a51c4998"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/external-artifacts.json": {
+      "bytes": 4698,
+      "sha256": "3d32533b13ba9f5074b9c40f678b1f1af57be9d5b7759fdd0e36d46339ec3cc5"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/metadata-summary.json": {
+      "bytes": 20648,
+      "sha256": "7882186311a4ec077ce9db2bb9b61c953e1aa351dd0cc846ea16c1d8ba7e2a15"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/post-attempt-processes.json": {
+      "bytes": 302,
+      "sha256": "8ac349786f22e80b9e9b4ff9d802643093934e7dc2f2a6e31eabc20a36af7b34"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/report.md": {
+      "bytes": 4152,
+      "sha256": "ed8da216f06f7fee94e16f566ac1885e5ea8ac14843c2ea6a8419b4915b87612"
+    },
+    "experiments/public-worker-vio/results/startup-6583da22/trace.jsonl": {
+      "bytes": 43668,
+      "sha256": "9accd8d9430ce5df8b8deb623e6c8bda722c9752a86c818f4476488a8c3bde9a"
+    }
+  }
+}

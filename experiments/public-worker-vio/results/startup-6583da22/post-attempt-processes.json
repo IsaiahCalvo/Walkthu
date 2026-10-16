@@ -1,0 +1,12 @@
+{
+  "sample_unix_s": 1792158809.7584825,
+  "scope_process_groups": [
+    231058,
+    231059,
+    231089,
+    231090
+  ],
+  "current_rows": [],
+  "live": 0,
+  "scope": "Only declared fresh attempt groups; fresh subreapers separately report adopted children empty. No historical/global process claim."
+}
