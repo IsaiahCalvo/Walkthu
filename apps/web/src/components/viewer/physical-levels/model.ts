@@ -8,7 +8,7 @@ const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v ===
 const keys = (v: Record<string, unknown>, expected: string[]) => Object.keys(v).length === expected.length && expected.every(k => Object.hasOwn(v, k));
 export function validSheets(sheets: readonly PhysicalSheet[]): boolean {
   return Array.isArray(sheets) && sheets.length <= 10000 &&
-    sheets.every(s => object(s) && id(s.key) && id(s.documentId) && id(s.assetId) && Number.isSafeInteger(s.pageIndex) && s.pageIndex >= 0 && s.key === `${s.documentId}:${s.pageIndex}`) && new Set(sheets.map(s => s.key)).size === sheets.length;
+    sheets.every(s => object(s) && id(s.key) && id(s.documentId) && id(s.assetId) && Number.isSafeInteger(s.pageIndex) && (s.pageIndex as number) >= 0 && s.key === `${s.documentId}:${s.pageIndex}`) && new Set(sheets.map(s => s.key)).size === sheets.length;
 }
 /** No supplied document name/page number is interpreted as a physical level. */
 export function copyCatalog(value: unknown): PhysicalLevelCatalog | null {

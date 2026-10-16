@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebXRProviderOptions, WebXRSession } from "./webxr-provider";
 import type { CameraObservationOptions } from "./camera-observations";
-import { IndoorTrackingEngine } from "@walkthrough/shared";
+import { IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
 
@@ -84,7 +84,7 @@ describe("actual-viewer location control", () => {
     const catalog: PhysicalLevelControls = { levels: [{ id: "ground", label: "Ground" }, { id: "upper", label: "Upper" }], bindings: {}, writable: true, status: "loaded",
       createLevel: vi.fn(async () => null), bindSheet: vi.fn(async () => true), reload: vi.fn(), resetStale: vi.fn(async () => true) };
     const view = render(<Host physicalLevels={catalog} />); geometry();
-    const fixes = () => accept.mock.calls.map(([event]) => event).filter(event => event.kind === "confirm-location");
+    const fixes = () => accept.mock.calls.map(([event]) => event as IndoorTrackingEvent).filter(event => event.kind === "confirm-location");
     fireEvent.click(screen.getByRole("button", { name: /^Location/ }));
     fireEvent.click(screen.getByRole("button", { name: "I am here" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "ground" } });
@@ -118,10 +118,10 @@ describe("actual-viewer location control", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "ground" } });
     fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 100, clientY: 250 });
     expect(screen.getByRole("alert")).toHaveTextContent("assigned to Upper");
-    expect(accept.mock.calls.filter(([e]) => e.kind === "confirm-location")).toHaveLength(0);
+    expect(accept.mock.calls.filter(([e]) => (e as IndoorTrackingEvent).kind === "confirm-location")).toHaveLength(0);
     fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "upper" } });
     fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 100, clientY: 250 });
-    expect(accept.mock.calls.filter(([e]) => e.kind === "confirm-location")).toHaveLength(1);
+    expect(accept.mock.calls.filter(([e]) => (e as IndoorTrackingEvent).kind === "confirm-location")).toHaveLength(1);
   });
 
   it("can restart real WebXR after pause/resume without the old native permission resolving", async () => {
