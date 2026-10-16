@@ -1,0 +1,512 @@
+{
+  "schema": "walkthu-independent-viewer-browser-actual-audit-v1",
+  "result": "functional-scenarios-pass-resource-supervisor-failed",
+  "attempt": "db42c14b-b807-4cd1-87c5-03b74b4a3b32",
+  "executed_commit": "e6cd3fa7aaa2d67b76391806f16e0de94c10f6ea",
+  "check_count": 15606,
+  "functional_counts": {
+    "viewer_xr": 5,
+    "camera_motion": 2,
+    "historical_raw_rows": 3,
+    "historical_gap_attempts": 0
+  },
+  "actual_timing": {
+    "attempt_wall_s": 124.94958826700167,
+    "command_wall_s": [
+      82.93982629600214,
+      24.322803187998943
+    ],
+    "cleanup_s": 0.5414429789962014
+  },
+  "resource_outcome": {
+    "original_live_after_stop": 1,
+    "original_zombies_after_stop": 7,
+    "original_process_command": "unknown",
+    "original_process_cause": "unknown",
+    "supervisor_exit_required_by_executed_source": 1,
+    "final_owned_remaining": 0,
+    "original_pid_currently_absent": true
+  },
+  "archive_structure_aggregates": {
+    "archive-levels-after-reload-fresh.json": {
+      "encoding": "gzip",
+      "source_rows": 2,
+      "gap_attempts": 0,
+      "archive_through": 2,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 2
+    },
+    "archive-levels-before.json": {
+      "encoding": "gzip",
+      "source_rows": 2,
+      "gap_attempts": 0,
+      "archive_through": 2,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 2
+    },
+    "archive-levels-bound-without-physical-fix.json": {
+      "encoding": "gzip",
+      "source_rows": 2,
+      "gap_attempts": 0,
+      "archive_through": 2,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 2
+    },
+    "archive-levels-explicit-fix.json": {
+      "encoding": "gzip",
+      "source_rows": 3,
+      "gap_attempts": 0,
+      "archive_through": 3,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 3
+    },
+    "archive-levels-saved-prefix.json": {
+      "encoding": "gzip",
+      "source_rows": 3,
+      "gap_attempts": 0,
+      "archive_through": 3,
+      "diagnostic_captured": false,
+      "whole_session_complete": false
+    },
+    "cancelled-start-restarted.json": {
+      "encoding": "gzip",
+      "source_rows": 33,
+      "gap_attempts": 0,
+      "archive_through": 33,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 33
+    },
+    "synthetic-after-links-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 1305,
+      "gap_attempts": 0,
+      "archive_through": 1305,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 1305
+    },
+    "synthetic-after-links-390.json": {
+      "encoding": "gzip",
+      "source_rows": 1113,
+      "gap_attempts": 0,
+      "archive_through": 1113,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 1113
+    },
+    "synthetic-before-links-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 181,
+      "gap_attempts": 0,
+      "archive_through": 181,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 181
+    },
+    "synthetic-before-links-390.json": {
+      "encoding": "gzip",
+      "source_rows": 165,
+      "gap_attempts": 0,
+      "archive_through": 165,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 165
+    },
+    "synthetic-fresh-known-emulation-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 507,
+      "gap_attempts": 0,
+      "archive_through": 507,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 507
+    },
+    "synthetic-fresh-known-emulation-390.json": {
+      "encoding": "gzip",
+      "source_rows": 486,
+      "gap_attempts": 0,
+      "archive_through": 486,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 486
+    },
+    "synthetic-fresh-unknown-emulation-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 265,
+      "gap_attempts": 0,
+      "archive_through": 265,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 265
+    },
+    "synthetic-fresh-unknown-emulation-390.json": {
+      "encoding": "gzip",
+      "source_rows": 226,
+      "gap_attempts": 0,
+      "archive_through": 226,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 226
+    },
+    "synthetic-fresh-unknown-visibility-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 867,
+      "gap_attempts": 0,
+      "archive_through": 867,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 867
+    },
+    "synthetic-fresh-unknown-visibility-390.json": {
+      "encoding": "gzip",
+      "source_rows": 725,
+      "gap_attempts": 0,
+      "archive_through": 725,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 725
+    },
+    "synthetic-hidden-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 1378,
+      "gap_attempts": 0,
+      "archive_through": 1378,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 1378
+    },
+    "synthetic-hidden-390.json": {
+      "encoding": "gzip",
+      "source_rows": 1156,
+      "gap_attempts": 0,
+      "archive_through": 1156,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 1156
+    },
+    "synthetic-known-emulation-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 461,
+      "gap_attempts": 0,
+      "archive_through": 461,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 461
+    },
+    "synthetic-known-emulation-390.json": {
+      "encoding": "gzip",
+      "source_rows": 432,
+      "gap_attempts": 0,
+      "archive_through": 432,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 432
+    },
+    "synthetic-reregistered-known-emulation-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 763,
+      "gap_attempts": 0,
+      "archive_through": 763,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 763
+    },
+    "synthetic-reregistered-known-emulation-390.json": {
+      "encoding": "gzip",
+      "source_rows": 652,
+      "gap_attempts": 0,
+      "archive_through": 652,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 652
+    },
+    "synthetic-reregistered-unknown-emulation-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 393,
+      "gap_attempts": 0,
+      "archive_through": 393,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 393
+    },
+    "synthetic-reregistered-unknown-emulation-390.json": {
+      "encoding": "gzip",
+      "source_rows": 362,
+      "gap_attempts": 0,
+      "archive_through": 362,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 362
+    },
+    "synthetic-reregistered-unknown-visibility-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 1027,
+      "gap_attempts": 0,
+      "archive_through": 1027,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 1027
+    },
+    "synthetic-reregistered-unknown-visibility-390.json": {
+      "encoding": "gzip",
+      "source_rows": 859,
+      "gap_attempts": 0,
+      "archive_through": 859,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 859
+    },
+    "synthetic-unknown-emulation-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 239,
+      "gap_attempts": 0,
+      "archive_through": 239,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 239
+    },
+    "synthetic-unknown-emulation-390.json": {
+      "encoding": "gzip",
+      "source_rows": 207,
+      "gap_attempts": 0,
+      "archive_through": 207,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 207
+    },
+    "synthetic-unknown-visibility-1504.json": {
+      "encoding": "gzip",
+      "source_rows": 839,
+      "gap_attempts": 0,
+      "archive_through": 839,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 839
+    },
+    "synthetic-unknown-visibility-390.json": {
+      "encoding": "gzip",
+      "source_rows": 699,
+      "gap_attempts": 0,
+      "archive_through": 699,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 699
+    },
+    "unsupported-manual-only.json": {
+      "encoding": "gzip",
+      "source_rows": 4,
+      "gap_attempts": 0,
+      "archive_through": 4,
+      "diagnostic_captured": true,
+      "whole_session_complete": false,
+      "diagnostic_through": 4
+    }
+  },
+  "artifact_hashes": {
+    "attempt.json": {
+      "sha256": "73b63f139780e3cdd818a69e0b56a4db8fe3b51f77a746df4927b01b4ff95420",
+      "bytes": 3858
+    },
+    "camera/authored-camera-1504.json": {
+      "sha256": "d56a3bc61d54651c0ec96f91e167725361e37212ad3a12001cbf182979007179",
+      "bytes": 20041
+    },
+    "camera/authored-camera-390.json": {
+      "sha256": "c3c3194cac5a27d5a26be3bf16b01965962d0bfe04beb054ce3d0adeacead5b1",
+      "bytes": 16924
+    },
+    "camera/camera-check-1504.png": {
+      "sha256": "3fac0b02444be9fc87af0485effba98bb9b1f9bf47c3716891ea521d531a8676",
+      "bytes": 60581
+    },
+    "camera/camera-check-390.png": {
+      "sha256": "7ebac5a2b2c604ec170eed98ac448aaf171f08410affba808ef461d779462ca8",
+      "bytes": 40852
+    },
+    "camera/results.json": {
+      "sha256": "b08057976b9ee964b67896842d26717c4618688a23480b2f0a958d5d261b3eed",
+      "bytes": 4311
+    },
+    "camera.log": {
+      "sha256": "c73ad34b2c80de7b3072965e9c7d193b4167629d09916fe5be809777ec63e34b",
+      "bytes": 119
+    },
+    "runtime/archive-levels-after-reload-fresh.json": {
+      "sha256": "5f8009f9acfb92d23090ff722208eef4c46aa012aca6c6cd46092fa0b416023c",
+      "bytes": 947
+    },
+    "runtime/archive-levels-before.json": {
+      "sha256": "0f20e26424b50f19bef1e31efd7789f44f62ce13ee521215953f54b9e849b7c1",
+      "bytes": 949
+    },
+    "runtime/archive-levels-bound-without-physical-fix.json": {
+      "sha256": "4f01b04defb122b328fec6cce901798814e8765260f0c0d69d7d0f17006369e6",
+      "bytes": 943
+    },
+    "runtime/archive-levels-explicit-fix.json": {
+      "sha256": "407d8bd509befc0e1a10fe0a9d6b5a52dc2f50b2fb24f6e464a7066058e8a10d",
+      "bytes": 1134
+    },
+    "runtime/archive-levels-saved-prefix.json": {
+      "sha256": "482c5b254ace9e77a3b374408e3f57f9cca75690819108966fe6a600eb9fc5ae",
+      "bytes": 891
+    },
+    "runtime/cancelled-start-restarted.json": {
+      "sha256": "f57f26f3e64f5f2d7a4aac59b77922c91d9485adfba62739ea8656628d0c1d19",
+      "bytes": 2665
+    },
+    "runtime/progress.json": {
+      "sha256": "fc50964c8c585943c21190f9f1908cb2dc466fadd85bd71d480670d9bd91c31a",
+      "bytes": 2775
+    },
+    "runtime/results.json": {
+      "sha256": "50777ffa17f763e6d23354ddb0dda802395347a3a3003f12f422a4a364868482",
+      "bytes": 4586
+    },
+    "runtime/synthetic-after-links-1504.json": {
+      "sha256": "35b33b8a7d68df121121b19dbcf1f799c02b075f04541834145527dcfd852e3f",
+      "bytes": 48480
+    },
+    "runtime/synthetic-after-links-390.json": {
+      "sha256": "6851b01540f86ebc50a46876e88f0271d80545f3e99fed4abc892df7be51175d",
+      "bytes": 41800
+    },
+    "runtime/synthetic-before-links-1504.json": {
+      "sha256": "99370bc9ad3dce63daecc1b122803a5c1f4baeb5bad207c11e0bd65a45cd0524",
+      "bytes": 8544
+    },
+    "runtime/synthetic-before-links-390.json": {
+      "sha256": "e763c395cda96935707caca928d93d310bcc86bdcc3ae5a3b4343b0afbf2ea2e",
+      "bytes": 8046
+    },
+    "runtime/synthetic-estimated-1504.png": {
+      "sha256": "41588c624a567cdc30a9c4b0f8b489e643397b98f5d321e9ea6132942696a8b4",
+      "bytes": 59089
+    },
+    "runtime/synthetic-estimated-390.png": {
+      "sha256": "798edf2c240018f9af0fb1bc3d1d0abf94d9b5ff4726f0754b3aa20fedb8352c",
+      "bytes": 35972
+    },
+    "runtime/synthetic-fresh-known-emulation-1504.json": {
+      "sha256": "7b39f0af7a167c030d0d13fe4aef1d661cbdbfadb34f5ac2baf083d655b92fa4",
+      "bytes": 20361
+    },
+    "runtime/synthetic-fresh-known-emulation-390.json": {
+      "sha256": "8de8ba6d6edb678464a2e84b83337c28ba575f431549d6f6d78195477e1b20c3",
+      "bytes": 19403
+    },
+    "runtime/synthetic-fresh-unknown-emulation-1504.json": {
+      "sha256": "26d10e2ba578a23b7d2bcbd987b4e4cacb3741d4b6729ae14838293249957de4",
+      "bytes": 11624
+    },
+    "runtime/synthetic-fresh-unknown-emulation-390.json": {
+      "sha256": "bab4069d729d571788d1df936f9d57c8035081c77b0ae25b10b1202509375873",
+      "bytes": 10041
+    },
+    "runtime/synthetic-fresh-unknown-visibility-1504.json": {
+      "sha256": "fad48ec2a161dd5e4b565cfe3635779fc1db8b69aec64dc884706da467536ff9",
+      "bytes": 33242
+    },
+    "runtime/synthetic-fresh-unknown-visibility-390.json": {
+      "sha256": "0473a80717f7f49df685a4cc7d3742ac50564816916fcd26666f59cd50d206fb",
+      "bytes": 28226
+    },
+    "runtime/synthetic-hidden-1504.json": {
+      "sha256": "d926c237087f3c18c94f5da43d6ac099dac26c242a3ae43fd1146828c89d3049",
+      "bytes": 50682
+    },
+    "runtime/synthetic-hidden-390.json": {
+      "sha256": "9305b7ffb49024cbb133d899bbdb4835eea0d2794699d5be0c9b0732a4d44cc2",
+      "bytes": 42982
+    },
+    "runtime/synthetic-known-emulation-1504.json": {
+      "sha256": "7d01d06f3e6883f43e0ece680dd5e9b3305b543c726337bf9188cad2f90bf45a",
+      "bytes": 18703
+    },
+    "runtime/synthetic-known-emulation-390.json": {
+      "sha256": "7a6a958cf71ef3640e74bb2e9fa1731d103ac4dc13eda865c9816ca961ec5865",
+      "bytes": 17438
+    },
+    "runtime/synthetic-reregistered-known-emulation-1504.json": {
+      "sha256": "dbf11a193706aeb80ee24e49aedab5e1f409d43327a5a4bceb72a74420e27459",
+      "bytes": 29520
+    },
+    "runtime/synthetic-reregistered-known-emulation-390.json": {
+      "sha256": "86ba72f1e8e7ac3d302745cf670b379818bb05fe29c445626cb206c4741cc227",
+      "bytes": 25593
+    },
+    "runtime/synthetic-reregistered-unknown-emulation-1504.json": {
+      "sha256": "23c980c00a182fd50ba6365911c4c06ceeb63545f65238d831ac24798257cca5",
+      "bytes": 16543
+    },
+    "runtime/synthetic-reregistered-unknown-emulation-390.json": {
+      "sha256": "1ab0fd3326dff7e43b8490fa805735c2e597709e01ea77ade04affc4e73ff472",
+      "bytes": 15289
+    },
+    "runtime/synthetic-reregistered-unknown-visibility-1504.json": {
+      "sha256": "e4d649114344110e3ae04f40060596aba907db94d0e486e2519b41668070389c",
+      "bytes": 39187
+    },
+    "runtime/synthetic-reregistered-unknown-visibility-390.json": {
+      "sha256": "bbb93c24eb97eec64a8644ffc616981dab2c0e684a9651f72ff0974b2bb7041a",
+      "bytes": 33388
+    },
+    "runtime/synthetic-unknown-emulation-1504.json": {
+      "sha256": "54740268bccf93a35fd8c032179c02dd09e5120b56ed29c7f1ab51705ace2ca7",
+      "bytes": 10357
+    },
+    "runtime/synthetic-unknown-emulation-390.json": {
+      "sha256": "88f24236961f3d273a9d0fa90dc80db2f0caf6e5edd7441dc937bcaee10fc142",
+      "bytes": 9308
+    },
+    "runtime/synthetic-unknown-visibility-1504.json": {
+      "sha256": "951224d28fc4862a826b129d844231a8339a4a98786e0d0c311448c597b0e300",
+      "bytes": 31929
+    },
+    "runtime/synthetic-unknown-visibility-390.json": {
+      "sha256": "6ac0d3a4453f235140ac2f8b79e4266731683b0d67c100f4000b4ef4c12ae1be",
+      "bytes": 26962
+    },
+    "runtime/unsupported-manual-only.json": {
+      "sha256": "fa99c492cbd91f3ad336a86e53ca1c635f100bcb59a5fa2b8ba4ffdf857d89c9",
+      "bytes": 1378
+    },
+    "runtime.log": {
+      "sha256": "2663c537d9e3a445d4f2e8b3ae4482539922ba714825360ebed01d2fa7dd5285",
+      "bytes": 411
+    },
+    "server.log": {
+      "sha256": "95b701848ef7ad281b9037c5a4b878d61f393e7b7b29fae6308e498835a46386",
+      "bytes": 1288
+    }
+  },
+  "method": [
+    "Read existing sanitized summary booleans/counts and actual command logs.",
+    "Hash exact external bytes and verify executed Git source objects/harness hashes.",
+    "Independently parse gzip/NDJSON structural clocks, source sequence, diagnostic M<=N, footer counts and authored historical prefix equality without publishing raw payloads.",
+    "Read executed cleanup contract; no rerun, source import, estimator or browser instantiation."
+  ],
+  "limits": [
+    "Authored XR/WebGL/Canvas/DeviceMotion in actual Chromium 147; no phone/hardware accuracy or background delivery qualification.",
+    "Real browser IndexedDB and Blob/gzip download; native save-picker interaction is excluded by fixture.",
+    "Foreign-scope and readonly exclusion are actual successful harness assertions; no independent second UI execution.",
+    "No raw coordinates, journals or session identifiers are included; artifact hashes bind existing external recordings.",
+    "No inferred command or cause for the adopted live process; the original supervisor failure remains failed despite successful bounded cleanup.",
+    "No full app/MVP completion inferred."
+  ],
+  "projection": {
+    "kind": "compact projection of the unchanged full independent audit",
+    "original_full_audit_sha256": "fca15ddb499d40a9907f403247df08af2aa3627ccdaf75cba25f6d979e502309",
+    "original_full_audit_external_path": "/tmp/walkthu-viewer-session-browser-actual-independent-audit.json",
+    "original_full_audit_historical_commit": "de49f45",
+    "checks_omitted": 15606,
+    "failed_checks": [],
+    "canonical_check_list_sha256": "fd1c880a1ef6c0716324eb3f7cdb4a98765b756fb12a1e3157c47d19d472f490",
+    "reason": "Retain all artifact identities, aggregates and limits without repeating15606 individual passed booleans in the review diff."
+  }
+}
