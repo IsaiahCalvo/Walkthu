@@ -7,6 +7,9 @@ import { createCameraObservations } from "./camera-observations";
 import { createBrowserMotionObservations } from "./browser-motion-observations";
 import type { VisualFeatureResult } from "../../../../../../experiments/visual-features/tracker.js";
 import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
+import { useSessionArchive } from "./session-archive";
+import { SessionArchiveControls } from "./session-archive-controls";
+import type { ArchiveScope } from "./session-archive-store";
 import { LevelSelect } from "../physical-levels/level-select";
 import { trackingMarkerInViewport, trackingPageAtPoint, type TrackingAssetIds } from "./page-location";
 
@@ -19,7 +22,8 @@ const messages: Record<string, string> = {
   "tracking-paused": "Location tracking paused. Audio is independent.",
 };
 
-export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended, fixing, onFixingChange, physicalLevels }: {
+export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended, fixing, onFixingChange, physicalLevels, archiveScope }: {
+  archiveScope?: ArchiveScope;
   physicalLevels?: PhysicalLevelControls;
   viewportRef: RefObject<HTMLDivElement | null>; assetIds: TrackingAssetIds;
   enabled: boolean; suspended: boolean; fixing: boolean; onFixingChange: (fixing: boolean) => void;
@@ -30,6 +34,11 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     return { origin, id, journal: new IndoorSessionJournal(id), engine: new IndoorTrackingEngine(
       id, { allowConditionalProviders: true, allowPredictedProviderPoses: true, allowReceiptTimedProviderPoses: true }) };
   });
+  const archive = useSessionArchive({ scope: archiveScope, journal: session.journal, diagnostic: () => {
+    const queryAtSessionMs = Math.max(0, performance.now() - session.origin);
+    return { queryAtSessionMs, snapshot: session.engine.snapshot(queryAtSessionMs) };
+  } });
+  const appendRecording = archive.append;
   const [snapshot, setSnapshot] = useState(() => session.engine.snapshot(0));
   const [expanded, setExpanded] = useState(false);
   const setFixing = onFixingChange;
@@ -57,7 +66,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     receivedSessionMs: at, clock: { id: "browser-performance", epoch: session.id, value: performance.now(),
       unit: "ms" as const, semantics: "receipt-only" as const, mappedSessionMs: null, mappingErrorMs: null } }; };
   const send = (event: IndoorTrackingEvent) => { const decision = session.engine.accept(event);
-    session.journal.append(event, decision); return decision; };
+    appendRecording(event, decision); return decision; };
 
   useEffect(() => {
     mounted.current = true;
@@ -87,9 +96,9 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       const event: IndoorTrackingEvent = { eventId: `${session.id}:asset:${++sequence.current}`, receivedSessionMs: at,
         clock: { id: "browser-performance", epoch: session.id, value: performance.now(), unit: "ms",
           semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null }, kind: "plan-asset-current", documentId, assetId };
-      session.journal.append(event, session.engine.accept(event));
+      appendRecording(event, session.engine.accept(event));
     }
-  }, [assetIds, session]);
+  }, [assetIds, session, appendRecording]);
 
   useEffect(() => {
     if (!enabled) { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; }
@@ -139,6 +148,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   function saveLocalSession() {
     const { records, ...metadata } = session.journal.export();
     const payload = { format: "walkthu-indoor-session/v1", ...metadata,
+      archiveFallback: { coverage: "recent-ring-tail", wholeSessionComplete: false },
       snapshot: session.engine.snapshot(now()), events: records.map(({ sequence, rawEvent, decision }) => ({ sequence, event: rawEvent, decision })) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "walkthu-indoor-session.json";
@@ -181,7 +191,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
           <button type="button" onClick={() => { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; setFixing(false); send({ ...envelope(), kind: "tracking-control", action: snapshot.mode === "paused" ? "resume" : "pause" }); }}
             className="min-h-10 rounded-lg border border-white/15 px-2">{snapshot.mode === "paused" ? "Resume" : "Pause"}</button>
         </div>
-        <button type="button" className="min-h-8 underline" onClick={saveLocalSession}>Save local session</button>
+        <SessionArchiveControls archive={archive} fallbackTail={saveLocalSession} />
         {snapshot.signalStatus.vio?.status !== "unsupported" && <p className="text-[var(--text-muted)]">Experimental camera motion. Images stay on this device.</p>}
         {snapshot.localPose?.timeBasis === "receipt-only" && <p className="text-[var(--text-muted)]">Source timing unavailable; receipt age only.</p>}
         {snapshot.signalStatus.vio && <p className="text-[var(--text-muted)]">{snapshot.signalStatus.vio.status === "unsupported" ? "Camera motion is unavailable on this browser." : snapshot.signalStatus.vio.status === "denied" ? "Camera permission was denied." : snapshot.signalStatus.vio.status === "failed" ? "Camera motion failed. Confirm your position manually." : snapshot.signalStatus.vio.status === "available" ? "Camera motion connected." : "Camera position is currently unknown."}</p>}

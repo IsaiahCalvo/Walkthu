@@ -456,8 +456,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 </div>
 
                 <div className="pointer-events-none absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]">
-                <IndoorTrackingPanel key={initialData.id} viewportRef={viewportRef} assetIds={pageLinks.assetIds}
-                  physicalLevels={physicalLevels} enabled={mode === "edit" && isActive} suspended={pageLinks.active} fixing={trackingFixing} onFixingChange={setTrackingFixing} />
+                <IndoorTrackingPanel key={`${initialData.owner_id}:${initialData.id}:${mode}`} viewportRef={viewportRef} assetIds={pageLinks.assetIds}
+                  physicalLevels={physicalLevels} archiveScope={{ ownerId: initialData.owner_id, walkthroughId: initialData.id, readOnly: mode !== "edit" }}
+                  enabled={mode === "edit" && isActive} suspended={pageLinks.active} fixing={trackingFixing} onFixingChange={setTrackingFixing} />
                 </div>
                 {pageLinks.active && pageLinks.currentKey && <ViewerPageLinkOverlay
                   sheets={sheetEntries} assetIds={pageLinks.assetIds} currentKey={pageLinks.currentKey}

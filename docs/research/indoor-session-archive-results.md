@@ -4,13 +4,13 @@ Status: SOURCE IMPLEMENTATION ONLY. No test, typecheck, lint, package-manager ve
 
 ## Concrete implementation and integration API
 
-Prepared in isolated worktree from `9165430f1ddfe6229d3fb7e74c887052498b5206`, following AGENTS.md, disjoint ownership and the installed Next.js16.2.10 client/browser guide. Only new `session-archive*` leaves, additive shared journal accessors/tests, this report, and explicitly authorized dependency/lock entries change. Existing panel/viewer/page-link sources remain untouched.
+Prepared in isolated worktree from `9165430f1ddfe6229d3fb7e74c887052498b5206`, following AGENTS.md, disjoint ownership and the installed Next.js16.2.10 client/browser guide. The original source checkpoint changed only new `session-archive*` leaves, additive shared journal accessors/tests, this report and explicitly authorized dependency/lock entries. The later actual-viewer integration below additionally changes the explicitly delegated panel/viewer and two existing browser harnesses; physical-level semantics remain intact.
 
-`useSessionArchive({scope?: {ownerId,walkthroughId,readOnly}, journal})` opens IndexedDB only in a client effect for a valid writable scope. Its `append(raw, decision)` calls the original in-memory journal, then captures one immutable sanitized serialized attempt through `journal.latestAttempt()`. Failed serialization retains its sequence and gap reason. It never exports the whole8MiB ring on a sensor callback. Root must replace BOTH existing journal append callsites (send and asset events) with this wrapper after the physical-level owner releases panel ownership. Scope identity comes from the actual owner/walkthrough; it is not inferred from a plan, pose or anonymous device.
+`useSessionArchive({scope?: {ownerId,walkthroughId,readOnly}, journal})` opens IndexedDB only in a client effect for a valid writable scope. Its `append(raw, decision)` calls the original in-memory journal, then captures one immutable sanitized serialized attempt through `journal.latestAttempt()`. Failed serialization retains its sequence and gap reason. It never exports the whole8MiB ring on a sensor callback. The current source integration replaces BOTH existing journal append callsites (send and asset events) with this wrapper after the physical-level owner released panel ownership. Scope identity comes from the actual owner/walkthrough; it is not inferred from a plan, pose or anonymous device.
 
-The independent `SessionArchiveControls` leaf offers one existing-label **Save local session** action and metadata-only archived-session selection. Root integration must replace the prior export button, avoiding duplicate actions, and pass its current in-memory export callback as fallback. No saved session replays into or restores the live engine. A session created before reload with no closed footer stays incomplete. The hook exposes an explicit `close()` for the caller's terminal recording lifecycle; ordinary unmount flushes what it can and closes the connection without inventing a closed footer. Caller must stop its producers before a terminal close.
+The independent `SessionArchiveControls` leaf offers one existing-label **Save local session** action and metadata-only archived-session selection. The current panel source replaces its prior export button with this leaf, avoiding duplicate actions, and supplies its current in-memory export callback as the explicitly partial fallback. No saved session replays into or restores the live engine. A session created before reload with no closed footer stays incomplete. The hook exposes an explicit `close()` for the caller's terminal recording lifecycle; ordinary unmount flushes what it can and closes the connection without inventing a closed footer. Caller must stop its producers before a terminal close.
 
-This checkpoint is ready for source review and future panel integration. The hook/leaf is not yet wired into the actual panel; a report or this source checkpoint does not complete the overall tracking goal.
+The current hook/leaf is wired in the actual panel source, but no executable result is claimed yet. A source checkpoint or report does not complete the overall tracking goal.
 
 ## Bounds and failure semantics
 
@@ -28,7 +28,7 @@ Every chunk includes a SHA256 checksum. Export verifies index/sequence/bytes/che
 
 NDJSON streams one bounded chunk at a time. A capability-gated native file sink receives streamed bytes and aborts on error. Browsers without that sink, including typical iOS Safari configurations, can use native `CompressionStream("gzip")` into a bounded32MiB compressed Blob collector. The collector coalesces tiny outputs into64KiB slabs so output-part metadata is bounded. No whole raw archive is accumulated in memory. Without compression, a16MiB plain collector is available. Codec/platform memory and Blob copy behavior remain browser-dependent.
 
-If archive/output capacity, storage or integrity prevents a complete local archive export, the UI explicitly labels fallback as **current recording recent data only**, rather than presenting the tail as the selected historical recording or a full session. User cancellation of a native file picker does not trigger an unsolicited fallback download. Neither export path uploads data. Root's existing browser journal harness must be adapted to read `.ndjson`/`.ndjson.gz` as well as the old tail JSON after integration.
+If archive/output capacity, storage or integrity prevents a complete local archive export, the UI explicitly labels fallback as **current recording recent data only**, rather than presenting the tail as the selected historical recording or a full session. User cancellation of a native file picker does not trigger an unsolicited fallback download. Neither export path uploads data. The two delegated browser journal harnesses now have source adaptations for `.ndjson`/`.ndjson.gz` as well as the old tail JSON; their updated paths have not executed.
 
 ## Authored tests prepared, NOT RUN
 
@@ -41,10 +41,10 @@ The30-minute experiment is a logical-time fixture:180,000 authored100Hz packets 
 ## Next executable work
 
 1. Independent source-only review and correction, preserving this NOT-RUN snapshot.
-2. After the current owner releases panel/viewer ownership, integrate the append wrapper and replace the single export action while retaining physical-level/catalog changes. Fresh live engine state must remain separate from saved archive selection.
+2. Review the newly integrated actual panel producer, click-time diagnostic and browser reader source. Fresh live engine state remains separate from saved archive selection.
 3. On explicit CPU release: offline lock verification, focused journal/store/hook tests, meaningful actual IndexedDB browser capture/reload/export under the existing actual viewer, web/shared typechecks and scoped lint. Record byte counts, timings and every failed outcome. No whole-gate result is inferred here.
 
-## Unexecuted source inventory
+## Historical original unexecuted source inventory
 
 ```json
 [
@@ -243,3 +243,20 @@ Audit `/tmp/walkthu-indoor-session-archive-source-independent-audit.json`, SHA25
   }
 }
 ```
+
+
+## Actual viewer source integration: NOT RUN
+
+The parent explicitly delegated panel/viewer writes after the physical-level owner released them. This worktree retains the physical-level product commits `db55a13`, `eb1a8a0`, `fb116cd`, `6a63465` as dependency cherry-picks. Those changes are not a new archive implementation and are already separately owned/integrated by the parent. The actual viewer supplies its real `initialData.owner_id`/walkthrough ID and read-only mode; changing that scope/mode remounts a fresh tracking panel rather than attaching saved data to an old engine. Temporary inactive tabs do not manufacture a new archive scope.
+
+The two real journal append sites now call the stable archive producer. The existing **Save local session** action remains the only current recording export action; metadata-only prior-session selection and explicit confirmed deletion do not restore live pose. The legacy fallback adds an explicit recent-ring-tail/wholeSessionComplete:false label. Provider, physical-level, registration, page-link and source qualification equations are unchanged.
+
+At export click, before the first await or native picker request, the hook captures journal attempt watermark M and invokes the actual panel's `engine.snapshot(queryAtSessionMs)` directly. The small separate diagnostic contains `{observedThroughSequence:M,queryAtSessionMs,snapshot}`, sanitized with the journal's no-getters/depth/node safeguards and a16KiB limit. Callback failure/invalid or oversized metadata becomes an explicit diagnostic reason and does not erase the source records. `flushThrough(M)` requires that observed attempt range be durably acknowledged before reading the export. A later metadata snapshot can include N>=M; the captured snapshot is never described as the state at N/EOF. Footer coverage distinguishes absent/outside/gapped/contiguous-through-observation; whole-session completion stays false and future suffix unknown. Scope teardown also aborts this export and guards any callback/fallback/download.
+
+The new bounded fixture reader detects gzip magic, accepts the old minified or pretty JSON tail as explicitly partial, and validates NDJSON source sequence/counts/terminal footer plus the actual diagnostic's session, query time and contiguous prefix. It has32MiB input,16MiB expanded fixture,30,000-row,256KiB row and bounded JSON structure limits; these audit fixture bounds are separate from the product archive's larger disk/streaming bounds. It does not reconstruct an engine snapshot. For N>M it returns compatibility events only through M and explicit `{archiveThrough:N,diagnosticThrough:M,excludedLaterRows:N-M}` metadata. A gap within M or unavailable actual diagnostic fails the fixture audit. Every returned file remains partial with respect to unknown future session suffix, even when the diagnostic prefix is complete.
+
+Both delegated Chromium harnesses retain their existing4scenario/first-fix/second-fix/cancel/loss/no-error assertions. They now require the archive format, preventing a recent-tail fallback from passing as archive proof. Their init scripts disable `showSaveFilePicker` to exercise the Blob/native-gzip download capability only; native picker dialogs are not covered. Fixture filenames can retain their historic `.json` names externally while the parser uses content magic. No updated browser run has occurred. Earlier saved browser results apply to older source only.
+
+Additional authored cases are prepared for the actual panel's asset+user producer and one export action, exact click diagnostic, synchronous callback-before-picker order, oversized diagnostic while preserving records, M/N prefix separation, compressed/plain/pretty legacy parsing, malformed/truncated/gapped diagnostics and expansion/row bounds. None has executed. The historical source-only archive audits above do not cover these new integration/diagnostic/reader edits; a new source review is required.
+
+Current validation: source reads, explicitly scoped edits and `git diff --check` only. Tests, typechecks, lint, npm/offline lock verification, compression, IndexedDB runtime, native file sink, actual Chromium and30-minute logical fixture remain **NOT RUN**, held during the parent's exclusive native build. No runtime success or browser persistence guarantee is implied.

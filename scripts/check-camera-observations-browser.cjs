@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
+const { readArchiveJournal } = require("./session-archive-browser-reader.cjs");
 const { chromium } = require(process.env.WALKTHU_PLAYWRIGHT_MODULE || "/workspace/Survey/node_modules/playwright");
 const output = path.resolve(process.argv[2] || "/tmp/walkthu-camera-observations-browser");
 const url = process.env.WALKTHU_INDOOR_RUNTIME_URL || "http://localhost:3031/dev/indoor-page-links/host";
@@ -11,6 +12,8 @@ assert(!fs.existsSync(output) || fs.readdirSync(output).length === 0,
 fs.mkdirSync(output, { recursive: true });
 
 function installAuthoredCamera() {
+  // Blob/gzip export is the tested capability; native file dialogs are outside this harness.
+  Object.defineProperty(window, "showSaveFilePicker", { configurable: true, value: undefined });
   Object.defineProperty(navigator, "xr", { configurable: true, value: undefined });
   const fixture = window.__walkthuAuthoredCamera = { requests: [], permissionRequests: 0, filteredNativeMotionCallbacks: 0, admission: [], stopCalls: 0, frames: 0, track: null };
   // Chromium can deliver trusted empty motion callbacks even in headless mode.
@@ -107,7 +110,8 @@ async function scenario(browser, viewport) {
       page.getByRole("button", { name: "Save local session", exact: true }).click()]);
     const localJournal = path.join(output, `authored-camera-${viewport.width}.json`);
     await download.saveAs(localJournal);
-    const journal = JSON.parse(fs.readFileSync(localJournal, "utf8"));
+    const journal = readArchiveJournal(localJournal);
+    assert.equal(journal.archiveCompatibility.format, "archive-ndjson", "Actual scoped archive export must execute; a tail fallback is partial");
     const motion = journal.events.map(record => record.event).filter(event => event.motionObservation);
     const samples = motion.filter(event => event.motionObservation.sample !== null);
     assert.equal(samples.length, 10, "Five authored callbacks must produce two owned signal records each; paused callbacks must be detached");

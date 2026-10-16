@@ -1,7 +1,7 @@
 import { webcrypto } from "node:crypto";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { IndoorSessionJournal, type IndoorDecision } from "@walkthrough/shared";
+import { IndoorSessionJournal, serializeIndoorJournalMetadata, type IndoorDecision } from "@walkthrough/shared";
 import { ARCHIVE_CAPS as C, ArchiveError, archiveDigest, openSessionArchive, type ArchiveStore, type ArchiveChunk } from "./session-archive-store";
 import { SessionArchiveWriter, archiveLines } from "./session-archive-writer";
 import { collectArchive, saveArchive } from "./session-archive-export";
@@ -138,6 +138,20 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
     const run = saveArchive({ ...db, metadata: reading }, key, { download }, undefined, control.signal);
     await vi.waitFor(() => expect(reading).toHaveBeenCalled()); control.abort(); resolve(m);
     await expect(run).rejects.toMatchObject({ reason: "interrupted" }); expect(download).not.toHaveBeenCalled(); db.dispose();
+  });
+
+  it("labels an actual diagnostic at M separately when the durable export prefix later reaches N", async () => {
+    const db = await openSessionArchive(new IDBFactory()); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
+    const j = new IndoorSessionJournal(key.sessionId); offer(w, j, 1);
+    const captured = { observedThroughSequence: 1, ...serializeIndoorJournalMetadata({ observedThroughSequence: 1,
+      queryAtSessionMs: 10, snapshot: { authoredState: "at-click", position: null } }) };
+    offer(w, j, 2); await w.flushThrough(1); await w.flush();
+    let output = ""; for await (const part of archiveLines(db, key, undefined, captured)) output += part;
+    const rows = output.trim().split("\n").map(v => JSON.parse(v));
+    expect(rows.find(r => r.archiveDiagnostic).archiveDiagnostic.value).toMatchObject({ observedThroughSequence: 1,
+      queryAtSessionMs: 10, snapshot: { authoredState: "at-click", position: null } });
+    expect(rows.at(-1).archiveFooter).toMatchObject({ throughSequence: 2, diagnosticCoverage: "contiguous-through-observation" });
+    await expect(w.flushThrough(3)).rejects.toMatchObject({ reason: "interrupted" }); await w.dispose();
   });
 
   it("caps compressed/plain output collection and aborts a streaming sink on missing data", async () => {

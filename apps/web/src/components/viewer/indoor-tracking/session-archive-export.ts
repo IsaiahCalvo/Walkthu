@@ -1,5 +1,5 @@
 import { ARCHIVE_CAPS as C, ArchiveError, type ArchiveStore, type ArchiveKey } from "./session-archive-store";
-import { archiveLines } from "./session-archive-writer";
+import { archiveLines, type ArchiveDiagnostic } from "./session-archive-writer";
 
 type FileSink = { write(value: Uint8Array): Promise<void>; close(): Promise<void>; abort(): Promise<void> };
 export type ArchiveSaveEnvironment = {
@@ -44,7 +44,7 @@ export async function collectArchive(stream: ReadableStream<Uint8Array>, cap: nu
 
 }
 export async function saveArchive(store: ArchiveStore | Promise<ArchiveStore>, key: ArchiveKey, env: ArchiveSaveEnvironment,
-  beforeRead?: () => Promise<unknown>, signal?: AbortSignal): Promise<void> {
+  beforeRead?: () => Promise<unknown>, signal?: AbortSignal, diagnostic?: ArchiveDiagnostic): Promise<void> {
   const filename = `walkthu-session-${key.sessionId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100)}.ndjson`;
   // File permission is requested directly in the caller's gesture, before any await.
   const current = () => { if (signal?.aborted) throw new ArchiveError("interrupted"); };
@@ -59,7 +59,7 @@ export async function saveArchive(store: ArchiveStore | Promise<ArchiveStore>, k
   try {
     current(); await beforeRead?.(); current();
     const db = await store; current();
-    const lines = archiveLines(db, key, signal);
+    const lines = archiveLines(db, key, signal, diagnostic);
     if (sink) {
       reader = byteStream(lines).getReader();
       while (true) { const next = await reader.read(); current(); if (next.done) break; await sink.write(next.value); current(); }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { IndoorSessionJournal, type IndoorJournalJson } from "./journal";
+import { IndoorSessionJournal, serializeIndoorJournalMetadata, type IndoorJournalJson } from "./journal";
 import type { IndoorDecision } from "./types";
 
 const decision = (accepted = true): IndoorDecision => ({ accepted, reason: accepted ? "accepted" : "invalid-event",
@@ -39,6 +39,16 @@ describe("bounded local source journal", () => {
     expect(JSON.parse(first.serialized!).sequence).toBe(1);
     const altered = journal.latestAttempt() as { sequence: number }; altered.sequence = 999;
     expect(journal.latestAttempt()?.sequence).toBe(3);
+  });
+
+  it("bounds export diagnostic metadata without invoking accessors or manufacturing unavailable fields", () => {
+    const getter = vi.fn(() => "hidden");
+    expect(serializeIndoorJournalMetadata(Object.defineProperty({}, "private", { enumerable: true, get: getter })).reason).toBe("serialization-failure");
+    expect(getter).not.toHaveBeenCalled();
+    expect(serializeIndoorJournalMetadata({ text: "x".repeat(20_000) }).reason).toBe("record-limit-exceeded");
+    const input = { observedThroughSequence: 2, queryAtSessionMs: 10, snapshot: { position: null, acquisition: null } };
+    const result = serializeIndoorJournalMetadata(input); input.snapshot.position = null;
+    expect(JSON.parse(result.serialized!)).toEqual(input); expect(result.reason).toBe("captured");
   });
 
   it("caller mutations and earlier exports cannot rewrite the retained raw event or decision", () => {

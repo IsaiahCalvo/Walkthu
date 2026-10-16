@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
+const { readArchiveJournal } = require("./session-archive-browser-reader.cjs");
 const { chromium } = require(process.env.WALKTHU_PLAYWRIGHT_MODULE || "/workspace/Survey/node_modules/playwright");
 
 const output = path.resolve(process.argv[2] || "/tmp/walkthu-indoor-runtime-browser");
@@ -72,6 +73,8 @@ function installSyntheticXR() {
 async function openFixture(browser, viewport, syntheticXR) {
   const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage();
+  // This harness qualifies the Blob/gzip download path, not a native file-picker dialog.
+  await page.addInitScript(() => Object.defineProperty(window, "showSaveFilePicker", { configurable: true, value: undefined }));
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); fs.appendFileSync(path.join(output, "page-errors.log"), error.stack + "\n"); });
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -158,7 +161,9 @@ async function downloadJournal(page, name) {
     page.getByRole("button", { name: "Save local session", exact: true }).click()]);
   const filename = path.join(output, `${name}.json`);
   await download.saveAs(filename);
-  return JSON.parse(fs.readFileSync(filename, "utf8"));
+  const journal = readArchiveJournal(filename);
+  assert.equal(journal.archiveCompatibility.format, "archive-ndjson", "Actual scoped archive export must execute; a tail fallback is partial");
+  return journal;
 }
 
 function journalEvents(journal) {

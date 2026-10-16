@@ -104,6 +104,17 @@ function snapshotJson(input: unknown, maxBytes: number): IndoorJournalJson {
   return read(input, 0);
 }
 
+/** Small export metadata uses the same no-getters sanitizer as source records. */
+export function serializeIndoorJournalMetadata(input: unknown): { serialized: string | null; bytes: number;
+  reason: "captured" | "serialization-failure" | "record-limit-exceeded" } {
+  const limit = 16 * 1024;
+  try { const serialized = JSON.stringify(snapshotJson(input, limit));
+    const bytes = new TextEncoder().encode(serialized).length;
+    if (bytes > limit) return { serialized: null, bytes: 0, reason: "record-limit-exceeded" };
+    return { serialized, bytes, reason: "captured" };
+  } catch (e) { return { serialized: null, bytes: 0, reason: e instanceof RecordLimitExceeded ? "record-limit-exceeded" : "serialization-failure" }; }
+}
+
 /** Local-only provenance buffer. Evictions/failures are explicit, never a continuous-trace claim. */
 export class IndoorSessionJournal {
   private readonly limits: IndoorJournalLimits;

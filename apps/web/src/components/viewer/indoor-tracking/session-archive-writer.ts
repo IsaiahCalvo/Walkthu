@@ -102,8 +102,9 @@ export class SessionArchiveWriter {
       .then(meta => { this.meta = meta; this.busy = false; this.notify(); this.schedule(); })
       .catch(error => { this.busy = false; this.fail(error); });
   }
-  flush(): Promise<ArchiveMetadata> {
-    const target = this.offered;
+  flush(): Promise<ArchiveMetadata> { return this.flushThrough(this.offered); }
+  flushThrough(target: number): Promise<ArchiveMetadata> {
+    if (!Number.isSafeInteger(target) || target < 0 || target > this.offered) return Promise.reject(new ArchiveError("interrupted"));
     if (this.failure) return Promise.reject(new ArchiveError(this.failure));
     if (this.meta && this.meta.lastSequence >= target) return Promise.resolve({ ...this.meta });
     if (this.waiters.length >= 4) return Promise.reject(new ArchiveError("backpressure"));
@@ -113,8 +114,11 @@ export class SessionArchiveWriter {
   async dispose(): Promise<void> { this.stopped = true; try { await this.flush(); } catch { /* Failed prefix remains explicitly open/unknown. */ } finally { if (this.timer) clearTimeout(this.timer); this.timer = null; this.store?.dispose(); } }
 }
 
+export type ArchiveDiagnostic = { observedThroughSequence: number; serialized: string | null;
+  reason: "captured" | "not-requested" | "callback-failed" | "serialization-failure" | "record-limit-exceeded" };
+
 /** Streaming NDJSON. Missing/corrupt chunks fail export; they cannot receive a complete footer. */
-export async function* archiveLines(store: ArchiveStore, key: ArchiveKey, signal?: AbortSignal): AsyncGenerator<string> {
+export async function* archiveLines(store: ArchiveStore, key: ArchiveKey, signal?: AbortSignal, diagnostic?: ArchiveDiagnostic): AsyncGenerator<string> {
   const current = () => { if (signal?.aborted) throw new ArchiveError("interrupted"); };
   current(); const meta = await store.metadata(key); current();
   if (meta.ownerId !== key.ownerId || meta.walkthroughId !== key.walkthroughId || meta.sessionId !== key.sessionId ||
@@ -123,7 +127,11 @@ export async function* archiveLines(store: ArchiveStore, key: ArchiveKey, signal
       meta.rawRecords + meta.gapAttempts !== meta.lastSequence || !["open", "closed"].includes(meta.footer)) throw new ArchiveError("corrupt");
   yield JSON.stringify({ archiveHeader: { format: "walkthu-indoor-archive-ndjson", version: 1, ...meta,
     completeness: meta.footer === "closed" ? "closed-prefix-to-validate" : "interrupted-or-recording-unknown", livePoseRestored: false } }) + "\n";
-  let last = 0, bytes = 0, raws = 0, gaps = 0;
+  if (diagnostic) {
+    if (diagnostic.serialized !== null && (diagnostic.serialized.length > 16 * 1024 || size(diagnostic.serialized) > 16 * 1024)) throw new ArchiveError("capacity");
+    yield `{ "archiveDiagnostic": { "reason": ${JSON.stringify(diagnostic.reason)}, "value": ${diagnostic.serialized ?? "null"} } }\n`;
+  }
+  let last = 0, bytes = 0, raws = 0, gaps = 0, diagnosticGaps = 0;
   for (let index = 0; index < meta.chunks; index++) {
     current(); const c: ArchiveChunk | undefined = await store.chunk(key, index); current();
     if (!c) throw new ArchiveError("missing-segment");
@@ -135,7 +143,9 @@ export async function* archiveLines(store: ArchiveStore, key: ArchiveKey, signal
       if (record.archiveGap) {
         const g = record.archiveGap;
         if (!Number.isSafeInteger(g.firstSequence) || !Number.isSafeInteger(g.lastSequence) || g.firstSequence !== last + 1 || g.lastSequence < g.firstSequence) throw new ArchiveError("corrupt");
-        gaps += g.lastSequence - g.firstSequence + 1; last = g.lastSequence;
+        gaps += g.lastSequence - g.firstSequence + 1;
+        if (diagnostic) diagnosticGaps += Math.max(0, Math.min(g.lastSequence, diagnostic.observedThroughSequence) - g.firstSequence + 1);
+        last = g.lastSequence;
       } else {
         if (record.sequence !== last + 1 || !("rawEvent" in record) || !("decision" in record)) throw new ArchiveError("corrupt");
         raws++; last++;
@@ -148,5 +158,7 @@ export async function* archiveLines(store: ArchiveStore, key: ArchiveKey, signal
   current();
   yield JSON.stringify({ archiveFooter: { throughSequence: last, rawRecords: raws, gapAttempts: gaps,
     archiveClosed: meta.footer === "closed", rawCoverage: gaps ? "gapped" : "contiguous-durable-prefix",
-    capturedPrefixComplete: gaps === 0, wholeSessionComplete: false, sourceSuffixCoverage: "unknown" } }) + "\n";
+    capturedPrefixComplete: gaps === 0, wholeSessionComplete: false, sourceSuffixCoverage: "unknown",
+    diagnosticCoverage: !diagnostic || diagnostic.reason !== "captured" ? "not-available" :
+      diagnostic.observedThroughSequence > last ? "observation-outside-prefix" : diagnosticGaps ? "gapped-through-observation" : "contiguous-through-observation" } }) + "\n";
 }

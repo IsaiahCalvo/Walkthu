@@ -14,8 +14,9 @@ const scope: ArchiveScope = { ownerId: "owner", walkthroughId: "building" };
 const decision: IndoorDecision = { accepted: false, reason: "authored-rejection", eventId: "authored-source", receivedSessionMs: 10, clock: null };
 let latest!: ReturnType<typeof useSessionArchive>;
 const fallback = vi.fn();
-function Consumer({ journal, access = scope }: { journal: IndoorSessionJournal; access?: ArchiveScope }) {
-  const archive = useSessionArchive({ scope: access, journal }); latest = archive;
+function Consumer({ journal, access = scope, diagnostic }: { journal: IndoorSessionJournal; access?: ArchiveScope;
+  diagnostic?: () => { queryAtSessionMs: number; snapshot: unknown } }) {
+  const archive = useSessionArchive({ scope: access, journal, diagnostic }); latest = archive;
   return <><button onClick={() => archive.append({ clock: "9007199254740993001", frame: null }, decision)}>Authored source callback</button>
     <SessionArchiveControls archive={archive} fallbackTail={fallback} /></>;
 }
@@ -80,5 +81,23 @@ describe("archive consumer hook and local export leaf", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Local recording" }), { target: { value: "previous" } });
     expect(journal.latestAttempt()).toBeNull();
     expect(screen.getByRole("option", { selected: true })).toHaveTextContent("incomplete");
+  });
+  it.each([false, true])("captures diagnostic before picker awaits and retains raw records if diagnostic oversized=%j", async oversized => {
+    const journal = new IndoorSessionJournal("click-diagnostic"); const order: string[] = [], chunks: Uint8Array[] = [];
+    const sink = { write: vi.fn(async (value: Uint8Array) => { chunks.push(value.slice()); }), close: vi.fn(async () => {}), abort: vi.fn(async () => {}) };
+    vi.stubGlobal("showSaveFilePicker", vi.fn(async () => { order.push("picker"); return { createWritable: async () => sink }; }));
+    render(<Consumer journal={journal} diagnostic={() => { order.push("diagnostic"); return { queryAtSessionMs: 10,
+      snapshot: { sessionId: journal.sessionId, atSessionMs: 10, content: oversized ? "x".repeat(20 * 1024) : "authored" } }; }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Authored source callback" }));
+    let run!: Promise<void>; act(() => { run = latest.exportLocal(undefined, fallback); });
+    expect(order).toEqual(["diagnostic", "picker"]);
+    await act(async () => { await run; });
+    const text = chunks.map(chunk => new TextDecoder().decode(chunk)).join("");
+    const rows = text.trim().split("\n").map(line => JSON.parse(line));
+    expect(rows.filter(row => row.rawEvent)).toHaveLength(1);
+    expect(rows.find(row => row.archiveDiagnostic).archiveDiagnostic).toMatchObject(oversized ?
+      { reason: "record-limit-exceeded", value: null } : { reason: "captured", value: { observedThroughSequence: 1, queryAtSessionMs: 10 } });
+    expect(rows.at(-1).archiveFooter.diagnosticCoverage).toBe(oversized ? "not-available" : "contiguous-through-observation");
+    expect(fallback).not.toHaveBeenCalled();
   });
 });
