@@ -1,0 +1,94 @@
+{
+  "schema": "config15-admission-fix-controls-and-bundle/v1",
+  "sourceCommit": "6dc9589c",
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/plan.json",
+    "bytes": 248195,
+    "sha256": "7f3b5f60837ef93a2b08d09c8ad0824af7bb0d77274c3b18913d750b6dcd3a46"
+  },
+  "runtimePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/runtime-plan.json",
+    "bytes": 6045,
+    "sha256": "5e55645ee61f8497fe28ceee6fbf09623719dee11e9147e158f73ffc8d4798df"
+  },
+  "stages": [
+    {
+      "stage": "controls",
+      "receipt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-controls-47614c2d-3ed0-4a65-bed4-9737ce27d567/receipt.json",
+        "bytes": 6821,
+        "sha256": "d7e28d86bf2c28c0ff48448aca36f9fa5dac59ea7bf45ab2e8a99047f7dad0f4"
+      },
+      "wholeSeconds": 6.802338685985887,
+      "childWallSeconds": 4.967970775993308,
+      "ownedPG": 374678,
+      "currentGroupAbsent": true,
+      "remainingOwned": [],
+      "sourceUnchanged": true,
+      "noNewOOM": true,
+      "actualChildRusage": {
+        "maxRssLinuxKiB": 133200,
+        "userSeconds": 3.41619,
+        "systemSeconds": 1.319823,
+        "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+      },
+      "scope": "controller postwrite duration; separate outer caller duration not retained"
+    },
+    {
+      "stage": "materialize",
+      "receipt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/receipt.json",
+        "bytes": 9620,
+        "sha256": "c19716df0b5b98a637d0528a83c84c1cfd860a22b7eb8a39ce588dd705364e7d"
+      },
+      "wholeSeconds": 2.4994476359861437,
+      "childWallSeconds": 0.6651859559933655,
+      "ownedPG": 374946,
+      "currentGroupAbsent": true,
+      "remainingOwned": [],
+      "sourceUnchanged": true,
+      "noNewOOM": true,
+      "actualChildRusage": {
+        "maxRssLinuxKiB": 59284,
+        "userSeconds": 0.098352,
+        "systemSeconds": 0.31590999999999997,
+        "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+      },
+      "scope": "controller postwrite duration; separate outer caller duration not retained"
+    }
+  ],
+  "controls": {
+    "expected": 17,
+    "passed": 17,
+    "failed": 0,
+    "actualExportedPipelineEntryReachedAuthoredPreInstantiationSentinel": true,
+    "actualWorkerAdmissionRejectedMutatedConfigBeforeModuleLoading": true,
+    "wasmInstantiated": false
+  },
+  "materialization": {
+    "status": "passed",
+    "assetBytes": 9146557,
+    "actualClosedInputs": 29,
+    "actualManifest": {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
+      "bytes": 29518,
+      "sha256": "07b7d5380883eb060151c5fe7b486f0d53918c69c3d0ce82d2ac48e74cee44df"
+    }
+  },
+  "runtime610": "UNRUN with corrected closure; original creation failure retained exactly",
+  "oldFailurePublication": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/publication.json",
+    "bytes": 2670,
+    "sha256": "752b3e8568e3bf006309cd68d8eeeddd34a41b510118a6fd334cc9ecef3b1216"
+  },
+  "oldAdmissionSources": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/history/admission7-failed",
+  "CPU2Released": true,
+  "remainingOwned": [],
+  "noGTOrRealFramesOrNumericalExecution": true,
+  "runtimeProgress32Timing900Init5000": "unchanged, support not preclaimed",
+  "scopeLimit": {
+    "materialization": "source-only9,146,557B completed before parent clarified no materialization lease; scope exceeded intended controls-only grant",
+    "noNumericalRetry": true,
+    "futureRuntimeHeld": true
+  }
+}

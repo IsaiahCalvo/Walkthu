@@ -1,0 +1,41 @@
+{
+  "schema": "config15-admission-fix-preparation-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/admission-fix-actual/asset-inventory.json",
+      "bytes": 9651,
+      "sha256": "bc900699cb3ce53a81ca127e93ca44d72525daf0547e7c3f038ff4a9335d338f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/admission-fix-actual/controls-receipt.json",
+      "bytes": 6821,
+      "sha256": "d7e28d86bf2c28c0ff48448aca36f9fa5dac59ea7bf45ab2e8a99047f7dad0f4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/admission-fix-actual/controls-stdout.txt",
+      "bytes": 3874,
+      "sha256": "6ba3cdd2a9b4ea41951acba7927fbe17cef21c3861bb74d656f3d9c05c340122"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/admission-fix-actual/materialize-receipt.json",
+      "bytes": 9620,
+      "sha256": "c19716df0b5b98a637d0528a83c84c1cfd860a22b7eb8a39ce588dd705364e7d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/admission-fix-actual/materialize-stdout.txt",
+      "bytes": 1280,
+      "sha256": "8d09e6df92df0dc608b5f753a04cbc84d34e1489ca049c0bea83c6b7d521f976"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/admission-fix-actual/summary.json",
+      "bytes": 3966,
+      "sha256": "fefa33d1948adeb106fd87fc8e9d049d8f440cb79e37f2a896088f1d8f950211"
+    }
+  ],
+  "currentRuntimePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/runtime-plan.json",
+    "bytes": 6045,
+    "sha256": "5e55645ee61f8497fe28ceee6fbf09623719dee11e9147e158f73ffc8d4798df"
+  },
+  "publicRetryHeld": true
+}
