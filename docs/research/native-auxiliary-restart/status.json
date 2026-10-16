@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-native-auxiliary-request-identity-fix-v1",
+  "base_commit": "1473a94b60801da6cba39b8bc0d4e503b5b33681",
+  "status": "RED reproduced; prepared fix; GREEN held before child by unchanged disk reserve",
+  "red_actual_decisions": [
+    true,
+    false
+  ],
+  "red_post_receipt_wall_s": 8.383534778986359,
+  "red_child_exit": 1,
+  "red_no_child_running": true,
+  "green_held_post_receipt_wall_s": 0.41761887198663317,
+  "green_children_started": false,
+  "green_no_child_running": true,
+  "overlay_free_bytes_at_refusal": 67383296,
+  "required_overlay_reserve_bytes": 134217728,
+  "changed_source": [
+    "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts",
+    "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts"
+  ],
+  "maximum_generated_pressure_event_id_characters": 68,
+  "raw_clock_or_native_identity_changed": false,
+  "VIO_or_archive_limits_changed": false
+}

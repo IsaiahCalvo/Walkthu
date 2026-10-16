@@ -1,0 +1,75 @@
+
+ RUN  v4.1.10 /workspace/scratch/native-auxiliary-restart
+
+ ❯ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (39 tests | 1 failed | 38 skipped) 87ms
+     ↓ keeps the native clock/envelope while the real engine receives a distinct receipt-only clock
+     ↓ rejects a stale/mismatched ownerId
+     ↓ rejects a stale/mismatched walkthroughId
+     ↓ rejects a stale/mismatched navigationNonce
+     ↓ rejects a stale/mismatched requestId
+     ↓ rejects a stale/mismatched webSessionId
+     ↓ rejects a stale/mismatched pullId
+     ↓ rejects a stale/mismatched pullSequence
+     ↓ rejects a foreign origin, oversized packet, privileged event, or claimed qualification
+     ↓ requires a new web pull and drops replayed native timestamps/ordinals
+     ↓ retains the explicit engineering pull-expiry bound without claiming source acquisition age
+     ↓ retires the live pose on inactive and never silently restores it
+     ↓ retires the live pose on hidden and never silently restores it
+     ↓ retires the live pose on navigation and never silently restores it
+     ↓ retires native session changes and stale stopped/disposed callbacks
+     ↓ does not start outside the current secure editable descriptor
+     ↓ does not start outside the current secure editable descriptor
+     ↓ does not start outside the current secure editable descriptor
+     ↓ does not start outside the current secure editable descriptor
+     ↓ retains source world/frame/clock/actual consumption with an independent web receipt
+     ↓ preserves an omitted native receipt timestampSource as unknown without inventing one
+     ↓ retires same-native-session worldEpoch changes instead of collapsing backend resets into a request
+     ↓ retires same-native-session profileRestartKey changes instead of collapsing backend resets into a request
+     ↓ retires same-native-session frameEpoch changes instead of collapsing backend resets into a request
+     ↓ retires same-native-session observerInstanceEpoch changes instead of collapsing backend resets into a request
+     ↓ retires same-native-session reactorHandle changes instead of collapsing backend resets into a request
+     ↓ rejects replayed Basalt targetNs and clears a live registration
+     ↓ rejects replayed Basalt consumedImuNs and clears a live registration
+     ↓ rejects replayed Basalt captureId and clears a live registration
+     ↓ rejects unsupported reportedErrorM authority on Basalt output
+     ↓ rejects unsupported physicalUp authority on Basalt output
+     ↓ rejects unsupported visualObservability authority on Basalt output
+     ↓ rejects unsupported sameWorldRecoveryQualified authority on Basalt output
+     ↓ requires sourceInput captureId to match the exact candidate
+     ↓ requires sourceInput actualBackendConsumedNs to match the exact candidate
+     ↓ requires sourceInput profileRestartKey to match the exact candidate
+     ↓ retains actual native provenance and retires an optical or IMU registration change
+     ↓ does not accept feature/count/convergence-only output, mismatched coordinates or noncanonical clocks
+     × keeps unique actual core decisions across stop/start in one engine/web session 84ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts > native auxiliary request restart > keeps unique actual core decisions across stop/start in one engine/web session
+AssertionError: expected [ true, false ] to deeply equal [ true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   true,
++   false,
+  ]
+
+ ❯ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts:140:98
+    138|     expect(await h.provider.start()).toBe(true);const first=deliver("n…
+    139|     expect(await h.provider.start()).toBe(true);const second=deliver("…
+    140|     expect(second).not.toBe(first);expect(h.auxiliaryDecisions.map(dec…
+       |                                                                                                  ^
+    141|     expect(new Set(h.auxiliaryDecisions.map(decision=>decision.eventId…
+    142|     expect(h.journal.export().counts.appendedEvents).toBe(2);expect(h.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  22:47:47
+   Duration  3.11s (transform 1.89s, setup 0ms, import 2.17s, tests 87ms, environment 0ms)
+
+JSON report written to /tmp/walkthu-native-auxiliary-restart/4bf090ca-1194-4da3-bd83-920702d241ff/vitest.json

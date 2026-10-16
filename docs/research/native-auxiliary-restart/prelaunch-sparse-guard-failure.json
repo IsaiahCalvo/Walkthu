@@ -1,0 +1,7 @@
+{
+  "status": "prelaunch-failed-before-child",
+  "reason": "reused broader runner required unrelated mobile Metro config omitted by intentional sparse checkout",
+  "tool_wall_s": 0.174402941,
+  "runtime_children_started": false,
+  "fix": "guard actual selected web source paths instead"
+}
