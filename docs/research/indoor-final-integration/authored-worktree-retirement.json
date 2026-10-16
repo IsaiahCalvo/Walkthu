@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-completed-worktree-retirement-v1",
+  "started_utc": "2026-10-16T20:25:05.639988+00:00",
+  "path": "/tmp/walkthu-original-flow-authored",
+  "completed_commit": "dfc1c07db43fa676f05b6db742e9f887ffd60eaf",
+  "committed_tree": "cba99f215a7aaf2b14b93430ef695c61aaa29509",
+  "dirty_status": "",
+  "ignored_dependency_symlinks": {
+    "apps/mobile/node_modules": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+    "node_modules": "/workspace/scratch/indoor-runtime/node_modules"
+  },
+  "active_uses": [],
+  "raw_inputs_or_external_artifacts_removed": false,
+  "recreation": "git worktree add FRESH_PATH dfc1c07db43fa676f05b6db742e9f887ffd60eaf",
+  "tmp_free_before": 1492844544,
+  "status": "completed",
+  "tmp_free_after": 1718931456,
+  "elapsed_s": 1.248301565006841,
+  "git_commit_still_available": true
+}
