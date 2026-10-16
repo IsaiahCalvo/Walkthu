@@ -17,19 +17,36 @@ root = pathlib.Path(sys.argv[1]).resolve()
 attempt = str(uuid.uuid4())
 external = root.parent / 'viewer-session-browser-external' / attempt
 external.mkdir(parents=True, exist_ok=False)
-assert ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) == 0
+subreaper = False
+metadata_deadline = deadline
+interrupt_signals = []
+cleaning = False
+class AttemptInterrupted(Exception):
+    pass
+def interrupted(number, _frame):
+    if number not in interrupt_signals:
+        interrupt_signals.append(number)
+    if not cleaning:
+        raise AttemptInterrupted(f'signal{number}')
+# Publish a fresh attempt before any source probe or child process.
+def publish(value):
+    pending = external / 'attempt.json.tmp'
+    pending.write_text(json.dumps(value, indent=2) + '\n')
+    pending.replace(external / 'attempt.json')
+publish({'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': attempt,
+         'state': 'pending', 'external_artifact_directory': str(external)})
+signal.signal(signal.SIGTERM, interrupted)
+signal.signal(signal.SIGINT, interrupted)
 paths = ['apps', 'packages', 'package.json', 'package-lock.json',
          'scripts/check-indoor-runtime-browser.cjs', 'scripts/check-camera-observations-browser.cjs',
          'scripts/session-archive-browser-reader.cjs', 'scripts/check-indoor-session-viewer-browser.py']
-postchecking = False
 def git(*args):
-    return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=5 if postchecking else max(.001, min(5, deadline - time.monotonic()))).strip()
+    return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=max(.001, min(5, metadata_deadline - time.monotonic()))).strip()
 def source():
     return {p: git('rev-parse', f'HEAD:{p}') for p in paths}
 def clean():
     return not git('status', '--porcelain', '--untracked-files=all', '--', *paths)
-assert clean(), 'Commit all app, package and browser helper inputs before the attempt'
-before, head = source(), git('rev-parse', 'HEAD')
+before, head = {}, None
 env = os.environ.copy()
 env.update(NEXT_PUBLIC_SUPABASE_URL='http://127.0.0.1:54321',
            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_local_ui_fixture',
@@ -37,6 +54,8 @@ env.update(NEXT_PUBLIC_SUPABASE_URL='http://127.0.0.1:54321',
            WALKTHU_PAGE_LINK_HOST_URL='http://127.0.0.1:3057/dev/indoor-page-links/host')
 processes, commands = [], []
 failure, original_members, remaining = None, [], []
+cleanup_errors = []
+post, post_clean = {}, False
 def allowance(cap):
     return max(.001, min(cap, deadline - time.monotonic()))
 def owned_members():
@@ -79,6 +98,10 @@ def stop(process):
         process.wait(timeout=5)
 
 try:
+    subreaper = ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) == 0
+    assert subreaper, 'Linux child subreaper unavailable'
+    assert clean(), 'Commit app, package and browser inputs before the attempt'
+    before, head = source(), git('rev-parse', 'HEAD')
     with (external / 'server.log').open('wb') as log:
         server = subprocess.Popen(['node', str(root / 'node_modules/next/dist/bin/next'), 'dev',
                                    '--port', '3057', '--hostname', '127.0.0.1'],
@@ -121,8 +144,12 @@ try:
 except Exception as error:
     failure = repr(error)
 finally:
+    cleaning = True
     for process in reversed(processes):
-        stop(process)
+        try:
+            stop(process)
+        except Exception as error:
+            cleanup_errors.append(repr(error))
     original_members = owned_members()
     for item in original_members:
         if item['state'] != 'Z':
@@ -141,18 +168,25 @@ finally:
     for item in remaining:
         if item['state'] != 'Z':
             signal_member(item, signal.SIGKILL)
-postchecking = True
-post = source()
+metadata_deadline = time.monotonic() + 30
+try:
+    post = source()
+    post_clean = clean()
+except Exception as error:
+    failure = failure or f'postcheck: {error!r}'
 result = {'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': attempt,
           'source_commit': head, 'source_inputs': before, 'post_source_inputs': post,
-          'source_unchanged': before == post and clean(), 'elapsed_s': time.monotonic() - start,
-          'execution_cap_s': 540, 'cleanup_grace_s': 5, 'postcheck_git_cap_s_per_call': 5, 'commands': commands, 'failure': failure,
+          'source_unchanged': bool(before) and before == post and post_clean, 'elapsed_s': time.monotonic() - start,
+          'execution_cap_s': 540, 'cleanup_cap_s': 40, 'postcheck_cap_s': 30,
+          'commands': commands, 'failure': failure, 'state': 'finished',
+          'interrupt_signals': interrupt_signals, 'cleanup_errors': cleanup_errors,
+          'linux_child_subreaper': subreaper,
           'original_members_after_stop': original_members, 'remaining_before_final_kill': remaining,
           'live_members_after_stop': sum(x['state'] != 'Z' for x in original_members),
           'external_artifact_directory': str(external),
           'evidence_limits': ['Authored XR/WebGL/Canvas/motion in actual Chromium viewer; no hardware accuracy.',
                               'Real browser IndexedDB, local archive and actual click-time engine diagnostics.',
                               'Native save picker disabled only by fixture; Blob/gzip download is the exercised path.']}
-(external / 'attempt.json').write_text(json.dumps(result, indent=2) + '\n')
+publish(result)
 print(json.dumps(result))
-raise SystemExit(1 if failure or not result['source_unchanged'] or remaining or result['live_members_after_stop'] else 0)
+raise SystemExit(1 if failure or interrupt_signals or cleanup_errors or not result['source_unchanged'] or remaining or result['live_members_after_stop'] else 0)
