@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: 130 real string requests survive more than512 lifetime metadata records and retain every durable tail
+ok 1 - 130 real string requests survive more than512 lifetime metadata records and retain every durable tail
+  ---
+  duration_ms: 485.486445
+  type: 'test'
+  ...
+# Subtest: per-request progress overflow still fails the active operation rather than increasing cap
+not ok 2 - per-request progress overflow still fails the active operation rather than increasing cap
+  ---
+  duration_ms: 106.375412
+  type: 'test'
+  location: '/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /progress-context-or-cap/. Input:
+    
+    'Error: original-flow-progress-contract'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'original-flow-progress-contract'
+  stack: |-
+    Object.close (file:///tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/bridge-client.mjs:11:58)
+    Object.receive (file:///tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge-factory.mjs:11:1548)
+    file:///tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs:5:196
+    node:internal/process/task_queues:151:7
+    AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:148:8)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs:10:235)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: explicit retirement preserves the injected disposal and never reopens a closed context
+ok 3 - explicit retirement preserves the injected disposal and never reopens a closed context
+  ---
+  duration_ms: 4.842816
+  type: 'test'
+  ...
+# Subtest: actual API shape keeps product completion and durable footer separate
+ok 4 - actual API shape keeps product completion and durable footer separate
+  ---
+  duration_ms: 9.772922
+  type: 'test'
+  ...
+# Subtest: one outstanding RPC never queues a second packet
+ok 5 - one outstanding RPC never queues a second packet
+  ---
+  duration_ms: 1.975239
+  type: 'test'
+  ...
+# Subtest: 900ms reply loses even when timer callback has not run
+ok 6 - 900ms reply loses even when timer callback has not run
+  ---
+  duration_ms: 38.365339
+  type: 'test'
+  ...
+# Subtest: research footer reception also checks real deadline before delayed timer
+ok 7 - research footer reception also checks real deadline before delayed timer
+  ---
+  duration_ms: 0.762823
+  type: 'test'
+  ...
+# Subtest: malformed/nonfinite footer cannot admit another packet
+ok 8 - malformed/nonfinite footer cannot admit another packet
+  ---
+  duration_ms: 0.505313
+  type: 'test'
+  ...
+# Subtest: missing research tail has finite cancellation and never reports ABI disposal
+ok 9 - missing research tail has finite cancellation and never reports ABI disposal
+  ---
+  duration_ms: 2.934591
+  type: 'test'
+  ...
+# Subtest: fresh subreaper cleans owned detached TERM-ignoring descendant after leader exit
+ok 10 - fresh subreaper cleans owned detached TERM-ignoring descendant after leader exit
+  ---
+  duration_ms: 737.852282
+  type: 'test'
+  ...
+# Subtest: actual producer sampler matches native integer centre-floor on authored uint16 coordinate ramp
+ok 11 - actual producer sampler matches native integer centre-floor on authored uint16 coordinate ramp
+  ---
+  duration_ms: 1159.124626
+  type: 'test'
+  ...
+# Subtest: provided DS remains DS/extrinsics exact while K rescales for240 native sampling
+ok 12 - provided DS remains DS/extrinsics exact while K rescales for240 native sampling
+  ---
+  duration_ms: 4.878136
+  type: 'test'
+  ...
+# Subtest: native centre-floor indices have no more than.5 source-pixel affine residual
+ok 13 - native centre-floor indices have no more than.5 source-pixel affine residual
+  ---
+  duration_ms: 1.069618
+  type: 'test'
+  ...
+# Subtest: pinhole substitute/invalid geometry cannot masquerade as provided DS
+ok 14 - pinhole substitute/invalid geometry cannot masquerade as provided DS
+  ---
+  duration_ms: 4.317672
+  type: 'test'
+  ...
+# Subtest: causal comparison preserves raw source/consumed/solver/pose values
+ok 15 - causal comparison preserves raw source/consumed/solver/pose values
+  ---
+  duration_ms: 2.27756
+  type: 'test'
+  ...
+# Subtest: Android/native profile rejected before module fetch instead of clock/model relabel
+ok 16 - Android/native profile rejected before module fetch instead of clock/model relabel
+  ---
+  duration_ms: 14.96225
+  type: 'test'
+  ...
+# Subtest: provided role cannot use pinhole fallback even with matching declared240 size
+ok 17 - provided role cannot use pinhole fallback even with matching declared240 size
+  ---
+  duration_ms: 2.298221
+  type: 'test'
+  ...
+# Subtest: product result precedes durable record and next packet remains blocked until tail
+ok 18 - product result precedes durable record and next packet remains blocked until tail
+  ---
+  duration_ms: 74.36085
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 17
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4633.205646

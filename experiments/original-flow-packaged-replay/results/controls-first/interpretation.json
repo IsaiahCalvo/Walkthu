@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "assertionsPassed": 17,
+  "assertionsFailed": 1,
+  "scope": "authored fake-port protocol control; no target/pixels",
+  "finding": "Overflow injection reached ordinal32 field bound before intended combined64-progress cap. Original rejection was correct; changed injected ordinals to valid bounded values to isolate combined cap. No runtime cap/gate changed.",
+  "sourceChange": "bridge.test.mjs only; i -> i%32 for injected progress ordinal",
+  "cleanup": "passed; remaining_owned empty/group_absent true"
+}
