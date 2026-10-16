@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-carry-public-qualification
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  21:21:26
+   Duration  5.98s (transform 4.01s, setup 0ms, import 4.37s, tests 159ms, environment 1ms)
+

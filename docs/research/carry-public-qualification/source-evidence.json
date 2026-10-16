@@ -1,0 +1,64 @@
+{
+  "protocol": "walkthu-carry-public-source-evidence/v1",
+  "source_root_commit": "779ed867f4f85fba5f20378bd0c2b089320f1505",
+  "existing_source_sha256": {
+    "docs/research/ipin-attitude-source-audit.md": "5ed56346f0fad0c0da8c2f900926e1f1f403efade717f6f0c0422fbbe2a1dd5d",
+    "docs/research/ipin-axis-replay-results.md": "af993f38e16ad33bc83a8b2717760c726676b33ec0208593e4672e30483f5232",
+    "docs/research/frequency-axis-comparison.md": "7ce76c5e8866ced154c4d7b00c03136aa087ec9d256d837963fbd22bf891cf78",
+    "docs/research/basalt-carry-controls-results.md": "0201b94bb46872d92c6300c48d64c96ec3a06729ff0cd774897e79f496402013",
+    "docs/research/public-device-translation-qualification.md": "789df0f3a78aa9cea504c18f486dad1998f34ba743a14d3082240db5c8aa7602",
+    "docs/research/basalt-public-replay-results.md": "11ba6616adf404af996f3a361ea14daf885835174499baabe385f43874accec5",
+    "experiments/ipin-axis-replay/source-profile.json": "6bc010b82e9898e759cd1bbac6977f38011f2f75219ccf5a1cbd44cc0675cc53",
+    "experiments/basalt-public-replay/results/replay.json": "eb5f70539135bb846e5749df62dee5ad40de95ee120953cc5233c2471efc95c3",
+    "experiments/learned-revisit-reference-labels/README.md": "adf1d3ad293af8b256901e37a9c357f3c71f1b7938fc3e88083cb4cf6b021b14",
+    "docs/research/learned-revisit-label-source-review.md": "de9596b2e3f10d0fb8eab8c48257e679d2c8259406b357d30ae0d2fd88fa7034",
+    "docs/research/nclt-magnetic-reference-results.md": "88cff16ea667fe4f4a14bda882bda89532565f9a836234e1e924f1b3e691040c",
+    "experiments/nclt-magnetic-reference/DATA-NOTICE.md": "bd4f5fc938cfd4d21386ae0d35dd5a3107602a3986aa4fcbbd2ea20153f614f7",
+    "experiments/nclt-magnetic-reference/acquisition.json": "cf68a63e43c60b2b009f95fd1bae78b49ca507df81607d37c2e8c6a4cd96612f"
+  },
+  "ipin_primary_metadata": {
+    "cached_file_sha256": "e3f776114fb1e5c548de7770fbeffa8a953f05fb4507c44275b357a420b34db9",
+    "source_url": "https://zenodo.org/records/17087349",
+    "doi": "10.5281/zenodo.17087349",
+    "title": "Datasets and Supporting Materials for the IPIN 2025 Competition Track 3 (Smartphone-based, off-site)",
+    "rights": "cc-by-4.0",
+    "record_modified": "2025-11-03T17:01:25.111194+00:00",
+    "new_network_requests": 0
+  },
+  "ipin_annex": {
+    "cached_text_sha256": "d9215b501f21533ea6a48732e7536c290038683b4687fabd66ccda4265e8aa08",
+    "archive_pdf_sha256": "80212d7f60f6c49ccc4f96cbcece2d2a4ce8f90e42a515cc927953f34e8c2912",
+    "quoted_lines": [
+      [
+        105,
+        126
+      ],
+      [
+        315,
+        327
+      ]
+    ],
+    "rows_opened": false
+  },
+  "tumvi": {
+    "rights": "CC BY4.0 according to previously cached author-page audit",
+    "primary_url": "https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset",
+    "archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+    "reference_sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5",
+    "rows_opened": false,
+    "frame": "provided T_world_imu; not pedestrian body heading",
+    "fresh_archive_hash": false
+  },
+  "nclt": {
+    "primary_url": "https://robots.engin.umich.edu/nclt/",
+    "rights": "ODbL1.0 dataset, DbCL1.0 contents",
+    "session": "2012-01-08",
+    "source_sensor_archive_sha256": "13a0d43bd41402a38bbedf7d59e4ebf37bb304f535fdae3e69828dac0f12414c",
+    "pose_reference_sha256": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941",
+    "world_frame": "NED rigid Segway/body rig; body-to-sensor transforms in author paper",
+    "human_walking_truth": false,
+    "raw_values_or_reference_rows_read_here": false,
+    "included_in_new_sensor_adapter": false,
+    "existing_methods": "learned-revisit-reference-labels and nclt-magnetic-reference remain unchanged"
+  }
+}

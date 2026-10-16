@@ -1,0 +1,38 @@
+Lines 105..126
+based on the signals available to a smartphone (such as WiFi readings, BLE, inertial measurements, etc…)
+and received while a person is walking along several regular unmodified multi-floor buildings.
+
+Main features of the competition
+Off-site competition approach
+This track is done off-site, so all data for calibration is provided by competition organizers before the
+celebration of the IPIN conference. The competition teams can calibrate their algorithmic models with
+several files (training data and testing trials) containing readings from sensors typically found in modern
+mobile phones and some ground-truth positions. Finally, each team will compete using additional files, but
+in this case, the ground-truth reference is not given and must be estimated by the competitors. This is an
+off-line competition where all competitors have the same data of the environment and custom on-site
+calibration is not allowed. Wi-Fi RSS data and BLE iBeacon data have been anonymized.
+Continuous motion and recording process
+While recording the trial’s data with the smartphone, the person moved along a continuous trajectory
+passing by some known landmarks. Every time a person stepped on a known landmark, we saved this ground
+truth position information in the logfile. Ground truth position can be used for calibrating competitor’s
+algorithms. The length of each individual training and testing trial is a few minutes.
+There is no guarantee that the trajectory between two consecutive landmarks will be a perfect straight line.
+In the training data, all significant turns have been recorded with a landmark. Please pay special attention to
+the testing/scoring trials, where turns, U-turns, stops and other challenging movements could be present
+between two consecutive landmarks. The supporting visualization maps for the testing trials only show the
+location of the landmarks and the lines only indicate their adjacency, not the real path.
+
+Lines 315..327
+Calibration process for fingerprinting
+It is known that Wi-Fi Fingerprinting methods require to be calibrated before being operative for localization.
+In order to do this calibration, the competitors should extract the ground-truth position within the logfile
+(‘POSI’ header) and get the WiFi readings closest in time to each reference landmark. Several logfiles are
+available for calibration, so each competitor should extract relevant information from the different logfiles.
+Dataset types and download link
+There are some datasets available for calibration: the training data and the testing trials. Both training data
+and testing trials include reference ground-truth positions (lines with a “POSI” header, followed by Latitude,
+Longitude, floor ID and Building ID). While the training data are available as off-line txt files, the testing trials
+are provided by the organizers through the EvaalAPI, which should be used to have an initial estimation of
+the IPS accuracy on four simple trajectories.
+     • The training logfiles usually contain a short path and may contain (or not) a floor transition.
+        Generally, the path between two consecutive POSI landmarks in the same floor is a straight line, but

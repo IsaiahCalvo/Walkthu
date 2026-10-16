@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 8277,
+      "sha256": "31a2635d2af1c1c4fb02fcaca74397f98c88412bdaa72cdcd8ed5a69332ec2d2"
+    },
+    {
+      "path": "actual/cached-directory-admission.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "actual/production-chain.log",
+      "bytes": 239,
+      "sha256": "1d2a17594c2fa9fd206ccf96bbd31de379d6c833e11b1d12f0f8f807c409a352"
+    },
+    {
+      "path": "actual/public-admission.json",
+      "bytes": 2052,
+      "sha256": "a619fce04cfd872b04ee12827ae5889e8c4f026fc9a2de26e97fc293dce33481"
+    },
+    {
+      "path": "actual/receipt.json",
+      "bytes": 12923,
+      "sha256": "42697807ae234200d8a95e753ac1cc953243391b63c5a080d43a88ea9b1cb63c"
+    },
+    {
+      "path": "actual/stdlib-controls.log",
+      "bytes": 2192,
+      "sha256": "f2d0499f8c2554827f9348a7989840f730c5f0e0a872a0cfef684a517551c67f"
+    },
+    {
+      "path": "ipin-annex-excerpts.txt",
+      "bytes": 3202,
+      "sha256": "3415a8f06633473b07324d1bb963334fde5be031328bfd59a8519f2521fc144a"
+    },
+    {
+      "path": "source-evidence.json",
+      "bytes": 3749,
+      "sha256": "1fa3f162bd70ebfe29de1bae743a8a78db77fcf1cf26a613b0b7dffe6b6793d2"
+    }
+  ]
+}

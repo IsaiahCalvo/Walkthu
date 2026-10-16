@@ -1,0 +1,69 @@
+{
+  "protocol": "walkthu-carry-public-admission/v1",
+  "ipin": {
+    "archive_bytes": 148299059,
+    "previously_verified_sha256": "120049c79f0e75bb8de5cb01ce50e299b7b0c29e5b75bad7d88655bd167f2d77",
+    "sha256_recomputed_this_run": false,
+    "directory_members": 173,
+    "selected": [
+      {
+        "name": "2025_IPIN_Competition_Track03/01 Logfiles/03 - Scoring/IPIN2025_T3_ScoringTrial03.txt",
+        "bytes": 36139186,
+        "compressed_bytes": 9274879,
+        "crc32": "c03b43aa"
+      },
+      {
+        "name": "2025_IPIN_Competition_Track03/01 Logfiles/03 - Scoring/IPIN2025_T3_ScoringTrial04sorted.txt",
+        "bytes": 39723024,
+        "compressed_bytes": 10021057,
+        "crc32": "8cda8ccb"
+      },
+      {
+        "name": "2025_IPIN_Competition_Track03/03 Evaluation/GT/GT_IPIN2025_T3_ScoringTrial03.csv",
+        "bytes": 2448,
+        "compressed_bytes": 740,
+        "crc32": "c138dc04"
+      },
+      {
+        "name": "2025_IPIN_Competition_Track03/03 Evaluation/GT/GT_IPIN2025_T3_ScoringTrial04.csv",
+        "bytes": 2448,
+        "compressed_bytes": 739,
+        "crc32": "e99a29ac"
+      }
+    ],
+    "sensor_rows_opened": false,
+    "label_rows_opened": false,
+    "decision": {
+      "state": "refused",
+      "reasons": [
+        "physical_frame_verified",
+        "signed_pedestrian_heading_reference",
+        "independent_walking_activity_reference"
+      ],
+      "walking_heading": null,
+      "sensor_rows_opened": false,
+      "label_rows_opened": false,
+      "packets": null
+    }
+  },
+  "dataset_decisions": {
+    "ipin2025-track3": {
+      "state": "refused",
+      "reasons": [
+        "physical_frame_verified",
+        "signed_pedestrian_heading_reference",
+        "independent_walking_activity_reference"
+      ],
+      "walking_heading": null
+    },
+    "tumvi-room1": {
+      "state": "refused",
+      "reasons": [
+        "physical_frame_verified",
+        "signed_pedestrian_heading_reference",
+        "independent_walking_activity_reference"
+      ],
+      "walking_heading": null
+    }
+  }
+}

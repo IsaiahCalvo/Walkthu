@@ -1,0 +1,20 @@
+test_both_cached_datasets_refuse_pedestrian_heading_without_truth (test_catalog.AdmissionTests.test_both_cached_datasets_refuse_pedestrian_heading_without_truth) ... ok
+test_existing_ipin_conditional_axis_is_not_removed_or_promoted (test_catalog.AdmissionTests.test_existing_ipin_conditional_axis_is_not_removed_or_promoted) ... ok
+test_missing_rights_refused_before_other_evidence (test_catalog.AdmissionTests.test_missing_rights_refused_before_other_evidence) ... ok
+test_physical_frame_or_heading_alone_is_insufficient (test_catalog.AdmissionTests.test_physical_frame_or_heading_alone_is_insufficient) ... ok
+test_sparse_landmarks_cannot_authorize_intermediate_heading (test_catalog.AdmissionTests.test_sparse_landmarks_cannot_authorize_intermediate_heading) ... ok
+test_tum_rig_translation_remains_separate_from_walking (test_catalog.AdmissionTests.test_tum_rig_translation_remains_separate_from_walking) ... ok
+test_unknown_dataset_refused (test_catalog.AdmissionTests.test_unknown_dataset_refused) ... ok
+test_wrong_archive_size_rejected (test_catalog.AdmissionTests.test_wrong_archive_size_rejected) ... ok
+test_zip_probe_never_opens_sensor_or_reference_members (test_catalog.AdmissionTests.test_zip_probe_never_opens_sensor_or_reference_members) ... ok
+test_antipodal_sign_is_not_resolved_by_acceleration_sign (test_catalog.IdentifiabilityTests.test_antipodal_sign_is_not_resolved_by_acceleration_sign) ... ok
+test_future_receipt_samples_cannot_supply_current_axis (test_catalog.IdentifiabilityTests.test_future_receipt_samples_cannot_supply_current_axis) ... ok
+test_gravity_not_removed_refuses (test_catalog.IdentifiabilityTests.test_gravity_not_removed_refuses) ... ok
+test_raw_device_axes_cannot_be_borrowed_as_world_axes (test_catalog.IdentifiabilityTests.test_raw_device_axes_cannot_be_borrowed_as_world_axes) ... ok
+test_same_periodic_hand_signal_cannot_classify_walking (test_catalog.IdentifiabilityTests.test_same_periodic_hand_signal_cannot_classify_walking) ... ok
+test_stationary_zero_has_no_axis (test_catalog.IdentifiabilityTests.test_stationary_zero_has_no_axis) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.033s
+
+OK
