@@ -1,0 +1,124 @@
+{
+  "status": "timestamp-only-source-investigation",
+  "signal_or_pose_values_parsed": false,
+  "new_replay_or_model_evaluation": false,
+  "new_downloads": 0,
+  "files": {
+    "groundtruth_2012-01-08.csv": {
+      "rows": 835469,
+      "bytes_read": 115860468,
+      "timestamp_syntax": {
+        "integer_text": 835469
+      },
+      "column_count_histogram": {
+        "7": 835469
+      },
+      "noninteger_timestamps": 0,
+      "nonincreasing_timestamps": 0,
+      "binary64_integer_parse_disagreements": 0,
+      "timestamps_all_below_2pow53": true,
+      "positive_interval_us_min": 1000,
+      "positive_interval_us_max": 60883,
+      "most_common_positive_intervals_us": [
+        [
+          9999,
+          505
+        ],
+        [
+          9998,
+          504
+        ],
+        [
+          9994,
+          491
+        ],
+        [
+          9996,
+          486
+        ],
+        [
+          10000,
+          480
+        ]
+      ]
+    },
+    "cov_2012-01-08.csv": {
+      "rows": 1297,
+      "bytes_read": 457841,
+      "timestamp_syntax": {
+        "integer_text": 1297
+      },
+      "column_count_histogram": {
+        "22": 1297
+      },
+      "noninteger_timestamps": 0,
+      "nonincreasing_timestamps": 0,
+      "binary64_integer_parse_disagreements": 0,
+      "timestamps_all_below_2pow53": true,
+      "positive_interval_us_min": 3399608,
+      "positive_interval_us_max": 58001021,
+      "most_common_positive_intervals_us": [
+        [
+          3600072,
+          36
+        ],
+        [
+          3600073,
+          33
+        ],
+        [
+          3600064,
+          31
+        ],
+        [
+          3600062,
+          26
+        ],
+        [
+          3600068,
+          25
+        ]
+      ]
+    }
+  },
+  "exact_covariance_to_dense_timestamp_joins": 0,
+  "covariance_missing_past_dense": 1,
+  "covariance_missing_future_dense": 0,
+  "past_dense_age_us": {
+    "count": 1296,
+    "minimum": 1,
+    "upper_median": 3390,
+    "maximum": 11939
+  },
+  "nearest_dense_offset_us": {
+    "count": 1296,
+    "minimum": 1,
+    "upper_median": 1747,
+    "maximum": 6013
+  },
+  "containing_dense_bracket_width_us": {
+    "count": 1296,
+    "minimum": 1141,
+    "upper_median": 8803,
+    "maximum": 16526
+  },
+  "same_source_unit_and_epoch_evidence": "officialUTIME microseconds/commonlogger + overlapping observed ranges + millisecond nearby rows; no clock offset estimated",
+  "cov_first_minus_dense_first_us": -7171,
+  "cov_last_minus_dense_last_us": -7791,
+  "prior_exact_graph_tier_unchanged": "unknown/no exact joins; no positions substituted",
+  "interpretation": "sampling-grid correspondence failure, not detected decimal/integer epoch parser loss; nearest labels are newly declared source-derived benchmark proxies",
+  "paper_magnetic_independence_limit": "published odometry uses wheel/FOG and IMUroll/pitch/rates; graph useslidar/RTK; no explicit magnetic-place feature input, no claim independent instrument noise or boundedphysicalerror",
+  "wall_s": 8.906196174997604,
+  "source_inspection_sha256": {
+    "/tmp/walkthu-nclt-source/gt_graph_reader.txt": "11080469af2f385978b67e703beaed5f3066ff8265ac99b32b6353acf7b0df81",
+    "/tmp/walkthu-nclt-source/nclt_paper.pdf": "53f3f84dbbba756cbc085e1bb46477355b87df4c6d109b012b993a68250e7c94",
+    "/tmp/walkthu-nclt-source/nclt_paper.txt": "70f2078fde1bb742e1f56e15d3a29f678c4bde87ba139bb587f88495286c4d42",
+    "/workspace/scratch/ipin2025-track3/annex.txt": "d9215b501f21533ea6a48732e7536c290038683b4687fabd66ccda4265e8aa08",
+    "/workspace/scratch/ipin2025-track3/doc-0-ZZ_README.txt": "f10c3e422d7d91646cb07b8649ecbc82b5b5eafcf7f8df133dd6e92ffa774075",
+    "/workspace/scratch/learned-revisit-qualification/experiments/nclt-magnetic-reference/source-evidence.json": "baa53bea888eed885fc0ee8a212caa64765d8cf97593b11e5d11d6282a408b8a",
+    "/workspace/scratch/learned-revisit-qualification/experiments/nclt-magnetic-reference/results.json": "2969cd9638b908a7a5a80308701922b22ebea467d2999b818810b82ba2216f87",
+    "/workspace/scratch/learned-revisit-qualification/experiments/nclt-magnetic-reference/join-timing.json": "9fbe505c40ffc3cb94aeb60ac844be3dbf9560a4bb9f3eb3dd31bb1413f85f6d"
+  },
+  "new_adapter_runtime_status": "source-only next task; no pose values, labels or matcher replay executed",
+  "data_notice": "NCLT ODbL1.0 +DbCL1.0, Carlevaris-Bianco/Ushani/Eustice2016 DOI10.1177/0278364915614638; aggregate only, no raw or derived pose database"
+}
