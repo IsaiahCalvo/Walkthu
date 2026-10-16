@@ -8,6 +8,7 @@ import ts from "typescript";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const native = vi.hoisted(() => ({ permission: vi.fn(), frameAck: vi.fn(), imuAck: vi.fn(), reset: vi.fn(),
+  props: null as null | { onFrame(e: { nativeEvent: Record<string, unknown> }): void; onCaptureStatus(e: { nativeEvent: Record<string, unknown> }): void },
   mounts: 0, workerCalls: 0, active: "active", listeners: new Set<(value: string) => void>() }));
 vi.mock("react-native", async () => {
   const R = await import("react");
@@ -22,9 +23,10 @@ vi.mock("react-native", async () => {
 vi.mock("expo-camera", () => ({ Camera: { requestCameraPermissionsAsync: () => native.permission() } }));
 vi.mock("../../../modules/walkthu-indoor-capture", async () => {
   const R = await import("react");
-  const Native = R.forwardRef((_props, ref) => {
+  const Native = R.forwardRef((props: NonNullable<typeof native.props>, ref) => {
     R.useImperativeHandle(ref, () => ({ acknowledgeFrame: native.frameAck, acknowledgeImu: native.imuAck }), []);
-    R.useEffect(() => { native.mounts++; return () => { native.mounts--; }; }, []);
+    R.useLayoutEffect(() => { native.props = props; }, [props]);
+    R.useEffect(() => { native.mounts++; props.onCaptureStatus({ nativeEvent: { protocol: "walkthu-android-capture-v1", state: "warming", sessionEpoch: "authored-native" } }); return () => { native.mounts--; }; }, []);
     return R.createElement("div", { "data-testid": "mock-native-camera" });
   });
   return { getIndoorCaptureView: () => Native, prepareIndoorCaptureHandoff: () => "native-participant" };
@@ -39,6 +41,7 @@ vi.mock("../../../../../experiments/native-worker-vio/OfflineNativeWorkerHost", 
 });
 vi.mock("../../lib/supabase", () => { throw Error("Self-test must not load Supabase"); });
 import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from "./IndoorCaptureSession";
 const text = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 function config(environment: Record<string, string | undefined>) {
   const original = JSON.parse(text("app.json")).expo;
@@ -61,7 +64,7 @@ function entry(expoConfig: unknown) {
   runInNewContext(ts.transpileModule(text("index.js"), { compilerOptions: { module: ts.ModuleKind.CommonJS, allowJs: true } }).outputText, { require, exports: {} });
   return { calls, registered, SelfTest, Normal };
 }
-beforeEach(() => { cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
+beforeEach(() => { cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
 afterEach(cleanup);
 describe("explicit build configuration and lazy native root selection", () => {
   it.each([{}, { WALKTHU_INDOOR_SELF_TEST: "1" }, { WALKTHU_INDOOR_ANDROID_BUILD: "true", WALKTHU_INDOOR_SELF_TEST: "1" }])("leaves normal app configuration and route unchanged for %j", env => {
@@ -115,5 +118,60 @@ describe("actual capture and Basalt composition with mocked native/worker bounda
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start camera" })); });
     act(() => { native.active = "background"; for (const fn of native.listeners) fn("background"); }); expect(native.mounts).toBe(0);
     act(() => { native.active = "active"; for (const fn of native.listeners) fn("active"); }); expect(native.mounts).toBe(0); expect(native.permission).toHaveBeenCalledOnce();
+  });
+});
+
+const deferred = <T,>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; };
+function rawFrame(index = 1): Record<string, unknown> {
+  return { protocol: "walkthu-android-capture-v1", kind: "camera-frame-candidate", token: `authored-native:frame-transport:callback-${index}`,
+    sessionEpoch: "authored-native", frameId: "authored-native:image-coordinates", frameEpoch: "0", nativeFrameId: null,
+    sourceClock: { id: "android-camera-imageinfo", epoch: "authored-native", value: String(index * 100000000), unit: "ns", semantics: "api-image-timestamp", timestampSource: "unknown" },
+    receiptClock: { id: "android-elapsed-realtime", epoch: "authored-native", value: String(index * 100000000 + 1000), unit: "ns", semantics: "receipt-only" },
+    outputWidth: 160, outputHeight: 120, outputRowStride: 160, format: "gray8", rotationDegreesToUpright: 0, rotationAppliedToPixels: false,
+    sourceDimensions: [640, 480], cropRect: [0, 0, 640, 480], sourceRowStride: 640, sourcePixelStride: 1,
+    pixelTransform: "sourceX=left+floor((2*x+1)*cropWidth/(2*outputWidth));sourceY=top+floor((2*y+1)*cropHeight/(2*outputHeight));no-rotation",
+    pixelsBase64: null, captureResultMatched: false, captureResult: null, captureResultFrameNumber: null,
+    mappingErrorNs: null, intrinsics: null, extrinsics: null, mirroring: "unknown", acquisitionQualification: "unknown", backendCalibrationEligible: false };
+}
+async function diagnosticsStart() {
+  fireEvent.click(screen.getByRole("button", { name: "Open capture diagnostics" }));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start sources" })); });
+}
+describe("actual accepted-frame/awaited-ACK diagnostics without raw-event exposure", () => {
+  it("shows frame acceptance before ACK resolves and success only after the actual promise", async () => {
+    const ack = deferred<boolean>(); native.frameAck.mockReturnValueOnce(ack.promise);
+    render(React.createElement(IndoorCloudSelfTest)); await diagnosticsStart();
+    await act(async () => { native.props?.onFrame({ nativeEvent: rawFrame() }); });
+    expect(screen.getByText(/Frames accepted 1 · ACK successes \(all channels\) 0 · failures 0/)).toBeTruthy();
+    await act(async () => { ack.resolve(true); });
+    expect(screen.getByText(/Frames accepted 1 · ACK successes \(all channels\) 1 · failures 0/)).toBeTruthy();
+    expect(screen.queryByText(/authored-native|100001000|pixelsBase64/)).toBeNull();
+  });
+  it("does not count rejected ACKs as success", async () => {
+    native.frameAck.mockResolvedValueOnce(false); render(React.createElement(IndoorCloudSelfTest)); await diagnosticsStart();
+    await act(async () => { native.props?.onFrame({ nativeEvent: rawFrame() }); });
+    expect(screen.getByText(/Frames accepted 1 · ACK successes \(all channels\) 0 · failures 1/)).toBeTruthy(); expect(native.mounts).toBe(0);
+  });
+  it("ignores late ACKs and callbacks after Stop and resets on Close/reopen", async () => {
+    const ack = deferred<boolean>(); native.frameAck.mockReturnValueOnce(ack.promise);
+    render(React.createElement(IndoorCloudSelfTest)); await diagnosticsStart(); const old = native.props;
+    await act(async () => { old?.onFrame({ nativeEvent: rawFrame() }); });
+    fireEvent.click(screen.getByRole("button", { name: "Stop sources" }));
+    await act(async () => { ack.resolve(true); old?.onFrame({ nativeEvent: rawFrame(2) }); });
+    expect(screen.getByText(/Frames accepted 1 · ACK successes \(all channels\) 0 · failures 0/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" })); fireEvent.click(screen.getByRole("button", { name: "Open capture diagnostics" }));
+    expect(screen.getByText(/Frames accepted 0 · ACK successes \(all channels\) 0 · failures 0/)).toBeTruthy();
+    await act(async () => { old?.onFrame({ nativeEvent: rawFrame(3) }); });
+    expect(screen.getByText(/Frames accepted 0 · ACK successes \(all channels\) 0 · failures 0/)).toBeTruthy();
+  });
+  it("exports only immutable primitive aggregate fields, and a throwing observer cannot reject an ACK", async () => {
+    const summaries: IndoorCaptureDiagnostics[] = []; const report = (summary: IndoorCaptureDiagnostics) => { summaries.push(summary); throw Error("authored presentation failure"); };
+    render(React.createElement(IndoorCaptureSession, { onClose() {}, onDiagnostics: report }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start sources" })); });
+    await act(async () => { native.props?.onFrame({ nativeEvent: rawFrame() }); });
+    expect(summaries.at(-1)).toMatchObject({ counterScope: "controller-instance-lifetime", framesAccepted: 1, transportAckSuccesses: 1, transportAckFailures: 0 });
+    expect(Object.isFrozen(summaries.at(-1))).toBe(true);
+    expect(Object.keys(summaries.at(-1)!)).toEqual(["counterScope", "generation", "phase", "active", "framesAccepted", "imuBatchesAccepted", "imuSamplesAccepted", "auxiliaryBatchesAccepted", "transportAckSuccesses", "transportAckFailures"]);
+    expect(native.mounts).toBe(1);
   });
 });

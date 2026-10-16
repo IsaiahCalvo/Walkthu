@@ -1,0 +1,108 @@
+{
+  "state": "source-only; amended tests/checks unexecuted",
+  "integrated_root": "8e44aaf",
+  "original_selftest_commit": "11c40f7",
+  "integrated_file_comparison": [
+    {
+      "path": "apps/mobile/index.js",
+      "original_sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712",
+      "integrated_sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712",
+      "equal": true
+    },
+    {
+      "path": "apps/mobile/app.config.ts",
+      "original_sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644",
+      "integrated_sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644",
+      "equal": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "original_sha256": "916ba450a6ff8e929a20c1781f7feb34de7f97c013f4149e9ab5cec0cc15b559",
+      "integrated_sha256": "916ba450a6ff8e929a20c1781f7feb34de7f97c013f4149e9ab5cec0cc15b559",
+      "equal": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "original_sha256": "17c391d23442e4e9ab935a42f6bdac448a099f6a6674e613597f5363f38875c7",
+      "integrated_sha256": "17c391d23442e4e9ab935a42f6bdac448a099f6a6674e613597f5363f38875c7",
+      "equal": true
+    }
+  ],
+  "reused_controller": {
+    "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+    "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011",
+    "equals_integrated_root": true,
+    "accepted_frame_lines": [
+      435,
+      458
+    ],
+    "awaited_ack_lines": [
+      425,
+      433
+    ],
+    "semantics": "Combined-channel counter increments only after native ACK await and current-generation/transport check. Stop cancels stale receipt ownership, keeps lifetime counters."
+  },
+  "native_one_outstanding_contract": {
+    "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+    "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881",
+    "lines": [
+      81,
+      106
+    ],
+    "semantics": "One outstanding token, no expiry/requeue. withdrawUnpublished is cancellation, not a consumed ACK."
+  },
+  "actual_execution_in_this_slice": [],
+  "prepared_amended_test_total": 18,
+  "prepared_new_controls": [
+    "deferred ACK acceptance vs success",
+    "native ACK false remains failure",
+    "late ACK/raw callbacks after Stop; Close/reopen reset",
+    "frozen primitive allowlist; callback throw does not alter native ACK"
+  ],
+  "original_type_and_lint_limits": "Parent directory retains type timeout and original lint error. Final configModule rename and new observability source remain unexecuted; parent combined checks required.",
+  "privacy": "No raw event/metadata/coords/clocks/identifiers in optional aggregate callback. Normal App, auth/sync/config gates unchanged.",
+  "api": {
+    "optional_prop": "IndoorCaptureSession.onDiagnostics(summary:IndoorCaptureDiagnostics):void",
+    "counter_scope": "controller-instance-lifetime",
+    "fields": [
+      "counterScope",
+      "generation",
+      "phase",
+      "active",
+      "framesAccepted",
+      "imuBatchesAccepted",
+      "imuSamplesAccepted",
+      "auxiliaryBatchesAccepted",
+      "transportAckSuccesses",
+      "transportAckFailures"
+    ],
+    "ack_scope": "all channels; never estimator consumption, per-channel success or hardware closure"
+  },
+  "source_files": [
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 8083,
+      "sha256": "d0b84f42b1fd002ed36aeb1e1fb1c5144a46c0726a7549723d1204a142bb112c"
+    },
+    {
+      "path": "apps/mobile/index.js",
+      "bytes": 733,
+      "sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712"
+    },
+    {
+      "path": "apps/mobile/app.config.ts",
+      "bytes": 1291,
+      "sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 4632,
+      "sha256": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "bytes": 15077,
+      "sha256": "b7a3eefb453cb2c39f7eb49d29475d7783eed77bcda545102c6c2ae2d81bb403"
+    }
+  ]
+}

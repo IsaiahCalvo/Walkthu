@@ -1,0 +1,41 @@
+{
+  "format": "walkthu-evidence-inventory/v1",
+  "scope": "Additive source-only amendment; original manifests/results unchanged; excludes this manifest.",
+  "files": [
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 8083,
+      "sha256": "d0b84f42b1fd002ed36aeb1e1fb1c5144a46c0726a7549723d1204a142bb112c"
+    },
+    {
+      "path": "apps/mobile/index.js",
+      "bytes": 733,
+      "sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712"
+    },
+    {
+      "path": "apps/mobile/app.config.ts",
+      "bytes": 1291,
+      "sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 4632,
+      "sha256": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "bytes": 15077,
+      "sha256": "b7a3eefb453cb2c39f7eb49d29475d7783eed77bcda545102c6c2ae2d81bb403"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/README.md",
+      "bytes": 6859,
+      "sha256": "67e4d73087ad288fe890a0a8f8fc4448a79307f85a13ff0699f0336a170fdb81"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/ack-observability/source-audit.json",
+      "bytes": 4369,
+      "sha256": "0565fbaf7f595b75701269707f88d13f859e46fda2e3b5402605dc1c602188b8"
+    }
+  ]
+}

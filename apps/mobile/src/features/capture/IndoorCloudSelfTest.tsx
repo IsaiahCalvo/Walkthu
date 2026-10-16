@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { IndoorTrackingEvent } from "@walkthrough/shared";
-import { IndoorCaptureSession } from "./IndoorCaptureSession";
+import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from "./IndoorCaptureSession";
 import { BasaltIndoorSession, type BasaltSessionDiagnostic } from "./BasaltIndoorSession";
 
 const reasons = new Set([
@@ -18,13 +18,17 @@ const increment = (value: number) => Math.min(Number.MAX_SAFE_INTEGER, value + 1
 export function IndoorCloudSelfTest() {
   const [mode, setMode] = useState<"capture" | "basalt" | null>(null);
   const [run, setRun] = useState(0);
+  const [capture, setCapture] = useState<IndoorCaptureDiagnostics | null>(null);
   const generation = useRef(0);
   const [totals, setTotals] = useState<Totals>(initial);
   useEffect(() => () => { generation.current += 1; }, []);
   const open = (next: "capture" | "basalt") => {
-    generation.current += 1; setRun(generation.current); setMode(next);
+    generation.current += 1; setRun(generation.current); setCapture(null); setMode(next);
   };
   const close = () => { generation.current += 1; setMode(null); };
+  const onDiagnostics = useCallback((summary: IndoorCaptureDiagnostics) => {
+    if (generation.current === run && mode === "capture") setCapture(summary);
+  }, [run, mode]);
   const onEvent = (event: IndoorTrackingEvent, diagnostic: BasaltSessionDiagnostic) => {
     if (generation.current !== run || mode !== "basalt") return;
     const candidate = diagnostic.state === "conditional";
@@ -44,10 +48,13 @@ export function IndoorCloudSelfTest() {
     <Text style={styles.note}>Local source smoke only · physical accuracy unmeasured</Text>
     <Text style={styles.note}>Events {totals.events} · candidates {totals.candidates} · losses {totals.losses}{totals.saturated ? " · count limit reached" : ""}</Text>
     <Text style={styles.note}>Last reason: {totals.reason}</Text>
+    {mode === "capture" && capture ? <Text style={styles.note}>
+      Frames accepted {capture.framesAccepted} · ACK successes (all channels) {capture.transportAckSuccesses} · failures {capture.transportAckFailures}
+    </Text> : null}
     {mode === null ? <View style={styles.menu}>
-      <Pressable accessibilityRole="button" style={styles.button} onPress={() => open("capture")}><Text style={styles.label}>Open capture diagnostics</Text></Pressable>
-      <Pressable accessibilityRole="button" style={styles.button} onPress={() => open("basalt")}><Text style={styles.label}>Open offline Basalt</Text></Pressable>
-    </View> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} /> :
+      <Pressable accessibilityRole="button" accessibilityLabel="Open capture diagnostics" testID="indoor-selftest-capture" style={styles.button} onPress={() => open("capture")}><Text style={styles.label}>Open capture diagnostics</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open offline Basalt" testID="indoor-selftest-basalt" style={styles.button} onPress={() => open("basalt")}><Text style={styles.label}>Open offline Basalt</Text></Pressable>
+    </View> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} onDiagnostics={onDiagnostics} /> :
       <BasaltIndoorSession key={run} ownerScope={`cloud-selftest:run-${run}`} onEvent={onEvent} onClose={close} />}
   </View>;
 }

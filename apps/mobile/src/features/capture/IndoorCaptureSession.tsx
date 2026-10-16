@@ -12,12 +12,25 @@ function diagnosticText(value: NativeDiagnostic<string | number> | undefined): s
   return text.length > 64 ? `${text.slice(0, 64)}…` : text;
 }
 
+/** Primitive counters only; cumulative for one controller instance, including across Stop/Start.
+ * Successful ACKs increment in the controller only after the native promise resolves and
+ * its generation/transport are still current. This is transport proof, never estimator consumption.
+ */
+export type IndoorCaptureDiagnostics = Readonly<{
+  counterScope: "controller-instance-lifetime";
+  generation: number; phase: IndoorCaptureSnapshot["phase"]; active: boolean;
+  framesAccepted: number; imuBatchesAccepted: number; imuSamplesAccepted: number; auxiliaryBatchesAccepted: number;
+  transportAckSuccesses: number; transportAckFailures: number;
+}>;
+
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
-export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics" }: {
+export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics }: {
   processor?: IndoorCaptureProcessor; onClose(): void; presentation?: "diagnostics" | "source-only";
+  onDiagnostics?(summary: IndoorCaptureDiagnostics): void;
 }) {
   const [NativeView, setNativeView] = useState<ReturnType<typeof getIndoorCaptureView>>(null);
   const available = useRef(false);
+  const diagnosticsCallback = useRef(onDiagnostics); diagnosticsCallback.current = onDiagnostics;
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
   const controller = useMemo(() => {
     const next: IndoorCaptureController = new IndoorCaptureController({ available: () => available.current,
@@ -27,6 +40,15 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
     return next;
   }, [processor]);
   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
+  const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({
+    counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,
+    framesAccepted: snapshot.framesReceived, imuBatchesAccepted: snapshot.imuBatchesReceived, imuSamplesAccepted: snapshot.imuSamplesReceived,
+    auxiliaryBatchesAccepted: snapshot.auxiliaryBatchesReceived, transportAckSuccesses: snapshot.transportAcks, transportAckFailures: snapshot.transportAckFailures,
+  }), [snapshot.generation, snapshot.phase, snapshot.active, snapshot.framesReceived, snapshot.imuBatchesReceived, snapshot.imuSamplesReceived,
+    snapshot.auxiliaryBatchesReceived, snapshot.transportAcks, snapshot.transportAckFailures]);
+  useEffect(() => {
+    try { diagnosticsCallback.current?.(summary); } catch { /* Presentation failure cannot change native ACK or camera ownership. */ }
+  }, [summary]);
   useEffect(() => {
     let view: ReturnType<typeof getIndoorCaptureView> = null;
     try { view = getIndoorCaptureView(); } catch { /* Missing native capability stays unavailable. */ }
