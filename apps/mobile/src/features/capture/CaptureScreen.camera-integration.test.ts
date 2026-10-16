@@ -68,6 +68,7 @@ vi.mock("@/sync/syncQueue", () => ({ syncOutbox: vi.fn(async () => ({ outcome: "
 vi.mock("./masterAudioCapture", () => ({ persistMasterAudioCapture: vi.fn(), masterAudioCaptureFailureCopy: () => ({ status: "failed", alert: "failed" }) }));
 
 import { CaptureScreen } from "./CaptureScreen";
+import { CaptureCameraOwner } from "./capture-camera-owner";
 const walkthrough: LocalWalkthrough = { id: "authored-walkthrough", name: "Authored walkthrough", address: null, status: "active", owner_id: "authored-owner", updated_at: "2026-10-16T00:00:00Z", default_floor_id: "authored-floor" };
 const session = { user: { id: "authored-owner" } } as Session;
 const element = (owner = session, plan = walkthrough) => React.createElement(CaptureScreen, { session: owner, walkthrough: plan, onClose: vi.fn() });
@@ -81,6 +82,7 @@ beforeEach(() => {
   cleanup(); vi.clearAllMocks(); native.available = true; native.platform = "android"; native.appState = "active"; native.listeners.clear(); native.requestClose = null;
   native.nativeMounts = 0; native.nativeUnmounts = 0; native.mediaMounts = 0; native.mediaUnmounts = 0;
   native.requestCamera.mockReset().mockResolvedValue({ granted: true }); native.takePicture.mockReset().mockResolvedValue({ uri: "authored-local-photo" });
+  native.copyMedia.mockReset().mockResolvedValue("authored-copied-photo"); native.createMedia.mockReset().mockResolvedValue("authored-media");
 });
 afterEach(cleanup);
 
@@ -131,6 +133,41 @@ describe("actual CaptureScreen camera composition with authored native hosts", (
     render(element()); fireEvent.click(screen.getByRole("button", { name: "Photo/video" })); fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Photo" }));
     await waitFor(() => expect(native.createMedia).toHaveBeenCalledOnce()); await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(native.createMedia).toHaveBeenCalledWith(expect.objectContaining({ ownerId: session.user.id, walkthroughId: walkthrough.id, kind: "photo", localPath: "authored-copied-photo" }));
+  });
+  it("retires the old owner in layout commit before an enclosing layout observer", async () => {
+    const scopeChanges = vi.spyOn(CaptureCameraOwner.prototype, "changeScope");
+    const observed: Array<string | null> = [];
+    function CommittedScope({ owner, plan }: { owner: Session; plan: LocalWalkthrough }) {
+      React.useLayoutEffect(() => { observed.push(scopeChanges.mock.calls.at(-1)?.[0] ?? null); }, [owner.user.id, plan.id]);
+      return element(owner, plan);
+    }
+    const view = render(React.createElement(CommittedScope, { owner: session, plan: walkthrough }));
+    await openIndoor();
+    const nextOwner = { user: { id: "next-authored-owner" } } as Session;
+    const nextPlan = { ...walkthrough, id: "next-authored-walkthrough" };
+    view.rerender(React.createElement(CommittedScope, { owner: nextOwner, plan: nextPlan }));
+    expect(observed).toEqual([JSON.stringify([session.user.id, walkthrough.id]), JSON.stringify([nextOwner.user.id, nextPlan.id])]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    scopeChanges.mockRestore();
+  });
+  it("finishes an already-started old copy after Close without closing the later indoor owner", async () => {
+    const copy = deferred<string>(); native.copyMedia.mockReturnValueOnce(copy.promise); render(element());
+    fireEvent.click(screen.getByRole("button", { name: "Photo/video" })); fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Photo" }));
+    await waitFor(() => expect(native.copyMedia).toHaveBeenCalledOnce());
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" })); await openIndoor();
+    await act(async () => { copy.resolve("authored-completed-old-copy"); await copy.promise; });
+    expect(native.createMedia).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ ownerId: session.user.id, walkthroughId: walkthrough.id, localPath: "authored-completed-old-copy" }));
+    expect(screen.getByTestId("indoor-native-camera")).toBeTruthy(); expect(native.nativeUnmounts).toBe(0);
+  });
+  it("finishes a copy in its captured old scope after account/walkthrough changes", async () => {
+    const copy = deferred<string>(); native.copyMedia.mockReturnValueOnce(copy.promise); const view = render(element());
+    fireEvent.click(screen.getByRole("button", { name: "Photo/video" })); fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Photo" }));
+    await waitFor(() => expect(native.copyMedia).toHaveBeenCalledOnce());
+    view.rerender(element({ user: { id: "next-authored-owner" } } as Session, { ...walkthrough, id: "next-authored-walkthrough" })); await openIndoor();
+    await act(async () => { copy.resolve("authored-old-scope-copy"); await copy.promise; });
+    expect(native.createMedia).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ ownerId: session.user.id, walkthroughId: walkthrough.id, localPath: "authored-old-scope-copy" }));
+    expect(native.copyMedia).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ walkthroughId: walkthrough.id, sourceUri: "authored-local-photo" }));
+    expect(screen.getByTestId("indoor-native-camera")).toBeTruthy(); expect(native.nativeUnmounts).toBe(0);
   });
   it("a late retired photo cannot save or close a later indoor lease", async () => {
     const photo = deferred<{ uri: string }>(); native.takePicture.mockReturnValueOnce(photo.promise); render(element());

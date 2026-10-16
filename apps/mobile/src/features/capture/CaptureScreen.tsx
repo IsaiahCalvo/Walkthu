@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppState,
@@ -109,15 +109,20 @@ export function CaptureScreen({
 
   const recording = startedAt !== null;
 
-  useEffect(() => {
+  // Retire the old committed scope before any passive effects or queued async continuation.
+  useLayoutEffect(() => {
     cameraOwner.changeScope(scopeKey);
     setCamera(null);
+    return () => cameraOwner.changeScope(null);
+  }, [cameraOwner, scopeKey]);
+
+  useEffect(() => {
     try { setIndoorAvailable(Platform.OS === "android" && getIndoorCaptureView() !== null); }
     catch { setIndoorAvailable(false); }
     const subscription = AppState.addEventListener("change", state => {
       if (state !== "active") { cameraOwner.retire(); setCamera(null); }
     });
-    return () => { subscription.remove(); cameraOwner.changeScope(null); };
+    return () => { subscription.remove(); };
   }, [cameraOwner, scopeKey]);
 
   function openCamera(mode: CaptureCameraMode) {
@@ -392,7 +397,9 @@ export function CaptureScreen({
       kind: input.kind,
       filename,
     });
-    if (!cameraOwner.owns(lease, scopeKey)) return;
+    // Once the scoped copy starts, finish its original media row even after Close/scope
+    // retirement. Dropping this completion would strand the new copy. The captured
+    // owner/walkthrough/node/time never switch to the later render or camera lease.
     const context = captureWindowForTimestamp({
       capturedAtMs: elapsedMs,
       recordingDurationMs: Math.max(elapsedMs, 1),
