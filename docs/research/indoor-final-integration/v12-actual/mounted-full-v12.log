@@ -1,0 +1,116 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  29 passed (29)
+      Tests  624 passed (624)
+   Start at  23:35:59
+   Duration  18.21s (transform 1.87s, setup 0ms, import 3.19s, tests 3.57s, environment 5ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+
+ Test Files  302 passed (302)
+      Tests  2295 passed (2295)
+   Start at  23:36:20
+   Duration  787.51s (transform 21.34s, setup 5.39s, import 69.86s, tests 411.21s, environment 200.92s)
+
+
+> @walkthrough/mobile@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+ ❯ src/features/capture/NativeViewerHost.test.ts (9 tests | 7 failed) 463ms
+     × mounts the real default source in external-viewer mode only after a current web request 71ms
+     × retires the native source on background and never automatically restarts it 17ms
+     × readonly mode never advertises or mounts a provider, including stale prior callbacks 11ms
+     × preserves a live source through same-walkthrough SPA page/hash changes and retires another route 12ms
+     × retires on a foreign SPA message URL even before its navigation callback 7ms
+     × removes the descriptor during same-document auth navigation and requires a fresh request on return 5ms
+     × passes a separate request-scoped auxiliary callback and rejects it after readOnly retirement 45ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > mounts the real default source in external-viewer mode only after a current web request
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > retires the native source on background and never automatically restarts it
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > readonly mode never advertises or mounts a provider, including stale prior callbacks
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > preserves a live source through same-walkthrough SPA page/hash changes and retires another route
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > retires on a foreign SPA message URL even before its navigation callback
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > removes the descriptor during same-document auth navigation and requires a fresh request on return
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > passes a separate request-scoped auxiliary callback and rejects it after readOnly retirement
+Error: [vitest] No "ScrollView" export is defined on the "react-native" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("react-native"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ NativeSourceChoice src/features/capture/NativeTrackingProvider.tsx:30:42
+     28|   if (choice === "arcore") return <ArcoreIndoorSession ownerScope={req…
+     29|     allowConditionalSdkPlane onEvent={onEvent} onClose={onClose} />;
+     30|   return <View style={styles.container}><ScrollView style={styles.opti…
+       |                                          ^
+     31|     <Text>Choose camera motion</Text>
+     32|     <Text style={styles.hint}>Experimental estimates need two plan con…
+ ❯ Object.react_stack_bottom_frame ../../node_modules/react-dom/cjs/react-dom-client.development.js:25904:20
+ ❯ renderWithHooks ../../node_modules/react-dom/cjs/react-dom-client.development.js:7662:22
+ ❯ updateFunctionComponent ../../node_modules/react-dom/cjs/react-dom-client.development.js:10166:19
+ ❯ beginWork ../../node_modules/react-dom/cjs/react-dom-client.development.js:11778:18
+ ❯ runWithFiberInDEV ../../node_modules/react-dom/cjs/react-dom-client.development.js:874:13
+ ❯ performUnitOfWork ../../node_modules/react-dom/cjs/react-dom-client.development.js:17641:22
+ ❯ workLoopSync ../../node_modules/react-dom/cjs/react-dom-client.development.js:17469:41
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+ Test Files  1 failed | 41 passed (42)
+      Tests  7 failed | 495 passed (502)
+   Start at  23:49:29
+   Duration  54.60s (transform 4.93s, setup 0ms, import 11.21s, tests 12.04s, environment 18.84s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/mobile
+npm error workspace @walkthrough/mobile@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/mobile
+npm error command failed
+npm error command sh -c vitest run
