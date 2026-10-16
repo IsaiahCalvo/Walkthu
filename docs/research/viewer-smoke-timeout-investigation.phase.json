@@ -1,0 +1,220 @@
+{
+  "schema": "walkthu-viewer-smoke-phase-observation-v1",
+  "actual_outer_exit": 0,
+  "receipt": {
+    "status": "passed",
+    "cap_seconds": 90,
+    "source_before": {
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "228deb25b271778422a6c7f4d8c5ece12183f95aefbbb07787b88702810ecd24",
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx": "7583df743b13cf58c4f9d09cf14129007a64ceebfe02218db8d56d0b3409b402",
+      "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "5b57360312e89542e5686aa72bb30d7c790b34486ba70216a5b11cdebee91294"
+    },
+    "reaping_helper_sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+    "contention": "Root DB CPU0,1; nativeCPU0,1,3; diagnosticCPU1. Comparably contended, not quiet or sole-cause experiment.",
+    "commands": [
+      {
+        "label": "tests",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+          "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--testNamePattern",
+          "renders a walkthrough-like viewer and opens a pin notes workflow",
+          "--reporter=verbose",
+          "--reporter=json",
+          "--outputFile.json=/workspace/scratch/viewer-smoke-phase/tests.json"
+        ],
+        "state": "terminal",
+        "pid": 271414,
+        "exit": 0,
+        "actual_terminal_exit": 0,
+        "cleanup": {
+          "reaped": [],
+          "signalled": [],
+          "remaining_owned_children": [],
+          "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+        },
+        "wall_seconds": 25.918347868981073,
+        "log_sha256": "63ca8a8107959c017fae5dca3fafe02c554543a8e109cc9dae0979a933b3c02c"
+      }
+    ],
+    "ownership": {
+      "linux_child_subreaper": true,
+      "owner_pid": 271379,
+      "historical_pid1_zombies_claimed": false
+    },
+    "source_after": {
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "228deb25b271778422a6c7f4d8c5ece12183f95aefbbb07787b88702810ecd24",
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx": "7583df743b13cf58c4f9d09cf14129007a64ceebfe02218db8d56d0b3409b402",
+      "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "5b57360312e89542e5686aa72bb30d7c790b34486ba70216a5b11cdebee91294"
+    },
+    "source_unchanged": true,
+    "wall_seconds": 26.244683816999895,
+    "within_cap": true,
+    "original_smoke_restored": true
+  },
+  "vitest_json": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 4,
+    "numPassedTests": 1,
+    "numFailedTests": 0,
+    "numPendingTests": 3,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1792171592472,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke renders a walkthrough-like viewer and opens a pin notes workflow",
+            "status": "passed",
+            "title": "renders a walkthrough-like viewer and opens a pin notes workflow",
+            "duration": 3896.694301000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke renders image floor pages as positioning targets for selection overlays",
+            "status": "skipped",
+            "title": "renders image floor pages as positioning targets for selection overlays",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+            "status": "skipped",
+            "title": "runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke exits on another tool, readonly transition and asset replacement without duplicating canvases",
+            "status": "skipped",
+            "title": "exits on another tool, readonly transition and asset replacement without duplicating canvases",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1792171609525,
+        "endTime": 1792171613421.6943,
+        "status": "passed",
+        "message": "",
+        "name": "/workspace/scratch/viewer-smoke-timeout/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx"
+      }
+    ]
+  },
+  "phases": [
+    {
+      "label": "test-enter",
+      "elapsed_ms": 0.002307999999175081
+    },
+    {
+      "label": "before-render",
+      "elapsed_ms": 2.0511139999980514
+    },
+    {
+      "label": "after-render",
+      "elapsed_ms": 922.3344450000004
+    },
+    {
+      "label": "before-pin-query",
+      "elapsed_ms": 978.0643119999986
+    },
+    {
+      "label": "pin-available",
+      "elapsed_ms": 2548.1696139999985
+    },
+    {
+      "label": "after-doubleclick",
+      "elapsed_ms": 2878.8836779999983
+    },
+    {
+      "label": "popup-available",
+      "elapsed_ms": 2992.900945999998
+    },
+    {
+      "label": "before-add-notes-query-click",
+      "elapsed_ms": 2994.8308259999976
+    },
+    {
+      "label": "after-add-notes-click",
+      "elapsed_ms": 3700.3624610000006
+    },
+    {
+      "label": "editor-available",
+      "elapsed_ms": 3826.8182290000004
+    },
+    {
+      "label": "after-change",
+      "elapsed_ms": 3856.629066999998
+    },
+    {
+      "label": "after-value-wait",
+      "elapsed_ms": 3869.3531519999997
+    },
+    {
+      "label": "before-listener-cleanup",
+      "elapsed_ms": 3873.5063249999985
+    }
+  ],
+  "phase_log": {
+    "sha256": "63ca8a8107959c017fae5dca3fafe02c554543a8e109cc9dae0979a933b3c02c",
+    "text": "\n RUN  v4.1.10 /workspace/scratch/viewer-smoke-timeout/apps/web\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[smoke-phase] test-enter 0.002307999999175081\n[smoke-phase] before-render 2.0511139999980514\n[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }\n[smoke-phase] after-render 922.3344450000004\n[smoke-phase] before-pin-query 978.0643119999986\n\nstderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-1:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'\n}\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[smoke-phase] pin-available 2548.1696139999985\n[smoke-phase] after-doubleclick 2878.8836779999983\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[smoke-phase] popup-available 2992.900945999998\n[smoke-phase] before-add-notes-query-click 2994.8308259999976\n[smoke-phase] after-add-notes-click 3700.3624610000006\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[smoke-phase] editor-available 3826.8182290000004\n[smoke-phase] after-change 3856.629066999998\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[smoke-phase] after-value-wait 3869.3531519999997\n[smoke-phase] before-listener-cleanup 3873.5063249999985\n\n \u2713 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow 3897ms\n \u2193 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders image floor pages as positioning targets for selection overlays\n \u2193 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n \u2193 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  17:26:32\n   Duration  20.87s (transform 9.44s, setup 108ms, import 12.35s, tests 3.90s, environment 3.82s)\n\nJSON report written to /workspace/scratch/viewer-smoke-phase/tests.json\n"
+  },
+  "marker_patch": {
+    "sha256": "2923be3937560b719c0d927c884b202f0bd628203ce19d213e1062494f7e298f",
+    "text": "--- original-smoke\n+++ phase-only-smoke\n@@ -377,14 +377,18 @@\n   });\n \n   it(\"renders a walkthrough-like viewer and opens a pin notes workflow\", async () => {\n+    const __phaseStart=performance.now();\n+    console.log(\"[smoke-phase]\", \"test-enter\", performance.now() - __phaseStart);\n     const noteEvents: CustomEvent[] = [];\n     const removeNotesChanged = addWalkthroughEventListener(\n       \"walkthrough.notes.changed\",\n       (event) => noteEvents.push(event),\n     );\n \n+    console.log(\"[smoke-phase]\", \"before-render\", performance.now() - __phaseStart);\n     render(<WalkthroughViewer initialData={walkthroughFixture()} />);\n \n+    console.log(\"[smoke-phase]\", \"after-render\", performance.now() - __phaseStart);\n     expect(screen.getByTestId(\"walkthrough-viewer\")).toBeInTheDocument();\n     expect(screen.getByTestId(\"viewer-top-bar\")).toHaveTextContent(\n       \"Smoke Test Walkthrough\",\n@@ -405,26 +409,35 @@\n     expect(screen.getByTestId(\"floor-rail\")).toBeInTheDocument();\n     expect(screen.getByTestId(\"viewer-toolbar\")).toBeInTheDocument();\n \n+    console.log(\"[smoke-phase]\", \"before-pin-query\", performance.now() - __phaseStart);\n     const pin = await screen.findByRole(\n       \"button\",\n       { name: \"Pin Kitchen sink note\" },\n       { timeout: 5000 },\n     );\n+    console.log(\"[smoke-phase]\", \"pin-available\", performance.now() - __phaseStart);\n     fireEvent.doubleClick(pin);\n \n+    console.log(\"[smoke-phase]\", \"after-doubleclick\", performance.now() - __phaseStart);\n     const popup = await screen.findByTestId(\"pin-popup\");\n+    console.log(\"[smoke-phase]\", \"popup-available\", performance.now() - __phaseStart);\n     expect(popup).toHaveAttribute(\"data-pin-id\", \"node-1\");\n \n+    console.log(\"[smoke-phase]\", \"before-add-notes-query-click\", performance.now() - __phaseStart);\n     fireEvent.click(screen.getByRole(\"button\", { name: \"Add notes\" }));\n \n+    console.log(\"[smoke-phase]\", \"after-add-notes-click\", performance.now() - __phaseStart);\n     const notesEditor = await screen.findByLabelText(\"Type notes for this pin\u2026\");\n+    console.log(\"[smoke-phase]\", \"editor-available\", performance.now() - __phaseStart);\n     fireEvent.change(notesEditor, {\n       target: { value: \"Observed leak under fixture sink\" },\n     });\n \n+    console.log(\"[smoke-phase]\", \"after-change\", performance.now() - __phaseStart);\n     await waitFor(() => {\n       expect(notesEditor).toHaveValue(\"Observed leak under fixture sink\");\n     });\n+    console.log(\"[smoke-phase]\", \"after-value-wait\", performance.now() - __phaseStart);\n     expect(noteEvents).toHaveLength(1);\n     expect(noteEvents[0].detail).toMatchObject({\n       walkthroughId: \"walkthrough-smoke\",\n@@ -433,6 +446,7 @@\n       delta: 1,\n     });\n \n+    console.log(\"[smoke-phase]\", \"before-listener-cleanup\", performance.now() - __phaseStart);\n     removeNotesChanged();\n   });\n \n",
+    "added_lines": 14,
+    "deleted_lines": 0,
+    "only_primitive_phase_insertions": true
+  },
+  "runner": {
+    "sha256": "bc12f63687045310d6a54587f1a63a76a72a9ff239098407ad3c50488da7f594",
+    "source": "import importlib.util,json,os,pathlib,subprocess,time,signal,hashlib,sys\nroot=pathlib.Path('/workspace/scratch/viewer-smoke-timeout'); out=pathlib.Path('/workspace/scratch/viewer-smoke-phase'); started=time.monotonic(); deadline=started+90\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nhelper=root/'experiments/go-webview-vio-bridge/reaping.py'; spec=importlib.util.spec_from_file_location('reaping',helper); reap=importlib.util.module_from_spec(spec);spec.loader.exec_module(reap)\nsmoke=root/'apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx'\noriginal=smoke.read_bytes(); original_sha=sha(smoke); original_text=original.decode()\nstart=original_text.index('  it(\"renders a walkthrough-like viewer and opens a pin notes workflow\"')\nend=original_text.index('  it(\"renders image floor pages',start)\nbody=original_text[start:end]\nsteps=[\n('    const noteEvents: CustomEvent[] = [];','test-enter'),\n('    render(<WalkthroughViewer initialData={walkthroughFixture()} />);','before-render'),\n('    expect(screen.getByTestId(\"walkthrough-viewer\"))','after-render'),\n('    const pin = await screen.findByRole(','before-pin-query'),\n('    fireEvent.doubleClick(pin);','pin-available'),\n('    const popup = await screen.findByTestId','after-doubleclick'),\n('    expect(popup).toHaveAttribute','popup-available'),\n('    fireEvent.click(screen.getByRole(\"button\", { name: \"Add notes\" }));','before-add-notes-query-click'),\n('    const notesEditor = await screen.findByLabelText','after-add-notes-click'),\n('    fireEvent.change(notesEditor,','editor-available'),\n('    await waitFor(() => {','after-change'),\n('    expect(noteEvents).toHaveLength(1);','after-value-wait'),\n('    removeNotesChanged();','before-listener-cleanup')]\nfor needle,label in steps:\n if body.count(needle)!=1: raise ValueError('Ambiguous phase needle:'+label)\n marker='    console.log(\"[smoke-phase]\", \"'+label+'\", performance.now() - __phaseStart);\\n'\n if label=='test-enter': marker='    const __phaseStart=performance.now();\\n'+marker\n body=body.replace(needle,marker+needle,1)\npatched=original_text[:start]+body+original_text[end:]\nimport difflib\n(out/'markers.diff').write_text(''.join(difflib.unified_diff(original_text.splitlines(True),patched.splitlines(True),fromfile='original-smoke',tofile='phase-only-smoke')))\n(out/'original.sha256').write_text(original_sha+'\\n')\nsmoke.write_text(patched)\npaths=['apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx','apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx','apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx']; before={p:sha(root/p) for p in paths}; result={'status':'pending','cap_seconds':90,'source_before':before,'reaping_helper_sha256':sha(helper),'contention':'Root DB CPU0,1; nativeCPU0,1,3; diagnosticCPU1. Comparably contended, not quiet or sole-cause experiment.','commands':[],'ownership':reap.enable_subreaper()}\nnode='/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node'; cmds=[('tests',[node,'/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs','run','src/components/viewer/walkthrough-viewer.smoke.test.tsx','--maxWorkers=1','--no-file-parallelism','--testNamePattern','renders a walkthrough-like viewer and opens a pin notes workflow','--reporter=verbose','--reporter=json','--outputFile.json='+str(out/'tests.json')])]\ndef save(): (out/'receipt.json').write_text(json.dumps(result,indent=2)+'\\n')\nsave()\ntry:\n for label,argv in cmds:\n  row={'label':label,'argv':argv,'state':'started'};result['commands'].append(row);save();began=time.monotonic(); p=None\n  try:\n   with (out/(label+'.log')).open('w') as log:\n    p=subprocess.Popen(argv,cwd=root/'apps/web',env={**os.environ,'VITEST_MAX_WORKERS':'1'},stdout=log,stderr=subprocess.STDOUT,start_new_session=True)\n    row['pid']=p.pid;p.wait(timeout=max(1,deadline-time.monotonic()-5));row['exit']=p.returncode\n  except subprocess.TimeoutExpired:\n   row['timed_out']=True\n  finally:\n   if p:\n    for sig in [signal.SIGTERM,signal.SIGKILL]:\n     try: os.killpg(p.pid,sig)\n     except ProcessLookupError: pass\n    p.wait(timeout=3);row['actual_terminal_exit']=p.returncode;row['cleanup']=reap.cleanup_adopted()\n   row['wall_seconds']=time.monotonic()-began;row['state']='terminal';row['log_sha256']=sha(out/(label+'.log'));save()\n  if time.monotonic()>=deadline-5: break\n result['source_after']={p:sha(root/p) for p in paths};result['source_unchanged']=before==result['source_after'];result['wall_seconds']=time.monotonic()-started;result['within_cap']=result['wall_seconds']<=90\n result['status']='passed' if len(result['commands'])==1 and all(c.get('exit')==0 and not c.get('timed_out') and not c['cleanup']['remaining_owned_children'] for c in result['commands']) and result['source_unchanged'] and result['within_cap'] else 'failed'\nexcept BaseException as e: result.update(status='failed',error=repr(e),wall_seconds=time.monotonic()-started)\nfinally:\n smoke.write_bytes(original)\n result['original_smoke_restored']=sha(smoke)==original_sha\n save();print(json.dumps(result),flush=True)\nsys.exit(0 if result['status']=='passed' else 1)\n"
+  },
+  "original_smoke_sha256_restored": "303997043719b83ebac5096986a1ff8b9a6dc40371859a8bbee56b4b4f306fa9",
+  "selected_tests": 1,
+  "skipped_tests": 3,
+  "test_limit_ms": 5000,
+  "inner_pin_limit_ms": 5000,
+  "interpretation": "One successful contended first-case observation, not reproduction of failure and not causal sole-change proof. Broad first-pin role scan and Add-notes query/click plus initial render consumed most observed time; no required unresolved async mock/gate demonstrated.",
+  "next_action": "After main freeze ends, consider narrowly scoping role queries to actual page/popup and unconditional listener cleanup in test hygiene; preserve semantics/limits and verify unchanged functional behavior. Do not reinterpret previous failed10-case run as a pass."
+}
