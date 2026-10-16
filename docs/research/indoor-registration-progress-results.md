@@ -72,7 +72,11 @@ Commands use `node /workspace/scratch/indoor-runtime/node_modules/vitest/vitest.
 `typescript/bin/tsc`, or `eslint/bin/eslint.js`; exact argv/cwd/exit/wall records
 remain in `/tmp/walkthu-registration-progress-checks/{initial-receipt,progress-only-receipt,receipt}.json`.
 The aggregate `evidence.json` SHA256 is
-`2d37a6872ae0ebb8f9a1de710ff2002f3335b171591993847c2a99263523cc38`.
+`e5b05826131517d187e8d196d821e17a181dcdd2cd8b80531fc8d5f6d491da32`. The original aggregate (`2d37a6872ae0ebb8f9a1de710ff2002f3335b171591993847c2a99263523cc38`)
+remains preserved externally as `evidence-before-owner-label-correction.json`.
+Its misleading `independent_engine_result` key was renamed `shared_engine_result`;
+all tests above were executed by the implementation agent. The independent
+reviewer inspected source and saved logs without executing tests.
 
 The first focused engine invocation retained 40 passes/one authored failure in
 2.131040s. The test expected `needs-first-fix` immediately after Resume, but
@@ -105,6 +109,15 @@ The comparison in `indoor-mvp-completion-audit.md` of app tree `7a7c919...` with
 changed application code**. This additive correction preserves the original
 audit/checkpoint without inventing a newer browser run or full-gate result.
 
-Next: independent source review and root's fresh integrated gate. Explicit
+Independent source review passed **29 checks**, with no findings or source edits.
+The separate read-only proof is
+`/tmp/walkthu-registration-progress-independent-audit.json`, SHA256
+`a9bcaed526b43832cc96194a55d7e3148dbf0883d79c9fb961febfc644f6aa9a`.
+It verifies the five final source identities, unchanged preexisting engine
+admission/math/gates, source-backed tie semantics, the actual-provider panel
+control, and saved check/failure receipts. It does not claim independent test
+execution, report-publication review or a full application gate.
+
+Next: root's fresh integrated gate. Explicit
 reusable physical-level bindings remain a separate backlog task; this slice
 does not require preclassifying supplied plans or silently relocate the person.
