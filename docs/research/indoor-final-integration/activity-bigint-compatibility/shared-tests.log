@@ -1,0 +1,13 @@
+
+> @walkthrough/shared@0.1.0 test
+> vitest run src/indoor/activity-time-bin.test.ts
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  12:19:39
+   Duration  2.16s (transform 169ms, setup 0ms, import 286ms, tests 853ms, environment 0ms)
+
