@@ -1,0 +1,19 @@
+{
+  "observation": "post-terminal current tree check; not a contemporaneous finalizer assertion",
+  "observed_unix": 1792190413.5603673,
+  "trees": {
+    "apps": "e1598e2419c55c4ca1e71bb052f8be798fa3bd8e",
+    "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+    "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a"
+  },
+  "protected_dirty": "",
+  "matches_frozen_trees": true
+}

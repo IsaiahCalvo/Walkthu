@@ -1,0 +1,5 @@
+# Integrated type checking
+
+The first complete shared→web→mobile command failed in154.678689s. Shared type checking completed; web TypeScript exhausted its768MiB Node old-space and exited134. Mobile did not run. This is a resource-limited failed check, not a type diagnostic or a passed application gate. Owned children were empty, cgroup OOM counters stayed zero, and the actual memory/disk samples are retained. The first checker did not run source verification in its failure finalizer. A later recorded tree check matches every frozen tree; it does not replace the missing contemporaneous assertion.
+
+The Android guest subsequently stopped and released its resources. A distinct second attempt uses2048MiB old-space, an explicit3GiB physical estimate (not a reservation), and runs post-source checks even on failure. No TypeScript option, source, assertion or dependency is loosened. Its results remain pending until actual completion. This is only whole integrated types; full verify:lint remains required.

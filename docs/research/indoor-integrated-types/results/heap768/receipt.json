@@ -1,0 +1,59 @@
+{
+  "state": "failed",
+  "full_verification": false,
+  "commands": [
+    {
+      "name": "actual-integrated-typecheck",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "typecheck"
+      ],
+      "state": "failed",
+      "process_group": 349395,
+      "exit_code": 134,
+      "remaining_owned": [],
+      "elapsed_s": 153.3010349170072
+    }
+  ],
+  "remaining_owned": [],
+  "source_before_verified": true,
+  "plan_sha256": "17f2b303e886ff5090a538ba20bbc1aabf75eecb1bacdf9f86cafea46460dcdb",
+  "source_commit": "f11a66086a02741dccf60e76d8008022552fd37c",
+  "cpu_affinity": [
+    4
+  ],
+  "error_type": "RuntimeError",
+  "error": "Scoped stage failed; retain actual log",
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 14929420288,
+    "peak_memory_current_bytes": 17179869184,
+    "minimum_disk_free_bytes": 1614262272,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 4162666496,
+      "shmem": 8375947264,
+      "kernel": 1885728768,
+      "memory_current": 16672714752,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1614262272,
+      "conservative_bytes": 14424342528,
+      "stage": "actual-integrated-typecheck",
+      "monotonic_s": 160119.434919077,
+      "ordinal": 258
+    }
+  },
+  "elapsed_s": 154.67841297900304
+}
