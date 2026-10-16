@@ -180,8 +180,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/materialize.cjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/materialize.cjs",
-      "bytes": 3575,
-      "sha256": "6f2159438fb382b75f59703a3f599a90bee3e1b6b7bb6659b081fdff0ab9e469"
+      "bytes": 3594,
+      "sha256": "018b4cb3b9b630d06fb2fb9cd562bc6659582a7c93dbbd5ee951e3193cbdee4b"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/pipeline.mjs",
@@ -240,8 +240,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/seal-bundle.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/seal-bundle.py",
-      "bytes": 2418,
-      "sha256": "51ab9ba209c67f5cbf17154cdcea0c14736a434c31b57411a8448a2257859701"
+      "bytes": 2464,
+      "sha256": "267182918a9e9cafde23ce9eb0bda430b452c2296a8a520c44beaa976d367da7"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/seal-output.py",

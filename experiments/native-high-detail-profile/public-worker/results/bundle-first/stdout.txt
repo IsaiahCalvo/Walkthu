@@ -1,0 +1,12 @@
+Error: Build failed with 1 error:
+error: Cannot use plugins in synchronous API calls
+    at fakeBuildError (/workspace/scratch/indoor-runtime/node_modules/esbuild/lib/main.js:2407:17)
+    at validateBuildSyncOptions (/workspace/scratch/indoor-runtime/node_modules/esbuild/lib/main.js:2417:46)
+    at Object.buildSync (/workspace/scratch/indoor-runtime/node_modules/esbuild/lib/main.js:2443:7)
+    at Object.buildSync (/workspace/scratch/indoor-runtime/node_modules/esbuild/lib/main.js:2174:32)
+    at build (/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/materialize.cjs:6:56)
+    at /tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/materialize.cjs:7:253
+    at Object.<anonymous> (/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/materialize.cjs:11:707)
+    at Module._compile (node:internal/modules/cjs/loader:1872:14)
+    at Object..js (node:internal/modules/cjs/loader:2003:10)
+    at Module.load (node:internal/modules/cjs/loader:1594:32)
