@@ -1,1 +1,1 @@
-{"platforms":["android"],"android":{"modules":["expo.modules.walkthuvioassets.WalkthuVioAssetsModule"]}}
+{"platforms":["android"],"android":{"modules":["expo.modules.walkthuvioassets.WalkthuVioAssetsModule","expo.modules.walkthuvioassets.WalkthuOriginalFlowAssetsModule"]}}

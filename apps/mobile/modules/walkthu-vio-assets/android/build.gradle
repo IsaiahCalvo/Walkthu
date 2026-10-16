@@ -16,6 +16,18 @@ if (externalAssets) {
   manifestHash = java.security.MessageDigest.getInstance('SHA-256').digest(manifest.bytes).encodeHex().toString()
   if (manifestHash != expectedManifestSha256) throw new GradleException('VIO external assets differ from the source-pinned manifest')
 }
+// Separate optional two-module variant; never falls back to the legacy asset prefix.
+def originalFlowAssets = providers.gradleProperty('walkthuOriginalFlowAssetsDir')
+  .orElse(providers.environmentVariable('WALKTHU_ORIGINAL_FLOW_ASSETS_DIR')).orNull
+// Replaced only after exact external manifest materialization; source participates in native fingerprint.
+def expectedOriginalFlowManifestSha256 = ''
+def originalFlowManifestHash = ''
+if (originalFlowAssets) {
+  def manifest = new File(originalFlowAssets, 'walkthu-original-flow-assets/manifest.json')
+  if (!manifest.isFile() || manifest.length() > 65536) throw new GradleException('Original Flow external manifest missing or oversized')
+  originalFlowManifestHash = java.security.MessageDigest.getInstance('SHA-256').digest(manifest.bytes).encodeHex().toString()
+  if (originalFlowManifestHash != expectedOriginalFlowManifestSha256) throw new GradleException('Original Flow assets differ from source-pinned manifest')
+}
 android {
   namespace 'expo.modules.walkthuvioassets'
   buildFeatures { buildConfig true }
@@ -23,6 +35,8 @@ android {
     versionCode 1
     versionName project.version.toString()
     buildConfigField 'String', 'WALKTHU_VIO_ASSET_MANIFEST_SHA256', '"' + manifestHash + '"'
+    buildConfigField 'String', 'WALKTHU_ORIGINAL_FLOW_ASSET_MANIFEST_SHA256', '"' + originalFlowManifestHash + '"'
   }
   if (externalAssets) sourceSets.main.assets.srcDir(externalAssets)
+  if (originalFlowAssets) sourceSets.main.assets.srcDir(originalFlowAssets)
 }
