@@ -1,0 +1,15 @@
+test_clock_owner_and_target_drift_rejected (test_score.AdapterControls.test_clock_owner_and_target_drift_rejected) ... ok
+test_complete_denominator_and_unknown_not_filled (test_score.AdapterControls.test_complete_denominator_and_unknown_not_filled) ... ok
+test_eligibility_and_sticky_lost_exact (test_score.AdapterControls.test_eligibility_and_sticky_lost_exact) ... ok
+test_frame_world_profile_or_instance_mix_rejected (test_score.AdapterControls.test_frame_world_profile_or_instance_mix_rejected) ... ok
+test_full_extent_missing_reference_never_bridges (test_score.AdapterControls.test_full_extent_missing_reference_never_bridges) ... ok
+test_nonfinite_or_nonunit_pose_rejected (test_score.AdapterControls.test_nonfinite_or_nonunit_pose_rejected) ... ok
+test_pose_artifact_and_physical_claim_rejected (test_score.AdapterControls.test_pose_artifact_and_physical_claim_rejected) ... ok
+test_reference_extent_uses_exact_large_clock_differences (test_score.AdapterControls.test_reference_extent_uses_exact_large_clock_differences) ... ok
+test_reordered_or_duplicate_source_rejected (test_score.AdapterControls.test_reordered_or_duplicate_source_rejected) ... ok
+test_truncated_complete_input_rejected (test_score.AdapterControls.test_truncated_complete_input_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK

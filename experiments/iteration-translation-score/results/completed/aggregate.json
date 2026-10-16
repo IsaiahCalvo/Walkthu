@@ -1,0 +1,310 @@
+{
+  "reference_rows": 16541,
+  "cases": {
+    "baseline8": {
+      "candidate_queries": 106,
+      "reference_bracket_available": 106,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 106,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 5.250212491,
+      "translation_error_m_including_forced_anchor": {
+        "count": 106,
+        "mean": 0.004376479419918715,
+        "rmse": 0.0058229976592309085,
+        "median": 0.0034674849422004377,
+        "p95_nearest_rank": 0.009001594636919576,
+        "max": 0.027742453693137388
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 105,
+        "mean": 0.004418160176298894,
+        "rmse": 0.005850660511655167,
+        "median": 0.0035155974878746886,
+        "p95_nearest_rank": 0.009001594636919576,
+        "max": 0.027742453693137388
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 105,
+        "mean": 0.0011343285898965942,
+        "rmse": 0.002048518003572108,
+        "median": 0.0005753559075221775,
+        "p95_nearest_rank": 0.004871478791984801,
+        "max": 0.010528959901259127
+      },
+      "reference_bracket_width_ms": {
+        "count": 106,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 0.6453905991547823,
+      "consecutive_aligned_estimate_path_m": 0.636865330022689,
+      "reference_endpoint_displacement_m": 0.5581553311287345,
+      "aligned_estimate_endpoint_displacement_m": 0.5316237256007103,
+      "endpoint_translation_error_m": 0.027742453693137388,
+      "endpoint_error_per_reference_path_m": 0.042985524935549906,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 106,
+        "waiting_unknown": 34,
+        "lost_unknown": 61,
+        "candidate_fraction": 0.527363184079602,
+        "scored_fraction": 0.527363184079602
+      },
+      "candidate_indices": {
+        "first": 34,
+        "last": 139
+      },
+      "post_loss_positions_filled": false
+    },
+    "baseline16": {
+      "candidate_queries": 125,
+      "reference_bracket_available": 125,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 125,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 6.200043175,
+      "translation_error_m_including_forced_anchor": {
+        "count": 125,
+        "mean": 0.005660970219158043,
+        "rmse": 0.007410113639123236,
+        "median": 0.003961663461051844,
+        "p95_nearest_rank": 0.01489935782552269,
+        "max": 0.02902862965029068
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 124,
+        "mean": 0.005706623204796414,
+        "rmse": 0.007439933130384775,
+        "median": 0.003964567434742443,
+        "p95_nearest_rank": 0.01489935782552269,
+        "max": 0.02902862965029068
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 124,
+        "mean": 0.001643245142390322,
+        "rmse": 0.0029937755137316767,
+        "median": 0.00067623771296618,
+        "p95_nearest_rank": 0.005941361991722634,
+        "max": 0.014247838394759632
+      },
+      "reference_bracket_width_ms": {
+        "count": 125,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 1.2870023167072997,
+      "consecutive_aligned_estimate_path_m": 1.2981416580523581,
+      "reference_endpoint_displacement_m": 0.15356487748863004,
+      "aligned_estimate_endpoint_displacement_m": 0.1568574671408699,
+      "endpoint_translation_error_m": 0.005511967527211317,
+      "endpoint_error_per_reference_path_m": 0.0042827953420575635,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 125,
+        "waiting_unknown": 33,
+        "lost_unknown": 43,
+        "candidate_fraction": 0.6218905472636815,
+        "scored_fraction": 0.6218905472636815
+      },
+      "candidate_indices": {
+        "first": 33,
+        "last": 157
+      },
+      "post_loss_positions_filled": false
+    },
+    "quota60x8": {
+      "candidate_queries": 109,
+      "reference_bracket_available": 109,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 109,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 5.400029193,
+      "translation_error_m_including_forced_anchor": {
+        "count": 109,
+        "mean": 0.0034553267071684942,
+        "rmse": 0.0038850718302867737,
+        "median": 0.0030665695030162986,
+        "p95_nearest_rank": 0.006588527062664115,
+        "max": 0.011034041936173009
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 108,
+        "mean": 0.00348732047297561,
+        "rmse": 0.003903016830306911,
+        "median": 0.0030703395824370266,
+        "p95_nearest_rank": 0.006588527062664115,
+        "max": 0.011034041936173009
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 108,
+        "mean": 0.0010419569623422403,
+        "rmse": 0.001734042911448526,
+        "median": 0.0005963497433913629,
+        "p95_nearest_rank": 0.004092366464775116,
+        "max": 0.008631743833384616
+      },
+      "reference_bracket_width_ms": {
+        "count": 109,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 0.6694393313834706,
+      "consecutive_aligned_estimate_path_m": 0.6871598863220988,
+      "reference_endpoint_displacement_m": 0.5701778143156845,
+      "aligned_estimate_endpoint_displacement_m": 0.5746219794538162,
+      "endpoint_translation_error_m": 0.006119377773121042,
+      "endpoint_error_per_reference_path_m": 0.009141049063362723,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 109,
+        "waiting_unknown": 34,
+        "lost_unknown": 58,
+        "candidate_fraction": 0.5422885572139303,
+        "scored_fraction": 0.5422885572139303
+      },
+      "candidate_indices": {
+        "first": 34,
+        "last": 142
+      },
+      "post_loss_positions_filled": false
+    },
+    "quota60x16": {
+      "candidate_queries": 125,
+      "reference_bracket_available": 125,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 125,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 6.200043175,
+      "translation_error_m_including_forced_anchor": {
+        "count": 125,
+        "mean": 0.004243994791246779,
+        "rmse": 0.004742941455104587,
+        "median": 0.003577573660771094,
+        "p95_nearest_rank": 0.008405169196773173,
+        "max": 0.012998272255032226
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 124,
+        "mean": 0.004278220555692318,
+        "rmse": 0.004762027815741185,
+        "median": 0.00359759703484657,
+        "p95_nearest_rank": 0.008405169196773173,
+        "max": 0.012998272255032226
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 124,
+        "mean": 0.0011876668080703296,
+        "rmse": 0.0018628251984199435,
+        "median": 0.0006432047657928144,
+        "p95_nearest_rank": 0.0043517810920006145,
+        "max": 0.00867052028543765
+      },
+      "reference_bracket_width_ms": {
+        "count": 125,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 1.2870023167072997,
+      "consecutive_aligned_estimate_path_m": 1.304609351947858,
+      "reference_endpoint_displacement_m": 0.15356487748863004,
+      "aligned_estimate_endpoint_displacement_m": 0.1534846495233059,
+      "endpoint_translation_error_m": 0.002213596935965754,
+      "endpoint_error_per_reference_path_m": 0.0017199634431343358,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 125,
+        "waiting_unknown": 33,
+        "lost_unknown": 43,
+        "candidate_fraction": 0.6218905472636815,
+        "scored_fraction": 0.6218905472636815
+      },
+      "candidate_indices": {
+        "first": 33,
+        "last": 157
+      },
+      "post_loss_positions_filled": false
+    }
+  },
+  "upstream_operational_pass_is_tracking_success": false,
+  "automatic_promotion": false,
+  "native_phone_accuracy": null,
+  "carry_heading": null,
+  "shared_reference_is_postseal_only": true
+}

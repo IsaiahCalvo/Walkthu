@@ -1,0 +1,42 @@
+{
+  "scope": "postseal independent source frame audit; no pose/reference rows",
+  "same_frame": true,
+  "additional_camera_or_marker_lever_arm_applied": false,
+  "reason": "TUM processed room1 GT is already world-from-IMU and the actual compiled reactor serializes state->T_w_i directly. T_imu_cam is the estimator visual model calibration, not a conversion to apply again to output or GT. World gauge differs and is handled only by frozen first-candidate SE3, scale1.",
+  "sources": [
+    {
+      "path": "/workspace/scratch/basalt-incremental-support-external/port/reactor.cpp",
+      "bytes": 19333,
+      "sha256": "1930fe7264aa6daf22fcd68ab4330b9bf903a8dfeb6138b7a729487a7c5bc12f",
+      "lines": [
+        211,
+        219,
+        220
+      ],
+      "reason": "emitted frame label and direct T_w_i translation/unit_quaternion"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io_euroc.h",
+      "bytes": 9856,
+      "sha256": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4",
+      "lines": [
+        286,
+        302,
+        306
+      ],
+      "reason": "original loader reads timestamp, metres, WXYZ into SE3"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/tumvi-primary.html",
+      "bytes": 233064,
+      "sha256": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152",
+      "lines": [
+        6121,
+        6125,
+        6342
+      ],
+      "reason": "author processed common timestamps and GT corrected into IMU frame"
+    }
+  ],
+  "compiled_source_pin": "experiments/basalt-incremental-support/component-freeze.json pins external port/reactor.cpp1930fe7264aa6daf22fcd68ab4330b9bf903a8dfeb6138b7a729487a7c5bc12f; runtime-freeze.json pins922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+}

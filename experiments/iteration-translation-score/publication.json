@@ -1,0 +1,31 @@
+{
+  "source_commits": [
+    "6dce2e0",
+    "850c896"
+  ],
+  "protocol_sha256": "b024065d1f66a3bd011b665ddce44e13027c6c12ad4db4234d01719257ec4e2d",
+  "artifacts": [
+    {
+      "path": "experiments/iteration-translation-score/results/completed/receipt.json",
+      "bytes": 6917,
+      "sha256": "9b20a02607ce68260935dfd6dd05b60232e560a1b31a2ec3f7cf47691ad87cc2"
+    },
+    {
+      "path": "experiments/iteration-translation-score/results/completed/aggregate.json",
+      "bytes": 12054,
+      "sha256": "d216e9acdf982c4f6632674c27baff108d4bd07676932219e5480536cd4c7fdc"
+    },
+    {
+      "path": "experiments/iteration-translation-score/results/completed/controls.log",
+      "bytes": 1373,
+      "sha256": "2085d16825945b3286dadb8ae9bd66c5eefea6bfa7e5e8665431193fa0c95ca2"
+    },
+    {
+      "path": "experiments/iteration-translation-score/results/completed/frame-source-audit.json",
+      "bytes": 1830,
+      "sha256": "8035ec6a3084ec04a3cbf97d3815828869e8b4f549e79d86b400b96c284ba185"
+    }
+  ],
+  "raw_rows_published": false,
+  "estimator_gt_feedback": false
+}
