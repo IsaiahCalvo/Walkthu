@@ -1,0 +1,225 @@
+{
+  "scope": "Complete selected license/copyright texts; allocator source prefixes mechanically bounded/extracted, never algorithms; exact original response metadata retained externally",
+  "files": [
+    {
+      "name": "Original Walkthu adapters MIT",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "source": "Original source distributed with this app"
+    },
+    {
+      "name": "Basalt BSD3",
+      "path": "/workspace/scratch/basalt-runtime-external/source/LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "source": "Basalt 0f3b2b52c807f70ff4e2973ce253c73329eea7bc"
+    },
+    {
+      "name": "Basalt headers BSD3",
+      "path": "/workspace/scratch/basalt-runtime-external/headers/LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "source": "basalt-headers aa441ba3e51050c47ba1902537792a2e4db7e43d"
+    },
+    {
+      "name": "Eigen MPL2",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.MPL2",
+      "bytes": 16727,
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "source": "https://gitlab.com/libeigen/eigen/-/tree/5.0.1"
+    },
+    {
+      "name": "Sophus MIT",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6/LICENSE.txt",
+      "bytes": 1096,
+      "sha256": "22ba6b6434263aea3a4c80328257e8b23ff3148930d3ce8320cc1cb33e085c5d",
+      "source": "https://github.com/strasdat/Sophus/tree/1.24.6"
+    },
+    {
+      "name": "cereal BSD3",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/LICENSE",
+      "bytes": 1542,
+      "sha256": "58604a126af6a671ea390ee3d5b3e42228aa59b2858fb7af1d5b20b31739ccbb",
+      "source": "https://github.com/USCiLab/cereal/tree/v1.3.2"
+    },
+    {
+      "name": "cereal base64 external",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include/cereal/external/LICENSE",
+      "bytes": 921,
+      "sha256": "642e7003561473f4f1f3dd09e053ee2a6ecfb0563e961a3392e914295f9d350c",
+      "source": "https://github.com/USCiLab/cereal/tree/v1.3.2"
+    },
+    {
+      "name": "rapidjson bundled MIT notice",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include/cereal/external/rapidjson/LICENSE",
+      "bytes": 678,
+      "sha256": "dc2ef044e52a4c0ea784f9b54229775ce5275505cc09f21283dfa301e9c962fa",
+      "source": "https://github.com/USCiLab/cereal/tree/v1.3.2"
+    },
+    {
+      "name": "rapidjson msinttypes BSD3",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include/cereal/external/rapidjson/msinttypes/LICENSE",
+      "bytes": 1569,
+      "sha256": "bf3c9bf6a176c890c7387c71f9ae5bcaf9d33324b9d4a5f8524a6f8bf3063097",
+      "source": "https://github.com/USCiLab/cereal/tree/v1.3.2"
+    },
+    {
+      "name": "fmt MIT",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/LICENSE",
+      "bytes": 1431,
+      "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+      "source": "https://github.com/fmtlib/fmt/tree/11.1.4"
+    },
+    {
+      "name": "nlohmann json MIT",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+      "source": "https://github.com/nlohmann/json/tree/v3.11.3"
+    },
+    {
+      "name": "magic_enum MIT",
+      "path": "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/LICENSE",
+      "bytes": 1080,
+      "sha256": "bd227b8a5586dc73012262abfc0fc4eb84c2a91ad3f93b3591f8148fe17324d3",
+      "source": "https://github.com/Neargye/magic_enum/tree/v0.9.7"
+    },
+    {
+      "name": "Browser WASI shim MIT",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-browser/notices/WASI-MIT.txt",
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "source": "https://github.com/bjorn3/browser_wasi_shim/tree/b068ec2c22d68581c48f2592f8cca1681bf71a98"
+    },
+    {
+      "name": "JSfeat MIT",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "source": "https://github.com/inspirit/jsfeat/tree/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3"
+    },
+    {
+      "name": "OpenCV license",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "bytes": 1772,
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+      "source": "https://github.com/opencv/opencv/tree/2.4.13.7"
+    },
+    {
+      "name": "OpenCV LK selected notice",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "source": "https://github.com/opencv/opencv/tree/2.4.13.7"
+    },
+    {
+      "name": "LLVM-LICENSE.txt",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/LLVM-LICENSE.txt",
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/LICENSE.TXT"
+    },
+    {
+      "name": "LIBCXX-LICENSE.txt",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/LIBCXX-LICENSE.txt",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/libcxx/LICENSE.TXT"
+    },
+    {
+      "name": "LIBCXXABI-LICENSE.txt",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/LIBCXXABI-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/libcxxabi/LICENSE.TXT"
+    },
+    {
+      "name": "COMPILER-RT-LICENSE.txt",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/COMPILER-RT-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/LICENSE.TXT"
+    },
+    {
+      "name": "WASI-LIBC-LICENSE.txt",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-LICENSE.txt",
+      "bytes": 910,
+      "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE"
+    },
+    {
+      "name": "WASI-SDK-LICENSE.txt",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-SDK-LICENSE.txt",
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-sdk/fbdec30656d4099da5c7fd7e8275e4af777ca97e/LICENSE"
+    },
+    {
+      "name": "wasi-libc LICENSE-APACHE-LLVM",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-LICENSE-APACHE-LLVM.txt",
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE-APACHE-LLVM"
+    },
+    {
+      "name": "wasi-libc LICENSE-APACHE",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-LICENSE-APACHE.txt",
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE-APACHE"
+    },
+    {
+      "name": "wasi-libc LICENSE-MIT",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-LICENSE-MIT.txt",
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE-MIT"
+    },
+    {
+      "name": "wasi-libc libc-bottom-half/cloudlibc/LICENSE",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-libc-bottom-half_cloudlibc_LICENSE.txt",
+      "bytes": 1292,
+      "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/libc-bottom-half/cloudlibc/LICENSE"
+    },
+    {
+      "name": "wasi-libc libc-top-half/musl/COPYRIGHT",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-libc-top-half_musl_COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/libc-top-half/musl/COPYRIGHT"
+    },
+    {
+      "name": "wasi-libc fts/musl-fts/COPYING",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-fts_musl-fts_COPYING.txt",
+      "bytes": 1514,
+      "sha256": "55af87e4017668f54467a3380e7ebbac5e672d8c763bfe95e6fc882a6fdc4046",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/fts/musl-fts/COPYING"
+    },
+    {
+      "name": "wasi-libc dlmalloc/src/malloc.c",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-dlmalloc_src_malloc.c.prefix.txt",
+      "bytes": 16384,
+      "sha256": "f0478a22f8596d132c7fccf33a9ed2c1dc3734415e2a435360502b59f80ef3ea",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/dlmalloc/src/malloc.c",
+      "notice_prefix_end": "* Quickstart"
+    },
+    {
+      "name": "wasi-libc emmalloc/emmalloc.c",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/WASI-LIBC-emmalloc_emmalloc.c.prefix.txt",
+      "bytes": 16384,
+      "sha256": "8cc57895347045f18377bfd8fbdb18190d71d53a1e4d747ebf9df8d4655b28a9",
+      "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/emmalloc/emmalloc.c",
+      "notice_prefix_end": " * Simple minimalistic"
+    },
+    {
+      "name": "Emscripten dual MIT/NCSA terms (conservative additional notice)",
+      "path": "/workspace/scratch/native-worker-vio-external/licenses/EMSCRIPTEN-MIT-NCSA-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.72/LICENSE; license terms only, not a built Emscripten code version claim"
+    }
+  ],
+  "allocator_scope": "Existing SDK default libc.a member dlmalloc.o, no emmalloc member (Mono read-only llvm-ar evidence); actual link has no -lemalloc. emmalloc copyright/dualterms included conservatively, not a linked allocator claim."
+}

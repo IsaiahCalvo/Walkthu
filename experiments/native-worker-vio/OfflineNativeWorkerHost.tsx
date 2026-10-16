@@ -1,13 +1,14 @@
+import type { BasaltConditionalCandidate } from '../../packages/shared/src/indoor/basalt-provider-state';
 import { useEffect, useMemo, useState } from 'react';
 import { getVioAssetFactory } from '../../apps/mobile/modules/walkthu-vio-assets';
 import type { VioAssetLease } from '../../apps/mobile/modules/walkthu-vio-assets';
 import { useNativeWorkerProcessor } from './NativeWorkerHost';
 import { createDeveloperFrameProfile } from './developer-profile';
 import type { NativeCaptureFrame } from '../../apps/mobile/src/features/capture/indoor-capture-controller';
-import type { NativeWorkerState } from './processor.mjs';
+import type { NativeWorkerState, NativeWorkerSourceEvidence } from './processor.mjs';
 let owners=0;
 /** Offline APK assets only, default-off. Root app keeps its existing feature-only processor as fallback. */
-export function useOfflineNativeWorkerProcessor(options:{enabled:boolean;onState?(state:NativeWorkerState):void}) {
+export function useOfflineNativeWorkerProcessor(options:{enabled:boolean;onState?(state:NativeWorkerState):void;onCandidate?(candidate:BasaltConditionalCandidate|null,source:NativeWorkerSourceEvidence|null):void}) {
  const [lease,setLease]=useState<VioAssetLease|null>(null);
  const owner=useMemo(()=>{if(++owners>Number.MAX_SAFE_INTEGER)throw new Error('native-asset-owner-overflow');return'native-vio-assets-'+owners;},[options.enabled]);
  useEffect(()=>{
@@ -27,6 +28,6 @@ export function useOfflineNativeWorkerProcessor(options:{enabled:boolean;onState
  const enabled=options.enabled&&lease?.owner===owner&&lease.status==='available'&&lease.assetsVerified;
  const configText=lease?.algorithmConfigText??'';
  const deriveProfile=useMemo(()=>(frame:NativeCaptureFrame,context:string)=>createDeveloperFrameProfile({enabled:true,frame,worldEpoch:context,configText}),[configText]);
- const runtime=useNativeWorkerProcessor({enabled:!!enabled,assetOrigin:lease?.origin??'http://127.0.0.1',deriveProfile,onState:options.onState});
+ const runtime=useNativeWorkerProcessor({enabled:!!enabled,assetOrigin:lease?.origin??'http://127.0.0.1',deriveProfile,onState:options.onState,onCandidate:options.onCandidate});
  return {...runtime,availability:lease,experimentalModel:'developer-camera2-back-facing-sensor-orientation-prior/v1' as const};
 }

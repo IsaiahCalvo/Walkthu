@@ -1,0 +1,11 @@
+--- passed-public-host-binary.ts
++++ native-observed-host-binary.ts
+@@ -1,7 +1,7 @@
+ // Original MIT. This host supplies lifecycle/IO only; IncrementalClient calls the actual reactor ABI.
+ import { WASI, PreopenDirectory } from "walkthu-wasi-shim";
+ import { BoundedFile, checkedSize, checkImports } from "../basalt-vio-browser/host";
+-import { IncrementalClient } from "../basalt-vio-reactor/client.mjs";
++import { IncrementalClient } from "./observer-client.mjs";
+ 
+ const MODULE_CAP = 64 * 1024 * 1024;
+ const INITIAL_MEMORY = 64 * 1024 * 1024;

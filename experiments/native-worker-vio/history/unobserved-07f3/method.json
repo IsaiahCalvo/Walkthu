@@ -1,0 +1,50 @@
+{
+  "stage": "SOURCE-only live native input/profile boundary, all controls/runtime UNRUN",
+  "new_protocol": "native-worker-frame/v1, preserves raw native Android API semantics separately; public v1/v2 and6583 frozen inputs untouched",
+  "source_dependencies": {
+    "camera_prior_commit": "b41815e",
+    "native_metadata_consumer_commit": "e228eda",
+    "original_host_public_source": "0118376",
+    "unchanged_WASM_sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d"
+  },
+  "fixed_control_files": [
+    "profile.test.mjs",
+    "imu.test.mjs",
+    "adapter.test.mjs",
+    "endpoint.test.mjs",
+    "pipeline.test.mjs"
+  ],
+  "fixed_control_counts": {
+    "profile": 6,
+    "independent_IMU": 11,
+    "input_adapter": 6,
+    "actual_endpoint_fake_Worker": 4,
+    "actual_canonical_frontend_fake_ABI_lifecycle": 3
+  },
+  "controls_whole_s": 20,
+  "cleanup_reserved_s": 4,
+  "control_output_file_bytes": 131072,
+  "control_output_aggregate_bytes": 262144,
+  "native_batch_records": 32,
+  "queued_raw_records": 64,
+  "one_inflight_raw_records": 64,
+  "worker_raw_records": 64,
+  "worker_unconsumed_derived_grid": 64,
+  "wire_packet_bytes": 524288,
+  "source_gap_and_accel_bracket_ns_max": "20000000",
+  "first_actual_later_gyro_lag_ns_max": "10000000",
+  "source_availability_after_camera_ns_max": "20000000",
+  "interpolation": "linear acceleration from available raw brackets at unchanged raw gyro ns; no extrapolation; bootstrap unbracketed gyros explicitly unknown",
+  "runtime_init_deadline_ms": 5000,
+  "runtime_processing_deadline_ms": 900,
+  "public_sender_deadline_ms_unchanged": 1000,
+  "public_watchdog_ms_unchanged": 1001,
+  "public_UI_gate_ms_unchanged": 250,
+  "eligible_pose_provider": false,
+  "actual_graph_qualification": null,
+  "native_qualified_positions": 0,
+  "public_sensor_replay_authorized": false,
+  "native_WASM_execution_authorized": false,
+  "app_shared_contract_changes": false,
+  "next_after_controls": "Integrate ready endpoint into actual IndoorCaptureProcessor after root metadata controls/API gate; declare visible bounded initialization and app optionalWebView lifecycle separately. No source-only claim of completed processor or phone path."
+}

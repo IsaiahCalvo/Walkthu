@@ -17,7 +17,7 @@ export function createDeveloperFrameProfile(options:{enabled:boolean;frame:Nativ
  const deriver=createScopedFrameProfileDeriver({worldEpoch:options.worldEpoch,configText:options.configText,
   cameraPolicy:{kind:'experimental-camera2-logical-calibration-prior/v1',declarationId:MODEL,model:'pinhole-approximation',cropCoordinates:'selected-array-local',
    assumeLogicalIntrinsicsApplyToCurrentOpticalOutput:true,assumeReportedCropAndCenteredStreamScaling:true,assumeNoUnreportedMirrorOrWarp:true,acceptUnmeasuredProcessingResiduals:true,allowNonintegerNearestGridApproximation:false},
-  backendPolicy:{kind:'native-worker-vio-experimental-profile/v1',declarationId:MODEL,automaticFallback:false,acceptUnmeasuredPhysicalErrors:true,
+  backendPolicy:{providerPolicy:{allowUnmeasuredExperimentalModel:true,allowConfiguredGravityZUpAssumption:true},kind:'native-worker-vio-experimental-profile/v1',declarationId:MODEL,automaticFallback:false,acceptUnmeasuredPhysicalErrors:true,
    clock:{kind:'declared-api-realtime-common-timebase/v1',cameraSourceId:'android-camera-imageinfo',cameraSemantics:'api-image-timestamp',imuSourceId:'android-elapsed-realtime',timeOffsetNs:'0',acceptUnmeasuredSynchronizationError:true},
    extrinsics:{kind:'experimental-declared-camera-to-device-body/v1',bodyAxes:'android-sensor-device',bodyOrigin:'selected-accelerometer-center-declared',acceptSelectedGyroRigidToBody:true,rotationCameraToBodyXyzw:q,cameraPositionInBodyM:[0,0,0],acceptUnmeasuredRigidityAndLeverArm:true,
     provenance:'unmeasured-back-facing-sensor-orientation-zero-lever-arm-model',rawLensFacing:facing,rawSensorOrientationDegrees:rotation,rawReportedPoseNotUsed:(raw.captureResult as Record<string,unknown>|null)?.poseRotationXyzw??null},

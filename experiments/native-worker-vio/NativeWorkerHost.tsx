@@ -1,3 +1,4 @@
+import type { BasaltConditionalCandidate } from '../../packages/shared/src/indoor/basalt-provider-state';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -6,7 +7,7 @@ import type { NativeCaptureFrame, NativeImuBatch, IndoorCaptureProcessor } from 
 import { createNativeBridgeClient } from './bridge-client.mjs';
 import type { NativeBridgeClient } from './bridge-client.mjs';
 import { createNativeWorkerProcessor } from './processor.mjs';
-import type { NativeWorkerState } from './processor.mjs';
+import type { NativeWorkerState, NativeWorkerSourceEvidence } from './processor.mjs';
 import type { NativeProfile } from './profile.mjs';
 
 class NativeWorkerBoundary extends React.Component<{binding:NativeBridgeClient;children?:React.ReactNode},{failed:boolean}>{
@@ -46,9 +47,9 @@ export function NativeWorkerHost({binding,origin}:{binding:NativeBridgeClient;or
   </View></NativeWorkerBoundary>;
 }
 export function useNativeWorkerProcessor(options:{enabled:boolean;assetOrigin:string;
- deriveProfile(frame:NativeCaptureFrame,context:string):NativeProfile;onState?(state:NativeWorkerState):void}) {
- const [generation,setGeneration]=useState(0),mounted=useRef(false),listener=useRef(options.onState);
- listener.current=options.onState;
+ deriveProfile(frame:NativeCaptureFrame,context:string):NativeProfile;onState?(state:NativeWorkerState):void;onCandidate?(candidate:BasaltConditionalCandidate|null,source:NativeWorkerSourceEvidence|null):void}) {
+ const [generation,setGeneration]=useState(0),mounted=useRef(false),listener=useRef(options.onState),candidateListener=useRef(options.onCandidate);
+ listener.current=options.onState;candidateListener.current=options.onCandidate;
  const selected=useMemo(()=>options.enabled?assetOrigin(options.assetOrigin):null,[options.enabled,options.assetOrigin]);
  const binding=useMemo(()=>{
   if(!options.enabled||!selected||!['android','ios'].includes(Platform.OS))return null;
@@ -59,7 +60,7 @@ export function useNativeWorkerProcessor(options:{enabled:boolean;assetOrigin:st
  const supported=options.enabled&&['android','ios'].includes(Platform.OS);
  const processor=useMemo(()=>selected&&supported?createNativeWorkerProcessor<NativeCaptureFrame,NativeImuBatch>({
   getClient:()=>current.current,deriveProfile:frame=>options.deriveProfile(frame,current.current?.snapshot().context??'missing-context'),moduleUrl:selected+'/reactor.wasm',
-  onState:state=>listener.current?.(state),onReset:()=>{if(mounted.current)setGeneration(value=>value+1);}
+  onState:state=>listener.current?.(state),onCandidate:(value,source)=>candidateListener.current?.(value,source),onReset:()=>{if(mounted.current)setGeneration(value=>value+1);}
  }):undefined,[selected,supported,options.deriveProfile]);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;processor?.reset();};},[processor]);
  const admittedProcessor:IndoorCaptureProcessor|undefined=processor;

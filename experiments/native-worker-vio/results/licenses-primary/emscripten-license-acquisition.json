@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.72/LICENSE",
+  "request_total": 18,
+  "purpose": "Conservative copy of dual MIT/NCSA terms referenced by pinned wasi-libc emmalloc header; not an Emscripten code/build version claim",
+  "status": "received",
+  "bytes": 5093,
+  "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+}

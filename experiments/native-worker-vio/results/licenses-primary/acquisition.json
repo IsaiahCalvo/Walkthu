@@ -1,0 +1,61 @@
+{
+  "requests_including_prior_metadata": 8,
+  "body_bytes_including_prior_metadata": 153485,
+  "records": [
+    {
+      "name": "LLVM-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/LICENSE.TXT",
+      "http_status": 200,
+      "status": "received",
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "wall_s": 1.4075204399996437
+    },
+    {
+      "name": "LIBCXX-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/libcxx/LICENSE.TXT",
+      "http_status": 200,
+      "status": "received",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "wall_s": 1.3587449080077931
+    },
+    {
+      "name": "LIBCXXABI-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/libcxxabi/LICENSE.TXT",
+      "http_status": 200,
+      "status": "received",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "wall_s": 1.293467260984471
+    },
+    {
+      "name": "COMPILER-RT-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/LICENSE.TXT",
+      "http_status": 200,
+      "status": "received",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "wall_s": 0.7355288410035428
+    },
+    {
+      "name": "WASI-LIBC-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE",
+      "http_status": 200,
+      "status": "received",
+      "bytes": 910,
+      "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a",
+      "wall_s": 0.6580126679909881
+    },
+    {
+      "name": "WASI-SDK-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-sdk/fbdec30656d4099da5c7fd7e8275e4af777ca97e/LICENSE",
+      "http_status": 200,
+      "status": "received",
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "wall_s": 0.8186221679789014
+    }
+  ],
+  "source": "SDK27 exact VERSION revisions, primary raw source only"
+}

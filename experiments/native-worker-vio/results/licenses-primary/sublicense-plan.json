@@ -1,0 +1,19 @@
+{
+  "historical_requests": 8,
+  "historical_bytes": 153485,
+  "total_request_cap": 32,
+  "total_body_cap": 524288,
+  "revision": "3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f",
+  "selected": [
+    "LICENSE-APACHE-LLVM",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "libc-bottom-half/cloudlibc/LICENSE",
+    "libc-top-half/musl/COPYRIGHT",
+    "fts/musl-fts/COPYING",
+    "dlmalloc/src/malloc.c",
+    "emmalloc/emmalloc.c"
+  ],
+  "source_prefix_cap": 16384,
+  "purpose": "License/copyright notices only; malloc source prefixes are not compiled or algorithm imports"
+}

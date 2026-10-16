@@ -19,7 +19,8 @@ export function createImuSynchronizer(profile) {
     const registrationId=reported(own(s,'registrationId'),text),registrationEpoch=reported(own(s,'registrationEpoch'),text),observationOrdinal=reported(own(s,'observationOrdinal'),v=>integer(v,1));
     if(observationOrdinal<=ordinal||registrationEpoch!==profile.registration.epoch||registrationId!==profile.registration[kind==='accelerometer'?'accelerometerId':'gyroscopeId'])throw Error('imu-registration-or-ordinal-reset');ordinal=observationOrdinal;
     if(own(s,'coordinateFrame')!=='android-sensor-device'||own(s,'unit')!==(kind==='accelerometer'?'m/s2':'rad/s')||own(s,'gravityIncluded')!==(kind==='accelerometer'?true:null))throw Error('imu-units-or-axes');
-    const record=freeze({kind,timestampNs,receiptElapsedRealtimeNs,values:tuple(own(s,'values'),3),registrationId,registrationEpoch,observationOrdinal,unit:s.unit,gravityIncluded:s.gravityIncluded,coordinateFrame:s.coordinateFrame,accuracyRaw:integer(own(s,'accuracyRaw'),-1,3)});records.push(record);
+    const evidence=freeze({kind,rawSensorTimestampNs:timestampNs,rawReceiptElapsedRealtimeNs:receiptElapsedRealtimeNs,registrationId,registrationEpoch,observationOrdinal,unit:s.unit,coordinateFrame:s.coordinateFrame,registrationEvidence:'api-reported-not-physical-attestation'});
+    const record=freeze({evidence,kind,timestampNs,receiptElapsedRealtimeNs,values:tuple(own(s,'values'),3),registrationId,registrationEpoch,observationOrdinal,unit:s.unit,gravityIncluded:s.gravityIncluded,coordinateFrame:s.coordinateFrame,accuracyRaw:integer(own(s,'accuracyRaw'),-1,3)});records.push(record);
    }
    last=next;lastOrdinal=ordinal;raw.push(...records);for(const r of records)(r.kind==='accelerometer'?accel:gyro).push(r);
    return freeze({stage:'owned-source-buffer-only',records:records.length,backendConsumed:false});
@@ -37,7 +38,7 @@ export function createImuSynchronizer(profile) {
    const left=ns(lo.timestampNs),right=ns(hi.timestampNs);if(right-left>gap)return fail('accel-bracket-gap');
    const numerator=t-left,denominator=right-left,ratio=denominator===0n?0:Number(numerator)/Number(denominator);
    const values=lo.values.map((v,i)=>v+(hi.values[i]-v)*ratio);if(values.some(v=>!Number.isFinite(v)))return fail('interpolated-vector-nonfinite');
-   grid.push(freeze({sourceNs:g.timestampNs,accel:values,gyro:g.values,dependencies:{gyroOrdinal:g.observationOrdinal,accelLeftOrdinal:lo.observationOrdinal,accelRightOrdinal:hi.observationOrdinal,numeratorNs:numerator.toString(),denominatorNs:denominator.toString()}}));
+   grid.push(freeze({sourceRecords:[g.evidence,lo.evidence,hi.evidence],sourceNs:g.timestampNs,accel:values,gyro:g.values,dependencies:{gyroOrdinal:g.observationOrdinal,accelLeftOrdinal:lo.observationOrdinal,accelRightOrdinal:hi.observationOrdinal,numeratorNs:numerator.toString(),denominatorNs:denominator.toString()}}));
   }
   if(!grid.length||gridLast===null&&grid.every(g=>ns(g.sourceNs)>target))return null;
   const used=new Set(grid.flatMap(g=>[g.dependencies.gyroOrdinal,g.dependencies.accelLeftOrdinal,g.dependencies.accelRightOrdinal]));
@@ -49,7 +50,8 @@ export function createImuSynchronizer(profile) {
   const watermark=ns(consumedNs),end=ns(pending.grid.at(-1).sourceNs),target=ns(pending.targetNs);
   if(watermark<target||watermark>end||watermark-target>10000000n||previousWatermark!==null&&watermark<previousWatermark)return fail('actual-consumed-watermark-invalid');
   submitted.push(...pending.grid);const consumedGrid=submitted.filter(g=>ns(g.sourceNs)<=watermark);submitted=submitted.filter(g=>ns(g.sourceNs)>watermark);previousWatermark=watermark;const used=new Set(consumedGrid.flatMap(g=>[g.dependencies.gyroOrdinal,g.dependencies.accelLeftOrdinal,g.dependencies.accelRightOrdinal]));
-  const result=freeze({backendConsumedGridTimes:consumedGrid.map(g=>g.sourceNs),contributingNativeOrdinals:[...used].sort((a,b)=>a-b),bootstrapUnknownOrdinals:pending.bootstrapUnknownOrdinals,meaning:'native-records-are-dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop-attestation'});
+  const sources=new Map();for(const g of consumedGrid)for(const source of g.sourceRecords)sources.set(source.observationOrdinal,source);
+  const result=freeze({contributingNativeSources:[...sources.values()].sort((a,b)=>a.observationOrdinal-b.observationOrdinal),backendConsumedGridTimes:consumedGrid.map(g=>g.sourceNs),contributingNativeOrdinals:[...used].sort((a,b)=>a-b),bootstrapUnknownOrdinals:pending.bootstrapUnknownOrdinals,meaning:'native-records-are-dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop-attestation'});
   gridLast=end;gyro=gyro.filter(r=>ns(r.timestampNs)>end);
   let anchor=null;for(const a of accel)if(ns(a.timestampNs)<=end)anchor=a;
   accel=accel.filter(r=>r===anchor||ns(r.timestampNs)>end);const keep=new Set([...accel,...gyro].map(r=>r.observationOrdinal));raw=raw.filter(r=>keep.has(r.observationOrdinal));pending=null;return result;

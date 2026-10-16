@@ -63,7 +63,7 @@ internal class VioAssetServer private constructor(private val files: Map<String,
   companion object {
     private const val PREFIX = "walkthu-vio-assets/"
     private val shaPattern = Regex("[0-9a-f]{64}")
-    private val caps = mapOf("/native-worker.html" to 16384,"/native-host.js" to 1048576,"/native-worker.js" to 1048576,"/reactor.wasm" to 4388298,"/config.json" to 2403,"/THIRD-PARTY-NOTICES.txt" to 262144,"/LICENSES.txt" to 2097152)
+    private val caps = mapOf("/native-worker.html" to 16384,"/native-host.js" to 1048576,"/native-worker.js" to 1048576,"/reactor.wasm" to 4657484,"/config.json" to 2403,"/THIRD-PARTY-NOTICES.txt" to 262144,"/LICENSES.txt" to 2097152)
     private fun sha(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     fun create(assets: AssetManager, expectedManifestSha: String): VioAssetServer {
       require(expectedManifestSha.matches(shaPattern)) { "asset-manifest-not-packaged-at-build" }
@@ -86,7 +86,7 @@ internal class VioAssetServer private constructor(private val files: Map<String,
         val size=(length as Number).toLong();require(size in 1..cap.toLong()){"asset-size-domain"}
         val digest=entry.getString("sha256");require(digest.matches(shaPattern)){"asset-digest-format"}
         val bytes=read(path.drop(1),cap);require(bytes.size.toLong()==size && sha(bytes)==digest){"asset-content-mismatch"}
-        if(path=="/reactor.wasm")require(bytes.size==4388298 && digest=="07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d"){"unchanged-reactor-required"}
+        if(path=="/reactor.wasm")require(bytes.size==4657484 && digest=="922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"){"unchanged-reactor-required"}
         if(path=="/config.json")require(bytes.size==2403 && digest=="3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"){"unchanged-algorithm-config-required"}
         total+=bytes.size;require(total<=16*1024*1024){"asset-aggregate-cap"};verified[path]=bytes
       }

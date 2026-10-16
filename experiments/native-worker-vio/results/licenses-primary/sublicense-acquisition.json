@@ -1,0 +1,94 @@
+{
+  "requests_total": 16,
+  "body_bytes_total": 219376,
+  "records": [
+    {
+      "upstream_path": "LICENSE-APACHE-LLVM",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE-APACHE-LLVM",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-LICENSE-APACHE-LLVM.txt",
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "source_prefix_only": false,
+      "wall_s": 0.5741088439826854
+    },
+    {
+      "upstream_path": "LICENSE-APACHE",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE-APACHE",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-LICENSE-APACHE.txt",
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "source_prefix_only": false,
+      "wall_s": 0.6510938389983494
+    },
+    {
+      "upstream_path": "LICENSE-MIT",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/LICENSE-MIT",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-LICENSE-MIT.txt",
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "source_prefix_only": false,
+      "wall_s": 0.5396831549878698
+    },
+    {
+      "upstream_path": "libc-bottom-half/cloudlibc/LICENSE",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/libc-bottom-half/cloudlibc/LICENSE",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-libc-bottom-half_cloudlibc_LICENSE.txt",
+      "bytes": 1292,
+      "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0",
+      "source_prefix_only": false,
+      "wall_s": 0.5352818410028704
+    },
+    {
+      "upstream_path": "libc-top-half/musl/COPYRIGHT",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/libc-top-half/musl/COPYRIGHT",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-libc-top-half_musl_COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "source_prefix_only": false,
+      "wall_s": 0.5501791629940271
+    },
+    {
+      "upstream_path": "fts/musl-fts/COPYING",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/fts/musl-fts/COPYING",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-fts_musl-fts_COPYING.txt",
+      "bytes": 1514,
+      "sha256": "55af87e4017668f54467a3380e7ebbac5e672d8c763bfe95e6fc882a6fdc4046",
+      "source_prefix_only": false,
+      "wall_s": 0.5938724740117323
+    },
+    {
+      "upstream_path": "dlmalloc/src/malloc.c",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/dlmalloc/src/malloc.c",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-dlmalloc_src_malloc.c.prefix.txt",
+      "bytes": 16384,
+      "sha256": "f0478a22f8596d132c7fccf33a9ed2c1dc3734415e2a435360502b59f80ef3ea",
+      "source_prefix_only": true,
+      "wall_s": 0.4610034819925204
+    },
+    {
+      "upstream_path": "emmalloc/emmalloc.c",
+      "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f/emmalloc/emmalloc.c",
+      "http_status": 200,
+      "status": "received",
+      "filename": "WASI-LIBC-emmalloc_emmalloc.c.prefix.txt",
+      "bytes": 16384,
+      "sha256": "8cc57895347045f18377bfd8fbdb18190d71d53a1e4d747ebf9df8d4655b28a9",
+      "source_prefix_only": true,
+      "wall_s": 0.39629787497688085
+    }
+  ]
+}

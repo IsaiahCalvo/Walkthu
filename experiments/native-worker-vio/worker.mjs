@@ -1,10 +1,11 @@
 // Original MIT. Production static Worker; actual unchanged canonical JSfeat + actual compiled Basalt.
-import * as host from '../public-worker-vio/host-binary.ts';
+import * as host from './host-observed-binary.ts';
 import { loadPinnedModule } from '../public-worker-vio/module-loader.mjs';
 import { createNativeProfile } from './profile.mjs';
 import { createNativePipeline } from './pipeline.mjs';
 import { copyData } from './data.mjs';
 import { ARTIFACT, verifyOriginalConfig } from './artifact.mjs';
+import { createBasaltProviderState } from 'walkthu-basalt-provider-state';
 let pipeline=null,busy=false,closed=false;
 const phase=(stage,fields={})=>postMessage({phase:{stage,nowMs:performance.now(),timeOrigin:performance.timeOrigin,realm:'worker',...fields}});
 self.onmessage=async event=>{
@@ -19,7 +20,7 @@ self.onmessage=async event=>{
    if(p.moduleBytes!==ARTIFACT.moduleBytes||p.moduleSha256!==ARTIFACT.moduleSha256)throw Error('unchanged-reactor-artifact-required');await verifyOriginalConfig(p.configText);
    const profile=createNativeProfile(p.cameraPrior,p.declaration,p.configText);
    const module=await loadPinnedModule({url:p.moduleUrl,origin:self.location.origin,expectedBytes:p.moduleBytes,expectedSha256:p.moduleSha256,maximumMs:5000},phase);
-   pipeline=await createNativePipeline(profile,host,module,phase);result={ready:true,nativeQualified:false,metricPose:null};
+   pipeline=await createNativePipeline(profile,host,module,phase,createBasaltProviderState);result={ready:true,nativeQualified:false,metricPose:null};
   }else if(m.action==='process') {
    if(!pipeline)throw Error('native-worker-not-ready');result=pipeline.process(copyData(m.payload,524288));
    // Backend diagnostic coordinates remain inside this worker. No telemetry/journal path.

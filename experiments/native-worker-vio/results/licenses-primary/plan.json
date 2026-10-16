@@ -1,0 +1,6 @@
+{
+  "scope": "free primary selected license metadata only",
+  "max_requests": 8,
+  "max_total_body_bytes": 262144,
+  "url": "https://api.github.com/repos/WebAssembly/wasi-sdk/git/trees/wasi-sdk-27"
+}

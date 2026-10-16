@@ -1,0 +1,26 @@
+Offline native-worker VIO experimental assets
+
+Original adapters, serial scheduling/observer integration, WebView/Worker lifecycle and host code: Walkthu contributors, MIT (included). No recorded images/IMU/features/poses, customer data or TUM-VI calibration are included.
+
+Compiled observed Basalt reactor: SHA256 922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f. Basalt source0f3b2b52c807f70ff4e2973ce253c73329eea7bc and basalt-headers aa441ba3e51050c47ba1902537792a2e4db7e43d (BSD3). Numerical sources are preserved; explicit serial scheduling, bounded reactor ABI and read-only support observer are labelled adaptations, not upstream native/browser portability guarantees.
+https://gitlab.com/VladyslavUsenko/basalt
+https://gitlab.com/VladyslavUsenko/basalt-headers
+
+Selected C++ dependencies: Eigen5.0.1 MPL2/per-file terms (https://gitlab.com/libeigen/eigen/-/tree/5.0.1), Sophus1.24.6 MIT, cereal1.3.2 BSD3 including bundled external notices, fmt11.1.4 MIT, nlohmann/json3.11.3 MIT, magic_enum0.9.7 MIT. Corresponding source remains available at their public upstream release revisions. No oneTBB runtime or GPL Poppler library is linked into this WASM artifact; that separate original native closure is not packaged here.
+https://github.com/strasdat/Sophus/tree/1.24.6
+https://github.com/USCiLab/cereal/tree/v1.3.2
+https://github.com/fmtlib/fmt/tree/11.1.4
+https://github.com/nlohmann/json/tree/v3.11.3
+https://github.com/Neargye/magic_enum/tree/v0.9.7
+
+WASI SDK27.0: LLVM20.1.8 revision87f0227cb60147a26a1eeb4fb06e3b505e9c7261 and wasi-libc3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f; LLVM/Clang, libc++, libc++abi, compiler-rt and wasi-libc retain included Apache/LLVM-exception/MIT/BSD/allocator notices. Exact SDK VERSION and primary license response identities are recorded with build evidence. Source-availability links:
+https://github.com/llvm/llvm-project/tree/87f0227cb60147a26a1eeb4fb06e3b505e9c7261
+https://github.com/WebAssembly/wasi-libc/tree/3f7eb4c7d6ede4dde3c4bffa6ed14e8d656fe93f
+https://github.com/WebAssembly/wasi-sdk/tree/fbdec30656d4099da5c7fd7e8275e4af777ca97e
+
+Browser WASI shim b068ec2c22d68581c48f2592f8cca1681bf71a98, MIT choice retained; unmodified selected source, https://github.com/bjorn3/browser_wasi_shim .
+Canonical selected JSfeat4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3 (Eugene Zatepyakin, MIT); its Lucas-Kanade work preserves selected OpenCV2.4.13.7/Intel notices in LICENSES.txt. Only original selected algorithms are used; no detector/threshold or feature-ID substitution.
+https://github.com/inspirit/jsfeat/tree/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3
+https://github.com/opencv/opencv/tree/2.4.13.7
+
+All selected full license/copyright texts follow in LICENSES.txt. Availability of these packaged bytes is independent of calibrated sensor geometry, timing, world continuity, physical gravity, floor/heading or position accuracy. This experimental path does not claim qualified hardware positions.

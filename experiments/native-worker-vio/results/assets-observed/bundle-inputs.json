@@ -1,0 +1,444 @@
+{
+  "status": "bundled-target-unrun",
+  "apkAssetsDir": "/workspace/scratch/native-worker-vio-external/assets/3f858382-ae49-42f9-9fab-2d9baa67282b/build/apk-assets",
+  "manifestSha256": "97d43de69f3ca942b28235d97a6d67b42dc7ee1c87da2019ea46f185626820da",
+  "sourceFreezeSha256": "dfb5f7aa59617062b79a700141392b15d5e8d5e9c3714c22d442fedacda0c3bd",
+  "files": {
+    "native-host.js": {
+      "bytes": 10572,
+      "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e",
+      "mime": "application/javascript"
+    },
+    "native-worker.js": {
+      "bytes": 259431,
+      "sha256": "58bc61a5ff3403ad1c2440b68eee8852d293cdaca9b8ebfe5f4f1fe3dfbf471b",
+      "mime": "application/javascript"
+    },
+    "reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "mime": "application/wasm"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "native-worker.html": {
+      "bytes": 418,
+      "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b",
+      "mime": "text/html; charset=utf-8"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2958,
+      "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35",
+      "mime": "text/plain; charset=utf-8"
+    },
+    "LICENSES.txt": {
+      "bytes": 160558,
+      "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1",
+      "mime": "text/plain; charset=utf-8"
+    }
+  },
+  "totalAssetBytes": 5093824,
+  "actualBundleInputs": {
+    "native-host.js": {
+      "experiments/native-worker-vio/data.mjs": {
+        "bytes": 2485,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/endpoint.mjs": {
+        "bytes": 3151,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/webview-host.mjs": {
+        "bytes": 3415,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/endpoint.mjs",
+            "kind": "import-statement",
+            "original": "./endpoint.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/host-entry.mjs": {
+        "bytes": 98,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/webview-host.mjs",
+            "kind": "import-statement",
+            "original": "./webview-host.mjs"
+          }
+        ],
+        "format": "esm"
+      }
+    },
+    "native-worker.js": {
+      "../basalt-vio-browser-external/source/src/wasi_defs.ts": {
+        "bytes": 11667,
+        "imports": [],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/debug.ts": {
+        "bytes": 896,
+        "imports": [],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/wasi.ts": {
+        "bytes": 29765,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/wasi_defs.ts",
+            "kind": "import-statement",
+            "original": "./wasi_defs.js"
+          },
+          {
+            "path": "./fd.js",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/debug.ts",
+            "kind": "import-statement",
+            "original": "./debug.js"
+          }
+        ],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/fd.ts": {
+        "bytes": 3962,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/wasi_defs.ts",
+            "kind": "import-statement",
+            "original": "./wasi_defs.js"
+          }
+        ],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/fs_mem.ts": {
+        "bytes": 22343,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/debug.ts",
+            "kind": "import-statement",
+            "original": "./debug.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/wasi_defs.ts",
+            "kind": "import-statement",
+            "original": "./wasi_defs.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/fd.ts",
+            "kind": "import-statement",
+            "original": "./fd.js"
+          }
+        ],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/fs_opfs.ts": {
+        "bytes": 4387,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/wasi_defs.ts",
+            "kind": "import-statement",
+            "original": "./wasi_defs.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/fd.ts",
+            "kind": "import-statement",
+            "original": "./fd.js"
+          }
+        ],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/strace.ts": {
+        "bytes": 605,
+        "imports": [],
+        "format": "esm"
+      },
+      "../basalt-vio-browser-external/source/src/index.ts": {
+        "bytes": 376,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/wasi.ts",
+            "kind": "import-statement",
+            "original": "./wasi.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/fd.ts",
+            "kind": "import-statement",
+            "original": "./fd.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/fs_mem.ts",
+            "kind": "import-statement",
+            "original": "./fs_mem.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/fs_opfs.ts",
+            "kind": "import-statement",
+            "original": "./fs_opfs.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/strace.ts",
+            "kind": "import-statement",
+            "original": "./strace.js"
+          },
+          {
+            "path": "../basalt-vio-browser-external/source/src/wasi_defs.ts",
+            "kind": "import-statement",
+            "original": "./wasi_defs.js"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/basalt-vio-browser/host.ts": {
+        "bytes": 5684,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/index.ts",
+            "kind": "import-statement",
+            "original": "walkthu-wasi-shim"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/basalt-vio-reactor/client.mjs": {
+        "bytes": 9062,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/observer-client.mjs": {
+        "bytes": 8146,
+        "imports": [
+          {
+            "path": "experiments/basalt-vio-reactor/client.mjs",
+            "kind": "import-statement",
+            "original": "../basalt-vio-reactor/client.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/host-observed-binary.ts": {
+        "bytes": 8076,
+        "imports": [
+          {
+            "path": "../basalt-vio-browser-external/source/src/index.ts",
+            "kind": "import-statement",
+            "original": "walkthu-wasi-shim"
+          },
+          {
+            "path": "experiments/basalt-vio-browser/host.ts",
+            "kind": "import-statement",
+            "original": "../basalt-vio-browser/host"
+          },
+          {
+            "path": "experiments/native-worker-vio/observer-client.mjs",
+            "kind": "import-statement",
+            "original": "./observer-client.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/public-worker-vio/module-loader.mjs": {
+        "bytes": 2523,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/data.mjs": {
+        "bytes": 2485,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/profile.mjs": {
+        "bytes": 5478,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/visual-features/vendor/jsfeat-selected.cjs": {
+        "bytes": 85279,
+        "imports": [],
+        "format": "cjs"
+      },
+      "experiments/visual-features/tracker.js": {
+        "bytes": 9683,
+        "imports": [
+          {
+            "path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+            "kind": "import-statement",
+            "original": "./vendor/jsfeat-selected.cjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/visual-features/feature-observations.js": {
+        "bytes": 13617,
+        "imports": [
+          {
+            "path": "experiments/visual-features/tracker.js",
+            "kind": "import-statement",
+            "original": "./tracker.js"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/go-vio-runtime/contract.cjs": {
+        "bytes": 9155,
+        "imports": [],
+        "format": "cjs"
+      },
+      "experiments/go-webview-vio-bridge/bridge.cjs": {
+        "bytes": 13016,
+        "imports": [
+          {
+            "path": "experiments/go-vio-runtime/contract.cjs",
+            "kind": "require-call",
+            "original": "../go-vio-runtime/contract.cjs"
+          }
+        ],
+        "format": "cjs"
+      },
+      "experiments/public-worker-vio/retirement.mjs": {
+        "bytes": 1407,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/imu.mjs": {
+        "bytes": 7523,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/frame.mjs": {
+        "bytes": 2216,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/pipeline.mjs": {
+        "bytes": 8336,
+        "imports": [
+          {
+            "path": "experiments/visual-features/tracker.js",
+            "kind": "import-statement",
+            "original": "../visual-features/tracker.js"
+          },
+          {
+            "path": "experiments/visual-features/feature-observations.js",
+            "kind": "import-statement",
+            "original": "../visual-features/feature-observations.js"
+          },
+          {
+            "path": "experiments/go-webview-vio-bridge/bridge.cjs",
+            "kind": "import-statement",
+            "original": "../go-webview-vio-bridge/bridge.cjs"
+          },
+          {
+            "path": "experiments/public-worker-vio/retirement.mjs",
+            "kind": "import-statement",
+            "original": "../public-worker-vio/retirement.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/imu.mjs",
+            "kind": "import-statement",
+            "original": "./imu.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/frame.mjs",
+            "kind": "import-statement",
+            "original": "./frame.mjs"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/artifact.mjs": {
+        "bytes": 790,
+        "imports": [],
+        "format": "esm"
+      },
+      "../indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts": {
+        "bytes": 16780,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/native-worker-vio/worker.mjs": {
+        "bytes": 2292,
+        "imports": [
+          {
+            "path": "experiments/native-worker-vio/host-observed-binary.ts",
+            "kind": "import-statement",
+            "original": "./host-observed-binary.ts"
+          },
+          {
+            "path": "experiments/public-worker-vio/module-loader.mjs",
+            "kind": "import-statement",
+            "original": "../public-worker-vio/module-loader.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/profile.mjs",
+            "kind": "import-statement",
+            "original": "./profile.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/pipeline.mjs",
+            "kind": "import-statement",
+            "original": "./pipeline.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/data.mjs",
+            "kind": "import-statement",
+            "original": "./data.mjs"
+          },
+          {
+            "path": "experiments/native-worker-vio/artifact.mjs",
+            "kind": "import-statement",
+            "original": "./artifact.mjs"
+          },
+          {
+            "path": "../indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
+            "kind": "import-statement",
+            "original": "walkthu-basalt-provider-state"
+          }
+        ],
+        "format": "esm"
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ def main():
 
  if any(p.is_symlink()for p in [folder,*folder.parents]):raise ValueError('no-output-symlink')
  folder.mkdir(parents=True,exist_ok=False);target=folder/'receipt.json'
- receipt={'uuid':run_id,'status':'pending','whole_cap_s':20,'expected_controls':47,'target_execution':'not-started','public_input':False,'native_qualified_positions':0}
+ receipt={'uuid':run_id,'status':'pending','whole_cap_s':20,'expected_controls':54,'target_execution':'not-started','public_input':False,'native_qualified_positions':0}
  def save():target.write_text(json.dumps(receipt,indent=2)+'\n')
  def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
  def verify():
@@ -41,7 +41,7 @@ def main():
   text=(folder/'stdout.log').read_text()
   counts={k:int(__import__('re').search(r'^# '+k+r' (\d+)$',text,__import__('re').M).group(1))for k in ['tests','pass','fail','skipped','todo']}
   receipt['actual_control_counts']=counts
-  receipt['status']='passed'if receipt['exit_code']==0 and counts=={'tests':47,'pass':47,'fail':0,'skipped':0,'todo':0}else'failed'
+  receipt['status']='passed'if receipt['exit_code']==0 and counts=={'tests':54,'pass':54,'fail':0,'skipped':0,'todo':0}else'failed'
  except BaseException as e:
   receipt.update(status='failed',reason=str(e)[:400])
   if child is not None:receipt['cleanup']=cleanup(child,owned);receipt['adopted_cleanup']=cleanup_adopted()

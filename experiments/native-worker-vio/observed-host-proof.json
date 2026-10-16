@@ -1,0 +1,11 @@
+{
+  "scope": "Exact previous binary-host lifecycle/phase implementation with observer client import only; no WASM/numerical change",
+  "original_sha256": "1973ea1111856cf1eba56b65cff10dd8b2ec431d6b79ee7f3f16a8da3c2d44c4",
+  "derived_sha256": "6fe6977e0cf688feee399f1e52effb0c8822ebb3538c7b98c01dc72b2f2abd8f",
+  "copied_original_observer_client_sha256": "6e461d294b690c3558c12c974df8cb0301bec012b275c0595765be6c649a0434",
+  "original_observer_path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/client.mjs",
+  "required_delta": {
+    "old": "../basalt-vio-reactor/client.mjs",
+    "new": "./observer-client.mjs"
+  }
+}
