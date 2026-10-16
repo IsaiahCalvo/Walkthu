@@ -66,14 +66,19 @@ def main():
     old = native.MAX_LOG_BYTES, native.MAX_BUILD_BYTES
     try:
         partial = json.loads((HERE / 'results/native-timeout-partial-inventory.json').read_text())
+        prior_wall = sum(json.loads(p.read_text())['wall_s'] for p in EXTERNAL.glob('resume-inputs-*/capture.json') if p != receipt)
+        if prior_wall + time.monotonic()-started >= 60: raise ValueError('Aggregate metadata capture allowance exhausted')
+        for row in partial['objects']:
+            if native.sha(CACHE / row['path']) != row['sha256']: raise ValueError('Completed object changed before dependency capture')
         for name, digest in partial['build_descriptor_files'].items():
             if native.sha(CACHE / name) != digest: raise ValueError('Original cached descriptor changed')
         before_deps = native.sha(CACHE / '.ninja_deps')
         native.MAX_LOG_BYTES, native.MAX_BUILD_BYTES = 8*1024**2, 2*1024**3
         for name, arguments in [('deps', ['-t', 'deps']), ('plan', ['-n', '-v', 'walkthu_calibration_driver'])]:
             command = [str(native.NINJA), '-C', str(CACHE)] + arguments
-            evidence = native.bounded_process(command, output / (name+'.txt'), min(started+55,time.monotonic()+9), CACHE, os.environ.copy())
+            evidence = native.bounded_process(command, output / (name+'.txt'), min(started+55-prior_wall,time.monotonic()+9), CACHE, os.environ.copy())
             result['processes'].append(evidence)
+            if evidence['wall_s']>10: raise ValueError('Read-only query exceeded inclusive10s')
             receipt.write_text(json.dumps(result,indent=2)+'\n')
         deps = parse_deps((output/'deps.txt').read_text())
         expected = {row['path'] for row in partial['objects']}
@@ -81,7 +86,7 @@ def main():
         identities = {}
         for row in deps.values():
             for name in row['paths']:
-                if time.monotonic()-started > 55: raise ValueError('Capture deadline')
+                if prior_wall + time.monotonic()-started > 55: raise ValueError('Capture deadline')
                 full = Path(name) if Path(name).is_absolute() else CACHE/name
                 key = str(Path(os.path.abspath(full)))
                 if key not in identities: identities[key] = path_identity(full)
@@ -98,7 +103,8 @@ def main():
     finally:
         native.MAX_LOG_BYTES,native.MAX_BUILD_BYTES=old
         result['wall_s']=time.monotonic()-started
-        result['within_60s']=result['wall_s']<=60
+        result['prior_capture_wall_s']=locals().get('prior_wall',0)
+        result['within_60s']=result['wall_s']+result['prior_capture_wall_s']<=60
         if not result['within_60s']:result.update(status='failed',failure='Inclusive60s metadata capture exceeded')
         result['program_sha256']=native.sha(__file__)
         receipt.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
