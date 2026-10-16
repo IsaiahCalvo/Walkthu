@@ -1,0 +1,30 @@
+{
+  "kind": "Actual successful Metro export proof only; source bundles remain external",
+  "external_attempt": "/workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c",
+  "files": {
+    "aggregate.json": {
+      "sha256": "f9a7bdc7efade2e13229dcbd028eda4c9672044d330efbe0b9b155f004292c57",
+      "bytes": 1111
+    },
+    "metro.log": {
+      "sha256": "e80b1f2f014169cbc9bddab177f78e3398072fc87699cfff83ab2ad7a4a5502a",
+      "bytes": 2842
+    },
+    "plan.json": {
+      "sha256": "5f0d247cf3a83c69cd6ac77ce1997d924fc3c329ef342846a46f9cacb5faa7fa",
+      "bytes": 17333
+    },
+    "receipt.json": {
+      "sha256": "f58e1ec677e1bb3b2bd9d19942d0b43024b24af231d92eb72f9bdf114cfecb53",
+      "bytes": 30615
+    },
+    "run.py": {
+      "sha256": "2d7669b8c1055dfd681dbc05317c7cb162b9c8129fdd22e2f2bce789113ce384",
+      "bytes": 7081
+    },
+    "supervisor.log": {
+      "sha256": "f58e1ec677e1bb3b2bd9d19942d0b43024b24af231d92eb72f9bdf114cfecb53",
+      "bytes": 30615
+    }
+  }
+}

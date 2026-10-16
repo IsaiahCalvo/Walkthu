@@ -1,0 +1,38 @@
+Bytecode makes the app startup faster, disabling bytecode is highly discouraged and should only be used for debugging purposes.
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android apps/mobile/index.js ░░░░░░░░░░░░░░░░  1.0% (1/1)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.2% ( 32/173)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.2% ( 62/205)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.9% ( 82/248)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 12.4% (101/290)
+Android apps/mobile/index.js ▓▓░░░░░░░░░░░░░░ 15.4% (122/311)
+Android apps/mobile/index.js ▓▓▓▓░░░░░░░░░░░░ 25.0% (184/368)
+Android apps/mobile/index.js ▓▓▓▓░░░░░░░░░░░░ 28.2% (215/405)
+Android apps/mobile/index.js ▓▓▓▓▓░░░░░░░░░░░ 32.9% (238/415)
+Android apps/mobile/index.js ▓▓▓▓▓▓░░░░░░░░░░ 39.5% (312/503)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 47.1% (383/558)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 47.4% (389/566)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 47.4% (394/575)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 49.6% (410/586)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 49.7% (423/600)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓░░░░░░░░ 52.4% (454/627)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 68.4% (541/654)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.1% (594/672)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.3% (644/772)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.3% (664/783)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 87.3% (753/806)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 91.0% (808/847)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.7% (855/875)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.7% (907/928)
+Android Bundled 93066ms apps/mobile/index.js (932 modules)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.8% (931/932)
+
+› android bundles (1):
+_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js (2MB)
+
+› Files (1):
+metadata.json (149B)
+
+Exported: /workspace/scratch/native-capture-metro-config-export/49ba8d08-23f5-4b80-aac6-88fd6026f27c/dist

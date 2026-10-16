@@ -1,0 +1,28 @@
+{
+  "source_commit": "f98cccd248672b0d76bab520bb2c34672c829df1",
+  "product_commit": "17c12e884c7a23259c9e93fbf2de99407b54098f",
+  "qualification": "Actual offline production Android Metro JS export with canonical frontend; NOT native API compilation/APK/device/physical tracking",
+  "actual_cli_exit_code": 0,
+  "module_count_from_actual_log": 932,
+  "execution_elapsed_s": 110.11201590699784,
+  "cleanup_elapsed_s": 0.08499639200454112,
+  "whole_elapsed_s": 111.10531664699374,
+  "source_unchanged": true,
+  "tools_unchanged": true,
+  "nested_dependencies_unchanged": true,
+  "original_owned_processes": [],
+  "remaining_owned_processes": [],
+  "external_output_file_count": 2,
+  "external_output_bytes": 2046341,
+  "external_output_identities": {
+    "_expo/static/js/android/index-e033d7631301b6ddd0e04487ce1c77e9.js": {
+      "sha256": "70b4e9743d0587e5b018069a967ab7cd31b7f5c7407de386a161bb662a4e015a",
+      "bytes": 2046192
+    },
+    "metadata.json": {
+      "sha256": "96b3b0ea08ff3cd6b953d1ee1dfc2f3c7635bef06378586a7e63529c77b914e7",
+      "bytes": 149
+    }
+  },
+  "bundles_copied_to_git": false
+}
